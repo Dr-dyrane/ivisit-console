@@ -1,4 +1,5 @@
 import { canonicalizeEmergencyStatus } from '../../../utils/emergencyStatus';
+import { parsePointInput } from '../../../services/emergency/payloadNormalization';
 
 export const STATUS_SHORT_LABELS = {
   pending_approval: 'new',
@@ -11,7 +12,7 @@ export const STATUS_SHORT_LABELS = {
 const SUPPORTED_SERVICE_TYPES = new Set(['ambulance', 'bed', 'booking']);
 
 export const requestFieldClassName = 'h-11 rounded-inner bg-background/60 transition-[background,box-shadow] focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] dark:bg-white/[0.06]';
-export const requestSelectContentClassName = 'rounded-inner bg-background/95 shadow-2xl backdrop-blur-xl';
+export const requestSelectContentClassName = 'rounded-inner bg-popover text-popover-foreground shadow-2xl';
 
 export const normalizeEmergencyStatus = (value, fallback = 'pending_approval') => (
   canonicalizeEmergencyStatus(value, fallback)
@@ -20,6 +21,18 @@ export const normalizeEmergencyStatus = (value, fallback = 'pending_approval') =
 export const normalizeServiceType = (value, fallback = 'ambulance') => {
   const serviceType = String(value || '').trim().toLowerCase();
   return SUPPORTED_SERVICE_TYPES.has(serviceType) ? serviceType : fallback;
+};
+
+const hydratePickup = (request) => {
+  if (!request) return {};
+  const point = parsePointInput(request.patient_location);
+  const snapshot = request.patient_snapshot && typeof request.patient_snapshot === 'object' ? request.patient_snapshot : {};
+  return {
+    location: request.location ?? snapshot.location_text ?? '',
+    latitude: request.latitude ?? point?.lat ?? null,
+    longitude: request.longitude ?? point?.lng ?? null,
+    description: request.description ?? snapshot.description ?? '',
+  };
 };
 
 export const createEmergencyRequestDraft = (request) => ({
@@ -33,11 +46,13 @@ export const createEmergencyRequestDraft = (request) => ({
   longitude: null,
   description: '',
   ...request,
+  ...hydratePickup(request),
 });
 
 export const mergeEmergencyRequestDraft = (previous, request) => ({
   ...previous,
   ...request,
+  ...hydratePickup(request),
   priority: request.priority || previous.priority || 'medium',
   status: normalizeEmergencyStatus(request.status || previous.status || 'pending_approval'),
   user_id: request.user_id || previous.user_id || '',
@@ -48,10 +63,10 @@ export const mergeEmergencyRequestDraft = (previous, request) => ({
 export const getRequestCoordinates = (formData) => {
   const hasLatitude = formData.latitude !== null
     && formData.latitude !== undefined
-    && formData.latitude !== '';
+    && String(formData.latitude).trim() !== '';
   const hasLongitude = formData.longitude !== null
     && formData.longitude !== undefined
-    && formData.longitude !== '';
+    && String(formData.longitude).trim() !== '';
   const latitude = Number(formData.latitude);
   const longitude = Number(formData.longitude);
   const isValid = hasLatitude === hasLongitude && (!hasLatitude || (

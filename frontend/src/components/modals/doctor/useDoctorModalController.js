@@ -40,6 +40,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
   const [facilities, setFacilities] = useState([]);
   const [loadingFacilities, setLoadingFacilities] = useState(false);
   const [facilityError, setFacilityError] = useState('');
+  const [facilitiesPartial, setFacilitiesPartial] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Keep writes on the existing React Query mutation boundary. The exact list
@@ -57,7 +58,13 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
   useEffect(() => {
     if (!isOpen) return;
     setFormData(normalizeForm(doctor));
-  }, [doctor, isOpen]);
+  // Do not replace in-progress local edits during a same-record query refresh.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doctor?.id, isOpen, resolvedMode]);
+
+  useEffect(() => {
+    if (isOpen && isView) setFormData(normalizeForm(doctor));
+  }, [doctor, isOpen, isView]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -67,6 +74,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
     const loadFacilities = async () => {
       setLoadingFacilities(true);
       setFacilityError('');
+      setFacilitiesPartial(false);
 
       try {
         const rows = await getHospitals({ quiet: true, limit: 500 });
@@ -74,6 +82,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
         if (cancelled) return;
 
         const scopedFacilities = filterDoctorFacilityOptions(visibleFacilities, actorScope);
+        setFacilitiesPartial(visibleFacilities.length >= 500);
         setFacilities(scopedFacilities);
         if (isCreate && scopedFacilities.length === 1) {
           setFormData((current) => ({
@@ -139,6 +148,18 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
       toast.error('Name, email, and specialty are required.');
       return;
     }
+    if (!isProfileLinked && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(formData.email).trim())) {
+      toast.error('Enter a valid email address.');
+      return;
+    }
+    if (formData.experience !== '' && (!Number.isInteger(Number(formData.experience)) || Number(formData.experience) < 0)) {
+      toast.error('Enter a whole number of years of experience, zero or greater.');
+      return;
+    }
+    if (loadingFacilities || facilityError || facilityOutOfScope) {
+      toast.error('Select an available facility in your authorized scope.');
+      return;
+    }
     if (!payload.hospital_id) {
       toast.error('Select a facility first.');
       return;
@@ -178,6 +199,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
     closeModal,
     facilities,
     facilityError,
+    facilitiesPartial,
     facilityName,
     facilityOutOfScope,
     formData,

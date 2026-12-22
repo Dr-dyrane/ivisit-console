@@ -26,6 +26,7 @@ export const useEmergencyRequestModalController = ({
   const formId = 'emergency-request-form';
   const [formData, setFormData] = useState(() => createEmergencyRequestDraft(request));
   const [loading, setLoading] = useState(false);
+  const [pickupNeedsConfirmation, setPickupNeedsConfirmation] = useState(false);
   const options = useEmergencyRequestOptions({
     isOpen,
     isView,
@@ -35,17 +36,28 @@ export const useEmergencyRequestModalController = ({
   });
 
   useEffect(() => {
-    if (request) {
-      setFormData((previous) => mergeEmergencyRequestDraft(previous, request));
+    if (!isOpen) return;
+    setPickupNeedsConfirmation(false);
+    setFormData(request
+      ? mergeEmergencyRequestDraft(createEmergencyRequestDraft(), request)
+      : createEmergencyRequestDraft());
+    // Realtime refreshes of this record must not overwrite the operator's edits.
+    // Reinitialize only when the modal opens or the record identity changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, request?.id, resolvedMode]);
+
+  useEffect(() => {
+    if (isOpen && isView && request) {
+      setFormData(mergeEmergencyRequestDraft(createEmergencyRequestDraft(), request));
     }
-  }, [request]);
+  }, [isOpen, isView, request]);
 
   const handleChange = (event) => {
-    const { name, value, type } = event.target;
-    setFormData((previous) => ({
-      ...previous,
-      [name]: type === 'number' ? (value === '' ? null : Number(value)) : value,
-    }));
+    const { name, value } = event.target;
+    if (name === 'location' && getRequestCoordinates(formData).hasLatitude && value !== formData.location) {
+      setPickupNeedsConfirmation(true);
+    }
+    setFormData((previous) => ({ ...previous, [name]: value }));
   };
 
   const handleSubmit = async (event) => {
@@ -57,6 +69,14 @@ export const useEmergencyRequestModalController = ({
     }
 
     const coordinates = getRequestCoordinates(formData);
+    if (pickupNeedsConfirmation) {
+      toast.error('Confirm the pickup coordinates after changing the address.');
+      return;
+    }
+    if (isEdit && getRequestCoordinates(createEmergencyRequestDraft(request)).hasLatitude && !coordinates.hasLatitude) {
+      toast.error('Enter replacement pickup coordinates to change a saved pickup point.');
+      return;
+    }
     if (!coordinates.isValid) {
       toast.error('Enter a valid latitude and longitude together.');
       return;
@@ -120,6 +140,8 @@ export const useEmergencyRequestModalController = ({
     facilityRequired,
     showFacilityControl,
     submitDisabled,
+    pickupNeedsConfirmation,
+    setPickupNeedsConfirmation,
     handleChange,
     handleSubmit,
   };

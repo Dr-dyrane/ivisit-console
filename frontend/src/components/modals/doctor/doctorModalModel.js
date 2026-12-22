@@ -106,7 +106,7 @@ export const buildStaffPayload = (formData, { isCreate = false, isProfileLinked 
 };
 
 export const getFacilityName = (doctor, facilities, hospitalId) => {
-  if (doctor?.hospitals?.name) return doctor.hospitals.name;
+  if (doctor?.hospitals?.name && (!doctor.hospital_id || doctor.hospital_id === hospitalId)) return doctor.hospitals.name;
   if (!hospitalId) return 'No facility selected';
   return facilities.find((facility) => facility.id === hospitalId)?.name || 'Facility unavailable';
 };

@@ -235,6 +235,21 @@ describe('useDoctorModalController', () => {
     expect(mockUpdateMutateAsync).not.toHaveBeenCalled();
   });
 
+  it('blocks invalid email and negative experience without reaching the mutation', async () => {
+    getHospitals.mockResolvedValue([facility]);
+    await renderController({ isOpen: true, onClose: jest.fn(), doctor, mode: 'edit' });
+    act(() => latest.updateField('email', 'invalid'));
+    await act(async () => latest.handleSubmit({ preventDefault: jest.fn() }));
+    expect(toast.error).toHaveBeenCalledWith('Enter a valid email address.');
+    act(() => {
+      latest.updateField('email', 'fixture@example.com');
+      latest.updateField('experience', '-1');
+    });
+    await act(async () => latest.handleSubmit({ preventDefault: jest.fn() }));
+    expect(toast.error).toHaveBeenCalledWith('Enter a whole number of years of experience, zero or greater.');
+    expect(mockUpdateMutateAsync).not.toHaveBeenCalled();
+  });
+
   it('reports receiver errors without closing or claiming success', async () => {
     const onClose = jest.fn();
     const error = new Error('receiver unavailable');

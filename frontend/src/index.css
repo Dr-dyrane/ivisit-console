@@ -939,3 +939,7 @@ code {
 		scroll-behavior: auto !important;
 	}
 }
+
+/* Native form UI follows the explicit console theme, not the OS theme. */
+:root { color-scheme: light; }
+:root.dark { color-scheme: dark; }

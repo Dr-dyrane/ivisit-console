@@ -39,19 +39,27 @@ const getFocusable = (container) => {
  */
 export const useFocusTrap = (containerRef, active, onEscape) => {
     const restoreRef = useRef(null);
+    // A caller often creates a new close callback on every keystroke. Its identity
+    // must not tear down the focus session or schedule another autofocus.
+    const escapeRef = useRef(onEscape);
+    escapeRef.current = onEscape;
 
     const handleKeyDown = useCallback(
         (event) => {
+            const container = containerRef.current;
+            if (!container || !container.contains(event.target)) {
+                // Radix menus are portaled to the body and own their own keyboard
+                // session. Do not close or steal focus from an active menu.
+                return;
+            }
+            if (event.defaultPrevented) return;
             if (event.key === 'Escape') {
                 event.stopPropagation();
-                onEscape?.();
+                escapeRef.current?.();
                 return;
             }
 
             if (event.key !== 'Tab') return;
-
-            const container = containerRef.current;
-            if (!container) return;
 
             const focusable = getFocusable(container);
             if (focusable.length === 0) {
@@ -74,7 +82,7 @@ export const useFocusTrap = (containerRef, active, onEscape) => {
                 first.focus();
             }
         },
-        [containerRef, onEscape],
+        [containerRef],
     );
 
     useEffect(() => {
@@ -90,11 +98,11 @@ export const useFocusTrap = (containerRef, active, onEscape) => {
             (focusable[0] ?? target).focus();
         });
 
-        document.addEventListener('keydown', handleKeyDown, true);
+        document.addEventListener('keydown', handleKeyDown);
 
         return () => {
             window.cancelAnimationFrame(raf);
-            document.removeEventListener('keydown', handleKeyDown, true);
+            document.removeEventListener('keydown', handleKeyDown);
 
             const toRestore = restoreRef.current;
             if (toRestore && typeof toRestore.focus === 'function' && document.contains(toRestore)) {

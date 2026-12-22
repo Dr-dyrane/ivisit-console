@@ -175,6 +175,29 @@ describe('useEmergencyRequestModalController', () => {
     expect(latestController.loading).toBe(false);
   });
 
+  it('preserves partial decimal input and confirms changed pickup details before saving', async () => {
+    await renderController({ mode: 'edit', request: {
+      id: 'request-2', location: 'Old address', patient_location: { lat: 6.45, lng: 3.39 },
+    } });
+    expect(latestController.formData.latitude).toBe(6.45);
+    await act(async () => {
+      latestController.handleChange({ target: { name: 'latitude', value: '-0.' } });
+    });
+    expect(latestController.formData.latitude).toBe('-0.');
+    await act(async () => {
+      latestController.handleChange({ target: { name: 'location', value: 'New address' } });
+    });
+    await submit();
+    expect(saveEmergencyRequest).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith('Confirm the pickup coordinates after changing the address.');
+    await act(async () => {
+      latestController.handleChange({ target: { name: 'latitude', value: '-0.5' } });
+      latestController.setPickupNeedsConfirmation(false);
+    });
+    await submit();
+    expect(saveEmergencyRequest.mock.calls[0][0].payload.patient_location).toEqual({ lat: -0.5, lng: 3.39 });
+  });
+
   it('keeps the modal open and routes receiver failures through the existing error owner', async () => {
     const error = new Error('receiver denied');
     saveEmergencyRequest.mockRejectedValue(error);

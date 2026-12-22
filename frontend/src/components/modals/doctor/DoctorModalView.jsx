@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Award,
+  Check,
+  ChevronDown,
   Banknote,
   Building2,
   CheckCircle2,
@@ -18,15 +20,18 @@ import {
 import { Button } from '../../ui/button';
 import { Label } from '../../ui/label';
 import { ModalShell } from '../../ui/ModalShell';
+import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../../ui/command';
 import { getInitials } from './doctorModalModel';
 
-const fieldClassName = 'h-11 w-full rounded-inner bg-background/[0.72] px-4 text-sm font-medium text-foreground shadow-[inset_0_1px_0_hsl(var(--foreground)/0.04),0_12px_28px_rgb(0_0_0/0.06)] transition-[background,box-shadow,transform] placeholder:text-muted-foreground/60 disabled:cursor-not-allowed disabled:opacity-60 focus:bg-background/[0.84] focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.16),0_18px_38px_rgb(0_0_0/0.10)] dark:bg-white/[0.07] dark:focus:bg-white/[0.09]';
+const fieldClassName = 'h-11 w-full rounded-inner bg-background/[0.72] px-4 text-sm font-medium text-foreground shadow-[inset_0_1px_0_hsl(var(--foreground)/0.04),0_12px_28px_rgb(0_0_0/0.06)] transition-[background,box-shadow,transform] placeholder:text-muted-foreground/60 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus:bg-background/[0.84] focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.16),0_18px_38px_rgb(0_0_0/0.10)] dark:bg-white/[0.07] dark:focus:bg-white/[0.09]';
 
 export const DoctorModalView = ({
   canManageStaff,
   closeModal,
   facilities,
   facilityError,
+  facilitiesPartial,
   facilityName,
   facilityOutOfScope,
   formData,
@@ -169,6 +174,7 @@ export const DoctorModalView = ({
                   <Field label="Phone" htmlFor="doctor-phone">
                     <input
                       id="doctor-phone"
+                      type="tel"
                       value={formData.phone}
                       onChange={(event) => updateField('phone', event.target.value)}
                       placeholder="Phone"
@@ -178,24 +184,20 @@ export const DoctorModalView = ({
                 )}
 
                 <Field label="Facility" htmlFor="doctor-facility">
-                  <select
-                    id="doctor-facility"
+                  <StaffFacilityPicker
                     value={selectedFacilityIsInScope ? formData.hospital_id : ''}
-                    onChange={(event) => updateField('hospital_id', event.target.value)}
-                    disabled={loadingFacilities}
-                    required
-                    className={fieldClassName}
-                  >
-                    <option value="">{loadingFacilities ? 'Loading facilities' : 'Select facility'}</option>
-                    {isAdminRole && formData.hospital_id && !facilities.some((facility) => facility.id === formData.hospital_id) && (
-                      <option value={formData.hospital_id}>{facilityName}</option>
-                    )}
-                    {facilities.map((facility) => (
-                      <option key={facility.id} value={facility.id}>
-                        {facility.name || 'Unnamed facility'}
-                      </option>
-                    ))}
-                  </select>
+                    choices={[
+                      ...facilities,
+                      ...(isAdminRole && formData.hospital_id && !facilities.some((facility) => facility.id === formData.hospital_id)
+                        ? [{ id: formData.hospital_id, name: facilityName }] : []),
+                    ]}
+                    disabled={loadingFacilities || Boolean(facilityError) || !canManageStaff}
+                    loading={loadingFacilities}
+                    onChange={(value) => updateField('hospital_id', value)}
+                  />
+                  {facilitiesPartial && (
+                    <p className="text-xs text-muted-foreground">Search the loaded facilities. Results may be partial.</p>
+                  )}
                   {facilityError && (
                     <span className="mt-2 block text-xs font-medium text-amber-700 dark:text-amber-100">
                       {facilityError}
@@ -232,6 +234,9 @@ export const DoctorModalView = ({
                     id="doctor-experience"
                     type="number"
                     min="0"
+                    step="1"
+                    inputMode="numeric"
+                    style={{ colorScheme: 'inherit' }}
                     value={formData.experience}
                     onChange={(event) => updateField('experience', event.target.value)}
                     placeholder="Years"
@@ -298,6 +303,58 @@ export const DoctorModalView = ({
     </form>
   </ModalShell>
 );
+
+// Filter only the already-authorized facility options; selection preserves the
+// UUID used by the existing write receiver, never the typed search string.
+export const StaffFacilityPicker = ({ value, choices, loading, disabled, onChange }) => {
+  const [open, setOpen] = useState(false);
+  const selected = choices.find((facility) => facility.id === value);
+  return (
+    <Popover open={open} onOpenChange={setOpen} modal>
+      <PopoverTrigger asChild>
+        <button
+          id="doctor-facility"
+          type="button"
+          aria-label="Facility"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          disabled={disabled}
+          className={`${fieldClassName} flex items-center justify-between gap-2 text-left`}
+        >
+          <span className="min-w-0 truncate">{loading ? 'Loading facilities' : selected?.name || 'Select facility'}</span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        collisionPadding={12}
+        aria-label="Choose facility"
+        className="z-[450] w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-24px)] max-h-[var(--radix-popover-content-available-height)] overflow-hidden bg-popover p-1"
+      >
+        <Command>
+          <CommandInput aria-label="Search facilities" placeholder="Search by facility name" />
+          <CommandList className="max-h-[min(16rem,calc(var(--radix-popover-content-available-height)-3.5rem))]">
+            <CommandEmpty>No matching facilities.</CommandEmpty>
+            <CommandGroup>
+              {choices.map((facility) => (
+                <CommandItem
+                  key={facility.id}
+                  value={facility.id}
+                  keywords={[facility.name || 'Unnamed facility']}
+                  onSelect={() => { onChange(facility.id); setOpen(false); }}
+                  className="min-h-10"
+                >
+                  <span className="min-w-0 break-words flex-1">{facility.name || 'Unnamed facility'}</span>
+                  {value === facility.id && <Check aria-label="Current facility" />}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+};
 
 const Field = ({ label, htmlFor, children, wide = false }) => (
   <div className={`space-y-2 ${wide ? 'sm:col-span-2' : ''}`}>

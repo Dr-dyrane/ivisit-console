@@ -2,6 +2,7 @@ import React from 'react';
 import { Activity, MapPin, User } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '../../ui/avatar';
 import { Input } from '../../ui/input';
+import { Button } from '../../ui/button';
 import { Label } from '../../ui/label';
 import {
   Select,
@@ -11,7 +12,9 @@ import {
   SelectValue,
 } from '../../ui/select';
 import { Textarea } from '../../ui/textarea';
+import { RequestLocationField } from './RequestLocationField';
 import {
+  getRequestCoordinates,
   normalizeServiceType,
   requestFieldClassName,
   requestSelectContentClassName,
@@ -46,6 +49,8 @@ export const EmergencyRequestFields = ({ controller }) => {
     usersError,
     usersLoading,
     usersPartial,
+    pickupNeedsConfirmation,
+    setPickupNeedsConfirmation,
   } = controller;
 
   return (
@@ -60,7 +65,7 @@ export const EmergencyRequestFields = ({ controller }) => {
                   onValueChange={(value) => setFormData((previous) => ({ ...previous, user_id: value }))}
                   disabled={usersLoading || Boolean(usersError)}
                 >
-                  <SelectTrigger className={requestFieldClassName}>
+                  <SelectTrigger aria-label="Patient" className={requestFieldClassName}>
                     <SelectValue placeholder={usersLoading ? 'Loading patients...' : 'Select patient'} />
                   </SelectTrigger>
                   <SelectContent className={requestSelectContentClassName}>
@@ -104,14 +109,7 @@ export const EmergencyRequestFields = ({ controller }) => {
 
         <GlassCard icon={<MapPin className="text-green-500" />} title="Location">
           <div className="space-y-4">
-            <Input
-              value={formData.location || ''}
-              onChange={handleChange}
-              name="location"
-              disabled={isView}
-              placeholder="Location address..."
-              className={requestFieldClassName}
-            />
+            <RequestLocationField controller={controller} />
             {showFacilityControl && (
               <div className="space-y-1.5">
                 <Label className="ml-1 text-[10px] uppercase tracking-widest opacity-50">
@@ -129,7 +127,7 @@ export const EmergencyRequestFields = ({ controller }) => {
                   }}
                   disabled={facilitiesLoading || Boolean(facilitiesError)}
                 >
-                  <SelectTrigger className={requestFieldClassName}>
+                  <SelectTrigger aria-label="Facility" className={requestFieldClassName}>
                     <SelectValue placeholder={facilitiesLoading ? 'Loading facilities...' : 'Select facility'} />
                   </SelectTrigger>
                   <SelectContent className={requestSelectContentClassName}>
@@ -153,30 +151,36 @@ export const EmergencyRequestFields = ({ controller }) => {
             )}
             <div className="grid grid-cols-2 gap-3">
               <Input
-                type="number"
+                type="text"
+                inputMode="decimal"
+                aria-label="Latitude"
                 name="latitude"
                 value={formData.latitude ?? ''}
                 onChange={handleChange}
                 disabled={isView}
-                min="-90"
-                max="90"
-                step="any"
                 placeholder="Lat"
                 className={`${requestFieldClassName} font-mono text-xs`}
               />
               <Input
-                type="number"
+                type="text"
+                inputMode="decimal"
+                aria-label="Longitude"
                 name="longitude"
                 value={formData.longitude ?? ''}
                 onChange={handleChange}
                 disabled={isView}
-                min="-180"
-                max="180"
-                step="any"
                 placeholder="Lng"
                 className={`${requestFieldClassName} font-mono text-xs`}
               />
             </div>
+            {!isView && pickupNeedsConfirmation && (
+              <div role="status" className="space-y-2">
+                <p className="text-xs text-amber-700 dark:text-amber-200">Check that these coordinates identify the patient pickup point.</p>
+                <Button type="button" variant="outline" size="sm"
+                  disabled={!getRequestCoordinates(formData).isValid}
+                  onClick={() => setPickupNeedsConfirmation(false)}>Confirm pickup coordinates</Button>
+              </div>
+            )}
           </div>
         </GlassCard>
       </div>
@@ -192,7 +196,7 @@ export const EmergencyRequestFields = ({ controller }) => {
                   onValueChange={(value) => setFormData((previous) => ({ ...previous, service_type: value }))}
                   disabled={isView}
                 >
-                  <SelectTrigger className={requestFieldClassName}>
+                  <SelectTrigger aria-label="Service" className={requestFieldClassName}>
                     <SelectValue placeholder="Service" />
                   </SelectTrigger>
                   <SelectContent className={requestSelectContentClassName}>
@@ -209,7 +213,7 @@ export const EmergencyRequestFields = ({ controller }) => {
                   onValueChange={(value) => setFormData((previous) => ({ ...previous, priority: value }))}
                   disabled={isView}
                 >
-                  <SelectTrigger className={requestFieldClassName}>
+                  <SelectTrigger aria-label="Priority" className={requestFieldClassName}>
                     <SelectValue placeholder="Priority" />
                   </SelectTrigger>
                   <SelectContent className={requestSelectContentClassName}>
@@ -228,7 +232,7 @@ export const EmergencyRequestFields = ({ controller }) => {
                 onValueChange={(value) => setFormData((previous) => ({ ...previous, emergency_type: value }))}
                 disabled={isView}
               >
-                <SelectTrigger className={requestFieldClassName}>
+                <SelectTrigger aria-label="Incident" className={requestFieldClassName}>
                   <SelectValue placeholder="Select incident" />
                 </SelectTrigger>
                 <SelectContent className={requestSelectContentClassName}>
@@ -244,6 +248,7 @@ export const EmergencyRequestFields = ({ controller }) => {
             <div className="space-y-1.5">
               <Label className="text-[10px] uppercase tracking-widest opacity-50 ml-1">Description</Label>
               <Textarea
+                aria-label="Description"
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
