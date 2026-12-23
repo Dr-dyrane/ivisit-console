@@ -55,3 +55,34 @@ The committed artifacts must pass redaction and secret scans before review.
 Source findings live in `results/source-findings.cjs`. Revalidate that catalog against
 the current worktree before regenerating final totals; never carry a moving-baseline
 finding into a PR only because it appeared in an older report.
+
+## Uninvited onboarding input regression
+
+For the signup, sign-in, hospital registration and password-recovery forms, use
+the isolated production-bundle fixture. It refuses to open a build without
+the synthetic API key and intercepts every HTTP request. It performs no real
+Auth signup, email, facility creation, upload or password update. Browser service
+workers are blocked in this fixture; their first-install/update focus safety is
+covered by the companion React hook test.
+
+From `frontend/`, build with **only fixture credentials**:
+
+```sh
+REACT_APP_SUPABASE_URL=http://127.0.0.1:54321 REACT_APP_SUPABASE_ANON_KEY=fixture-anon-key npm run build
+```
+
+From `audit/` (install the locked audit dependencies and a Playwright Chromium
+browser first):
+
+```sh
+node scripts/check-onboarding-inputs.cjs
+IVISIT_VIEWPORT_WIDTH=1280 IVISIT_VIEWPORT_HEIGHT=900 node scripts/check-onboarding-inputs.cjs
+```
+
+The fixture checks actual sequential keystrokes, focus and cursor position
+through slow typing and account refresh, zero searches until an intentional
+Search/Enter, ignored outdated results, explicit lookup failure and retry,
+existing and new hospital flows, verification-file/terms persistence, sign-out
+and sign-in redirect, and recovery-password entry and mismatch validation.
+Do not treat these fixture checks as permission or evidence of a successful
+live registration or live provider-directory search.

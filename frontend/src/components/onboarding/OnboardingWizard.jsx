@@ -77,7 +77,7 @@ const ProgressRail = () => {
   );
 };
 
-const Navigation = () => {
+const Navigation = ({ authPending }) => {
   const {
     currentStep,
     currentStepConfig,
@@ -95,6 +95,7 @@ const Navigation = () => {
   const canGoBack = currentStep > minimumStep;
 
   const handleContinue = () => {
+    if (authPending) return;
     if (currentStepConfig.id === 'account') return createAdminAccount();
     if (isLastStep) return submitOnboarding();
     return goNext();
@@ -110,7 +111,7 @@ const Navigation = () => {
       <button
         type="button"
         onClick={handleContinue}
-        disabled={!isCurrentStepValid || isSubmitting}
+        disabled={authPending || !isCurrentStepValid || isSubmitting}
         aria-busy={isSubmitting}
         data-state={isSubmitting ? 'pending' : 'ready'}
         className="flex h-12 min-w-36 items-center justify-center gap-2 rounded-button bg-foreground px-5 text-sm font-semibold text-background shadow-e2 transition-[background,transform] hover:bg-foreground/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45"
@@ -125,7 +126,7 @@ const Navigation = () => {
   );
 };
 
-export const OnboardingWizard = () => {
+export const OnboardingWizard = ({ authPending = false }) => {
   const {
     correctionMode,
     currentStep,
@@ -192,7 +193,7 @@ export const OnboardingWizard = () => {
         )}
 
         <StepContent />
-        <Navigation />
+        <Navigation authPending={authPending} />
       </section>
     </div>
   );

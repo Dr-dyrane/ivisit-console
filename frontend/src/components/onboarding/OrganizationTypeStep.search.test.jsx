@@ -1,0 +1,72 @@
+import React, { act, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { OrganizationTypeStep } from './OrganizationTypeStep';
+
+let mockContext;
+const mockSearch = jest.fn();
+const mockValid = jest.fn();
+jest.mock('../../contexts/OnboardingContext', () => ({ useOnboarding: () => mockContext }));
+jest.mock('../../services/onboardingService', () => ({
+  onboardingService: { searchFacilities: (...args) => mockSearch(...args) },
+}));
+
+const Harness = () => {
+  const [formData, setFormData] = useState({
+    organizationMode: 'existing',
+    organizationType: 'hospital',
+    facilitySearch: '',
+    organizationName: '',
+    existingFacilityId: null,
+  });
+  mockContext = { formData, updateFormData: (updates) => setFormData((old) => ({ ...old, ...updates })), setStepValid: mockValid };
+  return <OrganizationTypeStep />;
+};
+
+it('does not search during typing, ignores an obsolete result, and clears the loading indicator when the query is erased', async () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  jest.useFakeTimers();
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  const nativeSet = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  const candidate = { id: 'fixture-hospital', name: 'Fixture Hospital', address: 'Test address', claimable: true };
+  let completeFirst;
+  mockSearch.mockReset().mockImplementationOnce(() => new Promise((resolve) => { completeFirst = resolve; })).mockResolvedValueOnce([candidate]);
+  const change = async (input, text) => act(async () => {
+    nativeSet.call(input, text);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const tick = async (ms) => act(async () => { jest.advanceTimersByTime(ms); });
+  try {
+    await act(async () => root.render(<Harness />));
+    const input = host.querySelector('input');
+    input.focus();
+    for (const [index] of [...'Fixture'].entries()) {
+      await change(input, 'Fixture'.slice(0, index + 1));
+      await tick(400);
+      expect(mockSearch).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(input);
+    }
+    await tick(1000);
+    expect(mockSearch).not.toHaveBeenCalled();
+    await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(mockSearch).toHaveBeenCalledTimes(1);
+    expect(mockSearch).toHaveBeenLastCalledWith('Fixture');
+    await change(input, '');
+    expect(host.querySelector('.animate-spin')).toBeNull();
+    await act(async () => completeFirst([candidate]));
+    expect(host.textContent).not.toContain('Fixture Hospital');
+    await change(input, 'Fixture Hospital');
+    await tick(1000);
+    expect(mockSearch).toHaveBeenCalledTimes(1);
+    await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(mockSearch).toHaveBeenCalledTimes(2);
+    expect(host.textContent).toContain('Fixture Hospital');
+    expect(document.activeElement).toBe(input);
+  } finally {
+    await act(async () => root.unmount());
+    host.remove();
+    jest.useRealTimers();
+    delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+  }
+});

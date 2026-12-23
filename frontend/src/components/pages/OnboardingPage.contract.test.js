@@ -39,7 +39,10 @@ describe('Onboarding Page 21 receiver contract', () => {
     const wizard = read('src/components/onboarding/OnboardingWizard.jsx');
 
     expect(page).toContain('<OnboardingProvider correctionMode={correctionRequested}>');
-    expect(page).toContain('<OnboardingWizard />');
+    expect(page).toContain('<OnboardingWizard authPending={authLoading} />');
+    expect(page).toContain('authLoading && !refreshingCurrentProfile');
+    expect(wizard).toContain('if (authPending) return;');
+    expect(wizard).toContain('disabled={authPending || !isCurrentStepValid || isSubmitting}');
     expect(page).toContain("profile?.onboarding_status === 'complete'");
     expect(read('src/contexts/auth/useAuthCapabilities.js')).toContain(
       "profile?.organization_scope?.verificationStatus === 'changes_requested'",

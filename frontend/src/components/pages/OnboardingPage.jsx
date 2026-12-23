@@ -56,7 +56,12 @@ export const OnboardingPage = () => {
     navigate('/login', { replace: true });
   };
 
-  if (authLoading) return <OnboardingLoadingState />;
+  // A background assurance refresh for the already-loaded principal must not
+  // unmount the wizard: doing so loses cursor position, restarts facility
+  // lookups and discards in-memory evidence files. A new/unknown principal
+  // still goes through the full loading gate.
+  const refreshingCurrentProfile = Boolean(user?.id && profile?.id === user.id);
+  if (authLoading && !refreshingCurrentProfile) return <OnboardingLoadingState />;
   if (user && profile?.onboarding_status === 'complete' && !correctionRequested) return null;
 
   return (
@@ -96,7 +101,7 @@ export const OnboardingPage = () => {
 
         <main className="mx-auto w-full max-w-5xl px-5 pb-14 pt-6 sm:px-8 sm:pt-10">
           <OnboardingProvider correctionMode={correctionRequested}>
-            <OnboardingWizard />
+            <OnboardingWizard authPending={authLoading} />
           </OnboardingProvider>
         </main>
       </div>

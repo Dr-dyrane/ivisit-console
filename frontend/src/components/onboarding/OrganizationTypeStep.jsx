@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Ambulance, Building2, ExternalLink, Hospital, Loader2, Search, Stethoscope } from 'lucide-react';
 import { onboardingService } from '../../services/onboardingService';
 import { useOnboarding } from '../../contexts/OnboardingContext';
@@ -16,6 +16,8 @@ export const OrganizationTypeStep = () => {
   const [matches, setMatches] = useState([]);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState('');
+  const [searchedQuery, setSearchedQuery] = useState('');
+  const searchGeneration = useRef(0);
 
   const isExistingMode = formData.organizationMode === 'existing';
   const query = String(
@@ -30,35 +32,40 @@ export const OrganizationTypeStep = () => {
     setStepValid('organization', isValid);
   }, [isValid, setStepValid]);
 
+  // A name field is a draft, not a request trigger. The operator chooses
+  // when a complete name/address is ready to search; slow typing never
+  // sends partial terms or spends provider requests.
   useEffect(() => {
-    if (query.length < 3) {
-      setMatches([]);
-      setSearchError('');
-      return undefined;
-    }
+    searchGeneration.current += 1;
+    setMatches([]);
+    setSearching(false);
+    setSearchError('');
+    setSearchedQuery('');
+    return () => { searchGeneration.current += 1; };
+  }, [query, isExistingMode]);
 
-    let active = true;
-    const timer = window.setTimeout(async () => {
-      setSearching(true);
-      setSearchError('');
-      try {
-        const results = await onboardingService.searchFacilities(query);
-        if (active) setMatches(results);
-      } catch (error) {
-        if (active) {
-          setMatches([]);
-          setSearchError(error.message);
-        }
-      } finally {
-        if (active) setSearching(false);
+  const runSearch = async () => {
+    if (query.length < 3 || searching) return;
+    const generation = ++searchGeneration.current;
+    setMatches([]);
+    setSearchError('');
+    setSearching(true);
+    setSearchedQuery('');
+    try {
+      const results = await onboardingService.searchFacilities(query);
+      if (searchGeneration.current === generation) {
+        setMatches(Array.isArray(results) ? results : []);
+        setSearchedQuery(query);
       }
-    }, 350);
-
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, [query]);
+    } catch (error) {
+      if (searchGeneration.current === generation) {
+        setMatches([]);
+        setSearchError(error?.message || 'We could not search facilities. Try again.');
+      }
+    } finally {
+      if (searchGeneration.current === generation) setSearching(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -131,22 +138,39 @@ export const OrganizationTypeStep = () => {
             autoFocus
             type="text"
             value={isExistingMode ? formData.facilitySearch : formData.organizationName}
-            onChange={(event) => updateFormData(isExistingMode
+            onChange={(event) => {
+              if (event.target.value.trim() !== query) searchGeneration.current += 1;
+              updateFormData(isExistingMode
               ? {
                 facilitySearch: event.target.value,
                 existingFacilityId: null,
                 existingFacilityName: '',
                 existingFacilityAddress: '',
               }
-              : { organizationName: event.target.value })}
+              : { organizationName: event.target.value });
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent?.isComposing) {
+                event.preventDefault();
+                void runSearch();
+              }
+            }}
             placeholder={isExistingMode ? 'Search by facility name or address' : 'Organization name'}
-            className="h-14 w-full bg-transparent pl-12 pr-4 text-base placeholder:text-muted-foreground/60"
+            className="h-14 w-full bg-transparent pl-12 pr-28 text-base placeholder:text-muted-foreground/60"
           />
+          <button type="button" onClick={runSearch} disabled={query.length < 3 || searching}
+            className="absolute right-2 top-1/2 flex h-10 -translate-y-1/2 items-center justify-center rounded-button bg-foreground/[0.06] px-3 text-xs font-semibold disabled:opacity-40"
+            aria-label={isExistingMode ? 'Search facilities' : 'Check organization name'}>
+            {searching ? 'Searching' : isExistingMode ? 'Search' : 'Check name'}
+          </button>
         </div>
+        <p className="mt-2 px-1 text-xs text-muted-foreground">
+          {isExistingMode ? 'Enter the facility name or address, then search.' : 'Check for an existing listing, or continue to registration.'}
+        </p>
         {searchError && <p role="alert" className="mt-2 px-1 text-xs font-medium text-destructive">{searchError}</p>}
       </div>
 
-      {query.length >= 3 && !searchError && (
+      {searchedQuery === query && query.length >= 3 && !searchError && (
         <div className="space-y-2" aria-live="polite">
           {matches.length > 0 ? matches.map((facility) => {
             const selected = formData.existingFacilityId === facility.id;

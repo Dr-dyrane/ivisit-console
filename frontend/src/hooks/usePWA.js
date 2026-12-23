@@ -24,7 +24,7 @@
  * @since 2026-02-02
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 /**
  * usePWA - Progressive Web App management hook
@@ -44,6 +44,7 @@ export const usePWA = () => {
     const [isOnline, setIsOnline] = useState(navigator.onLine);
     const [updateAvailable, setUpdateAvailable] = useState(false);
     const [waitingWorker, setWaitingWorker] = useState(null);
+    const applyRequestedRef = useRef(false);
 
     // Handle beforeinstallprompt event
     useEffect(() => {
@@ -89,32 +90,62 @@ export const usePWA = () => {
         };
     }, []);
 
-    // Handle service worker updates
+    // Updates must never interrupt an active signup, sign-in, or other form.
+    // In particular, the initial installation claims the fresh page but
+    // does not need to reload the bundle that has just started.
     useEffect(() => {
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.ready.then((registration) => {
-                registration.addEventListener('updatefound', () => {
-                    const newWorker = registration.installing;
-                    if (newWorker) {
-                        newWorker.addEventListener('statechange', () => {
-                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                setUpdateAvailable(true);
-                                setWaitingWorker(newWorker);
-                            }
-                        });
-                    }
-                });
-            });
+        if (!('serviceWorker' in navigator)) return undefined;
+        const workers = navigator.serviceWorker;
+        let active = true;
+        let registration;
+        let hadController = Boolean(workers.controller);
+        let refreshing = false;
 
-            // Listen for controller change (after update applied)
-            let refreshing = false;
-            navigator.serviceWorker.addEventListener('controllerchange', () => {
-                if (!refreshing) {
-                    refreshing = true;
-                    window.location.reload();
+        const onUpdateFound = () => {
+            const newWorker = registration?.installing;
+            if (!newWorker) return;
+            const onStateChange = () => {
+                if (active && newWorker.state === 'installed' && workers.controller) {
+                    setUpdateAvailable(true);
+                    setWaitingWorker(newWorker);
                 }
-            });
-        }
+            };
+            newWorker.addEventListener('statechange', onStateChange);
+        };
+
+        const onControllerChange = () => {
+            if (!workers.controller) return;
+            if (applyRequestedRef.current && !refreshing) {
+                refreshing = true;
+                window.location.reload();
+                return;
+            }
+            if (hadController) {
+                // Another tab or a previous worker may activate an update.
+                // Let the operator choose when to reload instead of resetting
+                // the active form underneath them.
+                setWaitingWorker(null);
+                setUpdateAvailable(true);
+            }
+            hadController = true;
+        };
+        workers.addEventListener('controllerchange', onControllerChange);
+        workers.ready.then((readyRegistration) => {
+            if (!active || !readyRegistration) return;
+            registration = readyRegistration;
+            if (registration.waiting && workers.controller) {
+                setWaitingWorker(registration.waiting);
+                setUpdateAvailable(true);
+            }
+            registration.addEventListener('updatefound', onUpdateFound);
+            onUpdateFound();
+        }).catch(() => { /* Service workers are optional for online use. */ });
+
+        return () => {
+            active = false;
+            workers.removeEventListener('controllerchange', onControllerChange);
+            registration?.removeEventListener('updatefound', onUpdateFound);
+        };
     }, []);
 
     // Prompt installation
@@ -143,10 +174,15 @@ export const usePWA = () => {
 
     // Apply pending update
     const applyUpdate = useCallback(() => {
-        if (waitingWorker) {
+        if (!updateAvailable) return;
+        applyRequestedRef.current = true;
+        if (waitingWorker?.state === 'installed') {
             waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        } else {
+            // The new controller may already be active in another tab.
+            window.location.reload();
         }
-    }, [waitingWorker]);
+    }, [waitingWorker, updateAvailable]);
 
     // Dismiss update notification
     const dismissUpdate = useCallback(() => {

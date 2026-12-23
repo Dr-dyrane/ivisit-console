@@ -163,9 +163,15 @@ export function SecurityLoginStep({
   securityError,
   securityPending,
 }) {
+  // A background assurance check can start while an existing MFA challenge
+  // is ready. Keep the code input mounted but don't let the operator verify
+  // until the security level has been confirmed again.
+  const retainCodeDuringCheck = securityPending
+    && assuranceStatus === ASSURANCE_STATUS.CHECKING
+    && mfaChallenge?.status === 'ready';
   return (
     <>
-      {securityPending ? (
+      {securityPending && !retainCodeDuringCheck ? (
         <div role="status" className="flex min-h-40 flex-col items-center justify-center rounded-inner bg-foreground/[0.035] px-6 py-8 text-center dark:bg-white/[0.05]">
           <Loader2 className="mb-3 h-5 w-5 animate-spin text-muted-foreground" aria-hidden="true" />
           <p className="text-sm font-semibold">Confirming this session</p>
@@ -188,8 +194,8 @@ export function SecurityLoginStep({
             {assuranceLookupFailed ? 'Retry security check' : 'Start a new security check'}
           </button>
         </div>
-      ) : assuranceStatus === ASSURANCE_STATUS.MFA_REQUIRED && mfaChallenge?.status === 'ready' ? (
-        <form onSubmit={onSubmit} className="space-y-4">
+      ) : (assuranceStatus === ASSURANCE_STATUS.MFA_REQUIRED || retainCodeDuringCheck) && mfaChallenge?.status === 'ready' ? (
+        <form onSubmit={(event) => { if (securityPending) event.preventDefault(); else onSubmit(event); }} className="space-y-4">
           <div>
             <label htmlFor="mfa-code" className="sr-only">Six-digit authentication code</label>
             <input
@@ -207,13 +213,13 @@ export function SecurityLoginStep({
             />
             <FieldError message={securityError} />
           </div>
-          <PrimaryButton loading={isLoading} disabled={mfaCode.length !== 6}>
+          <PrimaryButton loading={isLoading} disabled={securityPending || mfaCode.length !== 6}>
             Verify <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </PrimaryButton>
           <button
             type="button"
             onClick={onRetryChallenge}
-            disabled={isLoading}
+            disabled={isLoading || securityPending}
             className="w-full text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50"
           >
             Start a new security check
