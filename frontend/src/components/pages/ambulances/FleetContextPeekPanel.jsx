@@ -1,4 +1,4 @@
-import { fleetIdentity } from '../../modals/hospital/hospitalIdentity';
+import { fleetIdentity } from '../../../constants/recordIdentity';
 import React from 'react';
 import { WorkFlowPanel,WorkflowHeading,WorkflowPrimary,WorkflowBack,WorkflowRow } from '../../modals/hospital/HospitalWorkflowLayout';
 import { fleetUnitLabel,fleetReportedStatus,fleetCapability,fleetRun } from './HospitalFleetUnitPanel';

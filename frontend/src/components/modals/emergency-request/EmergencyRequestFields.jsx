@@ -72,7 +72,7 @@ export const EmergencyRequestFields = ({ controller, section = "all" }) => {
                     {users.map((user) => (
                       <SelectItem key={user.id} value={user.id}>
                         <div className="flex items-center gap-2">
-                          <Avatar className="w-6 h-6">
+                          <Avatar className="w-6 h-6 text-[10px]">
                             <AvatarImage src={user.avatar_url} />
                             <AvatarFallback>{user.username?.[0]}</AvatarFallback>
                           </Avatar>
@@ -94,7 +94,7 @@ export const EmergencyRequestFields = ({ controller, section = "all" }) => {
               </>
             ) : (
               <div className="flex items-center gap-4 p-2">
-                <Avatar className="h-12 w-12 rounded-icon">
+                <Avatar className="h-12 w-12">
                   <AvatarImage src={selectedUser?.avatar_url} />
                   <AvatarFallback>{selectedUser?.username?.[0] || 'U'}</AvatarFallback>
                 </Avatar>

@@ -20,7 +20,7 @@ import { useTabletLayoutMode } from '../../tablet/useTabletLayoutMode';
 import { useModalChromeSuppression } from '../../../hooks/useModalChromeSuppression';
 import { getMobileHospitalDetailModel, facilityTypeLabel, mapsHref } from '../../mobile/hospitals/mobileHospitalsModel';
 import { WorkflowStepNavigationProvider, useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavigation';
-import { facilityIdentity } from '../../modals/hospital/hospitalIdentity';
+import { facilityIdentity } from '../../../constants/recordIdentity';
 import { getHospitalRailModel } from './hospitalPageModel';
 import { HOSPITAL_PROVIDER_KIND_LABEL, HOSPITAL_PROVIDER_SOURCE_LABEL } from './hospitalPresentation';
 import { WorkflowRow, WorkflowHeading, WorkflowGroup } from '../../modals/hospital/HospitalWorkflowLayout';

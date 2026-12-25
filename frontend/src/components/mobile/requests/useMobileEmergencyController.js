@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFeedback } from '../../../hooks/useFeedback';
 import { useEmergencyRequestQuery } from '../../../hooks/useEmergencyQuery';
 import { useReverseGeocode } from '../../../hooks/useReverseGeocode';
+import { fetchRequestVisitIdentity } from '../../../utils/visitContextUtils';
 import { buildEmergencyRenderProjection } from '../../../utils/emergencyRequestMapper';
 import { useStableList } from '../useStableList';
 import { useLoadMoreControl } from '../useLoadMoreControl';
@@ -74,6 +75,20 @@ export const useMobileEmergencyController = ({
   const activeRequest = activeRequestQuery.isSuccess
     ? serverActiveRequest
     : accumulatedActiveRequest;
+  const [identityContext, setIdentityContext] = useState(null);
+  // Only resolve a linked profile after the scoped request query authorizes this record.
+  useEffect(() => {
+    if (!activeRequestQuery.isSuccess || !serverActiveRequest?.user_id) return undefined;
+    let current = true;
+    fetchRequestVisitIdentity({ request: serverActiveRequest }).then(context => {
+      if (current) setIdentityContext({ request: serverActiveRequest, identity: context.identity });
+    }).catch(() => {
+      if (current) setIdentityContext(null);
+    });
+    return () => { current = false; };
+  }, [activeRequestQuery.isSuccess, serverActiveRequest]);
+  const identityProjection = activeRequestQuery.isSuccess && identityContext?.request === serverActiveRequest
+    ? identityContext.identity : null;
   const accumulatedRequests = accumulatorRef.current;
   const requestItems = useMemo(() => {
     if (!activeRequestId || !activeRequestQuery.isSuccess) return accumulatedRequests;
@@ -142,6 +157,7 @@ export const useMobileEmergencyController = ({
     observerTarget,
     activeRequestId,
     activeRequest,
+    identityProjection,
     setActiveRequestId,
     activePlace,
     triggerFromEvent,

@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useContext, createContext, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, ArrowRight, Bed, Ambulance, CircleDollarSign, Hospital, MapPin, BadgeCheck, Phone, Clock, ClipboardList, Stethoscope, Users, UserCheck, Activity, Route, CreditCard, Hash, Layers, Star, Image, Info, ExternalLink, ListChecks, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { defaultRowIdentityTone } from '../../../constants/recordIdentity';
 import { WorkflowTapButton as Button } from '../../mobile/canon/WorkflowTapButton';
 import { motion, useReducedMotion } from 'framer-motion';
 import { mobileMotion } from '../../mobile/mobileMotion';
@@ -20,15 +21,6 @@ export const WorkflowHeading = ({ title, subtitle, onBack, backDisabled, closeDi
   </div>
 );};
 
-// Stable identity, never a substitute for actual operational status.
-const identityByIcon = new Map([
-  [Bed,'warning'],[Clock,'warning'],[Ambulance,'primary'],[Hospital,'primary'],
-  [MapPin,'primary'],[Phone,'primary'],[ExternalLink,'primary'],[Stethoscope,'primary'],
-  [BadgeCheck,'success'],[UserCheck,'success'],[ShieldCheck,'success'],[CircleDollarSign,'success'],
-  [Users,'primary'],[Activity,'primary'],[Route,'primary'],[ClipboardList,'muted'],
-  [CreditCard,'muted'],[Hash,'muted'],[Layers,'muted'],[Star,'warning'],[Image,'muted'],
-  [Info,'muted'],[ListChecks,'primary'],
-]);
 const GroupedWorkflowContext = createContext(null);
 export const WorkflowGroup = ({children, iconRows=false}) => {
   const [expanded,setExpanded]=useState(null);
@@ -38,10 +30,10 @@ export const WorkflowGroup = ({children, iconRows=false}) => {
     {rows.map((row,index)=><React.Fragment key={row.key||index}>{row}{index<rows.length-1&&<Hairline inset={iconRows?56:0}/>}</React.Fragment>)}
   </div></GroupedWorkflowContext.Provider>;
 };
-export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary = false, icon:Icon, tone, disclosure, copyValue, copyLabel }) => {
+export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary = false, icon:Icon, tone, disclosure, copyValue, copyLabel, embedded=false }) => {
   const group=useContext(GroupedWorkflowContext);
   const reduceMotion=useReducedMotion();
-  const grouped=Boolean(group);
+  const grouped=Boolean(group) || embedded;
   const id=useId();
   const [localExpanded,setLocalExpanded]=useState(false);
   const expanded=group?group.expanded===id:localExpanded;
@@ -53,7 +45,7 @@ export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary 
   },[expanded]);
   const toggle=()=>group?group.setExpanded(expanded?null:id):setLocalExpanded(!expanded);
   const text = <span className="flex min-w-0 flex-1 items-center gap-3 text-left">
-    {Icon&&<span data-row-identity={tone || identityByIcon.get(Icon) || "muted"} className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[tone || identityByIcon.get(Icon)] || ROW_IDENTITY_TONES.muted}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>}
+    {Icon&&<span data-row-identity={tone || defaultRowIdentityTone(Icon) || "muted"} className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[tone || defaultRowIdentityTone(Icon)] || ROW_IDENTITY_TONES.muted}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>}
     <span className="min-w-0"><span data-visual-role="workflow-row-label" className="block text-[15px] font-medium leading-5 text-foreground">{label}</span><span data-visual-role="workflow-row-detail" className="mt-0.5 block break-words text-xs font-normal text-muted-foreground">{detail}</span></span>
   </span>;
   const base = `flex h-auto min-h-14 w-full items-center justify-between gap-3 rounded-inner py-3 text-left ${grouped?'bg-transparent px-2':'surface-card px-3'}`;

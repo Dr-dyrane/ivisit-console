@@ -35,12 +35,21 @@ describe('mobile request sheet lifecycle', () => {
     const row = { ...ready, service_type: 'bed', bed_category: 'icu' };
     const { props, onDispatch, onClose } = present(row);
     expect(props.primary.label).toBe('Accept bed');
-    expect(props.islands.filter(Boolean).map(item => item.label)).not.toContain('Responder');
-    expect(props.islands.filter(Boolean).map(item => item.label)).not.toContain('Patient');
+    expect(props.summaryActions.props.children.flat().filter(Boolean).map(item => item.props.label)).not.toContain('Responder');
+    expect(props.summaryActions.props.children.flat().filter(Boolean).map(item => item.props.label)).not.toContain('Patient');
     expect(props.secondaryIslands.filter(Boolean).map(item => item.label)).toContain('Reference');
     props.primary.onClick();
     expect(onClose).toHaveBeenCalledWith(null);
     expect(onDispatch).toHaveBeenCalledWith(row);
+  });
+
+  it('prioritizes identity and action while relegating secondary facts to disclosure', () => {
+    const { props } = present({ ...ready, service_type: 'bed', patient_phone: '1234567890', patient_email: 'patient@example.invalid', bed_category: 'icu' });
+    expect(props.profileHero).toBe(true);
+    expect(props.title).toBe('Example patient');
+    expect(props.summaryActions.props.children.flat().filter(Boolean).map(row => row.props.label)).toEqual(['Accept bed', 'Details', 'Facility', 'Bed']);
+    expect(props.secondaryIslands.filter(Boolean).map(row => row.label)).toContain('Reference');
+    expect(props.secondaryLabel).toEqual('More request information');
   });
 
   it('dispatches an ambulance only when the existing lifecycle allows it', () => {

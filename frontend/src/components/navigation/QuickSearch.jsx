@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import { SearchRow } from '../mobile/canon/SearchRow';
 import { MobileHospitalRow } from '../mobile/hospitals/MobileHospitalRow';
-import { bedRequestIdentity } from '../modals/hospital/hospitalIdentity';
+import { bedRequestIdentity } from '../../constants/recordIdentity';
 import { resolveVital } from '../../constants/vitalTracks';
 import { canonicalizeEmergencyStatus } from '../../utils/emergencyStatus';
 import { OverviewGroup, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';

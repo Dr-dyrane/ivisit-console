@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { formatHospitalDateTime } from './hospitalModalModel';
-import { bedRequestIdentity } from './hospitalIdentity';
+import { bedRequestIdentity } from '../../../constants/recordIdentity';
 import { ROW_IDENTITY_TONES } from '../../mobile/canon/GroupedList';
 
 const recentWindow = 24 * 60 * 60 * 1000;

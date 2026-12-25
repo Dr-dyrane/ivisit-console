@@ -6,7 +6,7 @@ import { Label } from '../../ui/label';
 import { loadFacilityPricing, changeFacilityPrice, parseFacilityPriceInput } from '../../../services/pricing/facilityPricing';
 import { formatPricingAmountWithUnit } from '../../pages/pricing/pricingPageModel';
 import { ConfirmedActionCard } from '../../console/ConfirmedActionCard';
-import { rateIdentity } from './hospitalIdentity';
+import { rateIdentity } from '../../../constants/recordIdentity';
 import { HospitalSection } from './HospitalModalPrimitives';
 import { HospitalWorkflowLayout, WorkflowActions, WorkFlowPanel, WorkflowBack, WorkflowHeading, WorkflowInput, WorkflowPrimary, WorkflowRow, WorkflowGroup } from './HospitalWorkflowLayout';
 

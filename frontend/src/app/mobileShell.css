@@ -118,6 +118,8 @@ body:has([data-app-shell="compact"]) [data-workflow-navbar]::before {
     hsl(var(--background)) 100%);
 }
 .header-account-orb-face { position: relative; isolation: isolate; }
+/* Profile surfaces use the same sphere, even if old callers passed tile radius or shadow. */
+[data-profile-orb].header-account-orb { border-radius: var(--radius-pill); box-shadow: none; }
 .header-account-orb-image {
   position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px);
   border-radius: var(--radius-pill);
@@ -132,9 +134,10 @@ body:has([data-app-shell="compact"]) [data-workflow-navbar]::before {
 }
 .header-account-orb-initial {
   position: relative; background: transparent;
-  font-size: 15px; font-weight: 600; color: hsl(var(--primary));
+  font-size: inherit; font-weight: 600; color: hsl(var(--primary));
 }
 .dark .header-account-orb-initial { color: hsl(var(--foreground)); }
+[data-profile-orb] .header-account-orb-initial { background: transparent; border-radius: var(--radius-pill); }
 .header-account-orb:focus-visible::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-pill); background: hsl(var(--foreground) / .12); pointer-events: none; }
 [data-compact-header] button[aria-label$="notifications"] { width: 44px; height: 44px; }
 [data-compact-header] button[aria-label$="notifications"] > svg { width: 18px; height: 18px; }

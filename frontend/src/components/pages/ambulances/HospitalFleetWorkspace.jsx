@@ -1,4 +1,4 @@
-import { fleetIdentity } from '../../modals/hospital/hospitalIdentity';
+import { fleetIdentity } from '../../../constants/recordIdentity';
 import React, { useEffect, useState } from 'react';
 import { Ambulance } from 'lucide-react';
 import {ConfirmedActionCard} from '../../console/ConfirmedActionCard';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, Ambulance, BedDouble, CheckCheck, ClipboardCheck, Clock, Ban, MapPin } from 'lucide-react';
+import { bedIdentity, requestIdentity } from '../../../constants/recordIdentity';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { WorkflowSheetHeader } from '../canon/WorkflowSheetNavigation';
 import { GroupPanel, Hairline, MetricRow } from '../canon/GroupedList';
@@ -27,17 +27,17 @@ export const RequestStatisticsSheet = ({ open, onClose, stats, loading, error })
           {unavailable && <p className="mt-1 text-xs text-muted-foreground">{loading ? 'Updating statistics…' : 'Statistics unavailable. Refresh Requests to try again.'}</p>}
         </div>
         <StatGroup label="Care activity" rows={[
-          {label:'Needs attention',value:value('pending'),icon:AlertCircle,tone:'danger'},
-          {label:'Active',value:value('active'),icon:Clock,tone:'warning'},
-          {label:'Accepted',value:value('accepted'),icon:CheckCheck,tone:'primary'},
-          {label:'Arrived',value:value('arrived'),icon:MapPin,tone:'primary'},
-          {label:'Completed',value:value('completed'),icon:CheckCheck,tone:'success'},
-          {label:'Cancelled',value:value('cancelled'),icon:Ban},
+          {label:'Needs attention',value:value('pending'),...requestIdentity.needsAttention},
+          {label:'Active',value:value('active'),...requestIdentity.active},
+          {label:'Accepted',value:value('accepted'),...requestIdentity.accepted,tone:'primary'},
+          {label:'Arrived',value:value('arrived'),...requestIdentity.arrived,tone:'primary'},
+          {label:'Completed',value:value('completed'),...requestIdentity.completed},
+          {label:'Cancelled',value:value('cancelled'),...requestIdentity.cancelled},
         ]}/>
         <StatGroup label="Services" rows={[
-          {label:'Beds',value:value('bed'),icon:BedDouble,tone:'primary'},
-          {label:'Ambulance',value:value('ambulance'),icon:Ambulance,tone:'primary'},
-          {label:'Booking',value:value('booking'),icon:ClipboardCheck,tone:'success'},
+          {label:'Beds',value:value('bed'),...bedIdentity('all')},
+          {label:'Ambulance',value:value('ambulance'),...requestIdentity.ambulance},
+          {label:'Booking',value:value('booking'),...requestIdentity.booking},
         ]}/>
       </div>
     </>}/>

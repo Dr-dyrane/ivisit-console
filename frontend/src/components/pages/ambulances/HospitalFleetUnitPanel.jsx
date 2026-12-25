@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { FLEET_METADATA_FIELDS, canEditMetadata, metadataDisplay, metadataDraft, parseMetadataDraft, metadataProposedDisplay } from './fleetMetadataModel';
 import {ConfirmedActionCard} from '../../console/ConfirmedActionCard';
 import { useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavigation';
-import { fleetIdentity } from '../../modals/hospital/hospitalIdentity';
+import { fleetIdentity } from '../../../constants/recordIdentity';
 import { WorkFlowPanel, WorkflowActions, WorkflowBack, WorkflowHeading, WorkflowField, WorkflowInput, WorkflowTextarea, workflowFieldControlClass, WorkflowPrimary, WorkflowProgress, WorkflowRow, WorkflowGroup } from '../../modals/hospital/HospitalWorkflowLayout';
 
 export const fleetUnitLabel=record=>record?.call_sign||record?.display_id||'Unit';

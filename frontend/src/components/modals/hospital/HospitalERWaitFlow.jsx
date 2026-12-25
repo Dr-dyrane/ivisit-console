@@ -1,4 +1,4 @@
-import { bedFactIdentity } from './hospitalIdentity';
+import { bedFactIdentity } from '../../../constants/recordIdentity';
 import React,{useEffect,useRef,useState} from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { Button } from '../../ui/button';

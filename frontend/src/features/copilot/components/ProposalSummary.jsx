@@ -6,7 +6,7 @@ import { revealOnDetailsOpen } from '../../../utils/revealDisclosure';
 import { InfoDisclosure } from '../../../components/console/InfoDisclosure';
 import { WorkflowTapButton } from '../../../components/mobile/canon/WorkflowTapButton';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
-import { bedIdentity, facilityIdentity, fleetIdentity } from '../../../components/modals/hospital/hospitalIdentity';
+import { bedIdentity, facilityIdentity, fleetIdentity } from '../../../constants/recordIdentity';
 import { navigationIdentity } from '../../../config/navigationIdentity';
 
 const STATUS_META = {

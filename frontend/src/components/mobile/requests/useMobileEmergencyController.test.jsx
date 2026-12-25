@@ -10,11 +10,14 @@ jest.mock('../../../hooks/useReverseGeocode', () => ({
   useReverseGeocode: () => ({ place: null }),
 }));
 
+jest.mock('../../../utils/visitContextUtils', () => ({ fetchRequestVisitIdentity: jest.fn().mockResolvedValue({ identity: null }) }));
+
 jest.mock('../../../hooks/useEmergencyQuery', () => ({
   useEmergencyRequestQuery: jest.fn(),
 }));
 
 import { useEmergencyRequestQuery } from '../../../hooks/useEmergencyQuery';
+import { fetchRequestVisitIdentity } from '../../../utils/visitContextUtils';
 
 describe('useMobileEmergencyController selected request', () => {
   let container;
@@ -64,6 +67,28 @@ describe('useMobileEmergencyController selected request', () => {
     container.remove();
     jest.clearAllMocks();
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+  });
+
+  it('loads only the authorized linked patient and ignores a late photo from another selection', async () => {
+    let resolveFirst;
+    const first = { id: 'request-1', user_id: 'patient-1' };
+    const second = { id: 'request-2', user_id: 'patient-2' };
+    fetchRequestVisitIdentity.mockImplementationOnce(() => new Promise(resolve => { resolveFirst = resolve; }))
+      .mockResolvedValueOnce({ identity: { patient: { avatar: 'second.jpg' } } });
+    render({ emergencies: [first, second] });
+    act(() => latest.setActiveRequestId(first.id));
+    expect(fetchRequestVisitIdentity).not.toHaveBeenCalled();
+    useEmergencyRequestQuery.mockReturnValue({ request: first, isSuccess: true });
+    render();
+    expect(fetchRequestVisitIdentity).toHaveBeenCalledWith({ request: first });
+    useEmergencyRequestQuery.mockReturnValue({ request: second, isSuccess: true });
+    await act(async () => latest.setActiveRequestId(second.id));
+    expect(latest.identityProjection.patient.avatar).toBe('second.jpg');
+    await act(async () => resolveFirst({ identity: { patient: { avatar: 'first.jpg' } } }));
+    expect(latest.identityProjection.patient.avatar).toBe('second.jpg');
+    useEmergencyRequestQuery.mockReturnValue({ request: null, isSuccess: true });
+    render();
+    expect(latest.identityProjection).toBeNull();
   });
 
   it('exposes Mine only for the driver scope and counts only mine there', () => {

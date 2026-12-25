@@ -1,4 +1,6 @@
 import React,{useCallback,useLayoutEffect,useRef,useState} from 'react';
+import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar';
+import { ProfileIdentityHero } from '../ui/ProfileIdentityHero';
 import {motion,useAnimationControls,useReducedMotion} from 'framer-motion';
 import {mobileMotion} from './mobileMotion';
 import { X } from 'lucide-react';
@@ -61,6 +63,8 @@ export const MobileDetailSheet = ({
   workflowActive = false,
   summaryWorkflow = false,
   summaryActions = null,
+  profileHero = false,
+  disclosureChildren = null,
   onWorkflowClose,
   workflowCloseDisabled = false,
   children,
@@ -110,9 +114,12 @@ export const MobileDetailSheet = ({
     footer={workflowActive?<div ref={setWorkflowHost} data-hospital-sheet-workflow-footer className="space-y-1"/>:(!summaryActions && (primary || secondary || extras.length > 0)) ? <MobileSheetActions primary={primary} secondary={secondary} extras={extras} /> : null}
   >
     {workflowActive?<DetailRailActionHost host={workflowHost}><WorkflowSheetNavigationProvider onClose={onWorkflowClose} closeDisabled={workflowCloseDisabled} headerHost={workflowHeaderHost} onHeadingChange={onHeadingChange}><motion.div animate={pageMotion} ref={workflowBodyRef} data-hospital-sheet-workflow className="min-w-0 px-4 py-2 md:px-6">{workflow}</motion.div></WorkflowSheetNavigationProvider></DetailRailActionHost>:<WorkflowSheetNavigationProvider onClose={onClose} headerHost={summaryWorkflow ? workflowHeaderHost : null}><div className="space-y-4 px-4 pt-1 pb-4 md:px-6">
-      {summaryWorkflow && workflowHeaderHost && <WorkflowSheetHeader title={title} subtitle={eyebrow}/>}
-      <div className="flex items-start gap-3">
-        {(Icon || avatarUrl || avatarInitials) && (
+      {summaryWorkflow && workflowHeaderHost && <WorkflowSheetHeader title={profileHero ? eyebrow : title} subtitle={profileHero ? undefined : eyebrow}/>}
+      {profileHero ? <ProfileIdentityHero name={title} avatar={avatarUrl} initials={avatarInitials} statusPill={statusPill}/> : <div className="flex items-start gap-3">
+        {(avatarUrl || avatarInitials) ? <Avatar className="h-12 w-12 text-[15px]">
+          {avatarUrl && <AvatarImage src={avatarUrl}/>}
+          <AvatarFallback>{avatarInitials || 'U'}</AvatarFallback>
+        </Avatar> : Icon && (
           <span
             className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-pill bg-muted/40${avatarUrl ? ' relative overflow-hidden' : ''}`}
             style={
@@ -121,19 +128,7 @@ export const MobileDetailSheet = ({
                 : undefined
             }
           >
-            {avatarInitials ? (
-              <span className="text-[15px] font-semibold" aria-hidden="true">{avatarInitials}</span>
-            ) : (
-              Icon && <Icon className="h-5 w-5" />
-            )}
-            {avatarUrl && (
-              <img
-                src={avatarUrl}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover"
-                onError={(e) => { e.currentTarget.style.display = 'none'; }}
-              />
-            )}
+            <Icon className="h-5 w-5" aria-hidden="true"/>
           </span>
         )}
         <div className="min-w-0 flex-1">
@@ -148,7 +143,7 @@ export const MobileDetailSheet = ({
           )}
         </div>
         {!summaryWorkflow && <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close details" className="h-[44px] w-[44px] shrink-0 rounded-pill bg-muted/35 text-foreground"><X className="h-5 w-5" aria-hidden="true"/></Button>}
-      </div>
+      </div>}
 
       {vital && (
         <VitalTrack
@@ -162,7 +157,7 @@ export const MobileDetailSheet = ({
 
       {summaryActions}
       {islands.length > 0 && <MobileDetailIslands items={islands} />}
-      {secondaryIslands.length > 0 && <InfoDisclosure label={secondaryLabel}><MobileDetailIslands items={secondaryIslands} withinGroup/></InfoDisclosure>}
+      {(secondaryIslands.length > 0 || disclosureChildren) && <InfoDisclosure label={secondaryLabel}><MobileDetailIslands items={secondaryIslands} withinGroup/>{disclosureChildren}</InfoDisclosure>}
 
       {children}
     </div></WorkflowSheetNavigationProvider>}

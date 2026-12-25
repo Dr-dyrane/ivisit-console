@@ -3,8 +3,8 @@ import {
   AlertCircle,
   Ban,
   ClipboardCheck,
-  Check, Clock3, Minus, CircleHelp,
 } from 'lucide-react';
+import { requestStatusMarker } from '../../../constants/recordIdentity';
 import { MobileKPIStrip } from '../MobileKPIStrip';
 import {
   MobileListEnd,
@@ -180,8 +180,7 @@ export const MobileRequestRow = ({
   const avatarClass = getMobileRequestAvatarClass(request);
   const TypeIcon = getMobileRequestTypeIcon(request);
   const showCashChip = isUnsettledCashRequest(request);
-  const StatusIcon = ({pending_approval: AlertCircle, payment_declined: AlertCircle,
-    accepted: Check, arrived: Check, completed: Check, in_progress: Clock3, cancelled: Minus})[lifecycle.status.key] || CircleHelp;
+  const StatusIcon = requestStatusMarker(lifecycle.status.key);
   const time = formatRequestDayTime(request.created_at);
 
   return (

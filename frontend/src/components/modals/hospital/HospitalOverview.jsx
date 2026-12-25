@@ -1,4 +1,4 @@
-import { bedIdentity, facilityIdentity, fleetIdentity } from './hospitalIdentity';
+import { bedIdentity, facilityIdentity, fleetIdentity } from '../../../constants/recordIdentity';
 import { WorkflowGroup, WorkflowRow } from './HospitalWorkflowLayout';
 
 export const HospitalOverview = ({availability, fleet, canManage, onSelect, onFleet,hideHeading=false,compactFacts=null,hospital=null}) => {

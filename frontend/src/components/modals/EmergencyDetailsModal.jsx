@@ -4,14 +4,16 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { ProfileIdentityHero } from '../ui/ProfileIdentityHero';
+import { InfoDisclosure } from '../console/InfoDisclosure';
 import { ModalShell } from '../ui/ModalShell';
 import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
-import { WorkflowPrimary } from './hospital/HospitalWorkflowLayout';
+import { WorkflowPrimary, WorkflowRow } from './hospital/HospitalWorkflowLayout';
+import { requestIdentity } from '../../constants/recordIdentity';
 import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import {
   Siren,
-  Clock,
   Activity,
   Navigation,
   AlertTriangle,
@@ -35,31 +37,19 @@ import { canonicalizeEmergencyStatus } from '../../utils/emergencyStatus';
 import { buildEmergencyRenderProjection } from '../../utils/emergencyRequestMapper';
 import { canApplyEmergencyDetailProjection } from '../../utils/emergencyDetailRefresh';
 import { fetchRequestVisitIdentity } from '../../utils/visitContextUtils';
+import { buildEmergencyLifecyclePresentation } from '../pages/requests/emergencyLifecyclePresentation';
 import { resolveVital } from '../../constants/vitalTracks';
 import {
   CostBreakdownLines,
   EmergencyIdentitySections,
   PanelCard,
-  SectionCard,
+  SectionCard, RequestHistoryDates,
 } from './EmergencyDetailsSections';
 const formatRequestTitle = (value) => {
   const label = String(value || '').replace(/_/g, ' ').trim();
   if (!label) return 'Request details';
   return `${label.charAt(0).toUpperCase()}${label.slice(1)} request`;
 };
-// Hero orb tint mirrors MobileEmergency's status-tinted request avatar so the modal
-// identity reads with the same lifecycle energy as the list row.
-const getRequestOrbClass = (status) => {
-  const key = canonicalizeEmergencyStatus(status, 'pending_approval');
-  if (key === 'pending_approval' || key === 'payment_declined') return 'bg-destructive/14 text-destructive';
-  if (key === 'completed') return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200';
-  if (key === 'cancelled') return 'bg-muted/34 text-muted-foreground';
-  if (key === 'in_progress') return 'bg-amber-500/10 text-amber-700 dark:text-amber-200';
-  if (key === 'accepted') return 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200';
-  if (key === 'arrived') return 'bg-sky-500/10 text-sky-700 dark:text-sky-200';
-  return 'bg-muted/34 text-muted-foreground';
-};
-
 export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment, onBack }) => {
   const navigate = useNavigate();
   const { isPhone } = useBreakpoint();
@@ -285,16 +275,84 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   const requesterUsername = patient.username || 'Patient';
   const facilityName = renderProjection.facilityDisplay.name;
 
+  const historyAndDetails = (
+          <><SectionCard title={isPhone ? "Request history" : "Situation Report"} bodyClassName="space-y-4">
+            {/* No description column exists on emergency_requests. */}
+            {!isPhone && <p className="text-[15px] leading-relaxed text-foreground/90">
+              No detailed description provided for this emergency incident.
+            </p>}
+
+            {/* Clinical Outcome Bridge */}
+            {loadingOutcome ? (
+              <div className="flex items-center justify-center rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
+                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                <span className="ml-2 text-xs text-muted-foreground">Loading clinical outcome...</span>
+              </div>
+            ) : visitOutcome ? (
+              <div className="space-y-3 rounded-inner bg-emerald-500/[0.07] p-4">
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary" className="bg-emerald-500/10 text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-300">Clinical Outcome</Badge>
+                  <span className="text-xs text-muted-foreground">Recorded by {visitOutcome.doctor || 'Attending Physician'}</span>
+                </div>
+                <div className="space-y-2">
+                  {visitOutcome.summary && (
+                    <p className="text-sm font-medium text-foreground">&quot;{visitOutcome.summary}&quot;</p>
+                  )}
+                  {visitOutcome.prescriptions && (
+                    <div className="flex flex-wrap gap-2">
+                      {Array.isArray(visitOutcome.prescriptions) ? visitOutcome.prescriptions.map((p, i) => (
+                        <Badge key={i} variant="secondary" className="bg-foreground/[0.06] text-[10px] uppercase tracking-tighter dark:bg-white/[0.08]">{p}</Badge>
+                      )) : <Badge variant="secondary" className="bg-foreground/[0.06] text-[10px] uppercase tracking-tighter dark:bg-white/[0.08]">{visitOutcome.prescriptions}</Badge>}
+                    </div>
+                  )}
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-9 w-full justify-between rounded-button bg-muted/60 text-xs font-semibold hover:bg-muted"
+                  onClick={() => {
+                    // PULLBACK NOTE: Route to the mounted visits receiver from /emergencies.
+                    // OLD: dispatch unmounted openVisitModal custom event.
+                    // NEW: preserve visit identity through the existing VisitsPage route receiver.
+                    navigate(`/visits?view=${visitOutcome.id}`);
+                    onClose(false);
+                  }}
+                >
+                  <span>View Full Clinical Record</span>
+                  <ChevronRight className="h-3 w-3" />
+                </Button>
+              </div>
+            ) : (normalizedStatus === 'completed' || normalizedStatus === 'cancelled') ? (
+              <div className="space-y-2 rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary" className="bg-amber-500/10 text-[10px] font-bold uppercase text-amber-600 dark:text-amber-300">Clinical Record</Badge>
+                  <span className="text-xs text-muted-foreground">No visit outcome recorded</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {visitVisibilityState === 'missing_terminal'
+                    ? 'This emergency is terminal, but no linked visit record was found.'
+                    : 'This emergency was completed but no detailed clinical record was found in the system.'}
+                </p>
+              </div>
+            ) : null}
+
+            <RequestHistoryDates createdAt={renderProjection.identity.createdAt}/>
+          </SectionCard>
+
+          <EmergencyIdentitySections request={activeRequest} projection={renderProjection} hideFacility={isPhone} /></>
+
+  );
+
   const body = (
       <div className={isPhone ? "min-w-0 pb-5" : "flex-1 overflow-y-auto p-4 pt-1 sm:p-8 sm:pt-2 no-scrollbar"}>
         <div className="mx-auto max-w-2xl space-y-4">
 
           {/* Hero / identity card */}
-          <PanelCard>
-            <div className={isPhone ? "flex flex-wrap items-start gap-3" : "flex items-start gap-3.5"}>
+          {isPhone ? <ProfileIdentityHero name={patient.name} avatar={patient.avatar} initials={patient.initials} statusPill={buildEmergencyLifecyclePresentation(activeRequest).status.pill}/> : <PanelCard>
+            <div className="flex items-start gap-3.5">
               <Avatar className="h-12 w-12 shrink-0 rounded-pill">
                 <AvatarImage src={patient.avatar} />
-                <AvatarFallback className={`text-sm font-semibold ${getRequestOrbClass(activeRequest.status)}`}>
+                <AvatarFallback className="text-sm font-semibold">
                   {patient.initials}
                 </AvatarFallback>
               </Avatar>
@@ -309,8 +367,9 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                 </span>
               )}
             </div>
-          </PanelCard>
+          </PanelCard>}
 
+          {isPhone && <p className="px-2 text-sm text-muted-foreground">{facilityName}</p>}
           {/* Cash Payment Approval Action */}
           {showCashApprovalCard && (
             <PanelCard className="space-y-4">
@@ -319,16 +378,16 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                   <Shield className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-[15px] font-semibold leading-tight text-foreground">Cash Payment Approval Required</h4>
-                  <p className="mt-1 text-sm text-muted-foreground">{activeRequest.service_type === 'bed' ? 'Verify the cash payment before accepting the bed request.' : 'Verify the cash payment so responder assignment can continue.'}</p>
+                  <h4 className="text-[15px] font-semibold leading-tight text-foreground">Review cash payment</h4>
+                  <p className="mt-1 text-sm text-muted-foreground">{activeRequest.service_type === 'bed' ? 'Confirm payment before accepting the bed request.' : 'Confirm payment before assigning a responder.'}</p>
                 </div>
               </div>
 
               <div className={isPhone ? "px-1 py-2" : "rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]"}>
-                <p className="eyebrow">Fee amount</p>
-                <p className="mt-1 text-xl font-bold text-foreground">
-                  {renderProjection.paymentDisplay.amountLabel}
-                </p>
+                {isPhone ? <WorkflowRow embedded {...requestIdentity.fee} label="Fee amount" detail={renderProjection.paymentDisplay.amountLabel}/> : <>
+                  <p className="eyebrow">Fee amount</p>
+                  <p className="mt-1 text-xl font-bold text-foreground">{renderProjection.paymentDisplay.amountLabel}</p>
+                </>}
                 <CostBreakdownLines breakdown={renderProjection.paymentDisplay.breakdown} />
               </div>
 
@@ -393,82 +452,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
           )}
 
           {/* Situation Report */}
-          <SectionCard title={isPhone ? "Request history" : "Situation Report"} bodyClassName="space-y-4">
-            {/* SCHEMA NOTE: emergency_requests has NO `description`/notes column (see
-                types/database.ts Row). The old `request.description` read was a phantom
-                that always fell through to this copy. If situation reports become a
-                product need, that is an ivisit-app schema/pillar decision. */}
-            {!isPhone && <p className="text-[15px] leading-relaxed text-foreground/90">
-              No detailed description provided for this emergency incident.
-            </p>}
-
-            {/* Clinical Outcome Bridge */}
-            {loadingOutcome ? (
-              <div className="flex items-center justify-center rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
-                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                <span className="ml-2 text-xs text-muted-foreground">Loading clinical outcome...</span>
-              </div>
-            ) : visitOutcome ? (
-              <div className="space-y-3 rounded-inner bg-emerald-500/[0.07] p-4">
-                <div className="flex items-center gap-2">
-                  <Badge variant="secondary" className="bg-emerald-500/10 text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-300">Clinical Outcome</Badge>
-                  <span className="text-xs text-muted-foreground">Recorded by {visitOutcome.doctor || 'Attending Physician'}</span>
-                </div>
-                <div className="space-y-2">
-                  {visitOutcome.summary && (
-                    <p className="text-sm font-medium text-foreground">&quot;{visitOutcome.summary}&quot;</p>
-                  )}
-                  {visitOutcome.prescriptions && (
-                    <div className="flex flex-wrap gap-2">
-                      {Array.isArray(visitOutcome.prescriptions) ? visitOutcome.prescriptions.map((p, i) => (
-                        <Badge key={i} variant="secondary" className="bg-foreground/[0.06] text-[10px] uppercase tracking-tighter dark:bg-white/[0.08]">{p}</Badge>
-                      )) : <Badge variant="secondary" className="bg-foreground/[0.06] text-[10px] uppercase tracking-tighter dark:bg-white/[0.08]">{visitOutcome.prescriptions}</Badge>}
-                    </div>
-                  )}
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-9 w-full justify-between rounded-button bg-muted/60 text-xs font-semibold hover:bg-muted"
-                  onClick={() => {
-                    // PULLBACK NOTE: Route to the mounted visits receiver from /emergencies.
-                    // OLD: dispatch unmounted openVisitModal custom event.
-                    // NEW: preserve visit identity through the existing VisitsPage route receiver.
-                    navigate(`/visits?view=${visitOutcome.id}`);
-                    onClose(false);
-                  }}
-                >
-                  <span>View Full Clinical Record</span>
-                  <ChevronRight className="h-3 w-3" />
-                </Button>
-              </div>
-            ) : (normalizedStatus === 'completed' || normalizedStatus === 'cancelled') ? (
-              <div className="space-y-2 rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
-                <div className="flex items-center gap-2">
-                  <Badge variant="secondary" className="bg-amber-500/10 text-[10px] font-bold uppercase text-amber-600 dark:text-amber-300">Clinical Record</Badge>
-                  <span className="text-xs text-muted-foreground">No visit outcome recorded</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {visitVisibilityState === 'missing_terminal'
-                    ? 'This emergency is terminal, but no linked visit record was found.'
-                    : 'This emergency was completed but no detailed clinical record was found in the system.'}
-                </p>
-              </div>
-            ) : null}
-
-            <div className="flex flex-wrap gap-4 pt-1">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Calendar className="h-4 w-4" />
-                <span>{renderProjection.identity.createdAt ? format(new Date(renderProjection.identity.createdAt), 'EEEE, MMMM do yyyy') : 'Unknown Date'}</span>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Clock className="h-4 w-4" />
-                <span>{renderProjection.identity.createdAt ? format(new Date(renderProjection.identity.createdAt), 'HH:mm:ss') : 'Unknown Time'}</span>
-              </div>
-            </div>
-          </SectionCard>
-
-          <EmergencyIdentitySections request={activeRequest} projection={renderProjection} />
+          {isPhone ? <InfoDisclosure label="Request history and details" groupedContent>{historyAndDetails}</InfoDisclosure> : historyAndDetails}
 
           {/* Bottom Actions */}
           {!isPhone && <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
@@ -493,7 +477,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   );
   if (isPhone) return <MobileDetailSheet isOpen={isOpen} onClose={() => onClose(false)} title={modalTitle}
     workflowActive onWorkflowClose={() => onClose(false)}
-    workflow={<><WorkflowSheetHeader title={modalTitle} subtitle={modalSubtitle} onBack={onBack} backDisabled={isProcessingApproval || isRetryingPayment}/>{body}</>}/>;
+    workflow={<><WorkflowSheetHeader title={modalTitle} subtitle={isPhone ? "Request review" : modalSubtitle} onBack={onBack} backDisabled={isProcessingApproval || isRetryingPayment}/>{body}</>}/>;
   return (
     <ModalShell
       isOpen={isOpen}

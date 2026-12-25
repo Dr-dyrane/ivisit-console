@@ -1,6 +1,8 @@
 import React from 'react';
-import { Navigation, Phone, Mail, Hospital, Hash, MapPin, Bed, Ambulance, Clock, Activity, User, Stethoscope } from 'lucide-react';
+import { Calendar, Clock, Navigation, Phone } from 'lucide-react';
+import { bedRequestIdentity, requestFactIdentity, requestIdentity, requestCostIdentity } from '../../constants/recordIdentity';
 import { WorkflowGroup, WorkflowRow } from './hospital/HospitalWorkflowLayout';
+import { format } from 'date-fns';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { Button } from '../ui/button';
 import { LocationCell } from '../ui/LocationCell';
@@ -22,6 +24,7 @@ export const SectionCard = ({ title, children, bodyClassName = 'space-y-3', clas
     <h3 className="px-2 text-xs font-medium text-muted-foreground">{title}</h3>
     <WorkflowGroup iconRows>{rows}</WorkflowGroup>
   </section>;
+  if (isPhone && title === "Request history") return <section className="space-y-2"><h3 className="px-2 text-xs font-medium text-muted-foreground">{title}</h3>{children}</section>;
   return (
   <PanelCard className={className}>
     <h3 className="text-[13px] font-semibold text-muted-foreground">{title}</h3>
@@ -30,10 +33,9 @@ export const SectionCard = ({ title, children, bodyClassName = 'space-y-3', clas
 );
 };
 
-const factIcons = { Phone, Email: Mail, Hospital, 'Service Type': Activity, 'Request ID': Hash, 'Bed Number': Bed, 'Bed Type': Bed, Specialty: Stethoscope, Type: Ambulance, ETA: Clock, Status: Activity, Doctor: User, 'Driver / Responder': Ambulance, 'Location Updated': MapPin };
-export const DetailRow = ({ label, value, valueClassName = '' }) => {
+export const DetailRow = ({ label, value, valueClassName = '', identity }) => {
   const { isPhone } = useBreakpoint();
-  if (isPhone) return <WorkflowRow icon={factIcons[label] || Activity} label={label} detail={value} summary/>;
+  if (isPhone) return <WorkflowRow {...(identity || requestFactIdentity[label])} label={label} detail={value} summary/>;
   return (
   <div>
     <p className="eyebrow">{label}</p>
@@ -45,7 +47,9 @@ export const DetailRow = ({ label, value, valueClassName = '' }) => {
 // ADOPT-04: read-only cost component lines under the cash Fee Amount total.
 // The projection only emits non-null columns, so an empty breakdown renders nothing.
 export const CostBreakdownLines = ({ breakdown }) => {
+  const { isPhone } = useBreakpoint();
   if (!Array.isArray(breakdown) || breakdown.length === 0) return null;
+  if (isPhone) return <WorkflowGroup iconRows>{breakdown.map(line => <WorkflowRow key={line.key} {...requestCostIdentity[line.key]} label={line.label} detail={line.amountLabel}/>)}</WorkflowGroup>;
   return (
     <div className="mt-3 space-y-1.5">
       {breakdown.map((line) => (
@@ -111,7 +115,7 @@ export const AssignmentTimelineSection = ({ request }) => {
   );
 };
 
-export const EmergencyIdentitySections = ({ request, projection }) => {
+export const EmergencyIdentitySections = ({ request, projection, hideFacility=false }) => {
   const { isPhone } = useBreakpoint();
   const patient = projection.patientDisplay;
   const doctor = projection.doctorDisplay;
@@ -134,7 +138,16 @@ export const EmergencyIdentitySections = ({ request, projection }) => {
         </Button>}
       </SectionCard>
 
-      <SectionCard title="Location Data" bodyClassName="space-y-4">
+      {isPhone ? <section className="space-y-2">
+        <h3 className="px-2 text-xs font-medium text-muted-foreground">Location and facility</h3>
+        <WorkflowGroup iconRows>
+          {!hideFacility && <WorkflowRow {...requestIdentity.facility} label="Hospital" detail={projection.facilityDisplay.name}/>}
+          <WorkflowRow {...requestIdentity.service} label="Service type" detail={projection.serviceDisplay.label}/>
+          <WorkflowRow {...requestIdentity.reference} label="Request reference" detail={projection.identity.displayId || 'N/A'} copyValue={projection.identity.displayId}/>
+          <WorkflowRow {...requestIdentity.pickup} label="Patient location" detail={projection.locationDisplay.label} onClick={sceneCoordinates ? () => window.open(`https://maps.google.com/?q=${sceneCoordinates.lat},${sceneCoordinates.lng}`, '_blank') : undefined}/>
+          {projection.destinationDisplay.hasDestination && <WorkflowRow {...requestIdentity.destination} label="Destination" detail={projection.destinationDisplay.label}/>}
+        </WorkflowGroup>
+      </section> : <SectionCard title="Location Data" bodyClassName="space-y-4">
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
           <DetailRow label="Hospital" value={projection.facilityDisplay.name} />
           <DetailRow label="Service Type" value={projection.serviceDisplay.label} />
@@ -161,7 +174,7 @@ export const EmergencyIdentitySections = ({ request, projection }) => {
           <Navigation className="h-4 w-4" />
           Navigate to Scene
         </Button>
-      </SectionCard>
+      </SectionCard>}
 
       {request.service_type === 'ambulance' && projection.serviceDisplay.hasAmbulanceType && (
         <SectionCard title="Ambulance Details" bodyClassName="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
@@ -174,7 +187,7 @@ export const EmergencyIdentitySections = ({ request, projection }) => {
       {request.service_type === 'bed' && (
         <SectionCard title="Bed Details" bodyClassName="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
           <DetailRow label="Bed Number" value={request.bed_number || 'N/A'} />
-          <DetailRow label="Bed Type" value={projection.serviceDisplay.bedCategoryLabel} valueClassName="capitalize" />
+          <DetailRow label="Bed Type" identity={bedRequestIdentity(request)} value={projection.serviceDisplay.bedCategoryLabel} valueClassName="capitalize" />
           <DetailRow label="Specialty" value={projection.serviceDisplay.specialtyLabel} />
         </SectionCard>
       )}
@@ -206,4 +219,19 @@ export const EmergencyIdentitySections = ({ request, projection }) => {
       <AssignmentTimelineSection request={request} />
     </>
   );
+};
+
+
+// Chronology uses the same stable fact identities as bed/fleet record history.
+export const RequestHistoryDates = ({ createdAt }) => {
+  const { isPhone } = useBreakpoint();
+  const date = createdAt && !Number.isNaN(new Date(createdAt).getTime()) ? new Date(createdAt) : null;
+  if (isPhone) return <WorkflowGroup iconRows>
+    <WorkflowRow {...requestIdentity.created} label="Created" detail={date ? format(date, 'EEEE, MMMM do yyyy') : 'Unknown date'}/>
+    <WorkflowRow {...requestIdentity.time} label="Time" detail={date ? format(date, 'h:mm a') : 'Unknown time'}/>
+  </WorkflowGroup>;
+  return <div className="flex flex-wrap gap-4 pt-1">
+    <div className="flex items-center gap-2 text-sm text-muted-foreground"><Calendar className="h-4 w-4"/><span>{date ? format(date, 'EEEE, MMMM do yyyy') : 'Unknown Date'}</span></div>
+    <div className="flex items-center gap-2 text-sm text-muted-foreground"><Clock className="h-4 w-4"/><span>{date ? format(date, 'HH:mm:ss') : 'Unknown Time'}</span></div>
+  </div>;
 };

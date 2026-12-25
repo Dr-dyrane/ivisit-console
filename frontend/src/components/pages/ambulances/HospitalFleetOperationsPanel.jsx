@@ -1,4 +1,4 @@
-import { fleetIdentity } from '../../modals/hospital/hospitalIdentity';
+import { fleetIdentity } from '../../../constants/recordIdentity';
 import React from 'react';
 import { Check, AlertCircle } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';

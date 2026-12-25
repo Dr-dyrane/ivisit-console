@@ -1,16 +1,16 @@
-import { AlertCircle, Ambulance, BedDouble, Calendar, ClipboardCheck, Clock, Hospital, UserRound } from 'lucide-react';
+import { bedIdentity, requestIdentity, requestServiceIdentity } from '../../../constants/recordIdentity';
 import { canonicalizeEmergencyStatus, isActiveEmergencyStatus } from '../../../utils/emergencyStatus';
 import { buildEmergencyRenderProjection, formatEmergencyServiceToken } from '../../../utils/emergencyRequestMapper';
 import { isUnsettledCashRequest } from '../../../utils/requestDisplay';
 
 export const MOBILE_REQUEST_KPIS = [
   { id: 'all', label: 'All', color: 'hsl(var(--muted-foreground))' },
-  { id: 'pending', label: 'Needs attention', icon: AlertCircle, color: 'hsl(var(--destructive))' },
-  { id: 'active', label: 'Active', icon: Clock, color: '#f59e0b' },
-  { id: 'mine', label: 'Mine', icon: UserRound, color: '#8b5cf6' },
-  { id: 'bed', label: 'Beds', icon: BedDouble, color: '#06b6d4' },
-  { id: 'ambulance', label: 'Ambulance', icon: Ambulance, color: '#0ea5e9' },
-  { id: 'booking', label: 'Booking', icon: ClipboardCheck, color: '#059669' },
+  { id: 'pending', label: 'Needs attention', icon: requestIdentity.needsAttention.icon, color: 'hsl(var(--destructive))' },
+  { id: 'active', label: 'Active', icon: requestIdentity.active.icon, color: '#f59e0b' },
+  { id: 'mine', label: 'Mine', icon: requestIdentity.patient.icon, color: '#8b5cf6' },
+  { id: 'bed', label: 'Beds', icon: bedIdentity('all').icon, color: '#06b6d4' },
+  { id: 'ambulance', label: 'Ambulance', icon: requestIdentity.ambulance.icon, color: '#0ea5e9' },
+  { id: 'booking', label: 'Booking', icon: requestIdentity.booking.icon, color: '#059669' },
 ];
 
 export const countMobileRequestValue = (value, fallback = 0) => {
@@ -54,13 +54,7 @@ export const getMobileRequestAvatarClass = (request) => {
   return 'bg-muted/34 text-muted-foreground';
 };
 
-export const getMobileRequestTypeIcon = (request) => {
-  const type = String(request?.service_type || '').toLowerCase();
-  if (type === 'ambulance') return Ambulance;
-  if (type === 'bed') return BedDouble;
-  if (type === 'booking') return Calendar;
-  return Hospital;
-};
+export const getMobileRequestTypeIcon = request => requestServiceIdentity(request).icon;
 
 export const hasMobileRequestFilters = (filters = {}) => Boolean(
   filters.search ||
@@ -97,8 +91,8 @@ export const getMobileRequestKpiValue = ({ id, statistics, emergencies = [] }) =
   return countMobileRequestValue(statistics?.total, emergencies.length);
 };
 
-export const buildMobileRequestDetailModel = (request) => {
-  const projection = buildEmergencyRenderProjection(request || {});
+export const buildMobileRequestDetailModel = (request, identityProjection) => {
+  const projection = buildEmergencyRenderProjection(request || {}, { identityProjection });
   const unsettledCash = isUnsettledCashRequest(request);
   const paymentParts = [
     unsettledCash ? 'Cash owed' : null,

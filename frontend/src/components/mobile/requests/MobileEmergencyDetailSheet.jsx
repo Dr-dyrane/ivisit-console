@@ -1,8 +1,5 @@
 import React from 'react';
-import {
-  Ambulance, BedDouble, Calendar, CheckCheck, ClipboardCheck, Clock,
-  CreditCard, Eye, Hash, Hospital, Mail, MapPin, Navigation, Phone, Send, Trash2, X,
-} from 'lucide-react';
+import { requestIdentity, requestServiceIdentity, bedRequestIdentity } from '../../../constants/recordIdentity';
 import { WorkflowGroup, WorkflowRow } from '../../modals/hospital/HospitalWorkflowLayout';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
@@ -12,10 +9,10 @@ import { buildMobileRequestDetailModel, getMobileRequestServiceLabel } from './m
 import { CopilotActionButton, createEmergencyNextActionRequest } from '../../../features/copilot';
 
 const MOBILE_ACTION_META = {
-  review: { icon: ClipboardCheck },
-  dispatch: { icon: Send },
-  complete: { icon: CheckCheck },
-  details: { icon: Eye },
+  review: requestIdentity.review,
+  dispatch: requestIdentity.dispatch,
+  complete: requestIdentity.completed,
+  details: requestIdentity.details,
 };
 
 export const MobileEmergencyDetailSheet = ({
@@ -31,6 +28,7 @@ export const MobileEmergencyDetailSheet = ({
 }) => {
   const {
     activeRequest,
+    identityProjection,
     setActiveRequestId,
     activePlace,
     triggerFromEvent,
@@ -38,7 +36,7 @@ export const MobileEmergencyDetailSheet = ({
 
   if (!activeRequest) return null;
 
-  const detail = buildMobileRequestDetailModel(activeRequest);
+  const detail = buildMobileRequestDetailModel(activeRequest, identityProjection);
   const lifecycle = buildEmergencyLifecyclePresentation(activeRequest, {
     canManage: Boolean(canManageRequests),
     canComplete: Boolean(canCompleteRequest?.(activeRequest)),
@@ -83,7 +81,7 @@ export const MobileEmergencyDetailSheet = ({
     const meta = MOBILE_ACTION_META[action.kind] || {};
     return {
       label: action.label,
-      icon: action.kind === 'dispatch' && lifecycle.service.isBed ? BedDouble : meta.icon,
+      icon: action.kind === 'dispatch' && lifecycle.service.isBed ? bedRequestIdentity(activeRequest).icon : meta.icon,
       tone: meta.tone,
       onClick: action.kind === 'review' || action.kind === 'details' ? () => {
         setActiveRequestId(null);
@@ -112,55 +110,58 @@ export const MobileEmergencyDetailSheet = ({
     canOpenFinance,
   });
 
+  const summaryFacts = [
+        { ...requestIdentity.facility, label: 'Facility', value: facility },
+        lifecycle.service.isBed && bedParts.length > 0 && { ...bedRequestIdentity(activeRequest), label: 'Bed', value: bedParts.join(' \u00b7 ') },
+        hasPayment && projection.paymentDisplay.status !== 'completed' && { ...requestIdentity.payment, label: 'Payment', value: paymentParts.join(' \u00b7 ') },
+        isAmbulanceService && !lifecycle.status.terminal && projection.responderDisplay.hasResponder && { ...requestIdentity.responder, label: 'Responder', value: responder },
+  ].filter(Boolean);
+
   return (
     <MobileDetailSheet
       isOpen
       summaryWorkflow
+      profileHero
       onClose={() => setActiveRequestId(null)}
-      icon={isAmbulanceService ? Ambulance : lifecycle.service.isBed ? BedDouble : ClipboardCheck}
+      icon={requestServiceIdentity(activeRequest).icon}
       iconTone={lifecycle.progress.tone}
       avatarUrl={projection.patientDisplay.avatar}
       avatarInitials={projection.patientDisplay.initials}
-      eyebrow={getMobileRequestServiceLabel(activeRequest)}
+      eyebrow={`${getMobileRequestServiceLabel(activeRequest)} request`}
       title={name}
       statusPill={lifecycle.status.pill}
       vital={{ ...lifecycle.progress, label: 'Request status' }}
-      islands={[
-        phone && { icon: Phone, label: 'Phone', value: phone, href: phoneHref || undefined },
-        { icon: Hospital, label: 'Facility', tone: 'info', value: facility },
-        isAmbulanceService && { icon: Ambulance, label: 'Responder', tone: 'brand', value: responder },
+      secondaryLabel="More request information"
+      secondaryIslands={[
+        phone && { ...requestIdentity.phone, label: 'Phone', value: phone, href: phoneHref || undefined },
+        isAmbulanceService && (lifecycle.status.terminal || !projection.responderDisplay.hasResponder) && { ...requestIdentity.responder, label: 'Responder', value: responder },
         (lifecycle.status.key === 'arrived' || lifecycle.arrival.acknowledged) && {
-          icon: CheckCheck,
+          ...requestIdentity.arrived,
           label: 'Patient arrival',
           value: lifecycle.arrival.acknowledged
             ? `Confirmed ${formatRequestDayTime(lifecycle.arrival.patientAcknowledgedAt)}`
             : 'Awaiting patient confirmation',
         },
         isAmbulanceService && !lifecycle.status.terminal && projection.responderDisplay.hasResponder && {
-          icon: Clock,
+          ...requestIdentity.eta,
           label: 'ETA',
           value: projection.responderDisplay.etaLabel,
         },
         isAmbulanceService && projection.responderDisplay.hasResponder && projection.responderDisplay.locationFreshness && {
-          icon: MapPin, label: "Responder location", value: projection.responderDisplay.locationFreshness.label,
+          ...requestIdentity.locationUpdated, label: "Responder location", value: projection.responderDisplay.locationFreshness.label,
         },
         isAmbulanceService && projection.serviceDisplay.hasAmbulanceType && {
-          icon: Ambulance,
+          ...requestIdentity.ambulanceType,
           label: 'Ambulance type',
           value: projection.serviceDisplay.ambulanceTypeLabel,
         },
         isAmbulanceService && vehicleParts.length > 0 && {
-          icon: Ambulance,
+          ...requestIdentity.vehicle,
           label: 'Vehicle',
           value: vehicleParts.join(' \u00b7 '),
         },
-        lifecycle.service.isBed && bedParts.length > 0 && {
-          icon: BedDouble,
-          label: 'Bed', tone: 'brand',
-          value: bedParts.join(' \u00b7 '),
-        },
         {
-          icon: MapPin,
+          ...requestIdentity.pickup,
           label: 'Location',
           value: activePlace?.shortLabel || location,
           href: projection.locationDisplay.canOpenExternalMap && coordinates
@@ -168,18 +169,15 @@ export const MobileEmergencyDetailSheet = ({
             : undefined,
         },
         projection.destinationDisplay.hasDestination && {
-          icon: Navigation, label: 'Destination', value: projection.destinationDisplay.label,
+          ...requestIdentity.destination, label: 'Destination', value: projection.destinationDisplay.label,
           href: projection.destinationDisplay.coordinates
             ? `https://maps.google.com/?q=${projection.destinationDisplay.coordinates.lat},${projection.destinationDisplay.coordinates.lng}`
             : undefined,
         },
-        hasPayment && { icon: CreditCard, label: 'Payment', tone: 'info', value: paymentParts.join(' \u00b7 ') },
-      ]}
-      secondaryLabel="More request information"
-      secondaryIslands={[
-        patientEmail && { icon: Mail, label: 'Email', value: patientEmail, href: `mailto:${patientEmail}` },
+        hasPayment && projection.paymentDisplay.status === 'completed' && { ...requestIdentity.payment, label: 'Payment', value: paymentParts.join(' \u00b7 ') },
+        patientEmail && { ...requestIdentity.email, label: 'Email', value: patientEmail, href: `mailto:${patientEmail}` },
         displayId && {
-          icon: Hash,
+          ...requestIdentity.reference,
           label: 'Reference',
           value: displayId,
           onPress: (event) => {
@@ -192,14 +190,14 @@ export const MobileEmergencyDetailSheet = ({
             });
           },
         },
-        { icon: Calendar, label: 'Created', value: formatRequestDayTime(activeRequest.created_at) },
+        { ...requestIdentity.created, label: 'Created', value: formatRequestDayTime(activeRequest.created_at) },
         lifecycle.status.terminal && activeRequest.completed_at && {
-          icon: CheckCheck,
+          ...requestIdentity.completed,
           label: 'Completed',
           value: formatRequestDayTime(activeRequest.completed_at),
         },
         lifecycle.status.terminal && activeRequest.cancelled_at && {
-          icon: X,
+          ...requestIdentity.declined,
           label: 'Cancelled',
           value: formatRequestDayTime(activeRequest.cancelled_at),
         },
@@ -207,10 +205,11 @@ export const MobileEmergencyDetailSheet = ({
       primary={primaryAction}
       secondary={secondaryAction}
       summaryActions={<WorkflowGroup iconRows>
-        {primaryAction && <WorkflowRow label={primaryAction.label} icon={primaryAction.icon} tone="primary" onClick={primaryAction.onClick}/>}
-        {secondaryAction && !(lifecycle.actions.primary.kind === 'review' && lifecycle.actions.secondary[0]?.kind === 'details') && <WorkflowRow label={secondaryAction.label} icon={secondaryAction.icon} onClick={secondaryAction.onClick}/>}
-        {lifecycle.actions.cancel.available && <WorkflowRow label={lifecycle.actions.cancel.label} icon={Trash2} tone="danger" onClick={closeThen(onCancel)}/>}
+        {primaryAction && <WorkflowRow label={primaryAction.label} icon={primaryAction.icon} tone={primaryAction.tone} onClick={primaryAction.onClick}/>}
+        {secondaryAction && !(lifecycle.actions.primary.kind === 'review' && lifecycle.actions.secondary[0]?.kind === 'details') && <WorkflowRow label={secondaryAction.label} icon={secondaryAction.icon} tone={secondaryAction.tone} onClick={secondaryAction.onClick}/>}
+        {summaryFacts.map(({label,value,icon,tone}) => <WorkflowRow key={label} label={label} detail={value} icon={icon} tone={tone} summary/>)}
       </WorkflowGroup>}
+      disclosureChildren={lifecycle.actions.cancel.available && <WorkflowGroup iconRows><WorkflowRow label={lifecycle.actions.cancel.label} {...requestIdentity.cancel} onClick={closeThen(onCancel)}/></WorkflowGroup>}
     >
       <CopilotActionButton
         label="Explain next action"

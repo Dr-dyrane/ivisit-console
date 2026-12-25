@@ -9,7 +9,7 @@ import {MobileDetailSheet} from '../../mobile/MobileDetailSheet';
 import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
 import {TapButton} from '../../mobile/canon/Tap';
 import {WorkflowGroup,WorkflowRow,WorkflowProgress} from '../../modals/hospital/HospitalWorkflowLayout';
-import {bedIdentity,facilityIdentity,fleetIdentity} from '../../modals/hospital/hospitalIdentity';
+import {bedIdentity,facilityIdentity,fleetIdentity} from '../../../constants/recordIdentity';
 import {getSetupScope,buildHospitalSetup,getHospitalSetupPresentation} from './hospitalSetupModel';
 
 const icons={profile:facilityIdentity.name,location:facilityIdentity.address,services:facilityIdentity.service_types,

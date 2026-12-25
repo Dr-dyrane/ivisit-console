@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, CheckCheck } from 'lucide-react';
+import { requestIdentity } from '../../../constants/recordIdentity';
 import { WorkflowSheetHeader } from '../canon/WorkflowSheetNavigation';
 import { ModalShell } from '../../ui/ModalShell';
 import { WorkflowSheetNavigationProvider } from '../canon/WorkflowSheetNavigation';
@@ -8,7 +8,7 @@ import { WorkflowPrimary, WorkflowBack } from '../../modals/hospital/HospitalWor
 export const RequestConfirmationSheet = ({ isOpen, onClose, onConfirm, title, description, variant, confirmLabel, isLoading }) => {
   const [host, setHost] = React.useState(null);
   const destructive = variant === 'destructive';
-  const Icon = destructive ? AlertTriangle : CheckCheck;
+  const Icon = destructive ? requestIdentity.confirmationWarning.icon : requestIdentity.confirmation.icon;
   return <ModalShell isOpen={isOpen} onClose={isLoading ? () => {} : onClose} size="sm" hideClose workflowSheet
     ariaLabel={title} headerSlot={<div ref={setHost} className="px-4 pt-2"/>}
     footer={<div className="space-y-1">

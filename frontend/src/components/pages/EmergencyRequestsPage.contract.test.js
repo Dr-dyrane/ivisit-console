@@ -744,7 +744,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // The page-owned receiver supplies normalized islands to the shared detail sheet,
     // which owns the canonical rounded-button tile presentation.
     expect(mobileSource).toContain('<MobileDetailSheet');
-    expect(mobileSource).toContain('islands={[');
+    expect(mobileSource).toContain('summaryFacts.map');
+    expect(mobileSource).toContain('secondaryIslands={[');
     expect(mobileSource).not.toContain('rounded-t-[44px] bg-card/78');
     expect(mobileSource).not.toContain('rounded-[28px]');
     expect(mobileSource).not.toContain('mx-auto mb-3 h-1.5 w-[42px]');
@@ -981,7 +982,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain("cancel: typeof onCancel === 'function'");
     expect(mobileSource).toContain('lifecycle.actions.cancel.available');
     expect(mobileSource).toContain('onClick={closeThen(onCancel)}');
-    expect(mobileSource).toContain('icon={Trash2}');
+    expect(mobileSource).toContain('{...requestIdentity.cancel}');
     expect(mobileSource).not.toContain('cancelEmergencyRequest(');
     expect(pageSource).toContain('onCancel={handleDelete}');
     expect(pageSource).toContain('isLoading={cancelPending}');

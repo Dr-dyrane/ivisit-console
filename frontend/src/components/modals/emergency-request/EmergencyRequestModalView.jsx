@@ -1,5 +1,6 @@
 import React from 'react';
-import { Siren, User, MapPin, Hospital, Activity, ClipboardCheck } from 'lucide-react';
+import { Siren } from 'lucide-react';
+import { requestIdentity, requestServiceIdentity } from '../../../constants/recordIdentity';
 import { useBreakpoint } from '../../../hooks/useBreakpoint';
 import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../../mobile/canon/WorkflowSheetNavigation';
@@ -42,11 +43,11 @@ export const EmergencyRequestModalView = ({ isOpen, onClose, controller }) => {
         {step < 3 ? <EmergencyRequestFields controller={controller} section={['patient','location','incident'][step]}/> :
           <form id={formId} onSubmit={handleSubmit} className="space-y-3">
             <WorkflowGroup iconRows>
-              <WorkflowRow icon={User} label="Patient" detail={controller.selectedUser?.username || 'Selected patient'} onClick={() => setStep(0)}/>
-              <WorkflowRow icon={MapPin} label="Pickup" detail={formData.location || (coordinates.hasLatitude ? coordinates.latitude + ', ' + coordinates.longitude : 'Not reported')} onClick={() => setStep(1)}/>
-              {formData.hospital_name && <WorkflowRow icon={Hospital} label="Facility" detail={formData.hospital_name} onClick={() => setStep(1)}/>}
-              <WorkflowRow icon={Activity} label="Service" detail={readable(formData.service_type)} onClick={() => setStep(2)}/>
-              <WorkflowRow icon={ClipboardCheck} label="Incident" detail={[readable(formData.emergency_type),readable(formData.priority),formData.description].filter(Boolean).join(' · ')} onClick={() => setStep(2)}/>
+              <WorkflowRow {...requestIdentity.patient} label="Patient" detail={controller.selectedUser?.username || 'Selected patient'} onClick={() => setStep(0)}/>
+              <WorkflowRow {...requestIdentity.pickup} label="Pickup" detail={formData.location || (coordinates.hasLatitude ? coordinates.latitude + ', ' + coordinates.longitude : 'Not reported')} onClick={() => setStep(1)}/>
+              {formData.hospital_name && <WorkflowRow {...requestIdentity.facility} label="Facility" detail={formData.hospital_name} onClick={() => setStep(1)}/>}
+              <WorkflowRow {...requestServiceIdentity(formData)} label="Service" detail={readable(formData.service_type)} onClick={() => setStep(2)}/>
+              <WorkflowRow {...requestIdentity.incident} label="Incident" detail={[readable(formData.emergency_type),readable(formData.priority),formData.description].filter(Boolean).join(' · ')} onClick={() => setStep(2)}/>
             </WorkflowGroup>
           </form>}
       </div>

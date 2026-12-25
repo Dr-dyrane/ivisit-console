@@ -53,3 +53,9 @@ request information → editable review, using the existing controlled draft.
 - Verify all operation results using the isolated demo or approved existing E2E
   harness, not a real patient mutation. Do not say mobile complete until reviewed.
 - Keep tablet/desktop separate, repeat role audit after responsive propagation.
+
+## Semantic identity gate
+Use the single `src/constants/recordIdentity.js` registry for Hospital, fleet, Requests, Search, onboarding and Copilot. Each fact uses its named identity (glyph and tone); bed categories reuse `bedRequestIdentity`. Status colors remain independent of stable fact identity. Do not create local fact-icon dictionaries or bare calendar/clock rows.
+
+### Record hierarchy gate
+The first request sheet uses the shared profile orb (linked profile photo where authorized; initials only as fallback), name and lifecycle status, followed by the next eligible action and at most three immediately relevant facts. Other information and destructive secondary actions are reached through progressive disclosure. Review uses the same profile identity and shows the decision before history and detailed facts. Never interpret an API/functional pass as visual parity; compare first paint and expanded state directly with the approved Hospital sheet.

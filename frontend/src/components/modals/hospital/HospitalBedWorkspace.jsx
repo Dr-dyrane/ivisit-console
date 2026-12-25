@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {ConfirmedActionCard} from '../../console/ConfirmedActionCard';
 import { HospitalBedActivityCard, projectRecentBedActivity } from './HospitalBedActivityCard';
 import { projectBedCategories, describeBedCategory, reservationBedCategory } from './hospitalBedWorkspaceModel';
-import { bedIdentity, bedFactIdentity, bedRequestIdentity } from './hospitalIdentity';
+import { bedIdentity, bedFactIdentity, bedRequestIdentity } from '../../../constants/recordIdentity';
 import { formatHospitalDateTime } from './hospitalModalModel';
 import { HospitalWorkflowLayout, WorkflowActions, WorkFlowPanel, WorkflowBack, WorkflowHeading, WorkflowPrimary, WorkflowRow, WorkflowGroup } from './HospitalWorkflowLayout';
 

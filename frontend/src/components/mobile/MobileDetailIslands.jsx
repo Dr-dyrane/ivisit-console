@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
-import { Hairline } from './canon/GroupedList';
+import { Hairline, ROW_IDENTITY_TONES } from './canon/GroupedList';
 
 /**
  * MobileDetailIslands - the shared grouped record summary.
@@ -20,7 +20,7 @@ import { Hairline } from './canon/GroupedList';
  * @param {string} [className]
  */
 const TILE_CLASS = 'group flex min-h-14 w-full items-center gap-3 rounded-inner px-2 py-3';
-const TONES = { brand:'bg-sky-500/10 text-sky-700 dark:bg-sky-300/15 dark:text-sky-100', info:'bg-sky-500/10 text-sky-700 dark:text-sky-200', muted:'bg-foreground/[0.06] text-muted-foreground dark:bg-white/[0.08]' };
+const TONES = { ...ROW_IDENTITY_TONES, brand:'bg-sky-500/10 text-sky-700 dark:bg-sky-300/15 dark:text-sky-100', info:'bg-sky-500/10 text-sky-700 dark:text-sky-200', muted:'bg-foreground/[0.06] text-muted-foreground dark:bg-white/[0.08]' };
 const PRESS_CLASS = 'text-left transition-colors motion-safe:transition-transform duration-200 motion-safe:active:scale-[0.988] active:bg-foreground/[0.06] dark:active:bg-white/[0.08] focus-visible:bg-foreground/10';
 
 const islandAriaLabel = (item) => {
