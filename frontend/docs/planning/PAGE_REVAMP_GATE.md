@@ -279,6 +279,12 @@ contract-test, per §7 QA Proof). The loading-motion model referenced here is ca
       (0 / >0 / loading / refetching) is correct on the hero, the header count (= visible
       scope), the list filter, the empty copy + recovery, and the context panel; fallbacks
       stay neutral, never a hardcoded entity.
+- [ ] Cardinality-aware grouped surfaces: 0/1/2+ visible authorized members after filtering;
+      no empty decorative shell, one item owns one material, sibling rows share group
+      material with separators only between them. Maintain real table semantics,
+      section headings, selection, focus and disclosure. Replay 2→1→2 from role,
+      filter or realtime change on all applicable breakpoints/themes; see
+      [canonical rule](../design-system/CANON_COMPONENT_SPECS.md#cardinality-aware-surface-ownership-cross-device-2026-12-25).
 - [ ] Every mutating CTA: `isPending` → disabled + spinner; double-submit impossible; stable
       toast ids.
 - [ ] No raw DB/PostgREST text rendered; counts pluralized; empty states distinguish

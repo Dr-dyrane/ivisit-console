@@ -18,12 +18,12 @@ Before changing a route, inspect its current source, prior accepted screenshots/
 | Cell | Review requirement (verify only applicable behavior) |
 | --- | --- |
 | Header / CTA | Title/eyebrow, breadcrumb/back, role-appropriate primary action, exact header/CTA background and foreground tokens, canvas relationship, icon, contrast and hover/focus/press in both themes; no unnecessary extra action or stale title. |
-| List / card / table | Established scan order, two-line/fading overflow where approved, proper identifiers/status/payment glyphs, grouped vs singleton surfaces, spacing/hairline, loading/empty/error/retry, sorting/pagination and scroll. |
-| Detail / sheet | Correct selected record and direct open; shared material, progressive disclosure, no redundant wrapper, actual receiving workflow, validation/confirmations/receipts, close/back/focus restoration, independent scroll and safe area. |
+| List / card / table | Established scan order, two-line/fading overflow where approved, proper identifiers/status/payment glyphs, cardinality-aware surface ownership (0/1/2+ visible items after role/filter; singleton flat, no double material or sibling divider, real table semantics preserved), spacing/hairline, loading/empty/error/retry, sorting/pagination and scroll. |
+| Detail / sheet | Correct selected record and direct open; shared material, progressive disclosure, cardinality-aware groups with no redundant wrapper, actual receiving workflow, validation/confirmations/receipts, close/back/focus restoration, independent scroll and safe area. |
 | Context Quick Actions | Open the actual context panel from its shell trigger; inspect every role-visible action, identity, material, status, and direct handoff. Validate selection, pending/unavailable state, and close/return. |
 | Avatar / menu Quick Actions | Open account/avatar, actually switch to Quick Actions; repeat the role/action inventory and workflow handoff. Verify no stale route copy, duplicate action, second drawer or two-close path; do not assume desktop context-panel proof covers mobile. |
 | Direct CTA placement | Inventory page-header CTA, route-owned FAB/dock button and quick-action equivalents; keep one correct entry per intended context, not redundant competing buttons. Confirm background token, accessible name, expected visibility, direct target and return. |
-| Copilot | Context correct for role and selected record; singleton vs grouped actions; open exact workflow directly, only necessary confirmation inside the receiving workflow, return without switching record. |
+| Copilot | Context correct for role and selected record; 0/1/2+ visible actions with singleton owning its surface; open exact workflow directly, only necessary confirmation inside the receiving workflow, return without switching record. |
 | Filter / stats | Correct data scope, one-line horizontally scrollable KPI/filter rail (including keyboard and touch, never wrap), shared x-gutter alignment with heading/search/list, filter dots/status tokens, stats/analytics material, applied/empty/clear behavior; no duplicate triggers or stale token; no passive filter changes overriding an explicit deep link. |
 | Tooltip / overflow | Glass/material, measured fade, actual overflow only, keyboard focus and Escape; full value via touch-appropriate detail/copy without stealing tap or long-press; dock hover must not require two taps. |
 | Notification / search / deep-link | Exact authorized record/route handoff, delayed load, denied/out-of-scope and missing target fail closed; no default unrelated record; stale search results/filtering and return focus. |
@@ -34,6 +34,10 @@ Before changing a route, inspect its current source, prior accepted screenshots/
 | Evidence | Provide candidate commit/digest and exact fixture, logs, screenshots, viewport sizes/themes, roles and asserted outcomes; link specific proof for every PASS, record N/A reasons and blocked cases. Keep prior regression evidence available and explicitly distinguish synthetic versus real backend. |
 
 A route is review-complete only after all relevant cells are PASS or reasoned N/A, all required viewports/roles are covered, and the combined exact-artifact retention receipt passes. The register is not a replacement for the existing [release-mode synthetic gate](../../scripts/README.md#local-synthetic-preview-promotion-gate-no-production-deployment). Production promotion remains separate.
+
+### Required cardinality replay (all applicable surfaces)
+
+Apply [the shared rule](../design-system/CANON_COMPONENT_SPECS.md#cardinality-aware-surface-ownership-cross-device-2026-12-25) to every group on every route, not only the primary list. Verify 0, 1, 2+ *rendered allowed members*, plus 2→1→2 after filter/role/realtime changes. Inspect visible material, geometry, sibling dividers, keyboard/touch selection and direct workflow handoff. Preserve true table structure and empty/recovery affordances. Record proof alongside the list, detail, Quick Actions, Copilot and filter cells; source-only checks do not certify visual parity.
 
 ## Route inventory
 
