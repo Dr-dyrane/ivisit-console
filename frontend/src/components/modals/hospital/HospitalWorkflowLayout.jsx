@@ -26,6 +26,8 @@ export const WorkflowGroup = ({children, iconRows=false}) => {
   const [expanded,setExpanded]=useState(null);
   const rows=React.Children.toArray(children).filter(Boolean);
   if (!rows.length) return null;
+  // One self-surfacing row owns the group: no second material or divider.
+  if (rows.length===1 && rows[0].type===WorkflowRow && !rows[0].props.embedded) return rows[0];
   return <GroupedWorkflowContext.Provider value={{expanded,setExpanded}}><div data-workflow-group className="surface-card rounded-card p-4">
     {rows.map((row,index)=><React.Fragment key={row.key||index}>{row}{index<rows.length-1&&<Hairline inset={iconRows?56:0}/>}</React.Fragment>)}
   </div></GroupedWorkflowContext.Provider>;

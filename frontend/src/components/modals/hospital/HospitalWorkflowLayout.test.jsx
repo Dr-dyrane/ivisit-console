@@ -7,6 +7,17 @@ describe('focused hospital navigation',()=>{
  let host,root;
  beforeEach(()=>{globalThis.IS_REACT_ACT_ENVIRONMENT=true;host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);});
  afterEach(async()=>{await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
+ test('single self-surfacing workflow row has no redundant group wrapper',async()=>{
+  const row=<WorkflowRow label="Review request" icon={undefined} suggested onClick={jest.fn()}/>;
+  await act(async()=>root.render(<WorkflowGroup>{row}</WorkflowGroup>));
+  expect(host.querySelector('[data-workflow-group]')).toBeNull();
+  expect(host.querySelector('[data-suggested-action]').className).toContain('surface-card');
+  await act(async()=>root.render(<WorkflowGroup>{row}<WorkflowRow label="Details" onClick={jest.fn()}/></WorkflowGroup>));
+  expect(host.querySelectorAll('[data-workflow-group]')).toHaveLength(1);
+  expect(host.querySelectorAll('[data-canon-hairline]')).toHaveLength(1);
+  await act(async()=>root.render(<WorkflowGroup/>));
+  expect(host.querySelector('[data-workflow-group]')).toBeNull();
+ });
  test('compact workflow keeps top-left Back accessible and disables it while recording a change',async()=>{
   const onBack=jest.fn();
   await act(async()=>root.render(<WorkFlowPanel wide={false} onBack={onBack}><WorkflowHeading title="Review changes"/></WorkFlowPanel>));

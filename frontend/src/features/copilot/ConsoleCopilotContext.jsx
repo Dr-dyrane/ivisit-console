@@ -47,7 +47,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
     proposal,
     pendingAction,
     executionError,
-    prepareAction,
+    selectAction,
     cancelAction,
     confirmAction,
     retry,
@@ -82,7 +82,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
     retryCopilot: retry,
     openCopilot,
     closeCopilot: close,
-    prepareCopilotAction: prepareAction,
+    prepareCopilotAction: selectAction,
     cancelCopilotAction: cancelAction,
     confirmCopilotAction: confirmAction,
   }), [
@@ -97,7 +97,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
     openCopilot,
     pendingAction,
     phase,
-    prepareAction,
+    selectAction,
     proposal,
     retry,
   ]);

@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { getCopilotCommand } from '../registry/copilotCommandRegistry';
 import { createLocalCopilotProposal } from '../services/consoleCopilotProposalService';
 
 const INITIAL_STATE = Object.freeze({
@@ -145,12 +146,36 @@ export const useConsoleCopilotController = ({ executeCommand } = {}) => {
     }
   }, [executeCommand, state.isExecuting, state.pendingAction]);
 
+  // Selecting a registered idempotent navigation command is the deliberate
+  // gesture. No extra "open workflow" confirmation; receiver owns all writes.
+  const selectAction = useCallback(async (action) => {
+    if (executionLockRef.current || state.isExecuting || action?.availability !== 'available' || !action.command || typeof executeCommand !== 'function') return null;
+    const registered = getCopilotCommand(action.command.id);
+    if (registered?.authority !== 'route-navigation' || !registered.idempotent || !registered.actionIds.includes(action.id)) return null;
+    if (!state.proposal?.suggestedActions?.some(candidate => candidate.id === action.id && candidate.availability === 'available' && JSON.stringify(candidate.command) === JSON.stringify(action.command))) return null;
+    const sequence = requestSequenceRef.current;
+    executionLockRef.current = true;
+    setState(current => ({...current, phase:'executing', isExecuting:true, pendingAction:null, executionError:null}));
+    try {
+      const receipt = await executeCommand(action.command, {actionId:action.id});
+      if (sequence === requestSequenceRef.current) close();
+      return receipt;
+    } catch (executionError) {
+      if (sequence === requestSequenceRef.current) {
+        executionLockRef.current = false;
+        setState(current => ({...current, phase:'ready', isExecuting:false, pendingAction:null, executionError}));
+      }
+      return null;
+    }
+  }, [close, executeCommand, state.isExecuting, state.proposal]);
+
   return {
     ...state,
     open,
     close,
     retry,
     prepareAction,
+    selectAction,
     cancelAction,
     confirmAction,
   };

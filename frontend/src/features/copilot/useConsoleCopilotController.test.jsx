@@ -88,6 +88,32 @@ describe('useConsoleCopilotController', () => {
     expect(latest).toMatchObject({ phase: 'error', isOpen: true, proposal: null });
   });
 
+  it('opens a registered route action on one tap, rejects duplicates, and closes Copilot', async () => {
+    const guidedRequest = createDashboardExplainRequest({today:{headline:'Today'},live:true,roleKind:'admin'});
+    let opening,finishExecution;
+    executeCommand.mockImplementation(()=>new Promise(resolve=>{finishExecution=resolve;}));
+    act(()=>{opening=latest.open(guidedRequest);});
+    await act(async()=>{frame();await opening;});
+    const action=latest.proposal.suggestedActions[0];
+    let first,duplicate;
+    act(()=>{first=latest.selectAction(action);duplicate=latest.selectAction(action);});
+    expect(latest.pendingAction).toBeNull();
+    expect(executeCommand).toHaveBeenCalledTimes(1);
+    await expect(duplicate).resolves.toBeNull();
+    await act(async()=>{finishExecution({commandId:action.command.id});await first;});
+    expect(latest).toMatchObject({phase:'idle',isOpen:false,pendingAction:null});
+  });
+
+  it('keeps the original guidance and retryable feedback on navigation failure',async()=>{
+    const guidedRequest=createDashboardExplainRequest({today:{headline:'Today'},live:true,roleKind:'admin'});
+    let opening;act(()=>{opening=latest.open(guidedRequest);});
+    await act(async()=>{frame();await opening;});
+    const action=latest.proposal.suggestedActions[0];
+    executeCommand.mockRejectedValue(new Error('Unavailable'));
+    await act(async()=>{await latest.selectAction(action);});
+    expect(latest).toMatchObject({phase:'ready',isOpen:true,pendingAction:null,executionError:expect.any(Error)});
+  });
+
   it('requires preparation and prevents duplicate execution while confirmation is pending', async () => {
     const guidedRequest = createDashboardExplainRequest({
       today: { headline: 'Today', status: 'Ready' },

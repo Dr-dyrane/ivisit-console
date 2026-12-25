@@ -159,7 +159,8 @@ const WorkflowActions = ({
     );
   }
 
-  if(mobile) return <section aria-label="Prepared actions">
+  if(mobile) return <section aria-label="Prepared actions" aria-busy={isExecuting}>
+    {executionError&&<p role="alert" className="px-2 text-sm text-destructive">This workflow could not be opened. Try again.</p>}
     <GroupPanel label="Next steps" count={null}>
       {actions.map((action,index)=>{
         const destination=getCopilotCommand(action.command?.id)?.destination?.split('?')[0];
@@ -169,7 +170,7 @@ const WorkflowActions = ({
         return <React.Fragment key={action.id}>
           {index>0&&<Hairline inset={56}/>}
           <WorkflowTapButton row variant="ghost" onClick={()=>onPrepareAction?.(action)}
-            disabled={action.availability!=='available'} title={action.availability==='available'?undefined:action.reason}
+            disabled={isExecuting||action.availability!=='available'} title={action.availability==='available'?undefined:action.reason}
             className="flex h-auto min-h-[54px] w-full items-center justify-start gap-3 px-2 py-2 text-left whitespace-normal rounded-inner hover:bg-foreground/[0.06] hover:text-foreground">
             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[identity.tone]}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>
             <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{action.label}</span>
@@ -190,7 +191,7 @@ const WorkflowActions = ({
           key={action.id}
           type="button"
           onClick={() => onPrepareAction?.(action)}
-          disabled={action.availability !== 'available'}
+          disabled={isExecuting||action.availability !== 'available'}
           title={action.availability === 'available' ? undefined : action.reason}
           className="group flex w-full items-center gap-3 rounded-inner bg-muted/28 p-3 text-left text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground active:bg-foreground/15 disabled:cursor-not-allowed disabled:opacity-50"
         >

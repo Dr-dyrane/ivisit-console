@@ -61,11 +61,12 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,..
                 {guidanceText(proposal)&&<p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{guidanceText(proposal)}</p>}
               </div>
             </div>
-            {actions.length>0&&<section aria-label="Next steps" className="space-y-2">
+            {workflowProps.executionError&&<p role="alert" className="px-2 text-sm text-destructive">This workflow could not be opened. Try again.</p>}
+            {actions.length>0&&<section aria-label="Next steps" className="space-y-2" aria-busy={workflowProps.isExecuting}>
               <WorkflowGroup iconRows>{actions.map((action,index)=><WorkflowRow key={action.id} label={action.label}
                 detail={action.availability==='available'?(index===0?action.description:undefined):action.reason}
                 {...actionIdentity(action)} suggested={index===0&&action.availability==='available'}
-                disabled={action.availability!=='available'} onClick={()=>workflowProps.onPrepareAction?.(action)}/>)}</WorkflowGroup>
+                disabled={workflowProps.isExecuting||action.availability!=='available'} onClick={()=>workflowProps.onPrepareAction?.(action)}/>)}</WorkflowGroup>
             </section>}
             {urgent.length>0&&<section aria-label="Needs attention"><WorkflowGroup iconRows>{urgent.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup></section>}
             {evidence.length>0&&<WorkflowRow label="Details" detail={evidence.length===1?'1 item':evidence.length+' items'} {...requestIdentity.details} onClick={()=>setDetails(true)}/>}

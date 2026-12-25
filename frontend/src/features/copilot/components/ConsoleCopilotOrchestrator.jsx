@@ -19,7 +19,7 @@ export const ConsoleCopilotOrchestrator = ({ controller }) => {
     pendingAction: controller.pendingAction,
     isExecuting: controller.isExecuting,
     executionError: controller.executionError,
-    onPrepareAction: controller.prepareAction,
+    onPrepareAction: controller.selectAction,
     onCancelAction: controller.cancelAction,
     onConfirmAction: controller.confirmAction,
   };
