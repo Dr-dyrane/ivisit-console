@@ -234,3 +234,22 @@ export const RequestHistoryDates = ({ createdAt }) => {
     <div className="flex items-center gap-2 text-sm text-muted-foreground"><Clock className="h-4 w-4"/><span>{date ? format(date, 'HH:mm:ss') : 'Unknown Time'}</span></div>
   </div>;
 };
+
+export const EmergencyDetailsFooter = ({ onClose }) => (
+  <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
+            <Button
+              variant="ghost"
+              onClick={() => onClose(false)}
+              className="h-12 w-full rounded-button bg-muted/60 font-semibold text-foreground hover:bg-muted sm:w-auto sm:px-8"
+            >
+              Dismiss
+            </Button>
+            <Button
+              disabled
+              variant="ghost"
+              className="h-12 w-full rounded-button bg-muted/60 font-semibold text-muted-foreground hover:bg-muted/60 disabled:opacity-100 sm:w-auto sm:px-8"
+            >
+              Report unavailable
+            </Button>
+          </div>
+);

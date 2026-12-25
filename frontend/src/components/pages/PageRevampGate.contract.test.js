@@ -915,7 +915,8 @@ describe('Today/Requests revamp gate contract', () => {
     expect(requests).toContain('<FilterSheet');
     expect(requests).toContain('<EmergencyDetailsModal');
     expect(requests).toContain('<EmergencyRequestModal');
-    expect(requests).toContain('<ConfirmationModal');
+    expect(requests).toContain('const RequestConfirmation = isPhone ? RequestConfirmationSheet : ConfirmationModal;');
+    expect(requests).toContain('<RequestConfirmation');
     expect(requests).toContain('<AnalyticsModal');
     expect(requests).not.toContain('EmergencyRequestListView');
     expect(requests).not.toContain('EmergencyRequestTableView');

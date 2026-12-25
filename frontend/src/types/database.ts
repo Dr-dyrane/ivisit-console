@@ -843,8 +843,6 @@ export type Database = {
           bed_number: string | null
           bed_type: string | null
           cancelled_at: string | null
-          card_bed_hold_expires_at: string | null
-          card_bed_hold_intent_id: string | null
           communication_room_id: string | null
           completed_at: string | null
           confirmed_cost: number | null
@@ -899,8 +897,6 @@ export type Database = {
           bed_number?: string | null
           bed_type?: string | null
           cancelled_at?: string | null
-          card_bed_hold_expires_at?: string | null
-          card_bed_hold_intent_id?: string | null
           communication_room_id?: string | null
           completed_at?: string | null
           confirmed_cost?: number | null
@@ -954,8 +950,6 @@ export type Database = {
           bed_number?: string | null
           bed_type?: string | null
           cancelled_at?: string | null
-          card_bed_hold_expires_at?: string | null
-          card_bed_hold_intent_id?: string | null
           communication_room_id?: string | null
           completed_at?: string | null
           confirmed_cost?: number | null

@@ -42,6 +42,7 @@ import { fetchRequestVisitIdentity } from '../../utils/visitContextUtils';
 import { buildEmergencyLifecyclePresentation } from '../pages/requests/emergencyLifecyclePresentation';
 import { resolveVital } from '../../constants/vitalTracks';
 import {
+  EmergencyDetailsFooter,
   CostBreakdownLines,
   EmergencyIdentitySections,
   PanelCard,
@@ -469,23 +470,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
           {!inlineMode && (isPhone ? <InfoDisclosure label="Request history and details" groupedContent>{historyAndDetails}</InfoDisclosure> : historyAndDetails)}
           {inlineMode === "review" && !showCashApprovalCard && <p className="px-2 text-sm text-muted-foreground">No payment approval action is currently available.</p>}
 
-          {/* Bottom Actions */}
-          {!isPhone && <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
-            <Button
-              variant="ghost"
-              onClick={() => onClose(false)}
-              className="h-12 w-full rounded-button bg-muted/60 font-semibold text-foreground hover:bg-muted sm:w-auto sm:px-8"
-            >
-              Dismiss
-            </Button>
-            <Button
-              disabled
-              variant="ghost"
-              className="h-12 w-full rounded-button bg-muted/60 font-semibold text-muted-foreground hover:bg-muted/60 disabled:opacity-100 sm:w-auto sm:px-8"
-            >
-              Report unavailable
-            </Button>
-          </div>}
+          {!isPhone && <EmergencyDetailsFooter onClose={onClose}/>}
 
         </div>
       </div>
