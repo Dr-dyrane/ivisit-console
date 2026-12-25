@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ClipboardCheck, Filter as FilterIcon, Trash2 } from 'lucide-react';
 import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/LayoutContext';
 import { Button } from '../ui/button';
@@ -6,15 +6,10 @@ import { BulkActionBar } from '../common/BulkActionBar';
 import { FilterSheet } from '../common/FilterSheet';
 import { SEOHead } from '../common/SEOHead';
 import { MobileEmergency } from '../mobile/MobileEmergency';
-import { TabletEmergency } from '../tablet/TabletEmergency';
-import { EmergencyDetailsModal } from '../modals/EmergencyDetailsModal';
 import { EmergencyRequestModal } from '../modals/EmergencyRequestModal';
-import { ConfirmationModal } from '../modals/ConfirmationModal';
-import { AnalyticsModal } from '../modals/AnalyticsModal';
 import { RequestConfirmationSheet } from '../mobile/requests/RequestConfirmationSheet';
 import { RequestStatisticsSheet } from '../mobile/requests/RequestStatisticsSheet';
 import { RequestsDesktopWorkspace } from './requests/RequestsDesktopWorkspace';
-import { RequestDetailRail } from './requests/RequestDetailRail';
 import { useEmergencyRequestsController } from './requests/useEmergencyRequestsController';
 import { EMPTY_REQUEST_FILTERS } from './requests/requestPageModel';
 
@@ -37,6 +32,7 @@ export const EmergencyRequestsPage = () => {
     setFilters,
     selectedKpiFilter,
     setKpiFilter,
+    scopeIntentRevision,
     focusedRequest,
     setFocusedRequestId,
     pagination,
@@ -61,8 +57,6 @@ export const EmergencyRequestsPage = () => {
     handleComplete,
     handleProcessCash,
     handleRetryPaymentUnavailable,
-    dispatchPending,
-    completePending,
     cancelPending,
     selectedIds,
     handleSelectClick,
@@ -73,8 +67,11 @@ export const EmergencyRequestsPage = () => {
     cancellableSelectedCount,
     isDetailsModalOpen,
     activeDetailRequest,
+    deepLinkKey,
+    deepLinkPending,
+    deepLinkTargetId,
+    deepLinkUnavailable,
     closeDetailsModal,
-    backDetailsModal,
     isEmergencyModalOpen,
     selectedRequest,
     handleCloseEmergencyModal,
@@ -85,7 +82,9 @@ export const EmergencyRequestsPage = () => {
     executeComplete,
     filterSchema,
   } = controller;
-  const RequestConfirmation = isPhone ? RequestConfirmationSheet : ConfirmationModal;
+  const compact = isPhone || isTablet;
+  const [desktopRecordName,setDesktopRecordName]=useState(null);
+  const RequestConfirmation = RequestConfirmationSheet;
 
   const canCreate = currentUser.isAdmin() || currentUser.isOrgAdmin();
   const headerActions = useMemo(() => (
@@ -120,16 +119,19 @@ export const EmergencyRequestsPage = () => {
     </Button>
   ), [filterSheetOpen, filterTriggerState, hasFilter, setFilterSheetOpen]);
 
-  usePageHeader('Requests', headerActions, null, filterButtonComponent);
+  const desktopBreadcrumb = !compact && desktopRecordName;
+  usePageHeader(desktopBreadcrumb ? `Requests / ${desktopRecordName}` : 'Requests', headerActions, null, compact ? filterButtonComponent : null, desktopBreadcrumb ? 'breadcrumb' : 'page');
   usePageFooter(null, 'status', false);
   usePageShell({ bleed: true, hideFab: true });
 
   return (
-    <div className="min-h-screen text-foreground">
+    <div className={isTablet ? "min-h-0 text-foreground" : "min-h-screen text-foreground"}>
       <SEOHead title="Requests" description="Review requests and route care from one place." />
 
-      {isPhone ? (
+      {compact ? (
         <MobileEmergency
+          adaptiveTablet={isTablet}
+          onFocusedRequestIdChange={setFocusedRequestId}
           emergencies={requests}
           loading={loading}
           isFetching={isFetching}
@@ -137,7 +139,11 @@ export const EmergencyRequestsPage = () => {
           statistics={requestStats}
           filters={filters}
           setFilters={setFilters}
-          incomingRequestId={isDetailsModalOpen ? activeDetailRequest?.id : null}
+          deepLinkKey={deepLinkKey}
+          deepLinkPending={deepLinkPending}
+          deepLinkTargetId={deepLinkTargetId}
+          deepLinkUnavailable={deepLinkUnavailable}
+          incomingRequestId={!deepLinkPending && isDetailsModalOpen ? activeDetailRequest?.id : null}
           onIncomingRequestHandled={closeDetailsModal}
           onView={handleViewDetails}
           onDispatch={handleDispatch}
@@ -161,55 +167,13 @@ export const EmergencyRequestsPage = () => {
           onRetry={fetchRequests}
           kpiFilter={selectedKpiFilter}
           setKpiFilter={setKpiFilter}
+          scopeIntentRevision={scopeIntentRevision}
           selectionEnabled={currentUser.isAdmin()}
           selectedIds={selectedIds}
           onSelect={handleToggleSelect}
           onSelectAll={handleSelectAll}
           onBulkCancel={handleBulkCancel}
           cancellableCount={cancellableSelectedCount}
-        />
-      ) : isTablet ? (
-        <TabletEmergency
-          emergencies={isPlaceholderData ? [] : requests}
-          loading={loading || isPlaceholderData}
-          isFetching={isFetching}
-          statistics={requestStats}
-          filters={filters}
-          setFilters={setFilters}
-          onView={handleViewDetails}
-          onRefresh={fetchRequests}
-          onViewAnalytics={canCreate ? handleOpenAnalytics : undefined}
-          onOpenFilters={() => setFilterSheetOpen(true)}
-          filterSheetOpen={filterSheetOpen}
-          pagination={pagination}
-          loadError={loadError}
-          onRetry={fetchRequests}
-          kpiFilter={selectedKpiFilter}
-          setKpiFilter={setKpiFilter}
-          selectionEnabled={currentUser.isAdmin()}
-          selectedIds={selectedIds}
-          onSelect={handleToggleSelect}
-          onSelectClick={handleSelectClick}
-          onSelectAll={handleSelectAll}
-          onFocusRequest={setFocusedRequestId}
-          focusedRequest={isPlaceholderData ? null : focusedRequest}
-          includeMine={includeMine}
-          detail={(
-            <RequestDetailRail
-              request={isPlaceholderData ? null : focusedRequest}
-              currentUser={currentUser}
-              loading={loading || isPlaceholderData}
-              hasFilter={hasFilter}
-              dispatchPending={dispatchPending}
-              completePending={completePending}
-              onView={handleViewDetails}
-              onDelete={handleDelete}
-              onDispatch={handleDispatch}
-              onComplete={handleComplete}
-              onProcessCash={handleProcessCash}
-              embedded
-            />
-          )}
         />
       ) : (
         <RequestsDesktopWorkspace
@@ -218,16 +182,22 @@ export const EmergencyRequestsPage = () => {
           loading={loading || isPlaceholderData}
           isFetching={isFetching}
           includeMine={includeMine}
-          dispatchPending={dispatchPending}
-          completePending={completePending}
           stats={requestStats}
           filters={filters}
           setFilters={setFilters}
           kpiFilter={selectedKpiFilter}
           setKpiFilter={setKpiFilter}
+          scopeIntentRevision={scopeIntentRevision}
           focusedRequest={isPlaceholderData ? null : focusedRequest}
           setFocusedRequestId={setFocusedRequestId}
           currentUser={currentUser}
+          onRecordHeadingChange={setDesktopRecordName}
+          deepLinkKey={deepLinkKey}
+          deepLinkPending={deepLinkPending}
+          deepLinkTargetId={deepLinkTargetId}
+          deepLinkUnavailable={deepLinkUnavailable}
+          incomingRequestId={!deepLinkPending && isDetailsModalOpen ? activeDetailRequest?.id : null}
+          onIncomingRequestHandled={closeDetailsModal}
           onView={handleViewDetails}
           onDelete={handleDelete}
           onDispatch={handleDispatch}
@@ -252,7 +222,7 @@ export const EmergencyRequestsPage = () => {
         />
       )}
 
-      {!isPhone && currentUser.isAdmin() && (
+      {!compact && currentUser.isAdmin() && (
         <BulkActionBar selectedCount={selectedIds.length} onClear={clearSelection}>
           <Button
             variant="ghost"
@@ -267,13 +237,6 @@ export const EmergencyRequestsPage = () => {
           </Button>
         </BulkActionBar>
       )}
-
-      {!isPhone && <EmergencyDetailsModal
-        isOpen={isDetailsModalOpen}
-        onClose={closeDetailsModal}
-        onBack={backDetailsModal}
-        request={activeDetailRequest}
-      />}
 
       <EmergencyRequestModal
         isOpen={isEmergencyModalOpen}
@@ -297,12 +260,7 @@ export const EmergencyRequestsPage = () => {
         isMobile={isMobile}
       />
 
-      {isPhone ? <RequestStatisticsSheet open={analyticsModalOpen} onClose={() => setAnalyticsModalOpen(false)} stats={requestStats} loading={loading || isFetching} error={Boolean(loadError)} /> : <AnalyticsModal
-        open={analyticsModalOpen}
-        onClose={() => setAnalyticsModalOpen(false)}
-        analytics={requestStats}
-        type="emergency"
-      />}
+      <RequestStatisticsSheet open={analyticsModalOpen} onClose={() => setAnalyticsModalOpen(false)} stats={requestStats} loading={loading || isFetching} error={Boolean(loadError)} />
 
       <RequestConfirmation
         isOpen={confirmationModal.isOpen}

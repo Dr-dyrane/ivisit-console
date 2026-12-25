@@ -185,7 +185,7 @@ export const HospitalsDesktopWorkspace = ({
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
-            primarySlot={<Button variant="ghost" onClick={openStats} aria-label="Hospital stats" className="h-11 gap-2 rounded-pill bg-background/60 dark:bg-white/[0.06] px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
+            primarySlot={<Button variant="ghost" onClick={openStats} aria-label="Hospital stats" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
           />
         )}
         errorBanner={loadError && !failedEmpty ? (

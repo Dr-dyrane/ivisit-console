@@ -26,6 +26,13 @@ export const useEmergencyRequestsController = () => {
   } = useAuth();
   const { isPhone, isTablet, isMobile } = useNavigation();
   const location = useLocation();
+  const routeRequestId = new URLSearchParams(location.search).get('id');
+  const deepLinkKey = routeRequestId ? `${location.key}:${routeRequestId}` : null;
+  const [deepLinkResolution, setDeepLinkResolution] = useState(null);
+  const resolvedDeepLink = deepLinkResolution?.key === deepLinkKey ? deepLinkResolution : null;
+  const deepLinkPending = Boolean(deepLinkKey && !resolvedDeepLink);
+  const deepLinkTargetId = resolvedDeepLink?.id || null;
+  const deepLinkUnavailable = Boolean(resolvedDeepLink && !resolvedDeepLink.id);
   const currentUser = useMemo(() => ({
     isAdmin: () => isAdmin(),
     isOrgAdmin: () => isOrgAdmin(),
@@ -52,6 +59,7 @@ export const useEmergencyRequestsController = () => {
     setFilters,
     selectedKpiFilter,
     setKpiFilter,
+    scopeIntentRevision,
     pagination,
     loadError,
     fetchRequests,
@@ -71,9 +79,16 @@ export const useEmergencyRequestsController = () => {
     if (!selectedRequest?.id) return selectedRequest;
     return requests.find((row) => row.id === selectedRequest.id) || selectedRequest;
   }, [requests, selectedRequest]);
-  const focusedRequest = useMemo(() => (
-    requests.find((request) => request.id === focusedRequestId) || requests[0] || null
-  ), [focusedRequestId, requests]);
+  const focusedRequest = useMemo(() => {
+    // Never publish a default record to the context panel while resolving an
+    // explicit target. Exact scoped link results can sit outside this list.
+    if (deepLinkPending) return null;
+    const focused = requests.find((request) => request.id === focusedRequestId);
+    if (focused) return focused;
+    if (focusedRequestId && focusedRequestId === deepLinkTargetId) return resolvedDeepLink?.record || null;
+    if (deepLinkUnavailable || deepLinkTargetId) return null;
+    return requests[0] || null;
+  }, [focusedRequestId, requests, deepLinkPending, deepLinkTargetId, deepLinkUnavailable, resolvedDeepLink]);
   const hasFilter = hasActiveRequestFilters(filters);
   const filterTriggerState = getFilterTriggerState({ isOpen: filterSheetOpen, hasFilter });
 
@@ -162,12 +177,24 @@ export const useEmergencyRequestsController = () => {
 
   const openedDeepLinkRef = useRef(null);
   useEffect(() => {
-    const requestId = new URLSearchParams(location.search).get('id');
-    if (!requestId || !authReady || openedDeepLinkRef.current === requestId) return undefined;
+    if (!deepLinkKey) {
+      openedDeepLinkRef.current = null;
+      setDeepLinkResolution(null);
+      return;
+    }
+    // Close stale presentation state immediately on a new route target.
+    setIsDetailsModalOpen(false);
+    setSelectedRequest(null);
+    setFocusedRequestId(null);
+  }, [deepLinkKey]);
+  useEffect(() => {
+    const requestId = routeRequestId;
+    if (!deepLinkKey || !authReady || openedDeepLinkRef.current === deepLinkKey) return undefined;
 
-    const loadedRequest = requests.find((request) => request.id === requestId || request.display_id === requestId);
+    const loadedRequest = !isPlaceholderData && requests.find((request) => request.id === requestId || request.display_id === requestId);
     if (loadedRequest) {
-      openedDeepLinkRef.current = requestId;
+      openedDeepLinkRef.current = deepLinkKey;
+      setDeepLinkResolution({key: deepLinkKey, id: loadedRequest.id, record: loadedRequest});
       handleViewDetails(loadedRequest);
       return undefined;
     }
@@ -179,7 +206,8 @@ export const useEmergencyRequestsController = () => {
     getEmergencyRequest(requestId)
       .then((request) => {
         if (!active) return;
-        openedDeepLinkRef.current = requestId;
+        openedDeepLinkRef.current = deepLinkKey;
+        setDeepLinkResolution({key: deepLinkKey, id: request?.id || null, record: request || null});
         if (!request) {
           toast.info('Request is unavailable in your current scope.');
           return;
@@ -188,14 +216,15 @@ export const useEmergencyRequestsController = () => {
       })
       .catch(() => {
         if (!active) return;
-        openedDeepLinkRef.current = null;
+        openedDeepLinkRef.current = deepLinkKey;
+        setDeepLinkResolution({key: deepLinkKey, id: null});
         toast.error('Failed to load request details.');
       });
 
     return () => {
       active = false;
     };
-  }, [authReady, handleViewDetails, location.search, requests]);
+  }, [authReady, handleViewDetails, routeRequestId, deepLinkKey, requests, isPlaceholderData]);
 
   const handleCloseEmergencyModal = useCallback(() => {
     setIsEmergencyModalOpen(false);
@@ -232,6 +261,7 @@ export const useEmergencyRequestsController = () => {
     setFilters,
     selectedKpiFilter,
     setKpiFilter,
+    scopeIntentRevision,
     focusedRequest,
     setFocusedRequestId,
     pagination,
@@ -268,6 +298,10 @@ export const useEmergencyRequestsController = () => {
     cancellableSelectedCount,
     isDetailsModalOpen,
     activeDetailRequest,
+    deepLinkKey,
+    deepLinkPending,
+    deepLinkTargetId,
+    deepLinkUnavailable,
     closeDetailsModal,
     backDetailsModal: detailBackRef.current ? backDetailsModal : undefined,
     isEmergencyModalOpen,

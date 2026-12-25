@@ -11,7 +11,7 @@ const routePresentations = [
   ['../pages/ambulances/AmbulancesPageView.jsx', 'TabletAmbulances'],
   ['../pages/doctors/DoctorsPageView.jsx', 'TabletStaff'],
   ['../pages/VisitsPage.jsx', 'TabletVisits'],
-  ['../pages/EmergencyRequestsPage.jsx', 'TabletEmergency'],
+  ['../pages/EmergencyRequestsPage.jsx', 'MobileEmergency'],
   ['../pages/VerificationQueue.jsx', 'TabletApprovals'],
   ['../pages/UsersPage.jsx', 'TabletUsers'],
   ['../pages/organizations/OrganizationsPageView.jsx', 'TabletOrganizations'],
@@ -182,14 +182,34 @@ describe('dedicated tablet presentation ownership', () => {
   });
 
   it('uses the shared full role-scoped KPI strip for Requests', () => {
-    const source = read('./TabletEmergency.jsx');
-    const collection = read('./TabletCollectionPage.jsx');
-    expect(source).toContain('MOBILE_REQUEST_KPIS');
+    const source = read('../mobile/requests/MobileEmergencyList.jsx');
+    const controller = read('../mobile/requests/useMobileEmergencyController.js');
+    expect(controller).toContain('MOBILE_REQUEST_KPIS');
     expect(source).toContain('kpis={kpis}');
-    expect(source).toContain('canvas');
-    expect(collection).toContain('<MobileKPIStrip kpis={kpis}');
-    expect(collection).toContain('wrap />');
+    expect(source).toContain('wrap={adaptiveTablet}');
     expect(source).not.toContain('.slice(0, 3)');
+    const page = read('../mobile/MobileEmergency.jsx');
+    expect(page).toContain('data-tablet-request-layout={tabletMode}');
+    expect(page).toContain('data-scroll-owner="primary"');
+    expect(page).toContain('data-scroll-owner="detail"');
+  });
+
+  it('blocks tablet default and stale actions until an explicit request resolves in scope', () => {
+    const page = read('../mobile/MobileEmergency.jsx');
+    const controller = read('../pages/requests/useEmergencyRequestsController.js');
+    expect(controller).toContain("const deepLinkPending = Boolean(deepLinkKey && !resolvedDeepLink)");
+    expect(controller).toContain('!isPlaceholderData && requests.find');
+    expect(controller).toContain('getEmergencyRequest(requestId)');
+    expect(page).toContain('deepLinkTargetId && controller.activeRequest?.id !== deepLinkTargetId');
+    expect(page).toContain('const detail = !detailBlocked && (');
+    expect(page).toContain('incomingRequestId || linkUnconsumed || busy');
+    expect(page).toContain('if (awaitingTarget || (adaptiveTablet && busy)) return;');
+    expect(page).toContain('lastScopeIntent.current !== scopeIntentRevision');
+    expect(page).toContain('if (userChangedScope) explicitId.current = null;');
+    expect(page).toContain('if (explicitId.current) return;');
+    expect(page).not.toContain('scopeChanged && explicitId.current');
+    const query = read('../pages/requests/useEmergencyRequestsQueryState.js');
+    expect(query.match(/setScopeIntentRevision\(revision => revision \+ 1\)/g)).toHaveLength(3);
   });
 
   it('debounces search through the lane-neutral useSearchDraft with an immediate clear-x (i2)', () => {
@@ -373,11 +393,13 @@ describe('dedicated tablet presentation ownership', () => {
   });
 
   it('uses the shared emergency lifecycle presentation in the tablet request list', () => {
-    const source = read('./TabletEmergency.jsx');
-
-    expect(source).toContain("from '../pages/requests/emergencyLifecyclePresentation'");
+    const source = read('../mobile/requests/MobileEmergencyList.jsx');
+    expect(source).toContain("from '../../pages/requests/emergencyLifecyclePresentation'");
     expect(source).toContain('buildEmergencyLifecyclePresentation(request)');
-    expect(source).toContain('getRequestStatusMeta(request, lifecycle)');
+    expect(source).toContain('requestStatusMarker(lifecycle.status.key)');
+    expect(source).toContain('dataAttr="data-mobile-request-row"');
+    expect(source).toContain('fadeOverflow');
+    expect(source).toContain('compactTrailing');
   });
 
   it.each([

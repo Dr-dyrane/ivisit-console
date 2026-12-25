@@ -32,6 +32,11 @@ const MOBILE_ACTION_META = {
 
 export const MobileEmergencyDetailSheet = ({
   controller,
+  embedded = false,
+  onClose,
+  collapse = false,
+  collapseAsClose = false,
+  initialFocusedDetails = false,
   canManageRequests,
   canOpenFinance,
   canCompleteRequest,
@@ -152,6 +157,11 @@ export const MobileEmergencyDetailSheet = ({
     <MobileDetailSheet
       key={activeRequest.id}
       isOpen
+      embedded={embedded}
+      initialFocusedDetails={initialFocusedDetails}
+      onCollapse={collapse ? onClose : undefined}
+      collapseAsClose={collapseAsClose}
+      collapseLabel={collapseAsClose ? "Close request details" : "Collapse request details"}
       summaryWorkflow
       profileHero
       profileCentered
@@ -160,7 +170,7 @@ export const MobileEmergencyDetailSheet = ({
       secondaryFocus
       secondaryIdentity={requestIdentity.details}
       workflowDisclosure
-      onClose={() => {if(!actionBusy)setActiveRequestId(null);}}
+      onClose={onClose || (() => {if(!actionBusy)setActiveRequestId(null);})}
       summaryCloseDisabled={actionBusy}
       icon={requestServiceIdentity(activeRequest).icon}
       iconTone={lifecycle.progress.tone}
@@ -172,6 +182,7 @@ export const MobileEmergencyDetailSheet = ({
       vital={{ ...lifecycle.progress, label: null, animateAdvance: true, awaiting: lifecycle.service.isAmbulance && lifecycle.assignment.hasOffer && lifecycle.status.key==='in_progress' }}
       secondaryLabel="Details"
       secondaryIslands={[
+        embedded && lifecycle.service.isBed && projection.serviceDisplay.bedCount && { ...bedRequestIdentity(activeRequest), label: "Bed count", value: projection.serviceDisplay.bedCount },
         projection.reportedIncidentDisplay.incident && { ...requestIdentity.incident, label: 'Reported incident', value: projection.reportedIncidentDisplay.incident },
         projection.reportedIncidentDisplay.description && { ...requestIdentity.clinicalRecord, label: 'Reported description', value: projection.reportedIncidentDisplay.description },
         projection.reportedIncidentDisplay.triageUrgency && { ...requestIdentity.priority, label: 'Reported triage urgency', value: projection.reportedIncidentDisplay.triageUrgency },

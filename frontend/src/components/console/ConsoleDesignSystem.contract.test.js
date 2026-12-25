@@ -47,7 +47,7 @@ describe('Console design system contract', () => {
   // lists, which would give two headers (TIME-sort count!==1) and let a mechanism
   // be wired to one queue only (the queue-blind seam). One list = both lanes.
   const LIST_WORKSPACE_PAGES = [
-    { name: 'requests', page: 'src/components/pages/EmergencyRequestsPage.jsx', ownedDir: 'src/components/pages/requests', modal: 'src/components/modals/EmergencyRequestModal.jsx', modalOwnedDir: 'src/components/modals/emergency-request' },
+    { name: 'requests', page: 'src/components/pages/EmergencyRequestsPage.jsx', ownedDir: 'src/components/pages/requests', modal: 'src/components/modals/EmergencyRequestModal.jsx', modalOwnedDir: 'src/components/modals/emergency-request', writeSurface: 'src/components/mobile/requests/MobileEmergencyDetailSheet.jsx' },
     // Visits realtime is UUID-scoped for patient privacy; a global INSERT arrival
     // subscription would reintroduce the protected-data leakage this pass removed.
     { name: 'visits', page: 'src/components/pages/VisitsPage.jsx', ownedDir: 'src/components/pages/visits', modal: 'src/components/modals/VisitModal.jsx', exclusions: ['arrival-toast'] },
@@ -459,9 +459,10 @@ describe('Console design system contract', () => {
       // auto-select: the detail rail defaults to the focused row OR the urgency/first
       // record so it is never empty when there is data. Composed via the shared
       // useFocusedRecord hook (Hospitals/Ambulances) OR the inline `find || list[0] ||
-      // null` fallback (Requests/Visits). Approvals shipped WITHOUT it and it took a user
+      // null` fallback (Requests/Visits), including a guarded explicit return
+      // during deep-link resolution. Approvals shipped WITHOUT it and it took a user
       // correction (2026-07-10) -- the exact "unregistered donor mechanism" gap.
-      { slug: 'auto-select', test: /useFocusedRecord\(|\|\|\s*\w+\[0\]\s*\|\|\s*null/ },
+      { slug: 'auto-select', test: /useFocusedRecord\(|(?:\|\|\s*|return\s+)\w+\[0\]\s*\|\|\s*null/ },
       { slug: 'honest-failed-hero', test: /loadError/ },                          // F7: reassuring zero over a failed load
       { slug: 'arrival-toast', test: /lastInsertToastAtRef/ },                    // donor realtime INSERT toast
       { slug: 'deep-link', test: /params\.get\(|useSearchParams|location\.search/ }, // QuickSearch ?id focus
@@ -541,6 +542,7 @@ describe('Console design system contract', () => {
       const modal = [
         entry.modal ? read(entry.modal) : '',
         entry.modalOwnedDir ? readProductionTree(entry.modalOwnedDir) : '',
+        entry.writeSurface ? read(entry.writeSurface) : '',
       ].filter(Boolean).join('\n');
       const checks = {
         // A registered page MUST be a list surface -- no silent skip if it lost

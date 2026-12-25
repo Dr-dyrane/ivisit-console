@@ -145,12 +145,15 @@ describe('Console Copilot independent harness', () => {
       '../../components/mobile/requests/MobileEmergencyDetailSheet.jsx',
       '../../components/mobile/organizations/MobileOrganizationDetailSheet.jsx',
       '../../components/pages/organizations/OrganizationDetailRail.jsx',
-      '../../components/pages/requests/RequestDetailRail.jsx',
     ].forEach((relativePath) => {
       const source = fs.readFileSync(path.resolve(COPILOT_ROOT, relativePath), 'utf8');
       expect(source).toContain('<CopilotActionButton');
       expect(source).toContain('request={copilotRequest}');
     });
+
+    const requestRail = fs.readFileSync(path.resolve(COPILOT_ROOT, '../../components/pages/requests/RequestDetailRail.jsx'), 'utf8');
+    expect(requestRail).toContain('<MobileEmergencyDetailSheet');
+    expect(requestRail).toContain('embedded');
 
     const mobileHeader=fs.readFileSync(path.resolve(COPILOT_ROOT,'../../components/navigation/SmartHeader.jsx'),'utf8');
     expect(mobileHeader).toContain('<CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>');

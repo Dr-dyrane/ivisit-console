@@ -913,11 +913,13 @@ describe('Today/Requests revamp gate contract', () => {
     expect(requests).toContain('<RequestsDesktopWorkspace');
     expect(requests).toContain('<MobileEmergency');
     expect(requests).toContain('<FilterSheet');
-    expect(requests).toContain('<EmergencyDetailsModal');
+    const sharedRequestDetail = fs.readFileSync('src/components/mobile/requests/MobileEmergencyDetailSheet.jsx', 'utf8');
+    expect(sharedRequestDetail).toContain('<EmergencyDetailsModal inlineMode="review"');
+    expect(sharedRequestDetail).toContain('<EmergencyDetailsModal inlineMode="history"');
     expect(requests).toContain('<EmergencyRequestModal');
-    expect(requests).toContain('const RequestConfirmation = isPhone ? RequestConfirmationSheet : ConfirmationModal;');
+    expect(requests).toContain('const RequestConfirmation = RequestConfirmationSheet;');
     expect(requests).toContain('<RequestConfirmation');
-    expect(requests).toContain('<AnalyticsModal');
+    expect(requests).toContain('<RequestStatisticsSheet');
     expect(requests).not.toContain('EmergencyRequestListView');
     expect(requests).not.toContain('EmergencyRequestTableView');
 

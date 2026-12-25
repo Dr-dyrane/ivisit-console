@@ -282,7 +282,7 @@ export const ModalShell = ({
                 animate={surfaceAnimate}
                 transition={modalShellTransition}
                 {...dragProps}
-                className={`relative z-10 flex flex-col overflow-hidden ${isMobile ? (focusedMaterial ? MOBILE_FOCUSED_SHEET_MATERIAL : MOBILE_SHEET_MATERIAL) : 'bg-card/90 backdrop-blur-2xl backdrop-saturate-150 dark:bg-card/85 shadow-[0_12px_32px_rgb(0_0_0/0.10)]'} ${
+                className={`relative z-10 flex flex-col overflow-hidden ${isMobile || workflowSheet ? (focusedMaterial ? MOBILE_FOCUSED_SHEET_MATERIAL : MOBILE_SHEET_MATERIAL) : 'bg-card/90 backdrop-blur-2xl backdrop-saturate-150 dark:bg-card/85 shadow-[0_12px_32px_rgb(0_0_0/0.10)]'} ${
                     isMobile
                         ? `w-full rounded-t-sheet ${isTablet ? 'max-w-3xl' : ''}`
                         : `w-full ${maxWidthClass} rounded-modal`

@@ -26,6 +26,7 @@ import {
 
 export const MobileEmergencyList = ({
   controller,
+  adaptiveTablet = false,
   loading,
   isFetching,
   filters,
@@ -62,10 +63,11 @@ export const MobileEmergencyList = ({
 
   return (
     <>
-      <div className="relative z-10 space-y-3">
+      <div data-request-content-frame className="relative z-10 space-y-3">
         {heading}
 
         <MobileKPIStrip
+          wrap={adaptiveTablet}
           kpis={kpis}
           activeKpi={kpiFilter || 'pending'}
           onKpiClick={(id) => setKpiFilter?.(id)}
@@ -173,6 +175,8 @@ export const MobileRequestRow = ({
   selectionMode,
   onToggleSelect,
   onLongPress,
+  current = false,
+  inlineDetail = false,
 }) => {
   const projection = buildEmergencyRenderProjection(request);
   const lifecycle = buildEmergencyLifecyclePresentation(request);
@@ -193,6 +197,8 @@ export const MobileRequestRow = ({
       item={request}
       dataAttr="data-mobile-request-row"
       layoutMotion={false}
+      current={current}
+      inlineDetail={inlineDetail}
       onOpen={() => onOpen(request)}
       ariaLabel={`Open ${name}, ${lifecycle.status.label}, ${time}; ${getMobileRequestServiceLabel(request)}, ${projection.facilityDisplay.name}${paymentLabel ? `, ${paymentLabel}` : ''}`}
       orbClass={avatarClass}

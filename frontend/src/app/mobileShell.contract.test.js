@@ -138,8 +138,9 @@ test('split tablet hospital uses one outer gutter and matching pane gap, without
  expect(css).toContain(split+' [data-tablet-hospital-footer] {\n  padding-inline: 0;');
 });
 
-test('split hospital photo controls compensate for the hero bleed',()=>{
+test('split tablet and desktop hospital photo controls compensate for the hero bleed',()=>{
  const css=read('src/app/mobileShell.css');
+ expect(css).toContain('.tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed])\n  [data-workflow-artwork-layer] [data-photo-phase],');
  expect(css).toContain('[data-desktop-hospital-workflow]\n  [data-workflow-artwork-layer] [data-photo-phase]');
  expect(css).toContain('[data-workflow-artwork-layer] [data-photo-phase] {\n  inset-inline-end: calc(1.25rem + 1.5rem);');
 });

@@ -1,0 +1,88 @@
+// Canonical, named synthetic browser coverage from the already established
+// fixture ledger. Missing fixture files or skipped/failed cases block promotion.
+const fs=require('node:fs');
+const path=require('node:path');
+const crypto=require('node:crypto');
+const {spawnSync}=require('node:child_process');
+const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+const MATRIX=Object.freeze([
+  {name:'hospital-camera-breakpoints',file:'fixture-v207-camera.cjs',env:{FINAL:'1'},markers:[[/^\d{3,4} \d{3,4} \{/gm,12]]},
+  {name:'hospital-photo-edit-role-and-upload',file:'fixture-v199-camera.cjs',markers:[[/camera -> review -> confirmed -> camera PASS/g,3],[/Dispatcher camera remains hidden/g,1]]},
+  {name:'hospital-request-filter-and-stats-material',file:'fixture-v206-wide-hospital-material.cjs',env:{FIXTURE_EXPECT_CANON:'1'},markers:[[/^\d+-\w+-requests-stats /gm,6]]},
+  {name:'requests-small-desktop-donor-and-exact-link',file:'fixture-v206-small-desktop.cjs',env:{EXPECT_RAIL_PARITY:'1'},markers:[[/^\d+-\w+-hospital-return /gm,4],[/deep link observations \[\]/g,1]]},
+  {name:'requests-wide-desktop-donor-keyboard-and-pane',file:'fixture-v206-wide-desktop.cjs',env:{FIXTURE_EXPECT_CANON:'1'},markers:[[/^semantic scan /gm,6],[/back focus/g,2],[/close focus/g,2]]},
+  {name:'requests-desktop-role-boundaries-and-commands',file:'fixture-v206-wide-actions.cjs',markers:[[/authorized actions checked/g,13],[/Delayed desktop explicit link guarded/g,1],[/safe two-step cash, bed completion/g,2]]},
+  {name:'requests-stacked-tablet-selection-and-cash',file:'fixture-v207-smalltab.cjs',markers:[[/^\d+ (?:dark|light) PASS$/gm,4],[/native touch hold \+ two selections \+ clear \+ explicit row selection passed/g,1]]},
+  {name:'requests-split-tablet-exact-and-denied-links',file:'fixture-v206-wide-tablet.cjs',markers:[[/exact donor geometry and live dock navigation OK/g,4],[/ PASS \{/g,4]]},
+  {name:'requests-phone-safe-receipts',file:'fixture-v205-safe.cjs',markers:[[/receipt verified/g,8]]},
+  {name:'overflow-copy-and-themed-tooltip',file:'fixture-v197-copy.cjs',markers:[[/Address copy exact, original row opened normally/g,1]]},
+  {name:'dock-tooltip-orientation-and-one-tap-touch',file:'fixture-v204-dock.cjs',markers:[[/tooltip and navigation verified/g,3],[/touch one-tap navigation verified/g,1]]},
+  {name:'notification-overflow-and-exact-navigation',file:'fixture-v203-notification.cjs',markers:[[/7 two-line notifications, themed tooltip, exact request handoff/g,2]]},
+]);
+const must=(ok,message)=>{if(!ok)throw Error(message);};
+function assertCoverage(report,digestOfBuild) {
+  must(report?.schema===1 && report.digest===digestOfBuild && report.cases?.length===MATRIX.length,'Missing exact-build browser matrix');
+  for(const item of MATRIX){
+    const result=report.cases.find(x=>x.name===item.name);
+    must(result?.status==='passed' && result.fixture===item.file && /^[a-f0-9]{64}$/.test(result.sourceHash) && /^[a-f0-9]{64}$/.test(result.logHash)
+      && Array.isArray(result.markerCounts) && result.markerCounts.length===item.markers.length
+      && item.markers.every(([,minimum],i)=>result.markerCounts[i]>=minimum),'Required browser regression missing or incomplete: '+item.name);
+  }
+  return report;
+}
+function verifyLogs(report,evidenceDir){
+  for(const result of report.cases){
+    const log=fs.readFileSync(path.join(evidenceDir,result.name,'replay.log'),'utf8');
+    must(digest(log)===result.logHash,'Browser regression log changed: '+result.name);
+    const item=MATRIX.find(x=>x.name===result.name);
+    const counts=item.markers.map(([regex])=>[...log.matchAll(regex)].length);
+    must(JSON.stringify(counts)===JSON.stringify(result.markerCounts),'Browser regression markers differ: '+result.name);
+  }
+}
+function runMatrix({fixtureDir,evidenceDir,origin,buildDigest,env=process.env}){
+  must(new URL(origin).origin==='http://127.0.0.1:4568','Existing synthetic regression fixtures require the exact 4568 candidate origin');
+  must(/^[a-f0-9]{64}$/.test(buildDigest),'Build digest required for regression matrix');
+  const base={...env};
+  // An earlier forensic subset run must never silently reduce promotion coverage.
+  for(const key of Object.keys(base))if(key.startsWith('FIXTURE_')||['BASELINE','FINAL','FLOWS_ONCE','LAYOUT_ONLY','ONLY_THEME','ONLY_WIDTH','SKIP_KNOWN_EMPTY_DEFECT','EXPECT_RAIL_PARITY','LOCAL_ROUTE_ORIGIN'].includes(key))delete base[key];
+  const report={schema:1,digest:buildDigest,cases:[]};
+  fs.mkdirSync(evidenceDir,{recursive:true});
+  const partialFile=path.join(evidenceDir,'browser-regression-matrix.partial.json');
+  let partial=null;
+  if(fs.existsSync(partialFile)){
+    const saved=JSON.parse(fs.readFileSync(partialFile,'utf8'));
+    if(saved.schema===1&&saved.digest===buildDigest&&Array.isArray(saved.cases))partial=saved;
+  }
+  for(const item of MATRIX){
+    const file=path.resolve(fixtureDir,item.file),source=fs.readFileSync(file,'utf8');
+    const out=path.resolve(evidenceDir,item.name);fs.mkdirSync(out,{recursive:true});
+    const prior=partial?.cases.find(c=>c.name===item.name&&c.fixture===item.file&&c.sourceHash===digest(source));
+    if(prior?.status==='passed'&&item.markers.every(([,minimum],i)=>prior.markerCounts?.[i]>=minimum)){
+      // Resume only from the same immutable build + fixture source + actual log.
+      // A missing/altered case is rerun; failed cases are never persisted as passes.
+      try{verifyLogs({cases:[prior]},evidenceDir);report.cases.push(prior);console.log('Reusing exact-build passed regression:',item.name);continue;}catch{}
+    }
+    // Normalize only fixture-local loopback ports used by the independent
+    // breakpoint reviewers. The compiled build is never rewritten or patched.
+    // Relative requires continue to resolve from each original saved fixture.
+    const runner=`const fs=require('node:fs'),Module=require('node:module'),path=require('node:path');
+      const filename=process.argv[1];const m=new Module(filename,module);m.filename=filename;m.paths=Module._nodeModulePaths(path.dirname(filename));
+      const source=fs.readFileSync(filename,'utf8').replace(/http:\\/\\/127\\.0\\.0\\.1:45[0-9]{2}/g,'http://127.0.0.1:4568');
+      m._compile(source,filename);`;
+    console.log('Running required preview regression:',item.name);
+    const result=spawnSync(process.execPath,['-e',runner,file],{encoding:'utf8',maxBuffer:32*1024*1024,
+      env:{...base,...item.env,FIXTURE_ORIGIN:origin,FIXTURE_PORT:'4568',FIXTURE_OUT:out}});
+    const log=(result.stdout||'')+(result.stderr||'');
+    fs.writeFileSync(path.join(out,'replay.log'),log);
+    process.stdout.write(log);
+    must(!result.error&&result.status===0,'Browser regression failed: '+item.name+' (see '+out+')');
+    const markerCounts=item.markers.map(([regex])=>[...log.matchAll(regex)].length);
+    must(item.markers.every(([,minimum],i)=>markerCounts[i]>=minimum),'Browser regression coverage missing: '+item.name+' (see '+out+')');
+    report.cases.push({name:item.name,fixture:item.file,status:'passed',sourceHash:digest(source),logHash:digest(log),markerCounts});
+    fs.writeFileSync(partialFile,JSON.stringify(report,null,2)+'\n');
+  }
+  assertCoverage(report,buildDigest);verifyLogs(report,evidenceDir);
+  fs.writeFileSync(path.join(evidenceDir,'browser-regression-matrix.json'),JSON.stringify(report,null,2)+'\n');
+  return report;
+}
+module.exports={MATRIX,assertCoverage,verifyLogs,runMatrix};
