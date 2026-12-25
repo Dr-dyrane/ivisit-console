@@ -173,10 +173,13 @@ export const useEmergencyRequestsController = () => {
     }
 
     let active = true;
-    openedDeepLinkRef.current = requestId;
+    // A list refresh can replace this effect before its scoped fetch resolves.
+    // Only consume the link after an active effect has obtained the record;
+    // otherwise the replacement effect incorrectly considers it already opened.
     getEmergencyRequest(requestId)
       .then((request) => {
         if (!active) return;
+        openedDeepLinkRef.current = requestId;
         if (!request) {
           toast.info('Request is unavailable in your current scope.');
           return;
