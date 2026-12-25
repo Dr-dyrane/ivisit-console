@@ -23,7 +23,7 @@ import { CopyChip, Shimmer, StageStrip } from '../../console/primitives';
 import { MobileDetailIslands } from '../../mobile/MobileDetailIslands';
 import { InfoDisclosure } from '../../console/InfoDisclosure';
 import { buildMobileRequestDetailModel } from '../../mobile/requests/mobileEmergencyModel';
-import { useReverseGeocode } from '../../../hooks/useReverseGeocode';
+import { useReadableLocation } from '../../../hooks/useReadableLocation';
 import { formatRequestDayTime } from '../../../utils/requestDisplay';
 import { buildEmergencyLifecyclePresentation } from './emergencyLifecyclePresentation';
 import {
@@ -67,11 +67,7 @@ export const RequestDetailRail = ({
   embedded = false,
 }) => {
   const railProjection = request ? getRequestProjection(request) : null;
-  const { place: railPlace } = useReverseGeocode(
-    railProjection?.locationDisplay?.canOpenExternalMap
-      ? railProjection.locationDisplay.coordinates
-      : null
-  );
+  const railAddress=useReadableLocation(railProjection?.locationDisplay);
 
   if (loading) return <RequestDetailRailSkeleton embedded={embedded} />;
 
@@ -245,7 +241,7 @@ export const RequestDetailRail = ({
       <CopilotActionButton label="Explain next action" request={copilotRequest} />
       <MobileDetailIslands items={[
         { icon: Hospital, label: 'Facility', value: projection.facilityDisplay.name },
-        { icon: MapPin, label: 'Location', value: railPlace?.shortLabel || location.label,
+        { icon: MapPin, label: 'Location', value: railAddress,
           href: location.canOpenExternalMap && location.coordinates
             ? `https://maps.google.com/?q=${location.coordinates.lat},${location.coordinates.lng}` : undefined },
         destination.hasDestination && {

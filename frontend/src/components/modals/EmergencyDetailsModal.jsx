@@ -50,7 +50,7 @@ const formatRequestTitle = (value) => {
   if (!label) return 'Request details';
   return `${label.charAt(0).toUpperCase()}${label.slice(1)} request`;
 };
-export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment, onBack, inlineMode }) => {
+export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment, onBack, inlineMode, onInlinePayment }) => {
   const navigate = useNavigate();
   const { isPhone } = useBreakpoint();
   const { canOperateDispatch, isAdmin, profile } = useAuth();
@@ -155,6 +155,9 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
       await refreshProjection();
       return;
     }
+    if (inlineMode === 'review' && onInlinePayment) {
+      return onInlinePayment('approve', () => approveCashPayment(paymentData.id, activeRequest.id));
+    }
     setIsProcessingApproval(true);
     try {
       const approvalResult = await approveCashPayment(paymentData.id, activeRequest.id);
@@ -179,6 +182,9 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
       toast.error('Payment details are unavailable. Refreshing the request.');
       await refreshProjection();
       return;
+    }
+    if (inlineMode === 'review' && onInlinePayment) {
+      return onInlinePayment('decline', () => declineCashPayment(paymentData.id, activeRequest.id));
     }
     setIsProcessingApproval(true);
     try {

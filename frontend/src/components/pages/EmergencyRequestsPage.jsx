@@ -318,7 +318,7 @@ export const EmergencyRequestsPage = () => {
       <RequestConfirmation
         isOpen={completeModal.open}
         onClose={closeCompleteModal}
-        onConfirm={() => executeComplete(completeModal.request)}
+        onConfirm={() => { if (completeModal.onInlineConfirm) { closeCompleteModal(); return completeModal.onInlineConfirm(executeComplete); } return executeComplete(completeModal.request); }}
         title="Mark request complete"
         description="Mark this request complete and free assigned resources?"
         variant="default"

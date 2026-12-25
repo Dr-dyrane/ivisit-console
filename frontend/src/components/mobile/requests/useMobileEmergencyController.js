@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { canonicalizeEmergencyStatus } from '../../../utils/emergencyStatus';
 import { useFeedback } from '../../../hooks/useFeedback';
 import { useEmergencyRequestQuery } from '../../../hooks/useEmergencyQuery';
-import { useReverseGeocode } from '../../../hooks/useReverseGeocode';
+import { useReadableLocation } from '../../../hooks/useReadableLocation';
 import { fetchRequestVisitIdentity } from '../../../utils/visitContextUtils';
 import { buildEmergencyRenderProjection } from '../../../utils/emergencyRequestMapper';
 import { useStableList } from '../useStableList';
@@ -83,12 +83,12 @@ export const useMobileEmergencyController = ({
     : accumulatedActiveRequest;
   // The selected record remains mounted while the real command and scoped
   // readback settle. Never move the lifecycle from an optimistic UI guess.
-  const runInlineDispatch = async (request, command) => {
+  const runInlineDispatch = async (request, command, kind = request?.service_type==='bed' ? 'accept' : 'offer') => {
     if (!request?.id || dispatchLock.current || typeof command !== 'function') return;
     const id=request.id;
     const isBed=request.service_type==='bed';
     dispatchLock.current=id;
-    setInlineDispatch({id,phase:'pending',isBed});
+    setInlineDispatch({id,phase:'pending',isBed,kind});
     let result;
     try {
       result=await command(request,{inlineFeedback:true});
@@ -102,15 +102,20 @@ export const useMobileEmergencyController = ({
     } catch { snapshot=null; }
     if(activeIdRef.current===id){
       const status=canonicalizeEmergencyStatus(snapshot?.status,null);
-      const reached=isBed ? ['accepted','arrived','completed'].includes(status) : Boolean(snapshot?.current_responder_assignment_id);
-      if(result?.success && reached && status!=='cancelled'){
-        setInlineDispatch({id,phase:'confirmed',isBed});
+      const reached = kind==='accept' ? ['accepted','arrived','completed'].includes(status)
+        : kind==='offer' ? Boolean(snapshot?.current_responder_assignment_id) && status!=='cancelled'
+        : kind==='approve' ? ['paid','completed'].includes(snapshot?.payment_status) && ['in_progress','accepted','arrived','completed'].includes(status)
+        : kind==='decline' ? status==='payment_declined'
+        : kind==='complete' ? status==='completed'
+        : kind==='cancel' ? status==='cancelled' : false;
+      if(result?.success && reached){
+        setInlineDispatch({id,phase:'confirmed',isBed,kind});
       } else if(!snapshot || (result?.success && !reached)){
-        setInlineDispatch({id,phase:'uncertain',isBed,message:'The request could not be verified. Refresh before taking another action.'});
+        setInlineDispatch({id,phase:'uncertain',isBed,kind,message:'The request could not be verified. Refresh before taking another action.'});
       } else if(reached){
-        setInlineDispatch({id,phase:'notice',isBed,message:'The request has changed. Review its current status.'});
+        setInlineDispatch({id,phase:'notice',isBed,kind,message:'The request has changed. Review its current status.'});
       } else {
-        setInlineDispatch({id,phase:'error',isBed,message:result?.message || 'The request was not accepted. Try again when ready.'});
+        setInlineDispatch({id,phase:'error',isBed,kind,message:result?.message || 'The action was not confirmed. Try again when ready.'});
       }
     }
     dispatchLock.current=null;
@@ -166,12 +171,9 @@ export const useMobileEmergencyController = ({
   const { displayItems } = useStableList(requestItems, loading);
   const { armed, requestLoad, triggerLoad } = useLoadMoreControl({ hasMore, loading, onLoadMore });
   const showSkeleton = warmingUp || (isPlaceholderData && currentPage === 1) || (loading && displayItems.length === 0);
-  const activeCoordinates = useMemo(() => (
-    activeRequest
-      ? buildEmergencyRenderProjection(activeRequest).locationDisplay.coordinates
-      : null
-  ), [activeRequest]);
-  const { place: activePlace } = useReverseGeocode(activeCoordinates);
+  const activeProjection=useMemo(()=>activeRequest ? buildEmergencyRenderProjection(activeRequest) : null,[activeRequest]);
+  const activeLocationLabel=useReadableLocation(activeProjection?.locationDisplay);
+  const activeDestinationLabel=useReadableLocation(activeProjection?.destinationDisplay);
 
   useEffect(() => {
     if (!hasMore) return undefined;
@@ -209,7 +211,8 @@ export const useMobileEmergencyController = ({
     dismissInlineDispatch:()=>setInlineDispatch(null),
     identityProjection,
     setActiveRequestId,
-    activePlace,
+    activeLocationLabel,
+    activeDestinationLabel,
     triggerFromEvent,
     selectedIdSet,
     selectionMode,

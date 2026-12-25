@@ -21,3 +21,18 @@
   65% { transform: scale(1.15); }
   100% { transform: scale(1); }
 }
+
+[data-vital-awaiting] {
+  top: 7px;
+  width: 18px;
+  height: 18px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 30% 24%, white, var(--vital-accent) 55%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vital-accent) 15%, transparent), 0 0 12px var(--vital-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-vital-awaiting] { animation: vital-await 1.8s ease-in-out infinite; }
+  [data-vital-advancing="true"] [data-vital-awaiting] { animation: vital-wait-land 650ms ease-out both, vital-await 1.8s 650ms ease-in-out infinite; }
+}
+@keyframes vital-await { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--vital-accent) 10%, transparent), 0 0 18px var(--vital-accent); } }
+@keyframes vital-wait-land { 0%,65% {opacity:0;transform:translateX(-50%) scale(.4)} 100% {opacity:1;transform:translateX(-50%) scale(1)} }

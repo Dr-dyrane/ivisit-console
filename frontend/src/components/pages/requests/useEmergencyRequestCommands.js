@@ -73,42 +73,49 @@ export const useEmergencyRequestCommands = ({
     getLifecyclePresentation(request, { cancel: true }).actionState.canCancel
   ), [getLifecyclePresentation]);
 
-  const handleDelete = useCallback(async (request) => {
+  const executeCancel = useCallback(async (request, { inlineFeedback=false }={}) => {
+    if (!canCancelRequest(request)) {
+      await fetchRequests();
+      return {success:false,message:'This request is already closed.'};
+    }
+    try {
+      await cancelMutateAsync({id:request.id,reason:'cancelled_from_console'});
+    } catch(error) {
+      if(!inlineFeedback) toast.error(error.message || 'Failed to cancel request');
+      return {success:false,message:error.message || 'Failed to cancel request'};
+    }
+    try {
+      await createNotification(NotificationTypes.EMERGENCY,NotificationActions.CANCELLED,request.id,{message:'Request has been cancelled'});
+    } catch(notifyError) {
+      console.warn('Cancel succeeded but notification failed:',notifyError);
+    }
+    if(!inlineFeedback) toast.success('Request cancelled');
+    return {success:true};
+  },[canCancelRequest,cancelMutateAsync,fetchRequests]);
+
+  const handleDelete = useCallback(async (request, { onInlineConfirm }={}) => {
     if (!canCancelRequest(request)) {
       toast.info('This request is already closed.');
       await fetchRequests();
       return;
     }
-
     setConfirmationModal({
-      isOpen: true,
-      title: 'Cancel request',
-      description: `Cancel ${getEmergencyLabel(request)}? This cannot be undone.`,
-      onConfirm: async () => {
-        try {
-          await cancelMutateAsync({ id: request.id, reason: 'cancelled_from_console' });
-        } catch (error) {
-          console.error('Error cancelling request:', error);
-          toast.error(error.message || 'Failed to cancel request');
+      isOpen:true,
+      title:'Cancel request',
+      description:`Cancel ${getEmergencyLabel(request)}? This cannot be undone.`,
+      onConfirm:async()=>{
+        if(onInlineConfirm) {
+          setConfirmationModal(previous=>({...previous,isOpen:false}));
+          await onInlineConfirm(executeCancel);
           return;
         }
-        try {
-          await createNotification(
-            NotificationTypes.EMERGENCY,
-            NotificationActions.CANCELLED,
-            request.id,
-            { message: 'Request has been cancelled' }
-          );
-        } catch (notifyError) {
-          console.warn('Cancel succeeded but notification failed:', notifyError);
-        }
-        toast.success('Request cancelled');
-        setConfirmationModal((previous) => ({ ...previous, isOpen: false }));
+        const result=await executeCancel(request);
+        if(result.success)setConfirmationModal(previous=>({...previous,isOpen:false}));
       },
-      variant: 'destructive',
-      confirmLabel: 'Cancel request',
+      variant:'destructive',
+      confirmLabel:'Cancel request',
     });
-  }, [canCancelRequest, cancelMutateAsync, fetchRequests, getEmergencyLabel]);
+  },[canCancelRequest,executeCancel,fetchRequests,getEmergencyLabel]);
 
   const {
     selectedIds,
@@ -216,32 +223,34 @@ export const useEmergencyRequestCommands = ({
     return lifecycle.actionState.canComplete;
   }, [getLifecyclePresentation]);
 
-  const handleComplete = useCallback((request) => {
+  const handleComplete = useCallback((request, {onInlineConfirm}={}) => {
     if (!canCurrentActorCompleteRequest(request)) {
       toast.info('Only the assigned responder can complete this request.');
       return;
     }
-    setCompleteModal({ open: true, request });
+    setCompleteModal({ open: true, request, onInlineConfirm });
   }, [canCurrentActorCompleteRequest]);
 
-  const executeComplete = useCallback(async (request) => {
+  const executeComplete = useCallback(async (request, {inlineFeedback=false}={}) => {
     setCompleteModal(DEFAULT_COMPLETE_MODAL);
     if (!canCurrentActorCompleteRequest(request)) {
-      toast.info('Only the assigned responder can complete this request.');
-      return;
+      if(!inlineFeedback) toast.info('Only the assigned responder can complete this request.');
+      return {success:false,message:'Only the assigned responder can complete this request.'};
     }
     try {
       await completeMutateAsync({ id: request.id, request });
-      if (isCashPaymentMethod(request.payment_method) && request.payment_status !== 'completed') {
+      if (!inlineFeedback && isCashPaymentMethod(request.payment_method) && request.payment_status !== 'completed') {
         toast.warning('Cash follow-up needed', {
           description: 'Completion was saved. Cash settlement is handled in Finance.',
         });
-      } else {
+      } else if(!inlineFeedback) {
         toast.success('Request completed');
       }
+      return {success:true};
     } catch (error) {
       console.error('Complete failed:', error);
-      toast.error(error?.message || 'Failed to complete request');
+      if(!inlineFeedback) toast.error(error?.message || 'Failed to complete request');
+      return {success:false,message:error?.message || 'Failed to complete request'};
     }
   }, [canCurrentActorCompleteRequest, completeMutateAsync]);
 

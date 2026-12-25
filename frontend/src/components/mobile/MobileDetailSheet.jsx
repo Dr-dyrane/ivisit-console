@@ -183,6 +183,7 @@ export const MobileDetailSheet = ({
           tone={vital.tone}
           cancelled={vital.cancelled}
           animateAdvance={vital.animateAdvance}
+          awaiting={vital.awaiting}
           label={vital.label === undefined ? 'Progress' : vital.label}
         />
       )}

@@ -12,6 +12,15 @@ import { buildEmergencyLifecyclePresentation } from '../../pages/requests/emerge
 import { buildMobileRequestDetailModel, getMobileRequestServiceLabel } from './mobileEmergencyModel';
 import { CopilotActionButton, createEmergencyNextActionRequest } from '../../../features/copilot';
 
+const FEEDBACK = {
+  accept: {pending:'Accepting bed request…',title:'Bed request accepted',detail:'Acceptance confirmed'},
+  offer: {pending:'Sending responder offer…',title:'Responder offer sent',detail:'Awaiting responder acceptance'},
+  approve: {pending:'Approving cash…',title:'Cash approved',detail:'Payment confirmed'},
+  decline: {pending:'Declining cash…',title:'Cash declined',detail:'Payment decision recorded',quiet:true},
+  complete: {pending:'Completing request…',title:'Request completed',detail:'Completion confirmed'},
+  cancel: {pending:'Cancelling request…',title:'Request cancelled',detail:'Cancellation confirmed',quiet:true},
+};
+
 const MOBILE_ACTION_META = {
   review: requestIdentity.review,
   dispatch: requestIdentity.dispatch,
@@ -35,7 +44,8 @@ export const MobileEmergencyDetailSheet = ({
     activeRequest,
     identityProjection,
     setActiveRequestId,
-    activePlace,
+    activeLocationLabel,
+    activeDestinationLabel,
     triggerFromEvent,
     inlineDispatch, runInlineDispatch, refreshInlineDispatch, dismissInlineDispatch,
   } = controller;
@@ -77,10 +87,9 @@ export const MobileEmergencyDetailSheet = ({
     dispatch: onDispatch,
     complete: onComplete,
   };
-  const closeThen = (callback) => () => {
-    setActiveRequestId(null);
-    callback?.(activeRequest);
-  };
+  const confirmThen = (callback,kind) => () => callback?.(activeRequest,{
+    onInlineConfirm: command=>runInlineDispatch?.(activeRequest,command,kind),
+  });
   const toMobileAction = (action) => {
     const callback = callbacks[action?.kind];
     if (!action?.available || typeof callback !== 'function') return undefined;
@@ -92,10 +101,16 @@ export const MobileEmergencyDetailSheet = ({
       onClick: action.kind === 'review' || action.kind === 'details' ? () => {
         setActiveRequestId(null);
         callback(activeRequest, () => setActiveRequestId(activeRequest.id));
-      } : action.kind === 'dispatch' ? () => runInlineDispatch?.(activeRequest,callback) : closeThen(callback),
+      } : action.kind === 'dispatch' ? () => runInlineDispatch?.(activeRequest,callback) : confirmThen(callback,'complete'),
     };
   };
   const primaryAction = lifecycle.actions.primary.kind === 'details' ? undefined : toMobileAction(lifecycle.actions.primary);
+  const offerConfirmed=inlineDispatch?.phase==='confirmed' && inlineDispatch?.kind==='offer';
+  const offerAccepted=offerConfirmed && lifecycle.assignment.hasAccepted && ['accepted','arrived','completed'].includes(lifecycle.status.key);
+  const offerReleased=offerConfirmed && !lifecycle.assignment.hasOffer && !offerAccepted;
+  const feedback=offerAccepted ? {title:'Responder accepted',detail:'Response confirmed'}
+    : offerReleased ? {title:'Offer no longer active',detail:'Review the current request status',quiet:true}
+    : FEEDBACK[inlineDispatch?.kind] || FEEDBACK[inlineDispatch?.isBed?'accept':'offer'];
   const actionBusy = inlineDispatch?.phase === "pending";
   const actionUncertain = inlineDispatch?.phase === "uncertain";
   const actionBlocked = actionBusy || actionUncertain;
@@ -114,7 +129,7 @@ export const MobileEmergencyDetailSheet = ({
     paymentValue: hasPayment ? paymentParts.join(' \u00b7 ') : null,
     responderValue: isAmbulanceService ? responder : null,
     destinationValue: projection.destinationDisplay.hasDestination
-      ? projection.destinationDisplay.label
+      ? activeDestinationLabel || projection.destinationDisplay.label
       : null,
     canOpenFinance,
   });
@@ -147,7 +162,7 @@ export const MobileEmergencyDetailSheet = ({
       eyebrow={`${getMobileRequestServiceLabel(activeRequest)} request`}
       title={name}
       statusPill={lifecycle.status.pill}
-      vital={{ ...lifecycle.progress, label: null, animateAdvance: true }}
+      vital={{ ...lifecycle.progress, label: null, animateAdvance: true, awaiting: lifecycle.service.isAmbulance && lifecycle.assignment.hasOffer && lifecycle.status.key==='in_progress' }}
       secondaryLabel="Details"
       secondaryIslands={[
         phone && { ...requestIdentity.phone, label: 'Phone', value: phone, href: phoneHref || undefined },
@@ -180,13 +195,13 @@ export const MobileEmergencyDetailSheet = ({
         {
           ...requestIdentity.pickup,
           label: 'Location',
-          value: activePlace?.shortLabel || location,
+          value: activeLocationLabel || location,
           href: projection.locationDisplay.canOpenExternalMap && coordinates
             ? `https://maps.google.com/?q=${coordinates.lat},${coordinates.lng}`
             : undefined,
         },
         projection.destinationDisplay.hasDestination && {
-          ...requestIdentity.destination, label: 'Destination', value: projection.destinationDisplay.label,
+          ...requestIdentity.destination, label: 'Destination', value: activeDestinationLabel || projection.destinationDisplay.label,
           href: projection.destinationDisplay.coordinates
             ? `https://maps.google.com/?q=${projection.destinationDisplay.coordinates.lat},${projection.destinationDisplay.coordinates.lng}`
             : undefined,
@@ -214,18 +229,18 @@ export const MobileEmergencyDetailSheet = ({
       disclosureChildren={<EmergencyDetailsModal inlineMode="history" isOpen request={activeRequest} onClose={()=>setActiveRequestId(null)}/>}
       primary={primaryAction}
       summaryActions={<>
-        {actionBusy && <div data-request-command-pending role="status" className="flex min-h-14 items-center gap-3 rounded-inner bg-sky-500/10 px-3 py-2 text-sm text-foreground"><Loader2 className="h-5 w-5 motion-safe:animate-spin text-sky-500" aria-hidden="true"/>{inlineDispatch.isBed?'Accepting bed request…':'Sending responder offer…'}</div>}
-        {inlineDispatch?.phase==='confirmed' && <ConfirmedActionCard title={inlineDispatch.isBed?'Bed request accepted':'Responder offer sent'} detail={inlineDispatch.isBed?'Acceptance confirmed':'Awaiting responder acceptance'} onDismiss={dismissInlineDispatch}/>}
+        {actionBusy && <div data-request-command-pending role="status" className="flex min-h-14 items-center gap-3 rounded-inner bg-sky-500/10 px-3 py-2 text-sm text-foreground"><Loader2 className="h-5 w-5 motion-safe:animate-spin text-sky-500" aria-hidden="true"/>{feedback.pending}</div>}
+        {inlineDispatch?.phase==='confirmed' && <ConfirmedActionCard title={feedback.title} detail={feedback.detail} celebrate={!feedback.quiet} onDismiss={dismissInlineDispatch}/>}
         {inlineDispatch?.phase==='error' || inlineDispatch?.phase==='notice' || actionUncertain ? <div role="status" data-request-command-message className="space-y-1 rounded-inner bg-amber-500/10 px-3 py-2 text-sm text-foreground"><p>{inlineDispatch.message}</p>{actionUncertain && <button type="button" className="min-h-11 text-sm font-medium underline" onClick={refreshInlineDispatch}>Refresh request</button>}</div> : null}
         {!actionBlocked && primaryAction && (isReview ? <InfoDisclosure label={primaryAction.label} icon={primaryAction.icon} suggested groupedContent lazy>
-          <EmergencyDetailsModal inlineMode="review" isOpen request={activeRequest} onClose={changed=>{if(changed){setActiveRequestId(null);onRefresh?.();}}}/>
+          <EmergencyDetailsModal inlineMode="review" isOpen request={activeRequest} onClose={()=>{}} onInlinePayment={(kind,command)=>runInlineDispatch?.(activeRequest,async()=>{const result=await command();try{await onRefresh?.();}catch{}return result;},kind)}/>
         </InfoDisclosure> : <WorkflowRow label={primaryAction.label} icon={primaryAction.icon} tone={primaryAction.tone} suggested onClick={primaryAction.onClick}/>)}
         <WorkflowGroup iconRows>
           {summaryFacts.map(({label,value,icon,tone}) => <WorkflowRow key={label} label={label} detail={value} icon={icon} tone={tone} summary/>)}
         </WorkflowGroup>
       </>}
     >
-      {lifecycle.actions.cancel.available && <WorkflowRow label={lifecycle.actions.cancel.label} {...requestIdentity.cancel} disabled={actionBlocked} onClick={closeThen(onCancel)}/>}
+      {lifecycle.actions.cancel.available && <WorkflowRow label={lifecycle.actions.cancel.label} {...requestIdentity.cancel} disabled={actionBlocked} onClick={confirmThen(onCancel,'cancel')}/>}
       {!actionBlocked && <CopilotActionButton
         compact
         label="Explain next action"

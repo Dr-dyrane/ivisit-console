@@ -86,9 +86,10 @@ export const decodePostGISGeometry = (geometry) => {
  * @returns {string} Human-readable location
  */
 export const formatEmergencyLocation = (location, pickupLocation) => {
-  if (!location) {
-    return 'Location shared';
-  }
+  if (!location) location = pickupLocation;
+  if (!location) return 'Location shared';
+
+  if (pickupLocation?.address && (typeof location !== 'string' || /^(?:0101|POINT\s*\()/i.test(location)) && !location?.address) return pickupLocation.address;
 
   // If location is already a string (address)
   if (typeof location === 'string') {

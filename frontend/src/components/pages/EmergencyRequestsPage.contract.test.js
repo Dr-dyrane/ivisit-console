@@ -787,9 +787,9 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).not.toContain('selectedId: methods[defaultIndex]?.id || methods[0]?.id');
     expect(pageSource).not.toContain('name="paymentMethod"');
     expect(pageSource).toContain('handleRetryPaymentUnavailable');
-    expect(pageSource).toContain("setCompleteModal({ open: true, request });");
+    expect(pageSource).toContain("setCompleteModal({ open: true, request, onInlineConfirm });");
     expect(pageSource).toContain('title="Mark request complete"');
-    expect(pageSource).toContain('onConfirm={() => executeComplete(completeModal.request)}');
+    expect(pageSource).toContain('return executeComplete(completeModal.request);');
     expect(pageSource).not.toContain('processCashPayment');
 
     expect(hardgateSource).toContain('src/components/pages/EmergencyRequestsPage.jsx');
@@ -878,7 +878,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain("toast.info('Awaiting responder acceptance'");
     expect(pageSource).not.toContain("toast.success('Request dispatched'");
     expect(pageSource).toContain("toast.error(message || 'Failed to dispatch request', { id: 'dispatch' });");
-    expect(pageSource).toContain('setCompleteModal({ open: true, request });');
+    expect(pageSource).toContain('setCompleteModal({ open: true, request, onInlineConfirm });');
     expect(pageSource).toContain('await completeMutateAsync({ id: request.id, request });');
     expect(pageSource).toContain("toast.success('Request completed');");
     expect(pageSource).toContain("toast.error(error?.message || 'Failed to complete request');");
@@ -985,7 +985,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain("dispatch: typeof onDispatch === 'function'");
     expect(mobileSource).toContain("cancel: typeof onCancel === 'function'");
     expect(mobileSource).toContain('lifecycle.actions.cancel.available');
-    expect(mobileSource).toContain('onClick={closeThen(onCancel)}');
+    expect(mobileSource).toContain("onClick={confirmThen(onCancel,'cancel')}");
     expect(mobileSource).toContain('{...requestIdentity.cancel}');
     expect(mobileSource).not.toContain('cancelEmergencyRequest(');
     expect(pageSource).toContain('onCancel={handleDelete}');

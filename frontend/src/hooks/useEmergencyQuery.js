@@ -75,6 +75,12 @@ export function useEmergencyRequestQuery(requestId, { enabled = true } = {}) {
     queryFn: () => getEmergencyRequestSnapshot(requestId),
     enabled: enabled && Boolean(requestId),
     staleTime: 0,
+    // Realtime invalidation is primary; poll only an outstanding responder offer
+    // while the selected record is on screen, as a reconnect fallback.
+    refetchInterval: query => {
+      const request=query.state.data;
+      return request?.status==='in_progress' && request?.current_responder_assignment_id && !request?.responder_id ? 4000 : false;
+    },
   });
 
   return {

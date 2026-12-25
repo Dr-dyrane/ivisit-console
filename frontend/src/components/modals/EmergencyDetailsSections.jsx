@@ -5,7 +5,7 @@ import { WorkflowGroup, WorkflowRow } from './hospital/HospitalWorkflowLayout';
 import { format } from 'date-fns';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { Button } from '../ui/button';
-import { LocationCell } from '../ui/LocationCell';
+import { useReadableLocation } from '../../hooks/useReadableLocation';
 import { getCurrentResponderAssignment } from '../../services/emergencyService';
 import { formatOfferExpiry } from '../map/god-mode/driverAssignmentModel';
 import { formatRequestDayTime } from '../../utils/requestDisplay';
@@ -117,6 +117,8 @@ export const AssignmentTimelineSection = ({ request }) => {
 };
 
 export const EmergencyIdentitySections = ({ request, projection, hideFacility=false }) => {
+  const readablePickup=useReadableLocation(projection?.locationDisplay);
+  const readableDestination=useReadableLocation(projection?.destinationDisplay);
   const { isPhone } = useBreakpoint();
   const patient = projection.patientDisplay;
   const doctor = projection.doctorDisplay;
@@ -145,8 +147,8 @@ export const EmergencyIdentitySections = ({ request, projection, hideFacility=fa
           {!hideFacility && <WorkflowRow {...requestIdentity.facility} label="Hospital" detail={projection.facilityDisplay.name}/>}
           <WorkflowRow {...requestIdentity.service} label="Service type" detail={projection.serviceDisplay.label}/>
           <WorkflowRow {...requestIdentity.reference} label="Request reference" detail={projection.identity.displayId || 'N/A'} copyValue={projection.identity.displayId}/>
-          <WorkflowRow {...requestIdentity.pickup} label="Patient location" detail={projection.locationDisplay.label} onClick={sceneCoordinates ? () => window.open(`https://maps.google.com/?q=${sceneCoordinates.lat},${sceneCoordinates.lng}`, '_blank') : undefined}/>
-          {projection.destinationDisplay.hasDestination && <WorkflowRow {...requestIdentity.destination} label="Destination" detail={projection.destinationDisplay.label}/>}
+          <WorkflowRow {...requestIdentity.pickup} label="Patient location" detail={readablePickup} onClick={sceneCoordinates ? () => window.open(`https://maps.google.com/?q=${sceneCoordinates.lat},${sceneCoordinates.lng}`, '_blank') : undefined}/>
+          {projection.destinationDisplay.hasDestination && <WorkflowRow {...requestIdentity.destination} label="Destination" detail={readableDestination} onClick={projection.destinationDisplay.coordinates ? ()=>window.open(`https://maps.google.com/?q=${projection.destinationDisplay.coordinates.lat},${projection.destinationDisplay.coordinates.lng}`,'_blank') : undefined}/>}
         </WorkflowGroup>
       </section> : <SectionCard title="Location Data" bodyClassName="space-y-4">
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -157,11 +159,7 @@ export const EmergencyIdentitySections = ({ request, projection, hideFacility=fa
             <div>
               <p className="eyebrow">Patient Location</p>
               <div className="mt-1 font-mono text-sm text-foreground">
-                <LocationCell
-                  location={request.patient_location}
-                  pickupLocation={request.pickup_location}
-                  responderLocation={request.responder_location}
-                />
+                {readablePickup}
               </div>
             </div>
           )}

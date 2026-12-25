@@ -28,21 +28,24 @@ export const VitalTrack = ({
   label = 'Progress',
   className = '',
   animateAdvance = false,
+  awaiting = false,
 }) => {
   const rawIdx = steps.findIndex((s) => s.key === currentKey);
   const idx = rawIdx < 0 ? 0 : rawIdx;
   const accent = cancelled ? 'hsl(var(--muted-foreground))' : tone;
   const muted = 'hsl(var(--muted))';
-  const previousIndex=useRef(idx);
+  const isAwaiting=awaiting && !cancelled && idx<steps.length-1;
+  const position=idx+(isAwaiting ? 0.5 : 0);
+  const previousIndex=useRef(position);
   const [advance,setAdvance]=useState(null);
   useLayoutEffect(()=>{
     const from=previousIndex.current;
-    previousIndex.current=idx;
-    if(!animateAdvance || cancelled || idx<=from){setAdvance(null);return undefined;}
-    setAdvance({from,to:idx});
+    previousIndex.current=position;
+    if(!animateAdvance || cancelled || position<=from){setAdvance(null);return undefined;}
+    setAdvance({from,to:position});
     const timer=setTimeout(()=>setAdvance(null),850);
     return ()=>clearTimeout(timer);
-  },[idx,animateAdvance,cancelled]);
+  },[position,animateAdvance,cancelled]);
   if (!steps.length) return null;
 
   return (
@@ -51,13 +54,14 @@ export const VitalTrack = ({
       <div className="relative flex items-start" data-vital-advancing={advance ? 'true' : undefined}>
         {advance && <span aria-hidden="true" data-vital-travel className="pointer-events-none absolute z-20 rounded-pill"
           style={{'--vital-from':`${(advance.from+.5)/steps.length*100}%`,'--vital-to':`${(advance.to+.5)/steps.length*100}%`,'--vital-accent':accent}}/>}
+        {isAwaiting && <span data-vital-awaiting aria-label="Awaiting responder acceptance" role="status" className="absolute z-20 rounded-pill" style={{left:`${(idx+1)/steps.length*100}%`,'--vital-accent':accent}}/>}
         {steps.map((step, i) => {
-          const past = i < idx && !cancelled;
-          const current = i === idx && !cancelled;
+          const past = (i < idx || (isAwaiting && i===idx)) && !cancelled;
+          const current = i === idx && !cancelled && !isAwaiting;
           const future = !past && !current;
           return (
             <div key={step.key} className="relative flex min-w-0 flex-1 flex-col items-center gap-1.5" aria-current={current?'step':undefined}>
-              {i > 0 && <span className="absolute top-[15px] right-1/2 h-[2px] w-full transition-colors" style={{background:past||current? `color-mix(in srgb, ${accent} 55%, transparent)`:muted}} aria-hidden="true"/>}
+              {i > 0 && <span className="absolute top-[15px] right-1/2 h-[2px] w-full transition-colors" style={{background:isAwaiting && i===idx+1? `linear-gradient(to right,color-mix(in srgb, ${accent} 62%, transparent) 50%, ${muted} 50%)`:past||current? `color-mix(in srgb, ${accent} 55%, transparent)`:muted}} aria-hidden="true"/>}
               <span className="relative z-10 flex h-8 items-center justify-center">
                 <span data-vital-state={current?'current':past?'past':'future'} data-vital-arriving={current && advance ? 'true' : undefined} className={`relative flex shrink-0 items-center justify-center rounded-pill transition-all duration-500 ${current?'h-8 w-8':past?'h-5 w-5':'h-4 w-4'}`}
                   style={{
