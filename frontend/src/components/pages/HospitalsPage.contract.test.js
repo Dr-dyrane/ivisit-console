@@ -192,7 +192,7 @@ describe('HospitalsPage admission audit contract', () => {
     expect(page).toContain("...(createdRange?.start ? { date_from: `${createdRange.start}T00:00:00.000Z` } : {})");
     expect(serviceSource()).toContain("query = query.gte('created_at', filter.date_from)");
     expect(page).toContain('stats: hospitalPageStats');
-    expect(page).toContain('updateHospitalMutation.mutateAsync(formData)');
+    expect(page).toContain('updateHospitalMutation.mutateAsync({ ...formData, id: selectedHospital.id })');
     expect(page).toContain('statistics={data.hospitalPageStats}');
     expect(page).toContain('analytics={data.hospitalPageStats}');
     expect(page).toContain('const hospitalPanelContext = useMemo(() => buildHospitalPanelContext({');
@@ -320,7 +320,7 @@ describe('HospitalsPage admission audit contract', () => {
     // standard): the frosted sheet/rail glass now lives in the console DS
     // components -- the page itself carries no blur of its own (Visits parity).
     expect(page).not.toContain('backdrop-blur');
-    expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain('rounded-t-sheet bg-card/68 p-3 shadow-e3 backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet');
+    expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain('rounded-t-sheet bg-card/68 p-3 shadow-none backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet');
     expect(page).not.toContain('glass-card');
     expect(page).toContain('const getHospitalSignal =');
     // Converted 2026-07-09: the page-local HospitalSignalPanel/HospitalStateStrip
@@ -744,7 +744,7 @@ describe('HospitalsPage admission audit contract', () => {
     expect(modal).toContain('image_attribution_text');
     // Toast single-owner rule (VisitModal V-16): the page toasts success and
     // error; the modal only closes on success and stays open on failure.
-    expect(modal).toContain('await onSave(buildHospitalSavePayload(formData, canManageVerification));');
+    expect(modal).toContain('await onSave(buildHospitalSavePayload(changes, canManageVerification));');
     expect(modal).toContain("console.error('Error saving hospital:', error);");
     expect(modal).not.toContain("toast.success('Hospital");
     // Sticky footer via ModalShell footer prop + cross-boundary submit.

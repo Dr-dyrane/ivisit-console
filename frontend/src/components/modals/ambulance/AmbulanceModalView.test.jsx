@@ -1,0 +1,49 @@
+import React,{act} from 'react';
+import {createRoot} from 'react-dom/client';
+import {AmbulanceModalView} from './AmbulanceModalView';
+
+jest.mock('../../ui/ModalShell',()=>({ModalShell:({children,footer})=><div>{children}{footer}</div>}));
+jest.mock('../../console/primitives',()=>({CopyChip:()=>null}));
+jest.mock('./AmbulanceModalSections',()=>({
+  AmbulanceUnitSection:()=> <p>Unit inputs</p>,
+  AmbulanceStationSection:()=> <p>Station inputs</p>,
+  AmbulanceStatusSection:()=> <p>Crew inputs</p>,
+  AmbulanceLinkedWorkSection:()=> <p>Linked work</p>,
+}));
+
+describe('ambulance progressive disclosure',()=>{
+  let host,root,props;
+  const render=async(changes={})=>{props={...props,...changes};await act(async()=>root.render(<AmbulanceModalView {...props}/>));};
+  const click=async(label)=>{const button=Array.from(host.querySelectorAll('button')).find(b=>b.textContent.includes(label));expect(button).toBeTruthy();await act(async()=>button.click());};
+  beforeEach(()=>{
+    globalThis.IS_REACT_ACT_ENVIRONMENT=true;host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);
+    props={formData:{call_sign:'Unit 1',type:'BLS',crew:'Ada',vehicle_number:'123'}, stationName:'Northside',
+      isCreate:true,isOpen:true,isView:false,canSubmit:true,loading:false,loadingHospitals:false,stationOutOfScope:false,
+      status:'available',staffingReady:true,closeModal:jest.fn(),handleSubmit:jest.fn(e=>e.preventDefault())};
+  });
+  afterEach(async()=>{await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
+  test('creation reveals one section at a time, preserves context, and submits only after review',async()=>{
+    await render();
+    expect(host.textContent).toContain('Unit inputs');expect(host.textContent).not.toContain('Station inputs');
+    await click('Continue');expect(host.textContent).toContain('Station inputs');expect(host.textContent).not.toContain('Unit inputs');
+    await click('Continue');expect(host.textContent).toContain('Crew inputs');
+    await click('Continue');expect(host.textContent).toContain('Review new unit');expect(host.textContent).toContain('Northside');
+    expect(props.handleSubmit).not.toHaveBeenCalled();
+    await click('Add unit');expect(props.handleSubmit).toHaveBeenCalledTimes(1);
+  });
+  test('edit opens task menu and a single selected section; Back preserves the draft',async()=>{
+    await render({isCreate:false});
+    expect(host.textContent).toContain('What would you like to change?');
+    await click('Base station');expect(host.textContent).toContain('Station inputs');
+    expect(host.textContent).not.toContain('Unit inputs');
+    await click('Continue');expect(host.textContent).toContain('Review changes');
+    await click('Back');expect(host.textContent).toContain('What would you like to change?');
+    expect(props.handleSubmit).not.toHaveBeenCalled();
+  });
+  test('an unauthorized station cannot proceed',async()=>{
+    await render({stationOutOfScope:true});await click('Continue');
+    expect(host.querySelector('button').disabled).toBe(true);
+    await click('Continue');expect(host.textContent).toContain('Station inputs');
+    expect(props.handleSubmit).not.toHaveBeenCalled();
+  });
+});

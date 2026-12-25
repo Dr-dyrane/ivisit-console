@@ -129,5 +129,5 @@ export const HOSPITAL_VERIFICATION_FILL = {
   verified: 'bg-emerald-500',
 };
 
-export const HOSPITAL_GRID_COLS = 'grid-cols-[minmax(160px,1.4fr)_minmax(96px,auto)_minmax(56px,auto)_minmax(72px,auto)_minmax(96px,auto)_72px]';
-export const HOSPITAL_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(160px,1.4fr)_minmax(96px,auto)_minmax(56px,auto)_minmax(72px,auto)_minmax(96px,auto)_72px]';
+export const HOSPITAL_GRID_COLS = 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(28px,.45fr)_minmax(35px,.55fr)_minmax(45px,.65fr)_minmax(58px,.7fr)]';
+export const HOSPITAL_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(0,2fr)_minmax(0,1fr)_minmax(28px,.45fr)_minmax(35px,.55fr)_minmax(45px,.65fr)_minmax(58px,.7fr)]';

@@ -6,7 +6,8 @@
 //     (backdrop-only; do NOT strip it in canon audits)
 //   - the detail rail aside: frosted sheet radius, lg:w-[380px] xl:w-[440px],
 //     full height, drag handle -- neutral shadow-e3, never a colored glow
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, createContext, useContext } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { ConsoleModuleRail } from '../common/ConsoleModuleRail';
 
@@ -54,7 +55,8 @@ export const ConsoleAtlasLayer = () => (
   </div>
 );
 
-export const WorkspaceStage = ({ moduleRailItems, activePath, routingPath, onRailNavigate, rail, children }) => (
+export const WorkspaceStage = ({ moduleRailItems, activePath, routingPath, onRailNavigate, rail, children }) => {
+  return (
   <section className="relative min-h-[calc(100dvh-3rem)] overflow-hidden bg-background text-foreground">
     <ConsoleAtlasLayer />
     <ConsoleModuleRail
@@ -64,7 +66,7 @@ export const WorkspaceStage = ({ moduleRailItems, activePath, routingPath, onRai
       onNavigate={onRailNavigate}
     />
 
-    <div className="relative z-10 flex min-h-[calc(100dvh-3rem)] w-full min-w-0 flex-col gap-5 px-4 pb-8 pt-20 sm:px-5 md:pt-24 lg:h-[calc(100dvh-3rem)] lg:flex-row lg:items-center lg:px-6 lg:pl-24 lg:pt-8 xl:pl-28">
+    <div className={`relative z-10 flex min-h-[calc(100dvh-3rem)] w-full min-w-0 flex-col gap-5 px-4 pb-8 pt-20 sm:px-5 md:pt-24 lg:h-[calc(100dvh-3rem)] lg:flex-row lg:items-center lg:px-6 lg:pl-24 lg:pt-8 xl:pl-28`}>
       <section className="flex min-w-0 flex-1 flex-col gap-4 lg:min-h-0 lg:self-stretch">
         {children}
       </section>
@@ -72,21 +74,38 @@ export const WorkspaceStage = ({ moduleRailItems, activePath, routingPath, onRai
       {rail}
     </div>
   </section>
-);
+  );
+};
 
 // Fixed-width frosted detail rail aside (donor spec). Pages compose the inset
 // hero, film rows, and actions inside; loading/empty variants are children too.
-export const DetailRailShell = ({ children, embedded = false }) => (
+const RailActionHost = createContext(null);
+// A compact workflow can reuse the same footer portal in its existing sheet.
+// Inactive content remains mounted but must not publish actions into that host.
+export const DetailRailActionHost = ({host,disabled=false,children})=>{
+  const inherited=useContext(RailActionHost);
+  return <RailActionHost.Provider value={disabled?null:host===undefined?inherited:host}>{children}</RailActionHost.Provider>;
+};
+export const DetailRailActions = ({ children }) => {
+  const host = useContext(RailActionHost);
+  return host ? createPortal(children, host) : <div className="mt-auto space-y-1 pt-3">{children}</div>;
+};
+export const DetailRailShell = ({ children, embedded = false, footer = null, workflow = false }) => {
+  const [host,setHost] = useState(null);
+  return (
   <aside
+    data-rail-sticky-footer={footer || workflow ? "true" : undefined}
+    data-console-surface="rail"
     data-detail-rail-layout={embedded ? 'embedded' : 'workspace'}
-    className={embedded
-      ? 'relative z-20 max-h-[calc(100dvh-10rem-var(--safe-bottom))] w-full overflow-y-auto rounded-sheet bg-card/78 p-4 text-foreground shadow-e3 backdrop-blur-2xl no-scrollbar dark:bg-card/55 lg:max-h-[calc(100dvh-6rem)]'
-      : 'relative z-20 mt-auto overflow-y-auto rounded-t-sheet bg-card/78 p-4 text-foreground shadow-e3 backdrop-blur-2xl no-scrollbar dark:bg-card/55 md:mx-5 md:mb-5 md:rounded-sheet lg:mt-5 lg:h-[calc(100dvh-5.5rem)] lg:w-[380px] lg:shrink-0 lg:self-stretch xl:w-[440px]'}
+    className={'isolate bg-clip-padding min-w-0 '+(footer||workflow?'flex flex-col !overflow-hidden ':'')+(embedded
+      ? 'relative z-20 max-h-[calc(100dvh-10rem-var(--safe-bottom))] w-full overflow-y-auto rounded-sheet bg-card/78 p-4 text-foreground shadow-none backdrop-blur-2xl no-scrollbar dark:bg-card/55 lg:max-h-[calc(100dvh-6rem)]'
+      : 'relative z-20 mt-auto overflow-y-auto rounded-t-sheet bg-card/78 p-4 text-foreground shadow-none backdrop-blur-2xl no-scrollbar dark:bg-card/55 md:mx-5 md:mb-5 md:rounded-sheet lg:mt-5 lg:h-[calc(100dvh-5.5rem)] lg:w-[380px] lg:shrink-0 lg:self-stretch xl:w-[440px]')}
   >
-    <div className="mx-auto mb-4 h-1.5 w-[42px] rounded-pill bg-foreground/20" />
-    {children}
+    <div className="mx-auto mb-4 h-1.5 w-[42px] shrink-0 rounded-pill bg-foreground/20" />
+    {footer || workflow ? <><div data-detail-rail-body className="min-h-0 flex-1 overflow-y-auto no-scrollbar"><RailActionHost.Provider value={host}>{children}</RailActionHost.Provider></div><div ref={workflow?setHost:undefined} data-detail-rail-footer className="shrink-0 pt-3 space-y-2 empty:hidden">{footer}</div></> : children}
   </aside>
 );
+};
 
 // Recessed inset hero panel inside the rail (Today-sheet surface recipe S1.4).
 export const RailInsetHero = ({ children }) => (

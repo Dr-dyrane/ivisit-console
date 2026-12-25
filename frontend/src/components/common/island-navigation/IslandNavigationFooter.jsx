@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '../../ui/avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 
 export const IslandNavigationFooter = ({
+  showControls = true,
   avatarToneClass,
   configOpen,
   isBroad,
@@ -17,7 +18,7 @@ export const IslandNavigationFooter = ({
   user,
 }) => (
   <div className="p-4 pt-5 space-y-3">
-    <div className="flex w-full">
+    {showControls && <><div className="flex w-full">
       {!isBroad ? (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -95,6 +96,7 @@ export const IslandNavigationFooter = ({
       )}
     </div>
 
+    </>}
     <button
       type="button"
       onClick={() => onNavigate('/settings')}

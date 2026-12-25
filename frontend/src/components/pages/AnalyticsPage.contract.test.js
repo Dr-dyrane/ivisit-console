@@ -73,8 +73,8 @@ describe('Analytics Page 13 workspace contract', () => {
 
     expect(app).toContain("analytics: lazyNamedPage(() => import('../components/pages/Analytics'), 'Analytics')");
     expect(app).toContain("{ id: 'analytics', path: '/analytics', minRole: 'provider' }");
-    expect(navigation).toContain("{ id: 'analytics', path: '/analytics', icon: TrendingUp, label: 'Statistics', resource: 'analytics', minRole: 'provider' }");
-    expect(mobileNavigation).toContain("{ id: 'statistics', path: '/analytics', label: 'Statistics' }");
+    expect(navigation).toContain("{ id: 'analytics', path: '/analytics', icon: navigationIdentity('/analytics').icon, label: 'Stats', resource: 'analytics', minRole: 'provider' }");
+    expect(mobileNavigation).toContain("{ id: 'statistics', path: '/analytics', label: 'Stats' }");
   });
 
   it('applies the selected request window before aggregation and preserves source truth', () => {

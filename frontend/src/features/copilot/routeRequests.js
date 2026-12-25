@@ -1,3 +1,4 @@
+import { getHospitalOperatorScope } from './hospitalIntent';
 import { COPILOT_ACTION_IDS, COPILOT_COMMAND_IDS } from './model/copilotContracts';
 
 const toneToStatus = (tone) => ({
@@ -41,7 +42,7 @@ const workflowAction = (id, label, description, commandId) => ({
   command: { id: commandId },
 });
 
-const dashboardWorkflowActions = (roleKind) => {
+const dashboardWorkflowActions = (roleKind, {profile, live, glanceItems}) => {
   const role = String(roleKind || '').toLowerCase();
   const actions = [];
 
@@ -61,6 +62,22 @@ const dashboardWorkflowActions = (roleKind) => {
       workflowAction('prepare.schedules', 'Prepare schedules', 'Open staff scheduling.', COPILOT_COMMAND_IDS.OPEN_SCHEDULES),
     );
   }
+  // A linked hospital operator's likely everyday tasks outrank generic links.
+  // During a request-review alert, urgent work still stays first.
+  if (role === 'org_admin' && live && getHospitalOperatorScope(profile)) {
+    const urgent = glanceItems.some(item => item.label === 'Requests' && item.tone === 'danger');
+    const hospitalActions = [
+      workflowAction('manage.beds', 'Manage bed capacity', 'Review reported capacity and room availability.', COPILOT_COMMAND_IDS.OPEN_HOSPITAL_BEDS),
+      workflowAction('manage.hospital_pricing', 'Review service pricing', 'Review facility and room rates.', COPILOT_COMMAND_IDS.OPEN_HOSPITAL_PRICING),
+      workflowAction('manage.hospital_fleet', 'Manage ambulances', 'Review vehicle readiness and registration.', COPILOT_COMMAND_IDS.OPEN_HOSPITAL_FLEET),
+    ];
+    const approvalWaiting = glanceItems.some(item => item.label === 'Approvals' && item.tone === 'warning');
+    return [
+      ...(urgent ? actions.filter(action => action.id === 'review.requests') : []),
+      ...hospitalActions,
+      ...(approvalWaiting ? actions.filter(action => action.id === 'review.approvals') : []),
+    ];
+  }
   if (role === 'admin') {
     actions.splice(2, 0, workflowAction(
       'manage.organizations',
@@ -77,7 +94,7 @@ const dashboardWorkflowActions = (roleKind) => {
       COPILOT_COMMAND_IDS.OPEN_LIVE_MAP,
     ));
   }
-  return actions.slice(0, 6);
+  return actions.slice(0, 8);
 };
 
 const titleCaseToken = (value) => String(value)
@@ -97,7 +114,7 @@ export const formatPaymentEvidence = (value) => String(value)
   })
   .join(' \u00b7 ');
 
-export const createDashboardExplainRequest = ({ today, live, glanceItems = [], roleKind }) => ({
+export const createDashboardExplainRequest = ({ today, live, glanceItems = [], roleKind, profile }) => ({
   actionId: COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN,
   context: {
     dashboard: {
@@ -109,7 +126,7 @@ export const createDashboardExplainRequest = ({ today, live, glanceItems = [], r
           evidenceItem(item.label, item.value, toneToStatus(item.tone))
         )),
       ],
-      suggestedActions: dashboardWorkflowActions(roleKind),
+      suggestedActions: dashboardWorkflowActions(roleKind, {profile, live, glanceItems}),
     },
   },
 });
@@ -317,4 +334,34 @@ export const createHealthNewsGuidanceRequest = ({ article, relatedEntries = [] }
       },
     },
   };
+};
+
+// Read-only, bounded snapshot using the exact Statistics sheet projection.
+// Unknown values remain unknown; current-page counts are never network totals.
+const hospitalStatisticsActions = ({model,profile,unavailable}) => {
+  if (unavailable || !model || !model.visibleCount || !getHospitalOperatorScope(profile)) return [];
+  const actions = [
+    workflowAction('manage.beds','Manage bed capacity', 'Open room availability and capacity.',COPILOT_COMMAND_IDS.OPEN_HOSPITAL_BEDS),
+    workflowAction('manage.hospital_fleet','Manage ambulances','Review reported vehicles and readiness.',COPILOT_COMMAND_IDS.OPEN_HOSPITAL_FLEET),
+  ];
+  // Unknown or zero reported values are prompts to check, not proof of failure.
+  if (model.beds.value > 0 && (model.fleet.value === 0 || model.fleet.value === null)) actions.reverse();
+  return actions;
+};
+export const createHospitalStatisticsRequest = ({model,unavailable=false,profile}={}) => {
+  const actions = hospitalStatisticsActions({model,profile,unavailable});
+  return ({
+  actionId: COPILOT_ACTION_IDS.HOSPITAL_STATISTICS_EXPLAIN,
+  context: { hospitalStatistics: {heading:'Hospital statistics',evidence: unavailable||!model ? [] : [
+    evidenceItem('Matching hospitals', model.total??'Not reported'),
+    evidenceItem('Available', model.available??'Not reported', model.available===null?'neutral':'ready'),
+    evidenceItem('Busy', model.busy??'Not reported', model.busy>0?'attention':'neutral'),
+    evidenceItem('Full', model.full??'Not reported', model.full>0?'attention':'neutral'),
+    ...(model.other>0?[evidenceItem('Other status', model.other)]:[]),
+    evidenceItem('Available beds · current page',model.beds.value??'Not reported','neutral',model.beds.reported+' of '+model.visibleCount+' reporting'),
+    evidenceItem('Reported ambulances · current page',model.fleet.value??'Not reported','neutral',model.fleet.reported+' of '+model.visibleCount+' reporting'),
+    evidenceItem('Verified',model.verified??'Not reported'),
+    evidenceItem('Not verified',model.notVerified??'Not reported'),
+  ], ...(actions.length?{suggestedActions:actions}:{})} },
+});
 };

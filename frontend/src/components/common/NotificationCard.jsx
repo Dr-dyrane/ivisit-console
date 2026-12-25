@@ -1,7 +1,8 @@
 import React from 'react';
 import { X, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { resolveNotificationDestination } from './notificationRoutes';
+import { resolveNotificationDestination, filterHospitalNotificationDestination } from './notificationRoutes';
+import { useAuth } from '../../contexts/AuthContext';
 import {
   Ambulance,
   Stethoscope,
@@ -96,7 +97,8 @@ export const NotificationCard = ({
   const tone = signalConfig[notification.color] || neutralTone;
   const isUnread = !notification.read;
   const displayTime = notification.timestamp || notification.created_at;
-  const destination = resolveNotificationDestination(notification);
+  const { profile } = useAuth();
+  const destination = filterHospitalNotificationDestination(resolveNotificationDestination(notification), profile);
   const canActivate = isUnread || Boolean(destination);
   const pillTone = resolveNewPillTone(notification, tone);
 

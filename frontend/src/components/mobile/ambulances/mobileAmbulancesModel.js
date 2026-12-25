@@ -1,6 +1,7 @@
 import {
   ACTIVE_FLEET_STATUSES,
   getAmbulanceStatusLabel,
+  getFleetStatus,
 } from '../../../constants/ambulanceStatus';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import { formatDayTime } from '../../../utils/dayTime';
@@ -23,7 +24,7 @@ export const getMobileAmbulanceStation = (ambulance) => (
 );
 
 export const getMobileAmbulanceStatus = (ambulance) => (
-  String(ambulance?.status || 'available').toLowerCase()
+  getFleetStatus(ambulance)
 );
 
 export const getMobileFleetTotals = (statistics, ambulances) => {
@@ -51,7 +52,7 @@ export const getMobileFleetTotals = (statistics, ambulances) => {
 
 export const getMobileFleetKpis = (totals) => [
   { id: 'all', label: 'Fleet', value: totals.all, color: 'hsl(var(--muted-foreground))' },
-  { id: 'available', label: 'Ready', value: totals.available, color: 'hsl(160 84% 39%)' },
+  { id: 'available', label: 'Available', value: totals.available, color: 'hsl(160 84% 39%)' },
   { id: 'on_route', label: 'En route', value: totals.onRoute, color: 'hsl(38 92% 50%)' },
   { id: 'busy', label: 'Active', value: totals.busy, color: 'hsl(189 94% 43%)' },
 ];

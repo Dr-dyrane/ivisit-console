@@ -16,6 +16,7 @@ export const MobileHeading = ({
   summary = null,
   hideSummary = false,
   trailing = null,
+  leading = null,
   children = null,
 }) => {
   const nounPlural = `${noun}s`;
@@ -29,6 +30,7 @@ export const MobileHeading = ({
 
   return (
     <section className="px-4">
+      {leading && <div className="mb-4">{leading}</div>}
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold leading-tight tracking-tight text-foreground">{title}</h1>
         {trailing}

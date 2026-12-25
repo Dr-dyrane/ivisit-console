@@ -2,12 +2,14 @@ import { useMemo } from 'react';
 import { FileCheck, Filter } from 'lucide-react';
 import { usePageFooter, usePageHeader, usePageShell } from '../../../contexts/LayoutContext';
 import { Button } from '../../ui/button';
+import { useNavigation } from '../../../contexts/NavigationContext';
 import { hasActiveHospitalFilters } from './hospitalPageModel';
 
 export const useHospitalsPageChrome = (controller) => {
   const { role, state, actions } = controller;
+  const { isDesktop }=useNavigation();
 
-  const filterButtonComponent = useMemo(() => (
+  const filterButtonComponent = useMemo(() => state.modalMode === 'view' && !isDesktop ? null : (
     <Button
       variant="ghost"
       size="icon"
@@ -23,10 +25,10 @@ export const useHospitalsPageChrome = (controller) => {
         <span className="absolute right-2 top-2 h-2 w-2 rounded-pill bg-sky-500" />
       )}
     </Button>
-  ), [actions.handleOpenFilters, state.filterSheetOpen, state.filters]);
+  ), [actions.handleOpenFilters, state.filterSheetOpen, state.filters, state.modalMode,isDesktop]);
 
   const headerActions = useMemo(() => {
-    if (!role.canReviewFacilityApprovals) return null;
+    if (!role.canReviewFacilityApprovals || (state.modalMode === 'view' && !isDesktop)) return null;
 
     const opening = state.activeActionFeedback === 'facility-approvals';
     return (
@@ -42,9 +44,10 @@ export const useHospitalsPageChrome = (controller) => {
         Facility approvals
       </Button>
     );
-  }, [actions.handleFacilityApprovals, role.canReviewFacilityApprovals, state.activeActionFeedback]);
+  }, [actions.handleFacilityApprovals, role.canReviewFacilityApprovals, state.activeActionFeedback, state.modalMode,isDesktop]);
 
-  usePageHeader('Hospitals', headerActions, null, filterButtonComponent);
+  const recordName = state.modalMode === 'view' && state.selectedHospital?.name;
+  usePageHeader(recordName ? `Hospitals / ${recordName}` : 'Hospitals', headerActions, null, filterButtonComponent, recordName ? 'breadcrumb' : 'page');
   usePageFooter(null, 'status', false);
   usePageShell({ bleed: true, hideFab: true });
 };

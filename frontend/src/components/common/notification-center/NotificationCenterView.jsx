@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Bell, X } from 'lucide-react';
 import { Badge } from '../../ui/badge';
 import { Button } from '../../ui/button';
+import { WorkflowTapButton } from '../../mobile/canon/WorkflowTapButton';
 import { Sheet, SheetContent, SheetOverlay } from '../../ui/sheet';
 import { MarkAllReadButton, NotificationListState } from './NotificationContent';
 
@@ -106,9 +107,10 @@ export const NotificationCenterView = ({ controller }) => {
     unreadCount,
   } = controller;
 
+  const Trigger = isMobile ? WorkflowTapButton : Button;
   return (
     <div className="relative">
-      <Button
+      <Trigger
         variant="ghost"
         size="icon"
         aria-label={isOpen ? 'Close notifications' : 'Open notifications'}
@@ -116,7 +118,7 @@ export const NotificationCenterView = ({ controller }) => {
         aria-haspopup={isMobile ? 'dialog' : 'menu'}
         onClick={toggleNotifications}
         className={`${isMobile
-          ? 'h-8 w-8 rounded-pill hover:bg-[hsl(var(--spark)/0.08)] hover:text-[hsl(var(--spark)/0.92)]'
+          ? 'h-11 w-11 rounded-pill hover:bg-muted/60 hover:text-foreground'
           : 'h-9 w-9 rounded-button hover:bg-muted/60 hover:text-foreground'
         } relative transition-[color,background] duration-200 ease-out`}
       >
@@ -126,7 +128,7 @@ export const NotificationCenterView = ({ controller }) => {
             {unreadCount > 9 ? '9+' : unreadCount}
           </Badge>
         )}
-      </Button>
+      </Trigger>
 
       {isMobile ? (
         <MobileNotificationSheet controller={controller} />

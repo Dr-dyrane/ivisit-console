@@ -25,7 +25,8 @@ async function getHospitalExactCount(filters = {}, quiet = false, abortSignal) {
     });
     if (error) throw error;
 
-    return Number.isFinite(count) ? count : 0;
+    if (!Number.isSafeInteger(count) || count < 0) throw new Error('Hospital count unavailable');
+    return count;
   } catch (error) {
     if (!quiet) {
       console.error('Error fetching hospital exact count:', error);

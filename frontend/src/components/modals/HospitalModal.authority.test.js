@@ -45,7 +45,7 @@ describe('HospitalModal verification authority', () => {
     });
 
     expect(source).toContain('const canManageVerification = Boolean(isAdmin?.());');
-    expect(source).toContain('buildHospitalSavePayload(formData, canManageVerification)');
+    expect(source).toContain('buildHospitalSavePayload(changes, canManageVerification)');
     expect(source).toContain('isView || !canManageVerification');
     expect(source).toContain('Verification is managed by platform administrators');
   });

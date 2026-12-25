@@ -7,6 +7,8 @@ import { usePagination } from '../../../hooks/usePagination';
 import { useHospitalsQuery } from '../../../hooks/useHospitalsQuery';
 import { applyOptimisticUpsert, useHospitalsMutations } from '../../../hooks/useHospitalsMutations';
 import { useNavigation } from '../../../contexts/NavigationContext';
+import { getHospitalSetupIntent } from '../today/hospitalSetupModel';
+import { getHospitalCopilotIntent } from '../../../features/copilot/hospitalIntent';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useFocusedRecord } from '../../../contexts/FocusedRecordContext';
 import { useRowSelection } from '../../../hooks/useRowSelection';
@@ -29,7 +31,7 @@ import {
 const EMPTY_ORGANIZATION_SCOPE = '00000000-0000-0000-0000-000000000000';
 
 export const useHospitalsPageController = () => {
-  const { isAdmin, isOrgAdmin, isProvider, isDriver, orgId } = useAuth();
+  const { isAdmin, isOrgAdmin, isProvider, isDriver, orgId, profile } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -42,6 +44,8 @@ export const useHospitalsPageController = () => {
   const driver = isDriver();
   const canEditHospitals = admin || orgAdmin;
   const organizationScopeId = admin ? null : (orgId || EMPTY_ORGANIZATION_SCOPE);
+
+  const copilotIntent = useMemo(() => orgAdmin ? (getHospitalSetupIntent(profile, location.search)||getHospitalCopilotIntent(profile, location.search)) : null, [orgAdmin, profile, location.search]);
 
   const [selectedHospital, setSelectedHospital] = useState(null);
   const [modalMode, setModalMode] = useState(null);
@@ -218,7 +222,7 @@ export const useHospitalsPageController = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const hospitalId = params.get('id');
+    const hospitalId = params.get('id') || copilotIntent?.hospitalId;
     if (!hospitalId) return undefined;
 
     let active = true;
@@ -229,6 +233,7 @@ export const useHospitalsPageController = () => {
     })
       .then((specificHospital) => {
         if (!active || !isMountedRef.current || !specificHospital) return;
+        if (copilotIntent && !canEditHospital(specificHospital)) return;
         setFocused(specificHospital.id);
         setSelectedHospital(specificHospital);
         setModalMode('view');
@@ -242,7 +247,7 @@ export const useHospitalsPageController = () => {
       active = false;
       controller.abort();
     };
-  }, [location.search, organizationScopeId, setFocused]);
+  }, [location.search, organizationScopeId, setFocused, copilotIntent, canEditHospital]);
 
   const handleFacilityApprovals = useCallback(() => {
     markActionFeedback('facility-approvals');
@@ -360,13 +365,17 @@ export const useHospitalsPageController = () => {
     filter: queryFilter,
   });
 
-  const handleSave = useCallback(async (formData) => {
+  const handleSave = useCallback(async (formData, {quietReceipt=false}={}) => {
     try {
       if (modalMode !== 'edit' || !selectedHospital?.id) {
         throw new Error('Facility edit requires a selected facility');
       }
 
-      const updatedHospital = await updateHospitalMutation.mutateAsync(formData);
+      const updatedHospital = await updateHospitalMutation.mutateAsync({ ...formData, id: selectedHospital.id });
+      if (updatedHospital?.id !== selectedHospital.id ||
+        Object.entries(formData).some(([key,value]) => JSON.stringify(updatedHospital[key]) !== JSON.stringify(value))) {
+        throw new Error('Facility update not confirmed in returned record');
+      }
       const updatedHospitalName = formData.name || selectedHospital.name || 'Facility';
 
       try {
@@ -380,11 +389,11 @@ export const useHospitalsPageController = () => {
         console.warn('Save succeeded but notification failed:', notifyError);
       }
 
-      toast.success('Facility updated');
+      if(!quietReceipt)toast.success('Facility updated');
       return true;
     } catch (error) {
       console.error('Error saving hospital:', error);
-      handleApiError(error, 'update');
+      toast.error('Facility update could not be confirmed. Refresh the facility before trying again.');
       throw error;
     }
   }, [modalMode, selectedHospital, updateHospitalMutation]);
@@ -400,6 +409,7 @@ export const useHospitalsPageController = () => {
       admin,
       orgAdmin,
       canEditHospitals,
+      hospitalOperatorProfile: orgAdmin ? profile : null,
       canReviewFacilityApprovals: admin,
       canEditHospital,
     },
@@ -413,6 +423,7 @@ export const useHospitalsPageController = () => {
     },
     state: {
       selectedHospital,
+      copilotIntent,
       modalMode,
       filterSheetOpen,
       filters,

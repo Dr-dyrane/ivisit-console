@@ -3,7 +3,13 @@ import { Button } from '../ui/button';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { Slider } from '../ui/slider';
-import { X, Search } from 'lucide-react';
+import { X, Search, Check } from 'lucide-react';
+import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
+import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
+import { WorkflowTapButton } from '../mobile/canon/WorkflowTapButton';
+import { TapCard, TapButton } from '../mobile/canon/Tap';
+import { GroupPanel, Hairline } from '../mobile/canon/GroupedList';
+import { DetailRailActions } from '../console/WorkspaceStage';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 
@@ -22,25 +28,29 @@ export const FilterSheet = ({
   title = 'Filters',
   description = 'Adjust this view, then apply the filters.',
   viewToggle = null,
-  isMobile = false
+  isMobile = false,
+  workflowPresentation = false
 }) => {
-  const { isTablet, usesCompactNavigation } = useBreakpoint();
+  const { isPhone, isTablet, usesCompactNavigation } = useBreakpoint();
   const [filters, setFilters] = useState(initialValues);
   const prevInitialValuesRef = useRef();
+  const previousOpenRef = useRef(false);
   const titleId = useId();
   const descriptionId = useId();
   const isTabletSheet = Boolean(isMobile && isTablet);
   const usesSheetPresentation = Boolean(isMobile && usesCompactNavigation);
+  const canonicalPhone = workflowPresentation && isPhone && usesSheetPresentation;
 
   useEffect(() => {
-    if (JSON.stringify(initialValues) !== JSON.stringify(prevInitialValuesRef.current)) {
+    if ((canonicalPhone && isOpen && !previousOpenRef.current) || JSON.stringify(initialValues) !== JSON.stringify(prevInitialValuesRef.current)) {
       setFilters(initialValues);
       prevInitialValuesRef.current = initialValues;
     }
-  }, [initialValues]);
+    previousOpenRef.current=isOpen;
+  }, [initialValues,isOpen,canonicalPhone]);
 
   useEffect(() => {
-    if (!usesSheetPresentation) return;
+    if (!usesSheetPresentation || canonicalPhone) return;
 
     const bottomBar = document.getElementById('dynamic-bottom-bar');
     if (bottomBar) {
@@ -56,15 +66,15 @@ export const FilterSheet = ({
         bottomBar.style.display = '';
       }
     };
-  }, [isOpen, usesSheetPresentation]);
+  }, [isOpen, usesSheetPresentation,canonicalPhone]);
 
   useEffect(() => {
-    if (!isOpen || typeof window === 'undefined') return;
+    if (!isOpen || canonicalPhone || typeof window === 'undefined') return;
     window.dispatchEvent(new Event('modal-opened'));
-  }, [isOpen]);
+  }, [isOpen,canonicalPhone]);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (!isOpen || canonicalPhone) return undefined;
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -74,7 +84,7 @@ export const FilterSheet = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onOpenChange]);
+  }, [isOpen, onOpenChange,canonicalPhone]);
 
   const handleFilterChange = (key, value) => {
     setFilters(prev => ({
@@ -92,6 +102,11 @@ export const FilterSheet = ({
     setFilters(resetValues || initialValues);
   };
 
+  const applyDatePreset=(key,days)=>{
+    const end=new Date(),start=new Date();
+    start.setDate(start.getDate()-days);
+    handleFilterChange(key,{start:start.toISOString().split('T')[0],end:end.toISOString().split('T')[0]});
+  };
   const renderFilterControl = (filter) => {
     const { key, type, label, options, min, max, step, dependsOn } = filter;
     const currentValue = filters[key];
@@ -114,6 +129,35 @@ export const FilterSheet = ({
       }
     }
 
+    if (canonicalPhone && type==='multiselect') return (
+      <GroupPanel label={label} frosted={false}>
+        {(options||[]).map((option,index)=>{
+          const selected=(currentValue||[]).includes(option.value);
+          const tone={available:'bg-emerald-500',busy:'bg-cyan-500',full:'bg-amber-500'}[option.value]||'bg-muted-foreground';
+          return <Fragment key={option.value}>{index>0&&<Hairline inset={56}/>}
+            <TapCard role="checkbox" aria-checked={selected} aria-label={option.label} onClick={()=>handleFilterChange(key,selected?(currentValue||[]).filter(v=>v!==option.value):[...(currentValue||[]),option.value])}
+              className="w-full flex items-center gap-3 min-h-[48px] px-2 py-2.5 rounded-inner text-left enabled:hover:bg-foreground/[0.05]">
+              <span className="flex h-9 w-9 rounded-pill shrink-0 items-center justify-center bg-foreground/[0.06]"><span className={`h-2.5 w-2.5 rounded-pill ${tone}`} aria-hidden="true"/></span>
+              <span className="flex-1 text-sm font-medium text-foreground">{option.label}</span>
+              <span className={`h-5 w-5 rounded-pill flex justify-center items-center ${selected?'bg-foreground text-background':'bg-foreground/[0.10]'}`} aria-hidden="true">{selected&&<Check size={13}/>}</span>
+            </TapCard>
+          </Fragment>;
+        })}
+      </GroupPanel>
+    );
+    if (canonicalPhone && type==='date') return (
+      <GroupPanel label={label==='Registered On'?'Registered on':label} frosted={false}>
+        <div className="px-2 py-2.5 space-y-2">
+          {[['Start date','start'],['End date','end']].map(([name,part])=><div className="flex items-center gap-2 min-w-0" key={part}>
+            <Label htmlFor={`${key}-${part}-date`} className="text-sm text-muted-foreground shrink-0">{name}</Label>
+            <input id={`${key}-${part}-date`} type="date" aria-label={name} value={currentValue?.[part]||''} onChange={e=>handleFilterChange(key,{...currentValue,[part]:e.target.value})} className={`${filterInputClassName} min-w-0 min-h-[44px] appearance-none`}/>
+          </div>)}
+          <div className="grid grid-cols-3 gap-1.5 pt-1">
+            {[['Today',0],['7 days',7],['30 days',30]].map(([name,days])=><TapButton key={name} onClick={()=>applyDatePreset(key,days)} className="min-h-[44px] rounded-button surface-card text-xs font-medium text-foreground">{name}</TapButton>)}
+          </div>
+        </div>
+      </GroupPanel>
+    );
     switch (type) {
       case 'text':
         return (
@@ -296,6 +340,17 @@ export const FilterSheet = ({
   };
 
   if (!isOpen) return null;
+
+  if(canonicalPhone) return <MobileDetailSheet isOpen onClose={()=>onOpenChange(false)} title={title} workflowActive onWorkflowClose={()=>onOpenChange(false)}
+    workflow={<>
+      <WorkflowSheetHeader title={title}/>
+      <div data-phone-filter-sheet className="space-y-4 pb-3">
+        <div className="flex justify-end"><TapButton onClick={handleReset} className="min-h-[44px] px-3 rounded-button text-sm font-medium text-muted-foreground">{resetLabel}</TapButton></div>
+        {filterSchema.filter(filter=>filter.type!=='text').map(filter=><Fragment key={filter.key}>{renderFilterControl(filter)}</Fragment>)}
+        {viewToggle}
+      </div>
+      <DetailRailActions><WorkflowTapButton onClick={handleApply} className="w-full min-h-[44px] rounded-button">Apply</WorkflowTapButton></DetailRailActions>
+    </>}/>;
 
   return (
     <>

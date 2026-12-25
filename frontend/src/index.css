@@ -441,6 +441,7 @@ code {
 		.chrome-glass-strong { background: hsl(var(--background) / 0.96); }
 	}
 	@media (prefers-reduced-transparency: reduce) {
+		[data-mobile-sheet="true"] { background: hsl(var(--background)); backdrop-filter: none; -webkit-backdrop-filter: none; }
 		.chrome-glass { background: hsl(var(--background) / 0.94); backdrop-filter: none; -webkit-backdrop-filter: none; }
 		.chrome-glass-strong { background: hsl(var(--background) / 0.96); backdrop-filter: none; -webkit-backdrop-filter: none; }
 	}
@@ -943,3 +944,52 @@ code {
 /* Native form UI follows the explicit console theme, not the OS theme. */
 :root { color-scheme: light; }
 :root.dark { color-scheme: dark; }
+
+/* Exact Inter variable weights for storyboard-focused workspaces; other routes retain current tokens. */
+[data-hospital-record-workspace], [data-fleet-create-workspace], [data-workflow-navbar] {
+	font-family: 'Inter Workflow', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+
+/* Kelvin mobileEdgeGlass.css reference: a wash at the edge, not a second
+   navigation surface. Both the actual tint AND blur taper to zero. Keep the
+   original iVisit theme background hue; use Kelvin's shared opacity stops,
+   blur and 2rem extension instead of the rectangular chrome-glass fill. */
+:root {
+  --chrome-edge-stops: hsl(var(--background) / 29%) 0%, hsl(var(--background) / 18%) 30%,
+    hsl(var(--background) / 7%) 64%, hsl(var(--background) / 1%) 88%, transparent 100%;
+  --chrome-edge-blur: blur(11px);
+  --chrome-top-edge-mask-stops: #000 0%, rgb(0 0 0 / 96%) 49%, rgb(0 0 0 / 69%) 72%,
+    rgb(0 0 0 / 22%) 90%, transparent 100%;
+}
+[data-workflow-scrollport] {
+  scroll-padding-block-start: var(--workflow-header-clearance, 60px);
+}
+[data-workflow-chrome] {
+  isolation: isolate;
+}
+[data-workflow-edge-wash] {
+  position: absolute;
+  inset: 0 0 -2rem;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background-image: linear-gradient(to bottom, var(--chrome-edge-stops));
+  -webkit-backdrop-filter: var(--chrome-edge-blur);
+  backdrop-filter: var(--chrome-edge-blur);
+  -webkit-mask-image: linear-gradient(to bottom, var(--chrome-top-edge-mask-stops));
+  mask-image: linear-gradient(to bottom, var(--chrome-top-edge-mask-stops));
+}
+[data-workflow-scrolled] > [data-workflow-chrome] > [data-workflow-edge-wash] {
+  opacity: 1;
+}
+[data-workflow-header-host] > [data-workflow-sheet-header] {
+  position: relative;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --chrome-edge-stops: hsl(var(--background)) 64%, transparent;
+    --chrome-edge-blur: none;
+    --chrome-top-edge-mask-stops: #000, #000;
+  }
+}

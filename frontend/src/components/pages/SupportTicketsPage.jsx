@@ -162,6 +162,7 @@ export const SupportTicketsPage = () => {
       <div className="min-h-screen">
         <SEOHead title="Support" description="Track support requests and issue follow-up." />
         <MobileSupportTickets
+          createAction={headerActions}
           tickets={ticketRows}
           stats={supportStats}
           filters={{ ...filters, kpiFilter }}

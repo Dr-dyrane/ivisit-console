@@ -6,7 +6,6 @@ import {
   Bed,
   CalendarDays,
   Clock,
-  Edit,
   Eye,
   Hash,
   History,
@@ -30,12 +29,17 @@ export const MobileHospitalDetailSheet = ({
   activeHospital,
   setActiveHospital,
   onView,
+  onOpenSection,
   onEdit,
   onDelete,
   onSchedule,
   canDelete,
   canManage,
   triggerFromEvent,
+  workflow,
+  workflowActive=false,
+  onWorkflowClose, workflowCloseDisabled=false,
+  controlled=false,
 }) => {
   if (!activeHospital) return null;
 
@@ -44,28 +48,29 @@ export const MobileHospitalDetailSheet = ({
   return (
     <MobileDetailSheet
       isOpen={!!activeHospital}
-      onClose={() => setActiveHospital(null)}
+      onClose={() => {if(!workflowActive)setActiveHospital(null);}}
       icon={Hospital}
       iconTone={model.statusColor}
       eyebrow={facilityTypeLabel(activeHospital)}
       title={activeHospital.name || 'Unnamed Hospital'}
       statusPill={statusPill(model.status)}
+      workflow={workflow}
+      workflowActive={workflowActive}
+      onWorkflowClose={onWorkflowClose}
+      workflowCloseDisabled={workflowCloseDisabled}
       islands={[
         {
           icon: MapPin,
           label: 'Address',
+          tone: 'info',
           value: activeHospital.address || 'No address provided',
           href: mapsHref(activeHospital),
-        },
-        model.phone && {
-          icon: Phone,
-          label: 'Phone',
-          value: model.phone,
-          href: `tel:${String(model.phone).replace(/[\s-]/g, '')}`,
         },
         {
           icon: Bed,
           label: 'Beds',
+          tone: 'brand',
+          onPress: onOpenSection ? () => onOpenSection(activeHospital, 'beds') : undefined,
           value: model.beds === null
             ? 'Not reported'
             : model.totalBeds > 0
@@ -75,11 +80,15 @@ export const MobileHospitalDetailSheet = ({
         model.icuBeds != null && Number.isFinite(model.icuBeds) && {
           icon: Bed,
           label: 'ICU beds',
-          value: `${model.icuBeds}`,
+          tone: 'brand',
+          value: `${model.icuBeds} available`,
+          onPress: onOpenSection ? () => onOpenSection(activeHospital, 'beds') : undefined,
         },
         {
           icon: Ambulance,
           label: 'Fleet',
+          tone: 'brand',
+          onPress: canManage && onOpenSection ? () => onOpenSection(activeHospital, 'fleet') : undefined,
           value: model.fleet === null
             ? 'Not reported'
             : `${model.fleet} ambulance${model.fleet === 1 ? '' : 's'}`,
@@ -87,7 +96,17 @@ export const MobileHospitalDetailSheet = ({
         model.waitValue && {
           icon: Clock,
           label: 'Wait time',
+          onPress: onOpenSection ? () => onOpenSection(activeHospital, 'beds') : undefined,
           value: model.waitValue,
+        },
+      ]}
+      secondaryLabel="More facility information"
+      secondaryIslands={[
+        model.phone && {
+          icon: Phone,
+          label: 'Phone',
+          value: model.phone,
+          href: `tel:${String(model.phone).replace(/[\s-]/g, '')}`,
         },
         model.eligibility && {
           icon: Zap,
@@ -115,7 +134,7 @@ export const MobileHospitalDetailSheet = ({
           value: model.facilityId,
           onPress: (event) => {
             navigator.clipboard?.writeText(model.facilityId)?.catch(() => {});
-            triggerFromEvent(event, {
+            triggerFromEvent?.(event, {
               variant: FEEDBACK_TYPES.SUCCESS,
               color: 'hsl(var(--spark))',
               haptic: true,
@@ -125,21 +144,13 @@ export const MobileHospitalDetailSheet = ({
         },
       ]}
       primary={{
-        label: 'Details',
+        label: canManage ? 'Manage hospital' : 'Details',
         icon: Eye,
         onClick: () => {
-          setActiveHospital(null);
+          if(!controlled)setActiveHospital(null);
           onView(activeHospital);
         },
       }}
-      secondary={canManage ? {
-        icon: Edit,
-        onClick: () => {
-          setActiveHospital(null);
-          onEdit(activeHospital);
-        },
-        'aria-label': `Edit ${activeHospital.name || 'facility'}`,
-      } : undefined}
     >
       {model.specialties.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

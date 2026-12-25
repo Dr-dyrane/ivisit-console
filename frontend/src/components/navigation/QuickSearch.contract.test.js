@@ -49,7 +49,8 @@ describe('QuickSearch shell dialog contract', () => {
     const searchService = searchServiceSource();
 
     expect(quickSearch).toContain("'Requests': 'hsl(var(--warning))'");
-    expect(quickSearch).toContain('placeholder="Search doctors, hospitals, visits, requests..."');
+    expect(quickSearch).toContain('Search doctors, hospitals, visits, requests...');
+    expect(quickSearch).toContain('if (page) return content;');
     expect(searchService).toContain("category: 'Requests'");
     expect(searchService).toContain("title: e.service_type || 'Unknown request'");
     expect(quickSearch).not.toContain("'Emergency Requests':");

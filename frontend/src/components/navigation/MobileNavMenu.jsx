@@ -1,34 +1,36 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import {
-    Home, MapPin, FileCheck, TrendingUp, Settings,
-    Hospital, Ambulance, Stethoscope, Users,
-    Calendar, AlertTriangle, LogOut, Sun, Moon,
-    Newspaper, Headphones, Shield, ChevronDown, ChevronLeft,
-    FolderKanban, Handshake, Mail
-} from 'lucide-react';
+import { LogOut, Sun, Moon, ChevronDown, ChevronRight, Check, MoreHorizontal } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLayout } from '../../contexts/LayoutContext';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar';
-import { getAvatarUrl } from '../../lib/avatarUtils';
-import { getAccessibleNav } from '../../config/navigation';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { TapButton, TapCard } from '../mobile/canon/Tap';
+import { mobileMotion } from '../mobile/mobileMotion';
+import { AccountOrb } from './AccountOrb';
+import { GROUP_PANEL_FLAT, Hairline, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { navigationIdentity } from '../../config/navigationIdentity';
+import { getAccessibleNav, getMobileMenuNavigation } from '../../config/navigation';
 import { ContextPanel } from './ContextPanel';
+import { useNavigation } from '../../contexts/NavigationContext';
+import { usePageActions } from '../../contexts/PageActionsContext';
+import { getRouteOwnedMobileAction } from '../../config/mobileRouteActions';
 import { routeOwnsShellAction } from '../../config/routeActionOwnership';
 
 export const MobileNavMenu = ({ onClose }) => {
     const navigate = useNavigate();
+    const reduceMotion = useReducedMotion();
     const location = useLocation();
     const { signOut, can, profile, user } = useAuth();
     const { theme, toggleTheme } = useTheme();
     const { headerConfig } = useLayout();
-    const isNotHome = location.pathname !== '/';
+    const {isPhone}=useNavigation();
+    const {pageAction}=usePageActions();
+    const contextAction=isPhone&&location.pathname!=='/hospitals'?getRouteOwnedMobileAction(location.pathname,profile,pageAction,can):null;
     const [activeTab, setActiveTab] = useState('menu'); // 'menu' | 'context'
     const accountName = profile?.full_name || profile?.username || 'User';
-    const avatarInitial = accountName.trim().charAt(0).toUpperCase();
     const routeOwnsMobileAction = routeOwnsShellAction(location.pathname);
     const showPageActions = Boolean(headerConfig.actions) && location.pathname !== '/' && !routeOwnsMobileAction;
 
@@ -37,20 +39,30 @@ export const MobileNavMenu = ({ onClose }) => {
         return getAccessibleNav(profile, can);
     }, [profile, can]);
 
-    // ... (rest of the logic preserved)
-    const [activeGroup, setActiveGroup] = useState(null);
+    const menuNavigation = useMemo(() => getMobileMenuNavigation(accessibleNav), [accessibleNav]);
+    const activeInMore = menuNavigation.more.some(item => item.path === location.pathname);
+    const [moreOpen, setMoreOpen] = useState(activeInMore);
+    useEffect(() => setMoreOpen(activeInMore), [location.pathname, activeInMore]);
+    const menuScrollRef = useRef(null);
+    const moreSectionRef = useRef(null);
+    const revealMoreRef = useRef(false);
 
-    useEffect(() => {
-        const isMain = accessibleNav.main?.some(item => item.path === location.pathname);
-        const isOps = accessibleNav.ops?.items.some(item => item.path === location.pathname);
-        const isMgmt = accessibleNav.mgmt?.items.some(item => item.path === location.pathname);
-        const isFinance = accessibleNav.finance?.items.some(item => item.path === location.pathname);
+    const revealMore = () => {
+        const container = menuScrollRef.current;
+        const section = moreSectionRef.current;
+        if (!revealMoreRef.current || !container || !section) return;
+        revealMoreRef.current = false;
+        const top = container.scrollTop + section.getBoundingClientRect().top - container.getBoundingClientRect().top;
+        container.scrollTo({ top, behavior: reduceMotion ? 'instant' : 'smooth' });
+    };
+    useLayoutEffect(() => {
+        if (moreOpen && reduceMotion) revealMore();
+    }, [moreOpen, reduceMotion]);
+    const toggleMore = () => {
+        revealMoreRef.current = !moreOpen;
+        setMoreOpen(!moreOpen);
+    };
 
-        if (isMain) setActiveGroup(null);
-        else if (isOps) setActiveGroup('ops');
-        else if (isMgmt) setActiveGroup('mgmt');
-        else if (isFinance) setActiveGroup('finance');
-    }, [location.pathname, accessibleNav]);
 
     // Auto-close sheet when context panel actions trigger a modal.
     // Canon #18: Preserve spatial memory: sheet dismisses, modal appears.
@@ -78,34 +90,27 @@ export const MobileNavMenu = ({ onClose }) => {
         onClose();
     };
 
-    const renderLink = (item, isSub = false) => {
+    const rowClass = 'w-full min-h-[52px] flex items-center gap-3 px-2 py-2.5 text-left rounded-inner transition-colors enabled:hover:bg-foreground/[0.05]';
+    const renderLink = (item, index) => {
         const active = location.pathname === item.path;
-
-        return (
-            <motion.button
-                key={item.path}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleNavigate(item.path)}
-                className={`w-full flex items-center gap-4 px-4 py-3 rounded-button transition-all ${active ? 'bg-primary/10 text-primary' : 'text-muted-foreground'
-                } ${isSub ? 'pl-12' : ''}`}
-                aria-label={item.label}
-                aria-current={active ? 'page' : undefined}
-                data-state={active ? 'active' : 'idle'}
-            >
-                <item.icon className={`h-5 w-5 ${active ? 'opacity-100' : 'opacity-50'}`} />
-                <span className={`text-xs md:text-base tracking-tight ${active ? 'font-semibold' : 'font-normal'}`}>
-                    {item.label}
-                </span>
-                {active && <div className="ml-auto w-1.5 h-1.5 rounded-pill bg-primary" />}
-            </motion.button>
-        );
+        const tone = ROW_IDENTITY_TONES[navigationIdentity(item.path).tone];
+        return <React.Fragment key={item.path}>
+            {index>0&&<Hairline inset={56}/>}
+            <TapCard onClick={() => handleNavigate(item.path)}
+                className={`${rowClass} ${active ? 'bg-foreground/[0.06] dark:bg-white/[0.08]' : ''}`}
+                aria-label={item.label} aria-current={active ? 'page' : undefined} data-state={active ? 'active' : 'idle'}>
+                <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center ${tone}`}><item.icon size={18} aria-hidden="true"/></span>
+                <span className="min-w-0 flex-1 text-sm md:text-base font-medium text-foreground">{item.label}</span>
+                {active ? <Check size={16} className="shrink-0 text-foreground" aria-hidden="true"/> : <ChevronRight size={16} className="shrink-0 text-muted-foreground/60" aria-hidden="true"/>}
+            </TapCard>
+        </React.Fragment>;
     };
 
     return (
         <div className="flex flex-col h-full text-foreground no-scrollbar">
             {/* 1. BRANDING & TOGGLE */}
             <div className="flex-shrink-0 p-2 pb-0">
-                <div className="h-14 flex items-center mb-4">
+                <div className="h-12 flex items-center mb-2">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-icon bg-primary/10 flex items-center justify-center flex-shrink-0">
                             <img src="/logo.png" alt="logo" className="w-5 h-5 object-contain" />
@@ -117,93 +122,79 @@ export const MobileNavMenu = ({ onClose }) => {
                 </div>
 
                 {/* TAB TOGGLE (Subtle Segmented Control) */}
-                <div className="p-1 rounded-inner surface-card flex relative mb-4">
+                <div data-menu-segments className="rounded-inner surface-card flex relative mb-3">
                     <motion.div
-                        className="absolute top-1 bottom-1 bg-[hsl(var(--spark)/0.10)] shadow-sm rounded-button"
+                        className="absolute top-0.5 bottom-0.5 bg-foreground/[0.08] dark:bg-white/[0.10] rounded-button"
                         initial={false}
                         animate={{
-                            left: activeTab === 'menu' ? '4px' : '50%',
-                            width: 'calc(50% - 4px)',
+                            left: activeTab === 'menu' ? '2px' : '50%',
+                            width: 'calc(50% - 2px)',
                         }}
-                        transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                        transition={reduceMotion?{duration:0}:mobileMotion.spring}
                     />
-                    <button
+                    <TapButton
                         onClick={() => setActiveTab('menu')}
-                        className={`flex-1 relative z-10 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-center transition-colors duration-200 ${activeTab === 'menu' ? 'text-[hsl(var(--spark)/0.92)]' : 'text-muted-foreground/50'
+                        className={`flex-1 relative z-10 min-h-[44px] py-1.5 text-[12px] font-medium tracking-tight text-center transition-colors duration-200 ${activeTab === 'menu' ? 'text-foreground' : 'text-muted-foreground'
                             }`}
                         aria-label="Show menu"
+                        aria-pressed={activeTab === 'menu'}
                     >
                         Menu
-                    </button>
-                    <button
+                    </TapButton>
+                    <TapButton
                         onClick={() => setActiveTab('context')}
-                        className={`flex-1 relative z-10 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-center transition-colors duration-200 ${activeTab === 'context' ? 'text-[hsl(var(--spark)/0.92)]' : 'text-muted-foreground/50'
+                        className={`flex-1 relative z-10 min-h-[44px] py-1.5 text-[12px] font-medium tracking-tight text-center transition-colors duration-200 ${activeTab === 'context' ? 'text-foreground' : 'text-muted-foreground'
                             }`}
                         aria-label="Show quick actions"
+                        aria-pressed={activeTab === 'context'}
                     >
                         Quick Actions
-                    </button>
+                    </TapButton>
                 </div>
             </div>
 
             {/* 2. MAIN CONTENT AREA */}
-            <div className="flex-1 overflow-y-auto px-2 pb-4 no-scrollbar">
+            <div ref={menuScrollRef} className="flex-1 overflow-y-auto px-2 pb-4 no-scrollbar">
                 <AnimatePresence mode="wait">
                     {activeTab === 'menu' ? (
                         <motion.div
                             key="menu-content"
-                            initial={{ opacity: 0, x: -10 }}
+                            initial={reduceMotion?false:{opacity:0,x:-8}}
                             animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -10 }}
-                            className="space-y-6"
+                            exit={{opacity:0,x:reduceMotion?0:-8}} transition={mobileMotion.quick}
+                            className="space-y-3"
                         >
                             {/* Primary routes stay directly reachable from overflow even when the
                                 compact bottom island does not allocate them a resting slot. */}
                             <nav
-                                className="space-y-1"
+                                className={GROUP_PANEL_FLAT}
                                 data-mobile-primary-navigation
                                 aria-label="Primary pages"
                             >
-                                {accessibleNav.main.map(item => renderLink(item))}
+                                {menuNavigation.primary.map((item,index) => renderLink(item,index))}
                             </nav>
 
-                            {/* Groups with Accordion logic */}
-                            <div className="space-y-1">
-                                {['ops', 'mgmt', 'finance'].map(groupId => {
-                                    const group = accessibleNav[groupId];
-                                    if (!group) return null;
-
-                                    const isOpen = activeGroup === groupId;
-
-                                    return (
-                                        <div key={groupId} className="space-y-1">
-                                            <button
-                                                onClick={() => setActiveGroup(isOpen ? null : groupId)}
-                                                className={`w-full flex items-center gap-4 px-4 py-3 rounded-button transition-all ${isOpen ? 'text-foreground' : 'text-muted-foreground/75'
-                                                    }`}
-                                                aria-label={`${isOpen ? 'Hide' : 'Show'} ${group.label}`}
-                                            >
-                                                <group.icon className="h-5 w-5 opacity-65" />
-                                                <span className="text-xs md:text-sm font-normal uppercase tracking-[0.2em]">{group.label}</span>
-                                                <ChevronDown className={`ml-auto h-4 w-4 transition-transform duration-300 ${isOpen ? '' : '-rotate-90 opacity-30'}`} />
-                                            </button>
-
-                                            <AnimatePresence>
-                                                {isOpen && (
-                                                    <motion.div
-                                                        initial={{ height: 0, opacity: 0 }}
-                                                        animate={{ height: 'auto', opacity: 1 }}
-                                                        exit={{ height: 0, opacity: 0 }}
-                                                        className="overflow-hidden space-y-1"
-                                                    >
-                                                        {group.items.map(item => renderLink(item, true))}
-                                                    </motion.div>
-                                                )}
-                                            </AnimatePresence>
-                                        </div>
-                                    );
-                                })}
-                            </div>
+                            {menuNavigation.more.length > 0 && (
+                                <div ref={moreSectionRef} className="space-y-1" style={moreOpen ? { minHeight: menuScrollRef.current?.clientHeight } : undefined}>
+                                  <div className={GROUP_PANEL_FLAT}>
+                                    <TapButton onClick={toggleMore}
+                                        className={rowClass}
+                                        aria-label="More destinations" aria-expanded={moreOpen} aria-controls="mobile-menu-more">
+                                        <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center ${ROW_IDENTITY_TONES.muted}`}><MoreHorizontal size={18} aria-hidden="true"/></span>
+                                        <span className="min-w-0 flex-1 text-sm md:text-base font-medium text-foreground">More</span>
+                                        <ChevronDown className={`ml-auto h-4 w-4 shrink-0 text-muted-foreground/60 transition-transform ${moreOpen ? '' : '-rotate-90'}`} />
+                                    </TapButton>
+                                    <AnimatePresence>
+                                        {moreOpen && <motion.div id="mobile-menu-more" initial={reduceMotion?false:{height:0,opacity:0}}
+                                            animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}}
+                                            transition={reduceMotion?{duration:0}:mobileMotion.base} onAnimationComplete={revealMore} className="overflow-hidden">
+                                            <Hairline inset={56}/>
+                                            {menuNavigation.more.map((item,index) => renderLink(item,index))}
+                                        </motion.div>}
+                                    </AnimatePresence>
+                                  </div>
+                                </div>
+                            )}
 
                             <div className="mx-4 py-1" aria-hidden="true" />
 
@@ -212,7 +203,7 @@ export const MobileNavMenu = ({ onClose }) => {
                                 // crimson tint put tinted-text buttons at light-on-light contrast
                                 // (and was the red-token trap). Sentence-case label per v1.2.
                                 <div className="p-4 rounded-card surface-card">
-                                    <p className="text-[11px] font-medium text-muted-foreground mb-3 ml-1">Page actions</p>
+                                    <p className="text-[13px] font-bold text-muted-foreground mb-3 ml-1">Page actions</p>
                                     <div className="flex flex-wrap gap-2">
                                         {headerConfig.actions}
                                     </div>
@@ -222,11 +213,12 @@ export const MobileNavMenu = ({ onClose }) => {
                     ) : (
                         <motion.div
                             key="context-content"
-                            initial={{ opacity: 0, x: 10 }}
+                            initial={reduceMotion?false:{opacity:0,x:8}}
                             animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: 10 }}
+                            exit={{opacity:0,x:reduceMotion?0:8}} transition={mobileMotion.quick}
                             className="pt-2"
                         >
+                            {contextAction && <TapButton className="w-full flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-card surface-card mb-3" onClick={()=>{onClose();window.dispatchEvent(new CustomEvent('phoneRouteActionRequested'));}}><contextAction.icon className="w-5 h-5"/>{contextAction.label}</TapButton>}
                             <ContextPanel />
                         </motion.div>
                     )}
@@ -234,41 +226,35 @@ export const MobileNavMenu = ({ onClose }) => {
             </div>
 
             {/* 3. UTILITY FOOTER */}
-            <div className="flex-shrink-0 p-6 pt-0 space-y-4">
-                <div className="mb-4" aria-hidden="true" />
+            <div className="flex-shrink-0 p-3 pt-1 space-y-2">
                 <div className="flex gap-2">
-                    <button
+                    <TapButton
                         onClick={toggleTheme}
                         className="flex-1 flex items-center justify-center h-12 rounded-button surface-card text-muted-foreground transition-[background,color] duration-200 ease-out active:bg-white/10 hover:text-[hsl(var(--spark)/0.92)] hover:bg-[hsl(var(--spark)/0.08)]"
                         aria-label="Toggle theme"
                     >
                         {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                    </button>
-                    <button
+                    </TapButton>
+                    <TapButton
                         onClick={() => { signOut(); navigate('/login'); }}
                         className="flex-1 flex items-center justify-center h-12 rounded-button bg-destructive/5 text-destructive transition-colors active:bg-destructive/10"
                         aria-label="Sign out"
                     >
                         <LogOut className="h-5 w-5" />
-                    </button>
+                    </TapButton>
                 </div>
 
-                <button
+                <TapButton
                     onClick={() => handleNavigate('/settings')}
-                    className="w-full flex items-center gap-4 p-3 rounded-button surface-card"
+                    className="w-full flex items-center gap-3 p-2.5 rounded-inner surface-card"
                     aria-label="Open account settings"
                 >
-                    <Avatar className="h-10 w-10 rounded-icon">
-                        <AvatarImage src={getAvatarUrl(profile, user)} className="object-cover" />
-                        <AvatarFallback className="bg-muted/50 text-muted-foreground text-xs">
-                            {avatarInitial}
-                        </AvatarFallback>
-                    </Avatar>
+                    <AccountOrb profile={profile} user={user}/>
                     <div className="text-left flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-foreground truncate">{accountName}</p>
-                        <p className="text-[8px] font-normal text-muted-foreground uppercase tracking-wider">Account Settings</p>
+                        <p className="text-sm font-medium text-foreground truncate">{accountName}</p>
+                        <p className="text-xs font-normal text-muted-foreground">Account settings</p>
                     </div>
-                </button>
+                </TapButton>
             </div>
         </div>
     );

@@ -1,4 +1,5 @@
 import { formatRelativeTime } from '../../../utils/activityUtils';
+import { reportedCount } from './hospitalMobileStatsModel';
 
 export const facilityTypeLabel = (hospital) => {
   const raw = hospital?.type || hospital?.provider_type;
@@ -46,10 +47,10 @@ export const getMobileHospitalTotals = (statistics) => {
     return { total: null, available: null, full: null, busy: null };
   }
   return {
-    total: metricValue(statistics.total, null),
-    available: metricValue(statistics.available, null),
-    full: metricValue(statistics.full, null),
-    busy: metricValue(statistics.busy, null),
+    total: reportedCount(statistics.total),
+    available: reportedCount(statistics.available),
+    full: reportedCount(statistics.full),
+    busy: reportedCount(statistics.busy),
   };
 };
 
@@ -180,9 +181,10 @@ export const getMobileHospitalRowModel = (hospital) => {
     status,
     orbClass: orbClassFor(status),
     title: hospital?.name || 'Unnamed Hospital',
-    meta: capacityText ? `${capacityText} \u00b7 ${address}` : address,
+    meta: address,
+    capacityText,
     freshness: formatRelativeTime(hospital?.last_availability_update || hospital?.updated_at),
-    markerChip: hospital?.verified ? 'Verified' : null,
+    verified: hospital?.verified === true,
   };
 };
 

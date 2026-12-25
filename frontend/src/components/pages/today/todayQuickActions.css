@@ -1,0 +1,36 @@
+/* The quick tiles use their own available width, not the viewport. Balance
+   the common four-tile group instead of permitting a three-plus-one row. */
+[data-today-quick-section] {
+  container: today-quick-actions / inline-size;
+}
+[data-today-quick-grid] {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container today-quick-actions (min-width: 21rem) {
+  [data-today-quick-grid]:not([data-action-count="1"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-today-quick-grid][data-action-count="3"] > :last-child {
+    grid-column: span 2;
+  }
+}
+@container today-quick-actions (min-width: 36rem) {
+  [data-today-quick-grid][data-action-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  [data-today-quick-grid][data-action-count="3"] > :last-child {
+    grid-column: auto;
+  }
+}
+/* The existing desktop hero has a 42rem max width; preserve the original
+   four-tile row when its content has the width it was designed for. */
+@container today-quick-actions (min-width: 40rem) {
+  [data-today-quick-grid][data-desktop-quick-grid="true"][data-action-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container today-quick-actions (min-width: 48rem) {
+  [data-today-quick-grid][data-action-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

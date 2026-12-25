@@ -348,7 +348,7 @@ function main() {
   //
   // No route-owned surface is exempt: Map and Settings also provide honest utility actions.
   // The role-route resolver unit test covers per-role reachability in addition to this source gate.
-  const FAB_EXEMPT_ROUTES = {};
+  const FAB_EXEMPT_ROUTES = { '/search': 'Dedicated search page owns its input and actions.', '/notifications': 'Dedicated inbox owns its read and dismiss actions.' };
   const dockPath = path.join(__dirname, '..', 'src', 'components', 'navigation', 'DynamicBottomBar.jsx');
   const mobileActionPath = path.join(__dirname, '..', 'src', 'config', 'mobileRouteActions.js');
   const actionOwnershipPath = path.join(__dirname, '..', 'src', 'config', 'routeActionOwnership.js');

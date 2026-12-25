@@ -7,6 +7,7 @@ export const COPILOT_ACTION_IDS = Object.freeze({
   SUPPORT_TICKET_GUIDANCE: 'support.explain_ticket',
   QUICK_SEARCH_ASK: 'search.ask_visible_results',
   HEALTH_NEWS_GUIDANCE: 'health_news.explain_entry',
+  HOSPITAL_STATISTICS_EXPLAIN: 'hospital.explain_statistics',
 });
 
 export const COPILOT_COMMAND_IDS = Object.freeze({
@@ -15,6 +16,9 @@ export const COPILOT_COMMAND_IDS = Object.freeze({
   OPEN_APPROVALS: 'workflow.open_approvals',
   OPEN_ORGANIZATIONS: 'workflow.open_organizations',
   OPEN_FACILITIES: 'workflow.open_facilities',
+  OPEN_HOSPITAL_BEDS: 'workflow.open_hospital_beds',
+  OPEN_HOSPITAL_PRICING: 'workflow.open_hospital_pricing',
+  OPEN_HOSPITAL_FLEET: 'workflow.open_hospital_fleet',
   OPEN_PROVIDERS: 'workflow.open_providers',
   OPEN_STAFF: 'workflow.open_staff',
   OPEN_SCHEDULES: 'workflow.open_schedules',
@@ -114,6 +118,21 @@ const healthNewsRequestSchema = z.object({
   context: z.object({ healthNews: readOnlyEvidenceContext }).strict(),
 }).strict();
 
+// Statistics remains evidence-only by default; a scoped operator can receive
+// these two navigation intents. No arbitrary command or data mutation.
+const hospitalStatisticsContext = readOnlyEvidenceContext.extend({
+  suggestedActions: z.array(availableSuggestedActionSchema).min(1).max(2).refine(actions =>
+    actions.every(action =>
+      (action.id === 'manage.beds' && action.command.id === COPILOT_COMMAND_IDS.OPEN_HOSPITAL_BEDS) ||
+      (action.id === 'manage.hospital_fleet' && action.command.id === COPILOT_COMMAND_IDS.OPEN_HOSPITAL_FLEET)
+    ) && new Set(actions.map(action => action.id)).size === actions.length
+  ).optional(),
+}).strict();
+const hospitalStatisticsRequestSchema = z.object({
+  actionId: z.literal(COPILOT_ACTION_IDS.HOSPITAL_STATISTICS_EXPLAIN),
+  context: z.object({ hospitalStatistics: hospitalStatisticsContext }).strict(),
+}).strict();
+
 export const copilotRequestSchema = z.discriminatedUnion('actionId', [
   dashboardRequestSchema,
   organizationRequestSchema,
@@ -121,6 +140,7 @@ export const copilotRequestSchema = z.discriminatedUnion('actionId', [
   supportTicketRequestSchema,
   quickSearchRequestSchema,
   healthNewsRequestSchema,
+  hospitalStatisticsRequestSchema,
 ]);
 
 export const copilotProposalSchema = z.object({
@@ -133,6 +153,7 @@ export const copilotProposalSchema = z.object({
     COPILOT_ACTION_IDS.SUPPORT_TICKET_GUIDANCE,
     COPILOT_ACTION_IDS.QUICK_SEARCH_ASK,
     COPILOT_ACTION_IDS.HEALTH_NEWS_GUIDANCE,
+    COPILOT_ACTION_IDS.HOSPITAL_STATISTICS_EXPLAIN,
   ]),
   kind: z.enum(['explanation', 'guidance']),
   availability: z.enum(['available', 'unavailable']),

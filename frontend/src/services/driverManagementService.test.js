@@ -84,3 +84,13 @@ describe('driverManagementService dispatch projection', () => {
     expect(supabase.removeChannel).toHaveBeenCalledWith(channel);
   });
 });
+
+it('reads only the active staffing row through the existing RLS receiver',async()=>{
+  const row={id:'staffing',ambulance_id:'unit'};
+  const query={select:jest.fn(),eq:jest.fn(),maybeSingle:jest.fn()};
+  query.select.mockReturnValue(query);query.eq.mockReturnValue(query);query.maybeSingle.mockResolvedValue({data:row,error:null});
+  supabase.from.mockReturnValue(query);
+  await expect(driverManagementService.getActiveStaffing('unit','org')).resolves.toBe(row);
+  expect(supabase.from).toHaveBeenCalledWith('ambulance_staff_assignments');
+  expect(query.eq.mock.calls).toEqual([['ambulance_id','unit'],['organization_id','org'],['status','active']]);
+});

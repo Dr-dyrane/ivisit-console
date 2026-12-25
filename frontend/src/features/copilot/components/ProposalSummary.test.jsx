@@ -96,6 +96,19 @@ describe('ProposalSummary constrained evidence layout', () => {
     expect(confirmationMarkup).toContain('You will review any changes there.');
   });
 
+  it('keeps warnings and confirmed evidence visible; uses a disclosure for optional details after next steps', () => {
+    const action = {id:'open',label:'Open requests',description:'Review requests.',availability:'available'};
+    const markup = renderToStaticMarkup(<ProposalSummary proposal={{
+      ...proposal,
+      evidence:[...proposal.evidence,{label:'Urgent care signal',value:'Review now',status:'critical'}],
+      suggestedActions:[action],
+    }} />);
+    expect(markup.indexOf('Urgent care signal')).toBeLessThan(markup.indexOf('<details'));
+    expect(markup.indexOf('Open requests')).toBeLessThan(markup.indexOf('<details'));
+    expect(markup).toContain('More details (2)');
+    expect(markup).not.toContain('<details open');
+  });
+
   it('provides a product-language retry action for a preparation error', () => {
     const markup = renderToStaticMarkup(
       <ProposalSummary proposal={null} isPreparing={false} error={new Error('invalid request')} onRetry={() => {}} />,
@@ -105,4 +118,29 @@ describe('ProposalSummary constrained evidence layout', () => {
     expect(markup).toContain('Try again');
     expect(markup).not.toContain('invalid request');
   });
+});
+
+test('mobile Copilot shares compact Stats identities and keeps workflow controls and warnings', () => {
+  const action = {
+    id:'prepare.schedules', label:'Prepare schedules', description:'Open staff scheduling.',
+    availability:'available', stages:['prepare','confirm','execute'], requiresConfirmation:true,
+    command:{id:'workflow.open_schedules'},
+  };
+  const markup=renderToStaticMarkup(<ProposalSummary mobile proposal={{
+    title:'Hospital statistics',summary:'Confirm the required room type before routing.',
+    evidence:[
+      {label:'Matching hospitals',value:'2',status:'neutral'},
+      {label:'Available',value:'2',status:'ready'},
+      {label:'Data connection',value:'Live',status:'neutral'},
+      {label:'Busy',value:'0',status:'neutral'},
+      {label:'Full',value:'1',status:'critical'},
+    ],
+    suggestedActions:[action],
+  }}/>);
+  expect(markup).toContain('data-copilot-evidence="Matching hospitals"');
+  expect(markup).toContain('data-copilot-evidence="Busy"');
+  expect(markup).toContain('data-info-disclosure');
+  expect(markup).not.toContain('Data connection');
+  expect(markup.indexOf('data-copilot-evidence="Full"')).toBeLessThan(markup.indexOf('<details'));
+  expect(markup).toContain('Prepare schedules');
 });

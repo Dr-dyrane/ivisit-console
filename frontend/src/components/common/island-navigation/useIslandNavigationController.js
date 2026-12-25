@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getAccessibleNav } from '../../../config/navigation';
+import { hospitalFleetParentPath } from '../../../config/navigation';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useNavigation } from '../../../contexts/NavigationContext';
 import { useLayout } from '../../../contexts/LayoutContext';
 import { useTheme } from '../../../contexts/ThemeContext';
 import {
@@ -9,10 +11,12 @@ import {
   getAvatarToneClass,
   getIsBroad,
   normalizeNavigationPathname,
+  projectIslandNavigation,
 } from './islandNavigationModel';
 
 export const useIslandNavigationController = () => {
   const { sidebarMode, setSidebarMode, isScrolledDown } = useLayout();
+  const { isWideTablet } = useNavigation();
   const { profile, user, can } = useAuth();
   const { toggle, theme } = useTheme();
   const navigate = useNavigate();
@@ -21,13 +25,16 @@ export const useIslandNavigationController = () => {
   const [isHovered, setIsHovered] = useState(false);
   const [isFocusWithin, setIsFocusWithin] = useState(false);
   const [openGroups, setOpenGroups] = useState([]);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
-  const pathname = normalizeNavigationPathname(location.pathname);
+  const parentPath=hospitalFleetParentPath(location,profile?.role);
+  const pathname = parentPath ? '/hospitals' : normalizeNavigationPathname(location.pathname);
 
   const accessibleNav = useMemo(
     () => getAccessibleNav(profile, can),
     [profile, can],
   );
+  const presentedNav = useMemo(() => projectIslandNavigation(accessibleNav), [accessibleNav]);
   const isBroad = useMemo(
     () => getIsBroad({ sidebarMode, isHovered, isFocusWithin }),
     [sidebarMode, isHovered, isFocusWithin],
@@ -35,8 +42,9 @@ export const useIslandNavigationController = () => {
 
   useEffect(() => {
     const activeGroup = getActiveNavigationGroup(accessibleNav, pathname);
-    if (activeGroup) setOpenGroups([activeGroup]);
-  }, [pathname, accessibleNav]);
+    if (presentedNav.main.some(item => item.path === pathname)) return;
+    if (activeGroup) { setOpenGroups([activeGroup]); setMoreOpen(true); }
+  }, [pathname, accessibleNav, presentedNav]);
 
   const closeSmartReveal = () => {
     if (sidebarMode !== 'smart') return;
@@ -51,7 +59,7 @@ export const useIslandNavigationController = () => {
 
   const handleBack = () => {
     closeSmartReveal();
-    navigate(-1);
+    if(parentPath) navigate(parentPath); else navigate(-1);
   };
 
   const handleNavBlur = (event) => {
@@ -82,6 +90,8 @@ export const useIslandNavigationController = () => {
 
   return {
     accessibleNav,
+    presentedNav,
+    showCompactLabels: Boolean(isWideTablet),
     avatarToneClass: getAvatarToneClass(profile?.role),
     configOpen,
     handleBack,
@@ -97,6 +107,8 @@ export const useIslandNavigationController = () => {
     onNavMouseEnter: () => setIsHovered(true),
     onNavMouseLeave: () => setIsHovered(false),
     openGroups,
+    moreOpen,
+    setMoreOpen,
     pathname,
     profile,
     setConfigOpen,

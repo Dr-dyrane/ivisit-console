@@ -71,8 +71,9 @@ describe('mobile hospitals model characterization', () => {
     expect(row).toMatchObject({
       status: 'available',
       title: 'Central',
-      meta: '4 of 10 beds \u00b7 12 Main Road',
-      markerChip: 'Verified',
+      meta: '12 Main Road',
+      capacityText: '4 of 10 beds',
+      verified: true,
     });
     expect(row.freshness).toEqual(expect.any(String));
   });

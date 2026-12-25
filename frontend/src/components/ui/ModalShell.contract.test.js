@@ -61,6 +61,27 @@ describe('ModalShell chrome contract', () => {
     expect(hardgate).toContain('src/components/ui/ModalShell.jsx');
   });
 
+  it('keeps the workflow header inside the single scroller with shared lucent material', () => {
+    const modal = source();
+    const detail = fs.readFileSync('src/components/mobile/MobileDetailSheet.jsx', 'utf8');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(modal).toContain('{!workflowSheet && headerSlot}');
+    expect(modal.indexOf('{workflowSheet && <div data-workflow-chrome')).toBeGreaterThan(modal.indexOf('data-workflow-scrollport='));
+    expect(modal).toContain("node.toggleAttribute('data-workflow-scrolled',node.scrollTop>1)");
+    expect(modal).toContain('data-workflow-chrome className="sticky top-0 z-20"');
+    expect(modal).toContain('data-workflow-grab');
+    expect(detail).toContain('new ResizeObserver(measure)');
+    expect(css).toContain('scroll-padding-block-start: var(--workflow-header-clearance, 60px)');
+    expect(css).toContain('[data-workflow-scrolled] > [data-workflow-chrome] > [data-workflow-edge-wash]');
+    expect(css).toContain('background-image: linear-gradient(to bottom, var(--chrome-edge-stops))');
+    expect(css).toContain('--chrome-edge-stops: hsl(var(--background) / 29%) 0%');
+    expect(css).toContain('inset: 0 0 -2rem');
+    expect(css).toContain('mask-image: linear-gradient(to bottom, var(--chrome-top-edge-mask-stops))');
+    expect(css).toContain('backdrop-filter: var(--chrome-edge-blur)');
+    expect(css).toContain('--chrome-edge-blur: blur(11px)');
+    expect(css).toContain('@media (prefers-reduced-transparency: reduce)');
+  });
+
   it('suppresses and restores the mobile bottom bar while a modal owns focus', () => {
     const previousActEnvironment = globalThis.IS_REACT_ACT_ENVIRONMENT;
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;

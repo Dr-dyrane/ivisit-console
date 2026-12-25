@@ -1,3 +1,7 @@
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { useAuthCapabilities } from '../contexts/auth/useAuthCapabilities';
+import { getAccessibleNav } from './navigation';
 import { getProtectedRoutesForRole } from './routes';
 import { canReachRoute, getRouteOwnedMobileAction } from './mobileRouteActions';
 
@@ -15,6 +19,10 @@ describe('mobile route actions', () => {
     const reachableRoutes = getProtectedRoutesForRole(role);
 
     reachableRoutes.forEach((route) => {
+      if (['/search','/notifications'].includes(route)) {
+        expect(getRouteOwnedMobileAction(route,role)).toBeNull();
+        return;
+      }
       const pageAction = route === '/' ? todayReadAction : null;
       expect(getRouteOwnedMobileAction(route, role, pageAction)).toEqual(expect.objectContaining({
         label: expect.any(String),
@@ -76,5 +84,35 @@ describe('mobile route actions', () => {
     expect(canReachRoute(driver, '/map')).toBe(true);
     expect(getRouteOwnedMobileAction('/visits', driver)).toBeNull();
     expect(getRouteOwnedMobileAction('/map', driver)?.label).toBe('Center map');
+  });
+});
+
+function readCapabilities(profile) {
+  let value;
+  const Probe=()=>{value=useAuthCapabilities(profile);return null;};
+  const node=document.createElement('div');
+  const root=createRoot(node);
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  try { act(()=>root.render(<Probe/>)); return value; }
+  finally {act(()=>root.unmount()); delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+}
+
+describe('real capability and receiver completeness (not a mocked allow-all helper)', () => {
+  it.each([ {role:'admin'}, {role:'org_admin'}, {role:'provider'}, {role:'provider',provider_type:'driver'}, {role:'sponsor'}, {role:'dispatcher'}, {role:'viewer'} ])('has an action on every authorized route for %j', profile => {
+    const result = {current: readCapabilities(profile)};
+    const nav = getAccessibleNav(profile, result.current.can);
+    const paths = [...nav.main, ...['ops','mgmt','finance','user'].flatMap(k=>nav[k]?.items||[])].map(x=>x.path);
+    paths.forEach(path => {
+      const action = getRouteOwnedMobileAction(path, profile, path==='/'?todayReadAction:null, result.current.can);
+      expect({path,label:action?.label}).toEqual({path,label:expect.any(String)});
+    });
+  });
+  it('does not expose inaccessible routes or promote read actions to commands',()=>{
+    const result={current:readCapabilities({role:'org_admin'})};
+    const can=result.current.can;
+    expect(can('view','hospitals')).toBe(false);
+    expect(getRouteOwnedMobileAction('/hospitals',{role:'org_admin'},null,can)).toEqual(expect.objectContaining({label:'Hospital stats',color:'utility'}));
+    expect(getRouteOwnedMobileAction('/organizations',{role:'org_admin'},null,can)).toBeNull();
+    expect(getRouteOwnedMobileAction('/ambulances',{role:'org_admin'},null,()=>false)).toBeNull();
   });
 });

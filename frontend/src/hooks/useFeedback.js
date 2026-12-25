@@ -2,8 +2,8 @@ import { useCallback } from 'react';
 import { useFeedbackContext } from '../contexts/FeedbackContext';
 import { FEEDBACK_TYPES } from '../contexts/FeedbackContext';
 
-export const useFeedback = () => {
-    const { triggerFeedback } = useFeedbackContext();
+export const useFeedback = ({optional=false}={}) => {
+    const { triggerFeedback } = useFeedbackContext(optional);
 
     const triggerFromEvent = useCallback((event, options = {}) => {
         const getFocusMeta = (targetEvent) => {
@@ -19,7 +19,8 @@ export const useFeedback = () => {
                     width: rect.width,
                     height: rect.height
                 },
-                focusRadius
+                focusRadius,
+                sheet: Boolean(targetEvent.currentTarget.closest?.('[data-modal-shell]'))
             };
         };
 
@@ -28,7 +29,7 @@ export const useFeedback = () => {
             y: event?.clientY
         };
 
-        if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+        if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || (event?.detail===0 && point.x===0 && point.y===0)) {
             const rect = event?.currentTarget?.getBoundingClientRect?.();
             if (rect) {
                 point.x = rect.left + rect.width / 2;
@@ -39,6 +40,7 @@ export const useFeedback = () => {
         const normalized = {
             ...options,
             ...getFocusMeta(event),
+            ...(options.sheet!==undefined?{sheet:options.sheet}:{}),
             ...point,
             variant: options.variant || options.type || 'click'
         };

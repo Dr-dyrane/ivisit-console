@@ -46,9 +46,14 @@ describe('MobilePageShell phone presentation contract', () => {
     const shell = container.querySelector('[data-compact-size="phone"]');
 
     expect(shell).not.toBeNull();
-    expect(shell.classList.contains('min-h-screen')).toBe(true);
+    expect(shell.classList.contains('min-h-screen')).toBe(false);
     expect(container.querySelector('[data-mobile-page-kpis] [data-testid="kpis"]')).not.toBeNull();
     expect(container.querySelector('[data-mobile-page-content] [data-testid="content"]')).not.toBeNull();
+  });
+
+  it('does not stack old viewport and dock padding on the shared shell clearance',()=>{
+    const container=renderShell({contentClassName:'relative min-h-[calc(100dvh-3rem)] pb-32 pt-8 text-foreground'});
+    const content=container.querySelector('[data-mobile-page-content]');expect(content.className).not.toContain('pb-32');expect(content.className).not.toContain('100dvh');expect(content.className).toContain('pt-8');
   });
 
   it('does not expose tablet layout ownership', () => {

@@ -1,0 +1,206 @@
+/* Compact chrome is fixed over exactly one scrollport; safe-area clearance is
+   content padding, never an opaque non-scrolling strip at either edge. */
+:root {
+  --shell-top-clearance: calc(52px + var(--safe-top, 0px));
+  --shell-bottom-clearance: calc(84px + var(--safe-bottom, 0px));
+}
+[data-app-shell="compact"] { height: calc(100dvh - var(--shell-keyboard-inset, 0px)); }
+[data-compact-scrollport] {
+  scroll-padding-block-start: var(--shell-top-clearance);
+  scroll-padding-block-end: var(--shell-bottom-clearance);
+}
+[data-compact-scroll-content] {
+  min-height: calc(100dvh - var(--shell-keyboard-inset, 0px));
+  padding-block: var(--shell-top-clearance) var(--shell-bottom-clearance);
+  padding-inline: var(--safe-left, 0px) var(--safe-right, 0px);
+}
+[data-compact-scroll-content] [data-compact-size="phone"] {
+  min-height: calc(100dvh - var(--shell-keyboard-inset, 0px) - var(--shell-top-clearance) - var(--shell-bottom-clearance));
+}
+[data-compact-header] {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--shell-top-clearance);
+  padding-top: var(--safe-top, 0px);
+  /* Framer Motion may retain a desktop sidebar offset on responsive changes.
+     Compact chrome owns no horizontal inset; the inner row owns its gutter. */
+  padding-inline: 0 !important;
+  background: transparent;
+  box-shadow: none;
+  isolation: isolate;
+}
+/* Header is part of the canvas, not another glass slab. Only a tapered,
+   untinted blur protects against moving content behind it; the controls
+   themselves stay fully opaque. */
+[data-compact-header]::before,
+body:has([data-app-shell="compact"]) [data-workflow-navbar]::before {
+  content: "";
+  position: absolute; inset: 0 0 -1rem;
+  z-index: -1; pointer-events: none;
+  backdrop-filter: var(--chrome-edge-blur);
+  -webkit-backdrop-filter: var(--chrome-edge-blur);
+  mask-image: linear-gradient(to bottom, var(--chrome-top-edge-mask-stops));
+  -webkit-mask-image: linear-gradient(to bottom, var(--chrome-top-edge-mask-stops));
+}
+[data-compact-header-content] {
+  padding-inline-start: calc(16px + var(--safe-left, 0px));
+  padding-inline-end: calc(16px + var(--safe-right, 0px));
+}
+/* Account identity is a sphere on the transparent canvas, not a tile.
+   The radial highlight and shaded lower rim are shared by image and initial.
+   No shadow, border, or separate palette. Photo edge feather preserves the
+   same material without obscuring the central image. */
+.header-account-orb {
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(circle at 31% 24%,
+    hsl(var(--card)) 0%, color-mix(in srgb, hsl(var(--card)) 94%, hsl(var(--primary))) 24%,
+    color-mix(in srgb, hsl(var(--muted)) 85%, hsl(var(--primary))) 62%,
+    color-mix(in srgb, hsl(var(--muted)) 75%, hsl(var(--primary))) 81%,
+    hsl(var(--background)) 100%);
+  box-shadow: none;
+}
+.dark .header-account-orb {
+  background: radial-gradient(circle at 31% 24%,
+    color-mix(in srgb, hsl(var(--card)) 76%, hsl(var(--foreground))) 0%,
+    color-mix(in srgb, hsl(var(--muted)) 88%, hsl(var(--foreground))) 27%,
+    hsl(var(--muted)) 59%, color-mix(in srgb, hsl(var(--card)) 76%, hsl(var(--secondary))) 80%,
+    hsl(var(--background)) 100%);
+}
+.header-account-orb-face { position: relative; isolation: isolate; }
+.header-account-orb-image {
+  position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px);
+  border-radius: var(--radius-pill);
+  mask-image: radial-gradient(circle at center, #000 60%, #000 80%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle at center, #000 60%, #000 80%, transparent 100%);
+}
+.header-account-orb-face:has(.header-account-orb-image)::after {
+  content: ""; position: absolute; inset: 2px; border-radius: var(--radius-pill); pointer-events: none;
+  background: radial-gradient(circle at 27% 17%, hsl(var(--foreground) / .02), transparent 55%),
+    radial-gradient(circle at 30% 22%, hsl(var(--card) / .23), transparent 55%),
+    radial-gradient(circle at 36% 24%, transparent 56%, hsl(var(--background) / .22) 86%, transparent 100%);
+}
+.header-account-orb-initial {
+  position: relative; background: transparent;
+  font-size: 15px; font-weight: 600; color: hsl(var(--primary));
+}
+.dark .header-account-orb-initial { color: hsl(var(--foreground)); }
+.header-account-orb:focus-visible::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-pill); background: hsl(var(--foreground) / .12); pointer-events: none; }
+[data-compact-header] button[aria-label$="notifications"] { width: 44px; height: 44px; }
+[data-compact-header] button[aria-label$="notifications"] > svg { width: 18px; height: 18px; }
+body:has([data-app-shell="compact"]) [data-workflow-navbar] {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--shell-top-clearance);
+  padding-top: var(--safe-top, 0px);
+  padding-left: max(16px, var(--safe-left, 0px));
+  padding-right: max(16px, var(--safe-right, 0px));
+  background: transparent;
+  box-shadow: none;
+  isolation: isolate;
+}
+body:has([data-workflow-navbar]) [data-compact-header] { visibility: hidden; pointer-events: none !important; }
+body:has([data-app-shell="compact"]) [data-workflow-navbar] [data-visual-role="workflow-top-back"] { min-height: 44px; height: 44px; min-width: 44px; }
+body:has([data-app-shell="compact"]) [data-workflow-navbar] [data-visual-role="workflow-top-back"] > svg { width: 18px; height: 18px; }
+[data-compact-dock-content] { position: relative; z-index: 1; padding-left: max(16px, var(--safe-left, 0px)); padding-right: max(16px, var(--safe-right, 0px)); }
+html[data-shell-keyboard-open] #dynamic-bottom-bar { display: none; }
+html[data-shell-keyboard-open] [data-compact-scroll-content] { padding-bottom: 16px; }
+html[data-shell-keyboard-open] [data-compact-scrollport] { scroll-padding-block-end: 16px; }
+/* ModalShell's portal is fixed independently of AppShell. Keep its scrollable
+   body and footer above the actual keyboard, not behind the layout viewport. */
+html[data-shell-keyboard-open] body > div:has(> [data-modal-shell]) { bottom: var(--shell-keyboard-inset, 0px); }
+html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - var(--shell-keyboard-inset, 0px) - var(--safe-top, 0px) - 12px) !important; }
+@media (prefers-reduced-transparency: reduce) { [data-compact-header], body:has([data-app-shell="compact"]) [data-workflow-navbar] { background: hsl(var(--background) / .96); backdrop-filter: none; -webkit-backdrop-filter: none; } [data-compact-header]::before, body:has([data-app-shell="compact"]) [data-workflow-navbar]::before { display: none; } }
+
+/* Labelled, floating tab island: existing iVisit glass, one sliding selection,
+   touch targets remain intact even at a 320px viewport with a route action. */
+.compact-dock-island {
+  display: flex;
+  align-items: stretch;
+  flex: 0 1 auto;
+  width: calc(var(--dock-slots) * 82px + 8px);
+  min-width: calc(var(--dock-slots) * 44px + 8px);
+  max-width: 100%;
+  /* A single real glass material: resolve the existing chrome token against
+     live content, not an already blurred matte backdrop. */
+  box-shadow: none;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  pointer-events: auto;
+}
+.compact-dock-tab {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 56px;
+  padding: 4px 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: var(--radius-pill);
+  color: hsl(var(--muted-foreground));
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.16;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Match patient AnimatedTabBar: quiet gray inactive tabs, iVisit brand
+   selection, never the copper spark used for Today identity. Dark uses the
+   same secondary brand hue lifted toward foreground for readable labels. */
+.compact-dock-tab[data-state="active"] { color: hsl(var(--primary)); font-weight: 600; }
+.dark .compact-dock-tab[data-state="active"] { color: color-mix(in srgb, hsl(var(--secondary)) 52%, hsl(var(--foreground))); }
+.compact-dock-tab[data-state="idle"] .compact-dock-icon { color: color-mix(in srgb, hsl(var(--muted-foreground)) 82%, hsl(var(--background))); }
+.compact-dock-indicator { position: absolute; inset: 0; border-radius: var(--radius-pill); background: hsl(var(--foreground) / .09); z-index: -1; pointer-events: none; }
+.compact-dock-icon { width: 24px; height: 24px; flex-shrink: 0; fill: currentColor; stroke: none; }
+.compact-dock-label { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+.compact-dock-action {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-pill);
+  width: 56px; height: 56px; flex-shrink: 0; pointer-events: auto;
+}
+@media (hover:hover) { .compact-dock-tab[data-state="idle"]:hover { color: hsl(var(--foreground)); } .compact-dock-tab[data-state="idle"]:hover .compact-dock-icon { color: inherit; } }
+.compact-dock-tab:focus-visible, .compact-dock-action:focus-visible { background-color: hsl(var(--foreground) / .08); }
+[data-dock-hidden="true"] .compact-dock-island, [data-dock-hidden="true"] .compact-dock-action { pointer-events: none; }
+@media (max-width: 350px) {
+  .compact-dock-icon { width: 24px; height: 24px; }
+  .compact-dock-action { width: 52px; height: 52px; }
+}
+
+[data-compact-dock-wash] {
+  position: fixed; inset: auto 0 0; height: calc(var(--shell-bottom-clearance) + 2rem); z-index: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to top, var(--chrome-edge-stops));
+  /* No second backdrop blur. The island itself is the glass. */
+  mask-image: linear-gradient(to top, var(--chrome-top-edge-mask-stops));
+  -webkit-mask-image: linear-gradient(to top, var(--chrome-top-edge-mask-stops));
+}
+
+/* Phone only: one quiet icon-only island. No competing floating action. */
+.phone-five-dock { width: min(100%, 350px); padding: 4px; }
+.phone-five-dock .compact-dock-tab { min-height: 48px; min-width: 44px; color:hsl(var(--muted-foreground)); }
+.phone-five-dock .compact-dock-tab[data-state="active"] { color:hsl(var(--foreground)); }
+.phone-five-dock .compact-dock-indicator { background:hsl(var(--foreground)/.08); }
+.phone-dock-glyph { width:25px;height:25px; flex-shrink:0; }
+.phone-dock-unread {position:absolute;top:9px;right:calc(50% - 17px);width:7px;height:7px;border-radius:var(--radius-pill);background:hsl(var(--destructive));}
+
+/* Shared record/navigation detent: half of the truly usable mobile viewport.
+   Input and confirmation steps opt into compact content-fit; existing keyboard
+   overlap and safe-area cap remain authoritative. No desktop size change. */
+[data-sheet-detail="true"]:not(:has([data-sheet-compact="true"])) {
+  min-height: min(calc((100dvh - var(--shell-keyboard-inset, 0px)) / 2), calc(100dvh - var(--shell-keyboard-inset, 0px) - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 24px));
+}
+[data-sheet-detail="true"] [data-workflow-scrollport]:has([data-sheet-empty-state]) {
+  position: relative;
+}
+[data-sheet-detail="true"] [data-sheet-empty-state] {
+  position: absolute;
+  inset: var(--workflow-header-clearance, 80px) 16px 0;
+  display: grid;
+  place-items: center;
+}

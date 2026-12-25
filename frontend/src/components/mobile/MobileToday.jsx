@@ -28,10 +28,10 @@ import { mobileEasing } from './mobileMotion';
 // list scaffold), and the action-row presses. The Today-height glance tile is
 // shared so other dashboards cannot drift into taller private stat cards.
 import { useSkeletonWarmup, UpdatingPill } from './canon/Loading';
-import { Hairline } from './canon/GroupedList';
+import { Hairline, ROW_IDENTITY_TONES as toneClass } from './canon/GroupedList';
 import { TapButton } from './canon/Tap';
 import { MobileGlanceTile } from './canon/MobileGlanceTile';
-import { CopilotActionButton } from '../../features/copilot';
+import { TodayQuickActions } from '../pages/today/TodayQuickActions';
 
 /**
  * MobileToday — the mobile-canon presentation of the Today home (a DASHBOARD, not a
@@ -72,13 +72,7 @@ import { CopilotActionButton } from '../../features/copilot';
 // statusClass map consumes; hues are the mobile canon (MobileEmergency avatar
 // palette): danger = destructive film (never brand red), warning amber,
 // primary sky, success emerald, muted neutral.
-const toneClass = {
-    danger: 'bg-destructive/14 text-destructive',
-    warning: 'bg-amber-500/10 text-amber-700 dark:text-amber-200',
-    primary: 'bg-sky-500/10 text-sky-700 dark:text-sky-200',
-    success: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',
-    muted: 'bg-muted/34 text-muted-foreground',
-};
+
 
 // Mirrors TodayHome's AtlasLayer (same gradients / stops) so the mobile ground reads
 // as the same room as desktop Today; pointer-events-none like the other mobile atlases.
@@ -239,6 +233,8 @@ const MobileTodayActionRow = ({ row, expanded, onToggle, onNavigate, routingPath
 export const MobileToday = ({
     today,
     glanceItems = [],
+    quickActions = [],
+    setupContent = null,
     rows = [],
     live = false,
     role,
@@ -247,7 +243,6 @@ export const MobileToday = ({
     routingPath = null,
     onAction,
     onRefresh,
-    copilotRequest,
 }) => {
     // Forced skeleton on every mount (canon useSkeletonWarmup): guarantees a
     // skeleton-first load on cached bottom-nav navigation, not just on refresh.
@@ -329,6 +324,14 @@ export const MobileToday = ({
                                     </div>
                                 </section>
 
+                                {setupContent}
+
+                                {quickActions.length > 0 && (
+                                    <div className="px-4">
+                                        <TodayQuickActions items={quickActions} routingPath={routingPath} onAction={onAction} />
+                                    </div>
+                                )}
+
                                 {/* GLANCE — the 2-3 role-scoped counts as tappable navigation
                                     cards. Tiles NAVIGATE (with opening feedback); they never
                                     filter this page. No section label — the tiles read as the
@@ -383,12 +386,6 @@ export const MobileToday = ({
                                         {primaryOpening ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
                                         {primaryOpening ? 'Opening...' : hero.primaryAction}
                                     </TapButton>
-                                    <CopilotActionButton
-                                        label="Explain today"
-                                        request={copilotRequest}
-                                        className="mt-2"
-                                        compact
-                                    />
 
                                     <div className="mt-3">
                                         {rows.map((row, index) => (

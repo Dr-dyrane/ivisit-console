@@ -47,7 +47,7 @@ const isMissingRelationError = (error, relationName) => {
 };
 
 export const searchService = {
-  async searchAll(query, limit = 50) {
+  async searchAll(query, limit = 50, { profile } = {}) {
     if (!query || query.trim().length < 2) return { results: [], total: 0 };
 
     const searchTerm = query.toLowerCase();
@@ -56,7 +56,7 @@ export const searchService = {
     try {
       const projections = await Promise.allSettled([
         this.searchDoctors(searchTerm, limit),
-        this.searchHospitals(searchTerm, limit),
+        this.searchHospitals(searchTerm, limit, profile),
         this.searchAmbulances(searchTerm, limit),
         this.searchVisits(searchTerm, limit),
         this.searchEmergencies(searchTerm, limit),
@@ -131,10 +131,14 @@ export const searchService = {
     });
   },
 
-  async searchHospitals(query, limit) {
-    const { data, error } = await supabase
-      .from('hospitals')
-      .select('id, name, type, address, rating')
+  async searchHospitals(query, limit, profile) {
+    // Patient-facing verified facilities are intentionally publicly readable.
+    // Console management search must match the Hospitals directory's scope.
+    if (profile?.role !== 'admin' && (profile?.role !== 'org_admin' || !profile.organization_id)) return [];
+    let projection = supabase.from('hospitals')
+      .select('id, name, type, address, rating, status, verified');
+    if (profile.role === 'org_admin') projection = projection.eq('organization_id', profile.organization_id);
+    const { data, error } = await projection
       .or(`name.ilike.%${query}%,type.ilike.%${query}%,address.ilike.%${query}%`)
       .limit(limit);
 
@@ -145,6 +149,7 @@ export const searchService = {
       title: h.name || 'Unknown Hospital',
       subtitle: `${h.type || 'Unknown Type'} • ${h.address || 'Unknown Address'}`,
       rating: h.rating,
+      hospital: {id:h.id,name:h.name,address:h.address,status:h.status || 'unknown',verified:h.verified === true},
       type: 'hospital',
       path: `/hospitals?id=${h.id}`
     }));
@@ -189,7 +194,7 @@ export const searchService = {
   async searchEmergencies(query, limit) {
     const { data, error } = await supabase
       .from('emergency_requests')
-      .select('id, service_type, hospital_name, status, created_at')
+      .select('id, service_type, hospital_name, status, created_at, bed_type, specialty')
       .or(`service_type.ilike.%${query}%,hospital_name.ilike.%${query}%,status.ilike.%${query}%`)
       .limit(limit);
 
@@ -199,6 +204,7 @@ export const searchService = {
       id: e.id,
       title: e.service_type || 'Unknown request',
       subtitle: `${e.hospital_name || 'Unknown Hospital'} • ${e.status || 'Unknown Status'}`,
+      request: {service_type:e.service_type,bed_type:e.bed_type,specialty:e.specialty,status:e.status,hospital_name:e.hospital_name},
       type: 'emergency',
       path: `/emergencies?id=${e.id}`
     }));

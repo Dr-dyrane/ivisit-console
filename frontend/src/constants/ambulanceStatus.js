@@ -13,10 +13,11 @@ import { Activity, Ambulance, MapPin, Wrench } from 'lucide-react';
 // own "En route" state, not the generic "Active".
 export const ACTIVE_FLEET_STATUSES = new Set(['dispatched', 'on_trip', 'en_route', 'on_scene']);
 
-export const getFleetStatus = (ambulance) => String(ambulance?.status || 'available').toLowerCase();
+export const getFleetStatus = (ambulance) => String(ambulance?.status || '').trim().toLowerCase() || 'unknown';
 
 export const getAmbulanceStatusLabel = (status) => {
-  if (status === 'available') return 'Ready';
+  // Reported availability is not dispatch readiness. Readiness uses the authoritative scoped RPC.
+  if (status === 'available') return 'Available';
   if (status === 'en_route' || status === 'on_route') return 'En route';
   if (status === 'dispatched') return 'Dispatched';
   if (status === 'on_trip') return 'On trip';
@@ -25,7 +26,8 @@ export const getAmbulanceStatusLabel = (status) => {
   if (status === 'maintenance') return 'Maintenance';
   if (status === 'offline') return 'Offline';
   if (status === 'pending_approval') return 'Pending';
-  return status ? status.replace(/_/g, ' ') : 'Unknown';
+  if (status === 'busy') return 'Active';
+  return 'Not reported';
 };
 
 // The canonical tone class (order matters -- `en_route` is amber even though it

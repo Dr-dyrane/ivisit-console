@@ -1,5 +1,5 @@
 import React from 'react';
-import { Hospital, Trash2 } from 'lucide-react';
+import { Hospital, Trash2, Activity } from 'lucide-react';
 import {
   GroupPanel,
   Hairline,
@@ -22,6 +22,8 @@ import { MobileHospitalsAtlasLayer } from './hospitals/MobileHospitalsAtlasLayer
 import { MobileHospitalRow } from './hospitals/MobileHospitalRow';
 import { MobileHospitalDetailSheet } from './hospitals/MobileHospitalDetailSheet';
 import { useMobileHospitalsController } from './hospitals/useMobileHospitalsController';
+import { getHospitalLead } from './hospitals/hospitalMobileStatsModel';
+import { ROW_IDENTITY_TONES } from './canon/GroupedList';
 
 export const MobileHospitals = ({
   hospitals,
@@ -30,16 +32,17 @@ export const MobileHospitals = ({
   filters,
   setFilters,
   onView,
+  onSelectHospital,
   onEdit,
   onDelete,
   onSchedule,
   onRefresh,
-  onViewAnalytics,
   isAdmin,
   isOrgAdmin,
   onOpenFilters,
+  onOpenStats,
+  statsOpen=false,
   filterSheetOpen = false,
-  analyticsOpen = false,
   hasMore,
   onLoadMore,
   isFetching = false,
@@ -66,6 +69,8 @@ export const MobileHospitals = ({
     selectedIds,
   });
 
+  const lead=getHospitalLead({stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage),scopeCount:controller.scopeCount});
+
   return (
     <PullToRefresh onRefresh={onRefresh}>
       <MobilePageShell
@@ -78,9 +83,12 @@ export const MobileHospitals = ({
             title="Hospitals"
             noun="hospital"
             count={controller.scopeCount}
-            summary={controller.scopeCount === null ? 'Facility status totals unavailable for this view' : null}
+            summary={lead.subhead}
             showSkeleton={controller.showTopSectionLoading}
             failedEmpty={Boolean(errorMessage) && controller.displayHospitals.length === 0}
+            leading={<span className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${ROW_IDENTITY_TONES[lead.tone]}`} role="status">
+              <Activity className="h-4 w-4" aria-hidden="true"/>{lead.label}
+            </span>}
           />
 
           <MobileKPIStrip
@@ -97,11 +105,11 @@ export const MobileHospitals = ({
               onSearchCommit={(value) => setFilters((previous) => ({ ...previous, search: value }))}
               entityLabel="hospitals"
               onOpenFilters={onOpenFilters}
+              onOpenStats={onOpenStats}
+              statsOpen={statsOpen}
+              statsLabel="Hospital stats"
               filterSheetOpen={filterSheetOpen}
               hasFilter={controller.hasFilter}
-              onOpenStats={controller.canManage ? onViewAnalytics : null}
-              statsOpen={analyticsOpen}
-              statsLabel="Open analytics"
             />
 
             <UpdatingPillRow
@@ -156,7 +164,7 @@ export const MobileHospitals = ({
                         <React.Fragment key={hospital.id}>
                           <MobileHospitalRow
                             hospital={hospital}
-                            onOpen={controller.setActiveHospital}
+                            onOpen={onSelectHospital||controller.setActiveHospital}
                             selectionEnabled={selectionEnabled}
                             selected={controller.selectedIdSet.has(hospital.id)}
                             selectionMode={controller.selectionMode}
@@ -212,7 +220,7 @@ export const MobileHospitals = ({
           </section>
         </div>
 
-        <MobileHospitalDetailSheet
+        {!onSelectHospital&&<MobileHospitalDetailSheet
           activeHospital={controller.activeHospital}
           setActiveHospital={controller.setActiveHospital}
           onView={onView}
@@ -222,7 +230,7 @@ export const MobileHospitals = ({
           canDelete={canDelete}
           canManage={controller.canManage}
           triggerFromEvent={controller.triggerFromEvent}
-        />
+        />}
       </MobilePageShell>
     </PullToRefresh>
   );

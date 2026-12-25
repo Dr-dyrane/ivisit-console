@@ -735,7 +735,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(bottomBarSource).toContain("pathname === '/'");
     expect(bottomBarSource).toContain("pathname.startsWith('/emergencies')");
     expect(bottomBarSource).toContain("pathname.startsWith('/verification')");
-    expect(bottomBarSource).toContain('!hideContextFab && <DynamicBottomAction isScrolledDown={isScrolledDown} />');
+    expect(bottomBarSource).toContain('!hideContextFab && <DynamicBottomAction isScrolledDown={dockHidden} />');
     expect(bottomBarSource).toContain('getRouteOwnedMobileAction(location.pathname, profile, pageAction, can)');
     expect(bottomBarSource).toContain("pathname.startsWith('/emergencies') && canReach('/emergencies')");
     expect(bottomBarSource).toContain("label: 'New request'");
@@ -744,7 +744,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileMenuSource).toContain('!routeOwnsMobileAction');
     expect(mobileMenuSource).not.toContain('Page Actions');
     expect(smartHeaderSource).toContain("if (pathname.startsWith('/emergencies')) return 'Requests';");
-    expect(bottomBarSource.indexOf('!hideContextFab && <DynamicBottomAction isScrolledDown={isScrolledDown} />'))
+    expect(bottomBarSource.indexOf('!hideContextFab && <DynamicBottomAction isScrolledDown={dockHidden} />'))
       .toBeLessThan(bottomBarSource.indexOf('useSupportTickets({ autoFetch: false, autoSubscribe: false, quiet: true })'));
 
     expect(allRequestsSource).not.toContain('window.prompt');

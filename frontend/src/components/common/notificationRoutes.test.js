@@ -1,4 +1,4 @@
-import { resolveNotificationDestination } from './notificationRoutes';
+import { resolveNotificationDestination, filterHospitalNotificationDestination } from './notificationRoutes';
 
 describe('notification route resolution', () => {
   it.each([
@@ -62,5 +62,20 @@ describe('notification route resolution', () => {
     { type: 'hospital', action_type: 'updated' },
   ])('leaves notifications without a proven live-record destination inert', (notification) => {
     expect(resolveNotificationDestination(notification)).toBeNull();
+  });
+});
+
+describe('Hospital notification management authority',()=>{
+  const destination='/hospitals?id=hospital-1';
+  const linked={role:'org_admin',organization_id:'org-1',organization_scope:{state:'ready',organizationId:'org-1',facilityIds:['hospital-1','hospital-2']}};
+  it('keeps the platform and exact scoped organization links',()=>{
+    expect(filterHospitalNotificationDestination(destination,{role:'admin'})).toBe(destination);
+    expect(filterHospitalNotificationDestination(destination,linked)).toBe(destination);
+  });
+  it('leaves historical events readable without unavailable management links',()=>{
+    for(const profile of [{role:'viewer'},{role:'provider'},{role:'dispatcher'},{role:'sponsor'},{role:'patient'},{role:'org_admin'}, {...linked,organization_id:'different'}, {...linked,organization_scope:{...linked.organization_scope,facilityIds:['other']}}]){
+      expect(filterHospitalNotificationDestination(destination,profile)).toBeNull();
+    }
+    expect(filterHospitalNotificationDestination('/emergencies?id=123',{role:'provider'})).toBe('/emergencies?id=123');
   });
 });

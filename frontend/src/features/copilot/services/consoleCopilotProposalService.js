@@ -36,10 +36,41 @@ const COPY = Object.freeze({
     empty: 'No article details are available yet.',
     guardrail: 'This guidance does not create, edit, publish, or validate editorial content.',
   },
+  [COPILOT_ACTION_IDS.HOSPITAL_STATISTICS_EXPLAIN]: {
+    title: 'Hospital statistics',
+    empty: 'Hospital statistics are unavailable.',
+    guardrail: 'Capacity reflects only the current page.',
+  },
 });
 
 const getEvidenceContext = (request, action) => request.context[action.contextKey];
 
+const explainHospitalStatistics = evidence => {
+  const lookup = label => evidence.find(item => item.label === label);
+  const count = label => {
+    const value=lookup(label)?.value;
+    return /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
+  };
+  const total=count('Matching hospitals'),available=count('Available');
+  const availability=total===0?'No matching hospitals.':
+    total!==null&&available!==null&&available<=total?(available===total?'All matching hospitals report availability.':available===0?'None of the matching hospitals report availability.':`${available} of ${total} matching hospitals report availability; check the others before routing patients.`):
+    'Matching-hospital availability is not reported.';
+  const beds=count('Available beds · current page'),fleet=count('Reported ambulances · current page');
+  const bedGuidance=beds===null?'Bed counts are unreported; confirm capacity.':beds===0?'No beds reported available on this page; check other facilities.':'Confirm the required room type before routing.';
+  const fleetGuidance=fleet===null?'Fleet counts are unreported.':fleet===0?'No ambulances reported on this page.':'Check vehicle readiness before dispatch.';
+  return `${availability} ${bedGuidance} ${fleetGuidance}`;
+};
+
+
+const getDashboardGuidance = (evidence, actions, empty) => {
+  if (!evidence.length) return empty;
+  const requests = evidence.find(item => item.label === 'Requests');
+  if (requests?.status === 'critical') return 'Review pending requests first. Confirm readiness before routing patients.';
+  if (evidence.find(item => item.label === 'Data connection')?.status === 'attention') return 'Reconnect before relying on operational counts.';
+  if (actions.some(action => action.id === 'manage.beds')) return 'Start with room availability and capacity, then review rates and vehicle readiness as needed.';
+  if (evidence.find(item => item.label === 'Approvals')?.status === 'attention') return 'Review waiting approvals before opening new operational work.';
+  return getSummary({evidence,empty});
+};
 const getSummary = ({ evidence, empty }) => {
   if (evidence.length === 0) return empty;
   return `${evidence.length} detail${evidence.length === 1 ? '' : 's'} to review.`;
@@ -65,7 +96,8 @@ export const createLocalCopilotProposal = (request) => {
     kind: suggestedActions.length > 0 ? 'guidance' : 'explanation',
     availability: evidence.length > 0 ? 'available' : 'unavailable',
     title: context.heading || copy.title,
-    summary: getSummary({ evidence, empty: copy.empty }),
+    summary: evidence.length && action.id===COPILOT_ACTION_IDS.HOSPITAL_STATISTICS_EXPLAIN
+      ? explainHospitalStatistics(evidence) : action.id===COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN ? getDashboardGuidance(evidence,suggestedActions,copy.empty) : getSummary({ evidence, empty: copy.empty }),
     evidence,
     guardrail: copy.guardrail,
     suggestedActions,

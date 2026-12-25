@@ -10,7 +10,10 @@ import {
   Wrench,
 } from 'lucide-react';
 
+import { getAmbulanceStatusLabel } from '../../../constants/ambulanceStatus';
 import { Input } from '../../ui/input';
+import {WorkflowInput,WorkflowField,WorkflowTextarea,workflowFieldControlClass} from '../../ui/workflow-field';
+import {WorkflowRow} from '../hospital/HospitalWorkflowLayout';
 import {
   Select,
   SelectContent,
@@ -23,7 +26,6 @@ import {
   formatAmbulanceLabel,
   getAmbulanceCurrentCallLabel,
   TYPE_OPTIONS,
-  UNIT_STATUS_OPTIONS,
 } from './ambulanceModalModel';
 import {
   AmbulanceFieldGroup,
@@ -35,7 +37,8 @@ import {
 const modalFieldClassName = 'rounded-button bg-muted/30 shadow-[0_14px_34px_rgb(0_0_0/0.06)] transition-[background,box-shadow] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:bg-background/80 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.16),0_18px_38px_rgb(0_0_0/0.10)] dark:bg-white/[0.06] dark:focus-visible:bg-white/[0.09]';
 const modalSelectContentClassName = 'rounded-inner bg-background/95 shadow-xl backdrop-blur-xl';
 
-export const AmbulanceUnitSection = ({ formData, handleChange, isView, updateField }) => (
+const EditField=({label,name,formData,handleChange,canEditField})=>canEditField(name)?<WorkflowInput label={label} id={`ambulance-${name.replaceAll('_','-')}`} name={name} value={formData[name]} onChange={handleChange}/>:<WorkflowRow label={label} detail={formData[name]||'Not reported'}/>;
+export const AmbulanceUnitSection = ({ formData, handleChange, isView, updateField,genericEdit=false,canEditField=()=>true }) => genericEdit?<section className="space-y-2"><h3 className="text-lg font-medium">Unit details</h3><EditField label="Call sign" name="call_sign" {...{formData,handleChange,canEditField}}/>{canEditField('type')?<WorkflowField label="Care level" htmlFor="ambulance-care-level"><Select value={formData.type} onValueChange={value=>updateField('type',value)}><SelectTrigger id="ambulance-care-level" className={workflowFieldControlClass}><SelectValue placeholder="Choose care level"/></SelectTrigger><SelectContent>{TYPE_OPTIONS.map(option=><SelectItem value={option.value} key={option.value}>{option.label}</SelectItem>)}</SelectContent></Select></WorkflowField>:<WorkflowRow label="Care level" detail={formatAmbulanceLabel(formData.type)}/>}<EditField label="Vehicle number" name="vehicle_number" {...{formData,handleChange,canEditField}}/><EditField label="Plate" name="license_plate" {...{formData,handleChange,canEditField}}/></section>:(
   <AmbulanceModalCard icon={<Activity />} title="Unit">
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <AmbulanceFieldGroup label="Call sign" htmlFor="ambulance-call-sign">
@@ -128,7 +131,8 @@ export const AmbulanceStationSection = ({
   stationName,
   stationOutOfScope,
   updateField,
-}) => (
+  genericEdit=false,canEditField=()=>true,editStations=[],
+}) => genericEdit?<section className="space-y-2"><h3 className="text-lg font-medium">Base station</h3>{canEditField('hospital_id')?<WorkflowField label="Station" htmlFor="ambulance-base-station"><Select value={formData.hospital_id} onValueChange={value=>updateField('hospital_id',value)}><SelectTrigger id="ambulance-base-station" className={workflowFieldControlClass}><SelectValue placeholder="Choose station"/></SelectTrigger><SelectContent>{editStations.map(row=><SelectItem key={row.id} value={row.id}>{row.name}</SelectItem>)}</SelectContent></Select></WorkflowField>:<WorkflowRow label="Station" detail={stationName}/>}<p className="text-xs text-muted-foreground">Only an idle unit may move to a station in the same organization.</p></section>:(
   <AmbulanceModalCard icon={<Hospital />} title="Station">
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <AmbulanceFieldGroup label="Base station">
@@ -170,22 +174,8 @@ export const AmbulanceStationSection = ({
       </AmbulanceFieldGroup>
 
       <AmbulanceFieldGroup label="ETA" htmlFor="ambulance-eta">
-        {isView ? (
-          <AmbulanceReadOnlyField
-            value={formatAmbulanceDateTime(formData.eta)}
-            icon={<Calendar className="h-4 w-4" />}
-          />
-        ) : (
-          <Input
-            id="ambulance-eta"
-            name="eta"
-            type="datetime-local"
-            value={formData.eta}
-            onChange={handleChange}
-            className={`${modalFieldClassName} h-12`}
-            placeholder="Unknown"
-          />
-        )}
+        <AmbulanceReadOnlyField value={formatAmbulanceDateTime(formData.eta)}
+          subtext="ETA is set by dispatch." icon={<Calendar className="h-4 w-4" />}/>
       </AmbulanceFieldGroup>
     </div>
   </AmbulanceModalCard>
@@ -199,35 +189,18 @@ export const AmbulanceStatusSection = ({
   status,
   tripOwnedStatus,
   updateField,
-}) => (
+  genericEdit=false,canEditField=()=>true,
+}) => genericEdit?<section className="space-y-2"><h3 className="text-lg font-medium">Crew notes</h3>{canEditField('crew')?<WorkflowTextarea label="Crew notes (comma separated)" id="ambulance-crew" name="crew" value={formData.crew} onChange={handleChange}/>:<WorkflowRow label="Crew" detail={formData.crew||'Not listed'}/>}<p className="text-xs text-muted-foreground">Notes are not verified staffing. Driver assignment and dispatch readiness are separate.</p></section>:(
   <AmbulanceModalCard icon={<Wrench />} title="Status">
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <AmbulanceFieldGroup label="Current status">
-        {!isCreate ? (
-          <AmbulanceReadOnlyField
-            value={formatAmbulanceLabel(status, 'Available')}
-            subtext={tripOwnedStatus
-              ? 'Trip status changes stay in Requests.'
-              : 'Status changes require the authorized fleet workflow.'}
-            icon={<Activity className="h-4 w-4" />}
-          />
-        ) : (
-          <Select value={formData.status} onValueChange={(value) => updateField('status', value)}>
-            <SelectTrigger className={`${modalFieldClassName} h-12`}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className={modalSelectContentClassName}>
-              {UNIT_STATUS_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        <AmbulanceReadOnlyField
+          value={isCreate?'Set by the system':getAmbulanceStatusLabel(status)}
+          subtext={tripOwnedStatus?'Trip status changes stay in Requests.':'Dispatch readiness is checked separately.'}
+          icon={<Activity className="h-4 w-4"/>}/>
       </AmbulanceFieldGroup>
 
-      <AmbulanceFieldGroup label="Crew (comma separated)" htmlFor="ambulance-crew">
+      <AmbulanceFieldGroup label={isCreate?"Crew on duty (comma separated)":"Crew notes (comma separated)"} htmlFor="ambulance-crew">
         {isView ? (
           <AmbulanceReadOnlyField
             value={formData.crew || 'Not listed'}

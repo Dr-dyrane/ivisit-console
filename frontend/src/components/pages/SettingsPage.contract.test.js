@@ -79,7 +79,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(routes).toContain("'/settings': {");
     expect(routes).toContain("minRole: 'viewer'");
     expect(routes).toContain("resource: 'settings'");
-    expect(navigation).toContain("{ id: 'settings', path: '/settings', icon: Settings, label: 'Settings', resource: 'settings', minRole: 'viewer', additionalRoles: ['dispatcher'] }");
+    expect(navigation).toContain("{ id: 'settings', path: '/settings', icon: navigationIdentity('/settings').icon, label: 'Settings', resource: 'settings', minRole: 'viewer', additionalRoles: ['dispatcher'] }");
     expect(mobileNavigation).toContain("overflowOwner: 'avatar'");
     expect(mobileNavigation).toContain('bottomMenuButton: false');
     expect(mobileNavigation).toContain("{ id: 'settings', path: '/settings', label: 'Settings' }");

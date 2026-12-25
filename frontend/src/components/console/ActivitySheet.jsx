@@ -1,6 +1,6 @@
 // Console design system - activity sheet, toolbar, sortable header, row shell
 // (donor: Requests). ARCHITECTURE RULES LIVE HERE:
-//   - sheet: frosted sheet radius, bg-card/68, neutral shadow-e3,
+//   - sheet: frosted sheet radius, bg-card/68, no outer shadow,
 //     drag handle, count-row triplet (loading / failed-empty / normal) + Updating pill
 //   - toolbar: debounced search (300ms draft commit), refresh with spin, Filters
 //     trigger with aria-haspopup/aria-expanded, primary command slot (fg-on-bg pill)
@@ -16,7 +16,8 @@ import { UpdatingPill } from './primitives';
 
 export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, itemNoun = 'items', loadingLabel, toolbar, errorBanner, children }) => (
   <section
-    className="flex min-h-0 flex-1 flex-col rounded-t-sheet bg-card/68 p-3 shadow-e3 backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet"
+    data-console-surface="list"
+    className="isolate min-w-0 overflow-hidden bg-clip-padding flex min-h-0 flex-1 flex-col rounded-t-sheet bg-card/68 p-3 shadow-none backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet"
     data-testid={`${itemNoun}-activity-sheet`}
   >
     <div className="mx-auto mb-3 h-1.5 w-[42px] rounded-pill bg-foreground/20" />
@@ -88,7 +89,7 @@ export const SheetToolbar = ({
 
   return (
     <div className="flex items-center gap-3">
-      <div className="relative flex-1">
+      <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/65" />
         <input
           type="search"

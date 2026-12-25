@@ -1,3 +1,4 @@
+import { navigationIdentity } from './navigationIdentity';
 import {
   Activity,
   Ambulance,
@@ -10,14 +11,14 @@ import {
 } from 'lucide-react';
 
 export const consoleModuleRailItems = {
-  today: { id: 'today', icon: Activity, label: 'Today', path: '/' },
-  requests: { id: 'requests', icon: Ambulance, label: 'Requests', path: '/emergencies' },
-  staff: { id: 'staff', icon: Users, label: 'Staff', path: '/doctors' },
-  payments: { id: 'payments', icon: Wallet, label: 'Payments', path: '/wallet' },
-  help: { id: 'help', icon: HelpCircle, label: 'Help', path: '/support-tickets' },
-  map: { id: 'map', icon: MapPin, label: 'Live Map', path: '/map' },
-  settings: { id: 'settings', icon: Settings, label: 'Settings', path: '/settings' },
-  statistics: { id: 'statistics', icon: BarChart3, label: 'Statistics', path: '/analytics' },
+  today: { id: 'today', icon: navigationIdentity('/').icon, label: 'Today', path: '/' },
+  requests: { id: 'requests', icon: navigationIdentity('/emergencies').icon, label: 'Requests', path: '/emergencies' },
+  staff: { id: 'staff', icon: navigationIdentity('/doctors').icon, label: 'Staff', path: '/doctors' },
+  payments: { id: 'payments', icon: navigationIdentity('/wallet').icon, label: 'Payments', path: '/wallet' },
+  help: { id: 'help', icon: navigationIdentity('/support-tickets').icon, label: 'Help', path: '/support-tickets' },
+  map: { id: 'map', icon: navigationIdentity('/map').icon, label: 'Live Map', path: '/map' },
+  settings: { id: 'settings', icon: navigationIdentity('/settings').icon, label: 'Settings', path: '/settings' },
+  statistics: { id: 'statistics', icon: navigationIdentity('/analytics').icon, label: 'Stats', path: '/analytics' },
 };
 
 export const consoleModuleRailSlots = {

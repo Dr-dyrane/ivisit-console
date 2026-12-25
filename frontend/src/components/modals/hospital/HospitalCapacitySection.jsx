@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { HospitalBedActivityCard, projectRecentBedActivity } from './HospitalBedActivityCard';
 import { Activity, Ambulance, Bed, Clock, RefreshCw, User } from 'lucide-react';
 import { Badge } from '../../ui/badge';
 import { Button } from '../../ui/button';
@@ -7,48 +9,51 @@ import { HospitalSection, ReadOnlyStat } from './HospitalModalPrimitives';
 
 export const HospitalCapacitySection = ({
   activeReservations,
-  availableBeds,
-  bedUtilizationPercent,
+  availability,
   formData,
   isView,
   loadBedData,
   loadingReservations,
   reservationError,
-  reservedBedsDisplay,
-}) => (
-  <HospitalSection icon={<Activity />} title="Live Capacity">
+}) => {
+  const reservationsHeading = useRef(null);
+  const recentActivity = !loadingReservations && !reservationError
+    ? projectRecentBedActivity(activeReservations, formData.id)
+    : null;
+  return (
+  <HospitalSection icon={<Activity />} title="Bed availability">
     {!isView && (
       <p className="mb-4 rounded-inner bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-        Capacity and operational status are read-only here. They update through the live operations workflow.
+        Bed availability updates as requests are handled.
       </p>
     )}
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-6">
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
       <div className="space-y-1">
         <Label className="px-1 text-[10px] font-semibold uppercase text-muted-foreground">Total Beds</Label>
         <div className="relative">
           <Bed className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-500" />
-          <ReadOnlyStat value={formData.total_beds || 0} />
+          <ReadOnlyStat value={availability.total} />
         </div>
       </div>
       <div className="space-y-1">
         <Label className="px-1 text-[10px] font-semibold uppercase text-muted-foreground">Available</Label>
         <div className="relative">
           <Bed className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-green-500" />
-          <ReadOnlyStat value={formData.available_beds} />
+          <ReadOnlyStat value={availability.available} />
         </div>
       </div>
       <div className="space-y-1">
-        <Label className="px-1 text-[10px] font-semibold uppercase text-muted-foreground">ICU Beds</Label>
+        <Label className="px-1 text-[10px] font-semibold uppercase text-muted-foreground">ICU available</Label>
         <div className="relative">
           <Bed className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-red-500" />
-          <ReadOnlyStat value={formData.icu_beds_available || 0} />
+          <ReadOnlyStat value={formData.icu_beds_available} />
         </div>
       </div>
       <div className="space-y-1">
-        <Label className="px-1 text-[10px] font-semibold uppercase text-muted-foreground">Reserved</Label>
+        <Label className="px-1 text-[10px] font-semibold uppercase text-muted-foreground">Not available</Label>
         <div className="relative">
           <Bed className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-orange-500" />
-          <ReadOnlyStat value={reservedBedsDisplay} />
+          <ReadOnlyStat value={availability.unavailable} />
         </div>
       </div>
       <div className="space-y-1">
@@ -62,7 +67,7 @@ export const HospitalCapacitySection = ({
         <Label className="px-1 text-[10px] font-semibold uppercase text-muted-foreground">ER Wait (min)</Label>
         <div className="relative">
           <Clock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-yellow-500" />
-          <ReadOnlyStat value={formData.emergency_wait_time_minutes || 0} />
+          <ReadOnlyStat value={formData.emergency_wait_time_minutes} />
         </div>
       </div>
     </div>
@@ -71,36 +76,41 @@ export const HospitalCapacitySection = ({
       Last availability update: {formatHospitalDateTime(formData.last_availability_update)}
     </div>
 
-    {(formData.total_beds || 0) > 0 && (
+    {availability.availablePercent !== null && (
       <div className="mt-4 rounded-inner bg-white/5 p-3" aria-live="polite">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase text-muted-foreground">Bed Utilization</span>
-          <span className="text-xs font-bold">{bedUtilizationPercent}%</span>
+          <span className="text-xs font-semibold uppercase text-muted-foreground">Availability</span>
+          <span className="text-xs font-bold">{availability.availablePercent}%</span>
         </div>
         <div className="h-2 w-full rounded-pill bg-white/10">
           <div
-            className="h-2 rounded-pill bg-gradient-to-r from-green-500 via-orange-500 to-red-500"
-            style={{ width: `${bedUtilizationPercent}%` }}
+            className="h-2 rounded-pill bg-green-500"
+            style={{ width: `${availability.availablePercent}%` }}
           />
         </div>
         <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
-          <span>{reservedBedsDisplay} occupied</span>
-          <span>{availableBeds} available</span>
+          <span>{availability.unavailable} not available</span>
+          <span>{availability.available} available</span>
         </div>
       </div>
     )}
 
+    {availability.inconsistent && (
+      <p className="mt-3 text-sm text-muted-foreground" role="alert">
+        Bed counts don’t agree. Check availability before reserving a bed.
+      </p>
+    )}
+
+    {isView && <HospitalBedActivityCard activity={recentActivity} onView={() => reservationsHeading.current?.focus()} />}
     {isView && (
       <div className="mt-4" aria-live="polite">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Bed className="h-4 w-4 text-muted-foreground" />
-            <span className="text-xs font-semibold uppercase text-muted-foreground">Active Reservations</span>
+            <h4 ref={reservationsHeading} tabIndex={-1} className="text-xs font-medium text-muted-foreground">Active reservations</h4>
           </div>
           <Badge className="bg-sky-500/15 text-xs text-sky-700 dark:text-sky-200">
-            {reservationError && activeReservations.length === 0
-              ? 'Unavailable'
-              : `${activeReservations.length} active`}
+            {loadingReservations ? 'Loading…' : reservationError ? 'Unavailable' : `${activeReservations.length} shown`}
           </Badge>
         </div>
 
@@ -175,4 +185,5 @@ export const HospitalCapacitySection = ({
       </div>
     )}
   </HospitalSection>
-);
+  );
+};

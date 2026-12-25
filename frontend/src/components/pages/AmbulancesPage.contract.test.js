@@ -362,14 +362,16 @@ describe('AmbulancesPage visual-start repair contract', () => {
     expect(modal).toContain('assertAmbulanceWriteScope(payload, actorScope)');
     expect(modal).toContain('stationOutOfScope');
     expect(modal).toContain('Select an authorized station');
-    expect(modal).toContain("if (isCreate) payload.status = formData.status || 'available';");
+    expect(modal).not.toContain("payload.status =");
+    expect(modal).toContain("staffService.staffResponder(current.id,receipt.driverId)");
+    expect(modal).toContain("registrationStaffed(record,active,receipt.payload.organization_id,receipt.driverId)");
     expect(modal).not.toContain('status: formData.status,');
     expect(modal).toContain('Driver assignment needs provider and station proof.');
     expect(modal).toContain('Media upload needs storage policy proof.');
     expect(modal).toContain('Arrival, completion, and cancellation stay in Requests or Map.');
     expect(modal).not.toContain("uploadImage(file, 'ambulances')");
     expect(modal).not.toContain('getProfilesByRole');
-    expect(modal).not.toContain('driverManagementService');
+    expect(modal).toContain('staffService.getEligibleResponders');
     expect(modal).not.toContain('assignDriverToAmbulance');
     expect(modal).not.toContain('getDrivers');
     expect(modal).not.toContain('rating: 4.5');

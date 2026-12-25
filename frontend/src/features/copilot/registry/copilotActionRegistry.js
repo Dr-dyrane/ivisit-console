@@ -49,6 +49,14 @@ export const COPILOT_ACTION_REGISTRY = Object.freeze({
     mode: 'capability-ladder',
     authority: 'backend-derived-read-only-evidence',
   }),
+  [COPILOT_ACTION_IDS.HOSPITAL_STATISTICS_EXPLAIN]: Object.freeze({
+    id: COPILOT_ACTION_IDS.HOSPITAL_STATISTICS_EXPLAIN,
+    title: 'Explain these numbers',
+    contextKey: 'hospitalStatistics',
+    kind: 'explanation',
+    mode: 'capability-ladder',
+    authority: 'scoped-read-projection',
+  }),
 });
 
 export const getCopilotAction = (actionId) => COPILOT_ACTION_REGISTRY[actionId] || null;

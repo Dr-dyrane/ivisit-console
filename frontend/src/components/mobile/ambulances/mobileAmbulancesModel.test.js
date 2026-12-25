@@ -5,6 +5,7 @@ import {
   getMobileAmbulanceRowModel,
   getMobileFleetScopeCount,
   getMobileFleetTotals,
+  getMobileFleetKpis,
   hasMobileFleetFilters,
 } from './mobileAmbulancesModel';
 
@@ -26,6 +27,12 @@ describe('mobile ambulances model characterization', () => {
     });
   });
 
+  it('does not count missing status as reported available or call it ready',()=>{
+    const total=getMobileFleetTotals(null,[rows[0],{id:'missing'},{id:'empty',status:''}]);
+    expect(total.available).toBe(1);
+    expect(getMobileFleetKpis(total).find(kpi=>kpi.id==='available').label).toBe('Available');
+    expect(getMobileAmbulanceRowModel({id:'missing'}).availabilityLabel).toBe('Not reported');
+  });
   it('keeps the active KPI heading count scoped to the selected chip', () => {
     const totals = { all: 20, available: 8, onRoute: 3, busy: 4 };
     expect(getMobileFleetScopeCount(totals, 'on_route')).toBe(3);

@@ -7,10 +7,14 @@ import { QuickSearch } from './QuickSearch';
 import { NotificationCenter } from '../common/NotificationCenter';
 import { Search, PanelRightOpen, ChevronLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sheet, SheetContent, SheetDescription, SheetOverlay, SheetTitle } from '../ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '../ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 import { MobileNavMenu } from './MobileNavMenu';
-import { getAvatarUrl } from '../../lib/avatarUtils';
+import { TapButton } from '../mobile/canon/Tap';
+import { AccountOrb } from './AccountOrb';
+import { CopilotActionButton } from '../../features/copilot';
+import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM } from '../mobile/canon/constants';
+import { hospitalFleetParentPath } from '../../config/navigation';
 
 const HeaderDivider = () => (
     <div className="mx-2 h-6 w-[2px] rounded-pill bg-foreground/[0.06]" aria-hidden="true" />
@@ -19,11 +23,13 @@ const HeaderDivider = () => (
 export const SmartHeader = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const { isTablet, usesCompactNavigation } = useNavigation();
+    const { isPhone, isTablet, usesCompactNavigation } = useNavigation();
     const { isScrolledDown, headerConfig, sidebarWidth, isContextPanelOpen, openContextPanel, closeContextPanel } = useLayout();
     const { user, profile } = useAuth();
+    const fleetParentPath=hospitalFleetParentPath(location,profile?.role);
     const [searchOpen, setSearchOpen] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    const [headerFocused,setHeaderFocused]=useState(false);
     const [previousPath, setPreviousPath] = useState(null);
     const historyRef = useRef([]);
 
@@ -52,11 +58,11 @@ export const SmartHeader = () => {
                 if (document.querySelector('[role="dialog"][data-state="open"]')) return;
             }
             event.preventDefault();
-            setSearchOpen(true);
+            if(isPhone) navigate('/search'); else setSearchOpen(true);
         };
         window.addEventListener('keydown', handleShortcut);
         return () => window.removeEventListener('keydown', handleShortcut);
-    }, []);
+    }, [isPhone,navigate]);
 
     useEffect(() => {
         const path = location.pathname;
@@ -69,34 +75,29 @@ export const SmartHeader = () => {
         setPreviousPath(historyRef.current[historyRef.current.length - 2] || null);
     }, [location.pathname]);
 
-    const avatarInitial = (profile?.full_name || profile?.username || user?.email || 'User')
-        .trim()
-        .charAt(0)
-        .toUpperCase();
-    const avatarUrl = getAvatarUrl(profile, user);
     const isHome = location.pathname === '/';
+    const [todayCopilotRequest,setTodayCopilotRequest]=useState(null);
+    useEffect(()=>{
+        if(!isHome||!isPhone){setTodayCopilotRequest(null);return;}
+        const receive=event=>setTodayCopilotRequest(event.detail?.copilotRequest||null);
+        window.addEventListener('todayRouteContextUpdated',receive);
+        window.dispatchEvent(new CustomEvent('requestTodayRouteContext'));
+        return ()=>window.removeEventListener('todayRouteContextUpdated',receive);
+    },[isHome,isPhone]);
 
     // Context-aware account trigger: on home ('/') there is no history to render,
     // so the avatar owns the LEFT section (the app-home menu idiom); on every other
     // page it yields the left to the back+history chip and sits RIGHT.
     const accountButton = (
-        <button
+        <TapButton
             onClick={() => setMenuOpen(true)}
-            className="relative flex h-9 w-9 items-center justify-center rounded-icon bg-[hsl(var(--spark)/0.12)] text-[11px] font-semibold text-[hsl(var(--spark)/0.92)] transition-transform active:scale-95 overflow-hidden shrink-0"
+            className="relative flex h-[44px] w-[44px] items-center justify-center rounded-pill shrink-0"
             aria-label="Open account menu"
             aria-expanded={menuOpen}
             aria-haspopup="dialog"
         >
-            {avatarUrl && (
-                <img
-                    src={avatarUrl}
-                    alt=""
-                    className="absolute inset-0 h-full w-full object-cover"
-                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                />
-            )}
-            <span aria-hidden="true">{avatarInitial}</span>
-        </button>
+            <AccountOrb profile={profile} user={user} />
+        </TapButton>
     );
     const isMacLike = typeof navigator !== 'undefined' && /mac|iphone|ipad|ipod/i.test(navigator.platform || '');
     const searchShortcutLabel = isMacLike ? '⌘K' : 'Ctrl K';
@@ -104,6 +105,8 @@ export const SmartHeader = () => {
     const getRouteLabel = (pathname) => {
         if (!pathname) return 'Home';
         if (pathname === '/') return 'Home';
+        if (pathname==='/search') return 'Search';
+        if (pathname==='/notifications') return 'Notifications';
         if (pathname.startsWith('/map')) return 'Map';
         if (pathname.startsWith('/analytics')) return 'Analytics';
         if (pathname.startsWith('/hospitals')) return 'Hospitals';
@@ -128,13 +131,16 @@ export const SmartHeader = () => {
         <>
             <motion.header
                 data-modal-chrome="true"
+                data-compact-header={usesCompactNavigation?'true':undefined}
+                onFocusCapture={()=>setHeaderFocused(true)}
+                onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setHeaderFocused(false);}}
                 initial={{ y: -100 }}
                 animate={{
-                    y: isScrolledDown ? -100 : 0,
-                    opacity: isScrolledDown ? 0 : 1,
-                    // Desktop offsets for the sidebar; mobile bar carries NO padding
-                    // (alignment comes purely from left-4/right-4 = the px-4 content gutter).
-                    paddingLeft: usesCompactNavigation ? 0 : sidebarWidth,
+                    y: usesCompactNavigation?(isScrolledDown&&!headerFocused?'-100%':'0%'):(isScrolledDown&&!headerFocused?-100:0),
+                    opacity: isScrolledDown&&!headerFocused ? 0 : 1,
+                    // Desktop offsets for the sidebar. Compact chrome has a dedicated
+                    // inset content row inside the edge-to-edge glass.
+                    ...(!usesCompactNavigation?{paddingLeft:sidebarWidth}:{}),
                 }}
                 transition={{
                     type: "spring",
@@ -144,37 +150,36 @@ export const SmartHeader = () => {
                 }}
                 // Shared header chrome for route title, shell actions, and mobile account access.
                 className={`fixed z-40 flex items-center justify-between transition-all duration-300 ${usesCompactNavigation
-                    ? 'top-2 left-4 right-4 h-11 pointer-events-auto bg-transparent'
+                    ? 'pointer-events-auto'
                     : 'top-0 left-0 right-0 h-16 pointer-events-auto'
                     }`}
                 style={{
-                    paddingRight: usesCompactNavigation ? '0px' : '32px',
-                    paddingTop: '0',
+                    ...(!usesCompactNavigation?{paddingRight:'32px',paddingTop:'0'}:{}),
+                    pointerEvents:isScrolledDown&&!headerFocused?'none':undefined,
                 }}
             >
                 {/* MOBILE: 3-column flex - left / center / right */}
                 {usesCompactNavigation ? (
-                    <>
+                    <div data-compact-header-content className="relative flex h-full w-full min-w-0 items-center justify-between">
                         {/* LEFT - back button on subpages (flat: no wrapper container);
                             on home the account trigger owns this slot (no history to render). */}
                         {!isHome ? (
-                            <motion.button
-                                whileTap={{ scale: 0.97 }}
-                                onClick={() => navigate(-1)}
-                                className="max-w-[140px] inline-flex items-center gap-0.5 shrink-0 min-w-0 text-[13px] font-medium text-[hsl(var(--spark)/0.9)] truncate"
+                            <TapButton
+                                onClick={() => fleetParentPath ? navigate(fleetParentPath) : navigate(-1)}
+                                className="min-h-[44px] min-w-[44px] max-w-[140px] inline-flex items-center gap-[2px] shrink text-[13px] font-medium text-[hsl(var(--spark)/0.9)] truncate"
                                 aria-label="Go back"
                             >
-                                <ChevronLeft className="h-4 w-4 shrink-0" />
-                                <span className="truncate">{getRouteLabel(previousPath)}</span>
-                            </motion.button>
+                                <ChevronLeft className="h-[18px] w-[18px] shrink-0" />
+                                <span className="truncate">{fleetParentPath ? 'Hospitals' : getRouteLabel(previousPath)}</span>
+                            </TapButton>
                         ) : (
                             accountButton
                         )}
 
                         {/* CENTER - home identity on phones/tablets; route title on compact tablets. */}
                         {isHome ? (
-                            <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-pill backdrop-blur-xl bg-[linear-gradient(135deg,hsl(var(--spark)/0.14),hsl(var(--primary)/0.08))] shadow-[0_4px_14px_-10px_hsl(var(--spark)/0.32)] pointer-events-none select-none">
-                                <img src="/logo.png" alt="iVisit" className="h-4 w-4 object-contain opacity-90" />
+                            <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-[6px] px-[10px] py-[4px] pointer-events-none select-none">
+                                <img src="/logo.png" alt="iVisit" className="h-[16px] w-[16px] object-contain opacity-90" />
                                 <span className="text-[13px] font-semibold tracking-tight text-foreground/88 inline-flex items-center">
                                     iVisit
                                     <span className="text-primary leading-none">.</span>
@@ -185,7 +190,8 @@ export const SmartHeader = () => {
                                 key={headerConfig.title}
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
-                                className="pointer-events-none absolute left-1/2 max-w-[14rem] -translate-x-1/2 truncate text-sm font-semibold text-foreground"
+                                data-header-title-mode={headerConfig.titleMode || "page"}
+                                className={`pointer-events-none absolute left-1/2 max-w-[14rem] -translate-x-1/2 truncate ${headerConfig.titleMode === "breadcrumb" ? "text-xs font-normal text-muted-foreground" : "text-sm font-semibold text-foreground"}`}
                             >
                                 {headerConfig.title}
                             </motion.h1>
@@ -195,20 +201,21 @@ export const SmartHeader = () => {
 
                         {/* RIGHT - search, notifications; account joins only on subpages
                             (on home it sits left). */}
-                        <div className="flex items-center gap-1.5 shrink-0">
-                            <button
+                        <div className="flex items-center gap-[4px] shrink-0">
+                            {!isPhone && <><TapButton
                                 onClick={() => setSearchOpen(true)}
-                                className="w-8 h-8 rounded-pill flex items-center justify-center transition-[color,background] duration-200 ease-out text-muted-foreground/75 hover:text-[hsl(var(--spark)/0.92)] hover:bg-[hsl(var(--spark)/0.08)]"
+                                className="w-[44px] h-[44px] rounded-pill flex items-center justify-center transition-[color,background] duration-200 ease-out text-muted-foreground/75 hover:text-[hsl(var(--spark)/0.92)] hover:bg-[hsl(var(--spark)/0.08)]"
                                 aria-label="Search"
                                 aria-expanded={searchOpen}
                                 aria-haspopup="dialog"
                             >
-                                <Search className="h-4 w-4" />
-                            </button>
-                            <NotificationCenter />
+                                <Search className="h-[18px] w-[18px]" />
+                            </TapButton>
+                            <NotificationCenter /></>}
+                            {isPhone && isHome && <CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>}
                             {!isHome && accountButton}
                         </div>
-                    </>
+                    </div>
                 ) : (
                     /* DESKTOP layout */
                     <>
@@ -221,7 +228,8 @@ export const SmartHeader = () => {
                                         initial={{ opacity: 0, x: -10 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: 10 }}
-                                        className="text-sm md:text-xl font-semibold tracking-tight text-foreground truncate max-w-[150px] md:max-w-[300px]"
+                                        data-header-title-mode={headerConfig.titleMode || "page"}
+                                        className={`truncate max-w-[150px] md:max-w-[350px] ${headerConfig.titleMode === "breadcrumb" ? "text-xs font-normal text-muted-foreground" : "text-sm md:text-xl font-semibold tracking-tight text-foreground"}`}
                                     >
                                         {headerConfig.title}
                                     </motion.h1>
@@ -267,8 +275,8 @@ export const SmartHeader = () => {
                                         <button
                                             onClick={isContextPanelOpen ? closeContextPanel : openContextPanel}
                                             className={`flex items-center justify-center h-9 w-9 rounded-icon transition-all duration-300 ${isContextPanelOpen
-                                                ? 'bg-primary/20 text-primary shadow-inner'
-                                                : 'bg-primary/5 text-muted-foreground hover:bg-white/10 hover:text-foreground'
+                                                ? 'bg-muted text-foreground'
+                                                : 'bg-muted/35 text-muted-foreground hover:bg-muted/70 hover:text-foreground'
                                                 }`}
                                             aria-label={isContextPanelOpen ? "Close quick actions panel" : "Open quick actions panel"}
                                             aria-expanded={isContextPanelOpen}
@@ -290,10 +298,11 @@ export const SmartHeader = () => {
 
             {/* Mobile Nav Sheet (Left to Right) */}
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-                <SheetOverlay className="bg-transparent backdrop-blur-xs" />
                 <SheetContent
                     side="left"
-                    className="w-[88%] max-w-[365px] p-0 bg-background/95 dark:bg-muted/70 backdrop-blur-sm rounded-r-sheet overflow-hidden shadow-2xl"
+                    data-mobile-sheet="true"
+                    overlayClassName={MOBILE_SHEET_SCRIM}
+                    className={`w-[88%] max-w-[365px] p-0 ${MOBILE_SHEET_MATERIAL} rounded-r-sheet overflow-hidden`}
                 >
                     <SheetTitle className="sr-only">Navigation</SheetTitle>
                     <SheetDescription className="sr-only">

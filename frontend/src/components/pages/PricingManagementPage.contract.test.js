@@ -57,7 +57,7 @@ describe('Pricing Page 18 intake contract', () => {
     expect(routes).toContain("'/pricing': {");
     expect(routes).toContain("minRole: 'org_admin'");
     expect(routes).toContain("resource: 'pricing'");
-    expect(navigation).toContain("{ id: 'pricing', path: '/pricing', icon: DollarSign, label: 'Pricing', resource: 'pricing', minRole: 'org_admin' }");
+    expect(navigation).toContain("{ id: 'pricing', path: '/pricing', icon: navigationIdentity('/pricing').icon, label: 'Pricing', resource: 'pricing', minRole: 'org_admin' }");
     expect(mobileNavigation).toContain("{ prefix: '/pricing', id: 'pricing', path: '/pricing', label: 'Pricing' }");
     expect(routeOwnsStartupDomains('/pricing')).toBe(true);
     expect(getPageDataStartupDomainsForRole('org_admin', '/pricing')).not.toContain('pricing');

@@ -187,6 +187,11 @@ describe('ambulance page model characterization', () => {
     expect(getFleetStateCount({ id: 'pending_approval', stats: { pendingApproval: 0 }, ambulances: [] })).toBe(0);
   });
 
+  it('counts only reported available rows and distinguishes dispatch readiness',()=>{
+    const fleet=[{id:'u1',status:'available'},{id:'u2',status:null},{id:'u3'}];
+    expect(getFleetStateCount({id:'available',stats:null,ambulances:fleet})).toBe(1);
+    expect(getAmbulanceSignal({stats:null,ambulances:fleet,kpiFilter:'available',loadError:null})).toMatchObject({label:'Available',headline:'1 unit reported available'});
+  });
   it('speaks an honest zero when the approval-core filter matches nothing (ADOPT-38)', () => {
     expect(getAmbulanceSignal({
       stats: { total: 9, pendingApproval: 0 },

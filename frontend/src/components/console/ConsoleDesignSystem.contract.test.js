@@ -235,7 +235,7 @@ describe('Console design system contract', () => {
 
   it('locks the activity sheet + toolbar + row shell architecture', () => {
     const src = activitySheet();
-    expect(src).toContain('rounded-t-sheet bg-card/68 p-3 shadow-e3 backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet');
+    expect(src).toContain('rounded-t-sheet bg-card/68 p-3 shadow-none backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet');
     expect(src).toContain("failedEmpty ? \"Couldn't load\"");
     expect(src).toContain('{isFetching && !loading && <UpdatingPill />}');
     // Debounced search: draft commits 300ms after typing pauses.
@@ -264,7 +264,7 @@ describe('Console design system contract', () => {
     expect(src).toContain('export const routeFeedbackMs = 320');
     // The detail rail spec the pages must not re-invent.
     expect(src).toContain('lg:h-[calc(100dvh-5.5rem)] lg:w-[380px] lg:shrink-0 lg:self-stretch xl:w-[440px]');
-    expect(src).toContain('rounded-t-sheet bg-card/78 p-4 text-foreground shadow-e3 backdrop-blur-2xl');
+    expect(src).toContain('rounded-t-sheet bg-card/78 p-4 text-foreground shadow-none backdrop-blur-2xl');
     // S1.4 recessed inset hero recipe.
     expect(src).toContain('rounded-modal bg-background/55 p-3 dark:bg-white/[0.05] md:p-4');
     // The ambient brand tint lives ONLY here (backdrop), never as a shadow.

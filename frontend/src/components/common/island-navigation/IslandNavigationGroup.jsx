@@ -29,7 +29,7 @@ export const IslandNavigationGroup = ({
                 onClick={() => onToggle(id)}
                 aria-expanded={isOpen}
                 data-desktop-nav-group={id}
-                className={`w-10 h-10 rounded-button transition-colors flex items-center justify-center ${isAnyChildActive ? 'bg-[hsl(var(--spark)/0.12)] text-[hsl(var(--spark)/0.92)] font-medium' : 'text-muted-foreground/60 hover:bg-muted/50 hover:text-foreground'}`}
+                className={`w-10 h-10 rounded-button transition-colors flex items-center justify-center ${isAnyChildActive ? 'bg-muted text-foreground font-medium' : 'text-muted-foreground/60 hover:bg-muted/50 hover:text-foreground'}`}
                 aria-label={`Toggle ${label} group`}
               >
                 <GroupIcon className="w-5 h-5" />
@@ -78,7 +78,7 @@ export const IslandNavigationGroup = ({
           aria-expanded={isOpen}
           aria-label={`${isOpen ? 'Hide' : 'Show'} ${label}`}
           data-desktop-nav-group={id}
-          className={`w-full flex items-center h-10 px-3 rounded-button transition-colors ${isAnyChildActive && !isOpen ? 'bg-[hsl(var(--spark)/0.12)] text-[hsl(var(--spark)/0.92)] font-medium' : 'text-muted-foreground/60 hover:text-foreground'}`}
+          className={`w-full flex items-center h-10 px-3 rounded-button transition-colors ${isAnyChildActive && !isOpen ? 'bg-muted text-foreground font-medium' : 'text-muted-foreground/60 hover:text-foreground'}`}
         >
           <GroupIcon className="w-5 h-5 flex-shrink-0" />
           <AnimatePresence>

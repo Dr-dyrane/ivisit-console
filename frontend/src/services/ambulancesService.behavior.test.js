@@ -1,5 +1,6 @@
 import {
   assignDriverToAmbulance,
+  createAmbulance,
   getAmbulance,
   getAmbulances,
   getAmbulancesPageData,
@@ -334,6 +335,15 @@ describe('ambulances service behavior boundaries', () => {
     );
   });
 
+  it('creates only authenticated insert-granted fields; database owns initial status and staffing',async()=>{
+    const builder=createQueryBuilder({data:{id:AMBULANCE_ID,status:'available'},error:null});
+    supabase.from.mockReturnValue(builder);
+    await createAmbulance({id:AMBULANCE_ID,call_sign:'A01',type:'BLS',hospital_id:HOSPITAL_ID,organization_id:ORGANIZATION_ID,
+      crew:['Ada'],status:'offline',profile_id:DRIVER_ID,driver_id:DRIVER_ID,current_call:'forged',eta:'forged',location:{lat:1,lng:2}});
+    expect(builder.insert).toHaveBeenCalledWith([{id:AMBULANCE_ID,call_sign:'A01',type:'BLS',hospital_id:HOSPITAL_ID,organization_id:ORGANIZATION_ID,
+      crew:['Ada'],created_at:expect.any(String),updated_at:expect.any(String)}]);
+  });
+
   it('retains the update allowlist and direct operational write receivers', async () => {
     const updateBuilder = createQueryBuilder({ data: { id: AMBULANCE_ID }, error: null });
     const assignBuilder = createQueryBuilder({ data: { id: AMBULANCE_ID }, error: null });
@@ -362,7 +372,6 @@ describe('ambulances service behavior boundaries', () => {
       call_sign: 'UNIT-9',
       hospital_id: null,
       organization_id: null,
-      profile_id: DRIVER_ID,
       updated_at: expect.any(String),
     });
     expect(updateBuilder.eq).toHaveBeenCalledWith('id', AMBULANCE_ID);

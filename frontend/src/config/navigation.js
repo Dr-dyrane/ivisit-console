@@ -1,6 +1,7 @@
+import { navigationIdentity } from './navigationIdentity';
 import {
-    Home, MapPin, FileCheck, TrendingUp,
-    Stethoscope, Calendar, AlertTriangle, Hospital, Ambulance,
+    Home, MapPin, FileCheck, BarChart3, ClipboardList,
+    Stethoscope, Calendar, Hospital, Ambulance,
     Users, Newspaper, Headphones, Shield, Mail, FolderKanban, Handshake, Settings,
     Wallet, DollarSign, Building2
 } from 'lucide-react';
@@ -25,9 +26,9 @@ export const ROLE_LEVELS = {
  */
 export const NAV_CONFIG = {
     main: [
-        { id: 'home', path: '/', icon: Home, label: 'Today', resource: 'dashboard', minRole: 'viewer', additionalRoles: ['dispatcher'] },
-        { id: 'map', path: '/map', icon: MapPin, label: 'Live Map', resource: 'map', minRole: 'provider', excludedRoles: ['sponsor'], additionalRoles: ['dispatcher'] },
-        { id: 'analytics', path: '/analytics', icon: TrendingUp, label: 'Statistics', resource: 'analytics', minRole: 'provider' },
+        { id: 'home', path: '/', icon: navigationIdentity('/').icon, label: 'Today', resource: 'dashboard', minRole: 'viewer', additionalRoles: ['dispatcher'] },
+        { id: 'map', path: '/map', icon: navigationIdentity('/map').icon, label: 'Live Map', resource: 'map', minRole: 'provider', excludedRoles: ['sponsor'], additionalRoles: ['dispatcher'] },
+        { id: 'analytics', path: '/analytics', icon: navigationIdentity('/analytics').icon, label: 'Stats', resource: 'analytics', minRole: 'provider' },
     ],
     ops: {
         id: 'ops',
@@ -38,13 +39,13 @@ export const NAV_CONFIG = {
             // providers never appear in visits (no doctor_name rows) -- Visits is a
             // dead-end for them, so the responder set is excluded here exactly like
             // the mobile dock's driver slate (persona canon, PERSONA_MATRIX S3.3).
-            { id: 'visits', path: '/visits', icon: Calendar, label: 'Visits', resource: 'visits', minRole: 'provider', excludedRoles: ['sponsor'], excludedProviderTypes: ['driver', 'paramedic', 'ambulance', 'ambulance_service'] },
-            { id: 'emergencies', path: '/emergencies', icon: AlertTriangle, label: 'Requests', resource: 'emergency_requests', minRole: 'provider', excludedRoles: ['sponsor'], additionalRoles: ['dispatcher'] },
+            { id: 'visits', path: '/visits', icon: navigationIdentity('/visits').icon, label: 'Visits', resource: 'visits', minRole: 'provider', excludedRoles: ['sponsor'], excludedProviderTypes: ['driver', 'paramedic', 'ambulance', 'ambulance_service'] },
+            { id: 'emergencies', path: '/emergencies', icon: navigationIdentity('/emergencies').icon, label: 'Requests', resource: 'emergency_requests', minRole: 'provider', excludedRoles: ['sponsor'], additionalRoles: ['dispatcher'] },
 
             // Org Admin+ items (fleet/network management)
-            { id: 'hospitals', path: '/hospitals', icon: Hospital, label: 'Hospitals', resource: 'hospitals', minRole: 'org_admin' },
-            { id: 'ambulances', path: '/ambulances', icon: Ambulance, label: 'Ambulances', resource: 'ambulances', minRole: 'org_admin' },
-            { id: 'doctors', path: '/doctors', icon: Stethoscope, label: 'Staff', resource: 'doctors', minRole: 'org_admin' },
+            { id: 'hospitals', path: '/hospitals', icon: navigationIdentity('/hospitals').icon, label: 'Hospitals', resource: 'hospitals', minRole: 'org_admin' },
+            { id: 'ambulances', path: '/ambulances', icon: navigationIdentity('/ambulances').icon, label: 'Ambulances', resource: 'ambulances', minRole: 'org_admin' },
+            { id: 'doctors', path: '/doctors', icon: navigationIdentity('/doctors').icon, label: 'Staff', resource: 'doctors', minRole: 'org_admin' },
         ]
     },
     mgmt: {
@@ -53,14 +54,14 @@ export const NAV_CONFIG = {
         icon: FolderKanban,
         items: [
             // Provider-accessible (submit support, read own tickets)
-            { id: 'support', path: '/support-tickets', icon: Headphones, label: 'Support', resource: 'support', minRole: 'provider', excludedRoles: ['sponsor'] },
-            { id: 'news', path: '/health-news', icon: Newspaper, label: 'Health News', resource: 'news', minRole: 'org_admin' },
+            { id: 'support', path: '/support-tickets', icon: navigationIdentity('/support-tickets').icon, label: 'Support', resource: 'support', minRole: 'provider', excludedRoles: ['sponsor'] },
+            { id: 'news', path: '/health-news', icon: navigationIdentity('/health-news').icon, label: 'Health News', resource: 'news', minRole: 'org_admin' },
 
             // Org Admin+ items
-            { id: 'verification', path: '/verification', icon: FileCheck, label: 'Approvals', resource: 'verification', minRole: 'org_admin' },
-            { id: 'users', path: '/users', icon: Users, label: 'Users', resource: 'users', minRole: 'org_admin' },
-            { id: 'organizations', path: '/organizations', icon: Building2, label: 'Organizations', resource: 'organizations', minRole: 'admin' },
-            { id: 'subscriptions', path: '/subscriptions', icon: Mail, label: 'Email Subscribers', resource: 'subscriptions', minRole: 'admin' },
+            { id: 'verification', path: '/verification', icon: navigationIdentity('/verification').icon, label: 'Approvals', resource: 'verification', minRole: 'org_admin' },
+            { id: 'users', path: '/users', icon: navigationIdentity('/users').icon, label: 'Users', resource: 'users', minRole: 'org_admin' },
+            { id: 'organizations', path: '/organizations', icon: navigationIdentity('/organizations').icon, label: 'Organizations', resource: 'organizations', minRole: 'admin' },
+            { id: 'subscriptions', path: '/subscriptions', icon: navigationIdentity('/subscriptions').icon, label: 'Email Subscribers', resource: 'subscriptions', minRole: 'admin' },
         ]
     },
     finance: {
@@ -68,9 +69,9 @@ export const NAV_CONFIG = {
         label: 'Payments',
         icon: DollarSign,
         items: [
-            { id: 'wallet', path: '/wallet', icon: Wallet, label: 'Payments', resource: 'wallet', minRole: 'org_admin' },
-            { id: 'pricing', path: '/pricing', icon: DollarSign, label: 'Pricing', resource: 'pricing', minRole: 'org_admin' },
-            { id: 'insurance', path: '/insurance', icon: Shield, label: 'Insurance', resource: 'insurance', minRole: 'admin' },
+            { id: 'wallet', path: '/wallet', icon: navigationIdentity('/wallet').icon, label: 'Payments', resource: 'wallet', minRole: 'org_admin' },
+            { id: 'pricing', path: '/pricing', icon: navigationIdentity('/pricing').icon, label: 'Pricing', resource: 'pricing', minRole: 'org_admin' },
+            { id: 'insurance', path: '/insurance', icon: navigationIdentity('/insurance').icon, label: 'Insurance', resource: 'insurance', minRole: 'admin' },
         ]
     },
     user: {
@@ -78,7 +79,7 @@ export const NAV_CONFIG = {
         label: 'Account',
         icon: Settings,
         items: [
-            { id: 'settings', path: '/settings', icon: Settings, label: 'Settings', resource: 'settings', minRole: 'viewer', additionalRoles: ['dispatcher'] },
+            { id: 'settings', path: '/settings', icon: navigationIdentity('/settings').icon, label: 'Settings', resource: 'settings', minRole: 'viewer', additionalRoles: ['dispatcher'] },
         ]
     }
 };
@@ -151,5 +152,27 @@ export const getAccessibleNav = (userProfile, canHelper) => {
         mgmt: filteredMgmt.items.length > 0 ? filteredMgmt : null,
         finance: filteredFinance.items.length > 0 ? filteredFinance : null,
         user: filteredUser.items.length > 0 ? filteredUser : null,
+    };
+};
+
+// A hospital's fleet is a child workspace in the user journey even though
+// it reuses the existing authorized ambulances route. This changes wayfinding
+// only; the route and record receivers still enforce the actual permissions.
+export const hospitalFleetParentPath = (location, role) => {
+  const id=location?.state?.hospitalId;
+  return ['admin','org_admin'].includes(role) && location?.pathname==='/ambulances' &&
+    typeof id==='string' && /^[0-9a-f]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)
+    ? `/hospitals?id=${id}` : null;
+};
+
+// Compact avatar menu uses the same operator hierarchy as the dock and broad
+// navigation, without changing role gates or exposing duplicate destinations.
+export const getMobileMenuNavigation = (accessibleNav) => {
+    const items = ['main', 'ops', 'mgmt', 'finance'].flatMap(key =>
+        key === 'main' ? (accessibleNav.main || []) : (accessibleNav[key]?.items || []));
+    const priority = ['home', 'hospitals', 'emergencies', 'map', 'analytics', 'doctors'];
+    return {
+        primary: priority.map(id => items.find(item => item.id === id)).filter(Boolean),
+        more: items.filter(item => !priority.includes(item.id)),
     };
 };

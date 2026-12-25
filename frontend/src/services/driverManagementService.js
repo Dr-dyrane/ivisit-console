@@ -156,6 +156,17 @@ export const driverManagementService = {
     return Array.isArray(data) ? data : [];
   },
 
+  async getActiveStaffing(ambulanceId, organizationId) {
+    const { data, error } = await supabase.from('ambulance_staff_assignments')
+      .select('id,ambulance_id,responder_id,organization_id,duty_role,status,starts_at,ends_at')
+      .eq('ambulance_id', ambulanceId)
+      .eq('organization_id', organizationId)
+      .eq('status', 'active')
+      .maybeSingle();
+    if (error) throw error;
+    return data || null;
+  },
+
   staffResponder(ambulanceId, responderId) {
     return requireRpcSuccess(
       'staff_ambulance_responder',

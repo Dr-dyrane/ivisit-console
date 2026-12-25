@@ -17,6 +17,8 @@ export const ROUTE_PROTECTION = {
     title: 'Today',
     additionalRoles: ['dispatcher']
   },
+  '/search': { public: false, minRole: 'viewer', title: 'Search', additionalRoles: ['dispatcher'] },
+  '/notifications': { public: false, minRole: 'viewer', title: 'Notifications', additionalRoles: ['dispatcher'] },
   '/login': {
     public: true,
     title: 'Login'

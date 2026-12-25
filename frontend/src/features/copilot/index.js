@@ -25,6 +25,7 @@ export {
 } from './services/consoleCopilotExecutionService';
 export {
   createDashboardExplainRequest,
+  createHospitalStatisticsRequest,
   createEmergencyNextActionRequest,
   createHealthNewsGuidanceRequest,
   createOrganizationReadinessRequest,

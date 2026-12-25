@@ -1,0 +1,8 @@
+@media (prefers-reduced-motion: no-preference) {
+  [data-confirmation-check][data-animate="true"] { animation: confirmed-check-pop 320ms cubic-bezier(.2,.8,.2,1) both; }
+}
+@keyframes confirmed-check-pop {
+  0% { opacity: 0; transform: scale(.65); }
+  65% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}

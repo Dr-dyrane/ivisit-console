@@ -17,6 +17,8 @@ const ROUTE_COMPONENTS = Object.freeze({
   onboardingSuccess: lazyNamedPage(() => import('../components/pages/OnboardingSuccessPage'), 'OnboardingSuccessPage'),
   unauthorized: UnauthorizedPage,
   home: lazyNamedPage(() => import('../components/pages/BentoHome'), 'BentoHome'),
+  search: lazyNamedPage(() => import('../components/navigation/MobileUtilityPages'), 'SearchPage'),
+  notifications: lazyNamedPage(() => import('../components/navigation/MobileUtilityPages'), 'NotificationsPage'),
   map: lazyNamedPage(() => import('../components/pages/GodModeMap'), 'GodModeMap'),
   analytics: lazyNamedPage(() => import('../components/pages/Analytics'), 'Analytics'),
   hospitals: lazyNamedPage(() => import('../components/pages/HospitalsPage'), 'HospitalsPage'),

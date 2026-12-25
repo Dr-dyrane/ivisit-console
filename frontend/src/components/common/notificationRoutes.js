@@ -57,3 +57,18 @@ export const resolveNotificationDestination = (notification) => {
 
   return `${basePath}?id=${encodeURIComponent(targetId)}`;
 };
+
+
+// A user's historic event can remain visible without suggesting an operation
+// they cannot open. Hospital management is limited to platform admins or
+// the actor's validated organization facilities; other event routes stay
+// unchanged pending their own workflow audit.
+export const filterHospitalNotificationDestination = (destination, profile) => {
+  if (typeof destination !== 'string' || !destination.startsWith('/hospitals?')) return destination;
+  if (profile?.role === 'admin') return destination;
+  const scope = profile?.organization_scope;
+  if (profile?.role !== 'org_admin' || scope?.state !== 'ready' ||
+      !profile.organization_id || scope.organizationId !== profile.organization_id) return null;
+  const facilityId = new URLSearchParams(destination.split('?')[1]).get('id');
+  return Array.isArray(scope.facilityIds) && scope.facilityIds.includes(facilityId) ? destination : null;
+};

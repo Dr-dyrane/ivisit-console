@@ -3,8 +3,8 @@ import { bedManagementService } from '../../../services/bedManagementService';
 
 export const useHospitalBedData = ({ hospitalId, isOpen, isView }) => {
   const [activeReservations, setActiveReservations] = useState([]);
-  const [bedUtilization, setBedUtilization] = useState(null);
-  const [loadingReservations, setLoadingReservations] = useState(false);
+  const [reservationHospitalId, setReservationHospitalId] = useState(null);
+  const [loadingReservations, setLoadingReservations] = useState(true);
   const [reservationError, setReservationError] = useState(null);
   const bedLoadSequenceRef = useRef(0);
 
@@ -15,18 +15,16 @@ export const useHospitalBedData = ({ hospitalId, isOpen, isView }) => {
     try {
       setLoadingReservations(true);
       setReservationError(null);
-      const [reservations, utilization] = await Promise.all([
-        bedManagementService.getActiveReservations(hospitalId),
-        bedManagementService.getBedUtilization(hospitalId),
-      ]);
+      const reservations = await bedManagementService.getActiveReservations(hospitalId);
       if (requestId !== bedLoadSequenceRef.current) return;
 
       setActiveReservations(reservations);
-      setBedUtilization(utilization);
+      setReservationHospitalId(hospitalId);
     } catch (error) {
       if (requestId !== bedLoadSequenceRef.current) return;
       console.error('Error loading bed data:', error);
       setReservationError('Reservation data is unavailable. Try again.');
+      setReservationHospitalId(hospitalId);
     } finally {
       if (requestId === bedLoadSequenceRef.current) setLoadingReservations(false);
     }
@@ -39,7 +37,7 @@ export const useHospitalBedData = ({ hospitalId, isOpen, isView }) => {
     }
 
     setActiveReservations([]);
-    setBedUtilization(null);
+    setReservationHospitalId(null);
     setReservationError(null);
     loadBedData();
 
@@ -50,11 +48,11 @@ export const useHospitalBedData = ({ hospitalId, isOpen, isView }) => {
     };
   }, [hospitalId, isOpen, isView, loadBedData]);
 
+  const sameHospital = reservationHospitalId === hospitalId && isOpen && isView;
   return {
-    activeReservations,
-    bedUtilization,
+    activeReservations: sameHospital ? activeReservations : [],
     loadBedData,
-    loadingReservations,
-    reservationError,
+    loadingReservations: loadingReservations || !sameHospital,
+    reservationError: sameHospital ? reservationError : null,
   };
 };

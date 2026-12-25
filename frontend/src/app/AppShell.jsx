@@ -10,17 +10,23 @@ import { SmartFooter } from '../components/navigation/SmartFooter';
 import { SmartHeader } from '../components/navigation/SmartHeader';
 import { useLayout } from '../contexts/LayoutContext';
 import { useNavigation } from '../contexts/NavigationContext';
+import { PhoneNotificationProvider } from '../components/common/notification-center/PhoneNotificationContext';
 import { shouldHideShellChrome } from './shellVisibility';
+import {useShellKeyboardViewport} from './useShellKeyboardViewport';
+import './mobileShell.css';
 
 export const AppShell = ({ children }) => {
   const location = useLocation();
   const { isScrolledDown, sidebarWidth, pageShellConfig } = useLayout();
-  const { isMobile, usesCompactNavigation } = useNavigation();
+  const { isPhone, isMobile, usesCompactNavigation } = useNavigation();
   const hideNav = shouldHideShellChrome(location.pathname);
   const isBleedPage = !hideNav && pageShellConfig?.bleed;
+  const compactChrome=!hideNav&&isPhone;
+  const mapCanvas=compactChrome&&location.pathname==='/map';
+  useShellKeyboardViewport(compactChrome);
 
-  return (
-    <div className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">
+  const shell = (
+    <div data-app-shell={compactChrome?'compact':'standard'} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-button focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground focus:shadow-[0_20px_64px_rgb(0_0_0/0.14)] focus:backdrop-blur-xl"
@@ -30,7 +36,7 @@ export const AppShell = ({ children }) => {
 
       {!hideNav && <SmartHeader />}
 
-      <div className="flex-1 flex relative overflow-hidden">
+      <div className="flex-1 min-h-0 flex relative overflow-hidden">
         {!hideNav && !usesCompactNavigation && (
           <div className="flex-none z-50">
             <IslandNavigation />
@@ -39,7 +45,8 @@ export const AppShell = ({ children }) => {
 
         <main
           id="main-content"
-          className={`flex-1 bg-background dark:bg-background relative overflow-y-auto overflow-x-hidden scroll-smooth ${(isMobile || isBleedPage) ? 'no-scrollbar' : 'custom-scrollbar'} transition-all duration-300 ${!hideNav ? (usesCompactNavigation ? "pt-12 md:pt-16" : "pt-16") : ""}`}
+          data-compact-scrollport={compactChrome&&!mapCanvas?'true':undefined}
+          className={`flex-1 min-h-0 bg-background dark:bg-background relative overflow-y-auto overflow-x-hidden scroll-smooth ${(isMobile || isBleedPage) ? 'no-scrollbar' : 'custom-scrollbar'} transition-all duration-300 ${!hideNav && !isPhone ? (usesCompactNavigation ? "pt-12 md:pt-16" : "pt-16") : ""}`}
         >
           <motion.div
             layout
@@ -48,12 +55,12 @@ export const AppShell = ({ children }) => {
               paddingLeft: hideNav || usesCompactNavigation ? 0 : sidebarWidth + (isBleedPage ? 20 : 48),
               paddingRight: (usesCompactNavigation || isBleedPage) ? 0 : 48,
               paddingTop: (hideNav || usesCompactNavigation) ? 0 : (isBleedPage ? 0 : (isScrolledDown ? 0 : 16)),
-              paddingBottom: hideNav ? 0 : 'calc(16px + var(--safe-bottom))',
+              paddingBottom: hideNav || compactChrome ? 0 : 'calc(16px + var(--safe-bottom))',
             }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
             className="relative z-10"
           >
-            <div className={(hideNav || isBleedPage || usesCompactNavigation) ? "" : "md:p-6"}>
+            <div data-compact-scroll-content={compactChrome&&!mapCanvas?'true':undefined} className={(hideNav || isBleedPage || usesCompactNavigation) ? "" : "md:p-6"}>
               {children}
             </div>
           </motion.div>
@@ -77,4 +84,5 @@ export const AppShell = ({ children }) => {
       <ConsoleStartupOverlay disabled={hideNav} />
     </div>
   );
+  return isPhone&&!hideNav?<PhoneNotificationProvider>{shell}</PhoneNotificationProvider>:shell;
 };

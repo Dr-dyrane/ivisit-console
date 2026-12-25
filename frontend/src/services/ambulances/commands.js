@@ -18,19 +18,14 @@ export async function createAmbulance(input) {
 
     if (scopedInput.type) payload.type = scopedInput.type;
     if (scopedInput.call_sign) payload.call_sign = scopedInput.call_sign;
-    payload.status = scopedInput.status || 'available';
+    // The database establishes availability; authenticated INSERT cannot write status.
 
-    if (scopedInput.location) payload.location = scopedInput.location;
-    if (scopedInput.eta) payload.eta = scopedInput.eta;
     if (scopedInput.crew) payload.crew = scopedInput.crew;
     if (scopedInput.hospital_id && scopedInput.hospital_id !== '') payload.hospital_id = scopedInput.hospital_id;
     if (scopedInput.organization_id && scopedInput.organization_id !== '') payload.organization_id = scopedInput.organization_id;
     if (scopedInput.vehicle_number) payload.vehicle_number = scopedInput.vehicle_number;
     if (scopedInput.license_plate) payload.license_plate = scopedInput.license_plate;
     if (scopedInput.base_price != null) payload.base_price = scopedInput.base_price;
-    if (scopedInput.current_call) payload.current_call = scopedInput.current_call;
-    if (scopedInput.profile_id) payload.profile_id = scopedInput.profile_id;
-    if (scopedInput.driver_id) payload.profile_id = scopedInput.driver_id;
 
     payload.created_at = new Date().toISOString();
     payload.updated_at = new Date().toISOString();
@@ -60,8 +55,7 @@ export async function updateAmbulance(ambulanceId, input) {
     // Status is intentionally excluded: trip/dispatch workflows own that field.
     const VALID_COLUMNS = [
       'call_sign', 'type', 'vehicle_number',
-      'hospital_id', 'location', 'eta', 'crew',
-      'current_call', 'profile_id', 'organization_id',
+      'hospital_id', 'crew', 'organization_id',
       'base_price', 'license_plate'
     ];
 
@@ -74,9 +68,6 @@ export async function updateAmbulance(ambulanceId, input) {
           payload[key] = input[key];
         }
       }
-    }
-    if ('driver_id' in input && !('profile_id' in payload)) {
-      payload.profile_id = input.driver_id === '' ? null : input.driver_id;
     }
 
     payload.updated_at = new Date().toISOString();

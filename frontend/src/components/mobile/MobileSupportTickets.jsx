@@ -41,6 +41,7 @@ export {
  */
 export const MobileSupportTickets = ({
   tickets = [],
+  createAction = null,
   stats,
   filters,
   setFilters,
@@ -108,6 +109,7 @@ export const MobileSupportTickets = ({
         <div className="relative z-10 space-y-3">
           <MobileHeading
             title="Support"
+            trailing={createAction}
             noun="request"
             count={scopeCount}
             showSkeleton={showTopSectionLoading}
@@ -179,7 +181,7 @@ export const MobileSupportTickets = ({
                       ? `No support requests match "${filters.search}".`
                       : hasFilter
                         ? 'Try clearing filters to see the full queue.'
-                        : 'Use New ticket when you need support.'}
+                        : createAction ? 'Use New ticket when you need support.' : 'Support requests will appear here.'}
                   onRecover={!errorMessage && (filters?.search || hasFilter)
                     ? () => setFilters((prev) => ({ ...prev, search: '', kpiFilter: 'all', status: [], priority: [], category: [] }))
                     : undefined}

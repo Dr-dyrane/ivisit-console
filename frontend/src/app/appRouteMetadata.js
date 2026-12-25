@@ -7,6 +7,8 @@ export const APP_ROUTE_METADATA = Object.freeze([
   { id: 'onboardingSuccess', path: '/onboarding-success', public: true },
   { id: 'unauthorized', path: '/unauthorized', public: true },
   { id: 'home', path: '/', additionalRoles: ['dispatcher'] },
+  { id: 'search', path: '/search', additionalRoles: ['dispatcher'] },
+  { id: 'notifications', path: '/notifications', additionalRoles: ['dispatcher'] },
   { id: 'map', path: '/map', minRole: 'provider', additionalRoles: ['dispatcher'] },
   { id: 'analytics', path: '/analytics', minRole: 'provider' },
   { id: 'hospitals', path: '/hospitals', minRole: 'org_admin' },

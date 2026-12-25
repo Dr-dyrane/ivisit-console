@@ -5,9 +5,10 @@ const ThemeContext = createContext()
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem('theme') || 'dark'
+      const savedTheme = localStorage.getItem('theme')
+      return savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'light'
     } catch {
-      return 'dark'
+      return 'light'
     }
   })
 

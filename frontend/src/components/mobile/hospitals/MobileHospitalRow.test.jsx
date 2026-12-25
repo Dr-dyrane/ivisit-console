@@ -1,0 +1,20 @@
+import React, {act} from 'react';
+import {createRoot} from 'react-dom/client';
+import {MobileHospitalRow} from './MobileHospitalRow';
+jest.mock('../../../hooks/useFeedback',()=>({useFeedback:()=>({triggerFromEvent:jest.fn()})}));
+
+test.each([['available','check','Available'],['busy','clock-3','Busy'],['full','minus','Full'],['unknown','circle-question-mark','Unknown']])('compact facility row: %s has glyph, status label, and no separate capacity row',(status,glyph,label)=>{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+  const hospital={id:'h1',name:'Central Hospital',address:'123 Main Street',verified:true,status,available_beds:4,total_beds:12};const open=jest.fn();
+  try{
+    act(()=>root.render(<MobileHospitalRow hospital={hospital} onOpen={open}/>));
+    const row=host.querySelector('[data-mobile-hospital-row]');
+    expect(row.getAttribute('aria-label')).toBe(`Central Hospital, Verified facility, ${label}, 123 Main Street`);
+    expect(row.querySelector(`[data-orb-status="${status}"] svg.lucide-${glyph}`)).not.toBeNull();
+    expect(row.querySelector('svg.lucide-badge-check')).not.toBeNull();
+    expect(row.textContent).not.toContain('4 of 12');
+    expect(row.textContent).toBe('Central Hospital123 Main Street');
+    act(()=>row.dispatchEvent(new MouseEvent('click',{bubbles:true})));expect(open).toHaveBeenCalledWith(hospital);
+  }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});

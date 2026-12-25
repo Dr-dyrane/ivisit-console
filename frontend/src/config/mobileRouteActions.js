@@ -59,14 +59,20 @@ export const getRouteOwnedMobileAction = (
   const userRole = typeof profileOrRole === 'string'
     ? profileOrRole
     : (profileOrRole?.role || 'viewer');
-  const canReach = (to) => canReachRoute(profileOrRole, to, canHelper);
+  // AppRoutes guards the mounted page through role/subtype navigation, not
+  // the partial legacy capability table. Read/utility actions simply expose
+  // the already-mounted page's existing receiver. Commands still use the
+  // capability gate (or the support controller's exact role predicate).
+  const profile = typeof profileOrRole === 'string' ? { role: profileOrRole } : profileOrRole;
+  const canReach = (to) => getAccessiblePaths(profile).includes(to);
+  const canCommand = (to) => canReachRoute(profileOrRole, to, canHelper);
 
   if (pathname === '/') {
     if (userRole === 'admin' || userRole === 'org_admin') {
       return {
         icon: Plus,
         label: 'New request',
-        color: 'destructive',
+        color: 'primary',
         modal: 'emergency',
       };
     }
@@ -79,7 +85,7 @@ export const getRouteOwnedMobileAction = (
       return {
         icon: Plus,
         label: 'New request',
-        color: 'destructive',
+        color: 'primary',
         action: dispatchWindowEvent('openEmergencyModal'),
       };
     }
@@ -119,7 +125,7 @@ export const getRouteOwnedMobileAction = (
     };
   }
 
-  if (pathname.startsWith('/doctors') && canReach('/doctors')) {
+  if (pathname.startsWith('/doctors') && canReach('/doctors') && canCommand('/doctors')) {
     return {
       icon: Stethoscope,
       label: 'Add staff',
@@ -142,7 +148,7 @@ export const getRouteOwnedMobileAction = (
       return {
         icon: FileCheck,
         label: 'Facility approvals',
-        color: 'staff',
+        color: 'utility',
         to: '/verification?queue=organizations',
       };
     }
@@ -155,7 +161,7 @@ export const getRouteOwnedMobileAction = (
     };
   }
 
-  if (pathname.startsWith('/ambulances') && canReach('/ambulances')) {
+  if (pathname.startsWith('/ambulances') && canReach('/ambulances') && canCommand('/ambulances')) {
     return {
       icon: Plus,
       label: 'Add unit',
@@ -164,7 +170,7 @@ export const getRouteOwnedMobileAction = (
     };
   }
 
-  if (pathname.startsWith('/support-tickets') && canReach('/support-tickets')) {
+  if (pathname.startsWith('/support-tickets') && canReach('/support-tickets') && ['admin', 'org_admin', 'provider'].includes(userRole)) {
     return {
       icon: ClipboardCheck,
       label: 'New ticket',
@@ -177,12 +183,12 @@ export const getRouteOwnedMobileAction = (
     return {
       icon: ShieldCheck,
       label: 'Review pending',
-      color: 'staff',
+      color: 'utility',
       action: dispatchWindowEvent('approvalsReviewPending'),
     };
   }
 
-  if (pathname.startsWith('/users') && canReach('/users')) {
+  if (pathname.startsWith('/users') && canReach('/users') && canCommand('/users')) {
     return {
       icon: UserPlus,
       label: 'Invite user',

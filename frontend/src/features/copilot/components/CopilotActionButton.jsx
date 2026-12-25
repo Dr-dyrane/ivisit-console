@@ -1,6 +1,7 @@
 import React from 'react';
 import { Loader2, Sparkles } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
+import { TapButton } from '../../../components/mobile/canon/Tap';
 import { useConsoleCopilot } from '../ConsoleCopilotContext';
 
 export const CopilotActionButton = ({
@@ -8,10 +9,19 @@ export const CopilotActionButton = ({
   request,
   className = '',
   compact = false,
+  iconOnly = false,
   onBeforeOpen,
 }) => {
   const { available, openCopilot, isPreparing } = useConsoleCopilot();
 
+  if(iconOnly) return (
+    <TapButton aria-label={label} title={label} aria-haspopup="dialog" aria-busy={isPreparing}
+      data-copilot-trigger="true" disabled={!available||!request||isPreparing}
+      onClick={()=>{onBeforeOpen?.();openCopilot(request);}}
+      className="flex h-[44px] w-[44px] items-center justify-center rounded-pill text-foreground hover:bg-foreground/10 disabled:opacity-40">
+      {isPreparing?<Loader2 className="h-5 w-5 animate-spin" aria-hidden="true"/>:<Sparkles className="h-5 w-5" aria-hidden="true"/>}
+    </TapButton>
+  );
   return (
     <Button
       type="button"

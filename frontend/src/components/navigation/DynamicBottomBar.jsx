@@ -1,33 +1,18 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { TapButton } from '../mobile/canon/Tap';
+import { TapLink } from '../mobile/canon/TapLink';
+import { mobileMotion } from '../mobile/mobileMotion';
 import { useNavigation } from '../../contexts/NavigationContext';
-import { getMobileNavigationItems } from '../../config/mobileNavigation';
+import { getMobileNavigationItems, getPhoneNavigationItems } from '../../config/mobileNavigation';
 import { useLayout } from '../../contexts/LayoutContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePageActions } from '../../contexts/PageActionsContext';
 import { useContextAction } from '../../hooks/useContextAction';
 import { useSupportTickets } from '../../hooks/useSupportTickets';
-import {
-    LayoutDashboard,
-    Map,
-    BarChart3,
-    Calendar,
-    AlertTriangle,
-    Stethoscope,
-    FileCheck,
-    Settings,
-    Hospital,
-    Ambulance,
-    Wallet,
-    ShieldCheck,
-    Users,
-    Building2,
-    Newspaper,
-    LifeBuoy,
-    Mail,
-    DollarSign,
-} from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { DockGlyph } from './DockGlyph';
+import { PhoneDock } from './PhoneDock';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
     EmergencyRequestModal,
     UserModal,
@@ -39,6 +24,7 @@ import {
 } from '../modals/index';
 import { getRouteOwnedMobileAction } from '../../config/mobileRouteActions';
 import { routeOwnsShellAction } from '../../config/routeActionOwnership';
+import { hospitalFleetParentPath } from '../../config/navigation';
 
 // Route and role decisions live in mobileRouteActions so this component only owns
 // dock rendering, navigation, and the small set of locally hosted command modals.
@@ -51,101 +37,90 @@ export const DynamicBottomBar = () => {
 };
 
 const DynamicBottomBarContent = () => {
+    const { isPhone } = useNavigation();
     const { isScrolledDown, pageShellConfig } = useLayout();
     const { profile, can } = useAuth();
     const { pageAction } = usePageActions();
     const location = useLocation();
     const userRole = profile?.role || 'viewer';
+    const fleetParentPath=hospitalFleetParentPath(location,userRole);
     const routeOwnsAction = routeOwnsShellAction(location.pathname);
     const hideContextFab = Boolean(pageShellConfig?.hideFab) || routeOwnsAction;
     // Route-owned actions may open a locally hosted modal (routeModal) instead of
     // dispatching a window event — pages like '/' have no modal listener mounted.
     // A `to` action navigates (SPA route change, not an anchor/full reload).
     const [routeModal, setRouteModal] = useState(null);
+    const [dockFocused,setDockFocused]=useState(false);
+    const dockHidden=isScrolledDown&&!dockFocused;
+    const reduceMotion=useReducedMotion();
     const navigate = useNavigate();
     const routeOwnedActionConfig = getRouteOwnedMobileAction(location.pathname, profile, pageAction, can);
-    const routeOwnedAction = routeOwnedActionConfig?.modal
+    const routeOwnedAction = fleetParentPath ? null : routeOwnedActionConfig?.modal
         ? { ...routeOwnedActionConfig, action: () => setRouteModal(routeOwnedActionConfig.modal) }
         : routeOwnedActionConfig?.to
             ? { ...routeOwnedActionConfig, action: () => navigate(routeOwnedActionConfig.to) }
             : routeOwnedActionConfig;
-    const showAnyAction = Boolean(routeOwnedAction) || !hideContextFab;
+    const showAnyAction = !isPhone && (Boolean(routeOwnedAction) || !hideContextFab);
+    useEffect(()=>{if(!isPhone||!routeOwnedAction)return;const run=()=>routeOwnedAction.action?.();window.addEventListener('phoneRouteActionRequested',run);return()=>window.removeEventListener('phoneRouteActionRequested',run);},[isPhone,routeOwnedAction]);
 
     // provider_type routes responder providers (driver/paramedic/ambulance) to the
     // driver slate; the current path lets the LAST slot morph into the current page
     // when off-slate (wayfinding rule, 2026-07-09).
-    const navItems = getMobileNavigationItems(userRole, profile?.provider_type, location.pathname);
-    const navIcons = {
-        today: LayoutDashboard,
-        emergencies: AlertTriangle,
-        map: Map,
-        approvals: FileCheck,
-        staff: Stethoscope,
-        statistics: BarChart3,
-        settings: Settings,
-        visits: Calendar,
-        hospitals: Hospital,
-        ambulances: Ambulance,
-        payments: Wallet,
-        insurance: ShieldCheck,
-        users: Users,
-        organizations: Building2,
-        news: Newspaper,
-        support: LifeBuoy,
-        subscriptions: Mail,
-        pricing: DollarSign,
-    };
+    const navItems = fleetParentPath ? getMobileNavigationItems(userRole, profile?.provider_type, '/hospitals') : getMobileNavigationItems(userRole, profile?.provider_type, location.pathname);
+
 
     return (
         <>
             <div
                 id="dynamic-bottom-bar"
+                onFocusCapture={()=>setDockFocused(true)}
+                onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setDockFocused(false);}}
                 className="fixed left-0 right-0 flex justify-center z-50 pointer-events-none"
                 style={{ bottom: 'calc(var(--safe-bottom, 0px) + 14px)' }}
             >
-                <div className={`w-full max-w-3xl px-4 flex items-center pointer-events-auto ${showAnyAction ? 'justify-between' : 'justify-center'}`}>
-                    {/* CORE NAVIGATION PILL - Lucid Design */}
-                    <motion.nav
-                        initial={{ x: -50, opacity: 0 }}
-                        animate={{
-                            x: isScrolledDown ? -100 : 0,
-                            opacity: isScrolledDown ? 0 : 1,
-                        }}
-                        className="flex items-center gap-1 rounded-pill chrome-glass-strong p-1"
-                        aria-label="Primary mobile"
-                    >
+                {!dockHidden && <div data-compact-dock-wash aria-hidden="true"/>}
+                <motion.div data-compact-dock-content data-dock-hidden={dockHidden}
+                    initial={false}
+                    animate={{ y: reduceMotion ? 0 : dockHidden ? 20 : 0, opacity: dockHidden ? 0 : 1 }}
+                    transition={reduceMotion?{duration:0}:mobileMotion.base}
+                    className={`w-full max-w-3xl flex items-center gap-2 pointer-events-none ${showAnyAction ? 'justify-between' : 'justify-center'}`}>
+                    {/* One labeled, role-aware navigation island, one route-owned action. */}
+                    {isPhone ? <PhoneDock items={getPhoneNavigationItems(userRole,profile?.provider_type,fleetParentPath?'/hospitals':location.pathname)} activePath={fleetParentPath?'/hospitals':location.pathname} reduceMotion={reduceMotion}/> : <nav className="compact-dock-island chrome-glass"
+                        style={{'--dock-slots':navItems.length}}
+                        aria-label="Primary mobile">
                         {navItems.map((item) => {
-                            const isActive = location.pathname === item.path;
-                            const Icon = navIcons[item.id] || LayoutDashboard;
+                            const activePath = fleetParentPath ? '/hospitals' : location.pathname;
+                            const isActive = activePath === item.path || (item.path !== '/' && activePath.startsWith(item.path+'/'));
+                            const visibleLabel = {ambulances:'Fleet',organizations:'Orgs',subscriptions:'Mail'}[item.id] || item.label;
                             return (
-                                <Link
-                                    key={item.path}
+                                <TapLink
+                                    key={item.id}
                                     to={item.path}
-                                    aria-label={item.label}
+                                    aria-label={visibleLabel === item.label ? item.label : visibleLabel + ' · ' + item.label}
                                     aria-current={isActive ? 'page' : undefined}
                                     data-state={isActive ? 'active' : 'idle'}
-                                    className="group"
+                                    className="compact-dock-tab"
                                 >
-                                    <motion.div
-                                        whileTap={{ scale: 0.96 }}
-                                        className={`w-10 h-10 rounded-button flex items-center justify-center transition-all duration-300 ${isActive
-                                            ? 'bg-[hsl(var(--spark)/0.12)] text-[hsl(var(--spark)/0.92)]'
-                                            : 'text-foreground/45 hover:text-foreground'
-                                            }`}
-                                    >
-                                        <Icon className="w-5 h-5 transition-transform group-active:scale-90" />
-                                    </motion.div>
-                                </Link>
+                                    {isActive && <motion.span
+                                        data-dock-indicator aria-hidden="true"
+                                        layoutId={reduceMotion?undefined:'compact-dock-current'}
+                                        initial={false} transition={reduceMotion?{duration:0}:mobileMotion.spring}
+                                        className="compact-dock-indicator"
+                                    />}
+                                    <DockGlyph id={item.id}/>
+                                    <span aria-hidden="true" className="compact-dock-label">{visibleLabel}</span>
+                                </TapLink>
                             );
                         })}
-                    </motion.nav>
+                    </nav>}
 
-                    {routeOwnedAction ? (
-                        <RouteOwnedBottomAction actionConfig={routeOwnedAction} isScrolledDown={isScrolledDown} />
+                    {!isPhone && (routeOwnedAction ? (
+                        <RouteOwnedBottomAction actionConfig={routeOwnedAction} isScrolledDown={dockHidden} />
                     ) : (
-                        !hideContextFab && <DynamicBottomAction isScrolledDown={isScrolledDown} />
-                    )}
-                </div>
+                        !hideContextFab && <DynamicBottomAction isScrolledDown={dockHidden} />
+                    ))}
+                </motion.div>
+
             </div>
 
             {/* Locally hosted route-owned modal (same self-contained pattern as the
@@ -163,28 +138,29 @@ const RouteOwnedBottomAction = ({ actionConfig, isScrolledDown }) => {
     const usesUtilityTone = actionConfig.color === 'utility';
 
     return (
-        <motion.button
-            initial={{ x: 50, opacity: 0 }}
-            animate={{
-                x: isScrolledDown ? 100 : 0,
-                opacity: isScrolledDown ? 0 : 1,
-            }}
-            whileTap={{ scale: 0.96 }}
-            onClick={actionConfig.action}
-            className={`relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-pill transition-all ${usesUtilityTone ? 'bg-foreground shadow-e3' : 'shadow-2xl'}`}
-            style={usesUtilityTone ? undefined : {
-                background: actionConfig.color === 'staff'
-                    ? 'linear-gradient(135deg, rgb(56 189 248) 0%, rgb(14 165 233) 100%)'
-                    : actionConfig.color === 'destructive'
-                        ? 'linear-gradient(135deg, hsl(var(--destructive)) 0%, hsl(var(--destructive) / 0.86) 100%)'
-                    : `linear-gradient(135deg, hsl(var(--${actionConfig.color})) 0%, hsl(var(--${actionConfig.color}) / 0.86) 100%)`,
-            }}
-            aria-label={actionConfig.label || 'Open action'}
-        >
-            <actionConfig.icon className={`relative z-10 h-6 w-6 ${usesUtilityTone ? 'text-background' : 'text-white'}`} />
-        </motion.button>
+        <DockAction actionConfig={actionConfig} usesUtilityTone={usesUtilityTone}/>
     );
 };
+
+// Both contextual and route-owned actions use the same material and feedback;
+// route ownership and existing semantic action colors are not changed.
+const DockAction = ({actionConfig,usesUtilityTone=actionConfig.color==='utility'}) => (
+    <TapButton
+        onClick={actionConfig.action}
+        className={`compact-dock-action ${usesUtilityTone?'chrome-glass text-muted-foreground':'text-primary-foreground'}`}
+        style={usesUtilityTone ? undefined : {
+            background: actionConfig.color === 'staff'
+                ? 'hsl(var(--primary))'
+                : actionConfig.color === 'destructive'
+                    ? 'hsl(var(--destructive))'
+                    : 'hsl(var(--primary))',
+        }}
+        aria-label={actionConfig.label || 'Open action'}
+        title={actionConfig.label || 'Open action'}
+    >
+        <actionConfig.icon aria-hidden="true" className="h-6 w-6" />
+    </TapButton>
+);
 
 const DynamicBottomAction = ({ isScrolledDown }) => {
     const [modalStates, setModalStates] = useState({
@@ -222,23 +198,7 @@ const DynamicBottomAction = ({ isScrolledDown }) => {
 
     return (
         <>
-            <motion.button
-                initial={{ x: 50, opacity: 0 }}
-                animate={{
-                    x: isScrolledDown ? 100 : 0,
-                    opacity: isScrolledDown ? 0 : 1,
-                }}
-                whileTap={{ scale: 0.95 }}
-                onClick={actionConfig.action}
-                className="w-12 h-12 flex items-center justify-center transition-all shadow-2xl relative overflow-hidden rounded-pill"
-                style={{
-                    background: `linear-gradient(135deg, hsl(var(--${actionConfig.color})) 0%, hsl(var(--${actionConfig.color}) / 0.86) 100%)`,
-                }}
-                aria-label={actionConfig.label || 'Open action'}
-            >
-                <div className="absolute inset-0 bg-gradient-to-tr from-white/30 to-transparent pointer-events-none" />
-                <actionConfig.icon className="w-6 h-6 text-white relative z-10" />
-            </motion.button>
+            <DockAction actionConfig={actionConfig}/>
 
             {/* Modals */}
             <AnimatePresence>

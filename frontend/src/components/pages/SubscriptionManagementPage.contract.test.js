@@ -310,7 +310,7 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(routes).toContain("'/subscriptions': {");
     expect(routes).toContain("minRole: 'admin'");
     expect(routes).toContain("resource: 'subscriptions'");
-    expect(navigation).toContain("{ id: 'subscriptions', path: '/subscriptions', icon: Mail, label: 'Email Subscribers', resource: 'subscriptions', minRole: 'admin' }");
+    expect(navigation).toContain("{ id: 'subscriptions', path: '/subscriptions', icon: navigationIdentity('/subscriptions').icon, label: 'Email Subscribers', resource: 'subscriptions', minRole: 'admin' }");
     expect(mobileNavigation).toContain("{ prefix: '/subscriptions', id: 'subscriptions', path: '/subscriptions', label: 'Subscribers' }");
     expect(routeOwnsStartupDomains('/subscriptions')).toBe(true);
     expect(getPageDataStartupDomainsForRole('admin', '/subscriptions')).toEqual([]);

@@ -68,7 +68,7 @@ describe('Console onboarding and invitation authority', () => {
     expect(checkUser).not.toContain('auth.admin');
     expect(types).toContain('organization_verification_documents: {');
     expect(types).toContain('complete_console_user_invitation: {');
-    expect(types).toContain('get_console_identity_projection: { Args: never; Returns: Json }');
+    expect(types).toMatch(/get_console_identity_projection:\s*\{\s*Args:\s*(?:never|Record<PropertyKey, never>)\s*;?\s*Returns:\s*Json\s*\}/);
     expect(types).toContain('provision_console_organization: {');
     expect(types).toContain('search_onboarding_facilities: {');
   });

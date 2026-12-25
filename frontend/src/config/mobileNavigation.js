@@ -8,23 +8,23 @@ export const MOBILE_NAV_CHROME = {
 
 // Dock slots rank by operational importance for the role. Settings does not claim
 // a slot by right (the avatar sheet owns overflow, see MOBILE_NAV_CHROME above).
-// Admin and organization-admin main slates keep Today, Requests, Map, and
-// Statistics visible. Approvals still takes the morph slot while its route is active.
+// Admin and organization-admin follow the accepted operational hierarchy:
+// Today, Hospitals, Requests, Map. Other roles keep their authorized slates.
 const roleSlots = {
-  // Admin order: the golden three (Today / Requests / Map) hold fixed slots; the
-  // last slot is Statistics at rest, then the current page when the
+  // Admin order: Today / Hospitals / Requests hold fixed slots; the
+  // last slot is Map at rest, then the current page when the
   // user is on any route outside the slate (see getMobileNavigationItems).
   admin: [
     { id: 'today', path: '/', label: 'Today' },
+    { id: 'hospitals', path: '/hospitals', label: 'Hospitals' },
     { id: 'emergencies', path: '/emergencies', label: 'Requests' },
     { id: 'map', path: '/map', label: 'Map' },
-    { id: 'statistics', path: '/analytics', label: 'Statistics' },
   ],
   org_admin: [
     { id: 'today', path: '/', label: 'Today' },
+    { id: 'hospitals', path: '/hospitals', label: 'Hospitals' },
     { id: 'emergencies', path: '/emergencies', label: 'Requests' },
     { id: 'map', path: '/map', label: 'Map' },
-    { id: 'statistics', path: '/analytics', label: 'Statistics' },
   ],
   dispatcher: [
     { id: 'today', path: '/', label: 'Today' },
@@ -36,7 +36,7 @@ const roleSlots = {
   // sponsor tap on Map would dead-end at /unauthorized.
   sponsor: [
     { id: 'today', path: '/', label: 'Today' },
-    { id: 'statistics', path: '/analytics', label: 'Statistics' },
+    { id: 'statistics', path: '/analytics', label: 'Stats' },
     { id: 'settings', path: '/settings', label: 'Settings' },
   ],
   provider: [
@@ -81,7 +81,7 @@ const MORPH_ROUTE_SLOTS = [
   { prefix: '/doctors', id: 'staff', path: '/doctors', label: 'Staff' },
   { prefix: '/visits', id: 'visits', path: '/visits', label: 'Visits' },
   { prefix: '/settings', id: 'settings', path: '/settings', label: 'Settings' },
-  { prefix: '/analytics', id: 'statistics', path: '/analytics', label: 'Statistics' },
+  { prefix: '/analytics', id: 'statistics', path: '/analytics', label: 'Stats' },
   { prefix: '/hospitals', id: 'hospitals', path: '/hospitals', label: 'Hospitals' },
   { prefix: '/ambulances', id: 'ambulances', path: '/ambulances', label: 'Ambulances' },
   { prefix: '/wallet', id: 'payments', path: '/wallet', label: 'Payments' },
@@ -121,4 +121,14 @@ export function getMobileNavigationItems(role = 'viewer', providerType = undefin
   }
 
   return slate;
+}
+
+// Keep the core destinations stable while utility pages are selected; morph
+// only the final workspace for off-slate destinations.
+export function getPhoneNavigationItems(role, providerType, currentPath) {
+  const resting=getMobileNavigationItems(role,providerType).slice(0,3);
+  if (currentPath==='/search'||currentPath==='/notifications') return resting;
+  if (resting.some(item=>item.path===currentPath||(item.path!=='/'&&currentPath?.startsWith(item.path+'/')))) return resting;
+  const active=getMobileNavigationItems(role,providerType,currentPath).find(item=>item.path===currentPath||(item.path!=='/'&&currentPath?.startsWith(item.path+'/')));
+  return active ? [...resting.slice(0,-1),active] : resting;
 }

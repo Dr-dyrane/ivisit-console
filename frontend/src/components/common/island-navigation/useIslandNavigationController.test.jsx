@@ -19,6 +19,7 @@ jest.mock('react-router-dom', () => ({
 }));
 
 jest.mock('../../../config/navigation', () => ({
+  ...jest.requireActual('../../../config/navigation'),
   getAccessibleNav: (...args) => mockGetAccessibleNav(...args),
 }));
 

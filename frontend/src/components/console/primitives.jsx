@@ -32,22 +32,25 @@ export const UpdatingPill = () => (
 
 // Click-to-copy affordance for values the operator re-keys elsewhere (phone, case
 // id). Ghost pill; stopPropagation keeps the copy from bubbling into row/rail clicks.
-export const CopyChip = ({ value, label }) => (
+export const CopyChip = ({ value, label, compact = true }) => (
   <button
     type="button"
-    onClick={(event) => {
+    onClick={async (event) => {
       event.stopPropagation();
       const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : null;
-      if (clipboard?.writeText) {
-        clipboard.writeText(String(value)).catch(() => {});
+      try {
+        if (!clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await clipboard.writeText(String(value));
+        toast('Copied');
+      } catch {
+        toast.error('Could not copy. Select the value and try again.');
       }
-      toast('Copied');
     }}
-    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-pill text-muted-foreground/70 transition-colors hover:bg-muted/40 hover:text-foreground active:scale-95"
+    className={`inline-flex ${compact?'h-5 w-5':'h-11 w-11'} shrink-0 items-center justify-center rounded-pill text-muted-foreground/70 transition-colors hover:bg-muted/40 hover:text-foreground active:scale-95`}
     aria-label={label}
     title={label}
   >
-    <Copy className="h-3 w-3" />
+    <Copy className={compact?"h-3 w-3":"h-4 w-4"} aria-hidden="true"/>
   </button>
 );
 

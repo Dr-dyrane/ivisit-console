@@ -56,6 +56,8 @@ describe('APP-01 composition contract', () => {
       { id: 'onboardingSuccess', path: '/onboarding-success', public: true },
       { id: 'unauthorized', path: '/unauthorized', public: true },
       { id: 'home', path: '/', additionalRoles: ['dispatcher'] },
+      { id: 'search', path: '/search', additionalRoles: ['dispatcher'] },
+      { id: 'notifications', path: '/notifications', additionalRoles: ['dispatcher'] },
       { id: 'map', path: '/map', minRole: 'provider', additionalRoles: ['dispatcher'] },
       { id: 'analytics', path: '/analytics', minRole: 'provider' },
       { id: 'hospitals', path: '/hospitals', minRole: 'org_admin' },
@@ -81,7 +83,7 @@ describe('APP-01 composition contract', () => {
       .map((match) => match[1]);
 
     expect(componentIds).toEqual(expectedMetadata.map(({ id }) => id));
-    expect((routes.match(/: lazyNamedPage\(/g) || [])).toHaveLength(23);
+    expect((routes.match(/: lazyNamedPage\(/g) || [])).toHaveLength(25);
     expect(routes).toContain('unauthorized: UnauthorizedPage');
     expect(routes).toContain('if (isPublic) return page;');
     expect(routes).toContain('if (minRole || additionalRoles) {');
@@ -103,7 +105,7 @@ describe('APP-01 composition contract', () => {
       '<AppShell>',
     ]);
     expect(shell).toContain('const hideNav = shouldHideShellChrome(location.pathname);');
-    expect(shell).toContain('const { isMobile, usesCompactNavigation } = useNavigation();');
+    expect(shell).toContain('const { isPhone, isMobile, usesCompactNavigation } = useNavigation();');
     expect(shell).not.toContain('window.innerWidth');
     expect(shell).toContain('const isBleedPage = !hideNav && pageShellConfig?.bleed;');
     expect(shell).toContain('{!hideNav && <SmartHeader />}');

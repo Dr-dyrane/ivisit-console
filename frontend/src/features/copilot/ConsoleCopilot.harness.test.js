@@ -41,6 +41,7 @@ describe('Console Copilot independent harness', () => {
       'support.explain_ticket',
       'search.ask_visible_results',
       'health_news.explain_entry',
+      'hospital.explain_statistics',
     ];
 
     expect(Object.values(COPILOT_ACTION_IDS)).toEqual(expectedActionIds);
@@ -141,7 +142,6 @@ describe('Console Copilot independent harness', () => {
 
     [
       '../../components/pages/today/TodayDesktopView.jsx',
-      '../../components/mobile/MobileToday.jsx',
       '../../components/tablet/TabletToday.jsx',
       '../../components/mobile/MobileEmergency.jsx',
       '../../components/mobile/organizations/MobileOrganizationDetailSheet.jsx',
@@ -153,6 +153,10 @@ describe('Console Copilot independent harness', () => {
       expect(source).toContain('request={copilotRequest}');
     });
 
+    const mobileHeader=fs.readFileSync(path.resolve(COPILOT_ROOT,'../../components/navigation/SmartHeader.jsx'),'utf8');
+    expect(mobileHeader).toContain('<CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>');
+    expect(mobileHeader).toContain("window.dispatchEvent(new CustomEvent('requestTodayRouteContext'))");
+    expect(fs.readFileSync(path.resolve(COPILOT_ROOT,'../../components/mobile/MobileToday.jsx'),'utf8')).not.toContain('<CopilotActionButton');
     const mobileEmergency = fs.readFileSync(
       path.resolve(COPILOT_ROOT, '../../components/mobile/MobileEmergency.jsx'),
       'utf8',
@@ -173,7 +177,7 @@ describe('Console Copilot independent harness', () => {
     const mobileSheet = read('./variants/MobileCopilotSheet.jsx');
     const tabletOverlay = read('./variants/TabletCopilotOverlay.jsx');
 
-    [actionButton, desktopRail, mobileSheet, tabletOverlay].forEach((source) => {
+    [actionButton, desktopRail, tabletOverlay].forEach((source) => {
       expect(source).toContain('Sparkles');
       expect(source).not.toContain('MessageSquareText');
     });
@@ -184,7 +188,9 @@ describe('Console Copilot independent harness', () => {
     expect(summary).toContain('onRetry');
     expect(summary).toContain('Try again');
     expect(desktopRail).toContain('Quick insights');
-    expect(mobileSheet).toContain('subtitle="Quick insights"');
+    expect(mobileSheet).toContain('<MobileDetailSheet');
+    expect(mobileSheet).toContain('<WorkflowSheetHeader title="Copilot"');
+    expect(mobileSheet).toContain('subtitle="Guidance and next steps"');
     expect(tabletOverlay).toContain('subtitle="Quick insights"');
     expect(summary).not.toContain('{proposal.guardrail}');
     expect(proposalService).not.toMatch(/This response explains only|evidence passed from the current screen/i);

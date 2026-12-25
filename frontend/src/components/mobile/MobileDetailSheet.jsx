@@ -1,8 +1,15 @@
-import React from 'react';
+import React,{useCallback,useLayoutEffect,useRef,useState} from 'react';
+import {motion,useAnimationControls,useReducedMotion} from 'framer-motion';
+import {mobileMotion} from './mobileMotion';
+import { X } from 'lucide-react';
+import { Button } from '../ui/button';
 import { ModalShell } from '../ui/ModalShell';
+import { WorkflowSheetNavigationProvider } from './canon/WorkflowSheetNavigation';
 import { VitalTrack } from '../common/VitalTrack';
+import {InfoDisclosure} from '../console/InfoDisclosure';
 import { MobileDetailIslands } from './MobileDetailIslands';
 import { MobileSheetActions } from './MobileSheetActions';
+import {DetailRailActionHost} from '../console/WorkspaceStage';
 
 /**
  * MobileDetailSheet - the canonical mobile record-detail bottom sheet.
@@ -45,20 +52,62 @@ export const MobileDetailSheet = ({
   statusPill,
   vital,
   islands = [],
+  secondaryIslands = [],
+  secondaryLabel = "More information",
   primary,
   secondary,
   extras = [],
+  workflow = null,
+  workflowActive = false,
+  onWorkflowClose,
+  workflowCloseDisabled = false,
   children,
-}) => (
+}) => {
+  const [workflowHost,setWorkflowHost]=useState(null);
+  const [workflowHeaderHost,setWorkflowHeaderHost]=useState(null);
+  const workflowBodyRef=useRef(null);
+  const pageMotion=useAnimationControls();
+  const reduceMotion=useReducedMotion();
+  const previousHeading=useRef(null);
+  const onHeadingChange=useCallback(title=>{
+    if(previousHeading.current===title)return;
+    const prior=previousHeading.current;previousHeading.current=title;
+    if(!prior||reduceMotion)return;
+    const stage=mobileMotion.pageStage({distance:4,delayBase:0});
+    pageMotion.set(stage.initial);pageMotion.start({...stage.animate,transition:stage.transition});
+  },[pageMotion,reduceMotion]);
+  // Keep scroll/focus targets clear of the measured sticky chrome, including
+  // wrapping titles and the patient-profile artwork. No hard-coded clearance.
+  useLayoutEffect(()=>{
+    const host=workflowHeaderHost;
+    const chrome=host?.closest('[data-workflow-chrome]');
+    const port=chrome?.closest('[data-workflow-scrollport]');
+    if(!port)return;
+    const measure=()=>port.style.setProperty('--workflow-header-clearance',chrome.offsetHeight+'px');
+    measure();
+    const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(measure):null;
+    observer?.observe(chrome);
+    return ()=>{observer?.disconnect();port.style.removeProperty('--workflow-header-clearance');};
+  },[workflowHeaderHost]);
+  useLayoutEffect(()=>{
+    if(!workflowActive)return;
+    const content=workflowBodyRef.current;
+    content?.closest('[data-detail-rail-body]')?.scrollTo?.({top:0,behavior:'instant'});
+    if (!content?.contains(document.activeElement)) content?.querySelector('button:not([disabled])')?.focus?.();
+  },[workflowActive]);
+  return (
   <ModalShell
     isOpen={isOpen}
     onClose={onClose}
     size="lg"
     hideClose
+    workflowSheet={workflowActive}
+    detailSheet
     ariaLabel={typeof title === 'string' ? title : (eyebrow || 'Details')}
-    footer={(primary || secondary || extras.length > 0) ? <MobileSheetActions primary={primary} secondary={secondary} extras={extras} /> : null}
+    headerSlot={workflowActive?<div ref={setWorkflowHeaderHost} data-workflow-header-host className="relative px-4 pt-2 md:px-6"/>:null}
+    footer={workflowActive?<div ref={setWorkflowHost} data-hospital-sheet-workflow-footer className="space-y-1"/>:(primary || secondary || extras.length > 0) ? <MobileSheetActions primary={primary} secondary={secondary} extras={extras} /> : null}
   >
-    <div className="space-y-4 px-4 pt-1 pb-4 md:px-6">
+    {workflowActive?<DetailRailActionHost host={workflowHost}><WorkflowSheetNavigationProvider onClose={onWorkflowClose} closeDisabled={workflowCloseDisabled} headerHost={workflowHeaderHost} onHeadingChange={onHeadingChange}><motion.div animate={pageMotion} ref={workflowBodyRef} data-hospital-sheet-workflow className="min-w-0 px-4 py-2 md:px-6">{workflow}</motion.div></WorkflowSheetNavigationProvider></DetailRailActionHost>:<div className="space-y-4 px-4 pt-1 pb-4 md:px-6">
       <div className="flex items-start gap-3">
         {(Icon || avatarUrl || avatarInitials) && (
           <span
@@ -97,6 +146,7 @@ export const MobileDetailSheet = ({
             </span>
           )}
         </div>
+        <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close details" className="h-[44px] w-[44px] shrink-0 rounded-pill bg-muted/35 text-foreground"><X className="h-5 w-5" aria-hidden="true"/></Button>
       </div>
 
       {vital && (
@@ -110,10 +160,12 @@ export const MobileDetailSheet = ({
       )}
 
       {islands.length > 0 && <MobileDetailIslands items={islands} />}
+      {secondaryIslands.length > 0 && <InfoDisclosure label={secondaryLabel}><MobileDetailIslands items={secondaryIslands} withinGroup/></InfoDisclosure>}
 
       {children}
-    </div>
+    </div>}
   </ModalShell>
-);
+  );
+};
 
 export default MobileDetailSheet;

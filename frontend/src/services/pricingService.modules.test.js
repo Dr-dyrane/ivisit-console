@@ -43,6 +43,7 @@ describe('pricing service module boundary', () => {
     expect(moduleNames).toEqual([
       'commands.js',
       'constants.js',
+      'facilityPricing.js',
       'normalization.js',
       'pageData.js',
       'projectionQueries.js',

@@ -497,7 +497,9 @@ describe('DoctorsPage Staff contract', () => {
     expect(chromeHook).toContain("document.querySelectorAll('[data-modal-chrome=\"true\"], #dynamic-bottom-bar')");
     expect(chromeHook).toContain("node.setAttribute('aria-hidden', 'true')");
     expect(shell).toContain('z-[420]');
-    expect(shell).toContain('backdrop-blur-sm');
+    expect(shell).toContain('data-modal-backdrop="true"');
+    expect(shell).toContain('MOBILE_SHEET_SCRIM');
+    expect(readSources('src/components/mobile/canon/constants.js')).toContain('bg-black/[0.28] backdrop-blur-[1px]');
     expect(header).toContain('data-modal-chrome="true"');
     expect(app).toContain('data-modal-chrome="true"');
     expect(app).not.toContain('z-[9999]');

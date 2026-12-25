@@ -22,15 +22,23 @@ export const GROUP_PANEL_FROSTED = 'rounded-inner bg-foreground/[0.06] dark:bg-w
 export const GROUP_PANEL_FLAT = 'rounded-inner bg-foreground/[0.06] dark:bg-white/[0.08] px-3 py-1.5';
 
 // Hairline whisper: /0.08 alpha, h-px, inset past the orb + gap (62px for 40px
-// orbs, 56px for 36px orbs). Tailwind JIT needs literal classes - fixed variants.
+// orbs, 56px for 36px orbs). The shared group supplies the trailing inset.
+export const ROW_IDENTITY_TONES = {
+    danger: 'bg-destructive/14 text-destructive',
+    warning: 'bg-amber-500/10 text-amber-700 dark:text-amber-200',
+    primary: 'bg-sky-500/10 text-sky-700 dark:text-sky-200',
+    success: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',
+    muted: 'bg-muted/34 text-muted-foreground',
+};
+
 const HAIRLINE_INSET = {
   62: 'h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[62px]',
   56: 'h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[56px]',
-  0: 'h-px bg-[hsl(var(--muted-foreground)/0.08)]',
+  0: 'h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-2',
 };
 
 export const Hairline = ({ inset = 62 }) => (
-  <div className={HAIRLINE_INSET[inset] || HAIRLINE_INSET[62]} aria-hidden="true" />
+  <div data-canon-hairline className={`${HAIRLINE_INSET[inset] || HAIRLINE_INSET[62]}`} aria-hidden="true" />
 );
 
 // Group header: sentence-case BOLD + tabular count (never all-caps).
@@ -43,6 +51,16 @@ export const GroupPanel = ({ label, count, frosted = true, children }) => (
     <div className={frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
       {children}
     </div>
+  </div>
+);
+
+// Compact read-only facts: the same identity/value anatomy for statistics and
+// Copilot evidence. Longer values wrap without forcing a third card surface.
+export const MetricRow = ({label,value,hint,icon:Icon,tone='muted',status,...attributes}) => (
+  <div className="min-h-[54px] flex items-center gap-3 px-2 py-2" {...attributes}>
+    {Icon&&<span className={`h-9 w-9 flex shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[tone]}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>}
+    <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground [overflow-wrap:anywhere]">{label}</span>{hint&&<span className="block text-xs text-muted-foreground [overflow-wrap:anywhere]">{hint}</span>}</span>
+    <span className="min-w-0 max-w-[46%] text-right"><span className="block text-base font-semibold tabular-nums text-foreground [overflow-wrap:anywhere]" aria-label={value===null?'Not reported':undefined}>{value===null?'—':value}</span>{status}</span>
   </div>
 );
 
@@ -78,9 +96,12 @@ export const MobileListRow = ({
   iconSize = 20,
   title,
   meta,
+  metaClassName = '',
   time,
   markerChip = null,
   pill,
+  // Compact identity rows can carry the status on the orb instead of a third line.
+  orbMarker = null,
   // Opt-in multi-select. Off by default -> the tap-only row is byte-identical for the
   // pages that don't wire selection. When on: long-press ENTERS selection; in selection
   // mode a tap toggles (instead of opening the sheet); the orb carries a check badge.
@@ -162,6 +183,9 @@ export const MobileListRow = ({
     >
       <span className={`h-10 w-10 shrink-0 rounded-pill flex items-center justify-center relative ${orbClass}`}>
         <Icon size={iconSize} />
+        {orbMarker && <span data-orb-status={orbMarker.status} title={orbMarker.label} aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 flex h-[17px] w-[17px] items-center justify-center rounded-pill bg-card shadow-[0_0_0_2px_hsl(var(--card))]">
+          {orbMarker.icon}
+        </span>}
         {selectable && selected && (
           <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-pill bg-foreground shadow-[0_0_0_3px_hsl(var(--background))] z-20">
             <Check size={10} className="text-background stroke-[4px]" />
@@ -169,24 +193,17 @@ export const MobileListRow = ({
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] leading-5 font-medium text-foreground truncate">{title}</p>
-        <p className="mt-0.5 text-xs leading-[17px] text-muted-foreground truncate">{meta}</p>
-      </div>
-      <span className="ml-2 shrink-0 flex flex-col items-end gap-2 min-w-[72px]">
-        <span className="text-xs leading-[15px] font-bold text-foreground tabular-nums">{time}</span>
-        <span className="flex items-center gap-2">
-          {markerChip && (
-            <span className="rounded-pill bg-muted/40 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">{markerChip}</span>
-          )}
+        <p className="text-[15px] leading-5 font-medium text-foreground break-words">{title}</p>
+        <p className={`mt-0.5 text-xs leading-[17px] text-muted-foreground break-words ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</p>
+        {!orbMarker && <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span
             className={`rounded-pill px-2.5 py-[5px] text-[11px] font-bold ${pill?.className || 'bg-muted/34 text-muted-foreground'}`}
             {...(pill?.dataStatus ? { 'data-status': pill.dataStatus } : {})}
           >{pill?.label || 'New'}</span>
-          {selectionMode
-            ? null
-            : <ChevronRight className="h-4 w-4 text-muted-foreground/60" />}
-        </span>
-      </span>
+          {time && <span className="text-xs leading-[15px] font-medium text-muted-foreground tabular-nums">{time}</span>}
+        </span>}
+      </div>
+      {!selectionMode && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />}
     </TapCard>
   );
 };

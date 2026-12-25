@@ -28,7 +28,7 @@ export const ambulanceStateOptions = [
   },
   {
     id: 'available',
-    label: 'Ready',
+    label: 'Available',
     icon: MapPin,
     colorClass: 'text-emerald-600 dark:text-emerald-200',
     activeClass: 'bg-emerald-500/10 text-emerald-800 shadow-e2 dark:text-emerald-100',
@@ -97,7 +97,7 @@ export const AMBULANCE_GRID_COLS = 'grid-cols-[minmax(160px,1.4fr)_minmax(96px,a
 export const AMBULANCE_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(160px,1.4fr)_minmax(96px,auto)_minmax(120px,1fr)_minmax(110px,auto)_minmax(96px,auto)_72px]';
 
 export const AMBULANCE_EMPTY_HEADINGS = {
-  available: 'No ready units',
+  available: 'No available units',
   on_route: 'No en-route units',
   busy: 'No active units',
   maintenance: 'No units in service review',

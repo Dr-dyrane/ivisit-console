@@ -17,7 +17,7 @@ describe('SmartHeader shell chrome contract', () => {
     expect(header).toContain('<SheetTitle className="sr-only">Navigation</SheetTitle>');
     expect(header).toContain('<SheetDescription className="sr-only">');
     expect(header).toContain('MobileNavMenu onClose={() => setMenuOpen(false)}');
-    expect(header).toContain('const { isTablet, usesCompactNavigation } = useNavigation();');
+    expect(header).toContain('const { isPhone, isTablet, usesCompactNavigation } = useNavigation();');
     expect(header).toContain('isTablet && headerConfig.title');
     expect(header).toContain('{headerConfig.title}');
     expect(header).not.toContain("import { Search, Menu");
@@ -34,6 +34,9 @@ describe('SmartHeader shell chrome contract', () => {
     expect(header).toContain('aria-expanded={isContextPanelOpen}');
     expect(header).toContain('aria-controls="quick-actions-panel"');
     expect(header).toContain("data-state={isContextPanelOpen ? 'open' : 'closed'}");
+    expect(header).toContain("'bg-muted text-foreground'");
+    expect(header).toContain("'bg-muted/35 text-muted-foreground hover:bg-muted/70 hover:text-foreground'");
+    expect(header).not.toContain("'bg-primary/20 text-primary shadow-inner'");
     expect(header).toContain('<TooltipProvider delayDuration={300}>');
     expect(header).toContain('<TooltipContent side="bottom">');
     expect(header).toContain('{isContextPanelOpen ? "Close quick actions panel" : "Quick Actions"}');
@@ -50,4 +53,19 @@ describe('SmartHeader shell chrome contract', () => {
     expect(header).not.toContain('hover-glow');
     expect(hardgate).toContain('src/components/navigation/SmartHeader.jsx');
   });
+});
+
+test('account orb keeps shared avatar fallbacks and theme-paired lens material',()=>{
+ const header=fs.readFileSync('src/components/navigation/SmartHeader.jsx','utf8');
+ const css=fs.readFileSync('src/app/mobileShell.css','utf8');
+ const orb=fs.readFileSync('src/components/navigation/AccountOrb.jsx','utf8');
+ expect(header).toContain('<AccountOrb profile={profile} user={user} />');
+ expect(orb).toContain('header-account-orb relative');
+ expect(orb).toContain('hasAvatar ? getAvatarUrl(profile, user) : null');
+ expect(orb).toContain('<AvatarImage src={avatarUrl}');
+ expect(orb).toContain('<AvatarFallback className="header-account-orb-initial');
+ expect(css).toContain('.dark .header-account-orb {');
+ expect(css).toContain('radial-gradient(circle at 31% 24%');
+ expect(css).toContain('mask-image: radial-gradient(circle at center');
+ expect(css).toContain('.header-account-orb-face:has(.header-account-orb-image)::after');
 });

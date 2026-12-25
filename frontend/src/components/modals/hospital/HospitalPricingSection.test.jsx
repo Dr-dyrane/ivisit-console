@@ -1,0 +1,68 @@
+import React, {act} from 'react';
+import {createRoot} from 'react-dom/client';
+import {HospitalPricingSection} from './HospitalPricingSection';
+import {loadFacilityPricing,changeFacilityPrice} from '../../../services/pricing/facilityPricing';
+
+jest.mock('../../../services/pricing/facilityPricing', () => ({
+  loadFacilityPricing:jest.fn(), changeFacilityPrice:jest.fn(),
+  parseFacilityPriceInput: value => /^\d{1,9}(\.\d{1,2})?$/.test(String(value)) ? Number(value) : null,
+}));
+const fixture = {facility:{name:'Northside Hospital',id:'facility-a'},rows:[{
+  id:'default',family:'service',type:'consultation',name:'Consultation',amount:10,source:'fallback',hospitalId:'facility-a',
+}]};
+
+describe('hospital price editor', () => {
+  let host,root;
+  const click = async (label) => {
+    const button=Array.from(host.querySelectorAll('button')).find(b=>b.textContent.includes(label));
+    expect(button).toBeTruthy();
+    await act(async()=>button.click());
+  };
+  beforeEach(async()=>{
+    jest.clearAllMocks();
+    globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+    host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);
+    loadFacilityPricing.mockResolvedValue(fixture);
+    await act(async()=>root.render(<HospitalPricingSection hospitalId="facility-a" />));
+  });
+  afterEach(async()=>{await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
+  test('loads only after opening and requires explicit review before the save command',async()=>{
+    expect(loadFacilityPricing).not.toHaveBeenCalled();
+    await click('View hospital prices');
+    expect(loadFacilityPricing).toHaveBeenCalledWith('facility-a');
+    expect(host.textContent).toContain('Default price');
+    await click('Consultation');
+    await click('Continue');
+    expect(host.textContent).toContain('This sets the price for Northside Hospital only.');
+    expect(changeFacilityPrice).not.toHaveBeenCalled();
+    changeFacilityPrice.mockResolvedValue({...fixture,rows:[{...fixture.rows[0],source:'facility'}]});
+    await click('Save price');
+    expect(changeFacilityPrice).toHaveBeenCalledTimes(1);
+    expect(host.textContent).toContain('Price updated.');
+    expect(host.textContent).toContain('Hospital price');
+  });
+  test('wide pricing context keeps real rate disclosure and resumes the exact selected price draft',async()=>{
+    const expanded={...fixture,rows:[...fixture.rows,{id:'other',family:'room',type:'icu',name:'ICU Bed',amount:400,source:'fallback',hospitalId:'facility-a'}]};
+    loadFacilityPricing.mockResolvedValue(expanded);
+    await act(async()=>root.render(<HospitalPricingSection hospitalId="facility-a" startOpen workspace wide/>));
+    await click('Consultation');
+    expect(host.querySelector('#hospital-price-input')).toBeNull();
+    await click('Edit price');
+    const input=host.querySelector('#hospital-price-input');
+    await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'25');input.dispatchEvent(new Event('input',{bubbles:true}));});
+    const row=Array.from(host.querySelectorAll('[data-hospital-workflow-overview] button')).find(b=>b.textContent.includes('ICU Bed'));
+    expect(row.querySelector('[data-row-chevron]')).toBeTruthy();await act(async()=>row.click());
+    expect(host.textContent).toContain('Rate details');expect(host.querySelector('#hospital-price-input')).toBeNull();
+    await click('Return to draft');expect(host.querySelector('#hospital-price-input').value).toBe('25');
+    expect(changeFacilityPrice).not.toHaveBeenCalled();
+  });
+  test('unconfirmed save shows reload, never a success or silent retry',async()=>{
+    changeFacilityPrice.mockRejectedValue(new Error('unknown'));
+    await click('View hospital prices');await click('Consultation');await click('Continue');await click('Save price');
+    expect(host.textContent).toContain('The change could not be confirmed');
+    expect(host.textContent).not.toContain('Price updated.');
+    expect(changeFacilityPrice).toHaveBeenCalledTimes(1);
+    await click('Reload prices');
+    expect(loadFacilityPricing).toHaveBeenCalledTimes(2);
+  });
+});

@@ -38,9 +38,9 @@ export const MobileSheetActions = ({ primary, secondary, extras = [], className 
       onClick={secondary.onClick}
       aria-label={secondary['aria-label'] || secondary.label}
       style={{ WebkitTapHighlightColor: 'transparent' }}
-      className={`flex h-12 items-center justify-center gap-2 rounded-button bg-muted/40 text-sm font-semibold text-foreground transition-colors hover:bg-muted/60 ${secondary.label ? 'flex-1' : 'w-12 shrink-0'}`}
+      className={`flex min-h-12 min-w-0 px-2 py-2 whitespace-normal items-center justify-center gap-2 rounded-button bg-muted/40 text-sm font-semibold text-foreground transition-colors hover:bg-muted/60 ${secondary.label ? 'flex-1' : 'w-12 shrink-0'}`}
     >
-      {secondary.icon && <secondary.icon className="h-4 w-4" />}
+      {secondary.icon && <secondary.icon className="h-4 w-4 shrink-0" />}
       {secondary.label}
     </motion.button>
   );
@@ -59,9 +59,9 @@ export const MobileSheetActions = ({ primary, secondary, extras = [], className 
           : 'hsl(var(--background))',
         boxShadow: '0 6px 16px rgb(0 0 0 / 0.12)',
       }}
-      className="flex h-12 flex-[1.2] items-center justify-center gap-2 rounded-button text-sm font-bold tracking-wide transition-transform disabled:opacity-50"
+      className="flex min-h-12 min-w-0 px-2 py-2 whitespace-normal flex-[1.2] items-center justify-center gap-2 rounded-button text-sm font-bold tracking-wide transition-transform disabled:opacity-50"
     >
-      {primary.icon && <primary.icon className="h-4 w-4" />}
+      {primary.icon && <primary.icon className="h-4 w-4 shrink-0" />}
       {primary.label}
     </motion.button>
   );

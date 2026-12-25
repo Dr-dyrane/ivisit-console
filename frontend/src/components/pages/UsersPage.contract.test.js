@@ -51,7 +51,7 @@ describe('Users Page 14 identity contract', () => {
     expect(app).toContain("{ id: 'users', path: '/users', minRole: 'org_admin' }");
     expect(routes).toContain("'/users': {");
     expect(routes).toContain("minRole: 'org_admin'");
-    expect(navigation).toContain("{ id: 'users', path: '/users', icon: Users, label: 'Users', resource: 'users', minRole: 'org_admin' }");
+    expect(navigation).toContain("{ id: 'users', path: '/users', icon: navigationIdentity('/users').icon, label: 'Users', resource: 'users', minRole: 'org_admin' }");
     for (const file of [
       'src/components/pages/UsersPage.jsx',
       'src/components/modals/InviteUserModal.jsx',

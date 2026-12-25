@@ -92,3 +92,52 @@ describe('Copilot route evidence presentation', () => {
       .toEqual(['Open request workspace', 'Open live map']);
   });
 });
+
+test('Hospital Statistics Copilot preserves exact scoped totals, unknowns, and read-only authority',()=>{
+  const {createHospitalStatisticsRequest}=require('./routeRequests');
+  const {createLocalCopilotProposal}=require('./services/consoleCopilotProposalService');
+  const {validateCopilotRequest}=require('./model/copilotContracts');
+  const {getHospitalMobileStats}=require('../../components/mobile/hospitals/hospitalMobileStatsModel');
+  const model=getHospitalMobileStats({exactCounts:true,total:12,available:7,busy:2,full:1,verified:8},[
+    {available_beds:4,ambulances_count:0},{available_beds:null,ambulances_count:null}
+  ]);
+  const request=createHospitalStatisticsRequest({model});
+  const proposal=createLocalCopilotProposal(request);
+  expect(proposal).toMatchObject({proposalOnly:true,suggestedActions:[],source:'local-deterministic'});
+  expect(proposal.evidence).toEqual(expect.arrayContaining([
+    expect.objectContaining({label:'Matching hospitals',value:'12'}),
+    expect.objectContaining({label:'Available beds · current page',value:'4',description:'1 of 2 reporting'}),
+    expect.objectContaining({label:'Reported ambulances · current page',value:'0',description:'1 of 2 reporting'}),
+  ]));
+  expect(proposal.summary).toBe('7 of 12 matching hospitals report availability; check the others before routing patients. Confirm the required room type before routing. No ambulances reported on this page.');
+  expect(()=>validateCopilotRequest({...request,context:{hospitalStatistics:{...request.context.hospitalStatistics,suggestedActions:[]}}})).toThrow();
+  expect(createLocalCopilotProposal(createHospitalStatisticsRequest({model,unavailable:true})).availability).toBe('unavailable');
+  const unknown=createLocalCopilotProposal(createHospitalStatisticsRequest({model:getHospitalMobileStats({exactCounts:false},[])}));
+  expect(unknown.evidence[0].value).toBe('Not reported');
+});
+
+describe('contextual hospital administrator guidance', () => {
+  const profile={role:'org_admin',organization_id:'org-1',organization_scope:{state:'ready',organizationId:'org-1',facilityIds:['hospital-1']}};
+  const request=(overrides={})=>createDashboardExplainRequest({roleKind:'org_admin',profile,live:true,...overrides});
+  it('prioritizes exact hospital workflows on an ordinary day, and requests when urgent',()=>{
+    expect(request().context.dashboard.suggestedActions.slice(0,3).map(a=>a.id)).toEqual(['manage.beds','manage.hospital_pricing','manage.hospital_fleet']);
+    expect(request({glanceItems:[{label:'Requests',value:'1 to review',tone:'danger'}]}).context.dashboard.suggestedActions[0].id).toBe('review.requests');
+    const {createLocalCopilotProposal}=require('./services/consoleCopilotProposalService');
+    expect(createLocalCopilotProposal(request()).suggestedActions[0].command.id).toBe('workflow.open_hospital_beds');
+  });
+  it.each([{live:false},{profile:null},{profile:{...profile,organization_id:'wrong'}},{roleKind:'provider'},{profile:{...profile,role:'viewer'}}])('never offers hospital management without current scoped authority (%o)',override=>{
+    expect(request(override).context.dashboard.suggestedActions.map(a=>a.id)).not.toContain('manage.beds');
+  });
+});
+
+test('statistics recommends only authorized navigation, prioritizing the reported gap',()=>{
+  const {createHospitalStatisticsRequest}=require('./routeRequests');
+  const {createLocalCopilotProposal}=require('./services/consoleCopilotProposalService');
+  const {getHospitalMobileStats}=require('../../components/mobile/hospitals/hospitalMobileStatsModel');
+  const profile={role:'org_admin',organization_id:'o',organization_scope:{state:'ready',organizationId:'o',facilityIds:['h']}};
+  const model=getHospitalMobileStats({exactCounts:true,total:1,available:1,busy:0,full:0,verified:1},[{available_beds:4,ambulances_count:0}]);
+  const req=createHospitalStatisticsRequest({profile,model});
+  expect(createLocalCopilotProposal(req).suggestedActions.map(a=>a.id)).toEqual(['manage.hospital_fleet','manage.beds']);
+  expect(createLocalCopilotProposal(createHospitalStatisticsRequest({profile,model,unavailable:true})).suggestedActions).toEqual([]);
+  expect(createLocalCopilotProposal(createHospitalStatisticsRequest({profile:{...profile,role:'viewer'},model})).suggestedActions).toEqual([]);
+});

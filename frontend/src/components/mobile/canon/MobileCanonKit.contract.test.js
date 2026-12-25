@@ -33,8 +33,8 @@ describe('Mobile canon kit contract', () => {
     const src = tap();
     // Controls 0.96, cards/rows 0.988 - from mobileMotion, never re-declared.
     expect(src).toContain("from '../mobileMotion'");
-    expect(src).toContain('whileTap={mobileMotion.press.control}');
-    expect(src).toContain('whileTap={mobileMotion.press.card}');
+    expect(src).toContain('whileTap={reduceMotion ? undefined : mobileMotion.press.control}');
+    expect(src).toContain('whileTap={reduceMotion ? undefined : mobileMotion.press.card}');
     // Rows acknowledge on pointerdown; replace-in-place reflow only.
     expect(src).toContain('onPointerDown={(event) => {');
     expect(src).toContain('layout="position"');
@@ -85,23 +85,26 @@ describe('Mobile canon kit contract', () => {
     // Hairline: /0.08 whisper, inset variants for 40px/36px orbs.
     expect(src).toContain("62: 'h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[62px]'");
     expect(src).toContain("56: 'h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[56px]'");
+    expect(src).toContain("0: 'h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-2'");
+    expect(src).toContain("data-canon-hairline");
+    expect(src).toContain("HAIRLINE_INSET[62]");
     // Group header: sentence-case bold + tabular count (never all-caps).
     expect(src).toContain('text-[13px] font-bold leading-[17px] text-muted-foreground');
     expect(src).toContain('text-[13px] font-bold text-muted-foreground/60 tabular-nums');
     // Bucket rhythm + render-only grouping.
     expect(src).toContain('space-y-[18px]');
     expect(src).toContain("from '../../../utils/groupByRecency'");
-    // Row anatomy: orb 40px, identity 15/500 + 12 meta, trailing bold tabular time
-    // over pill + chevron; press via TapCard (0.988 + CLICK on pointerdown).
+    // Row anatomy: orb 40px, full-width identity and metadata, status/time wrap
+    // underneath rather than squeezing names; independent trailing chevron.
     expect(src).toContain('group/row w-full flex items-center gap-3 px-2 py-3 text-left rounded-inner transition-colors active:bg-foreground/[0.06] dark:active:bg-white/[0.08]');
     expect(src).toContain('h-10 w-10 shrink-0 rounded-pill flex items-center justify-center');
-    expect(src).toContain('text-[15px] leading-5 font-medium text-foreground truncate');
-    expect(src).toContain('mt-0.5 text-xs leading-[17px] text-muted-foreground truncate');
-    expect(src).toContain('ml-2 shrink-0 flex flex-col items-end gap-2 min-w-[72px]');
-    expect(src).toContain('text-xs leading-[15px] font-bold text-foreground tabular-nums');
+    expect(src).toContain('text-[15px] leading-5 font-medium text-foreground break-words');
+    expect(src).toContain('mt-0.5 text-xs leading-[17px] text-muted-foreground break-words');
+    expect(src).toContain('mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1');
+    expect(src).toContain('text-xs leading-[15px] font-medium text-muted-foreground tabular-nums');
     expect(src).toContain("pill?.className || 'bg-muted/34 text-muted-foreground'");
     expect(src).toContain('aria-haspopup="dialog"');
-    expect(src).toContain('<ChevronRight className="h-4 w-4 text-muted-foreground/60" />');
+    expect(src).toContain('<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />');
   });
 
   it('locks the search row: debounce, immediate clear-x, context-aware triggers', () => {

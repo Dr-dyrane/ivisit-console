@@ -21,7 +21,6 @@ export const TRIP_OWNED_STATUSES = new Set([
 ]);
 
 export const UNIT_STATUS_OPTIONS = [
-  { value: 'available', label: 'Available' },
   { value: 'maintenance', label: 'Maintenance' },
   { value: 'offline', label: 'Offline' },
   { value: 'pending_approval', label: 'Pending review' },
@@ -103,8 +102,8 @@ export const normalizeAmbulanceForm = (ambulance, orgId, isCreate, isOrgAdmin) =
   return {
     ...base,
     call_sign: base.call_sign || '',
-    type: base.type || 'BLS',
-    status: base.status || 'available',
+    type: ambulance?.type || (isCreate ? 'BLS' : ''),
+    status: ambulance?.status || (isCreate ? 'available' : ''),
     vehicle_number: base.vehicle_number || base.vehicle_label || '',
     license_plate: base.license_plate || '',
     hospital_id: base.hospital_id || '',
@@ -152,15 +151,12 @@ export const buildAmbulancePayload = (formData, { isCreate, isOrgAdmin, orgId })
     vehicle_number: formData.vehicle_number?.trim(),
     license_plate: formData.license_plate?.trim(),
     hospital_id: formData.hospital_id || '',
-    eta: etaToPayloadValue(formData.eta),
     crew: crewToArray(formData.crew),
     // Dispatch owns current_call, so ordinary fleet metadata never writes it.
     base_price: formData.base_price === '' ? undefined : Number(formData.base_price),
   };
 
-  // Existing status may change through dispatch after this modal opens. Generic
-  // edits omit it; only creation establishes the unit's initial state.
-  if (isCreate) payload.status = formData.status || 'available';
+  // Operational status is owned by the database on both insert and update.
 
   if (formData.organization_id) {
     payload.organization_id = formData.organization_id;
@@ -174,3 +170,26 @@ export const buildAmbulancePayload = (formData, { isCreate, isOrgAdmin, orgId })
 
   return payload;
 };
+
+// Readback is deliberately checked on the exact new unit, not merely a
+// successful transport response or a refreshed list containing another unit.
+export const matchesHospitalFleetRegistration = (record, expected, id = record?.id) =>
+  Boolean(id && record?.id === id &&
+    (record.hospital_id || '') === (expected.hospital_id || '') &&
+    record.organization_id === expected.organization_id &&
+    record.call_sign === expected.call_sign &&
+    record.license_plate === expected.license_plate &&
+    record.type === expected.type && JSON.stringify(record.crew ?? []) === JSON.stringify(expected.crew ?? []));
+
+export const hasMatchingFleetIdentity = (rows, formData, stationId) => {
+  const normalized = value => String(value || '').trim().toLowerCase();
+  const name=normalized(formData.call_sign), plate=normalized(formData.license_plate);
+  return rows.some(row=>(row.hospital_id||null)===(stationId||null) &&
+    ((name && normalized(row.call_sign)===name) || (plate && normalized(row.license_plate)===plate)));
+};
+
+export const AMBULANCE_EDIT_FIELDS=['call_sign','type','vehicle_number','license_plate','hospital_id','crew'];
+const comparable=value=>String(value??'').trim();
+export const buildAmbulanceEditPatch=(draft,original)=>Object.fromEntries(AMBULANCE_EDIT_FIELDS.filter(key=>comparable(draft[key])!==comparable(original[key])).map(key=>[key,key==='crew'?crewToArray(draft[key]):comparable(draft[key])]));
+export const unchangedAmbulanceEditFields=(record,original,patch)=>Object.keys(patch).every(key=>JSON.stringify(record?.[key]??null)===JSON.stringify(original?.[key]??null));
+export const matchesAmbulanceEdit=(record,receipt)=>Boolean(record&&record.id===receipt.id&&record.organization_id===receipt.organization_id&&(record.hospital_id||'')===receipt.hospital_id&&Object.entries(receipt.patch).every(([key,value])=>key==='crew'?JSON.stringify(record.crew)===JSON.stringify(value):comparable(record[key])===comparable(value)));

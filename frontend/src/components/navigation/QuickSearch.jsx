@@ -1,8 +1,16 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Search, Clock, TrendingUp, Loader2, ArrowRight, X } from 'lucide-react';
+import { AlertCircle, Search, Clock, TrendingUp, Loader2, ArrowRight, X, ChevronRight, Hospital, Ambulance, Calendar, ClipboardList, Stethoscope, Users } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
+import { SearchRow } from '../mobile/canon/SearchRow';
+import { MobileHospitalRow } from '../mobile/hospitals/MobileHospitalRow';
+import { bedRequestIdentity } from '../modals/hospital/hospitalIdentity';
+import { resolveVital } from '../../constants/vitalTracks';
+import { canonicalizeEmergencyStatus } from '../../utils/emergencyStatus';
+import { GroupPanel, Hairline, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { TapCard, TapButton } from '../mobile/canon/Tap';
+import { SkeletonGroupPanel } from '../mobile/canon/Loading';
 import { getAccessibleNav } from '../../config/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import {
@@ -24,7 +32,69 @@ const categoryColors = {
   'Users': 'hsl(var(--secondary))',
 };
 
-export const QuickSearch = ({ isOpen, onClose }) => {
+
+const phoneIdentity = {
+  Doctors: [Stethoscope, 'primary'], Hospitals: [Hospital, 'success'],
+  Ambulances: [Ambulance, 'primary'], Visits: [Calendar, 'primary'],
+  Requests: [ClipboardList, 'warning'], Users: [Users, 'muted'],
+};
+function PhoneSearchRow({title,subtitle,Icon,tone='muted',avatar,rating,onClick}) {
+  return <TapCard onClick={onClick} className="w-full min-h-[52px] px-2 py-2.5 flex items-center gap-3 rounded-inner text-left transition-colors enabled:hover:bg-foreground/[0.05]">
+    <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center overflow-hidden ${ROW_IDENTITY_TONES[tone]}`}>
+      {avatar?<img src={avatar} alt="" className="w-full h-full object-cover"/>:<Icon size={18} aria-hidden="true"/>}
+    </span>
+    <span className="min-w-0 flex-1">
+      <span className="block text-sm font-medium text-foreground break-words">{title}</span>
+      {subtitle&&<span className="block text-xs text-muted-foreground break-words">{subtitle}</span>}
+    </span>
+    {rating&&<span className="text-xs text-muted-foreground shrink-0">Rating {rating}</span>}
+    <ChevronRight size={16} className="text-muted-foreground/60 shrink-0" aria-hidden="true"/>
+  </TapCard>;
+}
+function PhoneSearchRequestRow({item,onClick}) {
+  const request=item.request;
+  const identity=request.service_type==='bed'?bedRequestIdentity(request):request.service_type==='ambulance'?{icon:Ambulance,tone:'primary',label:'Ambulance request'}:{icon:ClipboardList,tone:'muted',label:'Request'};
+  const status=request.service_type==='bed'&&canonicalizeEmergencyStatus(request.status)==='accepted'?'Accepted':request.status?resolveVital('emergency',request.status)?.pill.label:'Status unavailable';
+  return <PhoneSearchRow title={identity.label} subtitle={`${request.hospital_name || 'Unknown hospital'} · ${status}`} Icon={identity.icon} tone={identity.tone} onClick={onClick}/>;
+}
+function PhoneSearchGroup({label,items,render,count,hairlineInset=56}) {
+  if(!items.length)return null;
+  return <GroupPanel label={label} count={count} frosted={false}>
+    {items.map((item,index)=><React.Fragment key={item.id||item.query+'-'+index}>{index>0&&<Hairline inset={hairlineInset}/>} {render(item)}</React.Fragment>)}
+  </GroupPanel>;
+}
+function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,visibleSearchIssues,showResults,showPlaceholder,recentSearches,trendingSearches,suggestionsLoading,suggestionsError,onRetrySuggestions,onSelect,copilotRequest,onClose}) {
+  const uniqueRecentSearches=recentSearches.filter((item,index,list)=>list.findIndex(v=>v.query.trim().toLowerCase()===item.query.trim().toLowerCase())===index);
+  const retry=(onClick)=><TapButton onClick={onClick} className="mt-3 px-4 min-h-[44px] rounded-button surface-card text-sm font-medium">Try again</TapButton>;
+  return <div data-phone-search-canon className="space-y-5">
+    <SearchRow placeholder="Search iVisit" search={query} onSearchCommit={onSearch} searchAriaLabel="Search query" entityLabel="records"/>
+    <div aria-busy={loading||suggestionsLoading&&showPlaceholder} className="space-y-5">
+      {loading&&<><span className="sr-only" role="status">Searching</span><SkeletonGroupPanel rows={3}/></>}
+      {showResults&&!loading&&searchError&&<div role="alert" className="rounded-inner surface-card p-4 text-center">
+        <AlertCircle className="mx-auto mb-2 h-6 w-6 text-destructive"/><p className="text-sm font-medium">Search unavailable</p>{retry(()=>onSearch(query))}
+      </div>}
+      {showResults&&!loading&&!searchError&&visibleResults.length===0&&<div className="py-10 text-center text-muted-foreground">
+        <Search className="mx-auto mb-3 h-7 w-7 opacity-50"/><p className="text-sm font-medium">No results for &quot;{query}&quot;</p>
+      </div>}
+      {showResults&&!loading&&!searchError&&visibleSearchIssues.length>0&&<div role="status" className="rounded-inner bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-100">Some result groups could not be loaded. The results shown are still available.</div>}
+      {showResults&&!loading&&!searchError&&visibleResults.map(group=>{
+        const [Icon,tone]=phoneIdentity[group.category]||[Search,'muted'];
+        return <PhoneSearchGroup key={group.category} label={group.category} items={group.items} count={group.items.length} hairlineInset={group.category==='Hospitals'?62:56}
+          render={item=>item.type==='hospital'&&item.hospital?<MobileHospitalRow hospital={item.hospital} onOpen={()=>onSelect(item)}/>:item.type==='emergency'&&item.request?<PhoneSearchRequestRow item={item} onClick={()=>onSelect(item)}/>:<PhoneSearchRow title={item.title||'Untitled'} subtitle={item.subtitle} Icon={Icon} tone={tone} avatar={item.avatar} rating={item.rating} onClick={()=>onSelect(item)}/>}/>;
+      })}
+      {showResults&&!loading&&!searchError&&visibleResults.length>0&&<CopilotActionButton label="Ask Copilot about these results" compact request={copilotRequest} onBeforeOpen={onClose}/>}
+      {showPlaceholder&&!loading&&<>
+        {suggestionsLoading&&<SkeletonGroupPanel rows={3}/>}
+        {!suggestionsLoading&&suggestionsError&&<div role="status" className="rounded-inner surface-card p-4 text-center"><p className="text-sm text-muted-foreground">Search suggestions are unavailable right now. You can still search.</p>{retry(onRetrySuggestions)}</div>}
+        {!suggestionsLoading&&!suggestionsError&&recentSearches.length===0&&trendingSearches.length===0&&<div className="py-10 text-center text-muted-foreground"><Search className="mx-auto mb-3 h-7 w-7 opacity-50"/><p className="text-sm font-medium">Search the Console</p><p className="mt-1 text-xs">Enter at least two characters.</p></div>}
+        <PhoneSearchGroup label="Recent searches" items={uniqueRecentSearches} render={item=><PhoneSearchRow title={item.query} Icon={Clock} onClick={()=>onSearch(item.query)}/>}/>
+        <PhoneSearchGroup label="Trending this week" items={trendingSearches} render={item=><PhoneSearchRow title={item.query} subtitle={`${item.count} searches`} Icon={TrendingUp} tone="primary" onClick={()=>onSearch(item.query)}/>}/>
+      </>}
+    </div>
+  </div>;
+}
+
+export const QuickSearch = ({ isOpen, onClose, page = false }) => {
   const { profile, can } = useAuth();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -94,7 +164,7 @@ export const QuickSearch = ({ isOpen, onClose }) => {
 
     setLoading(true);
     try {
-      const { results: searchResults, errors: projectionErrors = [] } = await searchService.searchAll(q);
+      const { results: searchResults, errors: projectionErrors = [] } = await searchService.searchAll(q, 50, { profile });
       if (requestSeq !== requestSeqRef.current) return;
 
       setResults(searchResults);
@@ -110,7 +180,7 @@ export const QuickSearch = ({ isOpen, onClose }) => {
         setLoading(false);
       }
     }
-  }, []);
+  }, [profile]);
 
   const handleSelect = useCallback((result) => {
     if (!isSearchDestinationAccessible(result?.path, accessibleNav)) return;
@@ -156,26 +226,23 @@ export const QuickSearch = ({ isOpen, onClose }) => {
     return () => document.removeEventListener('keydown', down);
   }, [onClose]);
 
-  return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="p-2 overflow-hidden bg-transparent shadow-2xl max-w-3xl" style={{ borderWidth: 0 }}>
-        <DialogTitle className="sr-only">Search</DialogTitle>
-        <DialogDescription className="sr-only" data-shell-search-description="true">
-          Search across console records and open the matching result.
-        </DialogDescription>
+  const content = page ? <PhoneSearchContent query={query} onSearch={handleSearch} loading={loading} searchError={searchError}
+    visibleResults={visibleResults} visibleSearchIssues={visibleSearchIssues} showResults={showResults} showPlaceholder={showPlaceholder}
+    recentSearches={recentSearches} trendingSearches={trendingSearches} suggestionsLoading={suggestionsLoading} suggestionsError={suggestionsError}
+    onRetrySuggestions={loadRecentsAndTrending} onSelect={handleSelect} copilotRequest={visibleResultsCopilotRequest} onClose={onClose}/> : (
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="bg-background dark:bg-background/10 backdrop-blur-sm rounded-card flex flex-col max-h-[70vh]"
+          className={page ? "flex flex-col min-h-0 surface-card rounded-card" : "bg-background dark:bg-background/10 backdrop-blur-sm rounded-card flex flex-col max-h-[70vh]"}
         >
           {/* Header */}
           <div className="flex items-center px-6 py-4">
             <Search className="w-5 h-5 text-muted-foreground mr-3" />
             <input
-              autoFocus
-              className="flex-1 h-12 bg-transparent text-xs md:text-lg placeholder:text-muted-foreground/50 font-normal focus-visible:shadow-[0_10px_32px_-24px_hsl(var(--primary)/0.8)]"
-              placeholder="Search doctors, hospitals, visits, requests..."
+              autoFocus={!page}
+              className="flex-1 min-w-0 h-12 bg-transparent text-xs md:text-lg placeholder:text-muted-foreground/50 font-normal focus-visible:shadow-[0_10px_32px_-24px_hsl(var(--primary)/0.8)]"
+              placeholder={page ? "Search iVisit" : "Search doctors, hospitals, visits, requests..."}
               value={query}
               onChange={(e) => handleSearch(e.target.value)}
               aria-label="Search query"
@@ -439,9 +506,15 @@ export const QuickSearch = ({ isOpen, onClose }) => {
             </AnimatePresence>
           </div>
         </motion.div>
-      </DialogContent>
-    </Dialog>
   );
+  if (page) return content;
+  return <Dialog open={isOpen} onOpenChange={onClose}>
+    <DialogContent className="p-2 overflow-hidden bg-transparent shadow-2xl max-w-3xl" style={{ borderWidth: 0 }}>
+      <DialogTitle className="sr-only">Search</DialogTitle>
+      <DialogDescription className="sr-only" data-shell-search-description="true">Search across console records and open the matching result.</DialogDescription>
+      {content}
+    </DialogContent>
+  </Dialog>;
 };
 
 export default QuickSearch;

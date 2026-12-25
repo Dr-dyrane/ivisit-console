@@ -255,8 +255,9 @@ describe('VerificationQueue Approvals desktop contract', () => {
     expect(page).toContain("style={{ outline: 'none' }}");
     expect(page).not.toContain('data-[state=active]:bg-primary');
     expect(page).not.toContain('hover-glow-primary');
-    expect(island).toContain('hsl(var(--spark))');
-    expect(island).toContain('bg-[hsl(var(--spark)/0.75)]');
+    expect(island).toContain('hsl(var(--foreground))');
+    expect(island).toContain('data-selection-style="surface"');
+    expect(island).toContain('bg-muted text-foreground');
     expect(checkbox).toContain('data-[state=checked]:bg-foreground');
     expect(checkbox).toContain('dark:data-[state=checked]:bg-white');
     expect(checkbox).not.toContain('data-[state=checked]:bg-[hsl(var(--spark)');

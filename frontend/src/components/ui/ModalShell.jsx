@@ -3,8 +3,11 @@ import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { Button } from './button';
+import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM } from '../mobile/canon/constants';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useModalChromeSuppression } from '../../hooks/useModalChromeSuppression';
+import { useFeedback } from '../../hooks/useFeedback';
+import { FEEDBACK_TYPES } from '../../contexts/FeedbackContext';
 
 const modalBackdropTransition = { duration: 0.18, ease: [0.21, 0.47, 0.32, 0.98] };
 const modalShellTransition = { duration: 0.22, ease: [0.21, 0.47, 0.32, 0.98] };
@@ -95,7 +98,7 @@ export const useFocusTrap = (containerRef, active, onEscape) => {
             const target = containerRef.current;
             if (!target) return;
             const focusable = getFocusable(target);
-            (focusable[0] ?? target).focus();
+            if (!target.contains(document.activeElement)) (focusable[0] ?? target).focus();
         });
 
         document.addEventListener('keydown', handleKeyDown);
@@ -161,14 +164,30 @@ export const ModalShell = ({
     badge,
     actions,
     footer,
+    headerSlot,
     size = 'xl',
     className = '',
     hideClose = false,
     managed = false,
+    workflowSheet = false,
+    detailSheet = false,
     children,
 }) => {
     const labelId = useId();
     const containerRef = useRef(null);
+    const {triggerFromEvent}=useFeedback({optional:true});
+    // Native utility buttons, selects and checkboxes in the workflow use the
+    // same feedback provider. Canon tap controls already own their feedback.
+    const onWorkflowUtilityClick=(event,pointer=false)=>{
+      const control=event.target?.closest?.('button,a[href],[role="button"],[role="option"],input[type="checkbox"],input[type="radio"]');
+      if(!control||control.closest('[data-canon-tap]')||control.disabled||control.getAttribute('aria-disabled')==='true')return;
+      const shell=control.closest('[data-modal-shell]');
+      const selectControl=control.matches('[role="combobox"],[role="option"]');
+      if((shell&&shell!==containerRef.current)||(!shell&&!selectControl))return;
+      if(pointer&&(!selectControl||event.button!==0))return;
+      if(!pointer&&selectControl&&event.detail!==0)return;
+      triggerFromEvent({currentTarget:control,clientX:event.clientX,clientY:event.clientY,detail:event.detail},{variant:FEEDBACK_TYPES.CLICK,haptic:true,sound:true,sheet:true});
+    };
 
     // Mobile (< 768px) gets a bottom-anchored sheet; desktop keeps the centered dialog.
     const { isMobile, isTablet } = useBreakpoint();
@@ -212,7 +231,7 @@ export const ModalShell = ({
 
     // Swipe-down-to-dismiss (mobile only): close once dragged past a threshold or
     // released with enough downward velocity. Desktop never receives drag props.
-    const dragProps = (isMobile && !reduceMotion)
+    const dragProps = (isMobile && !reduceMotion && !workflowSheet)
         ? {
             drag: 'y',
             dragConstraints: { top: 0, bottom: 0 },
@@ -239,7 +258,8 @@ export const ModalShell = ({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={modalBackdropTransition}
-                className="absolute inset-0 bg-black/[0.46] backdrop-blur-sm"
+                data-modal-backdrop="true"
+                className={`absolute inset-0 ${MOBILE_SHEET_SCRIM}`}
                 onClick={() => onClose()}
             />
 
@@ -253,11 +273,15 @@ export const ModalShell = ({
                 aria-labelledby={title ? labelId : undefined}
                 aria-label={!title && ariaLabel ? ariaLabel : undefined}
                 data-modal-shell="true"
+                onClickCapture={workflowSheet?event=>onWorkflowUtilityClick(event):undefined}
+                onPointerDownCapture={workflowSheet?event=>onWorkflowUtilityClick(event,true):undefined}
+                data-mobile-sheet={isMobile ? "true" : undefined}
+                data-sheet-detail={isMobile && detailSheet ? "true" : undefined}
                 initial={surfaceInitial}
                 animate={surfaceAnimate}
                 transition={modalShellTransition}
                 {...dragProps}
-                className={`relative z-10 flex flex-col overflow-hidden bg-card/90 backdrop-blur-2xl backdrop-saturate-150 dark:bg-card/85 shadow-[0_12px_32px_rgb(0_0_0/0.10)] ${
+                className={`relative z-10 flex flex-col overflow-hidden ${isMobile ? MOBILE_SHEET_MATERIAL : 'bg-card/90 backdrop-blur-2xl backdrop-saturate-150 dark:bg-card/85 shadow-[0_12px_32px_rgb(0_0_0/0.10)]'} ${
                     isMobile
                         ? `w-full rounded-t-sheet ${isTablet ? 'max-w-3xl' : ''}`
                         : `w-full ${maxWidthClass} rounded-modal`
@@ -272,12 +296,14 @@ export const ModalShell = ({
                 }}
             >
                 {/* Mobile grab handle — visual affordance + swipe-to-dismiss target */}
-                {isMobile && (
+                {isMobile && !workflowSheet && (
                     <div className="shrink-0 pt-2 pb-1">
                         <div className="mx-auto h-1.5 w-[42px] rounded-pill bg-foreground/20" />
                     </div>
                 )}
 
+                {/* Workflow chrome is sticky inside its own scrollport so content can pass beneath. */}
+                {!workflowSheet && headerSlot}
                 {/* Header */}
                 {(title || icon || badge || actions || !hideClose) && (
                     <div className="flex items-center justify-between p-4 md:p-6 pb-3 md:pb-4 shrink-0">
@@ -332,7 +358,12 @@ export const ModalShell = ({
                     </div>
                 ) : (
                     <>
-                        <div className="flex-1 overflow-y-auto min-h-0 no-scrollbar">
+                        <div data-detail-rail-body={workflowSheet?'true':undefined} data-workflow-scrollport={workflowSheet?'true':undefined} className="flex-1 overflow-y-auto min-h-0 no-scrollbar" onScroll={workflowSheet?event=>{const node=event.currentTarget;node.toggleAttribute('data-workflow-scrolled',node.scrollTop>1);}:undefined}>
+                            {workflowSheet && <div data-workflow-chrome className="sticky top-0 z-20">
+                                <div data-workflow-edge-wash aria-hidden="true"/>
+                                {isMobile&&<div data-workflow-grab className="relative shrink-0 pt-2 pb-1"><div className="mx-auto h-1.5 w-[42px] rounded-pill bg-foreground/20"/></div>}
+                                {headerSlot}
+                            </div>}
                             {children}
                         </div>
                         {/* Optional sticky footer */}

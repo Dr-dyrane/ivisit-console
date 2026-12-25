@@ -1,7 +1,7 @@
 import fs from 'fs';
 import { getMobileNavigationItems, MOBILE_NAV_CHROME } from '../../config/mobileNavigation';
 import { getConsoleModuleRailItems } from '../../config/consoleModuleRail';
-import { NAV_CONFIG, getAccessibleNav } from '../../config/navigation';
+import { NAV_CONFIG, getAccessibleNav, getMobileMenuNavigation } from '../../config/navigation';
 import { readIslandNavigationImplementation } from '../../test/sourceEstates';
 
 describe('Navigation shell contract', () => {
@@ -40,7 +40,7 @@ describe('Navigation shell contract', () => {
     expect(app).toContain('const isBleedPage = !hideNav && pageShellConfig?.bleed;');
     expect(app).toContain('className={(hideNav || isBleedPage || usesCompactNavigation) ? "" : "md:p-6"}');
     expect(app).toContain('paddingTop: (hideNav || usesCompactNavigation) ? 0');
-    expect(app).toContain("paddingBottom: hideNav ? 0 : 'calc(16px + var(--safe-bottom))'");
+    expect(app).toContain("paddingBottom: hideNav || compactChrome ? 0 : 'calc(16px + var(--safe-bottom))'");
     expect(app).toContain('{!hideNav && !usesCompactNavigation && (');
     expect(app).toContain('<div className="flex-none z-50">');
     expect(island).toContain('data-desktop-nav-shell="true"');
@@ -122,7 +122,7 @@ describe('Navigation shell contract', () => {
     ]);
     expect(getConsoleModuleRailItems('sponsor').map((item) => item.label)).toEqual([
       'Today',
-      'Statistics',
+      'Stats',
     ]);
     expect(rail).toContain('aria-current={isActive ? \'page\' : undefined}');
     expect(rail).toContain('data-console-rail={id}');
@@ -142,34 +142,33 @@ describe('Navigation shell contract', () => {
       bottomMenuButton: false,
       contextualFab: 'page-action',
     });
-    // Golden three fixed + morph slot last (Statistics at rest); Settings lives in the avatar sheet.
-    expect(getMobileNavigationItems('admin').map((item) => item.label)).toEqual(['Today', 'Requests', 'Map', 'Statistics']);
+    // Today, Hospitals, Requests fixed + morph slot last (Map at rest); Settings lives in the avatar sheet.
+    expect(getMobileNavigationItems('admin').map((item) => item.label)).toEqual(['Today', 'Hospitals', 'Requests', 'Map']);
     expect(getMobileNavigationItems('provider').map((item) => item.label)).toEqual(['Today', 'Requests', 'Visits', 'Settings']);
     // Responder providers (provider_type driver/paramedic/ambulance*) swap Visits for Map.
     expect(getMobileNavigationItems('provider', 'driver').map((item) => item.label)).toEqual(['Today', 'Requests', 'Map', 'Settings']);
     expect(getMobileNavigationItems('admin', undefined, '/subscriptions').map((item) => item.label))
-      .toEqual(['Today', 'Requests', 'Map', 'Subscribers']);
+      .toEqual(['Today', 'Hospitals', 'Requests', 'Subscribers']);
     expect(getMobileNavigationItems('org_admin', undefined, '/pricing').map((item) => item.label))
-      .toEqual(['Today', 'Requests', 'Map', 'Pricing']);
+      .toEqual(['Today', 'Hospitals', 'Requests', 'Pricing']);
     expect(getMobileNavigationItems('org_admin', undefined, '/wallet').map((item) => item.label))
-      .toEqual(['Today', 'Requests', 'Map', 'Payments']);
+      .toEqual(['Today', 'Hospitals', 'Requests', 'Payments']);
     expect(getMobileNavigationItems('admin', undefined, '/insurance').map((item) => item.label))
-      .toEqual(['Today', 'Requests', 'Map', 'Insurance']);
+      .toEqual(['Today', 'Hospitals', 'Requests', 'Insurance']);
     expect(getAccessibleNav({ role: 'admin' }).main.map((item) => item.label))
-      .toEqual(['Today', 'Live Map', 'Statistics']);
+      .toEqual(['Today', 'Live Map', 'Stats']);
     expect(getAccessibleNav({ role: 'sponsor' }).main.map((item) => item.label))
-      .toEqual(['Today', 'Statistics']);
+      .toEqual(['Today', 'Stats']);
     expect(getAccessibleNav({ role: 'viewer' }).main.map((item) => item.label))
       .toEqual(['Today']);
     expect(mobileMenu).toContain("const [activeTab, setActiveTab] = useState('menu')");
-    expect(mobileMenu).toContain('const isMain = accessibleNav.main?.some(item => item.path === location.pathname);');
+    expect(getMobileMenuNavigation(getAccessibleNav({role:'org_admin'})).primary.map(item=>item.label)).toEqual(['Today','Hospitals','Requests','Live Map','Stats','Staff']);
     expect(mobileMenu).toContain('data-mobile-primary-navigation');
     expect(mobileMenu).toContain('aria-label="Primary pages"');
-    expect(mobileMenu).toContain('{accessibleNav.main.map(item => renderLink(item))}');
+    expect(mobileMenu).toContain('{menuNavigation.primary.map((item,index) => renderLink(item,index))}');
     expect(mobileMenu).toContain("aria-current={active ? 'page' : undefined}");
-    expect(mobileMenu).toContain('const isFinance = accessibleNav.finance?.items.some(item => item.path === location.pathname);');
-    expect(mobileMenu).toContain("else if (isFinance) setActiveGroup('finance');");
-    expect(mobileMenu).toContain("{['ops', 'mgmt', 'finance'].map(groupId => {");
+    expect(mobileMenu).toContain('aria-label="More destinations"');
+    expect(mobileMenu).toContain('menuNavigation.more.map((item,index) => renderLink(item,index))');
     expect(mobileMenu).toContain('aria-label="Show quick actions"');
     expect(mobileMenu).toContain('Quick Actions');
     expect(mobileMenu).toContain('<ContextPanel />');
@@ -190,7 +189,7 @@ describe('Navigation shell contract', () => {
     expect(bottomBar).toContain('aria-current={isActive ? \'page\' : undefined}');
     expect(bottomBar).toContain('data-state={isActive ? \'active\' : \'idle\'}');
     expect(bottomBar).toContain('getRouteOwnedMobileAction(location.pathname, profile, pageAction, can)');
-    expect(bottomBar).toContain('!hideContextFab && <DynamicBottomAction isScrolledDown={isScrolledDown} />');
+    expect(bottomBar).toContain('!hideContextFab && <DynamicBottomAction isScrolledDown={dockHidden} />');
     expect(hardgate).toContain('src/components/navigation/MobileNavMenu.jsx');
     expect(hardgate).toContain('src/components/navigation/DynamicBottomBar.jsx');
     expect(hardgate).toContain('src/config/mobileNavigation.js');
@@ -213,7 +212,7 @@ describe('Navigation shell contract', () => {
     // Route-owned actions may open a locally hosted modal (routeModal) — the config
     // is resolved first, then wrapped when it declares `modal` (Today-home FAB parity).
     expect(bottomBar).toContain('const routeOwnedActionConfig = getRouteOwnedMobileAction(location.pathname, profile, pageAction, can);');
-    expect(bottomBar).toContain('const showAnyAction = Boolean(routeOwnedAction) || !hideContextFab;');
+    expect(bottomBar).toContain('const showAnyAction = !isPhone && (Boolean(routeOwnedAction) || !hideContextFab);');
     expect(bottomBar).toContain("if (pathname.startsWith('/emergencies') && canReach('/emergencies'))");
     expect(bottomBar).toContain("label: 'New request'");
     expect(bottomBar).toContain("action: dispatchWindowEvent('openEmergencyModal')");

@@ -125,9 +125,9 @@ export const getAmbulanceSignal = ({ stats, ambulances, kpiFilter, loadError }) 
     return {
       iconKey: 'ready',
       tone: 'ready',
-      label: 'Ready',
-      headline: ready > 0 ? `${ready} unit${ready === 1 ? '' : 's'} ready` : 'No ready units',
-      subhead: 'Ready units are available for review from the route-owned fleet list.',
+      label: 'Available',
+      headline: ready > 0 ? `${ready} unit${ready === 1 ? '' : 's'} reported available` : 'No available units',
+      subhead: 'Reported availability is separate from dispatch readiness.',
     };
   }
 
@@ -187,7 +187,7 @@ export const getAmbulanceSignal = ({ stats, ambulances, kpiFilter, loadError }) 
     tone: ready > 0 ? 'ready' : 'attention',
     label: 'Fleet',
     headline: `${total} unit${total === 1 ? '' : 's'} in the fleet`,
-    subhead: `${ready} ready, ${active} active, ${service} in service review.`,
+    subhead: `${ready} available, ${active} active, ${service} in service review.`,
   };
 };
 
@@ -409,4 +409,11 @@ export const getAmbulanceRailModel = (ambulance, activeActionFeedback) => {
     viewOpening: activeActionFeedback === `view-${ambulance.id}`,
     editOpening: activeActionFeedback === `edit-${ambulance.id}`,
   };
+};
+
+
+export const getInitialFleetFilters = (locationState) => {
+  const id = locationState?.hospitalId;
+  return typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+    ? {hospital:id} : {};
 };

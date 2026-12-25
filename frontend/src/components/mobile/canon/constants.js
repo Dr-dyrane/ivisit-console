@@ -7,3 +7,7 @@ export const ROUTE_FEEDBACK_MS = 320;    // opening-feedback window
 export const SCROLL_COOLDOWN_MS = 180;   // KPI rail scroll cooldown
 export const LOAD_MORE_ROOT_MARGIN = '120px';
 export const HAPTIC_THROTTLE_MS = 260;
+
+// Shared resting sheet material, paired with the same scrim on every mobile sheet.
+export const MOBILE_SHEET_MATERIAL = "bg-background/95 backdrop-blur-md dark:bg-background/90 shadow-none";
+export const MOBILE_SHEET_SCRIM = "bg-black/[0.28] backdrop-blur-[1px] dark:bg-black/[0.28]";

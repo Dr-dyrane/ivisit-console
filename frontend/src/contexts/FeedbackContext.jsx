@@ -1,7 +1,9 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { createPortal } from 'react-dom';
 
 const FeedbackContext = createContext(null);
+const NO_FEEDBACK = Object.freeze({triggerFeedback:()=>{}});
 
 const FEEDBACK_VARIANTS = {
     click: {
@@ -130,6 +132,7 @@ const triggerSoftHaptic = (variant = 'click') => {
 
 export const FeedbackProvider = ({ children }) => {
     const [bursts, setBursts] = useState([]);
+    const reduceMotion = useReducedMotion();
 
     const triggerFeedback = useCallback((options = {}) => {
         const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 0;
@@ -149,27 +152,30 @@ export const FeedbackProvider = ({ children }) => {
             y,
             color,
             variant,
+            sheet: Boolean(options.sheet),
             focusRect: options.focusRect || null,
             focusRadius: options.focusRadius || 18,
-            particles: createBurstParticles(variant, color)
+            particles: reduceMotion ? [] : createBurstParticles(variant, color)
         };
         setBursts((prev) => [...prev, burst]);
 
         setTimeout(() => {
             setBursts((prev) => prev.filter((item) => item.id !== id));
-        }, 980);
-    }, []);
+        }, reduceMotion ? 150 : 980);
+    }, [reduceMotion]);
 
     const value = useMemo(() => ({ triggerFeedback }), [triggerFeedback]);
 
-    return (
-        <FeedbackContext.Provider value={value}>
-            {children}
-            <div className="fixed inset-0 z-[160] pointer-events-none">
+    const renderLayer = (sheet) => (
+            <div data-feedback-layer={sheet?'sheet':'page'} className={`fixed inset-0 pointer-events-none ${sheet?'z-[430]':'z-[160]'}`}>
+
                 <AnimatePresence>
-                    {bursts.map((burst) => (
+                    {bursts.filter(burst=>burst.sheet===sheet).map((burst) => reduceMotion ? (
+                        <div key={burst.id} data-feedback-burst={burst.variant} aria-hidden="true" className="fixed pointer-events-none" style={{...(burst.focusRect||{left:burst.x-12,top:burst.y-12,width:24,height:24}),borderRadius:burst.focusRadius,backgroundColor:getHaloFill(burst.variant)}}/>
+                    ) : (
                         <motion.div
                             key={burst.id}
+                            data-feedback-burst={burst.variant}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
@@ -267,12 +273,16 @@ export const FeedbackProvider = ({ children }) => {
                     ))}
                 </AnimatePresence>
             </div>
-        </FeedbackContext.Provider>
     );
+    return <FeedbackContext.Provider value={value}>
+        {children}
+        {renderLayer(false)}
+        {typeof document!=='undefined'&&createPortal(renderLayer(true),document.body)}
+    </FeedbackContext.Provider>;
 };
 
-export const useFeedbackContext = () => {
+export const useFeedbackContext = (optional=false) => {
     const context = useContext(FeedbackContext);
-    if (!context) throw new Error('useFeedbackContext must be used within FeedbackProvider');
-    return context;
+    if (!context && !optional) throw new Error('useFeedbackContext must be used within FeedbackProvider');
+    return context || NO_FEEDBACK;
 };

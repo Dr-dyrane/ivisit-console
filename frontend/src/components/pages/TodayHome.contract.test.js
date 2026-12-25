@@ -34,6 +34,7 @@ jest.mock('../../contexts/PageActionsContext', () => ({
 }));
 
 jest.mock('../../contexts/LayoutContext', () => ({
+  useLayout: () => ({sidebarMode:'smart'}),
   usePageFooter: jest.fn(),
   usePageHeader: jest.fn(),
   usePageShell: jest.fn(),
@@ -246,7 +247,7 @@ describe('TodayHome role contract', () => {
     expect(orgAdminNav.mgmt.items.map((item) => item.label)).toEqual(expect.arrayContaining(['Approvals', 'Users']));
     expect(orgAdminNav.finance.items.map((item) => item.label)).toEqual(expect.arrayContaining(['Payments', 'Pricing']));
 
-    expect(sponsorNav.main.map((item) => item.label)).toEqual(['Today', 'Statistics']);
+    expect(sponsorNav.main.map((item) => item.label)).toEqual(['Today', 'Stats']);
     expect(sponsorNav.ops).toBeNull();
     expect(sponsorNav.mgmt).toBeNull();
     expect(sponsorNav.user.items.map((item) => item.label)).toEqual(['Settings']);
@@ -265,7 +266,7 @@ describe('TodayHome role contract', () => {
     expect(labelsFor('provider')).toEqual(['Today', 'Requests', 'Help']);
     expect(pathsFor('provider')).toEqual(['/', '/emergencies', '/support-tickets']);
 
-    expect(labelsFor('sponsor')).toEqual(['Today', 'Statistics']);
+    expect(labelsFor('sponsor')).toEqual(['Today', 'Stats']);
     expect(pathsFor('sponsor')).toEqual(['/', '/analytics']);
     expect(pathsFor('sponsor')).not.toEqual(expect.arrayContaining(['/emergencies', '/support-tickets', '/wallet']));
 

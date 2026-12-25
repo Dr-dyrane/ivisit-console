@@ -48,7 +48,7 @@ export const RouteLoadingState = () => (
         </div>
       </section>
 
-      <aside className="relative z-20 mt-auto rounded-t-sheet bg-card/78 p-4 shadow-[0_12px_32px_rgb(0_0_0/0.10)] backdrop-blur-2xl dark:bg-card/55 md:mx-5 md:mb-5 md:rounded-sheet lg:mt-5 lg:h-[calc(100dvh-5.5rem)] lg:w-[380px] lg:shrink-0 lg:self-stretch xl:w-[440px]">
+      <aside className="relative z-20 mt-auto rounded-t-sheet bg-card/78 p-4 shadow-none backdrop-blur-2xl dark:bg-card/55 md:mx-5 md:mb-5 md:rounded-sheet lg:mt-5 lg:h-[calc(100dvh-5.5rem)] lg:w-[380px] lg:shrink-0 lg:self-stretch xl:w-[440px]">
         <div className="mx-auto mb-4 h-1.5 w-[42px] rounded-pill bg-foreground/20" />
 
         <div className="space-y-2">

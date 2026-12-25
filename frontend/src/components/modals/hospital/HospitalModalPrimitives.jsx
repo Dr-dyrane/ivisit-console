@@ -55,7 +55,7 @@ export const ReadOnlyChips = ({ values }) => {
 
 export const ReadOnlyStat = ({ value }) => (
   <div className="flex h-10 items-center rounded-inner bg-muted/30 pl-9 pr-3 text-sm font-semibold tabular-nums text-foreground">
-    {value}
+    {value ?? 'Not reported'}
   </div>
 );
 

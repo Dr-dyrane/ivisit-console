@@ -156,6 +156,7 @@ function checkPathAccess(path, accessibleNav) {
 	if (userItem) return true;
 
 	// Always allow access to basic pages
+	if (['/search', '/notifications'].includes(normalizedPath)) return true;
 	const allowedPaths = ['/login', '/unauthorized', '/onboarding', '/onboarding-success', '/set-password'];
 	if (allowedPaths.includes(normalizedPath)) return true;
 

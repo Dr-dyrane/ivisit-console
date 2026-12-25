@@ -36,13 +36,18 @@ describe('AmbulanceModal write authority', () => {
     expect(payload).not.toHaveProperty('status');
   });
 
-  it('establishes status only when creating a unit', () => {
+  it('leaves initial status to the database default', () => {
     const payload = buildAmbulancePayload(
       { ...formData, status: 'maintenance' },
       { isCreate: true, isOrgAdmin: true, orgId: formData.organization_id },
     );
 
-    expect(payload.status).toBe('maintenance');
+    expect(payload).not.toHaveProperty('status');
+    expect(payload).not.toHaveProperty('eta');
+  });
+
+  it('does not override database-owned availability',()=>{
+    expect(buildAmbulancePayload({...formData,status:'available'},{isCreate:true,isOrgAdmin:true,orgId:formData.organization_id})).not.toHaveProperty('status');
   });
 
   it('keeps organization scope enforcement mounted around station selection and save', () => {

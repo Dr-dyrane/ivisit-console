@@ -21,6 +21,8 @@ import {
   resolveTodayProviderCount,
 } from './today/todayModel';
 import { useTodayRoleKind } from './today/useTodayRoleKind';
+import { OrganizationSetupCard } from './today/OrganizationSetupCard';
+import { getTodayQuickActions } from './today/todayQuickActionsModel';
 
 export {
   ROLE_COPY,
@@ -42,6 +44,7 @@ export const TodayHome = ({ role }) => {
   // once here, hand the builders plain params). isSkippedOnboarding is optional so
   // bare renders without an AuthContext provider stay on the plain-viewer copy.
   const { profile, isSkippedOnboarding } = useAuth();
+  const quickActions = useMemo(() => getTodayQuickActions(profile), [profile]);
   const skippedOnboarding = roleKind === 'viewer' && Boolean(isSkippedOnboarding?.());
   const orgUnlinked = roleKind === 'org_admin' && Boolean(profile) && !profile.organization_id;
   const {
@@ -237,10 +240,12 @@ export const TodayHome = ({ role }) => {
     live,
     glanceItems,
     roleKind,
-  }), [glanceItems, live, roleKind, today]);
+    profile,
+  }), [glanceItems, live, roleKind, today, profile]);
 
   const todayPanelContext = useMemo(() => ({
     page: 'today',
+    copilotRequest,
     roleKind,
     roleLabel: roleCopy.label,
     live,
@@ -268,6 +273,7 @@ export const TodayHome = ({ role }) => {
     onNavigate: handleAction,
   }), [
     approvalCount,
+    copilotRequest,
     emergencyActiveCount,
     emergencyReviewCount,
     glanceItems,
@@ -317,6 +323,8 @@ export const TodayHome = ({ role }) => {
       <MobileToday
         today={today}
         glanceItems={glanceItems}
+        quickActions={quickActions}
+        setupContent={<OrganizationSetupCard profile={profile} live={live} staffCount={live&&providerCount>0?providerCount:null} onAction={handleAction}/> }
         rows={rows}
         live={live}
         role={roleCopy}
@@ -325,7 +333,6 @@ export const TodayHome = ({ role }) => {
         routingPath={routingPath}
         onAction={handleAction}
         onRefresh={handleRefresh}
-        copilotRequest={copilotRequest}
       />
     );
   }

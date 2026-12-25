@@ -1,4 +1,6 @@
 const ROUTE_ACTION_PREFIXES = [
+  '/search',
+  '/notifications',
   '/emergencies',
   '/users',
   '/visits',

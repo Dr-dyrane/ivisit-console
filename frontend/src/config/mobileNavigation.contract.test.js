@@ -13,29 +13,30 @@ describe('mobile navigation canonical contract', () => {
   });
 
   it('keeps admin bottom island focused on urgent movement', () => {
-    // Golden three (Today/Requests/Map) hold fixed slots; the LAST slot is the
-    // morph slot -- Statistics at rest, current off-slate page while active.
-    expect(labelsFor('admin')).toEqual(['Today', 'Requests', 'Map', 'Statistics']);
-    expect(pathsFor('admin')).toEqual(['/', '/emergencies', '/map', '/analytics']);
+    // User-approved order: Today, Hospitals, Requests, Map. The last slot
+    // retains contextual off-slate wayfinding.
+    expect(labelsFor('admin')).toEqual(['Today', 'Hospitals', 'Requests', 'Map']);
+    expect(pathsFor('admin')).toEqual(['/', '/hospitals', '/emergencies', '/map']);
   });
 
   it('morphs the last slot into the current page when off-slate (wayfinding)', () => {
     const withPath = (role, path, providerType) =>
       getMobileNavigationItems(role, providerType, path).map((item) => item.label);
     // Off-slate route: the last pill becomes the current page.
-    expect(withPath('admin', '/doctors')).toEqual(['Today', 'Requests', 'Map', 'Staff']);
-    expect(withPath('admin', '/settings')).toEqual(['Today', 'Requests', 'Map', 'Settings']);
-    expect(withPath('admin', '/wallet')).toEqual(['Today', 'Requests', 'Map', 'Payments']);
-    expect(withPath('admin', '/insurance')).toEqual(['Today', 'Requests', 'Map', 'Insurance']);
+    expect(withPath('admin', '/doctors')).toEqual(['Today', 'Hospitals', 'Requests', 'Staff']);
+    expect(withPath('admin', '/settings')).toEqual(['Today', 'Hospitals', 'Requests', 'Settings']);
+    expect(withPath('admin', '/wallet')).toEqual(['Today', 'Hospitals', 'Requests', 'Payments']);
+    expect(withPath('admin', '/insurance')).toEqual(['Today', 'Hospitals', 'Requests', 'Insurance']);
     // Golden three + the resting default keep the slate untouched.
-    expect(withPath('admin', '/')).toEqual(['Today', 'Requests', 'Map', 'Statistics']);
-    expect(withPath('admin', '/emergencies')).toEqual(['Today', 'Requests', 'Map', 'Statistics']);
-    expect(withPath('admin', '/map')).toEqual(['Today', 'Requests', 'Map', 'Statistics']);
-    expect(withPath('admin', '/analytics')).toEqual(['Today', 'Requests', 'Map', 'Statistics']);
+    expect(withPath('admin', '/')).toEqual(['Today', 'Hospitals', 'Requests', 'Map']);
+    expect(withPath('admin', '/emergencies')).toEqual(['Today', 'Hospitals', 'Requests', 'Map']);
+    expect(withPath('admin', '/hospitals')).toEqual(['Today', 'Hospitals', 'Requests', 'Map']);
+    expect(withPath('admin', '/map')).toEqual(['Today', 'Hospitals', 'Requests', 'Map']);
+    expect(withPath('admin', '/analytics')).toEqual(['Today', 'Hospitals', 'Requests', 'Stats']);
     // Approvals remains reachable and owns the morph slot only while active.
-    expect(withPath('admin', '/verification')).toEqual(['Today', 'Requests', 'Map', 'Approvals']);
+    expect(withPath('admin', '/verification')).toEqual(['Today', 'Hospitals', 'Requests', 'Approvals']);
     // Unknown routes never morph.
-    expect(withPath('admin', '/login')).toEqual(['Today', 'Requests', 'Map', 'Statistics']);
+    expect(withPath('admin', '/login')).toEqual(['Today', 'Hospitals', 'Requests', 'Map']);
     // Works for every slate: provider on /doctors swaps its last slot (Settings).
     expect(withPath('provider', '/doctors')).toEqual(['Today', 'Requests', 'Visits', 'Staff']);
     // Responder slate morphs too (driver on /visits gets wayfinding back).
@@ -43,12 +44,12 @@ describe('mobile navigation canonical contract', () => {
   });
 
   it('keeps organization admins on the same main operational slate', () => {
-    expect(labelsFor('org_admin')).toEqual(['Today', 'Requests', 'Map', 'Statistics']);
-    expect(pathsFor('org_admin')).toEqual(['/', '/emergencies', '/map', '/analytics']);
+    expect(labelsFor('org_admin')).toEqual(['Today', 'Hospitals', 'Requests', 'Map']);
+    expect(pathsFor('org_admin')).toEqual(['/', '/hospitals', '/emergencies', '/map']);
     expect(getMobileNavigationItems('org_admin', undefined, '/verification').map((item) => item.label))
-      .toEqual(['Today', 'Requests', 'Map', 'Approvals']);
+      .toEqual(['Today', 'Hospitals', 'Requests', 'Approvals']);
     expect(getMobileNavigationItems('org_admin', undefined, '/doctors').map((item) => item.label))
-      .toEqual(['Today', 'Requests', 'Map', 'Staff']);
+      .toEqual(['Today', 'Hospitals', 'Requests', 'Staff']);
   });
 
   it('keeps provider bottom island on requests and visits', () => {
@@ -70,7 +71,7 @@ describe('mobile navigation canonical contract', () => {
 
   it('keeps sponsor bottom island read-only and settings-safe', () => {
     // No Map slot: routes.jsx excludes sponsor from /map (excludedRoles).
-    expect(labelsFor('sponsor')).toEqual(['Today', 'Statistics', 'Settings']);
+    expect(labelsFor('sponsor')).toEqual(['Today', 'Stats', 'Settings']);
     expect(pathsFor('sponsor')).toEqual(['/', '/analytics', '/settings']);
   });
 

@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
+import {getViewportState} from '../config/breakpoints';
 
 const LayoutContext = createContext({
     isScrolledDown: false,
@@ -24,8 +25,15 @@ const LayoutContext = createContext({
 
 export const useLayout = () => useContext(LayoutContext);
 
+export const resolveSidebarPreference = (saved) =>
+    ['smart', 'collapsed', 'expanded'].includes(saved) ? saved : 'smart';
+
+export const resolveCompactChromeHidden=(current,previous,hidden)=>current<=40?false:current-previous>4?true:previous-current>4?false:hidden;
+
+
 export const LayoutProvider = ({ children }) => {
     const [isScrolledDown, setIsScrolledDown] = useState(false);
+    const lastChromeScroll=useRef(0);
 
     // Breakpoints
     const XL_BREAKPOINT = 1280;
@@ -33,10 +41,10 @@ export const LayoutProvider = ({ children }) => {
     // Helper to get initial mode
     const getInitialMode = () => {
         if (typeof window !== 'undefined') {
-            const saved = localStorage.getItem('sidebarMode');
-            return saved && ['smart', 'collapsed', 'expanded'].includes(saved) ? saved : 'smart'; // Default preference
+            try { return resolveSidebarPreference(localStorage.getItem('sidebarMode')); }
+            catch { return resolveSidebarPreference(null); }
         }
-        return 'smart';
+        return resolveSidebarPreference(null);
     };
 
     const [sidebarMode, setSidebarModeState] = useState(getInitialMode);
@@ -49,7 +57,7 @@ export const LayoutProvider = ({ children }) => {
     const setSidebarMode = useCallback((mode) => {
         if (!isResizingRef.current) {
             userPreferredModeRef.current = mode;
-            localStorage.setItem('sidebarMode', mode);
+            try { localStorage.setItem('sidebarMode', mode); } catch { /* Keep current session preference. */ }
         }
         setSidebarModeState(mode);
     }, []);
@@ -93,6 +101,7 @@ export const LayoutProvider = ({ children }) => {
     useEffect(() => {
         setIsContextPanelOpen(false);
         setIsScrolledDown(false);
+        lastChromeScroll.current=document.getElementById('main-content')?.scrollTop||0;
     }, [location.pathname]);
 
     useEffect(() => {
@@ -111,8 +120,11 @@ export const LayoutProvider = ({ children }) => {
     useEffect(() => {
         const mainContent = document.getElementById('main-content');
         const handleScroll = () => {
-            const scrolled = mainContent ? mainContent.scrollTop > 40 : window.scrollY > 40;
-            setIsScrolledDown(scrolled);
+            const next=mainContent?mainContent.scrollTop:window.scrollY;
+            const previous=lastChromeScroll.current;
+            if(Math.abs(next-previous)>4||next<=40)lastChromeScroll.current=next;
+            if(getViewportState(window.innerWidth).usesCompactNavigation)setIsScrolledDown(hidden=>resolveCompactChromeHidden(next,previous,hidden));
+            else setIsScrolledDown(next>40);
         };
 
         const target = mainContent || window;
@@ -210,18 +222,18 @@ export const LayoutProvider = ({ children }) => {
 };
 
 // Hook for pages to register their header content
-export const usePageHeader = (title, actions, viewToggle = null, filterSheet = null) => {
+export const usePageHeader = (title, actions, viewToggle = null, filterSheet = null, titleMode = "page") => {
     const { setHeaderConfig } = useLayout();
 
     useEffect(() => {
-        setHeaderConfig({ title, actions, viewToggle, filterSheet });
+        setHeaderConfig({ title, actions, viewToggle, filterSheet, titleMode });
         return () => {
             setHeaderConfig(prev => {
                 if (prev.title === title) return { title: '', actions: null, viewToggle: null, filterSheet: null };
                 return prev;
             });
         };
-    }, [title, actions, viewToggle, filterSheet, setHeaderConfig]);
+    }, [title, actions, viewToggle, filterSheet, titleMode, setHeaderConfig]);
 };
 
 // Hook for pages to register their footer content
