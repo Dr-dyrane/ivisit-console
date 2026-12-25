@@ -18,6 +18,7 @@ export const MobileEmergency = ({
   emergencies,
   loading,
   isFetching = false,
+  isPlaceholderData = false,
   statistics,
   filters,
   setFilters,
@@ -53,6 +54,7 @@ export const MobileEmergency = ({
   const controller = useMobileEmergencyController({
     emergencies,
     loading,
+    isPlaceholderData,
     statistics,
     filters,
     setFilters,

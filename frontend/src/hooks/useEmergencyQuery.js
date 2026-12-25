@@ -57,6 +57,7 @@ export function useEmergencyQuery(filter = {}, { enabled = true } = {}) {
     stats: query.data?.stats ?? null,
     loading: query.isLoading,
     isFetching: query.isFetching,
+    isPlaceholderData: query.isPlaceholderData,
     error: query.error,
     refetch: query.refetch,
   };

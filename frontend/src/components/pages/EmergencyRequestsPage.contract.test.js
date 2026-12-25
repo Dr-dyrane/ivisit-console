@@ -422,7 +422,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // time+pill column, and fidelity wins over kit adoption.
     expect(mobileSource).toContain("from './canon/Loading'");
     expect(mobileSource).toContain('const warmingUp = useSkeletonWarmup();');
-    expect(mobileSource).toContain('const showSkeleton = warmingUp || (loading && displayItems.length === 0);');
+    expect(mobileSource).toContain('const showSkeleton = warmingUp || (isPlaceholderData && currentPage === 1) || (loading && displayItems.length === 0);');
     expect(mobileSource).toContain('const MobileRequestsListSkeleton = (');
     expect(mobileSource).toContain('{showSkeleton ? <MobileRequestsListSkeleton /> : groupedList}');
     expect(mobileSource).toContain('MobileListLoadMore armed={armed} onRequest={requestLoad} labelTone="plain"');
@@ -566,7 +566,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(installPromptSource).toContain('isVisible && !hasBlockingSurface');
     expect(installPromptSource).toContain('bottom-24 left-4 right-4');
     expect(installPromptSource).toContain('md:bottom-4');
-    expect(pageSource).toContain('const [kpiFilter, setKpiFilter] = useState(null);');
+    expect(pageSource).toContain('const [kpiFilter, setKpiFilterState] = useState(null);');
     expect(pageSource).toContain('const selectedKpiFilter = useMemo(');
     expect(pageSource).toContain('kpiFilter || getDefaultRequestKpi(requestStats)');
     expect(pageSource).toContain('useEmergencyMutations({');

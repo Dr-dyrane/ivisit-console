@@ -29,6 +29,7 @@ export const EmergencyRequestsPage = () => {
     requests,
     loading,
     isFetching,
+    isPlaceholderData,
     requestStats,
     filters,
     setFilters,
@@ -128,6 +129,7 @@ export const EmergencyRequestsPage = () => {
           emergencies={requests}
           loading={loading}
           isFetching={isFetching}
+          isPlaceholderData={isPlaceholderData}
           statistics={requestStats}
           filters={filters}
           setFilters={setFilters}

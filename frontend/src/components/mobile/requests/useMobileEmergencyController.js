@@ -37,6 +37,7 @@ const mergeEmergencyPage = (accumulated, incoming) => {
 export const useMobileEmergencyController = ({
   emergencies,
   loading,
+  isPlaceholderData = false,
   statistics,
   filters,
   setFilters,
@@ -57,7 +58,7 @@ export const useMobileEmergencyController = ({
   const selectedIdSet = useMemo(() => new Set(selectedIds || []), [selectedIds]);
   const selectionMode = selectionEnabled && selectedIdSet.size > 0;
   const accumulatorRef = useRef([]);
-  if (!loading && Array.isArray(emergencies)) {
+  if (!loading && !isPlaceholderData && Array.isArray(emergencies)) {
     if (currentPage <= 1) {
       accumulatorRef.current = emergencies;
     } else {
@@ -104,7 +105,7 @@ export const useMobileEmergencyController = ({
 
   const { displayItems } = useStableList(requestItems, loading);
   const { armed, requestLoad, triggerLoad } = useLoadMoreControl({ hasMore, loading, onLoadMore });
-  const showSkeleton = warmingUp || (loading && displayItems.length === 0);
+  const showSkeleton = warmingUp || (isPlaceholderData && currentPage === 1) || (loading && displayItems.length === 0);
   const filterTriggerState = filterSheetOpen
     ? 'open'
     : hasMobileRequestFilters(filters) ? 'filtered' : 'idle';
@@ -116,6 +117,7 @@ export const useMobileEmergencyController = ({
   }, [filters?.search]);
 
   useEffect(() => {
+    if ((filters?.search || '') === searchDraft) return undefined;
     const handle = setTimeout(() => {
       setFilters?.((previous) => {
         if ((previous?.search || '') === searchDraft) return previous;
@@ -123,7 +125,7 @@ export const useMobileEmergencyController = ({
       });
     }, 300);
     return () => clearTimeout(handle);
-  }, [searchDraft, setFilters]);
+  }, [searchDraft, setFilters, filters?.search]);
 
   const activeCoordinates = useMemo(() => (
     activeRequest

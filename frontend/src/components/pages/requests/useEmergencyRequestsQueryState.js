@@ -11,8 +11,17 @@ export const useEmergencyRequestsQueryState = ({ authReady }) => {
   const pagination = usePagination(20);
   const setRequestTotalCount = pagination.setTotalCount;
   const [requestStats, setRequestStats] = useState(null);
-  const [filters, setFilters] = useState(EMPTY_REQUEST_FILTERS);
-  const [kpiFilter, setKpiFilter] = useState(null);
+  const [filters, setFilterState] = useState(EMPTY_REQUEST_FILTERS);
+  const [kpiFilter, setKpiFilterState] = useState(null);
+  const resetPage = pagination.resetPagination;
+  const setFilters = useCallback((next) => {
+    resetPage();
+    setFilterState(next);
+  }, [resetPage]);
+  const setKpiFilter = useCallback((next) => {
+    resetPage();
+    setKpiFilterState(next);
+  }, [resetPage]);
   const [sortConfig, setSortConfig] = useState({ key: 'created_at', direction: 'desc' });
 
   const selectedKpiFilter = useMemo(
@@ -42,6 +51,7 @@ export const useEmergencyRequestsQueryState = ({ authReady }) => {
     stats,
     loading: queryLoading,
     isFetching,
+    isPlaceholderData,
     error: queryError,
     refetch,
   } = useEmergencyQuery(queryFilter, { enabled: authReady });
@@ -63,16 +73,18 @@ export const useEmergencyRequestsQueryState = ({ authReady }) => {
   }, [count, setRequestTotalCount]);
 
   const handleSort = useCallback((key) => {
+    resetPage();
     setSortConfig((current) => ({
       key,
       direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc',
     }));
-  }, []);
+  }, [resetPage]);
 
   return {
     requests,
     loading,
     isFetching,
+    isPlaceholderData,
     requestStats,
     filters,
     setFilters,

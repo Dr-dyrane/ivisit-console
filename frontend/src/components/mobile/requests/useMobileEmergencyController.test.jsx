@@ -76,6 +76,19 @@ describe('useMobileEmergencyController selected request', () => {
     expect(latest.kpis.some(kpi => kpi.id === 'mine')).toBe(false);
   });
 
+  it('does not accumulate an old page while a new filter is loading', () => {
+    const first = { id: 'bed-1', service_type: 'bed' };
+    const next = { id: 'bed-2', service_type: 'bed' };
+    const ride = { id: 'ride-1', service_type: 'ambulance' };
+    render({ emergencies: [first] });
+    render({ currentPage: 2, emergencies: [next] });
+    expect(latest.displayItems.map(row => row.id)).toEqual(['bed-1', 'bed-2']);
+    render({ currentPage: 1, kpiFilter: 'ambulance', emergencies: [next], isPlaceholderData: true });
+    expect(latest.showSkeleton).toBe(true);
+    render({ emergencies: [ride], isPlaceholderData: false });
+    expect(latest.displayItems.map(row => row.id)).toEqual(['ride-1']);
+  });
+
   it('retains the selected id while replacing the active record with refreshed truth', () => {
     const openingRecord = {
       id: 'request-1',
