@@ -110,10 +110,11 @@ export const MobileEmergencyDetailSheet = ({
   const offerConfirmed=inlineDispatch?.phase==='confirmed' && ['offer','approve_offer'].includes(inlineDispatch?.kind);
   const offerAccepted=offerConfirmed && lifecycle.assignment.hasAccepted && ['accepted','arrived','completed'].includes(lifecycle.status.key);
   const offerReleased=offerConfirmed && !lifecycle.assignment.hasOffer && !offerAccepted;
-  const feedback=offerConfirmed && lifecycle.status.key==='completed' ? FEEDBACK.complete
+  const feedback=offerConfirmed && lifecycle.status.key==='cancelled' ? FEEDBACK.cancel
+    : offerConfirmed && lifecycle.status.key==='completed' ? FEEDBACK.complete
     : offerAccepted && lifecycle.status.key==='arrived' ? {title:lifecycle.arrival.acknowledged?'Arrival confirmed':'Responder arrived',detail:lifecycle.arrival.acknowledged?'Patient confirmation received':'Awaiting patient confirmation'}
     : offerAccepted ? {title:'Responder accepted',detail:'Response confirmed'}
-    : offerReleased ? {title:'Offer no longer active',detail:'Review the current request status',quiet:true}
+    : offerReleased ? {title:'Offer no longer active',detail:'Review the current request status',quiet:true,...requestIdentity.offerWindow}
     : FEEDBACK[inlineDispatch?.kind] || FEEDBACK[inlineDispatch?.isBed?'accept':'offer'];
   const actionBusy = inlineDispatch?.phase === "pending";
   const actionUncertain = inlineDispatch?.phase === "uncertain";

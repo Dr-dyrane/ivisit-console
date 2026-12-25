@@ -14,9 +14,9 @@ test('confirmed receipt has visible check cue and dismiss callback',async()=>{
   await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;
 });
 
-test('confirmed decline and cancellation cannot appear as green successes',async()=>{
+test('confirmed negative and inactive outcomes cannot appear as green successes',async()=>{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
-  for (const [title,identity,expected] of [['Cash declined',requestIdentity.declined,'danger'],['Request cancelled',requestIdentity.cancelled,'muted']]) {
+  for (const [title,identity,expected] of [['Cash declined',requestIdentity.declined,'danger'],['Request cancelled',requestIdentity.cancelled,'muted'],['Offer no longer active',requestIdentity.offerWindow,'warning']]) {
     await act(async()=>root.render(<ConfirmedActionCard title={title} {...identity} onDismiss={()=>{}}/>));
     const card=host.querySelector('[data-confirmed-action-card]');expect(card.dataset.outcomeTone).toBe(expected);expect(card.className).not.toContain('emerald');expect(card.querySelector('[data-confirmation-check]').className).not.toContain('emerald');expect(card.querySelector('button').className).not.toContain('emerald');
   }

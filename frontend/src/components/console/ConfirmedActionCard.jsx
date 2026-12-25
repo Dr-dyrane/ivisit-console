@@ -5,6 +5,7 @@ import { useConfirmedFeedback } from '../../hooks/useConfirmedFeedback';
 
 const OUTCOME = {
   success: {surface:'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',orb:'bg-emerald-500/15',hover:'hover:bg-emerald-500/10'},
+  warning: {surface:'bg-amber-500/10 text-amber-700 dark:text-amber-200',orb:'bg-amber-500/15',hover:'hover:bg-amber-500/10'},
   danger: {surface:'bg-destructive/10 text-destructive',orb:'bg-destructive/15',hover:'hover:bg-destructive/10'},
   muted: {surface:'bg-foreground/[0.05] text-muted-foreground',orb:'bg-foreground/[0.08]',hover:'hover:bg-foreground/10'},
 };

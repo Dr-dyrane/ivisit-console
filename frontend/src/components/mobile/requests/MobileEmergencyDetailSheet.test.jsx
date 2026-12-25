@@ -72,6 +72,15 @@ describe('mobile request sheet lifecycle', () => {
     expect(present(acknowledged,{canCompleteRequest:()=>true,onComplete:jest.fn()}).props.primary.label).toBe('Complete ride');
   });
 
+  it('shows actual offer outcomes without green success for a released or cancelled offer', () => {
+    const request = {...ready, service_type:'ambulance'};
+    const feedback = (row) => React.Children.toArray(present(row, {controller:{activeRequest:row, inlineDispatch:{phase:'confirmed',kind:'offer'}}}).props.summaryActions.props.children).find(item=>item.props.title)?.props;
+    expect(feedback(request)).toMatchObject({title:'Offer no longer active',tone:'warning',celebrate:false});
+    expect(feedback({...request,status:'cancelled'})).toMatchObject({title:'Request cancelled',tone:'muted',celebrate:false});
+    expect(feedback({...request,current_responder_assignment_id:'offer-1',ambulance_id:'unit-1'})).toMatchObject({title:'Responder offer sent'});
+    expect(feedback({...request,status:'accepted',current_responder_assignment_id:'offer-1',ambulance_id:'unit-1',responder_id:'driver-1'})).toMatchObject({title:'Responder accepted'});
+  });
+
   it('dispatches an ambulance only when the existing lifecycle allows it', () => {
     const row = { ...ready, service_type: 'ambulance' };
     expect(present(row).props.primary.label).toBe('Dispatch');
