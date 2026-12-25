@@ -112,3 +112,10 @@ cannot be tied to the current surface. Keep success identity leading,
 dismissal top-right when appropriate, and motion/reduced-motion behavior
 consistent. Verify every occurrence, not a sample. This is a separate final
 release gate after status management, Copilot parity, and deep flow reviews.
+
+### Production demo mode — approved interaction direction (2026-12-25)
+
+- Settings is the deliberate entry point; authorize entry server-side for platform admins only, never for the simulated hospital/operator role. The two currently authorized platform administrators are the intended audience; do not hardcode identities.
+- Use the same real console components, role permissions and persisted lifecycle contract, with isolated synthetic patients, locations, payments and responder events. Reset only demo data. No live patient, payment, dispatch, notification or resource mutations.
+- The demo control is a quiet, collapsible lucent pill over the shared canvas, with native role/patient selectors and a reset action. Show a named, state-derived simulated actor action for each eligible request (including pre-seeded rides), not just the last action initiated in the demo. Close the control after a successful event so the original clinical sheet and real status animation remain visible. Preview may show build identification inside the expanded panel; production demo mode does not.
+- Before tablet/desktop and deeper-flow review, cross-check the approved mobile Requests experience against the existing iVisit Console Visual User Flow Ledger (2026-12-24) and approved Hospital implementation; adapt containers only. Keep the final contextual feedback audit gate.

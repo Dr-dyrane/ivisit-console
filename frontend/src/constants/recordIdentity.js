@@ -2,7 +2,7 @@
 // Source principle: Dr-dyrane/planned lib/finance/identity/finance-identity.ts
 // (facts have distinct glyphs; record identity outranks the question). Reuse iVisit
 // existing row tones, never use identity colors to communicate operational status.
-import {Bed,BedDouble,BedSingle,HeartPulse,DoorClosed,Baby,Stethoscope,Shield,Shapes,CircleCheck,Layers,CircleMinus,History,Clock,ClipboardList,Ambulance,CircleDollarSign,Hospital,MapPin,Phone,PhoneCall,BadgeCheck,IdCard,Activity,ListChecks,Star,ShieldCheck,ExternalLink,Users,UserCheck,Route,CarFront,Radio,Hash,ClipboardCheck,Gauge,Landmark,Globe,Building2,Mail,Calendar,CalendarClock,Timer,UserRound,Send,CheckCheck,Flag,MessageSquare,Receipt,Wallet,Coins,Banknote,Navigation,MapPinned,Car,CheckCircle,TriangleAlert,XCircle,Eye,Trash2,CreditCard,Image,Info,AlertCircle,Ban,Check,Clock3,Minus,CircleHelp} from 'lucide-react';
+import {Bed,BedDouble,BedSingle,HeartPulse,DoorClosed,Baby,Stethoscope,Shield,Shapes,CircleCheck,Layers,CircleMinus,History,Clock,ClipboardList,Ambulance,CircleDollarSign,Hospital,MapPin,Phone,PhoneCall,BadgeCheck,IdCard,Activity,ListChecks,Star,ShieldCheck,ExternalLink,Users,UserCheck,Route,CarFront,Radio,Hash,ClipboardCheck,Gauge,Landmark,Globe,Building2,Mail,Calendar,CalendarClock,Timer,UserRound,Send,CheckCheck,Flag,MessageSquare,Receipt,Wallet,Coins,Banknote,Navigation,MapPinned,Car,CheckCircle,TriangleAlert,XCircle,Eye,Trash2,CreditCard,Image,Info,AlertCircle,Ban,Check,Clock3,Minus,CircleHelp,Wifi,FileCheck} from 'lucide-react';
 import {normalizeBedCategory,reservationBedCategory,bedCategoryLabel} from '../components/modals/hospital/hospitalBedWorkspaceModel';
 const categoryIdentities=Object.freeze({
   all:{icon:BedDouble,tone:'primary'},
@@ -83,6 +83,17 @@ export const requestIdentity=Object.freeze({
   needsAttention:{icon:AlertCircle,tone:'danger'}, active:{icon:Clock,tone:'warning'},
   cancelled:{icon:Ban,tone:'muted'}, booking:{icon:ClipboardCheck,tone:'success'},
   confirmationWarning:{icon:TriangleAlert,tone:'danger'}, confirmation:{icon:CheckCheck,tone:'primary'},
+});
+export const copilotEvidenceIdentity=Object.freeze({
+  'Matching hospitals':facilityIdentity.name, Available:bedFactIdentity.available,
+  Busy:bedFactIdentity.wait, Full:requestIdentity.needsAttention, 'Other status':facilityIdentity.status,
+  'Available beds · current page':bedIdentity('all'), 'Reported ambulances · current page':fleetIdentity.unit,
+  Verified:facilityIdentity.verified, 'Not verified':facilityIdentity.eligibility,
+  'Dashboard status':facilityIdentity.status, 'Data connection':{icon:Wifi,tone:'muted'},
+  'Lifecycle status':requestIdentity.status, 'Next available action':requestIdentity.review,
+  'Next milestone':requestIdentity.active, 'Patient arrival':requestIdentity.arrived,
+  Payment:requestIdentity.payment, Responder:requestIdentity.responder, Destination:requestIdentity.destination,
+  Requests:requestIdentity.clinicalRecord, Approvals:{icon:FileCheck,tone:'primary'}, Staff:fleetIdentity.crew,
 });
 export const requestFactIdentity=Object.freeze({
   Phone:requestIdentity.phone, Email:requestIdentity.email, Hospital:requestIdentity.facility,

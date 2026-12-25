@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
 import { useLayout } from '../../contexts/LayoutContext';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { ConsoleCopilotOrchestrator } from './components/ConsoleCopilotOrchestrator';
@@ -34,7 +33,6 @@ export const ConsoleCopilotProvider = ({ children }) => {
       ...metadata,
       navigate,
     });
-    toast.success('Opening workflow');
     return receipt;
   }, [navigate]);
   const controller = useConsoleCopilotController({ executeCommand: runCommand });

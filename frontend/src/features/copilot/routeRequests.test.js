@@ -166,3 +166,18 @@ test('ambulance guidance distinguishes responder offer from confirmed acceptance
   expect(proposal.summary).toContain('does not confirm acceptance');
   expect(proposal.suggestedActions.map(a=>a.id)).toContain('emergency.map');
 });
+
+test.each([
+  ['Awaiting arrival','The responder will confirm arrival.'],
+  ['Awaiting patient confirmation','The patient must confirm arrival before completion.'],
+  ['Complete ride','The assigned responder will complete the ride.'],
+])('copilot preserves the authorized ambulance milestone %s', (label,detail) => {
+  const {createLocalCopilotProposal}=require('./services/consoleCopilotProposalService');
+  const proposal=createLocalCopilotProposal(createEmergencyNextActionRequest({
+    serviceType:'ambulance',statusLabel:'Arrived',primaryAction:{kind:'details',label:'Details',available:true},
+    nextMilestone:{label,detail}
+  }));
+  expect(proposal.summary).toBe(detail);
+  expect(proposal.evidence.find(item=>item.label==='Next milestone')).toEqual(expect.objectContaining({value:label,description:detail}));
+  expect(proposal.suggestedActions.every(action=>action.command.id.startsWith('workflow.open_'))).toBe(true);
+});

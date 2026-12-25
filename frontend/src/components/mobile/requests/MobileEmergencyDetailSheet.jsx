@@ -130,6 +130,7 @@ export const MobileEmergencyDetailSheet = ({
     heading: displayId ? `Request ${displayId}` : 'Emergency request',
     statusLabel: lifecycle.status.label,
     primaryAction: lifecycle.actions.primary,
+    nextMilestone,
     arrivalConfirmation,
     paymentValue: hasPayment ? paymentParts.join(' \u00b7 ') : null,
     responderValue: isAmbulanceService ? responder : null,
@@ -251,7 +252,6 @@ export const MobileEmergencyDetailSheet = ({
         compact
         label="Explain next action"
         request={copilotRequest}
-        onBeforeOpen={() => setActiveRequestId(null)}
       />}
       {!actionBlocked && lifecycle.actionState.canProcessCash && typeof onProcessCash === 'function' && (
         <button

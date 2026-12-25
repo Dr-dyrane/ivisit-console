@@ -1,27 +1,75 @@
-import React, {useEffect,useRef} from 'react';
+import React, {useEffect,useRef,useState} from 'react';
+import { Sparkles, Loader2 } from 'lucide-react';
 import { MobileDetailSheet } from '../../../components/mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../../../components/mobile/canon/WorkflowSheetNavigation';
-import { ProposalSummary } from '../components/ProposalSummary';
+import { WorkflowGroup, WorkflowRow, WorkflowPrimary } from '../../../components/modals/hospital/HospitalWorkflowLayout';
+import { ProposalSummary, EvidenceCard } from '../components/ProposalSummary';
+import { getCopilotCommand } from '../registry/copilotCommandRegistry';
+import { bedIdentity, facilityIdentity, fleetIdentity, requestIdentity } from '../../../constants/recordIdentity';
+import { navigationIdentity } from '../../../config/navigationIdentity';
+
+const actionIdentity = action => {
+  const path=getCopilotCommand(action.command?.id)?.destination?.split('?')[0];
+  return ({'manage.beds':bedIdentity('all'),'manage.hospital_pricing':facilityIdentity.price_range,
+    'manage.hospital_fleet':fleetIdentity.unit,'emergency.request_detail':requestIdentity.review})[action.id]
+    || (path?navigationIdentity(path):{icon:Sparkles,tone:'muted'});
+};
+const visibleEvidence=proposal=>(proposal?.evidence||[]).filter(item=>!(item.label==='Data connection'&&item.value==='Live'));
+const urgentEvidence=proposal=>visibleEvidence(proposal).filter(item=>['critical','blocked','attention'].includes(item.status)&&item.label!=='Next available action');
+const guidanceText=proposal=>!/^\d+ details? to review\.$/.test(proposal?.summary||'')?proposal?.summary:null;
 
 export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,...workflowProps}) => {
   const body=useRef(null);
+  const [details,setDetails]=useState(false);
   const pending=workflowProps.pendingAction;
+  useEffect(()=>{if(!isOpen)setDetails(false);},[isOpen]);
   useEffect(()=>{
-    if(!isOpen||!pending)return;
+    if(!isOpen)return;
     const frame=requestAnimationFrame(()=>{
-      const confirmation=body.current?.querySelector('[aria-label="Confirm Copilot action"]');
-      confirmation?.scrollIntoView({block:'start',behavior:'instant'});
-      confirmation?.querySelector('button')?.focus({preventScroll:true});
+      body.current?.closest('[data-workflow-scrollport]')?.scrollTo({top:0,behavior:'instant'});
+      if(pending)body.current?.querySelector('[aria-label="Confirm Copilot action"] button')?.focus({preventScroll:true});
     });
     return ()=>cancelAnimationFrame(frame);
-  },[isOpen,pending]);
+  },[isOpen,pending,details]);
   if(!isOpen)return null;
+  const evidence=visibleEvidence(proposal),urgent=urgentEvidence(proposal);
+  const actions=proposal?.suggestedActions||[];
+  const back=pending?workflowProps.onCancelAction:details?()=>setDetails(false):undefined;
+  const title=pending?'Review action':details?'Details':'Copilot';
+  const subtitle=pending?proposal?.title:details?proposal?.title:undefined;
   return <MobileDetailSheet isOpen={isOpen} onClose={onClose} title="Copilot" workflowActive
     onWorkflowClose={onClose} workflowCloseDisabled={workflowProps.isExecuting}
     workflow={<>
-      <WorkflowSheetHeader title="Copilot" subtitle="Guidance and next steps" />
-      <div ref={body} data-copilot-mobile-body className="pb-5">
-        <ProposalSummary mobile proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>
+      <WorkflowSheetHeader title={title} subtitle={subtitle} onBack={back} backDisabled={workflowProps.isExecuting}/>
+      <div ref={body} data-copilot-mobile-body className="space-y-3 pb-5">
+        {isPreparing||error||!proposal?<ProposalSummary mobile proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>:
+          pending?<section aria-label="Confirm Copilot action" className="space-y-3">
+            <div className="surface-card rounded-card p-4">
+              <WorkflowRow embedded label={pending.label} detail="Review and open this workflow. No changes are made here." {...actionIdentity(pending)}/>
+            </div>
+            {workflowProps.executionError&&<p className="surface-card rounded-inner p-3 text-sm text-destructive" role="alert">This workflow could not be opened. Try again.</p>}
+            <WorkflowPrimary onClick={workflowProps.onConfirmAction} disabled={workflowProps.isExecuting} aria-busy={workflowProps.isExecuting}>
+              {workflowProps.isExecuting&&<Loader2 className="mr-2 h-4 w-4 animate-spin"/>}{workflowProps.isExecuting?'Opening':'Open workflow'}
+            </WorkflowPrimary>
+          </section>:details?<section aria-label="Details" className="space-y-2">
+            <WorkflowGroup iconRows>{evidence.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup>
+          </section>:<>
+            <div data-copilot-guidance className="flex items-start gap-3 px-1 pb-2">
+              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-sky-500/10 text-sky-700 dark:text-sky-200"><Sparkles className="h-5 w-5" aria-hidden="true"/></span>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-lg font-semibold leading-tight text-foreground break-words">{proposal.title}</h3>
+                {guidanceText(proposal)&&<p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{guidanceText(proposal)}</p>}
+              </div>
+            </div>
+            {actions.length>0&&<section aria-label="Next steps" className="space-y-2">
+              <WorkflowGroup iconRows>{actions.map((action,index)=><WorkflowRow key={action.id} label={action.label}
+                detail={action.availability==='available'?(index===0?action.description:undefined):action.reason}
+                {...actionIdentity(action)} suggested={index===0&&action.availability==='available'}
+                disabled={action.availability!=='available'} onClick={()=>workflowProps.onPrepareAction?.(action)}/>)}</WorkflowGroup>
+            </section>}
+            {urgent.length>0&&<section aria-label="Needs attention"><WorkflowGroup iconRows>{urgent.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup></section>}
+            {evidence.length>0&&<WorkflowRow label="Details" detail={evidence.length===1?'1 item':evidence.length+' items'} {...requestIdentity.details} onClick={()=>setDetails(true)}/>}
+          </>}
       </div>
     </>}/>;
 };

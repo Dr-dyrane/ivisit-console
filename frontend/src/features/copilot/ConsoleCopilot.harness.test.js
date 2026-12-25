@@ -162,7 +162,7 @@ describe('Console Copilot independent harness', () => {
       path.resolve(COPILOT_ROOT, '../../components/mobile/requests/MobileEmergencyDetailSheet.jsx'),
       'utf8',
     );
-    expect(mobileEmergency).toContain('onBeforeOpen={() => setActiveRequestId(null)}');
+    expect(mobileEmergency).not.toContain('onBeforeOpen={() => setActiveRequestId(null)}');
     const mobileEmergencyPage = fs.readFileSync(path.resolve(COPILOT_ROOT, '../../components/mobile/MobileEmergency.jsx'), 'utf8');
     expect(mobileEmergencyPage).toContain('<MobileEmergencyDetailSheet');
     const mobileOrganization = fs.readFileSync(
@@ -191,8 +191,10 @@ describe('Console Copilot independent harness', () => {
     expect(summary).toContain('Try again');
     expect(desktopRail).toContain('Quick insights');
     expect(mobileSheet).toContain('<MobileDetailSheet');
-    expect(mobileSheet).toContain('<WorkflowSheetHeader title="Copilot"');
-    expect(mobileSheet).toContain('subtitle="Guidance and next steps"');
+    expect(mobileSheet).toContain('<WorkflowSheetHeader title={title}');
+    expect(mobileSheet).toContain('onBack={back}');
+    expect(mobileSheet).toContain('data-copilot-guidance');
+    expect(mobileSheet).toContain('suggested={index===0');
     expect(mobileSheet).toContain('<ProposalSummary mobile');
     expect(summary).not.toContain('{proposal.guardrail}');
     expect(proposalService).not.toMatch(/This response explains only|evidence passed from the current screen/i);

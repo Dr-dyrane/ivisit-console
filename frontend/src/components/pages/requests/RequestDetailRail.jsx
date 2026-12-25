@@ -155,6 +155,7 @@ export const RequestDetailRail = ({
     heading: displayId ? `Request ${displayId}` : 'Emergency request',
     statusLabel: status.label,
     primaryAction,
+    nextMilestone: lifecycle.actions.nextMilestone,
     arrivalConfirmation,
     paymentValue: hasPaymentInfo ? paymentValue : null,
     responderValue,

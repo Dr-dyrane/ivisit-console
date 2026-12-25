@@ -75,11 +75,14 @@ const getEmergencyGuidance = (evidence, empty) => {
   if (!evidence.length) return empty;
   const next = evidence.find(item => item.label === 'Next available action');
   const status = evidence.find(item => item.label === 'Lifecycle status')?.value;
+  const milestone=evidence.find(item=>item.label==='Next milestone');
+  if(milestone?.description)return milestone.description;
+
   if (next?.status === 'blocked') return next.description || 'This request cannot be acted on yet. Review its current status.';
   if (next?.value === 'Accept bed') return 'Confirm payment, the requested room type, and available capacity before accepting the bed.';
   if (next?.value === 'Dispatch') return 'Check the pickup and destination, then confirm an eligible responder is available. Dispatch offers the request; it does not confirm acceptance.';
-  if (next?.value === 'Review') return 'Review payment and the requested service before approving or declining. Do not treat the request as accepted yet.';
-  if (next?.value === 'Complete') return 'Confirm the service is finished before completing the request and releasing any assigned resources.';
+  if (['Review','Review payment'].includes(next?.value)) return 'Review payment and the requested service before approving or declining. Do not treat the request as accepted yet.';
+  if (next?.value === 'Complete' || next?.value === 'Complete ride') return 'Confirm the service is finished before completing the request and releasing any assigned resources.';
   if (status === 'Awaiting responder') return 'Wait for the assigned responder to accept the offer; do not send another dispatch while it is pending.';
   if (status === 'Completed' || status === 'Cancelled') return 'This request is closed. Review its record if needed; no new operational action is required.';
   return 'Review the current request and follow the available actions for your role.';

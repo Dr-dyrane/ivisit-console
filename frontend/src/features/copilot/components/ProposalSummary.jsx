@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, ChevronDown, Copy, Loader2, Sparkles, Hospital, Bed, Ambulance, BadgeCheck, Shield, Clock, AlertCircle, Circle, Activity, Wifi, Users, ClipboardList, FileCheck, CreditCard, MapPin, CheckCheck } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Copy, Loader2, Sparkles } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { GroupPanel, Hairline, MetricRow, ROW_IDENTITY_TONES } from '../../../components/mobile/canon/GroupedList';
 import { revealOnDetailsOpen } from '../../../utils/revealDisclosure';
 import { InfoDisclosure } from '../../../components/console/InfoDisclosure';
 import { WorkflowTapButton } from '../../../components/mobile/canon/WorkflowTapButton';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
-import { bedIdentity, facilityIdentity, fleetIdentity } from '../../../constants/recordIdentity';
+import { bedIdentity, facilityIdentity, fleetIdentity, copilotEvidenceIdentity } from '../../../constants/recordIdentity';
 import { navigationIdentity } from '../../../config/navigationIdentity';
 
 const STATUS_META = {
@@ -29,24 +29,14 @@ const STATUS_META = {
   },
 };
 
-const evidenceIdentity = {
-  'Matching hospitals':{icon:Hospital,tone:'success'}, Available:{icon:Hospital,tone:'success'},
-  Busy:{icon:Clock,tone:'warning'}, Full:{icon:AlertCircle,tone:'danger'}, 'Other status':{icon:Circle,tone:'muted'},
-  'Available beds · current page':{icon:Bed,tone:'warning'}, 'Reported ambulances · current page':{icon:Ambulance,tone:'primary'},
-  Verified:{icon:BadgeCheck,tone:'success'}, 'Not verified':{icon:Shield,tone:'muted'},
-  'Dashboard status':{icon:Activity,tone:'muted'}, 'Data connection':{icon:Wifi,tone:'muted'},
-  'Lifecycle status':{icon:Activity,tone:'muted'}, 'Next available action':{icon:ClipboardList,tone:'primary'},
-  'Patient arrival':{icon:CheckCheck,tone:'success'}, Payment:{icon:CreditCard,tone:'muted'}, Responder:{icon:Ambulance,tone:'primary'}, Destination:{icon:MapPin,tone:'muted'},
-  Requests:{icon:ClipboardList,tone:'primary'}, Approvals:{icon:FileCheck,tone:'primary'}, Staff:{icon:Users,tone:'muted'},
-};
 const CompactEvidence = ({item})=>{
   const status=STATUS_META[item.status]||STATUS_META.neutral;
   return <MetricRow data-copilot-evidence={item.label} label={item.label} value={item.value??null}
-    hint={item.description} {...evidenceIdentity[item.label]}
+    hint={item.description} {...copilotEvidenceIdentity[item.label]}
     status={status.label&&<span className={`mt-1 inline-flex rounded-pill px-2 py-1 text-[10px] font-semibold leading-none ${status.className}`}>{status.label}</span>}/>;
 };
 
-const EvidenceCard = ({ item, mobile=false }) => {
+export const EvidenceCard = ({ item, mobile=false }) => {
   const status = STATUS_META[item.status] || STATUS_META.neutral;
   const [copyState, setCopyState] = useState('idle');
 

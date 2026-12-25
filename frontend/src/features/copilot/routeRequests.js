@@ -176,6 +176,7 @@ export const createEmergencyNextActionRequest = ({
   paymentStatus,
   statusLabel,
   primaryAction,
+  nextMilestone,
   arrivalConfirmation,
   paymentValue,
   responderValue,
@@ -205,6 +206,7 @@ export const createEmergencyNextActionRequest = ({
             nextActionStatus,
             primaryAction?.available ? undefined : primaryAction?.reason,
           ),
+          ...(nextMilestone?.label ? [evidenceItem('Next milestone',nextMilestone.label,'neutral',nextMilestone.detail)] : []),
           ...(arrivalConfirmation
             ? [evidenceItem('Patient arrival', arrivalConfirmation, arrivalConfirmation.startsWith('Confirmed') ? 'ready' : 'attention')]
             : []),
