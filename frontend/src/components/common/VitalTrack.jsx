@@ -45,7 +45,7 @@ export const VitalTrack = ({
           return (
             <div key={step.key} className="relative flex min-w-0 flex-1 flex-col items-center gap-1.5" aria-current={current?'step':undefined}>
               {i > 0 && <span className="absolute top-[15px] right-1/2 h-[2px] w-full transition-colors" style={{background:past||current? `color-mix(in srgb, ${accent} 55%, transparent)`:muted}} aria-hidden="true"/>}
-              <span className="relative flex h-8 items-center justify-center">
+              <span className="relative z-10 flex h-8 items-center justify-center">
                 <span data-vital-state={current?'current':past?'past':'future'} className={`relative flex shrink-0 items-center justify-center rounded-pill transition-all duration-500 ${current?'h-8 w-8':past?'h-5 w-5':'h-4 w-4'}`}
                   style={{
                     background:future? 'hsl(var(--muted))' : `radial-gradient(circle at 32% 22%, color-mix(in srgb, ${accent} 45%, white), ${accent} 52%, color-mix(in srgb, ${accent} 80%, black))`,
