@@ -11,7 +11,19 @@ for(const [width,height,theme,role] of cases){
  const panel=p.locator('[data-request-quick-actions]');
  async function snap(name){await p.screenshot({path:path.join(out,tag+'-'+name+'.png')});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,'page horizontal overflow');}
  async function openPanel(){
-  if(compact){await p.getByRole('button',{name:'Open account menu',exact:true}).click();await p.getByRole('button',{name:'Show quick actions',exact:true}).click();}
+  if(compact){
+   // The approved compact shell hides chrome on downward scroll. Restore it
+   // by scrolling back up, as a user would, before opening the menu. Never
+   // force-click a hidden trigger or bypass menu interactions.
+   const trigger=p.getByRole('button',{name:'Open account menu',exact:true});
+   const scroll=await p.locator('#main-content').evaluate(e=>e.scrollTop);
+   if(scroll>40){
+    await p.locator('#main-content').evaluate(e=>e.scrollTo({top:0,behavior:'instant'}));
+    await p.waitForFunction(()=>document.getElementById('main-content').scrollTop<=40);
+   }
+   await trigger.click({timeout:5000});
+   await p.getByRole('button',{name:'Show quick actions',exact:true}).click();
+  }
   else await p.getByRole('button',{name:'Open quick actions panel',exact:true}).click();
   await panel.waitFor({timeout:15000});
  }
