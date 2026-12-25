@@ -66,6 +66,16 @@ describe('useMobileEmergencyController selected request', () => {
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
   });
 
+  it('exposes Mine only for the driver scope and counts only mine there', () => {
+    render({ statistics: { total: 9, mine: 2 } });
+    expect(latest.kpis.some(kpi => kpi.id === 'mine')).toBe(false);
+    render({ includeMine: true, kpiFilter: 'mine' });
+    expect(latest.kpis.find(kpi => kpi.id === 'mine').value).toBe(2);
+    expect(latest.totalRequests).toBe(2);
+    render({ includeMine: false, kpiFilter: 'all' });
+    expect(latest.kpis.some(kpi => kpi.id === 'mine')).toBe(false);
+  });
+
   it('retains the selected id while replacing the active record with refreshed truth', () => {
     const openingRecord = {
       id: 'request-1',

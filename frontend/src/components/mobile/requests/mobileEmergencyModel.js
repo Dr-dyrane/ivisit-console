@@ -1,5 +1,5 @@
-import { AlertCircle, Ambulance, BedDouble, Calendar, Clock, Hospital } from 'lucide-react';
-import { canonicalizeEmergencyStatus } from '../../../utils/emergencyStatus';
+import { AlertCircle, Ambulance, BedDouble, Calendar, Clock, Hospital, UserRound } from 'lucide-react';
+import { canonicalizeEmergencyStatus, isActiveEmergencyStatus } from '../../../utils/emergencyStatus';
 import { buildEmergencyRenderProjection, formatEmergencyServiceToken } from '../../../utils/emergencyRequestMapper';
 import { isUnsettledCashRequest } from '../../../utils/requestDisplay';
 
@@ -7,11 +7,13 @@ export const MOBILE_REQUEST_KPIS = [
   { id: 'all', label: 'All', color: 'hsl(var(--muted-foreground))' },
   { id: 'pending', label: 'Needs attention', icon: AlertCircle, color: 'hsl(var(--destructive))' },
   { id: 'active', label: 'Active', icon: Clock, color: '#f59e0b' },
+  { id: 'mine', label: 'Mine', icon: UserRound, color: '#8b5cf6' },
   { id: 'bed', label: 'Beds', icon: BedDouble, color: '#06b6d4' },
   { id: 'ambulance', label: 'Ambulance', icon: Ambulance, color: '#0ea5e9' },
 ];
 
 export const countMobileRequestValue = (value, fallback = 0) => {
+  if (value == null || value === '') return fallback;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
 };
@@ -70,15 +72,13 @@ export const getMobileRequestKpiValue = ({ id, statistics, emergencies = [] }) =
   if (id === 'all') {
     return countMobileRequestValue(statistics?.total, emergencies.length);
   }
+  if (id === 'mine') return countMobileRequestValue(statistics?.mine, 0);
   if (id === 'pending') {
     const rowCount = emergencies.filter((item) => item.status === 'pending_approval').length;
     return countMobileRequestValue(statistics?.pending, rowCount);
   }
   if (id === 'active') {
-    const rowCount = emergencies.filter((item) => {
-      const status = canonicalizeEmergencyStatus(item?.status, null);
-      return status === 'pending_approval' || status === 'in_progress' || status === 'accepted' || status === 'arrived';
-    }).length;
+    const rowCount = emergencies.filter((item) => isActiveEmergencyStatus(item.status)).length;
     return countMobileRequestValue(statistics?.active, rowCount);
   }
   if (id === 'booking') {
@@ -110,7 +110,8 @@ export const buildMobileRequestDetailModel = (request) => {
     request?.responder_vehicle_type ? formatEmergencyServiceToken(request.responder_vehicle_type, '') : null,
   ].filter(Boolean);
   const bedParts = [
-    projection.serviceDisplay.specialtyLabel !== 'N/A' ? projection.serviceDisplay.specialtyLabel : null,
+    projection.serviceDisplay.bedCategoryLabel !== 'N/A' ? projection.serviceDisplay.bedCategoryLabel : null,
+    projection.serviceDisplay.specialtyLabel !== 'N/A' && projection.serviceDisplay.specialtyLabel !== projection.serviceDisplay.bedCategoryLabel ? projection.serviceDisplay.specialtyLabel : null,
     request?.bed_number ? `Bed ${request.bed_number}` : null,
   ].filter(Boolean);
   const phone = projection.patientDisplay.phone;

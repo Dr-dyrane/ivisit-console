@@ -1,0 +1,53 @@
+import React from 'react';
+import { MobileEmergencyDetailSheet } from './MobileEmergencyDetailSheet';
+
+jest.mock('../MobileDetailSheet', () => ({
+  MobileDetailSheet: () => null,
+}));
+
+jest.mock('../../../features/copilot', () => ({
+  CopilotActionButton: () => null,
+  createEmergencyNextActionRequest: (data) => data,
+}));
+
+const ready = {
+  id: 'request-1', status: 'in_progress', hospital_id: 'hospital-1',
+  payment_id: 'payment-1', payment_status: 'completed', payment_method: 'card',
+  patient_name: 'Example patient',
+};
+
+const present = (request, overrides = {}) => {
+  const onDispatch = jest.fn();
+  const onClose = jest.fn();
+  const component = MobileEmergencyDetailSheet({
+    controller: { activeRequest: request, setActiveRequestId: onClose },
+    canManageRequests: true,
+    canCompleteRequest: () => false,
+    onView: jest.fn(),
+    onDispatch,
+    ...overrides,
+  });
+  return { props: component.props, onDispatch, onClose };
+};
+
+describe('mobile request sheet lifecycle', () => {
+  it('accepts beds without suggesting an ambulance responder', () => {
+    const row = { ...ready, service_type: 'bed', bed_category: 'icu' };
+    const { props, onDispatch, onClose } = present(row);
+    expect(props.primary.label).toBe('Accept bed');
+    expect(props.islands.filter(Boolean).map(item => item.label)).not.toContain('Responder');
+    expect(props.islands.filter(Boolean).map(item => item.label)).not.toContain('Patient');
+    expect(props.secondaryIslands.filter(Boolean).map(item => item.label)).toContain('Reference');
+    props.primary.onClick();
+    expect(onClose).toHaveBeenCalledWith(null);
+    expect(onDispatch).toHaveBeenCalledWith(row);
+  });
+
+  it('dispatches an ambulance only when the existing lifecycle allows it', () => {
+    const row = { ...ready, service_type: 'ambulance' };
+    expect(present(row).props.primary.label).toBe('Dispatch');
+    expect(present(row, { canManageRequests: false }).props.primary.label).toBe('Details');
+    expect(present({ ...row, payment_status: 'pending' }).props.primary.label).toBe('Details');
+    expect(present({ ...row, current_responder_assignment_id: 'offer-1', ambulance_id: 'unit-1' }).props.primary.label).toBe('Details');
+  });
+});

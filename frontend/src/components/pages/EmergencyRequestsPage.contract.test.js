@@ -30,6 +30,7 @@ const REQUESTS_MOBILE_FILES = [
   'src/components/mobile/requests/mobileEmergencyModel.js',
   'src/components/mobile/requests/useMobileEmergencyController.js',
   'src/components/mobile/requests/MobileEmergencyList.jsx',
+  'src/components/mobile/requests/MobileEmergencyDetailSheet.jsx',
 ];
 
 const readRequestsPageSource = () => readSourceFiles(REQUESTS_PAGE_FILES);
@@ -690,7 +691,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain('hover:bg-foreground/10 hover:text-foreground');
     expect(mobileSource).not.toContain("color: 'hsl(var(--primary))'");
     expect(mobileSource).not.toContain('hover:bg-primary/10 hover:text-primary');
-    expect(mobileSource).toContain('const MobileRequestsAtlasLayer = () => (');
+    expect(mobileSource).not.toContain('MobileRequestsAtlasLayer');
+    expect(mobileSource).not.toContain('console-atlas-ground');
     expect(mobileSource).toContain('relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground');
     expect(mobileSource).toContain('MobileKPIStrip');
     expect(mobileSource).toContain('kpis={kpis}');

@@ -1,44 +1,36 @@
 import React from 'react';
 import {
-  Ambulance,
-  BedDouble,
-  Calendar,
-  CheckCheck,
-  ClipboardCheck,
-  Clock,
-  CreditCard,
-  Eye,
-  Hash,
-  Hospital,
-  Mail,
-  MapPin,
-  Phone,
-  RefreshCw,
-  Send,
-  User,
-  X,
+  Ambulance, BedDouble, Calendar, CheckCheck, ClipboardCheck, Clock,
+  CreditCard, Eye, Hash, Hospital, Mail, MapPin, Phone, Send, Trash2, X,
 } from 'lucide-react';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
-import { canonicalizeEmergencyStatus } from '../../../utils/emergencyStatus';
-import { getEmergencyActionState } from '../../../utils/emergencyActions';
 import { formatRequestDayTime } from '../../../utils/requestDisplay';
-import { resolveVital } from '../../../constants/vitalTracks';
+import { buildEmergencyLifecyclePresentation } from '../../pages/requests/emergencyLifecyclePresentation';
 import { buildMobileRequestDetailModel, getMobileRequestServiceLabel } from './mobileEmergencyModel';
+import { CopilotActionButton, createEmergencyNextActionRequest } from '../../../features/copilot';
+
+const MOBILE_ACTION_META = {
+  review: { icon: ClipboardCheck, tone: 'hsl(var(--destructive))' },
+  dispatch: { icon: Send, tone: 'hsl(200 98% 39%)' },
+  complete: { icon: CheckCheck, tone: 'hsl(162 94% 24%)' },
+  details: { icon: Eye },
+};
 
 export const MobileEmergencyDetailSheet = ({
   controller,
   canManageRequests,
+  canOpenFinance,
   canCompleteRequest,
   onView,
   onDispatch,
   onComplete,
   onProcessCash,
-  onRetryPayment,
+  onCancel,
 }) => {
   const {
     activeRequest,
-    setActiveRequest,
+    setActiveRequestId,
     activePlace,
     triggerFromEvent,
   } = controller;
@@ -46,13 +38,23 @@ export const MobileEmergencyDetailSheet = ({
   if (!activeRequest) return null;
 
   const detail = buildMobileRequestDetailModel(activeRequest);
+  const lifecycle = buildEmergencyLifecyclePresentation(activeRequest, {
+    canManage: Boolean(canManageRequests),
+    canComplete: Boolean(canCompleteRequest?.(activeRequest)),
+    receivers: {
+      details: typeof onView === 'function',
+      dispatch: typeof onDispatch === 'function',
+      complete: typeof onComplete === 'function',
+      retryPayment: false,
+      cancel: typeof onCancel === 'function',
+    },
+  });
   const {
     projection,
     name,
     facility,
     location,
     responder,
-    terminal,
     phone,
     phoneHref,
     patientEmail,
@@ -64,98 +66,69 @@ export const MobileEmergencyDetailSheet = ({
     vehicleParts,
     bedParts,
   } = detail;
-  const vital = resolveVital('emergency', activeRequest.status);
-  const actionState = getEmergencyActionState(activeRequest);
-  const actorCanComplete = Boolean(canCompleteRequest?.(activeRequest));
-
+  const callbacks = {
+    review: onView,
+    details: onView,
+    dispatch: onDispatch,
+    complete: onComplete,
+  };
   const closeThen = (callback) => () => {
-    setActiveRequest(null);
+    setActiveRequestId(null);
     callback?.(activeRequest);
   };
-  const detailsAction = {
-    label: 'Details',
-    icon: Eye,
-    onClick: closeThen(onView),
+  const toMobileAction = (action) => {
+    const callback = callbacks[action?.kind];
+    if (!action?.available || typeof callback !== 'function') return undefined;
+    const meta = MOBILE_ACTION_META[action.kind] || {};
+    return {
+      label: action.label,
+      icon: action.kind === 'dispatch' && lifecycle.service.isBed ? BedDouble : meta.icon,
+      tone: meta.tone,
+      onClick: closeThen(callback),
+    };
   };
-  let primaryAction = detailsAction;
-  let primaryKind = 'details';
-
-  if (canonicalizeEmergencyStatus(activeRequest.status, null) === 'pending_approval') {
-    primaryKind = 'review';
-    primaryAction = {
-      label: 'Review',
-      icon: ClipboardCheck,
-      tone: 'hsl(var(--destructive))',
-      onClick: closeThen(onView),
-    };
-  } else if (canManageRequests && actionState.canDispatch) {
-    primaryKind = 'dispatch';
-    primaryAction = {
-      label: 'Dispatch',
-      icon: Send,
-      tone: 'hsl(200 98% 39%)',
-      onClick: closeThen(onDispatch),
-    };
-  } else if (actorCanComplete && actionState.canComplete) {
-    primaryKind = 'complete';
-    primaryAction = {
-      label: 'Complete',
-      icon: CheckCheck,
-      tone: 'hsl(162 94% 24%)',
-      onClick: closeThen(onComplete),
-    };
-  } else if (actionState.canRetryPayment) {
-    primaryKind = 'retry';
-    primaryAction = {
-      label: 'Retry payment',
-      icon: RefreshCw,
-      tone: 'hsl(26 90% 37%)',
-      onClick: closeThen(onRetryPayment),
-    };
-  }
-
-  const secondaryAction = primaryKind === 'details' ? undefined : detailsAction;
-  const extraActions = [
-    canManageRequests && actionState.canDispatch && primaryKind !== 'dispatch' && {
-      label: 'Dispatch',
-      icon: Send,
-      tone: 'hsl(200 98% 39%)',
-      onClick: closeThen(onDispatch),
-    },
-    actorCanComplete && actionState.canComplete && primaryKind !== 'complete' && {
-      label: 'Complete',
-      icon: CheckCheck,
-      tone: 'hsl(162 94% 24%)',
-      onClick: closeThen(onComplete),
-    },
-    actionState.canRetryPayment && primaryKind !== 'retry' && {
-      label: 'Retry',
-      icon: RefreshCw,
-      tone: 'hsl(26 90% 37%)',
-      onClick: closeThen(onRetryPayment),
-    },
-  ].filter(Boolean);
+  const primaryAction = toMobileAction(lifecycle.actions.primary);
+  const secondaryAction = toMobileAction(lifecycle.actions.secondary[0]);
+  const arrivalConfirmation = lifecycle.arrival.acknowledged
+    ? `Confirmed ${formatRequestDayTime(lifecycle.arrival.patientAcknowledgedAt)}`
+    : lifecycle.status.key === 'arrived' ? 'Awaiting patient confirmation' : null;
+  const copilotRequest = createEmergencyNextActionRequest({
+    heading: displayId ? `Request ${displayId}` : 'Emergency request',
+    statusLabel: lifecycle.status.label,
+    primaryAction: lifecycle.actions.primary,
+    arrivalConfirmation,
+    paymentValue: hasPayment ? paymentParts.join(' \u00b7 ') : null,
+    responderValue: isAmbulanceService ? responder : null,
+    destinationValue: projection.destinationDisplay.hasDestination
+      ? projection.destinationDisplay.label
+      : null,
+    canOpenFinance,
+  });
 
   return (
     <MobileDetailSheet
       isOpen
-      onClose={() => setActiveRequest(null)}
+      onClose={() => setActiveRequestId(null)}
       icon={ClipboardCheck}
-      iconTone={vital?.tone}
+      iconTone={lifecycle.progress.tone}
       avatarUrl={projection.patientDisplay.avatar}
       avatarInitials={projection.patientDisplay.initials}
       eyebrow={getMobileRequestServiceLabel(activeRequest)}
       title={name}
-      statusPill={vital?.pill}
-      vital={vital ? { ...vital, label: 'Request status' } : null}
+      statusPill={lifecycle.status.pill}
+      vital={{ ...lifecycle.progress, label: 'Request status' }}
       islands={[
-        { icon: User, label: 'Patient', value: name },
         phone && { icon: Phone, label: 'Phone', value: phone, href: phoneHref || undefined },
-        patientEmail && { icon: Mail, label: 'Email', value: patientEmail, href: `mailto:${patientEmail}` },
-        { icon: ClipboardCheck, label: 'Service type', value: getMobileRequestServiceLabel(activeRequest) },
         { icon: Hospital, label: 'Facility', value: facility },
-        { icon: Ambulance, label: 'Responder', value: responder },
-        !terminal && projection.responderDisplay.hasResponder && {
+        isAmbulanceService && { icon: Ambulance, label: 'Responder', value: responder },
+        (lifecycle.status.key === 'arrived' || lifecycle.arrival.acknowledged) && {
+          icon: CheckCheck,
+          label: 'Patient arrival',
+          value: lifecycle.arrival.acknowledged
+            ? `Confirmed ${formatRequestDayTime(lifecycle.arrival.patientAcknowledgedAt)}`
+            : 'Awaiting patient confirmation',
+        },
+        isAmbulanceService && !lifecycle.status.terminal && projection.responderDisplay.hasResponder && {
           icon: Clock,
           label: 'ETA',
           value: projection.responderDisplay.etaLabel,
@@ -170,7 +143,7 @@ export const MobileEmergencyDetailSheet = ({
           label: 'Vehicle',
           value: vehicleParts.join(' \u00b7 '),
         },
-        actionState.isBedFlow && bedParts.length > 0 && {
+        lifecycle.service.isBed && bedParts.length > 0 && {
           icon: BedDouble,
           label: 'Bed',
           value: bedParts.join(' \u00b7 '),
@@ -184,6 +157,9 @@ export const MobileEmergencyDetailSheet = ({
             : undefined,
         },
         hasPayment && { icon: CreditCard, label: 'Payment', value: paymentParts.join(' \u00b7 ') },
+      ]}
+      secondaryIslands={[
+        patientEmail && { icon: Mail, label: 'Email', value: patientEmail, href: `mailto:${patientEmail}` },
         displayId && {
           icon: Hash,
           label: 'Reference',
@@ -199,12 +175,12 @@ export const MobileEmergencyDetailSheet = ({
           },
         },
         { icon: Calendar, label: 'Created', value: formatRequestDayTime(activeRequest.created_at) },
-        terminal && activeRequest.completed_at && {
+        lifecycle.status.terminal && activeRequest.completed_at && {
           icon: CheckCheck,
           label: 'Completed',
           value: formatRequestDayTime(activeRequest.completed_at),
         },
-        terminal && activeRequest.cancelled_at && {
+        lifecycle.status.terminal && activeRequest.cancelled_at && {
           icon: X,
           label: 'Cancelled',
           value: formatRequestDayTime(activeRequest.cancelled_at),
@@ -212,15 +188,29 @@ export const MobileEmergencyDetailSheet = ({
       ]}
       primary={primaryAction}
       secondary={secondaryAction}
-      extras={extraActions}
     >
-      {actionState.canProcessCash && (
+      <CopilotActionButton
+        label="Explain next action"
+        request={copilotRequest}
+        onBeforeOpen={() => setActiveRequestId(null)}
+      />
+      {lifecycle.actionState.canProcessCash && typeof onProcessCash === 'function' && (
         <button
           type="button"
-          onClick={() => onProcessCash?.(activeRequest)}
+          onClick={() => onProcessCash(activeRequest)}
           className="h-12 w-full rounded-button bg-muted/25 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted/35 active:scale-[0.96]"
         >
           Cash settlement handled in Finance
+        </button>
+      )}
+      {lifecycle.actions.cancel.available && (
+        <button
+          type="button"
+          onClick={closeThen(onCancel)}
+          className="flex h-12 w-full items-center justify-center rounded-button bg-destructive/8 text-sm font-semibold text-destructive transition-all hover:bg-destructive/12 active:scale-[0.96]"
+        >
+          <Trash2 className="mr-2 h-4 w-4" />
+          {lifecycle.actions.cancel.label}
         </button>
       )}
     </MobileDetailSheet>

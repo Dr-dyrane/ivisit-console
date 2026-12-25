@@ -20,7 +20,7 @@ import { MobileSelectionBar } from '../MobileSelectionBar';
 import { MobileListRow } from '../canon/GroupedList';
 import { buildEmergencyRenderProjection } from '../../../utils/emergencyRequestMapper';
 import { formatRequestDayTime, isUnsettledCashRequest } from '../../../utils/requestDisplay';
-import { resolveVital } from '../../../constants/vitalTracks';
+import { buildEmergencyLifecyclePresentation } from '../../pages/requests/emergencyLifecyclePresentation';
 import {
   getMobileRequestAvatarClass,
   getMobileRequestCreatedDateLabel,
@@ -37,7 +37,7 @@ export const MobileEmergencyList = ({
   setFilters,
   kpiFilter,
   setKpiFilter,
-  isAdmin,
+  canOpenStatistics = false,
   onOpenFilters,
   onViewAnalytics,
   filterSheetOpen,
@@ -74,7 +74,6 @@ export const MobileEmergencyList = ({
 
   return (
     <>
-      <MobileRequestsAtlasLayer />
       <div className="relative z-10 space-y-3">
         {heading}
 
@@ -124,7 +123,7 @@ export const MobileEmergencyList = ({
               <Filter size={18} />
             </motion.button>
 
-            {isAdmin && (
+            {canOpenStatistics && (
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
@@ -228,27 +227,6 @@ export const MobileEmergencyList = ({
   );
 };
 
-const MobileRequestsAtlasLayer = () => (
-  <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background console-atlas-ground">
-    <div
-      className="absolute inset-0 opacity-[0.30] dark:opacity-[0.24]"
-      style={{
-        backgroundImage:
-          'linear-gradient(115deg, transparent 0 45%, hsl(var(--foreground) / 0.06) 45% 48%, transparent 48%), linear-gradient(28deg, transparent 0 42%, hsl(var(--foreground) / 0.05) 42% 45%, transparent 45%), linear-gradient(155deg, transparent 0 64%, hsl(var(--destructive) / 0.07) 64% 67%, transparent 67%)',
-        backgroundSize: '260px 180px, 340px 240px, 420px 280px',
-        backgroundPosition: '20px 10px, -80px 50px, 18% 38%',
-      }}
-    />
-    <div
-      className="absolute inset-0"
-      style={{
-        background:
-          'radial-gradient(circle at 22% 34%, hsl(var(--destructive) / 0.11), transparent 28%), radial-gradient(circle at 78% 62%, hsl(var(--foreground) / 0.06), transparent 26%), linear-gradient(180deg, hsl(var(--background) / 0.22), hsl(var(--background)) 92%)',
-      }}
-    />
-  </div>
-);
-
 const MobileRequestsListSkeleton = ({ groups = 2, rowsPerGroup = 3 }) => (
   <div className="space-y-[18px]" aria-hidden="true">
     {Array.from({ length: groups }).map((_, groupIndex) => (
@@ -289,7 +267,7 @@ export const MobileRequestRow = ({
   onLongPress,
 }) => {
   const projection = buildEmergencyRenderProjection(request);
-  const vital = resolveVital('emergency', request.status);
+  const lifecycle = buildEmergencyLifecyclePresentation(request);
   const name = projection.patientDisplay.name;
   const avatarClass = getMobileRequestAvatarClass(request);
   const TypeIcon = getMobileRequestTypeIcon(request);
@@ -307,7 +285,7 @@ export const MobileRequestRow = ({
       meta={`${getMobileRequestServiceLabel(request)} \u00b7 ${getMobileRequestCreatedDateLabel(request.created_at)}`}
       time={formatRequestDayTime(request.created_at)}
       markerChip={showCashChip ? 'Cash' : null}
-      pill={vital?.pill}
+      pill={lifecycle.status.pill}
       selectable={selectable}
       selected={selected}
       selectionMode={selectionMode}

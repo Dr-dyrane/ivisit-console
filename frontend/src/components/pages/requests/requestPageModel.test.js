@@ -201,6 +201,20 @@ describe('Requests mobile model', () => {
     expect(hasMobileRequestFilters({ search: '', status: [], created_at: {} })).toBe(false);
   });
 
+  it('keeps driver assignment totals independent of the overall request scope', () => {
+    expect(getMobileRequestKpiValue({ id: 'mine', statistics: { total: 22, mine: 3 } })).toBe(3);
+    expect(getMobileRequestKpiValue({ id: 'mine', statistics: { total: 22 } })).toBe(0);
+    expect(getMobileRequestKpiValue({ id: 'all', statistics: { total: null }, emergencies: [{ id: 'r' }] })).toBe(1);
+  });
+
+  it('distinguishes bed category and specialty rather than overriding the category', () => {
+    const details = buildMobileRequestDetailModel({
+      service_type: 'bed', bed_category: 'icu', specialty: 'cardiology', bed_number: '12',
+    });
+    expect(details.bedParts).toEqual(['Icu', 'Cardiology', 'Bed 12']);
+    expect(buildMobileRequestDetailModel({ service_type: 'bed', bed_category: 'icu' }).bedParts).toEqual(['Icu']);
+  });
+
   it('normalizes detail-sheet values before presentation', () => {
     const detail = buildMobileRequestDetailModel({
       id: 'request-12345678',

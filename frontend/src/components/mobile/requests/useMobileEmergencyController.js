@@ -49,6 +49,7 @@ export const useMobileEmergencyController = ({
   selectionEnabled,
   selectedIds,
   warmingUp,
+  includeMine = false,
 }) => {
   const observerTarget = useRef(null);
   const [activeRequestId, setActiveRequestId] = useState(null);
@@ -143,10 +144,10 @@ export const useMobileEmergencyController = ({
     return () => observer.disconnect();
   }, [hasMore, triggerLoad]);
 
-  const kpis = useMemo(() => MOBILE_REQUEST_KPIS.map((item) => ({
+  const kpis = useMemo(() => MOBILE_REQUEST_KPIS.filter((item) => includeMine || item.id !== 'mine').map((item) => ({
     ...item,
     value: getMobileRequestKpiValue({ id: item.id, statistics, emergencies }),
-  })), [emergencies, statistics]);
+  })), [emergencies, statistics, includeMine]);
   const totalRequests = getMobileRequestKpiValue({
     id: kpiFilter || 'pending',
     statistics,
