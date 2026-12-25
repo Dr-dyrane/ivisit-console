@@ -80,31 +80,32 @@ describe('hospital page model characterization', () => {
 
   it('projects the verified hero signal with honest zero copy (ADOPT-35)', () => {
     expect(getHospitalSignal({
-      stats: { verified: 3 },
+      stats: { exactCounts:true,total:3,available:3,full:0,busy:0,verified:3 },
       hospitals: [],
       kpiFilter: 'verified',
       loadError: null,
     })).toMatchObject({
       iconKey: 'verified',
       tone: 'primary',
-      label: 'Verified',
-      headline: '3 verified hospitals',
+      label: '3 hospitals verified',
+      headline: '3 hospitals',
+      actionFilter:'all',
     });
 
     expect(getHospitalSignal({
-      stats: { verified: 0 },
+      stats: { exactCounts:true,total:3,available:3,full:0,busy:0,verified:0 },
       hospitals: [],
       kpiFilter: 'verified',
       loadError: null,
-    })).toMatchObject({ headline: 'No verified hospitals' });
+    })).toMatchObject({ label: 'No verified hospitals', headline:'No hospitals found' });
   });
 
   it('uses the same live availability eyebrow as mobile rather than the page title', () => {
     const base = { exactCounts: true, total: 2, full: 0, busy: 0, available: 2 };
     const signal = stats => getHospitalSignal({ stats, hospitals: [], kpiFilter: 'all' });
     expect(signal(base)).toMatchObject({ label: 'All available', tone: 'clear' });
-    expect(signal({...base, available: 1, busy: 1})).toMatchObject({ label: 'Some available', tone: 'muted' });
-    expect(signal({...base, available: 0, full: 2})).toMatchObject({ label: 'None available', tone: 'warning' });
+    expect(signal({...base, available: 1, busy: 1})).toMatchObject({ label: '1 hospital busy', tone: 'warning', actionFilter:'busy' });
+    expect(signal({...base, available: 0, full: 2})).toMatchObject({ label: '2 hospitals full', tone: 'danger', actionFilter:'full' });
     expect(signal({...base, total: 0, available: 0})).toMatchObject({ label: 'No hospitals' });
     expect(signal({...base, exactCounts: false})).toMatchObject({ label: 'Availability unknown' });
   });
@@ -126,15 +127,16 @@ describe('hospital page model characterization', () => {
 
   it('keeps the active KPI vocabulary and count in the hero projection', () => {
     expect(getHospitalSignal({
-      stats: { busy: 2 },
+      stats: { exactCounts:true,total:2,busy:2,full:0,available:0 },
       hospitals: [],
       kpiFilter: 'busy',
       loadError: null,
     })).toMatchObject({
       iconKey: 'busy',
-      tone: 'info',
-      label: 'Busy',
-      headline: '2 busy hospitals',
+      tone: 'warning',
+      label: '2 hospitals busy',
+      headline: '2 hospitals',
+      actionFilter:'all',
     });
   });
 

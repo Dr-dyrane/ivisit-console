@@ -51,7 +51,8 @@ export const useHospitalsPageController = () => {
   const [modalMode, setModalMode] = useState(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [filters, setFilters] = useState({});
-  const [kpiFilter, setKpiFilter] = useState('all');
+  // A single status selection survives rotation and desktop/tablet transitions.
+  const kpiFilter = filters.verified ? 'verified' : (Array.isArray(filters.status) ? (filters.status.length===1?filters.status[0]:'all') : (filters.status||'all'));
   const [analyticsModalOpen, setAnalyticsModalOpen] = useState(false);
   const [activeActionFeedback, setActiveActionFeedback] = useState(null);
   const [sortConfig, setSortConfig] = useState(HOSPITAL_DEFAULT_SORT);
@@ -179,7 +180,12 @@ export const useHospitalsPageController = () => {
 
   const handleKpiFilterChange = useCallback((nextFilter) => {
     resetPagination();
-    setKpiFilter(nextFilter);
+    setFilters(previous=>{
+      const {status: _status,verified: _verified,...rest}=previous;
+      if(nextFilter==='verified')return {...rest,verified:true};
+      if(nextFilter==='all')return rest;
+      return {...rest,status:nextFilter};
+    });
   }, [resetPagination]);
 
   useEffect(() => {

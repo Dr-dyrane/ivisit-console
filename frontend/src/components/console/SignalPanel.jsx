@@ -6,8 +6,14 @@
 // (lesson 15; a frozen entrance once left this panel at 39% opacity).
 import React from 'react';
 import { Shimmer } from './primitives';
+import { ChevronRight } from 'lucide-react';
 
-export const SignalPanel = ({ signal, loading, toneClassMap, children, compact = false }) => {
+export const SignalEyebrow = ({ label, icon:Icon, className='', onActivate, actionLabel, disabled=false }) => {
+  const content=<><Icon className="h-4 w-4" aria-hidden="true"/>{label}</>;
+  return onActivate?<button type="button" disabled={disabled} data-actionable-signal className={`${className} min-h-[44px] transition-colors hover:brightness-110 focus-visible:ring-2 focus-visible:ring-current`} aria-label={`${label}. ${actionLabel}`} onClick={onActivate}>{content}<ChevronRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true"/></button>:<span className={className} role="status">{content}</span>;
+};
+
+export const SignalPanel = ({ signal, loading, toneClassMap, children, compact = false, onSignalActivate, signalActionLabel }) => {
   const SignalIcon = signal.icon;
 
   return (
@@ -21,10 +27,7 @@ export const SignalPanel = ({ signal, loading, toneClassMap, children, compact =
           </div>
         ) : (
           <div>
-            <div className={`mb-3 inline-flex items-center gap-2 rounded-pill px-3 py-2 text-xs font-semibold ${toneClassMap[signal.tone] || toneClassMap.muted}`}>
-              <SignalIcon className="h-4 w-4" />
-              {signal.label}
-            </div>
+            <SignalEyebrow label={signal.label} icon={SignalIcon} className={`mb-3 inline-flex items-center gap-2 rounded-pill px-3 py-2 text-xs font-semibold ${toneClassMap[signal.tone] || toneClassMap.muted}`} onActivate={onSignalActivate} actionLabel={signalActionLabel}/>
             <h1 className={compact ? "text-[34px] font-semibold leading-[1.05] tracking-tight text-foreground md:text-5xl" : "text-[34px] font-semibold leading-[1.05] tracking-tight text-foreground md:text-6xl"}>
               {signal.headline}
             </h1>

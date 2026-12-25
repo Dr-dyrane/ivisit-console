@@ -19,15 +19,29 @@ export const getHospitalMobileStats = (stats,rows=[]) => {
   return {total,available,busy,full,other,verified,notVerified:total!==null&&verified!==null&&verified<=total?total-verified:null,
     visibleCount:list.length,beds:sumReported('available_beds'),fleet:sumReported('ambulances_count')};
 };
-export const getHospitalLead = ({stats,loading=false,error=false,scopeCount=null}={})=>{
-  const {total,available,other}=getHospitalMobileStats(stats);
-  const subhead=loading?'Loading hospitals…':error?'Hospital status could not refresh':scopeCount===null?'Hospital count unavailable':scopeCount===1?'1 hospital in this view':scopeCount+' hospitals in this view';
-  if(loading)return {label:'Loading',tone:'muted',subhead};
-  if(error)return {label:'Refresh needed',tone:'muted',subhead};
-  if(total===null||available===null||other===null)return {label:'Availability unknown',tone:'muted',subhead};
-  if(total===0)return {label:'No hospitals',tone:'muted',subhead};
-  if(available===total)return {label:'All available',tone:'success',subhead};
-  if(available===0&&other>0)return {label:'Availability unknown',tone:'muted',subhead};
-  if(available===0)return {label:'None available',tone:'warning',subhead};
-  return {label:'Some available',tone:'muted',subhead};
+export const getHospitalLead = ({stats,loading=false,error=false,scopeCount=null,statusFilter='all'}={})=>{
+  const {total,available,busy,full,other,verified}=getHospitalMobileStats(stats);
+  const counts={available,busy,full,verified};
+  const active=Array.isArray(statusFilter)?statusFilter.filter(key=>['available','busy','full'].includes(key)):[statusFilter];
+  const restricted=active.length>0&&!active.includes('all');
+  const selected=restricted&&active.length===1?active[0]:null;
+  const countForView=restricted&&active.every(key=>counts[key]!==null&&counts[key]!==undefined)?active.reduce((sum,key)=>sum+counts[key],0):scopeCount;
+  const subhead=loading?'Loading hospitals…':error?'Hospital status could not refresh':countForView===null?'Hospital count unavailable':countForView===1?'1 hospital in this view':countForView+' hospitals in this view';
+  const result=(label,tone='muted',actionFilter=null)=>({label,tone,subhead,actionFilter});
+  if(loading)return result('Loading');
+  if(error)return result('Refresh needed');
+  if(total===null||available===null||other===null)return result('Availability unknown');
+  const label=(n,state)=>n===0?`No ${state} hospitals`:`${n} hospital${n===1?'':'s'} ${state}`;
+  if(selected&&counts[selected]!==undefined&&counts[selected]!==null){
+    const tone=selected==='full'?'danger':selected==='busy'?'warning':selected==='available'?'success':'primary';
+    return result(label(counts[selected],selected),counts[selected]===0?'muted':tone,'all');
+  }
+  if(total===0)return result('No hospitals');
+  const includes=key=>!restricted||active.includes(key);
+  if(includes('full')&&full>0)return result(label(full,'full'),'danger','full');
+  if(includes('busy')&&busy>0)return result(label(busy,'busy'),'warning','busy');
+  if(includes('available')&&available===total)return result('All available','success','available');
+  if(includes('available')&&available>0)return result(label(available,'available'),'success','available');
+  if(other>0)return result('Availability unknown');
+  return result('No hospitals');
 };

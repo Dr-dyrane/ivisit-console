@@ -336,7 +336,7 @@ describe('HospitalsPage admission audit contract', () => {
     expect(page).toContain('<WorkspaceStage');
     expect(page).toContain('activePath="/hospitals"');
     expect(page).toContain('moduleRailItems={wayfinding.visibleModuleRail}');
-    expect(page).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={hospitalToneClass} compact>');
+    expect(page).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={hospitalToneClass} compact onSignalActivate=');
     expect(page).toContain('<MobileKPIStrip kpis={statusChips}');
     expect(page).toContain('getMobileHospitalKpis({total:count');
     expect(page).toContain("const PINNED_HOSPITAL_STATE_IDS = Object.freeze(['full', 'busy']);");

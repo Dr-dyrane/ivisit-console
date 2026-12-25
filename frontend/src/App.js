@@ -12,15 +12,17 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { queryClient } from "./lib/queryClient";
 import { AppRoutes } from "./app/AppRoutes";
 import "./App.css";
+import consoleRelease from "./constants/consoleRelease.json";
 
 const PWADebugTracker = () => (
 	<div
 		data-modal-chrome="true"
 		data-console-build-version
+		data-console-build-revision={process.env.REACT_APP_CONSOLE_BUILD_REVISION || "dev"}
 		className="console-build-version pointer-events-none select-none"
 		title="Console build version"
 	>
-		{process.env.REACT_APP_CONSOLE_BUILD_VERSION || 'v1.0.34-dev'}
+		{process.env.REACT_APP_CONSOLE_BUILD_VERSION || ('v' + consoleRelease.version)}
 	</div>
 );
 

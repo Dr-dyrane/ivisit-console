@@ -30,6 +30,7 @@ last_updated: 2026-06-18
 ### Dependency checks
 - [ ] No new npm packages added without Frontend Dev + PO review
 - [ ] `package.json` version bump if applicable
+- [ ] Advance `src/constants/consoleRelease.json` once per production release, before final preview acceptance. Only the version is visible; the source revision remains in build metadata.
 - [ ] No major version upgrades to React, Supabase, or Tailwind without a dedicated upgrade sprint
 
 ---

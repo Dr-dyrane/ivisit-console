@@ -186,13 +186,14 @@ export const FilterSheet = ({
           </div>
         );
 
-      case 'multiselect':
+      case 'multiselect': {
+        const selectedValues=Array.isArray(currentValue)?currentValue:currentValue==null||currentValue===''?[]:[currentValue];
         return (
           <div key={key} className="space-y-3">
             <p className="text-[13px] font-semibold text-muted-foreground px-3">{label}</p>
             <div className="rounded-inner bg-foreground/[0.05] px-3 py-1.5 dark:bg-white/[0.07]">
               {(options || []).map((option, index) => {
-                const isSelected = (currentValue || []).includes(option.value);
+                const isSelected = selectedValues.includes(option.value);
                 return (
                   <Fragment key={option.value}>
                     <div className={`flex items-center gap-3 rounded-inner px-2 py-2.5 transition-colors cursor-pointer ${isSelected ? 'bg-foreground/[0.06] text-foreground' : ''}`}>
@@ -201,8 +202,8 @@ export const FilterSheet = ({
                         checked={isSelected}
                         onCheckedChange={(checked) => {
                           const newValues = checked
-                            ? [...(currentValue || []), option.value]
-                            : (currentValue || []).filter(v => v !== option.value);
+                            ? [...selectedValues, option.value]
+                            : selectedValues.filter(v => v !== option.value);
                           handleFilterChange(key, newValues);
                         }}
                         className="w-5 h-5"
@@ -221,6 +222,7 @@ export const FilterSheet = ({
           </div>
         );
 
+      }
       case 'range':
         return (
           <div key={key} className="space-y-3 px-3 py-3 rounded-inner hover:bg-white/3 transition-colors">

@@ -11,11 +11,21 @@ test('hospital stats use exact facility counts and only reported capacity from c
 test('lead is truthful in loading, failure, empty, all available and partial availability states',()=>{
   const stats={total:2,available:2,busy:0,full:0,exactCounts:true};
   expect(getHospitalLead({stats,scopeCount:2})).toMatchObject({label:'All available',subhead:'2 hospitals in this view'});
-  expect(getHospitalLead({stats:{...stats,available:1,busy:1},scopeCount:1}).label).toBe('Some available');
-  expect(getHospitalLead({stats:{...stats,available:0,busy:2},scopeCount:2}).label).toBe('None available');
-  expect(getHospitalLead({stats:{...stats,available:1,busy:0},scopeCount:2}).label).toBe('Some available');
+  expect(getHospitalLead({stats:{...stats,available:1,busy:1},scopeCount:1}).label).toBe('1 hospital busy');
+  expect(getHospitalLead({stats:{...stats,available:0,busy:2},scopeCount:2}).label).toBe('2 hospitals busy');
+  expect(getHospitalLead({stats:{...stats,available:1,busy:0},scopeCount:2}).label).toBe('1 hospital available');
   expect(getHospitalLead({stats:{...stats,total:0,available:0},scopeCount:0}).label).toBe('No hospitals');
   expect(getHospitalLead({stats,loading:true}).label).toBe('Loading');
   expect(getHospitalLead({stats,error:true}).label).toBe('Refresh needed');
   expect(getHospitalLead({stats:null}).label).toBe('Availability unknown');
+});
+
+test('full and busy signals prioritize actual scoped status, and explicit filters toggle back to all',()=>{
+ const stats={exactCounts:true,total:4,available:2,busy:1,full:1,verified:4};
+ expect(getHospitalLead({stats,scopeCount:4})).toMatchObject({label:'1 hospital full',tone:'danger',actionFilter:'full'});
+ expect(getHospitalLead({stats,statusFilter:'full'})).toMatchObject({label:'1 hospital full',tone:'danger',actionFilter:'all',subhead:'1 hospital in this view'});
+ expect(getHospitalLead({stats,statusFilter:['available','busy']})).toMatchObject({label:'1 hospital busy',tone:'warning',actionFilter:'busy',subhead:'3 hospitals in this view'});
+ expect(getHospitalLead({stats,statusFilter:'available'})).toMatchObject({label:'2 hospitals available',actionFilter:'all'});
+ expect(getHospitalLead({stats:{...stats,exactCounts:false}})).toMatchObject({label:'Availability unknown',actionFilter:null});
+ expect(getHospitalLead({stats:{...stats,full:0,available:3},statusFilter:'full'})).toMatchObject({label:'No full hospitals',tone:'muted',actionFilter:'all'});
 });

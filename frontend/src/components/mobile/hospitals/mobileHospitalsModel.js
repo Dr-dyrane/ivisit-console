@@ -23,6 +23,7 @@ export const mapsHref = (hospital) => {
 
 export const hasMobileHospitalFilters = (filters = {}) => Boolean(
   filters?.search ||
+  filters?.verified ||
   filters?.status ||
   filters?.created_at?.start ||
   filters?.created_at?.end
@@ -86,6 +87,7 @@ export const getMobileHospitalKpis = (totals) => [
 export const createHospitalFilterSignature = (filters = {}) => JSON.stringify({
   search: filters?.search || '',
   status: filters?.status || null,
+  verified: Boolean(filters?.verified),
   date: filters?.created_at || null,
 });
 

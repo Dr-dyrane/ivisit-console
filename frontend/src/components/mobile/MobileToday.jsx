@@ -1,3 +1,4 @@
+import { SignalEyebrow } from '../console/SignalPanel';
 import React, { useCallback, useMemo, useState, useLayoutEffect, useRef } from 'react';
 import { revealDisclosure } from '../../utils/revealDisclosure';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -281,10 +282,7 @@ export const MobileToday = ({
     const heroContent = (
 <section className="px-4" data-today-hero>
                                     <div className="flex items-center justify-between gap-2">
-                                        <div className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${toneClass[hero.tone] || toneClass.muted}`}>
-                                            <HeroIcon className="h-4 w-4" />
-                                            {hero.status}
-                                        </div>
+                                        <SignalEyebrow label={hero.status} icon={HeroIcon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${toneClass[hero.tone] || toneClass.muted}`} onActivate={live&&hero.path&&hero.tone!=='muted'?()=>onAction?.(hero.path):undefined} actionLabel={hero.primaryAction} disabled={Boolean(routingPath)}/>
                                         {/* Background-refetch feedback: the parent keeps placeholder
                                             data on screen while refetching, so `loading` stays false —
                                             `isFetching` is the only signal. Hidden under the skeleton,

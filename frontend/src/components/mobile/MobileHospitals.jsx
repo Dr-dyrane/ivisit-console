@@ -24,6 +24,7 @@ import { MobileHospitalDetailSheet } from './hospitals/MobileHospitalDetailSheet
 import { useMobileHospitalsController } from './hospitals/useMobileHospitalsController';
 import { getHospitalLead } from './hospitals/hospitalMobileStatsModel';
 import { ROW_IDENTITY_TONES } from './canon/GroupedList';
+import { SignalEyebrow } from '../console/SignalPanel';
 
 export const MobileHospitals = ({
   hospitals,
@@ -81,7 +82,7 @@ export const MobileHospitals = ({
     }
   },[loading,controller.showTopSectionLoading,controller.isBuffering,controller.refetching,controller.settledRows,controller.displayHospitals,firstVisibleHospital,onInitialHospital,errorMessage]);
 
-  const lead=getHospitalLead({stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage),scopeCount:controller.scopeCount});
+  const lead=getHospitalLead({stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage),scopeCount:controller.scopeCount,statusFilter:filters?.verified?'verified':(filters?.status||'all')});
 
   return (
     <PullToRefresh onRefresh={onRefresh}>
@@ -98,9 +99,7 @@ export const MobileHospitals = ({
             summary={lead.subhead}
             showSkeleton={controller.showTopSectionLoading}
             failedEmpty={Boolean(errorMessage) && controller.displayHospitals.length === 0}
-            leading={<span className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${ROW_IDENTITY_TONES[lead.tone]}`} role="status">
-              <Activity className="h-4 w-4" aria-hidden="true"/>{lead.label}
-            </span>}
+            leading={<SignalEyebrow label={lead.label} icon={Activity} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${ROW_IDENTITY_TONES[lead.tone]||ROW_IDENTITY_TONES.primary}`} onActivate={lead.actionFilter?()=>controller.handleStatusFilter(lead.actionFilter):undefined} actionLabel={lead.actionFilter==='all'?'Show all hospitals':`Show ${lead.actionFilter} hospitals`}/>}
           />
 
           <MobileKPIStrip

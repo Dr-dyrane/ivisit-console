@@ -88,6 +88,7 @@ export const useMobileHospitalsController = ({
   const handleStatusFilter = (id) => {
     setFilters((previous) => {
       const nextFilters = { ...previous };
+      delete nextFilters.verified;
       if (id === 'all') {
         delete nextFilters.status;
       } else {

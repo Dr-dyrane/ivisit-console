@@ -1,6 +1,6 @@
 import fs from 'fs';
 const read = name => fs.readFileSync(name, 'utf8');
-const { resolveBuildVersion } = require('../../scripts/build-console.cjs');
+const { resolveBuildVersion, resolveBuildRevision } = require('../../scripts/build-console.cjs');
 
 test('iOS installed app explicitly opts into status bar underlay without disabling zoom', () => {
   const html = read('public/index.html');
@@ -17,10 +17,12 @@ test('installed dock has a single safe-bottom offset and separates footer from h
   expect(css).toContain('prefers-reduced-transparency: reduce');
   expect(read('src/components/navigation/DynamicBottomBar.jsx')).toContain("bottom: 'var(--dock-bottom-offset)'");
 });
-test('release stamp changes with each build source and never uses stale v1.0.33', () => {
-  expect(resolveBuildVersion({ VERCEL_GIT_COMMIT_SHA: 'abc123456789' })).toBe('v1.0.34+abc1234');
-  expect(resolveBuildVersion({}, () => 'def456789012')).toBe('v1.0.34+def4567');
-  expect(resolveBuildVersion({}, () => { throw new Error('no git'); })).toBe('v1.0.34+dev');
+test('release footer shows only the version and retains build identity internally', () => {
+  expect(resolveBuildVersion()).toMatch(/^v[0-9]+[.][0-9]+[.][0-9]+$/);
+  expect(resolveBuildRevision({ VERCEL_GIT_COMMIT_SHA: 'abc123456789' })).toBe('abc123456789');
+  expect(resolveBuildRevision({}, () => 'def456789012')).toBe('def456789012');
+  expect(resolveBuildRevision({}, () => { throw new Error('no git'); })).toBe('dev');
+  expect(read('src/App.js')).toContain('data-console-build-revision');
   expect(read('src/App.js')).not.toContain('v1.0.33');
   expect(read('src/App.js')).toContain('REACT_APP_CONSOLE_BUILD_VERSION');
   expect(read('package.json')).toContain('node scripts/build-console.cjs');

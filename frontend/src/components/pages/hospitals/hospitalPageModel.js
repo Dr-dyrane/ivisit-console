@@ -73,7 +73,7 @@ export const normalizeHospitalCount = (value, fallback = 0) => {
 };
 
 export const getHospitalStatsFilters = (filters = {}) => {
-  const { status: _status, ...statsFilters } = filters || {};
+  const { status: _status, verified: _verified, ...statsFilters } = filters || {};
   return statsFilters;
 };
 
@@ -132,7 +132,7 @@ export const getHospitalStateCount = ({ id, stats, hospitals }) => {
   return normalizeHospitalCount(stats?.[option.countKey], fallback);
 };
 
-export const getHospitalSignal = ({ stats, hospitals, kpiFilter, loadError }) => {
+export const getHospitalSignal = ({ stats, hospitals, kpiFilter, loadError, filters = {} }) => {
   const option = getHospitalStateDefinition(kpiFilter || 'all');
   const sourceHospitals = Array.isArray(hospitals) ? hospitals : [];
   const count = getHospitalStateCount({ id: option.id, stats, hospitals: sourceHospitals });
@@ -147,58 +147,23 @@ export const getHospitalSignal = ({ stats, hospitals, kpiFilter, loadError }) =>
     };
   }
 
-  if (option.id === 'available') {
-    return {
-      iconKey: 'available',
-      tone: 'clear',
-      label: 'Available',
-      headline: count > 0 ? `${count} available hospital${count === 1 ? '' : 's'}` : 'No available hospitals',
-      subhead: count > 0 ? 'Open a facility before changing capacity or care routing.' : 'Available facilities will appear here.',
-    };
-  }
-
-  if (option.id === 'full') {
-    return {
-      iconKey: 'full',
-      tone: 'warning',
-      label: 'Full',
-      headline: count > 0 ? `${count} full hospital${count === 1 ? '' : 's'}` : 'No full hospitals',
-      subhead: count > 0 ? 'Review full sites before promising new capacity.' : 'Full facilities will appear here.',
-    };
-  }
-
-  if (option.id === 'busy') {
-    return {
-      iconKey: 'busy',
-      tone: 'info',
-      label: 'Busy',
-      headline: count > 0 ? `${count} busy hospital${count === 1 ? '' : 's'}` : 'No busy hospitals',
-      subhead: count > 0 ? 'Check the facility record before routing more demand.' : 'Busy facilities will appear here.',
-    };
-  }
-
-  if (option.id === 'verified') {
-    return {
-      iconKey: 'verified',
-      tone: 'primary',
-      label: 'Verified',
-      headline: count > 0 ? `${count} verified hospital${count === 1 ? '' : 's'}` : 'No verified hospitals',
-      subhead: count > 0 ? 'These records passed platform verification review.' : 'Verified facilities will appear here.',
-    };
-  }
-
-  const lead = getHospitalLead({ stats, error: Boolean(loadError), scopeCount: count });
+  const statusFilter=option.id==='all'?(filters.status||'all'):option.id;
+  const scopedCount=Array.isArray(statusFilter)&&statusFilter.length>1&&stats?.exactCounts
+    ?statusFilter.reduce((sum,key)=>sum+(reportedCount(stats[key])??0),0):count;
+  const lead=getHospitalLead({stats,error:Boolean(loadError),scopeCount:scopedCount,statusFilter});
   return {
-    iconKey: lead.tone === 'success' ? 'available' : lead.tone === 'warning' ? 'full' : 'all',
-    tone: lead.tone === 'success' ? 'clear' : lead.tone,
+    iconKey: lead.tone==='success'?'available':lead.tone==='danger'?'full':lead.tone==='warning'?'busy':lead.tone==='primary'?'verified':'all',
+    tone: lead.tone==='success'?'clear':lead.tone,
     label: lead.label,
-    headline: count > 0 ? `${count} hospital${count === 1 ? '' : 's'}` : 'No hospitals found',
-    subhead: count > 0 ? 'Review facilities and manage capacity.' : 'Try a different filter or refresh the facility list.',
+    actionFilter: lead.actionFilter,
+    headline: scopedCount>0?scopedCount+' hospital'+(scopedCount===1?'':'s'):'No hospitals found',
+    subhead: scopedCount>0?'Review facilities and manage capacity.':'Try a different filter or refresh the facility list.',
   };
 };
 
 export const hasActiveHospitalFilters = (filters = {}) => Boolean(
   filters.search ||
+  filters.verified ||
   (filters.status && filters.status.length > 0) ||
   filters.created_at?.start ||
   filters.created_at?.end
