@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useId } from 'react';
+import { FadingText } from '../ui/FadingText';
 import { X, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { resolveNotificationDestination, filterHospitalNotificationDestination } from './notificationRoutes';
@@ -93,6 +94,7 @@ export const NotificationCard = ({
   grouped = false,
   showDivider = false,
 }) => {
+  const messageId = useId();
   const IconComponent = IconMap[notification.icon] || Bell;
   const tone = signalConfig[notification.color] || neutralTone;
   const isUnread = !notification.read;
@@ -116,6 +118,7 @@ export const NotificationCard = ({
       role={canActivate ? 'button' : undefined}
       tabIndex={canActivate ? 0 : undefined}
       aria-label={destination ? `Open ${notification.title || 'notification'}` : (isUnread ? 'Mark notification as read' : undefined)}
+      aria-describedby={canActivate && notification.message ? messageId : undefined}
       onClick={handleActivate}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -133,10 +136,10 @@ export const NotificationCard = ({
 
         {/* Title + message, tight. */}
         <div className="min-w-0 flex-1">
-          <h3 className="break-words text-[15px] leading-snug font-semibold text-foreground">{notification.title}</h3>
-          <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted-foreground">
+          <FadingText as="h3" title={notification.title} className="text-[15px] leading-snug font-semibold text-foreground">{notification.title}</FadingText>
+          <FadingText as="p" id={messageId} title={notification.message} className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
             {notification.message}
-          </p>
+          </FadingText>
         </div>
 
         {/* Time on top, unread "New" pill (or a faint chevron for actionable read rows) below. */}

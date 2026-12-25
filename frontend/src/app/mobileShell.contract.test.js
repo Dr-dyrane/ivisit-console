@@ -43,6 +43,9 @@ test('phone and tablet use the same role-aware icon-only dock identities',()=>{
  expect(shared).toContain("path:'/search'");
  expect(shared).toContain("path:'/notifications'");
  expect(shared).not.toContain('compact-dock-label');
+ expect(shared).toContain('side={vertical?"right":"top"}');
+ expect(shared).toContain('<TooltipContent side={side} sideOffset={10}>');
+ expect(shared).not.toContain('title={vertical?undefined:item.label}');
 });
 
 test('tablet dock adapts size but shares the same material and centered position',()=>{

@@ -83,6 +83,10 @@ describe('NotificationCenter quiet startup contract', () => {
     expect(cardSource).not.toContain('inset_4px_0_0');
     expect(cardSource).toContain("destination ? `Open ${notification.title || 'notification'}`");
     expect(cardSource).toContain('aria-label="Dismiss notification"');
+    expect(cardSource).toContain('<FadingText as="h3" title={notification.title}');
+    expect(cardSource).toContain('<FadingText as="p" id={messageId} title={notification.message}');
+    expect(cardSource).toContain('aria-describedby={canActivate && notification.message ? messageId : undefined}');
+    expect(cardSource).not.toContain('line-clamp-2');
     expect(cardSource).toContain('resolveNotificationDestination(notification)');
     expect(centerSource).toContain('const navigate = useNavigate()');
     expect(centerSource).toContain('setIsOpen(false);');
