@@ -280,7 +280,7 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
 .tablet-five-dock .compact-dock-tab { min-height: 54px; }
 
 /* The same directory and workflow stay mounted while tablet panes rearrange. */
-.tablet-hospital-layout { --tablet-pane-height: calc(100dvh - 6rem - var(--safe-bottom,0px)); display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; height: var(--tablet-pane-height); min-height: 20rem; margin-inline: auto; max-width: 1180px; padding: 0 1rem; }
+.tablet-hospital-layout { --tablet-pane-height: calc(100dvh - 6rem - var(--safe-bottom,0px)); display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; height: var(--tablet-pane-height); min-height: 20rem; margin-inline: auto; max-width: 1180px; padding: 0; }
 .tablet-hospital-layout[data-tablet-hospital-layout="split"] { grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); }
 .tablet-hospital-layout[data-tablet-dock] { --tablet-pane-height: calc(100dvh - 9rem - var(--safe-bottom,0px)); }
 .tablet-hospital-layout [data-tablet-primary-pane] [data-mobile-page-content] { min-height: var(--tablet-pane-height); }
@@ -381,6 +381,8 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
 [data-workspace-stage="hospitals"] > [data-workspace-stage-content] {
   min-height: var(--hospital-stage-height);
   height: var(--hospital-stage-height);
+  /* The dock already reserves the left gutter; the workspace needs only one inner gutter. */
+  padding-inline: 12px;
 }
 [data-workspace-stage="hospitals"] [data-console-surface="rail"] {
   height: auto; min-height: 0; margin-block: 0; align-self: stretch;

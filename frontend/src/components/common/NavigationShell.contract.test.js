@@ -179,7 +179,7 @@ describe('Navigation shell contract', () => {
     expect(smartHeader).toContain("if (pathname.startsWith('/verification')) return 'Approvals';");
     expect(smartHeader).not.toContain("if (pathname.startsWith('/verification')) return 'Verification';");
     expect(smartHeader).toContain("if (pathname.startsWith('/subscriptions')) return 'Email Subscribers';");
-    expect(smartHeader).toContain('<MobileNavMenu onClose={() => setMenuOpen(false)} />');
+    expect(smartHeader).toContain('<MobileNavMenu onClose={() => setMenuOpen(false)} showClose closeLabel="Close menu" />');
     expect(smartHeader).not.toContain('MenuIcon');
     expect(smartHeader).not.toContain('Hamburger');
     // provider_type is the second arg so responder providers get the driver slate.

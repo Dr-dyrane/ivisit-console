@@ -27,8 +27,8 @@ export const AppShell = ({ children }) => {
   useShellKeyboardViewport(compactChrome);
 
   const shell = (
-    <div data-app-shell={compactChrome?'compact':'standard'} data-tablet-shell={isTablet?(usesCompactNavigation?'dock':'rail'):undefined} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">
-      {todayCanvas && <MobileTodayAtlasLayer />}
+    <div data-shared-canvas={!hideNav?true:undefined} data-app-shell={compactChrome?'compact':'standard'} data-tablet-shell={isTablet?(usesCompactNavigation?'dock':'rail'):undefined} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">
+      {!hideNav && <MobileTodayAtlasLayer today={todayCanvas} />}
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-button focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground focus:shadow-[0_20px_64px_rgb(0_0_0/0.14)] focus:backdrop-blur-xl"
@@ -43,7 +43,7 @@ export const AppShell = ({ children }) => {
           id="main-content"
           data-today-foreground={todayCanvas?true:undefined}
           data-compact-scrollport={compactChrome&&!mapCanvas?'true':undefined}
-          className={`flex-1 min-h-0 ${todayCanvas ? "bg-transparent" : "bg-background dark:bg-background"} relative overflow-y-auto overflow-x-hidden scroll-smooth ${(isMobile || isBleedPage) ? 'no-scrollbar' : 'custom-scrollbar'} transition-all duration-300 ${!hideNav && !isPhone ? (usesCompactNavigation ? "pt-12 md:pt-16" : "pt-16") : ""}`}
+          className={`flex-1 min-h-0 ${!hideNav ? "bg-transparent" : "bg-background dark:bg-background"} relative overflow-y-auto overflow-x-hidden scroll-smooth ${(isMobile || isBleedPage) ? 'no-scrollbar' : 'custom-scrollbar'} transition-all duration-300 ${!hideNav && !isPhone ? (usesCompactNavigation ? "pt-12 md:pt-16" : "pt-16") : ""}`}
         >
           <motion.div
             layout

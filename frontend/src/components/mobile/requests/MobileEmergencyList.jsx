@@ -229,7 +229,7 @@ export const MobileEmergencyList = ({
 };
 
 const MobileRequestsAtlasLayer = () => (
-  <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background">
+  <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background console-atlas-ground">
     <div
       className="absolute inset-0 opacity-[0.30] dark:opacity-[0.24]"
       style={{

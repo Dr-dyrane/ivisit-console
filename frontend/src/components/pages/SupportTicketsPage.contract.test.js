@@ -233,7 +233,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     // the assignee subline under the status pill and the "open Nd" age subline
     // under the Updated date. This allowlist keeps the pin fail-closed BOTH
     // ways: any baseline drop still reds, and any UNlisted new literal
-    // attribute reds until it is reviewed here. Mobile stays byte-equal.
+    // attribute reds until it is reviewed here. Mobile permits only the shared atlas ground.
     const DESKTOP_ADOPTION_ADDITIONS = {
       className: [
         'mt-1 truncate text-[11px] font-medium text-muted-foreground',
@@ -250,7 +250,9 @@ describe('SupportTicketsPage canonical source contract', () => {
           ...DESKTOP_ADOPTION_ADDITIONS[attribute],
         ].sort());
       expect(literalAttributeValues(currentMobile, attribute))
-        .toEqual(literalAttributeValues(oldMobile, attribute));
+        .toEqual(literalAttributeValues(oldMobile, attribute).map(value =>
+          attribute === 'className' && value === 'pointer-events-none absolute inset-0 overflow-hidden bg-background'
+            ? value + ' console-atlas-ground' : value).sort());
     });
   });
 

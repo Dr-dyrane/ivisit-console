@@ -34,7 +34,7 @@ export const useWayfindingNav = () => {
 
 // Ambient atlas backdrop -- sanctioned ambient brand tint (backdrop-only).
 export const ConsoleAtlasLayer = () => (
-  <div className="absolute inset-0 overflow-hidden bg-background">
+  <div className="absolute inset-0 overflow-hidden bg-background console-atlas-ground">
     <div
       className="absolute inset-0 opacity-[0.30] dark:opacity-[0.24]"
       style={{
@@ -56,7 +56,7 @@ export const ConsoleAtlasLayer = () => (
 
 export const WorkspaceStage = ({ activePath, rail, children }) => {
   return (
-  <section data-workspace-stage={activePath === "/hospitals" ? "hospitals" : undefined} className="relative min-h-[calc(100dvh-3rem)] overflow-hidden bg-background text-foreground">
+  <section data-console-workspace-stage data-workspace-stage={activePath === "/hospitals" ? "hospitals" : undefined} className="relative min-h-[calc(100dvh-3rem)] overflow-hidden bg-background text-foreground">
     <ConsoleAtlasLayer />
 
     <div data-workspace-stage-content className={`relative z-10 flex min-h-[calc(100dvh-3rem)] w-full min-w-0 flex-col gap-5 px-4 pb-8 pt-20 sm:px-5 md:pt-24 lg:h-[calc(100dvh-3rem)] lg:flex-row lg:items-center lg:px-6 lg:pt-8`}>

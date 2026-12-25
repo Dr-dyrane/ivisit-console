@@ -584,3 +584,7 @@ All tokens extracted from live `ivisit-app` source (read 2026-06-18):
 - `docs/product_design/ui_ux_bible.md`
 - `docs/product_design/MAP_DESIGN_SYSTEM_OVERVIEW_V1.md`
 - `docs/product_design/SCREEN_CONSISTENCY_GUIDE.md`
+
+### Canvas ground polish
+
+The shared dark canvas uses true AMOLED black with the existing iVisit navy fading into it and a restrained brand-red ambient bloom. The authenticated shell owns one stationary full-viewport canvas. The original Today maroon wash is shared across pages; remove the decorative grid and suppress all nested page-local atlas paint. Main backgrounds and workspace stages remain lucent so split panes cannot introduce seams. The light canvas uses a luminous rose and pearl gradient, fading into the existing slate-white base. Both themes share the same stationary canvas; card elevation, status colors, and chrome retain their existing identities. The canvas remains independent of foreground expansion. Never apply ambient glow to interactive surfaces.

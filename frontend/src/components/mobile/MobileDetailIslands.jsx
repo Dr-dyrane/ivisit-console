@@ -57,6 +57,7 @@ export const MobileDetailIslands = ({ items = [], className = '', withinGroup = 
         if (item.href) {
           element = (
             <a
+              data-interactive-row
               key={key}
               href={item.href}
               rel="noopener noreferrer"
@@ -72,6 +73,7 @@ export const MobileDetailIslands = ({ items = [], className = '', withinGroup = 
         } else if (item.onPress) {
           element = (
             <button
+              data-interactive-row
               key={key}
               type="button"
               onClick={item.onPress}

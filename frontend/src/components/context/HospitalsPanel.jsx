@@ -1,3 +1,4 @@
+import { hospitalStatusIdentity } from '../../constants/hospitalStatusIdentity';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -21,21 +22,10 @@ const toCount = (value, fallback = 0) => {
 };
 
 const statusTone = {
-  available: {
-    label: 'Available',
-    iconClass: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',
-    chipClass: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',
-  },
-  busy: {
-    label: 'Busy',
-    iconClass: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200',
-    chipClass: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200',
-  },
-  full: {
-    label: 'Full',
-    iconClass: 'bg-amber-500/10 text-amber-700 dark:text-amber-200',
-    chipClass: 'bg-amber-500/10 text-amber-700 dark:text-amber-200',
-  },
+  ...Object.fromEntries(['available', 'busy', 'full'].map(status => {
+    const identity = hospitalStatusIdentity(status);
+    return [status, { label: identity.label, iconClass: identity.pill, chipClass: identity.pill }];
+  })),
   inactive: {
     label: 'Inactive',
     iconClass: 'bg-muted/40 text-muted-foreground',

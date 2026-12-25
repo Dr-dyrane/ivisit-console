@@ -40,7 +40,7 @@ import {
 } from './mobileDoctorsModel';
 
 const MobileDoctorsAtlasLayer = () => (
-  <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background">
+  <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background console-atlas-ground">
     <div
       className="absolute inset-0 opacity-[0.28] dark:opacity-[0.22]"
       style={{

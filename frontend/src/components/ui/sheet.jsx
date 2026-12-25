@@ -43,15 +43,15 @@ const sheetVariants = cva(
   }
 )
 
-const SheetContent = React.forwardRef(({ side = "right", className, overlayClassName, children, ...props }, ref) => (
+const SheetContent = React.forwardRef(({ side = "right", className, overlayClassName, children, hideCloseButton = false, ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay className={overlayClassName} />
     <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
-      <SheetPrimitive.Close
+      {!hideCloseButton && <SheetPrimitive.Close
         className="absolute right-4 top-4 rounded-button p-1 opacity-70 transition-opacity hover:bg-foreground/[0.055] hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-foreground/20 disabled:pointer-events-none data-[state=open]:bg-foreground/[0.055]">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
-      </SheetPrimitive.Close>
+      </SheetPrimitive.Close>}
       {children}
     </SheetPrimitive.Content>
   </SheetPortal>

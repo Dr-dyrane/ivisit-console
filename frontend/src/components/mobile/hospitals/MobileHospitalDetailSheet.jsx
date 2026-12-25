@@ -17,7 +17,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { MobileDetailSheet } from '../MobileDetailSheet';
-import { statusPill } from '../../../constants/vitalTracks';
+import { hospitalStatusIdentity } from '../../../constants/hospitalStatusIdentity';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
 import {
   facilityTypeLabel,
@@ -53,7 +53,7 @@ export const MobileHospitalDetailSheet = ({
       iconTone={model.statusColor}
       eyebrow={facilityTypeLabel(activeHospital)}
       title={activeHospital.name || 'Unnamed Hospital'}
-      statusPill={statusPill(model.status)}
+      statusPill={{label: hospitalStatusIdentity(model.status).label, className: hospitalStatusIdentity(model.status).pill}}
       workflow={workflow}
       workflowActive={workflowActive}
       onWorkflowClose={onWorkflowClose}

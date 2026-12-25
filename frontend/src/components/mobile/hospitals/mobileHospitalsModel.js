@@ -1,3 +1,4 @@
+import { hospitalStatusIdentity } from '../../../constants/hospitalStatusIdentity';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import { reportedCount } from './hospitalMobileStatsModel';
 
@@ -66,19 +67,19 @@ export const getMobileHospitalKpis = (totals) => [
     id: 'available',
     label: 'Available',
     value: totals.available,
-    color: 'hsl(160 84% 39%)',
+    color: hospitalStatusIdentity('available').accent,
   },
   {
     id: 'busy',
     label: 'Busy',
     value: totals.busy,
-    color: 'hsl(38 92% 50%)',
+    color: hospitalStatusIdentity('busy').accent,
   },
   {
     id: 'full',
     label: 'Full',
     value: totals.full,
-    color: 'hsl(var(--destructive))',
+    color: hospitalStatusIdentity('full').accent,
   },
 ];
 
@@ -140,23 +141,9 @@ export const getHospitalScopeCount = (totals, activeStatusFilter) => (
     : (totals[activeStatusFilter] ?? totals.total)
 );
 
-export const statusColorFor = (status) => (
-  status === 'available' || status === 'verified'
-    ? 'hsl(160 84% 39%)'
-    : status === 'full' || status === 'pending'
-      ? 'hsl(38 92% 50%)'
-      : 'hsl(var(--muted-foreground))'
-);
+export const statusColorFor = (status) => hospitalStatusIdentity(status).accent;
 
-export const orbClassFor = (status) => (
-  status === 'available'
-    ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300'
-    : status === 'busy'
-      ? 'bg-cyan-500/12 text-cyan-700 dark:text-cyan-300'
-      : status === 'full'
-        ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
-        : 'bg-muted/40 text-muted-foreground'
-);
+export const orbClassFor = (status) => hospitalStatusIdentity(status).orb;
 
 const toReportedNonNegativeNumber = (value) => {
   if (value === null || value === undefined || value === '') return null;

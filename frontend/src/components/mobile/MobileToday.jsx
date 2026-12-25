@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState, useLayoutEffect, useRef } from 'react';
+import { revealDisclosure } from '../../utils/revealDisclosure';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
     Activity,
@@ -145,6 +146,7 @@ const MobileTodayActionRow = ({ row, expanded, onToggle, onNavigate, routingPath
             <motion.button
                 type="button"
                 whileTap={{ scale: 0.988 }}
+                data-interactive-row
                 onClick={(event) => onToggle(event, row.id)}
                 aria-expanded={expanded}
                 aria-label={`${row.label}: ${row.meta}${row.disabledReason ? `. ${row.disabledReason}` : ''}`}
@@ -212,6 +214,7 @@ export const MobileToday = ({
     const [recommendationsExpanded, setRecommendationsExpanded] = useState(false);
     const [setupDeferred, setSetupDeferred] = useState(false);
     const frameRef = useRef(null);
+    const recommendationDetails = useRef(null);
     const [splitWidth, setSplitWidth] = useState(desktop);
     useLayoutEffect(() => {
         if (!adaptiveTablet || !frameRef.current) { setSplitWidth(false); return; }
@@ -344,6 +347,8 @@ export const MobileToday = ({
                                     </div>
                                     <motion.div
                                         id="today-recommendation-details"
+                                        ref={recommendationDetails}
+                                        onAnimationComplete={()=>{if(recommendationsExpanded) revealDisclosure(recommendationDetails.current);}}
                                         initial={false}
                                         animate={{height: recommendationsExpanded ? 'auto' : 0, opacity: recommendationsExpanded ? 1 : 0}}
                                         transition={{duration: reduceMotion ? 0 : 0.23, ease: mobileEasing}}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, Check, ChevronDown, Copy, Loader2, Sparkles, Hospital, Bed, Ambulance, BadgeCheck, Shield, Clock, AlertCircle, Circle, Activity, Wifi, Users, ClipboardList, FileCheck } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { GroupPanel, Hairline, MetricRow, ROW_IDENTITY_TONES } from '../../../components/mobile/canon/GroupedList';
+import { revealOnDetailsOpen } from '../../../utils/revealDisclosure';
 import { InfoDisclosure } from '../../../components/console/InfoDisclosure';
 import { WorkflowTapButton } from '../../../components/mobile/canon/WorkflowTapButton';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
@@ -304,11 +305,11 @@ export const ProposalSummary = ({
       {!prioritizeActions&&workflowActions}
 
       {additional.length > 0 && (mobile ? <InfoDisclosure label={`More details (${additional.length})`}><div aria-label="More details">{additional.map(({item,index},i)=><React.Fragment key={`${item.label}-${index}`}>{i>0&&<Hairline inset={56}/>}<EvidenceCard mobile item={item}/></React.Fragment>)}</div></InfoDisclosure> :
-        <details className="rounded-card bg-muted/20 px-3.5 py-2.5">
-          <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm font-medium text-foreground">
+        <details onToggle={revealOnDetailsOpen} className="rounded-card bg-muted/20 px-3.5 py-2.5">
+          <summary data-interactive-row className="rounded-inner flex min-h-11 cursor-pointer items-center justify-between text-sm font-medium text-foreground">
             More details ({additional.length}) <ChevronDown className="h-4 w-4" aria-hidden="true" />
           </summary>
-          <dl className="space-y-2 pb-1">
+          <dl data-disclosure-content className="space-y-2 pb-1">
             {additional.map(({item,index}) => <EvidenceCard key={`${item.label}-${index}`} mobile={mobile} item={item} />)}
           </dl>
         </details>

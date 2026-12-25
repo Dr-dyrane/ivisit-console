@@ -1,3 +1,4 @@
+import { hospitalStatusIdentity } from '../../constants/hospitalStatusIdentity';
 import React, { useMemo } from 'react';
 import { Hospital } from 'lucide-react';
 import {
@@ -37,9 +38,7 @@ export const TabletHospitals = ({
       statusLabel: hospitalStatusLabel[statusKey] || statusKey.replace(/_/g, ' '),
       statusClass: hospitalStatusPillClass[statusKey],
       icon: Hospital,
-      iconClass: statusKey === 'available'
-        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200'
-        : 'bg-amber-500/10 text-amber-700 dark:text-amber-200',
+      iconClass: hospitalStatusIdentity(statusKey).pill,
     };
   }), [hospitals]);
 

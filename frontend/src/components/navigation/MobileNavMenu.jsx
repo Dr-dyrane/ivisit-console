@@ -20,7 +20,7 @@ import { usePageActions } from '../../contexts/PageActionsContext';
 import { getRouteOwnedMobileAction } from '../../config/mobileRouteActions';
 import { routeOwnsShellAction } from '../../config/routeActionOwnership';
 
-export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false }) => {
+export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false, closeLabel = 'Close quick actions panel' }) => {
     const navigate = useNavigate();
     const reduceMotion = useReducedMotion();
     const location = useLocation();
@@ -144,7 +144,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false 
                             <span className="text-xl font-bold tracking-tighter">iVisit<span className="text-primary text-base">.</span> <span className="text-primary text-[10px] font-normal italic uppercase tracking-wider">Console</span></span>
                         </div>
                     </div>
-                    {showClose&&<TapButton onClick={onClose} aria-label="Close quick actions panel" className="ml-auto h-11 w-11 rounded-pill flex items-center justify-center text-muted-foreground hover:bg-foreground/10"><X className="h-5 w-5" aria-hidden="true"/></TapButton>}
+                    {showClose&&<TapButton onClick={onClose} aria-label={closeLabel} className="ml-auto h-11 w-11 rounded-pill flex items-center justify-center text-muted-foreground hover:bg-foreground/10"><X className="h-5 w-5" aria-hidden="true"/></TapButton>}
                 </div>
 
                 {/* TAB TOGGLE (Subtle Segmented Control) */}

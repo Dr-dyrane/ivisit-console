@@ -299,6 +299,7 @@ export const SmartHeader = () => {
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <SheetContent
                     side="left"
+                    hideCloseButton
                     data-mobile-sheet="true"
                     overlayClassName={MOBILE_SHEET_SCRIM}
                     className={`${SHARED_MENU_SHEET_WIDTH} p-0 ${MOBILE_SHEET_MATERIAL} rounded-r-sheet overflow-hidden`}
@@ -307,7 +308,7 @@ export const SmartHeader = () => {
                     <SheetDescription className="sr-only">
                         Open pages, quick actions, account, and theme controls.
                     </SheetDescription>
-                    <MobileNavMenu onClose={() => setMenuOpen(false)} />
+                    <MobileNavMenu onClose={() => setMenuOpen(false)} showClose closeLabel="Close menu" />
                 </SheetContent>
             </Sheet>
 

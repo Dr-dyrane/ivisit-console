@@ -1,3 +1,4 @@
+import { hospitalStatusIdentity } from '../../../constants/hospitalStatusIdentity';
 import { AlertCircle, Ambulance, BadgeCheck, Bed, Hospital, MapPin } from 'lucide-react';
 
 export const hospitalStateOptions = [
@@ -15,27 +16,27 @@ export const hospitalStateOptions = [
     label: 'Available',
     icon: MapPin,
     countKey: 'available',
-    tone: 'clear',
-    colorClass: 'text-emerald-600 dark:text-emerald-200',
-    activeClass: 'bg-emerald-500/10 text-emerald-800 shadow-e2 dark:text-emerald-100',
+    tone: hospitalStatusIdentity('available').tone,
+    colorClass: hospitalStatusIdentity('available').colorClass,
+    activeClass: hospitalStatusIdentity('available').activeClass,
   },
   {
     id: 'full',
     label: 'Full',
     icon: Bed,
     countKey: 'full',
-    tone: 'warning',
-    colorClass: 'text-amber-600 dark:text-amber-200',
-    activeClass: 'bg-amber-500/10 text-amber-800 shadow-e2 dark:text-amber-100',
+    tone: hospitalStatusIdentity('full').tone,
+    colorClass: hospitalStatusIdentity('full').colorClass,
+    activeClass: hospitalStatusIdentity('full').activeClass,
   },
   {
     id: 'busy',
     label: 'Busy',
     icon: Ambulance,
     countKey: 'busy',
-    tone: 'info',
-    colorClass: 'text-cyan-600 dark:text-cyan-200',
-    activeClass: 'bg-cyan-500/10 text-cyan-800 shadow-e2 dark:text-cyan-100',
+    tone: hospitalStatusIdentity('busy').tone,
+    colorClass: hospitalStatusIdentity('busy').colorClass,
+    activeClass: hospitalStatusIdentity('busy').activeClass,
   },
   // ADOPT-35: sky mirrors the existing verified pill/badge grammar (BadgeCheck).
   {
@@ -58,11 +59,9 @@ export const hospitalToneClass = {
   danger: 'bg-destructive/14 text-destructive shadow-e2',
 };
 
-export const hospitalStatusPillClass = {
-  available: 'bg-emerald-500/10 text-emerald-700 shadow-e2 dark:text-emerald-200',
-  full: 'bg-amber-500/10 text-amber-700 shadow-e2 dark:text-amber-200',
-  busy: 'bg-cyan-500/10 text-cyan-700 shadow-e2 dark:text-cyan-200',
-};
+export const hospitalStatusPillClass = Object.fromEntries(
+  ['available', 'full', 'busy'].map(status => [status, hospitalStatusIdentity(status).pill + ' shadow-e2'])
+);
 
 export const hospitalStatusLabel = {
   unknown: 'Unknown',

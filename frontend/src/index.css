@@ -145,6 +145,10 @@ code {
 		--chrome-float-strong: 0 18px 44px rgba(15, 23, 42, 0.16);
 		/* Apple-inspired background hierarchy */
 		--background: 210 40% 98%;
+		/* A luminous light canvas: blush at the source, pearl at the edges.
+		   Keep the existing slate base, cards, and semantic status colors. */
+		--canvas-ground-image: radial-gradient(ellipse at 24% 20%, hsl(var(--secondary) / 0.13), transparent 48%), linear-gradient(180deg, hsl(350 36% 94%) 0%, hsl(220 30% 96%) 52%, hsl(var(--background)) 90%);
+		--canvas-wash-image: radial-gradient(ellipse at 35% 35%, hsl(355 76% 88% / 0.52), transparent 36%), radial-gradient(ellipse at 78% 62%, hsl(220 55% 89% / 0.42), transparent 36%), radial-gradient(ellipse at 66% 12%, hsl(0 0% 100% / 0.74), transparent 55%), linear-gradient(180deg, transparent 50%, hsl(var(--background)) 98%);
 		/* Slate-50 - light gray background */
 		--foreground: 0 0% 3.9%;
 		/* Apple's exact black */
@@ -236,12 +240,17 @@ code {
 	}
 
 	.dark {
-		--background: 224 41% 7%;
-		/* #0B0F1A - Deep Navy Blue-Black */
+		--background: 0 0% 0%;
+		/* Canvas ground only: retain the original iVisit navy as ambient light,
+		   then dissolve into true AMOLED black. The existing maroon
+		   wash remains a distinct layer above this. */
+		--canvas-navy: 224 41% 7%;
+		--canvas-ground-image: radial-gradient(ellipse at 24% 20%, hsl(var(--secondary) / 0.15), transparent 42%), linear-gradient(180deg, hsl(var(--canvas-navy)) 0%, hsl(var(--canvas-navy) / 0.8) 28%, hsl(var(--background)) 82%);
+		--canvas-wash-image: radial-gradient(circle at 35% 35%, hsl(var(--primary) / 0.13), transparent 30%), radial-gradient(circle at 78% 62%, hsl(var(--foreground) / 0.06), transparent 26%), linear-gradient(180deg, hsl(var(--background) / 0.20), hsl(var(--background)) 92%);
 		--foreground: 0 0% 100%;
 		/* Pure white text */
 		--card: 224 41% 12%;
-		/* Elevated surface - LIGHTER than --background (7%) so cards LIFT, not recede (Apple dark elevation). Was 0 0% 3% (inverted). */
+		/* Existing app navy elevation remains independent of the AMOLED canvas. */
 		--card-foreground: 0 0% 100%;
 		/* Pure white text */
 		--popover: 0 0% 3%;
@@ -992,5 +1001,32 @@ code {
     --chrome-edge-stops: hsl(var(--background)) 64%, transparent;
     --chrome-edge-blur: none;
     --chrome-top-edge-mask-stops: #000, #000;
+  }
+}
+
+/* One canvas owns the ambient light, independent of route or pane height.
+   Legacy page atlas components remain usable outside the authenticated shell,
+   but do not paint a second background inside it. */
+.console-shared-canvas, .console-atlas-ground {
+	background-image: var(--canvas-ground-image);
+}
+[data-shared-canvas] .console-atlas-ground {
+	display: none;
+}
+[data-shared-canvas] [data-console-workspace-stage] {
+	background-color: transparent;
+}
+
+/* One restrained row affordance on pointer-capable layouts. Read-only facts
+   have no marker and never impersonate actionable rows. */
+[data-interactive-row]:not(:disabled):not([aria-disabled="true"]):focus-visible {
+  background-color: hsl(var(--foreground) / 0.08);
+  color: hsl(var(--foreground));
+}
+@media (any-hover: hover) {
+  [data-interactive-row]:not(:disabled):not([aria-disabled="true"]):hover {
+    cursor: pointer;
+    background-color: hsl(var(--foreground) / 0.08);
+    color: hsl(var(--foreground));
   }
 }

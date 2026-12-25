@@ -1,3 +1,4 @@
+import { hospitalStatusIdentity } from '../../constants/hospitalStatusIdentity';
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Hospital, Loader2, ChevronRight, ChevronLeft } from 'lucide-react';
@@ -33,7 +34,6 @@ import {
   projectHospitalAvailability,
 } from './hospital/hospitalModalModel';
 import { useHospitalBedData } from './hospital/useHospitalBedData';
-
 export { buildHospitalSavePayload } from './hospital/hospitalModalModel';
 
 const FACILITY_HINTS = {name:'e.g. Northside Hospital', address:'Street address, city', phone:'e.g. +1 555 010 0123', emergency_level:'e.g. Level II', price_range:'Enter price range', specialties:'e.g. Cardiology, pediatrics', features:'e.g. Pharmacy, laboratory'};
@@ -180,7 +180,7 @@ export const HospitalModal = ({ isOpen, onClose, hospital, mode, onSave, inline=
       ) : formData.type}
       icon={<Hospital className="h-5 w-5 text-blue-500 md:h-6 md:w-6" />}
       badge={(
-        <Badge className={`rounded-pill px-3 py-0.5 text-xs font-semibold uppercase tracking-wider ${formData.status === 'available' ? 'bg-green-500/20 text-green-500' : 'bg-orange-500/20 text-orange-500'}`}>
+        <Badge className={`rounded-pill px-3 py-0.5 text-xs font-semibold uppercase tracking-wider ${hospitalStatusIdentity(formData.status).pill}`}>
           {formData.status || 'Not reported'}
         </Badge>
       )}

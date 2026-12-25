@@ -84,7 +84,7 @@ const personaOrbClass = (role, providerType) => {
 // Atlas stage (donor recipe: MobileDoctorsAtlasLayer; ambient brand tint is sanctioned
 // expression, Lesson 18).
 const MobileUsersAtlasLayer = () => (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background console-atlas-ground">
         <div
             className="absolute inset-0 opacity-[0.28] dark:opacity-[0.22]"
             style={{

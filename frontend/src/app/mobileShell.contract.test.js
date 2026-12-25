@@ -64,10 +64,19 @@ test('dock palette uses quiet patient-app gray and brand rather than copper or b
 
  test('Today canvas is a stationary shell sibling, independent of content expansion',()=>{
  const shell=read('src/app/AppShell.jsx'),today=read('src/components/mobile/MobileToday.jsx'),atlas=read('src/app/TodayCanvas.jsx'),css=read('src/app/mobileShell.css');
- expect(shell.indexOf('<MobileTodayAtlasLayer />')).toBeLessThan(shell.indexOf('<main'));
+ expect(shell.indexOf('<MobileTodayAtlasLayer today={todayCanvas} />')).toBeLessThan(shell.indexOf('<main'));
  expect(shell).toContain("!hideNav&&location.pathname==='/'");
  expect(today).not.toContain('<MobileTodayAtlasLayer />');
  expect(atlas).toContain('data-today-canvas');
+ expect(atlas).toContain('data-console-canvas');
+ expect(shell).toContain('!hideNav && <MobileTodayAtlasLayer today={todayCanvas} />');
+ expect(shell).toContain('!hideNav ? "bg-transparent"');
+ expect(atlas).not.toContain('backgroundSize:');
+ expect(atlas).toContain("background: 'var(--canvas-wash-image)'");
+ const theme=read('src/index.css');
+ expect(theme.match(/--canvas-wash-image:/g)).toHaveLength(2);
+ expect(theme.match(/--canvas-ground-image:/g)).toHaveLength(2);
+ expect(read('src/index.css')).toContain('[data-shared-canvas] .console-atlas-ground');
  expect(css).toContain('[data-today-foreground] { background: transparent; }');
  });
 
@@ -77,6 +86,7 @@ test('compact card lanes are capped independently of the viewport canvas',()=>{
  expect(css).toContain('[data-hospital-content-frame]');
  expect(css).toContain('[data-today-content-frame]');
  expect(css).toContain('max-width: var(--compact-content-max); margin-inline: auto');
+ expect(css).toContain('max-width: 1180px; padding: 0;');
 });
 
 test('tablet Today centers the complete short foreground and grows without clipping',()=>{
