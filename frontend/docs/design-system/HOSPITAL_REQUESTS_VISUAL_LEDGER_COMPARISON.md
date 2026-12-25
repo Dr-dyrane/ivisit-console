@@ -134,3 +134,7 @@ One shared role-aware onboarding/verification and account Settings system, not h
 ### V194 payment glyph wash
 
 Keep the payment position, wide silhouettes and existing palette. The shared original SVG pair now uses a radial alpha wash, with a greener center and lucent edges on cash, a quieter neutral card, and emerald-500 instead of mint in dark mode. No wrapper or size change. Six targeted tests passed, including unique gradient references and row interaction. Both rendered synthetic phone layouts show the effect with actual contrast: [320 dark](evidence/mobile-ledger-20261225/v194/320-dark.png) · [390 light](evidence/mobile-ledger-20261225/v194/390-light.png). Production unchanged.
+
+### V195 overflow reveal continuity
+
+Replace native title popups on shared FadingText with the existing iVisit tooltip primitive. Only actual overflow produces the themed, rounded, collision-contained tooltip; it does not add a tap target. Hover revealed full hospital address at [320 dark](evidence/mobile-ledger-20261225/v195/320-dark.png) and [390 light](evidence/mobile-ledger-20261225/v195/390-light.png); Escape dismissed, non-overflowing text stayed quiet, and clicking the faded address opened the selected facility sheet. 13 focused Hospital/Requests/Search checks passed. Production unchanged.
