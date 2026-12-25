@@ -221,7 +221,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mapperSource).toContain('if (!observedAt) return null;');
     expect(mapperSource).toContain('row?.responder_location_accuracy_meters');
     expect(mapperSource).toContain('locationFreshness: buildResponderLocationFreshness(row)');
-    expect(pageSource).toContain('{responder.hasResponder && responder.locationFreshness && (');
+    expect(pageSource).toContain('{lifecycle.service.isAmbulance && responder.hasResponder && responder.locationFreshness && (');
     expect(pageSource).toContain('label="Responder location" value={responder.locationFreshness.label}');
     expect(sectionsSource).toContain('{responder.hasResponder && responder.locationFreshness && (');
     expect(sectionsSource).toContain('label="Location Updated" value={responder.locationFreshness.label}');
@@ -294,8 +294,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('export const RequestsDesktopWorkspace = (');
     // Signal panel + KPI strip compose from the console DS (this page is the donor);
     // the page keeps its domain maps (signal copy, tone classes, options, counts).
-    expect(pageSource).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS}>');
-    expect(pageSource).toContain('<KpiStrip');
+    expect(pageSource).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS} compact');
+    expect(pageSource).toContain('<MobileKPIStrip');
     expect(pageSource).toContain('<RequestRow');
     expect(pageSource).toContain('<RequestDetailRail');
     expect(pageSource).toContain('viewToggle={null}');
@@ -586,8 +586,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('routingPath={routingPath}');
     expect(railSource).toContain("admin: ['today', 'requests', 'staff', 'payments', 'help']");
     expect(railComponentSource).toContain('aria-current={isActive ? \'page\' : undefined}');
-    expect(pageSource).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS}>');
-    expect(pageSource).toContain('getRequestSignal({ stats, requests, kpiFilter, loadError })');
+    expect(pageSource).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS} compact');
+    expect(pageSource).toContain('getRequestSignal({ stats, requests, kpiFilter: signalScope, loadError })');
     expect(pageSource).toContain('return normalizeRequestCount(stats?.pending, rowCount);');
     expect(pageSource).toContain("id: 'active'");
     expect(pageSource).toContain("label: 'Active'");
@@ -608,10 +608,10 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // once in the DS KpiStrip; the page pins its domain wiring: pool pins,
     // importance, the 'pending' default, and the zero-pending emerald override.
     expect(pageSource).toContain('dataAttr="data-request-kpi"');
-    expect(pageSource).toContain('pinnedIds={REQUEST_PINNED_KPI_IDS}');
-    expect(pageSource).toContain('importance={REQUEST_KPI_IMPORTANCE}');
-    expect(pageSource).toContain('defaultId="pending"');
-    expect(pageSource).toContain('resolveActive={resolveRequestKpiActive}');
+    expect(pageSource).toContain('MOBILE_REQUEST_KPIS');
+    expect(pageSource).toContain('onKpiClick={setKpiFilter}');
+    expect(pageSource).toContain("activeKpi={kpiFilter || 'pending'}");
+    expect(pageSource).toContain('animateOnMount={false}');
     expect(pageSource).toContain('data-request-row={request.id}');
     expect(pageSource).toContain("data-state={selected ? 'selected' : 'idle'}");
     expect(pageSource).toContain('aria-pressed={selected}');
@@ -647,12 +647,12 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(workspaceStageSource).toContain('lg:h-[calc(100dvh-3rem)]');
     expect(activitySheetSource).toContain('rounded-t-sheet bg-card/68');
     expect(activitySheetSource).toContain('mx-auto mb-3 h-1.5 w-[42px]');
-    expect(pageSource).toContain('md:rounded-sheet');
-    expect(pageSource).toContain('overflow-y-auto rounded-card');
+    expect(pageSource).toContain('<ActivitySheet canvas');
+    expect(pageSource).toContain('overflow-y-auto overflow-x-hidden overscroll-contain');
     expect(pageSource).not.toContain('rounded-t-[44px] bg-card/68');
     expect(pageSource).not.toContain('overflow-y-auto rounded-[30px]');
-    expect(pageSource).toContain('lg:h-[calc(100dvh-5.5rem)]');
-    expect(pageSource).toContain('mx-auto mb-4 h-1.5 w-[42px]');
+    expect(pageSource).toContain('<DetailRailShell embedded={embedded} canvas footer={footer}>');
+    expect(pageSource).toContain('<RequestRailShell embedded={embedded} footer={(');
     expect(pageSource).toContain('export const REQUEST_RAIL_PRIMARY_ACTION_CLASS = {');
     expect(activeRequestsSource).not.toContain('opacity-0 group-hover:opacity-100');
     expect(activeRequestsSource).not.toContain('group-hover:opacity-100');

@@ -22,6 +22,7 @@ export const MobileKPIStrip = ({
     loadingCount = 4,
     preserveActiveKpiIds = [],
     wrap = false,
+    dataAttr = null,
 }) => {
     const reduceMotion = useReducedMotion();
     const { isScrolling, isScrollCooldownActive, bind } = useScrollCooldown(180);
@@ -108,6 +109,7 @@ export const MobileKPIStrip = ({
                             aria-pressed={interactive ? isActive : undefined}
                             data-state={isActive ? 'selected' : 'idle'}
                             data-kpi-chip={interactive ? true : undefined}
+                            {...(dataAttr ? { [dataAttr]: kpi.id } : {})}
                             className={`shrink-0 flex items-center rounded-pill ${wrap?'gap-1.5 px-2.5':'gap-2 px-3.5'} py-2 text-[12px] font-semibold whitespace-nowrap transition-[background,transform] duration-200 ease-out ${isActive
                                 ? 'text-foreground'
                                 : 'bg-foreground/[0.06] dark:bg-white/[0.08] text-muted-foreground backdrop-blur-xl active:bg-foreground/[0.1]'

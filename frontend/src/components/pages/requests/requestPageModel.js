@@ -215,6 +215,7 @@ export const REQUEST_RAIL_PRIMARY_ACTION_CLASS = {
 };
 
 export const normalizeRequestCount = (value, fallback = 0) => {
+  if (value == null || value === "") return fallback;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
 };

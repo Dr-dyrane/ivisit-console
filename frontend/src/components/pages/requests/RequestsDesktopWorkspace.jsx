@@ -1,16 +1,13 @@
 import React from 'react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
-import { KpiStrip } from '../../console/KpiStrip';
+import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
+import { MOBILE_REQUEST_KPIS } from '../../mobile/requests/mobileEmergencyModel';
 import {
   getRequestKpiCount,
   getRequestSignal,
   hasActiveRequestFilters,
-  REQUEST_KPI_IMPORTANCE,
-  REQUEST_KPI_OPTIONS,
-  REQUEST_PINNED_KPI_IDS,
   REQUEST_TONE_CLASS,
-  resolveRequestKpiActive,
 } from './requestPageModel';
 import { RequestDetailRail } from './RequestDetailRail';
 import { RequestsDesktopList } from './RequestsDesktopList';
@@ -31,6 +28,7 @@ export const RequestsDesktopWorkspace = ({
   setFocusedRequestId,
   currentUser,
   onView,
+  onViewAnalytics,
   onDelete,
   onDispatch,
   onComplete,
@@ -52,11 +50,13 @@ export const RequestsDesktopWorkspace = ({
   sortConfig,
   onSort,
 }) => {
-  const signal = getRequestSignal({ stats, requests, kpiFilter, loadError });
+  const signalScope = getRequestKpiCount({ id: "pending", stats, requests }) > 0 ? "pending" : (kpiFilter || "pending");
+  const signal = getRequestSignal({ stats, requests, kpiFilter: signalScope, loadError });
+  const signalTarget = kpiFilter === signalScope ? "all" : signalScope;
   const hasFilter = hasActiveRequestFilters(filters);
   const kpiPool = includeMine
-    ? REQUEST_KPI_OPTIONS
-    : REQUEST_KPI_OPTIONS.filter((option) => option.id !== 'mine');
+    ? MOBILE_REQUEST_KPIS
+    : MOBILE_REQUEST_KPIS.filter((option) => option.id !== 'mine');
 
   return (
     <WorkspaceStage
@@ -80,23 +80,21 @@ export const RequestsDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS}>
-        <KpiStrip
-          options={kpiPool}
-          getCount={(id) => getRequestKpiCount({ id, stats, requests })}
-          kpiFilter={kpiFilter}
-          setKpiFilter={setKpiFilter}
+      <SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS} compact onSignalActivate={loadError ? onRetry : () => setKpiFilter(signalTarget)} signalActionLabel={loadError ? "Retry requests" : signalTarget === "all" ? "Show all requests" : "Show this request scope"}>
+        <MobileKPIStrip
+          kpis={kpiPool.map((option) => ({ ...option, value: getRequestKpiCount({ id: option.id, stats, requests }) }))}
+          activeKpi={kpiFilter || 'pending'}
+          onKpiClick={setKpiFilter}
           loading={loading}
-          isFetching={isFetching}
-          pinnedIds={REQUEST_PINNED_KPI_IDS}
-          importance={REQUEST_KPI_IMPORTANCE}
-          defaultId="pending"
+          loadingCount={kpiPool.length}
           dataAttr="data-request-kpi"
-          resolveActive={resolveRequestKpiActive}
+          animateOnMount={false}
+          wrap
         />
       </SignalPanel>
 
       <RequestsDesktopList
+        onViewAnalytics={onViewAnalytics}
         requests={requests}
         loading={loading}
         isFetching={isFetching}

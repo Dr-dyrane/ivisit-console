@@ -1,9 +1,10 @@
 import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, Ambulance, ClipboardCheck } from 'lucide-react';
+import { AlertCircle, Ambulance, BarChart3, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
 import { ActivitySheet, SheetToolbar, SortableColumnHeader } from '../../console/ActivitySheet';
+import { GROUP_PANEL_FLAT } from '../../mobile/canon/GroupedList';
 import { EmptyState, SkeletonRows } from '../../console/primitives';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
 import { canonicalizeEmergencyStatus } from '../../../utils/emergencyStatus';
@@ -19,8 +20,8 @@ import {
   REQUEST_SERVICE_ICON_MAP,
 } from './requestPageModel';
 
-const REQUEST_GRID_COLS = 'grid-cols-[minmax(140px,1.25fr)_minmax(96px,auto)_minmax(88px,0.62fr)_minmax(120px,1fr)_minmax(96px,auto)_72px]';
-const REQUEST_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(140px,1.25fr)_minmax(96px,auto)_minmax(88px,0.62fr)_minmax(120px,1fr)_minmax(96px,auto)_72px]';
+const REQUEST_GRID_COLS = 'grid-cols-[minmax(100px,1.25fr)_minmax(76px,0.9fr)_minmax(70px,0.75fr)_minmax(70px,1fr)_minmax(70px,0.75fr)_36px]';
+const REQUEST_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(100px,1.25fr)_minmax(76px,0.9fr)_minmax(70px,0.75fr)_minmax(70px,1fr)_minmax(70px,0.75fr)_36px]';
 
 export const RequestsDesktopList = ({
   requests,
@@ -33,6 +34,7 @@ export const RequestsDesktopList = ({
   focusedRequest,
   setFocusedRequestId,
   onView,
+  onViewAnalytics,
   pagination,
   openFilters,
   filterSheetOpen,
@@ -65,14 +67,14 @@ export const RequestsDesktopList = ({
   });
 
   return (
-    <ActivitySheet
+    <ActivitySheet canvas
       loading={loading}
       isFetching={isFetching}
       failedEmpty={failedEmpty}
       pagination={pagination}
       itemNoun="requests"
       toolbar={(
-        <SheetToolbar
+        <SheetToolbar canvas
           searchValue={filters.search}
           onSearchCommit={(value) => setFilters((previous) => ({ ...previous, search: value }))}
           searchPlaceholder="Search by request ID, facility, responder, or type..."
@@ -83,6 +85,7 @@ export const RequestsDesktopList = ({
           onOpenFilters={openFilters}
           filterSheetOpen={filterSheetOpen}
           filtersActive={hasFilter}
+          primarySlot={onViewAnalytics && <Button variant="ghost" onClick={onViewAnalytics} aria-label="Request statistics" className="h-11 gap-2 rounded-pill bg-background/60 dark:bg-white/[0.06] px-3 text-xs font-medium"><BarChart3 className="h-4 w-4"/>Stats</Button>}
         />
       )}
     >
@@ -93,8 +96,9 @@ export const RequestsDesktopList = ({
         onKeyDown={handleListKeyDown}
         aria-label="Requests list"
         style={{ outline: 'none' }}
-        className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card bg-background/30 p-3 no-scrollbar dark:bg-black/[0.08]"
+        className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
       >
+        <div className={GROUP_PANEL_FLAT}>
         <RequestListHeader
           selectable={selectable}
           allSelected={allSelected}
@@ -153,6 +157,7 @@ export const RequestsDesktopList = ({
             onSelectClick={onSelectClick}
           />
         ))}
+        </div>
       </div>
     </ActivitySheet>
   );
@@ -191,7 +196,7 @@ const RequestLoadNotice = ({ message, onRetry }) => (
 );
 
 const RequestListHeader = ({ selectable, allSelected, someSelected, onSelectAll, sortConfig, onSort }) => (
-  <div className={`grid ${selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS} items-center gap-2 px-4 pb-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground`}>
+  <div className={`grid ${selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS} items-center gap-2 px-2 pb-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground`}>
     {selectable && (
       <Checkbox
         checked={someSelected ? 'indeterminate' : allSelected}
@@ -238,7 +243,7 @@ const RequestRow = ({
   return (
     <motion.div
       layout="position"
-      className={`group mb-2 grid min-h-[80px] ${selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS} items-center gap-2 rounded-card px-4 py-3.5 transition-[background,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${selected ? 'bg-card/88 shadow-e2-strong dark:bg-white/[0.08]' : 'bg-card/50 hover:-translate-y-0.5 hover:bg-card/72 hover:shadow-e2 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]'}`}
+      className={`group grid min-h-[68px] ${selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS} items-center gap-2 rounded-inner px-2 py-2 transition-[background,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${selected ? 'bg-foreground/[0.08] dark:bg-white/[0.10]' : 'bg-transparent hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]'}`}
       data-request-row={request.id}
       data-state={selected ? 'selected' : 'idle'}
       role="button"
@@ -273,8 +278,8 @@ const RequestRow = ({
           className="h-4 w-4"
         />
       )}
-      <div className="flex min-w-0 items-center gap-3">
-        <div className={`relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-pill text-sm font-semibold ${rowAvatarClass}`}>
+      <div className="flex min-w-0 items-center gap-2">
+        <div className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-pill text-sm font-semibold ${rowAvatarClass}`}>
           <span aria-hidden="true">{getRequestInitials(patientName)}</span>
           {projection.patientDisplay.avatar && (
             <img
@@ -292,7 +297,7 @@ const RequestRow = ({
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-        <div className={`inline-flex max-w-full items-center gap-1.5 rounded-pill px-3 py-1 text-xs font-semibold ${status.className}`}>
+        <div className={`inline-flex max-w-full items-center gap-1.5 rounded-pill px-2 py-1 text-[11px] font-semibold ${status.className}`}>
           <span className="truncate" title={status.label}>{status.label}</span>
           {showResponderHint && (
             <Ambulance className="h-3 w-3 shrink-0 opacity-70" aria-label="Responder assigned" />
@@ -304,25 +309,26 @@ const RequestRow = ({
       </div>
 
       <div className="flex min-w-0 items-center gap-2">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-button bg-background/45 text-muted-foreground">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-button text-muted-foreground">
           <ServiceIcon className="h-4 w-4" />
         </span>
         <span className="truncate text-sm font-medium" title={serviceLabel}>{serviceLabel}</span>
       </div>
 
       <div className="min-w-0 truncate text-sm text-muted-foreground" title={facilityName}>{facilityName}</div>
-      <div className="text-sm font-medium text-muted-foreground">{formatRequestDayTime(request.created_at)}</div>
+      <div className="min-w-0 truncate text-xs font-medium text-muted-foreground" title={formatRequestDayTime(request.created_at)}>{formatRequestDayTime(request.created_at)}</div>
 
       <Button
         variant="ghost"
         size="sm"
+        aria-label={`Details for ${patientName}`}
         onClick={(event) => {
           event.stopPropagation();
           onView(request);
         }}
-        className="justify-self-end rounded-pill bg-background/45 px-3 text-xs font-semibold transition-all duration-200 hover:bg-foreground hover:text-background active:scale-95"
+        className="justify-self-end h-9 w-9 rounded-pill px-0 text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:scale-95"
       >
-        Details
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </Button>
     </motion.div>
   );

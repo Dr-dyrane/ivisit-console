@@ -452,17 +452,17 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
 
 /* Keep the desktop hospital stage within the usable viewport. The list and
    management rail own their scroll, rather than extending below the shell. */
-[data-workspace-stage="hospitals"] {
+:is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) {
   --hospital-stage-height: calc(100dvh - 5rem - var(--safe-bottom, 0px));
   min-height: var(--hospital-stage-height);
 }
-[data-workspace-stage="hospitals"] > [data-workspace-stage-content] {
+:is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) > [data-workspace-stage-content] {
   min-height: var(--hospital-stage-height);
   height: var(--hospital-stage-height);
   /* The dock already reserves the left gutter; the workspace needs only one inner gutter. */
   padding-inline: 12px;
 }
-[data-workspace-stage="hospitals"] [data-console-surface="rail"] {
+:is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-console-surface="rail"] {
   height: auto; min-height: 0; margin-block: 0; align-self: stretch;
 }
 [data-workspace-stage="hospitals"] [data-hospital-address] {
@@ -481,26 +481,26 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
 /* Short desktop windows keep the directory useful instead of clipping it.
    Only the primary lane scrolls at extreme heights; the canvas and detail stay anchored. */
 @media (min-width: 1200px) and (max-height: 740px) {
-  [data-workspace-stage="hospitals"] > [data-workspace-stage-content] {
+  :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) > [data-workspace-stage-content] {
     padding-block: 8px 12px; gap: 16px;
   }
-  [data-workspace-stage="hospitals"] > [data-workspace-stage-content] > section {
+  :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) > [data-workspace-stage-content] > section {
     gap: 8px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none;
   }
-  [data-workspace-stage="hospitals"] [data-signal-panel="compact"] { padding-block: 3px; }
-  [data-workspace-stage="hospitals"] [data-signal-panel="compact"] > div > div:first-child {
+  :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-signal-panel="compact"] { padding-block: 3px; }
+  :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-signal-panel="compact"] > div > div:first-child {
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   }
-  [data-workspace-stage="hospitals"] [data-signal-panel="compact"] > div > div:first-child > div {
+  :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-signal-panel="compact"] > div > div:first-child > div {
     margin-bottom: 0; padding-block: 4px;
   }
-  [data-workspace-stage="hospitals"] [data-signal-panel="compact"] h1 { font-size: 1.8rem; }
-  [data-workspace-stage="hospitals"] [data-signal-panel="compact"] > div > div:first-child > p {
+  :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-signal-panel="compact"] h1 { font-size: 1.8rem; }
+  :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-signal-panel="compact"] > div > div:first-child > p {
     flex-basis: 100%; margin-top: 0; line-height: 1.15;
   }
-  [data-workspace-stage="hospitals"] [data-hospital-capacity-summary] { margin-top: 3px; gap: 4px; }
-  [data-workspace-stage="hospitals"] [data-hospital-capacity-summary] > span { padding-block: 3px; }
-  [data-workspace-stage="hospitals"] [data-signal-panel="compact"] > div > div:last-child { padding-block: 5px; padding-inline: 0; }
-  [data-workspace-stage="hospitals"] [data-console-surface="list"] { min-height: 260px; }
-  [data-workspace-stage="hospitals"] [aria-label="Hospitals list"] { margin-top: 6px; padding-top: 4px; }
+  :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-hospital-capacity-summary] { margin-top: 3px; gap: 4px; }
+  :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-hospital-capacity-summary] > span { padding-block: 3px; }
+  :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-signal-panel="compact"] > div > div:last-child { padding-block: 5px; padding-inline: 0; }
+  :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-console-surface="list"] { min-height: 260px; }
+  :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) :is([aria-label="Hospitals list"],[aria-label="Requests list"]) { margin-top: 6px; padding-top: 4px; }
 }

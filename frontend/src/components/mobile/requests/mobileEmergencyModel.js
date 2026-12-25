@@ -1,4 +1,4 @@
-import { AlertCircle, Ambulance, BedDouble, Calendar, Clock, Hospital, UserRound } from 'lucide-react';
+import { AlertCircle, Ambulance, BedDouble, Calendar, ClipboardCheck, Clock, Hospital, UserRound } from 'lucide-react';
 import { canonicalizeEmergencyStatus, isActiveEmergencyStatus } from '../../../utils/emergencyStatus';
 import { buildEmergencyRenderProjection, formatEmergencyServiceToken } from '../../../utils/emergencyRequestMapper';
 import { isUnsettledCashRequest } from '../../../utils/requestDisplay';
@@ -10,6 +10,7 @@ export const MOBILE_REQUEST_KPIS = [
   { id: 'mine', label: 'Mine', icon: UserRound, color: '#8b5cf6' },
   { id: 'bed', label: 'Beds', icon: BedDouble, color: '#06b6d4' },
   { id: 'ambulance', label: 'Ambulance', icon: Ambulance, color: '#0ea5e9' },
+  { id: 'booking', label: 'Booking', icon: ClipboardCheck, color: '#059669' },
 ];
 
 export const countMobileRequestValue = (value, fallback = 0) => {

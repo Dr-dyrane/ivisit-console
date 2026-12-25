@@ -164,15 +164,15 @@ export const EmergencyRequestsPage = () => {
         />
       ) : isTablet ? (
         <TabletEmergency
-          emergencies={requests}
-          loading={loading}
+          emergencies={isPlaceholderData ? [] : requests}
+          loading={loading || isPlaceholderData}
           isFetching={isFetching}
           statistics={requestStats}
           filters={filters}
           setFilters={setFilters}
           onView={handleViewDetails}
           onRefresh={fetchRequests}
-          onViewAnalytics={handleOpenAnalytics}
+          onViewAnalytics={canCreate ? handleOpenAnalytics : undefined}
           onOpenFilters={() => setFilterSheetOpen(true)}
           filterSheetOpen={filterSheetOpen}
           pagination={pagination}
@@ -186,13 +186,13 @@ export const EmergencyRequestsPage = () => {
           onSelectClick={handleSelectClick}
           onSelectAll={handleSelectAll}
           onFocusRequest={setFocusedRequestId}
-          focusedRequest={focusedRequest}
+          focusedRequest={isPlaceholderData ? null : focusedRequest}
           includeMine={includeMine}
           detail={(
             <RequestDetailRail
-              request={focusedRequest}
+              request={isPlaceholderData ? null : focusedRequest}
               currentUser={currentUser}
-              loading={loading}
+              loading={loading || isPlaceholderData}
               hasFilter={hasFilter}
               dispatchPending={dispatchPending}
               completePending={completePending}
@@ -207,8 +207,9 @@ export const EmergencyRequestsPage = () => {
         />
       ) : (
         <RequestsDesktopWorkspace
-          requests={requests}
-          loading={loading}
+          onViewAnalytics={canCreate ? handleOpenAnalytics : undefined}
+          requests={isPlaceholderData ? [] : requests}
+          loading={loading || isPlaceholderData}
           isFetching={isFetching}
           includeMine={includeMine}
           dispatchPending={dispatchPending}
@@ -218,7 +219,7 @@ export const EmergencyRequestsPage = () => {
           setFilters={setFilters}
           kpiFilter={selectedKpiFilter}
           setKpiFilter={setKpiFilter}
-          focusedRequest={focusedRequest}
+          focusedRequest={isPlaceholderData ? null : focusedRequest}
           setFocusedRequestId={setFocusedRequestId}
           currentUser={currentUser}
           onView={handleViewDetails}

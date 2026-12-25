@@ -7,7 +7,6 @@ import {
   ChevronRight,
   ClipboardCheck,
   Clock,
-  CreditCard,
   Hospital,
   Info,
   Loader2,
@@ -30,7 +29,6 @@ import {
   createEmergencyNextActionRequest,
 } from '../../../features/copilot';
 import {
-  formatRequestTime,
   getRequestAvatarClass,
   getRequestInitials,
   getRequestProjection,
@@ -48,18 +46,9 @@ const REQUEST_ACTION_ICON = {
   details: Info,
 };
 
-const RequestRailShell = ({ children, embedded = false, scroll = false }) => {
-  if (embedded) {
-    return <DetailRailShell embedded>{children}</DetailRailShell>;
-  }
-
-  return (
-    <aside className={`relative z-20 mt-auto mb-[calc(13rem+var(--safe-bottom))] rounded-t-sheet bg-card/78 p-4 text-foreground shadow-e3 backdrop-blur-2xl dark:bg-card/55 md:mx-5 md:mb-5 md:rounded-sheet lg:mt-5 lg:h-[calc(100dvh-5.5rem)] lg:w-[380px] lg:shrink-0 lg:self-stretch xl:w-[440px] ${scroll ? 'overflow-y-auto no-scrollbar' : ''}`}>
-      <div className="mx-auto mb-4 h-1.5 w-[42px] rounded-pill bg-foreground/20" />
-      {children}
-    </aside>
-  );
-};
+const RequestRailShell = ({ children, embedded = false, footer = null }) => (
+  <DetailRailShell embedded={embedded} canvas footer={footer}>{children}</DetailRailShell>
+);
 
 export const RequestDetailRail = ({
   request,
@@ -139,8 +128,7 @@ export const RequestDetailRail = ({
     : railStatus === 'arrived'
       ? 'Awaiting patient confirmation'
       : null;
-  const railCost = request?.confirmed_cost ?? request?.total_cost;
-  const showAmount = railStatus === 'completed' && railCost !== null && railCost !== undefined && Boolean(paymentAmount);
+
   const bedDetail = request?.service_type === 'bed'
     ? [
         request?.bed_number ? `Bed ${request.bed_number}` : null,
@@ -158,7 +146,7 @@ export const RequestDetailRail = ({
     complete: onComplete,
   };
   const primaryHandler = actionHandlers[primaryAction.kind];
-  const PrimaryIcon = REQUEST_ACTION_ICON[primaryAction.kind] || Info;
+  const PrimaryIcon = primaryAction.kind === 'dispatch' && lifecycle.service.isBed ? BedDouble : REQUEST_ACTION_ICON[primaryAction.kind] || Info;
   const StatusIcon = status.icon || AlertCircle;
   const primaryClass = REQUEST_RAIL_PRIMARY_ACTION_CLASS[primaryAction.kind]
     || REQUEST_RAIL_PRIMARY_ACTION_CLASS.details;
@@ -166,7 +154,7 @@ export const RequestDetailRail = ({
     (primaryAction.kind === 'dispatch' && dispatchPending) ||
     (primaryAction.kind === 'complete' && completePending)
   );
-  const responderValue = responder.hasResponder
+  const responderValue = lifecycle.service.isAmbulance && responder.hasResponder
     ? `${responder.label}${responder.etaLabel ? ` \u00b7 ${responder.etaLabel}` : ''}`
     : null;
   const copilotRequest = createEmergencyNextActionRequest({
@@ -181,7 +169,22 @@ export const RequestDetailRail = ({
   });
 
   return (
-    <RequestRailShell embedded={embedded} scroll>
+    <RequestRailShell embedded={embedded} footer={(
+        <Button
+          className={`h-12 w-full rounded-button text-base font-semibold transition-all active:scale-[0.99] ${primaryClass}`}
+          onClick={() => primaryHandler?.(request)}
+          disabled={!primaryAction.available || primaryPending}
+          title={primaryAction.available ? undefined : primaryAction.reason}
+        >
+          {primaryPending ? (
+            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+          ) : (
+            <PrimaryIcon className="mr-2 h-5 w-5" />
+          )}
+          {primaryAction.label}
+          <ChevronRight className="ml-auto h-5 w-5" />
+        </Button>
+      )}>
       <RailInsetHero>
         <div className="mb-4 flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -231,8 +234,8 @@ export const RequestDetailRail = ({
           <div className="min-w-0">
             <h3 className="truncate text-lg font-semibold" title={projection.patientDisplay.name}>{projection.patientDisplay.name}</h3>
             <div className="mt-1 flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
-              <span className="truncate" title={`${formatRequestTime(request.created_at)} - ${railPhone}${displayId ? ` \u00b7 ${displayId}` : ''}`}>
-                {formatRequestTime(request.created_at)} - {railPhone}{displayId ? ` \u00b7 ${displayId}` : ''}
+              <span className="truncate" title={railPhone}>
+                {railPhone}
               </span>
               {canCopyPhone && <CopyChip value={railPhone} label="Copy phone number" />}
             </div>
@@ -280,7 +283,7 @@ export const RequestDetailRail = ({
         {bedDetail && <DetailLine icon={BedDouble} label="Bed" value={bedDetail} />}
         {/* ADOPT-32: bed_count is raw text; an empty column stays absent. */}
         {bedCount && <DetailLine icon={BedDouble} label="Bed count" value={bedCount} />}
-        {responder.hasResponder && (
+        {lifecycle.service.isAmbulance && responder.hasResponder && (
           <DetailLine
             icon={Ambulance}
             label="Responder"
@@ -288,14 +291,13 @@ export const RequestDetailRail = ({
           />
         )}
         {/* ADOPT-05: freshness renders only from real telemetry; null stays absent. */}
-        {responder.hasResponder && responder.locationFreshness && (
+        {lifecycle.service.isAmbulance && responder.hasResponder && responder.locationFreshness && (
           <DetailLine icon={MapPin} label="Responder location" value={responder.locationFreshness.label} />
         )}
         {arrivalConfirmation && (
           <DetailLine icon={CheckCheck} label="Patient arrival" value={arrivalConfirmation} />
         )}
         {hasPaymentInfo && <DetailLine icon={Wallet} label="Payment" value={paymentValue} />}
-        {showAmount && <DetailLine icon={CreditCard} label="Amount" value={paymentAmount} />}
         <DetailLine icon={Clock} label="Requested" value={formatRequestDayTime(request.created_at)} />
         {request?.completed_at && (
           <DetailLine icon={CheckCheck} label="Completed" value={formatRequestDayTime(request.completed_at)} />
@@ -306,27 +308,14 @@ export const RequestDetailRail = ({
       </div>
 
       <div className="mt-5 space-y-2.5">
-        <Button
-          className={`h-12 w-full rounded-button text-base font-semibold transition-all active:scale-[0.99] ${primaryClass}`}
-          onClick={() => primaryHandler?.(request)}
-          disabled={!primaryAction.available || primaryPending}
-          title={primaryAction.available ? undefined : primaryAction.reason}
-        >
-          {primaryPending ? (
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-          ) : (
-            <PrimaryIcon className="mr-2 h-5 w-5" />
-          )}
-          {primaryAction.label}
-          <ChevronRight className="ml-auto h-5 w-5" />
-        </Button>
+
 
         <CopilotActionButton
           label="Explain next action"
           request={copilotRequest}
         />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-2">
           {lifecycle.actions.secondary.map((action) => {
             const SecondaryIcon = REQUEST_ACTION_ICON[action.kind] || Info;
             const handler = actionHandlers[action.kind];

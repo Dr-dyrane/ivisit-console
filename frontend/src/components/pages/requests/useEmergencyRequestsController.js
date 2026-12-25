@@ -80,9 +80,10 @@ export const useEmergencyRequestsController = () => {
   useEmergencyRequestsRealtime();
 
   const handleCreateEmergency = useCallback(() => {
+    if (!currentUser.isAdmin() && !currentUser.isOrgAdmin()) return;
     setSelectedRequest(null);
     setIsEmergencyModalOpen(true);
-  }, []);
+  }, [currentUser]);
 
   const handleOpenAnalytics = useCallback(() => {
     if (!requestStats) {

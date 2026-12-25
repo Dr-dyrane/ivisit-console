@@ -10,6 +10,8 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { MobileKPIStrip } from '../mobile/MobileKPIStrip';
+import { GROUP_PANEL_FLAT } from '../mobile/canon/GroupedList';
 import { selectPrimaryKpis } from '../console/KpiStrip';
 import { useSearchDraft } from '../../hooks/useSearchDraft';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../hooks/useListKeyboardNav';
@@ -340,6 +342,7 @@ export const TabletCollectionPage = ({
   footer = null,
   toolbarSlot = null,
   scopeControl = null,
+  canvas = false,
 }) => {
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const visibleSelectedCount = useMemo(
@@ -450,9 +453,11 @@ export const TabletCollectionPage = ({
       detail={detail}
       detailOpen={layoutMode === 'stacked' && detailPushed}
       onDetailClose={closeDetail}
+      detailClassName={canvas ? "overflow-x-hidden !self-stretch !overflow-y-hidden" : ""}
+      className={canvas ? "tablet-request-canvas" : ""}
     >
       <div className="flex h-full min-h-0 flex-col gap-3">
-        {kpis.length > 0 && (
+        {kpis.length > 0 && (canvas ? <MobileKPIStrip kpis={kpis} activeKpi={activeKpi} onKpiClick={onKpiChange} loading={loading} animateOnMount={false} wrap /> : (
           <TabletKpiStrip
             options={kpis}
             activeId={activeKpi}
@@ -461,7 +466,7 @@ export const TabletCollectionPage = ({
             pinnedIds={kpiPinnedIds}
             importance={kpiImportance}
           />
-        )}
+        ))}
         {toolbarSlot}
         <TabletSearchToolbar
           searchValue={searchValue}
@@ -476,7 +481,7 @@ export const TabletCollectionPage = ({
           scopeControl={scopeControl}
         />
         <span className="sr-only" role="status" aria-live="polite">{refreshOutcome}</span>
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card bg-card/68 shadow-e2 backdrop-blur-xl">
+        <div className={`flex min-h-0 flex-1 flex-col overflow-hidden ${canvas ? "" : "rounded-card bg-card/68 shadow-e2 backdrop-blur-xl"}`}>
           <div className="flex h-11 shrink-0 items-center justify-between gap-3 px-3 text-[11px] font-medium text-muted-foreground">
             <div className="flex min-w-0 items-center gap-2">
               {selectable && onSelectAll && (
@@ -523,7 +528,7 @@ export const TabletCollectionPage = ({
             tabIndex={0}
             onKeyDown={handleListKeyDown}
             aria-label={countLabel || 'Records'}
-            className={`min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar ${TABLET_FOCUS_RING}`}
+            className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar ${canvas ? GROUP_PANEL_FLAT : ""} ${TABLET_FOCUS_RING}`}
           >
             {loading && records.length === 0 ? (
               <TabletRowsSkeleton />

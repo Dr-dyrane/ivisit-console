@@ -1,9 +1,6 @@
 import React, { useMemo } from 'react';
 import { AlertCircle, UserRound } from 'lucide-react';
 import {
-  REQUEST_KPI_IMPORTANCE,
-  REQUEST_KPI_OPTIONS,
-  REQUEST_PINNED_KPI_IDS,
   REQUEST_SERVICE_ICON_MAP,
   formatRequestTime,
   getRequestAvatarClass,
@@ -13,6 +10,7 @@ import {
   hasActiveRequestFilters,
 } from '../pages/requests/requestPageModel';
 import { buildEmergencyLifecyclePresentation } from '../pages/requests/emergencyLifecyclePresentation';
+import { MOBILE_REQUEST_KPIS } from '../mobile/requests/mobileEmergencyModel';
 import { TabletCollectionPage } from './TabletCollectionPage';
 import { TabletPaginationFooter } from './TabletCollectionControls';
 
@@ -43,7 +41,7 @@ export const TabletEmergency = ({
   includeMine = false,
   detail,
 }) => {
-  const kpis = useMemo(() => REQUEST_KPI_OPTIONS
+  const kpis = useMemo(() => MOBILE_REQUEST_KPIS
     .filter((option) => includeMine || option.id !== 'mine')
     .map((option) => ({
       ...option,
@@ -83,8 +81,7 @@ export const TabletEmergency = ({
       kpis={kpis}
       activeKpi={kpiFilter}
       onKpiChange={setKpiFilter}
-      kpiPinnedIds={REQUEST_PINNED_KPI_IDS}
-      kpiImportance={REQUEST_KPI_IMPORTANCE}
+      canvas
       loading={loading}
       isFetching={isFetching}
       error={loadError}
@@ -108,7 +105,7 @@ export const TabletEmergency = ({
       scrollResetKey={pagination?.currentPage}
       emptyTitle={kpiFilter === 'pending' ? 'Nothing needs attention' : 'No requests found'}
       emptyBody="New requests in this scope will appear here."
-      countLabel={`${statistics?.total ?? emergencies.length} requests`}
+      countLabel={`${pagination?.totalCount ?? emergencies.length} requests`}
       footer={footer}
     />
   );
