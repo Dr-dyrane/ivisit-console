@@ -63,5 +63,8 @@ The first request sheet uses the shared profile orb (linked profile photo where 
 ### Single record, expandable groups (V170)
 - Patient and lifecycle remain anchored in one sheet. The current lifecycle node has a small spatial orb and glow, previous nodes are smaller, and future nodes are muted. The existing profile status identifies the actual state; no all-caps Request Status heading.
 - One suggested next action uses a restrained tint and row chevron. Only the true command opens a confirmation workflow; Review expands the authorized cash review in place, not another record sheet.
-- Details is a single expandable group of secondary facts; Request history is distinct, revealing chronology, assignment events and clinical outcome only when opened. No repeated summary facts or second Details route. Cancellation is a separate action group with its existing confirmation and permission checks.
+- Details is a single focused child sheet of secondary facts with the shared Back control (not an inline expansion); Request history is distinct, revealing chronology, assignment events and clinical outcome only when opened. No repeated summary facts or second Details route. Cancellation is a compact standalone workflow row with its existing confirmation and permission checks.
 - Deep links open that same record sheet. Local synthetic preview provides Reset data; it never modifies real data.
+
+### Request identity and focused details (V173)
+The request-type title and created timestamp are in the shared sheet header; the large centered profile orb, name and pill sit below. Keep the approved spatial status track unchanged. Secondary Details replaces the summary with a focused sheet state, retaining the selected request and restoring scroll/focus on Back; Close returns to the list. Keep the suggested action, history and cancel compact; no nested redundant summary or padded destructive CTA.

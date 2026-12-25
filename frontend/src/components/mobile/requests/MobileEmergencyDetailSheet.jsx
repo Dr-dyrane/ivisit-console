@@ -122,9 +122,15 @@ export const MobileEmergencyDetailSheet = ({
 
   return (
     <MobileDetailSheet
+      key={activeRequest.id}
       isOpen
       summaryWorkflow
       profileHero
+      profileCentered
+      profileSubtitle={activeRequest.created_at ? `Created ${formatRequestDayTime(activeRequest.created_at)}` : undefined}
+      compactSummary
+      secondaryFocus
+      secondaryIdentity={requestIdentity.details}
       workflowDisclosure
       onClose={() => setActiveRequestId(null)}
       icon={requestServiceIdentity(activeRequest).icon}
@@ -211,8 +217,9 @@ export const MobileEmergencyDetailSheet = ({
       <InfoDisclosure label="Request history" groupedContent lazy>
         <EmergencyDetailsModal inlineMode="history" isOpen request={activeRequest} onClose={()=>setActiveRequestId(null)}/>
       </InfoDisclosure>
-      {lifecycle.actions.cancel.available && <WorkflowGroup iconRows><WorkflowRow label={lifecycle.actions.cancel.label} {...requestIdentity.cancel} onClick={closeThen(onCancel)}/></WorkflowGroup>}
+      {lifecycle.actions.cancel.available && <WorkflowRow label={lifecycle.actions.cancel.label} {...requestIdentity.cancel} onClick={closeThen(onCancel)}/>}
       <CopilotActionButton
+        compact
         label="Explain next action"
         request={copilotRequest}
         onBeforeOpen={() => setActiveRequestId(null)}

@@ -7,7 +7,7 @@ import {mobileMotion} from './mobileMotion';
 import { X } from 'lucide-react';
 import { Button } from '../ui/button';
 import { ModalShell } from '../ui/ModalShell';
-import { WorkflowSheetHeader, WorkflowSheetNavigationProvider } from './canon/WorkflowSheetNavigation';
+import { WorkflowSheetHeader, WorkflowSheetNavigationProvider, WorkflowHeaderScope } from './canon/WorkflowSheetNavigation';
 import { VitalTrack } from '../common/VitalTrack';
 import {InfoDisclosure} from '../console/InfoDisclosure';
 import { MobileDetailIslands } from './MobileDetailIslands';
@@ -65,12 +65,39 @@ export const MobileDetailSheet = ({
   summaryWorkflow = false,
   summaryActions = null,
   profileHero = false,
+  profileCentered = false,
+  profileSubtitle,
+  secondaryFocus = false,
+  secondaryIdentity = {},
+  compactSummary = false,
   disclosureChildren = null,
   workflowDisclosure = false,
   onWorkflowClose,
   workflowCloseDisabled = false,
   children,
 }) => {
+  const [focusedDetails,setFocusedDetails]=useState(false);
+  const summaryRef=useRef(null);
+  const detailsRef=useRef(null);
+  const summaryScroll=useRef(0);
+  const returning=useRef(false);
+  const openDetails=()=>{
+    summaryScroll.current=summaryRef.current?.closest('[data-workflow-scrollport]')?.scrollTop||0;
+    setFocusedDetails(true);
+  };
+  const backToSummary=()=>{returning.current=true;setFocusedDetails(false);};
+  useLayoutEffect(()=>{
+    if(focusedDetails){
+      detailsRef.current?.closest('[data-workflow-scrollport]')?.scrollTo?.({top:0,behavior:'instant'});
+      workflowHeaderHost?.querySelector('[data-sheet-back]')?.focus({preventScroll:true});
+    } else if(returning.current){
+      returning.current=false;
+      summaryRef.current?.closest('[data-workflow-scrollport]')?.scrollTo?.({top:summaryScroll.current,behavior:'instant'});
+      summaryRef.current?.querySelector('[data-request-details-trigger] button')?.focus({preventScroll:true});
+    }
+  // The header host is established before a user can enter the focused view.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[focusedDetails]);
   const [workflowHost,setWorkflowHost]=useState(null);
   const [workflowHeaderHost,setWorkflowHeaderHost]=useState(null);
   const workflowBodyRef=useRef(null);
@@ -103,6 +130,7 @@ export const MobileDetailSheet = ({
     content?.closest('[data-detail-rail-body]')?.scrollTo?.({top:0,behavior:'instant'});
     if (!content?.contains(document.activeElement)) content?.querySelector('button:not([disabled])')?.focus?.();
   },[workflowActive]);
+  const secondaryContent = workflowDisclosure ? <WorkflowGroup iconRows>{secondaryIslands.filter(Boolean).map(({label,value,icon,tone,href,onPress}) => <WorkflowRow key={label} label={label} detail={value} icon={icon} tone={tone} href={href} onClick={onPress} summary={!href&&!onPress}/>)}</WorkflowGroup> : <MobileDetailIslands items={secondaryIslands} withinGroup/>;
   return (
   <ModalShell
     isOpen={isOpen}
@@ -111,13 +139,13 @@ export const MobileDetailSheet = ({
     hideClose
     workflowSheet={workflowActive || summaryWorkflow}
     detailSheet
-    ariaLabel={typeof title === 'string' ? title : (eyebrow || 'Details')}
+    ariaLabel={focusedDetails ? secondaryLabel : typeof title === 'string' ? title : (eyebrow || 'Details')}
     headerSlot={workflowActive || summaryWorkflow?<div ref={setWorkflowHeaderHost} data-workflow-header-host className="relative px-4 pt-2 md:px-6"/>:null}
     footer={workflowActive?<div ref={setWorkflowHost} data-hospital-sheet-workflow-footer className="space-y-1"/>:(!summaryActions && (primary || secondary || extras.length > 0)) ? <MobileSheetActions primary={primary} secondary={secondary} extras={extras} /> : null}
   >
-    {workflowActive?<DetailRailActionHost host={workflowHost}><WorkflowSheetNavigationProvider onClose={onWorkflowClose} closeDisabled={workflowCloseDisabled} headerHost={workflowHeaderHost} onHeadingChange={onHeadingChange}><motion.div animate={pageMotion} ref={workflowBodyRef} data-hospital-sheet-workflow className="min-w-0 px-4 py-2 md:px-6">{workflow}</motion.div></WorkflowSheetNavigationProvider></DetailRailActionHost>:<WorkflowSheetNavigationProvider onClose={onClose} headerHost={summaryWorkflow ? workflowHeaderHost : null}><div className="space-y-4 px-4 pt-1 pb-4 md:px-6">
-      {summaryWorkflow && workflowHeaderHost && <WorkflowSheetHeader title={profileHero ? eyebrow : title} subtitle={profileHero ? undefined : eyebrow}/>}
-      {profileHero ? <ProfileIdentityHero name={title} avatar={avatarUrl} initials={avatarInitials} statusPill={statusPill}/> : <div className="flex items-start gap-3">
+    {workflowActive?<DetailRailActionHost host={workflowHost}><WorkflowSheetNavigationProvider onClose={onWorkflowClose} closeDisabled={workflowCloseDisabled} headerHost={workflowHeaderHost} onHeadingChange={onHeadingChange}><motion.div animate={pageMotion} ref={workflowBodyRef} data-hospital-sheet-workflow className="min-w-0 px-4 py-2 md:px-6">{workflow}</motion.div></WorkflowSheetNavigationProvider></DetailRailActionHost>:<WorkflowSheetNavigationProvider onClose={onClose} headerHost={summaryWorkflow ? workflowHeaderHost : null} onHeadingChange={secondaryFocus ? onHeadingChange : undefined}><div ref={summaryRef} hidden={focusedDetails} className={`${compactSummary ? "space-y-2.5" : "space-y-4"} px-4 pt-1 pb-4 md:px-6`}><WorkflowHeaderScope hidden={focusedDetails}>
+      {summaryWorkflow && workflowHeaderHost && <WorkflowSheetHeader title={profileHero ? eyebrow : title} subtitle={profileHero ? profileSubtitle : eyebrow}/>}
+      {profileHero ? <ProfileIdentityHero name={title} avatar={avatarUrl} initials={avatarInitials} statusPill={statusPill} centered={profileCentered}/> : <div className="flex items-start gap-3">
         {(avatarUrl || avatarInitials) ? <Avatar className="h-12 w-12 text-[15px]">
           {avatarUrl && <AvatarImage src={avatarUrl}/>}
           <AvatarFallback>{avatarInitials || 'U'}</AvatarFallback>
@@ -159,13 +187,15 @@ export const MobileDetailSheet = ({
 
       {summaryActions}
       {islands.length > 0 && <MobileDetailIslands items={islands} />}
-      {(secondaryIslands.length > 0 || disclosureChildren) && <InfoDisclosure label={secondaryLabel} groupedContent={workflowDisclosure}>
-        {workflowDisclosure ? <WorkflowGroup iconRows>{secondaryIslands.filter(Boolean).map(({label,value,icon,tone,href,onPress}) => <WorkflowRow key={label} label={label} detail={value} icon={icon} tone={tone} href={href} onClick={onPress} summary={!href&&!onPress}/>)}</WorkflowGroup> : <MobileDetailIslands items={secondaryIslands} withinGroup/>}
-        {disclosureChildren}
-      </InfoDisclosure>}
+      {(secondaryIslands.length > 0 || disclosureChildren) && (secondaryFocus
+        ? <div data-request-details-trigger><WorkflowRow label={secondaryLabel} {...secondaryIdentity} onClick={openDetails}/></div>
+        : <InfoDisclosure label={secondaryLabel} groupedContent={workflowDisclosure}>{secondaryContent}{disclosureChildren}</InfoDisclosure>)}
 
       {children}
-    </div></WorkflowSheetNavigationProvider>}
+    </WorkflowHeaderScope></div>{focusedDetails && <motion.div ref={detailsRef} animate={pageMotion} data-request-details-focus className="min-w-0 space-y-3 px-4 pt-1 pb-4 md:px-6">
+      <WorkflowSheetHeader title={secondaryLabel} subtitle={title} onBack={backToSummary}/>
+      {secondaryContent}{disclosureChildren}
+    </motion.div>}</WorkflowSheetNavigationProvider>}
   </ModalShell>
   );
 };

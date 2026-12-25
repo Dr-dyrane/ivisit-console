@@ -48,6 +48,9 @@ describe('mobile request sheet lifecycle', () => {
   it('prioritizes identity and action while relegating secondary facts to disclosure', () => {
     const { props } = present({ ...ready, service_type: 'bed', patient_phone: '1234567890', patient_email: 'patient@example.invalid', bed_category: 'icu' });
     expect(props.profileHero).toBe(true);
+    expect(props.profileCentered).toBe(true);
+    expect(props.secondaryFocus).toBe(true);
+    expect(props.compactSummary).toBe(true);
     expect(props.title).toBe('Example patient');
     expect(props.summaryActions.props.children[0].props).toMatchObject({label:'Accept bed',suggested:true});
     expect(props.summaryActions.props.children[1].props.children.map(row => row.props.label)).toEqual(['Facility','Bed']);
