@@ -101,3 +101,14 @@ the app-owned demo settlement and exact-manifest cleanup contracts in
 Production demo header: app-native quiet controls, demo label without build
 version, role switcher, and admin-only reset for the current demo run. Defer
 this design until the status management and Copilot parity passes are settled.
+
+### Final shared feedback audit (after all flow families)
+Before final app-wide signoff, inventory every toast/toaster call and its
+reachable use case, including success, error, warning, pending, background
+changes, and role-specific paths. Review each in context: prefer in-sheet
+confirmed feedback that preserves the record and animates the actual state
+transition; reserve global toasts for cross-context events or messages that
+cannot be tied to the current surface. Keep success identity leading,
+dismissal top-right when appropriate, and motion/reduced-motion behavior
+consistent. Verify every occurrence, not a sample. This is a separate final
+release gate after status management, Copilot parity, and deep flow reviews.
