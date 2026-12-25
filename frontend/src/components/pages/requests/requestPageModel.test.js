@@ -211,8 +211,8 @@ describe('Requests mobile model', () => {
     const details = buildMobileRequestDetailModel({
       service_type: 'bed', bed_category: 'icu', specialty: 'cardiology', bed_number: '12',
     });
-    expect(details.bedParts).toEqual(['Icu', 'Cardiology', 'Bed 12']);
-    expect(buildMobileRequestDetailModel({ service_type: 'bed', bed_category: 'icu' }).bedParts).toEqual(['Icu']);
+    expect(details.bedParts).toEqual(['ICU', 'Cardiology', 'Bed 12']);
+    expect(buildMobileRequestDetailModel({ service_type: 'bed', bed_category: 'icu' }).bedParts).toEqual(['ICU']);
   });
 
   it('normalizes detail-sheet values before presentation', () => {

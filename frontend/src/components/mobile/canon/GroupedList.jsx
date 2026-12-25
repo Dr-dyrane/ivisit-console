@@ -147,6 +147,7 @@ export const MobileListRow = ({
   selected = false,
   current = false,
   inlineDetail = false,
+  layoutMotion = true,
   selectionMode = false,
   onToggleSelect,
   onLongPress,
@@ -214,6 +215,7 @@ export const MobileListRow = ({
   return (
     <TapCard
       data-interactive-row
+      {...(!layoutMotion ? { layout: false } : {})}
       onClick={handleClick}
       className={`group/row w-full flex items-center gap-3 px-2 py-3 text-left rounded-inner transition-colors active:bg-foreground/[0.06] dark:active:bg-white/[0.08]${selected || current ? ' bg-foreground/[0.06] dark:bg-white/[0.08]' : ''}`}
       {...{ [dataAttr]: item.id }}

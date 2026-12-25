@@ -74,7 +74,7 @@ export const TapCard = React.forwardRef(({
     <motion.button
       ref={ref}
       type="button"
-      layout="position"
+      layout={reduceMotion ? false : "position"}
       data-canon-tap="card"
       whileTap={reduceMotion ? undefined : mobileMotion.press.card}
       onPointerDown={(event) => {

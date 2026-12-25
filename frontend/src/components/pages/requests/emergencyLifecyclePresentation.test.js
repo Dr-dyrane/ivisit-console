@@ -22,6 +22,11 @@ const present = (request, options = {}) => buildEmergencyLifecyclePresentation(r
 });
 
 describe('emergency lifecycle presentation', () => {
+  it('shows approval review only to management roles, preserving read-only details', () => {
+    const request = { id: 'cash-req', service_type: 'bed', status: 'pending_approval', payment_status: 'pending', payment_method: 'cash' };
+    expect(present(request).actions.primary.kind).toBe('review');
+    expect(present(request, { canManage: false }).actions.primary.kind).toBe('details');
+  });
   it('offers ambulance dispatch only for a paid, unassigned in-progress request', () => {
     const lifecycle = present({
       id: 'request-1',

@@ -108,7 +108,8 @@ export const formatEmergencyServiceToken = (value, fallback = 'Standard') => {
 
   return trimmedValue
     .replace(/[_-]+/g, ' ')
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+    .replace(/\b(?:icu|als|bls)\b/gi, (token) => token.toUpperCase());
 };
 
 // ADOPT-04 read surfacing: cost components live on emergency_requests

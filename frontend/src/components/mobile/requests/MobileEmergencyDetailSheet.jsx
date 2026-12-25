@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Ambulance, BedDouble, Calendar, CheckCheck, ClipboardCheck, Clock,
-  CreditCard, Eye, Hash, Hospital, Mail, MapPin, Phone, Send, Trash2, X,
+  CreditCard, Eye, Hash, Hospital, Mail, MapPin, Navigation, Phone, Send, Trash2, X,
 } from 'lucide-react';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
@@ -133,6 +133,9 @@ export const MobileEmergencyDetailSheet = ({
           label: 'ETA',
           value: projection.responderDisplay.etaLabel,
         },
+        isAmbulanceService && projection.responderDisplay.hasResponder && projection.responderDisplay.locationFreshness && {
+          icon: MapPin, label: "Responder location", value: projection.responderDisplay.locationFreshness.label,
+        },
         isAmbulanceService && projection.serviceDisplay.hasAmbulanceType && {
           icon: Ambulance,
           label: 'Ambulance type',
@@ -154,6 +157,12 @@ export const MobileEmergencyDetailSheet = ({
           value: activePlace?.shortLabel || location,
           href: projection.locationDisplay.canOpenExternalMap && coordinates
             ? `https://maps.google.com/?q=${coordinates.lat},${coordinates.lng}`
+            : undefined,
+        },
+        projection.destinationDisplay.hasDestination && {
+          icon: Navigation, label: 'Destination', value: projection.destinationDisplay.label,
+          href: projection.destinationDisplay.coordinates
+            ? `https://maps.google.com/?q=${projection.destinationDisplay.coordinates.lat},${projection.destinationDisplay.coordinates.lng}`
             : undefined,
         },
         hasPayment && { icon: CreditCard, label: 'Payment', value: paymentParts.join(' \u00b7 ') },

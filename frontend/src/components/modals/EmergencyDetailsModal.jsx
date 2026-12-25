@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
@@ -20,7 +21,6 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-
 import {
   approveCashPayment,
   declineCashPayment,
@@ -43,7 +43,6 @@ const formatRequestTitle = (value) => {
   if (!label) return 'Request details';
   return `${label.charAt(0).toUpperCase()}${label.slice(1)} request`;
 };
-
 // Hero orb tint mirrors MobileEmergency's status-tinted request avatar so the modal
 // identity reads with the same lifecycle energy as the list row.
 const getRequestOrbClass = (status) => {
@@ -59,6 +58,7 @@ const getRequestOrbClass = (status) => {
 
 export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment }) => {
   const navigate = useNavigate();
+  const { canOperateDispatch, isAdmin, profile } = useAuth();
   const [detailRequest, setDetailRequest] = React.useState(request || null);
   const [visitOutcome, setVisitOutcome] = React.useState(null);
   const [loadingOutcome, setLoadingOutcome] = React.useState(false);
@@ -104,7 +104,9 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   const isApprovalPending = normalizedStatus === 'pending_approval';
   const isPaymentDeclined = normalizedStatus === 'payment_declined';
   const canRetryPayment = typeof onRetryPayment === 'function';
-  const showCashApprovalCard = isApprovalPending && (
+  const canReviewCash = canOperateDispatch() && (isAdmin() || (Boolean(profile?.organization_id) && paymentData?.organization_id === profile.organization_id));
+  const isCashPayment = String(paymentData?.payment_method || activeRequest?.payment_method || "").toLowerCase() === "cash";
+  const showCashApprovalCard = canOperateDispatch() && isCashPayment && isApprovalPending && (
     activeRequest?.status === 'pending_approval' ||
     activeRequest?.payment_status === 'pending' ||
     Boolean(paymentData)
@@ -151,7 +153,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   }, [isOpen, requestId]);
 
   const handleApprove = async () => {
-    if (!activeRequest) return;
+    if (!activeRequest || !isApprovalPending || !isCashPayment || !canReviewCash) return;
     if (!paymentData) {
       console.warn('[EmergencyDetailsModal] Cannot approve: payment record unavailable');
       toast.error('Payment details are unavailable. Refreshing the request.');
@@ -165,7 +167,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
       toast.success(
         approvalResult?.ambulance_id || approvalResult?.responder_name
           ? 'Cash approved. A responder is assigned.'
-          : 'Cash approved. Awaiting responder assignment.'
+          : activeRequest.service_type === 'bed' ? 'Cash approved. Ready to accept bed.' : 'Cash approved. Awaiting responder assignment.'
       );
       onClose(true); // Close and refresh
     } catch (e) {
@@ -176,7 +178,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   };
 
   const handleDecline = async () => {
-    if (!activeRequest) return;
+    if (!activeRequest || !isApprovalPending || !isCashPayment || !canReviewCash) return;
     if (!paymentData) {
       console.warn('[EmergencyDetailsModal] Cannot decline: payment record unavailable');
       toast.error('Payment details are unavailable. Refreshing the request.');
@@ -322,7 +324,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                 </div>
                 <div className="min-w-0">
                   <h4 className="text-[15px] font-semibold leading-tight text-foreground">Cash Payment Approval Required</h4>
-                  <p className="mt-1 text-sm text-muted-foreground">Verify the cash payment so responder assignment can continue.</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{activeRequest.service_type === 'bed' ? 'Verify the cash payment before accepting the bed request.' : 'Verify the cash payment so responder assignment can continue.'}</p>
                 </div>
               </div>
 
@@ -338,14 +340,14 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                 <Button
                   variant="ghost"
                   onClick={handleDecline}
-                  disabled={isProcessingApproval || !paymentData}
+                  disabled={isProcessingApproval || !paymentData || !canReviewCash}
                   className="h-12 w-full rounded-button bg-destructive/10 font-semibold text-destructive hover:bg-destructive/15 hover:text-destructive sm:flex-1"
                 >
                   Decline
                 </Button>
                 <Button
                   onClick={handleApprove}
-                  disabled={isProcessingApproval || !paymentData}
+                  disabled={isProcessingApproval || !paymentData || !canReviewCash}
                   className="h-12 w-full rounded-button font-semibold sm:flex-1"
                 >
                   {isProcessingApproval ? 'Processing...' : 'Approve cash'}

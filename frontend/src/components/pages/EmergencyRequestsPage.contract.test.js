@@ -221,8 +221,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mapperSource).toContain('if (!observedAt) return null;');
     expect(mapperSource).toContain('row?.responder_location_accuracy_meters');
     expect(mapperSource).toContain('locationFreshness: buildResponderLocationFreshness(row)');
-    expect(pageSource).toContain('{lifecycle.service.isAmbulance && responder.hasResponder && responder.locationFreshness && (');
-    expect(pageSource).toContain('label="Responder location" value={responder.locationFreshness.label}');
+    expect(pageSource).toContain('lifecycle.service.isAmbulance && responder.hasResponder && responder.locationFreshness && {');
+    expect(pageSource).toContain("label: 'Responder location', value: responder.locationFreshness.label");
     expect(sectionsSource).toContain('{responder.hasResponder && responder.locationFreshness && (');
     expect(sectionsSource).toContain('label="Location Updated" value={responder.locationFreshness.label}');
 
@@ -275,9 +275,9 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // destination_location truth, never an echoed hospital name.
     expect(mapperSource).toContain('destinationDisplay: buildDestinationDisplay(row)');
     expect(mapperSource).toContain("bedCount: toCleanString(row?.bed_count) || null");
-    expect(pageSource).toContain('{destination.hasDestination && (');
-    expect(pageSource).toContain('label="Destination"');
-    expect(pageSource).toContain('{bedCount && <DetailLine icon={BedDouble} label="Bed count" value={bedCount} />}');
+    expect(pageSource).toContain('destination.hasDestination && {');
+    expect(pageSource).toContain("label: 'Destination'");
+    expect(pageSource).toContain("bedCount && { icon: BedDouble, label: 'Bed count', value: bedCount }");
 
     // Read-surfacing only: the write payload allowlists gained no new columns.
     const payloadSource = fs.readFileSync('src/services/emergency/payloadNormalization.js', 'utf8');
@@ -400,7 +400,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('Number(pagination.totalCount) === 0');
     expect(pageSource).toContain('No matching requests');
     expect(pageSource).toContain('Change filters');
-    expect(pageSource).toContain('CopyChip, DetailLine, Shimmer, StageStrip');
+    expect(pageSource).toContain('CopyChip, Shimmer, StageStrip');
     expect(pageSource).toContain('EmptyState, SkeletonRows');
     expect(pageSource).toContain("from '../../console/primitives';");
     expect(pageSource).toContain('const RequestLoadErrorState = ({ message, onRetry }) => (');

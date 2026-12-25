@@ -37,7 +37,7 @@ describe('Mobile canon kit contract', () => {
     expect(src).toContain('whileTap={reduceMotion ? undefined : mobileMotion.press.card}');
     // Rows acknowledge on pointerdown; replace-in-place reflow only.
     expect(src).toContain('onPointerDown={(event) => {');
-    expect(src).toContain('layout="position"');
+    expect(src).toContain('layout={reduceMotion ? false : "position"}');
     expect(src).not.toContain('initial={{');
     // Haptic/burst feedback baked; tap highlight suppressed.
     expect(src).toContain('triggerFromEvent(event, {');

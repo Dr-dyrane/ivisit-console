@@ -19,9 +19,11 @@ import {
 } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { DetailRailShell, RailInsetHero } from '../../console/WorkspaceStage';
-import { CopyChip, DetailLine, Shimmer, StageStrip } from '../../console/primitives';
+import { CopyChip, Shimmer, StageStrip } from '../../console/primitives';
+import { MobileDetailIslands } from '../../mobile/MobileDetailIslands';
+import { InfoDisclosure } from '../../console/InfoDisclosure';
+import { buildMobileRequestDetailModel } from '../../mobile/requests/mobileEmergencyModel';
 import { useReverseGeocode } from '../../../hooks/useReverseGeocode';
-import { formatEmergencyServiceToken } from '../../../utils/emergencyRequestMapper';
 import { formatRequestDayTime } from '../../../utils/requestDisplay';
 import { buildEmergencyLifecyclePresentation } from './emergencyLifecyclePresentation';
 import {
@@ -129,15 +131,8 @@ export const RequestDetailRail = ({
       ? 'Awaiting patient confirmation'
       : null;
 
-  const bedDetail = request?.service_type === 'bed'
-    ? [
-        request?.bed_number ? `Bed ${request.bed_number}` : null,
-        (request?.bed_type || request?.bed_category)
-          ? formatEmergencyServiceToken(request.bed_type || request.bed_category, '')
-          : null,
-        request?.specialty ? formatEmergencyServiceToken(request.specialty, '') : null,
-      ].filter(Boolean).join(' \u00b7 ')
-    : '';
+  const { bedParts, vehicleParts } = buildMobileRequestDetailModel(request);
+  const bedDetail = bedParts.join(' · ');
   const primaryAction = lifecycle.actions.primary;
   const actionHandlers = {
     review: onView,
@@ -244,76 +239,35 @@ export const RequestDetailRail = ({
         </div>
       </RailInsetHero>
 
-      <div className="space-y-2">
-        <DetailLine icon={Hospital} label="Facility" value={projection.facilityDisplay.name} />
-        <DetailLine
-          icon={MapPin}
-          label="Location"
-          value={location.canOpenExternalMap && location.coordinates ? (
-            <a
-              href={`https://maps.google.com/?q=${location.coordinates.lat},${location.coordinates.lng}`}
-              target="_blank"
-              rel="noreferrer"
-              className="underline-offset-2 hover:underline"
-              title={railPlace?.formattedAddress || location.label}
-            >
-              {railPlace?.shortLabel || location.label}
-            </a>
-          ) : location.label}
-        />
-        {/* ADOPT-32: transport destination renders only from recorded destination_location truth. */}
-        {destination.hasDestination && (
-          <DetailLine
-            icon={Navigation}
-            label="Destination"
-            value={destination.coordinates ? (
-              <a
-                href={`https://maps.google.com/?q=${destination.coordinates.lat},${destination.coordinates.lng}`}
-                target="_blank"
-                rel="noreferrer"
-                className="underline-offset-2 hover:underline"
-                title={destination.label}
-              >
-                {destination.label}
-              </a>
-            ) : destination.label}
-          />
-        )}
-        <DetailLine icon={ClipboardCheck} label="Service" value={getRequestServiceLabel(request)} />
-        {bedDetail && <DetailLine icon={BedDouble} label="Bed" value={bedDetail} />}
-        {/* ADOPT-32: bed_count is raw text; an empty column stays absent. */}
-        {bedCount && <DetailLine icon={BedDouble} label="Bed count" value={bedCount} />}
-        {lifecycle.service.isAmbulance && responder.hasResponder && (
-          <DetailLine
-            icon={Ambulance}
-            label="Responder"
-            value={`${responder.label}${responder.etaLabel ? ` \u00b7 ${responder.etaLabel}` : ''}`}
-          />
-        )}
-        {/* ADOPT-05: freshness renders only from real telemetry; null stays absent. */}
-        {lifecycle.service.isAmbulance && responder.hasResponder && responder.locationFreshness && (
-          <DetailLine icon={MapPin} label="Responder location" value={responder.locationFreshness.label} />
-        )}
-        {arrivalConfirmation && (
-          <DetailLine icon={CheckCheck} label="Patient arrival" value={arrivalConfirmation} />
-        )}
-        {hasPaymentInfo && <DetailLine icon={Wallet} label="Payment" value={paymentValue} />}
-        <DetailLine icon={Clock} label="Requested" value={formatRequestDayTime(request.created_at)} />
-        {request?.completed_at && (
-          <DetailLine icon={CheckCheck} label="Completed" value={formatRequestDayTime(request.completed_at)} />
-        )}
-        {request?.cancelled_at && (
-          <DetailLine icon={Clock} label="Cancelled" value={formatRequestDayTime(request.cancelled_at)} />
-        )}
-      </div>
+      <CopilotActionButton label="Explain next action" request={copilotRequest} />
+      <MobileDetailIslands items={[
+        { icon: Hospital, label: 'Facility', value: projection.facilityDisplay.name },
+        { icon: MapPin, label: 'Location', value: railPlace?.shortLabel || location.label,
+          href: location.canOpenExternalMap && location.coordinates
+            ? `https://maps.google.com/?q=${location.coordinates.lat},${location.coordinates.lng}` : undefined },
+        destination.hasDestination && {
+          icon: Navigation, label: 'Destination', value: destination.label,
+          href: destination.coordinates ? `https://maps.google.com/?q=${destination.coordinates.lat},${destination.coordinates.lng}` : undefined },
+        { icon: lifecycle.service.isBed ? BedDouble : lifecycle.service.isAmbulance ? Ambulance : ClipboardCheck, label: 'Service', value: getRequestServiceLabel(request) },
+        bedDetail && { icon: BedDouble, label: 'Bed', value: bedDetail },
+        bedCount && { icon: BedDouble, label: 'Bed count', value: bedCount },
+        lifecycle.service.isAmbulance && vehicleParts.length > 0 && { icon: Ambulance, label: 'Vehicle', value: vehicleParts.join(' · ') },
+        lifecycle.service.isAmbulance && responder.hasResponder && { icon: Ambulance, label: 'Responder', value: responderValue },
+        lifecycle.service.isAmbulance && responder.hasResponder && responder.locationFreshness && { icon: MapPin, label: 'Responder location', value: responder.locationFreshness.label },
+        arrivalConfirmation && { icon: CheckCheck, label: 'Patient arrival', value: arrivalConfirmation },
+        hasPaymentInfo && { icon: Wallet, label: 'Payment', value: paymentValue },
+      ]} />
+      <InfoDisclosure label="More details">
+        <MobileDetailIslands withinGroup items={[
+          { icon: Clock, label: 'Requested', value: formatRequestDayTime(request.created_at) },
+          request?.completed_at && { icon: CheckCheck, label: 'Completed', value: formatRequestDayTime(request.completed_at) },
+          request?.cancelled_at && { icon: Clock, label: 'Cancelled', value: formatRequestDayTime(request.cancelled_at) },
+        ]}/>
+      </InfoDisclosure>
 
       <div className="mt-5 space-y-2.5">
 
 
-        <CopilotActionButton
-          label="Explain next action"
-          request={copilotRequest}
-        />
 
         <div className="grid grid-cols-1 gap-2">
           {lifecycle.actions.secondary.map((action) => {

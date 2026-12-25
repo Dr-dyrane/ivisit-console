@@ -277,6 +277,7 @@ export const MobileRequestRow = ({
     <MobileListRow
       item={request}
       dataAttr="data-mobile-request-row"
+      layoutMotion={false}
       onOpen={() => onOpen(request)}
       ariaLabel={`Open ${name}`}
       orbClass={avatarClass}

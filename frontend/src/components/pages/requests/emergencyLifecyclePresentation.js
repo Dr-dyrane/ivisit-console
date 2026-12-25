@@ -239,9 +239,9 @@ export const buildEmergencyLifecyclePresentation = (request = {}, {
   const review = makeAction({
     kind: 'review',
     label: 'Review',
-    available: status === 'pending_approval' && details.available,
+    available: canManage && status === 'pending_approval' && details.available,
     receiver: 'request_detail',
-    reason: status === 'pending_approval'
+    reason: !canManage ? 'Approval review is limited to dispatch managers.' : status === 'pending_approval'
       ? details.reason
       : 'This request does not need approval review.',
   });
