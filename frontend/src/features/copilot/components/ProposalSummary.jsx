@@ -118,7 +118,7 @@ const WorkflowActions = ({
     return (
       <section className="rounded-card bg-primary/8 p-4" aria-label="Confirm Copilot action">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-icon bg-primary/12 text-primary">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill identity-orb bg-primary/10 text-primary">
             <Sparkles className="h-4 w-4" />
           </span>
           <div className="min-w-0">
@@ -172,7 +172,7 @@ const WorkflowActions = ({
           <WorkflowTapButton row variant="ghost" onClick={()=>onPrepareAction?.(action)}
             disabled={isExecuting||action.availability!=='available'} title={action.availability==='available'?undefined:action.reason}
             className="flex h-auto min-h-[54px] w-full items-center justify-start gap-3 px-2 py-2 text-left whitespace-normal rounded-inner hover:bg-foreground/[0.06] hover:text-foreground">
-            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[identity.tone]}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[identity.tone]}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>
             <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{action.label}</span>
             <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true"/>
           </WorkflowTapButton>
@@ -195,7 +195,7 @@ const WorkflowActions = ({
           title={action.availability === 'available' ? undefined : action.reason}
           className="group flex w-full items-center gap-3 rounded-inner bg-muted/28 p-3 text-left text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground active:bg-foreground/15 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-icon bg-background/70 text-primary">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-pill identity-orb bg-primary/10 text-primary">
             <Sparkles className="h-3.5 w-3.5" />
           </span>
           <span className="min-w-0 flex-1">

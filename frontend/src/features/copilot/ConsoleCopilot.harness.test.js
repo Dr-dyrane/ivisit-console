@@ -37,6 +37,13 @@ describe('Console Copilot independent harness', () => {
     const rail = read('./variants/DesktopCopilotRail.jsx');
     expect(rail).toMatch(/data-copilot-header-orb className="[^"]*rounded-pill identity-orb bg-primary\/10 text-primary"/);
     expect(rail).not.toContain('rounded-icon bg-muted');
+    const mobile = read('./variants/MobileCopilotSheet.jsx');
+    const summary = read('./components/ProposalSummary.jsx');
+    expect(mobile).toContain('rounded-pill identity-orb bg-primary/10 text-primary');
+    expect(summary).not.toContain('rounded-icon bg-primary/12');
+    expect(summary).not.toContain('rounded-icon bg-background/70');
+    expect(summary).toContain('rounded-pill identity-orb bg-primary/10 text-primary');
+    expect(summary).toContain('rounded-pill identity-orb ${ROW_IDENTITY_TONES[identity.tone]}');
   });
 
   it('keeps the action allowlist exact and rejects arbitrary table, RPC, and SQL input', () => {
