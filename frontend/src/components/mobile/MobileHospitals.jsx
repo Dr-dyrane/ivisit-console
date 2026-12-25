@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import { Hospital, Trash2, Activity } from 'lucide-react';
 import {
   GroupPanel,
@@ -33,6 +33,10 @@ export const MobileHospitals = ({
   setFilters,
   onView,
   onSelectHospital,
+  onInitialHospital,
+  activeHospitalId,
+  adaptiveTablet=false,
+  inlineDetail=false,
   onEdit,
   onDelete,
   onSchedule,
@@ -69,6 +73,14 @@ export const MobileHospitals = ({
     selectedIds,
   });
 
+  // Use the actual first displayed row (after scoped results, grouping and filters).
+  const firstVisibleHospital=controller.hospitalGroups[0]?.items[0];
+  useEffect(()=>{
+    if(!loading&&!controller.showTopSectionLoading&&!controller.isBuffering&&!controller.refetching&&controller.settledRows&&!errorMessage) {
+      onInitialHospital?.(firstVisibleHospital,controller.displayHospitals);
+    }
+  },[loading,controller.showTopSectionLoading,controller.isBuffering,controller.refetching,controller.settledRows,controller.displayHospitals,firstVisibleHospital,onInitialHospital,errorMessage]);
+
   const lead=getHospitalLead({stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage),scopeCount:controller.scopeCount});
 
   return (
@@ -78,7 +90,7 @@ export const MobileHospitals = ({
         contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
       >
         <MobileHospitalsAtlasLayer />
-        <div className="relative z-10 space-y-3">
+        <div data-hospital-content-frame className="relative z-10 space-y-3">
           <MobileHeading
             title="Hospitals"
             noun="hospital"
@@ -93,6 +105,7 @@ export const MobileHospitals = ({
 
           <MobileKPIStrip
             loading={controller.showTopSectionLoading}
+            wrap={adaptiveTablet}
             kpis={controller.kpis}
             activeKpi={controller.activeStatusFilter}
             onKpiClick={controller.handleStatusFilter}
@@ -167,6 +180,8 @@ export const MobileHospitals = ({
                             onOpen={onSelectHospital||controller.setActiveHospital}
                             selectionEnabled={selectionEnabled}
                             selected={controller.selectedIdSet.has(hospital.id)}
+                            current={activeHospitalId===hospital.id}
+                            inlineDetail={inlineDetail}
                             selectionMode={controller.selectionMode}
                             onSelect={onSelect}
                           />

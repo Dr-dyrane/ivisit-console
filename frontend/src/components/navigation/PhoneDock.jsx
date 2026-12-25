@@ -4,10 +4,10 @@ import {motion} from 'framer-motion';
 import {TapLink} from '../mobile/canon/TapLink';
 import {mobileMotion} from '../mobile/mobileMotion';
 import {usePhoneNotifications} from '../common/notification-center/PhoneNotificationContext';
-export function PhoneDock({items,activePath,reduceMotion}){
+export function PhoneDock({items,activePath,reduceMotion,tablet=false}){
  const {unreadCount=0}=usePhoneNotifications()||{};
  const slots=[{id:'search',path:'/search',label:'Search'},...items,{id:'notifications',path:'/notifications',label:'Notifications'}];
- return <nav className="compact-dock-island chrome-glass phone-five-dock" style={{'--dock-slots':slots.length}} aria-label="Primary mobile">
+ return <nav className={`compact-dock-island chrome-glass phone-five-dock ${tablet?'tablet-five-dock':''}`} style={{'--dock-slots':slots.length}} aria-label="Primary mobile">
  {slots.map(item=>{
    const Icon=navigationIdentity(item.path).icon;
    const active=activePath===item.path||(item.path!=='/'&&activePath.startsWith(item.path+'/'));

@@ -8,7 +8,7 @@ import { useNotificationCenterController } from '../common/notification-center/u
 
 export function SearchPage() {
   const noClose=useCallback(()=>{},[]);
-  return <MobilePageShell><section className="space-y-4" data-utility-page="search">
+  return <MobilePageShell fillViewport><section className="space-y-4" data-utility-page="search">
     <MobileHeading title="Search" hideSummary/>
     <div className="px-4"><QuickSearch isOpen onClose={noClose} page /></div>
   </section></MobilePageShell>;
@@ -24,7 +24,7 @@ function StandaloneNotifications(){
 function NotificationsContent({controller}){
   const {fetchNotifications}=controller;
   useEffect(()=>{fetchNotifications({force:true});},[fetchNotifications]);
-  return <MobilePageShell><section className="space-y-4" data-utility-page="notifications">
+  return <MobilePageShell fillViewport><section className="space-y-4" data-utility-page="notifications">
     <MobileHeading title="Notifications" hideSummary/>
     <div className="px-4 space-y-4"><NotificationListState controller={controller}/>{controller.notifications.length>0 && <MarkAllReadButton controller={controller}/>}</div>
   </section></MobilePageShell>;

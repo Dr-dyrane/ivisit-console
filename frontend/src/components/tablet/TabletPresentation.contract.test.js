@@ -4,10 +4,10 @@ import path from 'path';
 const read = (relativePath) => fs.readFileSync(path.resolve(__dirname, relativePath), 'utf8');
 
 const routePresentations = [
-  ['../pages/TodayHome.jsx', 'TabletToday'],
+  ['../pages/TodayHome.jsx', 'MobileToday'],
   ['../pages/GodModeMap.jsx', 'TabletMap'],
   ['../pages/analytics/AnalyticsPageView.jsx', 'TabletAnalytics'],
-  ['../pages/hospitals/HospitalsPageView.jsx', 'TabletHospitals'],
+  ['../pages/hospitals/HospitalsPageView.jsx', 'MobileHospitals'],
   ['../pages/ambulances/AmbulancesPageView.jsx', 'TabletAmbulances'],
   ['../pages/doctors/DoctorsPageView.jsx', 'TabletStaff'],
   ['../pages/VisitsPage.jsx', 'TabletVisits'],
@@ -379,10 +379,32 @@ describe('dedicated tablet presentation ownership', () => {
     expect(source).toContain('<DetailRailShell embedded={embedded}>');
   });
 
-  it('centers Today without adding a second route title', () => {
-    const today = read('./TabletToday.jsx');
-
-    expect(today).toContain('<TabletPageShell mode="centered">');
-    expect(today).not.toContain('<h1');
+  it('adapts the canonical Today and Hospital surfaces rather than duplicating them', () => {
+    const today = read('../pages/TodayHome.jsx');
+    const hospitals = read('../pages/hospitals/HospitalsPageView.jsx');
+    expect(today).toContain('if (isPhone || isTablet)');
+    expect(today).toContain('adaptiveTablet={isTablet}');
+    expect(today).not.toContain('<TabletToday');
+    expect(hospitals).toContain('const compact=isPhone||isTablet');
+    expect(hospitals).toContain('data-tablet-hospital-layout={tabletMode}');
+    expect(hospitals).toContain('<HospitalRecordWorkspace');
+    expect(hospitals).not.toContain('<TabletHospitals');
   });
+  it('auto-opens only the visible scoped split-view hospital and keeps the detail vertical', () => {
+    const hospitals = read('../pages/hospitals/HospitalsPageView.jsx');
+    const directory = read('../mobile/MobileHospitals.jsx');
+    expect(directory).toContain('controller.hospitalGroups[0]?.items[0]');
+    expect(directory).toContain('!loading&&!controller.showTopSectionLoading&&!controller.isBuffering');
+    expect(hospitals).toContain("tabletMode==='split'&&!detailCollapsed&&!recordOpen&&!editingRecord&&!explicitHospital");
+    expect(hospitals).toContain("onClose={tabletMode==='stacked'?closeWorkflow:undefined}");
+    expect(hospitals).toContain('activeHospitalId={isTablet&&tabletMode');
+    expect(hospitals).toContain('data-tablet-detail-collapsed={detailCollapsed');
+    expect(hospitals).toContain('setDetailCollapsed(false);return;');
+    expect(hospitals).toContain('overflow-y-auto overflow-x-hidden');
+    expect(hospitals).toContain('adaptiveTablet={isTablet}');
+    expect(directory).toContain('!controller.refetching&&controller.settledRows&&!errorMessage');
+    expect(hospitals).toContain('!pagination.hasNextPage&&!visibleRows.some');
+    expect(hospitals).toContain("actions.handleModalClose();}");
+  });
+
 });

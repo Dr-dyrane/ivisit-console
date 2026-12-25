@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState, useLayoutEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
     Activity,
@@ -75,35 +75,12 @@ import { getTodayRecommendationPresentation } from '../pages/today/todayRecommen
 // primary sky, success emerald, muted neutral.
 
 
-// Mirrors TodayHome's AtlasLayer (same gradients / stops) so the mobile ground reads
-// as the same room as desktop Today; pointer-events-none like the other mobile atlases.
-const MobileTodayAtlasLayer = () => (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background">
-        <div
-            className="absolute inset-0 opacity-[0.34] dark:opacity-[0.28]"
-            style={{
-                backgroundImage:
-                    'linear-gradient(115deg, transparent 0 45%, hsl(var(--foreground) / 0.07) 45% 48%, transparent 48%), linear-gradient(28deg, transparent 0 42%, hsl(var(--foreground) / 0.055) 42% 45%, transparent 45%), linear-gradient(155deg, transparent 0 64%, hsl(var(--primary) / 0.08) 64% 67%, transparent 67%)',
-                backgroundSize: '260px 180px, 340px 240px, 420px 280px',
-                backgroundPosition: '20px 10px, -80px 50px, 18% 38%',
-            }}
-        />
-        <div
-            className="absolute inset-0"
-            style={{
-                background:
-                    'radial-gradient(circle at 35% 35%, hsl(var(--primary) / 0.13), transparent 30%), radial-gradient(circle at 78% 62%, hsl(var(--foreground) / 0.06), transparent 26%), linear-gradient(180deg, hsl(var(--background) / 0.20), hsl(var(--background)) 92%)',
-            }}
-        />
-    </div>
-);
-
 // Layout-shaped load scaffold: mirrors the final page 1:1 (hero bars, glance tile
 // grid, sheet panel with CTA bar + row rhythm + hairline inset) so the real content
 // REPLACES it in place with zero layout jump — no entrance motion, the skeleton holds
 // the layout and content materializes where it already sat. Apple/iOS loading model.
-const MobileTodaySkeleton = () => (
-    <div className="space-y-8 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:space-y-0" aria-hidden="true">
+const MobileTodaySkeleton = ({adaptiveTablet=false}) => (
+    <div className={adaptiveTablet?"tablet-today-skeleton space-y-8":"space-y-8 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:space-y-0"} aria-hidden="true">
         <div className="space-y-8 md:space-y-6">
         {/* Hero: status pill row, two headline lines, subcopy, role pill */}
         <div className="px-4">
@@ -213,6 +190,7 @@ const MobileTodayActionRow = ({ row, expanded, onToggle, onNavigate, routingPath
 };
 
 export const MobileToday = ({
+    adaptiveTablet = false,
     today,
     glanceItems = [],
     quickActions = [],
@@ -232,6 +210,19 @@ export const MobileToday = ({
     const [expandedRow, setExpandedRow] = useState(null);
     const [recommendationsExpanded, setRecommendationsExpanded] = useState(false);
     const [setupDeferred, setSetupDeferred] = useState(false);
+    const frameRef = useRef(null);
+    const [splitWidth, setSplitWidth] = useState(false);
+    useLayoutEffect(() => {
+        if (!adaptiveTablet || !frameRef.current) { setSplitWidth(false); return; }
+        const node = frameRef.current;
+        const sync = () => setSplitWidth(node.clientWidth >= 720);
+        sync();
+        const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(sync) : null;
+        observer?.observe(node);
+        window.addEventListener('resize', sync);
+        return () => { observer?.disconnect(); window.removeEventListener('resize', sync); };
+    }, [adaptiveTablet]);
+    const splitToday = adaptiveTablet && splitWidth;
     const reduceMotion = useReducedMotion();
     const { triggerFromEvent } = useFeedback();
 
@@ -262,7 +253,7 @@ export const MobileToday = ({
     const primaryOpening = Boolean(hero.path) && routingPath === hero.path;
     // Urgent work always stays above setup; routine work yields to an unfinished setup.
     const setupFirst = Boolean(setupContent) && !setupDeferred && !['danger', 'warning'].includes(hero.tone);
-    const presentation = getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems, expanded: recommendationsExpanded });
+    const presentation = getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems, expanded: recommendationsExpanded, persistentGlance: splitToday });
     const primaryCard = (
         <TapButton
             onClick={() => onAction?.(hero.path)}
@@ -283,23 +274,8 @@ export const MobileToday = ({
     const extraActions = presentation.shortcuts;
     const additionalCards = Number(Boolean(setupContent)) + extraActions.length + presentation.recommendations.length;
 
-    return (
-        <PullToRefresh onRefresh={onRefresh}>
-            <MobilePageShell
-                animatePageLoad={false}
-                contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
-            >
-                <MobileTodayAtlasLayer />
-                <div className="relative z-10">
-                    {showSkeleton ? (
-                        <MobileTodaySkeleton />
-                    ) : (
-                        <div className="space-y-8 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:space-y-0">
-                            <div className="space-y-8 md:space-y-6">
-                                {/* HERO — signal first: status pill as the eyebrow, the model's
-                                    headline as the page voice, role pill grounding who this is
-                                    for. No entrance motion; content is simply there once mounted. */}
-                                <section className="px-4">
+    const heroContent = (
+<section className="px-4" data-today-hero>
                                     <div className="flex items-center justify-between gap-2">
                                         <div className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${toneClass[hero.tone] || toneClass.muted}`}>
                                             <HeroIcon className="h-4 w-4" />
@@ -329,10 +305,9 @@ export const MobileToday = ({
                                         )}
                                     </div>
                                 </section>
-
-                                {/* One compact recommendation stack; disclosure expands the existing
-                                    role-scoped actions in document flow, not in another route. */}
-                                <section className="px-4" data-today-recommendations aria-label="Recommendations">
+    );
+    const recommendationContent = (
+<section className="px-4" data-today-recommendations aria-label="Recommendations">
                                     <div data-today-stack-face className={`relative isolate ${!recommendationsExpanded && additionalCards > 0 ? (additionalCards > 1 ? 'mb-4' : 'mb-2') : ''}`}>
                                         {/* Actual layered card silhouettes, not a detached stripe. Opaque
                                             bases keep the existing translucent card film from showing the
@@ -391,12 +366,9 @@ export const MobileToday = ({
                                         </div>
                                     </motion.div>
                                 </section>
-
-                                {/* GLANCE — the 2-3 role-scoped counts as tappable navigation
-                                    cards. Tiles NAVIGATE (with opening feedback); they never
-                                    filter this page. No section label — the tiles read as the
-                                    glance themselves (desktop parity; whitespace does the guiding). */}
-                                {presentation.glance.length > 0 && <section className="px-4" data-today-glance>
+    );
+    const glanceContent = (
+presentation.glance.length > 0 && <section className="px-4" data-today-glance>
                                     <div className="grid grid-cols-2 gap-3">
                                         {presentation.glance.map((item) => (
                                             <MobileGlanceTile
@@ -409,7 +381,30 @@ export const MobileToday = ({
                                             />
                                         ))}
                                     </div>
-                                </section>}
+                                </section>
+    );
+
+    return (
+        <PullToRefresh onRefresh={onRefresh}>
+            <MobilePageShell
+                animatePageLoad={false}
+                fillViewport={adaptiveTablet}
+                contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
+            >
+                <div ref={frameRef} data-today-content-frame className={adaptiveTablet?"relative z-10 tablet-today-container":"relative z-10"}>
+                    {showSkeleton ? (
+                        <MobileTodaySkeleton adaptiveTablet={adaptiveTablet} />
+                    ) : (
+                        <div className={adaptiveTablet?"tablet-today-layout":"space-y-8 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:space-y-0"}>
+                            <div data-today-split={splitToday?true:undefined} className={adaptiveTablet?"tablet-today-content space-y-8":"space-y-8 md:space-y-6"}>
+                                {splitToday ? <>
+                                    <div data-today-left-pane className="tablet-today-pane">
+                                        <div className="tablet-today-pane-content space-y-6">{heroContent}{glanceContent}</div>
+                                    </div>
+                                    <div data-today-right-pane className="tablet-today-pane">
+                                        <div className="tablet-today-pane-content">{recommendationContent}</div>
+                                    </div>
+                                </> : <>{heroContent}{recommendationContent}{glanceContent}</>}
                             </div>
 
                         </div>

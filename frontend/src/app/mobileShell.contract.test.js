@@ -20,7 +20,7 @@ test('one edge-to-edge scrollport with overlay chrome, central clearance and zoo
  expect(shell).toContain('data-compact-scrollport');expect(shell).toContain('data-compact-scroll-content');expect(shell).toContain("location.pathname==='/map'");
  expect(css).toContain('padding-block: var(--shell-top-clearance) var(--shell-bottom-clearance)');expect(css).toContain('background: transparent');expect(css).toContain('[data-compact-header]::before');expect(css).toContain('--shell-keyboard-inset');
  expect(header).toContain('data-compact-header');expect(dock).toContain('data-compact-dock-content');expect(read('public/index.html')).not.toMatch(/user-scalable=0|maximum-scale=1/);
- expect(header).toContain('w-[44px] h-[44px]');expect(css).toContain('min-width: 44px');expect(css).toContain('min-height: 56px');expect(css).toContain('width: 52px; height: 52px');expect(dock).toContain('data-dock-indicator');expect(dock).toContain('compact-dock-label');
+ expect(header).toContain('h-[44px] w-[44px]');expect(css).toContain('min-width: 44px');expect(css).toContain('min-height: 56px');expect(css).toContain('width: 52px; height: 52px');expect(dock).toContain('<PhoneDock');expect(read('src/components/navigation/PhoneDock.jsx')).toContain('data-dock-indicator');
  expect(read('src/components/ui/ModalShell.jsx')).toContain('MOBILE_SHEET_SCRIM');
  expect(read('src/components/mobile/canon/constants.js')).toContain('bg-black/[0.28] backdrop-blur-[1px]');
 });
@@ -33,22 +33,23 @@ test('compact glass stays edge-to-edge while the account and search controls use
  expect(css).toContain('padding-inline-end: calc(16px + var(--safe-right, 0px))');
 });
 
-test('compact dock uses filled theme-paired glyphs, not outline icons, on all destinations',()=>{
- const glyph=read('src/components/navigation/DockGlyph.jsx'),dock=read('src/components/navigation/DynamicBottomBar.jsx'),css=read('src/app/mobileShell.css');
- expect(dock).toContain('<DockGlyph id={item.id}/>');
- expect(glyph).toContain('fill="currentColor" stroke="none"');
- for(const id of ['today','emergencies','map','statistics','settings','hospitals','ambulances','staff','visits','approvals','payments','insurance','users','organizations','news','support','subscriptions','pricing']) expect(glyph).toContain(id+':');
- expect(css).toContain('width: 24px; height: 24px');
- expect(css).toContain('gap: 1px');
- expect(css).toContain('background: hsl(var(--foreground) / .09)');
+test('phone and tablet use the same role-aware icon-only dock identities',()=>{
+ const dock=read('src/components/navigation/DynamicBottomBar.jsx'),shared=read('src/components/navigation/PhoneDock.jsx');
+ expect(dock).toContain('<PhoneDock');
+ expect(dock).toContain('tablet={!isPhone}');
+ expect(dock).not.toContain('<DynamicBottomAction');
+ expect(shared).toContain('navigationIdentity(item.path).icon');
+ expect(shared).toContain("path:'/search'");
+ expect(shared).toContain("path:'/notifications'");
+ expect(shared).not.toContain('compact-dock-label');
 });
 
-test('dock has larger flexible proportions, smaller labels and a single real glass material',()=>{
- const css=read('src/app/mobileShell.css'),dock=read('src/components/navigation/DynamicBottomBar.jsx');
- expect(dock).toContain('compact-dock-island chrome-glass"');
- expect(css).toContain('width: calc(var(--dock-slots) * 82px + 8px)');
- expect(css).toContain('font-size: 10px');
- expect(css.split('[data-compact-dock-wash] {')[1]).not.toContain('backdrop-filter:');
+test('tablet dock adapts size but shares the same material and centered position',()=>{
+ const css=read('src/app/mobileShell.css'),dock=read('src/components/navigation/DynamicBottomBar.jsx'),shared=read('src/components/navigation/PhoneDock.jsx');
+ expect(dock).toContain('justify-center');
+ expect(shared).toContain('compact-dock-island chrome-glass phone-five-dock');
+ expect(css).toContain('.tablet-five-dock');
+ expect(css).toContain('.phone-five-dock');
 });
 
 test('dock palette uses quiet patient-app gray and brand rather than copper or black',()=>{
@@ -59,4 +60,36 @@ test('dock palette uses quiet patient-app gray and brand rather than copper or b
  expect(palette).toContain('hsl(var(--secondary)) 52%, hsl(var(--foreground))');
  expect(palette).not.toContain('var(--spark-ink)');
  expect(dock).not.toContain('rgb(56 189 248)');
+});
+
+ test('Today canvas is a stationary shell sibling, independent of content expansion',()=>{
+ const shell=read('src/app/AppShell.jsx'),today=read('src/components/mobile/MobileToday.jsx'),atlas=read('src/app/TodayCanvas.jsx'),css=read('src/app/mobileShell.css');
+ expect(shell.indexOf('<MobileTodayAtlasLayer />')).toBeLessThan(shell.indexOf('<main'));
+ expect(shell).toContain("(isPhone||isTablet)&&location.pathname==='/'");
+ expect(today).not.toContain('<MobileTodayAtlasLayer />');
+ expect(atlas).toContain('data-today-canvas');
+ expect(css).toContain('[data-today-foreground] { background: transparent; }');
+ });
+
+test('compact card lanes are capped independently of the viewport canvas',()=>{
+ const css=read('src/app/mobileShell.css');
+ expect(css).toContain('--compact-content-max: 40rem');
+ expect(css).toContain('[data-hospital-content-frame]');
+ expect(css).toContain('[data-today-content-frame]');
+ expect(css).toContain('max-width: var(--compact-content-max); margin-inline: auto');
+});
+
+test('tablet Today centers the complete short foreground and grows without clipping',()=>{
+ const css=read('src/app/mobileShell.css');
+ expect(css).toContain('[data-tablet-shell] [data-mobile-page-content]:has(> [data-today-content-frame])');
+ expect(css).toContain('flex: none; width: 100%; margin-block: auto');
+});
+
+test('tablet utilities share the readable content lane and the compact Copilot sheet is bounded',()=>{
+ const css=read('src/app/mobileShell.css');
+ const utility=read('src/components/navigation/MobileUtilityPages.jsx');
+ expect(utility).toContain('data-utility-page="search"');
+ expect(utility).toContain('data-utility-page="notifications"');
+ expect(css).toContain('[data-tablet-shell] [data-utility-page]');
+ expect(css).toContain('body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])');
 });

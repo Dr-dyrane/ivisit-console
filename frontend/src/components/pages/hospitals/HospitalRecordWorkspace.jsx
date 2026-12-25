@@ -37,13 +37,14 @@ const FACILITY_DISCLOSURE = {
 const editDisclosure=(field,label)=>field?{description:FACILITY_DISCLOSURE[field],actionLabel:`Edit ${label.toLowerCase()}`}:undefined;
 const displayFact = value => Array.isArray(value) ? value.filter(Boolean).join(', ') || 'Not reported' : value===null||value===undefined||value==='' ? 'Not reported' : String(value);
 
-export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManage, onClose, onEditFacility, initialSection="overview", embedded=false, onLockChange, onDismissLockChange, onRefresh }) => {
+export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManage, onClose, onEditFacility, initialSection="overview", intentSection=null, intentKey=null, embedded=false, onLockChange, onDismissLockChange, onRefresh }) => {
   const sheet=useWorkflowSheetNavigation();
   const {isAdmin} = useAuth();
   const {isPhone,isTablet,isDesktop} = useNavigation();
   const tabletLayout = useTabletLayoutMode();
   const wide = !embedded&&(isDesktop || (isTablet && tabletLayout==='split'));
   const [section,setSection] = useState(initialSection);
+  const appliedIntent=useRef(intentKey);
   const [saving,setSaving] = useState(false);
   const busyPhoto=useRef(false);
   const [photoDraft,setPhotoDraft]=useState(null);
@@ -75,6 +76,16 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
   const [capacityReceipt,setCapacityReceipt]=useState(null);
   const [waitReceipt,setWaitReceipt]=useState(null);
   const [waitLocked,setWaitLocked]=useState(false);
+  // Split pane retains its mounted record; a new scoped Copilot navigation
+  // must still open the desired section. Consume each intent once, never
+  // interrupt an active save, draft, capacity or fleet workflow.
+  useEffect(()=>{
+    if(!intentKey||appliedIntent.current===intentKey)return;
+    appliedIntent.current=intentKey;
+    if(!canManage||!['beds','pricing','fleet'].includes(intentSection)||saving||acting||capacityLocked||fleetLocked||fleetDismissLocked||waitLocked||photoDraft||['capacity','erwait','location-edit'].includes(section))return;
+    setSection(intentSection);
+  },[intentKey,intentSection,canManage,saving,acting,capacityLocked,fleetLocked,fleetDismissLocked,waitLocked,photoDraft,section]);
+
   useModalChromeSuppression(acting && !wide && !embedded);
   useEffect(()=>{onLockChange?.(saving||capacityLocked||fleetLocked||waitLocked||section==='erwait'||section==='capacity'||(section==='pricing'&&acting));return ()=>onLockChange?.(false);},[onLockChange,saving,section,acting,capacityLocked,fleetLocked,waitLocked]);
   useEffect(()=>{onDismissLockChange?.(saving||capacityLocked||fleetDismissLocked||waitLocked);return ()=>onDismissLockChange?.(false);},[onDismissLockChange,saving,capacityLocked,fleetDismissLocked,waitLocked]);

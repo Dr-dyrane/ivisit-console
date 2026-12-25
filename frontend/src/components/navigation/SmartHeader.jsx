@@ -5,7 +5,8 @@ import { useLayout } from '../../contexts/LayoutContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { QuickSearch } from './QuickSearch';
 import { NotificationCenter } from '../common/NotificationCenter';
-import { Search, PanelRightOpen, ChevronLeft } from 'lucide-react';
+import { usePhoneNotifications } from '../common/notification-center/PhoneNotificationContext';
+import { Search, Bell, PanelRightOpen, ChevronLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '../ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
@@ -24,6 +25,7 @@ export const SmartHeader = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { isPhone, isTablet, usesCompactNavigation } = useNavigation();
+    const {unreadCount=0}=usePhoneNotifications()||{};
     const { isScrolledDown, headerConfig, sidebarWidth, isContextPanelOpen, openContextPanel, closeContextPanel } = useLayout();
     const { user, profile } = useAuth();
     const fleetParentPath=hospitalFleetParentPath(location,profile?.role);
@@ -58,11 +60,11 @@ export const SmartHeader = () => {
                 if (document.querySelector('[role="dialog"][data-state="open"]')) return;
             }
             event.preventDefault();
-            if(isPhone) navigate('/search'); else setSearchOpen(true);
+            if(isPhone||isTablet) navigate('/search'); else setSearchOpen(true);
         };
         window.addEventListener('keydown', handleShortcut);
         return () => window.removeEventListener('keydown', handleShortcut);
-    }, [isPhone,navigate]);
+    }, [isPhone,isTablet,navigate]);
 
     useEffect(() => {
         const path = location.pathname;
@@ -76,14 +78,15 @@ export const SmartHeader = () => {
     }, [location.pathname]);
 
     const isHome = location.pathname === '/';
+    const sharedTabletPage = isTablet && (isHome || ['/hospitals','/search','/notifications'].includes(location.pathname));
     const [todayCopilotRequest,setTodayCopilotRequest]=useState(null);
     useEffect(()=>{
-        if(!isHome||!isPhone){setTodayCopilotRequest(null);return;}
+        if(!isHome||!(isPhone||isTablet)){setTodayCopilotRequest(null);return;}
         const receive=event=>setTodayCopilotRequest(event.detail?.copilotRequest||null);
         window.addEventListener('todayRouteContextUpdated',receive);
         window.dispatchEvent(new CustomEvent('requestTodayRouteContext'));
         return ()=>window.removeEventListener('todayRouteContextUpdated',receive);
-    },[isHome,isPhone]);
+    },[isHome,isPhone,isTablet]);
 
     // Context-aware account trigger: on home ('/') there is no history to render,
     // so the avatar owns the LEFT section (the app-home menu idiom); on every other
@@ -185,7 +188,7 @@ export const SmartHeader = () => {
                                     <span className="text-primary leading-none">.</span>
                                 </span>
                             </div>
-                        ) : isTablet && headerConfig.title ? (
+                        ) : isTablet && !sharedTabletPage && headerConfig.title ? (
                             <motion.h1
                                 key={headerConfig.title}
                                 initial={{ opacity: 0 }}
@@ -202,17 +205,7 @@ export const SmartHeader = () => {
                         {/* RIGHT - search, notifications; account joins only on subpages
                             (on home it sits left). */}
                         <div className="flex items-center gap-[4px] shrink-0">
-                            {!isPhone && <><TapButton
-                                onClick={() => setSearchOpen(true)}
-                                className="w-[44px] h-[44px] rounded-pill flex items-center justify-center transition-[color,background] duration-200 ease-out text-muted-foreground/75 hover:text-[hsl(var(--spark)/0.92)] hover:bg-[hsl(var(--spark)/0.08)]"
-                                aria-label="Search"
-                                aria-expanded={searchOpen}
-                                aria-haspopup="dialog"
-                            >
-                                <Search className="h-[18px] w-[18px]" />
-                            </TapButton>
-                            <NotificationCenter /></>}
-                            {isPhone && isHome && <CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>}
+                            {(isPhone||isTablet) && isHome && <CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>}
                             {!isHome && accountButton}
                         </div>
                     </div>
@@ -222,7 +215,7 @@ export const SmartHeader = () => {
                         <div className="flex items-center gap-2 md:gap-0 overflow-hidden h-full">
                             <div className="flex items-center gap-4 ml-12" />
                             <AnimatePresence mode="wait">
-                                {headerConfig.title && (
+                                {headerConfig.title && !sharedTabletPage && (
                                     <motion.h1
                                         key={headerConfig.title}
                                         initial={{ opacity: 0, x: -10 }}
@@ -242,32 +235,33 @@ export const SmartHeader = () => {
                                     {headerConfig.viewToggle}
                                 </div>
                             )}
-                            {headerConfig.filterSheet && (
+                            {headerConfig.filterSheet && !sharedTabletPage && (
                                 <div className="flex items-center gap-2">
                                     {headerConfig.filterSheet}
                                 </div>
                             )}
-                            {(headerConfig.viewToggle || headerConfig.filterSheet) && (
+                            {(headerConfig.viewToggle || (headerConfig.filterSheet && !sharedTabletPage)) && (
                                 <HeaderDivider />
                             )}
-                            {headerConfig.actions && (
+                            {headerConfig.actions && !(isTablet && isHome) && (
                                 <div className="flex items-center gap-2">
                                     {headerConfig.actions}
                                 </div>
                             )}
                             <button
-                                onClick={() => setSearchOpen(true)}
+                                onClick={() => isTablet ? navigate('/search') : setSearchOpen(true)}
                                 className="group relative flex items-center gap-2 overflow-hidden rounded-button bg-background/58 px-4 py-2 shadow-[0_14px_36px_-30px_hsl(var(--foreground)/0.55)] backdrop-blur-xl transition-[background,box-shadow,transform] duration-200 ease-out hover:bg-background/76 active:scale-[0.98] lg:min-w-[200px]"
                                 aria-label="Search"
-                                aria-expanded={searchOpen}
-                                aria-haspopup="dialog"
+                                aria-expanded={isTablet?undefined:searchOpen}
+                                aria-haspopup={isTablet?undefined:"dialog"}
                             >
                                 <Search className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
                                 <span className="text-sm text-muted-foreground font-medium group-hover:text-foreground hidden lg:inline-block transition-colors">Search...</span>
                                 <kbd className="ml-auto hidden lg:inline-flex items-center rounded-button bg-muted/40 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{searchShortcutLabel}</kbd>
                             </button>
                             <HeaderDivider />
-                            <NotificationCenter />
+                            {isTablet && isHome && <CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>}
+                            {isTablet ? <TapButton onClick={()=>navigate('/notifications')} className="relative h-11 w-11 rounded-pill flex items-center justify-center text-muted-foreground" aria-label={unreadCount?`Notifications, ${unreadCount} unread`:"Notifications"}><Bell className="h-5 w-5"/>{unreadCount>0&&<span className="phone-dock-unread" aria-hidden="true"/>}</TapButton> : <NotificationCenter />}
                             <HeaderDivider />
                             <TooltipProvider delayDuration={300}>
                                 <Tooltip>

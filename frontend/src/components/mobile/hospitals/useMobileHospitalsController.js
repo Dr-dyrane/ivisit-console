@@ -109,6 +109,7 @@ export const useMobileHospitalsController = ({
     kpis,
     displayHospitals,
     isBuffering,
+    settledRows: displayHospitals === hospitalRows,
     refetching,
     showTopSectionLoading,
     canManage,

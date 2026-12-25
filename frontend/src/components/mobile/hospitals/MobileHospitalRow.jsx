@@ -9,6 +9,8 @@ export const MobileHospitalRow = ({
   onOpen,
   selectionEnabled,
   selected,
+  current=false,
+  inlineDetail=false,
   selectionMode,
   onSelect,
 }) => {
@@ -30,6 +32,8 @@ export const MobileHospitalRow = ({
       orbMarker={{ status: model.status, label: statusLabel, icon: <StatusIcon size={11} strokeWidth={2.7} /> }}
       selectable={selectionEnabled}
       selected={selected}
+      current={current}
+      inlineDetail={inlineDetail}
       selectionMode={selectionMode}
       onToggleSelect={(item) => onSelect?.(item.id, !selected)}
       onLongPress={(item) => onSelect?.(item.id, true)}

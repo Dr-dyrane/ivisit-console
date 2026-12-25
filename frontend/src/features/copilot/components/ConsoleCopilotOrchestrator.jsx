@@ -2,7 +2,6 @@ import React from 'react';
 import { useBreakpoint } from '../../../hooks/useBreakpoint';
 import { DesktopCopilotRail } from '../variants/DesktopCopilotRail';
 import { MobileCopilotSheet } from '../variants/MobileCopilotSheet';
-import { TabletCopilotOverlay } from '../variants/TabletCopilotOverlay';
 
 /**
  * Presentation-only responsive adapter. It owns no route data, writes, query
@@ -25,8 +24,7 @@ export const ConsoleCopilotOrchestrator = ({ controller }) => {
     onConfirmAction: controller.confirmAction,
   };
 
-  if (isPhone) return <MobileCopilotSheet {...sharedProps} />;
-  if (isTablet) return <TabletCopilotOverlay {...sharedProps} />;
+  if (isPhone || isTablet) return <MobileCopilotSheet {...sharedProps} />;
   if (isDesktop) return <DesktopCopilotRail {...sharedProps} />;
   return null;
 };

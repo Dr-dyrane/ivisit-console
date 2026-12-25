@@ -32,7 +32,7 @@ describe('Navigation shell contract', () => {
     expect(app).toContain('id="main-content"');
     expect(app).toContain('<ContextPanelShell />');
     expect(app).toContain('<SmartFooter />');
-    expect(app).toContain('{!pageShellConfig?.hideFab && <ContextAwareFAB />}');
+    expect(app).toContain('{!isTablet && !pageShellConfig?.hideFab && <ContextAwareFAB />}');
     expect(app).toContain('<DynamicBottomBar />');
     expect(app).toContain('<ConsoleStartupOverlay disabled={hideNav} />');
     expect(app).not.toContain('<GlobalFinancialModals />');
@@ -185,11 +185,11 @@ describe('Navigation shell contract', () => {
     expect(smartHeader).not.toContain('MenuIcon');
     expect(smartHeader).not.toContain('Hamburger');
     // provider_type is the second arg so responder providers get the driver slate.
-    expect(bottomBar).toContain('getMobileNavigationItems(userRole, profile?.provider_type, location.pathname)');
-    expect(bottomBar).toContain('aria-current={isActive ? \'page\' : undefined}');
-    expect(bottomBar).toContain('data-state={isActive ? \'active\' : \'idle\'}');
+    expect(bottomBar).toContain('getPhoneNavigationItems(userRole,profile?.provider_type');
+    expect(fs.readFileSync('src/components/navigation/PhoneDock.jsx','utf8')).toContain("aria-current={active?'page':undefined}");
+    expect(fs.readFileSync('src/components/navigation/PhoneDock.jsx','utf8')).toContain("data-state={active?'active':'idle'}");
     expect(bottomBar).toContain('getRouteOwnedMobileAction(location.pathname, profile, pageAction, can)');
-    expect(bottomBar).toContain('!hideContextFab && <DynamicBottomAction isScrolledDown={dockHidden} />');
+    expect(bottomBar).not.toContain('<DynamicBottomAction');
     expect(hardgate).toContain('src/components/navigation/MobileNavMenu.jsx');
     expect(hardgate).toContain('src/components/navigation/DynamicBottomBar.jsx');
     expect(hardgate).toContain('src/config/mobileNavigation.js');
@@ -208,11 +208,11 @@ describe('Navigation shell contract', () => {
     expect(fab).toContain('if (usesCompactNavigation || isContextPanelOpen || hideFab) return null;');
 
     expect(bottomBar).toContain('const routeOwnsAction = routeOwnsShellAction(location.pathname);');
-    expect(bottomBar).toContain('const hideContextFab = Boolean(pageShellConfig?.hideFab) || routeOwnsAction;');
+    expect(bottomBar).toContain('phoneRouteActionRequested');
     // Route-owned actions may open a locally hosted modal (routeModal) — the config
     // is resolved first, then wrapped when it declares `modal` (Today-home FAB parity).
     expect(bottomBar).toContain('const routeOwnedActionConfig = getRouteOwnedMobileAction(location.pathname, profile, pageAction, can);');
-    expect(bottomBar).toContain('const showAnyAction = !isPhone && (Boolean(routeOwnedAction) || !hideContextFab);');
+    expect(bottomBar).toContain('compact={usesCompactNavigation}');
     expect(bottomBar).toContain("if (pathname.startsWith('/emergencies') && canReach('/emergencies'))");
     expect(bottomBar).toContain("label: 'New request'");
     expect(bottomBar).toContain("action: dispatchWindowEvent('openEmergencyModal')");
@@ -234,7 +234,8 @@ describe('Navigation shell contract', () => {
     expect(supportHook).toContain('quiet: Boolean(quiet || filter?.quiet)');
 
     expect(fab).toContain('useSupportTickets({ autoFetch: false, autoSubscribe: false, quiet: true })');
-    expect(bottomBar).toContain('useSupportTickets({ autoFetch: false, autoSubscribe: false, quiet: true })');
+    expect(bottomBar).not.toContain('useSupportTickets(');
+    expect(bottomBar).toContain("dispatchWindowEvent('openSupportTicketModal')");
     expect(fab).not.toContain('useSupportTickets()');
     expect(bottomBar).not.toContain('useSupportTickets()');
   });

@@ -27,9 +27,9 @@ export const MobileNavMenu = ({ onClose }) => {
     const { signOut, can, profile, user } = useAuth();
     const { theme, toggleTheme } = useTheme();
     const { headerConfig } = useLayout();
-    const {isPhone}=useNavigation();
+    const {isPhone,isTablet}=useNavigation();
     const {pageAction}=usePageActions();
-    const contextAction=isPhone&&location.pathname!=='/hospitals'?getRouteOwnedMobileAction(location.pathname,profile,pageAction,can):null;
+    const contextAction=(isPhone||isTablet)&&location.pathname!=='/hospitals'?getRouteOwnedMobileAction(location.pathname,profile,pageAction,can):null;
     const [activeTab, setActiveTab] = useState('menu'); // 'menu' | 'context'
     const accountName = profile?.full_name || profile?.username || 'User';
     const routeOwnsMobileAction = routeOwnsShellAction(location.pathname);

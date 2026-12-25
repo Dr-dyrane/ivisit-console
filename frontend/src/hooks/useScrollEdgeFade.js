@@ -10,10 +10,10 @@ export function getScrollEdgeFade(scrollTop, scrollHeight, clientHeight, limit =
   return { start: start > 1 ? Math.min(limit, start) : 0, end: end > 1 ? Math.min(limit, end) : 0 };
 }
 
-export function useScrollEdgeFade(ref) {
+export function useScrollEdgeFade(ref, enabled = true) {
   useLayoutEffect(() => {
     const port = ref.current;
-    if (!port) return undefined;
+    if (!enabled || !port) return undefined;
     const sync = () => {
       const { start, end } = getScrollEdgeFade(port.scrollTop, port.scrollHeight, port.clientHeight);
       port.style.setProperty('--scroll-edge-start-size', `${start}px`);
@@ -38,5 +38,5 @@ export function useScrollEdgeFade(ref) {
       port.removeEventListener('scroll', sync);
       window.removeEventListener('resize', sync);
     };
-  }, [ref]);
+  }, [ref, enabled]);
 }

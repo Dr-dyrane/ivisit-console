@@ -1,4 +1,6 @@
-import React, {useCallback,useEffect,useState} from 'react';
+import React, {useCallback,useEffect,useRef,useState} from 'react';
+import { useLocation } from 'react-router-dom';
+import { useScrollEdgeFade } from '../../../hooks/useScrollEdgeFade';
 import { DetailRailActionHost } from '../../console/WorkspaceStage';
 import { Trash2 } from 'lucide-react';
 import { Button } from '../../ui/button';
@@ -10,19 +12,25 @@ import { isHospitalEditField } from '../../modals/hospital/hospitalModalModel';
 import { AnalyticsModal } from '../../modals/AnalyticsModal';
 import { MobileHospitals } from '../../mobile/MobileHospitals';
 import { HospitalStatisticsSheet } from '../../mobile/hospitals/HospitalStatisticsSheet';
-import { WorkflowHeaderScope } from '../../mobile/canon/WorkflowSheetNavigation';
+import { WorkflowHeaderScope, WorkflowSheetNavigationProvider } from '../../mobile/canon/WorkflowSheetNavigation';
 import {MobileHospitalDetailSheet} from '../../mobile/hospitals/MobileHospitalDetailSheet';
 import {useFeedback} from '../../../hooks/useFeedback';
-import { TabletHospitals } from '../../tablet/TabletHospitals';
+import { useTabletLayoutMode } from '../../tablet/useTabletLayoutMode';
 import { useNavigation } from '../../../contexts/NavigationContext';
-import { HospitalDetailRail } from './HospitalDetailRail';
 import { HospitalRecordWorkspace } from './HospitalRecordWorkspace';
 import { HospitalsDesktopWorkspace } from './HospitalsDesktopWorkspace';
 import {OPEN_SCOPED_HOSPITAL_FROM_PANEL,openScopedHospitalFromPanel} from './hospitalPanelNavigation';
 
 export const HospitalsPageView = ({ controller }) => {
-  const { isPhone, isTablet } = useNavigation();
-  const wide=!isPhone;
+  const { isPhone, isTablet, usesCompactNavigation } = useNavigation();
+  const location=useLocation();
+  const compact=isPhone||isTablet;
+  const wide=!compact;
+  const tabletMode=useTabletLayoutMode();
+  const directoryScrollRef=useRef(null), detailScrollRef=useRef(null);
+  useScrollEdgeFade(directoryScrollRef,isTablet);
+  const [tabletFooter,setTabletFooter]=useState(null);
+  const [detailCollapsed,setDetailCollapsed]=useState(false);
   const [recordLocked,setRecordLocked]=useState(false);
   const [dismissLocked,setDismissLocked]=useState(false);
   const [compactSelection,setCompactSelection]=useState(null);
@@ -43,13 +51,16 @@ export const HospitalsPageView = ({ controller }) => {
     wayfinding,
   } = controller;
 
-  const recordOpen = isPhone && state.modalMode === 'view' && Boolean(state.selectedHospital?.id);
-  const editingRecord=isPhone&&state.modalMode==='edit'&&Boolean(state.selectedHospital?.id);
+  const recordOpen = compact && state.modalMode === 'view' && Boolean(state.selectedHospital?.id);
+  const editingRecord=compact&&state.modalMode==='edit'&&Boolean(state.selectedHospital?.id);
   const record = recordOpen||editingRecord ? data.hospitals.find(hospital => hospital.id === state.selectedHospital.id) || state.selectedHospital : null;
+  useScrollEdgeFade(detailScrollRef,isTablet&&Boolean(record));
   const intentSection=state.copilotIntent?.section;
   const intentIds=state.copilotIntent?.facilityIds;
-  const initialSection=record&&intentSection&&intentIds?.includes(record.id)&&role.canEditHospital(record)&&workspaceSection==='overview'?intentSection:workspaceSection;
-  const openRecord = useCallback((hospital,section='overview')=>{if(recordLocked||editingRecord)return false;if(!wide)setCompactSelection(hospital);setWorkspaceSection(!wide&&['beds','fleet'].includes(section)&&(section!=='fleet'||role.canEditHospital(hospital))?section:'overview');actions.handleView(hospital);return true;},[recordLocked,editingRecord,wide,actions.handleView,role.canEditHospital]);
+  const scopedIntent=record&&intentSection&&intentIds?.includes(record.id)&&role.canEditHospital(record);
+  const initialSection=scopedIntent&&workspaceSection==='overview'?intentSection:workspaceSection;
+  const workspaceIntentKey=scopedIntent?location.key+':'+record.id+':'+intentSection:null;
+  const openRecord = useCallback((hospital,section='overview')=>{if(isTablet)setDetailCollapsed(false);if(recordLocked||editingRecord)return false;if(!wide)setCompactSelection(hospital);setWorkspaceSection(!wide&&['beds','fleet'].includes(section)&&(section!=='fleet'||role.canEditHospital(hospital))?section:'overview');actions.handleView(hospital);return true;},[isTablet,recordLocked,editingRecord,wide,actions.handleView,role.canEditHospital]);
   useEffect(()=>{if(!wide&&record)setCompactSelection(previous=>previous?.id===record.id?previous:record);},[wide,record]);
   useEffect(()=>{
     const openFromPanel=event=>openScopedHospitalFromPanel(event,{hospitals:data.hospitals,locked:recordLocked||editingRecord,loading:data.loading,onOpen:openRecord});
@@ -64,14 +75,30 @@ export const HospitalsPageView = ({ controller }) => {
     setEditSection(section);setEditField(field);setWorkspaceSection(section==='details'?'information':section);actions.handleEdit(record);
   }};
   const returnFromEdit=()=>{if(record&&!recordLocked)actions.handleView(record);};
-  const selectCompact=hospital=>{if(hospital?.id)openRecord(hospital);};
+  const selectCompact=hospital=>{if(!hospital?.id)return;if(isTablet&&detailCollapsed&&hospital.id===record?.id){setDetailCollapsed(false);return;}openRecord(hospital);};
+  const explicitHospital=new URLSearchParams(location.search).has('id')||Boolean(state.copilotIntent?.hospitalId);
+  // Never override a manually chosen record, an in-progress edit, or a scoped deep link.
+  const autoSelect=isTablet&&tabletMode==='split'&&!detailCollapsed&&!recordOpen&&!editingRecord&&!explicitHospital&&!data.hospitalPageError;
+  const selectInitial=useCallback((hospital,visibleRows)=>{
+    if(autoSelect&&hospital){openRecord(hospital);return;}
+    // A settled, fully loaded filter can remove the selected record. Do not
+    // change explicit deep links, active edits, or a deliberately collapsed pane.
+    if(isTablet&&tabletMode==='split'&&!detailCollapsed&&!explicitHospital&&!editingRecord&&!recordLocked&&!dismissLocked&&recordOpen&&!pagination.hasNextPage&&!visibleRows.some(row=>row.id===record?.id)){
+      if(hospital)openRecord(hospital);
+      else{setWorkspaceSection('overview');setCompactSelection(null);actions.handleModalClose();}
+    }
+  },[autoSelect,openRecord,isTablet,tabletMode,detailCollapsed,explicitHospital,editingRecord,recordLocked,dismissLocked,recordOpen,pagination.hasNextPage,record?.id,actions.handleModalClose]);
   const closeCompact=()=>{if(!recordLocked&&!recordOpen&&!editingRecord)setCompactSelection(null);};
   const compactHospital=!wide&&(record||data.hospitals.find(item=>item.id===compactSelection?.id)||compactSelection);
-  return (
-    <div className={isPhone || isTablet ? 'min-h-screen' : 'min-h-screen text-foreground'}>
-      <SEOHead title="Hospitals" description="Manage network hospitals, bed capacity, and facility status." />
-
-      {isPhone ? (
+  const recordWorkflow=(recordOpen||editingRecord)&&record?<>
+    <div hidden={editingRecord}><WorkflowHeaderScope hidden={editingRecord}><DetailRailActionHost disabled={editingRecord}>
+      <HospitalRecordWorkspace key={record.id} hospital={record} loadedHospitals={data.hospitals} canManage={role.canEditHospital(record)} onClose={closeRecord} onEditFacility={editFacility} initialSection={initialSection} intentSection={scopedIntent?intentSection:null} intentKey={workspaceIntentKey} embedded onLockChange={setRecordLocked} onDismissLockChange={setDismissLocked} onRefresh={data.fetchHospitals}/>
+    </DetailRailActionHost></WorkflowHeaderScope></div>
+    {editingRecord&&<HospitalModal inlineSheet isOpen hospital={record} mode="edit" initialEditStage={editSection} initialField={editField} onClose={returnFromEdit} onSave={payload=>actions.handleSave(payload,{quietReceipt:Boolean(editField)})}/>}
+  </>:null;
+  const showTabletDetail=Boolean(recordWorkflow)&&!detailCollapsed;
+  const collapseTabletDetail=()=>{if(!recordLocked&&!dismissLocked&&!editingRecord)setDetailCollapsed(true);};
+  const directory=(
         <MobileHospitals
           hospitals={data.hospitals}
           loading={data.loading}
@@ -80,6 +107,10 @@ export const HospitalsPageView = ({ controller }) => {
           setFilters={actions.handleApplyFilters}
           onView={openRecord}
           onSelectHospital={selectCompact}
+          onInitialHospital={isTablet&&tabletMode==='split'?selectInitial:undefined}
+          adaptiveTablet={isTablet}
+          activeHospitalId={isTablet&&tabletMode==='split'?record?.id:undefined}
+          inlineDetail={isTablet}
           onEdit={actions.handleEdit}
           errorMessage={data.hospitalPageError}
           onRetry={data.fetchHospitals}
@@ -99,46 +130,23 @@ export const HospitalsPageView = ({ controller }) => {
           onSelect={selection.handleToggleSelect}
           onSelectAll={selection.handleSelectAll}
         />
-      ) : isTablet ? (
-        <TabletHospitals
-          hospitals={data.hospitals}
-          loading={data.loading}
-          isFetching={data.isFetching}
-          statistics={data.hospitalPageStats}
-          filters={state.filters}
-          setFilters={actions.handleApplyFilters}
-          kpiFilter={state.kpiFilter}
-          setKpiFilter={actions.handleKpiFilterChange}
-          focusedHospital={state.focusedHospital}
-          onFocus={actions.setFocused}
-          onView={actions.handleView}
-          onRefresh={data.fetchHospitals}
-          onRetry={data.fetchHospitals}
-          errorMessage={data.hospitalPageError}
-          onOpenFilters={actions.handleOpenFilters}
-          filterSheetOpen={state.filterSheetOpen}
-          onViewAnalytics={actions.handleOpenAnalytics}
-          selectionEnabled={role.admin}
-          selectedIds={selection.selectedIds}
-          onSelect={selection.handleToggleSelect}
-          onSelectClick={selection.handleSelectClick}
-          onSelectAll={selection.handleSelectAll}
-          allSelected={selection.allSelected}
-          someSelected={selection.someSelected}
-          pagination={pagination}
-          detail={(
-            <HospitalDetailRail
-              hospital={state.focusedHospital}
-              loading={data.loading}
-              hasFilter={state.kpiFilter !== 'all' || Object.values(state.filters || {}).some(Boolean)}
-              canEdit={state.focusedHospital ? role.canEditHospital(state.focusedHospital) : false}
-              onView={actions.handleView}
-              onEdit={actions.handleEdit}
-              activeActionFeedback={state.activeActionFeedback}
-              embedded
-            />
-          )}
-        />
+  );
+  return (
+    <div className={isTablet ? 'min-h-0' : isPhone ? 'min-h-screen' : 'min-h-screen text-foreground'}>
+      <SEOHead title="Hospitals" description="Manage network hospitals, bed capacity, and facility status." />
+
+      {isPhone ? directory : isTablet ? (
+        <div data-tablet-hospital-layout={tabletMode} data-tablet-dock={usesCompactNavigation?true:undefined} data-tablet-detail-collapsed={detailCollapsed?true:undefined} className="tablet-hospital-layout">
+          <section ref={directoryScrollRef} data-scroll-edge-fade aria-label="Hospital directory" data-tablet-primary-pane data-scroll-owner="primary" inert={tabletMode==='stacked'&&showTabletDetail} hidden={tabletMode==='stacked'&&showTabletDetail} className="min-w-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar">
+            {directory}
+          </section>
+          <section aria-label="Hospital management" data-tablet-detail-pane data-scroll-owner="detail" inert={detailCollapsed} hidden={detailCollapsed||tabletMode==='stacked'&&!showTabletDetail} className="min-w-0 min-h-0 flex flex-col overflow-hidden">
+            {recordWorkflow?<DetailRailActionHost host={tabletFooter}><WorkflowSheetNavigationProvider onClose={tabletMode==='stacked'?closeWorkflow:undefined} closeDisabled={dismissLocked} onCollapse={tabletMode==='split'?collapseTabletDetail:undefined} collapseDisabled={recordLocked||dismissLocked||editingRecord}>
+              <div ref={detailScrollRef} data-scroll-edge-fade data-tablet-hospital-workflow className="min-w-0 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar px-4 py-3">{recordWorkflow}</div>
+              <div ref={setTabletFooter} data-tablet-hospital-footer className="shrink-0 px-4 pb-3 space-y-1"/>
+            </WorkflowSheetNavigationProvider></DetailRailActionHost>:<div className="flex min-h-48 flex-1 items-center justify-center text-sm text-muted-foreground" role="status">{data.loading||data.isFetching||autoSelect&&data.hospitals.length?'Loading hospital…':data.hospitalPageError?'Hospitals could not load':data.hospitals.length?'No hospital selected':'No hospitals found'}</div>}
+          </section>
+        </div>
       ) : (
         <HospitalsDesktopWorkspace
           hospitals={data.hospitals}
@@ -179,16 +187,12 @@ export const HospitalsPageView = ({ controller }) => {
         />
       )}
 
-      {!wide&&compactHospital&&<MobileHospitalDetailSheet controlled activeHospital={compactHospital} setActiveHospital={closeCompact}
+      {isPhone&&compactHospital&&<MobileHospitalDetailSheet controlled activeHospital={compactHospital} setActiveHospital={closeCompact}
         canManage={role.canEditHospital(compactHospital)} triggerFromEvent={triggerFromEvent} onView={openRecord} onOpenSection={openRecord}
-        workflowActive={recordOpen||editingRecord} onWorkflowClose={closeWorkflow} workflowCloseDisabled={dismissLocked} workflow={(recordOpen||editingRecord)&&record?<>
-          <div hidden={editingRecord}><WorkflowHeaderScope hidden={editingRecord}><DetailRailActionHost disabled={editingRecord}>
-            <HospitalRecordWorkspace key={record.id} hospital={record} loadedHospitals={data.hospitals} canManage={role.canEditHospital(record)} onClose={closeRecord} onEditFacility={editFacility} initialSection={initialSection} embedded onLockChange={setRecordLocked} onDismissLockChange={setDismissLocked} onRefresh={data.fetchHospitals}/>
-          </DetailRailActionHost></WorkflowHeaderScope></div>
-          {editingRecord&&<HospitalModal inlineSheet isOpen hospital={record} mode="edit" initialEditStage={editSection} initialField={editField} onClose={returnFromEdit} onSave={payload=>actions.handleSave(payload,{quietReceipt:Boolean(editField)})}/>}
-        </>:null}/>}
+        workflowActive={recordOpen||editingRecord} onWorkflowClose={closeWorkflow} workflowCloseDisabled={dismissLocked} workflow={recordWorkflow}/>}
 
-      {!recordOpen && !isPhone && role.admin && (
+
+      {!recordOpen && !compact && role.admin && (
         <BulkActionBar selectedCount={selection.selectedIds.length} onClear={selection.clearSelection}>
           <Button
             variant="ghost"
@@ -219,13 +223,13 @@ export const HospitalsPageView = ({ controller }) => {
         filterSchema={filterSchema}
         onApply={actions.handleApplyFilters}
         initialValues={state.filters}
-        resetValues={isPhone?(state.filters?.search?{search:state.filters.search}:{}):undefined}
-        workflowPresentation={isPhone}
+        resetValues={compact?(state.filters?.search?{search:state.filters.search}:{}):undefined}
+        workflowPresentation={compact}
         viewToggle={null}
         isMobile={isMobile}
       />
 
-      {isPhone?<HospitalStatisticsSheet open={state.analyticsModalOpen}
+      {compact?<HospitalStatisticsSheet open={state.analyticsModalOpen}
         onClose={()=>setters.setAnalyticsModalOpen(false)} stats={data.hospitalPageStats} hospitals={data.hospitals} profile={role.hospitalOperatorProfile}
         loading={data.loading||data.isFetching} error={Boolean(data.hospitalPageError)} />:<AnalyticsModal
         open={state.analyticsModalOpen}

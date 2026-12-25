@@ -92,10 +92,9 @@ describe('DoctorsPage Staff contract', () => {
     expect(bottomBar).toContain("pathname.startsWith('/doctors')");
     expect(bottomBar).toContain("label: 'Add staff'");
     expect(bottomBar).toContain("color: 'staff'");
-    expect(bottomBar).toContain("actionConfig.color === 'staff'");
+    expect(bottomBar).toContain('phoneRouteActionRequested');
     expect(bottomBar).toContain("action: dispatchWindowEvent('openDoctorModal')");
-    expect(bottomBar.indexOf('RouteOwnedBottomAction'))
-      .toBeLessThan(bottomBar.indexOf('const DynamicBottomAction'));
+    expect(bottomBar).not.toContain('<DynamicBottomAction');
     expect(gateSource()).toContain('Staff right-panel route-context cleanup on 2026-07-06 moved `DoctorsPanel.jsx` off `PageDataContext` staff truth');
     expect(gateSource()).toContain('`ContextPanel.jsx` no longer passes `PageDataContext` `doctorsData` into the `/doctors` right panel.');
     expect(page).toContain('const staffPanelContext = useMemo(() => ({');

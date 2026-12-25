@@ -1,6 +1,7 @@
 /* Compact chrome is fixed over exactly one scrollport; safe-area clearance is
    content padding, never an opaque non-scrolling strip at either edge. */
 :root {
+  --compact-content-max: 40rem;
   --shell-top-clearance: calc(52px + var(--safe-top, 0px));
   --shell-bottom-clearance: calc(84px + var(--safe-bottom, 0px));
 }
@@ -159,6 +160,7 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
 .compact-dock-indicator { position: absolute; inset: 0; border-radius: var(--radius-pill); background: hsl(var(--foreground) / .09); z-index: -1; pointer-events: none; }
 .compact-dock-icon { width: 24px; height: 24px; flex-shrink: 0; fill: currentColor; stroke: none; }
 .compact-dock-label { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+.tablet-hospital-layout [data-workflow-header-artwork] > div:first-child { inset-inline: 0; }
 .compact-dock-action {
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: var(--radius-pill);
@@ -224,3 +226,92 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   [data-scroll-edge-fade][data-scroll-edge-active] { -webkit-mask-image: none; mask-image: none; }
 }
+
+/* Tablet Today rearranges the canonical phone surfaces, not their visual tokens. */
+.tablet-today-container { container-type: inline-size; }
+.tablet-today-layout, .tablet-today-skeleton { width: 100%; max-width: var(--compact-content-max); margin-inline: auto; }
+@container (min-width: 720px) {
+  .tablet-today-layout, .tablet-today-skeleton { max-width: 1180px; }
+  .tablet-today-content { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1.5rem; align-items: start; }
+  .tablet-today-content > * { margin-block: 0 !important; min-width: 0; }
+  .tablet-today-content > [data-today-hero] { grid-area: 1 / 1; }
+  .tablet-today-content > [data-today-recommendations] { grid-area: 1 / 2 / span 2; }
+  .tablet-today-content > [data-today-glance] { grid-area: 2 / 1; }
+}
+
+.tablet-five-dock { width: min(100%, 416px); }
+.tablet-five-dock .compact-dock-tab { min-height: 54px; }
+
+/* The same directory and workflow stay mounted while tablet panes rearrange. */
+.tablet-hospital-layout { --tablet-pane-height: calc(100dvh - 6rem - var(--safe-bottom,0px)); display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; height: var(--tablet-pane-height); min-height: 20rem; margin-inline: auto; max-width: 1180px; padding: 0 1rem; }
+.tablet-hospital-layout[data-tablet-hospital-layout="split"] { grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); }
+.tablet-hospital-layout[data-tablet-dock] { --tablet-pane-height: calc(100dvh - 9rem - var(--safe-bottom,0px)); }
+.tablet-hospital-layout [data-tablet-primary-pane] [data-mobile-page-content] { min-height: var(--tablet-pane-height); }
+.tablet-hospital-layout[data-tablet-detail-collapsed] { grid-template-columns: minmax(0,1fr); }
+.tablet-hospital-layout > [hidden] { display: none; }
+
+/* Both tablet panes scroll vertically; artwork and long content cannot widen a pane. */
+.tablet-hospital-layout > section { min-width: 0; overflow-x: clip; }
+.tablet-hospital-layout [data-tablet-hospital-workflow] { max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
+.tablet-hospital-layout [data-tablet-hospital-workflow] [data-workflow-sheet-header] { max-width: 100%; overflow-wrap: anywhere; }
+.tablet-hospital-layout [data-workflow-header-artwork] > div:first-child { inset-inline: 0; }
+
+/* A short tablet page still owns the whole canvas, including its background.
+   Dock clearance is inside the viewport floor, not a second blank page tail. */
+[data-tablet-shell] [data-fill-tablet-viewport] {
+  min-height: calc(100dvh - 5rem - var(--safe-bottom, 0px));
+}
+[data-tablet-shell="dock"] [data-fill-tablet-viewport] {
+  padding-bottom: var(--shell-bottom-clearance);
+}
+
+/* Today artwork is owned by the viewport shell, not the recommendation height.
+   Only foreground content scrolls or expands; the same atlas stays stationary. */
+[data-today-foreground] { background: transparent; }
+
+/* The canvas fills the viewport; single-lane cards preserve their readable width.
+   A wide tablet can rearrange Today into two lanes, not stretch the cards. */
+[data-app-shell="compact"] [data-today-content-frame],
+[data-hospital-content-frame],
+.tablet-hospital-layout [data-tablet-hospital-workflow],
+.tablet-hospital-layout [data-tablet-hospital-footer] {
+  width: 100%; max-width: var(--compact-content-max); margin-inline: auto;
+}
+
+/* Tablet Today balances the complete foreground group within the usable height.
+   Auto margins consume only spare space: expanded recommendations can grow and
+   scroll from their natural top without overlapping the header or dock. */
+[data-tablet-shell] [data-mobile-page-content]:has(> [data-today-content-frame]) {
+  display: flex; flex-direction: column;
+}
+[data-tablet-shell] [data-today-content-frame] {
+  flex: none; width: 100%; margin-block: auto;
+}
+
+/* Utility pages keep the same compact lane at wider viewport sizes. Copilot
+   uses the approved shared detail sheet; its portalled surface is also capped. */
+[data-app-shell="compact"] [data-utility-page],
+[data-tablet-shell] [data-utility-page] {
+  width: 100%; max-width: var(--compact-content-max); margin-inline: auto;
+}
+body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body]) {
+  max-width: var(--compact-content-max);
+}
+
+/* Independent split Today lanes: the left summary never responds to expansion
+   on the right. Each short lane centers, and a tall lane scrolls on its own. */
+[data-tablet-shell] [data-today-split] {
+  --today-lane-height: calc(100dvh - 7rem - var(--safe-bottom, 0px));
+  height: var(--today-lane-height);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+}
+[data-tablet-shell="dock"] [data-today-split] {
+  --today-lane-height: calc(100dvh - 7rem - var(--safe-bottom, 0px) - var(--shell-bottom-clearance));
+}
+[data-today-split] > .tablet-today-pane {
+  display: flex; flex-direction: column; min-height: 0; min-width: 0;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+[data-today-split] .tablet-today-pane-content { flex: none; margin-block: auto; }

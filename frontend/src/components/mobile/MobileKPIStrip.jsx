@@ -21,6 +21,7 @@ export const MobileKPIStrip = ({
     loading = false,
     loadingCount = 4,
     preserveActiveKpiIds = [],
+    wrap = false,
 }) => {
     const reduceMotion = useReducedMotion();
     const { isScrolling, bind } = useScrollCooldown(180);
@@ -53,7 +54,7 @@ export const MobileKPIStrip = ({
     if (loading) {
         return (
             <div className="sticky top-0 z-40 w-full px-4 py-3 shadow-none relative overflow-hidden">
-                <div className="flex gap-2 overflow-hidden">
+                <div className={wrap?"flex flex-wrap gap-2":"flex gap-2 overflow-hidden"}>
                     {Array.from({ length: Math.max(1, loadingCount) }).map((_, idx) => (
                         <div key={idx} className="h-9 w-24 rounded-pill bg-muted/20 shrink-0" />
                     ))}
@@ -71,7 +72,7 @@ export const MobileKPIStrip = ({
         >
             {/* Rail: overflow-x, hidden scrollbars, same height */}
             <div
-                className="flex gap-2 overflow-x-auto no-scrollbar"
+                className={wrap?"flex flex-wrap gap-1.5":"flex gap-2 overflow-x-auto no-scrollbar"}
                 role={interactive ? undefined : 'list'}
                 aria-label={interactive ? undefined : ariaLabel}
                 {...bind}
@@ -96,7 +97,7 @@ export const MobileKPIStrip = ({
                             onClick={!interactive || isScrolling ? undefined : (event) => handleKpiClick(event, kpi)}
                             aria-pressed={interactive ? isActive : undefined}
                             data-state={isActive ? 'selected' : 'idle'}
-                            className={`shrink-0 flex items-center gap-2 rounded-pill px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-[background,transform] duration-200 ease-out ${isActive
+                            className={`shrink-0 flex items-center rounded-pill ${wrap?'gap-1.5 px-2.5':'gap-2 px-3.5'} py-2 text-[12px] font-semibold whitespace-nowrap transition-[background,transform] duration-200 ease-out ${isActive
                                 ? 'text-foreground'
                                 : 'bg-foreground/[0.06] dark:bg-white/[0.08] text-muted-foreground backdrop-blur-xl active:bg-foreground/[0.1]'
                                 }`}

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, X } from 'lucide-react';
+import { ChevronLeft, PanelRightClose, X } from 'lucide-react';
 import { WorkflowTapButton as Button } from './WorkflowTapButton';
 
 // The patient app's MapCommitDetailsTopSlot: equal leading/trailing slots,
@@ -13,7 +13,7 @@ export const WorkflowHeaderScope = ({hidden=false,children}) => {
   const parentHidden=useContext(HeaderSuppressedContext);
   return <HeaderSuppressedContext.Provider value={parentHidden||hidden}>{children}</HeaderSuppressedContext.Provider>;
 };
-export const WorkflowSheetNavigationProvider = ({onClose,closeDisabled,headerHost,onHeadingChange,children}) => <SheetContext.Provider value={{onClose,closeDisabled,headerHost,onHeadingChange}}>{children}</SheetContext.Provider>;
+export const WorkflowSheetNavigationProvider = ({onClose,closeDisabled,onCollapse,collapseDisabled,headerHost,onHeadingChange,children}) => <SheetContext.Provider value={{onClose,closeDisabled,onCollapse,collapseDisabled,headerHost,onHeadingChange}}>{children}</SheetContext.Provider>;
 export const WorkflowStepNavigationProvider = ({onBack,backDisabled,children}) => <StepContext.Provider value={{onBack,backDisabled}}>{children}</StepContext.Provider>;
 export const useWorkflowSheetNavigation = () => useContext(SheetContext);
 export const useWorkflowStepNavigation = () => useContext(StepContext);
@@ -36,7 +36,7 @@ export const WorkflowSheetHeader = ({title,subtitle,onBack,backDisabled,closeDis
       <h2 data-visual-role="workflow-title" className="break-words text-lg font-semibold leading-tight text-foreground">{title}</h2>
       {subtitle&&<p data-visual-role="workflow-subtitle" className="mt-1 break-words text-xs leading-4 text-muted-foreground">{subtitle}</p>}
     </div>
-    {sheet?.onClose?<Button type="button" variant="outline" aria-label="Close sheet" data-sheet-close disabled={closeDisabled||disabled||sheet.closeDisabled} onClick={sheet.onClose} className={controlClass}><X className="h-5 w-5" aria-hidden="true"/></Button>:<span aria-hidden="true"/>}
+    {sheet?.onClose?<Button type="button" variant="outline" aria-label="Close sheet" data-sheet-close disabled={closeDisabled||disabled||sheet.closeDisabled} onClick={sheet.onClose} className={controlClass}><X className="h-5 w-5" aria-hidden="true"/></Button>:sheet?.onCollapse?<Button type="button" variant="outline" aria-label="Collapse hospital details" title="Collapse hospital details" disabled={disabled||sheet.collapseDisabled} onClick={sheet.onCollapse} className={controlClass}><PanelRightClose className="h-5 w-5" aria-hidden="true"/></Button>:<span aria-hidden="true"/>}
   </div></header>;
   return sheet?.headerHost?createPortal(header,sheet.headerHost):header;
 };

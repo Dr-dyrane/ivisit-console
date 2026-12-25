@@ -6,6 +6,7 @@ import { IslandNavigation } from '../components/common/IslandNavigation';
 import { ContextAwareFAB } from '../components/navigation/ContextAwareFAB';
 import { DynamicBottomBar } from '../components/navigation/DynamicBottomBar';
 import { ContextPanelShell } from '../components/navigation/ResponsiveSidebar';
+import { MobileTodayAtlasLayer } from './TodayCanvas';
 import { SmartFooter } from '../components/navigation/SmartFooter';
 import { SmartHeader } from '../components/navigation/SmartHeader';
 import { useLayout } from '../contexts/LayoutContext';
@@ -18,15 +19,17 @@ import './mobileShell.css';
 export const AppShell = ({ children }) => {
   const location = useLocation();
   const { isScrolledDown, sidebarWidth, pageShellConfig } = useLayout();
-  const { isPhone, isMobile, usesCompactNavigation } = useNavigation();
+  const { isPhone, isTablet, isMobile, usesCompactNavigation } = useNavigation();
   const hideNav = shouldHideShellChrome(location.pathname);
   const isBleedPage = !hideNav && pageShellConfig?.bleed;
   const compactChrome=!hideNav&&isPhone;
+  const todayCanvas=!hideNav&&(isPhone||isTablet)&&location.pathname==='/';
   const mapCanvas=compactChrome&&location.pathname==='/map';
   useShellKeyboardViewport(compactChrome);
 
   const shell = (
-    <div data-app-shell={compactChrome?'compact':'standard'} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">
+    <div data-app-shell={compactChrome?'compact':'standard'} data-tablet-shell={isTablet?(usesCompactNavigation?'dock':'rail'):undefined} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">
+      {todayCanvas && <MobileTodayAtlasLayer />}
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-button focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground focus:shadow-[0_20px_64px_rgb(0_0_0/0.14)] focus:backdrop-blur-xl"
@@ -45,8 +48,9 @@ export const AppShell = ({ children }) => {
 
         <main
           id="main-content"
+          data-today-foreground={todayCanvas?true:undefined}
           data-compact-scrollport={compactChrome&&!mapCanvas?'true':undefined}
-          className={`flex-1 min-h-0 bg-background dark:bg-background relative overflow-y-auto overflow-x-hidden scroll-smooth ${(isMobile || isBleedPage) ? 'no-scrollbar' : 'custom-scrollbar'} transition-all duration-300 ${!hideNav && !isPhone ? (usesCompactNavigation ? "pt-12 md:pt-16" : "pt-16") : ""}`}
+          className={`flex-1 min-h-0 ${todayCanvas ? "bg-transparent" : "bg-background dark:bg-background"} relative overflow-y-auto overflow-x-hidden scroll-smooth ${(isMobile || isBleedPage) ? 'no-scrollbar' : 'custom-scrollbar'} transition-all duration-300 ${!hideNav && !isPhone ? (usesCompactNavigation ? "pt-12 md:pt-16" : "pt-16") : ""}`}
         >
           <motion.div
             layout
@@ -76,7 +80,7 @@ export const AppShell = ({ children }) => {
       {!hideNav && (
         <>
           <SmartFooter />
-          {!pageShellConfig?.hideFab && <ContextAwareFAB />}
+          {!isTablet && !pageShellConfig?.hideFab && <ContextAwareFAB />}
           <DynamicBottomBar />
         </>
       )}
@@ -84,5 +88,5 @@ export const AppShell = ({ children }) => {
       <ConsoleStartupOverlay disabled={hideNav} />
     </div>
   );
-  return isPhone&&!hideNav?<PhoneNotificationProvider>{shell}</PhoneNotificationProvider>:shell;
+  return (isPhone||isTablet)&&!hideNav?<PhoneNotificationProvider>{shell}</PhoneNotificationProvider>:shell;
 };

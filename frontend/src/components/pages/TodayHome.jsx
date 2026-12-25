@@ -10,7 +10,6 @@ import { createDashboardExplainRequest } from '../../features/copilot';
 import { getConsoleModuleRailItems } from '../../config/consoleModuleRail';
 import { routeFeedbackMs } from '../console/WorkspaceStage';
 import { MobileToday } from '../mobile/MobileToday';
-import { TabletToday } from '../tablet/TabletToday';
 import { TodayDesktopView } from './today/TodayDesktopView';
 import {
   ROLE_COPY,
@@ -318,10 +317,11 @@ export const TodayHome = ({ role }) => {
   // publisher) so mobile and desktop share one identical model and effect surface.
   // MobileToday is pure presentation; handleRefresh is async, so PullToRefresh can
   // await it (a re-entrant pull while pageRefreshing resolves immediately and settles).
-  if (isPhone) {
+  if (isPhone || isTablet) {
     return (
       <OrganizationSetupCard profile={profile} live={live} staffCount={live&&providerCount>0?providerCount:null} onAction={handleAction}>
       {setupContent=><MobileToday
+        adaptiveTablet={isTablet}
         today={today}
         glanceItems={glanceItems}
         quickActions={quickActions}
@@ -339,23 +339,6 @@ export const TodayHome = ({ role }) => {
     );
   }
 
-  if (isTablet) {
-    return (
-      <TabletToday
-        today={today}
-        glanceItems={glanceItems}
-        rows={rows}
-        live={live}
-        role={roleCopy}
-        loading={hasTodayInitialLoading}
-        isFetching={isFetching}
-        routingPath={routingPath}
-        onAction={handleAction}
-        onRefresh={handleRefresh}
-        copilotRequest={copilotRequest}
-      />
-    );
-  }
 
   return (
     <TodayDesktopView

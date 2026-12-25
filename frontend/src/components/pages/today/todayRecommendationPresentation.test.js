@@ -23,3 +23,12 @@ it.each(['admin','org_admin','dispatcher','provider','driver','sponsor','viewer'
   expect(new Set(actual)).toEqual(new Set([hero.path,...rows.filter(row=>!row.disabled).map(row=>row.path),...glanceItems.filter(row=>row.label!=='Role').map(row=>row.path)].filter(Boolean)));
   expect(result.recommendations.filter(row=>row.disabled)).toEqual(rows.filter(row=>row.disabled));
 });
+
+it.each(['admin','org_admin','dispatcher','provider','driver','sponsor','viewer'])('keeps the split summary steady and routes unique for %s',roleKind=>{
+ const f={...fixture,roleKind,roleCopy:ROLE_COPY[roleKind]};
+ const args={hero:buildToday(f),rows:buildActionRows(f),glanceItems:buildGlanceItems(f),persistentGlance:true};
+ const folded=project(args),expanded=project({...args,expanded:true});
+ expect(expanded.glance).toEqual(folded.glance);
+ const paths=[args.hero.path,...expanded.glance.map(x=>x.path),...expanded.recommendations.filter(x=>!x.disabled).map(x=>x.path),...expanded.shortcuts.map(x=>x.path)].filter(Boolean);
+ expect(new Set(paths).size).toBe(paths.length);
+});

@@ -73,7 +73,7 @@ describe('MobileVerification Approvals mobile contract', () => {
     expect(fabSource.indexOf('if (isMobile || isContextPanelOpen || hideFab) return null;'))
       .toBeLessThan(fabSource.indexOf('useSupportTickets({ autoFetch: false, autoSubscribe: false, quiet: true })'));
     expect(bottomBarSource).toContain("pathname.startsWith('/verification')");
-    expect(bottomBarSource.indexOf('{!hideContextFab && <DynamicBottomAction isScrolledDown={isScrolledDown} />}'))
-      .toBeLessThan(bottomBarSource.indexOf('useSupportTickets({ autoFetch: false, autoSubscribe: false, quiet: true })'));
+    expect(bottomBarSource).toContain("dispatchWindowEvent('approvalsReviewPending')");
+    expect(bottomBarSource).not.toContain('useSupportTickets(');
   });
 });

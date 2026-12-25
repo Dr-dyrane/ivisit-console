@@ -14,6 +14,7 @@ export const MobilePageShell = ({
     children,
     contentClassName = 'pt-4 pb-4 text-foreground',
     animatePageLoad = true,
+    fillViewport = false,
 }) => {
     const reduceMotion = useReducedMotion();
     // AppShell owns fixed-chrome clearances. The old full-viewport minimum and
@@ -32,6 +33,7 @@ export const MobilePageShell = ({
             <div data-mobile-page-kpis className="contents">{kpiStrip}</div>
             <div
                 data-mobile-page-content
+                data-fill-tablet-viewport={fillViewport?true:undefined}
                 className={`text-[13px] ${compactContentClass}`}
             >
                 <MobileErrorBoundary>

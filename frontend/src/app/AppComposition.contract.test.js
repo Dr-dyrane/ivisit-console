@@ -105,7 +105,7 @@ describe('APP-01 composition contract', () => {
       '<AppShell>',
     ]);
     expect(shell).toContain('const hideNav = shouldHideShellChrome(location.pathname);');
-    expect(shell).toContain('const { isPhone, isMobile, usesCompactNavigation } = useNavigation();');
+    expect(shell).toContain('const { isPhone, isTablet, isMobile, usesCompactNavigation } = useNavigation();');
     expect(shell).not.toContain('window.innerWidth');
     expect(shell).toContain('const isBleedPage = !hideNav && pageShellConfig?.bleed;');
     expect(shell).toContain('{!hideNav && <SmartHeader />}');
@@ -113,7 +113,7 @@ describe('APP-01 composition contract', () => {
     expect(shell).toContain('id="main-content"');
     expect(shell).toContain('<ContextPanelShell />');
     expect(shell).toContain('<SmartFooter />');
-    expect(shell).toContain('{!pageShellConfig?.hideFab && <ContextAwareFAB />}');
+    expect(shell).toContain('{!isTablet && !pageShellConfig?.hideFab && <ContextAwareFAB />}');
     expect(shell).toContain('<DynamicBottomBar />');
     expect(shell).toContain('<ConsoleStartupOverlay disabled={hideNav} />');
   });

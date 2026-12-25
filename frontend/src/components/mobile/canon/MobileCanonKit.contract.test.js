@@ -103,7 +103,8 @@ describe('Mobile canon kit contract', () => {
     expect(src).toContain('mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1');
     expect(src).toContain('text-xs leading-[15px] font-medium text-muted-foreground tabular-nums');
     expect(src).toContain("pill?.className || 'bg-muted/34 text-muted-foreground'");
-    expect(src).toContain('aria-haspopup="dialog"');
+    expect(src).toContain('aria-haspopup={inlineDetail?undefined:"dialog"}');
+    expect(src).toContain("aria-current={current?'true':undefined}");
     expect(src).toContain('<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />');
   });
 

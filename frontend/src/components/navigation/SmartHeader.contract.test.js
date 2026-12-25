@@ -18,7 +18,7 @@ describe('SmartHeader shell chrome contract', () => {
     expect(header).toContain('<SheetDescription className="sr-only">');
     expect(header).toContain('MobileNavMenu onClose={() => setMenuOpen(false)}');
     expect(header).toContain('const { isPhone, isTablet, usesCompactNavigation } = useNavigation();');
-    expect(header).toContain('isTablet && headerConfig.title');
+    expect(header).toContain('isTablet && !sharedTabletPage && headerConfig.title');
     expect(header).toContain('{headerConfig.title}');
     expect(header).not.toContain("import { Search, Menu");
     expect(header).not.toContain('bottomMenuButton');
@@ -30,7 +30,10 @@ describe('SmartHeader shell chrome contract', () => {
 
     expect(header).toContain('const HeaderDivider = () => (');
     expect((header.match(/<HeaderDivider \/>/g) || []).length).toBe(3);
-    expect((header.match(/aria-expanded={searchOpen}/g) || []).length).toBe(2);
+    expect(header).toContain("if(isPhone||isTablet) navigate('/search')");
+    expect(header).toContain("isTablet ? navigate('/search')");
+    expect(header).toContain("navigate('/notifications')");
+    expect(header).toContain('aria-expanded={isTablet?undefined:searchOpen}');
     expect(header).toContain('aria-expanded={isContextPanelOpen}');
     expect(header).toContain('aria-controls="quick-actions-panel"');
     expect(header).toContain("data-state={isContextPanelOpen ? 'open' : 'closed'}");

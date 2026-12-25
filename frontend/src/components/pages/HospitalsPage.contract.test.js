@@ -311,7 +311,8 @@ describe('HospitalsPage admission audit contract', () => {
     expect(bottomBar).toContain("label: 'Facility approvals'");
     expect(bottomBar).toContain("to: '/verification?queue=organizations'");
     expect(bottomBar).toContain("label: 'Hospital stats'");
-    expect(bottomBar).toContain("justify-between' : 'justify-center'");
+    expect(bottomBar).toContain('<PhoneDock');
+    expect(bottomBar).toContain('justify-center');
     expect(page).toContain("usePageFooter(null, 'status', false)");
     expect(page).not.toContain("usePageFooter(footerContent, 'pagination'");
     expect(page).toContain('usePageShell({ bleed: true, hideFab: true })');
@@ -984,4 +985,14 @@ describe('HospitalsPage admission audit contract', () => {
     expect(gate).toContain('Preserve `?id` with browser proof');
     expect(gate).toContain('Keep `?add=true` as unavailable feedback until create proof exists');
   });
+});
+
+test('retained split hospital receives each scoped Copilot route intent once without discarding an active edit',()=>{
+ const view=fs.readFileSync('src/components/pages/hospitals/HospitalsPageView.jsx','utf8');
+ const workspace=fs.readFileSync('src/components/pages/hospitals/HospitalRecordWorkspace.jsx','utf8');
+ expect(view).toContain('intentIds?.includes(record.id)&&role.canEditHospital(record)');
+ expect(view).toContain('intentKey={workspaceIntentKey}');
+ expect(workspace).toContain('appliedIntent.current===intentKey');
+ expect(workspace).toContain('setSection(intentSection)');
+ expect(workspace).toContain('fleetDismissLocked||waitLocked||photoDraft');
 });

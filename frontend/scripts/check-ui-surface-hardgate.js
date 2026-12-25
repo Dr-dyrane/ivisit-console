@@ -278,11 +278,11 @@ const requiredSnippets = {
     "sponsor: ['today', 'statistics']",
   ],
   'src/components/navigation/DynamicBottomBar.jsx': [
-    'pageShellConfig?.hideFab',
-    '!hideContextFab',
+    'compact={usesCompactNavigation}',
+    'phoneRouteActionRequested',
     'getRouteOwnedMobileAction(location.pathname, profile, pageAction, can)',
     // provider_type is the second arg so responder providers get the driver slate.
-    'getMobileNavigationItems(userRole, profile?.provider_type, location.pathname)',
+    'getPhoneNavigationItems(userRole,profile?.provider_type',
   ],
   'src/config/mobileRouteActions.js': [
     'getAccessibleNav',

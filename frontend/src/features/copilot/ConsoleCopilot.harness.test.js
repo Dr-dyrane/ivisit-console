@@ -113,12 +113,12 @@ describe('Console Copilot independent harness', () => {
     });
   });
 
-  it('selects phone, tablet, and desktop variants from explicit breakpoint signals only', () => {
+  it('shares the approved compact sheet on phone and tablet, retaining desktop rail', () => {
     const orchestrator = read('./components/ConsoleCopilotOrchestrator.jsx');
 
     expect(orchestrator).toContain('const { isPhone, isTablet, isDesktop } = useBreakpoint();');
-    expect(orchestrator).toContain('if (isPhone) return <MobileCopilotSheet');
-    expect(orchestrator).toContain('if (isTablet) return <TabletCopilotOverlay');
+    expect(orchestrator).toContain('if (isPhone || isTablet) return <MobileCopilotSheet');
+    expect(orchestrator).not.toContain('TabletCopilotOverlay');
     expect(orchestrator).toContain('if (isDesktop) return <DesktopCopilotRail');
     expect(orchestrator).not.toContain('isMobile');
   });
@@ -175,9 +175,8 @@ describe('Console Copilot independent harness', () => {
     const proposalService = read('./services/consoleCopilotProposalService.js');
     const desktopRail = read('./variants/DesktopCopilotRail.jsx');
     const mobileSheet = read('./variants/MobileCopilotSheet.jsx');
-    const tabletOverlay = read('./variants/TabletCopilotOverlay.jsx');
 
-    [actionButton, desktopRail, tabletOverlay].forEach((source) => {
+    [actionButton, desktopRail].forEach((source) => {
       expect(source).toContain('Sparkles');
       expect(source).not.toContain('MessageSquareText');
     });
@@ -191,7 +190,7 @@ describe('Console Copilot independent harness', () => {
     expect(mobileSheet).toContain('<MobileDetailSheet');
     expect(mobileSheet).toContain('<WorkflowSheetHeader title="Copilot"');
     expect(mobileSheet).toContain('subtitle="Guidance and next steps"');
-    expect(tabletOverlay).toContain('subtitle="Quick insights"');
+    expect(mobileSheet).toContain('<ProposalSummary mobile');
     expect(summary).not.toContain('{proposal.guardrail}');
     expect(proposalService).not.toMatch(/This response explains only|evidence passed from the current screen/i);
   });

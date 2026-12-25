@@ -747,9 +747,9 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(bottomBar).toContain("pathname.startsWith('/subscriptions')");
     expect(bottomBar).toContain("label: 'Subscriber stats'");
     expect(bottomBar).toContain("action: dispatchWindowEvent('openAnalyticsModal')");
-    expect(bottomBar).toContain("case 'subscription': return <SubscriptionModal key={key} {...props} mode=\"create\" />;");
+    expect(bottomBar).not.toContain('SubscriptionModal');
     expect(bottomBar).not.toContain('createSubscriber');
-    expect(bottomBar).toContain("case 'emailActions': return <SubscriptionModal key={key} {...props} mode=\"emailActions\" />;");
+    expect(page).toContain('SubscriptionModal');
     expect(analytics).not.toContain('useSubscription');
     expect(analytics).not.toContain('fetchSubscriptionAnalytics');
     expect(analytics).toContain('DEFAULT_ANALYTICS_SUBSCRIPTION_STATS');

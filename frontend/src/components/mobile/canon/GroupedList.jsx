@@ -107,6 +107,8 @@ export const MobileListRow = ({
   // mode a tap toggles (instead of opening the sheet); the orb carries a check badge.
   selectable = false,
   selected = false,
+  current = false,
+  inlineDetail = false,
   selectionMode = false,
   onToggleSelect,
   onLongPress,
@@ -174,11 +176,12 @@ export const MobileListRow = ({
   return (
     <TapCard
       onClick={handleClick}
-      className={`group/row w-full flex items-center gap-3 px-2 py-3 text-left rounded-inner transition-colors active:bg-foreground/[0.06] dark:active:bg-white/[0.08]${selected ? ' bg-foreground/[0.06] dark:bg-white/[0.08]' : ''}`}
+      className={`group/row w-full flex items-center gap-3 px-2 py-3 text-left rounded-inner transition-colors active:bg-foreground/[0.06] dark:active:bg-white/[0.08]${selected || current ? ' bg-foreground/[0.06] dark:bg-white/[0.08]' : ''}`}
       {...{ [dataAttr]: item.id }}
       {...selectionHandlers}
       style={selectable ? { WebkitTouchCallout: 'none' } : undefined}
-      aria-haspopup="dialog"
+      aria-current={current?'true':undefined}
+      aria-haspopup={inlineDetail?undefined:"dialog"}
       aria-label={ariaLabel}
     >
       <span className={`h-10 w-10 shrink-0 rounded-pill flex items-center justify-center relative ${orbClass}`}>
