@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, ChevronDown, Copy, Loader2, Sparkles, Hospital, Bed, Ambulance, BadgeCheck, Shield, Clock, AlertCircle, Circle, Activity, Wifi, Users, ClipboardList, FileCheck } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Copy, Loader2, Sparkles, Hospital, Bed, Ambulance, BadgeCheck, Shield, Clock, AlertCircle, Circle, Activity, Wifi, Users, ClipboardList, FileCheck, CreditCard, MapPin, CheckCheck } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { GroupPanel, Hairline, MetricRow, ROW_IDENTITY_TONES } from '../../../components/mobile/canon/GroupedList';
 import { revealOnDetailsOpen } from '../../../utils/revealDisclosure';
@@ -35,6 +35,8 @@ const evidenceIdentity = {
   'Available beds · current page':{icon:Bed,tone:'warning'}, 'Reported ambulances · current page':{icon:Ambulance,tone:'primary'},
   Verified:{icon:BadgeCheck,tone:'success'}, 'Not verified':{icon:Shield,tone:'muted'},
   'Dashboard status':{icon:Activity,tone:'muted'}, 'Data connection':{icon:Wifi,tone:'muted'},
+  'Lifecycle status':{icon:Activity,tone:'muted'}, 'Next available action':{icon:ClipboardList,tone:'primary'},
+  'Patient arrival':{icon:CheckCheck,tone:'success'}, Payment:{icon:CreditCard,tone:'muted'}, Responder:{icon:Ambulance,tone:'primary'}, Destination:{icon:MapPin,tone:'muted'},
   Requests:{icon:ClipboardList,tone:'primary'}, Approvals:{icon:FileCheck,tone:'primary'}, Staff:{icon:Users,tone:'muted'},
 };
 const CompactEvidence = ({item})=>{
@@ -178,7 +180,7 @@ const WorkflowActions = ({
           {index>0&&<Hairline inset={56}/>}
           <WorkflowTapButton row variant="ghost" onClick={()=>onPrepareAction?.(action)}
             disabled={action.availability!=='available'} title={action.availability==='available'?undefined:action.reason}
-            className="flex h-auto min-h-[54px] w-full items-center justify-start gap-3 px-2 py-2 text-left whitespace-normal rounded-inner">
+            className="flex h-auto min-h-[54px] w-full items-center justify-start gap-3 px-2 py-2 text-left whitespace-normal rounded-inner hover:bg-foreground/[0.06] hover:text-foreground">
             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[identity.tone]}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>
             <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{action.label}</span>
             <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true"/>
