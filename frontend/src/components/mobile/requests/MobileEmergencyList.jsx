@@ -23,7 +23,6 @@ import { formatRequestDayTime, isUnsettledCashRequest } from '../../../utils/req
 import { buildEmergencyLifecyclePresentation } from '../../pages/requests/emergencyLifecyclePresentation';
 import {
   getMobileRequestAvatarClass,
-  getMobileRequestCreatedDateLabel,
   getMobileRequestServiceLabel,
   getMobileRequestTypeIcon,
   hasMobileRequestFilters,
@@ -283,7 +282,7 @@ export const MobileRequestRow = ({
       orbClass={avatarClass}
       icon={TypeIcon}
       title={name}
-      meta={`${getMobileRequestServiceLabel(request)} \u00b7 ${getMobileRequestCreatedDateLabel(request.created_at)}`}
+      meta={`${getMobileRequestServiceLabel(request)} \u00b7 ${projection.facilityDisplay.name}`}
       time={formatRequestDayTime(request.created_at)}
       markerChip={showCashChip ? 'Cash' : null}
       pill={lifecycle.status.pill}
