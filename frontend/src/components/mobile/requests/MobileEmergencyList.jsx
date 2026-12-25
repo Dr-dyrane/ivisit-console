@@ -4,7 +4,7 @@ import {
   Ban,
   ClipboardCheck,
 } from 'lucide-react';
-import { requestStatusMarker } from '../../../constants/recordIdentity';
+import { requestIdentity, requestStatusMarker } from '../../../constants/recordIdentity';
 import { MobileKPIStrip } from '../MobileKPIStrip';
 import {
   MobileListEnd,
@@ -14,8 +14,8 @@ import {
 } from '../MobileListStates';
 import { MobileSelectionBar } from '../MobileSelectionBar';
 import { MobileListRow, SearchRow, SkeletonGroupPanel } from '../canon';
-import { buildEmergencyRenderProjection } from '../../../utils/emergencyRequestMapper';
-import { formatRequestDayTime, isUnsettledCashRequest } from '../../../utils/requestDisplay';
+import { buildEmergencyRenderProjection, isCashPaymentMethod } from '../../../utils/emergencyRequestMapper';
+import { formatRequestDayTime, formatRequestListTimestamp, isUnsettledCashRequest } from '../../../utils/requestDisplay';
 import { buildEmergencyLifecyclePresentation } from '../../pages/requests/emergencyLifecyclePresentation';
 import {
   getMobileRequestAvatarClass,
@@ -179,7 +179,12 @@ export const MobileRequestRow = ({
   const name = projection.patientDisplay.name;
   const avatarClass = getMobileRequestAvatarClass(request);
   const TypeIcon = getMobileRequestTypeIcon(request);
-  const showCashChip = isUnsettledCashRequest(request);
+  const method = projection.paymentDisplay.method;
+  const cash = isCashPaymentMethod(method);
+  const paymentIdentity = cash ? requestIdentity.cashMethod : method === 'card' ? requestIdentity.cardMethod : method === 'wallet' ? requestIdentity.walletMethod : null;
+  const PaymentIcon = paymentIdentity?.icon;
+  const paymentLabel = cash ? (isUnsettledCashRequest(request) ? 'Cash · unsettled' : 'Cash') : method === 'card' ? 'Card' : method === 'wallet' ? 'Wallet' : null;
+  const stamp = formatRequestListTimestamp(request.created_at);
   const StatusIcon = requestStatusMarker(lifecycle.status.key);
   const time = formatRequestDayTime(request.created_at);
 
@@ -189,11 +194,15 @@ export const MobileRequestRow = ({
       dataAttr="data-mobile-request-row"
       layoutMotion={false}
       onOpen={() => onOpen(request)}
-      ariaLabel={`Open ${name}, ${lifecycle.status.label}, ${time}`}
+      ariaLabel={`Open ${name}, ${lifecycle.status.label}, ${time}; ${getMobileRequestServiceLabel(request)}, ${projection.facilityDisplay.name}${paymentLabel ? `, ${paymentLabel}` : ''}`}
       orbClass={avatarClass}
       icon={TypeIcon}
       title={name}
-      meta={<><span className="block line-clamp-2">{getMobileRequestServiceLabel(request)} · {projection.facilityDisplay.name}{showCashChip ? ' · Cash' : ''}</span><span className="block text-xs mt-0.5">{lifecycle.status.label} · {time}</span></>}
+      titleClassName="truncate"
+      meta={<span className="block truncate" title={projection.facilityDisplay.name}>{projection.facilityDisplay.name}</span>}
+      metaClassName="truncate"
+      compactTrailing
+      trailing={<span data-request-timestamp className="shrink-0 text-right tabular-nums whitespace-nowrap" title={time} aria-hidden="true"><span className="flex items-center justify-end gap-1 text-[13px] leading-5 font-semibold text-foreground">{PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 ${cash && isUnsettledCashRequest(request) ? 'text-amber-700 dark:text-amber-200' : 'text-muted-foreground'}`}><title>{paymentLabel}</title></PaymentIcon>}{stamp.time}</span><span className="mt-0.5 block text-xs leading-[17px] text-muted-foreground">{stamp.day}</span></span>}
       orbMarker={{status:lifecycle.status.key,label:lifecycle.status.label,icon:<StatusIcon size={11} strokeWidth={2.7}/>}}
       selectable={selectable}
       selected={selected}

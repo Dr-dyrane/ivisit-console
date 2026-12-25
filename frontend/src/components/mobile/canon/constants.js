@@ -10,5 +10,7 @@ export const HAPTIC_THROTTLE_MS = 260;
 
 // Shared resting sheet material, paired with the same scrim on every mobile sheet.
 export const MOBILE_SHEET_MATERIAL = "bg-background/[0.78] backdrop-blur-[4px] dark:bg-background/[0.74] shadow-none";
+// Reading-intensive contextual sheets need more separation from text behind them.
+export const MOBILE_FOCUSED_SHEET_MATERIAL = "bg-background/[0.86] backdrop-blur-[12px] dark:bg-background/[0.88] shadow-none";
 export const SHARED_MENU_SHEET_WIDTH = "w-[88%] max-w-[365px] sm:max-w-sm";
 export const MOBILE_SHEET_SCRIM = "bg-black/[0.28] backdrop-blur-[1px] dark:bg-black/[0.28]";

@@ -4,8 +4,8 @@ import React from 'react';
 // Knockouts are actual negative space (even-odd), not colored strokes;
 // the same glyph reads against light and dark translucent dock materials.
 const glyphs = {
-  today: 'M4.5 2.5h6A1.5 1.5 0 0 1 12 4v6.5a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 3 10.5V4a1.5 1.5 0 0 1 1.5-1.5ZM15.5 2.5h4A1.5 1.5 0 0 1 21 4v3.5A1.5 1.5 0 0 1 19.5 9h-4A1.5 1.5 0 0 1 14 7.5V4a1.5 1.5 0 0 1 1.5-1.5ZM4.5 14h6a1.5 1.5 0 0 1 1.5 1.5V20a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 3 20v-4.5A1.5 1.5 0 0 1 4.5 14Zm11-3h4a1.5 1.5 0 0 1 1.5 1.5V20a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 14 20v-7.5a1.5 1.5 0 0 1 1.5-1.5Z',
-  emergencies: 'M9 3.5A2 2 0 0 1 11 1.5h2a2 2 0 0 1 2 2h2A3 3 0 0 1 20 6.5V19a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6.5a3 3 0 0 1 3-3h2Zm1 1v1h4v-1h-4ZM8 9v2h8V9H8Zm0 4v2h8v-2H8Zm0 4v2h6v-2H8Z',
+  today: 'M10.6 2.7a2.2 2.2 0 0 1 2.8 0l8 6.5a1.5 1.5 0 0 1-1 2.7H20v7.6a2 2 0 0 1-2 2h-4v-6a2 2 0 0 0-4 0v6H6a2 2 0 0 1-2-2v-7.6h-.4a1.5 1.5 0 0 1-1-2.7l8-6.5Z',
+  emergencies: 'M8.9 3.5A3 3 0 0 1 12 1.7a3 3 0 0 1 3.1 1.8H17a3 3 0 0 1 3 3V19a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6.5a3 3 0 0 1 3-3h1.9ZM12 3.2a1.3 1.3 0 0 0-1.3 1.3v.9h2.6v-.9A1.3 1.3 0 0 0 12 3.2ZM7 13h2.5l1.3-3.1a1 1 0 0 1 1.9.1l1.2 4.1.9-1.1H17v1.8h-1.3l-1.5 1.9a1 1 0 0 1-1.8-.3l-.9-3-1 2.4H7V13Z',
   map: 'M2 5.5 8 3v15l-6 2.5V5.5Zm8-2.4 5 2.2v15.6l-5-2.2V3.1ZM17 5.3 22 3v15.6l-5 2.3V5.3Z',
   statistics: 'M3 14a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 8 14v6a1.5 1.5 0 0 1-1.5 1.5h-2A1.5 1.5 0 0 1 3 20v-6Zm6.5-5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 9v11a1.5 1.5 0 0 1-1.5 1.5h-2A1.5 1.5 0 0 1 9.5 20V9ZM16 4a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 21 4v16a1.5 1.5 0 0 1-1.5 1.5h-2A1.5 1.5 0 0 1 16 20V4Z',
   hospitals: 'M7 2h10a2 2 0 0 1 2 2v5h2a1 1 0 0 1 1 1v11h-8v-6h-4v6H2V10a1 1 0 0 1 1-1h2V4a2 2 0 0 1 2-2Zm4 3v2H9v2h2v2h2V9h2V7h-2V5h-2ZM4 12v2h2v-2H4Zm14 0v2h2v-2h-2Z',
@@ -23,8 +23,9 @@ const glyphs = {
   subscriptions: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 3 8 6 8-6V6l-8 5.7L4 6v1Z',
   pricing: 'M12 2 22 12l-10 10L2 12 12 2Zm0 4v1.3c-2.4.3-3.5 1.7-3.5 3.3 0 3.6 5.2 2.9 5.2 4.6 0 .7-.7 1.1-1.8 1.1-1.1 0-2.1-.5-3-1.3l-1.2 1.6c.9.9 2.1 1.5 3.5 1.7V20h1.6v-1.7c2.3-.3 3.5-1.7 3.5-3.4 0-3.7-5.2-3-5.2-4.6 0-.6.6-1 1.5-1 1 0 1.8.4 2.6 1l1.1-1.6c-.8-.7-1.7-1.2-3-1.4V6H12Z',
 };
+export const hasDockGlyph = id => Object.prototype.hasOwnProperty.call(glyphs, id);
 export function DockGlyph({ id }) {
-  return <svg data-dock-glyph={id} aria-hidden="true" focusable="false" viewBox="0 0 24 24" className="compact-dock-icon" fill="currentColor" stroke="none">
-    <path fillRule="evenodd" clipRule="evenodd" d={glyphs[id] || glyphs.today}/>
+  return <svg data-dock-glyph={id} aria-hidden="true" focusable="false" viewBox="0 0 24 24" className="phone-dock-glyph compact-dock-icon" fill="currentColor" stroke="none">
+    <path fillRule="evenodd" clipRule="evenodd" d={glyphs[id]}/>
   </svg>;
 }

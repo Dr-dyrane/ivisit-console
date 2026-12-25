@@ -75,6 +75,7 @@ export const MobileDetailSheet = ({
   workflowDisclosure = false,
   onWorkflowClose,
   workflowCloseDisabled = false,
+  focusedMaterial = false,
   children,
 }) => {
   const [focusedDetails,setFocusedDetails]=useState(false);
@@ -140,6 +141,7 @@ export const MobileDetailSheet = ({
     hideClose
     workflowSheet={workflowActive || summaryWorkflow}
     detailSheet
+    focusedMaterial={focusedMaterial}
     ariaLabel={focusedDetails ? secondaryLabel : typeof title === 'string' ? title : (eyebrow || 'Details')}
     headerSlot={workflowActive || summaryWorkflow?<div ref={setWorkflowHeaderHost} data-workflow-header-host className="relative px-4 pt-2 md:px-6"/>:null}
     footer={workflowActive?<div ref={setWorkflowHost} data-hospital-sheet-workflow-footer className="space-y-1"/>:(!summaryActions && (primary || secondary || extras.length > 0)) ? <MobileSheetActions primary={primary} secondary={secondary} extras={extras} /> : null}

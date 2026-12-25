@@ -287,9 +287,9 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
 
   const historySection = (
           <SectionCard title={inlineMode === "history" ? undefined : isPhone ? "Request history" : "Situation Report"} bodyClassName="space-y-4">
-            {/* No description column exists on emergency_requests. */}
+            {/* Reported facts are read-only, from the scoped patient snapshot. */}
             {!isPhone && <p className="text-[15px] leading-relaxed text-foreground/90">
-              No detailed description provided for this emergency incident.
+              {renderProjection.reportedIncidentDisplay.description || "No reported description available."}
             </p>}
 
             {/* Clinical Outcome Bridge */}
@@ -398,8 +398,8 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
               </div>
 
               <div className={isPhone ? "px-1 py-2" : "rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]"}>
-                {isPhone ? <WorkflowRow embedded {...requestIdentity.fee} label="Fee amount" detail={renderProjection.paymentDisplay.amountLabel}/> : <>
-                  <p className="eyebrow">Fee amount</p>
+                {isPhone ? <WorkflowRow embedded {...requestIdentity.payment} label="Payment total" detail={renderProjection.paymentDisplay.amountLabel}/> : <>
+                  <p className="eyebrow">Payment total</p>
                   <p className="mt-1 text-xl font-bold text-foreground">{renderProjection.paymentDisplay.amountLabel}</p>
                 </>}
                 <CostBreakdownLines breakdown={renderProjection.paymentDisplay.breakdown} />

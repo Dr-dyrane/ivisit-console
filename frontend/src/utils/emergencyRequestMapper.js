@@ -185,6 +185,30 @@ const buildDestinationDisplay = (row) => {
   };
 };
 
+// Reported incident facts are stored in the scoped request's patient snapshot.
+// The patient app persists triage under "triage"; its existing readers also
+// accept the two historical snapshot spellings. These are reported values,
+// never clinical assessments, operational statuses, or dispatch priorities.
+const buildReportedIncidentDisplay = (row) => {
+  const record = (value) => value && typeof value === 'object' && !Array.isArray(value)
+    ? value
+    : null;
+  const text = (...values) => values.find((value) => typeof value === 'string' && value.trim())?.trim() || null;
+  const snapshot = record(row?.patient_snapshot);
+  const triage = record(snapshot?.triage)
+    || record(snapshot?.triage_snapshot)
+    || record(snapshot?.triageSnapshot);
+  const progress = record(triage?.progress);
+  const incident = text(snapshot?.incident_type);
+  const urgency = text(progress?.severityBand, progress?.urgency, triage?.severityBand);
+
+  return {
+    incident: incident ? formatEmergencyServiceToken(incident, null) : null,
+    description: text(snapshot?.description),
+    triageUrgency: urgency ? formatEmergencyServiceToken(urgency, null) : null,
+  };
+};
+
 export const buildLatestPaymentMap = (paymentRows = []) => {
   const paymentByRequestId = new Map();
   for (const payment of paymentRows) {
@@ -288,6 +312,7 @@ export const buildEmergencyRenderProjection = (row, options = {}) => {
       canOpenExternalMap: Boolean(coordinatePair),
     },
     destinationDisplay: buildDestinationDisplay(row),
+    reportedIncidentDisplay: buildReportedIncidentDisplay(row),
     facilityDisplay: {
       hospitalId: row?.hospital_id || null,
       organizationId: row?.organization_id || null,

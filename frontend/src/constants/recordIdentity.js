@@ -74,6 +74,7 @@ export const requestIdentity=Object.freeze({
   arrived:{icon:MapPinned,tone:'primary'}, completed:{icon:CircleCheck,tone:'success'},
   declined:{icon:XCircle,tone:'danger'}, declineReason:{icon:MessageSquare,tone:'muted'},
   fee:{icon:CircleDollarSign,tone:'success'}, payment:{icon:Wallet,tone:'primary'},
+  cashMethod:{icon:Banknote,tone:'muted'}, cardMethod:{icon:CreditCard,tone:'muted'}, walletMethod:{icon:Wallet,tone:'muted'},
   cashReview:{icon:ClipboardCheck,tone:'warning'}, baseCost:{icon:Coins,tone:'success'},
   distanceCost:{icon:Route,tone:'primary'}, urgencyCost:{icon:Activity,tone:'warning'},
   platformFee:{icon:Receipt,tone:'muted'}, clinicalRecord:{icon:ClipboardList,tone:'primary'},

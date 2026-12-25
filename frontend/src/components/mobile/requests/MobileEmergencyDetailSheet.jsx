@@ -172,6 +172,9 @@ export const MobileEmergencyDetailSheet = ({
       vital={{ ...lifecycle.progress, label: null, animateAdvance: true, awaiting: lifecycle.service.isAmbulance && lifecycle.assignment.hasOffer && lifecycle.status.key==='in_progress' }}
       secondaryLabel="Details"
       secondaryIslands={[
+        projection.reportedIncidentDisplay.incident && { ...requestIdentity.incident, label: 'Reported incident', value: projection.reportedIncidentDisplay.incident },
+        projection.reportedIncidentDisplay.description && { ...requestIdentity.clinicalRecord, label: 'Reported description', value: projection.reportedIncidentDisplay.description },
+        projection.reportedIncidentDisplay.triageUrgency && { ...requestIdentity.priority, label: 'Reported triage urgency', value: projection.reportedIncidentDisplay.triageUrgency },
         phone && { ...requestIdentity.phone, label: 'Phone', value: phone, href: phoneHref || undefined },
         isAmbulanceService && (lifecycle.status.terminal || !projection.responderDisplay.hasResponder) && { ...requestIdentity.responder, label: 'Responder', value: responder },
         (lifecycle.status.key === 'arrived' || lifecycle.arrival.acknowledged) && {

@@ -135,6 +135,9 @@ export const MobileListRow = ({
   title,
   meta,
   metaClassName = '',
+  titleClassName = '',
+  trailing = null,
+  compactTrailing = false,
   time,
   markerChip = null,
   pill,
@@ -217,7 +220,7 @@ export const MobileListRow = ({
       data-interactive-row
       {...(!layoutMotion ? { layout: false } : {})}
       onClick={handleClick}
-      className={`group/row w-full flex items-center gap-3 px-2 py-3 text-left rounded-inner transition-colors active:bg-foreground/[0.06] dark:active:bg-white/[0.08]${selected || current ? ' bg-foreground/[0.06] dark:bg-white/[0.08]' : ''}`}
+      className={`group/row w-full flex items-center ${compactTrailing ? 'gap-2 px-1' : 'gap-3 px-2'} py-3 text-left rounded-inner transition-colors active:bg-foreground/[0.06] dark:active:bg-white/[0.08]${selected || current ? ' bg-foreground/[0.06] dark:bg-white/[0.08]' : ''}`}
       {...{ [dataAttr]: item.id }}
       {...selectionHandlers}
       style={selectable ? { WebkitTouchCallout: 'none' } : undefined}
@@ -237,7 +240,7 @@ export const MobileListRow = ({
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] leading-5 font-medium text-foreground break-words">{title}</p>
+        <p className={`text-[15px] leading-5 font-medium text-foreground break-words ${titleClassName}`}>{title}</p>
         <p className={`mt-0.5 text-xs leading-[17px] text-muted-foreground break-words ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</p>
         {!orbMarker && <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span
@@ -247,6 +250,7 @@ export const MobileListRow = ({
           {time && <span className="text-xs leading-[15px] font-medium text-muted-foreground tabular-nums">{time}</span>}
         </span>}
       </div>
+      {trailing}
       {!selectionMode && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />}
     </TapCard>
   );

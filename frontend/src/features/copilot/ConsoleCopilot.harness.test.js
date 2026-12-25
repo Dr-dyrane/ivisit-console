@@ -191,6 +191,7 @@ describe('Console Copilot independent harness', () => {
     expect(summary).toContain('Try again');
     expect(desktopRail).toContain('Quick insights');
     expect(mobileSheet).toContain('<MobileDetailSheet');
+    expect(mobileSheet).toContain('workflowActive focusedMaterial');
     expect(mobileSheet).toContain('<WorkflowSheetHeader title={title}');
     expect(mobileSheet).toContain('onBack={back}');
     expect(mobileSheet).toContain('data-copilot-guidance');

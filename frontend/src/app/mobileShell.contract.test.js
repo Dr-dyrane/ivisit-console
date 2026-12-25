@@ -39,6 +39,7 @@ test('phone and tablet use the same role-aware icon-only dock identities',()=>{
  expect(dock).toContain('tablet={!isPhone}');
  expect(dock).not.toContain('<DynamicBottomAction');
  expect(shared).toContain('navigationIdentity(item.path).icon');
+ expect(shared).toContain('hasDockGlyph(item.id)?<DockGlyph id={item.id}/>');
  expect(shared).toContain("path:'/search'");
  expect(shared).toContain("path:'/notifications'");
  expect(shared).not.toContain('compact-dock-label');

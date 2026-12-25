@@ -106,6 +106,40 @@ describe('Requests page model', () => {
     expect(bare.paymentDisplay.breakdown).toEqual([]);
   });
 
+  it('projects only the recorded incident, description, and patient-app triage urgency', () => {
+    const snapshot = {
+      incident_type: 'respiratory',
+      description: '  Patient reports difficulty breathing.  ',
+      priority: 'low',
+      triage: {
+        severityBand: 'non_urgent',
+        progress: { severityBand: 'urgent', answeredSteps: 2, totalSteps: 4 },
+      },
+    };
+    expect(buildMobileRequestDetailModel({ patient_snapshot: snapshot }).projection.reportedIncidentDisplay).toEqual({
+      incident: 'Respiratory',
+      description: 'Patient reports difficulty breathing.',
+      triageUrgency: 'Urgent',
+    });
+    expect(buildEmergencyRenderProjection({
+      patient_snapshot: { triage_snapshot: { severityBand: 'non_urgent' } },
+    }).reportedIncidentDisplay).toMatchObject({ triageUrgency: 'Non Urgent' });
+    expect(buildEmergencyRenderProjection({
+      patient_snapshot: { triageSnapshot: { progress: { urgency: 'urgent' } } },
+    }).reportedIncidentDisplay).toMatchObject({ triageUrgency: 'Urgent' });
+  });
+
+  it('does not manufacture reported facts from priority, service type or malformed snapshot data', () => {
+    const empty = { incident: null, description: null, triageUrgency: null };
+    expect(buildEmergencyRenderProjection({ service_type: 'ambulance', status: 'pending_approval' }).reportedIncidentDisplay).toEqual(empty);
+    expect(buildEmergencyRenderProjection({
+      patient_snapshot: { priority: 'critical', incident_type: ' ', description: {}, triage: { severityBand: [], progress: { urgency: false } } },
+    }).reportedIncidentDisplay).toEqual(empty);
+    expect(buildEmergencyRenderProjection({
+      patient_snapshot: { triage: {}, triageSnapshot: { severityBand: 'urgent' } },
+    }).reportedIncidentDisplay).toEqual(empty);
+  });
+
   it('reports responder location freshness only from real telemetry (ADOPT-05)', () => {
     const observedAt = new Date(Date.now() - 5 * 60000).toISOString();
     const fresh = getRequestProjection({

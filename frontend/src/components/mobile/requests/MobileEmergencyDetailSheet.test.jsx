@@ -1,5 +1,6 @@
 import React from 'react';
 import { MobileEmergencyDetailSheet } from './MobileEmergencyDetailSheet';
+import { requestIdentity } from '../../../constants/recordIdentity';
 
 jest.mock('../../modals/EmergencyDetailsModal',()=>({EmergencyDetailsModal:()=>null}));
 
@@ -59,6 +60,28 @@ describe('mobile request sheet lifecycle', () => {
     expect(props.secondaryLabel).toEqual('Details');
     expect(props.disclosureChildren.props.inlineMode).toBe('history');
     expect(React.Children.toArray(props.children).some(child => child.props.label === 'Request history')).toBe(false);
+  });
+
+  it('keeps reported incident and triage in focused read-only Details with shared identity', () => {
+    const { props } = present({
+      ...ready,
+      service_type: 'ambulance',
+      patient_snapshot: {
+        incident_type: 'respiratory',
+        description: 'Patient reports difficulty breathing.',
+        triage: { progress: { severityBand: 'urgent' } },
+      },
+    }, { canManageRequests: false });
+    const reported = props.secondaryIslands.filter(item => item && item.label.startsWith('Reported'));
+    expect(reported).toEqual([
+      { ...requestIdentity.incident, label: 'Reported incident', value: 'Respiratory' },
+      { ...requestIdentity.clinicalRecord, label: 'Reported description', value: 'Patient reports difficulty breathing.' },
+      { ...requestIdentity.priority, label: 'Reported triage urgency', value: 'Urgent' },
+    ]);
+    expect(props.secondaryFocus).toBe(true);
+    expect(props.primary).toBeUndefined();
+    expect(React.Children.toArray(props.summaryActions.props.children).find(item=>item.props.iconRows).props.children.map(row => row.props.label)).not.toContain('Reported incident');
+    expect(present({ ...ready, service_type: 'ambulance', patient_snapshot: { priority: 'critical' } }).props.secondaryIslands.filter(item => item && item.label.startsWith('Reported'))).toEqual([]);
   });
 
   it('shows the next live ride milestone without exposing a privileged completion action', () => {
