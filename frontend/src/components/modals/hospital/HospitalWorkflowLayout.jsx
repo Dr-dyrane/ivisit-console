@@ -7,6 +7,7 @@ import { mobileMotion } from '../../mobile/mobileMotion';
 import { CopyChip } from '../../console/primitives';
 import { WorkflowSheetHeader, WorkflowStepNavigationProvider, useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavigation';
 import { Hairline, ROW_IDENTITY_TONES } from '../../mobile/canon/GroupedList';
+import { revealDisclosure } from '../../../utils/revealDisclosure';
 export { DetailRailActions as WorkflowActions } from '../../console/WorkspaceStage';
 
 export const WorkflowHeading = ({ title, subtitle, onBack, backDisabled, closeDisabled, background, compact=false }) => {
@@ -44,6 +45,12 @@ export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary 
   const id=useId();
   const [localExpanded,setLocalExpanded]=useState(false);
   const expanded=group?group.expanded===id:localExpanded;
+  const disclosureContent=useRef(null);
+  useLayoutEffect(()=>{
+    if(!expanded||!disclosureContent.current)return;
+    const frame=requestAnimationFrame(()=>revealDisclosure(disclosureContent.current));
+    return ()=>cancelAnimationFrame(frame);
+  },[expanded]);
   const toggle=()=>group?group.setExpanded(expanded?null:id):setLocalExpanded(!expanded);
   const text = <span className="flex min-w-0 flex-1 items-center gap-3 text-left">
     {Icon&&<span data-row-identity={tone || identityByIcon.get(Icon) || "muted"} className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[tone || identityByIcon.get(Icon)] || ROW_IDENTITY_TONES.muted}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>}
@@ -56,7 +63,7 @@ export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary 
       className={`group ${base} whitespace-normal font-normal hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 motion-safe:active:scale-[0.988]`}>
       {text}<ChevronRight data-row-chevron className={`h-4 w-4 shrink-0 text-muted-foreground/60 motion-safe:transition-transform ${expanded?'rotate-90':''}`} aria-hidden="true"/>
     </Button>
-    {expanded&&<motion.div {...mobileMotion.pageStage({reduceMotion,distance:4,delayBase:0})} id={id} className={`${Icon?'pl-14':'pl-2'} pr-2 pb-3`}>
+    {expanded&&<motion.div {...mobileMotion.pageStage({reduceMotion,distance:4,delayBase:0})} id={id} ref={disclosureContent} data-disclosure-content className={`${Icon?'pl-14':'pl-2'} pr-2 pb-3`}>
       {disclosure.description&&<p className="text-xs leading-5 text-foreground/80">{disclosure.description}</p>}
       <Button type="button" variant="ghost" onClick={onClick} disabled={disabled} className="mt-3 inline-flex min-h-[44px] max-w-full justify-start gap-2 whitespace-normal rounded-pill bg-foreground/[0.08] px-4 text-left text-xs font-semibold text-foreground hover:bg-foreground/[0.12] dark:bg-white/[0.10] dark:hover:bg-white/[0.14]">
         <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/>{disclosure.actionLabel||`Edit ${label.toLowerCase()}`}

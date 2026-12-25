@@ -33,6 +33,16 @@ describe('focused hospital navigation',()=>{
   await act(async()=>root.render(<WorkflowSheetNavigationProvider onClose={close} closeDisabled><WorkflowHeading title="Saving" onBack={null}/></WorkflowSheetNavigationProvider>));
   expect(host.querySelector('[data-sheet-back]')).toBeNull();expect(host.querySelector('[data-sheet-close]').disabled).toBe(true);
  });
+ test('artwork follows the natural heading height without covering a wrapped facility name',async()=>{
+  await act(async()=>root.render(<WorkflowSheetNavigationProvider onClose={jest.fn()}><WorkflowHeading title="Benevolent Hospital and Regional Specialist Rehabilitation Centre" subtitle="Standard" background={<div data-photo-placeholder/>}/></WorkflowSheetNavigationProvider>));
+  const header=host.querySelector('[data-workflow-sheet-header]');
+  const artwork=header.querySelector('[data-workflow-artwork-layer]');
+  expect(artwork).toBe(header.lastElementChild);
+  expect(artwork.className).toContain('-mt-[52px]');
+  expect(artwork.className).not.toContain('absolute');
+  expect(header.firstElementChild.className).toContain('items-start');
+  expect(artwork.querySelector('[data-photo-placeholder]')).toBeTruthy();
+ });
  test('fixed sheet header is portaled outside scrolling content without a separate material',async()=>{
   const fixedHost=document.createElement('div');document.body.appendChild(fixedHost);
   try {
