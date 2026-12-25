@@ -19,7 +19,7 @@ export const getFilterTriggerState = ({ isOpen, hasFilter }) => {
 // (tablet composes the same mechanism); re-exported here for canon consumers.
 export { useSearchDraft } from '../../../hooks/useSearchDraft';
 
-const TRIGGER_CLASS = 'flex h-9 w-9 items-center justify-center rounded-button bg-background/60 text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-[0.96] dark:bg-white/[0.06]';
+const TRIGGER_CLASS = 'flex h-9 w-9 items-center justify-center rounded-button surface-control text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-[0.96] dark:bg-white/[0.06]';
 
 export const SearchRow = ({
   placeholder,
@@ -51,7 +51,7 @@ export const SearchRow = ({
           placeholder={placeholder}
           value={searchDraft}
           onChange={(e) => setSearchDraft(e.target.value)}
-          className="h-9 w-full rounded-inner bg-background/60 pl-10 pr-10 text-[13px] font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/50 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] dark:bg-white/[0.06]"
+          className="h-9 w-full rounded-inner surface-control pl-10 pr-10 text-[13px] font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/50 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] dark:bg-white/[0.06]"
           data-testid={searchTestId}
           aria-label={searchAriaLabel}
         />

@@ -25,10 +25,10 @@ export function FadingText({as:Tag='span',className='',children,title,...props})
     return ()=>{active=false;observer?.disconnect();};
   },[children]);
   const text=<Tag ref={ref} className={`fading-text ${className}`} {...props}>{children}</Tag>;
-  return <TooltipProvider delayDuration={350} disableHoverableContent>
+  return <TooltipProvider delayDuration={350}>
     <Tooltip open={Boolean(title && overflow && open)} onOpenChange={next=>setOpen(Boolean(next&&title&&overflow))}>
       <TooltipTrigger asChild>{text}</TooltipTrigger>
-      {title && overflow && <TooltipContent data-record-overflow-tooltip sideOffset={6} collisionPadding={12} className="z-[100] max-w-[min(320px,calc(100vw-24px))] whitespace-normal break-words rounded-inner bg-popover/95 text-popover-foreground backdrop-blur-md shadow-lg px-3 py-2 text-xs leading-relaxed">{title}</TooltipContent>}
+      {title && overflow && <TooltipContent data-record-overflow-tooltip onClick={event=>event.stopPropagation()} onPointerDown={event=>event.stopPropagation()} sideOffset={6} collisionPadding={12} className="max-w-[min(320px,calc(100vw-24px))] whitespace-normal break-words rounded-inner select-text">{title}</TooltipContent>}
     </Tooltip>
   </TooltipProvider>;
 }

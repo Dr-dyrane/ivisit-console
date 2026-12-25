@@ -89,7 +89,7 @@ export const SheetToolbar = ({
   }, [searchDraft, searchValue, onSearchCommit]);
 
   return (
-    <div className="flex items-center gap-3">
+    <div data-sheet-toolbar className="flex items-center gap-3">
       <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/65" />
         <input
@@ -133,6 +133,7 @@ export const SheetToolbar = ({
 // toolbar (never the auto-hiding header, never a light fill with light text).
 export const PrimaryCommand = ({ onClick, opening = false, label, openingLabel = 'Opening...' }) => (
   <Button
+    data-primary-command
     onClick={onClick}
     className={`h-12 rounded-button bg-foreground px-4 text-sm font-semibold text-background shadow-sm transition-all hover:bg-foreground/90 active:scale-95 ${opening ? 'scale-95' : ''}`}
     aria-busy={opening}

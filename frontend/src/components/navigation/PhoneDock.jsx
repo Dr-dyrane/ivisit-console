@@ -8,7 +8,7 @@ import {usePhoneNotifications} from '../common/notification-center/PhoneNotifica
 import {AccountOrb} from './AccountOrb';
 import {TapButton} from '../mobile/canon/Tap';
 import {Tooltip,TooltipProvider,TooltipTrigger,TooltipContent} from '../ui/tooltip';
-const DockTooltip=({enabled,label,children})=>enabled?<Tooltip><TooltipTrigger asChild>{children}</TooltipTrigger><TooltipContent side="right" sideOffset={10} className="bg-popover text-popover-foreground">{label}</TooltipContent></Tooltip>:children;
+const DockTooltip=({enabled,label,children})=>enabled?<Tooltip><TooltipTrigger asChild>{children}</TooltipTrigger><TooltipContent side="right" sideOffset={10}>{label}</TooltipContent></Tooltip>:children;
 export function PhoneDock({items,activePath,reduceMotion,tablet=false,vertical=false,onOpenMenu,menuOpen=false,profile,user}){
  const {unreadCount=0}=usePhoneNotifications()||{};
  const slots=[{id:'search',path:'/search',label:'Search'},...items,{id:'notifications',path:'/notifications',label:'Notifications'}];

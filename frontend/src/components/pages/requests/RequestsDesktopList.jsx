@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, Ambulance, BarChart3, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { Button } from '../../ui/button';
+import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
 import { ActivitySheet, SheetToolbar, SortableColumnHeader } from '../../console/ActivitySheet';
 import { GROUP_PANEL_FLAT } from '../../mobile/canon/GroupedList';
@@ -282,7 +283,7 @@ const RequestRow = ({
         />
       )}
       <div className="flex min-w-0 items-center gap-2">
-        <div className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-pill text-sm font-semibold ${rowAvatarClass}`}>
+        <div className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-pill identity-orb text-sm font-semibold ${rowAvatarClass}`}>
           <span aria-hidden="true">{getRequestInitials(patientName)}</span>
           {projection.patientDisplay.avatar && (
             <img
@@ -293,15 +294,15 @@ const RequestRow = ({
             />
           )}
         </div>
-        <div className="min-w-0">
-          <div className="truncate text-[15px] font-semibold text-foreground" title={patientName}>{patientName}</div>
-          <div className="mt-1 truncate text-xs text-muted-foreground" title={patientPhone}>{patientPhone}</div>
+        <div className="min-w-0 flex-1">
+          <FadingText as="div" className="text-[15px] font-semibold text-foreground" title={patientName}>{patientName}</FadingText>
+          <FadingText as="div" className="mt-1 text-xs text-muted-foreground" title={patientPhone}>{patientPhone}</FadingText>
         </div>
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
         <div className={`inline-flex max-w-full items-center gap-1.5 rounded-pill px-2 py-1 text-[11px] font-semibold ${status.className}`}>
-          <span className="truncate" title={status.label}>{status.label}</span>
+          <FadingText title={status.label}>{status.label}</FadingText>
           {showResponderHint && (
             <Ambulance className="h-3 w-3 shrink-0 opacity-70" aria-label="Responder assigned" />
           )}
@@ -315,11 +316,11 @@ const RequestRow = ({
         <span className="flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground">
           <ServiceIcon className="h-4 w-4" />
         </span>
-        <span className="min-w-0 break-words text-xs font-medium leading-tight" title={serviceLabel}>{serviceLabel}</span>
+        <FadingText className="min-w-0 text-xs font-medium leading-tight" title={serviceLabel}>{serviceLabel}</FadingText>
       </div>
 
-      <div className="min-w-0 truncate text-sm text-muted-foreground" title={facilityName}>{facilityName}</div>
-      <div className="min-w-0 break-words text-xs font-medium leading-tight text-muted-foreground" title={formatRequestDayTime(request.created_at)}>{formatRequestDayTime(request.created_at)}</div>
+      <FadingText as="div" className="min-w-0 text-sm text-muted-foreground" title={facilityName}>{facilityName}</FadingText>
+      <FadingText as="div" className="min-w-0 text-xs font-medium leading-tight text-muted-foreground" title={formatRequestDayTime(request.created_at)}>{formatRequestDayTime(request.created_at)}</FadingText>
 
       <Button
         variant="ghost"

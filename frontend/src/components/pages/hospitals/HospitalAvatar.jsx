@@ -3,7 +3,7 @@ import { Hospital } from 'lucide-react';
 import { getHospitalStatus, orbClassFor } from '../../mobile/hospitals/mobileHospitalsModel';
 
 export const HospitalAvatar = ({ hospital, size = 'h-9 w-9', iconSize = 'h-4 w-4' }) => (
-  <span className={`relative flex ${size} shrink-0 items-center justify-center overflow-hidden rounded-pill ${orbClassFor(getHospitalStatus(hospital))}`}>
+  <span className={`relative flex ${size} shrink-0 items-center justify-center overflow-hidden rounded-pill identity-orb ${orbClassFor(getHospitalStatus(hospital))}`}>
     <Hospital className={iconSize} aria-hidden="true" />
     {hospital?.image && (
       <img

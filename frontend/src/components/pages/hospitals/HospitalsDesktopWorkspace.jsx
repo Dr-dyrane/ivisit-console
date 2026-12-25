@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Activity, Ambulance, BadgeCheck, Bed, Hospital, ChartNoAxesCombined, ChevronRight } from 'lucide-react';
 import { Button } from '../../ui/button';
+import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
@@ -334,14 +335,14 @@ const HospitalRow = ({
       )}
       <span className="flex min-w-0 items-center gap-3">
         <HospitalAvatar hospital={hospital} />
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1.5">
-            <span data-hospital-name className="line-clamp-2 break-words text-sm font-semibold text-foreground" title={facilityName}>{facilityName}</span>
+            <FadingText data-hospital-name className="text-sm font-semibold text-foreground" title={facilityName}>{facilityName}</FadingText>
             {hospital.verified && (
               <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-300" aria-label="Verified facility" />
             )}
           </span>
-          <span data-hospital-address className="block line-clamp-2 text-xs text-muted-foreground">{hospital.address || 'No address provided'}</span>
+          <FadingText data-hospital-address className="text-xs text-muted-foreground" title={hospital.address}>{hospital.address || 'No address provided'}</FadingText>
         </span>
       </span>
 

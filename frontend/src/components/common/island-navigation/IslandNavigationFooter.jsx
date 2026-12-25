@@ -33,7 +33,7 @@ export const IslandNavigationFooter = ({
               <PanelLeftDashed className="w-5 h-5 flex-shrink-0" />
             </button>
           </TooltipTrigger>
-          <TooltipContent side="right" sideOffset={20} className="bg-foreground/35 backdrop-blur-md text-background rounded-pill px-4 py-2 font-bold tracking-wide shadow-xl">
+          <TooltipContent side="right" sideOffset={20} className="px-4 py-2 font-semibold">
             Layout
           </TooltipContent>
         </Tooltip>
@@ -71,7 +71,7 @@ export const IslandNavigationFooter = ({
               {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
           </TooltipTrigger>
-          <TooltipContent side="right" sideOffset={20} className="bg-foreground/35 backdrop-blur-md text-background rounded-pill px-4 py-2 font-bold tracking-wide shadow-xl">
+          <TooltipContent side="right" sideOffset={20} className="px-4 py-2 font-semibold">
             {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
           </TooltipContent>
         </Tooltip>

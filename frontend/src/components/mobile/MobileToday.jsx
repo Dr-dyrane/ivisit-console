@@ -153,7 +153,7 @@ const MobileTodayActionRow = ({ row, expanded, onToggle, onNavigate, routingPath
                 aria-label={`${row.label}: ${row.meta}${row.disabledReason ? `. ${row.disabledReason}` : ''}`}
                 className="flex w-full items-center gap-3 rounded-inner px-2 py-3 text-left transition-colors active:bg-foreground/[0.06] dark:active:bg-white/[0.08]"
             >
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill ${tone}`}>
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill identity-orb ${tone}`}>
                     <StatusIcon className={`h-4 w-4 ${row.loading ? 'animate-spin' : ''}`} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -267,7 +267,7 @@ export const MobileToday = ({
             aria-label={`${hero.primaryAction}${primaryOpening ? ', opening' : ''}`}
             className="surface-card flex min-h-[64px] w-full items-center gap-3 rounded-card p-3.5 text-left disabled:opacity-60"
         >
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-pill ${toneClass[hero.tone] || toneClass.muted}`}>
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb ${toneClass[hero.tone] || toneClass.muted}`}>
                 {primaryOpening ? <Loader2 className="h-5 w-5 animate-spin" /> : <HeroIcon className="h-5 w-5" />}
             </span>
             <span className="min-w-0 flex-1">
@@ -324,7 +324,7 @@ export const MobileToday = ({
                                                 <div className="h-full rounded-card bg-foreground/[0.075] dark:bg-white/[0.10]" />
                                             </div>
                                         )}
-                                        <div className="relative rounded-card bg-background surface-page-elevation">{setupFirst ? setupContent : primaryCard}</div>
+                                        <div className="relative rounded-card surface-stack-face surface-page-elevation">{setupFirst ? setupContent : primaryCard}</div>
                                     </div>
                                     <div className="mt-1 flex items-center gap-2">
                                     <TapButton

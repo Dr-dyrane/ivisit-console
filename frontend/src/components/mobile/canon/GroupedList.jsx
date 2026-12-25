@@ -232,9 +232,9 @@ export const MobileListRow = ({
       aria-haspopup={inlineDetail?undefined:"dialog"}
       aria-label={ariaLabel}
     >
-      <span className={`h-10 w-10 shrink-0 rounded-pill flex items-center justify-center relative ${orbClass}`}>
+      <span className={`h-10 w-10 shrink-0 rounded-pill flex items-center justify-center relative identity-orb ${orbClass}`}>
         <Icon size={iconSize} />
-        {orbMarker && <span data-orb-status={orbMarker.status} title={orbMarker.label} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill ${orbMarker.className || "bg-inherit"}`}>
+        {orbMarker && <span data-orb-status={orbMarker.status} title={orbMarker.label} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker ${orbMarker.className || "bg-inherit"}`}>
           {orbMarker.icon}
         </span>}
         {selectable && selected && (

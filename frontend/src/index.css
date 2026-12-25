@@ -341,7 +341,7 @@ code {
 
 @layer utilities {
 	.glass {
-		background: var(--chrome-glass);
+		background: linear-gradient(145deg, var(--chrome-glass) 0%, color-mix(in srgb, var(--chrome-glass) 80%, transparent) 55%, color-mix(in srgb, var(--chrome-glass) 48%, transparent) 100%);
 		backdrop-filter: blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
 		-webkit-backdrop-filter: blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
 		box-shadow: var(--chrome-float);
@@ -371,7 +371,7 @@ code {
 	}
 
 	.glass-strong {
-		background: var(--chrome-glass-strong);
+		background: linear-gradient(145deg, var(--chrome-glass-strong) 0%, color-mix(in srgb, var(--chrome-glass-strong) 85%, transparent) 55%, color-mix(in srgb, var(--chrome-glass-strong) 62%, transparent) 100%);
 		backdrop-filter: blur(var(--chrome-blur-strong)) saturate(var(--chrome-saturate));
 		-webkit-backdrop-filter: blur(var(--chrome-blur-strong)) saturate(var(--chrome-saturate));
 		box-shadow: var(--chrome-float-strong);
@@ -400,17 +400,34 @@ code {
 	   Use on chrome only (header, nav island, sheet, panel). Depth = blur + float shadow.
 	   Radius comes from the semantic ladder (rounded-card/pill/sheet), never here. */
 	.chrome-glass {
-		background: var(--chrome-glass);
+		background: linear-gradient(145deg, var(--chrome-glass) 0%, color-mix(in srgb, var(--chrome-glass) 80%, transparent) 55%, color-mix(in srgb, var(--chrome-glass) 48%, transparent) 100%);
 		backdrop-filter: blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
 		-webkit-backdrop-filter: blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
 		box-shadow: var(--chrome-float);
 	}
 
 	.chrome-glass-strong {
-		background: var(--chrome-glass-strong);
+		background: linear-gradient(145deg, var(--chrome-glass-strong) 0%, color-mix(in srgb, var(--chrome-glass-strong) 85%, transparent) 55%, color-mix(in srgb, var(--chrome-glass-strong) 62%, transparent) 100%);
 		backdrop-filter: blur(var(--chrome-blur-strong)) saturate(var(--chrome-saturate));
 		-webkit-backdrop-filter: blur(var(--chrome-blur-strong)) saturate(var(--chrome-saturate));
 		box-shadow: var(--chrome-float-strong);
+	}
+
+	/* Transparent, rounded tooltip chrome uses the existing neutral popover
+	   identity. The center is readable and the perimeter dissolves into the
+	   actual canvas; no alternate palette or hard border. */
+	.tooltip-glass {
+		background: radial-gradient(ellipse at 50% 45%, hsl(var(--popover) / 0.90), hsl(var(--popover) / 0.68));
+		color: hsl(var(--popover-foreground));
+		backdrop-filter: blur(16px) saturate(140%);
+		-webkit-backdrop-filter: blur(16px) saturate(140%);
+		box-shadow: var(--surface-page-shadow);
+	}
+	@media (prefers-reduced-transparency: reduce) {
+		.tooltip-glass { background: hsl(var(--popover)); backdrop-filter: none; -webkit-backdrop-filter: none; }
+	}
+	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		.tooltip-glass { background: hsl(var(--popover)); }
 	}
 
 	/* Canon eyebrow / caption - the one uppercase micro-label (Mobile DS Layer 3, elements).
@@ -444,10 +461,57 @@ code {
 	.surface-group {
 		background-color: var(--surface-group-film);
 	}
+	/* Canvas-facing material: retain the existing film and tonal palette, but
+	   taper the perimeter rather than drawing a flat block. The same directional light falloff applies to page groups, desktop
+	   rails and nested sheet groups without stacking shadows. */
+	@supports (color: color-mix(in srgb, white, transparent)) {
+		.surface-card.surface-card {
+			background-color: transparent;
+			background-image: linear-gradient(145deg, var(--surface-card-film) 0%, color-mix(in srgb, var(--surface-card-film) 78%, transparent) 45%, color-mix(in srgb, var(--surface-card-film) 16%, transparent) 100%);
+		}
+		.surface-group.surface-group {
+			background-color: transparent;
+			background-image: linear-gradient(145deg, var(--surface-group-film) 0%, color-mix(in srgb, var(--surface-group-film) 80%, transparent) 45%, color-mix(in srgb, var(--surface-group-film) 20%, transparent) 100%);
+		}
+		/* Shared passive controls and sheet material. Active semantic accents
+		   retain their own hue through the same directional falloff. */
+		.surface-control.surface-control, [data-sheet-toolbar] input[type="search"], [data-sheet-toolbar] button:not([data-primary-command]) {
+			background-color: transparent;
+			background-image: linear-gradient(145deg, var(--surface-group-film), color-mix(in srgb, var(--surface-group-film) 25%, transparent));
+		}
+		.surface-control:is(:hover,:focus-visible), [data-sheet-toolbar] button:hover {
+			background-image: linear-gradient(145deg, color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 3%, transparent));
+		}
+		[data-modal-shell] {
+			background-image: linear-gradient(145deg, hsl(var(--foreground) / 0.025), transparent 70%);
+		}
+		/* Orb artwork blends independently of its crisp semantic glyph. The
+		   companion badge borrows the very same current semantic tone. */
+		.identity-orb.identity-orb,
+		.identity-orb-marker.identity-orb-marker,
+		[data-row-identity][data-row-identity] {
+			background-color: transparent;
+			background-image: radial-gradient(circle at 48% 43%, color-mix(in srgb, currentColor 17%, transparent) 0%, color-mix(in srgb, currentColor 12%, transparent) 48%, color-mix(in srgb, currentColor 4%, transparent) 100%);
+		}
+		.identity-orb-marker.identity-orb-marker {
+			background-image: radial-gradient(circle at 48% 43%, color-mix(in srgb, currentColor 17%, transparent), color-mix(in srgb, currentColor 5%, transparent));
+		}
+	}
 	/* Elevation is opt-in and only on the exposed page plane. Never stack
 	   shadows in grouped rows, sheets, contextual rails, or other raised cards. */
 	:where([data-mobile-page-content]) .surface-page-elevation:not(:where(.surface-page-elevation *, .surface-card *, .surface-group *, [data-modal-shell] *, [data-console-surface="rail"] *, [data-tablet-detail-pane] *)) {
 		box-shadow: var(--surface-page-shadow);
+	}
+
+	:where([data-mobile-page-content]) .surface-stack-face {
+		background: linear-gradient(145deg, hsl(var(--background) / 0.96), hsl(var(--background) / 0.78));
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+	}
+	@media (prefers-reduced-transparency: reduce) {
+		.surface-card.surface-card { background: var(--surface-card-film); }
+		.surface-group.surface-group { background: var(--surface-group-film); }
+		:where([data-mobile-page-content]) .surface-stack-face { background: hsl(var(--background)); backdrop-filter: none; -webkit-backdrop-filter: none; }
 	}
 
 	/* Body type tokens (Mobile DS Layer 1 - size only; weight/color composed at call site).

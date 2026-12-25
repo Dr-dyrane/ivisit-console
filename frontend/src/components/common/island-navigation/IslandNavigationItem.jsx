@@ -49,7 +49,7 @@ export const IslandNavigationItem = ({
           <TooltipTrigger asChild>
             {buttonContent}
           </TooltipTrigger>
-          <TooltipContent side="right" sideOffset={20} className="bg-foreground/35 backdrop-blur-md text-background rounded-pill px-4 py-2 font-bold tracking-wide shadow-xl">
+          <TooltipContent side="right" sideOffset={20} className="px-4 py-2 font-semibold">
             {item.label}
           </TooltipContent>
         </Tooltip>

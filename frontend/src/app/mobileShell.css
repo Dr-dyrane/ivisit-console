@@ -240,7 +240,7 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
    show through, rather than looking like a frosted opaque card. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .phone-five-dock:not(.desktop-vertical-dock) {
-    background: hsl(var(--card) / .36);
+    background: linear-gradient(145deg, hsl(var(--card) / .40), hsl(var(--card) / .18));
     backdrop-filter: blur(4px) saturate(135%);
     -webkit-backdrop-filter: blur(4px) saturate(135%);
   }
@@ -253,7 +253,7 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
 }
 .phone-five-dock .compact-dock-tab { min-height: 48px; min-width: 44px; color:hsl(var(--muted-foreground)); }
 .phone-five-dock .compact-dock-tab[data-state="active"] { color:hsl(var(--foreground)); }
-.phone-five-dock .compact-dock-indicator { background:hsl(var(--foreground)/.08); }
+.phone-five-dock .compact-dock-indicator { background:linear-gradient(145deg,hsl(var(--foreground)/.10),hsl(var(--foreground)/.035)); }
 .phone-dock-glyph { width:25px;height:25px; flex-shrink:0; }
 .phone-dock-unread {position:absolute;top:9px;right:calc(50% - 17px);width:7px;height:7px;border-radius:var(--radius-pill);background:hsl(var(--destructive));}
 
@@ -472,8 +472,7 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
   [data-workspace-stage="requests"] [data-detail-rail-layout="workspace"] { width: 380px; }
 }
 [data-workspace-stage="hospitals"] [data-hospital-address] {
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  overflow: hidden; overflow-wrap: anywhere;
+  display: block; white-space: nowrap; overflow: hidden;
 }
 
 /* The approved horizontal dock reflows into one vertical navigation island at

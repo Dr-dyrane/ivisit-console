@@ -41,7 +41,7 @@ const phoneIdentity = {
 };
 function PhoneSearchRow({title,subtitle,Icon,tone='muted',orbClass,avatar,rating,onClick}) {
   return <TapCard onClick={onClick} className="w-full min-h-[52px] px-2 py-2.5 flex items-center gap-3 rounded-inner text-left transition-colors enabled:hover:bg-foreground/[0.05]">
-    <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center overflow-hidden ${orbClass || ROW_IDENTITY_TONES[tone]}`}>
+    <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center overflow-hidden ${avatar ? '' : 'identity-orb'} ${orbClass || ROW_IDENTITY_TONES[tone]}`}>
       {avatar?<img src={avatar} alt="" className="w-full h-full object-cover"/>:<Icon size={18} aria-hidden="true"/>}
     </span>
     <span className="min-w-0 flex-1">

@@ -65,6 +65,8 @@ export const MobileHospitalDetailSheet = ({
           tone: 'info',
           value: activeHospital.address || 'No address provided',
           href: mapsHref(activeHospital),
+          copyValue: activeHospital.address,
+          copyLabel: 'Copy address',
         },
         {
           icon: Bed,

@@ -109,7 +109,7 @@ export const NotificationCard = ({
 
   // Standalone rows carry their own surface + unread/read tone; grouped rows are
   // transparent and inherit the shared panel surface (tone lives in the pill).
-  const standaloneSurface = isUnread ? 'bg-card/70 dark:bg-card/55' : 'bg-muted/25 dark:bg-muted/15';
+  const standaloneSurface = isUnread ? 'surface-group' : 'surface-card';
 
   const row = (
     <div
@@ -127,7 +127,7 @@ export const NotificationCard = ({
     >
       <div className="flex items-start gap-3">
         {/* Circular icon well — type-tinted, pill radius. */}
-        <div className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-pill ${tone.tile}`}>
+        <div className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-pill identity-orb ${tone.tile}`}>
           <IconComponent className="h-5 w-5" />
         </div>
 

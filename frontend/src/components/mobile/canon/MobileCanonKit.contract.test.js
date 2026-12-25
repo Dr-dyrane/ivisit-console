@@ -88,10 +88,12 @@ describe('Mobile canon kit contract', () => {
     expect(css).toContain('--surface-page-shadow: 0 7px 21px -10px rgb(0 0 0 / 0.13);');
     expect(css).toContain('--surface-page-shadow: 0 6px 20px -12px rgb(0 0 0 / 0.27);');
     expect(css).toContain('.surface-group {\n\t\tbackground-color: var(--surface-group-film);');
+    expect(css).toContain('.surface-group.surface-group {');
+    expect(css).toContain('linear-gradient(145deg, var(--surface-group-film)');
     expect(css).toContain(`${elevationSelector} {\n\t\tbox-shadow: var(--surface-page-shadow);`);
     expect(css).toContain('.surface-raised {\n\t\tbackground: hsl(var(--surface-raised));\n\t\tbox-shadow: var(--shadow-sm);');
     expect(groupedList()).not.toContain('rounded-inner bg-foreground/[0.06] dark:bg-white/[0.08]');
-    expect(read('src/components/mobile/MobileToday.jsx')).toContain('rounded-card bg-background surface-page-elevation');
+    expect(read('src/components/mobile/MobileToday.jsx')).toContain('rounded-card surface-stack-face surface-page-elevation');
     expect(read('src/components/common/notification-center/NotificationContent.jsx')).toContain('rounded-card surface-card surface-page-elevation');
     expect(read('src/components/common/NotificationCard.jsx')).toContain('rounded-card surface-page-elevation ${standaloneSurface}');
   });
@@ -140,7 +142,7 @@ describe('Mobile canon kit contract', () => {
     // External writes sync back into the draft.
     expect(hook).toContain("useEffect(() => { setSearchDraft(search || ''); }, [search])");
     // The exact input recipe (mobile focus ring is the sanctioned primary/0.18).
-    expect(src).toContain('h-9 w-full rounded-inner bg-background/60 pl-10 pr-10 text-[13px] font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/50 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] dark:bg-white/[0.06]');
+    expect(src).toContain('h-9 w-full rounded-inner surface-control pl-10 pr-10 text-[13px] font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/50 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] dark:bg-white/[0.06]');
     // Clear-x commits immediately (no debounce on clearing).
     expect(src).toContain("onClick={() => { setSearchDraft(''); onSearchCommit(''); }}");
     // Context-aware filter trigger.
