@@ -226,6 +226,7 @@ code {
 		--shadow-glow: 0 6px 16px rgb(0 0 0 / 0.12);
 		--shadow-premium: 0 12px 32px rgb(0 0 0 / 0.10);
 		--surface-card-film: hsl(var(--foreground) / 0.05);
+		--surface-wash-origin: 38% 36%;
 		--surface-group-film: hsl(var(--foreground) / 0.06);
 		--surface-page-shadow: 0 7px 21px -10px rgb(0 0 0 / 0.13);
 		--transition-smooth: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -341,7 +342,7 @@ code {
 
 @layer utilities {
 	.glass {
-		background: radial-gradient(ellipse at 46% 43%, var(--chrome-glass) 0%, color-mix(in srgb, var(--chrome-glass) 84%, transparent) 55%, color-mix(in srgb, var(--chrome-glass) 50%, transparent) 100%);
+		background: radial-gradient(ellipse at var(--surface-wash-origin), var(--chrome-glass) 0%, color-mix(in srgb, var(--chrome-glass) 84%, transparent) 55%, color-mix(in srgb, var(--chrome-glass) 50%, transparent) 100%);
 		backdrop-filter: blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
 		-webkit-backdrop-filter: blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
 		box-shadow: var(--chrome-float);
@@ -371,7 +372,7 @@ code {
 	}
 
 	.glass-strong {
-		background: radial-gradient(ellipse at 46% 43%, var(--chrome-glass-strong) 0%, color-mix(in srgb, var(--chrome-glass-strong) 85%, transparent) 55%, color-mix(in srgb, var(--chrome-glass-strong) 62%, transparent) 100%);
+		background: radial-gradient(ellipse at var(--surface-wash-origin), var(--chrome-glass-strong) 0%, color-mix(in srgb, var(--chrome-glass-strong) 85%, transparent) 55%, color-mix(in srgb, var(--chrome-glass-strong) 62%, transparent) 100%);
 		backdrop-filter: blur(var(--chrome-blur-strong)) saturate(var(--chrome-saturate));
 		-webkit-backdrop-filter: blur(var(--chrome-blur-strong)) saturate(var(--chrome-saturate));
 		box-shadow: var(--chrome-float-strong);
@@ -400,14 +401,14 @@ code {
 	   Use on chrome only (header, nav island, sheet, panel). Depth = blur + float shadow.
 	   Radius comes from the semantic ladder (rounded-card/pill/sheet), never here. */
 	.chrome-glass {
-		background: radial-gradient(ellipse at 46% 43%, var(--chrome-glass) 0%, color-mix(in srgb, var(--chrome-glass) 84%, transparent) 55%, color-mix(in srgb, var(--chrome-glass) 50%, transparent) 100%);
+		background: radial-gradient(ellipse at var(--surface-wash-origin), var(--chrome-glass) 0%, color-mix(in srgb, var(--chrome-glass) 84%, transparent) 55%, color-mix(in srgb, var(--chrome-glass) 50%, transparent) 100%);
 		backdrop-filter: blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
 		-webkit-backdrop-filter: blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
 		box-shadow: var(--chrome-float);
 	}
 
 	.chrome-glass-strong {
-		background: radial-gradient(ellipse at 46% 43%, var(--chrome-glass-strong) 0%, color-mix(in srgb, var(--chrome-glass-strong) 85%, transparent) 55%, color-mix(in srgb, var(--chrome-glass-strong) 62%, transparent) 100%);
+		background: radial-gradient(ellipse at var(--surface-wash-origin), var(--chrome-glass-strong) 0%, color-mix(in srgb, var(--chrome-glass-strong) 85%, transparent) 55%, color-mix(in srgb, var(--chrome-glass-strong) 62%, transparent) 100%);
 		backdrop-filter: blur(var(--chrome-blur-strong)) saturate(var(--chrome-saturate));
 		-webkit-backdrop-filter: blur(var(--chrome-blur-strong)) saturate(var(--chrome-saturate));
 		box-shadow: var(--chrome-float-strong);
@@ -467,23 +468,23 @@ code {
 	@supports (color: color-mix(in srgb, white, transparent)) {
 		.surface-card.surface-card {
 			background-color: transparent;
-			background-image: radial-gradient(ellipse at 46% 43%, var(--surface-card-film) 0%, color-mix(in srgb, var(--surface-card-film) 80%, transparent) 42%, color-mix(in srgb, var(--surface-card-film) 18%, transparent) 100%);
+			background-image: radial-gradient(ellipse at var(--surface-wash-origin), var(--surface-card-film) 0%, color-mix(in srgb, var(--surface-card-film) 80%, transparent) 42%, color-mix(in srgb, var(--surface-card-film) 18%, transparent) 100%);
 		}
 		.surface-group.surface-group {
 			background-color: transparent;
-			background-image: radial-gradient(ellipse at 46% 43%, var(--surface-group-film) 0%, color-mix(in srgb, var(--surface-group-film) 80%, transparent) 42%, color-mix(in srgb, var(--surface-group-film) 20%, transparent) 100%);
+			background-image: radial-gradient(ellipse at var(--surface-wash-origin), var(--surface-group-film) 0%, color-mix(in srgb, var(--surface-group-film) 80%, transparent) 42%, color-mix(in srgb, var(--surface-group-film) 20%, transparent) 100%);
 		}
 		/* Shared passive controls and sheet material. Active semantic accents
 		   retain their own hue through the same surrounding falloff. */
 		.surface-control.surface-control, [data-sheet-toolbar] input[type="search"], [data-sheet-toolbar] button:not([data-primary-command]) {
 			background-color: transparent;
-			background-image: radial-gradient(ellipse at 46% 43%, var(--surface-group-film), color-mix(in srgb, var(--surface-group-film) 25%, transparent));
+			background-image: radial-gradient(ellipse at var(--surface-wash-origin), var(--surface-group-film), color-mix(in srgb, var(--surface-group-film) 25%, transparent));
 		}
 		.surface-control:is(:hover,:focus-visible), [data-sheet-toolbar] button:hover {
 			background-image: linear-gradient(145deg, color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 3%, transparent));
 		}
 		[data-modal-shell] {
-			background-image: radial-gradient(ellipse at 46% 43%, hsl(var(--foreground) / 0.025), transparent 85%);
+			background-image: radial-gradient(ellipse at var(--surface-wash-origin), hsl(var(--foreground) / 0.025), transparent 85%);
 		}
 		/* Orb artwork blends independently of its crisp semantic glyph. The
 		   companion badge borrows the very same current semantic tone. */
@@ -504,7 +505,7 @@ code {
 	}
 
 	:where([data-mobile-page-content]) .surface-stack-face {
-		background: radial-gradient(ellipse at 46% 43%, hsl(var(--background) / 0.96), hsl(var(--background) / 0.78));
+		background: radial-gradient(ellipse at var(--surface-wash-origin), hsl(var(--background) / 0.96), hsl(var(--background) / 0.78));
 		backdrop-filter: blur(8px);
 		-webkit-backdrop-filter: blur(8px);
 	}

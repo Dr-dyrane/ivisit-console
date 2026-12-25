@@ -82,6 +82,7 @@ describe('Mobile canon kit contract', () => {
     const elevationSelector = ':where([data-mobile-page-content]) .surface-page-elevation:not(:where(.surface-page-elevation *, .surface-card *, .surface-group *, [data-modal-shell] *, [data-console-surface="rail"] *, [data-tablet-detail-pane] *))';
     // The old group and card alpha recipes are preserved, now specified once.
     expect(css).toContain('--surface-card-film: hsl(var(--foreground) / 0.05);');
+    expect(css).toContain('--surface-wash-origin: 38% 36%;');
     expect(css).toContain('--surface-card-film: hsl(0 0% 100% / 0.07);');
     expect(css).toContain('--surface-group-film: hsl(var(--foreground) / 0.06);');
     expect(css).toContain('--surface-group-film: hsl(0 0% 100% / 0.08);');
@@ -89,7 +90,7 @@ describe('Mobile canon kit contract', () => {
     expect(css).toContain('--surface-page-shadow: 0 6px 20px -12px rgb(0 0 0 / 0.27);');
     expect(css).toContain('.surface-group {\n\t\tbackground-color: var(--surface-group-film);');
     expect(css).toContain('.surface-group.surface-group {');
-    expect(css).toContain('radial-gradient(ellipse at 46% 43%, var(--surface-group-film)');
+    expect(css).toContain('radial-gradient(ellipse at var(--surface-wash-origin), var(--surface-group-film)');
     expect(css).toContain(`${elevationSelector} {\n\t\tbox-shadow: var(--surface-page-shadow);`);
     expect(css).toContain('.surface-raised {\n\t\tbackground: hsl(var(--surface-raised));\n\t\tbox-shadow: var(--shadow-sm);');
     expect(groupedList()).not.toContain('rounded-inner bg-foreground/[0.06] dark:bg-white/[0.08]');

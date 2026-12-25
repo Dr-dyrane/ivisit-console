@@ -134,3 +134,15 @@ test('split tablet hospital uses one outer gutter and matching pane gap, without
  expect(css).toContain(split+' [data-hospital-content-frame] > [data-mobile-canvas-gutter]');
  expect(css).toContain(split+' [data-tablet-hospital-footer] {\n  padding-inline: 0;');
 });
+
+test('split hospital photo controls compensate for the hero bleed',()=>{
+ const css=read('src/app/mobileShell.css');
+ expect(css).toContain('[data-desktop-hospital-workflow]\n  [data-workflow-artwork-layer] [data-photo-phase]');
+ expect(css).toContain('[data-workflow-artwork-layer] [data-photo-phase] {\n  inset-inline-end: calc(1.25rem + 1.5rem);');
+});
+
+test('vertical dock borrows canvas color while horizontal dock retains its existing material',()=>{
+ const css=read('src/app/mobileShell.css');
+ expect(css).toContain('.phone-five-dock:not(.desktop-vertical-dock)');
+ expect(css).toContain('.desktop-vertical-dock {\n  background: radial-gradient(ellipse at var(--surface-wash-origin), hsl(var(--foreground) / .08), hsl(var(--foreground) / .025));');
+});
