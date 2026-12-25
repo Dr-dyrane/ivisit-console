@@ -22,6 +22,9 @@ test('release footer shows only the version and retains build identity internall
   expect(resolveBuildRevision({ VERCEL_GIT_COMMIT_SHA: 'abc123456789' })).toBe('abc123456789');
   expect(resolveBuildRevision({}, () => 'def456789012')).toBe('def456789012');
   expect(resolveBuildRevision({}, () => { throw new Error('no git'); })).toBe('dev');
+  const footer = read('src/App.css').match(/\.console-build-version\s*\{([^}]+)\}/)[1];
+  expect(footer).toContain('color: hsl(var(--muted-foreground) / 0.5)');
+  expect(footer).toContain('font-size: 8px');
   expect(read('src/App.js')).toContain('data-console-build-revision');
   expect(read('src/App.js')).not.toContain('v1.0.33');
   expect(read('src/App.js')).toContain('REACT_APP_CONSOLE_BUILD_VERSION');

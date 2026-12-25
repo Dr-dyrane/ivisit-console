@@ -34,8 +34,8 @@ html, body, #root {
   left: 50%;
   transform: translateX(-50%);
   z-index: 20;
-  color: hsl(var(--muted-foreground));
-  font-size: 9px;
+  color: hsl(var(--muted-foreground) / 0.5);
+  font-size: 8px;
   font-weight: 500;
   line-height: 10px;
   white-space: nowrap;
