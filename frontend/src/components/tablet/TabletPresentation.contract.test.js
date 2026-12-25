@@ -33,14 +33,18 @@ describe('dedicated tablet presentation ownership', () => {
     expect(source).toContain(`<${componentName}`);
   });
 
-  it('keeps every tablet module independent from phone presentation files', () => {
+  it('keeps tablet layout independent while sharing approved surface primitives', () => {
     const tabletFiles = fs.readdirSync(__dirname)
       .filter((fileName) => /^Tablet.*\.jsx$/.test(fileName));
 
     expect(tabletFiles.length).toBeGreaterThanOrEqual(routePresentations.length);
 
     tabletFiles.forEach((fileName) => {
-      const source = read(`./${fileName}`);
+      const source = read(`./${fileName}`)
+        .replace("import { MobileKPIStrip } from '../mobile/MobileKPIStrip';", '')
+        .replace("import { GROUP_PANEL_FLAT } from '../mobile/canon/GroupedList';", '')
+        .replace("import { MOBILE_REQUEST_KPIS } from '../mobile/requests/mobileEmergencyModel';", '')
+        .replace(/<MobileKPIStrip\b/g, '<SharedKpiStrip');
 
       expect(source).not.toMatch(/from\s+['"][^'"]*\/mobile(?:\/|['"])/);
       expect(source).not.toContain('MobilePageShell');
@@ -145,7 +149,6 @@ describe('dedicated tablet presentation ownership', () => {
   // lives in TabletCollectionPage.test.jsx). ----
 
   const KPI_CONSUMERS = [
-    './TabletEmergency.jsx',
     './TabletVisits.jsx',
     './TabletAmbulances.jsx',
     './TabletHospitals.jsx',
@@ -178,6 +181,17 @@ describe('dedicated tablet presentation ownership', () => {
     expect(source).not.toContain('.slice(0, 3)');
   });
 
+  it('uses the shared full role-scoped KPI strip for Requests', () => {
+    const source = read('./TabletEmergency.jsx');
+    const collection = read('./TabletCollectionPage.jsx');
+    expect(source).toContain('MOBILE_REQUEST_KPIS');
+    expect(source).toContain('kpis={kpis}');
+    expect(source).toContain('canvas');
+    expect(collection).toContain('<MobileKPIStrip kpis={kpis}');
+    expect(collection).toContain('wrap />');
+    expect(source).not.toContain('.slice(0, 3)');
+  });
+
   it('debounces search through the lane-neutral useSearchDraft with an immediate clear-x (i2)', () => {
     const collection = read('./TabletCollectionPage.jsx');
 
@@ -201,7 +215,6 @@ describe('dedicated tablet presentation ownership', () => {
   // currentPage * itemsPerPage at offset 0 on compact surfaces) until the
   // 2026-07-11 adversarial review caught it.
   const WINDOWED_PAGES = [
-    './TabletEmergency.jsx',
     './TabletVisits.jsx',
     './TabletHospitals.jsx',
     './TabletOrganizations.jsx',

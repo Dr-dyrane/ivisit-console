@@ -109,7 +109,7 @@ test('desktop Hospital stage fits the usable viewport and constrains detail scro
  const stage=read('src/components/console/WorkspaceStage.jsx');
  expect(stage).toContain('data-workspace-stage={activePath === "/hospitals"');
  expect(css).toContain('--hospital-stage-height: calc(100dvh - 5rem');
- expect(css).toContain('[data-workspace-stage="hospitals"] [data-console-surface="rail"]');
+ expect(css).toContain(':is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-console-surface="rail"]');
  expect(css).toContain('[data-detail-rail-body]:has([data-desktop-hospital-workflow])');
 });
 

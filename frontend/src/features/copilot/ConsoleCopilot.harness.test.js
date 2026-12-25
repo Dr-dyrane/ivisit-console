@@ -142,7 +142,7 @@ describe('Console Copilot independent harness', () => {
 
     [
       '../../components/tablet/TabletToday.jsx',
-      '../../components/mobile/MobileEmergency.jsx',
+      '../../components/mobile/requests/MobileEmergencyDetailSheet.jsx',
       '../../components/mobile/organizations/MobileOrganizationDetailSheet.jsx',
       '../../components/pages/organizations/OrganizationDetailRail.jsx',
       '../../components/pages/requests/RequestDetailRail.jsx',
@@ -159,10 +159,12 @@ describe('Console Copilot independent harness', () => {
     expect(mobileHeader).toContain("window.dispatchEvent(new CustomEvent('requestTodayRouteContext'))");
     expect(fs.readFileSync(path.resolve(COPILOT_ROOT,'../../components/mobile/MobileToday.jsx'),'utf8')).not.toContain('<CopilotActionButton');
     const mobileEmergency = fs.readFileSync(
-      path.resolve(COPILOT_ROOT, '../../components/mobile/MobileEmergency.jsx'),
+      path.resolve(COPILOT_ROOT, '../../components/mobile/requests/MobileEmergencyDetailSheet.jsx'),
       'utf8',
     );
     expect(mobileEmergency).toContain('onBeforeOpen={() => setActiveRequestId(null)}');
+    const mobileEmergencyPage = fs.readFileSync(path.resolve(COPILOT_ROOT, '../../components/mobile/MobileEmergency.jsx'), 'utf8');
+    expect(mobileEmergencyPage).toContain('<MobileEmergencyDetailSheet');
     const mobileOrganization = fs.readFileSync(
       path.resolve(COPILOT_ROOT, '../../components/mobile/organizations/MobileOrganizationDetailSheet.jsx'),
       'utf8',
