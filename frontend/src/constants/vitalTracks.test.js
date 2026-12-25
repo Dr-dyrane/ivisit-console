@@ -10,6 +10,7 @@
 import { LIFECYCLES } from './lifecycles';
 import {
   resolveVital,
+  emergencyStatusIdentity,
   statusPill,
   statusTone,
   getVitalDomains,
@@ -105,4 +106,11 @@ describe('generic statusPill / statusTone (non-lifecycle pages)', () => {
     expect(statusPill('on_hold').label).toBe('On Hold');
     expect(statusPill('active', 'Live').label).toBe('Live');
   });
+});
+
+test.each(['pending_approval','in_progress','accepted','arrived','completed','cancelled','payment_declined'])('canonical request color stays consistent across pill and progress (%s)',status=>{
+  const identity=emergencyStatusIdentity(status), vital=resolveVital('emergency',status);
+  expect(vital.pill.className).toBe(identity.orb);
+  expect(vital.tone).toBe(identity.color);
+  expect(identity.orb).toContain(identity.text);
 });

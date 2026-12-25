@@ -3,6 +3,7 @@
 // (facts have distinct glyphs; record identity outranks the question). Reuse iVisit
 // existing row tones, never use identity colors to communicate operational status.
 import {Bed,BedDouble,BedSingle,HeartPulse,DoorClosed,Baby,Stethoscope,Shield,Shapes,CircleCheck,Layers,CircleMinus,History,Clock,ClipboardList,Ambulance,CircleDollarSign,Hospital,MapPin,Phone,PhoneCall,BadgeCheck,IdCard,Activity,ListChecks,Star,ShieldCheck,ExternalLink,Users,UserCheck,Route,CarFront,Radio,Hash,ClipboardCheck,Gauge,Landmark,Globe,Building2,Mail,Calendar,CalendarClock,Timer,UserRound,Send,CheckCheck,Flag,MessageSquare,Receipt,Wallet,Coins,Navigation,MapPinned,Car,CheckCircle,TriangleAlert,XCircle,Eye,Trash2,CreditCard,Image,Info,AlertCircle,Ban,Check,Clock3,Minus,CircleHelp,Wifi,FileCheck} from 'lucide-react';
+import { emergencyStatusIdentity } from './vitalTracks';
 import { CashStackGlyph, PaymentCardGlyph } from '../components/icons/PaymentMethodGlyph';
 import {normalizeBedCategory,reservationBedCategory,bedCategoryLabel} from '../components/modals/hospital/hospitalBedWorkspaceModel';
 const categoryIdentities=Object.freeze({
@@ -139,28 +140,15 @@ export const requestStatusMarker = status => requestMarkers[status] || CircleHel
 // Filter identity stays stable; the primary request orb communicates lifecycle at a glance.
 export const requestScanIdentity=Object.freeze({
   all:{color:'hsl(var(--muted-foreground))'},
-  pending:{color:'hsl(var(--destructive))',text:'text-destructive'},
-  active:{color:'#f59e0b',text:'text-amber-700 dark:text-amber-200'},
+  pending:emergencyStatusIdentity('pending_approval'),
+  active:emergencyStatusIdentity('in_progress'),
   mine:{color:'#8b5cf6'},
   bed:{color:'#06b6d4',orb:'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200'},
   ambulance:{color:'#0ea5e9',orb:'bg-sky-500/10 text-sky-700 dark:text-sky-200'},
   booking:{color:'#059669',orb:'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',text:'text-emerald-700 dark:text-emerald-200'},
   muted:{orb:'bg-muted/34 text-muted-foreground',text:'text-muted-foreground'},
 });
-export const requestScanMarkerTone = status => (
-  ['pending_approval','payment_declined'].includes(status) ? requestScanIdentity.pending.text :
-  ['accepted','arrived','in_progress'].includes(status) ? requestScanIdentity.active.text :
-  status === 'completed' ? requestScanIdentity.booking.text : requestScanIdentity.muted.text
-);
-
-// Preserve the approved request status palette. Service is identified by its glyph;
-// do not paint every bed/ambulance blue regardless of urgency or progress.
-export const requestStatusOrb = Object.freeze({
-  pending_approval:'bg-destructive/14 text-destructive',
-  payment_declined:'bg-destructive/14 text-destructive',
-  completed:'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',
-  cancelled:'bg-muted/34 text-muted-foreground',
-  in_progress:'bg-amber-500/10 text-amber-700 dark:text-amber-200',
-  accepted:'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200',
-  arrived:'bg-sky-500/10 text-sky-700 dark:text-sky-200',
-});
+export const requestScanMarkerTone = status => emergencyStatusIdentity(status).text;
+export const requestStatusOrb = Object.freeze(Object.fromEntries(
+  ['pending_approval','payment_declined','completed','cancelled','in_progress','accepted','arrived'].map(key=>[key,emergencyStatusIdentity(key).orb])
+));

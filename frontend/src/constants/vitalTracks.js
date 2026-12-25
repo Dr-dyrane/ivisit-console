@@ -65,6 +65,13 @@ export const EMERGENCY_STATUS_TONES = Object.freeze({
   cancelled: 'slate',
 });
 
+// The emergency palette is shared by filter dots, list orbs, markers, pills and progress.
+export const emergencyStatusIdentity = status => {
+  const key = canonicalizeEmergencyStatus(status, 'unknown');
+  const meta = TONES[EMERGENCY_STATUS_TONES[key] || 'slate'];
+  return { ...meta, color: meta.hex, text: meta.pill.split(' ').filter(part=>part.includes('text-')).join(' '), orb: meta.pill };
+};
+
 const norm = (value) => String(value ?? '').trim().toLowerCase();
 
 const titleCase = (value) =>
@@ -238,7 +245,7 @@ export function resolveVital(domain, statusRaw) {
   // a muted track reads as "terminated" rather than "stuck at step one".
   const currentKey = known ? displayKey : steps[steps.length - 1].key;
 
-  const stepTone = config.steps.find((s) => s.key === currentKey)?.tone || 'slate';
+  const stepTone = domain === 'emergency' ? EMERGENCY_STATUS_TONES[status] || 'slate' : config.steps.find((s) => s.key === currentKey)?.tone || 'slate';
   const meta = config.status[status] || { label: titleCase(status), tone: 'slate' };
 
   return {

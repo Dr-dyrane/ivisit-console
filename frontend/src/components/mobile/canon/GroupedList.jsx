@@ -138,6 +138,7 @@ export const MobileListRow = ({
   meta,
   metaClassName = '',
   titleClassName = '',
+  titleAdornment = null,
   trailing = null,
   compactTrailing = false,
   fadeOverflow = false,
@@ -243,7 +244,7 @@ export const MobileListRow = ({
         )}
       </span>
       <div className="min-w-0 flex-1">
-        {fadeOverflow ? <FadingText as="p" title={typeof title==='string'?title:undefined} className={`text-[15px] leading-5 font-medium text-foreground ${titleClassName}`}>{title}</FadingText> : <p className={`text-[15px] leading-5 font-medium text-foreground break-words ${titleClassName}`}>{title}</p>}
+        {fadeOverflow ? (titleAdornment ? <div className="flex min-w-0 items-center gap-1"><FadingText as="p" title={typeof title==='string'?title:undefined} className={`text-[15px] leading-5 font-medium text-foreground ${titleClassName}`}>{title}</FadingText><span className="shrink-0">{titleAdornment}</span></div> : <FadingText as="p" title={typeof title==='string'?title:undefined} className={`text-[15px] leading-5 font-medium text-foreground ${titleClassName}`}>{title}</FadingText>) : <p className={`text-[15px] leading-5 font-medium text-foreground break-words ${titleClassName}`}>{title}</p>}
         {fadeOverflow ? <FadingText as="p" title={typeof meta==='string'?meta:undefined} className={`mt-0.5 text-xs leading-[17px] text-muted-foreground ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</FadingText> : <p className={`mt-0.5 text-xs leading-[17px] text-muted-foreground break-words ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</p>}
         {!orbMarker && <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span

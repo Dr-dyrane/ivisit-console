@@ -133,11 +133,11 @@ export const FilterSheet = ({
       <GroupPanel label={label} frosted={false}>
         {(options||[]).map((option,index)=>{
           const selected=(currentValue||[]).includes(option.value);
-          const tone={available:'bg-emerald-500',busy:'bg-cyan-500',full:'bg-amber-500'}[option.value]||'bg-muted-foreground';
+          const tone=option.color || 'hsl(var(--muted-foreground))';
           return <Fragment key={option.value}>{index>0&&<Hairline inset={56}/>}
             <TapCard role="checkbox" aria-checked={selected} aria-label={option.label} onClick={()=>handleFilterChange(key,selected?(currentValue||[]).filter(v=>v!==option.value):[...(currentValue||[]),option.value])}
               className="w-full flex items-center gap-3 min-h-[48px] px-2 py-2.5 rounded-inner text-left enabled:hover:bg-foreground/[0.05]">
-              <span className="flex h-9 w-9 rounded-pill shrink-0 items-center justify-center bg-foreground/[0.06]"><span className={`h-2.5 w-2.5 rounded-pill ${tone}`} aria-hidden="true"/></span>
+              <span className="flex h-9 w-9 rounded-pill shrink-0 items-center justify-center bg-foreground/[0.06]"><span className="h-2.5 w-2.5 rounded-pill" style={{backgroundColor:tone}} data-filter-dot={option.value} aria-hidden="true"/></span>
               <span className="flex-1 text-sm font-medium text-foreground">{option.label}</span>
               <span className={`h-5 w-5 rounded-pill flex justify-center items-center ${selected?'bg-foreground text-background':'bg-foreground/[0.10]'}`} aria-hidden="true">{selected&&<Check size={13}/>}</span>
             </TapCard>

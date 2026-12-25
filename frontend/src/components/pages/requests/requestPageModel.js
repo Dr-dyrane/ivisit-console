@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   UserRound,
 } from 'lucide-react';
+import { emergencyStatusIdentity } from '../../../constants/vitalTracks';
 import { canonicalizeEmergencyStatus, isActiveEmergencyStatus } from '../../../utils/emergencyStatus';
 import { buildEmergencyRenderProjection } from '../../../utils/emergencyRequestMapper';
 import { buildEmergencyLifecyclePresentation } from './emergencyLifecyclePresentation';
@@ -37,7 +38,7 @@ export const REQUEST_FILTER_SCHEMA = Object.freeze([
       { value: 'completed', label: 'Completed' },
       { value: 'cancelled', label: 'Cancelled' },
       { value: 'payment_declined', label: 'Payment issue' },
-    ],
+    ].map(option=>({...option,color:emergencyStatusIdentity(option.value).color})),
   },
   {
     key: 'created_at',

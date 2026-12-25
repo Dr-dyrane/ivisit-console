@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Search, Clock, TrendingUp, Loader2, ArrowRight, X, ChevronRight, Hospital, Ambulance, Calendar, ClipboardList, Stethoscope, Users } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
+import { FadingText } from '../ui/FadingText';
 import { SearchRow } from '../mobile/canon/SearchRow';
 import { MobileHospitalRow } from '../mobile/hospitals/MobileHospitalRow';
 import { bedRequestIdentity } from '../../constants/recordIdentity';
-import { resolveVital } from '../../constants/vitalTracks';
+import { resolveVital, emergencyStatusIdentity } from '../../constants/vitalTracks';
 import { canonicalizeEmergencyStatus } from '../../utils/emergencyStatus';
 import { OverviewGroup, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { TapCard, TapButton } from '../mobile/canon/Tap';
@@ -38,14 +39,14 @@ const phoneIdentity = {
   Ambulances: [Ambulance, 'primary'], Visits: [Calendar, 'primary'],
   Requests: [ClipboardList, 'warning'], Users: [Users, 'muted'],
 };
-function PhoneSearchRow({title,subtitle,Icon,tone='muted',avatar,rating,onClick}) {
+function PhoneSearchRow({title,subtitle,Icon,tone='muted',orbClass,avatar,rating,onClick}) {
   return <TapCard onClick={onClick} className="w-full min-h-[52px] px-2 py-2.5 flex items-center gap-3 rounded-inner text-left transition-colors enabled:hover:bg-foreground/[0.05]">
-    <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center overflow-hidden ${ROW_IDENTITY_TONES[tone]}`}>
+    <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center overflow-hidden ${orbClass || ROW_IDENTITY_TONES[tone]}`}>
       {avatar?<img src={avatar} alt="" className="w-full h-full object-cover"/>:<Icon size={18} aria-hidden="true"/>}
     </span>
     <span className="min-w-0 flex-1">
-      <span className="block text-sm font-medium text-foreground break-words">{title}</span>
-      {subtitle&&<span className="block text-xs text-muted-foreground break-words">{subtitle}</span>}
+      <FadingText className="text-sm font-medium text-foreground" title={title}>{title}</FadingText>
+      {subtitle&&<FadingText className="text-xs text-muted-foreground" title={subtitle}>{subtitle}</FadingText>}
     </span>
     {rating&&<span className="text-xs text-muted-foreground shrink-0">Rating {rating}</span>}
     <ChevronRight size={16} className="text-muted-foreground/60 shrink-0" aria-hidden="true"/>
@@ -55,7 +56,7 @@ function PhoneSearchRequestRow({item,onClick}) {
   const request=item.request;
   const identity=request.service_type==='bed'?bedRequestIdentity(request):request.service_type==='ambulance'?{icon:Ambulance,tone:'primary',label:'Ambulance request'}:{icon:ClipboardList,tone:'muted',label:'Request'};
   const status=request.service_type==='bed'&&canonicalizeEmergencyStatus(request.status)==='accepted'?'Accepted':request.status?resolveVital('emergency',request.status)?.pill.label:'Status unavailable';
-  return <PhoneSearchRow title={identity.label} subtitle={`${request.hospital_name || 'Unknown hospital'} · ${status}`} Icon={identity.icon} tone={identity.tone} onClick={onClick}/>;
+  return <PhoneSearchRow title={identity.label} subtitle={`${request.hospital_name || 'Unknown hospital'} · ${status}`} Icon={identity.icon} tone={identity.tone} orbClass={emergencyStatusIdentity(request.status).orb} onClick={onClick}/>;
 }
 function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,visibleSearchIssues,showResults,showPlaceholder,recentSearches,trendingSearches,suggestionsLoading,suggestionsError,onRetrySuggestions,onSelect,copilotRequest,onClose,onClearRecents,clearingRecents,clearRecentsMessage}) {
   const uniqueRecentSearches=recentSearches.filter((item,index,list)=>list.findIndex(v=>v.query.trim().toLowerCase()===item.query.trim().toLowerCase())===index);
@@ -404,12 +405,12 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                             </div>
 
                             <div className="flex-1 min-w-0">
-                              <p className="font-medium text-sm text-foreground truncate">
+                              <FadingText as="p" className="font-medium text-sm text-foreground" title={item.title}>
                                 {item.title || 'Untitled'}
-                              </p>
-                              <p className="text-xs text-muted-foreground truncate">
+                              </FadingText>
+                              <FadingText as="p" className="text-xs text-muted-foreground" title={item.subtitle}>
                                 {item.subtitle || 'No description available'}
-                              </p>
+                              </FadingText>
                             </div>
 
                             {item.rating && (

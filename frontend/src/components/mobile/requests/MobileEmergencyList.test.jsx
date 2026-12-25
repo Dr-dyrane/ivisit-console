@@ -14,8 +14,9 @@ test.each([['cash','pending','pending_approval'],['cash','paid','accepted'],['ca
     const row=host.querySelector('[data-mobile-request-row]');
     const marker=row.querySelector(`[data-orb-status="${status}"]`);
     expect(marker).not.toBeNull();
+    expect(marker.className).toContain('bg-inherit');
     expect(marker.parentElement.className).toContain(status==='pending_approval'?'text-destructive':status==='accepted'?'text-cyan-700':status==='completed'?'text-emerald-700':'text-muted-foreground');
-    expect(marker.className).toContain(status==='pending_approval'?'text-destructive':status==='accepted'?'text-amber-700':status==='completed'?'text-emerald-700':'text-muted-foreground');
+    expect(marker.className).toContain(status==='pending_approval'?'text-destructive':status==='accepted'?'text-cyan-700':status==='completed'?'text-emerald-700':'text-muted-foreground');
     const glyph=row.querySelector(`[data-request-payment="${method}"]`);
     expect(glyph).not.toBeNull();
     expect(row.querySelector('[data-request-timestamp]').contains(glyph)).toBe(false);

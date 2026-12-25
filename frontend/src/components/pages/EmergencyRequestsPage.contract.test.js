@@ -705,10 +705,10 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).not.toContain('emergencies.length > 0 ? rowCount : countNumber(statistics?.pending, rowCount)');
     expect(mobileSource).toContain('export const getMobileRequestAvatarClass = (request) =>');
     expect(mobileSource).toContain('const avatarClass = getMobileRequestAvatarClass(request);');
-    expect(fs.readFileSync('src/constants/recordIdentity.js', 'utf8')).toContain('bg-emerald-500/10 text-emerald-700');
-    expect(fs.readFileSync('src/constants/recordIdentity.js', 'utf8')).toContain('text-amber-700');
-    expect(fs.readFileSync('src/constants/recordIdentity.js', 'utf8')).toContain('bg-cyan-500/10 text-cyan-700');
-    expect(fs.readFileSync('src/constants/recordIdentity.js', 'utf8')).toContain('bg-sky-500/10 text-sky-700');
+    expect(fs.readFileSync('src/constants/vitalTracks.js', 'utf8')).toContain('bg-emerald-500/10 text-emerald-700');
+    expect(fs.readFileSync('src/constants/vitalTracks.js', 'utf8')).toContain('text-amber-700');
+    expect(fs.readFileSync('src/constants/vitalTracks.js', 'utf8')).toContain('bg-cyan-500/10 text-cyan-700');
+    expect(fs.readFileSync('src/constants/vitalTracks.js', 'utf8')).toContain('bg-sky-500/10 text-sky-700');
     expect(mobileSource).not.toContain('bg-success/14 text-success');
     expect(mobileSource).not.toContain('bg-warning/14 text-warning');
     expect(mobileSource).not.toContain('bg-info/14 text-info');

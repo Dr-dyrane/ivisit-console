@@ -1,3 +1,4 @@
+import { hospitalStatusIdentity } from '../../../constants/hospitalStatusIdentity';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import { getHospitalStatus } from '../../mobile/hospitals/mobileHospitalsModel';
 import { getHospitalLead, reportedCount } from '../../mobile/hospitals/hospitalMobileStatsModel';
@@ -48,9 +49,9 @@ export const HOSPITAL_FILTER_SCHEMA = Object.freeze([
     type: 'multiselect',
     label: 'Status',
     options: Object.freeze([
-      Object.freeze({ value: 'available', label: 'Available' }),
-      Object.freeze({ value: 'busy', label: 'Busy' }),
-      Object.freeze({ value: 'full', label: 'Full' }),
+      Object.freeze({ value: 'available', label: 'Available', color: hospitalStatusIdentity('available').accent }),
+      Object.freeze({ value: 'busy', label: 'Busy', color: hospitalStatusIdentity('busy').accent }),
+      Object.freeze({ value: 'full', label: 'Full', color: hospitalStatusIdentity('full').accent }),
     ]),
   }),
   Object.freeze({

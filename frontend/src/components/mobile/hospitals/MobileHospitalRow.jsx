@@ -26,9 +26,10 @@ export const MobileHospitalRow = ({
       ariaLabel={[model.title, model.verified ? 'Verified facility' : null, statusLabel, model.meta].filter(Boolean).join(', ')}
       orbClass={model.orbClass}
       icon={Hospital}
-      title={<span>{model.title}{model.verified && <BadgeCheck className="ml-1 inline-block h-4 w-4 align-text-bottom text-sky-600 dark:text-sky-300" aria-hidden="true" />}</span>}
+      title={model.title}
+      titleAdornment={model.verified && <BadgeCheck className="h-4 w-4 text-sky-600 dark:text-sky-300" aria-hidden="true" /> }
+      fadeOverflow
       meta={model.meta}
-      metaClassName="line-clamp-2"
       orbMarker={{ status: model.status, label: statusLabel, icon: <StatusIcon size={11} strokeWidth={2.7} /> }}
       selectable={selectionEnabled}
       selected={selected}
