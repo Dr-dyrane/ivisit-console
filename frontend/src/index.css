@@ -39,6 +39,18 @@ body {
 	inset: 0;
 }
 
+/* Keep the scrollable application unchanged. If iOS owns an opaque native
+   status strip, the page background at its edge should match the early theme
+   color instead of defaulting to a white or black flash. */
+html[data-ios-standalone="true"],
+html[data-ios-standalone="true"] body {
+    background-color: #f3e8e9;
+}
+html[data-ios-standalone="true"].dark,
+html[data-ios-standalone="true"].dark body {
+    background-color: #0c101b;
+}
+
 /* Hide scrollbars completely */
 body::-webkit-scrollbar {
 	display: none;

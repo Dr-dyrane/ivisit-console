@@ -6,11 +6,10 @@
 // (lesson 15; a frozen entrance once left this panel at 39% opacity).
 import React from 'react';
 import { Shimmer } from './primitives';
-import { ChevronRight } from 'lucide-react';
 
 export const SignalEyebrow = ({ label, icon:Icon, className='', onActivate, actionLabel, disabled=false }) => {
   const content=<><Icon className="h-4 w-4" aria-hidden="true"/>{label}</>;
-  return onActivate?<button type="button" disabled={disabled} data-actionable-signal className={`${className} min-h-[44px] transition-colors hover:brightness-110 focus-visible:ring-2 focus-visible:ring-current`} aria-label={`${label}. ${actionLabel}`} onClick={onActivate}>{content}<ChevronRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true"/></button>:<span className={className} role="status">{content}</span>;
+  return onActivate?<button type="button" disabled={disabled} data-actionable-signal className={`${className} relative appearance-none cursor-pointer focus-visible:ring-2 focus-visible:ring-current after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']`} aria-label={`${label}. ${actionLabel}`} onClick={onActivate}>{content}</button>:<span className={className} role="status">{content}</span>;
 };
 
 export const SignalPanel = ({ signal, loading, toneClassMap, children, compact = false, onSignalActivate, signalActionLabel }) => {

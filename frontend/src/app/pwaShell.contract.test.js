@@ -27,3 +27,17 @@ test('release footer shows only the version and retains build identity internall
   expect(read('src/App.js')).toContain('REACT_APP_CONSOLE_BUILD_VERSION');
   expect(read('package.json')).toContain('node scripts/build-console.cjs');
 });
+
+test('initial document configures persisted theme before framework and stylesheet paint', () => {
+  const html = read('public/index.html');
+  const initialScript = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  for (const theme of ['light', 'dark']) {
+    const root = { classList: { toggle: jest.fn() }, style: {} };
+    const meta = {};
+    Function('document', 'localStorage', initialScript)({documentElement: root, querySelector: () => meta}, {getItem: () => theme});
+    expect(root.classList.toggle).toHaveBeenCalledWith('dark', theme === 'dark');
+    expect(root.style.colorScheme).toBe(theme);
+    expect(meta.content).toBe(theme === 'dark' ? '#0c101b' : '#f3e8e9');
+  }
+  expect(html.indexOf('localStorage.getItem')).toBeLessThan(html.indexOf('rel="stylesheet"'));
+});
