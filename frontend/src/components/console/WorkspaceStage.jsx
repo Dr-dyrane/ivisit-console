@@ -57,7 +57,7 @@ export const ConsoleAtlasLayer = () => (
 
 export const WorkspaceStage = ({ moduleRailItems, activePath, routingPath, onRailNavigate, rail, children }) => {
   return (
-  <section className="relative min-h-[calc(100dvh-3rem)] overflow-hidden bg-background text-foreground">
+  <section data-workspace-stage={activePath === "/hospitals" ? "hospitals" : undefined} className="relative min-h-[calc(100dvh-3rem)] overflow-hidden bg-background text-foreground">
     <ConsoleAtlasLayer />
     <ConsoleModuleRail
       items={moduleRailItems}
@@ -66,7 +66,7 @@ export const WorkspaceStage = ({ moduleRailItems, activePath, routingPath, onRai
       onNavigate={onRailNavigate}
     />
 
-    <div className={`relative z-10 flex min-h-[calc(100dvh-3rem)] w-full min-w-0 flex-col gap-5 px-4 pb-8 pt-20 sm:px-5 md:pt-24 lg:h-[calc(100dvh-3rem)] lg:flex-row lg:items-center lg:px-6 lg:pl-24 lg:pt-8 xl:pl-28`}>
+    <div data-workspace-stage-content className={`relative z-10 flex min-h-[calc(100dvh-3rem)] w-full min-w-0 flex-col gap-5 px-4 pb-8 pt-20 sm:px-5 md:pt-24 lg:h-[calc(100dvh-3rem)] lg:flex-row lg:items-center lg:px-6 lg:pl-24 lg:pt-8 xl:pl-28`}>
       <section className="flex min-w-0 flex-1 flex-col gap-4 lg:min-h-0 lg:self-stretch">
         {children}
       </section>

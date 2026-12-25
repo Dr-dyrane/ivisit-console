@@ -141,7 +141,6 @@ describe('Console Copilot independent harness', () => {
     expect(desktopRail).not.toMatch(/className=.*\bfixed\b/);
 
     [
-      '../../components/pages/today/TodayDesktopView.jsx',
       '../../components/tablet/TabletToday.jsx',
       '../../components/mobile/MobileEmergency.jsx',
       '../../components/mobile/organizations/MobileOrganizationDetailSheet.jsx',
@@ -155,6 +154,8 @@ describe('Console Copilot independent harness', () => {
 
     const mobileHeader=fs.readFileSync(path.resolve(COPILOT_ROOT,'../../components/navigation/SmartHeader.jsx'),'utf8');
     expect(mobileHeader).toContain('<CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>');
+    expect(mobileHeader).toContain('{isHome && <CopilotActionButton');
+    expect(fs.readFileSync(path.resolve(COPILOT_ROOT,'../../components/pages/today/TodayDesktopView.jsx'),'utf8')).not.toContain('<CopilotActionButton');
     expect(mobileHeader).toContain("window.dispatchEvent(new CustomEvent('requestTodayRouteContext'))");
     expect(fs.readFileSync(path.resolve(COPILOT_ROOT,'../../components/mobile/MobileToday.jsx'),'utf8')).not.toContain('<CopilotActionButton');
     const mobileEmergency = fs.readFileSync(

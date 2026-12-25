@@ -191,6 +191,7 @@ const MobileTodayActionRow = ({ row, expanded, onToggle, onNavigate, routingPath
 
 export const MobileToday = ({
     adaptiveTablet = false,
+    desktop = false,
     today,
     glanceItems = [],
     quickActions = [],
@@ -211,7 +212,7 @@ export const MobileToday = ({
     const [recommendationsExpanded, setRecommendationsExpanded] = useState(false);
     const [setupDeferred, setSetupDeferred] = useState(false);
     const frameRef = useRef(null);
-    const [splitWidth, setSplitWidth] = useState(false);
+    const [splitWidth, setSplitWidth] = useState(desktop);
     useLayoutEffect(() => {
         if (!adaptiveTablet || !frameRef.current) { setSplitWidth(false); return; }
         const node = frameRef.current;
@@ -224,12 +225,12 @@ export const MobileToday = ({
     }, [adaptiveTablet]);
     const splitToday = adaptiveTablet && splitWidth;
     const reduceMotion = useReducedMotion();
-    const { triggerFromEvent } = useFeedback();
+    const { triggerFromEvent } = useFeedback({optional:desktop});
 
     // Skeleton while warming up OR while the parent's live data is still pending.
     // When it clears, the whole dashboard swaps in a single commit — no top-to-bottom
     // assemble, no entrance motion; the skeleton already held the exact layout.
-    const showSkeleton = warmingUp || Boolean(loading) || !today;
+    const showSkeleton = (!desktop && warmingUp) || Boolean(loading) || !today;
 
     // Desktop parity: an expanded id that no longer exists in the recomputed rows
     // (role/live flip) silently collapses instead of pointing at a ghost row.
@@ -384,8 +385,7 @@ presentation.glance.length > 0 && <section className="px-4" data-today-glance>
                                 </section>
     );
 
-    return (
-        <PullToRefresh onRefresh={onRefresh}>
+    const content = (
             <MobilePageShell
                 animatePageLoad={false}
                 fillViewport={adaptiveTablet}
@@ -411,8 +411,8 @@ presentation.glance.length > 0 && <section className="px-4" data-today-glance>
                     )}
                 </div>
             </MobilePageShell>
-        </PullToRefresh>
     );
+    return desktop ? content : <PullToRefresh onRefresh={onRefresh}>{content}</PullToRefresh>;
 };
 
 export default MobileToday;

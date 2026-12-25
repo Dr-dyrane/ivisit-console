@@ -23,7 +23,7 @@ export const AppShell = ({ children }) => {
   const hideNav = shouldHideShellChrome(location.pathname);
   const isBleedPage = !hideNav && pageShellConfig?.bleed;
   const compactChrome=!hideNav&&isPhone;
-  const todayCanvas=!hideNav&&(isPhone||isTablet)&&location.pathname==='/';
+  const todayCanvas=!hideNav&&location.pathname==='/';
   const mapCanvas=compactChrome&&location.pathname==='/map';
   useShellKeyboardViewport(compactChrome);
 

@@ -21,6 +21,8 @@ import { useModalChromeSuppression } from '../../../hooks/useModalChromeSuppress
 import { getMobileHospitalDetailModel, facilityTypeLabel, mapsHref } from '../../mobile/hospitals/mobileHospitalsModel';
 import { WorkflowStepNavigationProvider, useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavigation';
 import { facilityIdentity } from '../../modals/hospital/hospitalIdentity';
+import { getHospitalRailModel } from './hospitalPageModel';
+import { HOSPITAL_PROVIDER_KIND_LABEL, HOSPITAL_PROVIDER_SOURCE_LABEL } from './hospitalPresentation';
 import { WorkflowRow, WorkflowHeading, WorkflowGroup } from '../../modals/hospital/HospitalWorkflowLayout';
 
 const FACILITY_DISCLOSURE = {
@@ -93,6 +95,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
   const formData=buildInitialHospitalForm(record);
   const availability=projectHospitalAvailability(formData);
   const facts=getMobileHospitalDetailModel(record);
+  const metadata=getHospitalRailModel(record);
   const bedData=useHospitalBedData({hospitalId:hospital.id,isOpen:true,isView:section==='beds'});
   const back = () => {
     if (saving || acting || capacityLocked || fleetLocked || waitLocked) return;
@@ -151,8 +154,15 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
       {section==='location-edit'&&canManage&&hospitalLocationWriteEnabled&&<HospitalLocationEditor hospital={record} loadedHospitals={loadedHospitals} onBack={()=>setSection('location')} onSaved={acceptProfile} onSaving={setSaving} onUncertain={onRefresh}/>}
       {section==='system' && <div className="mx-auto max-w-xl space-y-4">
         <WorkflowHeading title="Record and verification" subtitle={hospital.name}/>
-        <WorkflowGroup iconRows><WorkflowRow {...facilityIdentity.verified} label="Verification" detail={formData.verified?'Verified partner':'Not verified'} disclosure={editDisclosure('verified','verification')} onClick={canManage&&isAdmin?.()&&onEditFacility?()=>onEditFacility('system','verified'):undefined}/>
+        <WorkflowGroup iconRows><WorkflowRow {...facilityIdentity.verified} label="Verification" detail={formData.verified?'Verified partner':metadata.verificationKey==='rejected'?'Rejected':metadata.verificationKey==='suspended'?'Suspended':'Not verified'} disclosure={editDisclosure('verified','verification')} onClick={canManage&&isAdmin?.()&&onEditFacility?()=>onEditFacility('system','verified'):undefined}/>
         <WorkflowRow {...facilityIdentity.id} label="Facility ID" detail={hospital.display_id||hospital.id||"Not reported"} copyValue={hospital.display_id||hospital.id} copyLabel="Copy facility ID"/></WorkflowGroup>
+        <WorkflowGroup iconRows>
+          {metadata.organizationId&&<WorkflowRow {...facilityIdentity.organization} label="Organization" detail={metadata.organizationName||'Unknown organization'}/>}
+          {metadata.kindKey&&<WorkflowRow {...facilityIdentity.kind} label="Facility type" detail={HOSPITAL_PROVIDER_KIND_LABEL[metadata.kindKey]||metadata.kindKey.replace(/_/g,' ')}/>}
+          {metadata.sourceKey&&<WorkflowRow {...facilityIdentity.source} label="Record source" detail={HOSPITAL_PROVIDER_SOURCE_LABEL[metadata.sourceKey]||metadata.sourceKey.replace(/_/g,' ')}/>}
+          {metadata.demo&&<WorkflowRow {...facilityIdentity.source} label="Demo record" detail="Synthetic facility"/>}
+          <WorkflowRow {...facilityIdentity.recordUpdated} label="Record updated" detail={metadata.recordUpdatedValue}/>
+        </WorkflowGroup>
       </div>}
     </div>
   </div></WorkflowStepNavigationProvider>;

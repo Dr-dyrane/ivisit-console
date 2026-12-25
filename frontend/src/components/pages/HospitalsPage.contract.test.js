@@ -194,7 +194,7 @@ describe('HospitalsPage admission audit contract', () => {
     expect(page).toContain('stats: hospitalPageStats');
     expect(page).toContain('updateHospitalMutation.mutateAsync({ ...formData, id: selectedHospital.id })');
     expect(page).toContain('statistics={data.hospitalPageStats}');
-    expect(page).toContain('analytics={data.hospitalPageStats}');
+    expect(page).toContain('stats={data.hospitalPageStats}');
     expect(page).toContain('const hospitalPanelContext = useMemo(() => buildHospitalPanelContext({');
     expect(page).toContain("window.dispatchEvent(new CustomEvent('hospitalsRouteContextUpdated', {");
     expect(page).toContain("window.addEventListener('requestHospitalsRouteContext', publishHospitalsRouteContext);");

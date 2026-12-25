@@ -81,12 +81,12 @@ export const SmartHeader = () => {
     const sharedTabletPage = isTablet && (isHome || ['/hospitals','/search','/notifications'].includes(location.pathname));
     const [todayCopilotRequest,setTodayCopilotRequest]=useState(null);
     useEffect(()=>{
-        if(!isHome||!(isPhone||isTablet)){setTodayCopilotRequest(null);return;}
+        if(!isHome){setTodayCopilotRequest(null);return;}
         const receive=event=>setTodayCopilotRequest(event.detail?.copilotRequest||null);
         window.addEventListener('todayRouteContextUpdated',receive);
         window.dispatchEvent(new CustomEvent('requestTodayRouteContext'));
         return ()=>window.removeEventListener('todayRouteContextUpdated',receive);
-    },[isHome,isPhone,isTablet]);
+    },[isHome]);
 
     // Context-aware account trigger: on home ('/') there is no history to render,
     // so the avatar owns the LEFT section (the app-home menu idiom); on every other
@@ -235,12 +235,12 @@ export const SmartHeader = () => {
                                     {headerConfig.viewToggle}
                                 </div>
                             )}
-                            {headerConfig.filterSheet && !sharedTabletPage && (
+                            {headerConfig.filterSheet && !sharedTabletPage && location.pathname !== "/hospitals" && (
                                 <div className="flex items-center gap-2">
                                     {headerConfig.filterSheet}
                                 </div>
                             )}
-                            {(headerConfig.viewToggle || (headerConfig.filterSheet && !sharedTabletPage)) && (
+                            {(headerConfig.viewToggle || (headerConfig.filterSheet && !sharedTabletPage && location.pathname !== "/hospitals")) && (
                                 <HeaderDivider />
                             )}
                             {headerConfig.actions && !(isTablet && isHome) && (
@@ -260,7 +260,7 @@ export const SmartHeader = () => {
                                 <kbd className="ml-auto hidden lg:inline-flex items-center rounded-button bg-muted/40 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{searchShortcutLabel}</kbd>
                             </button>
                             <HeaderDivider />
-                            {isTablet && isHome && <CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>}
+                            {isHome && <CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>}
                             {isTablet ? <TapButton onClick={()=>navigate('/notifications')} className="relative h-11 w-11 rounded-pill flex items-center justify-center text-muted-foreground" aria-label={unreadCount?`Notifications, ${unreadCount} unread`:"Notifications"}><Bell className="h-5 w-5"/>{unreadCount>0&&<span className="phone-dock-unread" aria-hidden="true"/>}</TapButton> : <NotificationCenter />}
                             <HeaderDivider />
                             <TooltipProvider delayDuration={300}>

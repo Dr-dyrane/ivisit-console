@@ -2,7 +2,7 @@
 // Source principle: Dr-dyrane/planned lib/finance/identity/finance-identity.ts
 // (facts have distinct glyphs; record identity outranks the question). Reuse iVisit
 // existing row tones, never use identity colors to communicate operational status.
-import {BedDouble,BedSingle,HeartPulse,DoorClosed,Baby,Stethoscope,Shield,Shapes,CircleCheck,Layers,CircleMinus,History,Clock,ClipboardList,Ambulance,CircleDollarSign,Hospital,MapPin,Phone,PhoneCall,BadgeCheck,IdCard,Activity,ListChecks,Star,ShieldCheck,ExternalLink,Users,UserCheck,Route,CarFront,Radio,Hash,ClipboardCheck,Gauge} from 'lucide-react';
+import {BedDouble,BedSingle,HeartPulse,DoorClosed,Baby,Stethoscope,Shield,Shapes,CircleCheck,Layers,CircleMinus,History,Clock,ClipboardList,Ambulance,CircleDollarSign,Hospital,MapPin,Phone,PhoneCall,BadgeCheck,IdCard,Activity,ListChecks,Star,ShieldCheck,ExternalLink,Users,UserCheck,Route,CarFront,Radio,Hash,ClipboardCheck,Gauge,Landmark,Globe,Building2} from 'lucide-react';
 import {normalizeBedCategory,reservationBedCategory,bedCategoryLabel} from './hospitalBedWorkspaceModel';
 const categoryIdentities=Object.freeze({
   all:{icon:BedDouble,tone:'primary'},
@@ -41,6 +41,8 @@ export const facilityIdentity=Object.freeze({
   status:{icon:Gauge,tone:'muted'},maps:{icon:ExternalLink,tone:'primary'},
   call:{icon:PhoneCall,tone:'success'},verified:{icon:BadgeCheck,tone:'success'},
   id:{icon:IdCard,tone:'primary'},
+  organization:{icon:Landmark,tone:'primary'},kind:{icon:Building2,tone:'muted'},
+  source:{icon:Globe,tone:'muted'},recordUpdated:{icon:Clock,tone:'muted'},
 });
 export const fleetIdentity=Object.freeze({
   unit:{icon:Ambulance,tone:'primary'},status:{icon:Gauge,tone:'muted'},

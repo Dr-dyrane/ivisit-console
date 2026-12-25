@@ -71,6 +71,8 @@ const todayImplementationPaths = [
   'src/components/pages/today/todaySummaryModel.js',
   'src/components/pages/today/useTodayRoleKind.js',
   'src/components/pages/today/TodayDesktopView.jsx',
+  'src/components/mobile/MobileToday.jsx',
+  'src/components/mobile/canon/MobileGlanceTile.jsx',
 ];
 const bentoImplementationPaths = [
   'src/components/pages/bento/LegacyBentoHome.jsx',
@@ -301,18 +303,17 @@ describe('TodayHome role contract', () => {
       verificationData: { pending: 12 },
     });
     expect(orgAdminHtml).toContain('12 pending approvals');
-    expect(orgAdminHtml).toContain('Review pending approvals');
+    expect(orgAdminHtml).toContain('Review approvals');
     expect(orgAdminHtml).toContain('Check payments');
 
     const providerHtml = renderTodayRole('provider');
     expect(providerHtml).toContain('2 visit items');
-    expect(providerHtml).toContain('Your visits');
-    expect(providerHtml).toContain('Open today&#x27;s visits');
+    expect(providerHtml).toContain('Open visits');
     expect(providerHtml).not.toContain('Review pending approvals');
 
     const sponsorHtml = renderTodayRole('sponsor');
     expect(sponsorHtml).toContain('Impact is ready to review');
-    expect(sponsorHtml).toContain('Read-only report');
+    expect(sponsorHtml).toContain('Read only');
     expect(sponsorHtml).toContain('Review request activity');
     expect(sponsorHtml).toContain('In impact');
     // The DS shadow token + active-state utility pair ('...shadow-e3 active:...')
@@ -326,7 +327,7 @@ describe('TodayHome role contract', () => {
 
     const viewerHtml = renderTodayRole('viewer');
     expect(viewerHtml).toContain('Activation needed');
-    expect(viewerHtml).toContain('Ask admin for access');
+    expect(viewerHtml).toContain('Ask admin');
     expect(viewerHtml).toContain('Role assignment needed');
     expect(viewerHtml).not.toContain('Review requests');
   });
@@ -658,47 +659,28 @@ describe('TodayHome role contract', () => {
 
     expect(source).toContain('usePageShell({ bleed: true, hideFab: true })');
     expect(source).toContain("usePageFooter(null, 'status', false)");
-    expect(source).toContain('const AtlasLayer = () => (');
-    expect(source).toContain('min-h-[calc(100dvh-3rem)] overflow-hidden bg-background text-foreground');
-    expect(source).toContain('rounded-t-sheet bg-card/78');
-    expect(source).toContain('md:rounded-sheet');
-    expect(source).toContain('rounded-modal bg-background/55');
-    expect(source).not.toContain('rounded-t-[44px]');
-    expect(source).not.toContain('md:rounded-[44px]');
-    expect(source).toContain('mx-auto mb-3 h-1.5 w-[42px]');
-    expect(source).toContain('lg:self-stretch');
-    expect(source).toContain('bg-foreground px-4 py-2.5 text-sm font-semibold text-background');
-    expect(source).not.toContain('bg-primary px-4 py-2.5 text-sm font-semibold text-white');
-    expect(source).toContain("primary: 'bg-sky-500/10 text-sky-700 dark:bg-sky-300/15 dark:text-sky-100'");
-    expect(source).not.toContain("primary: 'bg-primary/10 text-primary");
-    expect(source).toContain('focus-visible:bg-foreground/10');
-    expect(source).not.toContain('focus-visible:bg-primary/10');
-    expect(source).not.toContain('dark:focus-visible:bg-primary/20');
-    // The glance tile composes from the console DS: GlanceTile locks the motion,
-    // aria, data-state, and orb-swap anatomy once (ConsoleDesignSystem.contract.test.js);
-    // the page wires its domain only -- tone map + the Today data attribute.
-    expect(source).toContain("import { GlanceTile } from '../../console/GlanceTile';");
-    expect(source).toContain('<GlanceTile');
-    expect(source).toContain('toneClassMap={rowToneClass}');
-    expect(source).toContain('dataAttr="data-today-glance"');
-    expect(source).toContain("data-state={isOpening ? 'opening' : 'idle'}");
-    expect(source).toContain('<ArrowRight className="h-3.5 w-3.5" />');
-    expect(source).toContain('<Loader2 className="h-3.5 w-3.5 animate-spin" />');
-    expect(source).toContain("data-state={routingPath === today.path ? 'opening' : 'idle'}");
-    expect(source).toContain("const rowState = row.disabled ? 'unavailable' : isOpening ? 'opening' : expanded ? 'expanded' : 'idle';");
-    expect(source).toContain('data-today-row={row.id}');
-    expect(source).toContain('aria-expanded={expanded}');
-    expect(source).toContain("data-state={isOpening ? 'opening' : 'idle'}");
+    expect(source).toContain('<MobileToday {...props} desktop />');
+    expect(source).toContain('<OrganizationSetupCard');
+    expect(source).toContain('getTodayRecommendationPresentation');
+    expect(source).toContain('persistentGlance: splitToday');
+    expect(source).toContain('data-today-left-pane');
+    expect(source).toContain('data-today-right-pane');
+    expect(source).toContain('<MobileGlanceTile');
+    expect(source).toContain('data-today-recommendation-toggle');
+    expect(source).toContain('data-today-stack-layer');
+    expect(source).toContain('inert={!recommendationsExpanded}');
+    expect(source).toContain('data-mobile-today-row={row.id}');
     expect(source).toContain('ConsoleModuleRail');
     expect(source).toContain('getConsoleModuleRailItems(roleKind)');
-    // The glance value/label anatomy lives in the DS GlanceTile now; prove it
-    // still renders through this page (tile spec + data attribute + rest state).
     const adminHtml = renderTodayRole('admin');
-    expect(adminHtml).toContain('data-today-glance="requests"');
-    expect(adminHtml).toContain('shadow-e2-lift');
+    expect(adminHtml).toContain('data-desktop-today');
+    expect(adminHtml).toContain('data-today-left-pane');
+    expect(adminHtml).toContain('data-today-right-pane');
+    expect(adminHtml).not.toContain('data-mobile-today-glance="requests"');
+    expect(adminHtml).toContain('data-mobile-today-glance="approvals"');
+    expect(adminHtml).toContain('data-mobile-today-glance="staff"');
     expect(adminHtml).toContain('data-state="idle"');
     expect(adminHtml).toContain('font-semibold leading-tight text-foreground [overflow-wrap:anywhere]');
-    expect(source).not.toContain('block truncate text-[13px] font-semibold text-foreground');
     expect(railSource).toContain("sponsor: ['today', 'statistics']");
     expect(railComponentSource).toContain('data-console-rail={id}');
     expect(source).not.toContain('container mx-auto');
@@ -741,7 +723,7 @@ describe('TodayHome role contract', () => {
     expect(source).toContain('aria-disabled={row.disabled ? \'true\' : undefined}');
     expect(source).toContain('aria-expanded={expanded}');
     expect(source).toContain("aria-label={`${row.label}: ${row.meta}${row.disabledReason ? `. ${row.disabledReason}` : ''}`}");
-    expect(source).toContain("data-state={routingPath === today.path ? 'opening' : 'idle'}");
+    expect(source).toContain("data-state={primaryOpening ? 'opening' : 'idle'}");
     expect(source).toContain("data-state={isOpening ? 'opening' : 'idle'}");
     expect(source).toContain("{isOpening ? 'Opening...' : row.actionLabel}");
 

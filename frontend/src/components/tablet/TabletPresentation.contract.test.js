@@ -382,8 +382,9 @@ describe('dedicated tablet presentation ownership', () => {
   it('adapts the canonical Today and Hospital surfaces rather than duplicating them', () => {
     const today = read('../pages/TodayHome.jsx');
     const hospitals = read('../pages/hospitals/HospitalsPageView.jsx');
-    expect(today).toContain('if (isPhone || isTablet)');
-    expect(today).toContain('adaptiveTablet={isTablet}');
+    expect(today).toContain('return isPhone || isTablet');
+    expect(today).toContain('adaptiveTablet: adaptiveView');
+    expect(today).toContain('const adaptiveView = !isPhone');
     expect(today).not.toContain('<TabletToday');
     expect(hospitals).toContain('const compact=isPhone||isTablet');
     expect(hospitals).toContain('data-tablet-hospital-layout={tabletMode}');

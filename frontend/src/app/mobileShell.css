@@ -290,8 +290,7 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
 
 /* Utility pages keep the same compact lane at wider viewport sizes. Copilot
    uses the approved shared detail sheet; its portalled surface is also capped. */
-[data-app-shell="compact"] [data-utility-page],
-[data-tablet-shell] [data-utility-page] {
+[data-app-shell] [data-utility-page] {
   width: 100%; max-width: var(--compact-content-max); margin-inline: auto;
 }
 body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body]) {
@@ -315,3 +314,41 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
   scrollbar-width: none;
 }
 [data-today-split] .tablet-today-pane-content { flex: none; margin-block: auto; }
+
+/* Desktop uses the same independently centered Today lanes. The existing
+   desktop module rail and contextual panel remain available. */
+[data-desktop-today] [data-mobile-page-content] {
+  min-height: calc(100dvh - 5rem - var(--safe-bottom, 0px));
+  display: flex; flex-direction: column;
+}
+[data-desktop-today] [data-today-content-frame] { flex: none; width: 100%; margin-block: auto; }
+[data-desktop-today] [data-today-split] {
+  height: calc(100dvh - 7rem - var(--safe-bottom, 0px));
+  grid-template-rows: minmax(0, 1fr); align-items: stretch;
+}
+
+/* The desktop rail shares the same management rows and scroll boundaries. */
+[data-detail-rail-body]:has([data-desktop-hospital-workflow]) {
+  overflow-x: hidden; overscroll-behavior: contain;
+}
+[data-desktop-hospital-workflow] [data-workflow-header-artwork] > div:first-child {
+  inset-inline: 0;
+}
+
+/* Keep the desktop hospital stage within the usable viewport. The list and
+   management rail own their scroll, rather than extending below the shell. */
+[data-workspace-stage="hospitals"] {
+  --hospital-stage-height: calc(100dvh - 5rem - var(--safe-bottom, 0px));
+  min-height: var(--hospital-stage-height);
+}
+[data-workspace-stage="hospitals"] > [data-workspace-stage-content] {
+  min-height: var(--hospital-stage-height);
+  height: var(--hospital-stage-height);
+}
+[data-workspace-stage="hospitals"] [data-console-surface="rail"] {
+  height: auto; min-height: 0; margin-block: 0; align-self: stretch;
+}
+[data-workspace-stage="hospitals"] [data-hospital-address] {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere;
+}

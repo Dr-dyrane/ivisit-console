@@ -65,7 +65,7 @@ test('dock palette uses quiet patient-app gray and brand rather than copper or b
  test('Today canvas is a stationary shell sibling, independent of content expansion',()=>{
  const shell=read('src/app/AppShell.jsx'),today=read('src/components/mobile/MobileToday.jsx'),atlas=read('src/app/TodayCanvas.jsx'),css=read('src/app/mobileShell.css');
  expect(shell.indexOf('<MobileTodayAtlasLayer />')).toBeLessThan(shell.indexOf('<main'));
- expect(shell).toContain("(isPhone||isTablet)&&location.pathname==='/'");
+ expect(shell).toContain("!hideNav&&location.pathname==='/'");
  expect(today).not.toContain('<MobileTodayAtlasLayer />');
  expect(atlas).toContain('data-today-canvas');
  expect(css).toContain('[data-today-foreground] { background: transparent; }');
@@ -90,6 +90,15 @@ test('tablet utilities share the readable content lane and the compact Copilot s
  const utility=read('src/components/navigation/MobileUtilityPages.jsx');
  expect(utility).toContain('data-utility-page="search"');
  expect(utility).toContain('data-utility-page="notifications"');
- expect(css).toContain('[data-tablet-shell] [data-utility-page]');
+ expect(css).toContain('[data-app-shell] [data-utility-page]');
  expect(css).toContain('body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])');
+});
+
+test('desktop Hospital stage fits the usable viewport and constrains detail scrolling',()=>{
+ const css=read('src/app/mobileShell.css');
+ const stage=read('src/components/console/WorkspaceStage.jsx');
+ expect(stage).toContain('data-workspace-stage={activePath === "/hospitals"');
+ expect(css).toContain('--hospital-stage-height: calc(100dvh - 5rem');
+ expect(css).toContain('[data-workspace-stage="hospitals"] [data-console-surface="rail"]');
+ expect(css).toContain('[data-detail-rail-body]:has([data-desktop-hospital-workflow])');
 });

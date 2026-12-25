@@ -44,7 +44,9 @@ export const HospitalDetailRail = ({
   onEdit,
   activeActionFeedback,
   embedded = false,
+  workflow = null,
 }) => {
+  if(workflow) return <DetailRailShell workflow><div data-testid="hospitals-detail-rail" data-desktop-hospital-workflow className="min-w-0">{workflow}</div></DetailRailShell>;
   if (loading) {
     return (
       <DetailRailShell embedded={embedded}>

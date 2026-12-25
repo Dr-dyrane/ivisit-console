@@ -69,7 +69,6 @@ export const TodayHome = ({ role }) => {
   // Presentation fork only: no provider (contract test's bare render) resolves to the
   // context default {} -> isMobile undefined -> desktop render.
   const { isPhone, isTablet } = useNavigation();
-  const [expandedRow, setExpandedRow] = useState(null);
   const [routingPath, setRoutingPath] = useState(null);
   // Manual refresh state: navigation-only stays intact - refreshAllData is the
   // PageDataContext owner re-running its own fetchers, not a page-owned read.
@@ -202,16 +201,6 @@ export const TodayHome = ({ role }) => {
     return built.map((row) => (row.id === 'open-role-page' ? { ...row, loading: true } : row));
   }, [approvalCount, emergencyActiveCount, emergencyReviewCount, isTodayInitialLoading, live, loading, orgUnlinked, providerCount, roleCopy, roleKind, skippedOnboarding, visitCount]);
 
-  const activeExpandedRow = useMemo(() => {
-    if (expandedRow === '__collapsed__') return null;
-    if (rows.some((row) => row.id === expandedRow)) return expandedRow;
-    return null;
-  }, [expandedRow, rows]);
-
-  const handleToggleRow = useCallback((rowId) => {
-    setExpandedRow((current) => (current === rowId ? '__collapsed__' : rowId));
-  }, []);
-
   const routeTimerRef = useRef(null);
   const handleAction = useCallback((path) => {
     if (!path) return;
@@ -229,10 +218,6 @@ export const TodayHome = ({ role }) => {
   useEffect(() => () => {
     if (routeTimerRef.current) window.clearTimeout(routeTimerRef.current);
   }, []);
-
-  const handlePrimary = useCallback(() => {
-    handleAction(today.path);
-  }, [handleAction, today.path]);
 
   const copilotRequest = useMemo(() => createDashboardExplainRequest({
     today,
@@ -313,49 +298,23 @@ export const TodayHome = ({ role }) => {
     };
   }, [todayPanelContext]);
 
-  // MOBILE FORK -- return-only, after every hook and effect (incl. the route-context
-  // publisher) so mobile and desktop share one identical model and effect surface.
-  // MobileToday is pure presentation; handleRefresh is async, so PullToRefresh can
-  // await it (a re-entrant pull while pageRefreshing resolves immediately and settles).
-  if (isPhone || isTablet) {
-    return (
-      <OrganizationSetupCard profile={profile} live={live} staffCount={live&&providerCount>0?providerCount:null} onAction={handleAction}>
-      {setupContent=><MobileToday
-        adaptiveTablet={isTablet}
-        today={today}
-        glanceItems={glanceItems}
-        quickActions={quickActions}
-        setupContent={setupContent}
-        rows={rows}
-        live={live}
-        role={roleCopy}
-        loading={hasTodayInitialLoading}
-        isFetching={isFetching}
-        routingPath={routingPath}
-        onAction={handleAction}
-        onRefresh={handleRefresh}
-      />}
-      </OrganizationSetupCard>
-    );
-  }
-
-
+  // One role-scoped Today presentation owns recommendations on every device.
+  // Only the desktop container and the available-width layout differ.
+  const adaptiveView = !isPhone;
   return (
-    <TodayDesktopView
-      visibleModuleRail={visibleModuleRail}
-      today={today}
-      roleCopy={roleCopy}
-      live={live}
-      initialLoading={isTodayInitialLoading}
-      glanceItems={glanceItems}
-      rows={rows}
-      expandedRow={activeExpandedRow}
-      onToggleRow={handleToggleRow}
-      onPrimary={handlePrimary}
-      onAction={handleAction}
-      routingPath={routingPath}
-      copilotRequest={copilotRequest}
-    />
+    <OrganizationSetupCard profile={profile} live={live} staffCount={live&&providerCount>0?providerCount:null} onAction={handleAction}>
+      {setupContent=>{
+        const props = {
+          adaptiveTablet: adaptiveView,
+          today, glanceItems, quickActions, setupContent, rows, live,
+          role: roleCopy, loading: isPhone || isTablet ? hasTodayInitialLoading : isTodayInitialLoading, isFetching,
+          routingPath, onAction: handleAction, onRefresh: handleRefresh,
+        };
+        return isPhone || isTablet
+          ? <MobileToday {...props} />
+          : <TodayDesktopView {...props} visibleModuleRail={visibleModuleRail}/>;
+      }}
+    </OrganizationSetupCard>
   );
 };
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect,useRef} from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { ProposalSummary } from '../components/ProposalSummary';
@@ -22,10 +22,20 @@ export const DesktopCopilotRail = ({
   onConfirmAction,
   className = '',
 }) => {
+  const body=useRef(null);
+  useEffect(()=>{
+    if(!isOpen||!pendingAction)return;
+    const frame=requestAnimationFrame(()=>{
+      const confirmation=body.current?.querySelector('[aria-label="Confirm Copilot action"]');
+      confirmation?.scrollIntoView({block:'start',behavior:'instant'});
+      confirmation?.querySelector('button')?.focus({preventScroll:true});
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[isOpen,pendingAction]);
   if (!isOpen) return null;
 
   return (
-    <section
+    <section ref={body}
       aria-label="Copilot guidance"
       className={`min-h-full ${className}`}
       data-copilot-rail
@@ -51,7 +61,7 @@ export const DesktopCopilotRail = ({
           <X className="h-4 w-4" />
         </Button>
       </div>
-      <ProposalSummary
+      <ProposalSummary mobile
         proposal={proposal}
         isPreparing={isPreparing}
         error={error}

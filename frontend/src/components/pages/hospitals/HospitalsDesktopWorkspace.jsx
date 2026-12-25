@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Ambulance, BadgeCheck, Bed, Hospital } from 'lucide-react';
+import { Ambulance, BadgeCheck, Bed, Hospital, ChartNoAxesCombined } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
@@ -57,6 +57,9 @@ export const HospitalsDesktopWorkspace = ({
   kpiFilter,
   setKpiFilter,
   focusedHospital,
+  recordWorkflow,
+  detailCollapsed,
+  onOpenRecord,
   setFocused,
   isFocused,
   setKeyboardFocusedId,
@@ -66,6 +69,7 @@ export const HospitalsDesktopWorkspace = ({
   onClearFilters,
   pagination,
   openFilters,
+  openStats,
   filterSheetOpen,
   loadError,
   onRetry,
@@ -119,7 +123,9 @@ export const HospitalsDesktopWorkspace = ({
       routingPath={routingPath}
       onRailNavigate={onRailNavigate}
       rail={(
+        <div style={{display:detailCollapsed?'none':'contents'}} aria-hidden={detailCollapsed?true:undefined}>
         <HospitalDetailRail
+          workflow={recordWorkflow}
           hospital={focusedHospital}
           loading={loading}
           hasFilter={hasFilter}
@@ -128,6 +134,7 @@ export const HospitalsDesktopWorkspace = ({
           onEdit={onEdit}
           activeActionFeedback={activeActionFeedback}
         />
+        </div>
       )}
     >
       <SignalPanel signal={signal} loading={loading} toneClassMap={hospitalToneClass}>
@@ -176,7 +183,7 @@ export const HospitalsDesktopWorkspace = ({
           <SheetToolbar
             searchValue={filters.search}
             onSearchCommit={(value) => setFilters((prev) => ({ ...prev, search: value }))}
-            searchPlaceholder="Search by name, address, ID, or phone..."
+            searchPlaceholder="Search hospitals"
             searchTestId="hospitals-sheet-search"
             onRefresh={onRefresh}
             refreshing={isFetching}
@@ -184,6 +191,7 @@ export const HospitalsDesktopWorkspace = ({
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
+            primarySlot={<Button variant="ghost" onClick={openStats} aria-label="Hospital stats" className="h-11 gap-2 rounded-pill bg-muted/30 px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
           />
         )}
         errorBanner={loadError && !failedEmpty ? (
@@ -244,8 +252,8 @@ export const HospitalsDesktopWorkspace = ({
                   key={hospital.id}
                   hospital={hospital}
                   selected={isFocused(hospital.id)}
-                  onFocus={() => setFocused(hospital.id)}
-                  onView={onView}
+                  onFocus={() => onOpenRecord ? onOpenRecord(hospital) : setFocused(hospital.id)}
+                  onView={onOpenRecord || onView}
                   selectable={selectable}
                   checked={selectedIds.includes(hospital.id)}
                   onToggleSelect={onToggleSelect}
@@ -339,7 +347,7 @@ const HospitalRow = ({
               <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-300" aria-label="Verified facility" />
             )}
           </span>
-          <span className="block truncate text-xs text-muted-foreground">{hospital.address || 'No address provided'}</span>
+          <span data-hospital-address className="block line-clamp-2 text-xs text-muted-foreground">{hospital.address || 'No address provided'}</span>
         </span>
       </span>
 
