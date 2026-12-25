@@ -336,13 +336,16 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
               </div>
             ) : null}
 
-            <RequestHistoryDates createdAt={renderProjection.identity.createdAt}/>
+            {inlineMode !== "history" && <RequestHistoryDates createdAt={renderProjection.identity.createdAt}/>}
             {inlineMode === "history" && activeRequest.completed_at && <WorkflowRow {...requestIdentity.completed} label="Completed" detail={format(new Date(activeRequest.completed_at), "MMM d, yyyy · h:mm a")}/>}
             {inlineMode === "history" && activeRequest.cancelled_at && <WorkflowRow {...requestIdentity.cancelled} label="Cancelled" detail={format(new Date(activeRequest.cancelled_at), "MMM d, yyyy · h:mm a")}/>}
           </SectionCard>
   );
   const historyAndDetails = <>{historySection}<EmergencyIdentitySections request={activeRequest} projection={renderProjection} hideFacility={isPhone} /></>;
-  if (inlineMode === "history") return <>{historySection}<AssignmentTimelineSection request={activeRequest}/></>;
+  if (inlineMode === "history") {
+    const hasAdditionalHistory = loadingOutcome || visitOutcome || normalizedStatus === 'completed' || normalizedStatus === 'cancelled' || activeRequest.completed_at || activeRequest.cancelled_at;
+    return <>{hasAdditionalHistory && historySection}<AssignmentTimelineSection request={activeRequest}/></>;
+  }
 
   const body = (
       <div className={inlineMode ? "min-w-0" : isPhone ? "min-w-0 pb-5" : "flex-1 overflow-y-auto p-4 pt-1 sm:p-8 sm:pt-2 no-scrollbar"}>

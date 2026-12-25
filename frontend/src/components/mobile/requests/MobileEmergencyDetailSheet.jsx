@@ -204,6 +204,7 @@ export const MobileEmergencyDetailSheet = ({
         projection.doctorDisplay.hasDoctor && projection.doctorDisplay.specialty && { ...requestIdentity.specialty, label: 'Doctor specialty', value: projection.doctorDisplay.specialty },
         projection.responderDisplay.hasResponder && projection.responderDisplay.phone && { ...requestIdentity.contact, label: 'Responder contact', value: projection.responderDisplay.phone },
       ]}
+      disclosureChildren={<EmergencyDetailsModal inlineMode="history" isOpen request={activeRequest} onClose={()=>setActiveRequestId(null)}/>}
       primary={primaryAction}
       summaryActions={<>
         {primaryAction && (isReview ? <InfoDisclosure label={primaryAction.label} icon={primaryAction.icon} suggested groupedContent lazy>
@@ -214,9 +215,6 @@ export const MobileEmergencyDetailSheet = ({
         </WorkflowGroup>
       </>}
     >
-      <InfoDisclosure label="Request history" groupedContent lazy>
-        <EmergencyDetailsModal inlineMode="history" isOpen request={activeRequest} onClose={()=>setActiveRequestId(null)}/>
-      </InfoDisclosure>
       {lifecycle.actions.cancel.available && <WorkflowRow label={lifecycle.actions.cancel.label} {...requestIdentity.cancel} onClick={closeThen(onCancel)}/>}
       <CopilotActionButton
         compact

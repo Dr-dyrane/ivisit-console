@@ -56,6 +56,8 @@ describe('mobile request sheet lifecycle', () => {
     expect(props.summaryActions.props.children[1].props.children.map(row => row.props.label)).toEqual(['Facility','Bed']);
     expect(props.secondaryIslands.filter(Boolean).map(row => row.label)).toContain('Reference');
     expect(props.secondaryLabel).toEqual('Details');
+    expect(props.disclosureChildren.props.inlineMode).toBe('history');
+    expect(React.Children.toArray(props.children).some(child => child.props.label === 'Request history')).toBe(false);
   });
 
   it('dispatches an ambulance only when the existing lifecycle allows it', () => {
