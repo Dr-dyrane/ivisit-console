@@ -61,7 +61,7 @@ const DynamicBottomBarContent = ({compact}) => {
                 onFocusCapture={()=>setDockFocused(true)}
                 onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setDockFocused(false);}}
                 className="fixed left-0 right-0 flex justify-center z-50 pointer-events-none"
-                style={{ bottom: 'calc(var(--safe-bottom, 0px) + 14px)' }}
+                style={{ bottom: 'var(--dock-bottom-offset)' }}
             >
                 {!dockHidden && <div data-compact-dock-wash aria-hidden="true"/>}
                 <motion.div data-compact-dock-content data-dock-hidden={dockHidden}

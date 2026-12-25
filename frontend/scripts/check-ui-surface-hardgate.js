@@ -220,8 +220,8 @@ const bannedCssPatterns = [
 
 const requiredSnippets = {
   'src/App.js': [
-    'className="fixed bottom-1 left-1/2',
-    'rounded-pill shadow-2xl',
+    'data-console-build-version',
+    'console-build-version pointer-events-none select-none',
   ],
   'src/app/RouteLoadingState.jsx': [
     'className="relative min-h-[calc(100dvh-3rem)] overflow-hidden"',

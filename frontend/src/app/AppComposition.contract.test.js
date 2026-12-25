@@ -145,6 +145,7 @@ describe('APP-01 composition contract', () => {
     expect(loading).toContain('Loading page');
     expect(loading).toContain('relative min-h-[calc(100dvh-3rem)] overflow-hidden');
     expect(loading).toContain('animate-pulse bg-muted/38');
-    expect(appSource()).toContain('rounded-pill shadow-2xl');
+    expect(appSource()).toContain('data-console-build-version');
+    expect(read('src/App.css')).toContain('bottom: var(--version-footer-bottom, 4px)');
   });
 });

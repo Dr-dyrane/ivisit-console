@@ -16,13 +16,11 @@ import "./App.css";
 const PWADebugTracker = () => (
 	<div
 		data-modal-chrome="true"
-		className="fixed bottom-1 left-1/2 -translate-x-1/2 z-20 pointer-events-none select-none"
+		data-console-build-version
+		className="console-build-version pointer-events-none select-none"
+		title="Console build version"
 	>
-		<div className="bg-white/[0.02] backdrop-blur-md px-2 py-0.5 rounded-pill shadow-2xl flex items-center justify-center">
-			<span className="text-[8px] font-medium leading-none text-zinc-500/50">
-				v1.0.33
-			</span>
-		</div>
+		{process.env.REACT_APP_CONSOLE_BUILD_VERSION || 'v1.0.34-dev'}
 	</div>
 );
 

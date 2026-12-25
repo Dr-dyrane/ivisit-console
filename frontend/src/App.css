@@ -26,3 +26,18 @@ html, body, #root {
 .scrollbar-hide::-webkit-scrollbar-thumb {
   background: transparent;
 }
+
+/* The build stamp never competes with navigation or the iOS home indicator. */
+.console-build-version {
+  position: fixed;
+  bottom: var(--version-footer-bottom, 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  color: hsl(var(--muted-foreground));
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 10px;
+  white-space: nowrap;
+}
+html[data-shell-keyboard-open] .console-build-version { display: none; }
