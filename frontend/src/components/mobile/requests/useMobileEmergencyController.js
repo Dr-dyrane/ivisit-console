@@ -102,7 +102,10 @@ export const useMobileEmergencyController = ({
     } catch { snapshot=null; }
     if(activeIdRef.current===id){
       const status=canonicalizeEmergencyStatus(snapshot?.status,null);
-      const reached = kind==='accept' ? ['accepted','arrived','completed'].includes(status)
+      const paid = ['paid','completed'].includes(snapshot?.payment_status);
+      const reached = kind==='approve_accept' ? paid && ['accepted','arrived','completed'].includes(status)
+        : kind==='approve_offer' ? paid && Boolean(snapshot?.current_responder_assignment_id) && ['in_progress','accepted','arrived','completed'].includes(status)
+        : kind==='accept' ? ['accepted','arrived','completed'].includes(status)
         : kind==='offer' ? Boolean(snapshot?.current_responder_assignment_id) && status!=='cancelled'
         : kind==='approve' ? ['paid','completed'].includes(snapshot?.payment_status) && ['in_progress','accepted','arrived','completed'].includes(status)
         : kind==='decline' ? status==='payment_declined'

@@ -30,6 +30,8 @@ export {
 } from './emergency/lifecycleCommands';
 export {
   approveCashPayment,
+  approveCashAndFulfill,
+  cashFulfillmentEnabled,
   declineCashPayment,
   getUserActivePaymentMethods,
   retryPaymentWithDifferentMethod,

@@ -29,6 +29,8 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import {
   approveCashPayment,
+  approveCashAndFulfill,
+  cashFulfillmentEnabled,
   declineCashPayment,
   getEmergencyDetailProjection,
   subscribeToEmergencyDetail,
@@ -101,6 +103,8 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   const canRetryPayment = typeof onRetryPayment === 'function';
   const canReviewCash = canOperateDispatch() && (isAdmin() || (Boolean(profile?.organization_id) && paymentData?.organization_id === profile.organization_id));
   const isCashPayment = String(paymentData?.payment_method || activeRequest?.payment_method || "").toLowerCase() === "cash";
+  const combinedCash = inlineMode === 'review' && onInlinePayment && cashFulfillmentEnabled;
+  const cashApprovalLabel = combinedCash ? (activeRequest?.service_type === 'bed' ? 'Approve cash & accept bed' : 'Approve cash & dispatch') : 'Approve cash';
   const showCashApprovalCard = canOperateDispatch() && isCashPayment && isApprovalPending && (
     activeRequest?.status === 'pending_approval' ||
     activeRequest?.payment_status === 'pending' ||
@@ -156,7 +160,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
       return;
     }
     if (inlineMode === 'review' && onInlinePayment) {
-      return onInlinePayment('approve', () => approveCashPayment(paymentData.id, activeRequest.id));
+      return onInlinePayment(combinedCash ? (activeRequest.service_type === 'bed' ? 'approve_accept' : 'approve_offer') : 'approve', () => combinedCash ? approveCashAndFulfill(paymentData.id, activeRequest.id) : approveCashPayment(paymentData.id, activeRequest.id));
     }
     setIsProcessingApproval(true);
     try {
@@ -389,7 +393,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                 </div>
                 <div className="min-w-0">
                   <h4 className="text-[15px] font-semibold leading-tight text-foreground">Review cash payment</h4>
-                  <p className="mt-1 text-sm text-muted-foreground">{activeRequest.service_type === 'bed' ? 'Confirm payment before accepting the bed request.' : 'Confirm payment before assigning a responder.'}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{combinedCash ? (activeRequest.service_type === 'bed' ? 'Approve cash and confirm the bed reservation together.' : 'Approve cash and send an offer to a ready responder.') : (activeRequest.service_type === 'bed' ? 'Confirm payment before accepting the bed request.' : 'Confirm payment before assigning a responder.')}</p>
                 </div>
               </div>
 
@@ -410,12 +414,12 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                 >
                   Decline
                 </Button>
-                {isPhone ? <WorkflowPrimary onClick={handleApprove} disabled={isProcessingApproval || !paymentData || !canReviewCash}>{isProcessingApproval ? 'Processing...' : 'Approve cash'}</WorkflowPrimary> : <Button
+                {isPhone ? <WorkflowPrimary onClick={handleApprove} disabled={isProcessingApproval || !paymentData || !canReviewCash}>{isProcessingApproval ? 'Processing...' : cashApprovalLabel}</WorkflowPrimary> : <Button
                   onClick={handleApprove}
                   disabled={isProcessingApproval || !paymentData || !canReviewCash}
                   className="h-12 w-full rounded-button font-semibold sm:flex-1"
                 >
-                  {isProcessingApproval ? 'Processing...' : 'Approve cash'}
+                  {isProcessingApproval ? 'Processing...' : cashApprovalLabel}
                 </Button>}
               </div>
 

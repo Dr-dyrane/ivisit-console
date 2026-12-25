@@ -35,6 +35,22 @@ export async function approveCashPayment(paymentId, requestId) {
   }
 }
 
+// Enabled only after the canonical transactional RPC is deployed and verified.
+export const cashFulfillmentEnabled = process.env.REACT_APP_CASH_FULFILLMENT_ENABLED === 'true';
+
+export async function approveCashAndFulfill(paymentId, requestId) {
+  return withAudit('payment.approve_cash_and_fulfill', 'payments', async () => {
+    const { data, error } = await supabase.rpc('console_approve_cash_and_fulfill', {
+      p_payment_id: paymentId, p_request_id: requestId,
+    });
+    if (error) throw error;
+    if (!data?.success || !['bed_accepted','offer_sent'].includes(data.outcome)) {
+      throw new Error(data?.error || 'Cash and request action could not be confirmed.');
+    }
+    return data;
+  }, { payment_id: paymentId, request_id: requestId });
+}
+
 export async function declineCashPayment(paymentId, requestId) {
   try {
     return await withAudit('payment.decline_cash', 'payments', async () => {

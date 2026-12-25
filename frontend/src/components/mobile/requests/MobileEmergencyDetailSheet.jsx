@@ -15,6 +15,8 @@ import { CopilotActionButton, createEmergencyNextActionRequest } from '../../../
 const FEEDBACK = {
   accept: {pending:'Accepting bed request…',title:'Bed request accepted',detail:'Acceptance confirmed'},
   offer: {pending:'Sending responder offer…',title:'Responder offer sent',detail:'Awaiting responder acceptance'},
+  approve_accept: {pending:'Approving cash and accepting bed…',title:'Bed request accepted',detail:'Cash approved · Reservation confirmed'},
+  approve_offer: {pending:'Approving cash and dispatching…',title:'Responder offer sent',detail:'Cash approved · Awaiting responder'},
   approve: {pending:'Approving cash…',title:'Cash approved',detail:'Payment confirmed'},
   decline: {pending:'Declining cash…',title:'Cash declined',detail:'Payment decision recorded',quiet:true},
   complete: {pending:'Completing request…',title:'Request completed',detail:'Completion confirmed'},
@@ -105,7 +107,7 @@ export const MobileEmergencyDetailSheet = ({
     };
   };
   const primaryAction = lifecycle.actions.primary.kind === 'details' ? undefined : toMobileAction(lifecycle.actions.primary);
-  const offerConfirmed=inlineDispatch?.phase==='confirmed' && inlineDispatch?.kind==='offer';
+  const offerConfirmed=inlineDispatch?.phase==='confirmed' && ['offer','approve_offer'].includes(inlineDispatch?.kind);
   const offerAccepted=offerConfirmed && lifecycle.assignment.hasAccepted && ['accepted','arrived','completed'].includes(lifecycle.status.key);
   const offerReleased=offerConfirmed && !lifecycle.assignment.hasOffer && !offerAccepted;
   const feedback=offerAccepted ? {title:'Responder accepted',detail:'Response confirmed'}

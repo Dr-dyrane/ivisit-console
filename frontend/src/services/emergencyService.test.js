@@ -7,6 +7,7 @@ import * as emergencyService from './emergencyService';
 
 const {
   approveCashPayment,
+  approveCashAndFulfill,
   cancelEmergencyRequest,
   createEmergencyRequest,
   EMERGENCY_PAYMENT_RETRY_UNAVAILABLE_REASON,
@@ -273,6 +274,8 @@ describe('emergencyService compatibility facade', () => {
       'acceptBedEmergencyRequest',
       'acceptEmergencyRequest',
       'approveCashPayment',
+      'approveCashAndFulfill',
+      'cashFulfillmentEnabled',
       'cancelEmergencyRequest',
       'completeEmergencyRequest',
       'createEmergencyRequest',
@@ -325,6 +328,7 @@ describe('emergencyService compatibility facade', () => {
 
     expect(receivers).toEqual([
       'approve_cash_payment',
+      'console_approve_cash_and_fulfill',
       'console_accept_bed_emergency',
       'console_cancel_emergency',
       'console_complete_emergency',
@@ -515,6 +519,15 @@ describe('emergencyService detail and command characterization', () => {
       p_request_id: 'request-1',
       p_reason: 'Duplicate request',
     });
+  });
+
+  it('uses one transactional receiver and never falls back to separate payment and dispatch writes', async () => {
+    supabase.rpc.mockResolvedValueOnce({ data: { success: true, outcome: 'bed_accepted' }, error: null });
+    await expect(approveCashAndFulfill('payment-1', 'request-1')).resolves.toEqual({success:true,outcome:'bed_accepted'});
+    expect(supabase.rpc).toHaveBeenCalledWith('console_approve_cash_and_fulfill', {p_payment_id:'payment-1',p_request_id:'request-1'});
+    expect(supabase.rpc).not.toHaveBeenCalledWith('approve_cash_payment',expect.anything());
+    supabase.rpc.mockResolvedValueOnce({ data: {success:true}, error:null });
+    await expect(approveCashAndFulfill('payment-1','request-1')).rejects.toThrow('could not be confirmed');
   });
 
   it('preserves the active-ambulance approval conflict error shape', async () => {
