@@ -33,6 +33,12 @@ const dashboardRequest = () => ({
 });
 
 describe('Console Copilot independent harness', () => {
+  it('uses the shared blended identity orb for the desktop Quick insights header', () => {
+    const rail = read('./variants/DesktopCopilotRail.jsx');
+    expect(rail).toMatch(/data-copilot-header-orb className="[^"]*rounded-pill identity-orb bg-primary\/10 text-primary"/);
+    expect(rail).not.toContain('rounded-icon bg-muted');
+  });
+
   it('keeps the action allowlist exact and rejects arbitrary table, RPC, and SQL input', () => {
     const expectedActionIds = [
       'dashboard.explain',
