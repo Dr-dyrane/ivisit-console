@@ -437,6 +437,7 @@ code {
 	/* Fallback: no backdrop-filter (or user prefers reduced transparency) -> near-opaque,
 	   no blur - mirrors the app's Android/web frosted fallback (~0.94). */
 	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		[data-mobile-sheet="true"] { background: hsl(var(--background)); }
 		.chrome-glass { background: hsl(var(--background) / 0.94); }
 		.chrome-glass-strong { background: hsl(var(--background) / 0.96); }
 	}

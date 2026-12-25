@@ -32,6 +32,7 @@ import { Hairline, ROW_IDENTITY_TONES as toneClass } from './canon/GroupedList';
 import { TapButton } from './canon/Tap';
 import { MobileGlanceTile } from './canon/MobileGlanceTile';
 import { TodayQuickActions } from '../pages/today/TodayQuickActions';
+import { getTodayRecommendationPresentation } from '../pages/today/todayRecommendationPresentation';
 
 /**
  * MobileToday — the mobile-canon presentation of the Today home (a DASHBOARD, not a
@@ -261,26 +262,25 @@ export const MobileToday = ({
     const primaryOpening = Boolean(hero.path) && routingPath === hero.path;
     // Urgent work always stays above setup; routine work yields to an unfinished setup.
     const setupFirst = Boolean(setupContent) && !setupDeferred && !['danger', 'warning'].includes(hero.tone);
+    const presentation = getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems, expanded: recommendationsExpanded });
     const primaryCard = (
         <TapButton
             onClick={() => onAction?.(hero.path)}
             disabled={!hero.path || Boolean(routingPath)}
             data-state={primaryOpening ? 'opening' : 'idle'}
             aria-label={`${hero.primaryAction}${primaryOpening ? ', opening' : ''}`}
-            className="surface-card flex min-h-[76px] w-full items-center gap-3 rounded-card p-4 text-left disabled:opacity-60"
+            className="surface-card flex min-h-[64px] w-full items-center gap-3 rounded-card p-3.5 text-left disabled:opacity-60"
         >
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-pill ${toneClass[hero.tone] || toneClass.muted}`}>
                 {primaryOpening ? <Loader2 className="h-5 w-5 animate-spin" /> : <HeroIcon className="h-5 w-5" />}
             </span>
             <span className="min-w-0 flex-1">
-                <span className="block text-xs text-muted-foreground">Next action</span>
-                <span className="block text-sm font-medium text-foreground">{primaryOpening ? 'Opening...' : hero.primaryAction}</span>
-                <span className="block text-xs text-muted-foreground">{hero.sheetHint}</span>
+                <span className="block text-sm font-medium text-foreground">{primaryOpening ? 'Opening...' : (hero.primaryAction === 'Review' && hero.path === '/emergencies' ? 'Review requests' : hero.primaryAction)}</span>
             </span>
             <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
         </TapButton>
     );
-    const extraActions = quickActions.filter(item => item.path !== hero.path && !rows.some(row => row.path === item.path && !row.disabled));
+    const extraActions = presentation.shortcuts;
 
     return (
         <PullToRefresh onRefresh={onRefresh}>
@@ -314,7 +314,7 @@ export const MobileToday = ({
                                     <h1 className="mt-4 text-2xl font-semibold leading-tight tracking-tight text-foreground [overflow-wrap:anywhere]">
                                         {hero.headline}
                                     </h1>
-                                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{hero.subhead}</p>
+                                    {presentation.subhead && <p className="mt-2 text-sm leading-6 text-muted-foreground">{presentation.subhead}</p>}
                                     <div className="mt-4 flex flex-wrap gap-2">
                                         {role?.label && (
                                             <span className="surface-card rounded-pill px-3 py-1.5 text-xs font-medium text-muted-foreground">
@@ -365,12 +365,12 @@ export const MobileToday = ({
                                         <div className="space-y-3 pb-1 pt-1">
                                             {setupFirst ? primaryCard : setupContent}
                                             {extraActions.length > 0 && <TodayQuickActions items={extraActions} routingPath={routingPath} onAction={onAction} />}
-                                            {rows.length > 0 && (
+                                            {presentation.recommendations.length > 0 && (
                                                 <div className="surface-card rounded-card px-3 py-2">
-                                                    {rows.map((row,index) => (
+                                                    {presentation.recommendations.map((row,index) => (
                                                         <React.Fragment key={row.id}>
                                                             <MobileTodayActionRow row={row} expanded={activeExpandedRow === row.id} onToggle={handleToggleRow} onNavigate={onAction} routingPath={routingPath} />
-                                                            {index < rows.length - 1 && <Hairline inset={56} />}
+                                                            {index < presentation.recommendations.length - 1 && <Hairline inset={56} />}
                                                         </React.Fragment>
                                                     ))}
                                                 </div>
@@ -383,9 +383,9 @@ export const MobileToday = ({
                                     cards. Tiles NAVIGATE (with opening feedback); they never
                                     filter this page. No section label — the tiles read as the
                                     glance themselves (desktop parity; whitespace does the guiding). */}
-                                <section className="px-4">
+                                {presentation.glance.length > 0 && <section className="px-4" data-today-glance>
                                     <div className="grid grid-cols-2 gap-3">
-                                        {glanceItems.map((item) => (
+                                        {presentation.glance.map((item) => (
                                             <MobileGlanceTile
                                                 key={item.label}
                                                 item={item}
@@ -396,7 +396,7 @@ export const MobileToday = ({
                                             />
                                         ))}
                                     </div>
-                                </section>
+                                </section>}
                             </div>
 
                         </div>
