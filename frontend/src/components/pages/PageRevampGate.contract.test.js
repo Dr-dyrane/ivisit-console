@@ -1076,7 +1076,7 @@ describe('Today/Requests revamp gate contract', () => {
     expect(appSource()).toContain('relative min-h-[calc(100dvh-3rem)] overflow-hidden');
     expect(appSource()).toContain('h-7 w-7 rounded-icon');
     expect(appSource()).toContain('animate-pulse bg-muted/38');
-    expect(appSource()).toContain('rounded-pill shadow-2xl');
+    expect(appSource()).toContain('console-build-version pointer-events-none select-none');
     expect(appSource()).toContain('fallback={<RouteLoadingState />}');
 
     expect(cracoConfig).toContain('const htmlFallbackAcceptHeaders = ["text/html", "application/xhtml+xml"];');
