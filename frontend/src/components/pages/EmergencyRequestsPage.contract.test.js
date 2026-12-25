@@ -306,7 +306,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // mobile canon kit (GroupedList/MobileListRow own the recency grouping + row anatomy;
     // recipes are locked in MobileCanonKit.contract.test.js) instead of the flat feed.
     expect(mobileSource).toContain("from './canon/GroupedList'");
-    expect(mobileSource).toContain('dataAttr="data-mobile-request-row"');
+    expect(mobileSource).toContain('dataAttr = "data-mobile-request-row"');
 
     expect(activeRequestsSource).not.toContain('EmergencyRequestListView');
     expect(activeRequestsSource).not.toContain('EmergencyRequestTableView');
@@ -344,7 +344,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain("import { FilterSheet } from '../common/FilterSheet';");
     expect(pageSource).not.toContain("import { ModalShell } from '../ui/ModalShell';");
     expect(pageSource).toContain('export const RequestDetailRail = ({');
-    expect(mobileSource).toContain('dataAttr="data-mobile-request-row"');
+    expect(mobileSource).toContain('dataAttr = "data-mobile-request-row"');
     expect(pageSource).toContain('usePageHeader(');
     expect(pageSource).toContain("'Requests',");
     expect(pageSource).toContain("usePageFooter(null, 'status', false);");
@@ -735,7 +735,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain('hasFilter={hasMobileRequestFilters(filters)}');
     expect(pageSource).toContain('workflowPresentation={true}');
     expect(mobileSource).toContain("onKpiClick={(id) => setKpiFilter?.(id)}");
-    expect(mobileSource).toContain('dataAttr="data-mobile-request-row"');
+    expect(mobileSource).toContain('dataAttr = "data-mobile-request-row"');
     // Phone and tablet reuse the same grouped rows and scoped detail controller.
     // Tablet only changes the surface placement.
     expect(mobileSource).toContain('onOpen={handleOpenRequest}');
@@ -814,14 +814,16 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(contextPanelSource).toContain('<EmergencyPanel requestContext={emergencyRouteContext} />');
     expect(contextPanelSource).not.toContain('emergencyData={emergencyData}');
     expect(emergencyPanelSource).toContain('export const EmergencyPanel = ({ requestContext }) =>');
-    expect(emergencyPanelSource).toContain('Requests overview');
-    expect(emergencyPanelSource).toContain('Current route scope');
-    expect(emergencyPanelSource).toContain('const active = toCount(stats.active, 0);');
-    expect(emergencyPanelSource).toContain('booking: {');
+    expect(emergencyPanelSource).toContain('data-request-quick-actions');
+    expect(emergencyPanelSource).toContain('GroupPanel label="Request actions"');
+    expect(emergencyPanelSource).not.toContain('Requests overview');
+    expect(emergencyPanelSource).not.toContain('Current route scope');
+    expect(emergencyPanelSource).toContain('MobileRequestRow');
+    expect(emergencyPanelSource).not.toContain('serviceTone =');
     expect(emergencyPanelSource).not.toContain('Critical care');
     expect(emergencyPanelSource).not.toContain('critical_care');
-    expect(emergencyPanelSource).toContain('Panel actions');
-    expect(emergencyPanelSource).toContain('Current list');
+    expect(emergencyPanelSource).toContain('GroupPanel label="Requests in this view"');
+    expect(emergencyPanelSource).toContain('<MobileRequestRow request={request} onOpen={handleOpenRecent}');
     expect(emergencyPanelSource).toContain('role="status" aria-live="polite"');
     expect(emergencyPanelSource).toContain("window.dispatchEvent(new CustomEvent('openEmergencyModal'))");
     expect(emergencyPanelSource).toContain("window.dispatchEvent(new CustomEvent('openFilters'))");

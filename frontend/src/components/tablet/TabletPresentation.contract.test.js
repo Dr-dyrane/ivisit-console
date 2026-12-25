@@ -186,7 +186,7 @@ describe('dedicated tablet presentation ownership', () => {
     const controller = read('../mobile/requests/useMobileEmergencyController.js');
     expect(controller).toContain('MOBILE_REQUEST_KPIS');
     expect(source).toContain('kpis={kpis}');
-    expect(source).toContain('wrap={adaptiveTablet}');
+    expect(source).toContain('wrap={false}');
     expect(source).not.toContain('.slice(0, 3)');
     const page = read('../mobile/MobileEmergency.jsx');
     expect(page).toContain('data-tablet-request-layout={tabletMode}');
@@ -397,7 +397,7 @@ describe('dedicated tablet presentation ownership', () => {
     expect(source).toContain("from '../../pages/requests/emergencyLifecyclePresentation'");
     expect(source).toContain('buildEmergencyLifecyclePresentation(request)');
     expect(source).toContain('requestStatusMarker(lifecycle.status.key)');
-    expect(source).toContain('dataAttr="data-mobile-request-row"');
+    expect(source).toContain('dataAttr = "data-mobile-request-row"');
     expect(source).toContain('fadeOverflow');
     expect(source).toContain('compactTrailing');
   });

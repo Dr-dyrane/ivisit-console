@@ -164,7 +164,7 @@ export const HospitalsDesktopWorkspace = ({
         </div>
 
         <MobileKPIStrip kpis={statusChips} activeKpi={kpiFilter||'all'} onKpiClick={setKpiFilter}
-          loading={loading} loadingCount={5} animateOnMount={false} wrap />
+          loading={loading} loadingCount={5} animateOnMount={false} wrap={false} />
       </SignalPanel>
 
       <ActivitySheet canvas

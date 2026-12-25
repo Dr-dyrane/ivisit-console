@@ -34,6 +34,11 @@ html[data-ios-standalone="true"] {
 [data-compact-scroll-content] [data-compact-size="phone"] {
   min-height: calc(100dvh - var(--shell-keyboard-inset, 0px) - var(--shell-top-clearance) - var(--shell-bottom-clearance));
 }
+/* All compact content lanes inherit the same canvas gutter. The phone and
+   split-pane rules below set the appropriate local value/edge treatment. */
+[data-app-shell] [data-mobile-canvas-gutter],
+[data-app-shell] [data-kpi-strip] { padding-inline: var(--compact-canvas-gutter); }
+
 /* Phone content follows the physical screen rather than a padded scroll box.
    Safe-area insets remain owned by the shell (including landscape notches).
    The first chip aligns to content; the last can scroll flush to the safe edge. */
@@ -402,7 +407,7 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
    A wide tablet can rearrange Today into two lanes, not stretch the cards. */
 [data-app-shell="compact"] [data-today-content-frame],
 [data-hospital-content-frame],
-.tablet-request-layout [data-request-content-frame],
+[data-request-content-frame],
 .tablet-request-layout [data-tablet-request-workflow],
 .tablet-hospital-layout [data-tablet-hospital-workflow],
 .tablet-hospital-layout [data-tablet-hospital-footer] {
@@ -487,6 +492,10 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
   height: var(--hospital-stage-height);
   /* The dock already reserves the left gutter; the workspace needs only one inner gutter. */
   padding-inline: 12px;
+}
+:is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-signal-panel="compact"],
+:is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-kpi-strip] {
+  padding-inline: 0;
 }
 :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-console-surface="rail"] {
   height: auto; min-height: 0; margin-block: 0; align-self: stretch;

@@ -30,7 +30,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false,
     const { headerConfig } = useLayout();
     const {isPhone,isTablet}=useNavigation();
     const {pageAction}=usePageActions();
-    const contextAction=(isPhone||isTablet)&&location.pathname!=='/hospitals'?getRouteOwnedMobileAction(location.pathname,profile,pageAction,can):null;
+    const contextAction=(isPhone||isTablet)&&location.pathname!=='/hospitals'&&!location.pathname.startsWith('/emergencies')?getRouteOwnedMobileAction(location.pathname,profile,pageAction,can):null;
     const [activeTab, setActiveTab] = useState(initialTab); // 'menu' | 'context'
     const accountName = profile?.full_name || profile?.username || 'User';
     const routeOwnsMobileAction = routeOwnsShellAction(location.pathname);

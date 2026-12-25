@@ -430,10 +430,12 @@ describe('Today/Requests revamp gate contract', () => {
     expect(shellPanel).toContain('<EmergencyPanel requestContext={emergencyRouteContext} />');
     expect(shellPanel).not.toContain('emergencyData={emergencyData}');
     expect(requestsPanel).toContain('export const EmergencyPanel = ({ requestContext }) =>');
-    expect(requestsPanel).toContain('Requests overview');
-    expect(requestsPanel).toContain('Current route scope');
-    expect(requestsPanel).toContain('Panel actions');
-    expect(requestsPanel).toContain('Current list');
+    expect(requestsPanel).toContain('data-request-quick-actions');
+    expect(requestsPanel).toContain('GroupPanel label="Request actions"');
+    expect(requestsPanel).not.toContain('Requests overview');
+    expect(requestsPanel).not.toContain('Current route scope');
+    expect(requestsPanel).toContain('GroupPanel label="Requests in this view"');
+    expect(requestsPanel).toContain('<MobileRequestRow request={request} onOpen={handleOpenRecent}');
     expect(requestsPanel).toContain('role="status" aria-live="polite"');
     expect(requestsPanel).not.toContain('usePageData');
     expect(requestsPanel).not.toContain('Using Mock Data');
@@ -924,7 +926,9 @@ describe('Today/Requests revamp gate contract', () => {
     expect(requests).not.toContain('EmergencyRequestTableView');
 
     expect(emergencyPanel).toContain('export const EmergencyPanel = ({ requestContext }) =>');
-    expect(emergencyPanel).toContain('Requests overview');
+    expect(emergencyPanel).toContain('data-request-quick-actions');
+    expect(emergencyPanel).toContain('GroupPanel label="Request actions"');
+    expect(emergencyPanel).not.toContain('Requests overview');
     expect(emergencyPanel).toContain('role="status" aria-live="polite"');
     expect(emergencyPanel).toContain("window.dispatchEvent(new CustomEvent('openEmergencyModal'))");
     expect(emergencyPanel).not.toContain('usePageData');

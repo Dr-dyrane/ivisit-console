@@ -129,6 +129,8 @@ export const useEmergencyRequestsController = () => {
     focusedRequest,
     pagination,
     loading,
+    isPlaceholderData,
+    deepLinkPending,
     loadError,
     selectedKpiFilter,
     hasFilter,

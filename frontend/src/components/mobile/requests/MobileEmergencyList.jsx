@@ -67,7 +67,7 @@ export const MobileEmergencyList = ({
         {heading}
 
         <MobileKPIStrip
-          wrap={adaptiveTablet}
+          wrap={false}
           kpis={kpis}
           activeKpi={kpiFilter || 'pending'}
           onKpiClick={(id) => setKpiFilter?.(id)}
@@ -177,6 +177,7 @@ export const MobileRequestRow = ({
   onLongPress,
   current = false,
   inlineDetail = false,
+  dataAttr = "data-mobile-request-row",
 }) => {
   const projection = buildEmergencyRenderProjection(request);
   const lifecycle = buildEmergencyLifecyclePresentation(request);
@@ -195,7 +196,7 @@ export const MobileRequestRow = ({
   return (
     <MobileListRow
       item={request}
-      dataAttr="data-mobile-request-row"
+      dataAttr={dataAttr}
       layoutMotion={false}
       current={current}
       inlineDetail={inlineDetail}

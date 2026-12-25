@@ -90,9 +90,10 @@ export const EmergencyRequestsPage = () => {
   const headerActions = useMemo(() => (
     canCreate ? (
       <Button
+        variant="ghost"
         onClick={handleCreateEmergency}
         data-state={isEmergencyModalOpen ? 'open' : 'idle'}
-        className="h-9 rounded-pill bg-foreground px-4 text-[12px] font-semibold text-background shadow-e2-strong transition-all hover:scale-[1.02] hover:bg-foreground/90 active:scale-95"
+        className="h-9 rounded-pill surface-control px-4 text-[12px] font-semibold text-foreground transition-colors hover:text-foreground active:scale-95"
         aria-label="Create new request"
         aria-haspopup="dialog"
         aria-expanded={isEmergencyModalOpen}

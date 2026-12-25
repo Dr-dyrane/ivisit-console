@@ -14,6 +14,8 @@ export const useEmergencyRequestsChrome = ({
   focusedRequest,
   pagination,
   loading,
+  isPlaceholderData,
+  deepLinkPending,
   loadError,
   selectedKpiFilter,
   hasFilter,
@@ -47,11 +49,11 @@ export const useEmergencyRequestsChrome = ({
   }, [handleCreateEmergency, handleOpenAnalytics, setFilterSheetOpen]);
 
   const requestPanelContext = useMemo(() => ({
-    stats: requestStats || {},
-    recent: requests.slice(0, 4),
+    stats: requestStats,
+    recent: isPlaceholderData || deepLinkPending ? [] : requests.slice(0, 4),
     focusedRequest,
-    count: pagination.totalCount || requests.length,
-    loading,
+    count: pagination.totalCount ?? requests.length,
+    loading: loading || isPlaceholderData || deepLinkPending,
     errorMessage: loadError,
     currentState: selectedKpiFilter,
     hasFilters: hasFilter,
@@ -62,6 +64,8 @@ export const useEmergencyRequestsChrome = ({
     hasFilter,
     loadError,
     loading,
+    isPlaceholderData,
+    deepLinkPending,
     pagination.totalCount,
     requestStats,
     requests,

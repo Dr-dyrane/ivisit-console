@@ -186,7 +186,7 @@ export const RequestsDesktopWorkspace = ({
           loadingCount={kpiPool.length}
           dataAttr="data-request-kpi"
           animateOnMount={false}
-          wrap
+          wrap={false}
         />
       </SignalPanel>
 
