@@ -36,8 +36,8 @@ jest.mock('../../../contexts/ThemeContext', () => ({
 }));
 
 const accessibleNav = {
-  main: [{ id: 'today', label: 'Today', path: '/' }],
-  ops: { id: 'ops', items: [{ id: 'requests', path: '/emergencies' }] },
+  main: [{ id: 'home', label: 'Today', path: '/' }],
+  ops: { id: 'ops', items: [{ id: 'emergencies', path: '/emergencies' }] },
   mgmt: { id: 'mgmt', items: [{ id: 'doctors', path: '/doctors' }] },
   finance: { id: 'finance', items: [{ id: 'wallet', path: '/wallet' }] },
 };
@@ -75,7 +75,7 @@ describe('useIslandNavigationController', () => {
       setSidebarMode: mockSetSidebarMode,
       isScrolledDown: false,
     };
-    mockLocationState = { pathname: '/doctors/' };
+    mockLocationState = { pathname: '/wallet/' };
     mockThemeState = { theme: 'dark', toggle: mockToggleTheme };
     mockGetAccessibleNav.mockReturnValue(accessibleNav);
   });
@@ -94,8 +94,8 @@ describe('useIslandNavigationController', () => {
 
     expect(mockGetAccessibleNav).toHaveBeenCalledWith(mockAuthState.profile, mockCan);
     expect(latest.accessibleNav).toBe(accessibleNav);
-    expect(latest.openGroups).toEqual(['mgmt']);
-    expect(latest.pathname).toBe('/doctors');
+    expect(latest.moreOpen).toBe(true);
+    expect(latest.pathname).toBe('/wallet');
     expect(latest.avatarToneClass).toContain('bg-blue-500/15');
   });
 
@@ -122,14 +122,14 @@ describe('useIslandNavigationController', () => {
     expect(mockNavigate).toHaveBeenCalledWith(-1);
   });
 
-  it('keeps one group open and delays layout-dialog dismissal for feedback', async () => {
+  it('toggles the flat More list and delays layout-dialog dismissal for feedback', async () => {
     jest.useFakeTimers();
     await renderHarness();
 
-    act(() => latest.toggleGroup('mgmt'));
-    expect(latest.openGroups).toEqual([]);
-    act(() => latest.toggleGroup('finance'));
-    expect(latest.openGroups).toEqual(['finance']);
+    act(() => latest.setMoreOpen(false));
+    expect(latest.moreOpen).toBe(false);
+    act(() => latest.setMoreOpen(true));
+    expect(latest.moreOpen).toBe(true);
 
     act(() => latest.setConfigOpen(true));
     expect(latest.configOpen).toBe(true);

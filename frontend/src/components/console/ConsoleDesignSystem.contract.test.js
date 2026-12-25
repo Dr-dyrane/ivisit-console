@@ -257,10 +257,10 @@ describe('Console design system contract', () => {
     expect(src).toContain('aria-sort={isSorted');
   });
 
-  it('locks the workspace stage: atlas, wayfinding dock, rail spec', () => {
+  it('locks the workspace stage: atlas, shared shell navigation, rail spec', () => {
     const src = workspaceStage();
     expect(src).toContain('<ConsoleAtlasLayer />');
-    expect(src).toContain('<ConsoleModuleRail');
+    expect(src).not.toContain('<ConsoleModuleRail');
     expect(src).toContain('export const routeFeedbackMs = 320');
     // The detail rail spec the pages must not re-invent.
     expect(src).toContain('lg:h-[calc(100dvh-5.5rem)] lg:w-[380px] lg:shrink-0 lg:self-stretch xl:w-[440px]');

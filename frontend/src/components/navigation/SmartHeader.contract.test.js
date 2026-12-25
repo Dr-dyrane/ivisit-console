@@ -29,11 +29,12 @@ describe('SmartHeader shell chrome contract', () => {
     const hardgate = hardgateSource();
 
     expect(header).toContain('const HeaderDivider = () => (');
-    expect((header.match(/<HeaderDivider \/>/g) || []).length).toBe(3);
-    expect(header).toContain("if(isPhone||isTablet) navigate('/search')");
-    expect(header).toContain("isTablet ? navigate('/search')");
-    expect(header).toContain("navigate('/notifications')");
-    expect(header).toContain('aria-expanded={isTablet?undefined:searchOpen}');
+    expect((header.match(/<HeaderDivider \/>/g) || []).length).toBe(1);
+    expect(header).toContain("navigate('/search');");
+    expect(header).toContain("!usesCompactNavigation && <PhoneDock");
+    expect(header).toContain("vertical onOpenMenu");
+    expect(header).not.toContain('<QuickSearch');
+    expect(header).not.toContain('<NotificationCenter');
     expect(header).toContain('aria-expanded={isContextPanelOpen}');
     expect(header).toContain('aria-controls="quick-actions-panel"');
     expect(header).toContain("data-state={isContextPanelOpen ? 'open' : 'closed'}");
@@ -71,4 +72,17 @@ test('account orb keeps shared avatar fallbacks and theme-paired lens material',
  expect(css).toContain('radial-gradient(circle at 31% 24%');
  expect(css).toContain('mask-image: radial-gradient(circle at center');
  expect(css).toContain('.header-account-orb-face:has(.header-account-orb-image)::after');
+});
+
+test('all responsive headers reuse one leading labelled back control', () => {
+ const header = fs.readFileSync('src/components/navigation/SmartHeader.jsx','utf8');
+ expect(header.match(/aria-label="Go back"/g)).toHaveLength(1);
+ expect(header).toContain('{isHome ? accountButton : backButton}');
+ expect(header).toContain('{backButton}');
+ expect(header).toContain('data-desktop-back-slot className="absolute left-4 top-2.5 flex max-w-[112px] items-center"');
+ expect(header).toContain('!isHome && <div aria-hidden="true" className="w-11 shrink-0" />');
+ expect(header).toContain("<span className=\"truncate\">{fleetParentPath ? 'Hospitals' : getRouteLabel(previousPath)}</span>");
+ expect(header).toContain("previousPath ? navigate(-1) : navigate('/')");
+ expect(header).toContain("navigationType === 'POP'");
+ expect(header).not.toContain("isDesktop?'right-3':'left-3'");
 });

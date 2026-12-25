@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {HospitalsPanel} from './HospitalsPanel';
 import {OPEN_SCOPED_HOSPITAL_FROM_PANEL,openScopedHospitalFromPanel} from '../pages/hospitals/hospitalPanelNavigation';
 
+jest.mock('../mobile/canon/Tap',()=>({TapCard:({children,...props})=><button type="button" {...props}>{children}</button>}));
 jest.mock('react-router-dom',()=>({useNavigate:()=>jest.fn()}));
 jest.mock('framer-motion',()=>{const React=require('react');const component=tag=>({initial,animate,transition,whileHover,whileTap,...props})=>React.createElement(tag,props);return {motion:{section:component('section'),button:component('button'),div:component('div')}};});
 

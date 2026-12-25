@@ -65,6 +65,7 @@ export const hospitalStatusPillClass = {
 };
 
 export const hospitalStatusLabel = {
+  unknown: 'Unknown',
   available: 'Available',
   full: 'Full',
   busy: 'Busy',
@@ -129,5 +130,5 @@ export const HOSPITAL_VERIFICATION_FILL = {
   verified: 'bg-emerald-500',
 };
 
-export const HOSPITAL_GRID_COLS = 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(28px,.45fr)_minmax(35px,.55fr)_minmax(45px,.65fr)_minmax(58px,.7fr)]';
-export const HOSPITAL_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(0,2fr)_minmax(0,1fr)_minmax(28px,.45fr)_minmax(35px,.55fr)_minmax(45px,.65fr)_minmax(58px,.7fr)]';
+export const HOSPITAL_GRID_COLS = 'grid-cols-[minmax(0,2.7fr)_minmax(72px,1fr)_minmax(28px,.35fr)_minmax(35px,.45fr)_minmax(64px,.6fr)_32px]';
+export const HOSPITAL_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(0,2.7fr)_minmax(72px,1fr)_minmax(28px,.35fr)_minmax(35px,.45fr)_minmax(64px,.6fr)_32px]';

@@ -31,8 +31,8 @@ jest.mock('../../features/copilot/variants/DesktopCopilotRail', () => ({
   ),
 }));
 
-jest.mock('./ContextPanel', () => ({
-  ContextPanel: () => (
+jest.mock('./MobileNavMenu', () => ({
+  MobileNavMenu: () => (
     <>
       <button type="button">Keep panel open</button>
       <button type="button" data-context-panel-terminal="true">Complete action</button>

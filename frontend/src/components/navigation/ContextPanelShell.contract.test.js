@@ -37,8 +37,9 @@ describe('ContextPanel shell contract', () => {
     expect(shell).toContain('aria-modal="true"');
     expect(shell).toContain('aria-label="Quick actions panel"');
     expect(shell).toContain('data-context-panel-shell="true"');
-    expect(shell).toContain('bg-background/92');
-    expect(shell).toContain('shadow-[0_12px_32px_rgb(0_0_0/0.12)]');
+    expect(shell).toContain('SHARED_MENU_SHEET_WIDTH');
+    expect(shell).toContain('MOBILE_SHEET_MATERIAL');
+    expect(shell).toContain('<MobileNavMenu onClose={closePanel} initialTab="context" showClose />');
     expect(shell).toContain("const CONTEXT_PANEL_TERMINAL_ACTION = 'data-context-panel-terminal';");
     expect(shell).toContain('event.target.closest(`[${CONTEXT_PANEL_TERMINAL_ACTION}="true"]`)');
     expect(shell).toContain("actionTarget?.getAttribute('aria-disabled') === 'true'");
@@ -95,7 +96,7 @@ describe('ContextPanel shell contract', () => {
 
     expect(entry.split(/\r?\n/).length).toBeLessThanOrEqual(500);
     expect(entry).toContain("import { canAccessContextPanel } from './context-panel/contextPanelAccess';");
-    expect(entry).toContain('<ContextPanelFrame useMockData={useMockData}>');
+    expect(entry).toContain('<ContextPanelFrame useMockData={useMockData} embeddedMenu={embeddedMenu}>');
     expect(access).not.toContain("from 'react'");
     expect(access).toContain("['/users', management]");
   });

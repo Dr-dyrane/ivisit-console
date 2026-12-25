@@ -2,7 +2,6 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { ConsoleStartupOverlay } from '../components/common/ConsoleStartupOverlay';
-import { IslandNavigation } from '../components/common/IslandNavigation';
 import { ContextAwareFAB } from '../components/navigation/ContextAwareFAB';
 import { DynamicBottomBar } from '../components/navigation/DynamicBottomBar';
 import { ContextPanelShell } from '../components/navigation/ResponsiveSidebar';
@@ -40,12 +39,6 @@ export const AppShell = ({ children }) => {
       {!hideNav && <SmartHeader />}
 
       <div className="flex-1 min-h-0 flex relative overflow-hidden">
-        {!hideNav && !usesCompactNavigation && (
-          <div className="flex-none z-50">
-            <IslandNavigation />
-          </div>
-        )}
-
         <main
           id="main-content"
           data-today-foreground={todayCanvas?true:undefined}
@@ -88,5 +81,5 @@ export const AppShell = ({ children }) => {
       <ConsoleStartupOverlay disabled={hideNav} />
     </div>
   );
-  return (isPhone||isTablet)&&!hideNav?<PhoneNotificationProvider>{shell}</PhoneNotificationProvider>:shell;
+  return !hideNav?<PhoneNotificationProvider>{shell}</PhoneNotificationProvider>:shell;
 };

@@ -33,9 +33,10 @@ export const hasCapacitySignal = (hospital) => (
   (Number(hospital?.ambulances_count) || 0) > 0
 );
 
-export const getHospitalStatus = (hospital) => String(
-  hospital?.status || hospital?.verification_status || 'available'
-).toLowerCase();
+export const getHospitalStatus = (hospital) => {
+  const status = String(hospital?.status ?? '').trim().toLowerCase();
+  return ['available', 'busy', 'full'].includes(status) ? status : 'unknown';
+};
 
 export const metricValue = (value, fallback = 0) => {
   const numericValue = Number(value);

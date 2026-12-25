@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LogOut, Sun, Moon, ChevronDown, ChevronRight, Check, MoreHorizontal } from 'lucide-react';
+import { LogOut, Sun, Moon, ChevronDown, ChevronRight, Check, MoreHorizontal, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLayout } from '../../contexts/LayoutContext';
@@ -20,7 +20,7 @@ import { usePageActions } from '../../contexts/PageActionsContext';
 import { getRouteOwnedMobileAction } from '../../config/mobileRouteActions';
 import { routeOwnsShellAction } from '../../config/routeActionOwnership';
 
-export const MobileNavMenu = ({ onClose }) => {
+export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false }) => {
     const navigate = useNavigate();
     const reduceMotion = useReducedMotion();
     const location = useLocation();
@@ -30,7 +30,7 @@ export const MobileNavMenu = ({ onClose }) => {
     const {isPhone,isTablet}=useNavigation();
     const {pageAction}=usePageActions();
     const contextAction=(isPhone||isTablet)&&location.pathname!=='/hospitals'?getRouteOwnedMobileAction(location.pathname,profile,pageAction,can):null;
-    const [activeTab, setActiveTab] = useState('menu'); // 'menu' | 'context'
+    const [activeTab, setActiveTab] = useState(initialTab); // 'menu' | 'context'
     const accountName = profile?.full_name || profile?.username || 'User';
     const routeOwnsMobileAction = routeOwnsShellAction(location.pathname);
     const showPageActions = Boolean(headerConfig.actions) && location.pathname !== '/' && !routeOwnsMobileAction;
@@ -45,6 +45,29 @@ export const MobileNavMenu = ({ onClose }) => {
     const [moreOpen, setMoreOpen] = useState(activeInMore);
     useEffect(() => setMoreOpen(activeInMore), [location.pathname, activeInMore]);
     const menuScrollRef = useRef(null);
+    const menuHeaderRef = useRef(null);
+    const menuFooterRef = useRef(null);
+    // The pinned controls are layers over the full scrollport, not siblings
+    // that shrink it. Measure their actual clearance for text scaling/resize.
+    useLayoutEffect(() => {
+        const port = menuScrollRef.current;
+        const header = menuHeaderRef.current;
+        const footer = menuFooterRef.current;
+        if (!port || !header || !footer) return;
+        const sync = () => {
+            port.style.setProperty('--menu-header-clearance', `${header.offsetHeight}px`);
+            port.style.setProperty('--menu-footer-clearance', `${footer.offsetHeight}px`);
+        };
+        sync();
+        const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(sync) : null;
+        resize?.observe(header);
+        resize?.observe(footer);
+        window.addEventListener('resize', sync);
+        return () => {
+            resize?.disconnect();
+            window.removeEventListener('resize', sync);
+        };
+    }, []);
     useScrollEdgeFade(menuScrollRef);
     const moreSectionRef = useRef(null);
     const revealMoreRef = useRef(false);
@@ -54,7 +77,7 @@ export const MobileNavMenu = ({ onClose }) => {
         const section = moreSectionRef.current;
         if (!revealMoreRef.current || !container || !section) return;
         revealMoreRef.current = false;
-        const top = container.scrollTop + section.getBoundingClientRect().top - container.getBoundingClientRect().top;
+        const top = container.scrollTop + section.getBoundingClientRect().top - container.getBoundingClientRect().top - (menuHeaderRef.current?.offsetHeight || 0);
         container.scrollTo({ top, behavior: reduceMotion ? 'instant' : 'smooth' });
     };
     useLayoutEffect(() => {
@@ -109,9 +132,9 @@ export const MobileNavMenu = ({ onClose }) => {
     };
 
     return (
-        <div className="flex flex-col h-full text-foreground no-scrollbar">
+        <div data-menu-layered className="relative isolate h-full min-h-0 text-foreground no-scrollbar">
             {/* 1. BRANDING & TOGGLE */}
-            <div className="flex-shrink-0 p-2 pb-0">
+            <div ref={menuHeaderRef} data-menu-pinned="top" className="absolute inset-x-0 top-0 z-20 p-2 pb-0">
                 <div className="h-12 flex items-center mb-2">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-icon bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -121,6 +144,7 @@ export const MobileNavMenu = ({ onClose }) => {
                             <span className="text-xl font-bold tracking-tighter">iVisit<span className="text-primary text-base">.</span> <span className="text-primary text-[10px] font-normal italic uppercase tracking-wider">Console</span></span>
                         </div>
                     </div>
+                    {showClose&&<TapButton onClick={onClose} aria-label="Close quick actions panel" className="ml-auto h-11 w-11 rounded-pill flex items-center justify-center text-muted-foreground hover:bg-foreground/10"><X className="h-5 w-5" aria-hidden="true"/></TapButton>}
                 </div>
 
                 {/* TAB TOGGLE (Subtle Segmented Control) */}
@@ -156,7 +180,7 @@ export const MobileNavMenu = ({ onClose }) => {
             </div>
 
             {/* 2. MAIN CONTENT AREA */}
-            <div ref={menuScrollRef} data-scroll-edge-fade className="flex-1 min-h-0 overflow-y-auto px-2 pb-4 no-scrollbar">
+            <div ref={menuScrollRef} data-scroll-edge-fade data-menu-scrollport className="absolute inset-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-2 no-scrollbar">
                 <AnimatePresence mode="wait">
                     {activeTab === 'menu' ? (
                         <motion.div
@@ -177,7 +201,7 @@ export const MobileNavMenu = ({ onClose }) => {
                             </nav>
 
                             {menuNavigation.more.length > 0 && (
-                                <div ref={moreSectionRef} className="space-y-1" style={moreOpen ? { minHeight: menuScrollRef.current?.clientHeight } : undefined}>
+                                <div ref={moreSectionRef} className="space-y-1" style={moreOpen ? { minHeight: Math.max(0, (menuScrollRef.current?.clientHeight || 0) - (menuHeaderRef.current?.offsetHeight || 0) - (menuFooterRef.current?.offsetHeight || 0)) } : undefined}>
                                   <div className={GROUP_PANEL_FLAT}>
                                     <TapButton onClick={toggleMore}
                                         className={rowClass}
@@ -221,14 +245,14 @@ export const MobileNavMenu = ({ onClose }) => {
                             className="pt-2"
                         >
                             {contextAction && <TapButton className="w-full flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-card surface-card mb-3" onClick={()=>{onClose();window.dispatchEvent(new CustomEvent('phoneRouteActionRequested'));}}><contextAction.icon className="w-5 h-5"/>{contextAction.label}</TapButton>}
-                            <ContextPanel />
+                            <ContextPanel embeddedMenu />
                         </motion.div>
                     )}
                 </AnimatePresence>
             </div>
 
             {/* 3. UTILITY FOOTER */}
-            <div className="flex-shrink-0 p-3 pt-1 space-y-2">
+            <div ref={menuFooterRef} data-menu-pinned="bottom" className="absolute inset-x-0 bottom-0 z-20 p-3 pt-1 space-y-2">
                 <div className="flex gap-2">
                     <TapButton
                         onClick={toggleTheme}

@@ -1,5 +1,5 @@
 import {
-  Ambulance,
+  ClipboardList,
   BarChart3,
   LockKeyhole,
   ShieldCheck,
@@ -11,7 +11,7 @@ export const ROLE_COPY = {
     label: 'Platform admin',
     primaryAction: 'Review requests',
     path: '/emergencies',
-    icon: Ambulance,
+    icon: ClipboardList,
   },
   org_admin: {
     label: 'Hospital admin',
@@ -23,7 +23,7 @@ export const ROLE_COPY = {
     label: 'Dispatcher',
     primaryAction: 'Review requests',
     path: '/emergencies',
-    icon: Ambulance,
+    icon: ClipboardList,
   },
   provider: {
     label: 'Care provider',
@@ -35,7 +35,7 @@ export const ROLE_COPY = {
     label: 'Driver',
     primaryAction: 'Open requests',
     path: '/emergencies',
-    icon: Ambulance,
+    icon: ClipboardList,
   },
   sponsor: {
     label: 'Sponsor',

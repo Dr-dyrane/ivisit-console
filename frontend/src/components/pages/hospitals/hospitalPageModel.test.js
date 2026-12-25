@@ -99,6 +99,16 @@ describe('hospital page model characterization', () => {
     })).toMatchObject({ headline: 'No verified hospitals' });
   });
 
+  it('uses the same live availability eyebrow as mobile rather than the page title', () => {
+    const base = { exactCounts: true, total: 2, full: 0, busy: 0, available: 2 };
+    const signal = stats => getHospitalSignal({ stats, hospitals: [], kpiFilter: 'all' });
+    expect(signal(base)).toMatchObject({ label: 'All available', tone: 'clear' });
+    expect(signal({...base, available: 1, busy: 1})).toMatchObject({ label: 'Some available', tone: 'muted' });
+    expect(signal({...base, available: 0, full: 2})).toMatchObject({ label: 'None available', tone: 'warning' });
+    expect(signal({...base, total: 0, available: 0})).toMatchObject({ label: 'No hospitals' });
+    expect(signal({...base, exactCounts: false})).toMatchObject({ label: 'Availability unknown' });
+  });
+
   it('does not turn a failed empty read into a reassuring zero signal', () => {
     expect(getHospitalSignal({
       stats: null,
@@ -309,4 +319,11 @@ describe('hospital page model characterization', () => {
     expect(hasActiveHospitalFilters({})).toBe(false);
     expect(hasActiveHospitalFilters({ created_at: { start: '2026-07-01' } })).toBe(true);
   });
+});
+
+test('missing hospital availability is never presented as a verified status or zero beds', () => {
+  expect(getHospitalRailModel({id:'unknown',status:null,verification_status:'verified',available_beds:null,ambulances_count:null},null))
+    .toMatchObject({statusKey:'unknown',bedsValue:'Not reported',fleet:'Not reported'});
+  expect(getHospitalRailModel({id:'zero',status:'full',available_beds:0,ambulances_count:0},null))
+    .toMatchObject({statusKey:'full',bedsValue:'0',fleet:'0'});
 });

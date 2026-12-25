@@ -12,6 +12,9 @@ test.each([['available','check','Available'],['busy','clock-3','Busy'],['full','
     const row=host.querySelector('[data-mobile-hospital-row]');
     expect(row.getAttribute('aria-label')).toBe(`Central Hospital, Verified facility, ${label}, 123 Main Street`);
     expect(row.querySelector(`[data-orb-status="${status}"] svg.lucide-${glyph}`)).not.toBeNull();
+    const marker = row.querySelector(`[data-orb-status="${status}"]`);
+    expect(marker.classList.contains("bg-inherit")).toBe(true);
+    expect(marker.classList.contains("bg-card")).toBe(false);
     expect(row.querySelector('svg.lucide-badge-check')).not.toBeNull();
     expect(row.textContent).not.toContain('4 of 12');
     expect(row.textContent).toBe('Central Hospital123 Main Street');

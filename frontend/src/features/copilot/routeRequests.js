@@ -120,8 +120,7 @@ export const createDashboardExplainRequest = ({ today, live, glanceItems = [], r
     dashboard: {
       heading: today?.sheetTitle || today?.headline || 'Today',
       evidence: [
-        evidenceItem('Dashboard status', today?.status || 'Unavailable', toneToStatus(today?.tone)),
-        evidenceItem('Data connection', live ? 'Live' : 'Retry needed', live ? 'ready' : 'attention'),
+        ...(!live ? [evidenceItem('Data connection', 'Retry needed', 'attention')] : []),
         ...glanceItems.slice(0, 6).map((item) => (
           evidenceItem(item.label, item.value, toneToStatus(item.tone))
         )),

@@ -7,7 +7,8 @@ describe('primary destinations and layout',()=>{
     const nav=getAccessibleNav({role:'org_admin'});
     const shown=projectIslandNavigation(nav);
     expect(shown.main.map(i=>i.label)).toEqual(['Today','Hospitals','Requests','Live Map','Stats','Staff']);
-    expect(shown.ops.items.map(i=>i.label)).toEqual(['Visits','Ambulances']);
+    expect(shown.more.map(i=>i.label)).toEqual(expect.arrayContaining(['Visits','Ambulances']));
+    expect(shown.more.some(i=>shown.main.some(main=>main.path===i.path))).toBe(false);
     expect(nav.ops.items.some(i=>i.path==='/hospitals')).toBe(true);
   });
   test('sponsor and viewer are quiet; dispatcher is not given hospital actions',()=>{

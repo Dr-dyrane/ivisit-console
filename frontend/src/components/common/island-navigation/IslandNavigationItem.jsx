@@ -6,18 +6,17 @@ export const IslandNavigationItem = ({
   isBroad,
   isCentered = false,
   isSubItem = false,
-  showCompactLabel = false,
   item,
   onNavigate,
   pathname,
 }) => {
   const isActive = pathname === item.path;
-  const compactLabel = showCompactLabel && !isBroad && !isCentered;
+  const iconOnly = !isBroad || isCentered;
   const buttonContent = (
     <button
       type="button"
       onClick={() => onNavigate(item.path)}
-      className={`flex items-center h-10 rounded-icon transition-colors duration-200 relative overflow-hidden group ${isActive ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/50'} ${compactLabel ? 'h-12 w-full flex-col justify-center gap-0.5 px-0' : isCentered ? 'w-10 justify-center' : `w-full ${isSubItem ? 'pl-9' : 'px-3'}`}`}
+      className={`flex items-center h-10 rounded-icon transition-colors duration-200 relative overflow-hidden group ${isActive ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/50'} ${iconOnly ? 'w-10 justify-center' : `w-full ${isSubItem ? 'pl-9' : 'px-3'}`}`}
       aria-label={item.label}
       aria-current={isActive ? 'page' : undefined}
       data-desktop-nav-item={item.id}
@@ -25,7 +24,6 @@ export const IslandNavigationItem = ({
       data-state={isActive ? 'active' : 'idle'}
     >
       <item.icon className={`w-5 h-5 flex-shrink-0 transition-transform duration-300 ${isActive ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground'}`} />
-      {compactLabel && <span className="max-w-full truncate text-[10px] leading-3 font-normal">{item.label}</span>}
       {isBroad && !isCentered && (
         <AnimatePresence>
           <motion.span
@@ -43,7 +41,7 @@ export const IslandNavigationItem = ({
   );
 
   return (
-    <div className={`relative flex items-center ${isCentered ? 'justify-center' : 'w-full'} ${compactLabel ? 'px-1' : 'px-3'}`}>
+    <div className={`relative flex items-center ${iconOnly ? 'w-full justify-center' : 'w-full'} px-3`}>
       {!isBroad ? (
         <Tooltip>
           <TooltipTrigger asChild>

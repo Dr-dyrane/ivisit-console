@@ -1,6 +1,6 @@
 // Console design system - the full-bleed workspace stage (donor: Requests).
 // ARCHITECTURE RULES LIVE HERE:
-//   - the stage = ambient atlas backdrop + shared wayfinding dock + full-height
+//   - the stage = ambient atlas backdrop + full-height
 //     flex: content column (flex-1) + fixed-width detail rail aside
 //   - the atlas is the ONLY sanctioned home for the ambient brand tint
 //     (backdrop-only; do NOT strip it in canon audits)
@@ -9,7 +9,6 @@
 import React, { useState, useCallback, createContext, useContext } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { ConsoleModuleRail } from '../common/ConsoleModuleRail';
 
 // Route-feedback window for the wayfinding dock pills.
 export const routeFeedbackMs = 320;
@@ -55,18 +54,12 @@ export const ConsoleAtlasLayer = () => (
   </div>
 );
 
-export const WorkspaceStage = ({ moduleRailItems, activePath, routingPath, onRailNavigate, rail, children }) => {
+export const WorkspaceStage = ({ activePath, rail, children }) => {
   return (
   <section data-workspace-stage={activePath === "/hospitals" ? "hospitals" : undefined} className="relative min-h-[calc(100dvh-3rem)] overflow-hidden bg-background text-foreground">
     <ConsoleAtlasLayer />
-    <ConsoleModuleRail
-      items={moduleRailItems}
-      activePath={activePath}
-      routingPath={routingPath}
-      onNavigate={onRailNavigate}
-    />
 
-    <div data-workspace-stage-content className={`relative z-10 flex min-h-[calc(100dvh-3rem)] w-full min-w-0 flex-col gap-5 px-4 pb-8 pt-20 sm:px-5 md:pt-24 lg:h-[calc(100dvh-3rem)] lg:flex-row lg:items-center lg:px-6 lg:pl-24 lg:pt-8 xl:pl-28`}>
+    <div data-workspace-stage-content className={`relative z-10 flex min-h-[calc(100dvh-3rem)] w-full min-w-0 flex-col gap-5 px-4 pb-8 pt-20 sm:px-5 md:pt-24 lg:h-[calc(100dvh-3rem)] lg:flex-row lg:items-center lg:px-6 lg:pt-8`}>
       <section className="flex min-w-0 flex-1 flex-col gap-4 lg:min-h-0 lg:self-stretch">
         {children}
       </section>

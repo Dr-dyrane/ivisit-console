@@ -316,7 +316,7 @@ describe('HospitalsPage admission audit contract', () => {
     expect(page).toContain("usePageFooter(null, 'status', false)");
     expect(page).not.toContain("usePageFooter(footerContent, 'pagination'");
     expect(page).toContain('usePageShell({ bleed: true, hideFab: true })');
-    expect(page).toContain('min-h-screen text-foreground');
+    expect(page).toContain('min-h-0 text-foreground');
     // Borderless canon, DS composition (converted 2026-07-09, Requests gold
     // standard): the frosted sheet/rail glass now lives in the console DS
     // components -- the page itself carries no blur of its own (Visits parity).
@@ -331,23 +331,23 @@ describe('HospitalsPage admission audit contract', () => {
     // DOMAIN: signal copy incl. the honest failed-load hero (F7), state options,
     // pinned operational-pressure states, and the wayfinding stage.
     expect(page).toContain("from '../../console/SignalPanel'");
-    expect(page).toContain("from '../../console/KpiStrip'");
+    expect(page).toContain("from '../../mobile/MobileKPIStrip'");
     expect(page).toContain("from '../../console/WorkspaceStage'");
     expect(page).toContain('<WorkspaceStage');
     expect(page).toContain('activePath="/hospitals"');
     expect(page).toContain('moduleRailItems={wayfinding.visibleModuleRail}');
-    expect(page).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={hospitalToneClass}>');
-    expect(page).toContain('<KpiStrip');
-    expect(page).toContain('options={hospitalStateOptions}');
+    expect(page).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={hospitalToneClass} compact>');
+    expect(page).toContain('<MobileKPIStrip kpis={statusChips}');
+    expect(page).toContain('getMobileHospitalKpis({total:count');
     expect(page).toContain("const PINNED_HOSPITAL_STATE_IDS = Object.freeze(['full', 'busy']);");
-    expect(page).toContain('pinnedIds={PINNED_HOSPITAL_STATE_IDS}');
-    expect(page).toContain('importance={HOSPITAL_KPI_IMPORTANCE}');
-    expect(page).toContain('dataAttr="data-hospital-state"');
+    expect(page).toContain('activeKpi={kpiFilter');
+    expect(page).toContain('onKpiClick={setKpiFilter}');
+    expect(page).toContain("id:'verified',label:'Verified'");
     expect(page).toContain("headline: 'Hospitals did not load'");
     expect(page).toContain('stats={data.hospitalPageStats}');
     expect(page).toContain("id: 'busy'");
-    expect(page).toContain('Visible beds');
-    expect(page).toContain('Visible fleet');
+    expect(page).toContain('Beds available');
+    expect(page).toContain('Ambulances');
     expect(page).toContain('aria-live="polite"');
     expect(page).not.toContain('Network Size');
     expect(page).not.toContain('At Capacity');
@@ -436,7 +436,7 @@ describe('HospitalsPage admission audit contract', () => {
     // Sort truth (F1): Time -> created_at is the ONLY sortable header, plumbed
     // sortConfig -> queryFilter.sortKey/sortDirection -> service allowlist.
     expect(page).toContain('const HOSPITAL_GRID_COLS');
-    expect(page).toContain('<SortableColumnHeader label="Time" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />');
+    expect(page).toContain('<SortableColumnHeader label="Created" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />');
     expect(page).toContain("rowAttr: 'data-hospital-row'");
     expect(page).toContain('useScrollResetOnPage(listScrollRef, pagination.currentPage)');
     expect(page).not.toContain('min-h-[520px]');
@@ -589,10 +589,9 @@ describe('HospitalsPage admission audit contract', () => {
     expect(panel).toContain("const [panelNotice, setPanelNotice] = React.useState('Facility actions ready.');");
     expect(panel).toContain("window.dispatchEvent(new CustomEvent('openAnalyticsModal'))");
     expect(panel).toContain("window.dispatchEvent(new CustomEvent('openFilters'))");
-    expect(panel).toContain('Facilities overview');
-    expect(panel).toContain('Current route scope');
-    expect(panel).toContain('Panel actions');
-    expect(panel).toContain('Current list');
+    expect(panel).toContain('Hospital actions');
+    expect(panel).toContain('Hospitals in this view');
+    expect(panel).toContain('GroupPanel');
     expect(panel).toContain('No facilities in the current view.');
     expect(panel).toContain('role="status"');
     expect(panel).toContain('aria-live="polite"');
@@ -604,24 +603,24 @@ describe('HospitalsPage admission audit contract', () => {
     expect(panel).toContain('Approvals');
     expect(panel).not.toContain('const canAdd = context.canAdd === true;');
     expect(panel).not.toContain("window.dispatchEvent(new CustomEvent('openHospitalModal'))");
-    expect(panel).toContain('title="View facility statistics"');
-    expect(panel).toContain('title="Filter facilities"');
+    expect(panel).toContain("label:'Stats',Icon:BarChart3,onClick:handleOpenAnalytics");
+    expect(panel).toContain("label:'Filters',Icon:Filter,onClick:handleOpenFilters");
     // Focused-facility native quick actions (decision 3): call / maps / copy-ID,
     // each honestly disabled when the focused facility lacks that datum, the
     // whole group hidden when nothing is focused.
     expect(panel).toContain('const focused = context.focusedHospital || null;');
     expect(panel).toContain('const contactPhone = focused?.phone || null;');
-    expect(panel).toContain('disabled={!contactPhone}');
+    expect(panel).toContain('disabled:!contactPhone');
     expect(panel).toContain("window.location.href = `tel:${contactPhone}`");
-    expect(panel).toContain('disabled={!hasCoords}');
+    expect(panel).toContain('disabled:!hasCoords');
     expect(panel).toContain('www.google.com/maps/search');
-    expect(panel).toContain('disabled={!facilityId}');
+    expect(panel).toContain('disabled:!facilityId');
     expect(panel).toContain('navigator.clipboard.writeText(facilityId)');
-    expect(panel).toContain('{focused && (');
+    expect(panel).toContain('{focused&&<GroupPanel');
     expect(panel).toContain('const errorMessage = context.errorMessage;');
     // First card matches the Requests/Visits panel hero: rounded-CARD (not the
     // too-round rounded-sheet) + shadow-e2-lift (the glance-tile elevation).
-    expect(panel).toContain('rounded-card bg-sky-500/10 p-4 text-sky-900 shadow-e2-lift');
+    expect(panel).not.toContain('rounded-card bg-sky-500/10 p-4');
     expect(panel).not.toContain('rounded-sheet bg-sky-500/10');
     expect(panel).not.toContain('rgb(6_182_212');
 
@@ -872,8 +871,10 @@ describe('HospitalsPage admission audit contract', () => {
     expect(presentation).toContain("id: 'verified'");
     expect(presentation).toContain('icon: BadgeCheck');
     expect(presentation).toContain('verified: BadgeCheck');
-    expect(workspace).toContain('options={hospitalStateOptions}');
-    expect(workspace).toContain('getCount={(id) => getHospitalStateCount({ id, stats, hospitals })}');
+    expect(workspace).toContain("statusChips.push({id:'verified',label:'Verified',value:count('verified')");
+    expect(workspace).toContain('getHospitalStateCount({id, stats, hospitals})');
+    expect(workspace).toContain('kpis={statusChips}');
+    expect(workspace).toContain('onKpiClick={setKpiFilter}');
   });
 
   it('renders record recency beside availability freshness on the detail rail (ADOPT-36)', () => {

@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, Navigation, RefreshCw } from 'lucide-react';
-import { ConsoleModuleRail } from '../../common/ConsoleModuleRail';
 import {
   GoogleMapsRenderer,
   LeafletMapRenderer,
@@ -32,7 +31,6 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
     getPriorityColor,
     getStatusColor,
     handleDriverAssignmentAction,
-    handleRailNavigate,
     handleRouteRecenter,
     hasMapPoints,
     isDriverMode,
@@ -42,12 +40,10 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
     mapLens,
     mapProvider,
     mapStyles,
-    moduleRailItems,
     processedAmbulances,
     processedHospitals,
     refresh,
     routePrimaryColor,
-    routingPath,
     selectedMarker,
     setSelectedMarker,
     showLayers,
@@ -59,12 +55,6 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
 
   return (
     <div className="relative h-[calc(100dvh-4rem)] min-h-[34rem] overflow-hidden bg-background">
-      <ConsoleModuleRail
-        items={moduleRailItems}
-        activePath="/map"
-        routingPath={routingPath}
-        onNavigate={handleRailNavigate}
-      />
       <div className="absolute inset-0">
         <div className="absolute inset-0 overflow-hidden bg-background">
           {loading && !hasMapPoints && !isSwitchingMap && <MapLoadingState />}

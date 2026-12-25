@@ -41,6 +41,16 @@ describe('Island navigation module ownership', () => {
     expect(estate).toContain("data-state={isActive ? 'active' : 'idle'}");
   });
 
+  it('uses one collapsed icon-only rail across widths, retaining labeled expanded navigation', () => {
+    const item = read('src/components/common/island-navigation/IslandNavigationItem.jsx');
+    const view = read('src/components/common/island-navigation/IslandNavigationView.jsx');
+    const controller = read('src/components/common/island-navigation/useIslandNavigationController.js');
+    expect(item).toContain('const iconOnly = !isBroad || isCentered');
+    expect(item).toContain('aria-label={item.label}');
+    expect(view).toContain('{isBroad && <span className="text-sm">More</span>}');
+    expect([item, view, controller].join(' ')).not.toContain('showCompactLabel');
+  });
+
   it('keeps route and RBAC orchestration out of leaf renderers', () => {
     const controller = read('src/components/common/island-navigation/useIslandNavigationController.js');
     const renderers = productionFiles
@@ -51,7 +61,7 @@ describe('Island navigation module ownership', () => {
     expect(controller).toContain("import { getAccessibleNav } from '../../../config/navigation';");
     expect(controller).toContain("import { useAuth } from '../../../contexts/AuthContext';");
     expect(controller).toContain('normalizeNavigationPathname(location.pathname)');
-    expect(controller).toContain('getActiveNavigationGroup(accessibleNav, pathname)');
+    expect(controller).toContain('presentedNav.more.some(item => item.path === pathname)');
     expect(renderers).not.toContain('useAuth(');
     expect(renderers).not.toContain('useLocation(');
     expect(renderers).not.toContain('getAccessibleNav(');

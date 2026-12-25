@@ -5,7 +5,8 @@ import { useLocation } from 'react-router-dom';
 import { useNavigation } from '../../contexts/NavigationContext';
 import { useConsoleCopilot } from '../../features/copilot';
 import { DesktopCopilotRail } from '../../features/copilot/variants/DesktopCopilotRail';
-import { ContextPanel } from './ContextPanel';
+import { MobileNavMenu } from './MobileNavMenu';
+import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM, SHARED_MENU_SHEET_WIDTH } from '../mobile/canon/constants';
 import { useLayout } from '../../contexts/LayoutContext';
 import { useFocusTrap } from '../ui/ModalShell';
 
@@ -126,7 +127,7 @@ export const ContextPanelShell = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-35 bg-black/10 backdrop-blur-xs overflow-hidden"
+            className={`fixed inset-0 z-[60] overflow-hidden ${MOBILE_SHEET_SCRIM}`}
             aria-hidden="true"
             onClick={closePanel}
           />
@@ -140,7 +141,7 @@ export const ContextPanelShell = () => {
             initial={{ x: '100%', opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             transition={{ type: 'spring', damping: 30, stiffness: 300, mass: 0.8 }}
-            className={`fixed top-4 bottom-4 left-auto right-4 z-40 flex flex-col ${isDesktop ? 'w-[320px]' : 'w-72'} rounded-sheet bg-background/92 shadow-[0_12px_32px_rgb(0_0_0/0.12)] backdrop-blur-xl dark:bg-background/86 overflow-hidden`}
+            className={`fixed top-0 bottom-0 left-auto right-0 z-[61] flex flex-col ${SHARED_MENU_SHEET_WIDTH} ${MOBILE_SHEET_MATERIAL} rounded-l-sheet overflow-hidden`}
             role="dialog"
             aria-modal="true"
             aria-label="Quick actions panel"
@@ -149,7 +150,7 @@ export const ContextPanelShell = () => {
           >
             <div className="h-full flex flex-col">
               {/* Content area - full height */}
-              <div className="flex-1 overflow-y-auto scrollbar-hide">
+              <div className={isCopilotPanel?"flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-hide":"flex-1 min-h-0 overflow-hidden"}>
                 {isCopilotPanel ? (
                   <DesktopCopilotRail
                     isOpen={copilot.isOpen}
@@ -167,7 +168,7 @@ export const ContextPanelShell = () => {
                       className="p-4"
                   />
                 ) : (
-                  <ContextPanel />
+                  <MobileNavMenu onClose={closePanel} initialTab="context" showClose />
                 )}
               </div>
             </div>

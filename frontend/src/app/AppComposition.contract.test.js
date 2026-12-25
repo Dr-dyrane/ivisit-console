@@ -109,7 +109,7 @@ describe('APP-01 composition contract', () => {
     expect(shell).not.toContain('window.innerWidth');
     expect(shell).toContain('const isBleedPage = !hideNav && pageShellConfig?.bleed;');
     expect(shell).toContain('{!hideNav && <SmartHeader />}');
-    expect(shell).toContain('<IslandNavigation />');
+    expect(shell).not.toContain('<IslandNavigation />');
     expect(shell).toContain('id="main-content"');
     expect(shell).toContain('<ContextPanelShell />');
     expect(shell).toContain('<SmartFooter />');

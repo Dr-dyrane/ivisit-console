@@ -31,7 +31,7 @@ export const FilterSheet = ({
   isMobile = false,
   workflowPresentation = false
 }) => {
-  const { isPhone, isTablet, usesCompactNavigation } = useBreakpoint();
+  const { isTablet, usesCompactNavigation } = useBreakpoint();
   const [filters, setFilters] = useState(initialValues);
   const prevInitialValuesRef = useRef();
   const previousOpenRef = useRef(false);
@@ -39,7 +39,7 @@ export const FilterSheet = ({
   const descriptionId = useId();
   const isTabletSheet = Boolean(isMobile && isTablet);
   const usesSheetPresentation = Boolean(isMobile && usesCompactNavigation);
-  const canonicalPhone = workflowPresentation && isPhone && usesSheetPresentation;
+  const canonicalPhone = workflowPresentation;
 
   useEffect(() => {
     if ((canonicalPhone && isOpen && !previousOpenRef.current) || JSON.stringify(initialValues) !== JSON.stringify(prevInitialValuesRef.current)) {

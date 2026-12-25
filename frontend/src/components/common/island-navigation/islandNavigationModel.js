@@ -1,4 +1,5 @@
 import { Laptop, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { getMobileMenuNavigation } from '../../../config/navigation';
 
 export const SIDEBAR_LAYOUT_OPTIONS = [
   {
@@ -58,19 +59,8 @@ export const getIsBroad = ({ sidebarMode, isHovered, isFocusWithin }) => {
 };
 
 
-// Present an ordered set of high-frequency destinations without changing
-// role/route authorization or creating a duplicate entry in the Care group.
+// Use the exact role-filtered menu projection shared with mobile.
 export const projectIslandNavigation = (accessibleNav) => {
-  const care = accessibleNav?.ops?.items || [];
-  const core = accessibleNav?.main || [];
-  const lift = new Set(['/hospitals','/emergencies','/doctors']);
-  const main = [...core, ...care.filter(item => lift.has(item.path))];
-  const order = ['/','/hospitals','/emergencies','/map','/analytics','/doctors'];
-  const index = path => {
-    const position = order.indexOf(path);
-    return position === -1 ? order.length : position;
-  };
-  main.sort((a,b) => index(a.path) - index(b.path));
-  const remaining = care.filter(item => !lift.has(item.path));
-  return {main, ops: remaining.length ? {...accessibleNav.ops, items:remaining} : null};
+  const {primary, more} = getMobileMenuNavigation(accessibleNav);
+  return {main: primary, more};
 };

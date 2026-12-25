@@ -29,7 +29,7 @@ import {
   PricingContextPanel
 } from '../context';
 
-export const ContextPanel = () => {
+export const ContextPanel = ({embeddedMenu = false} = {}) => {
   const location = useLocation();
   const currentPath = location.pathname;
   const { isAdmin, isOrgAdmin, isProvider, isPatient, isViewer, isSponsor } = useAuth();
@@ -67,7 +67,7 @@ export const ContextPanel = () => {
     viewer: isViewer(),
   };
   const framePanel = (content) => (
-    <ContextPanelFrame useMockData={useMockData}>{content}</ContextPanelFrame>
+    <ContextPanelFrame useMockData={useMockData} embeddedMenu={embeddedMenu}>{content}</ContextPanelFrame>
   );
 
   React.useEffect(() => {

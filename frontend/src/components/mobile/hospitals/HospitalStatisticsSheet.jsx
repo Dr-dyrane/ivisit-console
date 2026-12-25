@@ -36,7 +36,7 @@ export const HospitalStatisticsSheet=({open,onClose,stats,hospitals,profile,load
           {label:'Full',value:value('full'),icon:AlertCircle,tone:'danger'},
           ...(model.other>0?[{label:'Other status',value:value('other'),icon:Circle}]:[]),
         ]}/>
-        <StatGroup label="Current page capacity" rows={[
+        <StatGroup label="Listed hospitals" rows={[
           {label:'Available beds',value:showUnknown?null:model.beds.value,icon:Bed,tone:'warning',hint:capacityHint(model.beds)},
           {label:'Reported ambulances',value:showUnknown?null:model.fleet.value,icon:Ambulance,tone:'primary',hint:capacityHint(model.fleet)}
         ]}/>

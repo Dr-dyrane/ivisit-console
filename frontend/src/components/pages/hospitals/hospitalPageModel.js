@@ -1,4 +1,6 @@
 import { formatRelativeTime } from '../../../utils/activityUtils';
+import { getHospitalStatus } from '../../mobile/hospitals/mobileHospitalsModel';
+import { getHospitalLead, reportedCount } from '../../mobile/hospitals/hospitalMobileStatsModel';
 
 export const HOSPITAL_PAGE_SIZE = 20;
 
@@ -185,12 +187,13 @@ export const getHospitalSignal = ({ stats, hospitals, kpiFilter, loadError }) =>
     };
   }
 
+  const lead = getHospitalLead({ stats, error: Boolean(loadError), scopeCount: count });
   return {
-    iconKey: 'all',
-    tone: 'primary',
-    label: 'Hospitals',
-    headline: count > 0 ? `${count} hospital record${count === 1 ? '' : 's'}` : 'No hospitals found',
-    subhead: count > 0 ? 'Review facility status, visible capacity, and verified records before acting.' : 'Try a different filter or refresh the facility list.',
+    iconKey: lead.tone === 'success' ? 'available' : lead.tone === 'warning' ? 'full' : 'all',
+    tone: lead.tone === 'success' ? 'clear' : lead.tone,
+    label: lead.label,
+    headline: count > 0 ? `${count} hospital${count === 1 ? '' : 's'}` : 'No hospitals found',
+    subhead: count > 0 ? 'Review facilities and manage capacity.' : 'Try a different filter or refresh the facility list.',
   };
 };
 
@@ -295,14 +298,14 @@ export const buildHospitalPanelContext = ({
 export const getHospitalRailModel = (hospital, activeActionFeedback) => {
   if (!hospital) return null;
 
-  const statusKey = String(hospital.status || 'available').toLowerCase();
+  const statusKey = getHospitalStatus(hospital);
   const verificationKey = String(
     hospital.verification_status || (hospital.verified ? 'verified' : 'pending')
   ).toLowerCase();
-  const availableBeds = normalizeHospitalCount(hospital.available_beds, 0);
-  const fleet = normalizeHospitalCount(hospital.ambulances_count, 0);
-  const totalBeds = Number(hospital.total_beds);
-  const icuBeds = Number(hospital.icu_beds_available);
+  const availableBeds = reportedCount(hospital.available_beds);
+  const fleet = reportedCount(hospital.ambulances_count);
+  const totalBeds = reportedCount(hospital.total_beds);
+  const icuBeds = reportedCount(hospital.icu_beds_available);
   const waitMinutes = Number(hospital.emergency_wait_time_minutes);
   const latitude = Number(hospital.latitude);
   const longitude = Number(hospital.longitude);
@@ -328,14 +331,14 @@ export const getHospitalRailModel = (hospital, activeActionFeedback) => {
     organizationId: hospital.organization_id || null,
     organizationName: String(hospital.organization_name || '').trim() || null,
     facilityName: hospital.name || 'Unnamed hospital',
-    bedsValue: Number.isFinite(totalBeds) && totalBeds > 0
+    bedsValue: availableBeds === null ? 'Not reported' : Number.isFinite(totalBeds) && totalBeds > 0
       ? `${availableBeds} of ${totalBeds} available${Number.isFinite(icuBeds) ? ` \u00b7 ICU ${icuBeds}` : ''}`
       : `${availableBeds}${Number.isFinite(icuBeds) ? ` \u00b7 ICU ${icuBeds}` : ''}`,
     erWaitValue: Number.isFinite(waitMinutes) && waitMinutes > 0
       ? `\u2248 ${waitMinutes} min`
       : (hospital.wait_time || 'Not tracked'),
     eligibility: eligibility || 'None',
-    fleet: String(fleet),
+    fleet: fleet === null ? 'Not reported' : String(fleet),
     rating: Number.isFinite(Number(hospital.rating)) ? Number(hospital.rating).toFixed(1) : 'Not rated',
     // ADOPT-36: availability freshness and the record's own updated_at are two
     // different truths; both ride the shared relative-time formatter the mobile

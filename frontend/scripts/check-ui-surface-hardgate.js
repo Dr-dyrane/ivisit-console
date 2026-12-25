@@ -232,7 +232,6 @@ const requiredSnippets = {
     'animate-pulse bg-muted/38 dark:bg-white/[0.055]',
   ],
   'src/components/pages/TodayHome.jsx': [
-    'getTodayModuleRailItems(roleKind)',
     'getConsoleModuleRailItems(roleKind)',
   ],
   'src/index.css': [

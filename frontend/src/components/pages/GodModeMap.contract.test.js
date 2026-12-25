@@ -308,7 +308,7 @@ describe('GodModeMap Live Map contract', () => {
     expect(layerControls).toContain('aria-expanded={isExpanded}');
     expect(layerControls).toContain('aria-pressed={isVisible}');
     expect(page).toContain("window.addEventListener('mapRecenterRequested', handleRouteRecenter)");
-    expect(page).toContain('<ConsoleModuleRail');
+    expect(page).not.toContain('<ConsoleModuleRail');
     expect(page).toContain('getConsoleModuleRailItems(roleKind)');
     expect(page).toContain('Recenter');
     expect(bottomBarSource()).toContain("pathname.startsWith('/map') && canReach('/map')");

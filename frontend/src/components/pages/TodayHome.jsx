@@ -110,10 +110,6 @@ export const TodayHome = ({ role }) => {
   // chrome for it -- the header refresh affordance already owns that surface).
   const isFetching = !hasTodayLoading && todayDomains.some((domain) => Boolean(domainFetching?.[domain]));
   const roleCopy = ROLE_COPY[roleKind] || ROLE_COPY.viewer;
-  const visibleModuleRail = useMemo(
-    () => getTodayModuleRailItems(roleKind),
-    [roleKind]
-  );
 
   const emergencyReviewCount = countOrNull(emergencyStats?.pending_approval ?? emergencyStats?.pending, live) ?? 0;
   const emergencyActiveCount = countOrNull(
@@ -312,7 +308,7 @@ export const TodayHome = ({ role }) => {
         };
         return isPhone || isTablet
           ? <MobileToday {...props} />
-          : <TodayDesktopView {...props} visibleModuleRail={visibleModuleRail}/>;
+          : <TodayDesktopView {...props}/>;
       }}
     </OrganizationSetupCard>
   );

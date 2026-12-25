@@ -670,7 +670,7 @@ describe('TodayHome role contract', () => {
     expect(source).toContain('data-today-stack-layer');
     expect(source).toContain('inert={!recommendationsExpanded}');
     expect(source).toContain('data-mobile-today-row={row.id}');
-    expect(source).toContain('ConsoleModuleRail');
+    expect(source).not.toContain('<ConsoleModuleRail');
     expect(source).toContain('getConsoleModuleRailItems(roleKind)');
     const adminHtml = renderTodayRole('admin');
     expect(adminHtml).toContain('data-desktop-today');
@@ -706,7 +706,7 @@ describe('TodayHome role contract', () => {
     });
 
     expect(source).toContain("import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/LayoutContext';");
-    expect(source).toContain("import { ConsoleModuleRail } from '../../common/ConsoleModuleRail';");
+    expect(source).not.toContain("import { ConsoleModuleRail } from '../../common/ConsoleModuleRail';");
     expect(source).toContain("usePageHeader('Today', headerAction);");
     expect(source).toContain("usePageFooter(null, 'status', false);");
     expect(source).toContain('usePageShell({ bleed: true, hideFab: true });');
@@ -794,10 +794,11 @@ describe('TodayHome role contract', () => {
     expect(contextPanel).not.toContain('doctorsData={doctorsData}');
 
     expect(dashboardPanel).toContain('export const DashboardPanel = ({ todayContext }) =>');
-    expect(dashboardPanel).toContain('Today overview');
-    expect(dashboardPanel).toContain('Current route scope');
-    expect(dashboardPanel).toContain('Panel actions');
-    expect(dashboardPanel).toContain('Current list');
+    expect(dashboardPanel).toContain('Recommended actions');
+    expect(dashboardPanel).toContain('GroupPanel');
+    expect(dashboardPanel).toContain('normalizeTodayActions');
+    expect(dashboardPanel).not.toContain('Today overview');
+    expect(dashboardPanel).not.toContain('Current list');
     expect(dashboardPanel).toContain('role="status" aria-live="polite"');
     expect(dashboardPanel).toContain('context.onNavigate(action.path)');
     expect(dashboardPanel).not.toContain('usePageData');

@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import {getViewportState} from '../config/breakpoints';
+import {getViewportState, TABLET_NAV_BREAKPOINT} from '../config/breakpoints';
 
 const LayoutContext = createContext({
     isScrolledDown: false,
@@ -35,8 +35,6 @@ export const LayoutProvider = ({ children }) => {
     const [isScrolledDown, setIsScrolledDown] = useState(false);
     const lastChromeScroll=useRef(0);
 
-    // Breakpoints
-    const XL_BREAKPOINT = 1280;
 
     // Helper to get initial mode
     const getInitialMode = () => {
@@ -74,11 +72,8 @@ export const LayoutProvider = ({ children }) => {
     const [pageShellConfig, setPageShellConfig] = useState({ bleed: false, hideFab: false });
 
     const COLLAPSED_WIDTH = 72;
-    const EXPANDED_WIDTH = 260;
-
-    const sidebarWidth = useMemo(() =>
-        sidebarMode === 'expanded' ? EXPANDED_WIDTH : COLLAPSED_WIDTH
-        , [sidebarMode]);
+    // The vertical dock keeps one stable content inset; the Menu overlays it.
+    const sidebarWidth = COLLAPSED_WIDTH;
 
     const toggleSidebar = useCallback(() => {
         const nextMode = sidebarMode === 'expanded' ? 'smart' : 'expanded';
@@ -144,11 +139,11 @@ export const LayoutProvider = ({ children }) => {
             let newMode = preference;
 
             // Apply constraints based on breakpoints
-            if (width < XL_BREAKPOINT) {
-                // Compact phone/tablet composition owns navigation below 1280px.
+            if (width < TABLET_NAV_BREAKPOINT) {
+                // Only the compact dock has no desktop sidebar.
                 newMode = 'collapsed';
             }
-            // >= 1280px: Allow preference (Expanded or Smart)
+            // Every sidebar width honors the saved preference, including wide tablet.
 
             setSidebarModeState(prev => {
                 if (prev !== newMode) return newMode;

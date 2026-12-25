@@ -463,10 +463,11 @@ describe('Today/Requests revamp gate contract', () => {
     expect(shellPanel).toContain('<DashboardPanel todayContext={todayRouteContext} />');
     expect(shellPanel).not.toContain('refreshAllData={refreshAllData}');
     expect(dashboardPanel).toContain('export const DashboardPanel = ({ todayContext }) =>');
-    expect(dashboardPanel).toContain('Today overview');
-    expect(dashboardPanel).toContain('Current route scope');
-    expect(dashboardPanel).toContain('Panel actions');
-    expect(dashboardPanel).toContain('Current list');
+    expect(dashboardPanel).toContain('Recommended actions');
+    expect(dashboardPanel).toContain('GroupPanel');
+    expect(dashboardPanel).toContain('normalizeTodayActions');
+    expect(dashboardPanel).not.toContain('Today overview');
+    expect(dashboardPanel).not.toContain('Current list');
     expect(dashboardPanel).toContain('role="status" aria-live="polite"');
     expect(dashboardPanel).not.toContain('usePageData');
     expect(dashboardPanel).not.toContain('refreshAllData');

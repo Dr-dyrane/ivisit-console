@@ -54,12 +54,12 @@ const ContextPanelHeader = ({ useMockData }) => (
   </motion.div>
 );
 
-export const ContextPanelFrame = ({ children, useMockData }) => (
-  <div className="h-full flex flex-col rounded-card" data-context-panel-content="true">
-    <div className="hidden md:block">
+export const ContextPanelFrame = ({ children, useMockData, embeddedMenu = false }) => (
+  <div className={embeddedMenu?'flex flex-col min-w-0':'h-full flex flex-col rounded-card'} data-context-panel-content="true">
+    {!embeddedMenu&&<div className="hidden md:block">
       <ContextPanelHeader useMockData={useMockData} />
-    </div>
-    <div className="flex-1 overflow-y-auto px-0 pb-6 md:px-4 md:pb-6">
+    </div>}
+    <div className={embeddedMenu?'min-w-0':'flex-1 overflow-y-auto px-0 pb-6 md:px-4 md:pb-6'}>
       {children}
     </div>
   </div>

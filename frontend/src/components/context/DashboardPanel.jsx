@@ -1,237 +1,77 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import {
-  ArrowRight,
-  CheckCircle2,
-  CircleDashed,
-  Loader2,
-  LockKeyhole,
-  Sparkles,
-} from 'lucide-react';
+import { ChevronRight, CircleDashed, Loader2, LockKeyhole } from 'lucide-react';
+import { navigationIdentity } from '../../config/navigationIdentity';
+import { GroupPanel, Hairline, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { TapCard } from '../mobile/canon/Tap';
 
-const toneClass = {
-  danger: 'bg-destructive/10 text-destructive',
-  warning: 'bg-amber-500/10 text-amber-700 dark:bg-amber-300/15 dark:text-amber-100',
-  primary: 'bg-sky-500/10 text-sky-700 dark:bg-sky-300/15 dark:text-sky-100',
-  success: 'bg-emerald-500/10 text-emerald-700 dark:bg-emerald-300/15 dark:text-emerald-100',
-  muted: 'bg-muted/34 text-muted-foreground',
-};
-
-const getToneClass = (tone = 'muted') => toneClass[tone] || toneClass.muted;
-
-const normalizeTodayActions = ({ today, glanceItems, rows }) => {
+// One destination, one row. The detailed action supplies the intent and evidence;
+// the glance item supplies the short label. Keep non-navigable access guidance.
+export const normalizeTodayActions = ({ today = {}, glanceItems = [], rows = [] }) => {
   const actions = [];
   const seen = new Set();
-
-  const pushAction = (candidate) => {
-    const path = candidate?.path;
-    if (!path || seen.has(path)) return;
-
-    seen.add(path);
+  const append = candidate => {
+    const key = candidate.path || candidate.id || candidate.label;
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    const glance = candidate.path && glanceItems.find(item => item.path === candidate.path);
     actions.push({
-      label: candidate.actionLabel || candidate.label || candidate.primaryAction || 'Open',
-      path,
-      tone: candidate.tone || 'muted',
-      disabled: Boolean(candidate.disabled),
-      disabledReason: candidate.disabledReason,
+      ...candidate,
+      label: candidate.actionLabel || candidate.primaryAction || candidate.label || 'Open',
+      meta: candidate.meta || candidate.value || glance?.value || null,
     });
   };
-
-  pushAction(today);
-  glanceItems.forEach(pushAction);
-  rows.forEach(pushAction);
-
-  return actions.slice(0, 3);
-};
-
-const CurrentListRow = ({ row, onOpen, routingPath }) => {
-  const canOpen = Boolean(row.path) && !row.disabled && typeof onOpen === 'function';
-  const isOpening = canOpen && routingPath === row.path;
-  const StatusIcon = row.loading || isOpening ? Loader2 : row.disabled ? LockKeyhole : row.done ? CheckCircle2 : CircleDashed;
-  const state = row.disabled ? 'unavailable' : isOpening ? 'opening' : row.loading ? 'loading' : row.done ? 'ready' : 'open';
-  // Interactive affordances (hover lift, icon scale) render ONLY when the row actually
-  // navigates — a styled-pressable dead click is a canon defect.
-  const Wrapper = canOpen ? motion.button : motion.div;
-
-  return (
-    <Wrapper
-      {...(canOpen
-        ? { type: 'button', onClick: () => onOpen(row.path), whileTap: { scale: 0.99 }, 'aria-label': `Open ${row.label || 'Today item'}` }
-        : {})}
-      data-state={state}
-      className={`group w-full rounded-inner bg-card/60 p-3 text-left shadow-[0_4px_12px_rgb(0_0_0/0.07)] transition-[background,box-shadow,transform] duration-200 dark:bg-white/[0.05] ${
-        canOpen ? 'hover:-translate-y-0.5 hover:bg-card/80 focus-visible:bg-foreground/10 dark:hover:bg-white/[0.08]' : ''
-      }`}
-    >
-      <div className="flex items-start gap-3">
-        <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-button transition-transform duration-200 ${canOpen ? 'group-hover:scale-105' : ''} ${getToneClass(row.tone)}`}>
-          <StatusIcon className={`h-4 w-4 ${row.loading || isOpening ? 'animate-spin' : ''}`} aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-foreground" title={row.label}>
-            {row.label || 'Today item'}
-          </span>
-          <span className="mt-0.5 block truncate text-xs font-medium text-muted-foreground" title={row.meta || row.detail}>
-            {row.meta || row.detail || 'Open Today for details'}
-          </span>
-        </span>
-      </div>
-    </Wrapper>
-  );
+  // Give the main recommendation its priority, but use its matching action row
+  // rather than repeating the same route or inventing a second action.
+  if (today.path) append(rows.find(row => row.path === today.path) || today);
+  rows.forEach(append);
+  glanceItems.forEach(append);
+  return actions;
 };
 
 export const DashboardPanel = ({ todayContext }) => {
   const context = todayContext || {};
-  const today = context.today || {};
-  const glanceItems = Array.isArray(context.glanceItems) ? context.glanceItems : [];
-  const rows = Array.isArray(context.rows) ? context.rows : [];
-  const hasContext = Boolean(todayContext);
-  const loading = Boolean(context.loading) || !hasContext;
-  const roleLabel = context.roleLabel || 'Today';
-  const routeStatus = today.status || (loading ? 'Loading' : 'Ready');
-  const actions = React.useMemo(
-    () => normalizeTodayActions({ today, glanceItems, rows }),
-    [glanceItems, rows, today],
-  );
-  const [panelNotice, setPanelNotice] = React.useState('Today actions ready.');
-
-  React.useEffect(() => {
-    if (!hasContext || loading) {
-      setPanelNotice('Today is loading.');
-      return;
-    }
-
-    if (context.hasError) {
-      setPanelNotice('Today did not fully refresh. Open the role page to continue.');
-      return;
-    }
-
-    setPanelNotice('Today actions ready.');
-  }, [context.hasError, hasContext, loading]);
-
-  const handlePanelAction = (action) => {
-    if (action.disabled || !action.path) {
-      setPanelNotice(action.disabledReason || 'This action is unavailable.');
-      return;
-    }
-
-    if (typeof context.onNavigate !== 'function') {
-      setPanelNotice('Open Today to continue.');
-      return;
-    }
-
+  const loading = Boolean(context.loading) || !todayContext;
+  const actions = normalizeTodayActions({
+    today: context.today,
+    glanceItems: context.glanceItems,
+    rows: context.rows,
+  });
+  const [panelNotice, setPanelNotice] = React.useState('');
+  const handlePanelAction = action => {
+    if (action.disabled || !action.path || typeof context.onNavigate !== 'function') return;
     setPanelNotice(`Opening ${action.label.toLowerCase()}.`);
     context.onNavigate(action.path);
   };
-
   return (
-    <div className="space-y-3">
-      {/* No entrance motion (MOTION canon section 3): panel data is simply present. */}
-      <motion.section
-        className="space-y-3"
-        aria-label="Today overview"
-      >
-        <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-          Today overview
-        </p>
-
-        <div className="rounded-card bg-sky-500/10 p-4 text-sky-900 shadow-[0_4px_12px_rgb(0_0_0/0.07)] transition-[background,box-shadow,transform] duration-200 hover:-translate-y-0.5 dark:text-sky-100">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-700/75 dark:text-sky-100/70">
-                Current route scope
-              </p>
-              <p className="mt-2 text-2xl font-semibold tracking-normal text-foreground [overflow-wrap:anywhere]">
-                {loading ? <span className="block h-7 w-28 animate-pulse rounded-inner bg-muted/40" /> : roleLabel}
-              </p>
-              <p className="mt-1 text-xs font-medium text-muted-foreground">
-                {routeStatus}
-              </p>
-            </div>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-button bg-background/55 text-sky-700 transition-transform duration-200 group-hover:scale-105 dark:text-sky-200">
-              {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          {glanceItems.slice(0, 2).map((item) => (
-            <div
-              key={item.label}
-              className={`rounded-inner p-3 shadow-[0_4px_12px_rgb(0_0_0/0.07)] ${getToneClass(item.tone)}`}
-            >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] opacity-75">
-                {item.label}
-              </p>
-              <p className="mt-1 truncate text-sm font-semibold text-foreground" title={item.value}>
-                {loading ? <span className="block h-4 w-16 animate-pulse rounded-inner bg-muted/40" /> : item.value}
-              </p>
-            </div>
-          ))}
-        </div>
-      </motion.section>
-
-      <section className="space-y-2" aria-label="Panel actions">
-        <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-          Panel actions
-        </p>
-        <div className="grid grid-cols-1 gap-2">
-          {actions.map((action) => (
-            <motion.button
-              key={action.path}
-              type="button"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.96 }}
-              onClick={() => handlePanelAction(action)}
-              disabled={action.disabled}
-              data-state={action.disabled ? 'unavailable' : context.routingPath === action.path ? 'opening' : 'idle'}
-              aria-disabled={action.disabled ? 'true' : undefined}
-              className={`group flex min-h-[58px] items-center justify-between gap-3 rounded-inner px-4 text-left shadow-[0_4px_12px_rgb(0_0_0/0.07)] transition-[background,box-shadow,transform] duration-200 disabled:cursor-not-allowed disabled:opacity-55 ${getToneClass(action.tone)}`}
-            >
-              <span className="min-w-0 truncate text-sm font-semibold">
-                {action.label}
+    <div className="space-y-3 px-1" data-today-quick-actions>
+      {context.hasError && <p className="px-2 text-xs text-muted-foreground" role="status">Today could not refresh.</p>}
+      <GroupPanel label="Recommended actions" frosted={false} count={null}>
+        {actions.map((action,index) => {
+          const canOpen = Boolean(action.path && !action.disabled && typeof context.onNavigate === 'function');
+          const opening = canOpen && context.routingPath === action.path;
+          const identity = action.path ? navigationIdentity(action.path) : {icon: action.disabled ? LockKeyhole : CircleDashed, tone:'muted'};
+          const Icon = identity.icon;
+          const Row = canOpen ? TapCard : 'div';
+          return <React.Fragment key={action.path || action.id || action.label}>
+            {index>0 && <Hairline inset={56}/>}
+            <Row {...(canOpen ? {onClick:()=>handlePanelAction(action), 'aria-label':action.label} : {})}
+              data-state={opening?'opening':action.disabled?'unavailable':'idle'}
+              className="group flex min-h-[52px] w-full items-center gap-3 rounded-inner px-2 py-2.5 text-left">
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-icon ${ROW_IDENTITY_TONES[identity.tone]}`}>
+                <Icon size={18} aria-hidden="true"/>
               </span>
-              {context.routingPath === action.path ? (
-                <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
-              ) : (
-                <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-              )}
-            </motion.button>
-          ))}
-        </div>
-        <p className="px-1 text-xs font-medium text-muted-foreground" role="status" aria-live="polite">
-          {panelNotice}
-        </p>
-      </section>
-
-      <section className="space-y-2" aria-label="Current list">
-        <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-          Current list
-        </p>
-
-        <div className="space-y-2">
-          {rows.slice(0, 4).map((row) => (
-            <CurrentListRow
-              key={row.id || row.label}
-              row={row}
-              onOpen={context.onNavigate}
-              routingPath={context.routingPath}
-            />
-          ))}
-
-          {!loading && rows.length === 0 && (
-            <div className="rounded-inner bg-muted/24 px-4 py-5 text-center text-xs font-medium text-muted-foreground">
-              No Today items in this role.
-            </div>
-          )}
-
-          {loading && rows.length === 0 && (
-            <div className="rounded-inner bg-muted/24 px-4 py-5 text-center text-xs font-medium text-muted-foreground">
-              Loading Today.
-            </div>
-          )}
-        </div>
-      </section>
+              <span className="min-w-0 flex-1">
+                <span className="block break-words text-sm font-medium text-foreground">{action.label}</span>
+                {(action.meta || action.disabledReason) && <span className="block break-words text-xs text-muted-foreground">{action.meta || action.disabledReason}</span>}
+              </span>
+              {opening || action.loading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true"/> :
+                canOpen ? <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true"/> : null}
+            </Row>
+          </React.Fragment>;
+        })}
+        {!actions.length && <p className="px-4 py-5 text-center text-xs text-muted-foreground">{loading ? 'Loading Today…' : 'No actions right now.'}</p>}
+      </GroupPanel>
+      {panelNotice && <p className="px-1 text-xs font-medium text-muted-foreground" role="status" aria-live="polite">{panelNotice}</p>}
     </div>
   );
 };

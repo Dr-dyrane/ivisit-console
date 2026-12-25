@@ -27,6 +27,7 @@ export const getHospitalLead = ({stats,loading=false,error=false,scopeCount=null
   if(total===null||available===null||other===null)return {label:'Availability unknown',tone:'muted',subhead};
   if(total===0)return {label:'No hospitals',tone:'muted',subhead};
   if(available===total)return {label:'All available',tone:'success',subhead};
+  if(available===0&&other>0)return {label:'Availability unknown',tone:'muted',subhead};
   if(available===0)return {label:'None available',tone:'warning',subhead};
   return {label:'Some available',tone:'muted',subhead};
 };

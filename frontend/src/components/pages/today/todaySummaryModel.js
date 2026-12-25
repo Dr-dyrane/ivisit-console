@@ -1,5 +1,5 @@
 import {
-  Ambulance,
+  ClipboardList,
   BarChart3,
   CircleDashed,
   LockKeyhole,
@@ -62,7 +62,7 @@ export function buildToday({
       status: 'Needs attention',
       primaryAction: 'Review',
       path: '/emergencies',
-      icon: Ambulance,
+      icon: ClipboardList,
       tone: 'danger',
     };
   }
@@ -95,7 +95,7 @@ export function buildToday({
       status: 'Active',
       primaryAction: 'Open requests',
       path: '/emergencies',
-      icon: Ambulance,
+      icon: ClipboardList,
       tone: 'primary',
     };
   }
@@ -109,7 +109,7 @@ export function buildToday({
       status: requestActiveCount > 0 ? 'On duty' : 'Clear',
       primaryAction: 'Open requests',
       path: '/emergencies',
-      icon: Ambulance,
+      icon: ClipboardList,
       tone: requestActiveCount > 0 ? 'warning' : 'muted',
     };
   }

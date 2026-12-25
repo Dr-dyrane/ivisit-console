@@ -186,7 +186,7 @@ export const MobileListRow = ({
     >
       <span className={`h-10 w-10 shrink-0 rounded-pill flex items-center justify-center relative ${orbClass}`}>
         <Icon size={iconSize} />
-        {orbMarker && <span data-orb-status={orbMarker.status} title={orbMarker.label} aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 flex h-[17px] w-[17px] items-center justify-center rounded-pill bg-card shadow-[0_0_0_2px_hsl(var(--card))]">
+        {orbMarker && <span data-orb-status={orbMarker.status} title={orbMarker.label} aria-hidden="true" className="absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill bg-inherit">
           {orbMarker.icon}
         </span>}
         {selectable && selected && (

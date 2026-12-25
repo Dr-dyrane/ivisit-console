@@ -1,21 +1,20 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useNavigation } from '../../contexts/NavigationContext';
 import { useLayout } from '../../contexts/LayoutContext';
 import { useAuth } from '../../contexts/AuthContext';
-import { QuickSearch } from './QuickSearch';
-import { NotificationCenter } from '../common/NotificationCenter';
-import { usePhoneNotifications } from '../common/notification-center/PhoneNotificationContext';
-import { Search, Bell, PanelRightOpen, ChevronLeft } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { PanelRightOpen, ChevronLeft } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '../ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 import { MobileNavMenu } from './MobileNavMenu';
 import { TapButton } from '../mobile/canon/Tap';
 import { AccountOrb } from './AccountOrb';
 import { CopilotActionButton } from '../../features/copilot';
-import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM } from '../mobile/canon/constants';
-import { hospitalFleetParentPath } from '../../config/navigation';
+import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM, SHARED_MENU_SHEET_WIDTH } from '../mobile/canon/constants';
+import { getAccessibleNav, hospitalFleetParentPath } from '../../config/navigation';
+import { getPhoneNavigationItems } from '../../config/mobileNavigation';
+import { PhoneDock } from './PhoneDock';
 
 const HeaderDivider = () => (
     <div className="mx-2 h-6 w-[2px] rounded-pill bg-foreground/[0.06]" aria-hidden="true" />
@@ -24,16 +23,22 @@ const HeaderDivider = () => (
 export const SmartHeader = () => {
     const location = useLocation();
     const navigate = useNavigate();
+    const navigationType = useNavigationType();
     const { isPhone, isTablet, usesCompactNavigation } = useNavigation();
-    const {unreadCount=0}=usePhoneNotifications()||{};
     const { isScrolledDown, headerConfig, sidebarWidth, isContextPanelOpen, openContextPanel, closeContextPanel } = useLayout();
-    const { user, profile } = useAuth();
+    const { user, profile, can } = useAuth();
+    const reduceMotion=useReducedMotion();
     const fleetParentPath=hospitalFleetParentPath(location,profile?.role);
-    const [searchOpen, setSearchOpen] = useState(false);
+    const activeDockPath=fleetParentPath?'/hospitals':location.pathname;
+    const desktopDockItems=useMemo(()=>{
+        const accessible=getAccessibleNav(profile,can);
+        const allowed=new Set([...accessible.main,...['ops','mgmt','finance','user'].flatMap(key=>accessible[key]?.items||[])].map(item=>item.path));
+        return getPhoneNavigationItems(profile?.role,profile?.provider_type,activeDockPath).filter(item=>allowed.has(item.path));
+    },[profile,can,activeDockPath]);
     const [menuOpen, setMenuOpen] = useState(false);
     const [headerFocused,setHeaderFocused]=useState(false);
     const [previousPath, setPreviousPath] = useState(null);
-    const historyRef = useRef([]);
+    const historyRef = useRef({ entries: [], index: -1 });
 
     // Context actions and legacy shell triggers can open or close the mobile account sheet.
     useEffect(() => {
@@ -60,22 +65,28 @@ export const SmartHeader = () => {
                 if (document.querySelector('[role="dialog"][data-state="open"]')) return;
             }
             event.preventDefault();
-            if(isPhone||isTablet) navigate('/search'); else setSearchOpen(true);
+            navigate('/search');
         };
         window.addEventListener('keydown', handleShortcut);
         return () => window.removeEventListener('keydown', handleShortcut);
-    }, [isPhone,isTablet,navigate]);
+    }, [navigate]);
 
     useEffect(() => {
-        const path = location.pathname;
-        if (!path) return;
-        const last = historyRef.current[historyRef.current.length - 1];
-        if (last !== path) {
-            historyRef.current.push(path);
-            if (historyRef.current.length > 24) historyRef.current.shift();
+        const history = historyRef.current;
+        const entry = { key: location.key, path: location.pathname };
+        if (history.entries[history.index]?.key === entry.key) return;
+        if (navigationType === 'POP') {
+            const index = history.entries.findIndex(item => item.key === entry.key);
+            if (index >= 0) history.index = index;
+            else { history.entries = [entry]; history.index = 0; }
+        } else if (navigationType === 'REPLACE' && history.index >= 0) {
+            history.entries[history.index] = entry;
+        } else {
+            history.entries = [...history.entries.slice(0, history.index + 1), entry].slice(-24);
+            history.index = history.entries.length - 1;
         }
-        setPreviousPath(historyRef.current[historyRef.current.length - 2] || null);
-    }, [location.pathname]);
+        setPreviousPath(history.entries[history.index - 1]?.path || null);
+    }, [location.key, location.pathname, navigationType]);
 
     const isHome = location.pathname === '/';
     const sharedTabletPage = isTablet && (isHome || ['/hospitals','/search','/notifications'].includes(location.pathname));
@@ -102,8 +113,6 @@ export const SmartHeader = () => {
             <AccountOrb profile={profile} user={user} />
         </TapButton>
     );
-    const isMacLike = typeof navigator !== 'undefined' && /mac|iphone|ipad|ipod/i.test(navigator.platform || '');
-    const searchShortcutLabel = isMacLike ? '⌘K' : 'Ctrl K';
 
     const getRouteLabel = (pathname) => {
         if (!pathname) return 'Home';
@@ -129,6 +138,21 @@ export const SmartHeader = () => {
         if (pathname.startsWith('/pricing')) return 'Pricing';
         return 'Back';
     };
+
+    // One back control, one destination, at the leading edge on every viewport.
+    const backButton = !isHome && (
+        <TapButton
+            onClick={() => fleetParentPath ? navigate(fleetParentPath) : previousPath ? navigate(-1) : navigate('/')}
+            className="min-h-[44px] min-w-[44px] max-w-[140px] inline-flex items-center gap-[2px] shrink text-[13px] font-medium text-[hsl(var(--spark)/0.9)] truncate"
+            aria-label="Go back"
+            title={fleetParentPath ? 'Hospitals' : getRouteLabel(previousPath)}
+            data-header-back="true"
+            data-desktop-back={!usesCompactNavigation ? true : undefined}
+        >
+            <ChevronLeft className="h-[18px] w-[18px] shrink-0" />
+            <span className="truncate">{fleetParentPath ? 'Hospitals' : getRouteLabel(previousPath)}</span>
+        </TapButton>
+    );
 
     return (
         <>
@@ -166,18 +190,7 @@ export const SmartHeader = () => {
                     <div data-compact-header-content className="relative flex h-full w-full min-w-0 items-center justify-between">
                         {/* LEFT - back button on subpages (flat: no wrapper container);
                             on home the account trigger owns this slot (no history to render). */}
-                        {!isHome ? (
-                            <TapButton
-                                onClick={() => fleetParentPath ? navigate(fleetParentPath) : navigate(-1)}
-                                className="min-h-[44px] min-w-[44px] max-w-[140px] inline-flex items-center gap-[2px] shrink text-[13px] font-medium text-[hsl(var(--spark)/0.9)] truncate"
-                                aria-label="Go back"
-                            >
-                                <ChevronLeft className="h-[18px] w-[18px] shrink-0" />
-                                <span className="truncate">{fleetParentPath ? 'Hospitals' : getRouteLabel(previousPath)}</span>
-                            </TapButton>
-                        ) : (
-                            accountButton
-                        )}
+                        {isHome ? accountButton : backButton}
 
                         {/* CENTER - home identity on phones/tablets; route title on compact tablets. */}
                         {isHome ? (
@@ -212,8 +225,13 @@ export const SmartHeader = () => {
                 ) : (
                     /* DESKTOP layout */
                     <>
-                        <div className="flex items-center gap-2 md:gap-0 overflow-hidden h-full">
-                            <div className="flex items-center gap-4 ml-12" />
+                        {!isHome && (
+                            <div data-desktop-back-slot className="absolute left-4 top-2.5 flex max-w-[112px] items-center">
+                                {backButton}
+                            </div>
+                        )}
+                        <div className="flex min-w-0 items-center overflow-hidden h-full pl-6">
+                            {!isHome && <div aria-hidden="true" className="w-11 shrink-0" />}
                             <AnimatePresence mode="wait">
                                 {headerConfig.title && !sharedTabletPage && (
                                     <motion.h1
@@ -248,21 +266,7 @@ export const SmartHeader = () => {
                                     {headerConfig.actions}
                                 </div>
                             )}
-                            <button
-                                onClick={() => isTablet ? navigate('/search') : setSearchOpen(true)}
-                                className="group relative flex items-center gap-2 overflow-hidden rounded-button bg-background/58 px-4 py-2 shadow-[0_14px_36px_-30px_hsl(var(--foreground)/0.55)] backdrop-blur-xl transition-[background,box-shadow,transform] duration-200 ease-out hover:bg-background/76 active:scale-[0.98] lg:min-w-[200px]"
-                                aria-label="Search"
-                                aria-expanded={isTablet?undefined:searchOpen}
-                                aria-haspopup={isTablet?undefined:"dialog"}
-                            >
-                                <Search className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-                                <span className="text-sm text-muted-foreground font-medium group-hover:text-foreground hidden lg:inline-block transition-colors">Search...</span>
-                                <kbd className="ml-auto hidden lg:inline-flex items-center rounded-button bg-muted/40 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{searchShortcutLabel}</kbd>
-                            </button>
-                            <HeaderDivider />
                             {isHome && <CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>}
-                            {isTablet ? <TapButton onClick={()=>navigate('/notifications')} className="relative h-11 w-11 rounded-pill flex items-center justify-center text-muted-foreground" aria-label={unreadCount?`Notifications, ${unreadCount} unread`:"Notifications"}><Bell className="h-5 w-5"/>{unreadCount>0&&<span className="phone-dock-unread" aria-hidden="true"/>}</TapButton> : <NotificationCenter />}
-                            <HeaderDivider />
                             <TooltipProvider delayDuration={300}>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
@@ -290,13 +294,14 @@ export const SmartHeader = () => {
                 )}
             </motion.header>
 
-            {/* Mobile Nav Sheet (Left to Right) */}
+            {!usesCompactNavigation && <PhoneDock items={desktopDockItems} activePath={activeDockPath} reduceMotion={reduceMotion} vertical onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen} profile={profile} user={user}/>}
+            {/* Shared account Menu (Left to Right). */}
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <SheetContent
                     side="left"
                     data-mobile-sheet="true"
                     overlayClassName={MOBILE_SHEET_SCRIM}
-                    className={`w-[88%] max-w-[365px] p-0 ${MOBILE_SHEET_MATERIAL} rounded-r-sheet overflow-hidden`}
+                    className={`${SHARED_MENU_SHEET_WIDTH} p-0 ${MOBILE_SHEET_MATERIAL} rounded-r-sheet overflow-hidden`}
                 >
                     <SheetTitle className="sr-only">Navigation</SheetTitle>
                     <SheetDescription className="sr-only">
@@ -306,7 +311,6 @@ export const SmartHeader = () => {
                 </SheetContent>
             </Sheet>
 
-            <QuickSearch isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
         </>
     );
 };

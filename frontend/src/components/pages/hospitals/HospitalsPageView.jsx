@@ -141,7 +141,7 @@ export const HospitalsPageView = ({ controller }) => {
         />
   );
   return (
-    <div className={isTablet ? 'min-h-0' : isPhone ? 'min-h-screen' : 'min-h-screen text-foreground'}>
+    <div className={isTablet ? 'min-h-0' : isPhone ? 'min-h-screen' : 'min-h-0 text-foreground'}>
       <SEOHead title="Hospitals" description="Manage network hospitals, bed capacity, and facility status." />
 
       {isPhone ? directory : isTablet ? (
@@ -150,7 +150,7 @@ export const HospitalsPageView = ({ controller }) => {
             {directory}
           </section>
           <section aria-label="Hospital management" data-tablet-detail-pane data-scroll-owner="detail" inert={detailCollapsed} hidden={detailCollapsed||tabletMode==='stacked'&&!showTabletDetail} className="min-w-0 min-h-0 flex flex-col overflow-hidden">
-            {recordWorkflow?<DetailRailActionHost host={tabletFooter}><WorkflowSheetNavigationProvider onClose={tabletMode==='stacked'?closeWorkflow:undefined} closeDisabled={dismissLocked} onCollapse={tabletMode==='split'?collapseTabletDetail:undefined} collapseDisabled={recordLocked||dismissLocked||editingRecord}>
+            {recordWorkflow?<DetailRailActionHost host={tabletFooter}><WorkflowSheetNavigationProvider onClose={tabletMode==='stacked'?closeWorkflow:undefined} closeDisabled={dismissLocked} onCollapse={tabletMode==='split'?collapseTabletDetail:undefined} collapseAsClose={!usesCompactNavigation} collapseDisabled={recordLocked||dismissLocked||editingRecord}>
               <div ref={detailScrollRef} data-scroll-edge-fade data-tablet-hospital-workflow className="min-w-0 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar px-4 py-3">{recordWorkflow}</div>
               <div ref={setTabletFooter} data-tablet-hospital-footer className="shrink-0 px-4 pb-3 space-y-1"/>
             </WorkflowSheetNavigationProvider></DetailRailActionHost>:<div className="flex min-h-48 flex-1 items-center justify-center text-sm text-muted-foreground" role="status">{data.loading||data.isFetching||autoSelect&&data.hospitals.length?'Loading hospital…':data.hospitalPageError?'Hospitals could not load':data.hospitals.length?'No hospital selected':'No hospitals found'}</div>}
@@ -167,7 +167,7 @@ export const HospitalsPageView = ({ controller }) => {
           kpiFilter={state.kpiFilter}
           setKpiFilter={actions.handleKpiFilterChange}
           focusedHospital={record||(!explicitHospital?state.focusedHospital:null)}
-          recordWorkflow={recordWorkflow?<WorkflowSheetNavigationProvider onCollapse={collapseTabletDetail} collapseDisabled={recordLocked||dismissLocked||editingRecord}>{recordWorkflow}</WorkflowSheetNavigationProvider>:null}
+          recordWorkflow={recordWorkflow?<WorkflowSheetNavigationProvider onCollapse={collapseTabletDetail} collapseAsClose collapseDisabled={recordLocked||dismissLocked||editingRecord}>{recordWorkflow}</WorkflowSheetNavigationProvider>:null}
           detailCollapsed={detailCollapsed}
           onOpenRecord={hospital=>{if(hospital?.id===record?.id){setDetailCollapsed(false);return;}openRecord(hospital);}}
           setFocused={actions.setFocused}
@@ -236,7 +236,7 @@ export const HospitalsPageView = ({ controller }) => {
         filterSchema={filterSchema}
         onApply={actions.handleApplyFilters}
         initialValues={state.filters}
-        resetValues={compact?(state.filters?.search?{search:state.filters.search}:{}):undefined}
+        resetValues={state.filters?.search?{search:state.filters.search}:{}}
         workflowPresentation={true}
         viewToggle={null}
         isMobile={isMobile}

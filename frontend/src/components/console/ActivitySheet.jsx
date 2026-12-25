@@ -14,7 +14,7 @@ import { Button } from '../ui/button';
 import { PaginationControls } from '../ui/PaginationControls';
 import { UpdatingPill } from './primitives';
 
-export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, itemNoun = 'items', loadingLabel, toolbar, errorBanner, children }) => (
+export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, itemNoun = 'items', loadingLabel, toolbar, errorBanner, children, hideCountWhenSinglePage = false }) => (
   <section
     data-console-surface="list"
     className="isolate min-w-0 overflow-hidden bg-clip-padding flex min-h-0 flex-1 flex-col rounded-t-sheet bg-card/68 p-3 shadow-none backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet"
@@ -23,13 +23,13 @@ export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, it
     <div className="mx-auto mb-3 h-1.5 w-[42px] rounded-pill bg-foreground/20" />
     {toolbar}
 
-    <div className="mt-3 flex items-center justify-between px-2 text-xs font-semibold text-muted-foreground">
+    {(!hideCountWhenSinglePage || loading || failedEmpty || isFetching || pagination.totalPages > 1) && <div data-activity-count className="mt-3 flex items-center justify-between px-2 text-xs font-semibold text-muted-foreground">
       <span>{loading ? (loadingLabel || `Loading ${itemNoun}`) : failedEmpty ? "Couldn't load" : `${pagination.totalCount} ${itemNoun}`}</span>
       <span className="flex items-center gap-2">
         {isFetching && !loading && <UpdatingPill />}
         <span>{loading ? 'One moment' : failedEmpty ? 'Retry below' : `Page ${pagination.currentPage} of ${pagination.totalPages}`}</span>
       </span>
-    </div>
+    </div>}
 
     {errorBanner}
 

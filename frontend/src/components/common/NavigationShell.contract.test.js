@@ -24,10 +24,11 @@ describe('Navigation shell contract', () => {
 
   it('keeps wide tablet and desktop shells owning one left navigation surface', () => {
     const app = appSource();
-    const island = islandSource();
+    const dock = fs.readFileSync('src/components/navigation/PhoneDock.jsx','utf8');
+    const header = smartHeaderSource();
     const hardgate = hardgateSource();
 
-    expect(app).toContain('<IslandNavigation />');
+    expect(app).not.toContain('<IslandNavigation />');
     expect(app).toContain('<SmartHeader />');
     expect(app).toContain('id="main-content"');
     expect(app).toContain('<ContextPanelShell />');
@@ -41,19 +42,16 @@ describe('Navigation shell contract', () => {
     expect(app).toContain('className={(hideNav || isBleedPage || usesCompactNavigation) ? "" : "md:p-6"}');
     expect(app).toContain('paddingTop: (hideNav || usesCompactNavigation) ? 0');
     expect(app).toContain("paddingBottom: hideNav || compactChrome ? 0 : 'calc(16px + var(--safe-bottom))'");
-    expect(app).toContain('{!hideNav && !usesCompactNavigation && (');
-    expect(app).toContain('<div className="flex-none z-50">');
-    expect(island).toContain('data-desktop-nav-shell="true"');
-    expect(island).toContain('data-modal-chrome="true"');
-    expect(island).toContain('aria-label="Primary desktop"');
-    expect(island).toContain('aria-current={isActive ? \'page\' : undefined}');
-    expect(island).toContain('data-desktop-nav-item={item.id}');
-    expect(island).toContain('data-state={isActive ? \'active\' : \'idle\'}');
-    expect(island).toContain('data-desktop-nav-group={id}');
-    expect(island).toContain('aria-label={`${isOpen ? \'Hide\' : \'Show\'} ${label}`}');
-    expect(island).not.toContain('hover-glow');
-    expect(island).not.toContain("import ThemeToggle");
-    expect(island).not.toContain('role="button"');
+    expect(header).toContain('!usesCompactNavigation && <PhoneDock');
+    expect(header).toContain('vertical onOpenMenu');
+    expect(dock).toContain('data-desktop-dock={vertical?');
+    expect(dock).toContain("aria-label={vertical?'Primary desktop':'Primary mobile'}");
+    expect(dock).toContain("aria-current={active?'page':undefined}");
+    expect(dock).toContain('aria-label="Open account menu"');
+    expect(dock).toContain('aria-expanded={menuOpen}');
+    expect(dock).not.toContain('hover-glow');
+    expect(header).toContain('getAccessibleNav(profile,can)');
+    expect(header).toContain('filter(item=>allowed.has(item.path))');
     expect(hardgate).toContain('src/components/common/IslandNavigation.jsx');
   });
 
@@ -161,7 +159,7 @@ describe('Navigation shell contract', () => {
       .toEqual(['Today', 'Stats']);
     expect(getAccessibleNav({ role: 'viewer' }).main.map((item) => item.label))
       .toEqual(['Today']);
-    expect(mobileMenu).toContain("const [activeTab, setActiveTab] = useState('menu')");
+    expect(mobileMenu).toContain("const [activeTab, setActiveTab] = useState(initialTab)");
     expect(getMobileMenuNavigation(getAccessibleNav({role:'org_admin'})).primary.map(item=>item.label)).toEqual(['Today','Hospitals','Requests','Live Map','Stats','Staff']);
     expect(mobileMenu).toContain('data-mobile-primary-navigation');
     expect(mobileMenu).toContain('aria-label="Primary pages"');
@@ -171,7 +169,7 @@ describe('Navigation shell contract', () => {
     expect(mobileMenu).toContain('menuNavigation.more.map((item,index) => renderLink(item,index))');
     expect(mobileMenu).toContain('aria-label="Show quick actions"');
     expect(mobileMenu).toContain('Quick Actions');
-    expect(mobileMenu).toContain('<ContextPanel />');
+    expect(mobileMenu).toContain('<ContextPanel embeddedMenu />');
     expect(mobileMenu).not.toContain('Context</button>');
     expect(mobileMenu).not.toContain('Page Actions');
     expect(smartHeader).toContain('aria-label="Open account menu"');
@@ -194,6 +192,21 @@ describe('Navigation shell contract', () => {
     expect(hardgate).toContain('src/components/navigation/DynamicBottomBar.jsx');
     expect(hardgate).toContain('src/config/mobileNavigation.js');
     expect(hardgate).toContain('src/config/mobileRouteActions.js');
+  });
+
+  it('lets menu records scroll behind pinned translucent chrome with measured resting clearance', () => {
+    const menu = mobileMenuSource();
+    const css = fs.readFileSync('src/app/mobileShell.css', 'utf8');
+    expect(menu).toContain('data-menu-scrollport className="absolute inset-0');
+    expect(menu).toContain('data-menu-pinned="top" className="absolute');
+    expect(menu).toContain('data-menu-pinned="bottom" className="absolute');
+    expect(menu).toContain('resize?.observe(header)');
+    expect(menu).toContain('resize?.observe(footer)');
+    expect(css).toContain('padding-block-start: var(--menu-header-clearance, 120px)');
+    expect(css).toContain('padding-block-end: calc(var(--menu-footer-clearance, 126px) + 16px)');
+    expect(css).toContain('[data-menu-pinned]::before');
+    expect(css).toContain('backdrop-filter: blur(4px)');
+    expect(css).toContain('prefers-reduced-transparency: reduce');
   });
 
   it('keeps Today and Requests route actions from duplicating global FABs', () => {

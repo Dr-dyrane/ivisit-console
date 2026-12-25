@@ -133,7 +133,7 @@ export const NotificationCard = ({
 
         {/* Title + message, tight. */}
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[15px] font-semibold text-foreground">{notification.title}</h3>
+          <h3 className="break-words text-[15px] leading-snug font-semibold text-foreground">{notification.title}</h3>
           <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted-foreground">
             {notification.message}
           </p>

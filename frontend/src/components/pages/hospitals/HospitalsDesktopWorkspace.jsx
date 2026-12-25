@@ -1,10 +1,12 @@
 import React, { useRef } from 'react';
-import { Ambulance, BadgeCheck, Bed, Hospital, ChartNoAxesCombined } from 'lucide-react';
+import { Activity, Ambulance, BadgeCheck, Bed, Hospital, ChartNoAxesCombined, ChevronRight } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
-import { KpiStrip } from '../../console/KpiStrip';
+import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
+import { getMobileHospitalKpis, getHospitalStatus } from '../../mobile/hospitals/mobileHospitalsModel';
+import { getHospitalMobileStats, reportedCount } from '../../mobile/hospitals/hospitalMobileStatsModel';
 import {
   ActivitySheet,
   ListRowShell,
@@ -28,9 +30,6 @@ import {
   getHospitalStateCount,
   hasActiveHospitalFilters,
   HOSPITAL_EMPTY_HEADINGS,
-  HOSPITAL_KPI_IMPORTANCE,
-  normalizeHospitalCount,
-  PINNED_HOSPITAL_STATE_IDS,
 } from './hospitalPageModel';
 import {
   HOSPITAL_GRID_COLS,
@@ -38,8 +37,6 @@ import {
   HOSPITAL_PROVIDER_KIND_LABEL,
   HOSPITAL_ROW_MARKER_CLASS,
   HOSPITAL_ROW_MARKER_LABEL,
-  hospitalSignalIcon,
-  hospitalStateOptions,
   hospitalStatusLabel,
   hospitalStatusPillClass,
   hospitalToneClass,
@@ -91,20 +88,23 @@ export const HospitalsDesktopWorkspace = ({
   const signalModel = getHospitalSignal({ stats, hospitals, kpiFilter, loadError });
   const signal = {
     ...signalModel,
-    icon: hospitalSignalIcon[signalModel.iconKey] || Hospital,
+    icon: Activity,
   };
   const hasFilter = hasActiveHospitalFilters(filters);
   const failedEmpty = Boolean(loadError) && hospitals.length === 0;
   const listScrollRef = useRef(null);
 
-  const visibleBeds = normalizeHospitalCount(
-    stats?.visibleBeds,
-    hospitals.reduce((sum, hospital) => sum + (Number(hospital.available_beds) || 0), 0)
-  );
-  const visibleFleet = normalizeHospitalCount(
-    stats?.visibleAmbulances,
-    hospitals.reduce((sum, hospital) => sum + (Number(hospital.ambulances_count) || 0), 0)
-  );
+  // The summary describes the actual paginated rows, not the selected facility
+  // or the entire network. Unknown reports must not be shown as zero.
+  const { beds, fleet, visibleCount } = getHospitalMobileStats(stats, hospitals);
+  const coverage = metric => metric.reported < visibleCount ? `${metric.reported}/${visibleCount} reporting` : null;
+  const visibleBeds = beds.value ?? 'Not reported';
+  const visibleFleet = fleet.value ?? 'Not reported';
+
+  const count = id => getHospitalStateCount({id, stats, hospitals});
+  const statusChips = getMobileHospitalKpis({total:count('all'),available:count('available'),busy:count('busy'),full:count('full')});
+  statusChips[0] = {...statusChips[0],label:'All'};
+  statusChips.push({id:'verified',label:'Verified',value:count('verified'),color:'#0284c7'});
 
   useScrollResetOnPage(listScrollRef, pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
@@ -137,8 +137,8 @@ export const HospitalsDesktopWorkspace = ({
         </div>
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={hospitalToneClass}>
-        <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-muted-foreground" aria-live="polite">
+      <SignalPanel signal={signal} loading={loading} toneClassMap={hospitalToneClass} compact>
+        <div data-hospital-capacity-summary className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground" aria-live="polite">
           {loading ? (
             <>
               <Shimmer className="h-8 w-36 rounded-pill" />
@@ -146,31 +146,23 @@ export const HospitalsDesktopWorkspace = ({
             </>
           ) : (
             <>
+              <span className="text-xs font-medium">Listed hospitals</span>
               <span className="inline-flex items-center gap-2 rounded-pill bg-muted/30 px-3 py-2">
                 <Bed className="h-4 w-4 text-amber-600 dark:text-amber-200" />
-                Visible beds
-                <strong className="text-foreground">{visibleBeds}</strong>
+                Beds available
+                <strong className="text-foreground">{visibleBeds}</strong>{coverage(beds) && <span className="font-normal">{coverage(beds)}</span>}
               </span>
               <span className="inline-flex items-center gap-2 rounded-pill bg-muted/30 px-3 py-2">
                 <Ambulance className="h-4 w-4 text-cyan-600 dark:text-cyan-200" />
-                Visible fleet
-                <strong className="text-foreground">{visibleFleet}</strong>
+                Ambulances reported
+                <strong className="text-foreground">{visibleFleet}</strong>{coverage(fleet) && <span className="font-normal">{coverage(fleet)}</span>}
               </span>
             </>
           )}
         </div>
 
-        <KpiStrip
-          options={hospitalStateOptions}
-          getCount={(id) => getHospitalStateCount({ id, stats, hospitals })}
-          kpiFilter={kpiFilter}
-          setKpiFilter={setKpiFilter}
-          loading={loading}
-          isFetching={isFetching}
-          pinnedIds={PINNED_HOSPITAL_STATE_IDS}
-          importance={HOSPITAL_KPI_IMPORTANCE}
-          dataAttr="data-hospital-state"
-        />
+        <MobileKPIStrip kpis={statusChips} activeKpi={kpiFilter||'all'} onKpiClick={setKpiFilter}
+          loading={loading} loadingCount={5} animateOnMount={false} wrap />
       </SignalPanel>
 
       <ActivitySheet
@@ -178,7 +170,7 @@ export const HospitalsDesktopWorkspace = ({
         isFetching={isFetching}
         failedEmpty={failedEmpty}
         pagination={pagination}
-        itemNoun="hospitals"
+        itemNoun="hospitals" hideCountWhenSinglePage
         toolbar={(
           <SheetToolbar
             searchValue={filters.search}
@@ -210,7 +202,7 @@ export const HospitalsDesktopWorkspace = ({
           onKeyDown={handleListKeyDown}
           aria-label="Hospitals list"
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card bg-background/30 p-3 no-scrollbar dark:bg-black/[0.08]"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain rounded-card bg-background/30 p-3 no-scrollbar dark:bg-black/[0.08]"
         >
           {loading && <SkeletonRows />}
 
@@ -290,8 +282,8 @@ const HospitalListHeader = ({
     <span>Status</span>
     <span>Beds</span>
     <span>Wait</span>
-    <SortableColumnHeader label="Time" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
-    <span className="justify-self-end text-right">Action</span>
+    <SortableColumnHeader label="Created" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
+    <span className="sr-only">Action</span>
   </div>
 );
 
@@ -305,7 +297,7 @@ const HospitalRow = ({
   onToggleSelect,
   onSelectClick,
 }) => {
-  const statusKey = String(hospital?.status || 'available').toLowerCase();
+  const statusKey = getHospitalStatus(hospital);
   const statusLabel = hospitalStatusLabel[statusKey] || statusKey.replace(/_/g, ' ');
   const facilityName = hospital.name || 'Unnamed hospital';
   // Provenance chip only when it carries dispatch signal (demo, non-hospital
@@ -342,7 +334,7 @@ const HospitalRow = ({
         <HospitalAvatar hospital={hospital} />
         <span className="min-w-0">
           <span className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-sm font-semibold text-foreground" title={facilityName}>{facilityName}</span>
+            <span data-hospital-name className="line-clamp-2 break-words text-sm font-semibold text-foreground" title={facilityName}>{facilityName}</span>
             {hospital.verified && (
               <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-300" aria-label="Verified facility" />
             )}
@@ -365,7 +357,7 @@ const HospitalRow = ({
       </span>
 
       <span className="text-sm tabular-nums text-foreground/85">
-        {normalizeHospitalCount(hospital.available_beds, 0)}
+        {reportedCount(hospital.available_beds) ?? <span title="Not reported" aria-label="Beds not reported">—</span>}
       </span>
 
       <span className="text-sm tabular-nums text-muted-foreground">
@@ -383,10 +375,10 @@ const HospitalRow = ({
           event.stopPropagation();
           onView(hospital);
         }}
-        className="justify-self-end rounded-pill bg-background/45 px-3 text-xs font-semibold transition-all duration-200 hover:bg-foreground hover:text-background active:scale-95"
+        className="justify-self-end h-8 w-8 rounded-pill p-0 text-muted-foreground transition-all duration-200 hover:bg-foreground/10 hover:text-foreground active:scale-95"
         aria-label={`View details for ${facilityName}`}
       >
-        Details
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </Button>
     </ListRowShell>
   );

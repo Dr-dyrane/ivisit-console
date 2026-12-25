@@ -53,9 +53,11 @@ sky/cyan/emerald/amber/violet or neutral; `--destructive` only for danger + "Nee
 
 ## 2. Components (`src/components/console/`)
 
+**Desktop eyebrow rule (December 2026):** use the current status or scope, not a repeated page title. Use domain data and existing mobile projections for status copy; unknown/failed states must remain honest. The compact Hospital signal variant reuses `SignalPanel` without its tall minimum; use the shared status chip row and only scope-correct metrics. Desktop navigation is the shared icon-only dock adapted vertically, with an explicit avatar-triggered Menu and contextual utility pages. No duplicate in-page rail.
+
 | Component | What it enforces | Page provides |
 |---|---|---|
-| `WorkspaceStage` | full-bleed stage: atlas + wayfinding dock + full-height flex + content column | `moduleRailItems`, `activePath`, rail, children |
+| `WorkspaceStage` | full-bleed stage: atlas + full-height flex + content column; shared dock belongs to app shell | `moduleRailItems`, `activePath`, rail, children |
 | `ConsoleAtlasLayer` | THE ambient brand backdrop (only sanctioned tint) | — |
 | `useWayfindingNav` | first-click-wins dock nav + 320ms pressed feedback | — |
 | `SignalPanel` | hero heights, eyebrow chip, display headline, shimmer skeleton, **no entrance motion** | `signal`, `toneClassMap`, strip child |

@@ -105,7 +105,7 @@ export const MobileHospitals = ({
 
           <MobileKPIStrip
             loading={controller.showTopSectionLoading}
-            wrap={adaptiveTablet}
+            wrap
             kpis={controller.kpis}
             activeKpi={controller.activeStatusFilter}
             onKpiClick={controller.handleStatusFilter}
