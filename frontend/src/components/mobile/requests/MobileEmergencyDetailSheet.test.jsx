@@ -61,6 +61,17 @@ describe('mobile request sheet lifecycle', () => {
     expect(React.Children.toArray(props.children).some(child => child.props.label === 'Request history')).toBe(false);
   });
 
+  it('shows the next live ride milestone without exposing a privileged completion action', () => {
+    const assigned = {...ready,service_type:'ambulance',status:'accepted',current_responder_assignment_id:'offer-1',ambulance_id:'unit-1',responder_id:'driver-1'};
+    const next = props=>React.Children.toArray(props.summaryActions.props.children).find(item=>item.props['data-request-next-milestone']!==undefined)?.props.children.props;
+    expect(next(present(assigned).props).label).toBe('Awaiting arrival');
+    const arrived = {...assigned,status:'arrived'};
+    expect(next(present(arrived,{canCompleteRequest:()=>true,onComplete:jest.fn()}).props).label).toBe('Awaiting patient confirmation');
+    const acknowledged = {...arrived,patient_acknowledged_arrival_at:'2026-12-25T12:00:00Z'};
+    expect(next(present(acknowledged).props).label).toBe('Complete ride');
+    expect(present(acknowledged,{canCompleteRequest:()=>true,onComplete:jest.fn()}).props.primary.label).toBe('Complete ride');
+  });
+
   it('dispatches an ambulance only when the existing lifecycle allows it', () => {
     const row = { ...ready, service_type: 'ambulance' };
     expect(present(row).props.primary.label).toBe('Dispatch');

@@ -82,6 +82,7 @@ describe('emergency lifecycle presentation', () => {
       id: 'request-4',
       status: 'arrived',
       service_type: 'ambulance',
+      patient_acknowledged_arrival_at: '2026-07-14T20:40:00.000Z',
       ...ACCEPTED_ASSIGNMENT,
     };
     const assignedResponderCanComplete = canActorCompleteEmergency(request, {
@@ -101,9 +102,22 @@ describe('emergency lifecycle presentation', () => {
     })).toBe(false);
     expect(lifecycle.actions.primary).toMatchObject({
       kind: 'complete',
+      label: 'Complete ride',
       available: true,
       receiver: 'responder_complete_emergency',
     });
+  });
+
+  it('shows the next milestone without granting managers responder authority', () => {
+    const request = {id:'ride', service_type:'ambulance', ...READY_PAYMENT, ...ACCEPTED_ASSIGNMENT};
+    expect(present({...request,status:'accepted'}).actions.nextMilestone.label).toBe('Awaiting arrival');
+    const waiting = present({...request,status:'arrived'},{canComplete:true});
+    expect(waiting.actions.complete.available).toBe(false);
+    expect(waiting.actions.nextMilestone.label).toBe('Awaiting patient confirmation');
+    const confirmed = {...request,status:'arrived',patient_acknowledged_arrival_at:'2026-07-14T20:40:00Z'};
+    expect(present(confirmed).actions.nextMilestone.label).toBe('Complete ride');
+    expect(present(confirmed,{canComplete:true}).actions.primary.label).toBe('Complete ride');
+    expect(present({...confirmed,status:'completed'}).actions.nextMilestone).toBeNull();
   });
 
   it('distinguishes responder arrival from patient confirmation', () => {

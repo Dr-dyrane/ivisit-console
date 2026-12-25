@@ -69,18 +69,19 @@ export function useEmergencyQuery(filter = {}, { enabled = true } = {}) {
  * invalidates the ['emergency'] prefix, so this active snapshot refetches with
  * request and latest-payment truth while inactive list pages remain cached.
  */
+export const getActiveRequestRefetchInterval = request => request?.service_type==='ambulance'
+  && request?.current_responder_assignment_id
+  && ['in_progress','accepted','arrived'].includes(request.status) ? 4000 : false;
+
 export function useEmergencyRequestQuery(requestId, { enabled = true } = {}) {
   const query = useQuery({
     queryKey: ['emergency', 'request', requestId],
     queryFn: () => getEmergencyRequestSnapshot(requestId),
     enabled: enabled && Boolean(requestId),
     staleTime: 0,
-    // Realtime invalidation is primary; poll only an outstanding responder offer
-    // while the selected record is on screen, as a reconnect fallback.
-    refetchInterval: query => {
-      const request=query.state.data;
-      return request?.status==='in_progress' && request?.current_responder_assignment_id && !request?.responder_id ? 4000 : false;
-    },
+    // Realtime invalidation is primary; keep the selected active ambulance
+    // lifecycle fresh through arrival and completion as a reconnect fallback.
+    refetchInterval: query => getActiveRequestRefetchInterval(query.state.data),
   });
 
   return {

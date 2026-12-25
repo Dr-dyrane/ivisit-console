@@ -146,6 +146,7 @@ const getCompleteReason = ({
   if (!canComplete) return 'Your role or assignment cannot complete this request.';
   if (service.isAmbulance && status !== 'arrived') return 'The assigned responder must arrive before completion.';
   if (service.isAmbulance && !assignment.hasAccepted) return 'Responder assignment is not confirmed yet.';
+  if (service.isAmbulance && !getArrivalEvidence(request).acknowledged) return 'Patient must confirm arrival before completion.';
   if (service.isBed && status !== 'accepted' && status !== 'arrived') {
     return 'The bed request must be accepted before completion.';
   }
@@ -254,7 +255,7 @@ export const buildEmergencyLifecyclePresentation = (request = {}, {
   });
   const complete = makeAction({
     kind: 'complete',
-    label: 'Complete',
+    label: service.isAmbulance ? 'Complete ride' : 'Complete',
     available: completeReason === null,
     receiver: service.completeReceiver,
     reason: completeReason,
@@ -286,6 +287,17 @@ export const buildEmergencyLifecyclePresentation = (request = {}, {
   else if (complete.available) primary = complete;
   else if (retryPayment.available) primary = retryPayment;
 
+  // The operator still needs a next step when the next transition belongs to
+  // someone else. This is guidance, never an unauthorized command.
+  const nextMilestone = service.isAmbulance && primary.kind === 'details'
+    ? status === 'accepted' && assignment.hasAccepted
+        ? { label: 'Awaiting arrival', detail: 'The responder will confirm arrival.', identity: 'arrived' }
+        : status === 'arrived' && assignment.hasAccepted
+          ? arrival.acknowledged
+            ? { label: 'Complete ride', detail: 'The assigned responder will complete the ride.', identity: 'completed' }
+            : { label: 'Awaiting patient confirmation', detail: 'The patient must confirm arrival before completion.', identity: 'arrived' }
+          : null
+    : null;
   const secondary = primary.kind === 'details' || !details.available ? [] : [details];
 
   return {
@@ -321,6 +333,7 @@ export const buildEmergencyLifecyclePresentation = (request = {}, {
       details,
       primary,
       secondary,
+      nextMilestone,
     },
     actionState: {
       canDispatch: dispatch.available,

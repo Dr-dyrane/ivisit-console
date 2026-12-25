@@ -110,13 +110,16 @@ export const MobileEmergencyDetailSheet = ({
   const offerConfirmed=inlineDispatch?.phase==='confirmed' && ['offer','approve_offer'].includes(inlineDispatch?.kind);
   const offerAccepted=offerConfirmed && lifecycle.assignment.hasAccepted && ['accepted','arrived','completed'].includes(lifecycle.status.key);
   const offerReleased=offerConfirmed && !lifecycle.assignment.hasOffer && !offerAccepted;
-  const feedback=offerAccepted ? {title:'Responder accepted',detail:'Response confirmed'}
+  const feedback=offerConfirmed && lifecycle.status.key==='completed' ? FEEDBACK.complete
+    : offerAccepted && lifecycle.status.key==='arrived' ? {title:lifecycle.arrival.acknowledged?'Arrival confirmed':'Responder arrived',detail:lifecycle.arrival.acknowledged?'Patient confirmation received':'Awaiting patient confirmation'}
+    : offerAccepted ? {title:'Responder accepted',detail:'Response confirmed'}
     : offerReleased ? {title:'Offer no longer active',detail:'Review the current request status',quiet:true}
     : FEEDBACK[inlineDispatch?.kind] || FEEDBACK[inlineDispatch?.isBed?'accept':'offer'];
   const actionBusy = inlineDispatch?.phase === "pending";
   const actionUncertain = inlineDispatch?.phase === "uncertain";
   const actionBlocked = actionBusy || actionUncertain;
   const isReview = lifecycle.actions.primary.kind === 'review' && primaryAction;
+  const nextMilestone = lifecycle.actions.nextMilestone;
   const arrivalConfirmation = lifecycle.arrival.acknowledged
     ? `Confirmed ${formatRequestDayTime(lifecycle.arrival.patientAcknowledgedAt)}`
     : lifecycle.status.key === 'arrived' ? 'Awaiting patient confirmation' : null;
@@ -237,6 +240,7 @@ export const MobileEmergencyDetailSheet = ({
         {!actionBlocked && primaryAction && (isReview ? <InfoDisclosure label={primaryAction.label} icon={primaryAction.icon} suggested groupedContent lazy>
           <EmergencyDetailsModal inlineMode="review" isOpen request={activeRequest} onClose={()=>{}} onInlinePayment={(kind,command)=>runInlineDispatch?.(activeRequest,async()=>{const result=await command();try{await onRefresh?.();}catch{}return result;},kind)}/>
         </InfoDisclosure> : <WorkflowRow label={primaryAction.label} icon={primaryAction.icon} tone={primaryAction.tone} suggested onClick={primaryAction.onClick}/>)}
+        {!actionBlocked && !primaryAction && nextMilestone && <div role="status" data-request-next-milestone><WorkflowRow {...requestIdentity[nextMilestone.identity]} label={nextMilestone.label} detail={nextMilestone.detail} summary/></div>}
         <WorkflowGroup iconRows>
           {summaryFacts.map(({label,value,icon,tone}) => <WorkflowRow key={label} label={label} detail={value} icon={icon} tone={tone} summary/>)}
         </WorkflowGroup>

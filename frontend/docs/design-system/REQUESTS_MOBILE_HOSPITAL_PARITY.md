@@ -79,3 +79,25 @@ Keep the selected request open while accept/dispatch runs. Show pending feedback
 
 ### One cash-to-care decision (V178)
 For mobile cash reviews, one deliberate action is **Approve cash & accept bed** or **Approve cash & dispatch**. The transactional receiver must approve the exact authorized payment/request pair and verify the existing bed inventory reservation/acceptance or an active ready responder offer; otherwise the whole transaction aborts. No client-side chain of finance and dispatch writes. Confirm the combined result using the scoped request readback and keep the patient visible. Noncash and previously approved requests retain their established independent actions. The separate decline remains available. The synthetic preview exercises success, no capacity, no crew, and responder acceptance, at both phone widths. The proposed canonical RPC is in `docs/database/PROPOSED_CASH_FULFILLMENT_RPC.sql`; it is a review candidate, not an applied migration. Keep `REACT_APP_CASH_FULFILLMENT_ENABLED` off in production until the app-owned live database contract and cross-client E2E verification are complete.
+
+### Ambulance lifecycle continuity / production demo contract
+The same request sheet stays mounted while an offer becomes accepted, arrival
+is reported by the assigned responder, the patient acknowledges arrival, and
+the responder completes the ride. The operator sees the next milestone even
+when no operator command is legal. Only the assigned responder can complete
+an arrived, patient-acknowledged ride. Do not expose a redundant or
+unauthorized completion button to the hospital administrator.
+
+For production demo mode, reuse the actual components, role permissions,
+status projection, and state transitions. Simulation and reset controls must
+be explicitly scoped to an isolated demo dataset and authorized demo admin;
+reset must never modify production patients, payments, wallet ledger,
+dispatch assignments, notifications, or hospital records. Do not expose a
+local fixture's mutation endpoints on the live production deployment. Preserve
+the app-owned demo settlement and exact-manifest cleanup contracts in
+`ivisit-app/supabase/docs/TESTING.md` and
+`ivisit-app/docs/flows/emergency/DEMO_MODE_COVERAGE_FLOW.md`.
+
+Production demo header: app-native quiet controls, demo label without build
+version, role switcher, and admin-only reset for the current demo run. Defer
+this design until the status management and Copilot parity passes are settled.

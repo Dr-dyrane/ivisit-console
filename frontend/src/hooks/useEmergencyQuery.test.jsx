@@ -12,9 +12,16 @@ import {
   getEmergencyRequest,
   getLatestEmergencyPayment,
 } from '../services/emergencyService';
-import { useEmergencyRequestQuery } from './useEmergencyQuery';
+import { useEmergencyRequestQuery, getActiveRequestRefetchInterval } from './useEmergencyQuery';
 
 describe('useEmergencyRequestQuery', () => {
+  it('keeps the selected ambulance live through arrival and stops at terminal states', () => {
+    const ride={service_type:'ambulance',current_responder_assignment_id:'assignment'};
+    for(const status of ['in_progress','accepted','arrived'])expect(getActiveRequestRefetchInterval({...ride,status})).toBe(4000);
+    for(const status of ['completed','cancelled'])expect(getActiveRequestRefetchInterval({...ride,status})).toBe(false);
+    expect(getActiveRequestRefetchInterval({...ride,status:'accepted',service_type:'bed'})).toBe(false);
+    expect(getActiveRequestRefetchInterval({...ride,status:'in_progress',current_responder_assignment_id:null})).toBe(false);
+  });
   let container;
   let latest;
   let queryClient;
