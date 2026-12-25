@@ -85,7 +85,7 @@ export const MobileEmergencyList = ({
           loading={showSkeleton}
         />
 
-        <section className="px-4">
+        <section data-mobile-canvas-gutter className="px-4">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/60" />

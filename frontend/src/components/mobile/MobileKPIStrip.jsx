@@ -24,7 +24,7 @@ export const MobileKPIStrip = ({
     wrap = false,
 }) => {
     const reduceMotion = useReducedMotion();
-    const { isScrolling, bind } = useScrollCooldown(180);
+    const { isScrolling, isScrollCooldownActive, bind } = useScrollCooldown(180);
     const allKpis = kpis || [];
     const { triggerFromEvent } = useFeedback();
     const hasAllOption = allKpis.some((kpi) => kpi.id === 'all');
@@ -53,8 +53,8 @@ export const MobileKPIStrip = ({
 
     if (loading) {
         return (
-            <div className="sticky top-0 z-40 w-full px-4 py-3 shadow-none relative overflow-hidden">
-                <div className={wrap?"flex flex-wrap gap-2":"flex gap-2 overflow-hidden"}>
+            <div data-kpi-strip data-kpi-wrap={wrap} className="sticky top-0 z-40 w-full px-4 py-3 shadow-none relative overflow-hidden">
+                <div data-kpi-scroll-rail className={wrap?"flex flex-wrap gap-2":"flex gap-2 overflow-hidden"}>
                     {Array.from({ length: Math.max(1, loadingCount) }).map((_, idx) => (
                         <div key={idx} className="h-9 w-24 rounded-pill bg-muted/20 shrink-0" />
                     ))}
@@ -68,10 +68,14 @@ export const MobileKPIStrip = ({
             initial={mountMotion.initial}
             animate={mountMotion.animate}
             transition={mountMotion.transition}
+            data-kpi-strip
+            data-kpi-wrap={wrap}
             className="sticky top-0 z-40 w-full px-4 py-3 shadow-none relative overflow-hidden"
         >
             {/* Rail: overflow-x, hidden scrollbars, same height */}
             <div
+                data-kpi-scroll-rail
+                data-kpi-scrolling={isScrolling}
                 className={wrap?"flex flex-wrap gap-1.5":"flex gap-2 overflow-x-auto no-scrollbar"}
                 role={interactive ? undefined : 'list'}
                 aria-label={interactive ? undefined : ariaLabel}
@@ -94,9 +98,16 @@ export const MobileKPIStrip = ({
                             {...(interactive ? { type: 'button' } : { role: 'listitem' })}
                             whileTap={interactive ? { scale: 0.96 } : undefined}
                             transition={mobileMotion.quick}
-                            onClick={!interactive || isScrolling ? undefined : (event) => handleKpiClick(event, kpi)}
+                            onClick={!interactive ? undefined : (event) => {
+                                // Native panning cancels taps; the synchronous guard also
+                                // blocks a synthesized pointer click after a swipe. Keyboard
+                                // activation remains available during scroll.
+                                if (event.detail !== 0 && isScrollCooldownActive()) return;
+                                handleKpiClick(event, kpi);
+                            }}
                             aria-pressed={interactive ? isActive : undefined}
                             data-state={isActive ? 'selected' : 'idle'}
+                            data-kpi-chip={interactive ? true : undefined}
                             className={`shrink-0 flex items-center rounded-pill ${wrap?'gap-1.5 px-2.5':'gap-2 px-3.5'} py-2 text-[12px] font-semibold whitespace-nowrap transition-[background,transform] duration-200 ease-out ${isActive
                                 ? 'text-foreground'
                                 : 'bg-foreground/[0.06] dark:bg-white/[0.08] text-muted-foreground backdrop-blur-xl active:bg-foreground/[0.1]'

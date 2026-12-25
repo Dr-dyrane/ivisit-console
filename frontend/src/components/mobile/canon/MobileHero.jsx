@@ -29,7 +29,7 @@ export const MobileHeading = ({
         : `${count} ${noun}${count === 1 ? '' : 's'}`;
 
   return (
-    <section className="px-4">
+    <section data-mobile-canvas-gutter className="px-4">
       {leading && <div className="mb-4">{leading}</div>}
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold leading-tight tracking-tight text-foreground">{title}</h1>
@@ -44,7 +44,7 @@ export const MobileHeading = ({
 // Dashboard hero (MT:323-356): status pill row (Updating pill right-anchored,
 // no layout shift) -> headline -> subhead -> pills row (children).
 export const MobileHero = ({ toneClass, icon: Icon = null, statusLabel, headline, subhead, isFetching = false, children }) => (
-  <section className="px-4">
+  <section data-mobile-canvas-gutter className="px-4">
     <div className="flex items-center justify-between gap-3">
       <span className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${toneClass}`} role="status" aria-live="polite">
         {Icon && <Icon className="h-4 w-4" />}

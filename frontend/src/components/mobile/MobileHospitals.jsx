@@ -110,7 +110,7 @@ export const MobileHospitals = ({
             onKpiClick={controller.handleStatusFilter}
           />
 
-          <section className="px-4">
+          <section data-mobile-canvas-gutter className="px-4">
             <SearchRow
               placeholder="Search hospitals..."
               search={filters?.search || ''}

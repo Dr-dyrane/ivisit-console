@@ -16,12 +16,14 @@ export const useScrollCooldown = (cooldownMs = 180) => {
             clearTimeout(scrollTimerRef.current);
         }
         scrollTimerRef.current = setTimeout(() => {
+            scrollTimerRef.current = null;
             setIsScrolling(false);
         }, cooldownMs);
     };
 
     return {
         isScrolling,
+        isScrollCooldownActive: () => scrollTimerRef.current !== null,
         bind: {
             onScroll: handleScrollActivity,
             onTouchMove: handleScrollActivity

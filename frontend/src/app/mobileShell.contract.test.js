@@ -112,3 +112,15 @@ test('desktop Hospital stage fits the usable viewport and constrains detail scro
  expect(css).toContain('[data-workspace-stage="hospitals"] [data-console-surface="rail"]');
  expect(css).toContain('[data-detail-rail-body]:has([data-desktop-hospital-workflow])');
 });
+
+test('phone filter rails bleed to the safe edges without changing tablet wrap or touch selection',()=>{
+ const css=read('src/app/mobileShell.css'),strip=read('src/components/mobile/MobileKPIStrip.jsx'),cooldown=read('src/components/mobile/useScrollCooldown.js');
+ expect(css).toContain('--compact-canvas-gutter: 12px');
+ expect(css).toContain('[data-kpi-strip][data-kpi-wrap="false"] [data-kpi-scroll-rail]');
+ expect(css).toContain('padding-inline-start: var(--compact-canvas-gutter)');
+ expect(css).toContain('padding-inline-end: 0');
+ expect(css).toContain('@media (hover: hover) and (pointer: fine)');
+ expect(strip).toContain('event.detail !== 0 && isScrollCooldownActive()');
+ expect(cooldown).toContain('isScrollCooldownActive: () => scrollTimerRef.current !== null');
+ expect(read('src/components/mobile/MobileHospitals.jsx')).toContain('wrap={adaptiveTablet}');
+});

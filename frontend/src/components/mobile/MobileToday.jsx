@@ -85,7 +85,7 @@ const MobileTodaySkeleton = ({adaptiveTablet=false}) => (
     <div className={adaptiveTablet?"tablet-today-skeleton space-y-8":"space-y-8 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:space-y-0"} aria-hidden="true">
         <div className="space-y-8 md:space-y-6">
         {/* Hero: status pill row, two headline lines, subcopy, role pill */}
-        <div className="px-4">
+        <div data-mobile-canvas-gutter className="px-4">
             <span className="inline-block h-8 w-32 rounded-pill bg-muted/25 shimmer" />
             <span className="mt-4 block h-7 w-4/5 rounded-pill bg-muted/25 shimmer" />
             <span className="mt-2 block h-7 w-3/5 rounded-pill bg-muted/25 shimmer" />
@@ -94,7 +94,7 @@ const MobileTodaySkeleton = ({adaptiveTablet=false}) => (
         </div>
 
         {/* One compact recommendation card; the remaining actions stay folded. */}
-        <div className="px-4">
+        <div data-mobile-canvas-gutter className="px-4">
             <div className="surface-card rounded-card flex h-24 items-center gap-3 p-4">
                 <span className="h-11 w-11 shrink-0 rounded-pill bg-muted/25 shimmer" />
                 <div className="min-w-0 flex-1 space-y-2">
@@ -106,7 +106,7 @@ const MobileTodaySkeleton = ({adaptiveTablet=false}) => (
         </div>
 
         {/* Glance: 2-up tile grid (label over value, trailing orb) */}
-        <div className="px-4">
+        <div data-mobile-canvas-gutter className="px-4">
             <div className="grid grid-cols-2 gap-3">
                 {[0, 1].map((tile) => (
                     <div key={tile} className="surface-card flex min-h-[72px] items-start justify-between gap-2 rounded-inner px-4 py-3">
@@ -280,7 +280,7 @@ export const MobileToday = ({
     const additionalCards = Number(Boolean(setupContent)) + extraActions.length + presentation.recommendations.length;
 
     const heroContent = (
-<section className="px-4" data-today-hero>
+<section data-mobile-canvas-gutter className="px-4" data-today-hero>
                                     <div className="flex items-center justify-between gap-2">
                                         <SignalEyebrow label={hero.status} icon={HeroIcon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${toneClass[hero.tone] || toneClass.muted}`} onActivate={live&&hero.path&&hero.tone!=='muted'?()=>onAction?.(hero.path):undefined} actionLabel={hero.primaryAction} disabled={Boolean(routingPath)}/>
                                         {/* Background-refetch feedback: the parent keeps placeholder
@@ -309,7 +309,7 @@ export const MobileToday = ({
                                 </section>
     );
     const recommendationContent = (
-<section className="px-4" data-today-recommendations aria-label="Recommendations">
+<section data-mobile-canvas-gutter className="px-4" data-today-recommendations aria-label="Recommendations">
                                     <div data-today-stack-face className={`relative isolate ${!recommendationsExpanded && additionalCards > 0 ? (additionalCards > 1 ? 'mb-4' : 'mb-2') : ''}`}>
                                         {/* Actual layered card silhouettes, not a detached stripe. Opaque
                                             bases keep the existing translucent card film from showing the
@@ -372,7 +372,7 @@ export const MobileToday = ({
                                 </section>
     );
     const glanceContent = (
-presentation.glance.length > 0 && <section className="px-4" data-today-glance>
+presentation.glance.length > 0 && <section data-mobile-canvas-gutter className="px-4" data-today-glance>
                                     <div className="grid grid-cols-2 gap-3">
                                         {presentation.glance.map((item) => (
                                             <MobileGlanceTile

@@ -2,6 +2,7 @@
    content padding, never an opaque non-scrolling strip at either edge. */
 :root {
   --compact-content-max: 40rem;
+  --compact-canvas-gutter: 16px;
   --shell-top-clearance: calc(52px + var(--safe-top, 0px));
   --dock-bottom-offset: calc(var(--safe-bottom, 0px) + 14px);
   --shell-bottom-clearance: calc(70px + var(--dock-bottom-offset));
@@ -32,6 +33,38 @@ html[data-ios-standalone="true"] {
 }
 [data-compact-scroll-content] [data-compact-size="phone"] {
   min-height: calc(100dvh - var(--shell-keyboard-inset, 0px) - var(--shell-top-clearance) - var(--shell-bottom-clearance));
+}
+/* Phone content follows the physical screen rather than a padded scroll box.
+   Safe-area insets remain owned by the shell (including landscape notches).
+   The first chip aligns to content; the last can scroll flush to the safe edge. */
+[data-app-shell="compact"]:not([data-tablet-shell]) {
+  --compact-canvas-gutter: 12px;
+}
+[data-app-shell="compact"]:not([data-tablet-shell]) [data-mobile-canvas-gutter],
+[data-app-shell="compact"]:not([data-tablet-shell]) [data-kpi-strip][data-kpi-wrap="true"] {
+  padding-inline: var(--compact-canvas-gutter);
+}
+[data-app-shell="compact"]:not([data-tablet-shell]) [data-kpi-strip][data-kpi-wrap="false"] {
+  padding-inline: 0;
+}
+[data-app-shell="compact"]:not([data-tablet-shell]) [data-kpi-strip][data-kpi-wrap="false"] [data-kpi-scroll-rail] {
+  padding-inline-start: var(--compact-canvas-gutter);
+  padding-inline-end: 0;
+  scroll-padding-inline-start: var(--compact-canvas-gutter);
+  overscroll-behavior-x: contain;
+}
+/* Only real hover-capable pointers receive a hover cue. Touch retains a
+   short press response; a swipe never becomes a filter selection. */
+@media (hover: hover) and (pointer: fine) {
+  [data-kpi-scroll-rail][data-kpi-scrolling="false"] button[data-kpi-chip][data-state="idle"]:hover {
+    background-color: hsl(var(--foreground) / .12);
+    color: hsl(var(--foreground));
+    cursor: pointer;
+  }
+}
+button[data-kpi-chip]:focus-visible {
+  outline: 2px solid hsl(var(--primary) / .7);
+  outline-offset: -2px;
 }
 [data-compact-header] {
   top: 0;
