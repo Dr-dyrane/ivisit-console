@@ -16,3 +16,5 @@ Non-phone Hospital collection/detail-rail layout and the original tablet/desktop
 - Hospital availability headline uses plain language: All available, Some available, None available (or Availability unknown). It describes facility statuses, not mixed bed types.
 
 - Refined Today’s compact recommendations into a real two-step inset card stack; expanded mode removes decorative layers and reveals unique actions in flow. Long recommendation labels wrap rather than truncate.
+
+- Onboarding highlights the next authorized unfinished step, shows it in the Today card, groups other outstanding items and quieter saved items, and never treats pending verification as an administrator action. Seven of eight saved with missing contact leads directly to Add facility contact.

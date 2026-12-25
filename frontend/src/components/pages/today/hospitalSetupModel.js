@@ -59,3 +59,11 @@ export function getHospitalSetupIntent(profile, search) {
  if(!scope||params.get('id')!==scope.hospitalId||!['information','location','beds','pricing','fleet'].includes(section))return null;
  return {...scope,section,facilityIds:[scope.hospitalId]};
 }
+
+// The next unfinished, authorized step leads the checklist. Pending review is
+// never presented as work the administrator can complete themselves.
+export function getHospitalSetupPresentation(items, canNavigate) {
+  const remaining = items.filter(item => item.state !== 'complete');
+  const next = ['todo', 'unknown'].flatMap(state => remaining.filter(item => item.state === state)).find(canNavigate) ?? null;
+  return { next, remaining: remaining.filter(item => item !== next), saved: items.filter(item => item.state === 'complete') };
+}
