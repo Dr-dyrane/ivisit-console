@@ -9,6 +9,14 @@ export const COPILOT_COMMAND_REGISTRY = Object.freeze({
     authority: 'route-navigation',
     idempotent: true,
   }),
+  [COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL]: Object.freeze({
+    id: COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL,
+    label: 'Review this request',
+    destination: '/emergencies',
+    actionIds: Object.freeze(['emergency.request_detail']),
+    authority: 'route-navigation',
+    idempotent: true,
+  }),
   [COPILOT_COMMAND_IDS.OPEN_LIVE_MAP]: Object.freeze({
     id: COPILOT_COMMAND_IDS.OPEN_LIVE_MAP,
     label: 'Open live map',

@@ -73,6 +73,8 @@ describe('Copilot route evidence presentation', () => {
       statusLabel: 'Active',
       primaryAction: { kind: 'details', label: 'Details', available: true },
       canOpenFinance: true,
+      serviceType: 'ambulance',
+      paymentStatus: 'failed',
     });
 
     expect(organization.context.organization.suggestedActions.map((action) => action.label))
@@ -85,6 +87,7 @@ describe('Copilot route evidence presentation', () => {
     const emergency = createEmergencyNextActionRequest({
       heading: 'Request REQ-2',
       statusLabel: 'Active',
+      serviceType: 'ambulance',
       primaryAction: { kind: 'details', label: 'Details', available: true },
     });
 
@@ -140,4 +143,26 @@ test('statistics recommends only authorized navigation, prioritizing the reporte
   expect(createLocalCopilotProposal(req).suggestedActions.map(a=>a.id)).toEqual(['manage.hospital_fleet','manage.beds']);
   expect(createLocalCopilotProposal(createHospitalStatisticsRequest({profile,model,unavailable:true})).suggestedActions).toEqual([]);
   expect(createLocalCopilotProposal(createHospitalStatisticsRequest({profile:{...profile,role:'viewer'},model})).suggestedActions).toEqual([]);
+});
+
+test('bed Copilot offers the specific request, not irrelevant finance or map shortcuts', () => {
+  const {createLocalCopilotProposal}=require('./services/consoleCopilotProposalService');
+  const requestId='00000000-1111-4000-8000-000000000007';
+  const proposal=createLocalCopilotProposal(createEmergencyNextActionRequest({
+    requestId, serviceType:'bed', paymentStatus:'completed', canOpenFinance:true,
+    statusLabel:'Ready to accept', primaryAction:{kind:'dispatch',label:'Accept bed',available:true}
+  }));
+  expect(proposal.summary).toContain('requested room type');
+  expect(proposal.suggestedActions).toHaveLength(1);
+  expect(proposal.suggestedActions[0].command).toEqual({id:'workflow.open_request_detail',requestId});
+});
+
+test('ambulance guidance distinguishes responder offer from confirmed acceptance', () => {
+  const {createLocalCopilotProposal}=require('./services/consoleCopilotProposalService');
+  const proposal=createLocalCopilotProposal(createEmergencyNextActionRequest({
+    serviceType:'ambulance', statusLabel:'Ready to dispatch',
+    primaryAction:{kind:'dispatch',label:'Dispatch',available:true}
+  }));
+  expect(proposal.summary).toContain('does not confirm acceptance');
+  expect(proposal.suggestedActions.map(a=>a.id)).toContain('emergency.map');
 });

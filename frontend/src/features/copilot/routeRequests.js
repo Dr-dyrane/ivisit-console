@@ -171,6 +171,9 @@ export const createOrganizationReadinessRequest = ({
 
 export const createEmergencyNextActionRequest = ({
   heading,
+  requestId,
+  serviceType,
+  paymentStatus,
   statusLabel,
   primaryAction,
   arrivalConfirmation,
@@ -182,6 +185,12 @@ export const createEmergencyNextActionRequest = ({
   const nextActionStatus = !primaryAction?.available
     ? 'blocked'
     : primaryAction?.kind === 'details' ? 'neutral' : 'attention';
+
+  const validRequestId = typeof requestId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId);
+  const requestAction = validRequestId
+    ? { ...workflowAction('emergency.request_detail', 'Review this request', 'Open the selected request to review its current actions.', COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL), command: { id: COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL, requestId } }
+    : workflowAction('emergency.requests', 'Open request workspace', 'Review the request in its canonical workspace.', COPILOT_COMMAND_IDS.OPEN_REQUESTS);
+  const needsFinance = canOpenFinance && ['pending', 'failed', 'declined', 'refunded'].includes(String(paymentStatus || '').toLowerCase()) && primaryAction?.kind !== 'review';
 
   return {
     actionId: COPILOT_ACTION_IDS.EMERGENCY_EXPLAIN_NEXT_ACTION,
@@ -204,9 +213,9 @@ export const createEmergencyNextActionRequest = ({
           ...(destinationValue ? [evidenceItem('Destination', destinationValue)] : []),
         ],
         suggestedActions: [
-          workflowAction('emergency.requests', 'Open request workspace', 'Review the request in its canonical workspace.', COPILOT_COMMAND_IDS.OPEN_REQUESTS),
-          workflowAction('emergency.map', 'Open live map', 'Review responder and route tracking.', COPILOT_COMMAND_IDS.OPEN_LIVE_MAP),
-          ...(canOpenFinance
+          requestAction,
+          ...(serviceType === 'ambulance' ? [workflowAction('emergency.map', 'Open live map', 'Review responder and route tracking.', COPILOT_COMMAND_IDS.OPEN_LIVE_MAP)] : []),
+          ...(needsFinance
             ? [workflowAction('emergency.finance', 'Open Finance', 'Review payment records and available finance actions.', COPILOT_COMMAND_IDS.OPEN_FINANCE)]
             : []),
         ],

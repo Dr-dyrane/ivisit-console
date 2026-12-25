@@ -12,6 +12,7 @@ export const COPILOT_ACTION_IDS = Object.freeze({
 
 export const COPILOT_COMMAND_IDS = Object.freeze({
   OPEN_REQUESTS: 'workflow.open_requests',
+  OPEN_REQUEST_DETAIL: 'workflow.open_request_detail',
   OPEN_LIVE_MAP: 'workflow.open_live_map',
   OPEN_APPROVALS: 'workflow.open_approvals',
   OPEN_ORGANIZATIONS: 'workflow.open_organizations',
@@ -26,11 +27,14 @@ export const COPILOT_COMMAND_IDS = Object.freeze({
 });
 
 const text = z.string().trim().min(1).max(280);
-const commandId = z.enum(Object.values(COPILOT_COMMAND_IDS));
+const commandId = z.enum(Object.values(COPILOT_COMMAND_IDS).filter(id => id !== COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL));
 
-export const copilotCommandSchema = z.object({
-  id: commandId,
-}).strict();
+// One bounded, read-only record link. The Requests receiver rechecks scope;
+// no arbitrary path, operation, or object payload is accepted.
+export const copilotCommandSchema = z.union([
+  z.object({ id: commandId }).strict(),
+  z.object({ id: z.literal(COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL), requestId: z.string().uuid() }).strict(),
+]);
 
 const availableSuggestedActionSchema = z.object({
   id: z.string().trim().min(1).max(80).regex(/^[a-z0-9._-]+$/),

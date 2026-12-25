@@ -37,12 +37,15 @@ describe('Copilot proposal contracts', () => {
     })).toThrow(CopilotContractError);
   });
 
-  it('admits only fixed commands with no path, payload, RPC, or SQL input', () => {
+  it('admits only registered commands and the bounded request-detail ID, no path, payload, RPC, or SQL input', () => {
     expect(validateCopilotCommand({ id: COPILOT_COMMAND_IDS.OPEN_APPROVALS }))
       .toEqual({ id: COPILOT_COMMAND_IDS.OPEN_APPROVALS });
 
     [
       { id: 'workflow.open_anything' },
+      { id: COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL, requestId: '../admin' },
+      { id: COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL },
+      { id: COPILOT_COMMAND_IDS.OPEN_APPROVALS, requestId: '00000000-1111-4000-8000-000000000007' },
       { id: COPILOT_COMMAND_IDS.OPEN_APPROVALS, path: '/admin' },
       { id: COPILOT_COMMAND_IDS.OPEN_APPROVALS, payload: { verified: true } },
       { id: COPILOT_COMMAND_IDS.OPEN_APPROVALS, rpc: 'verify_organization' },

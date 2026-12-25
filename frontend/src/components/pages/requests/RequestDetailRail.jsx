@@ -153,6 +153,9 @@ export const RequestDetailRail = ({
     ? `${responder.label}${responder.etaLabel ? ` \u00b7 ${responder.etaLabel}` : ''}`
     : null;
   const copilotRequest = createEmergencyNextActionRequest({
+    requestId: request.id,
+    serviceType: lifecycle.service.isAmbulance ? 'ambulance' : 'bed',
+    paymentStatus: projection.paymentDisplay.status,
     heading: displayId ? `Request ${displayId}` : 'Emergency request',
     statusLabel: status.label,
     primaryAction,

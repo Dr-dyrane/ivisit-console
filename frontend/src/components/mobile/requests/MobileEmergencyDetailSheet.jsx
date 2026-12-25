@@ -93,6 +93,9 @@ export const MobileEmergencyDetailSheet = ({
     ? `Confirmed ${formatRequestDayTime(lifecycle.arrival.patientAcknowledgedAt)}`
     : lifecycle.status.key === 'arrived' ? 'Awaiting patient confirmation' : null;
   const copilotRequest = createEmergencyNextActionRequest({
+    requestId: activeRequest.id,
+    serviceType: isAmbulanceService ? 'ambulance' : 'bed',
+    paymentStatus: projection.paymentDisplay.status,
     heading: displayId ? `Request ${displayId}` : 'Emergency request',
     statusLabel: lifecycle.status.label,
     primaryAction: lifecycle.actions.primary,

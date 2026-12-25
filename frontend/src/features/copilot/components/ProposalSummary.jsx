@@ -271,7 +271,7 @@ export const ProposalSummary = ({
     else additional.push({item,index});
   });
 
-  const prioritizeActions=mobile&&proposal.suggestedActions?.some(action=>['manage.beds','manage.hospital_pricing','manage.hospital_fleet'].includes(action.id));
+  const prioritizeActions=proposal.actionId==='emergency.explain_next_action'||(mobile&&proposal.suggestedActions?.some(action=>['manage.beds','manage.hospital_pricing','manage.hospital_fleet'].includes(action.id)));
   const workflowActions=<WorkflowActions
         actions={proposal.suggestedActions}
         mobile={mobile}

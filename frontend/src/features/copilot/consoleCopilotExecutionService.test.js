@@ -72,3 +72,11 @@ describe('Console Copilot limited executor', () => {
     expect(navigate).toHaveBeenCalledWith('/emergencies');
   });
 });
+
+test('navigates only to the registered request receiver with a validated UUID', async () => {
+  const navigate=jest.fn();
+  const requestId='00000000-1111-4000-8000-000000000007';
+  await executeCopilotCommand({id:COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL,requestId},{actionId:'emergency.request_detail',navigate, storage:null});
+  expect(navigate).toHaveBeenCalledWith('/emergencies?id='+requestId);
+  await expect(executeCopilotCommand({id:COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL,requestId},{actionId:'review.requests',navigate,storage:null})).rejects.toThrow();
+});

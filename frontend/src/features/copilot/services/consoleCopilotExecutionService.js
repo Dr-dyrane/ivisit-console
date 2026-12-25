@@ -1,4 +1,4 @@
-import { validateCopilotCommand } from '../model/copilotContracts';
+import { COPILOT_COMMAND_IDS, validateCopilotCommand } from '../model/copilotContracts';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
 
 const AUDIT_STORAGE_KEY = 'ivisit.console.copilot.audit.v1';
@@ -50,7 +50,10 @@ export const executeCopilotCommand = async (command, {
     completedAt: now().toISOString(),
   };
 
-  navigate(registered.destination);
+  const destination = parsed.id === COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL
+    ? `${registered.destination}?id=${encodeURIComponent(parsed.requestId)}`
+    : registered.destination;
+  navigate(destination);
   writeAuditReceipt(storage, receipt);
   return receipt;
 };
