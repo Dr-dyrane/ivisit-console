@@ -32,7 +32,7 @@ const STATUS_META = {
 const CompactEvidence = ({item})=>{
   const status=STATUS_META[item.status]||STATUS_META.neutral;
   return <MetricRow data-copilot-evidence={item.label} label={item.label} value={item.value??null}
-    hint={item.description} {...copilotEvidenceIdentity[item.label]}
+    hint={item.description} stacked={Boolean(item.description) || String(item.value??'').length>12} {...copilotEvidenceIdentity[item.label]}
     status={status.label&&<span className={`mt-1 inline-flex rounded-pill px-2 py-1 text-[10px] font-semibold leading-none ${status.className}`}>{status.label}</span>}/>;
 };
 

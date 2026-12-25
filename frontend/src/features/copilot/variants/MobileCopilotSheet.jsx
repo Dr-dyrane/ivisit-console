@@ -14,7 +14,7 @@ const actionIdentity = action => {
     'manage.hospital_fleet':fleetIdentity.unit,'emergency.request_detail':requestIdentity.review})[action.id]
     || (path?navigationIdentity(path):{icon:Sparkles,tone:'muted'});
 };
-const visibleEvidence=proposal=>(proposal?.evidence||[]).filter(item=>!(item.label==='Data connection'&&item.value==='Live'));
+const visibleEvidence=proposal=>(proposal?.evidence||[]).filter(item=>!(item.label==='Data connection'&&item.value==='Live')&&!(item.label==='Next available action'&&item.value==='Details'&&proposal?.evidence?.some(fact=>fact.label==='Next milestone')));
 const urgentEvidence=proposal=>visibleEvidence(proposal).filter(item=>['critical','blocked','attention'].includes(item.status)&&item.label!=='Next available action');
 const guidanceText=proposal=>!/^\d+ details? to review\.$/.test(proposal?.summary||'')?proposal?.summary:null;
 

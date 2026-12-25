@@ -94,11 +94,11 @@ export const OverviewGroup = ({label,items,render,count,action,limit=5,frosted=f
 
 // Compact read-only facts: the same identity/value anatomy for statistics and
 // Copilot evidence. Longer values wrap without forcing a third card surface.
-export const MetricRow = ({label,value,hint,icon:Icon,tone='muted',status,...attributes}) => (
-  <div className="min-h-[54px] flex items-center gap-3 px-2 py-2" {...attributes}>
+export const MetricRow = ({label,value,hint,icon:Icon,tone='muted',status,stacked=false,...attributes}) => (
+  <div className={`min-h-[54px] flex ${stacked?'items-start':'items-center'} gap-3 px-2 py-2`} {...attributes}>
     {Icon&&<span className={`h-9 w-9 flex shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[tone]}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>}
-    <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground [overflow-wrap:anywhere]">{label}</span>{hint&&<span className="block text-xs text-muted-foreground [overflow-wrap:anywhere]">{hint}</span>}</span>
-    <span className="min-w-0 max-w-[46%] text-right"><span className="block text-base font-semibold tabular-nums text-foreground [overflow-wrap:anywhere]" aria-label={value===null?'Not reported':undefined}>{value===null?'—':value}</span>{status}</span>
+    <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground [overflow-wrap:anywhere]">{label}</span>{stacked&&<span className="mt-0.5 block text-sm font-semibold text-foreground [overflow-wrap:anywhere]" aria-label={value===null?'Not reported':undefined}>{value===null?'—':value}</span>}{hint&&<span className="block text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{hint}</span>}{stacked&&status}</span>
+    {!stacked&&<span className="min-w-0 max-w-[46%] text-right"><span className="block text-base font-semibold tabular-nums text-foreground [overflow-wrap:anywhere]" aria-label={value===null?'Not reported':undefined}>{value===null?'—':value}</span>{status}</span>}
   </div>
 );
 
