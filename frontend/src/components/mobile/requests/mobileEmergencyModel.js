@@ -13,6 +13,23 @@ export const MOBILE_REQUEST_KPIS = [
   { id: 'booking', label: 'Booking', icon: requestIdentity.booking.icon, color: requestScanIdentity.booking.color },
 ];
 
+// Only follow a real, same-record lifecycle transition out of a status scope.
+// Service/Mine/All scopes retain their meaning and deliberate manual filters win.
+export const getRequestStatusFollow = (previous, next, kpiFilter, statusFilters = []) => {
+  const before = canonicalizeEmergencyStatus(previous?.status, null);
+  const after = canonicalizeEmergencyStatus(next?.status, null);
+  if (!previous?.id || previous.id !== next?.id || !before || !after || before === after) return null;
+  const pendingExit = kpiFilter === 'pending' && before === 'pending_approval' && after !== before;
+  const activeExit = kpiFilter === 'active' && isActiveEmergencyStatus(before) && !isActiveEmergencyStatus(after);
+  const explicitExit = Array.isArray(statusFilters) && statusFilters.length > 0
+    && statusFilters.includes(before) && !statusFilters.includes(after);
+  if (!pendingExit && !activeExit && !explicitExit) return null;
+  return {
+    kpi: pendingExit ? (isActiveEmergencyStatus(after) ? 'active' : 'all') : activeExit ? 'all' : kpiFilter,
+    clearStatus: explicitExit,
+  };
+};
+
 export const countMobileRequestValue = (value, fallback = 0) => {
   if (value == null || value === '') return fallback;
   const parsed = Number(value);

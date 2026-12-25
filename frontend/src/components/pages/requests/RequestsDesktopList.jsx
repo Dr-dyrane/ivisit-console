@@ -26,6 +26,7 @@ const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1.5fr)_minmax(0,0.9fr
 
 export const RequestsDesktopList = ({
   requests,
+  followedOutsidePageId,
   loading,
   isFetching,
   filters,
@@ -52,8 +53,9 @@ export const RequestsDesktopList = ({
 }) => {
   const hasFilter = hasActiveRequestFilters(filters);
   const failedEmpty = Boolean(loadError) && requests.length === 0;
-  const allSelected = selectable && requests.length > 0
-    && requests.every((row) => selectedIds.includes(row.id));
+  const selectableRows = requests.filter(row=>row.id!==followedOutsidePageId);
+  const allSelected = selectable && selectableRows.length > 0
+    && selectableRows.every((row) => selectedIds.includes(row.id));
   const someSelected = selectable && !allSelected && selectedIds.length > 0;
   const listScrollRef = useRef(null);
 
@@ -118,7 +120,7 @@ export const RequestsDesktopList = ({
         {!loading && loadError && requests.length > 0 && (
           <RequestLoadNotice message={loadError} onRetry={onRetry} />
         )}
-        {!loading && !loadError && Number(pagination.totalCount) === 0 && (
+        {!loading && !loadError && requests.length === 0 && Number(pagination.totalCount) === 0 && (
           <EmptyState
             icon={ClipboardCheck}
             heading={hasFilter ? 'No matching requests' : (REQUEST_EMPTY_HEADINGS[kpiFilter] || 'No requests yet')}
@@ -150,12 +152,13 @@ export const RequestsDesktopList = ({
         {!loading && requests.length > 0 && requests.map((request, index) => (
           <React.Fragment key={request.id}>
           {index > 0 && <div data-canon-hairline aria-hidden="true" className={`h-px bg-[hsl(var(--muted-foreground)/0.08)] ${selectable ? 'ml-[92px]' : 'ml-[64px]'}`}/>}
+          {request.id===followedOutsidePageId && <p className="px-4 pt-2 text-xs text-muted-foreground">Selected request · outside this page</p>}
           <RequestRow
             request={request}
             selected={focusedRequest?.id === request.id}
             onFocus={() => setFocusedRequestId(request.id)}
             onView={onView}
-            selectable={selectable}
+            selectable={selectable && request.id!==followedOutsidePageId}
             checked={selectedIds.includes(request.id)}
             onToggleSelect={onToggleSelect}
             onSelectClick={onSelectClick}

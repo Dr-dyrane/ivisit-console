@@ -32,6 +32,7 @@ export const EmergencyRequestsPage = () => {
     setFilters,
     selectedKpiFilter,
     setKpiFilter,
+    followRequestStatus,
     scopeIntentRevision,
     focusedRequest,
     setFocusedRequestId,
@@ -168,6 +169,7 @@ export const EmergencyRequestsPage = () => {
           onRetry={fetchRequests}
           kpiFilter={selectedKpiFilter}
           setKpiFilter={setKpiFilter}
+          onFollowRequestStatus={followRequestStatus}
           scopeIntentRevision={scopeIntentRevision}
           selectionEnabled={currentUser.isAdmin()}
           selectedIds={selectedIds}
@@ -188,6 +190,7 @@ export const EmergencyRequestsPage = () => {
           setFilters={setFilters}
           kpiFilter={selectedKpiFilter}
           setKpiFilter={setKpiFilter}
+          onFollowRequestStatus={followRequestStatus}
           scopeIntentRevision={scopeIntentRevision}
           focusedRequest={isPlaceholderData ? null : focusedRequest}
           setFocusedRequestId={setFocusedRequestId}

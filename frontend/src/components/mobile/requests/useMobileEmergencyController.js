@@ -10,6 +10,7 @@ import { useLoadMoreControl } from '../useLoadMoreControl';
 import { LOAD_MORE_ROOT_MARGIN } from '../canon/constants';
 import {
   getMobileRequestKpiValue,
+  getRequestStatusFollow,
   hasMobileRequestFilters,
   MOBILE_REQUEST_KPIS,
 } from './mobileEmergencyModel';
@@ -52,6 +53,8 @@ export const useMobileEmergencyController = ({
   selectedIds,
   warmingUp,
   includeMine = false,
+  scopeIntentRevision = 0,
+  onFollowRequestStatus,
 }) => {
   const observerTarget = useRef(null);
   const [activeRequestId, setActiveRequestId] = useState(null);
@@ -81,6 +84,22 @@ export const useMobileEmergencyController = ({
   const activeRequest = activeRequestQuery.isSuccess
     ? serverActiveRequest
     : accumulatedActiveRequest;
+  const previousStatus = useRef(null);
+  const [followed, setFollowed] = useState(null);
+  useEffect(() => {
+    // Readbacks and realtime use the existing scoped record query. A manual
+    // scope/selection change establishes a fresh baseline, never auto-jumps.
+    if (!activeRequestQuery.isSuccess || !serverActiveRequest) return;
+    const prior = previousStatus.current;
+    previousStatus.current = { record: serverActiveRequest, scopeIntentRevision };
+    if (!prior || prior.scopeIntentRevision !== scopeIntentRevision || !onFollowRequestStatus) return;
+    const follow = getRequestStatusFollow(prior.record, serverActiveRequest, kpiFilter, filters?.status);
+    if (follow) {
+      setFollowed({id:serverActiveRequest.id, scopeIntentRevision});
+      onFollowRequestStatus(follow, serverActiveRequest);
+    }
+  }, [activeRequestQuery.isSuccess, serverActiveRequest, kpiFilter, filters?.status, scopeIntentRevision, onFollowRequestStatus]);
+  const following = followed?.id === activeRequestId && followed?.scopeIntentRevision === scopeIntentRevision;
   // The selected record remains mounted while the real command and scoped
   // readback settle. Never move the lifecycle from an optimistic UI guess.
   const runInlineDispatch = async (request, command, kind = request?.service_type==='bed' ? 'accept' : 'offer') => {
@@ -147,7 +166,7 @@ export const useMobileEmergencyController = ({
   const requestItems = useMemo(() => {
     if (!activeRequestId || !activeRequestQuery.isSuccess) return accumulatedRequests;
     const activeIndex = accumulatedRequests.findIndex((request) => request.id === activeRequestId);
-    if (activeIndex < 0) return accumulatedRequests;
+    if (activeIndex < 0) return following && serverActiveRequest ? [serverActiveRequest, ...accumulatedRequests] : accumulatedRequests;
     if (!serverActiveRequest) {
       return accumulatedRequests.filter((request) => request.id !== activeRequestId);
     }
@@ -160,6 +179,7 @@ export const useMobileEmergencyController = ({
     activeRequestId,
     activeRequestQuery.isSuccess,
     serverActiveRequest,
+    following,
   ]);
 
   useEffect(() => {
@@ -220,6 +240,8 @@ export const useMobileEmergencyController = ({
     selectedIdSet,
     selectionMode,
     displayItems,
+    requestItems,
+    followedOutsidePageId: following && !accumulatedActiveRequest ? activeRequestId : null,
     armed,
     requestLoad,
     showSkeleton,

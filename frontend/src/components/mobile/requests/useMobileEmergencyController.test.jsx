@@ -172,4 +172,36 @@ describe('useMobileEmergencyController selected request', () => {
     expect(latest.displayItems.find((request) => request.id === openingRecord.id)).toBe(refreshedRecord);
     expect(props.emergencies).toEqual([pageTwoRecord]);
   });
+  it('follows verified selected status out of pending then active, not a manual scope change', () => {
+    const pending = { id: 'request-1', status: 'pending_approval' };
+    const ready = { ...pending, status: 'in_progress' };
+    const accepted = { ...pending, status: 'accepted' };
+    const completed = { ...pending, status: 'completed' };
+    const follow = jest.fn();
+    render({ emergencies: [pending], kpiFilter: 'pending', onFollowRequestStatus: follow });
+    act(() => latest.setActiveRequestId(pending.id));
+    useEmergencyRequestQuery.mockReturnValue({ request: pending, isSuccess: true });
+    render();
+    expect(follow).not.toHaveBeenCalled();
+    useEmergencyRequestQuery.mockReturnValue({ request: ready, isSuccess: true });
+    render({ emergencies: [] });
+    expect(follow).toHaveBeenLastCalledWith({ kpi: 'active', clearStatus: false }, ready);
+    render({ kpiFilter: 'active', emergencies: [ready] });
+    useEmergencyRequestQuery.mockReturnValue({ request: accepted, isSuccess: true });
+    render();
+    expect(follow).toHaveBeenCalledTimes(1);
+    expect(latest.requestItems[0]).toBe(accepted);
+    useEmergencyRequestQuery.mockReturnValue({ request: completed, isSuccess: true });
+    render({ emergencies: [] });
+    expect(follow).toHaveBeenLastCalledWith({ kpi: 'all', clearStatus: false }, completed);
+    render({ kpiFilter: 'all', emergencies: [] });
+    expect(latest.activeRequestId).toBe(pending.id);
+    expect(latest.requestItems[0]).toBe(completed);
+    expect(latest.followedOutsidePageId).toBe(pending.id);
+    render({ kpiFilter: 'bed', scopeIntentRevision: 1, emergencies: [] });
+    expect(latest.requestItems).toEqual([]);
+    expect(latest.followedOutsidePageId).toBeNull();
+    expect(follow).toHaveBeenCalledTimes(2);
+  });
+
 });

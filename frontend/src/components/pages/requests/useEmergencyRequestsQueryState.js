@@ -27,6 +27,12 @@ export const useEmergencyRequestsQueryState = ({ authReady }) => {
     setScopeIntentRevision(revision => revision + 1);
     setKpiFilterState(next);
   }, [resetPage]);
+  const followRequestStatus = useCallback(({kpi, clearStatus}) => {
+    resetPage();
+    setKpiFilterState(kpi || 'all');
+    if (clearStatus) setFilterState(previous => ({ ...previous, status: [] }));
+    // This is a confirmed lifecycle handoff, not a new user scope intent.
+  }, [resetPage]);
   const [sortConfig, setSortConfig] = useState({ key: 'created_at', direction: 'desc' });
 
   const selectedKpiFilter = useMemo(
@@ -96,6 +102,7 @@ export const useEmergencyRequestsQueryState = ({ authReady }) => {
     setFilters,
     selectedKpiFilter,
     setKpiFilter,
+    followRequestStatus,
     scopeIntentRevision,
     pagination,
     loadError,

@@ -56,6 +56,7 @@ export const MobileEmergency = ({
   onRetry,
   kpiFilter,
   setKpiFilter,
+  onFollowRequestStatus,
   scopeIntentRevision = 0,
   selectionEnabled = false,
   selectedIds = [],
@@ -65,6 +66,7 @@ export const MobileEmergency = ({
   cancellableCount = 0,
 }) => {
   const warmingUp = useSkeletonWarmup();
+  const explicitId = useRef(null);
   const controller = useMobileEmergencyController({
     emergencies,
     loading,
@@ -82,6 +84,11 @@ export const MobileEmergency = ({
     selectedIds,
     warmingUp,
     includeMine,
+    scopeIntentRevision,
+    onFollowRequestStatus: (follow, record) => {
+      explicitId.current = record.id;
+      onFollowRequestStatus?.(follow);
+    },
   });
 
   const {
@@ -99,7 +106,6 @@ export const MobileEmergency = ({
   const [detailCollapsed, setDetailCollapsed] = useState(false);
   const activeId = controller.activeRequestId;
   const busy = controller.inlineDispatch?.phase === 'pending' || controller.inlineDispatch?.phase === 'uncertain';
-  const explicitId = useRef(null);
   const [consumedDeepLinkKey, setConsumedDeepLinkKey] = useState(null);
   const linkUnconsumed = Boolean(deepLinkKey && consumedDeepLinkKey !== deepLinkKey);
   const awaitingTarget = linkUnconsumed && (deepLinkPending || Boolean(deepLinkTargetId && controller.activeRequest?.id !== deepLinkTargetId));
@@ -217,11 +223,11 @@ export const MobileEmergency = ({
                   onOpen={handleOpenRequest}
                   current={adaptiveTablet && showDetail && request.id === activeId}
                   inlineDetail={adaptiveTablet}
-                  selectable={selectionEnabled}
+                  selectable={selectionEnabled && request.id!==controller.followedOutsidePageId}
                   selected={selectedIdSet.has(request.id)}
                   selectionMode={selectionMode}
-                  onToggleSelect={(item) => onSelect?.(item.id, !selectedIdSet.has(item.id))}
-                  onLongPress={(item) => onSelect?.(item.id, true)}
+                  onToggleSelect={(item) => item.id!==controller.followedOutsidePageId && onSelect?.(item.id, !selectedIdSet.has(item.id))}
+                  onLongPress={(item) => item.id!==controller.followedOutsidePageId && onSelect?.(item.id, true)}
                 />
               )}
             />

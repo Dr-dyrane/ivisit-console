@@ -25,6 +25,7 @@ export const RequestsDesktopWorkspace = ({
   setFilters,
   kpiFilter,
   setKpiFilter,
+  onFollowRequestStatus,
   scopeIntentRevision = 0,
   focusedRequest,
   setFocusedRequestId,
@@ -59,17 +60,22 @@ export const RequestsDesktopWorkspace = ({
   deepLinkTargetId,
   deepLinkUnavailable = false,
 }) => {
+  const explicitId = useRef(null);
   // Desktop uses the same scoped record + command readback controller as mobile.
   // The table remains paginated; it must not accumulate old pages or filters.
   const controller = useMobileEmergencyController({
     emergencies: requests, loading, statistics: stats, filters, setFilters,
     filterSheetOpen, hasMore: false, currentPage: 1, kpiFilter,
-    selectionEnabled: selectable, selectedIds, includeMine,
+    selectionEnabled: selectable, selectedIds, includeMine, scopeIntentRevision,
+    onFollowRequestStatus: (follow, record) => {
+      explicitId.current = record.id;
+      setFocusedRequestId(record.id);
+      onFollowRequestStatus?.(follow);
+    },
   });
   const {setActiveRequestId, activeRequestId, inlineDispatch} = controller;
   const focusedId = focusedRequest?.id;
   const commandBlocked = ['pending','uncertain'].includes(inlineDispatch?.phase);
-  const explicitId = useRef(null);
   const [handledRoute,setHandledRoute] = useState(null);
   // Don't render a previous/default record while an explicitly scoped link is
   // resolving, including the frame before the selected target reaches this pane.
@@ -192,7 +198,8 @@ export const RequestsDesktopWorkspace = ({
 
       <RequestsDesktopList
         onViewAnalytics={onViewAnalytics}
-        requests={requests}
+        requests={loading ? requests : controller.requestItems}
+        followedOutsidePageId={controller.followedOutsidePageId}
         loading={loading}
         isFetching={isFetching}
         filters={filters}
