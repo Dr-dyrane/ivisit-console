@@ -203,7 +203,7 @@ export const MobileRequestRow = ({
       fadeOverflow
       compactTrailing
       trailing={<div className="flex shrink-0 items-center gap-1.5 max-[359px]:gap-0 max-[359px]:-ml-1">
-        {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-10 w-10 shrink-0 max-[359px]:h-8 max-[359px]:w-8 ${cash ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}`} />}
+        {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-10 w-10 shrink-0 max-[359px]:h-8 max-[359px]:w-8 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`} />}
         <span data-request-timestamp className="shrink-0 text-right tabular-nums whitespace-nowrap" title={time} aria-hidden="true"><span className="block text-[13px] leading-5 font-semibold text-foreground max-[359px]:text-xs">{stamp.time}</span><span className="mt-0.5 block text-xs leading-[17px] text-muted-foreground max-[359px]:text-[10px]">{stamp.day}</span></span>
       </div>}
       orbMarker={{status:lifecycle.status.key,label:lifecycle.status.label,className:`bg-inherit ${requestScanMarkerTone(lifecycle.status.key)}`,icon:<StatusIcon size={11} strokeWidth={2.7}/>}}
