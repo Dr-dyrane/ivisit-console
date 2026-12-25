@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, Ambulance, BarChart3, ChevronRight, ClipboardCheck } from 'lucide-react';
+import { AlertCircle, BarChart3, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
@@ -9,24 +9,24 @@ import { GROUP_PANEL_FLAT } from '../../mobile/canon/GroupedList';
 import { EmptyState, SkeletonRows } from '../../console/primitives';
 import { useScrollEdgeFade } from '../../../hooks/useScrollEdgeFade';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
-import { canonicalizeEmergencyStatus } from '../../../utils/emergencyStatus';
-import { formatRequestDayTime, isUnsettledCashRequest } from '../../../utils/requestDisplay';
+import { requestIdentity, requestStatusMarker, requestScanMarkerTone } from '../../../constants/recordIdentity';
+import { isCashPaymentMethod } from '../../../utils/emergencyRequestMapper';
+import { getMobileRequestAvatarClass, getMobileRequestTypeIcon } from '../../mobile/requests/mobileEmergencyModel';
+import { buildEmergencyLifecyclePresentation } from './emergencyLifecyclePresentation';
+import { formatRequestDayTime, formatRequestListTimestamp, isUnsettledCashRequest } from '../../../utils/requestDisplay';
 import {
-  getRequestAvatarClass,
-  getRequestInitials,
   getRequestProjection,
   getRequestServiceLabel,
-  getRequestStatusMeta,
   hasActiveRequestFilters,
   REQUEST_EMPTY_HEADINGS,
-  REQUEST_SERVICE_ICON_MAP,
 } from './requestPageModel';
 
-const REQUEST_GRID_COLS = 'grid-cols-[minmax(100px,1.25fr)_minmax(76px,0.9fr)_minmax(86px,0.85fr)_minmax(70px,1fr)_minmax(70px,0.75fr)_36px]';
-const REQUEST_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(100px,1.25fr)_minmax(76px,0.9fr)_minmax(86px,0.85fr)_minmax(70px,1fr)_minmax(70px,0.75fr)_36px]';
+const REQUEST_GRID_COLS = 'grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)_40px_72px_36px]';
+const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1.5fr)_minmax(0,0.9fr)_40px_72px_36px]';
 
 export const RequestsDesktopList = ({
   requests,
+  followedOutsidePageId,
   loading,
   isFetching,
   filters,
@@ -53,8 +53,9 @@ export const RequestsDesktopList = ({
 }) => {
   const hasFilter = hasActiveRequestFilters(filters);
   const failedEmpty = Boolean(loadError) && requests.length === 0;
-  const allSelected = selectable && requests.length > 0
-    && requests.every((row) => selectedIds.includes(row.id));
+  const selectableRows = requests.filter(row=>row.id!==followedOutsidePageId);
+  const allSelected = selectable && selectableRows.length > 0
+    && selectableRows.every((row) => selectedIds.includes(row.id));
   const someSelected = selectable && !allSelected && selectedIds.length > 0;
   const listScrollRef = useRef(null);
 
@@ -75,12 +76,12 @@ export const RequestsDesktopList = ({
       isFetching={isFetching}
       failedEmpty={failedEmpty}
       pagination={pagination}
-      itemNoun="requests"
+      itemNoun="requests" hideCountWhenSinglePage
       toolbar={(
         <SheetToolbar canvas
           searchValue={filters.search}
           onSearchCommit={(value) => setFilters((previous) => ({ ...previous, search: value }))}
-          searchPlaceholder="Search by request ID, facility, responder, or type..."
+          searchPlaceholder="Search requests"
           searchTestId="requests-sheet-search"
           onRefresh={onRetry}
           refreshing={isFetching}
@@ -88,7 +89,7 @@ export const RequestsDesktopList = ({
           onOpenFilters={openFilters}
           filterSheetOpen={filterSheetOpen}
           filtersActive={hasFilter}
-          primarySlot={onViewAnalytics && <Button variant="ghost" onClick={onViewAnalytics} aria-label="Request statistics" className="h-11 gap-2 rounded-pill bg-background/60 dark:bg-white/[0.06] px-3 text-xs font-medium"><BarChart3 className="h-4 w-4"/>Stats</Button>}
+          primarySlot={onViewAnalytics && <Button variant="ghost" onClick={onViewAnalytics} aria-label="Request statistics" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><BarChart3 className="h-4 w-4"/>Stats</Button>}
         />
       )}
     >
@@ -119,7 +120,7 @@ export const RequestsDesktopList = ({
         {!loading && loadError && requests.length > 0 && (
           <RequestLoadNotice message={loadError} onRetry={onRetry} />
         )}
-        {!loading && !loadError && Number(pagination.totalCount) === 0 && (
+        {!loading && !loadError && requests.length === 0 && Number(pagination.totalCount) === 0 && (
           <EmptyState
             icon={ClipboardCheck}
             heading={hasFilter ? 'No matching requests' : (REQUEST_EMPTY_HEADINGS[kpiFilter] || 'No requests yet')}
@@ -148,18 +149,21 @@ export const RequestsDesktopList = ({
             )}
           </EmptyState>
         )}
-        {!loading && requests.length > 0 && requests.map((request) => (
+        {!loading && requests.length > 0 && requests.map((request, index) => (
+          <React.Fragment key={request.id}>
+          {index > 0 && <div data-canon-hairline aria-hidden="true" className={`h-px bg-[hsl(var(--muted-foreground)/0.08)] ${selectable ? 'ml-[92px]' : 'ml-[64px]'}`}/>}
+          {request.id===followedOutsidePageId && <p className="px-4 pt-2 text-xs text-muted-foreground">Selected request · outside this page</p>}
           <RequestRow
-            key={request.id}
             request={request}
             selected={focusedRequest?.id === request.id}
             onFocus={() => setFocusedRequestId(request.id)}
             onView={onView}
-            selectable={selectable}
+            selectable={selectable && request.id!==followedOutsidePageId}
             checked={selectedIds.includes(request.id)}
             onToggleSelect={onToggleSelect}
             onSelectClick={onSelectClick}
           />
+          </React.Fragment>
         ))}
         </div>
       </div>
@@ -200,7 +204,7 @@ const RequestLoadNotice = ({ message, onRetry }) => (
 );
 
 const RequestListHeader = ({ selectable, allSelected, someSelected, onSelectAll, sortConfig, onSort }) => (
-  <div className={`grid ${selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS} items-center gap-2 px-2 pb-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground`}>
+  <div className={`grid ${selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS} items-center gap-2 px-4 pb-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground`}>
     {selectable && (
       <Checkbox
         checked={someSelected ? 'indeterminate' : allSelected}
@@ -210,12 +214,12 @@ const RequestListHeader = ({ selectable, allSelected, someSelected, onSelectAll,
         className="h-4 w-4"
       />
     )}
-    <span>Person</span>
+    <span className="pl-12">Patient</span>
     <span>Status</span>
-    <span>Service</span>
-    <span>Facility</span>
+    <span className="sr-only">Payment</span>
+    <span />
     <SortableColumnHeader label="Time" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
-    <span className="justify-self-end text-right">Action</span>
+    <span className="sr-only">Action</span>
   </div>
 );
 
@@ -230,24 +234,25 @@ const RequestRow = ({
   onSelectClick,
 }) => {
   const projection = getRequestProjection(request);
-  const status = getRequestStatusMeta(request);
-  const ServiceIcon = REQUEST_SERVICE_ICON_MAP[request?.service_type] || ClipboardCheck;
+  const lifecycle = buildEmergencyLifecyclePresentation(request);
+  const ServiceIcon = getMobileRequestTypeIcon(request);
+  const StatusIcon = requestStatusMarker(lifecycle.status.key);
   const patientName = projection.patientDisplay.name;
-  const patientPhone = projection.patientDisplay.phone;
   const facilityName = projection.facilityDisplay.name;
   const serviceLabel = getRequestServiceLabel(request);
-  const rowAvatarClass = getRequestAvatarClass(request);
-  const canonicalStatus = canonicalizeEmergencyStatus(request?.status, 'pending_approval');
-  const showResponderHint = (
-    (canonicalStatus === 'accepted' || canonicalStatus === 'arrived' || canonicalStatus === 'in_progress') &&
-    projection.responderDisplay.hasResponder
-  );
-  const showCashChip = isUnsettledCashRequest(request);
+  const rowAvatarClass = getMobileRequestAvatarClass(request);
+  const method = projection.paymentDisplay.method;
+  const cash = isCashPaymentMethod(method);
+  const paymentIdentity = cash ? requestIdentity.cashMethod : method === 'card' ? requestIdentity.cardMethod : method === 'wallet' ? requestIdentity.walletMethod : null;
+  const PaymentIcon = paymentIdentity?.icon;
+  const paymentLabel = cash ? (isUnsettledCashRequest(request) ? 'Cash · unsettled' : 'Cash') : method === 'card' ? 'Card' : method === 'wallet' ? 'Wallet' : null;
+  const stamp = formatRequestListTimestamp(request.created_at);
+  const time = formatRequestDayTime(request.created_at);
 
   return (
     <motion.div
       layout="position"
-      className={`group grid min-h-[68px] ${selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS} items-center gap-2 rounded-inner px-2 py-2 transition-[background,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${selected ? 'bg-foreground/[0.08] dark:bg-white/[0.10]' : 'bg-transparent hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]'}`}
+      className={`group grid min-h-[64px] ${selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS} items-center gap-2 rounded-card px-4 py-2 transition-[background,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${selected ? 'bg-foreground/[0.06] dark:bg-white/[0.08]' : 'bg-transparent hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]'}`}
       data-request-row={request.id}
       data-state={selected ? 'selected' : 'idle'}
       role="button"
@@ -268,7 +273,7 @@ const RequestRow = ({
         }
       }}
       aria-pressed={selected}
-      aria-label={`${selected ? 'Selected' : 'Open'} ${patientName}`}
+      aria-label={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}, ${serviceLabel}, ${facilityName}, ${time}${paymentLabel ? ', '+paymentLabel : ''}`}
     >
       {selectable && (
         <Checkbox
@@ -283,44 +288,29 @@ const RequestRow = ({
         />
       )}
       <div className="flex min-w-0 items-center gap-2">
-        <div className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-pill identity-orb text-sm font-semibold ${rowAvatarClass}`}>
-          <span aria-hidden="true">{getRequestInitials(patientName)}</span>
-          {projection.patientDisplay.avatar && (
-            <img
-              src={projection.patientDisplay.avatar}
-              alt=""
-              className="absolute inset-0 h-full w-full rounded-pill object-cover"
-              onError={(event) => { event.currentTarget.style.display = 'none'; }}
-            />
-          )}
+        <div className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-pill identity-orb ${rowAvatarClass}`}>
+          <ServiceIcon className="h-5 w-5" aria-hidden="true"/>
+          <span data-orb-status={lifecycle.status.key} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker bg-inherit ${requestScanMarkerTone(lifecycle.status.key)}`}>
+            <StatusIcon size={11} strokeWidth={2.7}/>
+          </span>
         </div>
         <div className="min-w-0 flex-1">
           <FadingText as="div" className="text-[15px] font-semibold text-foreground" title={patientName}>{patientName}</FadingText>
-          <FadingText as="div" className="mt-1 text-xs text-muted-foreground" title={patientPhone}>{patientPhone}</FadingText>
+          <FadingText as="div" className="mt-0.5 text-xs text-muted-foreground" title={facilityName}>{facilityName}</FadingText>
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-        <div className={`inline-flex max-w-full items-center gap-1.5 rounded-pill px-2 py-1 text-[11px] font-semibold ${status.className}`}>
-          <FadingText title={status.label}>{status.label}</FadingText>
-          {showResponderHint && (
-            <Ambulance className="h-3 w-3 shrink-0 opacity-70" aria-label="Responder assigned" />
-          )}
-        </div>
-        {showCashChip && (
-          <span className="rounded-pill bg-muted/40 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">Cash</span>
-        )}
+      <div className="min-w-0">
+        <FadingText as="div" className={`text-xs font-semibold ${requestScanMarkerTone(lifecycle.status.key)}`} title={lifecycle.status.label}>{lifecycle.status.label}</FadingText>
+        <FadingText as="div" className="mt-0.5 text-xs text-muted-foreground" title={serviceLabel}>{serviceLabel}</FadingText>
       </div>
-
-      <div className="flex min-w-0 items-center gap-2">
-        <span className="flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground">
-          <ServiceIcon className="h-4 w-4" />
-        </span>
-        <FadingText className="min-w-0 text-xs font-medium leading-tight" title={serviceLabel}>{serviceLabel}</FadingText>
+      <div className="flex items-center justify-center" aria-label={paymentLabel || undefined}>
+        {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-10 w-10 shrink-0 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`}/>}
       </div>
-
-      <FadingText as="div" className="min-w-0 text-sm text-muted-foreground" title={facilityName}>{facilityName}</FadingText>
-      <FadingText as="div" className="min-w-0 text-xs font-medium leading-tight text-muted-foreground" title={formatRequestDayTime(request.created_at)}>{formatRequestDayTime(request.created_at)}</FadingText>
+      <span data-request-timestamp className="text-right tabular-nums whitespace-nowrap" aria-hidden="true">
+        <span className="block text-[13px] leading-5 font-semibold text-foreground">{stamp.time}</span>
+        <span className="mt-0.5 block text-xs leading-[17px] text-muted-foreground">{stamp.day}</span>
+      </span>
 
       <Button
         variant="ghost"
@@ -330,7 +320,7 @@ const RequestRow = ({
           event.stopPropagation();
           onView(request);
         }}
-        className="justify-self-end h-9 w-9 rounded-pill px-0 text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:scale-95"
+        className="justify-self-end h-8 w-8 rounded-pill px-0 text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:scale-95"
       >
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </Button>

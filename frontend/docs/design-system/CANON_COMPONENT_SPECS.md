@@ -263,6 +263,43 @@ Provenance: signal panel `15acf6c9`; loadError honesty + neutral-All `d128487b` 
 **Purpose.** The iOS-Settings grouped list: one frosted PANEL per recency bucket over the atlas;
 transparent rows separated by a hairline whisper. Grouping is render-only.
 
+### Cardinality-aware surface ownership (cross-device, 2026-12-25)
+
+The surface owner is determined by **rendered, authorized items**, after role,
+status, search, category and other filters, not a backend total or unfiltered
+array. This applies to list cards, menus/Quick Actions, Copilot, progressive
+disclosure, search and notifications, and grouped/table workspaces.
+
+- **0 items:** no empty decorative group. Use the route's meaningful loading,
+  empty, error or recovery state where applicable; do not suppress necessary
+  context or a real action.
+- **1 item:** a standalone row/card owns the one approved material, padding
+  and radius. Remove the redundant decorative group film and inset; keep
+  meaningful section headings/counts, identity, focus, tap, long-press and
+  optional disclosure. No sibling separator. A transparent layout/semantic
+  wrapper is not a second surface and may remain when necessary.
+- **2+ items:** one shared group material; embedded children are transparent at
+  rest and use only the approved sibling separator. Do not individually
+  re-wrap rows inside the group's material. An actual additional disclosure
+  control counts as a distinct interactive member, not an empty record.
+- **Tables:** preserve semantic table/headers, actions, exact selection,
+  responsive pane geometry, scrolling and sorting/pagination even for one
+  record. Flatten redundant decoration, not table structure or meaningful
+  sections; a single visible row should never get a second card film.
+- Use the same shared decision at every breakpoint; do not add page-specific
+  width hacks or new color tokens. Assert 0/1/2+, transitions 2→1 and 1→2 from
+  filters, permissions and live changes, both themes, and select/open/back
+  behavior. Preserve confirmation flows for writes.
+
+Existing donors: `NotificationGroupList` explicitly branches for singleton
+versus grouped cards; `WorkflowGroup` already unwraps one self-surfacing
+`WorkflowRow`. Audit the generic `GroupPanel`/`GroupedList` and all callers
+(including Quick Actions, OverviewGroup, statistics, detail and settings)
+against the same rule. A lone transparent row inside the only painted panel
+already has one visual surface; move ownership to the row where supported
+without nesting a second surface. Do not assume the donor's special-case
+check covers arbitrary fragments or non-WorkflowRow children.
+
 ### Recipe (ME:437-498; MV:415-438 identical)
 
 ```jsx

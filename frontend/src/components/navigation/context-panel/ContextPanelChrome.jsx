@@ -73,7 +73,7 @@ export const ContextPanelEmpty = () => (
       transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
       className="text-center py-12"
     >
-      <div className="w-16 h-16 bg-primary/20 rounded-icon flex items-center justify-center mx-auto mb-6">
+      <div className="w-16 h-16 bg-primary/10 text-primary rounded-pill identity-orb flex items-center justify-center mx-auto mb-6">
         <Sparkles className="h-8 w-8 text-primary" />
       </div>
       <h3 className="font-bold text-xl mb-2 text-foreground">Page help</h3>

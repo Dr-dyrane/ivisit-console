@@ -13,7 +13,7 @@ export const WorkflowHeaderScope = ({hidden=false,children}) => {
   const parentHidden=useContext(HeaderSuppressedContext);
   return <HeaderSuppressedContext.Provider value={parentHidden||hidden}>{children}</HeaderSuppressedContext.Provider>;
 };
-export const WorkflowSheetNavigationProvider = ({onClose,closeDisabled,onCollapse,collapseDisabled,collapseAsClose=false,headerHost,onHeadingChange,children}) => <SheetContext.Provider value={{onClose,closeDisabled,onCollapse,collapseDisabled,collapseAsClose,headerHost,onHeadingChange}}>{children}</SheetContext.Provider>;
+export const WorkflowSheetNavigationProvider = ({onClose,closeDisabled,onCollapse,collapseDisabled,collapseAsClose=false,collapseLabel,headerHost,onHeadingChange,children}) => <SheetContext.Provider value={{onClose,closeDisabled,onCollapse,collapseDisabled,collapseAsClose,collapseLabel,headerHost,onHeadingChange}}>{children}</SheetContext.Provider>;
 export const WorkflowStepNavigationProvider = ({onBack,backDisabled,children}) => <StepContext.Provider value={{onBack,backDisabled}}>{children}</StepContext.Provider>;
 export const useWorkflowSheetNavigation = () => useContext(SheetContext);
 export const useWorkflowStepNavigation = () => useContext(StepContext);
@@ -35,7 +35,7 @@ export const WorkflowSheetHeader = ({title,subtitle,onBack,backDisabled,closeDis
       <h2 data-visual-role="workflow-title" className="break-words text-lg font-semibold leading-tight text-foreground">{title}</h2>
       {subtitle&&<p data-visual-role="workflow-subtitle" className="mt-1 break-words text-xs leading-4 text-muted-foreground">{subtitle}</p>}
     </div>
-    {sheet?.onClose?<Button type="button" variant="outline" aria-label="Close sheet" data-sheet-close disabled={closeDisabled||disabled||sheet.closeDisabled} onClick={sheet.onClose} className={controlClass}><X className="h-5 w-5" aria-hidden="true"/></Button>:sheet?.onCollapse?<Button type="button" variant="outline" aria-label={sheet.collapseAsClose?"Close hospital details":"Collapse hospital details"} title={sheet.collapseAsClose?"Close hospital details":"Collapse hospital details"} data-sheet-collapse disabled={disabled||sheet.collapseDisabled} onClick={sheet.onCollapse} className={controlClass}>{sheet.collapseAsClose?<X className="h-5 w-5" aria-hidden="true"/>:<PanelRightClose className="h-5 w-5" aria-hidden="true"/>}</Button>:<span aria-hidden="true"/>}
+    {sheet?.onClose?<Button type="button" variant="outline" aria-label="Close sheet" data-sheet-close disabled={closeDisabled||disabled||sheet.closeDisabled} onClick={sheet.onClose} className={controlClass}><X className="h-5 w-5" aria-hidden="true"/></Button>:sheet?.onCollapse?<Button type="button" variant="outline" aria-label={sheet.collapseLabel || (sheet.collapseAsClose?"Close hospital details":"Collapse hospital details")} title={sheet.collapseLabel || (sheet.collapseAsClose?"Close hospital details":"Collapse hospital details")} data-sheet-collapse disabled={disabled||sheet.collapseDisabled} onClick={sheet.onCollapse} className={controlClass}>{sheet.collapseAsClose?<X className="h-5 w-5" aria-hidden="true"/>:<PanelRightClose className="h-5 w-5" aria-hidden="true"/>}</Button>:<span aria-hidden="true"/>}
   </div>
     {/* Keep the original 190px hero at the normal header height, but move it
         down with additional title lines instead of painting through the text. */}

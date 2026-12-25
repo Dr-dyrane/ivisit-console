@@ -14,6 +14,19 @@ import { MobileDetailIslands } from './MobileDetailIslands';
 import { MobileSheetActions } from './MobileSheetActions';
 import {DetailRailActionHost} from '../console/WorkspaceStage';
 
+// Same workflow chrome and scroll contract as ModalShell; embedded panes do
+// not create another overlay, focus trap, backdrop or grabber.
+const EmbeddedDetailSurface = ({isOpen, headerSlot, footer, children}) => {
+  if (!isOpen) return null;
+  return <div data-tablet-request-workflow className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div data-detail-rail-body data-workflow-scrollport className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar" onScroll={event=>{const node=event.currentTarget;node.toggleAttribute('data-workflow-scrolled',node.scrollTop>1);}}>
+      <div data-workflow-chrome className="sticky top-0 z-20"><div data-workflow-edge-wash aria-hidden="true"/>{headerSlot}</div>
+      {children}
+    </div>
+    {footer && <div className="shrink-0 px-4 pb-3 pt-2 md:px-6">{footer}</div>}
+  </div>;
+};
+
 /**
  * MobileDetailSheet - the canonical mobile record-detail bottom sheet.
  *
@@ -46,6 +59,11 @@ import {DetailRailActionHost} from '../console/WorkspaceStage';
 export const MobileDetailSheet = ({
   isOpen,
   onClose,
+  embedded = false,
+  onCollapse,
+  collapseAsClose = false,
+  collapseLabel,
+  initialFocusedDetails = false,
   icon: Icon,
   iconTone,
   avatarUrl,
@@ -78,7 +96,7 @@ export const MobileDetailSheet = ({
   focusedMaterial = false,
   children,
 }) => {
-  const [focusedDetails,setFocusedDetails]=useState(false);
+  const [focusedDetails,setFocusedDetails]=useState(initialFocusedDetails);
   const summaryRef=useRef(null);
   const detailsRef=useRef(null);
   const summaryScroll=useRef(0);
@@ -133,8 +151,9 @@ export const MobileDetailSheet = ({
     if (!content?.contains(document.activeElement)) content?.querySelector('button:not([disabled])')?.focus?.();
   },[workflowActive]);
   const secondaryContent = workflowDisclosure ? <WorkflowGroup iconRows>{secondaryIslands.filter(Boolean).map(({label,value,icon,tone,href,onPress}) => <WorkflowRow key={label} label={label} detail={value} icon={icon} tone={tone} href={href} onClick={onPress} summary={!href&&!onPress}/>)}</WorkflowGroup> : <MobileDetailIslands items={secondaryIslands} withinGroup/>;
+  const Surface = embedded ? EmbeddedDetailSurface : ModalShell;
   return (
-  <ModalShell
+  <Surface
     isOpen={isOpen}
     onClose={onClose}
     size="lg"
@@ -146,7 +165,7 @@ export const MobileDetailSheet = ({
     headerSlot={workflowActive || summaryWorkflow?<div ref={setWorkflowHeaderHost} data-workflow-header-host className="relative px-4 pt-2 md:px-6"/>:null}
     footer={workflowActive?<div ref={setWorkflowHost} data-hospital-sheet-workflow-footer className="space-y-1"/>:(!summaryActions && (primary || secondary || extras.length > 0)) ? <MobileSheetActions primary={primary} secondary={secondary} extras={extras} /> : null}
   >
-    {workflowActive?<DetailRailActionHost host={workflowHost}><WorkflowSheetNavigationProvider onClose={onWorkflowClose} closeDisabled={workflowCloseDisabled} headerHost={workflowHeaderHost} onHeadingChange={onHeadingChange}><motion.div animate={pageMotion} ref={workflowBodyRef} data-hospital-sheet-workflow className="min-w-0 px-4 py-2 md:px-6">{workflow}</motion.div></WorkflowSheetNavigationProvider></DetailRailActionHost>:<WorkflowSheetNavigationProvider onClose={onClose} headerHost={summaryWorkflow ? workflowHeaderHost : null} closeDisabled={summaryCloseDisabled} onHeadingChange={secondaryFocus ? onHeadingChange : undefined}><div ref={summaryRef} hidden={focusedDetails} className={`${compactSummary ? "space-y-2.5" : "space-y-4"} px-4 pt-1 pb-4 md:px-6`}><WorkflowHeaderScope hidden={focusedDetails}>
+    {workflowActive?<DetailRailActionHost host={workflowHost}><WorkflowSheetNavigationProvider onClose={onWorkflowClose} closeDisabled={workflowCloseDisabled} headerHost={workflowHeaderHost} onHeadingChange={onHeadingChange}><motion.div animate={pageMotion} ref={workflowBodyRef} data-hospital-sheet-workflow className="min-w-0 px-4 py-2 md:px-6">{workflow}</motion.div></WorkflowSheetNavigationProvider></DetailRailActionHost>:<WorkflowSheetNavigationProvider onClose={onCollapse ? undefined : onClose} onCollapse={onCollapse} collapseAsClose={collapseAsClose} collapseLabel={collapseLabel} collapseDisabled={summaryCloseDisabled} headerHost={summaryWorkflow ? workflowHeaderHost : null} closeDisabled={summaryCloseDisabled} onHeadingChange={secondaryFocus ? onHeadingChange : undefined}><div ref={summaryRef} hidden={focusedDetails} className={`${compactSummary ? "space-y-2.5" : "space-y-4"} px-4 pt-1 pb-4 md:px-6`}><WorkflowHeaderScope hidden={focusedDetails}>
       {summaryWorkflow && workflowHeaderHost && <WorkflowSheetHeader title={profileHero ? eyebrow : title} subtitle={profileHero ? profileSubtitle : eyebrow}/>}
       {profileHero ? <ProfileIdentityHero name={title} avatar={avatarUrl} initials={avatarInitials} statusPill={statusPill} centered={profileCentered}/> : <div className="flex items-start gap-3">
         {(avatarUrl || avatarInitials) ? <Avatar className="h-12 w-12 text-[15px]">
@@ -201,7 +220,7 @@ export const MobileDetailSheet = ({
       <WorkflowSheetHeader title={secondaryLabel} subtitle={title} onBack={backToSummary}/>
       {secondaryContent}{disclosureChildren}
     </motion.div>}</WorkflowSheetNavigationProvider>}
-  </ModalShell>
+  </Surface>
   );
 };
 

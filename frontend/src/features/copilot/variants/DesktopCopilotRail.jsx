@@ -43,8 +43,8 @@ export const DesktopCopilotRail = ({
     >
       <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-4 flex items-center justify-between gap-3 bg-background/[0.78] px-4 pb-3 pt-4 backdrop-blur-[4px] dark:bg-background/[0.74]">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-icon bg-muted">
-            <Sparkles className="h-4 w-4 text-primary" />
+          <span data-copilot-header-orb className="flex h-8 w-8 shrink-0 items-center justify-center rounded-pill identity-orb bg-primary/10 text-primary">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-foreground">Copilot</p>

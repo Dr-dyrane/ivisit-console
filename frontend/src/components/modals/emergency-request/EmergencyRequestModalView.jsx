@@ -25,11 +25,12 @@ export const EmergencyRequestModalView = ({ isOpen, onClose, controller }) => {
     submitLabel,
   } = controller;
 
-  const { isPhone } = useBreakpoint();
+  const { isPhone, isTablet } = useBreakpoint();
+  const compact = isPhone || isTablet;
   const [step,setStep] = React.useState(0);
   React.useEffect(() => { if (isOpen) setStep(0); }, [isOpen]);
   const steps = ['Patient', 'Location and facility', 'Request information', 'Review request'];
-  const guided = isPhone && controller.isCreate;
+  const guided = controller.isCreate;
   const readable = value => value ? value.charAt(0).toUpperCase() + value.slice(1) : '';
   const coordinates = getRequestCoordinates(formData);
   const nextDisabled = step === 0 ? !formData.user_id || controller.usersLoading || Boolean(controller.usersError)
@@ -54,7 +55,7 @@ export const EmergencyRequestModalView = ({ isOpen, onClose, controller }) => {
       <WorkflowActions>{step < 3 ? <WorkflowPrimary key="continue" type="button" disabled={nextDisabled} onClick={event => { event.preventDefault(); setStep(value => value + 1); }}>Continue</WorkflowPrimary>
         : <WorkflowPrimary key="submit" type="submit" form={formId} disabled={submitDisabled}>{submitLabel}</WorkflowPrimary>}</WorkflowActions>
     </>}/>;
-  if (isPhone) return <MobileDetailSheet isOpen={isOpen} title={modalTitle}
+  if (compact) return <MobileDetailSheet isOpen={isOpen} title={modalTitle}
     onClose={() => onClose(false)} workflowActive onWorkflowClose={() => onClose(false)}
     workflow={<>
       <WorkflowSheetHeader title={modalTitle} subtitle={modalSubtitle}/>

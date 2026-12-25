@@ -87,7 +87,7 @@ test('dock palette uses quiet patient-app gray and brand rather than copper or b
 test('compact card lanes are capped independently of the viewport canvas',()=>{
  const css=read('src/app/mobileShell.css');
  expect(css).toContain('--compact-content-max: 40rem');
- expect(css).toContain('[data-hospital-content-frame]');
+ expect(css).toContain('[data-hospital-content-frame],\n[data-request-content-frame],');
  expect(css).toContain('[data-today-content-frame]');
  expect(css).toContain('max-width: var(--compact-content-max); margin-inline: auto');
  expect(css).toContain('max-width: 1180px; padding: 0;');
@@ -117,7 +117,7 @@ test('desktop Hospital stage fits the usable viewport and constrains detail scro
  expect(css).toContain('[data-detail-rail-body]:has([data-desktop-hospital-workflow])');
 });
 
-test('phone filter rails bleed to the safe edges without changing tablet wrap or touch selection',()=>{
+test('phone filter rails bleed to the safe edges without wrapping or changing touch selection',()=>{
  const css=read('src/app/mobileShell.css'),strip=read('src/components/mobile/MobileKPIStrip.jsx'),cooldown=read('src/components/mobile/useScrollCooldown.js');
  expect(css).toContain('--compact-canvas-gutter: 12px');
  expect(css).toContain('[data-kpi-strip][data-kpi-wrap="false"] [data-kpi-scroll-rail]');
@@ -126,7 +126,7 @@ test('phone filter rails bleed to the safe edges without changing tablet wrap or
  expect(css).toContain('@media (hover: hover) and (pointer: fine)');
  expect(strip).toContain('event.detail !== 0 && isScrollCooldownActive()');
  expect(cooldown).toContain('isScrollCooldownActive: () => scrollTimerRef.current !== null');
- expect(read('src/components/mobile/MobileHospitals.jsx')).toContain('wrap={adaptiveTablet}');
+ expect(read('src/components/mobile/MobileHospitals.jsx')).toContain('wrap={false}');
 });
 
 
@@ -138,8 +138,9 @@ test('split tablet hospital uses one outer gutter and matching pane gap, without
  expect(css).toContain(split+' [data-tablet-hospital-footer] {\n  padding-inline: 0;');
 });
 
-test('split hospital photo controls compensate for the hero bleed',()=>{
+test('split tablet and desktop hospital photo controls compensate for the hero bleed',()=>{
  const css=read('src/app/mobileShell.css');
+ expect(css).toContain('.tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed])\n  [data-workflow-artwork-layer] [data-photo-phase],');
  expect(css).toContain('[data-desktop-hospital-workflow]\n  [data-workflow-artwork-layer] [data-photo-phase]');
  expect(css).toContain('[data-workflow-artwork-layer] [data-photo-phase] {\n  inset-inline-end: calc(1.25rem + 1.5rem);');
 });
@@ -148,4 +149,15 @@ test('vertical dock borrows canvas color while horizontal dock retains its exist
  const css=read('src/app/mobileShell.css');
  expect(css).toContain('.phone-five-dock:not(.desktop-vertical-dock)');
  expect(css).toContain('.desktop-vertical-dock {\n  background: radial-gradient(ellipse at var(--surface-wash-origin), hsl(var(--foreground) / .08), hsl(var(--foreground) / .025));');
+});
+
+test('hospital and requests share the compact lane gutter and single-row KPI rail at every breakpoint',()=>{
+ const css=read('src/app/mobileShell.css');
+ expect(css).toContain('[data-app-shell] [data-mobile-canvas-gutter],');
+ expect(css).toContain('[data-app-shell] [data-kpi-strip] { padding-inline: var(--compact-canvas-gutter); }');
+ expect(css).toContain('[data-hospital-content-frame],\n[data-request-content-frame],');
+ for (const file of ['src/components/mobile/MobileHospitals.jsx','src/components/mobile/requests/MobileEmergencyList.jsx','src/components/pages/hospitals/HospitalsDesktopWorkspace.jsx','src/components/pages/requests/RequestsDesktopWorkspace.jsx']) {
+   expect(read(file)).toContain('wrap={false}');
+ }
+ expect(css).toContain('[data-signal-panel="compact"],\n:is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-kpi-strip] {\n  padding-inline: 0;');
 });

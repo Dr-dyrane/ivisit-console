@@ -89,8 +89,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('setRequestStats(stats || null)');
     expect(pageSource).toContain('statistics={requestStats}');
     expect(pageSource).toContain('stats={requestStats}');
-    expect(pageSource).toContain('analytics={requestStats}');
-    expect(pageSource).not.toContain('analytics={requestStats || {');
+    expect(pageSource).toContain('stats={requestStats}');
+    expect(pageSource).not.toContain('stats={requestStats || {');
 
     expect(serviceSource).toContain('export async function getEmergencyRequestsPage');
     expect(serviceSource).toContain('export async function getEmergencyRequestsPageStats');
@@ -224,8 +224,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mapperSource).toContain('if (!observedAt) return null;');
     expect(mapperSource).toContain('row?.responder_location_accuracy_meters');
     expect(mapperSource).toContain('locationFreshness: buildResponderLocationFreshness(row)');
-    expect(pageSource).toContain('lifecycle.service.isAmbulance && responder.hasResponder && responder.locationFreshness && {');
-    expect(pageSource).toContain("label: 'Responder location', value: responder.locationFreshness.label");
+    expect(readRequestsMobileSource()).toContain('isAmbulanceService && projection.responderDisplay.hasResponder && projection.responderDisplay.locationFreshness && {');
+    expect(readRequestsMobileSource()).toContain('label: "Responder location", value: projection.responderDisplay.locationFreshness.label');
     expect(sectionsSource).toContain('{responder.hasResponder && responder.locationFreshness && (');
     expect(sectionsSource).toContain('label="Location Updated" value={responder.locationFreshness.label}');
 
@@ -278,9 +278,9 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // destination_location truth, never an echoed hospital name.
     expect(mapperSource).toContain('destinationDisplay: buildDestinationDisplay(row)');
     expect(mapperSource).toContain("bedCount: toCleanString(row?.bed_count) || null");
-    expect(pageSource).toContain('destination.hasDestination && {');
-    expect(pageSource).toContain("label: 'Destination'");
-    expect(pageSource).toContain("bedCount && { icon: BedDouble, label: 'Bed count', value: bedCount }");
+    expect(readRequestsMobileSource()).toContain('projection.destinationDisplay.hasDestination && {');
+    expect(readRequestsMobileSource()).toContain("label: 'Destination'");
+    expect(readRequestsMobileSource()).toContain('label: "Bed count", value: projection.serviceDisplay.bedCount');
 
     // Read-surfacing only: the write payload allowlists gained no new columns.
     const payloadSource = fs.readFileSync('src/services/emergency/payloadNormalization.js', 'utf8');
@@ -306,7 +306,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // mobile canon kit (GroupedList/MobileListRow own the recency grouping + row anatomy;
     // recipes are locked in MobileCanonKit.contract.test.js) instead of the flat feed.
     expect(mobileSource).toContain("from './canon/GroupedList'");
-    expect(mobileSource).toContain('dataAttr="data-mobile-request-row"');
+    expect(mobileSource).toContain('dataAttr = "data-mobile-request-row"');
 
     expect(activeRequestsSource).not.toContain('EmergencyRequestListView');
     expect(activeRequestsSource).not.toContain('EmergencyRequestTableView');
@@ -339,12 +339,12 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // The stage owns the atlas + wayfinding dock now (console DS WorkspaceStage
     // renders ConsoleModuleRail); the page stopped importing the rail directly.
     expect(pageSource).toContain("import { WorkspaceStage } from '../../console/WorkspaceStage';");
-    expect(pageSource).toContain("import { DetailRailShell, RailInsetHero } from '../../console/WorkspaceStage';");
+    expect(pageSource).toContain("import { DetailRailShell } from '../../console/WorkspaceStage';");
     expect(pageSource).toContain("import { useWayfindingNav } from '../../console/WorkspaceStage';");
     expect(pageSource).toContain("import { FilterSheet } from '../common/FilterSheet';");
     expect(pageSource).not.toContain("import { ModalShell } from '../ui/ModalShell';");
     expect(pageSource).toContain('export const RequestDetailRail = ({');
-    expect(mobileSource).toContain('dataAttr="data-mobile-request-row"');
+    expect(mobileSource).toContain('dataAttr = "data-mobile-request-row"');
     expect(pageSource).toContain('usePageHeader(');
     expect(pageSource).toContain("'Requests',");
     expect(pageSource).toContain("usePageFooter(null, 'status', false);");
@@ -403,7 +403,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('Number(pagination.totalCount) === 0');
     expect(pageSource).toContain('No matching requests');
     expect(pageSource).toContain('Change filters');
-    expect(pageSource).toContain('CopyChip, Shimmer, StageStrip');
+    expect(pageSource).toContain('import { Shimmer }');
     expect(pageSource).toContain('EmptyState, SkeletonRows');
     expect(pageSource).toContain("from '../../console/primitives';");
     expect(pageSource).toContain('const RequestLoadErrorState = ({ message, onRetry }) => (');
@@ -443,7 +443,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain('hasFilter={hasMobileRequestFilters(filters)}');
     expect(pageSource).toContain('workflowPresentation={true}');
     expect(mobileSource).toContain('<MobileDetailSheet');
-    expect(mobileSource).toContain('onClose={() => {if(!actionBusy)setActiveRequestId(null);}}');
+    expect(mobileSource).toContain('onClose={onClose || (() => {if(!actionBusy)setActiveRequestId(null);})}');
   });
 
   it('uses the approved Hospital workflow components across all phone request states', () => {
@@ -453,9 +453,12 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     const create = fs.readFileSync('src/components/modals/emergency-request/EmergencyRequestModalView.jsx', 'utf8');
     const review = fs.readFileSync('src/components/modals/EmergencyDetailsModal.jsx', 'utf8');
     const facts = fs.readFileSync('src/components/modals/EmergencyDetailsSections.jsx', 'utf8');
-    expect(page).toContain('isPhone ? RequestConfirmationSheet : ConfirmationModal');
-    expect(page).toContain('isPhone ? <RequestStatisticsSheet');
-    expect(page).toContain('onBack={backDetailsModal}');
+    expect(page).toContain('const RequestConfirmation = RequestConfirmationSheet;');
+    expect(page).toContain('<RequestStatisticsSheet');
+    expect(page).not.toContain('<AnalyticsModal');
+    expect(page).toContain('incomingRequestId={!deepLinkPending && isDetailsModalOpen');
+    expect(page).toContain('deepLinkTargetId={deepLinkTargetId}');
+    expect(page).not.toContain('<EmergencyDetailsModal');
     expect(stats).toContain('<MetricRow');
     expect(stats).toContain('<WorkflowSheetHeader');
     expect(confirm).toContain('<WorkflowSheetHeader');
@@ -501,7 +504,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(activeRequestsSource).not.toContain('Live Buffer');
     expect(activeRequestsSource).not.toContain('growthData');
     expect(activeRequestsSource).not.toMatch(/\bmission\b/i);
-    expect(activeRequestsSource).not.toMatch(/\bcontrol\b/i);
+    expect(activeRequestsSource.replaceAll('surface-control','')).not.toMatch(/\bcontrol\b/i);
     expect(pageSource).toContain('Number(pagination.totalCount) === 0');
     expect(pageSource).toContain('No matching requests');
     expect(pageSource).toContain('Change filters');
@@ -644,8 +647,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain("tone: hasPending ? 'danger' : 'clear'");
     expect(pageSource).toContain("label: hasPending ? 'Needs attention' : 'Clear'");
     expect(pageSource).toContain('export const getRequestAvatarClass = (request) =>');
-    expect(pageSource).toContain('const rowAvatarClass = getRequestAvatarClass(request);');
-    expect(pageSource).toContain('const avatarClass = getRequestAvatarClass(request);');
+    expect(pageSource).toContain('const rowAvatarClass = getMobileRequestAvatarClass(request);');
+    expect(pageSource).toContain('const StatusIcon = requestStatusMarker(lifecycle.status.key);');
     expect(pageSource).toContain('bg-emerald-500/10 text-emerald-700');
     expect(pageSource).toContain('bg-amber-500/10 text-amber-700');
     expect(pageSource).toContain('bg-cyan-500/10 text-cyan-700');
@@ -677,22 +680,24 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('overflow-y-auto overflow-x-hidden overscroll-contain');
     expect(pageSource).not.toContain('rounded-t-[44px] bg-card/68');
     expect(pageSource).not.toContain('overflow-y-auto rounded-[30px]');
-    expect(pageSource).toContain('<DetailRailShell embedded={embedded} canvas footer={footer} edgeFade>');
-    expect(pageSource).toContain('<RequestRailShell embedded={embedded} footer={(');
+    expect(pageSource).toContain('<DetailRailShell canvas>');
+    expect(pageSource).toContain('<MobileEmergencyDetailSheet');
+    expect(pageSource).toContain('initialFocusedDetails={initialFocusedDetails}');
+    expect(pageSource).toContain('useMobileEmergencyController({');
     expect(pageSource).toContain('export const REQUEST_RAIL_PRIMARY_ACTION_CLASS = {');
     expect(activeRequestsSource).not.toContain('opacity-0 group-hover:opacity-100');
     expect(activeRequestsSource).not.toContain('group-hover:opacity-100');
     expect(activeRequestsSource).not.toContain('hover:opacity');
-    expect(pageSource).toContain('const lifecycle = buildEmergencyLifecyclePresentation(request, {');
-    expect(pageSource).toContain('const primaryClass = REQUEST_RAIL_PRIMARY_ACTION_CLASS[primaryAction.kind]');
-    expect(pageSource).toContain('|| REQUEST_RAIL_PRIMARY_ACTION_CLASS.details;');
-    expect(pageSource).toContain('onClick={() => primaryHandler?.(request)}');
-    expect(pageSource).toContain('{primaryAction.label}');
-    expect(pageSource).toContain('lifecycle.actions.secondary.map((action) =>');
-    expect(pageSource).toContain('lifecycle.actions.cancel.available');
+    expect(pageSource).toContain('const lifecycle = buildEmergencyLifecyclePresentation(request);');
+    expect(mobileSource).toContain('primaryAction.label');
+    expect(mobileSource).toContain('onInlineConfirm: command=>runInlineDispatch');
+    expect(mobileSource).toContain('data-request-command-pending');
+    expect(pageSource).not.toContain('primaryHandler?.(request)');
+    expect(pageSource).not.toContain('<RequestRailShell');
+    expect(readRequestsMobileSource()).toContain('lifecycle.actions.cancel.available');
     expect(pageSource).not.toContain('<RailActionButton icon={Send} label="Dispatch"');
     expect(pageSource).not.toContain('<RailActionButton icon={CheckCheck} label="Complete"');
-    expect(pageSource).toContain("aria-label={`${selected ? 'Selected' : 'Open'} ${patientName}`}");
+    expect(pageSource).toContain("aria-label={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}");
     expect(pageSource).not.toContain('aria-label={`Select ${patientName}`}');
     expect(pageSource).not.toContain('container mx-auto');
     expect(pageSource).not.toContain('inset_0_1px');
@@ -730,13 +735,15 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain('hasFilter={hasMobileRequestFilters(filters)}');
     expect(pageSource).toContain('workflowPresentation={true}');
     expect(mobileSource).toContain("onKpiClick={(id) => setKpiFilter?.(id)}");
-    expect(mobileSource).toContain('dataAttr="data-mobile-request-row"');
-    // Grouped-list row: phone taps retain the phone-owned detail sheet. Tablet focus
-    // belongs to TabletEmergency and never crosses this presentation boundary.
+    expect(mobileSource).toContain('dataAttr = "data-mobile-request-row"');
+    // Phone and tablet reuse the same grouped rows and scoped detail controller.
+    // Tablet only changes the surface placement.
     expect(mobileSource).toContain('onOpen={handleOpenRequest}');
-    expect(mobileSource).toContain('const handleOpenRequest = (request) => setActiveRequestId(request.id);');
+    expect(mobileSource).toContain('const handleOpenRequest = (request) => {');
+    expect(mobileSource).toContain('setActiveRequestId(request.id);');
     expect(mobileSource).not.toContain('onFocusRequest');
-    expect(pageSource).toContain('<TabletEmergency');
+    expect(pageSource).toContain('adaptiveTablet={isTablet}');
+    expect(pageSource).not.toContain('<TabletEmergency');
     expect(mobileSource).toContain('<GroupedList');
     expect(mobileSource).toContain('hairlineInset={52}');
     expect(fs.readFileSync('src/components/mobile/canon/GroupedList.jsx', 'utf8')).toContain('rounded-inner surface-group surface-page-elevation backdrop-blur-xl');
@@ -807,14 +814,16 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(contextPanelSource).toContain('<EmergencyPanel requestContext={emergencyRouteContext} />');
     expect(contextPanelSource).not.toContain('emergencyData={emergencyData}');
     expect(emergencyPanelSource).toContain('export const EmergencyPanel = ({ requestContext }) =>');
-    expect(emergencyPanelSource).toContain('Requests overview');
-    expect(emergencyPanelSource).toContain('Current route scope');
-    expect(emergencyPanelSource).toContain('const active = toCount(stats.active, 0);');
-    expect(emergencyPanelSource).toContain('booking: {');
+    expect(emergencyPanelSource).toContain('data-request-quick-actions');
+    expect(emergencyPanelSource).toContain('GroupPanel label="Request actions"');
+    expect(emergencyPanelSource).not.toContain('Requests overview');
+    expect(emergencyPanelSource).not.toContain('Current route scope');
+    expect(emergencyPanelSource).toContain('MobileRequestRow');
+    expect(emergencyPanelSource).not.toContain('serviceTone =');
     expect(emergencyPanelSource).not.toContain('Critical care');
     expect(emergencyPanelSource).not.toContain('critical_care');
-    expect(emergencyPanelSource).toContain('Panel actions');
-    expect(emergencyPanelSource).toContain('Current list');
+    expect(emergencyPanelSource).toContain('GroupPanel label="Requests in this view"');
+    expect(emergencyPanelSource).toContain('<MobileRequestRow request={request} onOpen={handleOpenRecent}');
     expect(emergencyPanelSource).toContain('role="status" aria-live="polite"');
     expect(emergencyPanelSource).toContain("window.dispatchEvent(new CustomEvent('openEmergencyModal'))");
     expect(emergencyPanelSource).toContain("window.dispatchEvent(new CustomEvent('openFilters'))");
@@ -871,7 +880,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('completeMutateAsync({ id: request.id, request })');
     expect(pageSource).not.toContain('retryPaymentWithDifferentMethod(');
     expect(pageSource).toContain('canCreate: currentUser.isAdmin() || currentUser.isOrgAdmin(),');
-    expect(pageSource).toContain('const canManage = currentUser.canOperateDispatch();');
+    expect(pageSource).toContain('canManageRequests={currentUser.canOperateDispatch()}');
     expect(pageSource).toContain('canOperateDispatch()');
     expect(pageSource).toContain('assignment.responderId === clean(userId)');
     expect(pageSource).toContain('if (!actionState.canDispatch)');
@@ -898,7 +907,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('cancelEmergencyRequest(id, reason)');
     expect(pageSource).toContain("cancelMutateAsync({ id: request.id, reason: 'cancelled_from_console' })");
     expect(pageSource).toContain('getLifecyclePresentation(request, { cancel: true })');
-    expect(pageSource).toContain('lifecycle.actions.cancel.available');
+    expect(readRequestsMobileSource()).toContain('lifecycle.actions.cancel.available');
     // Desktop bulk cancel: admin-gated multi-select routed through the SAME reused cancel
     // path (cancelMutateAsync in a loop), confirmed via the shared ConfirmationModal.
     // No parallel cancel service call is introduced.
@@ -1091,8 +1100,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain("toast.info('Statistics unavailable'");
     expect(pageSource).toContain('are a preview, not complete statistics.');
     expect(pageSource).toContain('onViewAnalytics={handleOpenAnalytics}');
-    expect(pageSource).toContain('analytics={requestStats}');
-    expect(pageSource).not.toContain('analytics={requestStats || {');
+    expect(pageSource).toContain('stats={requestStats}');
+    expect(pageSource).not.toContain('stats={requestStats || {');
     expect(pageSource).toContain('cancelPending: cancelMutation.isPending');
     expect(pageSource).toContain('isLoading={cancelPending}');
   });

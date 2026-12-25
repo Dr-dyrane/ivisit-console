@@ -55,7 +55,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,..
             <WorkflowGroup iconRows>{evidence.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup>
           </section>:<>
             <div data-copilot-guidance className="flex items-start gap-3 px-1 pb-2">
-              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-sky-500/10 text-sky-700 dark:text-sky-200"><Sparkles className="h-5 w-5" aria-hidden="true"/></span>
+              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb bg-primary/10 text-primary"><Sparkles className="h-5 w-5" aria-hidden="true"/></span>
               <div className="min-w-0 flex-1">
                 <h3 className="text-lg font-semibold leading-tight text-foreground break-words">{proposal.title}</h3>
                 {guidanceText(proposal)&&<p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{guidanceText(proposal)}</p>}

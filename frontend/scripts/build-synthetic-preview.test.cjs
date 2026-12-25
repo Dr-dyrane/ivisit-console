@@ -8,3 +8,12 @@ test('synthetic preview cannot omit previously approved clinical demo features',
   for(const flag of ['REACT_APP_IVISIT_SYNTHETIC_DEMO','REACT_APP_HOSPITAL_PHOTO_WRITE_ENABLED','REACT_APP_HOSPITAL_LOCATION_WRITE_ENABLED','REACT_APP_CASH_FULFILLMENT_ENABLED']) assert.equal(env[flag],'true');
 });
 test('synthetic preview requires a deliberately separate output directory',()=>assert.throws(()=>syntheticPreviewEnv({}),/BUILD_PATH/));
+test('production-safe synthetic preview preserves required media flags and disables unsupported combined cash',()=>{
+  const env=syntheticPreviewEnv({BUILD_PATH:'/tmp/synthetic',SYNTHETIC_PREVIEW_PROFILE:'production-safe',
+    REACT_APP_HOSPITAL_PHOTO_WRITE_ENABLED:'false',REACT_APP_HOSPITAL_LOCATION_WRITE_ENABLED:'false',
+    REACT_APP_CASH_FULFILLMENT_ENABLED:'true'});
+  assert.equal(env.REACT_APP_HOSPITAL_PHOTO_WRITE_ENABLED,'true');
+  assert.equal(env.REACT_APP_HOSPITAL_LOCATION_WRITE_ENABLED,'true');
+  assert.equal(env.REACT_APP_CASH_FULFILLMENT_ENABLED,'false');
+  assert.throws(()=>syntheticPreviewEnv({BUILD_PATH:'/tmp/synthetic',SYNTHETIC_PREVIEW_PROFILE:'unknown'}),/Unknown/);
+});

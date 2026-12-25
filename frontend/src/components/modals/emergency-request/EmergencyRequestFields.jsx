@@ -54,7 +54,7 @@ export const EmergencyRequestFields = ({ controller, section = "all" }) => {
   } = controller;
 
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6">
+    <div className={section === "all" ? "grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6" : "grid grid-cols-1 gap-3"}>
       {(section !== "incident") && <div className="space-y-3 md:space-y-6">
         {(section === "all" || section === "patient") && <GlassCard icon={<User className="text-primary" />} title="Requester">
           <div className="space-y-4">

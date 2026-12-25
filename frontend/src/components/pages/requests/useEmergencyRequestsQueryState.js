@@ -13,14 +13,25 @@ export const useEmergencyRequestsQueryState = ({ authReady }) => {
   const [requestStats, setRequestStats] = useState(null);
   const [filters, setFilterState] = useState(EMPTY_REQUEST_FILTERS);
   const [kpiFilter, setKpiFilterState] = useState(null);
+  // A derived default KPI may change when statistics arrive. Only a real user
+  // filter/sort action may release an explicitly linked record.
+  const [scopeIntentRevision, setScopeIntentRevision] = useState(0);
   const resetPage = pagination.resetPagination;
   const setFilters = useCallback((next) => {
     resetPage();
+    setScopeIntentRevision(revision => revision + 1);
     setFilterState(next);
   }, [resetPage]);
   const setKpiFilter = useCallback((next) => {
     resetPage();
+    setScopeIntentRevision(revision => revision + 1);
     setKpiFilterState(next);
+  }, [resetPage]);
+  const followRequestStatus = useCallback(({kpi, clearStatus}) => {
+    resetPage();
+    setKpiFilterState(kpi || 'all');
+    if (clearStatus) setFilterState(previous => ({ ...previous, status: [] }));
+    // This is a confirmed lifecycle handoff, not a new user scope intent.
   }, [resetPage]);
   const [sortConfig, setSortConfig] = useState({ key: 'created_at', direction: 'desc' });
 
@@ -74,6 +85,7 @@ export const useEmergencyRequestsQueryState = ({ authReady }) => {
 
   const handleSort = useCallback((key) => {
     resetPage();
+    setScopeIntentRevision(revision => revision + 1);
     setSortConfig((current) => ({
       key,
       direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc',
@@ -90,6 +102,8 @@ export const useEmergencyRequestsQueryState = ({ authReady }) => {
     setFilters,
     selectedKpiFilter,
     setKpiFilter,
+    followRequestStatus,
+    scopeIntentRevision,
     pagination,
     loadError,
     fetchRequests,

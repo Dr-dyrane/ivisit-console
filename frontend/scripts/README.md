@@ -224,3 +224,53 @@ Once you have the schema, update your services:
   }
 }
 ```
+
+## Local synthetic preview promotion gate (no production deployment)
+
+Use a fresh directory for each candidate instead of overwriting the active preview.
+The synthetic server must bind only to loopback. The production-safe profile
+keeps approved photo and location editing enabled while leaving the unverified
+combined cash command disabled. The legacy full-demo profile remains available
+for isolated experiments but cannot pass this promotion gate.
+
+```sh
+BUILD_PATH=/absolute/path/to/candidate SYNTHETIC_PREVIEW_PROFILE=production-safe node scripts/build-synthetic-preview.cjs
+# Run the existing private synthetic preview server on 127.0.0.1:4568 with this exact candidate.
+node scripts/preview-artifact-gate.cjs seal /absolute/path/to/candidate /absolute/path/to/candidate-receipt.json http://127.0.0.1:4568 scripts/preview-regressions /absolute/path/to/candidate-replay
+# Before replacing the active preview, on the destination machine:
+node scripts/preview-artifact-gate.cjs verify /absolute/path/to/candidate /absolute/path/to/candidate-receipt.json
+# After switching, require the active origin to serve the exact tested files:
+node scripts/preview-artifact-gate.cjs verify /absolute/path/to/candidate /absolute/path/to/candidate-receipt.json http://127.0.0.1:4568
+```
+
+The named matrix in `preview-regression-matrix.cjs` invokes the existing saved
+browser fixtures versioned in scripts/preview-regressions, requiring full
+coverage rather than an arbitrary command exit code. Keep these fixture sources
+under Git review with the app. They require the existing private synthetic server
+with its established fixture seed/routes, a local Playwright module (available
+via the project or NODE_PATH), and an installed Chromium. Set
+PREVIEW_CHROMIUM_MODULE to an explicitly supplied @sparticuz/chromium module
+when using the cloud harness, or PREVIEW_CHROMIUM_PATH to a local Chromium binary.
+No browser is downloaded by the gate. The fixture directory can also point to
+a preserved external evidence directory during a supervised migration; source
+hashes are recorded in either case.
+Missing cases, skipped subchecks, insufficient success markers, or failed fixtures
+block promotion. It records source hashes, replay-log hashes and named case
+results tied to the exact build digest. No older passing report can attest a
+new build. An interrupted replay can resume from a partial result only when
+the same exact build digest, fixture source hash and saved log hash still match;
+all changed/missing/failed cases rerun. The gate also runs the full Jest suite. All established 4568 browser
+fixtures use the exact candidate on that origin; only fixture-local alternative
+ports are normalized, never compiled files. Tests and server must use the same exact
+build, not a rewritten copy. It checks every artifact file's SHA-256, including
+entry HTML, the asset manifest and lazy JS/CSS chunks, before and after replay.
+The private synthetic server's marked local Demo control injection is normalized
+for the HTML comparison and its intentionally disabled service worker must return
+404; all other served files must match exact artifact bytes.
+A changed build, missing media feature switch, wrong cash configuration, stale
+server, or HTTP 200 fallback for a missing JS file fails closed. Keep the
+receipt outside the build and keep the previous verified preview available
+until the post-switch check passes; if it fails, restore the previous preview.
+This script never switches servers or deploys production itself. Its receipt is
+a local process record rather than a security signature or authorization to
+deploy; do not manually create one or substitute placeholder fixtures.

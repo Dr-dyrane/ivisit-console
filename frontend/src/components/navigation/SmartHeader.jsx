@@ -89,7 +89,7 @@ export const SmartHeader = () => {
     }, [location.key, location.pathname, navigationType]);
 
     const isHome = location.pathname === '/';
-    const sharedTabletPage = isTablet && (isHome || ['/hospitals','/search','/notifications'].includes(location.pathname));
+    const sharedTabletPage = isTablet && (isHome || ['/hospitals','/emergencies','/search','/notifications'].includes(location.pathname));
     const [todayCopilotRequest,setTodayCopilotRequest]=useState(null);
     useEffect(()=>{
         if(!isHome){setTodayCopilotRequest(null);return;}

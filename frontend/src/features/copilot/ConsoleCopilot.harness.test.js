@@ -33,6 +33,19 @@ const dashboardRequest = () => ({
 });
 
 describe('Console Copilot independent harness', () => {
+  it('uses the shared blended identity orb for the desktop Quick insights header', () => {
+    const rail = read('./variants/DesktopCopilotRail.jsx');
+    expect(rail).toMatch(/data-copilot-header-orb className="[^"]*rounded-pill identity-orb bg-primary\/10 text-primary"/);
+    expect(rail).not.toContain('rounded-icon bg-muted');
+    const mobile = read('./variants/MobileCopilotSheet.jsx');
+    const summary = read('./components/ProposalSummary.jsx');
+    expect(mobile).toContain('rounded-pill identity-orb bg-primary/10 text-primary');
+    expect(summary).not.toContain('rounded-icon bg-primary/12');
+    expect(summary).not.toContain('rounded-icon bg-background/70');
+    expect(summary).toContain('rounded-pill identity-orb bg-primary/10 text-primary');
+    expect(summary).toContain('rounded-pill identity-orb ${ROW_IDENTITY_TONES[identity.tone]}');
+  });
+
   it('keeps the action allowlist exact and rejects arbitrary table, RPC, and SQL input', () => {
     const expectedActionIds = [
       'dashboard.explain',
@@ -145,12 +158,15 @@ describe('Console Copilot independent harness', () => {
       '../../components/mobile/requests/MobileEmergencyDetailSheet.jsx',
       '../../components/mobile/organizations/MobileOrganizationDetailSheet.jsx',
       '../../components/pages/organizations/OrganizationDetailRail.jsx',
-      '../../components/pages/requests/RequestDetailRail.jsx',
     ].forEach((relativePath) => {
       const source = fs.readFileSync(path.resolve(COPILOT_ROOT, relativePath), 'utf8');
       expect(source).toContain('<CopilotActionButton');
       expect(source).toContain('request={copilotRequest}');
     });
+
+    const requestRail = fs.readFileSync(path.resolve(COPILOT_ROOT, '../../components/pages/requests/RequestDetailRail.jsx'), 'utf8');
+    expect(requestRail).toContain('<MobileEmergencyDetailSheet');
+    expect(requestRail).toContain('embedded');
 
     const mobileHeader=fs.readFileSync(path.resolve(COPILOT_ROOT,'../../components/navigation/SmartHeader.jsx'),'utf8');
     expect(mobileHeader).toContain('<CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>');

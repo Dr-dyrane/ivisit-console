@@ -97,7 +97,7 @@ export const SheetToolbar = ({
           value={searchDraft}
           onChange={(event) => setSearchDraft(event.target.value)}
           placeholder={searchPlaceholder}
-          className={`h-12 w-full rounded-button ${canvas ? "bg-background/60 dark:bg-white/[0.06]" : "bg-muted/30"} pl-11 pr-4 text-sm font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/55 focus-visible:shadow-[0_0_0_2px_hsl(var(--foreground)/0.22)]`}
+          className={`h-12 w-full rounded-button ${canvas ? "surface-control" : "bg-muted/30"} pl-11 pr-4 text-sm font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/55 focus-visible:shadow-[0_0_0_2px_hsl(var(--foreground)/0.22)]`}
           data-testid={searchTestId}
         />
       </div>
@@ -106,7 +106,7 @@ export const SheetToolbar = ({
         size="icon"
         onClick={onRefresh}
         disabled={refreshing}
-        className={`h-12 w-12 rounded-button ${canvas ? "bg-background/60 dark:bg-white/[0.06]" : "bg-muted/30"} text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95 disabled:opacity-60`}
+        className={`h-12 w-12 rounded-button ${canvas ? "surface-control" : "bg-muted/30"} text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95 disabled:opacity-60`}
         aria-label={refreshing ? `Refreshing ${refreshNoun}` : `Refresh ${refreshNoun}`}
         title={refreshing ? 'Refreshing...' : 'Refresh'}
       >
@@ -115,7 +115,7 @@ export const SheetToolbar = ({
       <Button
         variant="ghost"
         onClick={onOpenFilters}
-        className={`h-12 rounded-button ${canvas ? "bg-background/60 dark:bg-white/[0.06]" : "bg-muted/30"} px-4 text-sm font-semibold text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95`}
+        className={`h-12 rounded-button ${canvas ? "surface-control" : "bg-muted/30"} px-4 text-sm font-semibold text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95`}
         aria-haspopup="dialog"
         aria-expanded={filterSheetOpen}
         data-state={getFilterTriggerState({ isOpen: filterSheetOpen, hasFilter: filtersActive })}

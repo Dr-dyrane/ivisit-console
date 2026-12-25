@@ -34,6 +34,11 @@ html[data-ios-standalone="true"] {
 [data-compact-scroll-content] [data-compact-size="phone"] {
   min-height: calc(100dvh - var(--shell-keyboard-inset, 0px) - var(--shell-top-clearance) - var(--shell-bottom-clearance));
 }
+/* All compact content lanes inherit the same canvas gutter. The phone and
+   split-pane rules below set the appropriate local value/edge treatment. */
+[data-app-shell] [data-mobile-canvas-gutter],
+[data-app-shell] [data-kpi-strip] { padding-inline: var(--compact-canvas-gutter); }
+
 /* Phone content follows the physical screen rather than a padded scroll box.
    Safe-area insets remain owned by the shell (including landscape notches).
    The first chip aligns to content; the last can scroll flush to the safe edge. */
@@ -346,16 +351,21 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
 .tablet-five-dock .compact-dock-tab { min-height: 54px; }
 
 /* The same directory and workflow stay mounted while tablet panes rearrange. */
+.tablet-request-layout,
 .tablet-hospital-layout { --tablet-pane-height: calc(100dvh - 6rem - var(--safe-bottom,0px)); display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; height: var(--tablet-pane-height); min-height: 20rem; margin-inline: auto; max-width: 1180px; padding: 0; }
+.tablet-request-layout[data-tablet-request-layout="split"],
 .tablet-hospital-layout[data-tablet-hospital-layout="split"] { grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); }
 /* One shared gutter owns the split geometry. The pane content must not add
    a second inset to either side of the divider; single-pane/collapsed layouts
    retain their existing max-width and padding. */
+.tablet-request-layout[data-tablet-request-layout="split"]:not([data-tablet-detail-collapsed]),
 .tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed]) {
   --tablet-hospital-gutter: clamp(12px, calc(10vw - 78px), 26px);
   gap: var(--tablet-hospital-gutter);
   padding-inline: var(--tablet-hospital-gutter);
 }
+.tablet-request-layout[data-tablet-request-layout="split"]:not([data-tablet-detail-collapsed]) [data-request-content-frame] > [data-mobile-canvas-gutter],
+.tablet-request-layout[data-tablet-request-layout="split"]:not([data-tablet-detail-collapsed]) [data-request-content-frame] > [data-kpi-strip],
 .tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed]) [data-hospital-content-frame] > [data-mobile-canvas-gutter],
 .tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed]) [data-hospital-content-frame] > [data-kpi-strip],
 .tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed]) [data-tablet-hospital-workflow],
@@ -363,15 +373,21 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
   padding-inline: 0;
 }
 
+.tablet-request-layout[data-tablet-dock],
 .tablet-hospital-layout[data-tablet-dock] { --tablet-pane-height: calc(100dvh - 9rem - var(--safe-bottom,0px)); }
+.tablet-request-layout [data-tablet-primary-pane] [data-mobile-page-content],
 .tablet-hospital-layout [data-tablet-primary-pane] [data-mobile-page-content] { min-height: var(--tablet-pane-height); }
+.tablet-request-layout[data-tablet-detail-collapsed],
 .tablet-hospital-layout[data-tablet-detail-collapsed] { grid-template-columns: minmax(0,1fr); }
+.tablet-request-layout > [hidden],
 .tablet-hospital-layout > [hidden] { display: none; }
 
 /* Both tablet panes scroll vertically; artwork and long content cannot widen a pane. */
+.tablet-request-layout > section,
 .tablet-hospital-layout > section { min-width: 0; overflow-x: clip; }
 .tablet-hospital-layout [data-tablet-hospital-workflow] { max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
 .tablet-hospital-layout [data-tablet-hospital-workflow] [data-workflow-sheet-header] { max-width: 100%; overflow-wrap: anywhere; }
+.tablet-request-layout [data-workflow-header-artwork] > div:first-child,
 .tablet-hospital-layout [data-workflow-header-artwork] > div:first-child { inset-inline: 0; }
 
 /* A short tablet page still owns the whole canvas, including its background.
@@ -391,6 +407,8 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
    A wide tablet can rearrange Today into two lanes, not stretch the cards. */
 [data-app-shell="compact"] [data-today-content-frame],
 [data-hospital-content-frame],
+[data-request-content-frame],
+.tablet-request-layout [data-tablet-request-workflow],
 .tablet-hospital-layout [data-tablet-hospital-workflow],
 .tablet-hospital-layout [data-tablet-hospital-footer] {
   width: 100%; max-width: var(--compact-content-max); margin-inline: auto;
@@ -452,9 +470,11 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
 [data-desktop-hospital-workflow] [data-workflow-header-artwork] > div:first-child {
   inset-inline: 0;
 }
-/* Desktop rails clip the 24px hero bleed. Keep the photograph edge-to-edge,
-   but anchor every photo-action phase inside the visible pane. Mobile's
-   padded header already compensates for the artwork's negative margin. */
+/* Desktop rails and split tablet panes clip the 24px hero bleed. Keep
+   the photograph edge-to-edge but anchor all photo-action phases inside the
+   visible pane. Phone and stacked tablet padding already compensates. */
+.tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed])
+  [data-workflow-artwork-layer] [data-photo-phase],
 [data-desktop-hospital-workflow]
   [data-workflow-artwork-layer] [data-photo-phase] {
   inset-inline-end: calc(1.25rem + 1.5rem);
@@ -473,11 +493,12 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
   /* The dock already reserves the left gutter; the workspace needs only one inner gutter. */
   padding-inline: 12px;
 }
+:is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-signal-panel="compact"],
+:is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-kpi-strip] {
+  padding-inline: 0;
+}
 :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-console-surface="rail"] {
   height: auto; min-height: 0; margin-block: 0; align-self: stretch;
-}
-@media (min-width: 1200px) and (max-width: 1439px) {
-  [data-workspace-stage="requests"] [data-detail-rail-layout="workspace"] { width: 380px; }
 }
 [data-workspace-stage="hospitals"] [data-hospital-address] {
   display: block; white-space: nowrap; overflow: hidden;
@@ -528,3 +549,15 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
   :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) [data-console-surface="list"] { min-height: 260px; }
   :is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"]) :is([aria-label="Hospitals list"],[aria-label="Requests list"]) { margin-top: 6px; padding-top: 4px; }
 }
+
+/* The Requests tablet uses Hospital's measured pane geometry and the shipped
+   mobile rows/detail spine; only single-lane content retains its canvas gutter. */
+.tablet-request-layout [data-tablet-request-workflow] { overflow-x: hidden; overscroll-behavior-x: none; }
+.tablet-request-layout [data-workflow-sheet-header] { max-width: 100%; overflow-wrap: anywhere; }
+.tablet-request-layout[data-tablet-request-layout="split"]:not([data-tablet-detail-collapsed]) [data-tablet-request-workflow] [data-workflow-header-host],
+.tablet-request-layout[data-tablet-request-layout="split"]:not([data-tablet-detail-collapsed]) [data-tablet-request-workflow] [data-workflow-scrollport] > div:not([data-workflow-chrome]) { padding-inline: 0; }
+
+/* Embedded desktop request records follow Hospital’s rail edge; no double
+   horizontal sheet inset inside the already-guttered workspace. */
+[data-desktop-request-workflow] [data-workflow-header-host],
+[data-desktop-request-workflow] [data-workflow-scrollport] > div:not([data-workflow-chrome]) { padding-inline: 0; }
