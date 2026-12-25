@@ -2,11 +2,11 @@ import fs from 'fs';
 const read = name => fs.readFileSync(name, 'utf8');
 const { resolveBuildVersion, resolveBuildRevision } = require('../../scripts/build-console.cjs');
 
-test('iOS installed app explicitly opts into status bar underlay without disabling zoom', () => {
+test('iOS installed app retains the original system status bar style without disabling zoom', () => {
   const html = read('public/index.html');
   expect(html).toContain('viewport-fit=cover');
-  expect(html).toContain('name="apple-mobile-web-app-capable" content="yes"');
-  expect(html).toContain('name="apple-mobile-web-app-status-bar-style" content="black-translucent"');
+  expect(html).toContain('name="mobile-web-app-capable" content="yes"');
+  expect(html).toContain('name="apple-mobile-web-app-status-bar-style" content="default"');
   expect(html).not.toMatch(/user-scalable=0|maximum-scale=1/);
 });
 test('installed dock has a single safe-bottom offset and separates footer from hit targets', () => {
@@ -31,16 +31,10 @@ test('release footer shows only the version and retains build identity internall
   expect(read('package.json')).toContain('node scripts/build-console.cjs');
 });
 
-test('initial document configures persisted theme before framework and stylesheet paint', () => {
+test('native chrome uses the original static hint and leaves theme switching to the app', () => {
   const html = read('public/index.html');
-  const initialScript = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  for (const theme of ['light', 'dark']) {
-    const root = { classList: { toggle: jest.fn() }, style: {} };
-    const meta = {};
-    Function('document', 'localStorage', initialScript)({documentElement: root, querySelector: () => meta}, {getItem: () => theme});
-    expect(root.classList.toggle).toHaveBeenCalledWith('dark', theme === 'dark');
-    expect(root.style.colorScheme).toBe(theme);
-    expect(meta.content).toBe(theme === 'dark' ? '#0c101b' : '#f3e8e9');
-  }
-  expect(html.indexOf('localStorage.getItem')).toBeLessThan(html.indexOf('rel="stylesheet"'));
+  expect(html).toContain('name="theme-color" content="#0a0a0a"');
+  expect(html).not.toContain("localStorage.getItem('theme')");
+  expect(read('src/contexts/ThemeContext.jsx')).not.toContain('meta[name="theme-color"]');
+  expect(read('src/index.css')).not.toContain('html[data-ios-standalone="true"].dark');
 });
