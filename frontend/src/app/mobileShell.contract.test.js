@@ -124,3 +124,12 @@ test('phone filter rails bleed to the safe edges without changing tablet wrap or
  expect(cooldown).toContain('isScrollCooldownActive: () => scrollTimerRef.current !== null');
  expect(read('src/components/mobile/MobileHospitals.jsx')).toContain('wrap={adaptiveTablet}');
 });
+
+
+test('split tablet hospital uses one outer gutter and matching pane gap, without double padding',()=>{
+ const css=read('src/app/mobileShell.css');
+ const split='.tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed])';
+ expect(css).toContain(split+' {\n  --tablet-hospital-gutter: clamp(12px, calc(10vw - 78px), 26px);\n  gap: var(--tablet-hospital-gutter);\n  padding-inline: var(--tablet-hospital-gutter);');
+ expect(css).toContain(split+' [data-hospital-content-frame] > [data-mobile-canvas-gutter]');
+ expect(css).toContain(split+' [data-tablet-hospital-footer] {\n  padding-inline: 0;');
+});
