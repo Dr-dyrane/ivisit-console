@@ -1029,7 +1029,7 @@ describe('VisitsPage admission contract', () => {
     }
     // The sanctioned frosted recency panel now lives in the mobile canon kit
     // (GROUP_PANEL_FROSTED, frosted-as-a-prop); the page composes it.
-    expect(fs.readFileSync('src/components/mobile/canon/GroupedList.jsx', 'utf8')).toContain('rounded-inner bg-foreground/[0.06] dark:bg-white/[0.08] backdrop-blur-xl px-3 py-1.5');
+    expect(fs.readFileSync('src/components/mobile/canon/GroupedList.jsx', 'utf8')).toContain('rounded-inner surface-group surface-page-elevation backdrop-blur-xl px-3 py-1.5');
     expect(mobileSource()).toContain("from './canon/Loading'");
     // Donor-parity frosted surfaces live in the console DS, not the page.
     expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain('rounded-t-sheet bg-card/68 p-3 shadow-none backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet');

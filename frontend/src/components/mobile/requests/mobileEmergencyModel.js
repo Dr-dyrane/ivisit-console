@@ -1,16 +1,16 @@
-import { bedIdentity, requestIdentity, requestServiceIdentity } from '../../../constants/recordIdentity';
+import { bedIdentity, requestIdentity, requestServiceIdentity, requestScanIdentity, requestStatusOrb } from '../../../constants/recordIdentity';
 import { canonicalizeEmergencyStatus, isActiveEmergencyStatus } from '../../../utils/emergencyStatus';
 import { buildEmergencyRenderProjection, formatEmergencyServiceToken } from '../../../utils/emergencyRequestMapper';
 import { isUnsettledCashRequest } from '../../../utils/requestDisplay';
 
 export const MOBILE_REQUEST_KPIS = [
-  { id: 'all', label: 'All', color: 'hsl(var(--muted-foreground))' },
-  { id: 'pending', label: 'Needs attention', icon: requestIdentity.needsAttention.icon, color: 'hsl(var(--destructive))' },
-  { id: 'active', label: 'Active', icon: requestIdentity.active.icon, color: '#f59e0b' },
-  { id: 'mine', label: 'Mine', icon: requestIdentity.patient.icon, color: '#8b5cf6' },
-  { id: 'bed', label: 'Beds', icon: bedIdentity('all').icon, color: '#06b6d4' },
-  { id: 'ambulance', label: 'Ambulance', icon: requestIdentity.ambulance.icon, color: '#0ea5e9' },
-  { id: 'booking', label: 'Booking', icon: requestIdentity.booking.icon, color: '#059669' },
+  { id: 'all', label: 'All', color: requestScanIdentity.all.color },
+  { id: 'pending', label: 'Needs attention', icon: requestIdentity.needsAttention.icon, color: requestScanIdentity.pending.color },
+  { id: 'active', label: 'Active', icon: requestIdentity.active.icon, color: requestScanIdentity.active.color },
+  { id: 'mine', label: 'Mine', icon: requestIdentity.patient.icon, color: requestScanIdentity.mine.color },
+  { id: 'bed', label: 'Beds', icon: bedIdentity('all').icon, color: requestScanIdentity.bed.color },
+  { id: 'ambulance', label: 'Ambulance', icon: requestIdentity.ambulance.icon, color: requestScanIdentity.ambulance.color },
+  { id: 'booking', label: 'Booking', icon: requestIdentity.booking.icon, color: requestScanIdentity.booking.color },
 ];
 
 export const countMobileRequestValue = (value, fallback = 0) => {
@@ -32,26 +32,7 @@ export const getMobileRequestCreatedDateLabel = (value) => {
 };
 
 export const getMobileRequestAvatarClass = (request) => {
-  const key = canonicalizeEmergencyStatus(request?.status, 'pending_approval');
-  if (key === 'pending_approval' || key === 'payment_declined') {
-    return 'bg-destructive/14 text-destructive';
-  }
-  if (key === 'completed') {
-    return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200';
-  }
-  if (key === 'cancelled') {
-    return 'bg-muted/34 text-muted-foreground';
-  }
-  if (key === 'in_progress') {
-    return 'bg-amber-500/10 text-amber-700 dark:text-amber-200';
-  }
-  if (key === 'accepted') {
-    return 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200';
-  }
-  if (key === 'arrived') {
-    return 'bg-sky-500/10 text-sky-700 dark:text-sky-200';
-  }
-  return 'bg-muted/34 text-muted-foreground';
+  return requestStatusOrb[canonicalizeEmergencyStatus(request?.status, 'pending_approval')] || requestScanIdentity.muted.orb;
 };
 
 export const getMobileRequestTypeIcon = request => requestServiceIdentity(request).icon;

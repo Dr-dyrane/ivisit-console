@@ -137,6 +137,7 @@ export const MobileEmergency = ({
           updatingPill={<UpdatingPillRow show={isFetching && !showSkeleton} />}
           groupedList={(
             <GroupedList
+              hairlineInset={52}
               items={displayItems}
               getDate={(request) => request.created_at}
               getStatus={(request) => canonicalizeEmergencyStatus(request.status, null)}

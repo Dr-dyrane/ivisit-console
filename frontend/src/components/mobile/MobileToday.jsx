@@ -324,7 +324,7 @@ export const MobileToday = ({
                                                 <div className="h-full rounded-card bg-foreground/[0.075] dark:bg-white/[0.10]" />
                                             </div>
                                         )}
-                                        <div className="relative rounded-card bg-background">{setupFirst ? setupContent : primaryCard}</div>
+                                        <div className="relative rounded-card bg-background surface-page-elevation">{setupFirst ? setupContent : primaryCard}</div>
                                     </div>
                                     <div className="mt-1 flex items-center gap-2">
                                     <TapButton
@@ -358,7 +358,7 @@ export const MobileToday = ({
                                             {setupFirst ? primaryCard : setupContent}
                                             {extraActions.length > 0 && <TodayQuickActions items={extraActions} routingPath={routingPath} onAction={onAction} />}
                                             {presentation.recommendations.length > 0 && (
-                                                <div className="surface-card rounded-card px-3 py-2">
+                                                <div className="surface-card rounded-card px-3 py-2 surface-page-elevation">
                                                     {presentation.recommendations.map((row,index) => (
                                                         <React.Fragment key={row.id}>
                                                             <MobileTodayActionRow row={row} expanded={activeExpandedRow === row.id} onToggle={handleToggleRow} onNavigate={onAction} routingPath={routingPath} />

@@ -183,7 +183,7 @@ export const NotificationCard = ({
         </>
       ) : (
         <div
-          className={`overflow-hidden rounded-card shadow-[0_1px_3px_rgb(0_0_0/0.05)] transition-shadow hover:shadow-[0_4px_12px_rgb(0_0_0/0.07)] ${standaloneSurface}`}
+          className={`overflow-hidden rounded-card surface-page-elevation ${standaloneSurface}`}
         >
           {row}
         </div>

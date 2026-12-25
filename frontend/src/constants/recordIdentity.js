@@ -2,7 +2,8 @@
 // Source principle: Dr-dyrane/planned lib/finance/identity/finance-identity.ts
 // (facts have distinct glyphs; record identity outranks the question). Reuse iVisit
 // existing row tones, never use identity colors to communicate operational status.
-import {Bed,BedDouble,BedSingle,HeartPulse,DoorClosed,Baby,Stethoscope,Shield,Shapes,CircleCheck,Layers,CircleMinus,History,Clock,ClipboardList,Ambulance,CircleDollarSign,Hospital,MapPin,Phone,PhoneCall,BadgeCheck,IdCard,Activity,ListChecks,Star,ShieldCheck,ExternalLink,Users,UserCheck,Route,CarFront,Radio,Hash,ClipboardCheck,Gauge,Landmark,Globe,Building2,Mail,Calendar,CalendarClock,Timer,UserRound,Send,CheckCheck,Flag,MessageSquare,Receipt,Wallet,Coins,Banknote,Navigation,MapPinned,Car,CheckCircle,TriangleAlert,XCircle,Eye,Trash2,CreditCard,Image,Info,AlertCircle,Ban,Check,Clock3,Minus,CircleHelp,Wifi,FileCheck} from 'lucide-react';
+import {Bed,BedDouble,BedSingle,HeartPulse,DoorClosed,Baby,Stethoscope,Shield,Shapes,CircleCheck,Layers,CircleMinus,History,Clock,ClipboardList,Ambulance,CircleDollarSign,Hospital,MapPin,Phone,PhoneCall,BadgeCheck,IdCard,Activity,ListChecks,Star,ShieldCheck,ExternalLink,Users,UserCheck,Route,CarFront,Radio,Hash,ClipboardCheck,Gauge,Landmark,Globe,Building2,Mail,Calendar,CalendarClock,Timer,UserRound,Send,CheckCheck,Flag,MessageSquare,Receipt,Wallet,Coins,Navigation,MapPinned,Car,CheckCircle,TriangleAlert,XCircle,Eye,Trash2,CreditCard,Image,Info,AlertCircle,Ban,Check,Clock3,Minus,CircleHelp,Wifi,FileCheck} from 'lucide-react';
+import { CashStackGlyph, PaymentCardGlyph } from '../components/icons/PaymentMethodGlyph';
 import {normalizeBedCategory,reservationBedCategory,bedCategoryLabel} from '../components/modals/hospital/hospitalBedWorkspaceModel';
 const categoryIdentities=Object.freeze({
   all:{icon:BedDouble,tone:'primary'},
@@ -74,7 +75,7 @@ export const requestIdentity=Object.freeze({
   arrived:{icon:MapPinned,tone:'primary'}, completed:{icon:CircleCheck,tone:'success'},
   declined:{icon:XCircle,tone:'danger'}, declineReason:{icon:MessageSquare,tone:'muted'},
   fee:{icon:CircleDollarSign,tone:'success'}, payment:{icon:Wallet,tone:'primary'},
-  cashMethod:{icon:Banknote,tone:'muted'}, cardMethod:{icon:CreditCard,tone:'muted'}, walletMethod:{icon:Wallet,tone:'muted'},
+  cashMethod:{icon:CashStackGlyph,tone:'success'}, cardMethod:{icon:PaymentCardGlyph,tone:'muted'}, walletMethod:{icon:PaymentCardGlyph,tone:'muted'},
   cashReview:{icon:ClipboardCheck,tone:'warning'}, baseCost:{icon:Coins,tone:'success'},
   distanceCost:{icon:Route,tone:'primary'}, urgencyCost:{icon:Activity,tone:'warning'},
   platformFee:{icon:Receipt,tone:'muted'}, clinicalRecord:{icon:ClipboardList,tone:'primary'},
@@ -134,3 +135,32 @@ export const requestServiceIdentity = row => {
 
 const requestMarkers = Object.freeze({pending_approval:AlertCircle,payment_declined:AlertCircle,accepted:Check,arrived:Check,completed:Check,in_progress:Clock3,cancelled:Minus});
 export const requestStatusMarker = status => requestMarkers[status] || CircleHelp;
+
+// Filter identity stays stable; the primary request orb communicates lifecycle at a glance.
+export const requestScanIdentity=Object.freeze({
+  all:{color:'hsl(var(--muted-foreground))'},
+  pending:{color:'hsl(var(--destructive))',text:'text-destructive'},
+  active:{color:'#f59e0b',text:'text-amber-700 dark:text-amber-200'},
+  mine:{color:'#8b5cf6'},
+  bed:{color:'#06b6d4',orb:'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200'},
+  ambulance:{color:'#0ea5e9',orb:'bg-sky-500/10 text-sky-700 dark:text-sky-200'},
+  booking:{color:'#059669',orb:'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',text:'text-emerald-700 dark:text-emerald-200'},
+  muted:{orb:'bg-muted/34 text-muted-foreground',text:'text-muted-foreground'},
+});
+export const requestScanMarkerTone = status => (
+  ['pending_approval','payment_declined'].includes(status) ? requestScanIdentity.pending.text :
+  ['accepted','arrived','in_progress'].includes(status) ? requestScanIdentity.active.text :
+  status === 'completed' ? requestScanIdentity.booking.text : requestScanIdentity.muted.text
+);
+
+// Preserve the approved request status palette. Service is identified by its glyph;
+// do not paint every bed/ambulance blue regardless of urgency or progress.
+export const requestStatusOrb = Object.freeze({
+  pending_approval:'bg-destructive/14 text-destructive',
+  payment_declined:'bg-destructive/14 text-destructive',
+  completed:'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',
+  cancelled:'bg-muted/34 text-muted-foreground',
+  in_progress:'bg-amber-500/10 text-amber-700 dark:text-amber-200',
+  accepted:'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200',
+  arrived:'bg-sky-500/10 text-sky-700 dark:text-sky-200',
+});

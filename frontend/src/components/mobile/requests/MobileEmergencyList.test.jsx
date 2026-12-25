@@ -4,7 +4,7 @@ import {MobileRequestRow} from './MobileEmergencyList';
 import {formatRequestListTimestamp} from '../../../utils/requestDisplay';
 jest.mock('../../../hooks/useFeedback',()=>({useFeedback:()=>({triggerFromEvent:jest.fn()})}));
 
-test.each([['cash','pending','banknote','pending_approval'],['cash','paid','banknote','accepted'],['card','paid','credit-card','completed'],['wallet','paid','wallet','cancelled']])('compact request row carries %s identity and lifecycle marker (%s)',(method,paymentStatus,glyph,status)=>{
+test.each([['cash','pending','pending_approval'],['cash','paid','accepted'],['card','paid','completed'],['wallet','paid','cancelled']])('compact request row carries %s identity and lifecycle marker (%s)',(method,paymentStatus,status)=>{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
   const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
   const request={id:'r1',patient_name:'Demo Patient',hospital_name:'Northside Hospital',service_type:'ambulance',payment_method:method,payment_status:paymentStatus,status,created_at:'2026-12-24T05:00:00Z'};
@@ -12,10 +12,18 @@ test.each([['cash','pending','banknote','pending_approval'],['cash','paid','bank
   try {
     act(()=>root.render(<MobileRequestRow request={request} onOpen={open}/>));
     const row=host.querySelector('[data-mobile-request-row]');
-    expect(row.querySelector(`[data-orb-status="${status}"]`)).not.toBeNull();
-    expect(row.querySelector(`[data-request-payment="${method}"].lucide-${glyph}`)).not.toBeNull();
+    const marker=row.querySelector(`[data-orb-status="${status}"]`);
+    expect(marker).not.toBeNull();
+    expect(marker.parentElement.className).toContain(status==='pending_approval'?'text-destructive':status==='accepted'?'text-cyan-700':status==='completed'?'text-emerald-700':'text-muted-foreground');
+    expect(marker.className).toContain(status==='pending_approval'?'text-destructive':status==='accepted'?'text-amber-700':status==='completed'?'text-emerald-700':'text-muted-foreground');
+    const glyph=row.querySelector(`[data-request-payment="${method}"]`);
+    expect(glyph).not.toBeNull();
+    expect(row.querySelector('[data-request-timestamp]').contains(glyph)).toBe(false);
+    expect(glyph.getAttribute("class")).toContain(method==="cash"?"text-emerald-600":"text-muted-foreground");
     expect(row.querySelector('[data-request-timestamp]').children).toHaveLength(2);
     expect(row.querySelectorAll('p')).toHaveLength(2);
+    expect(row.querySelectorAll('.fading-text')).toHaveLength(2);
+    expect(row.querySelector('.truncate')).toBeNull();
     expect(row.textContent).not.toContain('Needs attention');
     expect(row.getAttribute('aria-label')).toContain('Northside Hospital');
     expect(row.getAttribute('aria-label')).toContain('Ambulance');

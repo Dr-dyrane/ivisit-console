@@ -225,6 +225,9 @@ code {
 		--shadow-xl: 0 20px 40px -8px rgb(0 0 0 / 0.12);
 		--shadow-glow: 0 6px 16px rgb(0 0 0 / 0.12);
 		--shadow-premium: 0 12px 32px rgb(0 0 0 / 0.10);
+		--surface-card-film: hsl(var(--foreground) / 0.05);
+		--surface-group-film: hsl(var(--foreground) / 0.06);
+		--surface-page-shadow: 0 7px 21px -10px rgb(0 0 0 / 0.13);
 		--transition-smooth: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
 		/* Apple-inspired depth hierarchy */
@@ -310,6 +313,9 @@ code {
 		--shadow-lg: 0 12px 32px -6px rgb(0 0 0 / 0.15);
 		--shadow-xl: 0 20px 48px -8px rgb(0 0 0 / 0.12);
 		--shadow-glow: 0 6px 16px rgb(0 0 0 / 0.32);
+		--surface-card-film: hsl(0 0% 100% / 0.07);
+		--surface-group-film: hsl(0 0% 100% / 0.08);
+		--surface-page-shadow: 0 6px 20px -12px rgb(0 0 0 / 0.27);
 
 		/* Dark mode surface hierarchy */
 		--surface-1: 0 0% 0%;
@@ -429,12 +435,19 @@ code {
 	                      (nav bar, bottom dock).
 	     - HAIRLINE    = hsl(var(--muted-foreground)/0.08) - intra-group row separators
 	                      (a whisper, not a border; borderless-first).
-	   Rules: borderless; shadow only on floating chrome; the one loud action = --primary. */
+	   Rules: borderless; one soft shadow for a standalone lifted page surface,
+	   floating chrome keeps its own depth; nested content stays flat. */
 	.surface-card {
-		background-color: hsl(var(--foreground) / 0.05);
+		background-color: var(--surface-card-film);
 	}
-	.dark .surface-card {
-		background-color: hsl(0 0% 100% / 0.07);
+	/* One grouped film, still the approved 6% / 8% canvas-facing tint. */
+	.surface-group {
+		background-color: var(--surface-group-film);
+	}
+	/* Elevation is opt-in and only on the exposed page plane. Never stack
+	   shadows in grouped rows, sheets, contextual rails, or other raised cards. */
+	:where([data-mobile-page-content]) .surface-page-elevation:not(:where(.surface-page-elevation *, .surface-card *, .surface-group *, [data-modal-shell] *, [data-console-surface="rail"] *, [data-tablet-detail-pane] *)) {
+		box-shadow: var(--surface-page-shadow);
 	}
 
 	/* Body type tokens (Mobile DS Layer 1 - size only; weight/color composed at call site).
@@ -670,7 +683,7 @@ code {
 
 	.surface-raised {
 		background: hsl(var(--surface-raised));
-		box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.04);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.surface-border {
@@ -1029,4 +1042,18 @@ code {
     background-color: hsl(var(--foreground) / 0.08);
     color: hsl(var(--foreground));
   }
+}
+
+/* Shared text overflow: natural trailing fade only when measured overflow exists. */
+.fading-text { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.fading-text[data-text-overflow] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+}
+[dir="rtl"] .fading-text[data-text-overflow] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 16px), transparent);
+}
+@media (forced-colors: active) {
+  .fading-text[data-text-overflow] { -webkit-mask-image: none; mask-image: none; }
 }

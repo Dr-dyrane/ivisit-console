@@ -8,6 +8,7 @@ import React, { useRef, useState } from 'react';
 import { ChevronRight, ChevronDown, Check } from 'lucide-react';
 import { groupByRecency } from '../../../utils/groupByRecency';
 import { TapCard, TapButton } from './Tap';
+import { FadingText } from '../../ui/FadingText';
 import { revealDisclosure } from '../../../utils/revealDisclosure';
 import { useFeedback } from '../../../hooks/useFeedback';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
@@ -19,8 +20,8 @@ import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
 const LONG_PRESS_MS = 420;
 const LONG_PRESS_MOVE_TOLERANCE_PX = 10;
 
-export const GROUP_PANEL_FROSTED = 'rounded-inner bg-foreground/[0.06] dark:bg-white/[0.08] backdrop-blur-xl px-3 py-1.5';
-export const GROUP_PANEL_FLAT = 'rounded-inner bg-foreground/[0.06] dark:bg-white/[0.08] px-3 py-1.5';
+export const GROUP_PANEL_FROSTED = 'rounded-inner surface-group surface-page-elevation backdrop-blur-xl px-3 py-1.5';
+export const GROUP_PANEL_FLAT = 'rounded-inner surface-group surface-page-elevation px-3 py-1.5';
 
 // Hairline whisper: /0.08 alpha, h-px, inset past the orb + gap (62px for 40px
 // orbs, 56px for 36px orbs). The shared group supplies the trailing inset.
@@ -35,6 +36,7 @@ export const ROW_IDENTITY_TONES = {
 const HAIRLINE_INSET = {
   62: 'h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[62px]',
   56: 'h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[56px]',
+  52: 'h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[52px]',
   0: 'h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-2',
 };
 
@@ -138,6 +140,7 @@ export const MobileListRow = ({
   titleClassName = '',
   trailing = null,
   compactTrailing = false,
+  fadeOverflow = false,
   time,
   markerChip = null,
   pill,
@@ -230,7 +233,7 @@ export const MobileListRow = ({
     >
       <span className={`h-10 w-10 shrink-0 rounded-pill flex items-center justify-center relative ${orbClass}`}>
         <Icon size={iconSize} />
-        {orbMarker && <span data-orb-status={orbMarker.status} title={orbMarker.label} aria-hidden="true" className="absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill bg-inherit">
+        {orbMarker && <span data-orb-status={orbMarker.status} title={orbMarker.label} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill ${orbMarker.className || "bg-inherit"}`}>
           {orbMarker.icon}
         </span>}
         {selectable && selected && (
@@ -240,8 +243,8 @@ export const MobileListRow = ({
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <p className={`text-[15px] leading-5 font-medium text-foreground break-words ${titleClassName}`}>{title}</p>
-        <p className={`mt-0.5 text-xs leading-[17px] text-muted-foreground break-words ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</p>
+        {fadeOverflow ? <FadingText as="p" title={typeof title==='string'?title:undefined} className={`text-[15px] leading-5 font-medium text-foreground ${titleClassName}`}>{title}</FadingText> : <p className={`text-[15px] leading-5 font-medium text-foreground break-words ${titleClassName}`}>{title}</p>}
+        {fadeOverflow ? <FadingText as="p" title={typeof meta==='string'?meta:undefined} className={`mt-0.5 text-xs leading-[17px] text-muted-foreground ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</FadingText> : <p className={`mt-0.5 text-xs leading-[17px] text-muted-foreground break-words ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</p>}
         {!orbMarker && <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span
             className={`rounded-pill px-2.5 py-[5px] text-[11px] font-bold ${pill?.className || 'bg-muted/34 text-muted-foreground'}`}
@@ -251,7 +254,7 @@ export const MobileListRow = ({
         </span>}
       </div>
       {trailing}
-      {!selectionMode && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />}
+      {!selectionMode && <ChevronRight className={`h-4 w-4 shrink-0 text-muted-foreground/60 ${compactTrailing ? "max-[359px]:h-3 max-[359px]:w-3 max-[359px]:-ml-1" : ""}`} />}
     </TapCard>
   );
 };

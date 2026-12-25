@@ -1,6 +1,7 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
+import { DockGlyph, hasDockGlyph } from '../../navigation/DockGlyph';
 
 export const IslandNavigationItem = ({
   isBroad,
@@ -12,6 +13,7 @@ export const IslandNavigationItem = ({
 }) => {
   const isActive = pathname === item.path;
   const iconOnly = !isBroad || isCentered;
+  const iconClass = `w-5 h-5 flex-shrink-0 transition-transform duration-300 ${isActive ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground'}`;
   const buttonContent = (
     <button
       type="button"
@@ -23,7 +25,7 @@ export const IslandNavigationItem = ({
       data-selection-style="surface"
       data-state={isActive ? 'active' : 'idle'}
     >
-      <item.icon className={`w-5 h-5 flex-shrink-0 transition-transform duration-300 ${isActive ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground'}`} />
+      {hasDockGlyph(item.path) ? <DockGlyph id={item.path} size={20} className={iconClass}/> : <item.icon className={iconClass} aria-hidden="true"/>}
       {isBroad && !isCentered && (
         <AnimatePresence>
           <motion.span

@@ -39,7 +39,7 @@ export const NotificationGroupList = ({
               />
             </AnimatePresence>
           ) : (
-            <div className="overflow-hidden rounded-card surface-card">
+            <div className="overflow-hidden rounded-card surface-card surface-page-elevation">
               <AnimatePresence initial={false} mode="popLayout">
                 {group.items.map((notification, index) => (
                   <NotificationCard

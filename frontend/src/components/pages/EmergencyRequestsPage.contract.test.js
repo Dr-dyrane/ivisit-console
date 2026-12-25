@@ -705,10 +705,10 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).not.toContain('emergencies.length > 0 ? rowCount : countNumber(statistics?.pending, rowCount)');
     expect(mobileSource).toContain('export const getMobileRequestAvatarClass = (request) =>');
     expect(mobileSource).toContain('const avatarClass = getMobileRequestAvatarClass(request);');
-    expect(mobileSource).toContain('bg-emerald-500/10 text-emerald-700');
-    expect(mobileSource).toContain('bg-amber-500/10 text-amber-700');
-    expect(mobileSource).toContain('bg-cyan-500/10 text-cyan-700');
-    expect(mobileSource).toContain('bg-sky-500/10 text-sky-700');
+    expect(fs.readFileSync('src/constants/recordIdentity.js', 'utf8')).toContain('bg-emerald-500/10 text-emerald-700');
+    expect(fs.readFileSync('src/constants/recordIdentity.js', 'utf8')).toContain('text-amber-700');
+    expect(fs.readFileSync('src/constants/recordIdentity.js', 'utf8')).toContain('bg-cyan-500/10 text-cyan-700');
+    expect(fs.readFileSync('src/constants/recordIdentity.js', 'utf8')).toContain('bg-sky-500/10 text-sky-700');
     expect(mobileSource).not.toContain('bg-success/14 text-success');
     expect(mobileSource).not.toContain('bg-warning/14 text-warning');
     expect(mobileSource).not.toContain('bg-info/14 text-info');
@@ -738,7 +738,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).not.toContain('onFocusRequest');
     expect(pageSource).toContain('<TabletEmergency');
     expect(mobileSource).toContain('<GroupedList');
-    expect(fs.readFileSync('src/components/mobile/canon/GroupedList.jsx', 'utf8')).toContain('rounded-inner bg-foreground/[0.06] dark:bg-white/[0.08] backdrop-blur-xl');
+    expect(mobileSource).toContain('hairlineInset={52}');
+    expect(fs.readFileSync('src/components/mobile/canon/GroupedList.jsx', 'utf8')).toContain('rounded-inner surface-group surface-page-elevation backdrop-blur-xl');
     expect(fs.readFileSync('src/components/mobile/canon/GroupedList.jsx', 'utf8')).toContain('h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[62px]');
     expect(fs.readFileSync('src/components/mobile/canon/SearchRow.jsx', 'utf8')).toContain('aria-haspopup="dialog"');
     // Heading (title + honest count line) renders through the canon MobileHeading;
