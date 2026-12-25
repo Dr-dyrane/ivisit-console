@@ -1,6 +1,7 @@
 import React,{useCallback,useLayoutEffect,useRef,useState} from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar';
 import { ProfileIdentityHero } from '../ui/ProfileIdentityHero';
+import { WorkflowGroup, WorkflowRow } from '../modals/hospital/HospitalWorkflowLayout';
 import {motion,useAnimationControls,useReducedMotion} from 'framer-motion';
 import {mobileMotion} from './mobileMotion';
 import { X } from 'lucide-react';
@@ -65,6 +66,7 @@ export const MobileDetailSheet = ({
   summaryActions = null,
   profileHero = false,
   disclosureChildren = null,
+  workflowDisclosure = false,
   onWorkflowClose,
   workflowCloseDisabled = false,
   children,
@@ -157,7 +159,10 @@ export const MobileDetailSheet = ({
 
       {summaryActions}
       {islands.length > 0 && <MobileDetailIslands items={islands} />}
-      {(secondaryIslands.length > 0 || disclosureChildren) && <InfoDisclosure label={secondaryLabel}><MobileDetailIslands items={secondaryIslands} withinGroup/>{disclosureChildren}</InfoDisclosure>}
+      {(secondaryIslands.length > 0 || disclosureChildren) && <InfoDisclosure label={secondaryLabel} groupedContent={workflowDisclosure}>
+        {workflowDisclosure ? <WorkflowGroup iconRows>{secondaryIslands.filter(Boolean).map(({label,value,icon,tone,href,onPress}) => <WorkflowRow key={label} label={label} detail={value} icon={icon} tone={tone} href={href} onClick={onPress} summary={!href&&!onPress}/>)}</WorkflowGroup> : <MobileDetailIslands items={secondaryIslands} withinGroup/>}
+        {disclosureChildren}
+      </InfoDisclosure>}
 
       {children}
     </div></WorkflowSheetNavigationProvider>}

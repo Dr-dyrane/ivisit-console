@@ -29,8 +29,8 @@ export const RequestStatisticsSheet = ({ open, onClose, stats, loading, error })
         <StatGroup label="Care activity" rows={[
           {label:'Needs attention',value:value('pending'),...requestIdentity.needsAttention},
           {label:'Active',value:value('active'),...requestIdentity.active},
-          {label:'Accepted',value:value('accepted'),...requestIdentity.accepted,tone:'primary'},
-          {label:'Arrived',value:value('arrived'),...requestIdentity.arrived,tone:'primary'},
+          {label:'Accepted',value:value('accepted'),...requestIdentity.accepted},
+          {label:'Arrived',value:value('arrived'),...requestIdentity.arrived},
           {label:'Completed',value:value('completed'),...requestIdentity.completed},
           {label:'Cancelled',value:value('cancelled'),...requestIdentity.cancelled},
         ]}/>

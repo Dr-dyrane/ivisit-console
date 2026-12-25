@@ -122,6 +122,7 @@ export const MobileEmergencyDetailSheet = ({
       isOpen
       summaryWorkflow
       profileHero
+      workflowDisclosure
       onClose={() => setActiveRequestId(null)}
       icon={requestServiceIdentity(activeRequest).icon}
       iconTone={lifecycle.progress.tone}

@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useContext, createContext, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { defaultRowIdentityTone } from '../../../constants/recordIdentity';
 import { WorkflowTapButton as Button } from '../../mobile/canon/WorkflowTapButton';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -30,7 +30,7 @@ export const WorkflowGroup = ({children, iconRows=false}) => {
     {rows.map((row,index)=><React.Fragment key={row.key||index}>{row}{index<rows.length-1&&<Hairline inset={iconRows?56:0}/>}</React.Fragment>)}
   </div></GroupedWorkflowContext.Provider>;
 };
-export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary = false, icon:Icon, tone, disclosure, copyValue, copyLabel, embedded=false }) => {
+export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary = false, icon:Icon, tone, disclosure, copyValue, copyLabel, embedded=false, href }) => {
   const group=useContext(GroupedWorkflowContext);
   const reduceMotion=useReducedMotion();
   const grouped=Boolean(group) || embedded;
@@ -62,6 +62,9 @@ export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary 
       </Button>
     </motion.div>}
   </div>;
+  if (href) return <a href={href} target={/^https?:/i.test(href) ? '_blank' : undefined} rel="noopener noreferrer" data-interactive-row data-workflow-row-kind="actionable" className={`group ${base} hover:bg-foreground/10 focus-visible:bg-foreground/10 transition-colors`}>
+    {text}<ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true"/>
+  </a>;
   return onClick ? (
     <Button row type="button" variant="ghost" data-workflow-row-kind="actionable" disabled={disabled} onClick={onClick}
       className={`group ${base} whitespace-normal font-normal hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 motion-safe:active:scale-[0.988]`}>
