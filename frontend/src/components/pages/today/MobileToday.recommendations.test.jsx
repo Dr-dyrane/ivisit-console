@@ -22,12 +22,14 @@ describe('mobile Today expandable recommendations',()=>{
     const details=host.querySelector('#today-recommendation-details');
     expect(toggle.textContent).toContain('Hospital setup');
     expect(details.hasAttribute('inert')).toBe(true);
+    expect(host.querySelectorAll('[data-today-stack-layer]')).toHaveLength(2);
     expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(true);
     await act(async()=>host.querySelector('button[aria-label="Review"]').click());
     expect(onAction).toHaveBeenCalledWith('/emergencies');
     await act(async()=>toggle.click());
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(details.hasAttribute('inert')).toBe(false);
+    expect(host.querySelectorAll('[data-today-stack-layer]')).toHaveLength(0);
     await act(async()=>host.querySelector('button[aria-label="Hospitals"]').click());
     expect(onAction).toHaveBeenCalledWith('/hospitals');
     await act(async()=>toggle.click());

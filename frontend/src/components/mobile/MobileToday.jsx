@@ -177,8 +177,8 @@ const MobileTodayActionRow = ({ row, expanded, onToggle, onNavigate, routingPath
                     <StatusIcon className={`h-4 w-4 ${row.loading ? 'animate-spin' : ''}`} />
                 </span>
                 <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-medium leading-5 text-foreground">{row.label}</span>
-                    <span className="text-meta mt-0.5 block truncate text-muted-foreground">{row.meta}</span>
+                    <span className="block break-words text-[15px] font-medium leading-5 text-foreground">{row.label}</span>
+                    <span className="text-meta mt-0.5 block break-words text-muted-foreground">{row.meta}</span>
                 </span>
                 <ChevronRight
                     className={`h-4 w-4 shrink-0 text-muted-foreground/60 transition-transform ${expanded ? 'rotate-90' : ''}`}
@@ -281,6 +281,7 @@ export const MobileToday = ({
         </TapButton>
     );
     const extraActions = presentation.shortcuts;
+    const additionalCards = Number(Boolean(setupContent)) + extraActions.length + presentation.recommendations.length;
 
     return (
         <PullToRefresh onRefresh={onRefresh}>
@@ -332,11 +333,23 @@ export const MobileToday = ({
                                 {/* One compact recommendation stack; disclosure expands the existing
                                     role-scoped actions in document flow, not in another route. */}
                                 <section className="px-4" data-today-recommendations aria-label="Recommendations">
-                                    <div className="relative">
-                                        {!recommendationsExpanded && <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 -bottom-1.5 h-5 rounded-card bg-muted/55" />}
-                                        <div className="relative">{setupFirst ? setupContent : primaryCard}</div>
+                                    <div data-today-stack-face className={`relative isolate ${!recommendationsExpanded && additionalCards > 0 ? (additionalCards > 1 ? 'mb-4' : 'mb-2') : ''}`}>
+                                        {/* Actual layered card silhouettes, not a detached stripe. Opaque
+                                            bases keep the existing translucent card film from showing the
+                                            next layer through its face. Two restrained, inset steps at most. */}
+                                        {!recommendationsExpanded && additionalCards > 1 && (
+                                            <div data-today-stack-layer aria-hidden="true" className="pointer-events-none absolute inset-x-5 top-4 -bottom-4 rounded-card bg-background">
+                                                <div className="h-full rounded-card bg-foreground/[0.045] dark:bg-white/[0.045]" />
+                                            </div>
+                                        )}
+                                        {!recommendationsExpanded && additionalCards > 0 && (
+                                            <div data-today-stack-layer aria-hidden="true" className="pointer-events-none absolute inset-x-2.5 top-2 -bottom-2 rounded-card bg-background">
+                                                <div className="h-full rounded-card bg-foreground/[0.075] dark:bg-white/[0.10]" />
+                                            </div>
+                                        )}
+                                        <div className="relative rounded-card bg-background">{setupFirst ? setupContent : primaryCard}</div>
                                     </div>
-                                    <div className="mt-2 flex items-center gap-2">
+                                    <div className="mt-1 flex items-center gap-2">
                                     <TapButton
                                         aria-expanded={recommendationsExpanded}
                                         aria-controls="today-recommendation-details"

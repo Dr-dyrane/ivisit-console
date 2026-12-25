@@ -14,3 +14,5 @@ Non-phone Hospital collection/detail-rail layout and the original tablet/desktop
 - The shared sheet material was nearly opaque (95% light, 90% dark). The same token now uses 78% light / 74% dark with a restrained 4px backdrop blur to reveal the contextual backdrop without hard edges. The existing scrim, fixed controls, scroll mask, and reduced-transparency/unsupported-blur fallback remain.
 
 - Hospital availability headline uses plain language: All available, Some available, None available (or Availability unknown). It describes facility statuses, not mixed bed types.
+
+- Refined Today’s compact recommendations into a real two-step inset card stack; expanded mode removes decorative layers and reveals unique actions in flow. Long recommendation labels wrap rather than truncate.
