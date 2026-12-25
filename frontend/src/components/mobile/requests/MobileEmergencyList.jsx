@@ -1,13 +1,9 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import {
   AlertCircle,
   Ban,
-  BarChart3,
   ClipboardCheck,
-  Filter,
-  Search,
-  X,
+  Check, Clock3, Minus, CircleHelp,
 } from 'lucide-react';
 import { MobileKPIStrip } from '../MobileKPIStrip';
 import {
@@ -17,7 +13,7 @@ import {
   MobileListLoadingMore,
 } from '../MobileListStates';
 import { MobileSelectionBar } from '../MobileSelectionBar';
-import { MobileListRow } from '../canon/GroupedList';
+import { MobileListRow, SearchRow, SkeletonGroupPanel } from '../canon';
 import { buildEmergencyRenderProjection } from '../../../utils/emergencyRequestMapper';
 import { formatRequestDayTime, isUnsettledCashRequest } from '../../../utils/requestDisplay';
 import { buildEmergencyLifecyclePresentation } from '../../pages/requests/emergencyLifecyclePresentation';
@@ -59,13 +55,6 @@ export const MobileEmergencyList = ({
     armed,
     requestLoad,
     showSkeleton,
-    filterTriggerState,
-    analyticsTriggerState,
-    searchDraft,
-    setSearchDraft,
-    clearSearch,
-    triggerFilterFeedback,
-    triggerAnalyticsFeedback,
     kpis,
     kpiEmptyCause,
     kpiEmptyLabel,
@@ -84,62 +73,12 @@ export const MobileEmergencyList = ({
         />
 
         <section data-mobile-canvas-gutter className="px-4">
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
-              <input
-                type="text"
-                inputMode="search"
-                placeholder="Search requests..."
-                value={searchDraft}
-                onChange={(event) => setSearchDraft(event.target.value)}
-                className="h-9 w-full rounded-inner bg-background/60 pl-10 pr-10 text-[13px] font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/50 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] dark:bg-white/[0.06]"
-              />
-              {searchDraft && (
-                <button
-                  type="button"
-                  onClick={clearSearch}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-pill bg-foreground/10 text-muted-foreground transition-colors hover:bg-foreground/15 active:scale-95"
-                  aria-label="Clear search"
-                >
-                  <X size={12} />
-                </button>
-              )}
-            </div>
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.96 }}
-              onClick={(event) => {
-                onOpenFilters?.();
-                triggerFilterFeedback(event);
-              }}
-              data-state={filterTriggerState}
-              className="flex h-9 w-9 items-center justify-center rounded-button bg-background/60 text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-[0.96] dark:bg-white/[0.06]"
-              aria-label="Filter requests"
-              aria-haspopup="dialog"
-              aria-expanded={filterSheetOpen}
-            >
-              <Filter size={18} />
-            </motion.button>
-
-            {canOpenStatistics && (
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                onClick={(event) => {
-                  onViewAnalytics?.();
-                  triggerAnalyticsFeedback(event);
-                }}
-                data-state={analyticsTriggerState}
-                className="flex h-9 w-9 items-center justify-center rounded-button bg-background/60 text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-[0.96] dark:bg-white/[0.06]"
-                aria-label="Open request statistics"
-                aria-haspopup="dialog"
-                aria-expanded={analyticsOpen}
-              >
-                <BarChart3 size={18} />
-              </motion.button>
-            )}
-          </div>
+          <SearchRow placeholder="Search requests..." search={filters?.search || ''}
+            onSearchCommit={(value) => setFilters?.(previous => ({ ...previous, search: value }))}
+            entityLabel="requests" onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen}
+            hasFilter={hasMobileRequestFilters(filters)}
+            onOpenStats={canOpenStatistics ? onViewAnalytics : undefined}
+            statsOpen={analyticsOpen} statsLabel="Open request statistics" />
 
           {updatingPill}
 
@@ -177,7 +116,7 @@ export const MobileEmergencyList = ({
               </div>
             )}
 
-            {showSkeleton ? <MobileRequestsListSkeleton /> : groupedList}
+            {showSkeleton ? <SkeletonGroupPanel rows={6} /> : groupedList}
 
             <div ref={observerTarget} className="flex min-h-[64px] items-center justify-center">
               {isFetching && !showSkeleton && hasMore && displayItems.length > 0 && <MobileListLoadingMore />}
@@ -226,36 +165,6 @@ export const MobileEmergencyList = ({
   );
 };
 
-const MobileRequestsListSkeleton = ({ groups = 2, rowsPerGroup = 3 }) => (
-  <div className="space-y-[18px]" aria-hidden="true">
-    {Array.from({ length: groups }).map((_, groupIndex) => (
-      <div key={groupIndex}>
-        <div className="flex items-center justify-between px-1 pb-2.5">
-          <span className="h-[13px] w-24 rounded-pill bg-muted/25 shimmer" />
-          <span className="h-[13px] w-5 rounded-pill bg-muted/20 shimmer" />
-        </div>
-        <div className="rounded-inner bg-foreground/[0.06] dark:bg-white/[0.08] backdrop-blur-xl px-3 py-1.5">
-          {Array.from({ length: rowsPerGroup }).map((__, rowIndex) => (
-            <React.Fragment key={rowIndex}>
-              <div className="flex items-center gap-3 px-2 py-3">
-                <span className="h-10 w-10 shrink-0 rounded-pill bg-muted/25 shimmer" />
-                <div className="min-w-0 flex-1 space-y-2">
-                  <span className="block h-[15px] w-2/5 rounded-pill bg-muted/25 shimmer" />
-                  <span className="block h-3 w-3/5 rounded-pill bg-muted/15 shimmer" />
-                </div>
-                <span className="ml-2 h-6 w-14 shrink-0 rounded-pill bg-muted/20 shimmer" />
-              </div>
-              {rowIndex < rowsPerGroup - 1 && (
-                <div className="h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[62px]" />
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
-    ))}
-  </div>
-);
-
 export const MobileRequestRow = ({
   request,
   onOpen,
@@ -271,6 +180,9 @@ export const MobileRequestRow = ({
   const avatarClass = getMobileRequestAvatarClass(request);
   const TypeIcon = getMobileRequestTypeIcon(request);
   const showCashChip = isUnsettledCashRequest(request);
+  const StatusIcon = ({pending_approval: AlertCircle, payment_declined: AlertCircle,
+    accepted: Check, arrived: Check, completed: Check, in_progress: Clock3, cancelled: Minus})[lifecycle.status.key] || CircleHelp;
+  const time = formatRequestDayTime(request.created_at);
 
   return (
     <MobileListRow
@@ -278,14 +190,12 @@ export const MobileRequestRow = ({
       dataAttr="data-mobile-request-row"
       layoutMotion={false}
       onOpen={() => onOpen(request)}
-      ariaLabel={`Open ${name}`}
+      ariaLabel={`Open ${name}, ${lifecycle.status.label}, ${time}`}
       orbClass={avatarClass}
       icon={TypeIcon}
       title={name}
-      meta={`${getMobileRequestServiceLabel(request)} \u00b7 ${projection.facilityDisplay.name}`}
-      time={formatRequestDayTime(request.created_at)}
-      markerChip={showCashChip ? 'Cash' : null}
-      pill={lifecycle.status.pill}
+      meta={<><span className="block line-clamp-2">{getMobileRequestServiceLabel(request)} · {projection.facilityDisplay.name}{showCashChip ? ' · Cash' : ''}</span><span className="block text-xs mt-0.5">{lifecycle.status.label} · {time}</span></>}
+      orbMarker={{status:lifecycle.status.key,label:lifecycle.status.label,icon:<StatusIcon size={11} strokeWidth={2.7}/>}}
       selectable={selectable}
       selected={selected}
       selectionMode={selectionMode}

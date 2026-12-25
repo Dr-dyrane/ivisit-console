@@ -65,6 +65,14 @@ describe('EmergencyRequestModal module boundary', () => {
     expect(viewSource).not.toContain('useAuth');
   });
 
+  it('keeps advancing to review distinct from submitting the guided phone request', () => {
+    const view = read(path.join(modulesDirectory, 'EmergencyRequestModalView.jsx'));
+    expect(view).toContain('key="continue" type="button"');
+    expect(view).toContain('event.preventDefault(); setStep');
+    expect(view).toContain('key="submit" type="submit" form={formId}');
+    expect(view).toContain('workflowCloseDisabled={controller.loading}');
+  });
+
   it('keeps modal, RBAC, lazy-read, and requester identity contracts in the full estate', () => {
     const source = estate();
 

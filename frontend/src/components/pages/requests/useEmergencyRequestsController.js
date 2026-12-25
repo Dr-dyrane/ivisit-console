@@ -152,7 +152,9 @@ export const useEmergencyRequestsController = () => {
     user,
   });
 
-  const handleViewDetails = useCallback((request) => {
+  const detailBackRef = useRef(null);
+  const handleViewDetails = useCallback((request, onReturn) => {
+    detailBackRef.current = typeof onReturn === 'function' ? onReturn : null;
     setFocusedRequestId(request?.id || null);
     setSelectedRequest(request);
     setIsDetailsModalOpen(true);
@@ -197,7 +199,16 @@ export const useEmergencyRequestsController = () => {
     fetchRequests();
   }, [fetchRequests]);
 
+  const backDetailsModal = useCallback(() => {
+    const restore = detailBackRef.current;
+    detailBackRef.current = null;
+    setIsDetailsModalOpen(false);
+    setSelectedRequest(null);
+    restore?.();
+  }, []);
+
   const closeDetailsModal = useCallback((shouldRefresh) => {
+    detailBackRef.current = null;
     setIsDetailsModalOpen(false);
     setSelectedRequest(null);
     if (shouldRefresh === true) fetchRequests();
@@ -255,6 +266,7 @@ export const useEmergencyRequestsController = () => {
     isDetailsModalOpen,
     activeDetailRequest,
     closeDetailsModal,
+    backDetailsModal: detailBackRef.current ? backDetailsModal : undefined,
     isEmergencyModalOpen,
     selectedRequest,
     handleCloseEmergencyModal,

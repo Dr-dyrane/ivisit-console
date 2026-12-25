@@ -418,22 +418,48 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // MobileCanonKit.contract.test.js) guarantees the skeleton shows on cached bottom-nav
     // navigation too (not just refresh), so content never assembles top-to-bottom. When it
     // clears, the group-shaped skeleton is REPLACED in place. The scaffold itself stays
-    // PAGE-LOCAL: its trailing column (single pill bar) differs from the kit scaffold's
-    // time+pill column, and fidelity wins over kit adoption.
+    // SHARED: Requests adopts the same skeleton and compact row identity as Hospital.
     expect(mobileSource).toContain("from './canon/Loading'");
     expect(mobileSource).toContain('const warmingUp = useSkeletonWarmup();');
     expect(mobileSource).toContain('const showSkeleton = warmingUp || (isPlaceholderData && currentPage === 1) || (loading && displayItems.length === 0);');
-    expect(mobileSource).toContain('const MobileRequestsListSkeleton = (');
-    expect(mobileSource).toContain('{showSkeleton ? <MobileRequestsListSkeleton /> : groupedList}');
+    expect(mobileSource).toContain('<SearchRow placeholder="Search requests..."');
+    expect(mobileSource).toContain('{showSkeleton ? <SkeletonGroupPanel rows={6} /> : groupedList}');
     expect(mobileSource).toContain('MobileListLoadMore armed={armed} onRequest={requestLoad} labelTone="plain"');
     expect(mobileSource).toContain('label="Requests did not load"');
     expect(mobileSource).toContain('label="No requests found"');
-    expect(mobileSource).toContain('const filterTriggerState = filterSheetOpen');
-    expect(mobileSource).toContain(": hasMobileRequestFilters(filters) ? 'filtered' : 'idle';");
-    expect(mobileSource).toContain("const analyticsTriggerState = analyticsOpen ? 'open' : 'idle';");
     expect(mobileSource).toContain("activeKpi={kpiFilter || 'pending'}");
+    expect(mobileSource).toContain('<SignalEyebrow');
+    expect(mobileSource).toContain('orbMarker={{');
+    expect(mobileSource).toContain('summaryWorkflow');
+    expect(mobileSource).toContain('summaryActions={<WorkflowGroup');
+    expect(mobileSource).toContain('statsOpen={analyticsOpen}');
+    expect(mobileSource).toContain('hasFilter={hasMobileRequestFilters(filters)}');
+    expect(pageSource).toContain('workflowPresentation={true}');
     expect(mobileSource).toContain('<MobileDetailSheet');
     expect(mobileSource).toContain('onClose={() => setActiveRequestId(null)}');
+  });
+
+  it('uses the approved Hospital workflow components across all phone request states', () => {
+    const page = fs.readFileSync('src/components/pages/EmergencyRequestsPage.jsx', 'utf8');
+    const stats = fs.readFileSync('src/components/mobile/requests/RequestStatisticsSheet.jsx', 'utf8');
+    const confirm = fs.readFileSync('src/components/mobile/requests/RequestConfirmationSheet.jsx', 'utf8');
+    const create = fs.readFileSync('src/components/modals/emergency-request/EmergencyRequestModalView.jsx', 'utf8');
+    const review = fs.readFileSync('src/components/modals/EmergencyDetailsModal.jsx', 'utf8');
+    const facts = fs.readFileSync('src/components/modals/EmergencyDetailsSections.jsx', 'utf8');
+    expect(page).toContain('isPhone ? RequestConfirmationSheet : ConfirmationModal');
+    expect(page).toContain('isPhone ? <RequestStatisticsSheet');
+    expect(page).toContain('onBack={backDetailsModal}');
+    expect(stats).toContain('<MetricRow');
+    expect(stats).toContain('<WorkflowSheetHeader');
+    expect(confirm).toContain('<WorkflowSheetHeader');
+    expect(confirm).toContain('<WorkflowPrimary');
+    expect(create).toContain('<MobileDetailSheet');
+    expect(create).toContain('<WorkflowActions>');
+    expect(review).toContain('<WorkflowSheetHeader');
+    expect(review).toContain('onBack={onBack}');
+    expect(review).toContain('<WorkflowPrimary');
+    expect(facts).toContain('<WorkflowGroup');
+    expect(facts).toContain('<WorkflowRow');
   });
 
   it('keeps Requests UI language simple and interaction-safe', () => {
@@ -502,13 +528,6 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain('export const hasMobileRequestFilters = (filters = {}) => Boolean(');
     expect(mobileSource).toContain('filterSheetOpen = false,');
     expect(mobileSource).toContain('analyticsOpen = false,');
-    expect(mobileSource).toContain('const filterTriggerState = filterSheetOpen');
-    expect(mobileSource).toContain(": hasMobileRequestFilters(filters) ? 'filtered' : 'idle';");
-    expect(mobileSource).toContain("const analyticsTriggerState = analyticsOpen ? 'open' : 'idle';");
-    expect(mobileSource).toContain('data-state={filterTriggerState}');
-    expect(mobileSource).toContain('data-state={analyticsTriggerState}');
-    expect(mobileSource).toContain('aria-expanded={filterSheetOpen}');
-    expect(mobileSource).toContain('aria-expanded={analyticsOpen}');
     expect(filterSheetSource).toContain('resetValues = null');
     expect(filterSheetSource).toContain('resetLabel = \'Reset\'');
     expect(filterSheetSource).toContain('const filterBackdropTransition = { duration: 0.18');
@@ -687,8 +706,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).not.toContain('bg-warning/14 text-warning');
     expect(mobileSource).not.toContain('bg-info/14 text-info');
     expect(mobileSource).not.toContain('bg-primary/14 text-primary');
-    expect(mobileSource).toContain("color: 'hsl(var(--foreground))'");
-    expect(mobileSource).toContain('hover:bg-foreground/10 hover:text-foreground');
+    expect(fs.readFileSync('src/components/mobile/canon/SearchRow.jsx', 'utf8')).toContain('feedbackColor="hsl(var(--foreground))"');
+    expect(fs.readFileSync('src/components/mobile/canon/SearchRow.jsx', 'utf8')).toContain('hover:bg-foreground/10 hover:text-foreground');
     expect(mobileSource).not.toContain("color: 'hsl(var(--primary))'");
     expect(mobileSource).not.toContain('hover:bg-primary/10 hover:text-primary');
     expect(mobileSource).not.toContain('MobileRequestsAtlasLayer');
@@ -697,6 +716,12 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain('MobileKPIStrip');
     expect(mobileSource).toContain('kpis={kpis}');
     expect(mobileSource).toContain("activeKpi={kpiFilter || 'pending'}");
+    expect(mobileSource).toContain('<SignalEyebrow');
+    expect(mobileSource).toContain('orbMarker={{');
+    expect(mobileSource).toContain('summaryWorkflow');
+    expect(mobileSource).toContain('statsOpen={analyticsOpen}');
+    expect(mobileSource).toContain('hasFilter={hasMobileRequestFilters(filters)}');
+    expect(pageSource).toContain('workflowPresentation={true}');
     expect(mobileSource).toContain("onKpiClick={(id) => setKpiFilter?.(id)}");
     expect(mobileSource).toContain('dataAttr="data-mobile-request-row"');
     // Grouped-list row: phone taps retain the phone-owned detail sheet. Tablet focus
@@ -706,9 +731,9 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).not.toContain('onFocusRequest');
     expect(pageSource).toContain('<TabletEmergency');
     expect(mobileSource).toContain('<GroupedList');
-    expect(mobileSource).toContain('rounded-inner bg-foreground/[0.06] dark:bg-white/[0.08] backdrop-blur-xl');
-    expect(mobileSource).toContain('h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[62px]');
-    expect(mobileSource).toContain('aria-haspopup="dialog"');
+    expect(fs.readFileSync('src/components/mobile/canon/GroupedList.jsx', 'utf8')).toContain('rounded-inner bg-foreground/[0.06] dark:bg-white/[0.08] backdrop-blur-xl');
+    expect(fs.readFileSync('src/components/mobile/canon/GroupedList.jsx', 'utf8')).toContain('h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[62px]');
+    expect(fs.readFileSync('src/components/mobile/canon/SearchRow.jsx', 'utf8')).toContain('aria-haspopup="dialog"');
     // Heading (title + honest count line) renders through the canon MobileHeading;
     // the h1 recipe is locked in MobileCanonKit.contract.test.js.
     expect(mobileSource).toContain('<MobileHeading');
@@ -956,7 +981,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain("cancel: typeof onCancel === 'function'");
     expect(mobileSource).toContain('lifecycle.actions.cancel.available');
     expect(mobileSource).toContain('onClick={closeThen(onCancel)}');
-    expect(mobileSource).toContain('<Trash2');
+    expect(mobileSource).toContain('icon={Trash2}');
     expect(mobileSource).not.toContain('cancelEmergencyRequest(');
     expect(pageSource).toContain('onCancel={handleDelete}');
     expect(pageSource).toContain('isLoading={cancelPending}');

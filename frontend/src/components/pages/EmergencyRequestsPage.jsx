@@ -11,6 +11,8 @@ import { EmergencyDetailsModal } from '../modals/EmergencyDetailsModal';
 import { EmergencyRequestModal } from '../modals/EmergencyRequestModal';
 import { ConfirmationModal } from '../modals/ConfirmationModal';
 import { AnalyticsModal } from '../modals/AnalyticsModal';
+import { RequestConfirmationSheet } from '../mobile/requests/RequestConfirmationSheet';
+import { RequestStatisticsSheet } from '../mobile/requests/RequestStatisticsSheet';
 import { RequestsDesktopWorkspace } from './requests/RequestsDesktopWorkspace';
 import { RequestDetailRail } from './requests/RequestDetailRail';
 import { useEmergencyRequestsController } from './requests/useEmergencyRequestsController';
@@ -72,6 +74,7 @@ export const EmergencyRequestsPage = () => {
     isDetailsModalOpen,
     activeDetailRequest,
     closeDetailsModal,
+    backDetailsModal,
     isEmergencyModalOpen,
     selectedRequest,
     handleCloseEmergencyModal,
@@ -82,6 +85,7 @@ export const EmergencyRequestsPage = () => {
     executeComplete,
     filterSchema,
   } = controller;
+  const RequestConfirmation = isPhone ? RequestConfirmationSheet : ConfirmationModal;
 
   const canCreate = currentUser.isAdmin() || currentUser.isOrgAdmin();
   const headerActions = useMemo(() => (
@@ -265,6 +269,7 @@ export const EmergencyRequestsPage = () => {
       <EmergencyDetailsModal
         isOpen={isDetailsModalOpen}
         onClose={closeDetailsModal}
+        onBack={backDetailsModal}
         request={activeDetailRequest}
       />
 
@@ -282,6 +287,7 @@ export const EmergencyRequestsPage = () => {
         onApply={setFilters}
         initialValues={filters}
         resetValues={EMPTY_REQUEST_FILTERS}
+        workflowPresentation={true}
         resetLabel="Clear"
         title="Filters"
         description="Filter Requests by search, status, and date range."
@@ -289,14 +295,14 @@ export const EmergencyRequestsPage = () => {
         isMobile={isMobile}
       />
 
-      <AnalyticsModal
+      {isPhone ? <RequestStatisticsSheet open={analyticsModalOpen} onClose={() => setAnalyticsModalOpen(false)} stats={requestStats} loading={loading || isFetching} error={Boolean(loadError)} /> : <AnalyticsModal
         open={analyticsModalOpen}
         onClose={() => setAnalyticsModalOpen(false)}
         analytics={requestStats}
         type="emergency"
-      />
+      />}
 
-      <ConfirmationModal
+      <RequestConfirmation
         isOpen={confirmationModal.isOpen}
         onClose={closeConfirmationModal}
         onConfirm={confirmationModal.onConfirm}
@@ -307,7 +313,7 @@ export const EmergencyRequestsPage = () => {
         isLoading={cancelPending}
       />
 
-      <ConfirmationModal
+      <RequestConfirmation
         isOpen={completeModal.open}
         onClose={closeCompleteModal}
         onConfirm={() => executeComplete(completeModal.request)}

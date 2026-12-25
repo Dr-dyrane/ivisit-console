@@ -5,6 +5,10 @@ import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { ModalShell } from '../ui/ModalShell';
+import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
+import { WorkflowPrimary } from './hospital/HospitalWorkflowLayout';
+import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
+import { useBreakpoint } from '../../hooks/useBreakpoint';
 import {
   Siren,
   Clock,
@@ -56,8 +60,9 @@ const getRequestOrbClass = (status) => {
   return 'bg-muted/34 text-muted-foreground';
 };
 
-export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment }) => {
+export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment, onBack }) => {
   const navigate = useNavigate();
+  const { isPhone } = useBreakpoint();
   const { canOperateDispatch, isAdmin, profile } = useAuth();
   const [detailRequest, setDetailRequest] = React.useState(request || null);
   const [visitOutcome, setVisitOutcome] = React.useState(null);
@@ -280,22 +285,13 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   const requesterUsername = patient.username || 'Patient';
   const facilityName = renderProjection.facilityDisplay.name;
 
-  return (
-    <ModalShell
-      isOpen={isOpen}
-      onClose={() => onClose(false)}
-      title={modalTitle}
-      subtitle={modalSubtitle}
-      icon={<span className="text-muted-foreground">{getEmergencyIcon(activeRequest.service_type)}</span>}
-      size="lg"
-      managed
-    >
-      <div className="flex-1 overflow-y-auto p-4 pt-1 sm:p-8 sm:pt-2 no-scrollbar">
+  const body = (
+      <div className={isPhone ? "min-w-0 pb-5" : "flex-1 overflow-y-auto p-4 pt-1 sm:p-8 sm:pt-2 no-scrollbar"}>
         <div className="mx-auto max-w-2xl space-y-4">
 
           {/* Hero / identity card */}
           <PanelCard>
-            <div className="flex items-start gap-3.5">
+            <div className={isPhone ? "flex flex-wrap items-start gap-3" : "flex items-start gap-3.5"}>
               <Avatar className="h-12 w-12 shrink-0 rounded-pill">
                 <AvatarImage src={patient.avatar} />
                 <AvatarFallback className={`text-sm font-semibold ${getRequestOrbClass(activeRequest.status)}`}>
@@ -303,11 +299,11 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[17px] font-semibold leading-tight text-foreground">{patient.name}</p>
-                <p className="mt-1 truncate text-sm uppercase tracking-wider text-muted-foreground">{requesterUsername}</p>
-                {facilityName && <p className="mt-1.5 truncate text-sm text-muted-foreground">{facilityName}</p>}
+                <p className="break-words text-[17px] font-semibold leading-tight text-foreground">{patient.name}</p>
+                <p className="mt-1 break-words text-xs text-muted-foreground">{requesterUsername !== patient.name ? requesterUsername : vital?.pill?.label}</p>
+                {facilityName && <p className="mt-1.5 break-words text-sm text-muted-foreground">{facilityName}</p>}
               </div>
-              {vital?.pill && (
+              {!isPhone && vital?.pill && (
                 <span className={`shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-semibold ${vital.pill.className}`}>
                   {vital.pill.label}
                 </span>
@@ -328,8 +324,8 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                 </div>
               </div>
 
-              <div className="rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
-                <p className="eyebrow">Fee Amount</p>
+              <div className={isPhone ? "px-1 py-2" : "rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]"}>
+                <p className="eyebrow">Fee amount</p>
                 <p className="mt-1 text-xl font-bold text-foreground">
                   {renderProjection.paymentDisplay.amountLabel}
                 </p>
@@ -345,13 +341,13 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                 >
                   Decline
                 </Button>
-                <Button
+                {isPhone ? <WorkflowPrimary onClick={handleApprove} disabled={isProcessingApproval || !paymentData || !canReviewCash}>{isProcessingApproval ? 'Processing...' : 'Approve cash'}</WorkflowPrimary> : <Button
                   onClick={handleApprove}
                   disabled={isProcessingApproval || !paymentData || !canReviewCash}
                   className="h-12 w-full rounded-button font-semibold sm:flex-1"
                 >
                   {isProcessingApproval ? 'Processing...' : 'Approve cash'}
-                </Button>
+                </Button>}
               </div>
 
               {!paymentData && (
@@ -397,14 +393,14 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
           )}
 
           {/* Situation Report */}
-          <SectionCard title="Situation Report" bodyClassName="space-y-4">
+          <SectionCard title={isPhone ? "Request history" : "Situation Report"} bodyClassName="space-y-4">
             {/* SCHEMA NOTE: emergency_requests has NO `description`/notes column (see
                 types/database.ts Row). The old `request.description` read was a phantom
                 that always fell through to this copy. If situation reports become a
                 product need, that is an ivisit-app schema/pillar decision. */}
-            <p className="text-[15px] leading-relaxed text-foreground/90">
+            {!isPhone && <p className="text-[15px] leading-relaxed text-foreground/90">
               No detailed description provided for this emergency incident.
-            </p>
+            </p>}
 
             {/* Clinical Outcome Bridge */}
             {loadingOutcome ? (
@@ -475,7 +471,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
           <EmergencyIdentitySections request={activeRequest} projection={renderProjection} />
 
           {/* Bottom Actions */}
-          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
+          {!isPhone && <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
             <Button
               variant="ghost"
               onClick={() => onClose(false)}
@@ -490,10 +486,25 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
             >
               Report unavailable
             </Button>
-          </div>
+          </div>}
 
         </div>
       </div>
+  );
+  if (isPhone) return <MobileDetailSheet isOpen={isOpen} onClose={() => onClose(false)} title={modalTitle}
+    workflowActive onWorkflowClose={() => onClose(false)}
+    workflow={<><WorkflowSheetHeader title={modalTitle} subtitle={modalSubtitle} onBack={onBack} backDisabled={isProcessingApproval || isRetryingPayment}/>{body}</>}/>;
+  return (
+    <ModalShell
+      isOpen={isOpen}
+      onClose={() => onClose(false)}
+      title={modalTitle}
+      subtitle={modalSubtitle}
+      icon={<span className="text-muted-foreground">{getEmergencyIcon(activeRequest.service_type)}</span>}
+      size="lg"
+      managed
+    >
+      {body}
     </ModalShell>
   );
 };

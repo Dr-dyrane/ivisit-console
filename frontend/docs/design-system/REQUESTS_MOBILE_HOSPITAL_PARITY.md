@@ -1,0 +1,55 @@
+# Requests: derive mobile from the approved Hospital experience
+
+Hospital is the visual and interaction reference, not a second copy of the design.
+This matrix covers the Hospital mobile use cases and their corresponding Request
+surfaces. Apply mobile first, obtain review, then rearrange those same surfaces for
+tablet and desktop. A request-specific workflow is not permission to invent a
+database command or duplicate a shared component.
+
+## First-view composition (shared across modules)
+
+```text
+Fixed canvas and shared navigation
+  └─ live status eyebrow (actionable when a corresponding scope exists)
+     └─ contextual heading + concise scoped statement
+        └─ shared horizontal KPI/filter rail + search/filter/statistics
+           └─ grouped compact list rows (identity, real status, relevant facts)
+              └─ one contextual sheet → grouped action rows and facts
+                 └─ focused edit/review step → deliberate confirm → real result → Back
+```
+
+Do not put a persistent primary CTA bar on the root management/record overview.
+Use the shared grouped action rows; fixed actions belong to an actual edit,
+confirmation, or submission step. Creation follows patient → location/facility →
+request information → editable review, using the existing controlled draft.
+
+| Hospital reference | Requests equivalent | Reused implementation / invariant |
+|---|---|---|
+| Directory, live status eyebrow and urgent filter | Needs attention, all requests, service/status/date filters | `MobileHeading`, `SignalEyebrow`, `SearchRow`, same status identity/translation; actual server scope, not local counts |
+| Compact hospital list card, icon and status marker | Patient/request row, bed or ambulance service and lifecycle | `MobileListRow` orb marker, group row treatment, concise service/status/date; no new color taxonomy |
+| Search, group counts, empty/loading/error, load more | Search and group requests by existing time/operational grouping | Shared list/skeleton/update primitives; preserve selection and load-more accumulator |
+| Filter sheet | Existing request filters | `FilterSheet` workflow presentation; clear/reset; mobile edge behavior |
+| Capacity statistics, Explain these numbers | Request statistics and contextual Copilot | `MobileDetailSheet`, `WorkflowSheetHeader`, `GroupPanel`, `MetricRow`; named server counts; missing isn't zero |
+| Select hospital, direct management sheet | Select request, action-first summary and actual next step | Same workflow sheet material/header, neutral CTA, shared facts and progressive disclosure, one close control |
+| Beds, inventory, reservations, activity | Bed request review, acceptance, assigned bed and lifecycle history | Existing bed acceptance receiver; no capacity mutation from request UI, no invented eligibility |
+| Configure capacity, editable review, confirmation | Deliberate accept/dispatch and existing cancellation/completion confirmations | Shared workflow confirmation material; existing idempotency/authority/readback rules |
+| ER wait, ambulance readiness and metadata | Assigned fleet/responder, offer/acceptance, ETA, observed location | Only actual assignment and location freshness, no invented supervisor/driver commands |
+| Add ambulance or facility data | Authorized request creation | Existing fields and options in shared workflow sheet with fixed submit, preserved validation and backend contract |
+| Change rate, inspect service pricing | Payment amount/status, cash review, cost breakdown | Existing review action and finance authority; distinct from medical acceptance |
+| Facility facts and grouped category detail | Requester, facility, bed/ambulance, assignment, clinical outcome | Shared workflow group and row where applicable, only supported facts; no decorative disabled actions |
+| Location and contact | Patient contact, pickup, destination, external map, assigned responder | Same contact/disclosure semantics and existing geo projection; never confuse scene and responder location |
+| Record/verification, copy-only Facility ID | Request reference, creation/completion data, actual patient arrival confirmation | Explicit source/status, copy reference, no manually editable clinical or lifecycle fields |
+| Back from a child to selected record, close to list | Review/details back to request summary, close to directory | Shared WorkflowSheetHeader; restore selected identity on Back; refresh after actual changes |
+| Responsive sheets, fixed canvas, intentional hover/fades | Every applicable request surface | Same shell, grouped surfaces, width/gutter constraints; phone filter remains horizontal, tablet wrapping per approved design |
+| Role audit (platform/org/facility/driver/read-only) | Same roles with specific lifecycle permissions | Existing scope, row-level and command authority; no role escalation |
+| Facility photo upload, verification, capacity allocation, facility pricing edits | No direct Request equivalent | Remain in Hospital; don't manufacture actions or add backend support just for symmetry |
+
+## Acceptance gate
+- Compare exact rendered Hospital and Requests at identical mobile width/theme.
+- Walk directory → filter/stats → select → disclose → review/back → accept bed,
+  dispatch/offer, cancel/complete where authorized, and authorized create.
+- Verify Copilot is page-aware, scoped, and action-first. Loading, no result,
+  denied/failure and read-only roles must not show fake actions.
+- Verify all operation results using the isolated demo or approved existing E2E
+  harness, not a real patient mutation. Do not say mobile complete until reviewed.
+- Keep tablet/desktop separate, repeat role audit after responsive propagation.

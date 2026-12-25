@@ -4,7 +4,7 @@ import {mobileMotion} from './mobileMotion';
 import { X } from 'lucide-react';
 import { Button } from '../ui/button';
 import { ModalShell } from '../ui/ModalShell';
-import { WorkflowSheetNavigationProvider } from './canon/WorkflowSheetNavigation';
+import { WorkflowSheetHeader, WorkflowSheetNavigationProvider } from './canon/WorkflowSheetNavigation';
 import { VitalTrack } from '../common/VitalTrack';
 import {InfoDisclosure} from '../console/InfoDisclosure';
 import { MobileDetailIslands } from './MobileDetailIslands';
@@ -59,6 +59,8 @@ export const MobileDetailSheet = ({
   extras = [],
   workflow = null,
   workflowActive = false,
+  summaryWorkflow = false,
+  summaryActions = null,
   onWorkflowClose,
   workflowCloseDisabled = false,
   children,
@@ -101,13 +103,14 @@ export const MobileDetailSheet = ({
     onClose={onClose}
     size="lg"
     hideClose
-    workflowSheet={workflowActive}
+    workflowSheet={workflowActive || summaryWorkflow}
     detailSheet
     ariaLabel={typeof title === 'string' ? title : (eyebrow || 'Details')}
-    headerSlot={workflowActive?<div ref={setWorkflowHeaderHost} data-workflow-header-host className="relative px-4 pt-2 md:px-6"/>:null}
-    footer={workflowActive?<div ref={setWorkflowHost} data-hospital-sheet-workflow-footer className="space-y-1"/>:(primary || secondary || extras.length > 0) ? <MobileSheetActions primary={primary} secondary={secondary} extras={extras} /> : null}
+    headerSlot={workflowActive || summaryWorkflow?<div ref={setWorkflowHeaderHost} data-workflow-header-host className="relative px-4 pt-2 md:px-6"/>:null}
+    footer={workflowActive?<div ref={setWorkflowHost} data-hospital-sheet-workflow-footer className="space-y-1"/>:(!summaryActions && (primary || secondary || extras.length > 0)) ? <MobileSheetActions primary={primary} secondary={secondary} extras={extras} /> : null}
   >
-    {workflowActive?<DetailRailActionHost host={workflowHost}><WorkflowSheetNavigationProvider onClose={onWorkflowClose} closeDisabled={workflowCloseDisabled} headerHost={workflowHeaderHost} onHeadingChange={onHeadingChange}><motion.div animate={pageMotion} ref={workflowBodyRef} data-hospital-sheet-workflow className="min-w-0 px-4 py-2 md:px-6">{workflow}</motion.div></WorkflowSheetNavigationProvider></DetailRailActionHost>:<div className="space-y-4 px-4 pt-1 pb-4 md:px-6">
+    {workflowActive?<DetailRailActionHost host={workflowHost}><WorkflowSheetNavigationProvider onClose={onWorkflowClose} closeDisabled={workflowCloseDisabled} headerHost={workflowHeaderHost} onHeadingChange={onHeadingChange}><motion.div animate={pageMotion} ref={workflowBodyRef} data-hospital-sheet-workflow className="min-w-0 px-4 py-2 md:px-6">{workflow}</motion.div></WorkflowSheetNavigationProvider></DetailRailActionHost>:<WorkflowSheetNavigationProvider onClose={onClose} headerHost={summaryWorkflow ? workflowHeaderHost : null}><div className="space-y-4 px-4 pt-1 pb-4 md:px-6">
+      {summaryWorkflow && workflowHeaderHost && <WorkflowSheetHeader title={title} subtitle={eyebrow}/>}
       <div className="flex items-start gap-3">
         {(Icon || avatarUrl || avatarInitials) && (
           <span
@@ -134,19 +137,17 @@ export const MobileDetailSheet = ({
           </span>
         )}
         <div className="min-w-0 flex-1">
-          {eyebrow && (
+          {!summaryWorkflow && eyebrow && (
             <p className="eyebrow">{eyebrow}</p>
           )}
-          <h2 className="mt-0.5 text-[17px] font-semibold leading-tight text-foreground line-clamp-2 break-words">
-            {title}
-          </h2>
+          {!summaryWorkflow && <h2 className="mt-0.5 text-[17px] font-semibold leading-tight text-foreground line-clamp-2 break-words">{title}</h2>}
           {statusPill && (
             <span className={`mt-2 inline-flex rounded-pill px-2.5 py-1 text-[11px] font-semibold ${statusPill.className || ''}`}>
               {statusPill.label}
             </span>
           )}
         </div>
-        <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close details" className="h-[44px] w-[44px] shrink-0 rounded-pill bg-muted/35 text-foreground"><X className="h-5 w-5" aria-hidden="true"/></Button>
+        {!summaryWorkflow && <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close details" className="h-[44px] w-[44px] shrink-0 rounded-pill bg-muted/35 text-foreground"><X className="h-5 w-5" aria-hidden="true"/></Button>}
       </div>
 
       {vital && (
@@ -159,11 +160,12 @@ export const MobileDetailSheet = ({
         />
       )}
 
+      {summaryActions}
       {islands.length > 0 && <MobileDetailIslands items={islands} />}
       {secondaryIslands.length > 0 && <InfoDisclosure label={secondaryLabel}><MobileDetailIslands items={secondaryIslands} withinGroup/></InfoDisclosure>}
 
       {children}
-    </div>}
+    </div></WorkflowSheetNavigationProvider>}
   </ModalShell>
   );
 };

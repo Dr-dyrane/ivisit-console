@@ -1,5 +1,7 @@
 import React from 'react';
-import { Navigation, Phone } from 'lucide-react';
+import { Navigation, Phone, Mail, Hospital, Hash, MapPin, Bed, Ambulance, Clock, Activity, User, Stethoscope } from 'lucide-react';
+import { WorkflowGroup, WorkflowRow } from './hospital/HospitalWorkflowLayout';
+import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { Button } from '../ui/button';
 import { LocationCell } from '../ui/LocationCell';
 import { getCurrentResponderAssignment } from '../../services/emergencyService';
@@ -8,24 +10,37 @@ import { formatRequestDayTime } from '../../utils/requestDisplay';
 import { formatEmergencyServiceToken } from '../../utils/emergencyRequestMapper';
 
 export const PanelCard = ({ children, className = '' }) => (
-  <div className={`rounded-card bg-foreground/[0.05] p-4 dark:bg-white/[0.07] ${className}`}>
+  <div className={`surface-card rounded-card p-4 ${className}`}>
     {children}
   </div>
 );
 
-export const SectionCard = ({ title, children, bodyClassName = 'space-y-3', className = '' }) => (
+export const SectionCard = ({ title, children, bodyClassName = 'space-y-3', className = '' }) => {
+  const { isPhone } = useBreakpoint();
+  const rows = React.Children.toArray(children);
+  if (isPhone && rows.length && rows.every(row => row.type === DetailRow)) return <section className="space-y-2">
+    <h3 className="px-2 text-xs font-medium text-muted-foreground">{title}</h3>
+    <WorkflowGroup iconRows>{rows}</WorkflowGroup>
+  </section>;
+  return (
   <PanelCard className={className}>
     <h3 className="text-[13px] font-semibold text-muted-foreground">{title}</h3>
     <div className={`mt-3 ${bodyClassName}`}>{children}</div>
   </PanelCard>
 );
+};
 
-export const DetailRow = ({ label, value, valueClassName = '' }) => (
+const factIcons = { Phone, Email: Mail, Hospital, 'Service Type': Activity, 'Request ID': Hash, 'Bed Number': Bed, 'Bed Type': Bed, Specialty: Stethoscope, Type: Ambulance, ETA: Clock, Status: Activity, Doctor: User, 'Driver / Responder': Ambulance, 'Location Updated': MapPin };
+export const DetailRow = ({ label, value, valueClassName = '' }) => {
+  const { isPhone } = useBreakpoint();
+  if (isPhone) return <WorkflowRow icon={factIcons[label] || Activity} label={label} detail={value} summary/>;
+  return (
   <div>
     <p className="eyebrow">{label}</p>
     <p className={`mt-1 break-words text-sm font-medium text-foreground ${valueClassName}`}>{value}</p>
   </div>
 );
+};
 
 // ADOPT-04: read-only cost component lines under the cash Fee Amount total.
 // The projection only emits non-null columns, so an empty breakdown renders nothing.
@@ -97,6 +112,7 @@ export const AssignmentTimelineSection = ({ request }) => {
 };
 
 export const EmergencyIdentitySections = ({ request, projection }) => {
+  const { isPhone } = useBreakpoint();
   const patient = projection.patientDisplay;
   const doctor = projection.doctorDisplay;
   const responder = projection.responderDisplay;
@@ -108,14 +124,14 @@ export const EmergencyIdentitySections = ({ request, projection }) => {
       <SectionCard title="Requester">
         <DetailRow label="Phone" value={patient.phone} />
         <DetailRow label="Email" value={patient.email} />
-        <Button
+        {!isPhone && <Button
           variant="ghost"
           disabled
           className="mt-1 h-11 w-full gap-2 rounded-button bg-muted/60 font-semibold text-muted-foreground hover:bg-muted/60 disabled:opacity-100"
         >
           <Phone className="h-4 w-4" />
           Call Unavailable
-        </Button>
+        </Button>}
       </SectionCard>
 
       <SectionCard title="Location Data" bodyClassName="space-y-4">

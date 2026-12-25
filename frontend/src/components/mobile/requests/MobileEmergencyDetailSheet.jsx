@@ -3,6 +3,7 @@ import {
   Ambulance, BedDouble, Calendar, CheckCheck, ClipboardCheck, Clock,
   CreditCard, Eye, Hash, Hospital, Mail, MapPin, Navigation, Phone, Send, Trash2, X,
 } from 'lucide-react';
+import { WorkflowGroup, WorkflowRow } from '../../modals/hospital/HospitalWorkflowLayout';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
 import { formatRequestDayTime } from '../../../utils/requestDisplay';
@@ -11,9 +12,9 @@ import { buildMobileRequestDetailModel, getMobileRequestServiceLabel } from './m
 import { CopilotActionButton, createEmergencyNextActionRequest } from '../../../features/copilot';
 
 const MOBILE_ACTION_META = {
-  review: { icon: ClipboardCheck, tone: 'hsl(var(--destructive))' },
-  dispatch: { icon: Send, tone: 'hsl(200 98% 39%)' },
-  complete: { icon: CheckCheck, tone: 'hsl(162 94% 24%)' },
+  review: { icon: ClipboardCheck },
+  dispatch: { icon: Send },
+  complete: { icon: CheckCheck },
   details: { icon: Eye },
 };
 
@@ -84,7 +85,10 @@ export const MobileEmergencyDetailSheet = ({
       label: action.label,
       icon: action.kind === 'dispatch' && lifecycle.service.isBed ? BedDouble : meta.icon,
       tone: meta.tone,
-      onClick: closeThen(callback),
+      onClick: action.kind === 'review' || action.kind === 'details' ? () => {
+        setActiveRequestId(null);
+        callback(activeRequest, () => setActiveRequestId(activeRequest.id));
+      } : closeThen(callback),
     };
   };
   const primaryAction = toMobileAction(lifecycle.actions.primary);
@@ -111,8 +115,9 @@ export const MobileEmergencyDetailSheet = ({
   return (
     <MobileDetailSheet
       isOpen
+      summaryWorkflow
       onClose={() => setActiveRequestId(null)}
-      icon={ClipboardCheck}
+      icon={isAmbulanceService ? Ambulance : lifecycle.service.isBed ? BedDouble : ClipboardCheck}
       iconTone={lifecycle.progress.tone}
       avatarUrl={projection.patientDisplay.avatar}
       avatarInitials={projection.patientDisplay.initials}
@@ -122,8 +127,8 @@ export const MobileEmergencyDetailSheet = ({
       vital={{ ...lifecycle.progress, label: 'Request status' }}
       islands={[
         phone && { icon: Phone, label: 'Phone', value: phone, href: phoneHref || undefined },
-        { icon: Hospital, label: 'Facility', value: facility },
-        isAmbulanceService && { icon: Ambulance, label: 'Responder', value: responder },
+        { icon: Hospital, label: 'Facility', tone: 'info', value: facility },
+        isAmbulanceService && { icon: Ambulance, label: 'Responder', tone: 'brand', value: responder },
         (lifecycle.status.key === 'arrived' || lifecycle.arrival.acknowledged) && {
           icon: CheckCheck,
           label: 'Patient arrival',
@@ -151,7 +156,7 @@ export const MobileEmergencyDetailSheet = ({
         },
         lifecycle.service.isBed && bedParts.length > 0 && {
           icon: BedDouble,
-          label: 'Bed',
+          label: 'Bed', tone: 'brand',
           value: bedParts.join(' \u00b7 '),
         },
         {
@@ -168,8 +173,9 @@ export const MobileEmergencyDetailSheet = ({
             ? `https://maps.google.com/?q=${projection.destinationDisplay.coordinates.lat},${projection.destinationDisplay.coordinates.lng}`
             : undefined,
         },
-        hasPayment && { icon: CreditCard, label: 'Payment', value: paymentParts.join(' \u00b7 ') },
+        hasPayment && { icon: CreditCard, label: 'Payment', tone: 'info', value: paymentParts.join(' \u00b7 ') },
       ]}
+      secondaryLabel="More request information"
       secondaryIslands={[
         patientEmail && { icon: Mail, label: 'Email', value: patientEmail, href: `mailto:${patientEmail}` },
         displayId && {
@@ -200,6 +206,11 @@ export const MobileEmergencyDetailSheet = ({
       ]}
       primary={primaryAction}
       secondary={secondaryAction}
+      summaryActions={<WorkflowGroup iconRows>
+        {primaryAction && <WorkflowRow label={primaryAction.label} icon={primaryAction.icon} tone="primary" onClick={primaryAction.onClick}/>}
+        {secondaryAction && !(lifecycle.actions.primary.kind === 'review' && lifecycle.actions.secondary[0]?.kind === 'details') && <WorkflowRow label={secondaryAction.label} icon={secondaryAction.icon} onClick={secondaryAction.onClick}/>}
+        {lifecycle.actions.cancel.available && <WorkflowRow label={lifecycle.actions.cancel.label} icon={Trash2} tone="danger" onClick={closeThen(onCancel)}/>}
+      </WorkflowGroup>}
     >
       <CopilotActionButton
         label="Explain next action"
@@ -213,16 +224,6 @@ export const MobileEmergencyDetailSheet = ({
           className="h-12 w-full rounded-button bg-muted/25 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted/35 active:scale-[0.96]"
         >
           Cash settlement handled in Finance
-        </button>
-      )}
-      {lifecycle.actions.cancel.available && (
-        <button
-          type="button"
-          onClick={closeThen(onCancel)}
-          className="flex h-12 w-full items-center justify-center rounded-button bg-destructive/8 text-sm font-semibold text-destructive transition-all hover:bg-destructive/12 active:scale-[0.96]"
-        >
-          <Trash2 className="mr-2 h-4 w-4" />
-          {lifecycle.actions.cancel.label}
         </button>
       )}
     </MobileDetailSheet>

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFeedback } from '../../../hooks/useFeedback';
 import { useEmergencyRequestQuery } from '../../../hooks/useEmergencyQuery';
 import { useReverseGeocode } from '../../../hooks/useReverseGeocode';
-import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
 import { buildEmergencyRenderProjection } from '../../../utils/emergencyRequestMapper';
 import { useStableList } from '../useStableList';
 import { useLoadMoreControl } from '../useLoadMoreControl';
@@ -106,27 +105,6 @@ export const useMobileEmergencyController = ({
   const { displayItems } = useStableList(requestItems, loading);
   const { armed, requestLoad, triggerLoad } = useLoadMoreControl({ hasMore, loading, onLoadMore });
   const showSkeleton = warmingUp || (isPlaceholderData && currentPage === 1) || (loading && displayItems.length === 0);
-  const filterTriggerState = filterSheetOpen
-    ? 'open'
-    : hasMobileRequestFilters(filters) ? 'filtered' : 'idle';
-  const analyticsTriggerState = analyticsOpen ? 'open' : 'idle';
-  const [searchDraft, setSearchDraft] = useState(filters?.search || '');
-
-  useEffect(() => {
-    setSearchDraft(filters?.search || '');
-  }, [filters?.search]);
-
-  useEffect(() => {
-    if ((filters?.search || '') === searchDraft) return undefined;
-    const handle = setTimeout(() => {
-      setFilters?.((previous) => {
-        if ((previous?.search || '') === searchDraft) return previous;
-        return { ...previous, search: searchDraft };
-      });
-    }, 300);
-    return () => clearTimeout(handle);
-  }, [searchDraft, setFilters, filters?.search]);
-
   const activeCoordinates = useMemo(() => (
     activeRequest
       ? buildEmergencyRenderProjection(activeRequest).locationDisplay.coordinates
@@ -160,29 +138,6 @@ export const useMobileEmergencyController = ({
     && !hasMobileRequestFilters(filters);
   const kpiEmptyLabel = MOBILE_REQUEST_KPIS.find((item) => item.id === kpiFilter)?.label || 'selected';
 
-  const clearSearch = () => {
-    setSearchDraft('');
-    setFilters?.((previous) => ({ ...previous, search: '' }));
-  };
-
-  const triggerFilterFeedback = (event) => {
-    triggerFromEvent(event, {
-      variant: FEEDBACK_TYPES.INFO,
-      color: 'hsl(var(--foreground))',
-      haptic: true,
-      sound: true,
-    });
-  };
-
-  const triggerAnalyticsFeedback = (event) => {
-    triggerFromEvent(event, {
-      variant: FEEDBACK_TYPES.CLICK,
-      color: 'hsl(var(--foreground))',
-      haptic: true,
-      sound: true,
-    });
-  };
-
   return {
     observerTarget,
     activeRequestId,
@@ -196,13 +151,6 @@ export const useMobileEmergencyController = ({
     armed,
     requestLoad,
     showSkeleton,
-    filterTriggerState,
-    analyticsTriggerState,
-    searchDraft,
-    setSearchDraft,
-    clearSearch,
-    triggerFilterFeedback,
-    triggerAnalyticsFeedback,
     kpis,
     totalRequests,
     kpiEmptyCause,

@@ -21,7 +21,7 @@ import {
 } from './requestModel';
 
 const GlassCard = ({ children, title, icon, className }) => (
-  <div className={`rounded-card bg-foreground/[0.05] p-4 dark:bg-white/[0.07] ${className}`}>
+  <div className={`surface-card rounded-card p-4 ${className}`}>
     <div className="flex items-center gap-3 mb-4">
       <div className="rounded-icon bg-foreground/[0.06] p-1.5 dark:bg-white/[0.08]">
         {React.cloneElement(icon, { size: 16, className: 'sm:h-5 sm:w-5' })}
@@ -32,7 +32,7 @@ const GlassCard = ({ children, title, icon, className }) => (
   </div>
 );
 
-export const EmergencyRequestFields = ({ controller }) => {
+export const EmergencyRequestFields = ({ controller, section = "all" }) => {
   const {
     facilities,
     facilitiesError,
@@ -54,9 +54,9 @@ export const EmergencyRequestFields = ({ controller }) => {
   } = controller;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div className="space-y-6">
-        <GlassCard icon={<User className="text-primary" />} title="Requester">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6">
+      {(section !== "incident") && <div className="space-y-3 md:space-y-6">
+        {(section === "all" || section === "patient") && <GlassCard icon={<User className="text-primary" />} title="Requester">
           <div className="space-y-4">
             {!isView ? (
               <>
@@ -105,9 +105,9 @@ export const EmergencyRequestFields = ({ controller }) => {
               </div>
             )}
           </div>
-        </GlassCard>
+        </GlassCard>}
 
-        <GlassCard icon={<MapPin className="text-green-500" />} title="Location">
+        {(section === "all" || section === "location") && <GlassCard icon={<MapPin className="text-green-500" />} title="Location">
           <div className="space-y-4">
             <RequestLocationField controller={controller} />
             {showFacilityControl && (
@@ -182,11 +182,11 @@ export const EmergencyRequestFields = ({ controller }) => {
               </div>
             )}
           </div>
-        </GlassCard>
-      </div>
+        </GlassCard>}
+      </div>}
 
-      <div className="space-y-6">
-        <GlassCard icon={<Activity className="text-orange-500" />} title="Incident Details">
+      {(section === "all" || section === "incident") && <div className="space-y-3 md:space-y-6">
+        {(section === "all" || section === "incident") && <GlassCard icon={<Activity className="text-orange-500" />} title="Incident Details">
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
@@ -258,8 +258,8 @@ export const EmergencyRequestFields = ({ controller }) => {
               />
             </div>
           </div>
-        </GlassCard>
-      </div>
+        </GlassCard>}
+      </div>}
     </div>
   );
 };
