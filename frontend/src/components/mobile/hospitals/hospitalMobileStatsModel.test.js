@@ -8,10 +8,12 @@ test('hospital stats use exact facility counts and only reported capacity from c
   expect(reportedCount(null)).toBeNull();
   expect(reportedCount(0)).toBe(0);
 });
-test('lead is truthful in loading, failure, empty, all available and mixed states',()=>{
+test('lead is truthful in loading, failure, empty, all available and partial availability states',()=>{
   const stats={total:2,available:2,busy:0,full:0,exactCounts:true};
   expect(getHospitalLead({stats,scopeCount:2})).toMatchObject({label:'All available',subhead:'2 hospitals in this view'});
-  expect(getHospitalLead({stats:{...stats,available:1,busy:1},scopeCount:1}).label).toBe('Mixed availability');
+  expect(getHospitalLead({stats:{...stats,available:1,busy:1},scopeCount:1}).label).toBe('Some available');
+  expect(getHospitalLead({stats:{...stats,available:0,busy:2},scopeCount:2}).label).toBe('None available');
+  expect(getHospitalLead({stats:{...stats,available:1,busy:0},scopeCount:2}).label).toBe('Some available');
   expect(getHospitalLead({stats:{...stats,total:0,available:0},scopeCount:0}).label).toBe('No hospitals');
   expect(getHospitalLead({stats,loading:true}).label).toBe('Loading');
   expect(getHospitalLead({stats,error:true}).label).toBe('Refresh needed');

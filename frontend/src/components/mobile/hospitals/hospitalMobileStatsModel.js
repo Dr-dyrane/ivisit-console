@@ -20,7 +20,7 @@ export const getHospitalMobileStats = (stats,rows=[]) => {
     visibleCount:list.length,beds:sumReported('available_beds'),fleet:sumReported('ambulances_count')};
 };
 export const getHospitalLead = ({stats,loading=false,error=false,scopeCount=null}={})=>{
-  const {total,available,busy,full,other}=getHospitalMobileStats(stats);
+  const {total,available,other}=getHospitalMobileStats(stats);
   const subhead=loading?'Loading hospitals…':error?'Hospital status could not refresh':scopeCount===null?'Hospital count unavailable':scopeCount===1?'1 hospital in this view':scopeCount+' hospitals in this view';
   if(loading)return {label:'Loading',tone:'muted',subhead};
   if(error)return {label:'Refresh needed',tone:'muted',subhead};
@@ -28,5 +28,5 @@ export const getHospitalLead = ({stats,loading=false,error=false,scopeCount=null
   if(total===0)return {label:'No hospitals',tone:'muted',subhead};
   if(available===total)return {label:'All available',tone:'success',subhead};
   if(available===0)return {label:'None available',tone:'warning',subhead};
-  return {label:busy>0||full>0?'Mixed availability':'Availability varies',tone:'muted',subhead};
+  return {label:'Some available',tone:'muted',subhead};
 };
