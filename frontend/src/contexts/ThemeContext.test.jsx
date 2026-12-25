@@ -14,17 +14,31 @@ describe('light-first console theme', () => {
       if (stored) localStorage.setItem('theme', stored);
       const el = document.createElement('div');
       document.body.appendChild(el);
+      const meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.appendChild(meta);
       const root = createRoot(el);
+      const assertChromeTheme = value => {
+        expect(document.documentElement.classList.contains('dark')).toBe(value === 'dark');
+        expect(document.documentElement.style.colorScheme).toBe(value);
+        expect(meta.content).toBe(value === 'dark' ? '#0c101b' : '#f3e8e9');
+      };
       try {
         await act(async () => root.render(<ThemeProvider><ThemeProbe /></ThemeProvider>));
         expect(el.textContent).toBe(expected);
-        expect(document.documentElement.classList.contains('dark')).toBe(expected === 'dark');
+        assertChromeTheme(expected);
         await act(async () => el.querySelector('button').click());
         const next = expected === 'dark' ? 'light' : 'dark';
         expect(localStorage.getItem('theme')).toBe(next);
+        assertChromeTheme(next);
+        await act(async () => el.querySelector('button').click());
+        assertChromeTheme(expected);
+        expect(localStorage.getItem('theme')).toBe(expected);
       } finally {
         await act(async () => root.unmount());
         el.remove();
+        meta.remove();
+        document.documentElement.style.removeProperty('color-scheme');
         localStorage.clear();
         document.documentElement.classList.remove('dark');
         delete globalThis.IS_REACT_ACT_ENVIRONMENT;

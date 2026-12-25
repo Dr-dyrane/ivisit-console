@@ -2,11 +2,11 @@ import fs from 'fs';
 const read = name => fs.readFileSync(name, 'utf8');
 const { resolveBuildVersion, resolveBuildRevision } = require('../../scripts/build-console.cjs');
 
-test('iOS installed app explicitly opts into status bar underlay without disabling zoom', () => {
+test('iOS installed app lets modern native chrome derive its appearance without disabling zoom', () => {
   const html = read('public/index.html');
   expect(html).toContain('viewport-fit=cover');
   expect(html).toContain('name="apple-mobile-web-app-capable" content="yes"');
-  expect(html).toContain('name="apple-mobile-web-app-status-bar-style" content="black-translucent"');
+  expect(html).not.toMatch(/<meta[^>]+name="apple-mobile-web-app-status-bar-style"/);
   expect(html).not.toMatch(/user-scalable=0|maximum-scale=1/);
 });
 test('installed dock has a single safe-bottom offset and separates footer from hit targets', () => {
