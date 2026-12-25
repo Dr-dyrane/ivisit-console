@@ -453,6 +453,7 @@ describe('HospitalsPage admission audit contract', () => {
     expect(page).not.toContain('hover-glow');
 
     expect(mobile).toContain('MobileKPIStrip');
+    expect(mobile).toContain('wrap={adaptiveTablet}');
     // Page-type grammar (MOBILE_DESIGN_SYSTEM section 5, locked 2026-07-09): Hospitals is
     // LIST-type; no glance tiles / metric rails on a list page. The old "Facility
     // Signals" rail (removed 2026-07-09) duplicated the chips and its beds/fleet
