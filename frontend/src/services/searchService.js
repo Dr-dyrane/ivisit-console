@@ -280,6 +280,19 @@ export const searchService = {
     }));
   },
 
+  async clearRecentSearches() {
+    const { data, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    if (!data?.user?.id) throw new Error('Sign in to clear recent searches.');
+
+    const { error } = await supabase
+      .from(SEARCH_HISTORY_TABLE)
+      .delete()
+      .eq('user_id', data.user.id);
+
+    if (error) throw error;
+  },
+
   async getTrendingSearches(limit = 8, days = 7) {
     const { data, error } = await supabase
       .rpc('get_trending_searches', {

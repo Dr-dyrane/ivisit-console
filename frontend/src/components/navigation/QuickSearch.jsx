@@ -8,7 +8,7 @@ import { MobileHospitalRow } from '../mobile/hospitals/MobileHospitalRow';
 import { bedRequestIdentity } from '../modals/hospital/hospitalIdentity';
 import { resolveVital } from '../../constants/vitalTracks';
 import { canonicalizeEmergencyStatus } from '../../utils/emergencyStatus';
-import { GroupPanel, Hairline, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { OverviewGroup, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { TapCard, TapButton } from '../mobile/canon/Tap';
 import { SkeletonGroupPanel } from '../mobile/canon/Loading';
 import { getAccessibleNav } from '../../config/navigation';
@@ -57,13 +57,7 @@ function PhoneSearchRequestRow({item,onClick}) {
   const status=request.service_type==='bed'&&canonicalizeEmergencyStatus(request.status)==='accepted'?'Accepted':request.status?resolveVital('emergency',request.status)?.pill.label:'Status unavailable';
   return <PhoneSearchRow title={identity.label} subtitle={`${request.hospital_name || 'Unknown hospital'} · ${status}`} Icon={identity.icon} tone={identity.tone} onClick={onClick}/>;
 }
-function PhoneSearchGroup({label,items,render,count,hairlineInset=56}) {
-  if(!items.length)return null;
-  return <GroupPanel label={label} count={count} frosted={false}>
-    {items.map((item,index)=><React.Fragment key={item.id||item.query+'-'+index}>{index>0&&<Hairline inset={hairlineInset}/>} {render(item)}</React.Fragment>)}
-  </GroupPanel>;
-}
-function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,visibleSearchIssues,showResults,showPlaceholder,recentSearches,trendingSearches,suggestionsLoading,suggestionsError,onRetrySuggestions,onSelect,copilotRequest,onClose}) {
+function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,visibleSearchIssues,showResults,showPlaceholder,recentSearches,trendingSearches,suggestionsLoading,suggestionsError,onRetrySuggestions,onSelect,copilotRequest,onClose,onClearRecents,clearingRecents,clearRecentsMessage}) {
   const uniqueRecentSearches=recentSearches.filter((item,index,list)=>list.findIndex(v=>v.query.trim().toLowerCase()===item.query.trim().toLowerCase())===index);
   const retry=(onClick)=><TapButton onClick={onClick} className="mt-3 px-4 min-h-[44px] rounded-button surface-card text-sm font-medium">Try again</TapButton>;
   return <div data-phone-search-canon className="space-y-5">
@@ -79,7 +73,7 @@ function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,v
       {showResults&&!loading&&!searchError&&visibleSearchIssues.length>0&&<div role="status" className="rounded-inner bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-100">Some result groups could not be loaded. The results shown are still available.</div>}
       {showResults&&!loading&&!searchError&&visibleResults.map(group=>{
         const [Icon,tone]=phoneIdentity[group.category]||[Search,'muted'];
-        return <PhoneSearchGroup key={group.category} label={group.category} items={group.items} count={group.items.length} hairlineInset={group.category==='Hospitals'?62:56}
+        return <OverviewGroup key={query+group.category} label={group.category} items={group.items} count={group.items.length} hairlineInset={group.category==='Hospitals'?62:56}
           render={item=>item.type==='hospital'&&item.hospital?<MobileHospitalRow hospital={item.hospital} onOpen={()=>onSelect(item)}/>:item.type==='emergency'&&item.request?<PhoneSearchRequestRow item={item} onClick={()=>onSelect(item)}/>:<PhoneSearchRow title={item.title||'Untitled'} subtitle={item.subtitle} Icon={Icon} tone={tone} avatar={item.avatar} rating={item.rating} onClick={()=>onSelect(item)}/>}/>;
       })}
       {showResults&&!loading&&!searchError&&visibleResults.length>0&&<CopilotActionButton label="Ask Copilot about these results" compact request={copilotRequest} onBeforeOpen={onClose}/>}
@@ -87,8 +81,9 @@ function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,v
         {suggestionsLoading&&<SkeletonGroupPanel rows={3}/>}
         {!suggestionsLoading&&suggestionsError&&<div role="status" className="rounded-inner surface-card p-4 text-center"><p className="text-sm text-muted-foreground">Search suggestions are unavailable right now. You can still search.</p>{retry(onRetrySuggestions)}</div>}
         {!suggestionsLoading&&!suggestionsError&&recentSearches.length===0&&trendingSearches.length===0&&<div className="py-10 text-center text-muted-foreground"><Search className="mx-auto mb-3 h-7 w-7 opacity-50"/><p className="text-sm font-medium">Search the Console</p><p className="mt-1 text-xs">Enter at least two characters.</p></div>}
-        <PhoneSearchGroup label="Recent searches" items={uniqueRecentSearches} render={item=><PhoneSearchRow title={item.query} Icon={Clock} onClick={()=>onSearch(item.query)}/>}/>
-        <PhoneSearchGroup label="Trending this week" items={trendingSearches} render={item=><PhoneSearchRow title={item.query} subtitle={`${item.count} searches`} Icon={TrendingUp} tone="primary" onClick={()=>onSearch(item.query)}/>}/>
+        {clearRecentsMessage&&<p role="status" className="text-xs text-muted-foreground px-1">{clearRecentsMessage}</p>}
+        <OverviewGroup label="Recent searches" items={uniqueRecentSearches} action={<TapButton onClick={onClearRecents} disabled={clearingRecents||suggestionsLoading} className="min-h-[44px] px-2 rounded-inner text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05] disabled:opacity-50">{clearingRecents?'Clearing…':'Clear recents'}</TapButton>} render={item=><PhoneSearchRow title={item.query} Icon={Clock} onClick={()=>onSearch(item.query)}/>}/>
+        <OverviewGroup label="Trending this week" items={trendingSearches} render={item=><PhoneSearchRow title={item.query} subtitle={`${item.count} searches`} Icon={TrendingUp} tone="primary" onClick={()=>onSearch(item.query)}/>}/>
       </>}
     </div>
   </div>;
@@ -103,6 +98,9 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
   const [trendingSearches, setTrendingSearches] = useState([]);
   const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const [suggestionsError, setSuggestionsError] = useState(null);
+  const [clearingRecents, setClearingRecents] = useState(false);
+  const [clearRecentsMessage, setClearRecentsMessage] = useState(null);
+  const clearInFlight = useRef(false);
   const [loading, setLoading] = useState(false);
   const [searchError, setSearchError] = useState(null);
   const requestSeqRef = useRef(0);
@@ -126,12 +124,13 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
   }), [query, visibleResults]);
 
   const loadRecentsAndTrending = useCallback(async () => {
+    if (clearInFlight.current) return;
     const requestSeq = suggestionsSeqRef.current + 1;
     suggestionsSeqRef.current = requestSeq;
     setSuggestionsLoading(true);
     setSuggestionsError(null);
     const [recents, trending] = await Promise.allSettled([
-      searchService.getRecentSearches(8),
+      searchService.getRecentSearches(50),
       searchService.getTrendingSearches(8)
     ]);
     if (requestSeq !== suggestionsSeqRef.current) return;
@@ -144,16 +143,37 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
     setSuggestionsLoading(false);
   }, []);
 
+  const showPlaceholder = query.trim().length < 2;
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && showPlaceholder) {
       loadRecentsAndTrending();
     }
-  }, [isOpen, loadRecentsAndTrending]);
+  }, [isOpen, showPlaceholder, loadRecentsAndTrending]);
+
+  const clearRecents = useCallback(async () => {
+    if (clearInFlight.current) return;
+    clearInFlight.current = true;
+    suggestionsSeqRef.current += 1;
+    setSuggestionsLoading(false);
+    setClearingRecents(true);
+    setClearRecentsMessage(null);
+    try {
+      await searchService.clearRecentSearches();
+      setRecentSearches([]);
+      setClearRecentsMessage('Recent searches cleared.');
+    } catch {
+      setClearRecentsMessage('Could not clear recent searches. Try again.');
+    } finally {
+      clearInFlight.current = false;
+      setClearingRecents(false);
+    }
+  }, []);
 
   const handleSearch = useCallback(async (q) => {
     const requestSeq = requestSeqRef.current + 1;
     requestSeqRef.current = requestSeq;
     setQuery(q);
+    setClearRecentsMessage(null);
     setSearchError(null);
 
     if (q.trim().length < 2) {
@@ -204,8 +224,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
     handleSearch(trendingQuery);
   }, [handleSearch]);
 
-  const showResults = query.trim().length >= 2;
-  const showPlaceholder = !showResults;
+  const showResults = !showPlaceholder;
 
   useEffect(() => {
     if (!isOpen) {
@@ -229,6 +248,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
   const content = page ? <PhoneSearchContent query={query} onSearch={handleSearch} loading={loading} searchError={searchError}
     visibleResults={visibleResults} visibleSearchIssues={visibleSearchIssues} showResults={showResults} showPlaceholder={showPlaceholder}
     recentSearches={recentSearches} trendingSearches={trendingSearches} suggestionsLoading={suggestionsLoading} suggestionsError={suggestionsError}
+    onClearRecents={clearRecents} clearingRecents={clearingRecents} clearRecentsMessage={clearRecentsMessage}
     onRetrySuggestions={loadRecentsAndTrending} onSelect={handleSelect} copilotRequest={visibleResultsCopilotRequest} onClose={onClose}/> : (
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
@@ -442,32 +462,8 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                       <p className="mt-1 text-xs leading-5 text-muted-foreground">Type at least two characters to find an available record.</p>
                     </div>
                   )}
-                  {/* Recent Searches */}
-                  {recentSearches.length > 0 && (
-                    <div>
-                      <div className="flex items-center gap-2 mb-3 px-2">
-                        <Clock className="w-4 h-4 text-muted-foreground" />
-                        <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                          Recent Searches
-                        </h3>
-                      </div>
-                      <div className="space-y-1">
-                        {recentSearches.map((item, idx) => (
-                          <motion.button
-                            key={`recent-${idx}`}
-                            whileHover={{ x: 4 }}
-                            onClick={() => handleRecentClick(item.query)}
-                            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-button hover:bg-white/5 transition-colors group text-left"
-                          >
-                            <Clock className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                            <span className="flex-1 font-normal text-sm text-foreground">{item.query}</span>
-                            <ArrowRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 flex-shrink-0" />
-                          </motion.button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
+                  {clearRecentsMessage&&<p role="status" className="text-xs text-muted-foreground">{clearRecentsMessage}</p>}
+                  <OverviewGroup label="Recent searches" items={recentSearches.filter((item,index,list)=>list.findIndex(v=>v.query.trim().toLowerCase()===item.query.trim().toLowerCase())===index)} action={<TapButton onClick={clearRecents} disabled={clearingRecents||suggestionsLoading} className="min-h-[44px] px-2 rounded-inner text-xs font-medium text-muted-foreground hover:text-foreground">{clearingRecents?'Clearing…':'Clear recents'}</TapButton>} render={item=><PhoneSearchRow title={item.query} Icon={Clock} onClick={()=>handleRecentClick(item.query)}/>}/>
                   {/* Trending Searches */}
                   {trendingSearches.length > 0 && (
                     <div>

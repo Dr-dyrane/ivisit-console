@@ -4,10 +4,11 @@
 //
 // UsersPage.contract bans blur on its surfaces -> the frosted panel is a PROP
 // (frosted={false} drops backdrop-blur-xl), never a fork.
-import React, { useRef } from 'react';
-import { ChevronRight, Check } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ChevronRight, ChevronDown, Check } from 'lucide-react';
 import { groupByRecency } from '../../../utils/groupByRecency';
-import { TapCard } from './Tap';
+import { TapCard, TapButton } from './Tap';
+import { revealDisclosure } from '../../../utils/revealDisclosure';
 import { useFeedback } from '../../../hooks/useFeedback';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
 
@@ -42,17 +43,54 @@ export const Hairline = ({ inset = 62 }) => (
 );
 
 // Group header: sentence-case BOLD + tabular count (never all-caps).
-export const GroupPanel = ({ label, count, frosted = true, children }) => (
+export const GroupPanel = ({ label, count, action, frosted = true, children }) => (
   <div>
     <div className="flex items-center justify-between px-1 pb-2.5">
       <span className="text-[13px] font-bold leading-[17px] text-muted-foreground">{label}</span>
-      <span className="text-[13px] font-bold text-muted-foreground/60 tabular-nums">{count}</span>
+      {action || <span className="text-[13px] font-bold text-muted-foreground/60 tabular-nums">{count}</span>}
     </div>
     <div className={frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
       {children}
     </div>
   </div>
 );
+
+// Mixed overview groups can reveal their remaining loaded rows without a new
+// route. Full directories still own filtering and pagination independently.
+export const OverviewGroup = ({label,items,render,count,action,limit=5,frosted=false,hairlineInset=56}) => {
+  const [expanded,setExpanded]=useState(false);
+  const firstExtra=useRef(null);
+  const toggleRef=useRef(null);
+  if (!items.length) return null;
+  const canExpand=items.length>limit;
+  const shown=expanded?items:items.slice(0,limit);
+  const toggle=(event)=>{
+    const opening=!expanded;
+    const keyboard=event.detail===0;
+    setExpanded(opening);
+    requestAnimationFrame(()=>{
+      if (opening) {
+        if (keyboard) firstExtra.current?.querySelector('button,[href],[tabindex="0"]')?.focus({preventScroll:true});
+        revealDisclosure(firstExtra.current);
+      } else {
+        toggleRef.current?.focus({preventScroll:true});
+        // Keep the disclosure control visible when a long group folds.
+        revealDisclosure(toggleRef.current);
+      }
+    });
+  };
+  return <section aria-label={label} data-overview-group={label}>
+    <GroupPanel label={label} count={count} action={action} frosted={frosted}>
+      {shown.map((item,index)=><div key={item.id||item.query+'-'+index} ref={index===limit?firstExtra:undefined} data-overview-row>
+        {index>0&&<Hairline inset={hairlineInset}/>}
+        {render(item)}
+      </div>)}
+      {canExpand&&<><Hairline inset={0}/><TapButton ref={toggleRef} onClick={toggle} aria-expanded={expanded} aria-label={`${expanded?'Show less':'Show more'}: ${label}`} className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-inner text-sm font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground">
+        {expanded?'Show less':`Show more (${items.length-limit})`}<ChevronDown size={16} aria-hidden="true" className={`transition-transform ${expanded?'rotate-180':''}`}/>
+      </TapButton></>}
+    </GroupPanel>
+  </section>;
+};
 
 // Compact read-only facts: the same identity/value anatomy for statistics and
 // Copilot evidence. Longer values wrap without forcing a third card surface.
