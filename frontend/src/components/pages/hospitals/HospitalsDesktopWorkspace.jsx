@@ -4,6 +4,7 @@ import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
+import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { getMobileHospitalKpis, getHospitalStatus } from '../../mobile/hospitals/mobileHospitalsModel';
 import { getHospitalMobileStats, reportedCount } from '../../mobile/hospitals/hospitalMobileStatsModel';
@@ -147,12 +148,12 @@ export const HospitalsDesktopWorkspace = ({
           ) : (
             <>
               <span className="text-xs font-medium">Listed hospitals</span>
-              <span className="inline-flex items-center gap-2 rounded-pill bg-muted/30 px-3 py-2">
+              <span className="inline-flex items-center gap-2 rounded-pill surface-card px-3 py-2">
                 <Bed className="h-4 w-4 text-amber-600 dark:text-amber-200" />
                 Beds available
                 <strong className="text-foreground">{visibleBeds}</strong>{coverage(beds) && <span className="font-normal">{coverage(beds)}</span>}
               </span>
-              <span className="inline-flex items-center gap-2 rounded-pill bg-muted/30 px-3 py-2">
+              <span className="inline-flex items-center gap-2 rounded-pill surface-card px-3 py-2">
                 <Ambulance className="h-4 w-4 text-cyan-600 dark:text-cyan-200" />
                 Ambulances reported
                 <strong className="text-foreground">{visibleFleet}</strong>{coverage(fleet) && <span className="font-normal">{coverage(fleet)}</span>}
@@ -165,14 +166,14 @@ export const HospitalsDesktopWorkspace = ({
           loading={loading} loadingCount={5} animateOnMount={false} wrap />
       </SignalPanel>
 
-      <ActivitySheet
+      <ActivitySheet canvas
         loading={loading}
         isFetching={isFetching}
         failedEmpty={failedEmpty}
         pagination={pagination}
         itemNoun="hospitals" hideCountWhenSinglePage
         toolbar={(
-          <SheetToolbar
+          <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={(value) => setFilters((prev) => ({ ...prev, search: value }))}
             searchPlaceholder="Search hospitals"
@@ -183,7 +184,7 @@ export const HospitalsDesktopWorkspace = ({
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
-            primarySlot={<Button variant="ghost" onClick={openStats} aria-label="Hospital stats" className="h-11 gap-2 rounded-pill bg-muted/30 px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
+            primarySlot={<Button variant="ghost" onClick={openStats} aria-label="Hospital stats" className="h-11 gap-2 rounded-pill bg-background/60 dark:bg-white/[0.06] px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
           />
         )}
         errorBanner={loadError && !failedEmpty ? (
@@ -202,8 +203,9 @@ export const HospitalsDesktopWorkspace = ({
           onKeyDown={handleListKeyDown}
           aria-label="Hospitals list"
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain rounded-card bg-background/30 p-3 no-scrollbar dark:bg-black/[0.08]"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
         >
+          <div data-desktop-hospital-group className={GROUP_PANEL_FLAT}>
           {loading && <SkeletonRows />}
 
           {!loading && failedEmpty && (
@@ -239,9 +241,8 @@ export const HospitalsDesktopWorkspace = ({
                 </EmptyState>
               )}
 
-              {hospitals.map((hospital) => (
-                <HospitalRow
-                  key={hospital.id}
+              {hospitals.map((hospital,index) => (
+                <React.Fragment key={hospital.id}>{index>0 && <Hairline inset={0}/>}<HospitalRow
                   hospital={hospital}
                   selected={isFocused(hospital.id)}
                   onFocus={() => onOpenRecord ? onOpenRecord(hospital) : setFocused(hospital.id)}
@@ -250,10 +251,11 @@ export const HospitalsDesktopWorkspace = ({
                   checked={selectedIds.includes(hospital.id)}
                   onToggleSelect={onToggleSelect}
                   onSelectClick={onSelectClick}
-                />
+                /></React.Fragment>
               ))}
             </>
           )}
+          </div>
         </div>
       </ActivitySheet>
     </WorkspaceStage>
@@ -310,7 +312,7 @@ const HospitalRow = ({
     : null;
 
   return (
-    <ListRowShell
+    <ListRowShell grouped
       id={hospital.id}
       dataAttrName="data-hospital-row"
       gridCols={selectable ? HOSPITAL_GRID_COLS_SELECT : HOSPITAL_GRID_COLS}

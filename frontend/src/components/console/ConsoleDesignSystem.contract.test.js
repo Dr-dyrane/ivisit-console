@@ -257,6 +257,18 @@ describe('Console design system contract', () => {
     expect(src).toContain('aria-sort={isSorted');
   });
 
+  it('uses the shared canvas and grouped surface for reviewed desktop Hospital', () => {
+    const desktop = read('src/components/pages/hospitals/HospitalsDesktopWorkspace.jsx');
+    const rail = read('src/components/pages/hospitals/HospitalDetailRail.jsx');
+    const avatar = read('src/components/pages/hospitals/HospitalAvatar.jsx');
+    expect(desktop).toContain('<ActivitySheet canvas');
+    expect(desktop).toContain('<SheetToolbar canvas');
+    expect(desktop).toContain('data-desktop-hospital-group className={GROUP_PANEL_FLAT}');
+    expect(desktop).toContain('<ListRowShell grouped');
+    expect(rail).toContain('<DetailRailShell workflow canvas>');
+    expect(avatar).toContain('orbClassFor(getHospitalStatus(hospital))');
+  });
+
   it('locks the workspace stage: atlas, shared shell navigation, rail spec', () => {
     const src = workspaceStage();
     expect(src).toContain('<ConsoleAtlasLayer />');

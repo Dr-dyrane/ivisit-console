@@ -14,13 +14,13 @@ import { Button } from '../ui/button';
 import { PaginationControls } from '../ui/PaginationControls';
 import { UpdatingPill } from './primitives';
 
-export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, itemNoun = 'items', loadingLabel, toolbar, errorBanner, children, hideCountWhenSinglePage = false }) => (
+export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, itemNoun = 'items', loadingLabel, toolbar, errorBanner, children, hideCountWhenSinglePage = false, canvas = false }) => (
   <section
     data-console-surface="list"
-    className="isolate min-w-0 overflow-hidden bg-clip-padding flex min-h-0 flex-1 flex-col rounded-t-sheet bg-card/68 p-3 shadow-none backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet"
+    className={`isolate min-w-0 overflow-hidden bg-clip-padding flex min-h-0 flex-1 flex-col ${canvas ? "bg-transparent" : "rounded-t-sheet bg-card/68 p-3 shadow-none backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet"}`}
     data-testid={`${itemNoun}-activity-sheet`}
   >
-    <div className="mx-auto mb-3 h-1.5 w-[42px] rounded-pill bg-foreground/20" />
+    {!canvas && <div className="mx-auto mb-3 h-1.5 w-[42px] rounded-pill bg-foreground/20" />}
     {toolbar}
 
     {(!hideCountWhenSinglePage || loading || failedEmpty || isFetching || pagination.totalPages > 1) && <div data-activity-count className="mt-3 flex items-center justify-between px-2 text-xs font-semibold text-muted-foreground">
@@ -70,6 +70,7 @@ export const SheetToolbar = ({
   filterSheetOpen = false,
   filtersActive = false,
   primarySlot = null,
+  canvas = false,
 }) => {
   // Debounced search: the input edits a local draft; the committed filter follows
   // 300ms after typing pauses -- one refetch per pause, not one per keystroke.
@@ -96,7 +97,7 @@ export const SheetToolbar = ({
           value={searchDraft}
           onChange={(event) => setSearchDraft(event.target.value)}
           placeholder={searchPlaceholder}
-          className="h-12 w-full rounded-button bg-muted/30 pl-11 pr-4 text-sm font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/55 focus-visible:shadow-[0_0_0_2px_hsl(var(--foreground)/0.22)]"
+          className={`h-12 w-full rounded-button ${canvas ? "bg-background/60 dark:bg-white/[0.06]" : "bg-muted/30"} pl-11 pr-4 text-sm font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/55 focus-visible:shadow-[0_0_0_2px_hsl(var(--foreground)/0.22)]`}
           data-testid={searchTestId}
         />
       </div>
@@ -105,7 +106,7 @@ export const SheetToolbar = ({
         size="icon"
         onClick={onRefresh}
         disabled={refreshing}
-        className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95 disabled:opacity-60"
+        className={`h-12 w-12 rounded-button ${canvas ? "bg-background/60 dark:bg-white/[0.06]" : "bg-muted/30"} text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95 disabled:opacity-60`}
         aria-label={refreshing ? `Refreshing ${refreshNoun}` : `Refresh ${refreshNoun}`}
         title={refreshing ? 'Refreshing...' : 'Refresh'}
       >
@@ -114,7 +115,7 @@ export const SheetToolbar = ({
       <Button
         variant="ghost"
         onClick={onOpenFilters}
-        className="h-12 rounded-button bg-muted/30 px-4 text-sm font-semibold text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95"
+        className={`h-12 rounded-button ${canvas ? "bg-background/60 dark:bg-white/[0.06]" : "bg-muted/30"} px-4 text-sm font-semibold text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95`}
         aria-haspopup="dialog"
         aria-expanded={filterSheetOpen}
         data-state={getFilterTriggerState({ isOpen: filterSheetOpen, hasFilter: filtersActive })}
@@ -173,10 +174,10 @@ export const SortableColumnHeader = ({ label, sortKey, sortConfig, onSort, class
 
 // Canonical list row shell: focus/open/keyboard/context-menu semantics + the
 // selected/rest elevation states. Cells are children on the page's grid.
-export const ListRowShell = ({ id, dataAttrName, gridCols, selected, onFocus, onOpen, minHeight = 'min-h-[80px]', children }) => (
+export const ListRowShell = ({ id, dataAttrName, gridCols, selected, onFocus, onOpen, minHeight = 'min-h-[80px]', grouped = false, children }) => (
   <motion.div
     layout="position"
-    className={`group mb-2 grid ${minHeight} ${gridCols} items-center gap-2 rounded-card px-4 py-3.5 transition-[background,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${selected ? 'bg-card/88 shadow-e2-strong dark:bg-white/[0.08]' : 'bg-card/50 hover:-translate-y-0.5 hover:bg-card/72 hover:shadow-e2 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]'}`}
+    className={`group mb-2 grid ${minHeight} ${gridCols} items-center gap-2 rounded-card px-4 py-3.5 transition-[background,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${grouped ? (selected ? 'bg-foreground/[0.06] dark:bg-white/[0.08]' : 'hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]') : selected ? 'bg-card/88 shadow-e2-strong dark:bg-white/[0.08]' : 'bg-card/50 hover:-translate-y-0.5 hover:bg-card/72 hover:shadow-e2 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]'}`}
     {...{ [dataAttrName]: id }}
     data-state={selected ? 'selected' : 'idle'}
     role="button"
