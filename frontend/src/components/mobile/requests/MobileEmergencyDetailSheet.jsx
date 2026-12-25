@@ -18,9 +18,9 @@ const FEEDBACK = {
   approve_accept: {pending:'Approving cash and accepting bed…',title:'Bed request accepted',detail:'Cash approved · Reservation confirmed'},
   approve_offer: {pending:'Approving cash and dispatching…',title:'Responder offer sent',detail:'Cash approved · Awaiting responder'},
   approve: {pending:'Approving cash…',title:'Cash approved',detail:'Payment confirmed'},
-  decline: {pending:'Declining cash…',title:'Cash declined',detail:'Payment decision recorded',quiet:true},
+  decline: {pending:'Declining cash…',title:'Cash declined',detail:'Payment decision recorded',quiet:true,...requestIdentity.declined},
   complete: {pending:'Completing request…',title:'Request completed',detail:'Completion confirmed'},
-  cancel: {pending:'Cancelling request…',title:'Request cancelled',detail:'Cancellation confirmed',quiet:true},
+  cancel: {pending:'Cancelling request…',title:'Request cancelled',detail:'Cancellation confirmed',quiet:true,...requestIdentity.cancelled},
 };
 
 const MOBILE_ACTION_META = {
@@ -236,7 +236,7 @@ export const MobileEmergencyDetailSheet = ({
       primary={primaryAction}
       summaryActions={<>
         {actionBusy && <div data-request-command-pending role="status" className="flex min-h-14 items-center gap-3 rounded-inner bg-sky-500/10 px-3 py-2 text-sm text-foreground"><Loader2 className="h-5 w-5 motion-safe:animate-spin text-sky-500" aria-hidden="true"/>{feedback.pending}</div>}
-        {inlineDispatch?.phase==='confirmed' && <ConfirmedActionCard title={feedback.title} detail={feedback.detail} celebrate={!feedback.quiet} onDismiss={dismissInlineDispatch}/>}
+        {inlineDispatch?.phase==='confirmed' && <ConfirmedActionCard title={feedback.title} detail={feedback.detail} celebrate={!feedback.quiet} tone={feedback.tone} icon={feedback.icon} onDismiss={dismissInlineDispatch}/>}
         {inlineDispatch?.phase==='error' || inlineDispatch?.phase==='notice' || actionUncertain ? <div role="status" data-request-command-message className="space-y-1 rounded-inner bg-amber-500/10 px-3 py-2 text-sm text-foreground"><p>{inlineDispatch.message}</p>{actionUncertain && <button type="button" className="min-h-11 text-sm font-medium underline" onClick={refreshInlineDispatch}>Refresh request</button>}</div> : null}
         {!actionBlocked && primaryAction && (isReview ? <InfoDisclosure label={primaryAction.label} icon={primaryAction.icon} suggested groupedContent lazy>
           <EmergencyDetailsModal inlineMode="review" isOpen request={activeRequest} onClose={()=>{}} onInlinePayment={(kind,command)=>runInlineDispatch?.(activeRequest,async()=>{const result=await command();try{await onRefresh?.();}catch{}return result;},kind)}/>
