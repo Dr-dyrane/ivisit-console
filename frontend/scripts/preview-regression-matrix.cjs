@@ -13,7 +13,7 @@ const MATRIX=Object.freeze([
   {name:'hospital-request-filter-and-stats-material',file:'fixture-v206-wide-hospital-material.cjs',env:{FIXTURE_EXPECT_CANON:'1'},markers:[[/^\d+-\w+-requests-stats /gm,6]]},
   {name:'requests-small-desktop-donor-and-exact-link',file:'fixture-v206-small-desktop.cjs',env:{EXPECT_RAIL_PARITY:'1'},markers:[[/^\d+-\w+-hospital-return /gm,4],[/deep link observations \[\]/g,1]]},
   {name:'requests-wide-desktop-donor-keyboard-and-pane',file:'fixture-v206-wide-desktop.cjs',env:{FIXTURE_EXPECT_CANON:'1'},markers:[[/^semantic scan /gm,6],[/back focus/g,2],[/close focus/g,2]]},
-  {name:'requests-desktop-role-boundaries-and-commands',file:'fixture-v206-wide-actions.cjs',markers:[[/authorized actions checked/g,13],[/Delayed desktop explicit link guarded/g,1],[/safe two-step cash, bed completion/g,2]]},
+  {name:'requests-desktop-role-boundaries-and-commands',file:'fixture-v206-wide-actions.cjs',markers:[[/authorized actions checked/g,13],[/Delayed desktop explicit link guarded/g,1],[/safe two-step cash, bed completion/g,2],[/exact table status update (?:Ready to accept|Accepted|Completed) /g,6]]},
   {name:'requests-stacked-tablet-selection-and-cash',file:'fixture-v207-smalltab.cjs',markers:[[/^\d+ (?:dark|light) PASS$/gm,4],[/native touch hold \+ two selections \+ clear \+ explicit row selection passed/g,1]]},
   {name:'requests-split-tablet-exact-and-denied-links',file:'fixture-v206-wide-tablet.cjs',markers:[[/exact donor geometry and live dock navigation OK/g,4],[/ PASS \{/g,4]]},
   {name:'requests-mobile-role-boundaries',file:'fixture-v212-request-roles.cjs',markers:[[/scoped records,/g,13]]},
