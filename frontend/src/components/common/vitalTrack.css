@@ -1,0 +1,23 @@
+[data-vital-travel] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-vital-travel] {
+    display: block;
+    top: 9px;
+    width: 14px;
+    height: 14px;
+    background: radial-gradient(circle at 30% 23%, white, var(--vital-accent) 62%);
+    box-shadow: 0 0 10px var(--vital-accent);
+    animation: vital-travel 620ms cubic-bezier(.2,.65,.25,1) both;
+  }
+  [data-vital-arriving="true"] { animation: vital-arrive 420ms 280ms cubic-bezier(.2,.85,.25,1) both; }
+}
+@keyframes vital-travel {
+  0% { left: var(--vital-from); transform: translateX(-50%) scale(.8); opacity: 1; }
+  70% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+  100% { left: var(--vital-to); transform: translateX(-50%) scale(.3); opacity: 0; }
+}
+@keyframes vital-arrive {
+  0% { transform: scale(.7); }
+  65% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}

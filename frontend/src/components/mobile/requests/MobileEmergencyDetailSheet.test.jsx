@@ -21,8 +21,9 @@ const ready = {
 const present = (request, overrides = {}) => {
   const onDispatch = jest.fn();
   const onClose = jest.fn();
+  const runInlineDispatch=jest.fn((request,command)=>command(request,{inlineFeedback:true}));
   const component = MobileEmergencyDetailSheet({
-    controller: { activeRequest: request, setActiveRequestId: onClose },
+    controller: { activeRequest: request, setActiveRequestId: onClose, runInlineDispatch },
     canManageRequests: true,
     canCompleteRequest: () => false,
     onView: jest.fn(),
@@ -37,12 +38,12 @@ describe('mobile request sheet lifecycle', () => {
     const row = { ...ready, service_type: 'bed', bed_category: 'icu' };
     const { props, onDispatch, onClose } = present(row);
     expect(props.primary.label).toBe('Accept bed');
-    expect(props.summaryActions.props.children[1].props.children.map(item => item.props.label)).not.toContain('Responder');
-    expect(props.summaryActions.props.children[1].props.children.map(item => item.props.label)).not.toContain('Patient');
+    expect(React.Children.toArray(props.summaryActions.props.children).find(item=>item.props.iconRows).props.children.map(item => item.props.label)).not.toContain('Responder');
+    expect(React.Children.toArray(props.summaryActions.props.children).find(item=>item.props.iconRows).props.children.map(item => item.props.label)).not.toContain('Patient');
     expect(props.secondaryIslands.filter(Boolean).map(item => item.label)).toContain('Reference');
     props.primary.onClick();
-    expect(onClose).toHaveBeenCalledWith(null);
-    expect(onDispatch).toHaveBeenCalledWith(row);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onDispatch).toHaveBeenCalledWith(row,{inlineFeedback:true});
   });
 
   it('prioritizes identity and action while relegating secondary facts to disclosure', () => {
@@ -52,8 +53,8 @@ describe('mobile request sheet lifecycle', () => {
     expect(props.secondaryFocus).toBe(true);
     expect(props.compactSummary).toBe(true);
     expect(props.title).toBe('Example patient');
-    expect(props.summaryActions.props.children[0].props).toMatchObject({label:'Accept bed',suggested:true});
-    expect(props.summaryActions.props.children[1].props.children.map(row => row.props.label)).toEqual(['Facility','Bed']);
+    expect(React.Children.toArray(props.summaryActions.props.children).find(item=>item.props.suggested).props).toMatchObject({label:'Accept bed',suggested:true});
+    expect(React.Children.toArray(props.summaryActions.props.children).find(item=>item.props.iconRows).props.children.map(row => row.props.label)).toEqual(['Facility','Bed']);
     expect(props.secondaryIslands.filter(Boolean).map(row => row.label)).toContain('Reference');
     expect(props.secondaryLabel).toEqual('Details');
     expect(props.disclosureChildren.props.inlineMode).toBe('history');

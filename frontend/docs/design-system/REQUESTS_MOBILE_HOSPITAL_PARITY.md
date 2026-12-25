@@ -68,3 +68,6 @@ The first request sheet uses the shared profile orb (linked profile photo where 
 
 ### Request identity and focused details (V173)
 The request-type title and created timestamp are in the shared sheet header; the large centered profile orb, name and pill sit below. Keep the approved spatial status track unchanged. Secondary Details replaces the summary with a focused sheet state, retaining the selected request and restoring scroll/focus on Back; Close returns to the list. Keep the suggested action, history and cancel compact; no nested redundant summary or padded destructive CTA.
+
+### Confirmed request progression
+Keep the selected request open while accept/dispatch runs. Show pending feedback immediately, lock conflicting actions, and emit the shared confirmed check/particle feedback only after the canonical command and scoped readback agree. The spatial lifecycle advances only with actual status; a responder offer does not imply acceptance. If confirmation cannot be read back, require refresh before another action. No general edit mode: the July 10 care-flow clinical-ownership decision (CRUD_RECEIVER_BACKLOG.md) explicitly keeps request fields read-only; only authorized lifecycle commands and creation are exposed.

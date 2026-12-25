@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import './vitalTrack.css';
 import { Check } from 'lucide-react';
 
 /**
@@ -26,18 +27,30 @@ export const VitalTrack = ({
   cancelled = false,
   label = 'Progress',
   className = '',
+  animateAdvance = false,
 }) => {
-  if (!steps.length) return null;
-
   const rawIdx = steps.findIndex((s) => s.key === currentKey);
   const idx = rawIdx < 0 ? 0 : rawIdx;
   const accent = cancelled ? 'hsl(var(--muted-foreground))' : tone;
   const muted = 'hsl(var(--muted))';
+  const previousIndex=useRef(idx);
+  const [advance,setAdvance]=useState(null);
+  useLayoutEffect(()=>{
+    const from=previousIndex.current;
+    previousIndex.current=idx;
+    if(!animateAdvance || cancelled || idx<=from){setAdvance(null);return undefined;}
+    setAdvance({from,to:idx});
+    const timer=setTimeout(()=>setAdvance(null),850);
+    return ()=>clearTimeout(timer);
+  },[idx,animateAdvance,cancelled]);
+  if (!steps.length) return null;
 
   return (
     <div className={`rounded-inner bg-muted/22 px-3 py-3 ${className}`} aria-label={label || 'Request progress'}>
       {label && <p className="eyebrow mb-3">{label}</p>}
-      <div className="flex items-start">
+      <div className="relative flex items-start" data-vital-advancing={advance ? 'true' : undefined}>
+        {advance && <span aria-hidden="true" data-vital-travel className="pointer-events-none absolute z-20 rounded-pill"
+          style={{'--vital-from':`${(advance.from+.5)/steps.length*100}%`,'--vital-to':`${(advance.to+.5)/steps.length*100}%`,'--vital-accent':accent}}/>}
         {steps.map((step, i) => {
           const past = i < idx && !cancelled;
           const current = i === idx && !cancelled;
@@ -46,7 +59,7 @@ export const VitalTrack = ({
             <div key={step.key} className="relative flex min-w-0 flex-1 flex-col items-center gap-1.5" aria-current={current?'step':undefined}>
               {i > 0 && <span className="absolute top-[15px] right-1/2 h-[2px] w-full transition-colors" style={{background:past||current? `color-mix(in srgb, ${accent} 55%, transparent)`:muted}} aria-hidden="true"/>}
               <span className="relative z-10 flex h-8 items-center justify-center">
-                <span data-vital-state={current?'current':past?'past':'future'} className={`relative flex shrink-0 items-center justify-center rounded-pill transition-all duration-500 ${current?'h-8 w-8':past?'h-5 w-5':'h-4 w-4'}`}
+                <span data-vital-state={current?'current':past?'past':'future'} data-vital-arriving={current && advance ? 'true' : undefined} className={`relative flex shrink-0 items-center justify-center rounded-pill transition-all duration-500 ${current?'h-8 w-8':past?'h-5 w-5':'h-4 w-4'}`}
                   style={{
                     background:future? 'hsl(var(--muted))' : `radial-gradient(circle at 32% 22%, color-mix(in srgb, ${accent} 45%, white), ${accent} 52%, color-mix(in srgb, ${accent} 80%, black))`,
                     color:'white',

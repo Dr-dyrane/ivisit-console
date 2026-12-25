@@ -440,7 +440,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain('hasFilter={hasMobileRequestFilters(filters)}');
     expect(pageSource).toContain('workflowPresentation={true}');
     expect(mobileSource).toContain('<MobileDetailSheet');
-    expect(mobileSource).toContain('onClose={() => setActiveRequestId(null)}');
+    expect(mobileSource).toContain('onClose={() => {if(!actionBusy)setActiveRequestId(null);}}');
   });
 
   it('uses the approved Hospital workflow components across all phone request states', () => {
@@ -871,7 +871,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('canOperateDispatch()');
     expect(pageSource).toContain('assignment.responderId === clean(userId)');
     expect(pageSource).toContain('if (!actionState.canDispatch)');
-    expect(pageSource).toContain('This request is not ready to dispatch. Refreshing list...');
+    expect(pageSource).toContain('This request is no longer ready for this action.');
     expect(pageSource).toContain("'Accepting bed request...' : 'Sending responder offer...'");
     expect(pageSource).toContain("toast.success('Bed request accepted', { id: 'dispatch' });");
     expect(pageSource).toContain("toast.success('Responder offer sent', { id: 'dispatch' });");

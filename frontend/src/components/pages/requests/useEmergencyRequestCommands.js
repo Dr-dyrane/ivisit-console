@@ -174,25 +174,27 @@ export const useEmergencyRequestCommands = ({
     });
   }, [cancellableSelectedCount, executeBulkCancel]);
 
-  const handleDispatch = useCallback(async (request) => {
+  const handleDispatch = useCallback(async (request, { inlineFeedback = false } = {}) => {
     const lifecycle = getLifecyclePresentation(request, { dispatch: true });
     const actionState = lifecycle.actionState;
     if (!actionState.canDispatch) {
-      toast.info('This request is not ready to dispatch. Refreshing list...');
+      const message = 'This request is no longer ready for this action.';
+      if (!inlineFeedback) toast.info(message);
       await fetchRequests();
-      return;
+      return { success: false, message };
     }
 
     try {
       const isBedRequest = lifecycle.service.isBed;
-      toast.loading(isBedRequest ? 'Accepting bed request...' : 'Sending responder offer...', { id: 'dispatch' });
+      if (!inlineFeedback) toast.loading(isBedRequest ? 'Accepting bed request...' : 'Sending responder offer...', { id: 'dispatch' });
       const result = await dispatchMutateAsync({ id: request.id, request });
-      if (result.outcome === 'bed_accepted') {
+      if (!inlineFeedback && result.outcome === 'bed_accepted') {
         toast.success('Bed request accepted', { id: 'dispatch' });
-      } else {
+      } else if (!inlineFeedback) {
         toast.success('Responder offer sent', { id: 'dispatch' });
         toast.info('Awaiting responder acceptance', { duration: 3000 });
       }
+      return result;
     } catch (error) {
       console.error('Dispatch failed:', error);
       const message = String(error?.message || '');
@@ -200,11 +202,12 @@ export const useEmergencyRequestCommands = ({
         message.toLowerCase().includes('terminal emergency request') ||
         message.toLowerCase().includes('cannot dispatch before cash approval')
       ) {
-        toast.info(message || 'Request state changed. Refreshing list.', { id: 'dispatch' });
+        if (!inlineFeedback) toast.info(message || 'Request state changed. Refreshing list.', { id: 'dispatch' });
         await fetchRequests();
-        return;
+        return { success: false, message };
       }
-      toast.error(message || 'Failed to dispatch request', { id: 'dispatch' });
+      if (!inlineFeedback) toast.error(message || 'Failed to dispatch request', { id: 'dispatch' });
+      return { success: false, message: message || 'Failed to dispatch request' };
     }
   }, [dispatchMutateAsync, fetchRequests, getLifecyclePresentation]);
 

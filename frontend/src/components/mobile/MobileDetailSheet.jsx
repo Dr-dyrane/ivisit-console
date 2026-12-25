@@ -70,6 +70,7 @@ export const MobileDetailSheet = ({
   secondaryFocus = false,
   secondaryIdentity = {},
   compactSummary = false,
+  summaryCloseDisabled = false,
   disclosureChildren = null,
   workflowDisclosure = false,
   onWorkflowClose,
@@ -143,7 +144,7 @@ export const MobileDetailSheet = ({
     headerSlot={workflowActive || summaryWorkflow?<div ref={setWorkflowHeaderHost} data-workflow-header-host className="relative px-4 pt-2 md:px-6"/>:null}
     footer={workflowActive?<div ref={setWorkflowHost} data-hospital-sheet-workflow-footer className="space-y-1"/>:(!summaryActions && (primary || secondary || extras.length > 0)) ? <MobileSheetActions primary={primary} secondary={secondary} extras={extras} /> : null}
   >
-    {workflowActive?<DetailRailActionHost host={workflowHost}><WorkflowSheetNavigationProvider onClose={onWorkflowClose} closeDisabled={workflowCloseDisabled} headerHost={workflowHeaderHost} onHeadingChange={onHeadingChange}><motion.div animate={pageMotion} ref={workflowBodyRef} data-hospital-sheet-workflow className="min-w-0 px-4 py-2 md:px-6">{workflow}</motion.div></WorkflowSheetNavigationProvider></DetailRailActionHost>:<WorkflowSheetNavigationProvider onClose={onClose} headerHost={summaryWorkflow ? workflowHeaderHost : null} onHeadingChange={secondaryFocus ? onHeadingChange : undefined}><div ref={summaryRef} hidden={focusedDetails} className={`${compactSummary ? "space-y-2.5" : "space-y-4"} px-4 pt-1 pb-4 md:px-6`}><WorkflowHeaderScope hidden={focusedDetails}>
+    {workflowActive?<DetailRailActionHost host={workflowHost}><WorkflowSheetNavigationProvider onClose={onWorkflowClose} closeDisabled={workflowCloseDisabled} headerHost={workflowHeaderHost} onHeadingChange={onHeadingChange}><motion.div animate={pageMotion} ref={workflowBodyRef} data-hospital-sheet-workflow className="min-w-0 px-4 py-2 md:px-6">{workflow}</motion.div></WorkflowSheetNavigationProvider></DetailRailActionHost>:<WorkflowSheetNavigationProvider onClose={onClose} headerHost={summaryWorkflow ? workflowHeaderHost : null} closeDisabled={summaryCloseDisabled} onHeadingChange={secondaryFocus ? onHeadingChange : undefined}><div ref={summaryRef} hidden={focusedDetails} className={`${compactSummary ? "space-y-2.5" : "space-y-4"} px-4 pt-1 pb-4 md:px-6`}><WorkflowHeaderScope hidden={focusedDetails}>
       {summaryWorkflow && workflowHeaderHost && <WorkflowSheetHeader title={profileHero ? eyebrow : title} subtitle={profileHero ? profileSubtitle : eyebrow}/>}
       {profileHero ? <ProfileIdentityHero name={title} avatar={avatarUrl} initials={avatarInitials} statusPill={statusPill} centered={profileCentered}/> : <div className="flex items-start gap-3">
         {(avatarUrl || avatarInitials) ? <Avatar className="h-12 w-12 text-[15px]">
@@ -181,6 +182,7 @@ export const MobileDetailSheet = ({
           currentKey={vital.currentKey}
           tone={vital.tone}
           cancelled={vital.cancelled}
+          animateAdvance={vital.animateAdvance}
           label={vital.label === undefined ? 'Progress' : vital.label}
         />
       )}
@@ -188,7 +190,7 @@ export const MobileDetailSheet = ({
       {summaryActions}
       {islands.length > 0 && <MobileDetailIslands items={islands} />}
       {(secondaryIslands.length > 0 || disclosureChildren) && (secondaryFocus
-        ? <div data-request-details-trigger><WorkflowRow label={secondaryLabel} {...secondaryIdentity} onClick={openDetails}/></div>
+        ? <div data-request-details-trigger><WorkflowRow label={secondaryLabel} {...secondaryIdentity} disabled={summaryCloseDisabled} onClick={openDetails}/></div>
         : <InfoDisclosure label={secondaryLabel} groupedContent={workflowDisclosure}>{secondaryContent}{disclosureChildren}</InfoDisclosure>)}
 
       {children}

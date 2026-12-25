@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { canonicalizeEmergencyStatus } from '../../../utils/emergencyStatus';
 import { useFeedback } from '../../../hooks/useFeedback';
 import { useEmergencyRequestQuery } from '../../../hooks/useEmergencyQuery';
 import { useReverseGeocode } from '../../../hooks/useReverseGeocode';
@@ -54,6 +55,11 @@ export const useMobileEmergencyController = ({
 }) => {
   const observerTarget = useRef(null);
   const [activeRequestId, setActiveRequestId] = useState(null);
+  const [inlineDispatch, setInlineDispatch] = useState(null);
+  const dispatchLock = useRef(null);
+  const activeIdRef = useRef(activeRequestId);
+  activeIdRef.current = activeRequestId;
+  useEffect(()=>{setInlineDispatch(previous=>previous?.id===activeRequestId ? previous : null);},[activeRequestId]);
   const { triggerFromEvent } = useFeedback();
   const selectedIdSet = useMemo(() => new Set(selectedIds || []), [selectedIds]);
   const selectionMode = selectionEnabled && selectedIdSet.size > 0;
@@ -75,6 +81,46 @@ export const useMobileEmergencyController = ({
   const activeRequest = activeRequestQuery.isSuccess
     ? serverActiveRequest
     : accumulatedActiveRequest;
+  // The selected record remains mounted while the real command and scoped
+  // readback settle. Never move the lifecycle from an optimistic UI guess.
+  const runInlineDispatch = async (request, command) => {
+    if (!request?.id || dispatchLock.current || typeof command !== 'function') return;
+    const id=request.id;
+    const isBed=request.service_type==='bed';
+    dispatchLock.current=id;
+    setInlineDispatch({id,phase:'pending',isBed});
+    let result;
+    try {
+      result=await command(request,{inlineFeedback:true});
+    } catch(error) {
+      result={success:false,message:error?.message || 'Request could not be confirmed.'};
+    }
+    let snapshot;
+    try {
+      const readback=await activeRequestQuery.refetch({throwOnError:true});
+      snapshot=readback.data?.id===id ? readback.data : null;
+    } catch { snapshot=null; }
+    if(activeIdRef.current===id){
+      const status=canonicalizeEmergencyStatus(snapshot?.status,null);
+      const reached=isBed ? ['accepted','arrived','completed'].includes(status) : Boolean(snapshot?.current_responder_assignment_id);
+      if(result?.success && reached && status!=='cancelled'){
+        setInlineDispatch({id,phase:'confirmed',isBed});
+      } else if(!snapshot || (result?.success && !reached)){
+        setInlineDispatch({id,phase:'uncertain',isBed,message:'The request could not be verified. Refresh before taking another action.'});
+      } else if(reached){
+        setInlineDispatch({id,phase:'notice',isBed,message:'The request has changed. Review its current status.'});
+      } else {
+        setInlineDispatch({id,phase:'error',isBed,message:result?.message || 'The request was not accepted. Try again when ready.'});
+      }
+    }
+    dispatchLock.current=null;
+  };
+  const refreshInlineDispatch=async()=>{
+    try{
+      const readback=await activeRequestQuery.refetch({throwOnError:true});
+      if(readback.data?.id===activeRequestId)setInlineDispatch(null);
+    }catch{/* Keep the uncertainty visible instead of enabling another write. */}
+  };
   const [identityContext, setIdentityContext] = useState(null);
   // Only resolve a linked profile after the scoped request query authorizes this record.
   useEffect(() => {
@@ -157,6 +203,10 @@ export const useMobileEmergencyController = ({
     observerTarget,
     activeRequestId,
     activeRequest,
+    inlineDispatch: inlineDispatch?.id===activeRequestId ? inlineDispatch : null,
+    runInlineDispatch,
+    refreshInlineDispatch,
+    dismissInlineDispatch:()=>setInlineDispatch(null),
     identityProjection,
     setActiveRequestId,
     activePlace,

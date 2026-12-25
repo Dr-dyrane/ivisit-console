@@ -1,6 +1,8 @@
 import React from 'react';
 import { requestIdentity, requestServiceIdentity, bedRequestIdentity } from '../../../constants/recordIdentity';
 import { WorkflowGroup, WorkflowRow } from '../../modals/hospital/HospitalWorkflowLayout';
+import { ConfirmedActionCard } from '../../console/ConfirmedActionCard';
+import { Loader2 } from 'lucide-react';
 import { InfoDisclosure } from '../../console/InfoDisclosure';
 import { EmergencyDetailsModal } from '../../modals/EmergencyDetailsModal';
 import { MobileDetailSheet } from '../MobileDetailSheet';
@@ -35,6 +37,7 @@ export const MobileEmergencyDetailSheet = ({
     setActiveRequestId,
     activePlace,
     triggerFromEvent,
+    inlineDispatch, runInlineDispatch, refreshInlineDispatch, dismissInlineDispatch,
   } = controller;
 
   if (!activeRequest) return null;
@@ -89,10 +92,13 @@ export const MobileEmergencyDetailSheet = ({
       onClick: action.kind === 'review' || action.kind === 'details' ? () => {
         setActiveRequestId(null);
         callback(activeRequest, () => setActiveRequestId(activeRequest.id));
-      } : closeThen(callback),
+      } : action.kind === 'dispatch' ? () => runInlineDispatch?.(activeRequest,callback) : closeThen(callback),
     };
   };
   const primaryAction = lifecycle.actions.primary.kind === 'details' ? undefined : toMobileAction(lifecycle.actions.primary);
+  const actionBusy = inlineDispatch?.phase === "pending";
+  const actionUncertain = inlineDispatch?.phase === "uncertain";
+  const actionBlocked = actionBusy || actionUncertain;
   const isReview = lifecycle.actions.primary.kind === 'review' && primaryAction;
   const arrivalConfirmation = lifecycle.arrival.acknowledged
     ? `Confirmed ${formatRequestDayTime(lifecycle.arrival.patientAcknowledgedAt)}`
@@ -132,7 +138,8 @@ export const MobileEmergencyDetailSheet = ({
       secondaryFocus
       secondaryIdentity={requestIdentity.details}
       workflowDisclosure
-      onClose={() => setActiveRequestId(null)}
+      onClose={() => {if(!actionBusy)setActiveRequestId(null);}}
+      summaryCloseDisabled={actionBusy}
       icon={requestServiceIdentity(activeRequest).icon}
       iconTone={lifecycle.progress.tone}
       avatarUrl={projection.patientDisplay.avatar}
@@ -140,7 +147,7 @@ export const MobileEmergencyDetailSheet = ({
       eyebrow={`${getMobileRequestServiceLabel(activeRequest)} request`}
       title={name}
       statusPill={lifecycle.status.pill}
-      vital={{ ...lifecycle.progress, label: null }}
+      vital={{ ...lifecycle.progress, label: null, animateAdvance: true }}
       secondaryLabel="Details"
       secondaryIslands={[
         phone && { ...requestIdentity.phone, label: 'Phone', value: phone, href: phoneHref || undefined },
@@ -207,7 +214,10 @@ export const MobileEmergencyDetailSheet = ({
       disclosureChildren={<EmergencyDetailsModal inlineMode="history" isOpen request={activeRequest} onClose={()=>setActiveRequestId(null)}/>}
       primary={primaryAction}
       summaryActions={<>
-        {primaryAction && (isReview ? <InfoDisclosure label={primaryAction.label} icon={primaryAction.icon} suggested groupedContent lazy>
+        {actionBusy && <div data-request-command-pending role="status" className="flex min-h-14 items-center gap-3 rounded-inner bg-sky-500/10 px-3 py-2 text-sm text-foreground"><Loader2 className="h-5 w-5 motion-safe:animate-spin text-sky-500" aria-hidden="true"/>{inlineDispatch.isBed?'Accepting bed request…':'Sending responder offer…'}</div>}
+        {inlineDispatch?.phase==='confirmed' && <ConfirmedActionCard title={inlineDispatch.isBed?'Bed request accepted':'Responder offer sent'} detail={inlineDispatch.isBed?'Acceptance confirmed':'Awaiting responder acceptance'} onDismiss={dismissInlineDispatch}/>}
+        {inlineDispatch?.phase==='error' || inlineDispatch?.phase==='notice' || actionUncertain ? <div role="status" data-request-command-message className="space-y-1 rounded-inner bg-amber-500/10 px-3 py-2 text-sm text-foreground"><p>{inlineDispatch.message}</p>{actionUncertain && <button type="button" className="min-h-11 text-sm font-medium underline" onClick={refreshInlineDispatch}>Refresh request</button>}</div> : null}
+        {!actionBlocked && primaryAction && (isReview ? <InfoDisclosure label={primaryAction.label} icon={primaryAction.icon} suggested groupedContent lazy>
           <EmergencyDetailsModal inlineMode="review" isOpen request={activeRequest} onClose={changed=>{if(changed){setActiveRequestId(null);onRefresh?.();}}}/>
         </InfoDisclosure> : <WorkflowRow label={primaryAction.label} icon={primaryAction.icon} tone={primaryAction.tone} suggested onClick={primaryAction.onClick}/>)}
         <WorkflowGroup iconRows>
@@ -215,14 +225,14 @@ export const MobileEmergencyDetailSheet = ({
         </WorkflowGroup>
       </>}
     >
-      {lifecycle.actions.cancel.available && <WorkflowRow label={lifecycle.actions.cancel.label} {...requestIdentity.cancel} onClick={closeThen(onCancel)}/>}
-      <CopilotActionButton
+      {lifecycle.actions.cancel.available && <WorkflowRow label={lifecycle.actions.cancel.label} {...requestIdentity.cancel} disabled={actionBlocked} onClick={closeThen(onCancel)}/>}
+      {!actionBlocked && <CopilotActionButton
         compact
         label="Explain next action"
         request={copilotRequest}
         onBeforeOpen={() => setActiveRequestId(null)}
-      />
-      {lifecycle.actionState.canProcessCash && typeof onProcessCash === 'function' && (
+      />}
+      {!actionBlocked && lifecycle.actionState.canProcessCash && typeof onProcessCash === 'function' && (
         <button
           type="button"
           onClick={() => onProcessCash(activeRequest)}
