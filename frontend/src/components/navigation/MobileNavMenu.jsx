@@ -9,6 +9,7 @@ import { useLayout } from '../../contexts/LayoutContext';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { TapButton, TapCard } from '../mobile/canon/Tap';
 import { mobileMotion } from '../mobile/mobileMotion';
+import { useScrollEdgeFade } from '../../hooks/useScrollEdgeFade';
 import { AccountOrb } from './AccountOrb';
 import { GROUP_PANEL_FLAT, Hairline, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { navigationIdentity } from '../../config/navigationIdentity';
@@ -44,6 +45,7 @@ export const MobileNavMenu = ({ onClose }) => {
     const [moreOpen, setMoreOpen] = useState(activeInMore);
     useEffect(() => setMoreOpen(activeInMore), [location.pathname, activeInMore]);
     const menuScrollRef = useRef(null);
+    useScrollEdgeFade(menuScrollRef);
     const moreSectionRef = useRef(null);
     const revealMoreRef = useRef(false);
 
@@ -154,7 +156,7 @@ export const MobileNavMenu = ({ onClose }) => {
             </div>
 
             {/* 2. MAIN CONTENT AREA */}
-            <div ref={menuScrollRef} className="flex-1 overflow-y-auto px-2 pb-4 no-scrollbar">
+            <div ref={menuScrollRef} data-scroll-edge-fade className="flex-1 min-h-0 overflow-y-auto px-2 pb-4 no-scrollbar">
                 <AnimatePresence mode="wait">
                     {activeTab === 'menu' ? (
                         <motion.div

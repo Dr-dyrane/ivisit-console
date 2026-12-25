@@ -29,7 +29,7 @@ const destination=(item,scope,profile)=>{
 };
 const stateLabel={complete:'Saved',todo:'To complete',unknown:'Check needed',pending:'Pending review'};
 
-function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live}) {
+function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,children}) {
  const [open,setOpen]=useState(false);
  const key=['hospitals','setup',profile.id,scope.organizationId,scope.hospitalId];
  const hospital=useQuery({queryKey:[...key,'facility'],queryFn:({signal})=>getHospital(scope.hospitalId,{organizationId:scope.organizationId,abortSignal:signal}),staleTime:0});
@@ -37,18 +37,19 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live}) {
  const pricing=useQuery({queryKey:[...key,'pricing'],queryFn:()=>loadFacilityPricing(scope.hospitalId),enabled:exact,staleTime:0});
  const model=exact?buildHospitalSetup({scope,hospital:hospital.data,pricing:pricing.isError?null:pricing.data,staffCount:live?staffCount:null}):null;
  const syncing=hospital.isFetching||pricing.isFetching;
- if(hospital.isLoading||(!model&&!hospital.isError))return null;
- if(hospital.isError)return <div className="px-4"><TapButton onClick={()=>hospital.refetch()} className="surface-card w-full rounded-card p-4 text-left text-sm font-medium">Hospital setup unavailable · Retry</TapButton></div>;
- if(model.completed===model.total&&!open&&!syncing)return null;
+ if(hospital.isLoading||(!model&&!hospital.isError))return <>{children?children(null):null}{null}</>;
+ if(hospital.isError){const retry=<TapButton onClick={()=>hospital.refetch()} className="surface-card w-full rounded-card p-4 text-left text-sm font-medium">Hospital setup unavailable · Retry</TapButton>;return <>{children?children(retry):<div className="px-4">{retry}</div>}{null}</>;}
+ if(model.completed===model.total&&!open&&!syncing)return <>{children?children(null):null}{null}</>;
  const navigate=item=>{const path=destination(item,scope,profile);if(path){setOpen(false);onAction?.(path);}};
- return <div className="px-4">
-  <TapButton onClick={()=>setOpen(true)} data-organization-setup-card className="surface-card flex w-full items-center gap-3 rounded-card p-4 text-left">
+ const card=<TapButton onClick={()=>setOpen(true)} data-organization-setup-card className="surface-card flex w-full items-center gap-3 rounded-card p-4 text-left">
    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-primary/10 text-primary"><ClipboardList className="h-5 w-5" aria-hidden="true"/></span>
    <span className="min-w-0 flex-1 space-y-2"><span className="block text-sm font-medium text-foreground">Complete hospital setup</span>
     <span className="block text-xs text-muted-foreground">{model.name}</span>
     <WorkflowProgress step={model.completed} total={model.total} label={model.completed+' of '+model.total+' saved'}/>
    </span><ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true"/>
-  </TapButton>
+  </TapButton>;
+ return <>
+  {children?children(card):<div className="px-4">{card}</div>}
   {open&&<MobileDetailSheet isOpen onClose={()=>setOpen(false)} title="Hospital setup" workflowActive onWorkflowClose={()=>setOpen(false)} workflow={<>
    <WorkflowSheetHeader title="Hospital setup" subtitle={model.name}/>
    <div className="space-y-4 pb-5" data-organization-setup-sheet>
@@ -61,9 +62,9 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live}) {
     {model.completed===model.total&&<div className="flex items-center gap-2 px-2 text-sm text-muted-foreground"><CircleCheck className="h-4 w-4 text-primary"/>All reported setup details saved</div>}
    </div>
   </>}/>}
- </div>;
+ </>;
 }
-export function OrganizationSetupCard({profile,staffCount,onAction,live}) {
+export function OrganizationSetupCard({profile,staffCount,onAction,live,children}) {
  const scope=getSetupScope(profile);
- return scope&&allowed(profile,'/hospitals')?<ScopedOrganizationSetup key={profile.id+':'+scope.organizationId+':'+scope.hospitalId} {...{scope,profile,staffCount,onAction,live}}/>:null;
+ return scope&&allowed(profile,'/hospitals')?<ScopedOrganizationSetup key={profile.id+':'+scope.organizationId+':'+scope.hospitalId} {...{scope,profile,staffCount,onAction,live,children}}/>:children?children(null):null;
 }

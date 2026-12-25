@@ -320,11 +320,12 @@ export const TodayHome = ({ role }) => {
   // await it (a re-entrant pull while pageRefreshing resolves immediately and settles).
   if (isPhone) {
     return (
-      <MobileToday
+      <OrganizationSetupCard profile={profile} live={live} staffCount={live&&providerCount>0?providerCount:null} onAction={handleAction}>
+      {setupContent=><MobileToday
         today={today}
         glanceItems={glanceItems}
         quickActions={quickActions}
-        setupContent={<OrganizationSetupCard profile={profile} live={live} staffCount={live&&providerCount>0?providerCount:null} onAction={handleAction}/> }
+        setupContent={setupContent}
         rows={rows}
         live={live}
         role={roleCopy}
@@ -333,7 +334,8 @@ export const TodayHome = ({ role }) => {
         routingPath={routingPath}
         onAction={handleAction}
         onRefresh={handleRefresh}
-      />
+      />}
+      </OrganizationSetupCard>
     );
   }
 

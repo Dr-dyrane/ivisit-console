@@ -1,12 +1,12 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
     Activity,
     ArrowRight,
     CheckCircle2,
     ChevronRight,
     CircleDashed,
-    FileText,
+    ChevronDown,
     Loader2,
     LockKeyhole,
 } from 'lucide-react';
@@ -101,7 +101,7 @@ const MobileTodayAtlasLayer = () => (
 // grid, sheet panel with CTA bar + row rhythm + hairline inset) so the real content
 // REPLACES it in place with zero layout jump — no entrance motion, the skeleton holds
 // the layout and content materializes where it already sat. Apple/iOS loading model.
-const MobileTodaySkeleton = ({ rows = 4 }) => (
+const MobileTodaySkeleton = () => (
     <div className="space-y-8 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:space-y-0" aria-hidden="true">
         <div className="space-y-8 md:space-y-6">
         {/* Hero: status pill row, two headline lines, subcopy, role pill */}
@@ -111,6 +111,18 @@ const MobileTodaySkeleton = ({ rows = 4 }) => (
             <span className="mt-2 block h-7 w-3/5 rounded-pill bg-muted/25 shimmer" />
             <span className="mt-2 block h-4 w-11/12 rounded-pill bg-muted/15 shimmer" />
             <span className="mt-4 inline-block h-7 w-24 rounded-pill bg-muted/20 shimmer" />
+        </div>
+
+        {/* One compact recommendation card; the remaining actions stay folded. */}
+        <div className="px-4">
+            <div className="surface-card rounded-card flex h-24 items-center gap-3 p-4">
+                <span className="h-11 w-11 shrink-0 rounded-pill bg-muted/25 shimmer" />
+                <div className="min-w-0 flex-1 space-y-2">
+                    <span className="block h-4 w-3/5 rounded-pill bg-muted/25 shimmer" />
+                    <span className="block h-3 w-4/5 rounded-pill bg-muted/15 shimmer" />
+                </div>
+            </div>
+            <span className="mx-auto mt-3 block h-6 w-36 rounded-pill bg-muted/15 shimmer" />
         </div>
 
         {/* Glance: 2-up tile grid (label over value, trailing orb) */}
@@ -130,37 +142,6 @@ const MobileTodaySkeleton = ({ rows = 4 }) => (
 
         </div>
 
-        {/* Action sheet: header, CTA bar, rows separated by the hairline */}
-        <div className="px-4">
-            <div className="surface-card rounded-card p-4">
-                <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                        <span className="inline-block h-6 w-24 rounded-pill bg-muted/25 shimmer" />
-                        <span className="mt-2 block h-6 w-2/5 rounded-pill bg-muted/25 shimmer" />
-                        <span className="mt-2 block h-4 w-3/5 rounded-pill bg-muted/15 shimmer" />
-                    </div>
-                    <span className="h-9 w-9 shrink-0 rounded-pill bg-muted/20 shimmer" />
-                </div>
-                <span className="mt-4 block h-12 w-full rounded-button bg-muted/25 shimmer" />
-                <div className="mt-3">
-                    {Array.from({ length: rows }).map((_, rowIndex) => (
-                        <React.Fragment key={rowIndex}>
-                            <div className="flex items-center gap-3 px-2 py-3">
-                                <span className="h-9 w-9 shrink-0 rounded-pill bg-muted/25 shimmer" />
-                                <div className="min-w-0 flex-1 space-y-2">
-                                    <span className="block h-[15px] w-2/5 rounded-pill bg-muted/25 shimmer" />
-                                    <span className="block h-3 w-3/5 rounded-pill bg-muted/15 shimmer" />
-                                </div>
-                                <span className="h-4 w-4 shrink-0 rounded-pill bg-muted/20 shimmer" />
-                            </div>
-                            {rowIndex < rows - 1 && (
-                                <div className="h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[56px]" />
-                            )}
-                        </React.Fragment>
-                    ))}
-                </div>
-            </div>
-        </div>
     </div>
 );
 
@@ -248,6 +229,9 @@ export const MobileToday = ({
     // skeleton-first load on cached bottom-nav navigation, not just on refresh.
     const warmingUp = useSkeletonWarmup();
     const [expandedRow, setExpandedRow] = useState(null);
+    const [recommendationsExpanded, setRecommendationsExpanded] = useState(false);
+    const [setupDeferred, setSetupDeferred] = useState(false);
+    const reduceMotion = useReducedMotion();
     const { triggerFromEvent } = useFeedback();
 
     // Skeleton while warming up OR while the parent's live data is still pending.
@@ -275,7 +259,28 @@ export const MobileToday = ({
     const hero = today || {};
     const HeroIcon = hero.icon || Activity;
     const primaryOpening = Boolean(hero.path) && routingPath === hero.path;
-    const skeletonRows = rows.length > 0 ? rows.length : 4;
+    // Urgent work always stays above setup; routine work yields to an unfinished setup.
+    const setupFirst = Boolean(setupContent) && !setupDeferred && !['danger', 'warning'].includes(hero.tone);
+    const primaryCard = (
+        <TapButton
+            onClick={() => onAction?.(hero.path)}
+            disabled={!hero.path || Boolean(routingPath)}
+            data-state={primaryOpening ? 'opening' : 'idle'}
+            aria-label={`${hero.primaryAction}${primaryOpening ? ', opening' : ''}`}
+            className="surface-card flex min-h-[76px] w-full items-center gap-3 rounded-card p-4 text-left disabled:opacity-60"
+        >
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-pill ${toneClass[hero.tone] || toneClass.muted}`}>
+                {primaryOpening ? <Loader2 className="h-5 w-5 animate-spin" /> : <HeroIcon className="h-5 w-5" />}
+            </span>
+            <span className="min-w-0 flex-1">
+                <span className="block text-xs text-muted-foreground">Next action</span>
+                <span className="block text-sm font-medium text-foreground">{primaryOpening ? 'Opening...' : hero.primaryAction}</span>
+                <span className="block text-xs text-muted-foreground">{hero.sheetHint}</span>
+            </span>
+            <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </TapButton>
+    );
+    const extraActions = quickActions.filter(item => item.path !== hero.path && !rows.some(row => row.path === item.path && !row.disabled));
 
     return (
         <PullToRefresh onRefresh={onRefresh}>
@@ -286,7 +291,7 @@ export const MobileToday = ({
                 <MobileTodayAtlasLayer />
                 <div className="relative z-10">
                     {showSkeleton ? (
-                        <MobileTodaySkeleton rows={skeletonRows} />
+                        <MobileTodaySkeleton />
                     ) : (
                         <div className="space-y-8 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:space-y-0">
                             <div className="space-y-8 md:space-y-6">
@@ -324,13 +329,55 @@ export const MobileToday = ({
                                     </div>
                                 </section>
 
-                                {setupContent}
-
-                                {quickActions.length > 0 && (
-                                    <div className="px-4">
-                                        <TodayQuickActions items={quickActions} routingPath={routingPath} onAction={onAction} />
+                                {/* One compact recommendation stack; disclosure expands the existing
+                                    role-scoped actions in document flow, not in another route. */}
+                                <section className="px-4" data-today-recommendations aria-label="Recommendations">
+                                    <div className="relative">
+                                        {!recommendationsExpanded && <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 -bottom-1.5 h-5 rounded-card bg-muted/55" />}
+                                        <div className="relative">{setupFirst ? setupContent : primaryCard}</div>
                                     </div>
-                                )}
+                                    <div className="mt-2 flex items-center gap-2">
+                                    <TapButton
+                                        aria-expanded={recommendationsExpanded}
+                                        aria-controls="today-recommendation-details"
+                                        data-today-recommendation-toggle
+                                        onClick={() => setRecommendationsExpanded(value => !value)}
+                                        className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-pill text-xs font-medium text-muted-foreground hover:text-foreground"
+                                    >
+                                        {recommendationsExpanded ? 'Show less' : setupContent && !setupFirst ? 'Hospital setup · More recommendations' : 'More recommendations'}
+                                        <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${recommendationsExpanded ? 'rotate-180' : ''}`} />
+                                    </TapButton>
+                                    {setupFirst && !recommendationsExpanded && <TapButton
+                                        onClick={()=>setSetupDeferred(true)}
+                                        aria-label="Defer hospital setup for now"
+                                        className="min-h-11 shrink-0 rounded-pill px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
+                                    >Not now</TapButton>}
+                                    </div>
+                                    <motion.div
+                                        id="today-recommendation-details"
+                                        initial={false}
+                                        animate={{height: recommendationsExpanded ? 'auto' : 0, opacity: recommendationsExpanded ? 1 : 0}}
+                                        transition={{duration: reduceMotion ? 0 : 0.23, ease: mobileEasing}}
+                                        aria-hidden={!recommendationsExpanded}
+                                        inert={!recommendationsExpanded}
+                                        className="overflow-hidden"
+                                    >
+                                        <div className="space-y-3 pb-1 pt-1">
+                                            {setupFirst ? primaryCard : setupContent}
+                                            {extraActions.length > 0 && <TodayQuickActions items={extraActions} routingPath={routingPath} onAction={onAction} />}
+                                            {rows.length > 0 && (
+                                                <div className="surface-card rounded-card px-3 py-2">
+                                                    {rows.map((row,index) => (
+                                                        <React.Fragment key={row.id}>
+                                                            <MobileTodayActionRow row={row} expanded={activeExpandedRow === row.id} onToggle={handleToggleRow} onNavigate={onAction} routingPath={routingPath} />
+                                                            {index < rows.length - 1 && <Hairline inset={56} />}
+                                                        </React.Fragment>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </motion.div>
+                                </section>
 
                                 {/* GLANCE — the 2-3 role-scoped counts as tappable navigation
                                     cards. Tiles NAVIGATE (with opening feedback); they never
@@ -352,59 +399,6 @@ export const MobileToday = ({
                                 </section>
                             </div>
 
-                            {/* ACTION SHEET — one RAISED panel: status + title + hint, the
-                                single primary CTA, then the action rows separated by the
-                                canon hairline (an alpha whisper, borderless). */}
-                            <section className="px-4">
-                                <div className="surface-card rounded-card p-4">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="min-w-0">
-                                            <span className={`inline-flex rounded-pill px-2.5 py-1 text-[11px] font-semibold ${toneClass[hero.tone] || toneClass.muted}`}>
-                                                {hero.status}
-                                            </span>
-                                            <h2 className="mt-2 text-xl font-semibold tracking-tight text-foreground">{hero.sheetTitle}</h2>
-                                            <p className="mt-1 text-sm text-muted-foreground">{hero.sheetHint}</p>
-                                        </div>
-                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-foreground/[0.05] text-muted-foreground dark:bg-white/[0.06]">
-                                            <FileText className="h-4 w-4" />
-                                        </span>
-                                    </div>
-
-                                    {/* Primary CTA mirrors desktop's deliberate choice: quiet
-                                        bg-foreground, NOT bg-primary — Today's one loud-ish
-                                        action stays ink-toned. Filled-CTA glow per the mobile
-                                        button canon; glyph swaps to Loader2 while opening.
-                                        Canon TapButton: control press 0.96 + CLICK feedback
-                                        baked on the same onClick phase this donor used. */}
-                                    <TapButton
-                                        onClick={() => onAction?.(hero.path)}
-                                        disabled={!hero.path}
-                                        data-state={primaryOpening ? 'opening' : 'idle'}
-                                        aria-label={`${hero.primaryAction}${primaryOpening ? ', opening' : ''}`}
-                                        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background shadow-[0_8px_18px_hsl(var(--foreground)/0.18)] transition-colors hover:bg-foreground/90 disabled:opacity-50 dark:bg-white dark:text-black dark:hover:bg-white/90"
-                                    >
-                                        {primaryOpening ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-                                        {primaryOpening ? 'Opening...' : hero.primaryAction}
-                                    </TapButton>
-
-                                    <div className="mt-3">
-                                        {rows.map((row, index) => (
-                                            <React.Fragment key={row.id}>
-                                                <MobileTodayActionRow
-                                                    row={row}
-                                                    expanded={activeExpandedRow === row.id}
-                                                    onToggle={handleToggleRow}
-                                                    onNavigate={onAction}
-                                                    routingPath={routingPath}
-                                                />
-                                                {index < rows.length - 1 && (
-                                                    <Hairline inset={56} />
-                                                )}
-                                            </React.Fragment>
-                                        ))}
-                                    </div>
-                                </div>
-                            </section>
                         </div>
                     )}
                 </div>

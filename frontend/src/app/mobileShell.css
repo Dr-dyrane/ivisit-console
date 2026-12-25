@@ -204,3 +204,23 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
   display: grid;
   place-items: center;
 }
+
+/* Kelvin-style scroll edge: one subtle alpha feather across the entire
+   Menu/Quick Actions scrollport, independent of the fixed chrome and theme. */
+[data-scroll-edge-fade][data-scroll-edge-active] {
+  --scroll-edge-mask: linear-gradient(to bottom,
+    transparent 0,
+    rgb(0 0 0 / 22%) calc(var(--scroll-edge-start-size, 0px) * .10),
+    rgb(0 0 0 / 69%) calc(var(--scroll-edge-start-size, 0px) * .28),
+    rgb(0 0 0 / 96%) calc(var(--scroll-edge-start-size, 0px) * .51),
+    #000 var(--scroll-edge-start-size, 0px),
+    #000 calc(100% - var(--scroll-edge-end-size, 0px)),
+    rgb(0 0 0 / 96%) calc(100% - var(--scroll-edge-end-size, 0px) * .51),
+    rgb(0 0 0 / 69%) calc(100% - var(--scroll-edge-end-size, 0px) * .28),
+    rgb(0 0 0 / 22%) calc(100% - var(--scroll-edge-end-size, 0px) * .10), transparent 100%);
+  -webkit-mask-image: var(--scroll-edge-mask);
+  mask-image: var(--scroll-edge-mask);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  [data-scroll-edge-fade][data-scroll-edge-active] { -webkit-mask-image: none; mask-image: none; }
+}
