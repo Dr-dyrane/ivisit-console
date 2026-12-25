@@ -89,7 +89,7 @@ describe('Mobile canon kit contract', () => {
     expect(css).toContain('--surface-page-shadow: 0 6px 20px -12px rgb(0 0 0 / 0.27);');
     expect(css).toContain('.surface-group {\n\t\tbackground-color: var(--surface-group-film);');
     expect(css).toContain('.surface-group.surface-group {');
-    expect(css).toContain('linear-gradient(145deg, var(--surface-group-film)');
+    expect(css).toContain('radial-gradient(ellipse at 46% 43%, var(--surface-group-film)');
     expect(css).toContain(`${elevationSelector} {\n\t\tbox-shadow: var(--surface-page-shadow);`);
     expect(css).toContain('.surface-raised {\n\t\tbackground: hsl(var(--surface-raised));\n\t\tbox-shadow: var(--shadow-sm);');
     expect(groupedList()).not.toContain('rounded-inner bg-foreground/[0.06] dark:bg-white/[0.08]');

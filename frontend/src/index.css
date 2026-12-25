@@ -341,7 +341,7 @@ code {
 
 @layer utilities {
 	.glass {
-		background: linear-gradient(145deg, var(--chrome-glass) 0%, color-mix(in srgb, var(--chrome-glass) 80%, transparent) 55%, color-mix(in srgb, var(--chrome-glass) 48%, transparent) 100%);
+		background: radial-gradient(ellipse at 46% 43%, var(--chrome-glass) 0%, color-mix(in srgb, var(--chrome-glass) 84%, transparent) 55%, color-mix(in srgb, var(--chrome-glass) 50%, transparent) 100%);
 		backdrop-filter: blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
 		-webkit-backdrop-filter: blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
 		box-shadow: var(--chrome-float);
@@ -371,7 +371,7 @@ code {
 	}
 
 	.glass-strong {
-		background: linear-gradient(145deg, var(--chrome-glass-strong) 0%, color-mix(in srgb, var(--chrome-glass-strong) 85%, transparent) 55%, color-mix(in srgb, var(--chrome-glass-strong) 62%, transparent) 100%);
+		background: radial-gradient(ellipse at 46% 43%, var(--chrome-glass-strong) 0%, color-mix(in srgb, var(--chrome-glass-strong) 85%, transparent) 55%, color-mix(in srgb, var(--chrome-glass-strong) 62%, transparent) 100%);
 		backdrop-filter: blur(var(--chrome-blur-strong)) saturate(var(--chrome-saturate));
 		-webkit-backdrop-filter: blur(var(--chrome-blur-strong)) saturate(var(--chrome-saturate));
 		box-shadow: var(--chrome-float-strong);
@@ -400,14 +400,14 @@ code {
 	   Use on chrome only (header, nav island, sheet, panel). Depth = blur + float shadow.
 	   Radius comes from the semantic ladder (rounded-card/pill/sheet), never here. */
 	.chrome-glass {
-		background: linear-gradient(145deg, var(--chrome-glass) 0%, color-mix(in srgb, var(--chrome-glass) 80%, transparent) 55%, color-mix(in srgb, var(--chrome-glass) 48%, transparent) 100%);
+		background: radial-gradient(ellipse at 46% 43%, var(--chrome-glass) 0%, color-mix(in srgb, var(--chrome-glass) 84%, transparent) 55%, color-mix(in srgb, var(--chrome-glass) 50%, transparent) 100%);
 		backdrop-filter: blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
 		-webkit-backdrop-filter: blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
 		box-shadow: var(--chrome-float);
 	}
 
 	.chrome-glass-strong {
-		background: linear-gradient(145deg, var(--chrome-glass-strong) 0%, color-mix(in srgb, var(--chrome-glass-strong) 85%, transparent) 55%, color-mix(in srgb, var(--chrome-glass-strong) 62%, transparent) 100%);
+		background: radial-gradient(ellipse at 46% 43%, var(--chrome-glass-strong) 0%, color-mix(in srgb, var(--chrome-glass-strong) 85%, transparent) 55%, color-mix(in srgb, var(--chrome-glass-strong) 62%, transparent) 100%);
 		backdrop-filter: blur(var(--chrome-blur-strong)) saturate(var(--chrome-saturate));
 		-webkit-backdrop-filter: blur(var(--chrome-blur-strong)) saturate(var(--chrome-saturate));
 		box-shadow: var(--chrome-float-strong);
@@ -462,28 +462,28 @@ code {
 		background-color: var(--surface-group-film);
 	}
 	/* Canvas-facing material: retain the existing film and tonal palette, but
-	   taper the perimeter rather than drawing a flat block. The same directional light falloff applies to page groups, desktop
+	   taper the perimeter rather than drawing a flat block. The same surrounding light falloff applies to page groups, desktop
 	   rails and nested sheet groups without stacking shadows. */
 	@supports (color: color-mix(in srgb, white, transparent)) {
 		.surface-card.surface-card {
 			background-color: transparent;
-			background-image: linear-gradient(145deg, var(--surface-card-film) 0%, color-mix(in srgb, var(--surface-card-film) 78%, transparent) 45%, color-mix(in srgb, var(--surface-card-film) 16%, transparent) 100%);
+			background-image: radial-gradient(ellipse at 46% 43%, var(--surface-card-film) 0%, color-mix(in srgb, var(--surface-card-film) 80%, transparent) 42%, color-mix(in srgb, var(--surface-card-film) 18%, transparent) 100%);
 		}
 		.surface-group.surface-group {
 			background-color: transparent;
-			background-image: linear-gradient(145deg, var(--surface-group-film) 0%, color-mix(in srgb, var(--surface-group-film) 80%, transparent) 45%, color-mix(in srgb, var(--surface-group-film) 20%, transparent) 100%);
+			background-image: radial-gradient(ellipse at 46% 43%, var(--surface-group-film) 0%, color-mix(in srgb, var(--surface-group-film) 80%, transparent) 42%, color-mix(in srgb, var(--surface-group-film) 20%, transparent) 100%);
 		}
 		/* Shared passive controls and sheet material. Active semantic accents
-		   retain their own hue through the same directional falloff. */
+		   retain their own hue through the same surrounding falloff. */
 		.surface-control.surface-control, [data-sheet-toolbar] input[type="search"], [data-sheet-toolbar] button:not([data-primary-command]) {
 			background-color: transparent;
-			background-image: linear-gradient(145deg, var(--surface-group-film), color-mix(in srgb, var(--surface-group-film) 25%, transparent));
+			background-image: radial-gradient(ellipse at 46% 43%, var(--surface-group-film), color-mix(in srgb, var(--surface-group-film) 25%, transparent));
 		}
 		.surface-control:is(:hover,:focus-visible), [data-sheet-toolbar] button:hover {
 			background-image: linear-gradient(145deg, color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 3%, transparent));
 		}
 		[data-modal-shell] {
-			background-image: linear-gradient(145deg, hsl(var(--foreground) / 0.025), transparent 70%);
+			background-image: radial-gradient(ellipse at 46% 43%, hsl(var(--foreground) / 0.025), transparent 85%);
 		}
 		/* Orb artwork blends independently of its crisp semantic glyph. The
 		   companion badge borrows the very same current semantic tone. */
@@ -504,7 +504,7 @@ code {
 	}
 
 	:where([data-mobile-page-content]) .surface-stack-face {
-		background: linear-gradient(145deg, hsl(var(--background) / 0.96), hsl(var(--background) / 0.78));
+		background: radial-gradient(ellipse at 46% 43%, hsl(var(--background) / 0.96), hsl(var(--background) / 0.78));
 		backdrop-filter: blur(8px);
 		-webkit-backdrop-filter: blur(8px);
 	}
