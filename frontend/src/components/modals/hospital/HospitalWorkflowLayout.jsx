@@ -30,7 +30,7 @@ export const WorkflowGroup = ({children, iconRows=false}) => {
     {rows.map((row,index)=><React.Fragment key={row.key||index}>{row}{index<rows.length-1&&<Hairline inset={iconRows?56:0}/>}</React.Fragment>)}
   </div></GroupedWorkflowContext.Provider>;
 };
-export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary = false, icon:Icon, tone, disclosure, copyValue, copyLabel, embedded=false, href }) => {
+export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary = false, icon:Icon, tone, disclosure, copyValue, copyLabel, embedded=false, href, suggested=false }) => {
   const group=useContext(GroupedWorkflowContext);
   const reduceMotion=useReducedMotion();
   const grouped=Boolean(group) || embedded;
@@ -66,8 +66,8 @@ export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary 
     {text}<ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true"/>
   </a>;
   return onClick ? (
-    <Button row type="button" variant="ghost" data-workflow-row-kind="actionable" disabled={disabled} onClick={onClick}
-      className={`group ${base} whitespace-normal font-normal hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 motion-safe:active:scale-[0.988]`}>
+    <Button row type="button" variant="ghost" data-workflow-row-kind="actionable" data-suggested-action={suggested || undefined} disabled={disabled} onClick={onClick}
+      className={`group ${base} whitespace-normal font-normal hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 motion-safe:active:scale-[0.988] ${suggested ? "!bg-sky-500/[0.09] hover:!bg-sky-500/[0.14]" : ""}`}>
       {text}<ChevronRight data-row-chevron className="h-4 w-4 shrink-0 text-muted-foreground/60 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-focus-visible:translate-x-0.5" aria-hidden="true"/>
     </Button>
   ) : <div data-workflow-row-kind={summary ? "summary" : "read-only"} className={base}>{text}</div>;

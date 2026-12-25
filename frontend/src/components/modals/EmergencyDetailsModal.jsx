@@ -43,14 +43,14 @@ import {
   CostBreakdownLines,
   EmergencyIdentitySections,
   PanelCard,
-  SectionCard, RequestHistoryDates,
+  SectionCard, RequestHistoryDates, AssignmentTimelineSection,
 } from './EmergencyDetailsSections';
 const formatRequestTitle = (value) => {
   const label = String(value || '').replace(/_/g, ' ').trim();
   if (!label) return 'Request details';
   return `${label.charAt(0).toUpperCase()}${label.slice(1)} request`;
 };
-export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment, onBack }) => {
+export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment, onBack, inlineMode }) => {
   const navigate = useNavigate();
   const { isPhone } = useBreakpoint();
   const { canOperateDispatch, isAdmin, profile } = useAuth();
@@ -221,7 +221,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   }, [refreshProjection]);
 
   React.useEffect(() => {
-    if (!isOpen || !activeRequest?.id) return undefined;
+    if (inlineMode || !isOpen || !activeRequest?.id) return undefined;
     let active = true;
 
     fetchRequestVisitIdentity({ request: activeRequest, visit: visitOutcome })
@@ -241,7 +241,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
     return () => {
       active = false;
     };
-  }, [activeRequest, isOpen, visitOutcome]);
+  }, [activeRequest, isOpen, visitOutcome, inlineMode]);
 
   React.useEffect(() => {
     if (!isOpen || !requestId) return undefined;
@@ -275,8 +275,8 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   const requesterUsername = patient.username || 'Patient';
   const facilityName = renderProjection.facilityDisplay.name;
 
-  const historyAndDetails = (
-          <><SectionCard title={isPhone ? "Request history" : "Situation Report"} bodyClassName="space-y-4">
+  const historySection = (
+          <SectionCard title={inlineMode === "history" ? undefined : isPhone ? "Request history" : "Situation Report"} bodyClassName="space-y-4">
             {/* No description column exists on emergency_requests. */}
             {!isPhone && <p className="text-[15px] leading-relaxed text-foreground/90">
               No detailed description provided for this emergency incident.
@@ -337,18 +337,19 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
             ) : null}
 
             <RequestHistoryDates createdAt={renderProjection.identity.createdAt}/>
+            {inlineMode === "history" && activeRequest.completed_at && <WorkflowRow {...requestIdentity.completed} label="Completed" detail={format(new Date(activeRequest.completed_at), "MMM d, yyyy · h:mm a")}/>}
+            {inlineMode === "history" && activeRequest.cancelled_at && <WorkflowRow {...requestIdentity.cancelled} label="Cancelled" detail={format(new Date(activeRequest.cancelled_at), "MMM d, yyyy · h:mm a")}/>}
           </SectionCard>
-
-          <EmergencyIdentitySections request={activeRequest} projection={renderProjection} hideFacility={isPhone} /></>
-
   );
+  const historyAndDetails = <>{historySection}<EmergencyIdentitySections request={activeRequest} projection={renderProjection} hideFacility={isPhone} /></>;
+  if (inlineMode === "history") return <>{historySection}<AssignmentTimelineSection request={activeRequest}/></>;
 
   const body = (
-      <div className={isPhone ? "min-w-0 pb-5" : "flex-1 overflow-y-auto p-4 pt-1 sm:p-8 sm:pt-2 no-scrollbar"}>
+      <div className={inlineMode ? "min-w-0" : isPhone ? "min-w-0 pb-5" : "flex-1 overflow-y-auto p-4 pt-1 sm:p-8 sm:pt-2 no-scrollbar"}>
         <div className="mx-auto max-w-2xl space-y-4">
 
           {/* Hero / identity card */}
-          {isPhone ? <ProfileIdentityHero name={patient.name} avatar={patient.avatar} initials={patient.initials} statusPill={buildEmergencyLifecyclePresentation(activeRequest).status.pill}/> : <PanelCard>
+          {!inlineMode && (isPhone ? <ProfileIdentityHero name={patient.name} avatar={patient.avatar} initials={patient.initials} statusPill={buildEmergencyLifecyclePresentation(activeRequest).status.pill}/> : <PanelCard>
             <div className="flex items-start gap-3.5">
               <Avatar className="h-12 w-12 shrink-0 rounded-pill">
                 <AvatarImage src={patient.avatar} />
@@ -367,9 +368,9 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                 </span>
               )}
             </div>
-          </PanelCard>}
+          </PanelCard>)}
 
-          {isPhone && <p className="px-2 text-sm text-muted-foreground">{facilityName}</p>}
+          {!inlineMode && isPhone && <p className="px-2 text-sm text-muted-foreground">{facilityName}</p>}
           {/* Cash Payment Approval Action */}
           {showCashApprovalCard && (
             <PanelCard className="space-y-4">
@@ -444,7 +445,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
           )}
 
           {/* Dispatch Source Indicator */}
-          {activeRequest.ambulance_id && (
+          {!inlineMode && activeRequest.ambulance_id && (
             <div className="flex items-center justify-center gap-2 rounded-card bg-foreground/[0.05] p-3 dark:bg-white/[0.07]">
               <Ambulance className="h-4 w-4 text-sky-500" />
               <span className="text-sm font-medium text-sky-600 dark:text-sky-300">Ambulance assigned</span>
@@ -452,7 +453,8 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
           )}
 
           {/* Situation Report */}
-          {isPhone ? <InfoDisclosure label="Request history and details" groupedContent>{historyAndDetails}</InfoDisclosure> : historyAndDetails}
+          {!inlineMode && (isPhone ? <InfoDisclosure label="Request history and details" groupedContent>{historyAndDetails}</InfoDisclosure> : historyAndDetails)}
+          {inlineMode === "review" && !showCashApprovalCard && <p className="px-2 text-sm text-muted-foreground">No payment approval action is currently available.</p>}
 
           {/* Bottom Actions */}
           {!isPhone && <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
@@ -475,6 +477,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
         </div>
       </div>
   );
+  if (inlineMode === "review") return body;
   if (isPhone) return <MobileDetailSheet isOpen={isOpen} onClose={() => onClose(false)} title={modalTitle}
     workflowActive onWorkflowClose={() => onClose(false)}
     workflow={<><WorkflowSheetHeader title={modalTitle} subtitle={isPhone ? "Request review" : modalSubtitle} onBack={onBack} backDisabled={isProcessingApproval || isRetryingPayment}/>{body}</>}/>;

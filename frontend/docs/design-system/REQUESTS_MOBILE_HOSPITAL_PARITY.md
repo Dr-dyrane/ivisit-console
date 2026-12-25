@@ -59,3 +59,9 @@ Use the single `src/constants/recordIdentity.js` registry for Hospital, fleet, R
 
 ### Record hierarchy gate
 The first request sheet uses the shared profile orb (linked profile photo where authorized; initials only as fallback), name and lifecycle status, followed by the next eligible action and at most three immediately relevant facts. Other information and destructive secondary actions are reached through progressive disclosure. Review uses the same profile identity and shows the decision before history and detailed facts. Never interpret an API/functional pass as visual parity; compare first paint and expanded state directly with the approved Hospital sheet.
+
+### Single record, expandable groups (V170)
+- Patient and lifecycle remain anchored in one sheet. The current lifecycle node has a small spatial orb and glow, previous nodes are smaller, and future nodes are muted. The existing profile status identifies the actual state; no all-caps Request Status heading.
+- One suggested next action uses a restrained tint and row chevron. Only the true command opens a confirmation workflow; Review expands the authorized cash review in place, not another record sheet.
+- Details is a single expandable group of secondary facts; Request history is distinct, revealing chronology, assignment events and clinical outcome only when opened. No repeated summary facts or second Details route. Cancellation is a separate action group with its existing confirmation and permission checks.
+- Deep links open that same record sheet. Local synthetic preview provides Reset data; it never modifies real data.

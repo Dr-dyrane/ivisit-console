@@ -1,6 +1,8 @@
 import React from 'react';
 import { requestIdentity, requestServiceIdentity, bedRequestIdentity } from '../../../constants/recordIdentity';
 import { WorkflowGroup, WorkflowRow } from '../../modals/hospital/HospitalWorkflowLayout';
+import { InfoDisclosure } from '../../console/InfoDisclosure';
+import { EmergencyDetailsModal } from '../../modals/EmergencyDetailsModal';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
 import { formatRequestDayTime } from '../../../utils/requestDisplay';
@@ -25,6 +27,7 @@ export const MobileEmergencyDetailSheet = ({
   onComplete,
   onProcessCash,
   onCancel,
+  onRefresh,
 }) => {
   const {
     activeRequest,
@@ -89,8 +92,8 @@ export const MobileEmergencyDetailSheet = ({
       } : closeThen(callback),
     };
   };
-  const primaryAction = toMobileAction(lifecycle.actions.primary);
-  const secondaryAction = toMobileAction(lifecycle.actions.secondary[0]);
+  const primaryAction = lifecycle.actions.primary.kind === 'details' ? undefined : toMobileAction(lifecycle.actions.primary);
+  const isReview = lifecycle.actions.primary.kind === 'review' && primaryAction;
   const arrivalConfirmation = lifecycle.arrival.acknowledged
     ? `Confirmed ${formatRequestDayTime(lifecycle.arrival.patientAcknowledgedAt)}`
     : lifecycle.status.key === 'arrived' ? 'Awaiting patient confirmation' : null;
@@ -113,7 +116,7 @@ export const MobileEmergencyDetailSheet = ({
   const summaryFacts = [
         { ...requestIdentity.facility, label: 'Facility', value: facility },
         lifecycle.service.isBed && bedParts.length > 0 && { ...bedRequestIdentity(activeRequest), label: 'Bed', value: bedParts.join(' \u00b7 ') },
-        hasPayment && projection.paymentDisplay.status !== 'completed' && { ...requestIdentity.payment, label: 'Payment', value: paymentParts.join(' \u00b7 ') },
+        hasPayment && !isReview && projection.paymentDisplay.status !== 'completed' && { ...requestIdentity.payment, label: 'Payment', value: paymentParts.join(' \u00b7 ') },
         isAmbulanceService && !lifecycle.status.terminal && projection.responderDisplay.hasResponder && { ...requestIdentity.responder, label: 'Responder', value: responder },
   ].filter(Boolean);
 
@@ -131,8 +134,8 @@ export const MobileEmergencyDetailSheet = ({
       eyebrow={`${getMobileRequestServiceLabel(activeRequest)} request`}
       title={name}
       statusPill={lifecycle.status.pill}
-      vital={{ ...lifecycle.progress, label: 'Request status' }}
-      secondaryLabel="More request information"
+      vital={{ ...lifecycle.progress, label: null }}
+      secondaryLabel="Details"
       secondaryIslands={[
         phone && { ...requestIdentity.phone, label: 'Phone', value: phone, href: phoneHref || undefined },
         isAmbulanceService && (lifecycle.status.terminal || !projection.responderDisplay.hasResponder) && { ...requestIdentity.responder, label: 'Responder', value: responder },
@@ -175,7 +178,7 @@ export const MobileEmergencyDetailSheet = ({
             ? `https://maps.google.com/?q=${projection.destinationDisplay.coordinates.lat},${projection.destinationDisplay.coordinates.lng}`
             : undefined,
         },
-        hasPayment && projection.paymentDisplay.status === 'completed' && { ...requestIdentity.payment, label: 'Payment', value: paymentParts.join(' \u00b7 ') },
+        hasPayment && !isReview && projection.paymentDisplay.status === 'completed' && { ...requestIdentity.payment, label: 'Payment', value: paymentParts.join(' \u00b7 ') },
         patientEmail && { ...requestIdentity.email, label: 'Email', value: patientEmail, href: `mailto:${patientEmail}` },
         displayId && {
           ...requestIdentity.reference,
@@ -191,27 +194,24 @@ export const MobileEmergencyDetailSheet = ({
             });
           },
         },
-        { ...requestIdentity.created, label: 'Created', value: formatRequestDayTime(activeRequest.created_at) },
-        lifecycle.status.terminal && activeRequest.completed_at && {
-          ...requestIdentity.completed,
-          label: 'Completed',
-          value: formatRequestDayTime(activeRequest.completed_at),
-        },
-        lifecycle.status.terminal && activeRequest.cancelled_at && {
-          ...requestIdentity.declined,
-          label: 'Cancelled',
-          value: formatRequestDayTime(activeRequest.cancelled_at),
-        },
+        projection.doctorDisplay.hasDoctor && { ...requestIdentity.doctor, label: 'Doctor', value: projection.doctorDisplay.label },
+        projection.doctorDisplay.hasDoctor && projection.doctorDisplay.specialty && { ...requestIdentity.specialty, label: 'Doctor specialty', value: projection.doctorDisplay.specialty },
+        projection.responderDisplay.hasResponder && projection.responderDisplay.phone && { ...requestIdentity.contact, label: 'Responder contact', value: projection.responderDisplay.phone },
       ]}
       primary={primaryAction}
-      secondary={secondaryAction}
-      summaryActions={<WorkflowGroup iconRows>
-        {primaryAction && <WorkflowRow label={primaryAction.label} icon={primaryAction.icon} tone={primaryAction.tone} onClick={primaryAction.onClick}/>}
-        {secondaryAction && !(lifecycle.actions.primary.kind === 'review' && lifecycle.actions.secondary[0]?.kind === 'details') && <WorkflowRow label={secondaryAction.label} icon={secondaryAction.icon} tone={secondaryAction.tone} onClick={secondaryAction.onClick}/>}
-        {summaryFacts.map(({label,value,icon,tone}) => <WorkflowRow key={label} label={label} detail={value} icon={icon} tone={tone} summary/>)}
-      </WorkflowGroup>}
-      disclosureChildren={lifecycle.actions.cancel.available && <WorkflowGroup iconRows><WorkflowRow label={lifecycle.actions.cancel.label} {...requestIdentity.cancel} onClick={closeThen(onCancel)}/></WorkflowGroup>}
+      summaryActions={<>
+        {primaryAction && (isReview ? <InfoDisclosure label={primaryAction.label} icon={primaryAction.icon} suggested groupedContent lazy>
+          <EmergencyDetailsModal inlineMode="review" isOpen request={activeRequest} onClose={changed=>{if(changed){setActiveRequestId(null);onRefresh?.();}}}/>
+        </InfoDisclosure> : <WorkflowRow label={primaryAction.label} icon={primaryAction.icon} tone={primaryAction.tone} suggested onClick={primaryAction.onClick}/>)}
+        <WorkflowGroup iconRows>
+          {summaryFacts.map(({label,value,icon,tone}) => <WorkflowRow key={label} label={label} detail={value} icon={icon} tone={tone} summary/>)}
+        </WorkflowGroup>
+      </>}
     >
+      <InfoDisclosure label="Request history" groupedContent lazy>
+        <EmergencyDetailsModal inlineMode="history" isOpen request={activeRequest} onClose={()=>setActiveRequestId(null)}/>
+      </InfoDisclosure>
+      {lifecycle.actions.cancel.available && <WorkflowGroup iconRows><WorkflowRow label={lifecycle.actions.cancel.label} {...requestIdentity.cancel} onClick={closeThen(onCancel)}/></WorkflowGroup>}
       <CopilotActionButton
         label="Explain next action"
         request={copilotRequest}

@@ -431,7 +431,11 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain('<SignalEyebrow');
     expect(mobileSource).toContain('orbMarker={{');
     expect(mobileSource).toContain('summaryWorkflow');
-    expect(mobileSource).toContain('summaryActions={<WorkflowGroup');
+    expect(mobileSource).toContain('summaryActions={<>');
+    expect(mobileSource).toContain('<WorkflowGroup iconRows>');
+    expect(mobileSource).toContain('secondaryLabel="Details"');
+    expect(mobileSource).toContain('inlineMode="history"');
+    expect(mobileSource).toContain('inlineMode="review"');
     expect(mobileSource).toContain('statsOpen={analyticsOpen}');
     expect(mobileSource).toContain('hasFilter={hasMobileRequestFilters(filters)}');
     expect(pageSource).toContain('workflowPresentation={true}');

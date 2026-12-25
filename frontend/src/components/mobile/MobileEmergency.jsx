@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
 import { GroupedList, ROW_IDENTITY_TONES } from './canon/GroupedList';
@@ -24,6 +24,8 @@ export const MobileEmergency = ({
   filters,
   setFilters,
   onView,
+  incomingRequestId,
+  onIncomingRequestHandled,
   onDispatch,
   onComplete,
   onProcessCash,
@@ -79,6 +81,7 @@ export const MobileEmergency = ({
     showSkeleton,
     totalRequests,
   } = controller;
+  useEffect(()=>{if(incomingRequestId){setActiveRequestId(incomingRequestId);onIncomingRequestHandled?.(false);}},[incomingRequestId,setActiveRequestId,onIncomingRequestHandled]);
   const activeScope = kpiFilter || 'pending';
   const signalScope = Number(statistics?.pending) > 0 ? 'pending' : activeScope;
   const signal = getRequestSignal({ stats: statistics, requests: displayItems, kpiFilter: signalScope, loadError });
@@ -161,6 +164,7 @@ export const MobileEmergency = ({
           onComplete={onComplete}
           onProcessCash={onProcessCash}
           onCancel={onCancel}
+          onRefresh={onRefresh}
         />
       </MobilePageShell>
     </PullToRefresh>

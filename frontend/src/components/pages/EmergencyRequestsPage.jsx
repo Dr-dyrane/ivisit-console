@@ -137,6 +137,8 @@ export const EmergencyRequestsPage = () => {
           statistics={requestStats}
           filters={filters}
           setFilters={setFilters}
+          incomingRequestId={isDetailsModalOpen ? activeDetailRequest?.id : null}
+          onIncomingRequestHandled={closeDetailsModal}
           onView={handleViewDetails}
           onDispatch={handleDispatch}
           onComplete={handleComplete}
@@ -266,12 +268,12 @@ export const EmergencyRequestsPage = () => {
         </BulkActionBar>
       )}
 
-      <EmergencyDetailsModal
+      {!isPhone && <EmergencyDetailsModal
         isOpen={isDetailsModalOpen}
         onClose={closeDetailsModal}
         onBack={backDetailsModal}
         request={activeDetailRequest}
-      />
+      />}
 
       <EmergencyRequestModal
         isOpen={isEmergencyModalOpen}

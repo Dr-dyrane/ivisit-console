@@ -153,7 +153,7 @@ export const MobileDetailSheet = ({
           currentKey={vital.currentKey}
           tone={vital.tone}
           cancelled={vital.cancelled}
-          label={vital.label || 'Progress'}
+          label={vital.label === undefined ? 'Progress' : vital.label}
         />
       )}
 

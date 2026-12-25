@@ -35,48 +35,30 @@ export const VitalTrack = ({
   const muted = 'hsl(var(--muted))';
 
   return (
-    <div className={`rounded-inner bg-muted/22 p-4 ${className}`}>
-      <p className="eyebrow mb-3">
-        {label}
-      </p>
-      <div className="flex items-center">
+    <div className={`rounded-inner bg-muted/22 px-3 py-3 ${className}`} aria-label={label || 'Request progress'}>
+      {label && <p className="eyebrow mb-3">{label}</p>}
+      <div className="flex items-start">
         {steps.map((step, i) => {
-          const reached = i <= idx;
-          const isCurrent = i === idx && !cancelled;
-          const isTodo = i > idx || cancelled;
+          const past = i < idx && !cancelled;
+          const current = i === idx && !cancelled;
+          const future = !past && !current;
           return (
-            <React.Fragment key={step.key}>
-              {i > 0 && (
-                <span
-                  className="h-[3px] flex-1 rounded-pill transition-colors duration-500"
-                  style={{ background: reached && !cancelled ? accent : muted }}
-                  aria-hidden="true"
-                />
-              )}
-              <span
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-pill text-[11px] transition-all duration-500"
-                style={{
-                  background: isTodo ? muted : accent,
-                  color: isTodo ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary-foreground))',
-                  boxShadow: isCurrent ? `0 0 0 4px ${accent}22` : 'none',
-                }}
-              >
-                {reached && !cancelled && <Check className="h-3 w-3" strokeWidth={3} />}
+            <div key={step.key} className="relative flex min-w-0 flex-1 flex-col items-center gap-1.5" aria-current={current?'step':undefined}>
+              {i > 0 && <span className="absolute top-[15px] right-1/2 h-[2px] w-full transition-colors" style={{background:past||current? `color-mix(in srgb, ${accent} 55%, transparent)`:muted}} aria-hidden="true"/>}
+              <span className="relative flex h-8 items-center justify-center">
+                <span data-vital-state={current?'current':past?'past':'future'} className={`relative flex shrink-0 items-center justify-center rounded-pill transition-all duration-500 ${current?'h-8 w-8':past?'h-5 w-5':'h-4 w-4'}`}
+                  style={{
+                    background:future? 'hsl(var(--muted))' : `radial-gradient(circle at 32% 22%, color-mix(in srgb, ${accent} 45%, white), ${accent} 52%, color-mix(in srgb, ${accent} 80%, black))`,
+                    color:'white',
+                    boxShadow:current?`0 0 0 3px color-mix(in srgb, ${accent} 16%, transparent), 0 3px 12px color-mix(in srgb, ${accent} 37%, transparent), inset 0 1px 2px #ffffff55`:past?'inset 0 1px 2px #ffffff44':'inset 0 1px 3px #00000015',
+                  }}>
+                  {past||(current&&i===steps.length-1)?<Check className={current?'h-4 w-4':'h-3 w-3'} strokeWidth={2.5} aria-hidden="true"/>:current?<span className="h-2 w-2 rounded-pill bg-white/90" aria-hidden="true"/>:null}
+                </span>
               </span>
-            </React.Fragment>
+              <span className={`text-center text-[10px] leading-tight ${current?'font-semibold':'font-medium text-muted-foreground'}`} style={current?{color:accent}:undefined}>{step.label}</span>
+            </div>
           );
         })}
-      </div>
-      <div className="mt-2 flex justify-between">
-        {steps.map((step, i) => (
-          <span
-            key={step.key}
-            className="text-[10px] font-semibold"
-            style={{ color: i === idx && !cancelled ? accent : 'hsl(var(--muted-foreground))' }}
-          >
-            {step.label}
-          </span>
-        ))}
       </div>
     </div>
   );

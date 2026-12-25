@@ -24,10 +24,11 @@ export const SectionCard = ({ title, children, bodyClassName = 'space-y-3', clas
     <h3 className="px-2 text-xs font-medium text-muted-foreground">{title}</h3>
     <WorkflowGroup iconRows>{rows}</WorkflowGroup>
   </section>;
+  if (isPhone && !title) return <section className="space-y-2">{children}</section>;
   if (isPhone && title === "Request history") return <section className="space-y-2"><h3 className="px-2 text-xs font-medium text-muted-foreground">{title}</h3>{children}</section>;
   return (
   <PanelCard className={className}>
-    <h3 className="text-[13px] font-semibold text-muted-foreground">{title}</h3>
+    {title && <h3 className="text-[13px] font-semibold text-muted-foreground">{title}</h3>}
     <div className={`mt-3 ${bodyClassName}`}>{children}</div>
   </PanelCard>
 );

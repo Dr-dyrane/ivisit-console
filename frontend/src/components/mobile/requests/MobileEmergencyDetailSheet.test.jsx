@@ -1,6 +1,8 @@
 import React from 'react';
 import { MobileEmergencyDetailSheet } from './MobileEmergencyDetailSheet';
 
+jest.mock('../../modals/EmergencyDetailsModal',()=>({EmergencyDetailsModal:()=>null}));
+
 jest.mock('../MobileDetailSheet', () => ({
   MobileDetailSheet: () => null,
 }));
@@ -35,8 +37,8 @@ describe('mobile request sheet lifecycle', () => {
     const row = { ...ready, service_type: 'bed', bed_category: 'icu' };
     const { props, onDispatch, onClose } = present(row);
     expect(props.primary.label).toBe('Accept bed');
-    expect(props.summaryActions.props.children.flat().filter(Boolean).map(item => item.props.label)).not.toContain('Responder');
-    expect(props.summaryActions.props.children.flat().filter(Boolean).map(item => item.props.label)).not.toContain('Patient');
+    expect(props.summaryActions.props.children[1].props.children.map(item => item.props.label)).not.toContain('Responder');
+    expect(props.summaryActions.props.children[1].props.children.map(item => item.props.label)).not.toContain('Patient');
     expect(props.secondaryIslands.filter(Boolean).map(item => item.label)).toContain('Reference');
     props.primary.onClick();
     expect(onClose).toHaveBeenCalledWith(null);
@@ -47,16 +49,17 @@ describe('mobile request sheet lifecycle', () => {
     const { props } = present({ ...ready, service_type: 'bed', patient_phone: '1234567890', patient_email: 'patient@example.invalid', bed_category: 'icu' });
     expect(props.profileHero).toBe(true);
     expect(props.title).toBe('Example patient');
-    expect(props.summaryActions.props.children.flat().filter(Boolean).map(row => row.props.label)).toEqual(['Accept bed', 'Details', 'Facility', 'Bed']);
+    expect(props.summaryActions.props.children[0].props).toMatchObject({label:'Accept bed',suggested:true});
+    expect(props.summaryActions.props.children[1].props.children.map(row => row.props.label)).toEqual(['Facility','Bed']);
     expect(props.secondaryIslands.filter(Boolean).map(row => row.label)).toContain('Reference');
-    expect(props.secondaryLabel).toEqual('More request information');
+    expect(props.secondaryLabel).toEqual('Details');
   });
 
   it('dispatches an ambulance only when the existing lifecycle allows it', () => {
     const row = { ...ready, service_type: 'ambulance' };
     expect(present(row).props.primary.label).toBe('Dispatch');
-    expect(present(row, { canManageRequests: false }).props.primary.label).toBe('Details');
-    expect(present({ ...row, payment_status: 'pending' }).props.primary.label).toBe('Details');
-    expect(present({ ...row, current_responder_assignment_id: 'offer-1', ambulance_id: 'unit-1' }).props.primary.label).toBe('Details');
+    expect(present(row, { canManageRequests: false }).props.primary).toBeUndefined();
+    expect(present({ ...row, payment_status: 'pending' }).props.primary).toBeUndefined();
+    expect(present({ ...row, current_responder_assignment_id: 'offer-1', ambulance_id: 'unit-1' }).props.primary).toBeUndefined();
   });
 });
