@@ -6,6 +6,7 @@ import { Checkbox } from '../../ui/checkbox';
 import { ActivitySheet, SheetToolbar, SortableColumnHeader } from '../../console/ActivitySheet';
 import { GROUP_PANEL_FLAT } from '../../mobile/canon/GroupedList';
 import { EmptyState, SkeletonRows } from '../../console/primitives';
+import { useScrollEdgeFade } from '../../../hooks/useScrollEdgeFade';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
 import { canonicalizeEmergencyStatus } from '../../../utils/emergencyStatus';
 import { formatRequestDayTime, isUnsettledCashRequest } from '../../../utils/requestDisplay';
@@ -20,8 +21,8 @@ import {
   REQUEST_SERVICE_ICON_MAP,
 } from './requestPageModel';
 
-const REQUEST_GRID_COLS = 'grid-cols-[minmax(100px,1.25fr)_minmax(76px,0.9fr)_minmax(70px,0.75fr)_minmax(70px,1fr)_minmax(70px,0.75fr)_36px]';
-const REQUEST_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(100px,1.25fr)_minmax(76px,0.9fr)_minmax(70px,0.75fr)_minmax(70px,1fr)_minmax(70px,0.75fr)_36px]';
+const REQUEST_GRID_COLS = 'grid-cols-[minmax(100px,1.25fr)_minmax(76px,0.9fr)_minmax(86px,0.85fr)_minmax(70px,1fr)_minmax(70px,0.75fr)_36px]';
+const REQUEST_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(100px,1.25fr)_minmax(76px,0.9fr)_minmax(86px,0.85fr)_minmax(70px,1fr)_minmax(70px,0.75fr)_36px]';
 
 export const RequestsDesktopList = ({
   requests,
@@ -57,6 +58,7 @@ export const RequestsDesktopList = ({
   const listScrollRef = useRef(null);
 
   useScrollResetOnPage(listScrollRef, pagination.currentPage);
+  useScrollEdgeFade(listScrollRef);
   const handleListKeyDown = useListKeyboardNav({
     items: requests,
     focusedItem: focusedRequest,
@@ -91,6 +93,7 @@ export const RequestsDesktopList = ({
     >
       <div
         ref={listScrollRef}
+        data-scroll-edge-fade
         role="region"
         tabIndex={0}
         onKeyDown={handleListKeyDown}
@@ -309,14 +312,14 @@ const RequestRow = ({
       </div>
 
       <div className="flex min-w-0 items-center gap-2">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-button text-muted-foreground">
+        <span className="flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground">
           <ServiceIcon className="h-4 w-4" />
         </span>
-        <span className="truncate text-sm font-medium" title={serviceLabel}>{serviceLabel}</span>
+        <span className="min-w-0 break-words text-xs font-medium leading-tight" title={serviceLabel}>{serviceLabel}</span>
       </div>
 
       <div className="min-w-0 truncate text-sm text-muted-foreground" title={facilityName}>{facilityName}</div>
-      <div className="min-w-0 truncate text-xs font-medium text-muted-foreground" title={formatRequestDayTime(request.created_at)}>{formatRequestDayTime(request.created_at)}</div>
+      <div className="min-w-0 break-words text-xs font-medium leading-tight text-muted-foreground" title={formatRequestDayTime(request.created_at)}>{formatRequestDayTime(request.created_at)}</div>
 
       <Button
         variant="ghost"

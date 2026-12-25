@@ -49,7 +49,7 @@ const REQUEST_ACTION_ICON = {
 };
 
 const RequestRailShell = ({ children, embedded = false, footer = null }) => (
-  <DetailRailShell embedded={embedded} canvas footer={footer}>{children}</DetailRailShell>
+  <DetailRailShell embedded={embedded} canvas footer={footer} edgeFade>{children}</DetailRailShell>
 );
 
 export const RequestDetailRail = ({

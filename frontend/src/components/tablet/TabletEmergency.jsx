@@ -2,13 +2,13 @@ import React, { useMemo } from 'react';
 import { AlertCircle, UserRound } from 'lucide-react';
 import {
   REQUEST_SERVICE_ICON_MAP,
-  formatRequestTime,
   getRequestAvatarClass,
   getRequestKpiCount,
   getRequestProjection,
   getRequestStatusMeta,
   hasActiveRequestFilters,
 } from '../pages/requests/requestPageModel';
+import { formatRequestDayTime } from '../../utils/requestDisplay';
 import { buildEmergencyLifecyclePresentation } from '../pages/requests/emergencyLifecyclePresentation';
 import { MOBILE_REQUEST_KPIS } from '../mobile/requests/mobileEmergencyModel';
 import { TabletCollectionPage } from './TabletCollectionPage';
@@ -59,7 +59,7 @@ export const TabletEmergency = ({
       title: projection.patientDisplay.name || 'Unknown patient',
       subtitle: `${projection.serviceDisplay.label} - ${projection.facilityDisplay.name}`,
       meta: projection.identity.displayId || projection.locationDisplay.label,
-      trailing: formatRequestTime(projection.identity.createdAt),
+      trailing: formatRequestDayTime(projection.identity.createdAt),
       statusLabel: status.label,
       statusClass: status.className,
       icon: projection.patientDisplay.name ? Icon : UserRound,

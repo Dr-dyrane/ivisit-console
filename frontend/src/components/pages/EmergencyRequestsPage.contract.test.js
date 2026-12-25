@@ -651,7 +651,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('overflow-y-auto overflow-x-hidden overscroll-contain');
     expect(pageSource).not.toContain('rounded-t-[44px] bg-card/68');
     expect(pageSource).not.toContain('overflow-y-auto rounded-[30px]');
-    expect(pageSource).toContain('<DetailRailShell embedded={embedded} canvas footer={footer}>');
+    expect(pageSource).toContain('<DetailRailShell embedded={embedded} canvas footer={footer} edgeFade>');
     expect(pageSource).toContain('<RequestRailShell embedded={embedded} footer={(');
     expect(pageSource).toContain('export const REQUEST_RAIL_PRIMARY_ACTION_CLASS = {');
     expect(activeRequestsSource).not.toContain('opacity-0 group-hover:opacity-100');
