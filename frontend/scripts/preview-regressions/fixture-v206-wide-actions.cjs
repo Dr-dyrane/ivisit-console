@@ -1,6 +1,6 @@
 const {setFixtureRole,readRequests,calls:nativeCalls,advance,delayNextDocument,delayState,releaseDelay}=require('./native-fixture.cjs');
 const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const origin=process.env.FIXTURE_ORIGIN||'http://127.0.0.1:4577',out=process.env.FIXTURE_OUT||'v206-wide-desktop-actions';
+const origin=process.env.FIXTURE_ORIGIN||'http://127.0.0.1:4568',out=process.env.FIXTURE_OUT||'v206-wide-desktop-actions';
 const row='[data-request-row]', rail='[data-detail-rail-body]', receipt='[data-confirmed-action-card]';
 const id=n=>'00000000-1111-4000-8000-'+String(n).padStart(12,'0');
 fs.mkdirSync(out,{recursive:true});

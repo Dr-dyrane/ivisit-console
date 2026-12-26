@@ -2,7 +2,7 @@ const {setFixtureRole,calls,delayNextDocument,delayState,releaseDelay}=require('
 const {chromium}=require('playwright')
 const sp=require('./browser-runtime.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const origin='http://127.0.0.1:'+(process.env.FIXTURE_PORT||4572);
+const origin=process.env.FIXTURE_ORIGIN||'http://127.0.0.1:4568';
 const out=process.env.FIXTURE_OUT||'v206-wide-tablet/final';
 const baseline=process.env.BASELINE==='1';
 const widths=[[1024,768],[1194,834]].filter(([w])=>!process.env.ONLY_WIDTH||w===Number(process.env.ONLY_WIDTH));

@@ -1,6 +1,6 @@
 const {setFixtureRole}=require('./native-fixture.cjs');
 const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),assert=require('node:assert/strict'),path=require('node:path');
-const origin='http://127.0.0.1:4574';
+const origin=process.env.FIXTURE_ORIGIN||'http://127.0.0.1:4568';
 const final=process.env.FINAL==='1';
 (async()=>{const b=await chromium.launch({executablePath:await sp.executablePath(),args:sp.args,headless:true});try{
 const p=await b.newPage({viewport:{width:834,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});

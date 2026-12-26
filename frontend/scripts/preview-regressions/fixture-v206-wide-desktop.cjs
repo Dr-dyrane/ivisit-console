@@ -1,6 +1,6 @@
 const {setFixtureRole}=require('./native-fixture.cjs');
 const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const origin='http://127.0.0.1:4577', output=process.env.FIXTURE_OUT||'v206-wide-desktop-baseline';
+const origin=process.env.FIXTURE_ORIGIN||'http://127.0.0.1:4568', output=process.env.FIXTURE_OUT||'v206-wide-desktop-baseline';
 const id=n=>'00000000-1111-4000-8000-'+String(n).padStart(12,'0');
 const rowSel='[data-request-row]';
 async function prepare(b,width,height,theme,persona='org_admin') {
