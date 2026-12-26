@@ -7,7 +7,8 @@
 //   - rows: min-h-[80px] canonical grid rows with focus/open/keyboard/context-menu
 //     semantics; selected = e2-strong raise, rest = hairline hover lift; NO entrance
 //     stagger ever (replace-in-place canon)
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { useSearchDraft } from '../../hooks/useSearchDraft';
 import { motion } from 'framer-motion';
 import { ChevronDown, ChevronsUpDown, ChevronUp, Filter, Plus, RefreshCw, Search } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -72,21 +73,8 @@ export const SheetToolbar = ({
   primarySlot = null,
   canvas = false,
 }) => {
-  // Debounced search: the input edits a local draft; the committed filter follows
-  // 300ms after typing pauses -- one refetch per pause, not one per keystroke.
-  const [searchDraft, setSearchDraft] = useState(searchValue || '');
-
-  useEffect(() => {
-    setSearchDraft(searchValue || '');
-  }, [searchValue]);
-
-  useEffect(() => {
-    if ((searchValue || '') === searchDraft) return undefined;
-    const timer = setTimeout(() => {
-      onSearchCommit(searchDraft);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchDraft, searchValue, onSearchCommit]);
+  // Shared mobile/tablet mechanism: draft timers follow keystrokes, not parent renders.
+  const [searchDraft, setSearchDraft] = useSearchDraft(searchValue, onSearchCommit);
 
   return (
     <div data-sheet-toolbar className="flex items-center gap-3">
