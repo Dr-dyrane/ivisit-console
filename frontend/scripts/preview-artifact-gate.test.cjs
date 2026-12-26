@@ -88,7 +88,7 @@ test('recognizes only marked private-demo injection and requires its worker supp
 test('a zero-exit browser placeholder cannot satisfy the named matrix',t=>{
   const {root}=fixture(t),evidence=path.join(root,'replays'),fixtures=path.join(root,'fixtures');
   fs.mkdirSync(fixtures);fs.writeFileSync(path.join(fixtures,MATRIX[0].file),'console.log("all good");');
-  assert.throws(()=>runMatrix({fixtureDir:fixtures,evidenceDir:evidence,origin:'http://127.0.0.1:4568',buildDigest:'a'.repeat(64)}),/coverage missing: hospital-camera-breakpoints/);
+  assert.throws(()=>runMatrix({fixtureDir:fixtures,evidenceDir:evidence,origin:'http://127.0.0.1:4568',buildDigest:'a'.repeat(64)}),new RegExp('coverage missing: '+MATRIX[0].name));
   assert.equal(fs.readFileSync(path.join(evidence,MATRIX[0].name,'replay.log'),'utf8'),'all good\n');
 });
 test('all canonical named fixtures are versioned and loadable as source',()=>{
@@ -98,3 +98,4 @@ test('all canonical named fixtures are versioned and loadable as source',()=>{
     assert.match(fs.readFileSync(file,'utf8'),/require\('\.\/browser-runtime\.cjs'\)/);
   }
 });
+

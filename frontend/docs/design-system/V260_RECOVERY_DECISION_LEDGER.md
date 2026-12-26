@@ -165,3 +165,7 @@ Compiled candidate modules located in V260: 190-57190 (fleet Add unit / En route
 ### Live Hospital authority proof (22:14 PT)
 - Linked read-only catalog confirmed historical create gate, unsafe hard-delete grants/body and all 11 FK actions. Existing deployed onboarding rollback test passed without DDL, with synthetic evidence cleanup verified. Console 56/56 and App 16/16 focused tests passed; new C/D still unavailable. Full detail in authority history.
 
+
+### Pricing/Fleet recovery integration (22:18 PT)
+- Independent agent commit 58a80121 (111 focused tests), verified patch SHA256 eb8d65050d7a40e28c11564f2e32a1746da5d53470875fff8cbfdcb90751b5fa; integrated as d010cbb4. Tablet uses existing shared Hospital/Requests canonical 40rem directory and split gutters, existing Pricing/Fleet identity, filters/detail actions retained. Actual integrated browser proof still pending. Corrected preview gate negative-test expectation to MATRIX[0].name after the V266 mandatory case was added; no named case or marker removed, 10 gate/checkpoint tests passed. Total production build preflight at 97c4c7c9 passed; final integrated candidate requires its own build and proof.
+
