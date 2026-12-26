@@ -46,3 +46,18 @@ Do not mark the following as accepted merely because they were rendered in a pri
 - CRUD primary CTA: monochrome inverse core plus narrow perimeter falloff, no washed-out core, inspect both themes on phone/tablet/desktop.
 - Review with Alexander before calling these visual decisions closed. The recovery branch is not a release; only source-aligned rendered evidence and full relevant behavioral parity can clear production.
 - 20:45 PT: shared CRUD sheet heading region is title-only; no routine subtitle or subheading. Keep meaningful identity and detail in the body, not lost from the record.
+
+## 20:50 PT: independent agent work is a mandatory separate recovery gate
+
+Do not close the recovery based solely on Today/Hospital/Search/Notifications. Inventory the independent review lanes and preserve their tested behavior through the production diff. Recorded source commit identities are not available in the current Windows Git object database; the surviving compiled V260 archive and agent reports are recovery evidence, not proof that editable implementations have been restored.
+
+| Lane | Recorded evidence | Recovery gate |
+| --- | --- | --- |
+| Fleet scan cards | d36c3f92; 39 focused tests reported | Status color identity, BLS/ALS/CCT glyph, trailing time, exact role-scoped fleet; preserve responsive directory geometry. |
+| Pricing stats and filters | 19de4f69; 20 focused tests reported | Rules, Care services, Room rates, Platform, Facility; same shared filter contract as Hospitals/Requests/Fleet; exact counts, no invented active count. |
+| Ambulance stats and filter clear | 27fb7ec7; 45 focused tests across six suites reported; agent final report retained | Shared Hospital/Requests stats sheet, exact scoped counts, canonical status colors, Clear resets instead of restoring applied filters, registration-compatible care levels, five widths. |
+| Deep-link guard | 626ea403; 29 tests reported | Preserve role-scoped route/panel handoffs and direct links; verify stale/denied destinations. |
+| Hospital decision tree, services/providers | V260 hospital module 990-75473, exact bed inventory service 26854, earlier committed flow ledger and provider contract | Initial capacity, ICU, add/edit/remove/reallocate categories, availability, reservations, service and pricing, provider/verification boundaries, no schema drift. Verify each branch, not just appearance. |
+| Responsive parity | V236–240 reports | Closed/unselected 40rem directory and dynamic gutter/split behavior; phone/tablet/desktop; no static measurements. |
+
+Compiled candidate modules located in V260: 190-57190 (fleet Add unit / En route), 752-36371 (pricing Room rates / Care services), 239-54810 and 898-54898 (service and ambulance references), main-5350 (BLS/CCT), main-68033 (pricing identities). Map these to editable source and compare behavior; module discovery alone is not reconstruction. Provider and remaining service lanes must be traced before sign-off. Before production, review the complete Git diff against the actual production revision, including these independently reviewed paths and the pending visual approvals above.
