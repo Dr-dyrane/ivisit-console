@@ -225,7 +225,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mapperSource).toContain('row?.responder_location_accuracy_meters');
     expect(mapperSource).toContain('locationFreshness: buildResponderLocationFreshness(row)');
     expect(readRequestsMobileSource()).toContain('isAmbulanceService && projection.responderDisplay.hasResponder && projection.responderDisplay.locationFreshness && {');
-    expect(readRequestsMobileSource()).toContain('label: 'Responder location', valueOnRight: true, value: projection.responderDisplay.locationFreshness.label');
+    expect(readRequestsMobileSource()).toContain("label: 'Responder location', valueOnRight: true, value: projection.responderDisplay.locationFreshness.label");
     expect(sectionsSource).toContain('{responder.hasResponder && responder.locationFreshness && (');
     expect(sectionsSource).toContain('label="Location Updated" value={responder.locationFreshness.label}');
 
@@ -280,7 +280,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mapperSource).toContain("bedCount: toCleanString(row?.bed_count) || null");
     expect(readRequestsMobileSource()).toContain('projection.destinationDisplay.hasDestination && {');
     expect(readRequestsMobileSource()).toContain("label: 'Destination'");
-    expect(readRequestsMobileSource()).toContain('label: 'Bed count', valueOnRight: true, value: projection.serviceDisplay.bedCount');
+    expect(readRequestsMobileSource()).toContain("label: 'Bed count', valueOnRight: true, value: projection.serviceDisplay.bedCount");
 
     // Read-surfacing only: the write payload allowlists gained no new columns.
     const payloadSource = fs.readFileSync('src/services/emergency/payloadNormalization.js', 'utf8');
@@ -412,7 +412,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // KpiStrip; the row keeps its own selected/idle truth in the page.
     expect(pageSource).toContain('dataAttr="data-request-kpi"');
     expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain("data-state={selected ? 'selected' : 'idle'}");
-    expect(pageSource).toContain('aria-pressed={selected}');
+    expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain('aria-pressed={selected}');
     expect(pageSource).toContain('data-state={filterTriggerState}');
     expect(pageSource).toContain('aria-expanded={filterSheetOpen}');
 
@@ -643,7 +643,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('animateOnMount={false}');
     expect(pageSource).toContain('dataAttrName="data-request-row"');
     expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain("data-state={selected ? 'selected' : 'idle'}");
-    expect(pageSource).toContain('aria-pressed={selected}');
+    expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain('aria-pressed={selected}');
     expect(pageSource).toContain("tone: hasPending ? 'danger' : 'clear'");
     expect(pageSource).toContain("label: hasPending ? 'Needs attention' : 'Clear'");
     expect(pageSource).toContain('export const getRequestAvatarClass = (request) =>');
@@ -697,7 +697,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(readRequestsMobileSource()).toContain('lifecycle.actions.cancel.available');
     expect(pageSource).not.toContain('<RailActionButton icon={Send} label="Dispatch"');
     expect(pageSource).not.toContain('<RailActionButton icon={CheckCheck} label="Complete"');
-    expect(pageSource).toContain("aria-label={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}");
+    expect(pageSource).toContain("ariaLabel={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}");
     expect(pageSource).not.toContain('aria-label={`Select ${patientName}`}');
     expect(pageSource).not.toContain('container mx-auto');
     expect(pageSource).not.toContain('inset_0_1px');
