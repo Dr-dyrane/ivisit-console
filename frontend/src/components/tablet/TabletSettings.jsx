@@ -1,6 +1,10 @@
 import React from 'react';
 import { COMPACT_DISPLAY_HEADLINE } from '../console/SignalPanel';
 import { TabletPageShell } from './TabletPageShell';
+import { useTabletLayoutMode } from './useTabletLayoutMode';
+import { MobileSettingsContent } from '../mobile/settings/MobileSettingsContent';
+import { MobileSettingsSkeleton } from '../mobile/settings/MobileSettingsSkeleton';
+import { getMobileSettingsProjection } from '../mobile/settings/mobileSettingsModel';
 import { SettingsSheet } from '../pages/settings/SettingsAccountSheet';
 import { SettingsDetailRail } from '../pages/settings/SettingsDetailRail';
 
@@ -25,6 +29,23 @@ export const TabletSettings = ({
   onOpenDoctor,
   onSignOut,
 }) => {
+  const layoutMode = useTabletLayoutMode();
+  if (layoutMode === 'stacked') {
+    return (
+      <TabletPageShell>
+        <div className="mx-auto w-full max-w-[40rem] pb-8">
+          {loading ? <MobileSettingsSkeleton /> : <MobileSettingsContent
+            profile={profile} avatarUrl={avatarUrl} avatarFallback={avatarFallback} displayId={displayId}
+            darkMode={darkMode} onThemeChange={onToggleDarkMode} onEditProfile={onEditProfile}
+            onOpenSecurity={onOpenSecurity} onOpenSupport={onOpenSupport} canOpenSupport={canOpenSupport}
+            onSignOut={onSignOut} isSigningOut={isSigningOut} isProvider={isProvider}
+            hasDoctorProfile={Boolean(doctorProfile)} onOpenDoctor={onOpenDoctor} onAvatarError={onAvatarError}
+            {...getMobileSettingsProjection({ profile, user })}
+          />}
+        </div>
+      </TabletPageShell>
+    );
+  }
   return (
     <TabletPageShell
       detail={(

@@ -580,8 +580,8 @@ describe('Settings Page 16 intake contract', () => {
     expect(workspace).toContain('className={COMPACT_DISPLAY_HEADLINE}');
     expect(workspace).not.toContain('<MetricStrip');
     expect(workspace).toContain('data-testid="settings-account-sheet"');
-    expect(workspace).toContain('<DetailRailShell embedded={embedded}>');
-    expect(workspace).toContain('<RailInsetHero>');
+    expect(workspace).toContain('<DetailRailShell embedded={embedded} canvas>');
+    expect(workspace).toContain('surface-card rounded-card mb-8 p-4');
     expect(workspace).toContain('data-testid="settings-sheet-skeleton"');
     expect(workspace).toContain('data-testid="settings-detail-rail-skeleton"');
     expect(workspace).toContain('<SettingsSheetSkeleton rowCount={isProvider ? 7 : 6} />');

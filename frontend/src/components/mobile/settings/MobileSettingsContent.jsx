@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   BadgeCheck,
+  CreditCard,
   HelpCircle,
   Hash,
   Key,
@@ -46,13 +47,14 @@ export const MobileSettingsContent = ({
   hasDoctorProfile,
   doctorProfileLoading,
   onOpenDoctor,
+  onAvatarError,
 }) => (
   <div className="space-y-8 px-4">
     <section>
       <div className="surface-card rounded-card p-4">
         <div className="flex items-center gap-3">
           <Avatar className="h-16 w-16 shrink-0 rounded-icon">
-            <AvatarImage src={avatarUrl} className="object-cover" />
+            <AvatarImage src={avatarUrl} className="object-cover" onError={onAvatarError} />
             <AvatarFallback className="bg-muted text-xl font-bold text-muted-foreground">
               {avatarFallback}
             </AvatarFallback>
@@ -98,6 +100,8 @@ export const MobileSettingsContent = ({
         value={phone}
         toneClass="bg-amber-500/10 text-amber-700 dark:text-amber-200"
       />
+      <Hairline inset={56} />
+      <SettingsInfoRow icon={CreditCard} title="Billing" value="Plan unavailable" toneClass="bg-muted/40 text-muted-foreground" />
       {displayId && <><Hairline inset={56} /><SettingsInfoRow icon={Hash} title="Account ID" value={displayId} toneClass="bg-muted/40 text-muted-foreground" /></>}
     </SettingsSection>
 
