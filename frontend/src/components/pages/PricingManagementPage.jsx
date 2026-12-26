@@ -41,8 +41,9 @@ export const PricingManagementPage = () => {
   });
 
   const confirmPrice=row=>{
-    toast.success('Price saved.');
-    if(row?.id)controller.setFocused(row.id);
+    toast.success(row?.removed?'Price removed.':'Price saved.');
+    if(row?.removed)controller.setFocused(null);
+    else if(row?.id)controller.setFocused(row.id);
     if(controller.kpiFilter==='global'||controller.searchTerm||controller.pagination.currentPage>1){controller.setDesktopFilters({search:'',family:'all',kpiFilter:'all'});controller.pagination.resetPagination();}
     else controller.fetchPricing();
   };

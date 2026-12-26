@@ -1,4 +1,4 @@
-import { supabase } from '../../lib/supabase';
+import { supabase, demoPreviewEnabled } from '../../lib/supabase';
 import { getCurrentUser } from '../authService';
 import { saveRoomPricing, saveServicePricing } from './commands';
 
@@ -140,3 +140,31 @@ export const changeFacilityPrice=async({hospitalId,selected,amount})=>{
  if(saved?.source!=='facility'||saved.amount!==parsed||(saved.snapshotAmount!=null&&saved.snapshotAmount!==parsed)||(saved.quoteAmount!=null&&saved.quoteAmount!==parsed))throw fail('save_unconfirmed');
  return verified;
 };
+
+
+export const pricingRetirementEnabled = process.env.REACT_APP_PRICING_RETIREMENT_ENABLED === 'true' && !demoPreviewEnabled;
+export const canRemoveFacilityPrice = price => Boolean(pricingRetirementEnabled && UUID.test(price?.hospital_id || price?.hospitalId || '') &&
+ UUID.test(price?.id || '') && ((price.family || price._pricingType)==='room' ||
+ ((price.family || price._pricingType)==='service' && isAmbulance(price.type || price.service_type))));
+const fallbackValid = fallback => fallback && typeof fallback==='object' && !Array.isArray(fallback) &&
+ Object.keys(fallback).length>0 && Object.values(fallback).every(q=>q && positive(q.amount) &&
+   typeof q.currency==='string' && /^[A-Z]{3}$/.test(q.currency) && typeof q.source==='string' &&
+   q.source.length>0 && (q.row_id===null || UUID.test(q.row_id||'')));
+const ordered = value => value && typeof value==='object' && !Array.isArray(value)
+ ?Object.fromEntries(Object.keys(value).sort().map(key=>[key,ordered(value[key])])):value;
+const retireFacilityRate = async ({hospitalId,selected,fallback,preview}) => {
+ if(!pricingRetirementEnabled || !canRemoveFacilityPrice(selected) || selected.source!=='facility' ||
+ selected.hospitalId!==hospitalId || !validAmount(selected.amount) || !selected.updatedAt ||
+ !Number.isFinite(Date.parse(selected.updatedAt)) || (!preview&&!fallbackValid(fallback)))throw fail('invalid_removal');
+ await verifyFacility(hospitalId);
+ const {data,error}=await supabase.rpc('retire_facility_pricing_override',{
+  p_hospital_id:hospitalId,p_family:selected.family,p_target_id:selected.id,p_expected_amount:selected.amount,
+  p_expected_updated_at:selected.updatedAt,p_preview:preview,p_expected_fallback:preview?null:fallback
+ });
+ if(error)throw Object.assign(fail('removal_failed'),{reason:error.message});
+ if(data?.success!==true || data.preview!==preview || data.hospital_id!==hospitalId || data.target_id!==selected.id ||
+ !fallbackValid(data.fallback) || (!preview&&JSON.stringify(ordered(data.fallback))!==JSON.stringify(ordered(fallback))))throw fail('removal_unconfirmed');
+ return data.fallback;
+};
+export const previewFacilityPriceRemoval = args=>retireFacilityRate({...args,preview:true});
+export const confirmFacilityPriceRemoval = args=>retireFacilityRate({...args,preview:false});

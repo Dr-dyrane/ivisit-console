@@ -4,6 +4,8 @@ import { DetailRailShell } from '../../console/WorkspaceStage';
 import { Shimmer } from '../../console/primitives';
 import { getPricingRuleName } from './pricingPageModel';
 import { PricingRuleFacts } from './PricingRuleFacts';
+import { FacilityPriceRemoval } from './FacilityPriceRemoval';
+import { canRemoveFacilityPrice } from '../../../services/pricing/facilityPricing';
 import { FacilityPriceEditor } from './FacilityPriceEditor';
 import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
 import { useResolvedPricePreview } from './useResolvedPricePreview';
@@ -12,6 +14,8 @@ export const PricingDetailRail = ({ price, loading, hasFilter, canEdit, onPriceC
   const resolvedPreview = useResolvedPricePreview(price);
   const [editingId,setEditingId]=useState(null);
   const editing=Boolean(price&&editingId===price.id);
+  const [removingId,setRemovingId]=useState(null);
+  const removing=Boolean(price&&removingId===price.id);
 
   if (loading && !price) {
     return (
@@ -44,9 +48,9 @@ export const PricingDetailRail = ({ price, loading, hasFilter, canEdit, onPriceC
 
   return (
     <DetailRailShell embedded={embedded} canvas={canvas}>
-      {editing?<FacilityPriceEditor hospitalId={price.hospital_id||price.hospitalId} price={price} onBack={()=>setEditingId(null)} onConfirmed={row=>{setEditingId(null);onPriceConfirmed?.(row);}}/>:<>
+      {removing?<FacilityPriceRemoval hospitalId={price.hospital_id||price.hospitalId} price={price} onBack={()=>setRemovingId(null)} onConfirmed={row=>{setRemovingId(null);onPriceConfirmed?.(row);}}/>:editing?<FacilityPriceEditor hospitalId={price.hospital_id||price.hospitalId} price={price} onBack={()=>setEditingId(null)} onConfirmed={row=>{setEditingId(null);onPriceConfirmed?.(row);}}/>:<>
       {canvas ? <WorkflowSheetHeader title={getPricingRuleName(price)} /> : <h2 className="mb-4 px-2 text-xl font-semibold">{getPricingRuleName(price)}</h2>}
-      <PricingRuleFacts price={price} resolvedPreview={resolvedPreview} onEditPrice={canEdit&&(price.hospital_id||price.hospitalId)?()=>setEditingId(price.id):undefined}/>
+      <PricingRuleFacts price={price} resolvedPreview={resolvedPreview} onRemovePrice={canEdit&&canRemoveFacilityPrice(price)?()=>setRemovingId(price.id):undefined} onEditPrice={canEdit&&(price.hospital_id||price.hospitalId)?()=>setEditingId(price.id):undefined}/>
       </>}
     </DetailRailShell>
   );

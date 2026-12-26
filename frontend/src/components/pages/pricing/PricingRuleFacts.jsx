@@ -1,9 +1,9 @@
 import React from 'react';
-import { BadgeDollarSign, Building2, CalendarPlus, Calculator, Clock, FileText, Globe, Tag, Layers } from 'lucide-react';
+import { Trash2, BadgeDollarSign, Building2, CalendarPlus, Calculator, Clock, FileText, Globe, Tag, Layers } from 'lucide-react';
 import { WorkflowGroup, WorkflowRow } from '../../modals/hospital/HospitalWorkflowLayout';
 import { formatPricingAmountWithUnit, formatPricingRelativeDate, formatResolvedPricePreview, getPricingDescription, getPricingRuleType, getPricingScopeLabel, isGlobalPricingRule } from './pricingPageModel';
 
-export const PricingRuleFacts = ({ price, resolvedPreview, onEditPrice }) => {
+export const PricingRuleFacts = ({ price, resolvedPreview, onEditPrice, onRemovePrice }) => {
   const family = price.family || price._pricingType || (price.price_per_night !== undefined ? 'room' : 'service');
   const globalRule = isGlobalPricingRule(price);
   const description = getPricingDescription(price);
@@ -17,6 +17,7 @@ export const PricingRuleFacts = ({ price, resolvedPreview, onEditPrice }) => {
         <WorkflowRow icon={CalendarPlus} label="Created" detail={formatPricingRelativeDate(price.created_at) || 'Not set'} valueOnRight />
         <WorkflowRow icon={Clock} label="Updated" detail={formatPricingRelativeDate(price.updated_at) || 'Not set'} valueOnRight />
         <WorkflowRow icon={Calculator} label="Resolved price" detail={resolvedPreview.status === 'loading' ? 'Loading…' : formatResolvedPricePreview(resolvedPreview, price) || 'Not set'} valueOnRight />
+        {onRemovePrice && <WorkflowRow icon={Trash2} tone="danger" label="Remove price" onClick={onRemovePrice} />}
     </WorkflowGroup>
   );
 };
