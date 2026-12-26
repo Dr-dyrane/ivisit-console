@@ -43,6 +43,14 @@ describe('hospital unit viewing and registration edit',()=>{
   await render();getAmbulance.mockResolvedValue({...row,organization_id:'00000000-1111-4000-8000-000000000099'});
   await act(async()=>latest.open(row));expect(latest.load).toBe('error');expect(latest.record).toBeNull();expect(mockMutate).not.toHaveBeenCalled();
  });
+ it('verifies a stationless unit only on its exact direct organization edge',()=>{
+  const unit={...row,hospital_id:null};
+  expect(isScopedFleetRecord(unit,unit,null,null,mockProfile)).toBe(true);
+  expect(isScopedFleetRecord({...unit,organization_id:H},unit,null,null,mockProfile)).toBe(false);
+  expect(isScopedFleetRecord(unit,unit,null,null,{...mockProfile,organization_id:H})).toBe(false);
+  expect(isScopedFleetRecord({...unit,organization_id:null},{...unit,organization_id:null},null,null,{role:'admin'})).toBe(false);
+  expect(isScopedFleetRecord(unit,unit,null,null,{role:'provider',organization_id:O})).toBe(false);
+ });
  it('validates same-hospital duplicate except current unit and does not expose other orgs',()=>{
   expect(hasDuplicateRegistration([row],ID,H,'demo-001')).toBe(false);
   expect(hasDuplicateRegistration([{...row,id:'other'}],ID,H,' demo-001 ')).toBe(true);

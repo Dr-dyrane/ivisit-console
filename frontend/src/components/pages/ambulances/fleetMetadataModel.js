@@ -42,7 +42,7 @@ export const metadataProposedDisplay=(key,value)=>key==='crew'?(Array.isArray(va
 export const duplicateMetadata=(rows,id,stationId,key,value)=>{
   if(!['license_plate','call_sign'].includes(key))return false;
   const normalize=v=>String(v??'').trim().toLowerCase();
-  return Boolean(normalize(value)&&rows.some(row=>row.id!==id&&row.hospital_id===stationId&&normalize(row[key])===normalize(value)));
+  return Boolean(normalize(value)&&rows.some(row=>row.id!==id&&(row.hospital_id||null)===(stationId||null)&&normalize(row[key])===normalize(value)));
 };
 export const exactMetadataPayload=input=>{
   const {id,...rest}=input||{};

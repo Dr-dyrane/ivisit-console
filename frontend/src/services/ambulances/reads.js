@@ -31,6 +31,9 @@ export async function getAmbulances(filter = {}) {
       if (filter?.hospital_id) {
         query = query.eq('hospital_id', filter.hospital_id);
       }
+      if (filter?.organization_id && isValidUUID(filter.organization_id)) {
+        query = query.eq('organization_id', filter.organization_id);
+      }
       if (filter?.status) {
         query = query.eq('status', filter.status);
       }

@@ -48,7 +48,7 @@ export function useHospitalFleetOperations({unit,stationId,refreshFleet}){
   const canStaff=canStaffUnit(record);
   const exact=async()=>{
     const verified=await readScopedUnit(record,stationId,actor);
-    const organizationId=verified.record.organization_id||verified.station.organization_id;
+    const organizationId=verified.record.organization_id||verified.station?.organization_id;
     if(!isValidUUID(organizationId))throw new Error('Scope could not be verified');
     return {...verified,organizationId};
   };

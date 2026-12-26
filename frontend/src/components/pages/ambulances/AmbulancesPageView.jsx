@@ -5,6 +5,7 @@ import { BulkActionBar } from '../../common/BulkActionBar';
 import { FilterSheet } from '../../common/FilterSheet';
 import { SEOHead } from '../../common/SEOHead';
 import { AmbulanceModal } from '../../modals/AmbulanceModal';
+import { StandaloneFleetUnitSheet } from './StandaloneFleetUnitSheet';
 import { FleetStatisticsSheet } from '../../mobile/ambulances/FleetStatisticsSheet';
 import { MobileAmbulances } from '../../mobile/MobileAmbulances';
 import { CanonicalDirectoryLayout } from '../../tablet/CanonicalDirectoryLayout';
@@ -66,7 +67,7 @@ export const AmbulancesPageView = ({ controller }) => {
       <SEOHead title="Ambulances" description="Manage ambulance units, status, and tracking." />
 
       {isPhone ? (
-        directory()
+        directory(actions.handleView)
       ) : isTablet ? (
         <CanonicalDirectoryLayout
           name="Fleet" records={data.ambulances}
@@ -141,7 +142,9 @@ export const AmbulancesPageView = ({ controller }) => {
         </BulkActionBar>
       )}
 
-      {state.modalMode && (
+      {state.modalMode && (state.modalMode !== 'create' && role.canManageFleet && state.selectedAmbulance ? (
+        <StandaloneFleetUnitSheet key={state.selectedAmbulance.id} ambulance={state.selectedAmbulance} onClose={actions.handleModalClose} queryFilter={queryFilter} refreshFleet={data.fetchAmbulances}/>
+      ) : (
         <AmbulanceModal
           isOpen={!!state.modalMode}
           onClose={actions.handleModalClose}
@@ -149,7 +152,7 @@ export const AmbulancesPageView = ({ controller }) => {
           mode={state.modalMode}
           listFilter={queryFilter}
         />
-      )}
+      ))}
 
       <FilterSheet
         isOpen={state.filterSheetOpen}

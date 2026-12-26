@@ -1,0 +1,6 @@
+# V316 fleet directory checkpoint
+- Source 84c2abb2, local synthetic build V316 on port 4706, artifact and source checkpoint separately preserved in the numbered preview checkpoints.
+- 50 focused tests passed; ten rendered parity checks: 390, 768, 1024, 1280, 1440 in both light and dark. Evidence: v316-tests.log and parity.log in the local transfer folder.
+- Canonical heading, eyebrow, KPI, exact filter count, no stale scope, Add before Filter, role-gated quick actions, canonical table timestamps and desktop hairline, no mobile hairline, classification glyph. Available is reported status, not dispatch readiness.
+- Independent relationship audit: Hospital workspace has exact-record metadata, staffing and readiness controllers; standalone legacy modal must reuse these. Search must use authorized fleet projection and shared CLC. Current run must follow Requests, not invent a dispatch transition. Driver verification is not roster/readiness authority. Retirement remains gated because idle deletion does not establish no historical references, and FK deletion would detach history.
+- Next review: canonical standalone sheet and registration, desktop/tablet rail parity, authorized Search and deep links, scoped relationship evidence, realistic synthetic role and write-readback tests, accessibility and transitions. No production writes or release.
