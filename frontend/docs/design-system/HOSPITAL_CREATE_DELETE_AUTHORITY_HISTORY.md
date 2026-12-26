@@ -33,11 +33,17 @@ Existing flow: public facility search -> select canonical identity -> atomic org
 - Maintained relationship schema: organization_facility_claims RESTRICT; providers/hospital_media/service_pricing/room_pricing CASCADE; visits/emergency_requests/ambulances/doctors/insurance billing/verification-document facility references SET NULL. Verify exact deployed catalog/grants; hard delete could erase records or sever history. Do not test with real patients or real facilities.
 - Historical create modal was intentionally deleted; reconstructing it would resurrect a previously rejected path. Existing onboarding receiver creates initial facility for a new org and cannot be substituted for an existing org add-facility command.
 
-## Proposed product decisions (not approved yet)
+## Approved product decisions (2026-12-25, 22:10 PT; implementation pending)
 
 **Create**: platform admin chooses explicit organization; org admin creates for own authorized organization only; other roles denied. Search for duplicate/existing facility first, match existing identity, reuse claim/manual transfer only through proven ownership channel. New facility pending/unverified and non-dispatch-ready; then guided, skippable-as-per-contract setup (identity/location/tier, bed capacities, services and rates, media and verification); no automatic approval, no raw inserts. If no general scoped receiver exists, define it in App repository through agreed change control, keeping canonical pillars and existing tables.
 
-**Retire/delete**: ordinary removal should preserve operational/patient history; propose retirement requested by own-org administrator and approved by platform admin. Confirm supported schema/status and discovery/dispatch effects; do not invent new status. Block active requests, trips, reservations, capacity commitments, outstanding payments or fleet/crew obligations until safe resolution. Hard delete is exceptional for erroneous unused records, only after explicit role, audit, confirmation and no-dependency proof. No bulk delete until same safeguards. Discuss permissions with Alexander before implementation, including whether org-admin should be allowed to directly retire own unused facility.
+**Retire/delete**: ordinary removal preserves operational/patient history; retirement is requested by own-org administrator and approved by platform admin. Confirm supported schema/status and discovery/dispatch effects; do not invent new status. Block active requests, trips, reservations, capacity commitments, outstanding payments or fleet/crew obligations until safe resolution. Hard delete is exceptional for erroneous unused records, only after explicit role, audit, confirmation and no-dependency proof. No bulk delete until same safeguards. Organization admins do not directly retire/delete; platform admins approve or decline retirement and alone may perform exceptional permanent deletion after all safeguards.
+
+### Approved user experience
+
+- One **Add hospital** entry on Hospitals, search by name/location before choosing a pathway. Existing same-organization facility opens its CRUD sheet; unclaimed facility follows claim/evidence review; no match creates a pending facility through a proven scoped receiver; existing other-organization ownership requires separate transfer review. Never repeat organization onboarding for an already approved organization and never create duplicates. The initial facility and existing-organization add receiver are distinct.
+- Facility CRUD sheet includes **Remove hospital**, separate from routine management and never on ordinary directory cards. Own-organization admin sees unresolved blockers or a brief confirmation and **Request retirement**. Platform admin reviews and approves/declines. Preserve history and stop matching only through verified supported contract; do not invent a status. No bulk delete. Exceptional platform-admin permanent deletion is restricted to mistaken unused facilities with zero dependencies, explicit confirmation and audit.
+- User approved this product direction at 22:10 PT (“exactly”). This is not approval to delete actual data or run a schema deployment. Start by proving live authority read-only, then design and verify against existing App contracts.
 
 ## Completion gate before Hospital sign-off
 
@@ -51,3 +57,4 @@ Existing flow: public facility search -> select canonical identity -> atomic org
 ## Limitations
 
 Git references and source files from the available local repositories were inspected; historical live evidence is cited as recorded, not rerun. Uncommitted historical conversation-only decisions and unavailable refs may still exist; this audit is not a claim of omniscient recovery. The exact current deployed contract remains a separate read-only verification gate, and no production deployment or data change is included here.
+

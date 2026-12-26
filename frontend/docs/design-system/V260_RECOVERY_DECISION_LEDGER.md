@@ -157,3 +157,7 @@ Compiled candidate modules located in V260: 190-57190 (fleet Add unit / En route
 ### July-to-December Hospital authority history (22:01 PT)
 - See [Hospital lifecycle authority: historical decision recovery](HOSPITAL_CREATE_DELETE_AUTHORITY_HISTORY.md). July 9 live no-create RLS gate, July 10 closure, July 17 SCC-060 onboarding claim authority, August org scope and December bed/payment invariants are different decisions. C/D remain explicitly open, not recovery omissions. Current deployed verification and acceptance of new product decisions required.
 
+
+### Approved Hospital C/D (22:10 PT)
+- Alexander approved search-first Add hospital and Remove hospital -> request retirement -> platform approval; no direct org-admin retirement or hard delete, no bulk deletion. Exceptional platform-admin hard delete unused mistaken facility only when safeguards proven. See authority history record for UI branches and verification gates. This approves the product design, not production mutation.
+
