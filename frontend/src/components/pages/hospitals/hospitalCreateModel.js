@@ -2,7 +2,7 @@ export const canPreviewHospitalCreate = (demo, profile) => Boolean(demo && profi
   profile.is_active === true && profile.onboarding_status === 'completed' && profile.organization_id &&
   profile.organization_scope?.state === 'ready' && profile.organization_scope?.verificationStatus === 'verified');
 
-export const candidateAction = (row, orgId) => row?.organization_id === orgId ? 'existing'
+export const candidateAction = (row, orgId) => ['existing','claim','unavailable'].includes(row?.action) ? row.action : row?.organization_id === orgId ? 'existing'
   : row?.organization_id || row?.verified || row?.dispatch_eligible || row?.retired_at ? 'unavailable' : 'claim';
 
 export const validCoordinates = (lat, lon) => String(lat).trim() !== '' && String(lon).trim() !== '' &&

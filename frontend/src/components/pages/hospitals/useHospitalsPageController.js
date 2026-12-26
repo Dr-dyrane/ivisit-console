@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { canPreviewHospitalCreate } from './hospitalCreateModel';
+import { canLiveHospitalCreate,liveHospitalCreateEnabled } from './hospitalCreateLiveService';
 import { supabase, demoPreviewEnabled } from '../../../lib/supabase';
 import { usePagination } from '../../../hooks/usePagination';
 import { useHospitalsQuery } from '../../../hooks/useHospitalsQuery';
@@ -418,7 +419,7 @@ export const useHospitalsPageController = () => {
       orgAdmin,
       canEditHospitals,
       hospitalOperatorProfile: orgAdmin ? profile : null,
-      canPreviewCreate: canPreviewHospitalCreate(demoPreviewEnabled,profile),
+      canPreviewCreate: canPreviewHospitalCreate(demoPreviewEnabled,profile) || (!demoPreviewEnabled && canLiveHospitalCreate(liveHospitalCreateEnabled,profile)),
       canReviewFacilityApprovals: admin,
       canEditHospital,
     },

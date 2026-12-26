@@ -29,7 +29,7 @@ function DemoPinMap({candidate,onPick,disabled}){
     <span className="absolute bottom-2 left-3 text-[11px] text-muted-foreground">Demo map</span>
   </div>;
 }
-function LocationEditor({hospital,loadedHospitals=[],onBack,onSaved,onSaving,onUncertain,geocoder,synthetic=false}){
+function LocationEditor({hospital,loadedHospitals=[],onBack,onSaved,onSaving,onUncertain,onConfirmLocation,geocoder,synthetic=false}){
   const [draft,setDraft]=useState(()=>hospitalAddressDraft(hospital));
   const [lookupActive,setLookupActive]=useState(false);
   const [detailsOpen,setDetailsOpen]=useState(false);
@@ -76,6 +76,7 @@ function LocationEditor({hospital,loadedHospitals=[],onBack,onSaved,onSaving,onU
   };
   const save=async()=>{
     if(locked.current||busy||!candidate||!tilesReady)return;
+    if(onConfirmLocation){onConfirmLocation(candidate);return;}
     locked.current=true;setBusy(true);onSaving(true);setError('');
     try{const row=await saveHospitalLocation(hospital.id,candidate);setStep('done');onSaved(row);}
     catch(e){onUncertain?.();setError(e.message||'Location could not be confirmed.');setStep('failed');}
