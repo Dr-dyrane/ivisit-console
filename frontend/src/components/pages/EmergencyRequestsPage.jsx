@@ -91,10 +91,10 @@ export const EmergencyRequestsPage = () => {
   const headerActions = useMemo(() => (
     canCreate ? (
       <Button
-        variant="ghost"
+        variant="navbar"
         onClick={handleCreateEmergency}
         data-state={isEmergencyModalOpen ? 'open' : 'idle'}
-        className="h-9 rounded-pill surface-control px-4 text-[12px] font-semibold text-foreground transition-colors hover:text-foreground active:scale-95"
+        
         aria-label="Create new request"
         aria-haspopup="dialog"
         aria-expanded={isEmergencyModalOpen}

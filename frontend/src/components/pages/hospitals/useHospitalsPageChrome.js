@@ -32,12 +32,12 @@ export const useHospitalsPageChrome = (controller) => {
 
     const opening = state.activeActionFeedback === 'facility-approvals';
     return (
-      <Button
+      <Button variant="navbar"
         onClick={actions.handleFacilityApprovals}
         title="Review pending facility approvals"
         aria-busy={opening}
         data-state={opening ? 'opening' : 'idle'}
-        className={`h-9 rounded-pill bg-foreground px-4 text-[12px] font-semibold text-background shadow-e2-strong transition-all hover:scale-[1.02] hover:bg-foreground/90 active:scale-95 ${opening ? 'scale-95' : ''}`}
+        className={` ${opening ? 'scale-95' : ''}`}
         aria-label="Facility approvals"
       >
         <FileCheck className="mr-2 h-4 w-4" />

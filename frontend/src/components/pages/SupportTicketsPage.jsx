@@ -91,12 +91,12 @@ export const SupportTicketsPage = () => {
 
   const headerActions = useMemo(() => (
     canCreate ? (
-      <Button
+      <Button variant="navbar"
         type="button"
         onClick={handleCreate}
         data-state={activeActionFeedback === 'create' ? 'opening' : 'idle'}
         aria-busy={activeActionFeedback === 'create'}
-        className="h-9 rounded-pill bg-foreground px-4 text-[12px] font-semibold text-background shadow-e2-strong transition-all hover:scale-[1.02] hover:bg-foreground/90 active:scale-95"
+        
       >
         <Plus className="mr-2 h-4 w-4" />
         New ticket

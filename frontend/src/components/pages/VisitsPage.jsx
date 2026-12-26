@@ -405,10 +405,10 @@ export const VisitsPage = () => {
   const headerActions = React.useMemo(() => {
     if (!canCreateVisits) return null;
     return (
-      <Button
+      <Button variant="navbar"
         onClick={handleCreate}
         data-state={modalMode === 'create' ? 'open' : 'idle'}
-        className="h-9 rounded-pill bg-foreground px-4 text-[12px] font-semibold text-background shadow-e2-strong transition-all hover:scale-[1.02] hover:bg-foreground/90 active:scale-95"
+        
         aria-label="Schedule new visit"
         aria-haspopup="dialog"
         aria-expanded={modalMode === 'create'}

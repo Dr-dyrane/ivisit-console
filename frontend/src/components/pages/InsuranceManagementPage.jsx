@@ -159,13 +159,13 @@ export const InsuranceManagementPage = () => {
   }, []);
 
   const headerActions = useMemo(() => (
-    <Button
+    <Button variant="navbar"
       onClick={handleViewAnalytics}
       data-state={analyticsModalOpen ? 'open' : 'idle'}
       aria-label="Policy stats"
       aria-haspopup="dialog"
       aria-expanded={analyticsModalOpen}
-      className="h-9 rounded-pill bg-foreground px-4 text-[12px] font-semibold text-background shadow-e2-strong transition-all hover:scale-[1.02] hover:bg-foreground/90 active:scale-95"
+      
     >
       <BarChart3 className="mr-2 h-4 w-4" />
       Policy stats

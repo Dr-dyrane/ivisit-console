@@ -17,6 +17,7 @@ const buttonVariants = cva(
           "bg-foreground/[0.055] text-foreground shadow-e1 hover:bg-foreground/[0.085] dark:bg-white/[0.07] dark:hover:bg-white/[0.10]",
         secondary:
           "bg-foreground/[0.08] text-foreground shadow-e1 hover:bg-foreground/[0.12] dark:bg-white/[0.09] dark:hover:bg-white/[0.13]",
+        navbar: "h-9 rounded-pill surface-control px-4 text-[12px] font-semibold text-foreground transition-colors hover:text-foreground active:scale-95",
         ghost: "hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06] hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },

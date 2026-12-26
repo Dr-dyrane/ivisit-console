@@ -54,11 +54,11 @@ const GodModeMapContent = () => {
   } = controller;
   const { isPhone, isTablet, usesCompactNavigation } = useNavigation();
   const headerActions = useMemo(() => (usesCompactNavigation || isTablet ? null : (
-    <Button
+    <Button variant="navbar"
       type="button"
       onClick={handleRouteRecenter}
       aria-busy={locationStatus === 'locating'}
-      className="h-9 rounded-pill bg-foreground px-4 text-[12px] font-semibold text-background shadow-e2-strong transition-all hover:scale-[1.02] hover:bg-foreground/90 active:scale-95"
+      
     >
       <LocateFixed className="mr-2 h-4 w-4" />
       Recenter
