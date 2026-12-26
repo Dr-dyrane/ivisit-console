@@ -101,7 +101,7 @@ const attachSupportTicketNames = (tickets, { profileNames, organizationNames }) 
   })
 );
 
-async function getSupportTicketExactCount(filter = {}, quiet = false, scopedUser, abortSignal) {
+export async function getSupportTicketExactCount(filter = {}, quiet = false, scopedUser, abortSignal) {
   try {
     throwIfQueryAborted(abortSignal);
     const user = scopedUser || await getCurrentUser();
@@ -119,7 +119,8 @@ async function getSupportTicketExactCount(filter = {}, quiet = false, scopedUser
     });
     if (error) throw error;
 
-    return Number.isFinite(count) ? count : 0;
+    if (!Number.isSafeInteger(count) || count < 0) throw new Error("Support count unavailable");
+    return count;
   } catch (error) {
     if (!quiet) {
       console.error('Error fetching support ticket exact count:', error);

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check, ChevronDown, Copy, Loader2, Sparkles } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
-import { GroupPanel, Hairline, MetricRow, ROW_IDENTITY_TONES } from '../../../components/mobile/canon/GroupedList';
+import { GroupPanel, MetricRow, ROW_IDENTITY_TONES } from '../../../components/mobile/canon/GroupedList';
 import { revealOnDetailsOpen } from '../../../utils/revealDisclosure';
 import { InfoDisclosure } from '../../../components/console/InfoDisclosure';
 import { WorkflowTapButton } from '../../../components/mobile/canon/WorkflowTapButton';
@@ -161,14 +161,13 @@ const WorkflowActions = ({
 
   if(mobile) return <section aria-label="Prepared actions" aria-busy={isExecuting}>
     {executionError&&<p role="alert" className="px-2 text-sm text-destructive">This workflow could not be opened. Try again.</p>}
-    <GroupPanel label="Next steps" count={null}>
-      {actions.map((action,index)=>{
+    <GroupPanel family="navigation" label="Next steps" count={null}>
+      {actions.map((action)=>{
         const destination=getCopilotCommand(action.command?.id)?.destination?.split('?')[0];
         const hospitalIdentities={'manage.beds':bedIdentity('all'),'manage.hospital_pricing':facilityIdentity.price_range,'manage.hospital_fleet':fleetIdentity.unit};
         const identity=hospitalIdentities[action.id]||(destination?navigationIdentity(destination):{icon:Sparkles,tone:'muted'});
         const Icon=identity.icon;
         return <React.Fragment key={action.id}>
-          {index>0&&<Hairline inset={56}/>}
           <WorkflowTapButton row variant="ghost" onClick={()=>onPrepareAction?.(action)}
             disabled={isExecuting||action.availability!=='available'} title={action.availability==='available'?undefined:action.reason}
             className="flex h-auto min-h-[54px] w-full items-center justify-start gap-3 px-2 py-2 text-left whitespace-normal rounded-inner hover:bg-foreground/[0.06] hover:text-foreground">
@@ -285,9 +284,9 @@ export const ProposalSummary = ({
       {prioritizeActions&&workflowActions}
 
       {immediate.length > 0 && (mobile ?
-        <GroupPanel label="Key details" count={null}>
+        <GroupPanel family="metric" label="Key details" count={null}>
           <div aria-label="Key details">
-            {immediate.map(({item,index},i) => <React.Fragment key={`${item.label}-${index}`}>{i>0&&<Hairline inset={56}/>}<EvidenceCard mobile item={item}/></React.Fragment>)}
+            {immediate.map(({item,index}) => <React.Fragment key={`${item.label}-${index}`}><EvidenceCard mobile item={item}/></React.Fragment>)}
           </div>
         </GroupPanel> :
         <dl className="space-y-2" aria-label="Key details">
@@ -297,7 +296,7 @@ export const ProposalSummary = ({
 
       {!prioritizeActions&&workflowActions}
 
-      {additional.length > 0 && (mobile ? <InfoDisclosure label={`More details (${additional.length})`}><div aria-label="More details">{additional.map(({item,index},i)=><React.Fragment key={`${item.label}-${index}`}>{i>0&&<Hairline inset={56}/>}<EvidenceCard mobile item={item}/></React.Fragment>)}</div></InfoDisclosure> :
+      {additional.length > 0 && (mobile ? <InfoDisclosure label={`More details (${additional.length})`}><div aria-label="More details">{additional.map(({item,index})=><React.Fragment key={`${item.label}-${index}`}><EvidenceCard mobile item={item}/></React.Fragment>)}</div></InfoDisclosure> :
         <details onToggle={revealOnDetailsOpen} className="rounded-card bg-muted/20 px-3.5 py-2.5">
           <summary data-interactive-row className="rounded-inner flex min-h-11 cursor-pointer items-center justify-between text-sm font-medium text-foreground">
             More details ({additional.length}) <ChevronDown className="h-4 w-4" aria-hidden="true" />

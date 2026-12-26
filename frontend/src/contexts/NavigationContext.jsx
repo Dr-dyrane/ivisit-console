@@ -77,23 +77,23 @@ export const NavigationProvider = ({ children }) => {
   }, [scope]);
   const adaptiveNavigation = useMemo(() => navigationPreference(current.history, policy), [current.history, policy]);
 
-  // Counts are session-only, scoped like adaptive navigation. Pages publish
-  // exact unfiltered results they already own; the menu does not fetch domains.
+  // Counts are session-only, scoped like adaptive navigation. Background
+  // exact count-only reads and verified route projections share this registry.
   const [metrics, setMetrics] = useState({scope, entries: {}});
   if (metrics.scope !== scope) setMetrics({scope, entries: {}});
-  const publishNavigationCount = useCallback((path, value) => {
+  const publishNavigationCount = useCallback((path, value, observedAt = Date.now()) => {
     if (!scope || !policy.allowedPaths.includes(path)) return;
     const count = exactRowCount(value);
     setMetrics(previous => {
-      if (previous.scope !== scope) return previous;
+      if (previous.scope !== scope || previous.entries[path]?.observedAt > observedAt) return previous;
       if (count === null && !previous.entries[path]) return previous;
-      if (count !== null && previous.entries[path]?.value === count && Date.now() - previous.entries[path].observedAt < 1000) return previous;
+      if (count !== null && previous.entries[path]?.value === count && observedAt - previous.entries[path].observedAt < 1000) return previous;
       if (count === null) {
         const entries = {...previous.entries};
         delete entries[path];
         return {scope, entries};
       }
-      return {scope, entries:{...previous.entries, [path]:{value: count, observedAt: Date.now()}}};
+      return {scope, entries:{...previous.entries, [path]:{value: count, observedAt}}};
     });
   }, [scope, policy]);
   const value = {

@@ -13,7 +13,7 @@ import {
   withoutSubscriberFilterDimensions,
 } from './queryFilters';
 
-const exactSubscriberCount = async (filter, applyBucket = (query) => query) => {
+export const exactSubscriberCount = async (filter, applyBucket = (query) => query) => {
   let query = supabase.from(TABLE_NAME).select('id', { count: 'exact', head: true });
   query = applySubscriberBaseFilters(query, filter);
   query = applyBucket(query);

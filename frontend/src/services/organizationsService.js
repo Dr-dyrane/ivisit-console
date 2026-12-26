@@ -184,8 +184,15 @@ async function getOrganizationExactCount(query, quiet, label) {
         if (!quiet) console.error(`Error fetching ${label}:`, error);
         throw error;
     }
-    return Number.isFinite(count) ? count : 0;
+    if (!Number.isSafeInteger(count) || count < 0) throw new Error("Organization count unavailable");
+    return count;
 }
+
+export const getOrganizationNavigationCount = () =>
+    getOrganizationExactCount(
+        applyOrganizationListFilters(supabase.from(TABLE_NAME).select('id', { count: 'exact', head: true }), {}),
+        true, 'organization total count'
+    );
 
 async function getOrganizationPayoutBuckets(quiet) {
     const [organizationsResult, walletsResult] = await Promise.all([

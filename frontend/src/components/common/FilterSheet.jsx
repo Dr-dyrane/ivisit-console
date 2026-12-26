@@ -216,7 +216,7 @@ export const FilterSheet = ({
           <div key={key} className="space-y-3">
             <p className="text-[13px] font-semibold text-muted-foreground px-3">{label}</p>
             <div className="rounded-inner bg-foreground/[0.05] px-3 py-1.5 dark:bg-white/[0.07]">
-              {(options || []).map((option, index) => {
+              {(options || []).map((option) => {
                 const isSelected = selectedValues.includes(option.value);
                 return (
                   <Fragment key={option.value}>
@@ -236,9 +236,6 @@ export const FilterSheet = ({
                         {option.label}
                       </Label>
                     </div>
-                    {index < (options || []).length - 1 && (
-                      <div className="h-px bg-[hsl(var(--muted-foreground)/0.08)]" aria-hidden="true" />
-                    )}
                   </Fragment>
                 );
               })}
@@ -271,7 +268,7 @@ export const FilterSheet = ({
           <div key={key} className="space-y-3">
             <p className="text-[13px] font-semibold text-muted-foreground px-3">{label}</p>
             <div className="rounded-inner bg-foreground/[0.05] px-3 py-1.5 dark:bg-white/[0.07]">
-              {(options || []).map((option, index) => {
+              {(options || []).map((option) => {
                 const isSelected = currentValue === option.value;
                 return (
                   <Fragment key={option.value}>
@@ -289,9 +286,6 @@ export const FilterSheet = ({
                         {option.label}
                       </Label>
                     </div>
-                    {index < (options || []).length - 1 && (
-                      <div className="h-px bg-[hsl(var(--muted-foreground)/0.08)]" aria-hidden="true" />
-                    )}
                   </Fragment>
                 );
               })}

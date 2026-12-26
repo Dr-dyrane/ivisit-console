@@ -82,7 +82,7 @@ function applyEmergencyRequestScope(query, user) {
   return applyAuthFilter(query, user, EMERGENCY_AUTH_SCOPE);
 }
 
-async function getEmergencyPageExactCount(filter = {}, user, abortSignal) {
+export async function getEmergencyPageExactCount(filter = {}, user, abortSignal) {
   return withRetry(async () => {
     throwIfQueryAborted(abortSignal);
     let query = supabase.from(TABLE_NAME).select('*', { count: 'exact', head: true });
@@ -94,7 +94,8 @@ async function getEmergencyPageExactCount(filter = {}, user, abortSignal) {
     const { count, error } = await query;
     throwIfQueryAborted(abortSignal);
     if (error) throw error;
-    return count || 0;
+    if (!Number.isSafeInteger(count) || count < 0) throw new Error("Request count unavailable");
+    return count;
   });
 }
 

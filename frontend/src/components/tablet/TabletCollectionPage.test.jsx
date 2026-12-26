@@ -210,6 +210,13 @@ describe('TabletCollectionPage behavior', () => {
     });
   };
 
+  it('keeps grouped tablet records free of decorative separators', () => {
+    render();
+    expect(container.textContent).toContain('Row one');
+    expect(container.textContent).toContain('Row two');
+    expect(container.querySelectorAll('[data-canon-hairline], div[class~="h-px"]')).toHaveLength(0);
+  });
+
   it('debounces search commits by 300ms and commits the clear-x immediately', () => {
     jest.useFakeTimers();
     const onSearchCommit = jest.fn();

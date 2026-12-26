@@ -113,7 +113,7 @@ async function attachAssignedAmbulanceLabels(rows, quiet) {
   }
 }
 
-async function getUserExactCount(baseFilter, user, extra) {
+export async function getUserExactCount(baseFilter, user, extra) {
   let query = supabase.from(PROFILE_TABLE_NAME).select('id', { count: 'exact', head: true });
   query = applyAuthFilter(query, user, { userIdField: 'id', orgIdField: 'organization_id' });
   query = applyUserListFilters(query, baseFilter);

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { CopyChip } from '../console/primitives';
-import { Hairline, ROW_IDENTITY_TONES } from './canon/GroupedList';
+import { RowGroupDivider, ROW_IDENTITY_TONES } from './canon/GroupedList';
 
 /**
  * MobileDetailIslands - the shared grouped record summary.
@@ -34,7 +34,7 @@ export const MobileDetailIslands = ({ items = [], className = '', withinGroup = 
   if (!rows.length) return null;
 
   return (
-    <div data-detail-group className={`${withinGroup ? '' : 'surface-card rounded-card p-4'} ${className}`}>
+    <div data-detail-group data-row-family="field" className={`${withinGroup ? '' : 'surface-card rounded-card p-4'} ${className}`}>
       {rows.map((item, idx) => {
         const Icon = item.icon;
         const key = item.label ? `${item.label}-${idx}` : idx;
@@ -89,7 +89,7 @@ export const MobileDetailIslands = ({ items = [], className = '', withinGroup = 
         } else {
           element = <div className={TILE_CLASS}>{body}</div>;
         }
-        return <React.Fragment key={key}>{item.copyValue ? <div className="flex items-center gap-1"><div className="min-w-0 flex-1">{element}</div><CopyChip compact={false} value={item.copyValue} label={item.copyLabel||`Copy ${item.label.toLowerCase()}`}/></div> : element}{idx<rows.length-1&&<Hairline inset={56}/>}</React.Fragment>;
+        return <React.Fragment key={key}>{item.copyValue ? <div className="flex items-center gap-1"><div className="min-w-0 flex-1">{element}</div><CopyChip compact={false} value={item.copyValue} label={item.copyLabel||`Copy ${item.label.toLowerCase()}`}/></div> : element}{idx<rows.length-1&&<RowGroupDivider family="field" needed inset={56}/>}</React.Fragment>;
       })}
     </div>
   );

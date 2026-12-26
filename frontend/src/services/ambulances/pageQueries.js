@@ -13,7 +13,8 @@ import { applyAmbulancePageAuth } from './scope';
 async function readAmbulanceCount(query) {
   const { count, error } = await query;
   if (error) throw error;
-  return count || 0;
+  if (!Number.isSafeInteger(count) || count < 0) throw new Error("Fleet count unavailable");
+  return count;
 }
 
 // --- Read-only driver + active-call resolution at the projection boundary
@@ -135,16 +136,17 @@ async function enrichAmbulanceRowsForPage(rows, abortSignal) {
   });
 }
 
-async function getAmbulancePageStats(user, filters = {}, abortSignal) {
-  const createCountQuery = (status) => {
-    let query = supabase
-      .from(TABLE_NAME)
-      .select('*', { count: 'exact', head: true });
+const buildAmbulanceCountQuery = (user, filters, status, abortSignal) => {
+  let query = supabase.from(TABLE_NAME).select('*', { count: 'exact', head: true });
+  query = applyAmbulancePageAuth(query, user);
+  query = applyAmbulancePageFilters(query, { ...filters, status }, 'all');
+  return applyQueryAbortSignal(query, abortSignal);
+};
+export const getAmbulanceExactCount = (user, abortSignal) =>
+  readAmbulanceCount(buildAmbulanceCountQuery(user, {}, undefined, abortSignal));
 
-    query = applyAmbulancePageAuth(query, user);
-    query = applyAmbulancePageFilters(query, { ...filters, status }, 'all');
-    return applyQueryAbortSignal(query, abortSignal);
-  };
+async function getAmbulancePageStats(user, filters = {}, abortSignal) {
+  const createCountQuery = status => buildAmbulanceCountQuery(user, filters, status, abortSignal);
 
   // ADOPT-38 (read-only): returning/offline/pending_approval are in the DB
   // status CHECK domain and VALID_AMBULANCE_STATUSES but had no exact counts,

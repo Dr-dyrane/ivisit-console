@@ -3,11 +3,11 @@
 //     mounts); mobile-only idiom, SKELETON_WARMUP_MS = 400.
 //   - UpdatingPill: the ONLY background-refetch signal; the list never re-skeletons.
 //   - SkeletonGroupPanel: group-shaped scaffold that mirrors the REAL grouped-list
-//     layout 1:1 (same panel class, row rhythm, hairline inset) so content replaces
+//     layout 1:1 (same panel class, row rhythm) so content replaces
 //     it with zero jump. aria-hidden always.
 import React, { useEffect, useState } from 'react';
 import { SKELETON_WARMUP_MS } from './constants';
-import { GROUP_PANEL_FROSTED, GROUP_PANEL_FLAT, Hairline } from './GroupedList';
+import { GROUP_PANEL_FROSTED, GROUP_PANEL_FLAT } from './GroupedList';
 
 export const useSkeletonWarmup = () => {
   const [warmingUp, setWarmingUp] = useState(true);
@@ -36,7 +36,7 @@ const ORB_SKELETON = {
   36: 'h-9 w-9 shrink-0 rounded-pill bg-muted/25 shimmer',
 };
 
-// One group-shaped scaffold: header bars + panel + rows + hairlines. Bar alphas
+// One group-shaped scaffold: header bars + panel + rows. Bar alphas
 // and the trailing column are VERBATIM from the donors; trailing variants:
 // 'timePill' (Visits donor: time bar over pill) | 'pill' (Emergency donor:
 // single pill bar) -- the scaffold must mirror ITS page's real trailing column.
@@ -46,7 +46,7 @@ export const SkeletonGroupPanel = ({ rows = 3, orbSize = 40, frosted = true, tra
       <span className="h-[13px] w-24 rounded-pill bg-muted/25 shimmer" />
       <span className="h-[13px] w-5 rounded-pill bg-muted/20 shimmer" />
     </div>
-    <div className={frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
+    <div data-row-family="record" className={frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
       {Array.from({ length: rows }).map((_, index) => (
         <React.Fragment key={index}>
           <div className="flex items-center gap-3 px-2 py-3">
@@ -64,7 +64,6 @@ export const SkeletonGroupPanel = ({ rows = 3, orbSize = 40, frosted = true, tra
               </div>
             )}
           </div>
-          {index < rows - 1 && <Hairline inset={orbSize === 36 ? 56 : 62} />}
         </React.Fragment>
       ))}
     </div>

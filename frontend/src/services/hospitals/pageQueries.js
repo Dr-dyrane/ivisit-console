@@ -10,7 +10,7 @@ import {
 import { getHospitals } from './queries';
 import { getHospitalVisibleStats } from './stats';
 
-async function getHospitalExactCount(filters = {}, quiet = false, abortSignal) {
+export async function getHospitalExactCount(filters = {}, quiet = false, abortSignal) {
   try {
     throwIfQueryAborted(abortSignal);
     const { error, count } = await withRetry(async () => {

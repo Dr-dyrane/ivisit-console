@@ -110,7 +110,7 @@ const buildPricingFamilyQuery = ({
   return query;
 };
 
-const getPricingFamilyExactCount = async (context, family, {
+export const getPricingFamilyExactCount = async (context, family, {
   scope = 'all',
   updatedAfter = null,
 } = {}) => {

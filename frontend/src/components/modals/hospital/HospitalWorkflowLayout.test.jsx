@@ -18,6 +18,13 @@ describe('focused hospital navigation',()=>{
   await act(async()=>root.render(<WorkflowGroup/>));
   expect(host.querySelector('[data-workflow-group]')).toBeNull();
  });
+ test('workflow group semantics retain field separation but never decorate action or metric rows',async()=>{
+  for(const family of ['navigation','metric','field']){
+   await act(async()=>root.render(<WorkflowGroup family={family}><WorkflowRow label="First" detail="1"/><WorkflowRow label="Second" detail="2"/></WorkflowGroup>));
+   expect(host.querySelector('[data-row-family]').dataset.rowFamily).toBe(family);
+   expect(host.querySelectorAll('[data-canon-hairline]')).toHaveLength(family==='field'?1:0);
+  }
+ });
  test('compact workflow keeps top-left Back accessible and disables it while recording a change',async()=>{
   const onBack=jest.fn();
   await act(async()=>root.render(<WorkFlowPanel wide={false} onBack={onBack}><WorkflowHeading title="Review changes"/></WorkFlowPanel>));

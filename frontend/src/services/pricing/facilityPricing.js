@@ -1,5 +1,6 @@
 import { supabase, demoPreviewEnabled } from '../../lib/supabase';
 import { getCurrentUser } from '../authService';
+import { queryClient } from '../../lib/queryClient';
 import { saveRoomPricing, saveServicePricing } from './commands';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -138,6 +139,7 @@ export const changeFacilityPrice=async({hospitalId,selected,amount})=>{
  const verified=await loadFacilityPricing(hospitalId);
  const saved=verified.rows.find(row=>row.family===selected.family&&row.type===selected.type);
  if(saved?.source!=='facility'||saved.amount!==parsed||(saved.snapshotAmount!=null&&saved.snapshotAmount!==parsed)||(saved.quoteAmount!=null&&saved.quoteAmount!==parsed))throw fail('save_unconfirmed');
+ void queryClient.invalidateQueries({queryKey:['pricing','navigation-count']});
  return verified;
 };
 
@@ -164,6 +166,7 @@ const retireFacilityRate = async ({hospitalId,selected,fallback,preview}) => {
  if(error)throw Object.assign(fail('removal_failed'),{reason:error.message});
  if(data?.success!==true || data.preview!==preview || data.hospital_id!==hospitalId || data.target_id!==selected.id ||
  !fallbackValid(data.fallback) || (!preview&&JSON.stringify(ordered(data.fallback))!==JSON.stringify(ordered(fallback))))throw fail('removal_unconfirmed');
+ if(!preview)void queryClient.invalidateQueries({queryKey:['pricing','navigation-count']});
  return data.fallback;
 };
 export const previewFacilityPriceRemoval = args=>retireFacilityRate({...args,preview:true});

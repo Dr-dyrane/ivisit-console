@@ -181,7 +181,7 @@ export const TabletToday = ({
             compact
           />
           <div className="mt-3">
-            {rows.map((row, index) => (
+            {rows.map((row) => (
               <React.Fragment key={row.id}>
                 <TodayActionRow
                   row={row}
@@ -190,7 +190,6 @@ export const TabletToday = ({
                   onToggle={(rowId) => setExpandedRow((current) => (current === rowId ? null : rowId))}
                   onAction={onAction}
                 />
-                {index < rows.length - 1 && <div className="ml-14 h-px bg-[hsl(var(--muted-foreground)/0.08)]" />}
               </React.Fragment>
             ))}
           </div>

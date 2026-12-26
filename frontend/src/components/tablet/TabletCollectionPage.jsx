@@ -501,7 +501,6 @@ export const TabletCollectionPage = ({
               </span>
             )}
           </div>
-          <div className="mx-3 h-px shrink-0 bg-[hsl(var(--muted-foreground)/0.08)]" />
           {error && records.length > 0 && (
             <div
               data-tablet-degraded
@@ -557,7 +556,7 @@ export const TabletCollectionPage = ({
                 )}
               </div>
             ) : (
-              records.map((record, index) => (
+              records.map((record) => (
                 <React.Fragment key={record.id}>
                   <TabletRecordRow
                     record={record}
@@ -569,9 +568,6 @@ export const TabletCollectionPage = ({
                     onToggleSelect={onToggleSelect}
                     onSelectClick={onSelectClick}
                   />
-                  {index < records.length - 1 && (
-                    <div className="ml-[64px] h-px bg-[hsl(var(--muted-foreground)/0.08)]" />
-                  )}
                 </React.Fragment>
               ))
             )}

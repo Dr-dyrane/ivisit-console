@@ -144,3 +144,12 @@ test('mobile Copilot shares compact Stats identities and keeps workflow controls
   expect(markup.indexOf('data-copilot-evidence="Full"')).toBeLessThan(markup.indexOf('<details'));
   expect(markup).toContain('Prepare schedules');
 });
+
+test('mobile evidence, actions and disclosed evidence have no ornamental hairlines', () => {
+  const actions = ['Open requests', 'Open hospitals'].map(label => ({id:label,label,availability:'available'}));
+  const markup = renderToStaticMarkup(<ProposalSummary mobile proposal={{ ...proposal, suggestedActions:actions }} />);
+  expect(markup).toContain('data-row-family="metric"');
+  expect(markup).toContain('data-row-family="navigation"');
+  expect(markup).toContain('More details (2)');
+  expect(markup).not.toContain('data-canon-hairline');
+});

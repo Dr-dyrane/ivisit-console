@@ -16,7 +16,7 @@ export const HospitalOverview = ({availability, fleet, canManage, onSelect, onFl
     <div className="mx-auto max-w-xl space-y-3">
       {!hideHeading && <h3 className="text-lg font-medium">Hospital workspace</h3>}
       {hospital?.retired_at&&<WorkflowGroup><WorkflowRow label="Status" valueOnRight detail="Retired"/><p className="px-4 py-2 text-sm text-muted-foreground">Historical record. This facility is no longer available for care or dispatch.</p></WorkflowGroup>}
-      <WorkflowGroup iconRows>{rows.map(({id,label,value,icon,tone,action})=><WorkflowRow key={id} label={label} detail={value} valueOnRight icon={icon} tone={tone} onClick={action}/>)}</WorkflowGroup>
+      <WorkflowGroup family="navigation" iconRows>{rows.map(({id,label,value,icon,tone,action})=><WorkflowRow key={id} label={label} detail={value} valueOnRight icon={icon} tone={tone} onClick={action}/>)}</WorkflowGroup>
     </div>
   );
 };

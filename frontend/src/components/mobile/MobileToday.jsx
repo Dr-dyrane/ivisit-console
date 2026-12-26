@@ -30,7 +30,7 @@ import { mobileEasing } from './mobileMotion';
 // list scaffold), and the action-row presses. The Today-height glance tile is
 // shared so other dashboards cannot drift into taller private stat cards.
 import { useSkeletonWarmup, UpdatingPill } from './canon/Loading';
-import { Hairline, ROW_IDENTITY_TONES as toneClass } from './canon/GroupedList';
+import { ROW_IDENTITY_TONES as toneClass } from './canon/GroupedList';
 import { TapButton } from './canon/Tap';
 import { MobileGlanceTile } from './canon/MobileGlanceTile';
 import { TodayQuickActions } from '../pages/today/TodayQuickActions';
@@ -352,10 +352,9 @@ export const MobileToday = ({
                                             {extraActions.length > 0 && <TodayQuickActions items={extraActions} routingPath={routingPath} onAction={onAction} />}
                                             {presentation.recommendations.length > 0 && (
                                                 <div className="surface-card rounded-card px-3 py-2 surface-page-elevation">
-                                                    {presentation.recommendations.map((row,index) => (
+                                                    {presentation.recommendations.map((row) => (
                                                         <React.Fragment key={row.id}>
                                                             <MobileTodayActionRow row={row} expanded={activeExpandedRow === row.id} onToggle={handleToggleRow} onNavigate={onAction} routingPath={routingPath} />
-                                                            {index < presentation.recommendations.length - 1 && <Hairline inset={56} />}
                                                         </React.Fragment>
                                                     ))}
                                                 </div>

@@ -52,7 +52,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,..
               {workflowProps.isExecuting&&<Loader2 className="mr-2 h-4 w-4 animate-spin"/>}{workflowProps.isExecuting?'Opening':'Open workflow'}
             </WorkflowPrimary>
           </section>:details?<section aria-label="Overview" className="space-y-2">
-            <WorkflowGroup iconRows>{evidence.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup>
+            <WorkflowGroup family="metric" iconRows>{evidence.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup>
           </section>:<>
             <div data-copilot-guidance className="flex items-start gap-3 px-1 pb-2">
               <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb bg-primary/10 text-primary"><Sparkles className="h-5 w-5" aria-hidden="true"/></span>
@@ -63,12 +63,12 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,..
             </div>
             {workflowProps.executionError&&<p role="alert" className="px-2 text-sm text-destructive">This workflow could not be opened. Try again.</p>}
             {actions.length>0&&<section aria-label="Next steps" className="space-y-2" aria-busy={workflowProps.isExecuting}>
-              <WorkflowGroup iconRows>{actions.map((action,index)=><WorkflowRow key={action.id} label={action.label}
+              <WorkflowGroup family="navigation" iconRows>{actions.map((action,index)=><WorkflowRow key={action.id} label={action.label}
                 detail={action.availability==='available'?(index===0?action.description:undefined):action.reason}
                 {...actionIdentity(action)} suggested={index===0&&action.availability==='available'}
                 disabled={workflowProps.isExecuting||action.availability!=='available'} onClick={()=>workflowProps.onPrepareAction?.(action)}/>)}</WorkflowGroup>
             </section>}
-            {urgent.length>0&&<section aria-label="Needs attention"><WorkflowGroup iconRows>{urgent.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup></section>}
+            {urgent.length>0&&<section aria-label="Needs attention"><WorkflowGroup family="metric" iconRows>{urgent.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup></section>}
             {evidence.length>0&&<WorkflowRow label="Overview" detail={evidence.length===1?'1 item':evidence.length+' items'} {...requestIdentity.details} onClick={()=>setDetails(true)}/>}
           </>}
       </div>

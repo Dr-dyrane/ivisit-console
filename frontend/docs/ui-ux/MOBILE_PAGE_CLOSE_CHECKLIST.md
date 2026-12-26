@@ -174,9 +174,9 @@ Per-page evidence record: page/role; legacy feature and decision references; eac
 
 ### Gate 2e — Global semantic row grammar (2026-12-26)
 - [ ] Classify each row as record CLC, metric, filter, navigation, setting, or CRUD field using [Row semantics](../design-system/ROW_SEMANTICS_CANON.md).
-- [ ] No decorative hairline/caret on CLCs, stats, filters, or menu rows; Settings/CRUD separators deliberately clarify adjacent fields and true disclosure affordances remain functional.
+- [ ] No decorative hairline/caret on settled CLCs, CLC loading skeletons, stats, generic and canonical filters, menu/action rows, Today recommendations, Copilot evidence/next steps, tablet collections or inline disclosure. Settings/CRUD field and real desktop table separators remain deliberately functional.
 - [ ] Main value 14px/600, optional timestamp/context 12px/400 muted, no redundant subtext or badges; never truncate the actual value or sacrifice action targets.
-- [ ] Navigation count comes from an authorized exact unfiltered source (zero vs unknown, scope/session isolation, freshness, More count); if no count source, record the exception. Trend direction has a named like-for-like period and explicit domain polarity.
+- [ ] Navigation count comes from an authorized exact unfiltered source (cold-start before any directory visit, zero vs unknown, role/org/session switch, background freshness and relevant mutation, More count); if no count source, record the exception. Trend direction has a named like-for-like period and explicit domain polarity.
 - [ ] Render and exercise counts, badges, disclosure, filter selection, editable field, and navigation in both themes and all five surfaces; preserve prior screenshots/version.
 
 - [ ] **Sheet material parity:** compare actual computed surface paint and backdrop blur on full desktop with the shared resting/focused sheet constants. Check list/detail rails, CRUD, filters and menu/context sheets; embedded canvas panes must stay transparent.

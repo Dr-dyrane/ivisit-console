@@ -150,7 +150,7 @@ function applyDoctorFilters(query, user, filter = {}) {
   return applyDateRange(query, filter.created_at);
 }
 
-async function getDoctorExactCount(filter = {}, user, quiet = false, abortSignal) {
+export async function getDoctorExactCount(filter = {}, user, quiet = false, abortSignal) {
   try {
     throwIfQueryAborted(abortSignal);
     let query = supabase.from(TABLE_NAME).select('id', { count: 'exact', head: true });
@@ -160,7 +160,8 @@ async function getDoctorExactCount(filter = {}, user, quiet = false, abortSignal
     const { error, count } = await query;
     throwIfQueryAborted(abortSignal);
     if (error) throw error;
-    return Number.isFinite(count) ? count : 0;
+    if (!Number.isSafeInteger(count) || count < 0) throw new Error("Staff count unavailable");
+    return count;
   } catch (error) {
     if (!quiet) {
       console.error('Error fetching staff exact count:', error);
