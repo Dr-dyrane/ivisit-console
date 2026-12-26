@@ -26,6 +26,11 @@ export {
 export {
   createDashboardExplainRequest,
   createHospitalStatisticsRequest,
+  createPricingStatisticsRequest,
+  createPricingRuleRequest,
+  createFleetStatisticsRequest,
+  createFleetReadinessRequest,
+  createFleetUnitRequest,
   createEmergencyNextActionRequest,
   createHealthNewsGuidanceRequest,
   createOrganizationReadinessRequest,

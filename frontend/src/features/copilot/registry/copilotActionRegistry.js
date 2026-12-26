@@ -57,6 +57,25 @@ export const COPILOT_ACTION_REGISTRY = Object.freeze({
     mode: 'capability-ladder',
     authority: 'scoped-read-projection',
   }),
+  [COPILOT_ACTION_IDS.PRICING_STATISTICS_EXPLAIN]: Object.freeze({
+    id: COPILOT_ACTION_IDS.PRICING_STATISTICS_EXPLAIN, title: 'Explain these numbers', contextKey: 'pricingStatistics',
+    kind: 'explanation', mode: 'capability-ladder', authority: 'scoped-read-projection',
+  }),
+  [COPILOT_ACTION_IDS.PRICING_RULE_EXPLAIN]: Object.freeze({
+    id: COPILOT_ACTION_IDS.PRICING_RULE_EXPLAIN, title: 'Explain this price', contextKey: 'pricingRule',
+    kind: 'explanation', mode: 'capability-ladder', authority: 'scoped-read-projection',
+  }),
+  [COPILOT_ACTION_IDS.FLEET_STATISTICS_EXPLAIN]: Object.freeze({
+    id: COPILOT_ACTION_IDS.FLEET_STATISTICS_EXPLAIN, title: 'Explain these numbers', contextKey: 'fleetStatistics',
+    kind: 'explanation', mode: 'capability-ladder', authority: 'scoped-read-projection',
+  }),
+  [COPILOT_ACTION_IDS.FLEET_READINESS_EXPLAIN]: Object.freeze({
+    id: COPILOT_ACTION_IDS.FLEET_READINESS_EXPLAIN, title: 'Explain readiness', contextKey: 'fleetReadiness',
+    kind: 'explanation', mode: 'capability-ladder', authority: 'scoped-read-projection',
+  }),
+  [COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN]: Object.freeze({
+    id:COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN,title:'Explain this unit',contextKey:'fleetUnit',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection',
+  }),
 });
 
 export const getCopilotAction = (actionId) => COPILOT_ACTION_REGISTRY[actionId] || null;

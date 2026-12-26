@@ -8,6 +8,11 @@ export const COPILOT_ACTION_IDS = Object.freeze({
   QUICK_SEARCH_ASK: 'search.ask_visible_results',
   HEALTH_NEWS_GUIDANCE: 'health_news.explain_entry',
   HOSPITAL_STATISTICS_EXPLAIN: 'hospital.explain_statistics',
+  PRICING_STATISTICS_EXPLAIN: 'pricing.explain_statistics',
+  PRICING_RULE_EXPLAIN: 'pricing.explain_rule',
+  FLEET_STATISTICS_EXPLAIN: 'fleet.explain_statistics',
+  FLEET_READINESS_EXPLAIN: 'fleet.explain_readiness',
+  FLEET_UNIT_EXPLAIN: 'fleet.explain_unit',
 });
 
 export const COPILOT_COMMAND_IDS = Object.freeze({
@@ -137,6 +142,13 @@ const hospitalStatisticsRequestSchema = z.object({
   context: z.object({ hospitalStatistics: hospitalStatisticsContext }).strict(),
 }).strict();
 
+const pricingStatisticsRequestSchema = z.object({ actionId:z.literal(COPILOT_ACTION_IDS.PRICING_STATISTICS_EXPLAIN), context:z.object({pricingStatistics:readOnlyEvidenceContext}).strict() }).strict();
+const pricingRuleRequestSchema = z.object({ actionId:z.literal(COPILOT_ACTION_IDS.PRICING_RULE_EXPLAIN), context:z.object({pricingRule:readOnlyEvidenceContext}).strict() }).strict();
+const fleetStatisticsRequestSchema = z.object({ actionId:z.literal(COPILOT_ACTION_IDS.FLEET_STATISTICS_EXPLAIN), context:z.object({fleetStatistics:readOnlyEvidenceContext}).strict() }).strict();
+const fleetReadinessRequestSchema = z.object({ actionId:z.literal(COPILOT_ACTION_IDS.FLEET_READINESS_EXPLAIN), context:z.object({fleetReadiness:readOnlyEvidenceContext}).strict() }).strict();
+
+const fleetUnitRequestSchema = z.object({ actionId:z.literal(COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN), context:z.object({fleetUnit:readOnlyEvidenceContext}).strict() }).strict();
+
 export const copilotRequestSchema = z.discriminatedUnion('actionId', [
   dashboardRequestSchema,
   organizationRequestSchema,
@@ -145,6 +157,11 @@ export const copilotRequestSchema = z.discriminatedUnion('actionId', [
   quickSearchRequestSchema,
   healthNewsRequestSchema,
   hospitalStatisticsRequestSchema,
+  pricingStatisticsRequestSchema,
+  pricingRuleRequestSchema,
+  fleetStatisticsRequestSchema,
+  fleetReadinessRequestSchema,
+  fleetUnitRequestSchema,
 ]);
 
 export const copilotProposalSchema = z.object({
@@ -158,6 +175,11 @@ export const copilotProposalSchema = z.object({
     COPILOT_ACTION_IDS.QUICK_SEARCH_ASK,
     COPILOT_ACTION_IDS.HEALTH_NEWS_GUIDANCE,
     COPILOT_ACTION_IDS.HOSPITAL_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.PRICING_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.PRICING_RULE_EXPLAIN,
+    COPILOT_ACTION_IDS.FLEET_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.FLEET_READINESS_EXPLAIN,
+    COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN,
   ]),
   kind: z.enum(['explanation', 'guidance']),
   availability: z.enum(['available', 'unavailable']),

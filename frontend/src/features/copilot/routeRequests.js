@@ -375,3 +375,48 @@ export const createHospitalStatisticsRequest = ({model,unavailable=false,profile
   ], ...(actions.length?{suggestedActions:actions}:{})} },
 });
 };
+
+// Evidence-only adapters: consume exactly the authorized visible projection.
+// No direct database access, driver identity, patient details, or write intent.
+export const createPricingStatisticsRequest=({data,facetLabel,facet}={})=>({
+ actionId:COPILOT_ACTION_IDS.PRICING_STATISTICS_EXPLAIN,
+ context:{pricingStatistics:{heading:'Pricing statistics',evidence:!data||data.unavailable?[]:[
+  evidenceItem('Selected filter',facetLabel||'All'),
+  evidenceItem('Matching price rules',data.counts?.[facet]??'Not reported'),
+  ...[...(data.familyRows||[]),...(data.scopeRows||[])].map(row=>evidenceItem(row.label,row.value??'Not reported')),
+  ...(data.showRecent?[evidenceItem('Updated recently',data.recent??'Not reported')]:[]),
+ ]}}
+});
+export const createPricingRuleRequest=({name,amount,family,type,scope,globalRule}={})=>({
+ actionId:COPILOT_ACTION_IDS.PRICING_RULE_EXPLAIN,
+ context:{pricingRule:{heading:String(name||'Price rule').slice(0,160),evidence:[
+  evidenceItem('Recorded price',amount||'Not set'),
+  evidenceItem('Price source',globalRule?'Platform fallback':'Facility price'),
+  evidenceItem('Applies to',scope||'Not reported'),
+  evidenceItem('Family',family||'Not reported'),evidenceItem('Type',type||'Not reported'),
+ ]}}
+});
+export const createFleetStatisticsRequest=({values,unavailable}={})=>({
+ actionId:COPILOT_ACTION_IDS.FLEET_STATISTICS_EXPLAIN,
+ context:{fleetStatistics:{heading:'Fleet statistics',evidence:unavailable||!values?[]:[
+  evidenceItem('Matching fleet',values.total??'Not reported'),
+  ...[['Available','available'],['Active','busy'],['En route','onRoute'],['Returning','returning'],['Service','maintenance'],['Offline','offline'],['Pending','pendingApproval']].map(([label,key])=>evidenceItem(label,values[key]??'Not reported')),
+ ]}}
+});
+export const createFleetReadinessRequest=({unitLabel,readiness}={})=>{
+ const flags=[['Reported availability','status_ready'],['Active staffing','staffed'],['Responder eligibility','responder_eligible'],['Organization readiness','organization_ready'],['Facility readiness','facility_ready'],['Organization matches','organization_match'],['Location','located'],['Telemetry freshness','telemetry_fresh'],['Supported type','type_supported'],['No conflicting run','no_conflicting_call']];
+ return {actionId:COPILOT_ACTION_IDS.FLEET_READINESS_EXPLAIN,context:{fleetReadiness:{heading:String(unitLabel||'Dispatch readiness').slice(0,160),evidence:!readiness||flags.some(([,key])=>typeof readiness[key]!=='boolean')||readiness.ready!==flags.every(([,key])=>readiness[key])?[]:[
+  evidenceItem('Dispatch readiness',readiness.ready?'Ready':'Not ready',readiness.ready?'ready':'attention'),
+  ...flags.map(([label,key])=>evidenceItem(label,readiness[key]?'Passed':'Not passed',readiness[key]?'ready':'attention')),
+ ]}}};
+};
+
+export const createFleetUnitRequest=({name,capability,status,readiness,staffed,currentRun,station}={})=>({
+ actionId:COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN,
+ context:{fleetUnit:{heading:String(name||'Fleet unit').slice(0,160),evidence:[
+  evidenceItem('Care level',capability||'Not reported'),evidenceItem('Reported status',status||'Not reported'),
+  evidenceItem('Dispatch readiness',readiness==='ready'?'Ready':readiness==='not-ready'?'Not ready':'Not confirmed',readiness==='ready'?'ready':readiness==='not-ready'?'attention':'neutral'),
+  evidenceItem('Responder assignment',staffed?'Responder linked':'Not assigned'),
+  evidenceItem('Current run',currentRun?'Linked request':'No active run'),evidenceItem('Station',station||'Not reported'),
+ ]}}
+});

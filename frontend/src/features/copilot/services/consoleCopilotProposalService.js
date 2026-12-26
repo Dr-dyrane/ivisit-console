@@ -41,6 +41,11 @@ const COPY = Object.freeze({
     empty: 'Hospital statistics are unavailable.',
     guardrail: 'Capacity reflects only the current page.',
   },
+  [COPILOT_ACTION_IDS.PRICING_STATISTICS_EXPLAIN]: {title:'Pricing statistics',empty:'Pricing statistics are unavailable.',guardrail:'Counts reflect only the current authorized price scope and selected filter.'},
+  [COPILOT_ACTION_IDS.PRICING_RULE_EXPLAIN]: {title:'Price rule',empty:'Price details are unavailable.',guardrail:'The rate is not a patient quote. Pricing changes require the existing authorized workflow.'},
+  [COPILOT_ACTION_IDS.FLEET_STATISTICS_EXPLAIN]: {title:'Fleet statistics',empty:'Fleet statistics are unavailable.',guardrail:'Reported availability is not dispatch readiness. Check the selected vehicle separately.'},
+  [COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN]: {title:'Fleet unit',empty:'Unit details are unavailable.',guardrail:'Readiness is checked automatically; operational changes require the authorized fleet or request workflow.'},
+  [COPILOT_ACTION_IDS.FLEET_READINESS_EXPLAIN]: {title:'Dispatch readiness',empty:'Current readiness could not be confirmed.',guardrail:'This snapshot is read-only. The dispatch workflow rechecks readiness for the actual request.'},
 });
 
 const getEvidenceContext = (request, action) => request.context[action.contextKey];
@@ -113,7 +118,21 @@ export const createLocalCopilotProposal = (request) => {
     kind: suggestedActions.length > 0 ? 'guidance' : 'explanation',
     availability: evidence.length > 0 ? 'available' : 'unavailable',
     title: context.heading || copy.title,
-    summary: evidence.length && action.id===COPILOT_ACTION_IDS.HOSPITAL_STATISTICS_EXPLAIN
+    summary: evidence.length && action.id===COPILOT_ACTION_IDS.PRICING_STATISTICS_EXPLAIN
+      ? 'Platform fallback rates apply when no matching facility rate exists. Facility prices override matching fallback rules within their authorized scope.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.PRICING_RULE_EXPLAIN
+      ? evidence.find(item=>item.label==='Price source')?.value==='Platform fallback'
+        ? 'This is a platform fallback rule. A matching facility-specific rate takes precedence.'
+        : 'This rule applies to the selected facility and care type. Review the recorded price before any authorized change.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.FLEET_STATISTICS_EXPLAIN
+      ? 'Available vehicles report availability; active includes en route, which is a subset. These counts do not establish dispatch eligibility.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN
+      ? evidence.find(item=>item.label==='Dispatch readiness')?.value==='Ready' ? 'The current checks report this unit ready. Confirm the requested care tier and dispatch eligibility for the actual request.' : 'Reported vehicle status and staffing do not alone establish readiness. Review the current dispatch readiness check.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.FLEET_READINESS_EXPLAIN
+      ? evidence.find(item=>item.label==='Dispatch readiness')?.value==='Ready'
+        ? 'All current readiness checks passed. Dispatch still requires a matching request.'
+        : 'One or more current dispatch checks did not pass. Review the highlighted conditions before routing a request.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.HOSPITAL_STATISTICS_EXPLAIN
       ? explainHospitalStatistics(evidence) : action.id===COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN ? getDashboardGuidance(evidence,suggestedActions,copy.empty) : action.id===COPILOT_ACTION_IDS.EMERGENCY_EXPLAIN_NEXT_ACTION ? getEmergencyGuidance(evidence,copy.empty) : getSummary({ evidence, empty: copy.empty }),
     evidence,
     guardrail: copy.guardrail,

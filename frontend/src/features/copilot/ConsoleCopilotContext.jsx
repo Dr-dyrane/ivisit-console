@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import { useLayout } from '../../contexts/LayoutContext';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { ConsoleCopilotOrchestrator } from './components/ConsoleCopilotOrchestrator';
@@ -28,6 +29,8 @@ const ConsoleCopilotContext = createContext(UNAVAILABLE_COPILOT);
 
 export const ConsoleCopilotProvider = ({ children }) => {
   const navigate = useNavigate();
+  const {profile,orgId}=useAuth();
+  const principalKey=JSON.stringify([profile?.id,profile?.role,profile?.organization_id||orgId,[...(profile?.hospital_ids||[])].sort(),[...(profile?.organization_scope?.facilityIds||[])].sort()]);
   const runCommand = useCallback(async (command, metadata) => {
     const receipt = await executeCopilotCommand(command, {
       ...metadata,
@@ -67,7 +70,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
 
   useEffect(() => {
     close();
-  }, [close, location.hash, location.pathname, location.search]);
+  }, [close, location.hash, location.pathname, location.search, principalKey]);
 
   const value = useMemo(() => ({
     available: true,

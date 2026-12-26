@@ -1,5 +1,6 @@
 import { fleetIdentity } from '../../../constants/recordIdentity';
 import React from 'react';
+import {CopilotActionButton,createFleetReadinessRequest} from '../../../features/copilot';
 import { Check, AlertCircle } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { WorkFlowPanel, WorkflowActions, WorkflowBack, WorkflowField, WorkflowHeading, WorkflowPrimary, WorkflowProgress, WorkflowRow, workflowFieldControlClass } from '../../modals/hospital/HospitalWorkflowLayout';
@@ -64,7 +65,7 @@ export const HospitalFleetOperationsPanel=({ops,record,wide,name,embedded=false}
     </>}
     {phase==='readiness'&&<>
       {loading&&<p role="status" className="text-xs text-muted-foreground">{readiness?'Refreshing readiness…':'Checking current readiness…'}</p>}
-      {readiness&&!loading&&<ReadinessChecks record={record} readiness={readiness}/>}
+      {readiness&&!loading&&<><ReadinessChecks record={record} readiness={readiness}/><CopilotActionButton compact label="Explain readiness" request={createFleetReadinessRequest({unitLabel:label(record),readiness})}/></>}
       {readiness&&loading&&<div aria-hidden="true" className="opacity-60 pointer-events-none"><ReadinessChecks record={record} readiness={readiness}/></div>}
     </>}
     <WorkflowActions>

@@ -1,4 +1,5 @@
 import React from 'react';
+import {CopilotActionButton,createFleetUnitRequest} from '../../../features/copilot';
 import { Ambulance, CreditCard, Hash, Stethoscope, Users, UserCheck, Activity, Route, Check, AlertCircle } from 'lucide-react';
 import { formatAmbulanceLabel, TYPE_OPTIONS, crewToText } from '../../modals/ambulance/ambulanceModalModel';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
@@ -36,6 +37,7 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
   const inspect=kind=>contextInspect?()=>contextInspect(kind):undefined;
   if(!record)return null;
   const facts=getAmbulanceRailModel({...record,...(projection?.profile_id===record.profile_id&&record.profile_id?{driver_name:projection.driver_name,driver_phone:projection.driver_phone}: {})});
+  const copilotRequest=createFleetUnitRequest({name:fleetUnitLabel(record),capability:fleetCapability(record),status:fleetReportedStatus(record),readiness,staffed:Boolean(record.profile_id),currentRun:Boolean(record.current_call),station:unit.station?.name||(!record.hospital_id?'Organization fleet':name)});
   if(directContext){
     const onSectionBack=()=>onSectionChange?.('overview');
     const heading=section==='vehicle'?'Vehicle details':section==='record'?'Record and telemetry':fleetUnitLabel(record);
@@ -62,6 +64,7 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
           <WorkflowRow {...facilityIdentity.price_range} label="Service pricing" detail={!record.hospital_id?"No assigned station":!ambulanceServicePriceRule(record.type)?"Care level not reported":!onPricing?"Unavailable":undefined} valueOnRight onClick={!editing?onPricing:undefined}/>
           <WorkflowRow {...facilityIdentity.id} label="Record and telemetry" onClick={!editing?()=>onSectionChange?.('record'):undefined}/>
         </WorkflowGroup>
+        {!editing&&<CopilotActionButton compact label="Explain this unit" request={copilotRequest}/>}
         {!sheet&&!editing&&<WorkflowActions><WorkflowBack onClick={unit.reset}>All ambulances</WorkflowBack></WorkflowActions>}
       </>}
       {section==='vehicle'&&<WorkflowGroup iconRows>
@@ -90,6 +93,7 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
     <WorkflowRow summary {...fleetIdentity.run} label="Current run" detail={runLoading?'Checking…':fleetRun(record)} disabled={runLoading} onClick={!editing&&record.current_call?onOpenRun:undefined}/>{runError&&<p role="alert" className="text-xs text-muted-foreground">{runError}</p>}
     {staffNotice&&<ConfirmedActionCard title="Saved" detail={staffNotice.label+' · '+staffNotice.detail}/>} 
     {!staffNotice&&notice&&<ConfirmedActionCard title="Saved" detail={notice.label+' · '+(notice.detail||notice.registration)}/>} 
+    {!editing&&<CopilotActionButton compact label="Explain this unit" request={copilotRequest}/>}
     {!editing&&<WorkflowActions><WorkflowPrimary onClick={unit.startEdit}>Edit ambulance details</WorkflowPrimary><WorkflowBack onClick={unit.reset}>All ambulances</WorkflowBack></WorkflowActions>}
   </>;
 };
