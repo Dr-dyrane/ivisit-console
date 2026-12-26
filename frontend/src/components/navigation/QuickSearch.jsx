@@ -1,3 +1,4 @@
+import { SectionHeading } from '../ui/SectionHeading';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Search, Clock, TrendingUp, Loader2, ArrowRight, X, ChevronRight, Hospital, Ambulance, Calendar, ClipboardList, Stethoscope, Users } from 'lucide-react';
@@ -372,9 +373,9 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                             style={{ backgroundColor: categoryColors[category.category] }}
                           />
                         )}
-                        <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                        <SectionHeading>
                           {category.category}
-                        </h3>
+                        </SectionHeading>
                         <span className="text-xs font-medium text-muted-foreground/60">
                           {category.items.length}
                         </span>
@@ -384,7 +385,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                         {category.items.map((item) => (
                           <motion.button
                             key={item.id}
-                            whileHover={{ x: 4 }}
+
                             onClick={() => handleSelect(item)}
                             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-button hover:bg-white/5 transition-colors group text-left"
                           >
@@ -470,15 +471,15 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                     <div>
                       <div className="flex items-center gap-2 mb-3 px-2">
                         <TrendingUp className="w-4 h-4 text-muted-foreground" />
-                        <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                          Trending This Week
-                        </h3>
+                        <SectionHeading>
+                          Trending this week
+                        </SectionHeading>
                       </div>
                       <div className="space-y-1">
                         {trendingSearches.map((item, idx) => (
                           <motion.button
                             key={`trending-${idx}`}
-                            whileHover={{ x: 4 }}
+
                             onClick={() => handleTrendingClick(item.query)}
                             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-button hover:bg-white/5 transition-colors group text-left"
                           >

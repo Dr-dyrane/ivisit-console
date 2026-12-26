@@ -42,6 +42,7 @@ export function buildActionRows({
   const requestsRow = {
     id: 'requests',
     label: requestReviewCount > 0 ? 'Review requests' : 'Check requests',
+    trailingValue: requestReviewCount > 0 ? String(requestReviewCount) : requestActiveCount > 0 ? `${requestActiveCount} active` : undefined,
     meta: requestReviewCount > 0
       ? `${requestReviewCount} to review`
       : requestActiveCount > 0
@@ -62,6 +63,7 @@ export function buildActionRows({
   const approvalsRow = {
     id: 'approvals',
     label: 'Review pending approvals',
+    trailingValue: approvalCount == null ? undefined : String(approvalCount),
     meta: approvalCount > 0 ? `${approvalCount} waiting` : 'Nothing waiting',
     detail: approvalCount > 0
       ? 'Open Approvals and clear the oldest waiting record first.'
@@ -75,6 +77,7 @@ export function buildActionRows({
   const staffRow = {
     id: 'staff',
     label: 'Check staff records',
+    trailingValue: providerCount == null ? undefined : `${providerCount} records`,
     meta: providerCount > 0 ? `${providerCount} records` : 'No staff count yet',
     detail: 'Open Staff before making access, schedule, or care-team changes.',
     actionLabel: 'Open staff',

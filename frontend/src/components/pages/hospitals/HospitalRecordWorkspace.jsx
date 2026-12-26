@@ -154,7 +154,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
         <WorkflowHeading title="Location and contacts" subtitle={hospital.name}/>
         <WorkflowGroup iconRows>{[['Address',formData.address,'address'],['Phone',formData.phone,'phone']].map(([label,value,field])=><WorkflowRow key={label} label={label} valueOnRight detail={displayFact(value)} {...facilityIdentity[field]} disclosure={editDisclosure(field,label)} onClick={canManage&&onEditFacility&&field?()=>field==='address'&&hospitalLocationWriteEnabled?choose('location-edit'):onEditFacility('location',field):undefined}/>)}</WorkflowGroup>
         <WorkflowGroup iconRows><WorkflowRow {...facilityIdentity.status} label="Operational status" valueOnRight detail={displayFact(formData.status)}/></WorkflowGroup>
-        <WorkflowGroup iconRows>{formData.address&&<WorkflowRow {...facilityIdentity.address} label="Copy address" detail="Copy to clipboard" copyValue={formData.address} copyLabel="Copy address"/>}<WorkflowRow {...facilityIdentity.maps} label="Open in Maps" detail={formData.address?'View location':'Address not reported'} onClick={formData.address?()=>window.open(mapsHref(record),'_blank','noopener,noreferrer'):undefined}/>{facts.phone&&<WorkflowRow {...facilityIdentity.call} label="Call facility" detail="Open phone dialer" onClick={()=>{window.location.href='tel:'+String(facts.phone).replace(/[\s-]/g,'');}}/>}</WorkflowGroup>
+        <WorkflowGroup iconRows>{formData.address&&<WorkflowRow {...facilityIdentity.address} label="Copy address" copyValue={formData.address} copyLabel="Copy address"/>}<WorkflowRow {...facilityIdentity.maps} label="Open in Maps" detail={formData.address?undefined:'Address not reported'} onClick={formData.address?()=>window.open(mapsHref(record),'_blank','noopener,noreferrer'):undefined}/>{facts.phone&&<WorkflowRow {...facilityIdentity.call} label="Call facility" onClick={()=>{window.location.href='tel:'+String(facts.phone).replace(/[\s-]/g,'');}}/>}</WorkflowGroup>
       </div>}
       {section==='location-edit'&&canManage&&hospitalLocationWriteEnabled&&<HospitalLocationEditor hospital={record} loadedHospitals={loadedHospitals} onBack={()=>setSection('location')} onSaved={acceptProfile} onSaving={setSaving} onUncertain={onRefresh}/>}
       {section==='system' && <div className="mx-auto max-w-xl space-y-4">
@@ -165,8 +165,8 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
           {metadata.organizationId&&<WorkflowRow {...facilityIdentity.organization} label="Organization" valueOnRight detail={metadata.organizationName||'Unknown organization'}/>}
           {metadata.kindKey&&<WorkflowRow {...facilityIdentity.kind} label="Facility type" valueOnRight detail={HOSPITAL_PROVIDER_KIND_LABEL[metadata.kindKey]||metadata.kindKey.replace(/_/g,' ')}/>}
           {metadata.sourceKey&&<WorkflowRow {...facilityIdentity.source} label="Record source" valueOnRight detail={HOSPITAL_PROVIDER_SOURCE_LABEL[metadata.sourceKey]||metadata.sourceKey.replace(/_/g,' ')}/>}
-          {metadata.demo&&<WorkflowRow {...facilityIdentity.source} label="Demo record" detail="Synthetic facility"/>}
-          <WorkflowRow {...facilityIdentity.recordUpdated} label="Record updated" detail={metadata.recordUpdatedValue}/>
+          {metadata.demo&&<WorkflowRow {...facilityIdentity.source} label="Demo record" valueOnRight detail="Synthetic"/>}
+          <WorkflowRow {...facilityIdentity.recordUpdated} label="Record updated" valueOnRight detail={metadata.recordUpdatedValue}/>
         </WorkflowGroup>
       </div>}
     </div>

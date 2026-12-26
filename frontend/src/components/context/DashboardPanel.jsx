@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronRight, CircleDashed, Loader2, LockKeyhole } from 'lucide-react';
 import { navigationIdentity } from '../../config/navigationIdentity';
-import { GroupPanel, Hairline, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { GroupPanel, Hairline, ROW_IDENTITY_TONES, RowTrailingValue } from '../mobile/canon/GroupedList';
 import { TapCard } from '../mobile/canon/Tap';
 
 // One destination, one row. The detailed action supplies the intent and evidence;
@@ -16,8 +16,9 @@ export const normalizeTodayActions = ({ today = {}, glanceItems = [], rows = [] 
     const glance = candidate.path && glanceItems.find(item => item.path === candidate.path);
     actions.push({
       ...candidate,
-      label: candidate.actionLabel || candidate.primaryAction || candidate.label || 'Open',
+      label: candidate.label || candidate.actionLabel || candidate.primaryAction || 'Open',
       meta: candidate.meta || candidate.value || glance?.value || null,
+      trailingValue: candidate.trailingValue ?? (candidate.id === 'organizations' ? null : candidate.meta || candidate.value || glance?.value || null),
     });
   };
   // Give the main recommendation its priority, but use its matching action row
@@ -54,16 +55,17 @@ export const DashboardPanel = ({ todayContext }) => {
           const Row = canOpen ? TapCard : 'div';
           return <React.Fragment key={action.path || action.id || action.label}>
             {index>0 && <Hairline inset={56}/>}
-            <Row {...(canOpen ? {onClick:()=>handlePanelAction(action), 'aria-label':action.label} : {})}
+            <Row {...(canOpen ? {onClick:()=>handlePanelAction(action), 'aria-label':action.label, 'data-interactive-row':true} : {})}
               data-state={opening?'opening':action.disabled?'unavailable':'idle'}
-              className="group flex min-h-[52px] w-full items-center gap-3 rounded-inner px-2 py-2.5 text-left">
+              className={`group flex min-h-[52px] w-full items-center gap-3 rounded-inner px-2 py-2.5 text-left ${canOpen?'transition-colors hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]':''}`}>
               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-icon ${ROW_IDENTITY_TONES[identity.tone]}`}>
                 <Icon size={18} aria-hidden="true"/>
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block break-words text-sm font-medium text-foreground">{action.label}</span>
-                {(action.meta || action.disabledReason) && <span className="block break-words text-xs text-muted-foreground">{action.meta || action.disabledReason}</span>}
+                {action.disabledReason && <span className="block break-words text-xs text-muted-foreground">{action.disabledReason}</span>}
               </span>
+              {action.trailingValue != null && !action.disabledReason && <RowTrailingValue>{action.trailingValue}</RowTrailingValue>}
               {opening || action.loading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true"/> :
                 canOpen ? <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true"/> : null}
             </Row>

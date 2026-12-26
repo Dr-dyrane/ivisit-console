@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { AlertCircle, Bell, Loader2 } from 'lucide-react';
 import { Button } from '../../ui/button';
+import { SectionHeading } from '../../ui/SectionHeading';
 import { NotificationCard } from '../NotificationCard';
 import { groupNotificationsByDay } from './notificationPresentation';
 
@@ -18,7 +19,7 @@ export const NotificationGroupList = ({
       {groups.map((group) => (
         <section key={group.key} className="space-y-2">
           <div className="mb-2 flex items-center justify-between px-1">
-            <h4 className="text-base font-bold text-foreground">{group.label}</h4>
+            <SectionHeading as="h4">{group.label}</SectionHeading>
             <button
               type="button"
               onClick={() => onDismiss(group.items.map((notification) => notification.id))}

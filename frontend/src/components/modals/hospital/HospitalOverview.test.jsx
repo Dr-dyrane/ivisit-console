@@ -4,8 +4,11 @@ import {HospitalOverview} from './HospitalOverview';
 test('management entry exposes independent read and authorized edit categories',async()=>{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
   const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);const select=jest.fn(),fleet=jest.fn();
-  await act(async()=>root.render(<HospitalOverview availability={{available:4,total:12}} fleet={3} canManage onSelect={select} onFleet={fleet}/>));
+  await act(async()=>root.render(<HospitalOverview availability={{available:4,total:12}} fleet={3} hospital={{verified:true,address:'Long address, not an overview subtitle'}} canManage onSelect={select} onFleet={fleet}/>));
   expect([...host.querySelectorAll('[data-visual-role="workflow-row-label"]')].map(e=>e.textContent)).toEqual(['Bed availability','Ambulances','Services and pricing','Facility details','Location and contacts','Record and verification']);
+  expect([...host.querySelectorAll('[data-row-trailing-value]')].map(e=>e.textContent)).toEqual(['4 available','3','Verified']);
+  expect(host.querySelectorAll('[data-visual-role="workflow-row-detail"]')).toHaveLength(0);
+  expect(host.textContent).not.toContain('Long address');
   const button = label=>Array.from(host.querySelectorAll('button')).find(b=>b.textContent.includes(label));
   for(const [label,id] of [['Bed availability','beds'],['Services and pricing','pricing'],['Facility details','information'],['Location and contacts','location'],['Record and verification','system']]){await act(async()=>button(label).click());expect(select).toHaveBeenLastCalledWith(id);}
   await act(async()=>button('Ambulances').click());expect(fleet).toHaveBeenCalledTimes(1);

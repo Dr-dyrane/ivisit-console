@@ -9,6 +9,7 @@ import { ChevronRight, ChevronDown, Check } from 'lucide-react';
 import { groupByRecency } from '../../../utils/groupByRecency';
 import { TapCard, TapButton } from './Tap';
 import { FadingText } from '../../ui/FadingText';
+import { SectionHeading } from '../../ui/SectionHeading';
 import { revealDisclosure } from '../../../utils/revealDisclosure';
 import { useFeedback } from '../../../hooks/useFeedback';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
@@ -49,8 +50,8 @@ export const Hairline = ({ inset = 62 }) => (
 export const GroupPanel = ({ label, count, action, frosted = true, children }) => (
   <div>
     <div className="flex items-center justify-between px-1 pb-2.5">
-      <span className="text-[13px] font-bold leading-[17px] text-muted-foreground">{label}</span>
-      {action || <span className="text-[13px] font-bold text-muted-foreground/60 tabular-nums">{count}</span>}
+      <SectionHeading>{label}</SectionHeading>
+      {action || <span className="text-xs font-medium text-muted-foreground tabular-nums">{count}</span>}
     </div>
     <div className={frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
       {children}
