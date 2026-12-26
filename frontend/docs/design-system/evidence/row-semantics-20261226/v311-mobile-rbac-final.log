@@ -1,0 +1,29 @@
+ROWS admin 4 [
+  'Demo PatientDec 24, 05:00',
+  'Demo PatientDec 24, 05:00',
+  'Demo PatientDec 24, 05:00',
+  'Demo PatientDec 24, 05:00'
+]
+PASS requests admin 390 7 authorized rows, status placement
+PASS pricing admin 390 4 authorized rows, scope placement /pricing
+ROWS org_admin 4 [
+  'Demo PatientDec 24, 05:00',
+  'Demo PatientDec 24, 05:00',
+  'Demo PatientDec 24, 05:00',
+  'Demo PatientDec 24, 05:00'
+]
+PASS requests org_admin 390 6 authorized rows, status placement
+PASS pricing org_admin 390 4 authorized rows, scope placement /pricing
+ROWS dispatcher 4 [
+  'Demo PatientDec 24, 05:00',
+  'Demo PatientDec 24, 05:00',
+  'Demo PatientDec 24, 05:00',
+  'Demo PatientDec 24, 05:00'
+]
+PASS requests dispatcher 390 6 authorized rows, status placement
+PASS pricing dispatcher 390 0 authorized rows, scope placement /unauthorized
+ROWS driver 1 [ 'Assigned Demo PatientDec 24, 05:00' ]
+PASS requests driver 390 1 authorized rows, status placement
+PASS pricing driver 390 0 authorized rows, scope placement /unauthorized
+PASS requests org_unlinked 390 0 authorized rows, status placement
+PASS pricing org_unlinked 390 0 authorized rows, scope placement /pricing
