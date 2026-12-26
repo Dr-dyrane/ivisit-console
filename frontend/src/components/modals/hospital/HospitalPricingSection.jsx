@@ -12,7 +12,7 @@ import { HospitalWorkflowLayout, WorkflowActions, WorkFlowPanel, WorkflowBack, W
 
 const money = (row) => formatPricingAmountWithUnit({...row, currency: 'USD'});
 
-export function HospitalPricingSection({hospitalId,startOpen=false,onSavingChange,onEditingChange,workspace=false,wide=false,embedded=false}) {
+export function HospitalPricingSection({hospitalId,initialPrice=null,startOpen=false,onSavingChange,onEditingChange,workspace=false,wide=false,embedded=false}) {
   const [open, setOpen] = useState(startOpen);
   const [snapshot, setSnapshot] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -36,7 +36,7 @@ export function HospitalPricingSection({hospitalId,startOpen=false,onSavingChang
     try {
       const result = await loadFacilityPricing(hospitalId);
       if (seq !== operation.current) return;
-      setSnapshot(result); setState('ready');
+      setSnapshot(result); setState('ready'); if(!draft&&initialPrice){const row=result.rows.find(row=>row.family===initialPrice.family&&row.type===initialPrice.type);if(row){setSelected(row);setAmount(String(row.amount));}}
       if (draft) {
         const current = result.rows.find(row => row.family === draft.family && row.type === draft.type);
         if (current && current.source === 'facility' && current.amount === parseFacilityPriceInput(draft.amount)) {
@@ -51,7 +51,7 @@ export function HospitalPricingSection({hospitalId,startOpen=false,onSavingChang
       if (seq !== operation.current) return;
       setState('error'); setNotice('Prices could not be loaded. Try again.');
     }
-  }, [hospitalId]);
+  }, [hospitalId,initialPrice]);
   useEffect(() => { if (startOpen) void load(); }, [startOpen, load]);
   const toggle = () => {
     if (state === 'saving') return;

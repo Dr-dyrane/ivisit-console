@@ -1,5 +1,5 @@
 import React, {useCallback,useEffect,useRef,useState} from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useScrollEdgeFade } from '../../../hooks/useScrollEdgeFade';
 import { DetailRailActionHost } from '../../console/WorkspaceStage';
 import { Trash2 } from 'lucide-react';
@@ -22,7 +22,7 @@ import {OPEN_SCOPED_HOSPITAL_FROM_PANEL,openScopedHospitalFromPanel} from './hos
 
 export const HospitalsPageView = ({ controller }) => {
   const { isPhone, isTablet, usesCompactNavigation } = useNavigation();
-  const location=useLocation();
+  const location=useLocation(); const navigate=useNavigate();
   const compact=isPhone||isTablet;
   const wide=!compact;
   const tabletMode=useTabletLayoutMode();
@@ -101,7 +101,7 @@ export const HospitalsPageView = ({ controller }) => {
   const compactHospital=!wide&&(record||data.hospitals.find(item=>item.id===compactSelection?.id)||compactSelection);
   const recordWorkflow=(recordOpen||editingRecord)&&record?<>
     <div hidden={editingRecord}><WorkflowHeaderScope hidden={editingRecord}><DetailRailActionHost disabled={editingRecord}>
-      <HospitalRecordWorkspace key={record.id} hospital={record} loadedHospitals={data.hospitals} canManage={role.canEditHospital(record)} onClose={closeRecord} onEditFacility={editFacility} initialSection={initialSection} intentSection={scopedIntent?intentSection:null} intentKey={workspaceIntentKey} embedded onLockChange={setRecordLocked} onDismissLockChange={setDismissLocked} onRefresh={data.fetchHospitals}/>
+      <HospitalRecordWorkspace key={record.id} hospital={record} loadedHospitals={data.hospitals} canManage={role.canEditHospital(record)} onClose={closeRecord} onEditFacility={editFacility} initialSection={initialSection} intentSection={scopedIntent?intentSection:null} intentKey={workspaceIntentKey} embedded onLockChange={setRecordLocked} onDismissLockChange={setDismissLocked} onRefresh={data.fetchHospitals} onOpenRequest={id=>navigate("/emergencies?id="+encodeURIComponent(id))}/>
     </DetailRailActionHost></WorkflowHeaderScope></div>
     {editingRecord&&<HospitalModal inlineSheet isOpen hospital={record} mode="edit" initialEditStage={editSection} initialField={editField} onClose={returnFromEdit} onSave={payload=>actions.handleSave(payload,{quietReceipt:Boolean(editField)})}/>}
   </>:null;

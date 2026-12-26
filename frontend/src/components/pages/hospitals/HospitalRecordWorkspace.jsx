@@ -8,8 +8,7 @@ import { ConsoleAtlasLayer } from '../../console/WorkspaceStage';
 import { HospitalPatientPhoto } from './HospitalPatientPhoto';
 import { HospitalOverview } from '../../modals/hospital/HospitalOverview';
 import { HospitalERWaitFlow } from '../../modals/hospital/HospitalERWaitFlow';
-import { HospitalBedCapacityFlow } from '../../modals/hospital/HospitalBedCapacityFlow';
-import { HospitalBedWorkspace } from '../../modals/hospital/HospitalBedWorkspace';
+import { RecoveredBedCapacityFlow as HospitalBedCapacityFlow, RecoveredBedWorkspace as HospitalBedWorkspace } from '../../modals/hospital/RecoveredBedManagement';
 import { HospitalFleetEmbedded } from '../ambulances/HospitalFleetEmbedded';
 import { HospitalPricingSection } from '../../modals/hospital/HospitalPricingSection';
 import { buildInitialHospitalForm, projectHospitalAvailability } from '../../modals/hospital/hospitalModalModel';
@@ -39,7 +38,7 @@ const FACILITY_DISCLOSURE = {
 const editDisclosure=(field,label)=>field?{description:FACILITY_DISCLOSURE[field],actionLabel:`Edit ${label.toLowerCase()}`}:undefined;
 const displayFact = value => Array.isArray(value) ? value.filter(Boolean).join(', ') || 'Not reported' : value===null||value===undefined||value==='' ? 'Not reported' : String(value);
 
-export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManage, onClose, onEditFacility, initialSection="overview", intentSection=null, intentKey=null, embedded=false, onLockChange, onDismissLockChange, onRefresh }) => {
+export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManage, onClose, onEditFacility, initialSection="overview", intentSection=null, intentKey=null, embedded=false, onLockChange, onDismissLockChange, onRefresh, onOpenRequest }) => {
   const sheet=useWorkflowSheetNavigation();
   const {isAdmin} = useAuth();
   const {isPhone,isTablet,isDesktop} = useNavigation();
@@ -55,7 +54,13 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
   useEffect(()=>{if(!photoConfirmed)return;const timer=setTimeout(()=>setPhotoConfirmed(false),1400);return ()=>clearTimeout(timer);},[photoConfirmed]);
   useEffect(()=>()=>{if(photoDraft?.uri)URL.revokeObjectURL(photoDraft.uri);},[photoDraft?.uri]);
   const [confirmedProfile,setConfirmedProfile]=useState(null);
-  const record=confirmedProfile?.id===hospital.id?{...hospital,...confirmedProfile}:hospital;
+  const [confirmedInventory,setConfirmedInventory]=useState(null);
+  const [bedPriceIntent,setBedPriceIntent]=useState(null);
+  const [bedReturnCategory,setBedReturnCategory]=useState(null);
+  const profileRecord=confirmedProfile?.id===hospital.id?{...hospital,...confirmedProfile}:hospital;
+  const record=confirmedInventory?.id===hospital.id && !(hospital.updated_at>=confirmedInventory.updated_at)?{...profileRecord,...confirmedInventory}:profileRecord;
+  useEffect(()=>{if(confirmedInventory?.id===hospital.id&&hospital.updated_at>=confirmedInventory.updated_at)setConfirmedInventory(null);},[hospital,confirmedInventory]);
+  const acceptInventory=latest=>{if(latest.hospitalId!==hospital.id)return;setConfirmedInventory({id:latest.hospitalId,updated_at:latest.updatedAt,total_beds:latest.total,available_beds:latest.available,icu_beds_available:latest.icu,bed_availability:latest.bedAvailability});onRefresh?.();};
   useEffect(()=>{if(confirmedProfile&&hospital.id===confirmedProfile.id&&hospital.image===confirmedProfile.image&&hospital.address===confirmedProfile.address&&hospital.latitude===confirmedProfile.latitude&&hospital.longitude===confirmedProfile.longitude)setConfirmedProfile(null);},[hospital,confirmedProfile]);
   const acceptProfile=updated=>{const {id,address,latitude,longitude,coordinates,image,image_source,image_confidence,image_synced_at,image_attribution_text}=updated;setConfirmedProfile({id,address,latitude,longitude,coordinates,image,image_source,image_confidence,image_synced_at,image_attribution_text});onRefresh?.();};
   const changePhoto=file=>{
@@ -100,15 +105,15 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
   const back = () => {
     if (saving || acting || capacityLocked || fleetLocked || waitLocked) return;
     if (section==='photo-review') {cancelPhoto();return;}
-    if (section==='capacity') {setSection('beds');return;}
+    if (section==='capacity') {setSection('beds');return;} if(section==='pricing'&&bedPriceIntent){setBedPriceIntent(null);setSection('beds');return;}
     if (section==='location-edit') {setSection('location');return;}
     if (section==='overview') onClose();
-    else setSection('overview');
+    else {setBedReturnCategory(null);setBedPriceIntent(null);setSection('overview');}
   };
   const choose = value => {
     if(saving)return;
     if (['pricing','capacity','fleet','erwait'].includes(value) && !canManage) return;
-    setActing(false); setSection(value);
+    setActing(false); if(value==='beds')setBedReturnCategory(null); if(value==='pricing')setBedPriceIntent(null); setSection(value);
   };
   // Route departure unmounts this workspace. Closing it immediately beforehand
   // briefly re-registers the generic Hospitals header during lazy navigation,
@@ -127,11 +132,11 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
         <WorkflowHeading title="Review photo" subtitle={hospital.name} onBack={cancelPhoto} backDisabled={saving} background={sheet?<HospitalPatientPhoto hospital={record} background previewUri={photoDraft.uri} onPreviewStatus={ready=>{setPhotoReady(ready);if(!ready)toast.error("Could not open this photo");}} onChangePhoto={changePhoto} onConfirmPhoto={confirmPhoto} photoReady={photoReady} saving={saving}/>:undefined}/>
         {!sheet&&<HospitalPatientPhoto hospital={record} previewUri={photoDraft.uri} onPreviewStatus={ready=>{setPhotoReady(ready);if(!ready)toast.error("Could not open this photo");}} onChangePhoto={changePhoto} onConfirmPhoto={confirmPhoto} photoReady={photoReady} saving={saving}/>}
       </div>}
-      {section==='beds' && <HospitalBedWorkspace hospital={formData} availability={availability} {...bedData} wide={wide} embedded={embedded} onActionChange={setActing} onConfigure={canManage?()=>{setCapacityReceipt(null);choose('capacity');}:undefined} onConfigureWait={canManage?()=>{setWaitReceipt(null);choose('erwait');}:undefined} waitReceipt={waitReceipt} onDismissWaitReceipt={()=>setWaitReceipt(null)} capacityReceipt={capacityReceipt} onDismissCapacityReceipt={()=>setCapacityReceipt(null)} dismissedKey={dismissedActivityKey} onDismiss={setDismissedActivityKey}/>}
-      {section==='capacity'&&canManage&&<HospitalBedCapacityFlow key={hospital.id} hospital={hospital} onClose={()=>{setCapacityLocked(false);setSection('beds');}} onConfirmed={latest=>{setCapacityReceipt(latest);onRefresh?.();}} onLockChange={setCapacityLocked}/>}
+      {section==='beds' && <HospitalBedWorkspace hospital={formData} availability={availability} {...bedData} wide={wide} embedded={embedded} onActionChange={setActing} onOpenRequest={canManage?onOpenRequest:undefined} initialCategory={bedReturnCategory} onCategoryConfirmed={canManage?acceptInventory:undefined} onCategoryLock={setCapacityLocked} onConfigurePrice={canManage?category=>{setActing(false);setBedReturnCategory(category);setBedPriceIntent({family:"room",type:category});setSection("pricing");}:undefined} onConfigure={canManage?()=>{setCapacityReceipt(null);choose('capacity');}:undefined} onConfigureWait={canManage?()=>{setWaitReceipt(null);choose('erwait');}:undefined} waitReceipt={waitReceipt} onDismissWaitReceipt={()=>setWaitReceipt(null)} capacityReceipt={capacityReceipt} onDismissCapacityReceipt={()=>setCapacityReceipt(null)} dismissedKey={dismissedActivityKey} onDismiss={setDismissedActivityKey}/>}
+      {section==='capacity'&&canManage&&<HospitalBedCapacityFlow key={hospital.id} hospital={hospital} onClose={()=>{setCapacityLocked(false);setSection('beds');}} onConfirmed={latest=>{setCapacityReceipt(latest);acceptInventory(latest);}} onLockChange={setCapacityLocked}/>}
       {section==='erwait'&&canManage&&<HospitalERWaitFlow hospital={hospital} onClose={()=>{setWaitLocked(false);setSection('beds');}} onConfirmed={latest=>{setWaitReceipt(latest);onRefresh?.();}} onLockChange={setWaitLocked}/>}
       {section==='fleet'&&canManage&&<HospitalFleetEmbedded hospital={hospital} onBack={()=>{if(!fleetLocked){setSection('overview');}}} onLockChange={setFleetLocked} onDismissLockChange={setFleetDismissLocked}/>}
-      {section==='pricing' && canManage && <HospitalPricingSection key={hospital.id} hospitalId={hospital.id} startOpen onSavingChange={setSaving} onEditingChange={setActing} workspace wide={wide} embedded={embedded}/>}
+      {section==='pricing' && canManage && <HospitalPricingSection key={hospital.id} hospitalId={hospital.id} initialPrice={bedPriceIntent} startOpen onSavingChange={setSaving} onEditingChange={setActing} workspace wide={wide} embedded={embedded}/>}
       {section==='information' && <div className="mx-auto max-w-xl space-y-4">
         <WorkflowHeading title="Facility details" subtitle={hospital.name}/>
         <WorkflowGroup iconRows>{[
