@@ -94,6 +94,24 @@ describe('verification queue model', () => {
     expect(getFacilityReviewGates({ ...item, management_activation_pending: null }).canApproveFacility).toBe(true);
     expect(getFacilityReviewGates({ ...item, management_activation_pending: undefined }).canApproveFacility).toBe(true);
   });
+  it('allows only exact accepted evidence for an approved additional facility claim', () => {
+    const claim = { id: 'claim-1', facility_id: 'facility-1', organization_id: 'org-1',
+      status: 'approved', additional_facility_claim: true };
+    const evidence = { review_status: 'accepted', facility_id: 'facility-1',
+      organization_id: 'org-1', facility_claim_id: 'claim-1' };
+    const base = { id: 'facility-1', organization_id: 'org-1', management_activation_pending: true,
+      onboarding_organization: { verification_status: 'verified' },
+      facility_claim: claim, verification_documents: [evidence] };
+    expect(getFacilityReviewGates(base).canApproveFacility).toBe(true);
+    for (const change of [{ status: 'pending' }, { additional_facility_claim: false },
+      { additional_facility_claim: undefined }, { facility_id: 'other' }, { organization_id: 'other' }]) {
+      expect(getFacilityReviewGates({ ...base, facility_claim: { ...claim, ...change } }).canApproveFacility).toBe(false);
+    }
+    for (const change of [{ facility_claim_id: 'other' }, { facility_id: 'other' },
+      { organization_id: 'other' }, { review_status: 'pending' }]) {
+      expect(getFacilityReviewGates({ ...base, verification_documents: [{ ...evidence, ...change }] }).canApproveFacility).toBe(false);
+    }
+  });
   it('sorts the visible page by applied time without mutating service rows', () => {
     const rows = [
       { id: 'older', created_at: '2026-01-01T00:00:00Z' },

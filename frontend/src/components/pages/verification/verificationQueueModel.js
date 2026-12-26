@@ -240,11 +240,17 @@ export const getFacilityReviewGates = (item) => {
   // New managed facilities have a separate backend evidence gate. Legacy rows
   // do not acquire a new gate just because the marker column is absent/null.
   const managedPending = item?.management_activation_pending === true;
+  const exactApprovedAdditionalClaim = Boolean(facilityClaim?.id)
+    && facilityClaim.additional_facility_claim === true
+    && facilityClaim.status === 'approved'
+    && facilityClaim.facility_id === item?.id
+    && facilityClaim.organization_id === item?.organization_id;
   const acceptedManagedFacilityEvidence = Boolean(item?.id && item?.organization_id)
     && verificationDocuments.some((document) => document.review_status === 'accepted'
       && document.facility_id === item.id
       && document.organization_id === item.organization_id
-      && document.facility_claim_id == null);
+      && (document.facility_claim_id == null
+        || (exactApprovedAdditionalClaim && document.facility_claim_id === facilityClaim.id)));
   const claimApproved = !facilityClaim || facilityClaim.status === 'approved';
   const organizationVerified = onboardingOrganization?.verification_status === 'verified';
 
