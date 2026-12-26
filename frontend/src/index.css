@@ -417,7 +417,7 @@ code {
 	/* Transparent, rounded tooltip chrome uses the existing neutral popover
 	   identity. The center is readable and the perimeter dissolves into the
 	   actual canvas; no alternate palette or hard border. */
-	.tooltip-glass {
+	.popover-glass, .tooltip-glass {
 		background: radial-gradient(ellipse at 50% 45%, hsl(var(--popover) / 0.90), hsl(var(--popover) / 0.68));
 		color: hsl(var(--popover-foreground));
 		backdrop-filter: blur(16px) saturate(140%);
@@ -425,10 +425,10 @@ code {
 		box-shadow: var(--surface-page-shadow);
 	}
 	@media (prefers-reduced-transparency: reduce) {
-		.tooltip-glass { background: hsl(var(--popover)); backdrop-filter: none; -webkit-backdrop-filter: none; }
+		.popover-glass, .tooltip-glass { background: hsl(var(--popover)); backdrop-filter: none; -webkit-backdrop-filter: none; }
 	}
 	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-		.tooltip-glass { background: hsl(var(--popover)); }
+		.popover-glass, .tooltip-glass { background: hsl(var(--popover)); }
 	}
 
 	/* Canon eyebrow / caption - the one uppercase micro-label (Mobile DS Layer 3, elements).

@@ -14,6 +14,7 @@ import {
 } from '../MobileListStates';
 import { MobileSelectionBar } from '../MobileSelectionBar';
 import { MobileListRow, SearchRow, SkeletonGroupPanel } from '../canon';
+import { RowTrailingValue } from '../canon/GroupedList';
 import { buildEmergencyRenderProjection, isCashPaymentMethod } from '../../../utils/emergencyRequestMapper';
 import { formatRequestDayTime, formatRequestListTimestamp, isUnsettledCashRequest } from '../../../utils/requestDisplay';
 import { buildEmergencyLifecyclePresentation } from '../../pages/requests/emergencyLifecyclePresentation';
@@ -63,7 +64,7 @@ export const MobileEmergencyList = ({
 
   return (
     <>
-      <div data-request-content-frame className="relative z-10 space-y-3">
+      <div data-request-content-frame className="relative z-10 space-y-4">
         {heading}
 
         <MobileKPIStrip
@@ -75,7 +76,7 @@ export const MobileEmergencyList = ({
         />
 
         <section data-mobile-canvas-gutter className="px-4">
-          <SearchRow placeholder="Search requests..." search={filters?.search || ''}
+          <SearchRow placeholder="Search ID or facility" searchAriaLabel="Search by request ID, facility, responder, or service" search={filters?.search || ''}
             onSearchCommit={(value) => setFilters?.(previous => ({ ...previous, search: value }))}
             entityLabel="requests" onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen}
             hasFilter={hasMobileRequestFilters(filters)}
@@ -125,7 +126,7 @@ export const MobileEmergencyList = ({
               {!loading && !isFetching && hasMore && (
                 <MobileListLoadMore armed={armed} onRequest={requestLoad} labelTone="plain" />
               )}
-              {!loading && !hasMore && displayItems.length > 0 && (
+              {!loading && !hasMore && displayItems.length > 6 && (
                 <MobileListEnd label="End of requests" />
               )}
             </div>
@@ -146,7 +147,7 @@ export const MobileEmergencyList = ({
                 icon={ClipboardCheck}
                 label="No requests found"
                 reason={filters?.search ? 'search' : hasMobileRequestFilters(filters) ? 'filtered' : kpiEmptyCause ? 'filtered' : 'empty'}
-                hint={kpiEmptyCause ? `No requests in the ${kpiEmptyLabel} scope.` : undefined}
+                hint={filters?.search ? "Search by request ID, facility, responder, or service." : kpiEmptyCause ? `No requests in the ${kpiEmptyLabel} scope.` : undefined}
                 onRecover={
                   filters?.search
                     ? () => setFilters?.((previous) => ({ ...previous, search: '' }))
@@ -192,27 +193,28 @@ export const MobileRequestRow = ({
   const stamp = formatRequestListTimestamp(request.created_at);
   const StatusIcon = requestStatusMarker(lifecycle.status.key);
   const time = formatRequestDayTime(request.created_at);
+  const reportedUrgency = !lifecycle.status.terminal && projection.reportedIncidentDisplay.triageUrgency;
 
   return (
     <MobileListRow
       item={request}
+      roomy
       dataAttr={dataAttr}
       layoutMotion={false}
       current={current}
       inlineDetail={inlineDetail}
       onOpen={() => onOpen(request)}
-      ariaLabel={`Open ${name}, ${lifecycle.status.label}, ${time}; ${getMobileRequestServiceLabel(request)}, ${projection.facilityDisplay.name}${paymentLabel ? `, ${paymentLabel}` : ''}`}
+      ariaLabel={`Open ${name}, ${lifecycle.status.label}, ${time}; ${getMobileRequestServiceLabel(request)}, ${projection.facilityDisplay.name}${reportedUrgency ? `, reported ${reportedUrgency}` : ""}${paymentLabel ? `, ${paymentLabel}` : ''}`}
       orbClass={avatarClass}
       icon={TypeIcon}
       title={name}
-      titleClassName="max-[359px]:text-sm"
-      meta={projection.facilityDisplay.name}
+      titleClassName="!text-sm"
       fadeOverflow
       compactTrailing
-      trailing={<div className="flex shrink-0 items-center gap-1.5 max-[359px]:gap-0 max-[359px]:-ml-1">
-        {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-10 w-10 shrink-0 max-[359px]:h-8 max-[359px]:w-8 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`} />}
-        <span data-request-timestamp className="shrink-0 text-right tabular-nums whitespace-nowrap" title={time} aria-hidden="true"><span className="block text-[13px] leading-5 font-semibold text-foreground max-[359px]:text-xs">{stamp.time}</span><span className="mt-0.5 block text-xs leading-[17px] text-muted-foreground max-[359px]:text-[10px]">{stamp.day}</span></span>
-      </div>}
+      trailing={<>
+        {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-8 w-8 shrink-0 max-[359px]:h-7 max-[359px]:w-7 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`} />}
+        <RowTrailingValue label={time}><span data-request-timestamp className="block whitespace-nowrap" aria-hidden="true" title={time}><span data-request-time className="block text-xs leading-5">{stamp.time}</span><span data-request-day className="block text-[10px] leading-4">{stamp.day}</span></span></RowTrailingValue>
+      </>}
       orbMarker={{status:lifecycle.status.key,label:lifecycle.status.label,className:`bg-inherit ${requestScanMarkerTone(lifecycle.status.key)}`,icon:<StatusIcon size={11} strokeWidth={2.7}/>}}
       selectable={selectable}
       selected={selected}

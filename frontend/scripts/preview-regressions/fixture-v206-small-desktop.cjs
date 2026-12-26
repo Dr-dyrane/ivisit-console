@@ -29,7 +29,8 @@ try{for(const [w,h] of [[1280,720],[1440,900]].filter(([w])=>!process.env.FIXTUR
   await p.locator('[data-hospital-row]').first().waitFor({timeout:25000});
   await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
   await p.locator('[data-workspace-stage="hospitals"] [data-kpi-chip]').first().waitFor({timeout:20000});
-  await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(600);const hospital=await snapshot(p,w+'-'+theme+'-hospital');
+  // The shared shell opens asynchronously after first data; wait for the actual settled desktop pane before capturing the donor.
+  await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(1800);const hospital=await snapshot(p,w+'-'+theme+'-hospital');
   const camera=p.getByRole('button',{name:'Change hospital photo'});
   await camera.waitFor({timeout:7000});
   const cameraGeometry=await camera.evaluate(e=>{const c=e.getBoundingClientRect(),r=e.closest('[data-detail-rail-body]').getBoundingClientRect();return {gap:r.right-c.right,w:c.width,h:c.height,hit:document.elementFromPoint(c.x+c.width/2,c.y+c.height/2)===e||e.contains(document.elementFromPoint(c.x+c.width/2,c.y+c.height/2))}});
@@ -51,8 +52,8 @@ try{for(const [w,h] of [[1280,720],[1440,900]].filter(([w])=>!process.env.FIXTUR
   await p.getByRole('link',{name:'Requests',exact:true}).click();
   await p.waitForURL('**/emergencies');await p.locator(rowSel).first().waitFor({timeout:25000});
   await p.getByRole('button',{name:/\bAll\b/}).first().click();
-  await p.locator(rowSel).filter({hasText:'Ready to accept'}).first().waitFor({timeout:20000});
-  await p.waitForTimeout(300);
+  await p.locator(rowSel).locator('xpath=self::*[contains(@aria-label, \"Ready to accept\")]').first().waitFor({timeout:20000});
+  await p.waitForTimeout(1800);
   const directory=await snapshot(p,w+'-'+theme+'-requests');
   const create=p.getByRole('button',{name:'Create new request',exact:true});
   await create.click();
@@ -75,9 +76,9 @@ try{for(const [w,h] of [[1280,720],[1440,900]].filter(([w])=>!process.env.FIXTUR
   await requestStats.getByRole('button',{name:'Close sheet'}).click();
   assert.equal(directory.stage.w,hospital.stage.w);if(process.env.EXPECT_RAIL_PARITY==='1')assert.equal(directory.rail.w,hospital.rail.w,'rail width differs');else if(directory.rail.w!==hospital.rail.w)console.warn('Known rail mismatch',w,theme,hospital.rail.w,directory.rail.w);
   assert.ok(directory.rowFades.every(x=>x.ws==='nowrap'));assert.equal(directory.markers.length,directory.rows.length);
-  assert.ok(directory.pay.every(x=>x.h===40&&x.w===40),'cash/card art not full size');
+  assert.ok(directory.pay.every(x=>x.h===32&&x.w===32),'approved compact payment glyph size');
   assert.equal(await p.locator(rowSel).filter({hasText:'Other Scope Patient'}).count(),0,'scope leak');
-  const bed=p.locator(rowSel).filter({hasText:'Ready to accept'}).first();
+  const bed=p.locator(rowSel).locator('xpath=self::*[contains(@aria-label, \"Ready to accept\")]').first();
   await bed.click();await p.getByRole('button',{name:'Accept bed',exact:true}).waitFor({timeout:10000});
   const summary=await snapshot(p,w+'-'+theme+'-bed-summary');
   assert.equal(summary.headers.length,1,'duplicate header');assert.equal(summary.scrollports.length,1,'nested scroll');

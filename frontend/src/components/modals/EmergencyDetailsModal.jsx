@@ -1,8 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { demoPreviewEnabled } from '../../lib/supabase';
 import { Button } from '../ui/button';
-import { Badge } from '../ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { ProfileIdentityHero } from '../ui/ProfileIdentityHero';
 import { InfoDisclosure } from '../console/InfoDisclosure';
@@ -105,7 +105,8 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   const canRetryPayment = typeof onRetryPayment === 'function';
   const canReviewCash = canOperateDispatch() && (isAdmin() || (Boolean(profile?.organization_id) && paymentData?.organization_id === profile.organization_id));
   const isCashPayment = String(paymentData?.payment_method || activeRequest?.payment_method || "").toLowerCase() === "cash";
-  const combinedCash = inlineMode === 'review' && onInlinePayment && cashFulfillmentEnabled;
+  const demoCashFulfillment = demoPreviewEnabled && ['bed', 'ambulance'].includes(activeRequest?.service_type);
+  const combinedCash = (inlineMode === 'review' && onInlinePayment && cashFulfillmentEnabled) || demoCashFulfillment;
   const cashApprovalLabel = combinedCash ? (activeRequest?.service_type === 'bed' ? 'Approve cash & accept bed' : 'Approve cash & dispatch') : 'Approve cash';
   const showCashApprovalCard = canOperateDispatch() && isCashPayment && isApprovalPending && (
     activeRequest?.status === 'pending_approval' ||
@@ -166,10 +167,10 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
     }
     setIsProcessingApproval(true);
     try {
-      const approvalResult = await approveCashPayment(paymentData.id, activeRequest.id);
+      const approvalResult = await (demoCashFulfillment ? approveCashAndFulfill(paymentData.id, activeRequest.id) : approveCashPayment(paymentData.id, activeRequest.id));
       await refreshProjection();
       toast.success(
-        approvalResult?.ambulance_id || approvalResult?.responder_name
+        approvalResult?.outcome === 'bed_accepted' ? 'Cash approved. Bed reservation confirmed.' : approvalResult?.outcome === 'offer_sent' ? 'Cash approved. Responder offer sent.' : approvalResult?.ambulance_id || approvalResult?.responder_name
           ? 'Cash approved. A responder is assigned.'
           : activeRequest.service_type === 'bed' ? 'Cash approved. Ready to accept bed.' : 'Cash approved. Awaiting responder assignment.'
       );
@@ -298,26 +299,12 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
             {loadingOutcome ? (
               <div className="flex items-center justify-center rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                <span className="ml-2 text-xs text-muted-foreground">Loading clinical outcome...</span>
+                <span className="ml-2 text-xs text-muted-foreground">Loading linked visit...</span>
               </div>
             ) : visitOutcome ? (
-              <div className="space-y-3 rounded-inner bg-emerald-500/[0.07] p-4">
-                <div className="flex items-center gap-2">
-                  <Badge variant="secondary" className="bg-emerald-500/10 text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-300">Clinical Outcome</Badge>
-                  <span className="text-xs text-muted-foreground">Recorded by {visitOutcome.doctor || 'Attending Physician'}</span>
-                </div>
-                <div className="space-y-2">
-                  {visitOutcome.summary && (
-                    <p className="text-sm font-medium text-foreground">&quot;{visitOutcome.summary}&quot;</p>
-                  )}
-                  {visitOutcome.prescriptions && (
-                    <div className="flex flex-wrap gap-2">
-                      {Array.isArray(visitOutcome.prescriptions) ? visitOutcome.prescriptions.map((p, i) => (
-                        <Badge key={i} variant="secondary" className="bg-foreground/[0.06] text-[10px] uppercase tracking-tighter dark:bg-white/[0.08]">{p}</Badge>
-                      )) : <Badge variant="secondary" className="bg-foreground/[0.06] text-[10px] uppercase tracking-tighter dark:bg-white/[0.08]">{visitOutcome.prescriptions}</Badge>}
-                    </div>
-                  )}
-                </div>
+              <div className="space-y-3 rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
+                <p className="text-sm font-medium text-foreground">Linked visit</p>
+                <p className="text-xs text-muted-foreground">Clinical outcome is not available in this view.</p>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -330,21 +317,14 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                     onClose(false);
                   }}
                 >
-                  <span>View Full Clinical Record</span>
+                  <span>View visit record</span>
                   <ChevronRight className="h-3 w-3" />
                 </Button>
               </div>
             ) : (normalizedStatus === 'completed' || normalizedStatus === 'cancelled') ? (
               <div className="space-y-2 rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
-                <div className="flex items-center gap-2">
-                  <Badge variant="secondary" className="bg-amber-500/10 text-[10px] font-bold uppercase text-amber-600 dark:text-amber-300">Clinical Record</Badge>
-                  <span className="text-xs text-muted-foreground">No visit outcome recorded</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {visitVisibilityState === 'missing_terminal'
-                    ? 'This emergency is terminal, but no linked visit record was found.'
-                    : 'This emergency was completed but no detailed clinical record was found in the system.'}
-                </p>
+                <p className="text-sm font-medium text-foreground">Linked visit</p>
+                <p className="text-xs text-muted-foreground">No linked visit is available in your current scope.</p>
               </div>
             ) : null}
 
@@ -386,21 +366,15 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
           </PanelCard>)}
 
           {!inlineMode && compact && <p className="px-2 text-sm text-muted-foreground">{facilityName}</p>}
+
           {/* Cash Payment Approval Action */}
           {showCashApprovalCard && (
             <PanelCard className="space-y-4">
-              <div className="flex items-start gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-pill bg-destructive/14 text-destructive">
-                  <Shield className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <h4 className="text-[15px] font-semibold leading-tight text-foreground">Review cash payment</h4>
-                  <p className="mt-1 text-sm text-muted-foreground">{combinedCash ? (activeRequest.service_type === 'bed' ? 'Approve cash and confirm the bed reservation together.' : 'Approve cash and send an offer to a ready responder.') : (activeRequest.service_type === 'bed' ? 'Confirm payment before accepting the bed request.' : 'Confirm payment before assigning a responder.')}</p>
-                </div>
-              </div>
-
+              {inlineMode !== 'review' && <div className="flex items-center gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-pill bg-destructive/14 text-destructive"><Shield className="h-5 w-5"/></div><h4 className="text-[15px] font-semibold leading-tight text-foreground">Review cash payment</h4></div>}
+              <p className="text-sm text-muted-foreground">{combinedCash ? (activeRequest.service_type === 'bed' ? 'Approve cash and confirm the bed reservation together.' : 'Approve cash and send an offer to a ready responder.') : (activeRequest.service_type === 'bed' ? 'Confirm payment before accepting the bed request.' : 'Confirm payment before assigning a responder.')}</p>
+              {paymentData && !canReviewCash && <p role="status" className="text-sm text-muted-foreground">Only the payment-owning organization can approve or decline this payment.</p>}
               <div className={compact ? "px-1 py-2" : "rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]"}>
-                {compact ? <WorkflowRow embedded {...requestIdentity.payment} label="Payment total" detail={renderProjection.paymentDisplay.amountLabel}/> : <>
+                {compact ? <WorkflowRow embedded {...requestIdentity.payment} label="Payment total" detail={renderProjection.paymentDisplay.amountLabel} valueOnRight/> : <>
                   <p className="eyebrow">Payment total</p>
                   <p className="mt-1 text-xl font-bold text-foreground">{renderProjection.paymentDisplay.amountLabel}</p>
                 </>}
@@ -469,7 +443,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
 
           {/* Situation Report */}
           {!inlineMode && (compact ? <InfoDisclosure label="Request history and details" groupedContent>{historyAndDetails}</InfoDisclosure> : historyAndDetails)}
-          {inlineMode === "review" && !showCashApprovalCard && <p className="px-2 text-sm text-muted-foreground">No payment approval action is currently available.</p>}
+          {inlineMode === "review" && !showCashApprovalCard && <p role="status" className="px-2 text-sm text-muted-foreground">{detailLoading ? "Refreshing payment details..." : "No cash approval is available for this request. Check Details before proceeding."}</p>}
 
           {!compact && <EmergencyDetailsFooter onClose={onClose}/>}
 

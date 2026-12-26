@@ -150,7 +150,7 @@ export const MobileEmergencyDetailSheet = ({
         { ...requestIdentity.facility, label: 'Facility', value: facility },
         lifecycle.service.isBed && bedParts.length > 0 && { ...bedRequestIdentity(activeRequest), label: 'Bed', value: bedParts.join(' \u00b7 ') },
         hasPayment && !isReview && projection.paymentDisplay.status !== 'completed' && { ...requestIdentity.payment, label: 'Payment', value: paymentParts.join(' \u00b7 ') },
-        isAmbulanceService && !lifecycle.status.terminal && projection.responderDisplay.hasResponder && { ...requestIdentity.responder, label: 'Responder', value: responder },
+        isAmbulanceService && !lifecycle.status.terminal && projection.responderDisplay.hasResponder && { ...requestIdentity.responder, label: 'Responder', valueOnRight: true, value: responder },
   ].filter(Boolean);
 
   return (
@@ -165,7 +165,6 @@ export const MobileEmergencyDetailSheet = ({
       summaryWorkflow
       profileHero
       profileCentered
-      profileSubtitle={activeRequest.created_at ? `Created ${formatRequestDayTime(activeRequest.created_at)}` : undefined}
       compactSummary
       secondaryFocus
       secondaryIdentity={requestIdentity.details}
@@ -182,35 +181,36 @@ export const MobileEmergencyDetailSheet = ({
       vital={{ ...lifecycle.progress, label: null, animateAdvance: true, awaiting: lifecycle.service.isAmbulance && lifecycle.assignment.hasOffer && lifecycle.status.key==='in_progress' }}
       secondaryLabel="Details"
       secondaryIslands={[
-        embedded && lifecycle.service.isBed && projection.serviceDisplay.bedCount && { ...bedRequestIdentity(activeRequest), label: "Bed count", value: projection.serviceDisplay.bedCount },
+        activeRequest.created_at && { ...requestIdentity.locationUpdated, label: "Created", value: formatRequestDayTime(activeRequest.created_at), valueOnRight: true },
+        embedded && lifecycle.service.isBed && projection.serviceDisplay.bedCount && { ...bedRequestIdentity(activeRequest), label: 'Bed count', valueOnRight: true, value: projection.serviceDisplay.bedCount },
         projection.reportedIncidentDisplay.incident && { ...requestIdentity.incident, label: 'Reported incident', value: projection.reportedIncidentDisplay.incident },
         projection.reportedIncidentDisplay.description && { ...requestIdentity.clinicalRecord, label: 'Reported description', value: projection.reportedIncidentDisplay.description },
-        projection.reportedIncidentDisplay.triageUrgency && { ...requestIdentity.priority, label: 'Reported triage urgency', value: projection.reportedIncidentDisplay.triageUrgency },
-        phone && { ...requestIdentity.phone, label: 'Phone', value: phone, href: phoneHref || undefined },
-        isAmbulanceService && (lifecycle.status.terminal || !projection.responderDisplay.hasResponder) && { ...requestIdentity.responder, label: 'Responder', value: responder },
+        projection.reportedIncidentDisplay.triageUrgency && { ...requestIdentity.priority, label: 'Reported triage urgency', valueOnRight: true, value: projection.reportedIncidentDisplay.triageUrgency },
+        phone && { ...requestIdentity.phone, label: 'Phone', valueOnRight: true, value: phone, href: phoneHref || undefined },
+        isAmbulanceService && (lifecycle.status.terminal || !projection.responderDisplay.hasResponder) && { ...requestIdentity.responder, label: 'Responder', valueOnRight: true, value: responder },
         (lifecycle.status.key === 'arrived' || lifecycle.arrival.acknowledged) && {
           ...requestIdentity.arrived,
-          label: 'Patient arrival',
+          label: 'Patient arrival', valueOnRight: true,
           value: lifecycle.arrival.acknowledged
             ? `Confirmed ${formatRequestDayTime(lifecycle.arrival.patientAcknowledgedAt)}`
             : 'Awaiting patient confirmation',
         },
         isAmbulanceService && !lifecycle.status.terminal && projection.responderDisplay.hasResponder && {
           ...requestIdentity.eta,
-          label: 'ETA',
+          label: 'ETA', valueOnRight: true,
           value: projection.responderDisplay.etaLabel,
         },
         isAmbulanceService && projection.responderDisplay.hasResponder && projection.responderDisplay.locationFreshness && {
-          ...requestIdentity.locationUpdated, label: "Responder location", value: projection.responderDisplay.locationFreshness.label,
+          ...requestIdentity.locationUpdated, label: 'Responder location', valueOnRight: true, value: projection.responderDisplay.locationFreshness.label,
         },
         isAmbulanceService && projection.serviceDisplay.hasAmbulanceType && {
           ...requestIdentity.ambulanceType,
-          label: 'Ambulance type',
+          label: 'Ambulance type', valueOnRight: true,
           value: projection.serviceDisplay.ambulanceTypeLabel,
         },
         isAmbulanceService && vehicleParts.length > 0 && {
           ...requestIdentity.vehicle,
-          label: 'Vehicle',
+          label: 'Vehicle', valueOnRight: true,
           value: vehicleParts.join(' \u00b7 '),
         },
         {
@@ -258,7 +258,7 @@ export const MobileEmergencyDetailSheet = ({
         </InfoDisclosure> : <WorkflowRow label={primaryAction.label} icon={primaryAction.icon} tone={primaryAction.tone} suggested onClick={primaryAction.onClick}/>)}
         {!actionBlocked && !primaryAction && nextMilestone && <div role="status" data-request-next-milestone><WorkflowRow {...requestIdentity[nextMilestone.identity]} label={nextMilestone.label} detail={nextMilestone.detail} summary/></div>}
         <WorkflowGroup iconRows>
-          {summaryFacts.map(({label,value,icon,tone}) => <WorkflowRow key={label} label={label} detail={value} icon={icon} tone={tone} summary/>)}
+          {summaryFacts.map(({label,value,icon,tone}) => <WorkflowRow key={label} label={label} detail={value} icon={icon} tone={tone} valueOnRight summary/>)}
         </WorkflowGroup>
       </>}
     >
@@ -272,7 +272,7 @@ export const MobileEmergencyDetailSheet = ({
         <button
           type="button"
           onClick={() => onProcessCash(activeRequest)}
-          className="h-12 w-full rounded-button bg-muted/25 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted/35 active:scale-[0.96]"
+          className="h-12 w-full rounded-button bg-muted/25 text-sm font-semibold text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground active:scale-[0.96]"
         >
           Cash settlement handled in Finance
         </button>

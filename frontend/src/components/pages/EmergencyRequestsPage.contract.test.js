@@ -124,9 +124,9 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // TIME-only sort key + the shared pagination store.
     expect(pageSource).toContain('const handleSort = useCallback((key) =>');
     expect(pageSource).toContain('setSortConfig((current) => ({');
-    expect(pageSource).toContain("import { ActivitySheet, SheetToolbar, SortableColumnHeader } from '../../console/ActivitySheet';");
+    expect(pageSource).toContain("import { ActivitySheet, SheetToolbar, SortableColumnHeader, ListRowShell } from '../../console/ActivitySheet';");
     expect(pageSource).toContain("import { getFilterTriggerState } from '../../console/ActivitySheet';");
-    expect(pageSource).toContain('<SortableColumnHeader label="Time" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />');
+    expect(pageSource).toContain('<SortableColumnHeader label="Time" className="ml-auto" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />');
     expect(pageSource).toContain('onSort={handleSort}');
     expect(pageSource).toContain('setRequestTotalCount(count || 0);');
     expect(pageSource).toContain('<ActivitySheet');
@@ -225,7 +225,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mapperSource).toContain('row?.responder_location_accuracy_meters');
     expect(mapperSource).toContain('locationFreshness: buildResponderLocationFreshness(row)');
     expect(readRequestsMobileSource()).toContain('isAmbulanceService && projection.responderDisplay.hasResponder && projection.responderDisplay.locationFreshness && {');
-    expect(readRequestsMobileSource()).toContain('label: "Responder location", value: projection.responderDisplay.locationFreshness.label');
+    expect(readRequestsMobileSource()).toContain("label: 'Responder location', valueOnRight: true, value: projection.responderDisplay.locationFreshness.label");
     expect(sectionsSource).toContain('{responder.hasResponder && responder.locationFreshness && (');
     expect(sectionsSource).toContain('label="Location Updated" value={responder.locationFreshness.label}');
 
@@ -280,7 +280,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mapperSource).toContain("bedCount: toCleanString(row?.bed_count) || null");
     expect(readRequestsMobileSource()).toContain('projection.destinationDisplay.hasDestination && {');
     expect(readRequestsMobileSource()).toContain("label: 'Destination'");
-    expect(readRequestsMobileSource()).toContain('label: "Bed count", value: projection.serviceDisplay.bedCount');
+    expect(readRequestsMobileSource()).toContain("label: 'Bed count', valueOnRight: true, value: projection.serviceDisplay.bedCount");
 
     // Read-surfacing only: the write payload allowlists gained no new columns.
     const payloadSource = fs.readFileSync('src/services/emergency/payloadNormalization.js', 'utf8');
@@ -411,8 +411,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // KPI chip selected/idle + aria-pressed anatomy is locked once in the DS
     // KpiStrip; the row keeps its own selected/idle truth in the page.
     expect(pageSource).toContain('dataAttr="data-request-kpi"');
-    expect(pageSource).toContain("data-state={selected ? 'selected' : 'idle'}");
-    expect(pageSource).toContain('aria-pressed={selected}');
+    expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain("data-state={selected ? 'selected' : 'idle'}");
+    expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain('aria-pressed={selected}');
     expect(pageSource).toContain('data-state={filterTriggerState}');
     expect(pageSource).toContain('aria-expanded={filterSheetOpen}');
 
@@ -425,7 +425,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain("from './canon/Loading'");
     expect(mobileSource).toContain('const warmingUp = useSkeletonWarmup();');
     expect(mobileSource).toContain('const showSkeleton = warmingUp || (isPlaceholderData && currentPage === 1) || (loading && displayItems.length === 0);');
-    expect(mobileSource).toContain('<SearchRow placeholder="Search requests..."');
+    expect(mobileSource).toContain('<SearchRow placeholder="Search ID or facility"');
     expect(mobileSource).toContain('{showSkeleton ? <SkeletonGroupPanel rows={6} /> : groupedList}');
     expect(mobileSource).toContain('MobileListLoadMore armed={armed} onRequest={requestLoad} labelTone="plain"');
     expect(mobileSource).toContain('label="Requests did not load"');
@@ -517,7 +517,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('date_to: dateRange.end');
     // getFilterTriggerState is DS-owned now (ActivitySheet); the page imports it
     // for the header trigger and the DS toolbar computes its own state from props.
-    expect(pageSource).toContain("import { ActivitySheet, SheetToolbar, SortableColumnHeader } from '../../console/ActivitySheet';");
+    expect(pageSource).toContain("import { ActivitySheet, SheetToolbar, SortableColumnHeader, ListRowShell } from '../../console/ActivitySheet';");
     expect(pageSource).toContain("import { getFilterTriggerState } from '../../console/ActivitySheet';");
     expect(pageSource).toContain('const filterTriggerState = getFilterTriggerState({ isOpen: filterSheetOpen, hasFilter });');
     expect(pageSource).toContain("data-state={isEmergencyModalOpen ? 'open' : 'idle'}");
@@ -616,7 +616,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(railSource).toContain("admin: ['today', 'requests', 'staff', 'payments', 'help']");
     expect(railComponentSource).toContain('aria-current={isActive ? \'page\' : undefined}');
     expect(pageSource).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS} compact');
-    expect(pageSource).toContain('getRequestSignal({ stats, requests, kpiFilter: signalScope, loadError })');
+    expect(pageSource).toContain('getRequestDirectorySignal({ stats, kpiFilter, loadError, loading, filters })');
     expect(pageSource).toContain('return normalizeRequestCount(stats?.pending, rowCount);');
     expect(pageSource).toContain("id: 'active'");
     expect(pageSource).toContain("label: 'Active'");
@@ -641,9 +641,9 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('onKpiClick={setKpiFilter}');
     expect(pageSource).toContain("activeKpi={kpiFilter || 'pending'}");
     expect(pageSource).toContain('animateOnMount={false}');
-    expect(pageSource).toContain('data-request-row={request.id}');
-    expect(pageSource).toContain("data-state={selected ? 'selected' : 'idle'}");
-    expect(pageSource).toContain('aria-pressed={selected}');
+    expect(pageSource).toContain('dataAttrName="data-request-row"');
+    expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain("data-state={selected ? 'selected' : 'idle'}");
+    expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain('aria-pressed={selected}');
     expect(pageSource).toContain("tone: hasPending ? 'danger' : 'clear'");
     expect(pageSource).toContain("label: hasPending ? 'Needs attention' : 'Clear'");
     expect(pageSource).toContain('export const getRequestAvatarClass = (request) =>');
@@ -697,7 +697,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(readRequestsMobileSource()).toContain('lifecycle.actions.cancel.available');
     expect(pageSource).not.toContain('<RailActionButton icon={Send} label="Dispatch"');
     expect(pageSource).not.toContain('<RailActionButton icon={CheckCheck} label="Complete"');
-    expect(pageSource).toContain("aria-label={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}");
+    expect(pageSource).toContain("ariaLabel={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}");
     expect(pageSource).not.toContain('aria-label={`Select ${patientName}`}');
     expect(pageSource).not.toContain('container mx-auto');
     expect(pageSource).not.toContain('inset_0_1px');
@@ -752,8 +752,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // Heading (title + honest count line) renders through the canon MobileHeading;
     // the h1 recipe is locked in MobileCanonKit.contract.test.js.
     expect(mobileSource).toContain('<MobileHeading');
-    expect(mobileSource).toContain('title="Requests"');
-    expect(mobileSource).toContain('noun="request"');
+    expect(mobileSource).toContain('title={lead.headline}');
+    expect(mobileSource).toContain('prominent hideSummary');
     expect(mobileSource).not.toContain('rounded-t-sheet bg-card/78');
     expect(mobileSource).toContain("from './canon/MobileHero'");
     // The page-owned receiver supplies normalized islands to the shared detail sheet,
@@ -1105,4 +1105,21 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('cancelPending: cancelMutation.isPending');
     expect(pageSource).toContain('isLoading={cancelPending}');
   });
+});
+
+test('linked request history never fabricates clinical authorship from privacy-limited visit rows',()=>{
+  const source=fs.readFileSync('src/components/modals/EmergencyDetailsModal.jsx','utf8');
+  expect(source).toContain('Linked visit');
+  expect(source).toContain('Clinical outcome is not available in this view.');
+  expect(source).toContain('navigate(`/visits?view=${visitOutcome.id}`)');
+  expect(source).not.toContain('Attending Physician');
+  expect(source).not.toContain('visitOutcome.summary');
+  expect(source).toContain('activeRequest.cancelled_at');
+});
+
+it('does not claim missing terminal clinical records when scope and absence are indistinguishable', () => {
+  const modal = require('fs').readFileSync(require('path').resolve(__dirname, '../modals/EmergencyDetailsModal.jsx'), 'utf8');
+  expect(modal).toContain('No linked visit is available in your current scope.');
+  expect(modal).not.toContain('No linked visit found');
+  expect(modal).not.toContain('This emergency is terminal, but no linked visit record was found.');
 });

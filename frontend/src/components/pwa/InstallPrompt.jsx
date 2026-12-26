@@ -83,7 +83,7 @@ export const InstallPrompt = ({ canInstall, onInstall, onDismiss }) => {
                     transition={{ type: 'spring', damping: 25, stiffness: 300 }}
                     className="fixed bottom-24 left-4 right-4 z-50 md:bottom-4 md:left-auto md:right-4 md:max-w-sm"
                 >
-                    <div className="relative rounded-card bg-card/92 p-4 shadow-[0_12px_32px_rgb(0_0_0/0.10)] backdrop-blur-2xl dark:bg-card/72">
+                    <div className="relative rounded-card popover-glass p-4">
                         {/* Close button */}
                         <button
                             onClick={handleDismiss}

@@ -76,7 +76,7 @@ describe('mobile request sheet lifecycle', () => {
     expect(reported).toEqual([
       { ...requestIdentity.incident, label: 'Reported incident', value: 'Respiratory' },
       { ...requestIdentity.clinicalRecord, label: 'Reported description', value: 'Patient reports difficulty breathing.' },
-      { ...requestIdentity.priority, label: 'Reported triage urgency', value: 'Urgent' },
+      { ...requestIdentity.priority, label: 'Reported triage urgency', value: 'Urgent', valueOnRight: true },
     ]);
     expect(props.secondaryFocus).toBe(true);
     expect(props.primary).toBeUndefined();
@@ -91,7 +91,7 @@ describe('mobile request sheet lifecycle', () => {
     const arrived = {...assigned,status:'arrived'};
     expect(next(present(arrived,{canCompleteRequest:()=>true,onComplete:jest.fn()}).props).label).toBe('Awaiting patient confirmation');
     const acknowledged = {...arrived,patient_acknowledged_arrival_at:'2026-12-25T12:00:00Z'};
-    expect(next(present(acknowledged).props).label).toBe('Complete ride');
+    expect(next(present(acknowledged).props).label).toBe('Awaiting completion');
     expect(present(acknowledged,{canCompleteRequest:()=>true,onComplete:jest.fn()}).props.primary.label).toBe('Complete ride');
   });
 

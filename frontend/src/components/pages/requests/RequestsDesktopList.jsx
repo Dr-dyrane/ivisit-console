@@ -1,10 +1,9 @@
-import React, { useRef } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
 import { AlertCircle, BarChart3, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
-import { ActivitySheet, SheetToolbar, SortableColumnHeader } from '../../console/ActivitySheet';
+import { ActivitySheet, SheetToolbar, SortableColumnHeader, ListRowShell } from '../../console/ActivitySheet';
 import { GROUP_PANEL_FLAT } from '../../mobile/canon/GroupedList';
 import { EmptyState, SkeletonRows } from '../../console/primitives';
 import { useScrollEdgeFade } from '../../../hooks/useScrollEdgeFade';
@@ -21,8 +20,10 @@ import {
   REQUEST_EMPTY_HEADINGS,
 } from './requestPageModel';
 
-const REQUEST_GRID_COLS = 'grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)_40px_72px_36px]';
-const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1.5fr)_minmax(0,0.9fr)_40px_72px_36px]';
+import { revealRequestRow } from './revealRequestRow';
+
+const REQUEST_GRID_COLS = 'grid-cols-[minmax(0,1fr)_40px_minmax(72px,auto)_36px]';
+const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1fr)_40px_minmax(72px,auto)_36px]';
 
 export const RequestsDesktopList = ({
   requests,
@@ -61,6 +62,10 @@ export const RequestsDesktopList = ({
 
   useScrollResetOnPage(listScrollRef, pagination.currentPage);
   useScrollEdgeFade(listScrollRef);
+  useEffect(()=>{
+    const frame=requestAnimationFrame(()=>revealRequestRow(focusedRequest?.id,'data-request-row',listScrollRef.current));
+    return()=>cancelAnimationFrame(frame);
+  },[focusedRequest?.id,pagination.currentPage,loading]);
   const handleListKeyDown = useListKeyboardNav({
     items: requests,
     focusedItem: focusedRequest,
@@ -81,7 +86,7 @@ export const RequestsDesktopList = ({
         <SheetToolbar canvas
           searchValue={filters.search}
           onSearchCommit={(value) => setFilters((previous) => ({ ...previous, search: value }))}
-          searchPlaceholder="Search requests"
+          searchPlaceholder="Search ID, facility, responder or service"
           searchTestId="requests-sheet-search"
           onRefresh={onRetry}
           refreshing={isFetching}
@@ -124,7 +129,7 @@ export const RequestsDesktopList = ({
           <EmptyState
             icon={ClipboardCheck}
             heading={hasFilter ? 'No matching requests' : (REQUEST_EMPTY_HEADINGS[kpiFilter] || 'No requests yet')}
-            body={hasFilter ? 'Change filters or search again.' : 'New requests will appear here.'}
+            body={filters.search ? 'Search by request ID, facility, responder, or service.' : hasFilter ? 'Change filters or search again.' : 'New requests will appear here.'}
           >
             {hasFilter && (
               <Button
@@ -215,11 +220,9 @@ const RequestListHeader = ({ selectable, allSelected, someSelected, onSelectAll,
       />
     )}
     <span className="pl-12">Patient</span>
-    <span>Status</span>
-    <span className="sr-only">Payment</span>
-    <span />
-    <SortableColumnHeader label="Time" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
-    <span className="sr-only">Action</span>
+    <span><span className="sr-only">Payment</span></span>
+    <SortableColumnHeader label="Time" className="ml-auto" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
+    <span><span className="sr-only">Action</span></span>
   </div>
 );
 
@@ -248,32 +251,13 @@ const RequestRow = ({
   const paymentLabel = cash ? (isUnsettledCashRequest(request) ? 'Cash · unsettled' : 'Cash') : method === 'card' ? 'Card' : method === 'wallet' ? 'Wallet' : null;
   const stamp = formatRequestListTimestamp(request.created_at);
   const time = formatRequestDayTime(request.created_at);
+  const reportedUrgency = !lifecycle.status.terminal && projection.reportedIncidentDisplay.triageUrgency;
 
   return (
-    <motion.div
-      layout="position"
-      className={`group grid min-h-[64px] ${selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS} items-center gap-2 rounded-card px-4 py-2 transition-[background,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${selected ? 'bg-foreground/[0.06] dark:bg-white/[0.08]' : 'bg-transparent hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]'}`}
-      data-request-row={request.id}
-      data-state={selected ? 'selected' : 'idle'}
-      role="button"
-      tabIndex={0}
-      onClick={onFocus}
-      onDoubleClick={(event) => {
-        event.stopPropagation();
-        onView(request);
-      }}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        onFocus();
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onFocus();
-        }
-      }}
-      aria-pressed={selected}
-      aria-label={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}, ${serviceLabel}, ${facilityName}, ${time}${paymentLabel ? ', '+paymentLabel : ''}`}
+    <ListRowShell grouped id={request.id} dataAttrName="data-request-row"
+      gridCols={selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS}
+      selected={selected} onFocus={onFocus} onOpen={() => onView(request)}
+      ariaLabel={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}, ${serviceLabel}, ${facilityName}, ${time}${reportedUrgency ? `, reported ${reportedUrgency}` : ""}${paymentLabel ? ', '+paymentLabel : ''}`}
     >
       {selectable && (
         <Checkbox
@@ -295,22 +279,14 @@ const RequestRow = ({
           </span>
         </div>
         <div className="min-w-0 flex-1">
-          <FadingText as="div" className="text-[15px] font-semibold text-foreground" title={patientName}>{patientName}</FadingText>
-          <FadingText as="div" className="mt-0.5 text-xs text-muted-foreground" title={facilityName}>{facilityName}</FadingText>
+          <FadingText as="div" className="text-sm font-medium text-foreground" title={patientName}>{patientName}</FadingText>
         </div>
       </div>
 
-      <div className="min-w-0">
-        <FadingText as="div" className={`text-xs font-semibold ${requestScanMarkerTone(lifecycle.status.key)}`} title={lifecycle.status.label}>{lifecycle.status.label}</FadingText>
-        <FadingText as="div" className="mt-0.5 text-xs text-muted-foreground" title={serviceLabel}>{serviceLabel}</FadingText>
-      </div>
       <div className="flex items-center justify-center" aria-label={paymentLabel || undefined}>
-        {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-10 w-10 shrink-0 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`}/>}
+        {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-8 w-8 shrink-0 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`}/>}
       </div>
-      <span data-request-timestamp className="text-right tabular-nums whitespace-nowrap" aria-hidden="true">
-        <span className="block text-[13px] leading-5 font-semibold text-foreground">{stamp.time}</span>
-        <span className="mt-0.5 block text-xs leading-[17px] text-muted-foreground">{stamp.day}</span>
-      </span>
+      <span data-request-timestamp className="text-right text-xs leading-5 text-muted-foreground tabular-nums whitespace-nowrap" aria-hidden="true" title={time}><span data-request-time className="block text-xs leading-5">{stamp.time}</span><span data-request-day className="block text-[10px] leading-4">{stamp.day}</span></span>
 
       <Button
         variant="ghost"
@@ -324,6 +300,6 @@ const RequestRow = ({
       >
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </Button>
-    </motion.div>
+    </ListRowShell>
   );
 };

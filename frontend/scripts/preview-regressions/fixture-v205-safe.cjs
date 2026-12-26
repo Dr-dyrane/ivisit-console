@@ -11,10 +11,10 @@ for(const [theme,width] of [['light',390],['dark',320]]){
  const click=async name=>p.getByRole('button',{name,exact:true}).last().click({timeout:15000});
  try{
  const tone=async (value)=>{const card=p.locator('[data-confirmed-action-card]');assert.equal(await card.getAttribute('data-outcome-tone'),value);await p.screenshot({path:path.join(process.env.FIXTURE_OUT,theme+'-'+value+'.png')});};
- await start('REQ-CASH1');await p.getByText('Review',{exact:true}).click();await click('Decline');await receipt('Cash declined');await tone('danger');
+ await start('REQ-CASH1');await p.getByText('Review payment',{exact:true}).click();await click('Decline');await receipt('Cash declined');await tone('danger');
  await start('REQ-LOCAL2');await click('Cancel request');await click('Cancel request');await receipt('Request cancelled');await tone('muted');
- await start('REQ-CASH1');await p.getByText('Review',{exact:true}).click();await click('Approve cash');await receipt('Cash approved');await tone('success');await p.getByRole('button',{name:'Accept bed',exact:true}).waitFor({timeout:15000});await click('Accept bed');await receipt('Bed request accepted');await tone('success');
+ await start('REQ-CASH1');await p.getByText('Review payment',{exact:true}).click();await click('Approve cash & accept bed');await receipt('Bed request accepted');await tone('success');assert.equal(await p.getByRole('button',{name:'Accept bed',exact:true}).count(),0);
  }catch(e){console.log((await p.locator('body').innerText()).slice(0,3000));await p.screenshot({path:path.join(process.env.FIXTURE_OUT,'failure-'+theme+'.png')});throw e;}
- requests.push(...(await calls(p)).filter(c=>c.ok).map(c=>c.command));assert.ok(requests.includes('approve_cash_payment'));assert.ok(requests.includes('console_accept_bed_emergency'));assert.ok(!requests.includes('console_approve_cash_and_fulfill'));await p.close();
+ requests.push(...(await calls(p)).filter(c=>c.ok).map(c=>c.command));assert.equal(requests.filter(c=>c==='console_approve_cash_and_fulfill').length,1);assert.ok(!requests.includes('approve_cash_payment'));assert.ok(!requests.includes('console_accept_bed_emergency'));await p.close();
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

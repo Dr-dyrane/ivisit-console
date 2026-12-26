@@ -7,7 +7,8 @@
 //   - rows: min-h-[80px] canonical grid rows with focus/open/keyboard/context-menu
 //     semantics; selected = e2-strong raise, rest = hairline hover lift; NO entrance
 //     stagger ever (replace-in-place canon)
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { useSearchDraft } from '../../hooks/useSearchDraft';
 import { motion } from 'framer-motion';
 import { ChevronDown, ChevronsUpDown, ChevronUp, Filter, Plus, RefreshCw, Search } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -72,21 +73,8 @@ export const SheetToolbar = ({
   primarySlot = null,
   canvas = false,
 }) => {
-  // Debounced search: the input edits a local draft; the committed filter follows
-  // 300ms after typing pauses -- one refetch per pause, not one per keystroke.
-  const [searchDraft, setSearchDraft] = useState(searchValue || '');
-
-  useEffect(() => {
-    setSearchDraft(searchValue || '');
-  }, [searchValue]);
-
-  useEffect(() => {
-    if ((searchValue || '') === searchDraft) return undefined;
-    const timer = setTimeout(() => {
-      onSearchCommit(searchDraft);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchDraft, searchValue, onSearchCommit]);
+  // Shared mobile/tablet mechanism: draft timers follow keystrokes, not parent renders.
+  const [searchDraft, setSearchDraft] = useSearchDraft(searchValue, onSearchCommit);
 
   return (
     <div data-sheet-toolbar className="flex items-center gap-3">
@@ -175,7 +163,7 @@ export const SortableColumnHeader = ({ label, sortKey, sortConfig, onSort, class
 
 // Canonical list row shell: focus/open/keyboard/context-menu semantics + the
 // selected/rest elevation states. Cells are children on the page's grid.
-export const ListRowShell = ({ id, dataAttrName, gridCols, selected, onFocus, onOpen, minHeight = 'min-h-[80px]', grouped = false, children }) => (
+export const ListRowShell = ({ id, dataAttrName, gridCols, selected, onFocus, onOpen, minHeight = 'min-h-[80px]', grouped = false, ariaLabel, children }) => (
   <motion.div
     layout="position"
     className={`group mb-2 grid ${minHeight} ${gridCols} items-center gap-2 rounded-card px-4 py-3.5 transition-[background,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${grouped ? (selected ? 'bg-foreground/[0.06] dark:bg-white/[0.08]' : 'hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]') : selected ? 'bg-card/88 shadow-e2-strong dark:bg-white/[0.08]' : 'bg-card/50 hover:-translate-y-0.5 hover:bg-card/72 hover:shadow-e2 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]'}`}
@@ -201,6 +189,7 @@ export const ListRowShell = ({ id, dataAttrName, gridCols, selected, onFocus, on
       }
     }}
     aria-pressed={selected}
+    aria-label={ariaLabel}
   >
     {children}
   </motion.div>

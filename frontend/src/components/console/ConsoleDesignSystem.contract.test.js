@@ -238,9 +238,9 @@ describe('Console design system contract', () => {
     expect(src).toContain('rounded-t-sheet bg-card/68 p-3 shadow-none backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet');
     expect(src).toContain("failedEmpty ? \"Couldn't load\"");
     expect(src).toContain('{isFetching && !loading && <UpdatingPill />}');
-    // Debounced search: draft commits 300ms after typing pauses.
-    expect(src).toContain('setTimeout(() => {');
-    expect(src).toContain('}, 300)');
+    // Debounced search uses the existing lane-neutral 300ms mechanism.
+    expect(src).toContain('useSearchDraft(searchValue, onSearchCommit)');
+    expect(src).not.toContain('setTimeout(() => {');
     expect(src).toContain('aria-haspopup="dialog"');
     expect(src).toContain('aria-expanded={filterSheetOpen}');
     // Context-aware filter trigger (donor getFilterTriggerState): open/filtered/idle.
