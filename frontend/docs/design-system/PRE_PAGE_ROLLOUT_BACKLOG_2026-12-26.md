@@ -61,3 +61,7 @@ Founder cancelled the new canvas treatment. Restore the exact production v1.0.44
 ### v1.0.45 release authorization (10:33 PT)
 
 Founder approved V298 and X1-X4 for the production release before Ambulances. Preserve current v1.0.44 as rollback, existing backend feature switches, and exact production canvas CSS. V298 source b413ccb79832c928e4119056099d78f34f995d30 and independent compiled checkpoint verified. No schema or environment changes; no synthetic artifact in production. Production release requires focused tests, non-synthetic build, and public deployment verification.
+
+### V299 global material experiment (10:45 PT)
+
+Founder requested a local comparison based on the supplied dark render. Preserve exact production v1.0.45 canvas, light mode, black status bar, typography sizes, semantic icon/status map, geometry and workflows. Trial only: existing central CSS material owners, 45% navy raised-card film with a small white light layer; 5% neutral group film, 7% neutral icon/control wells with subtle semantic tint, 86% navy sheet film, 18px shared surface blur where applicable, 58% navy dock with 20px blur. No per-row blur; keep existing custom standalone glyphs. Reduced transparency and increased contrast keep opaque surfaces. No deployment pending founder review.
