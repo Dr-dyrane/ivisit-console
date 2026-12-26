@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import {getViewportState, TABLET_NAV_BREAKPOINT} from '../config/breakpoints';
 
@@ -260,7 +260,7 @@ export const usePageFooter = (content, type = 'status', visible = true) => {
 export const usePageShell = ({ bleed = false, hideFab = false } = {}) => {
     const { setPageShellConfig } = useLayout();
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         setPageShellConfig({ bleed, hideFab });
         return () => {
             setPageShellConfig({ bleed: false, hideFab: false });

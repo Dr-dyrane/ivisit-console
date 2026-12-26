@@ -17,11 +17,9 @@ import { LegacyQuickActionCard } from './LegacyQuickActionCard';
 
 const PatientLeadCard = ({ chartData, visitsStats }) => (
   <motion.div
-    layout
+
     className="col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-3 row-span-2"
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+
   >
     <Link to="/visits" className="block h-full group">
       <div className="h-full min-h-[320px] bg-card/70 p-8 flex flex-col justify-between cursor-pointer relative overflow-hidden">
@@ -61,11 +59,9 @@ const PatientLeadCard = ({ chartData, visitsStats }) => (
 
 const ViewerLeadCard = () => (
   <motion.div
-    layout
+
     className="col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-3 row-span-2"
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+
   >
     <div className="h-full min-h-[320px] bg-card/70 p-8 flex flex-col justify-between cursor-pointer relative overflow-hidden">
       <div className="" />
@@ -92,11 +88,9 @@ const ViewerLeadCard = () => (
 
 const SponsorLeadCard = ({ appStats, chartData }) => (
   <motion.div
-    layout
+
     className="col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-3 row-span-2"
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+
   >
     <Link to="/analytics" className="block h-full group">
       <div className="h-full min-h-[320px] bg-card/70 p-8 flex flex-col justify-between cursor-pointer relative overflow-hidden">

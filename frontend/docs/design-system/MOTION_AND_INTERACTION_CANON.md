@@ -139,3 +139,8 @@ in the gate/checklist with an owner lane, and re-verify on the running surface w
 - A primary identity line truncated to a stub on small screens.
 - Motion that ignores `prefers-reduced-motion`.
 - Haptics that silently no-op on iOS with no fallback.
+
+## 2026-12-26 — Stable page mount correction
+- Browser normal-motion replay (1280 px, Pricing to Hospitals): persistent AppShell default layout projection yielded vertical scale 1.03828, translateY 16px and roughly 550ms settlement. The CLC transform itself was none. Framer Motion documents child distortion under default layout size projection.
+- Route geometry is committed directly, not spring-animated; route padding updates before paint. Shared CLC and desktop row layout projection is opt-in / disabled, not replayed by background refetch, reordering, or remount. Press feedback and intentional sheet transitions remain.
+- Legacy fallback Home (still used when a role has no dedicated Today) no longer stages or projects its data grids and cards. Mobile page shell defaults to immediate rendering. Existing skeleton/warm-up contract is unchanged in this focused correction; actual skeleton shapes and removal of warm-up can be evaluated separately.

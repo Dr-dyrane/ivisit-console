@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { ConsoleStartupOverlay } from '../components/common/ConsoleStartupOverlay';
 import { ContextAwareFAB } from '../components/navigation/ContextAwareFAB';
@@ -43,24 +42,22 @@ export const AppShell = ({ children }) => {
           id="main-content"
           data-today-foreground={todayCanvas?true:undefined}
           data-compact-scrollport={compactChrome&&!mapCanvas?'true':undefined}
-          className={`flex-1 min-h-0 ${!hideNav ? "bg-transparent" : "bg-background dark:bg-background"} relative overflow-y-auto overflow-x-hidden scroll-smooth ${(isMobile || isBleedPage) ? 'no-scrollbar' : 'custom-scrollbar'} transition-all duration-300 ${!hideNav && !isPhone ? (usesCompactNavigation ? "pt-12 md:pt-16" : "pt-16") : ""}`}
+          className={`flex-1 min-h-0 ${!hideNav ? "bg-transparent" : "bg-background dark:bg-background"} relative overflow-y-auto overflow-x-hidden scroll-smooth ${(isMobile || isBleedPage) ? 'no-scrollbar' : 'custom-scrollbar'} ${!hideNav && !isPhone ? (usesCompactNavigation ? "pt-12 md:pt-16" : "pt-16") : ""}`}
         >
-          <motion.div
-            layout
-            initial={false}
-            animate={{
+          <div
+            data-shell-content
+            style={{
               paddingLeft: hideNav || usesCompactNavigation ? 0 : sidebarWidth + (isBleedPage ? 20 : 48),
               paddingRight: (usesCompactNavigation || isBleedPage) ? 0 : 48,
               paddingTop: (hideNav || usesCompactNavigation) ? 0 : (isBleedPage ? 0 : (isScrolledDown ? 0 : 16)),
               paddingBottom: hideNav || compactChrome ? 0 : 'calc(16px + var(--safe-bottom))',
             }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
             className="relative z-10"
           >
             <div data-compact-scroll-content={compactChrome&&!mapCanvas?'true':undefined} className={(hideNav || isBleedPage || usesCompactNavigation) ? "" : "md:p-6"}>
               {children}
             </div>
-          </motion.div>
+          </div>
         </main>
 
         {!hideNav && (

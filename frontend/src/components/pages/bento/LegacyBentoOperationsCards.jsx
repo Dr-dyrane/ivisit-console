@@ -20,11 +20,9 @@ import { LegacyQuickActionCard } from './LegacyQuickActionCard';
 
 const TrendingTopicsCard = () => (
   <motion.div
-    layout
+
     className="hidden col-span-1 sm:col-span-2 lg:col-span-2 xl:col-span-2 row-span-1"
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.4, delay: 0.7, ease: [0.4, 0, 0.2, 1] }}
+
   >
     <Link to="/community" className="block h-full group">
       <div className="h-full min-h-[160px] bg-card/70 shadow-sm p-6 cursor-pointer relative overflow-hidden flex flex-col justify-between">
@@ -65,11 +63,9 @@ const TrendingTopicsCard = () => (
 
 const WalletCard = ({ walletStats }) => (
   <motion.div
-    layout
+
     className="col-span-1 sm:col-span-2 lg:col-span-2 xl:col-span-2 row-span-1"
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.4, delay: 0.75, ease: [0.4, 0, 0.2, 1] }}
+
   >
     <Link to="/wallet" className="block h-full group">
       <div className="h-full min-h-[160px] bg-card/70 shadow-sm p-6 cursor-pointer relative overflow-hidden flex flex-col justify-between">
@@ -130,11 +126,9 @@ const WalletCard = ({ walletStats }) => (
 
 const SubscriptionCard = ({ subscriptionStats }) => (
   <motion.div
-    layout
+
     className="col-span-1 sm:col-span-2 lg:col-span-2 xl:col-span-2 row-span-1"
-    initial={{ opacity: 0, scale: 0.9 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ delay: 0.85 }}
+
   >
     <Link to="/subscriptions" className="block h-full group">
       <Card className="h-full min-h-[160px] bg-card/70 shadow-sm p-6 cursor-pointer relative overflow-hidden flex flex-col justify-between">
@@ -205,11 +199,9 @@ const SystemStatusCard = ({ appStats }) => {
 
   return (
     <motion.div
-      layout
+
       className="col-span-1 sm:col-span-2 lg:col-span-4 xl:col-span-3 row-span-2"
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.4, delay: 0.6 }}
+
     >
       <Card className="h-full min-h-[300px] rounded-card bg-card/70 shadow-sm p-7 flex flex-col w-full relative overflow-hidden group">
         <div className="" />

@@ -252,7 +252,7 @@ describe('Console design system contract', () => {
     expect(src).toContain("data-state={opening ? 'opening' : 'idle'}");
     // Rows: canonical spec; replace-in-place only (no entrance stagger, ever).
     expect(src).toContain("minHeight = 'min-h-[80px]'");
-    expect(src).toContain('layout="position"');
+    expect(src).toContain('layout={false}');
     expect(src).not.toContain('initial={{');
     expect(src).toContain('aria-sort={isSorted');
   });
@@ -522,7 +522,7 @@ describe('Console design system contract', () => {
     // machinery, grounded in the exact signatures the gold pages
     // (Requests/Visits/Hospitals) all share. Items that composition already
     // guarantees (SignalPanel no-entrance, KpiStrip isFetching spinner + chip
-    // aria-pressed, UpdatingPill role=status, ListRowShell layout=position) are
+    // aria-pressed, UpdatingPill role=status, ListRowShell layout=false) are
     // NOT re-checked here -- using the DS component IS the guarantee; this gate
     // covers only what the PAGE/MODAL author writes by hand. Git provenance:
     // 27dbb30b (replace-in-place rows), ff9ab49c (no signal entrance), 083c63f8

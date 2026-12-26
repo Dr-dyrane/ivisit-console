@@ -13,7 +13,7 @@ export const MobilePageShell = ({
     kpiStrip,
     children,
     contentClassName = 'pt-4 pb-4 text-foreground',
-    animatePageLoad = true,
+    animatePageLoad = false,
     fillViewport = false,
 }) => {
     const reduceMotion = useReducedMotion();

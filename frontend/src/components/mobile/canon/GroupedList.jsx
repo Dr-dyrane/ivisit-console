@@ -164,7 +164,7 @@ export const MobileListRow = ({
   selected = false,
   current = false,
   inlineDetail = false,
-  layoutMotion = true,
+  layoutMotion = false,
   selectionMode = false,
   onToggleSelect,
   onLongPress,

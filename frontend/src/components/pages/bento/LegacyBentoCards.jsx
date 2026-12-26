@@ -17,11 +17,9 @@ import { Button } from '../../ui/button';
 
 export const MapViewCard = React.memo(() => (
   <motion.div
-    layout
+
     className="col-span-1 sm:col-span-1 lg:col-span-2 xl:col-span-2 row-span-2"
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.4, delay: 0.3, ease: [0.4, 0, 0.2, 1] }}
+
   >
     <Link to="/map" className="block h-full group">
       <div className="h-full min-h-[320px] bg-card/70 p-0 flex flex-col justify-between cursor-pointer relative overflow-hidden transition-colors">
@@ -55,11 +53,9 @@ export const MapViewCard = React.memo(() => (
 
 export const VerificationQueueCard = React.memo(({ verificationStats }) => (
   <motion.div
-    layout
+
     className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 row-span-2"
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.4, delay: 0.4, ease: [0.4, 0, 0.2, 1] }}
+
   >
     <Link to="/verifications" className="block h-full group">
       <div className="h-full min-h-[320px] bg-card/70 p-6 flex flex-col justify-between cursor-pointer relative overflow-hidden transition-colors">
@@ -99,11 +95,9 @@ export const VerificationQueueCard = React.memo(({ verificationStats }) => (
 
 export const IncompleteOnboardingCard = React.memo(() => (
   <motion.div
-    layout
+
     className="col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-3 row-span-1"
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+
   >
     <div className="h-full min-h-[160px] bg-card/70 p-6 flex items-center justify-between cursor-pointer relative overflow-hidden group">
       <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-transparent to-transparent opacity-50" />
@@ -137,11 +131,9 @@ export const IncompleteOnboardingCard = React.memo(() => (
 
 export const AnalyticsQuickCard = React.memo(({ totalVisits, completionRate }) => (
   <motion.div
-    layout
+
     className="col-span-1 lg:col-span-1 row-span-2"
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.4, delay: 0.5, ease: [0.4, 0, 0.2, 1] }}
+
   >
     <Link to="/analytics" className="block h-full group">
       <div className="h-full min-h-[320px] bg-card/70 p-6 flex flex-col justify-between cursor-pointer relative overflow-hidden transition-colors">
@@ -187,11 +179,9 @@ export const AnalyticsQuickCard = React.memo(({ totalVisits, completionRate }) =
 
 export const EmergencyCounterCard = React.memo(({ liveEmergencies, chartData, isPatient }) => (
   <motion.div
-    layout
+
     className="col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-3 row-span-2"
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+
   >
     <Link to="/map" className="block h-full group">
       <div className="h-full min-h-[320px] bg-card/70 p-8 flex flex-col justify-between cursor-pointer relative overflow-hidden">
@@ -231,11 +221,9 @@ export const EmergencyCounterCard = React.memo(({ liveEmergencies, chartData, is
 
 export const ResponseTimeCard = React.memo(({ responseTime }) => (
   <motion.div
-    layout
+
     className="col-span-1 sm:col-span-1 lg:col-span-2 xl:col-span-2 row-span-2"
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.4, delay: 0.1, ease: [0.4, 0, 0.2, 1] }}
+
   >
     <div className="h-full min-h-[320px] bg-card/70 p-8 flex flex-col justify-between cursor-pointer relative overflow-hidden group">
       <div className="" />
@@ -264,11 +252,9 @@ export const ResponseTimeCard = React.memo(({ responseTime }) => (
 
 export const RequestsCard = React.memo(({ requests, isPatient }) => (
   <motion.div
-    layout
+
     className="col-span-1 sm:col-span-1 lg:col-span-2 xl:col-span-2 row-span-2"
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.4, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
+
   >
     <div className="h-full min-h-[320px] bg-card/70 p-8 flex flex-col justify-between cursor-pointer relative overflow-hidden group">
       <div className="" />
@@ -294,7 +280,7 @@ export const RequestsCard = React.memo(({ requests, isPatient }) => (
 ));
 
 export const EmergencyCardSkeleton = React.memo(() => (
-  <motion.div layout className="col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-3 row-span-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+  <motion.div className="col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-3 row-span-2">
     <div className="h-full min-h-[320px] bg-card/70 p-8 relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
       <div className="relative z-10 flex flex-col flex-1">
@@ -311,7 +297,7 @@ export const EmergencyCardSkeleton = React.memo(() => (
 ));
 
 export const MetricCardSkeleton = React.memo(() => (
-  <motion.div layout className="col-span-1 sm:col-span-1 lg:col-span-2 xl:col-span-2 row-span-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+  <motion.div className="col-span-1 sm:col-span-1 lg:col-span-2 xl:col-span-2 row-span-2">
     <div className="h-full min-h-[320px] bg-card/70 p-8 relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-muted/5 via-transparent to-transparent" />
       <div className="relative z-10 flex flex-col flex-1">
@@ -325,7 +311,7 @@ export const MetricCardSkeleton = React.memo(() => (
 ));
 
 export const QuickActionCardSkeleton = React.memo(() => (
-  <motion.div layout className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 row-span-1" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+  <motion.div className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 row-span-1">
     <div className="h-full min-h-[140px] bg-card/70 p-6 relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-muted/5 via-transparent to-transparent" />
       <div className="relative z-10">
