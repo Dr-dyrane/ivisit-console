@@ -1,4 +1,5 @@
-import {act,renderHook} from '@testing-library/react';
+import React,{act} from 'react';
+import {createRoot} from 'react-dom/client';
 import fs from 'fs';
 import {useShellKeyboardViewport} from './useShellKeyboardViewport';
 
@@ -16,7 +17,11 @@ test('keyboard cleanup on blur, navigation and pinch zoom does not leave shell i
   Object.defineProperty(window,'visualViewport',{configurable:true,value:viewport});
   const input=document.createElement('input'); document.body.append(input);
   const root=document.documentElement;
-  const {rerender,unmount}=renderHook(({route})=>useShellKeyboardViewport(true,route),{initialProps:{route:'/search'}});
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement('div');document.body.append(host);const reactRoot=createRoot(host);
+  function Harness({route}){useShellKeyboardViewport(true,route);return null;}
+  const rerender=route=>act(()=>reactRoot.render(React.createElement(Harness,{route})));
+  rerender('/search');
   try{
     act(()=>input.focus());
     expect(root.dataset.shellKeyboardOpen).toBe('true');
@@ -27,8 +32,8 @@ test('keyboard cleanup on blur, navigation and pinch zoom does not leave shell i
     act(()=>input.blur());
     expect(root.dataset.shellKeyboardOpen).toBeUndefined();
     act(()=>input.focus());
-    input.remove();rerender({route:'/hospitals'});
+    input.remove();rerender('/hospitals');
     expect(root.dataset.shellKeyboardOpen).toBeUndefined();
     expect(root.style.getPropertyValue('--shell-keyboard-inset')).toBe('');
-  }finally{unmount();input.remove();if(previous)Object.defineProperty(window,'visualViewport',previous);else delete window.visualViewport;}
+  }finally{act(()=>reactRoot.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;input.remove();if(previous)Object.defineProperty(window,'visualViewport',previous);else delete window.visualViewport;}
 });
