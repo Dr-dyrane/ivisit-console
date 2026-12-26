@@ -23,3 +23,6 @@ Verify each applicable row family on mobile, small/large tablet, small/large des
 
 ### Sheet surface parity
 The existing shared resting and focused sheet material constants apply on every breakpoint, including the full desktop modal, list/rail shells and filter presentation. Do not use a separate desktop `bg-card` recipe. Embedded canvas panes remain transparent; internal record groups inherit the shared surface-group token. Keep the approved light/dark canvas and dock unchanged.
+
+### Shared display heading
+Today, Hospitals, Requests, Pricing and Settings use `.console-display-heading` with existing responsive display size, bold weight, tight tracking and display line-height variables. All SignalPanel layouts use it; a non-compact signal must not silently expose the legacy 60px font. Keep section headings on `SectionHeading`; no page-specific type-scale overrides.

@@ -7,8 +7,9 @@
 import React from 'react';
 import { Shimmer } from './primitives';
 
-export const COMPACT_DISPLAY_HEADLINE = 'text-[32px] font-[750] leading-tight tracking-tight text-foreground [overflow-wrap:anywhere]';
-export const DESKTOP_DISPLAY_HEADLINE = COMPACT_DISPLAY_HEADLINE + ' md:text-5xl md:leading-[1.05]';
+// One semantic display scale across all responsive presentations.
+export const COMPACT_DISPLAY_HEADLINE = 'console-display-heading text-foreground [overflow-wrap:anywhere]';
+export const DESKTOP_DISPLAY_HEADLINE = COMPACT_DISPLAY_HEADLINE;
 
 export const SignalEyebrow = ({ label, icon:Icon, className='', quiet=false, onActivate, actionLabel, disabled=false }) => {
   const toneClass=quiet?className+' signal-eyebrow-quiet':className;
@@ -20,7 +21,7 @@ export const SignalPanel = ({ signal, loading, toneClassMap, children, compact =
   const SignalIcon = signal.icon;
 
   return (
-    <section data-signal-panel={compact ? "compact" : undefined} className={compact ? "flex shrink-0 items-end px-3 py-2" : "flex min-h-[270px] items-end px-1 py-3 md:px-3 md:py-5 lg:min-h-[330px]"}>
+    <section data-signal-panel={compact ? "compact" : "full"} className={compact ? "flex shrink-0 items-end px-3 py-2" : "flex min-h-[270px] items-end px-1 py-3 md:px-3 md:py-5 lg:min-h-[330px]"}>
       <div className="w-full min-w-0">
         {loading ? (
           <div className="space-y-4">
@@ -31,7 +32,7 @@ export const SignalPanel = ({ signal, loading, toneClassMap, children, compact =
         ) : (
           <div>
             <SignalEyebrow quiet={prominent} label={signal.label} icon={SignalIcon} className={`mb-3 inline-flex items-center gap-2 rounded-pill px-3 py-2 text-xs font-semibold ${toneClassMap[signal.tone] || toneClassMap.muted}`} onActivate={onSignalActivate} actionLabel={signalActionLabel}/>
-            <h1 className={prominent ? (compact ? DESKTOP_DISPLAY_HEADLINE : "text-[34px] font-[750] leading-[1.05] tracking-tight text-foreground md:text-6xl") : compact ? "text-[34px] font-semibold leading-[1.05] tracking-tight text-foreground md:text-5xl" : "text-[34px] font-semibold leading-[1.05] tracking-tight text-foreground md:text-6xl"}>
+            <h1 className={DESKTOP_DISPLAY_HEADLINE}>
               {signal.headline}
             </h1>
             {signal.subhead && <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground">

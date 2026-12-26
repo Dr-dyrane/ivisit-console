@@ -22,3 +22,14 @@ it('keeps picker record groups distinct from editable field groups', () => {
   expect(source('pages/ambulances/HospitalFleetWorkspace.jsx')).toContain('<WorkflowGroup family="record" iconRows>{units.map');
   expect(source('pages/hospitals/HospitalRetirementLiveReview.jsx')).toContain('<WorkflowGroup family="record">{queue.items.map');
 });
+
+it('routes prominent headings through one shared display token regardless of signal layout', () => {
+  const panel = source('console/SignalPanel.jsx');
+  const css = fs.readFileSync('src/index.css', 'utf8');
+  expect(panel).toContain('console-display-heading');
+  expect(panel).toContain('className={DESKTOP_DISPLAY_HEADLINE}');
+  expect(source('mobile/canon/MobileHero.jsx')).toContain('prominent ? COMPACT_DISPLAY_HEADLINE');
+  expect(source('mobile/MobilePricing.jsx')).toContain('title="Pricing"\n            prominent');
+  expect(css).toContain('.console-display-heading {\n  font-size: clamp(1.875rem, 9.74vw, var(--ds-text-display));');
+  expect(css).toContain('font-weight: var(--ds-weight-bold);');
+});

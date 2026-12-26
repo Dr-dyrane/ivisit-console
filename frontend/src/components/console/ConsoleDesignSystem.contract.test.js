@@ -227,7 +227,9 @@ describe('Console design system contract', () => {
   it('locks the signal panel architecture: heights, no entrance motion', () => {
     const src = signalPanel();
     expect(src).toContain('min-h-[270px] items-end px-1 py-3 md:px-3 md:py-5 lg:min-h-[330px]');
-    expect(src).toContain('text-[34px] font-semibold leading-[1.05] tracking-tight text-foreground md:text-6xl');
+    expect(src).toContain('className={DESKTOP_DISPLAY_HEADLINE}');
+    expect(src).toContain('console-display-heading');
+    expect(src).toContain('data-signal-panel={compact ? "compact" : "full"}');
     // Replace-in-place: the shimmer holds the layout; no framer entrance ever.
     expect(src).not.toContain('framer-motion');
     expect(src).not.toContain('initial={{');

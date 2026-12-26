@@ -1285,7 +1285,7 @@ html, body { font-family: var(--ds-font-sans); }
 }
 .text-identity { font-size: var(--ds-text-sm); }
 .text-meta { font-size: var(--ds-text-2xs); font-weight: var(--ds-weight-regular); color: var(--ds-text-muted); }
-[data-today-hero] h1, [data-signal-panel] h1 {
+.console-display-heading {
   font-size: clamp(1.875rem, 9.74vw, var(--ds-text-display));
   font-weight: var(--ds-weight-bold);
   letter-spacing: var(--ds-tracking-tight);

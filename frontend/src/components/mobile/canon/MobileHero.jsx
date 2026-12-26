@@ -3,6 +3,7 @@
 // tracks the ACTIVE KPI scope and a failed load never renders a confident zero.
 import React from 'react';
 import { UpdatingPill } from './Loading';
+import { COMPACT_DISPLAY_HEADLINE } from '../../console/SignalPanel';
 
 // List-page heading: title + honest count line (ME:311-322 / MV:300-311).
 // Copy derivation is baked so every page states loading/failure/count the same
@@ -33,7 +34,7 @@ export const MobileHeading = ({
     <section data-mobile-canvas-gutter className="px-4">
       {leading && <div className="mb-4">{leading}</div>}
       <div className="flex items-center justify-between gap-3">
-        <h1 className={prominent ? "text-[32px] font-[750] leading-tight tracking-tight text-foreground [overflow-wrap:anywhere]" : "text-2xl font-semibold leading-tight tracking-tight text-foreground"}>{title}</h1>
+        <h1 className={prominent ? COMPACT_DISPLAY_HEADLINE : "text-2xl font-semibold leading-tight tracking-tight text-foreground"}>{title}</h1>
         {trailing}
       </div>
       {!hideSummary && <p className="mt-1 text-sm text-muted-foreground">{line}</p>}

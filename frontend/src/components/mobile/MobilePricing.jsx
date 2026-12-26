@@ -108,6 +108,7 @@ export const MobilePricing = ({
         <div data-canonical-content-frame className="relative z-10 space-y-3">
           <MobileHeading
             title="Pricing"
+            prominent
             noun="rule"
             count={scopeCount}
             summary={showLoading
