@@ -28,7 +28,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false,
     const { signOut, can, profile, user } = useAuth();
     const { theme, toggleTheme } = useTheme();
     const { headerConfig } = useLayout();
-    const {isPhone,isTablet}=useNavigation();
+    const {isPhone,isTablet,adaptiveNavigation,adaptiveScope}=useNavigation();
     const {pageAction}=usePageActions();
     const contextAction=(isPhone||isTablet)&&location.pathname!=='/hospitals'&&!location.pathname.startsWith('/emergencies')?getRouteOwnedMobileAction(location.pathname,profile,pageAction,can):null;
     const [activeTab, setActiveTab] = useState(initialTab); // 'menu' | 'context'
@@ -41,7 +41,9 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false,
         return getAccessibleNav(profile, can);
     }, [profile, can]);
 
-    const menuNavigation = useMemo(() => getMobileMenuNavigation(accessibleNav), [accessibleNav]);
+    const menuPreference = useRef({ scope: adaptiveScope, preference: adaptiveNavigation });
+    if (menuPreference.current.scope !== adaptiveScope) menuPreference.current = { scope: adaptiveScope, preference: adaptiveNavigation };
+    const menuNavigation = getMobileMenuNavigation(accessibleNav, menuPreference.current.preference);
     const activeInMore = menuNavigation.more.some(item => item.path === location.pathname);
     const [moreOpen, setMoreOpen] = useState(activeInMore);
     useEffect(() => setMoreOpen(activeInMore), [location.pathname, activeInMore]);

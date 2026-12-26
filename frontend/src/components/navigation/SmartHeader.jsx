@@ -25,6 +25,7 @@ export const SmartHeader = () => {
     const navigate = useNavigate();
     const navigationType = useNavigationType();
     const { isPhone, isTablet, usesCompactNavigation } = useNavigation();
+    const { adaptiveNavigation } = useNavigation();
     const { isScrolledDown, headerConfig, sidebarWidth, isContextPanelOpen, openContextPanel, closeContextPanel } = useLayout();
     const { user, profile, can } = useAuth();
     const reduceMotion=useReducedMotion();
@@ -33,8 +34,8 @@ export const SmartHeader = () => {
     const desktopDockItems=useMemo(()=>{
         const accessible=getAccessibleNav(profile,can);
         const allowed=new Set([...accessible.main,...['ops','mgmt','finance','user'].flatMap(key=>accessible[key]?.items||[])].map(item=>item.path));
-        return getPhoneNavigationItems(profile?.role,profile?.provider_type,activeDockPath).filter(item=>allowed.has(item.path));
-    },[profile,can,activeDockPath]);
+        return getPhoneNavigationItems(profile?.role,profile?.provider_type,activeDockPath,adaptiveNavigation).filter(item=>allowed.has(item.path));
+    },[profile,can,activeDockPath,adaptiveNavigation]);
     const [menuOpen, setMenuOpen] = useState(false);
     const [headerFocused,setHeaderFocused]=useState(false);
     const [previousPath, setPreviousPath] = useState(null);

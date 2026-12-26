@@ -1,7 +1,19 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { DESKTOP_BREAKPOINT, getViewportState } from '../config/breakpoints';
 
+import { useAuth } from './AuthContext';
+import { demoPreviewEnabled } from '../lib/supabase';
+import { getAccessibleNav } from '../config/navigation';
+import { adaptiveScope, adaptivePolicy, emptyNavigationHistory, readNavigationHistory, writeNavigationHistory,
+  recordNavigationVisit, navigationPreference } from '../config/adaptiveNavigation';
+
 const NavigationContext = createContext({});
+
+export const AuthorizedNavigationVisit = ({ path, children }) => {
+  const { recordAuthorizedVisit } = useNavigation();
+  useEffect(() => { recordAuthorizedVisit?.(path); }, [path, recordAuthorizedVisit]);
+  return children;
+};
 
 export const useNavigation = () => {
   const context = useContext(NavigationContext);
@@ -41,7 +53,33 @@ export const NavigationProvider = ({ children }) => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const auth = useAuth();
+  const scope = adaptiveScope(auth, demoPreviewEnabled);
+  const policy = useMemo(() => adaptivePolicy(getAccessibleNav(auth.profile, auth.can), auth.profile?.role, auth.profile?.provider_type),
+    [auth.profile, auth.can]);
+  const [learning, setLearning] = useState(() => ({ scope, history: readNavigationHistory(scope, policy) }));
+  const current = learning.scope === scope ? learning : { scope, history: readNavigationHistory(scope, policy) };
+  if (learning.scope !== scope) setLearning(current);
+  useEffect(() => { if (learning.scope === scope) writeNavigationHistory(scope, learning.history); }, [learning, scope]);
+  const recordAuthorizedVisit = useCallback(path => {
+    if (!scope) return;
+    setLearning(previous => {
+      if (previous.scope !== scope) return previous;
+      const history = recordNavigationVisit(previous.history, policy, path);
+      return history === previous.history ? previous : { scope, history };
+    });
+  }, [scope, policy]);
+  const resetAdaptiveNavigation = useCallback(() => {
+    if (!scope) return;
+    setLearning(previous => previous.scope === scope ? { scope, history: { ...emptyNavigationHistory(), lastId: previous.history.lastId } } : previous);
+  }, [scope]);
+  const adaptiveNavigation = useMemo(() => navigationPreference(current.history, policy), [current.history, policy]);
+
   const value = {
+    adaptiveNavigation,
+    adaptiveScope: scope,
+    recordAuthorizedVisit,
+    resetAdaptiveNavigation: scope ? resetAdaptiveNavigation : null,
     ...viewport,
     sidebarOpen,
     setSidebarOpen,

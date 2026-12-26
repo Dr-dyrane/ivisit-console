@@ -24,7 +24,7 @@ export const DynamicBottomBar = () => {
 };
 
 const DynamicBottomBarContent = ({compact}) => {
-    const { isPhone } = useNavigation();
+    const { isPhone, adaptiveNavigation } = useNavigation();
     const { isScrolledDown } = useLayout();
     const { profile, can } = useAuth();
     const { pageAction } = usePageActions();
@@ -70,7 +70,7 @@ const DynamicBottomBarContent = ({compact}) => {
                     transition={reduceMotion?{duration:0}:mobileMotion.base}
                     className="w-full max-w-3xl flex items-center justify-center gap-2 pointer-events-none">
                     {/* One icon-only, role-aware navigation island on phone and tablet. */}
-                    <PhoneDock items={getPhoneNavigationItems(userRole,profile?.provider_type,fleetParentPath?'/hospitals':location.pathname)} activePath={fleetParentPath?'/hospitals':location.pathname} reduceMotion={reduceMotion} tablet={!isPhone}/>
+                    <PhoneDock items={getPhoneNavigationItems(userRole,profile?.provider_type,fleetParentPath?'/hospitals':location.pathname,adaptiveNavigation)} activePath={fleetParentPath?'/hospitals':location.pathname} reduceMotion={reduceMotion} tablet={!isPhone}/>
                 </motion.div>
 
             </div>}

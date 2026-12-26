@@ -19,6 +19,7 @@ import { Badge } from '../../ui/badge';
 import { Switch } from '../../ui/switch';
 import { Hairline } from '../canon/GroupedList';
 import { SettingsDemoSection } from './SettingsDemoSection';
+import { SettingsNavigationSection } from './SettingsNavigationSection';
 import {
   SettingsActionRow,
   SettingsAccountIdRow,
@@ -157,6 +158,7 @@ export const MobileSettingsContent = ({
       />
     </SettingsSection>
 
+    <SettingsNavigationSection />
     <SettingsDemoSection />
 
     <SettingsSection label="Session">

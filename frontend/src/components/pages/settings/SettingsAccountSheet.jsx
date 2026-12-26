@@ -5,6 +5,7 @@ import { Switch } from '../../ui/switch';
 import { Hairline } from '../../mobile/canon/GroupedList';
 import { SettingsActionRow, SettingsInfoRow, SettingsSection } from '../../mobile/settings/MobileSettingsPrimitives';
 import { SettingsDemoSection } from '../../mobile/settings/SettingsDemoSection';
+import { SettingsNavigationSection } from '../../mobile/settings/SettingsNavigationSection';
 
 export const SettingsSheetSkeleton = ({ rowCount }) => (
   <div className="space-y-2" data-testid="settings-sheet-skeleton">
@@ -52,6 +53,7 @@ export const SettingsSheet = ({
             disabled={!canOpenSupport} value={canOpenSupport ? undefined : 'Unavailable'}
             toneClass="bg-cyan-500/10 text-cyan-700 dark:text-cyan-200" />
         </SettingsSection>
+        <SettingsNavigationSection />
         <SettingsDemoSection />
         <SettingsSection label="Session">
           <SettingsActionRow icon={LogOut} title={isSigningOut ? 'Signing out...' : 'Sign out'}

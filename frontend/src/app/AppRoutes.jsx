@@ -1,6 +1,7 @@
 import React from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { ProtectedRoute, UnauthorizedPage } from '../components/common/ProtectedRoute';
+import { AuthorizedNavigationVisit } from '../contexts/NavigationContext';
 import { AuthProvider } from '../contexts/AuthContext';
 import { demoPreviewEnabled } from '../lib/supabase';
 import { PreviewDemoProvider } from '../demo/PreviewDemoProvider';
@@ -41,9 +42,9 @@ const ROUTE_COMPONENTS = Object.freeze({
   notFound: lazyNamedPage(() => import('../components/pages/NotFoundPage'), 'NotFoundPage'),
 });
 
-const createRouteElement = ({ id, public: isPublic, minRole, additionalRoles }) => {
+const createRouteElement = ({ id, path, public: isPublic, minRole, additionalRoles }) => {
   const Component = ROUTE_COMPONENTS[id];
-  const page = <Component />;
+  const page = isPublic ? <Component /> : <AuthorizedNavigationVisit path={path}><Component /></AuthorizedNavigationVisit>;
 
   if (isPublic) return page;
   if (minRole || additionalRoles) {

@@ -167,12 +167,20 @@ export const hospitalFleetParentPath = (location, role) => {
 
 // Compact avatar menu uses the same operator hierarchy as the dock and broad
 // navigation, without changing role gates or exposing duplicate destinations.
-export const getMobileMenuNavigation = (accessibleNav) => {
+export const getMobileMenuNavigation = (accessibleNav, preference) => {
     const items = ['main', 'ops', 'mgmt', 'finance'].flatMap(key =>
         key === 'main' ? (accessibleNav.main || []) : (accessibleNav[key]?.items || []));
     const priority = ['home', 'hospitals', 'emergencies', 'map', 'analytics', 'doctors'];
+    const primary = priority.map(id => items.find(item => item.id === id)).filter(Boolean);
+    const favorite = items.find(item => item.path === preference?.favoritePath);
+    // Keep baseline primary destinations present; a learned favorite may join them.
+    if (favorite && !primary.includes(favorite)) primary.splice(Math.min(3, primary.length), 0, favorite);
+    const rank = item => {
+        const index = preference?.rankedPaths?.indexOf(item.path) ?? -1;
+        return index < 0 ? Number.MAX_SAFE_INTEGER : index;
+    };
     return {
-        primary: priority.map(id => items.find(item => item.id === id)).filter(Boolean),
-        more: items.filter(item => !priority.includes(item.id)),
+        primary: [...primary.slice(0,2), ...primary.slice(2).sort((a,b) => rank(a)-rank(b))],
+        more: items.filter(item => !primary.includes(item)).sort((a,b) => rank(a)-rank(b)),
     };
 };

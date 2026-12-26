@@ -125,10 +125,15 @@ export function getMobileNavigationItems(role = 'viewer', providerType = undefin
 
 // Keep the core destinations stable while utility pages are selected; morph
 // only the final workspace for off-slate destinations.
-export function getPhoneNavigationItems(role, providerType, currentPath) {
-  const resting=getMobileNavigationItems(role,providerType).slice(0,3);
+export function getPhoneNavigationItems(role, providerType, currentPath, preference) {
+  const allowed = item => !preference || preference.allowedPaths.includes(item.path);
+  let resting = getMobileNavigationItems(role,providerType).slice(0,3).filter(allowed);
+  const favorite = MORPH_ROUTE_SLOTS.find(item => item.path === preference?.favoritePath);
+  if (resting.length === 3 && favorite && allowed(favorite) && !resting.slice(0,2).some(item => item.path === favorite.path)) {
+    resting = [...resting.slice(0,2), { id: favorite.id, path: favorite.path, label: favorite.label }];
+  }
   if (currentPath==='/search'||currentPath==='/notifications') return resting;
   if (resting.some(item=>item.path===currentPath||(item.path!=='/'&&currentPath?.startsWith(item.path+'/')))) return resting;
   const active=getMobileNavigationItems(role,providerType,currentPath).find(item=>item.path===currentPath||(item.path!=='/'&&currentPath?.startsWith(item.path+'/')));
-  return active ? [...resting.slice(0,-1),active] : resting;
+  return active && allowed(active) ? [...resting.slice(0,-1),active] : resting;
 }
