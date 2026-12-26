@@ -481,7 +481,7 @@ code {
 			background-image: radial-gradient(ellipse at var(--surface-wash-origin), var(--surface-group-film), color-mix(in srgb, var(--surface-group-film) 25%, transparent));
 		}
 		.surface-control:is(:hover,:focus-visible), [data-sheet-toolbar] button:hover {
-			background-image: linear-gradient(145deg, color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 3%, transparent));
+			background-image: linear-gradient(145deg, hsl(var(--foreground) / 0.10), hsl(var(--foreground) / 0.03));
 		}
 		[data-modal-shell] {
 			background-image: radial-gradient(ellipse at var(--surface-wash-origin), hsl(var(--foreground) / 0.025), transparent 85%);
@@ -1095,18 +1095,40 @@ code {
 	background-color: transparent;
 }
 
-/* One restrained row affordance on pointer-capable layouts. Read-only facts
-   have no marker and never impersonate actionable rows. */
-[data-interactive-row]:not(:disabled):not([aria-disabled="true"]):focus-visible {
-  background-color: hsl(var(--foreground) / 0.08);
-  color: hsl(var(--foreground));
+/* Shared pointer feedback: a neutral inset film sits above the surface paint
+   and below the text/glyphs. Unlike background-color alone it remains visible
+   over gradient-backed cards, selected rows and status chips. No reflow,
+   no palette/identity changes, no hover on scroll containers or read-only rows. */
+:where([data-shared-canvas], [data-modal-shell], [data-filter-sheet-shell]) :is(button, a[href], summary, [role="button"], [role="checkbox"], [role="tab"], [role="menuitem"], [role="row"][tabindex], [data-interactive-row]):not(:disabled, [aria-disabled="true"], [data-disabled], [inert] *) {
+  --interaction-film: hsl(var(--foreground) / 0.065);
+  --interaction-pressed-film: hsl(var(--foreground) / 0.105);
 }
-@media (any-hover: hover) {
-  [data-interactive-row]:not(:disabled):not([aria-disabled="true"]):hover {
+:where([data-shared-canvas], [data-modal-shell], [data-filter-sheet-shell]) :is(.workflow-primary-falloff, [data-primary-command], [role="checkbox"][aria-checked="true"]):not(:disabled, [aria-disabled="true"], [data-disabled], [inert] *) {
+  --interaction-film: hsl(var(--background) / 0.10);
+  --interaction-pressed-film: hsl(var(--background) / 0.16);
+}
+/* The inner command owns its own feedback; a containing actionable row does
+   not receive a second film on top of a checkbox or trailing action. */
+@media (hover: hover) and (pointer: fine) {
+  :where([data-shared-canvas], [data-modal-shell], [data-filter-sheet-shell]) :is(button, a[href], summary, [role="button"], [role="checkbox"], [role="tab"], [role="menuitem"], [role="row"][tabindex], [data-interactive-row]):not(:disabled, [aria-disabled="true"], [data-disabled], [inert] *):hover:not(:has(:is(button, a[href], [role="button"], [role="checkbox"], [role="tab"], [role="menuitem"]):hover)) {
     cursor: pointer;
-    background-color: hsl(var(--foreground) / 0.08);
-    color: hsl(var(--foreground));
+    box-shadow: inset 0 0 0 100vmax var(--interaction-film), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
   }
+}
+:where([data-shared-canvas], [data-modal-shell], [data-filter-sheet-shell]) :is(button, a[href], summary, [role="button"], [role="checkbox"], [role="tab"], [role="menuitem"], [role="row"][tabindex], [data-interactive-row]):not(:disabled, [aria-disabled="true"], [data-disabled], [inert] *):active:not(:has(:is(button, a[href], [role="button"], [role="checkbox"], [role="tab"], [role="menuitem"]):active)) {
+  box-shadow: inset 0 0 0 100vmax var(--interaction-pressed-film), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+}
+:where([data-shared-canvas], [data-modal-shell], [data-filter-sheet-shell]) :is(button, a[href], summary, [role="button"], [role="checkbox"], [role="tab"], [role="menuitem"], [role="row"][tabindex], [data-interactive-row]):not(:disabled, [aria-disabled="true"], [data-disabled], [inert] *):focus-visible {
+  outline: 2px solid hsl(var(--foreground) / 0.45);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where([data-shared-canvas], [data-modal-shell], [data-filter-sheet-shell]) :is(button, a[href], summary, [role="button"], [role="checkbox"], [role="tab"], [role="row"][tabindex], [data-interactive-row]) {
+    transition-duration: 0s;
+  }
+}
+@media (forced-colors: active) {
+  :where([data-shared-canvas], [data-modal-shell], [data-filter-sheet-shell]) :is(button, a[href], summary, [role="button"], [role="checkbox"], [role="tab"], [role="row"][tabindex], [data-interactive-row]):focus-visible { outline-color: Highlight; }
 }
 
 /* Shared text overflow: natural trailing fade only when measured overflow exists. */
