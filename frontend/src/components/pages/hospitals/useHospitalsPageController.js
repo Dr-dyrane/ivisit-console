@@ -8,6 +8,7 @@ import { supabase, demoPreviewEnabled } from '../../../lib/supabase';
 import { usePagination } from '../../../hooks/usePagination';
 import { seedClampedHospitalPrefix, useHospitalsQuery } from '../../../hooks/useHospitalsQuery';
 import { applyOptimisticUpsert, useHospitalsMutations } from '../../../hooks/useHospitalsMutations';
+import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import { getHospitalSetupIntent } from '../today/hospitalSetupModel';
 import { getHospitalCopilotIntent } from '../../../features/copilot/hospitalIntent';
@@ -28,6 +29,7 @@ import {
   HOSPITAL_DEFAULT_SORT,
   HOSPITAL_FILTER_SCHEMA,
   HOSPITAL_PAGE_SIZE,
+  hasActiveHospitalFilters,
 } from './hospitalPageModel';
 
 const EMPTY_ORGANIZATION_SCOPE = '00000000-0000-0000-0000-000000000000';
@@ -145,6 +147,8 @@ export const useHospitalsPageController = () => {
     refetch,
   } = useHospitalsQuery(queryFilter);
 
+  usePublishNavigationCount('/hospitals', queryError ? null : hospitalPageStats?.exactCounts === true ? hospitalPageStats.total : null,
+    !loading && !isFetching && !isPlaceholderData && !hasActiveHospitalFilters(filters) && (admin || Boolean(orgId)));
   const hospitalPageError = queryError ? 'Hospitals could not load. Try again.' : null;
   const fetchHospitals = refetch;
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { BarChart3, ChevronRight, Download, Filter, Plus } from 'lucide-react';
-import { GroupPanel, Hairline, ROW_IDENTITY_TONES, RowTrailingValue } from '../mobile/canon/GroupedList';
+import { GroupPanel, ROW_IDENTITY_TONES, RowTrailingValue } from '../mobile/canon/GroupedList';
 import { TapCard } from '../mobile/canon/Tap';
 import { formatPricingAmount, getPricingRuleName, getPricingRateIdentity, getPricingSourceIdentity } from '../pages/pricing/pricingPageModel';
 import { afterPanelClose } from './afterQuickActionsClose';
@@ -43,7 +43,7 @@ export const PricingContextPanel = ({ pricingContext = null }) => {
   return <div ref={ref} className="space-y-5 px-1" data-pricing-quick-actions>
     {pricingContext?.error&&<p role="alert" className="px-1 text-sm text-muted-foreground">{pricingContext.error}</p>}
     <GroupPanel label="Pricing actions" frosted={false}>
-      {actions.map((action,index)=><React.Fragment key={action.label}>{index>0&&<Hairline inset={56}/>}<Action {...action}/></React.Fragment>)}
+      {actions.map((action,index)=><React.Fragment key={action.label}><Action {...action}/></React.Fragment>)}
     </GroupPanel>
     {focused&&<GroupPanel label="Current rule" frosted={false}>{rateRow(focused)}</GroupPanel>}
     <GroupPanel label="Recent rules" count={loading?undefined:summary.totalCount??pricingContext?.totalCount} frosted={false}>

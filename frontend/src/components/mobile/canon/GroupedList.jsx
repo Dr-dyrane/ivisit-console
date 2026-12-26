@@ -5,7 +5,8 @@
 // UsersPage.contract bans blur on its surfaces -> the frosted panel is a PROP
 // (frosted={false} drops backdrop-blur-xl), never a fork.
 import React, { useRef, useState } from 'react';
-import { ChevronDown, Check } from 'lucide-react';
+import { ChevronDown, Check, ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
+import { ROW_SEMANTICS, metricTrend } from '../../../config/rowSemantics';
 import { groupByRecency } from '../../../utils/groupByRecency';
 import { TapCard, TapButton } from './Tap';
 import { FadingText } from '../../ui/FadingText';
@@ -46,9 +47,13 @@ export const Hairline = ({ inset = 62 }) => (
   <div data-canon-hairline className={`${HAIRLINE_INSET[inset] || HAIRLINE_INSET[62]}`} aria-hidden="true" />
 );
 
+// Only field/setting families can opt into a hairline when genuinely useful.
+export const RowGroupDivider = ({family, needed=false, inset=62}) =>
+  ROW_SEMANTICS[family]?.hairline === 'when-needed' && needed ? <Hairline inset={inset}/> : null;
+
 // Group header: sentence-case BOLD + tabular count (never all-caps).
-export const GroupPanel = ({ label, count, action, frosted = true, children }) => (
-  <div>
+export const GroupPanel = ({ label, count, action, frosted = true, family = 'record', children }) => (
+  <div data-row-family={family}>
     <div className="flex items-center justify-between px-1 pb-2.5">
       <SectionHeading>{label}</SectionHeading>
       {action || <span className="text-xs font-medium text-muted-foreground tabular-nums">{count}</span>}
@@ -118,13 +123,22 @@ export const OverviewGroup = ({label,items,render,count,action,limit=5,frosted=f
   </section>;
 };
 
+export const MetricTrend = ({comparison}) => {
+  const model = metricTrend(comparison);
+  if (!model) return null;
+  const Icon = model.direction==='up'?ArrowUpRight:model.direction==='down'?ArrowDownRight:Minus;
+  const tone = model.tone==='success'?'text-emerald-700 dark:text-emerald-200':model.tone==='danger'?'text-destructive':'text-muted-foreground';
+  const delta = model.delta>0?'+'+model.delta:String(model.delta);
+  return <span data-metric-trend={model.direction} className={`inline-flex items-center gap-1 text-xs tabular-nums ${tone}`} aria-label={`${delta}, versus ${model.period}`}><Icon size={13} aria-hidden="true"/>{delta}<span className="text-muted-foreground">vs {model.period}</span></span>;
+};
+
 // Compact read-only facts: the same identity/value anatomy for statistics and
 // Copilot evidence. Longer values wrap without forcing a third card surface.
-export const MetricRow = ({label,value,hint,icon:Icon,tone='muted',status,stacked=false,...attributes}) => (
+export const MetricRow = ({label,value,hint,icon:Icon,tone='muted',status,trend,stacked=false,...attributes}) => (
   <div className={`min-h-[54px] flex ${stacked?'items-start':'items-center'} gap-3 px-2 py-2`} {...attributes}>
     {Icon&&<span className={`h-9 w-9 flex shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[tone]}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>}
-    <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground [overflow-wrap:anywhere]">{label}</span>{stacked&&<span className="mt-0.5 block text-sm font-semibold text-foreground [overflow-wrap:anywhere]" aria-label={value===null?'Not reported':undefined}>{value===null?'—':value}</span>}{hint&&<span className="block text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{hint}</span>}{stacked&&status}</span>
-    {!stacked&&<span className="min-w-0 max-w-[46%] text-right"><span className="block text-base font-semibold tabular-nums text-foreground [overflow-wrap:anywhere]" aria-label={value===null?'Not reported':undefined}>{value===null?'—':value}</span>{status}</span>}
+    <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground [overflow-wrap:anywhere]">{label}</span>{stacked&&<span className="mt-0.5 block text-sm font-semibold text-foreground [overflow-wrap:anywhere]" aria-label={value===null?'Not reported':undefined}>{value===null?'—':value}</span>}{hint&&<span className="block text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{hint}</span>}{stacked&&status}{stacked&&<MetricTrend comparison={trend}/>}</span>
+    {!stacked&&<span className="min-w-0 max-w-[46%] text-right"><span className="block text-sm font-semibold tabular-nums text-foreground [overflow-wrap:anywhere]" aria-label={value===null?'Not reported':undefined}>{value===null?'—':value}</span>{status}<MetricTrend comparison={trend}/></span>}
   </div>
 );
 

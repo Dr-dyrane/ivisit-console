@@ -5,6 +5,7 @@ import { getHospitals } from '../../../services/hospitalsService';
 import { useAmbulancesQuery } from '../../../hooks/useAmbulancesQuery';
 import { usePagination } from '../../../hooks/usePagination';
 import { useRowSelection } from '../../../hooks/useRowSelection';
+import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useFocusedRecord } from '../../../contexts/FocusedRecordContext';
@@ -88,6 +89,8 @@ export const useAmbulancesPageController = () => {
     refetch,
   } = useAmbulancesQuery(queryFilter);
 
+  usePublishNavigationCount('/ambulances', ambulanceQueryError ? null : ambulancePageStats?.exactCounts === true ? ambulancePageStats.total : null,
+    !loading && !isFetching && !hasActiveAmbulanceFilters(filters) && canManageFleet);
   const fetchAmbulances = refetch;
   const loadError = ambulanceQueryError
     ? (ambulanceQueryError.message || 'Fleet could not load.')

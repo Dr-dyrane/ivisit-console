@@ -1,3 +1,4 @@
+import { usePublishNavigationCount } from '../../hooks/usePublishNavigationCount';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Filter, Plus } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
@@ -99,6 +100,8 @@ export const UsersPage = () => {
     error: queryError,
     refetch,
   } = useProfilesQuery(queryFilter);
+  usePublishNavigationCount('/users', queryError || statsError ? null : stats?.total,
+    !loading && !isFetching && !hasActiveUserFilters(filters) && (!filters.kpiFilter || filters.kpiFilter === 'all'));
   const loadError = queryError ? 'Users could not load. Check your connection and try again.' : null;
   const userRows = useMemo(() => (Array.isArray(users) ? users : []), [users]);
   const derivedStats = useMemo(() => normalizeUsersStats(stats), [stats]);

@@ -3,6 +3,8 @@ import { DESKTOP_BREAKPOINT, getViewportState } from '../config/breakpoints';
 
 import { useAuth } from './AuthContext';
 import { demoPreviewEnabled } from '../lib/supabase';
+import { NavigationMetricsContext } from './NavigationMetricsContext';
+import { exactRowCount } from '../config/rowSemantics';
 import { getAccessibleNav } from '../config/navigation';
 import { adaptiveScope, adaptivePolicy, emptyNavigationHistory, readNavigationHistory, writeNavigationHistory,
   recordNavigationVisit, navigationPreference } from '../config/adaptiveNavigation';
@@ -75,7 +77,28 @@ export const NavigationProvider = ({ children }) => {
   }, [scope]);
   const adaptiveNavigation = useMemo(() => navigationPreference(current.history, policy), [current.history, policy]);
 
+  // Counts are session-only, scoped like adaptive navigation. Pages publish
+  // exact unfiltered results they already own; the menu does not fetch domains.
+  const [metrics, setMetrics] = useState({scope, entries: {}});
+  if (metrics.scope !== scope) setMetrics({scope, entries: {}});
+  const publishNavigationCount = useCallback((path, value) => {
+    if (!scope || !policy.allowedPaths.includes(path)) return;
+    const count = exactRowCount(value);
+    setMetrics(previous => {
+      if (previous.scope !== scope) return previous;
+      if (count === null && !previous.entries[path]) return previous;
+      if (count !== null && previous.entries[path]?.value === count && Date.now() - previous.entries[path].observedAt < 1000) return previous;
+      if (count === null) {
+        const entries = {...previous.entries};
+        delete entries[path];
+        return {scope, entries};
+      }
+      return {scope, entries:{...previous.entries, [path]:{value: count, observedAt: Date.now()}}};
+    });
+  }, [scope, policy]);
   const value = {
+    navigationCounts: metrics.scope === scope && scope ? metrics.entries : {},
+    publishNavigationCount,
     adaptiveNavigation,
     adaptiveScope: scope,
     recordAuthorizedVisit,
@@ -89,7 +112,7 @@ export const NavigationProvider = ({ children }) => {
 
   return (
     <NavigationContext.Provider value={value}>
-      {children}
+      <NavigationMetricsContext.Provider value={{publishNavigationCount, adaptiveScope: scope}}>{children}</NavigationMetricsContext.Provider>
     </NavigationContext.Provider>
   );
 };

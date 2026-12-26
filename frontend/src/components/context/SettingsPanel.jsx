@@ -4,7 +4,7 @@ import { CreditCard, HelpCircle, KeyRound, Mail, ShieldCheck, UserCog } from 'lu
 import { Shimmer } from '../console/primitives';
 import { SectionHeading } from '../ui/SectionHeading';
 import { SettingsSection,SettingsActionRow } from '../mobile/settings/MobileSettingsPrimitives';
-import { Hairline } from '../mobile/canon/GroupedList';
+import { RowGroupDivider } from '../mobile/canon/GroupedList';
 
 const BILLING_UNAVAILABLE = 'Billing is not available for this account yet.';
 const SUPPORT_UNAVAILABLE = 'Support is unavailable for this account.';
@@ -112,7 +112,7 @@ export const SettingsPanel = ({ settingsContext = null }) => {
       <SettingsSection label="Account actions">
           {actions.map(({ label, icon, tone, unavailable, run }, index) => (
             <React.Fragment key={label}>
-              {index>0 && <Hairline inset={56}/>}
+              {index>0 && <RowGroupDivider family="setting" needed inset={56}/>}
               <SettingsActionRow title={label} icon={icon} toneClass={tone} disabled={unavailable}
                 detail={unavailable ? (label === 'Billing' ? BILLING_UNAVAILABLE : SUPPORT_UNAVAILABLE) : undefined} onClick={run}/>
             </React.Fragment>

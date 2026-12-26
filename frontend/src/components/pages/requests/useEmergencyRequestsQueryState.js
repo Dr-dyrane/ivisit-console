@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
 import { usePagination } from '../../../hooks/usePagination';
 import { useEmergencyQuery } from '../../../hooks/useEmergencyQuery';
 import {
   buildRequestsServiceFilter,
   EMPTY_REQUEST_FILTERS,
   getDefaultRequestKpi,
+  hasActiveRequestFilters,
 } from './requestPageModel';
 
 export const useEmergencyRequestsQueryState = ({ authReady }) => {
@@ -67,6 +69,8 @@ export const useEmergencyRequestsQueryState = ({ authReady }) => {
     refetch,
   } = useEmergencyQuery(queryFilter, { enabled: authReady });
 
+  usePublishNavigationCount('/emergencies', queryError ? null : stats?.total,
+    authReady && !queryLoading && !isFetching && !isPlaceholderData && !hasActiveRequestFilters(filters));
   const loading = !authReady || queryLoading;
   const loadError = queryError ? 'Check your connection and try again.' : null;
   const fetchRequests = refetch;

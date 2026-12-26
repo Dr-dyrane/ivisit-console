@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { mobileMotion } from '../../mobile/mobileMotion';
 import { CopyChip } from '../../console/primitives';
 import { WorkflowSheetHeader, WorkflowStepNavigationProvider, useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavigation';
-import { Hairline, ROW_IDENTITY_TONES, RowTrailingValue } from '../../mobile/canon/GroupedList';
+import { RowGroupDivider, ROW_IDENTITY_TONES, RowTrailingValue } from '../../mobile/canon/GroupedList';
 import { revealDisclosure } from '../../../utils/revealDisclosure';
 export { DetailRailActions as WorkflowActions } from '../../console/WorkspaceStage';
 
@@ -22,17 +22,17 @@ export const WorkflowHeading = ({ title, onBack, backDisabled, closeDisabled, ba
 );};
 
 const GroupedWorkflowContext = createContext(null);
-export const WorkflowGroup = ({children, iconRows=false}) => {
+export const WorkflowGroup = ({children, iconRows=false, family='field'}) => {
   const [expanded,setExpanded]=useState(null);
   const rows=React.Children.toArray(children).filter(Boolean);
   if (!rows.length) return null;
   // One self-surfacing row owns the group: no second material or divider.
   if (rows.length===1 && rows[0].type===WorkflowRow && !rows[0].props.embedded) return rows[0];
-  return <GroupedWorkflowContext.Provider value={{expanded,setExpanded}}><div data-workflow-group className="surface-card rounded-card p-4">
-    {rows.map((row,index)=><React.Fragment key={row.key||index}>{row}{index<rows.length-1&&<Hairline inset={iconRows?56:0}/>}</React.Fragment>)}
+  return <GroupedWorkflowContext.Provider value={{expanded,setExpanded}}><div data-workflow-group data-row-family={family} className="surface-card rounded-card p-4">
+    {rows.map((row,index)=><React.Fragment key={row.key||index}>{row}{index<rows.length-1&&<RowGroupDivider family={family} needed inset={iconRows?56:0}/>}</React.Fragment>)}
   </div></GroupedWorkflowContext.Provider>;
 };
-export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary = false, icon:Icon, tone, disclosure, copyValue, copyLabel, embedded=false, href, suggested=false, valueOnRight=false, trailingValue, addAction=false }) => {
+export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary = false, icon:Icon, tone, disclosure, copyValue, copyLabel, embedded=false, href, suggested=false, valueOnRight=false, trailingValue, addAction=false, directAction=false, metaValue=false }) => {
   const group=useContext(GroupedWorkflowContext);
   const reduceMotion=useReducedMotion();
   const grouped=Boolean(group) || embedded;
@@ -50,7 +50,7 @@ export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary 
     {Icon&&<span data-row-identity={tone || defaultRowIdentityTone(Icon) || "muted"} className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[tone || defaultRowIdentityTone(Icon)] || ROW_IDENTITY_TONES.muted}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>}
     <span className="min-w-0"><span data-visual-role="workflow-row-label" className="block text-sm font-medium leading-5 text-foreground">{label}</span>{!valueOnRight&&detail!=null&&detail!==''&&<span data-visual-role="workflow-row-detail" className="mt-0.5 block break-words text-xs font-normal text-muted-foreground">{detail}</span>}</span>
   </span>;
-  const value=trailingValue!=null?<RowTrailingValue>{trailingValue}</RowTrailingValue>:valueOnRight?<RowTrailingValue>{detail}</RowTrailingValue>:null;
+  const value=trailingValue!=null?<RowTrailingValue primary={!metaValue}>{trailingValue}</RowTrailingValue>:valueOnRight?<RowTrailingValue primary={!metaValue}>{detail}</RowTrailingValue>:null;
   const base = `flex h-auto min-h-14 w-full items-center justify-between gap-3 rounded-inner py-3 text-left ${grouped?'bg-transparent px-2':'surface-card px-3'}`;
   if(copyValue!==null&&copyValue!==undefined&&copyValue!=='') return <div data-workflow-row-kind="utility" className={base}>{text}{value}<CopyChip value={copyValue} label={copyLabel||`Copy ${label.toLowerCase()}`} compact={false}/></div>;
   if(disclosure&&onClick) return <div data-workflow-row-disclosure>
@@ -71,7 +71,7 @@ export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary 
   return onClick ? (
     <Button row type="button" variant="ghost" data-workflow-row-kind="actionable" data-suggested-action={suggested || undefined} disabled={disabled} onClick={onClick}
       className={`group ${base} whitespace-normal font-normal hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 motion-safe:active:scale-[0.988] ${suggested ? "!bg-sky-500/[0.09] hover:!bg-sky-500/[0.14]" : ""}`}>
-      {text}{value}{addAction?<Plus className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true"/>:<ChevronRight data-row-chevron className="h-4 w-4 shrink-0 text-muted-foreground/60 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-focus-visible:translate-x-0.5" aria-hidden="true"/>}
+      {text}{value}{addAction?<Plus className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true"/>:directAction?null:<ChevronRight data-row-chevron className="h-4 w-4 shrink-0 text-muted-foreground/60 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-focus-visible:translate-x-0.5" aria-hidden="true"/>}
     </Button>
   ) : <div data-workflow-row-kind={summary ? "summary" : "read-only"} className={base}>{text}{value}</div>;
 };

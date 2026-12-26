@@ -2,14 +2,14 @@ import React from 'react';
 import { Ambulance, BadgeCheck, Bed, Circle, Hospital, Shield, Clock, AlertCircle } from 'lucide-react';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { WorkflowSheetHeader } from '../canon/WorkflowSheetNavigation';
-import { GroupPanel, Hairline, MetricRow } from '../canon/GroupedList';
+import { GroupPanel, MetricRow } from '../canon/GroupedList';
 import { getHospitalMobileStats } from './hospitalMobileStatsModel';
 import { CopilotActionButton, createHospitalStatisticsRequest } from '../../../features/copilot';
 
 const valueText=value=>value===null?'—':String(value);
-const StatGroup=({label,rows})=><GroupPanel label={label} count={null}>
-  {rows.map(({label,value,icon:Icon,tone='muted',hint},index)=><React.Fragment key={label}>
-    {index>0&&<Hairline/>}
+const StatGroup=({label,rows})=><GroupPanel label={label} count={null} family="metric">
+  {rows.map(({label,value,icon:Icon,tone='muted',hint})=><React.Fragment key={label}>
+
     <MetricRow data-hospital-stat={label} {...{label,value,icon:Icon,tone,hint}}/>
   </React.Fragment>)}
 </GroupPanel>;

@@ -2,7 +2,7 @@ import React from 'react';
 import { CreditCard, HelpCircle, KeyRound, LogOut, Moon, Stethoscope, Sun, UserRound } from 'lucide-react';
 import { Shimmer } from '../../console/primitives';
 import { Switch } from '../../ui/switch';
-import { Hairline } from '../../mobile/canon/GroupedList';
+import { RowGroupDivider } from '../../mobile/canon/GroupedList';
 import { SettingsActionRow, SettingsInfoRow, SettingsSection } from '../../mobile/settings/MobileSettingsPrimitives';
 import { SettingsDemoSection } from '../../mobile/settings/SettingsDemoSection';
 import { SettingsNavigationSection } from '../../mobile/settings/SettingsNavigationSection';
@@ -26,7 +26,7 @@ export const SettingsSheet = ({
         <SettingsSection label="Account">
           <SettingsActionRow icon={UserRound} title="Edit profile" onClick={onEditProfile}
             toneClass="bg-sky-500/10 text-sky-700 dark:text-sky-200" />
-          <Hairline inset={56} />
+          <RowGroupDivider family="setting" needed inset={56} />
           <SettingsInfoRow icon={CreditCard} title="Billing" value="Plan unavailable"
             toneClass="bg-muted/40 text-muted-foreground" />
         </SettingsSection>
@@ -43,12 +43,12 @@ export const SettingsSheet = ({
           <SettingsActionRow icon={KeyRound} title="Password and authentication" onClick={onOpenSecurity}
             toneClass="bg-emerald-500/10 text-emerald-700 dark:text-emerald-200" />
           {isProvider && <>
-            <Hairline inset={56} />
+            <RowGroupDivider family="setting" needed inset={56} />
             <SettingsActionRow icon={Stethoscope} title="Professional profile" onClick={onOpenDoctor}
               disabled={!hasDoctorProfile} value={hasDoctorProfile ? undefined : 'Unavailable'}
               toneClass="bg-violet-500/10 text-violet-700 dark:text-violet-200" />
           </>}
-          <Hairline inset={56} />
+          <RowGroupDivider family="setting" needed inset={56} />
           <SettingsActionRow icon={HelpCircle} title="Support" onClick={onOpenSupport}
             disabled={!canOpenSupport} value={canOpenSupport ? undefined : 'Unavailable'}
             toneClass="bg-cyan-500/10 text-cyan-700 dark:text-cyan-200" />

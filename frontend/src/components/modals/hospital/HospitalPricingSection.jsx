@@ -104,13 +104,13 @@ export function HospitalPricingSection({hospitalId,initialPrice=null,initialRule
       {state==='error' && <><p role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">{notice}</p><WorkflowPrimary onClick={()=>load(retryDraft)}>Reload prices</WorkflowPrimary></>}
       {state==='ready' && notice && !confirmedChange && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
       {snapshot && allRows(snapshot).length===0 && <p className="text-sm text-muted-foreground">No prices are configured.</p>}
-      {['room','service'].map(family=><WorkflowGroup key={family} iconRows>{orderedRows.filter(row=>row.family===family).map(row=><WorkflowRow key={row.family+':'+row.type} label={row.name} {...rateIdentity(row)}
+      {['room','service'].map(family=><WorkflowGroup key={family} family="record" iconRows>{orderedRows.filter(row=>row.family===family).map(row=><WorkflowRow key={row.family+':'+row.type} label={row.name} {...rateIdentity(row)}
         detail={`${money(row)} · ${sourceLabel(row)}`} disclosure={!selected&&!choosing?{description:row.source==='facility'?'Applies to this hospital.':'Uses the default rate.',actionLabel:'Edit price'}:undefined}
         onClick={state==='saving'?undefined:selected?(wide?()=>setInspection(row):undefined):choosing&&!wide?undefined:()=>choose(row)}/>)}</WorkflowGroup>)}
       {confirmedChange && <ConfirmedActionCard title="Price updated." detail={`${confirmedChange.name} · ${money(confirmedChange)}`} onDismiss={()=>setConfirmedChange(null)}/>}
       {!embedded && !selected && !choosing && allRows(snapshot).length>0 && <WorkflowActions><WorkflowPrimary onClick={()=>setChoosing(true)}>Edit a service price</WorkflowPrimary></WorkflowActions>}
     </>;
-    const picker=choosing && <WorkFlowPanel wide={wide} embedded={embedded} onBack={()=>setChoosing(false)} stepKey="choose-service"><WorkflowHeading title="Select a service" subtitle={facility}/><WorkflowGroup iconRows>{orderedRows.map(row=><WorkflowRow key={row.family+':'+row.type} label={row.name} detail={money(row)} {...rateIdentity(row)} onClick={()=>choose(row)}/>)}</WorkflowGroup></WorkFlowPanel>;
+    const picker=choosing && <WorkFlowPanel wide={wide} embedded={embedded} onBack={()=>setChoosing(false)} stepKey="choose-service"><WorkflowHeading title="Select a service" subtitle={facility}/><WorkflowGroup family="record" iconRows>{orderedRows.map(row=><WorkflowRow key={row.family+':'+row.type} label={row.name} detail={money(row)} {...rateIdentity(row)} onClick={()=>choose(row)}/>)}</WorkflowGroup></WorkFlowPanel>;
     const panel=selected && <WorkFlowPanel wide={wide} embedded={embedded} onBack={actionBack} backDisabled={state==='saving'} stepKey={state==='saving'?'saving':review?'review':'edit'}>
       <WorkflowHeading compact title={state==='saving'?'Saving':review?'Review changes':'Edit price'} subtitle={facility}/>
       {notice && state==='ready' && <p role="status" className="rounded-inner bg-muted/45 p-3 text-sm">{notice}</p>}

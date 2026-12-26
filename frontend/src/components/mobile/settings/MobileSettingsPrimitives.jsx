@@ -8,7 +8,7 @@ import { GroupPanel, RowTrailingValue } from '../canon/GroupedList';
 
 export const SettingsSection = ({ label, children }) => (
   <section>
-    <GroupPanel label={label} frosted={false}>{children}</GroupPanel>
+    <GroupPanel label={label} frosted={false} family="setting">{children}</GroupPanel>
   </section>
 );
 
@@ -22,6 +22,7 @@ export const SettingsActionRow = ({
   pending = false,
   disabled = false,
   destructive = false,
+  disclosure = true,
 }) => (
   <TapCard
     onClick={pending || disabled ? undefined : onClick}
@@ -43,8 +44,8 @@ export const SettingsActionRow = ({
       </span>
       {detail && <span className="mt-0.5 block text-xs leading-[17px] text-muted-foreground">{detail}</span>}
     </span>
-    <RowTrailingValue>{value}</RowTrailingValue>
-    {!pending && !disabled && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />}
+    <RowTrailingValue primary={value!=null && !['Unavailable','Plan unavailable'].includes(value)}>{value}</RowTrailingValue>
+    {!pending && !disabled && !destructive && disclosure && typeof onClick === 'function' && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />}
   </TapCard>
 );
 
@@ -57,7 +58,7 @@ export const SettingsInfoRow = ({ icon: Icon, title, value, toneClass }) => (
       <span className="block text-[15px] font-medium leading-5 text-foreground">{title}</span>
 
     </span>
-    <RowTrailingValue>{value}</RowTrailingValue>
+    <RowTrailingValue primary={value!=null && !['Unavailable','Plan unavailable'].includes(value)}>{value}</RowTrailingValue>
   </div>
 );
 

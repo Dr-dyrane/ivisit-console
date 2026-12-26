@@ -13,7 +13,7 @@ import {
   Phone,
   Plus,
 } from 'lucide-react';
-import { GroupPanel, Hairline, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { GroupPanel, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { TapCard } from '../mobile/canon/Tap';
 import { afterPanelClose } from './afterQuickActionsClose';
 import {requestScopedHospitalOpen} from '../pages/hospitals/hospitalPanelNavigation';
@@ -145,20 +145,20 @@ export const HospitalsPanel = ({ hospitalContext }) => {
     const shown=recent.slice(0,4);
     return <div ref={panelRef} className="space-y-5 px-1" data-phone-hospital-actions>
       <GroupPanel label="Hospital actions" frosted={false}>
-        {actions.map((action,index)=><React.Fragment key={action.label}>{index>0&&<Hairline inset={56}/>} {actionRow(action)}</React.Fragment>)}
+        {actions.map((action,index)=><React.Fragment key={action.label}> {actionRow(action)}</React.Fragment>)}
       </GroupPanel>
       {focused&&<GroupPanel label={getFacilityTitle(focused)} frosted={false}>
-        {facilityActions.map((action,index)=><React.Fragment key={action.label}>{index>0&&<Hairline inset={56}/>} {actionRow(action)}</React.Fragment>)}
+        {facilityActions.map((action,index)=><React.Fragment key={action.label}> {actionRow(action)}</React.Fragment>)}
       </GroupPanel>}
       {panelNotice!=='Facility actions ready.'&&panelNotice&&<p className="px-1 text-xs text-muted-foreground" role="status" aria-live="polite">{panelNotice}</p>}
       <GroupPanel label="Hospitals" count={loading||errorMessage?undefined:total} frosted={false}>
         {shown.map((hospital,index)=>{
-          return <React.Fragment key={hospital.id||index}>{index>0&&<Hairline inset={56}/>}
+          return <React.Fragment key={hospital.id||index}>
             <MobileHospitalRow hospital={hospital} showCity disabled={loading||!hospital.id} ariaLabel={`Open ${getFacilityTitle(hospital)}`} onOpen={()=>handleOpenRecent(hospital)}/>
           </React.Fragment>;
         })}
         {shown.length===0&&<p className="px-2 py-4 text-sm text-muted-foreground">{loading?'Loading facilities.':errorMessage?'Facilities could not be refreshed.':'No facilities in the current view.'}</p>}
-        {!loading&&total>shown.length&&<><Hairline inset={0}/>{actionRow({label:'View all',Icon:Hospital,onClick:closeToDirectory,tone:'muted'})}</>}
+        {!loading&&total>shown.length&&<>{actionRow({label:'View all',Icon:Hospital,onClick:closeToDirectory,tone:'muted'})}</>}
       </GroupPanel>
     </div>;
   }

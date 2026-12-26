@@ -2,13 +2,13 @@ import React from 'react';
 import { bedIdentity, requestIdentity } from '../../../constants/recordIdentity';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { WorkflowSheetHeader } from '../canon/WorkflowSheetNavigation';
-import { GroupPanel, Hairline, MetricRow } from '../canon/GroupedList';
+import { GroupPanel, MetricRow } from '../canon/GroupedList';
 
 const reportedCount = value => value != null && value !== '' && Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : null;
 
-const StatGroup = ({ label, rows }) => <GroupPanel label={label} count={null}>
-  {rows.map((row, index) => <React.Fragment key={row.label}>
-    {index > 0 && <Hairline />}
+const StatGroup = ({ label, rows }) => <GroupPanel label={label} count={null} family="metric">
+  {rows.map(row => <React.Fragment key={row.label}>
+
     <MetricRow {...row} />
   </React.Fragment>)}
 </GroupPanel>;

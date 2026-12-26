@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BarChart3, ChevronRight, ClipboardCheck, Filter } from 'lucide-react';
-import { GroupPanel, Hairline, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { GroupPanel, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { TapCard } from '../mobile/canon/Tap';
 import { requestIdentity } from '../../constants/recordIdentity';
 import { MobileRequestRow } from '../mobile/requests/MobileEmergencyList';
@@ -45,15 +45,15 @@ export const EmergencyPanel = ({ requestContext }) => {
   return (
     <div ref={panelRef} className="space-y-5 px-1" data-request-quick-actions>
       <GroupPanel label="Request actions" frosted={false}>
-        {actions.map((action,index)=><React.Fragment key={action.label}>{index>0&&<Hairline inset={56}/>} {actionRow(action)}</React.Fragment>)}
+        {actions.map((action,index)=><React.Fragment key={action.label}> {actionRow(action)}</React.Fragment>)}
       </GroupPanel>
       {context.errorMessage && <p className="px-1 text-xs text-muted-foreground" role="status" aria-live="polite">Requests could not refresh. Retry from the list.</p>}
       <GroupPanel label="Requests in this view" count={loading||context.errorMessage?undefined:total} frosted={false}>
-        {recent.map((request,index)=><React.Fragment key={request.id}>{index>0&&<Hairline inset={56}/>}
+        {recent.map((request,index)=><React.Fragment key={request.id}>
           <MobileRequestRow request={request} onOpen={handleOpenRecent} dataAttr="data-request-panel-row"/>
         </React.Fragment>)}
         {!recent.length&&<p className="px-2 py-4 text-sm text-muted-foreground">{loading?'Loading requests.':context.errorMessage?'Requests unavailable.':'No requests in the current view.'}</p>}
-        {!loading&&!context.errorMessage&&total>recent.length&&<><Hairline inset={0}/>{actionRow({label:'View list',icon:ClipboardCheck,onClick:closePanel})}</>}
+        {!loading&&!context.errorMessage&&total>recent.length&&<>{actionRow({label:'View list',icon:ClipboardCheck,onClick:()=>handoff(()=>{})})}</>}
       </GroupPanel>
     </div>
   );

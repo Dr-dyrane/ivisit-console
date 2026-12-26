@@ -171,3 +171,10 @@ Use the following actual commits and decision ledgers as the reference for every
 Per-page evidence record: page/role; legacy feature and decision references; each gate status and exact evidence; outstanding backend gaps; version/commit/manifest; reviewer and release disposition. Read the full Hospital/Requests decision trees before implementing a domain-specific action.
 
 - [ ] **Mobile text-entry and keyboard regression:** test actual global Search, local search, input controls in sheets and route/close/blur transitions on touch. Editable controls must have a touch font-size floor of 16 CSS px without disabling pinch zoom. Verify no focus-induced document zoom/overflow or stuck scroll/inset, keyboard dismissal and navigation restore, desktop typography preserved. Chromium/WebKit emulation is useful but distinguish it from physical iOS Safari/PWA keyboard verification. (B01 emergency v1.0.44, 2026-12-26.)
+
+### Gate 2e — Global semantic row grammar (2026-12-26)
+- [ ] Classify each row as record CLC, metric, filter, navigation, setting, or CRUD field using [Row semantics](../design-system/ROW_SEMANTICS_CANON.md).
+- [ ] No decorative hairline/caret on CLCs, stats, filters, or menu rows; Settings/CRUD separators deliberately clarify adjacent fields and true disclosure affordances remain functional.
+- [ ] Main value 14px/600, optional timestamp/context 12px/400 muted, no redundant subtext or badges; never truncate the actual value or sacrifice action targets.
+- [ ] Navigation count comes from an authorized exact unfiltered source (zero vs unknown, scope/session isolation, freshness, More count); if no count source, record the exception. Trend direction has a named like-for-like period and explicit domain polarity.
+- [ ] Render and exercise counts, badges, disclosure, filter selection, editable field, and navigation in both themes and all five surfaces; preserve prior screenshots/version.

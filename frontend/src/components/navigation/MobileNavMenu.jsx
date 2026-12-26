@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LogOut, Sun, Moon, ChevronDown, ChevronRight, Check, MoreHorizontal, X } from 'lucide-react';
+import { LogOut, Sun, Moon, MoreHorizontal, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLayout } from '../../contexts/LayoutContext';
@@ -12,7 +12,8 @@ import { mobileMotion } from '../mobile/mobileMotion';
 import { useScrollEdgeFade } from '../../hooks/useScrollEdgeFade';
 import { AccountOrb } from './AccountOrb';
 import { DockGlyph, hasDockGlyph } from './DockGlyph';
-import { GROUP_PANEL_FLAT, Hairline, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { GROUP_PANEL_FLAT, ROW_IDENTITY_TONES, RowTrailingValue } from '../mobile/canon/GroupedList';
+import { readNavigationCount } from '../../config/rowSemantics';
 import { navigationIdentity } from '../../config/navigationIdentity';
 import { getAccessibleNav, getMobileMenuNavigation } from '../../config/navigation';
 import { ContextPanel } from './ContextPanel';
@@ -28,7 +29,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false,
     const { signOut, can, profile, user } = useAuth();
     const { theme, toggleTheme } = useTheme();
     const { headerConfig } = useLayout();
-    const {isPhone,isTablet,adaptiveNavigation,adaptiveScope}=useNavigation();
+    const {isPhone,isTablet,adaptiveNavigation,adaptiveScope,navigationCounts={}}=useNavigation();
     const {pageAction}=usePageActions();
     const contextAction=(isPhone||isTablet)&&location.pathname!=='/hospitals'&&!location.pathname.startsWith('/emergencies')?getRouteOwnedMobileAction(location.pathname,profile,pageAction,can):null;
     const [activeTab, setActiveTab] = useState(initialTab); // 'menu' | 'context'
@@ -119,17 +120,17 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false,
     };
 
     const rowClass = 'w-full min-h-[52px] flex items-center gap-3 px-2 py-2.5 text-left rounded-inner transition-colors enabled:hover:bg-foreground/[0.05]';
-    const renderLink = (item, index) => {
+    const renderLink = (item) => {
         const active = location.pathname === item.path;
         const tone = ROW_IDENTITY_TONES[navigationIdentity(item.path).tone];
+        const count = readNavigationCount(navigationCounts[item.path]);
         return <React.Fragment key={item.path}>
-            {index>0&&<Hairline inset={56}/>}
             <TapCard onClick={() => handleNavigate(item.path)}
                 className={`${rowClass} ${active ? 'bg-foreground/[0.06] dark:bg-white/[0.08]' : ''}`}
-                aria-label={item.label} aria-current={active ? 'page' : undefined} data-state={active ? 'active' : 'idle'}>
+                aria-label={item.label} aria-description={count===null?undefined:`${count} records`} aria-current={active ? 'page' : undefined} data-state={active ? 'active' : 'idle'}>
                 <span className={`h-9 w-9 rounded-icon identity-orb shrink-0 flex items-center justify-center ${tone}`}>{hasDockGlyph(item.path) ? <DockGlyph id={item.path} size={18} className="shrink-0"/> : <item.icon size={18} aria-hidden="true"/>}</span>
                 <span className="min-w-0 flex-1 text-sm md:text-base font-medium text-foreground">{item.label}</span>
-                {active ? <Check size={16} className="shrink-0 text-foreground" aria-hidden="true"/> : <ChevronRight size={16} className="shrink-0 text-muted-foreground/60" aria-hidden="true"/>}
+                {count!==null&&<RowTrailingValue label={`${count} records`}>{count.toLocaleString()}</RowTrailingValue>}
             </TapCard>
         </React.Fragment>;
     };
@@ -208,16 +209,15 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false,
                                   <div className={GROUP_PANEL_FLAT}>
                                     <TapButton onClick={toggleMore}
                                         className={rowClass}
-                                        aria-label="More destinations" aria-expanded={moreOpen} aria-controls="mobile-menu-more">
+                                        aria-label="More destinations" aria-description={`${menuNavigation.more.length} destinations`} aria-expanded={moreOpen} aria-controls="mobile-menu-more">
                                         <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center ${ROW_IDENTITY_TONES.muted}`}><MoreHorizontal size={18} aria-hidden="true"/></span>
                                         <span className="min-w-0 flex-1 text-sm md:text-base font-medium text-foreground">More</span>
-                                        <ChevronDown className={`ml-auto h-4 w-4 shrink-0 text-muted-foreground/60 transition-transform ${moreOpen ? '' : '-rotate-90'}`} />
+                                        <RowTrailingValue label={`${menuNavigation.more.length} destinations`}>{menuNavigation.more.length}</RowTrailingValue>
                                     </TapButton>
                                     <AnimatePresence>
                                         {moreOpen && <motion.div id="mobile-menu-more" initial={reduceMotion?false:{height:0,opacity:0}}
                                             animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}}
                                             transition={reduceMotion?{duration:0}:mobileMotion.base} onAnimationComplete={revealMore} className="overflow-hidden">
-                                            <Hairline inset={56}/>
                                             {menuNavigation.more.map((item,index) => renderLink(item,index))}
                                         </motion.div>}
                                     </AnimatePresence>

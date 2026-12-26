@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
 import { toast } from 'sonner';
 import { useFocusedRecord } from '../../../contexts/FocusedRecordContext';
 import { usePagination } from '../../../hooks/usePagination';
@@ -48,6 +49,8 @@ export const usePricingPageController = ({
   const fetchRequestRef = useRef(0);
 
   const pricingSummary = pricingProjection.summary || EMPTY_PRICING_SUMMARY;
+  usePublishNavigationCount('/pricing', loadError ? null : pricingSummary.exactCounts === true ? pricingSummary.facetCounts?.all : null,
+    !loading && activeTab === 'all' && !searchTerm.trim() && (admin || (orgAdmin && Boolean(profile?.organization_id))));
   const pricingTotalCount = pricingProjection.totalCount || 0;
   const canSelectPricing = admin || orgAdmin;
   const roleKind = useMemo(() => getPricingRoleKind({

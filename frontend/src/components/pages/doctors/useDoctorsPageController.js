@@ -1,3 +1,4 @@
+import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDoctorsQuery } from '../../../hooks/useDoctorsQuery';
@@ -86,6 +87,8 @@ export const useDoctorsPageController = () => {
     refetch,
   } = useDoctorsQuery(queryFilter);
 
+  usePublishNavigationCount('/doctors', queryError ? null : staffStats?.exactCounts === true ? staffStats.total : null,
+    !loading && !isFetching && !hasActiveStaffFilters(filters) && canManageStaff);
   const loadError = queryError ? 'Staff could not load. Check your connection and try again.' : null;
   useEffect(() => {
     if (queryError) console.error('[staff] load failed:', queryError);

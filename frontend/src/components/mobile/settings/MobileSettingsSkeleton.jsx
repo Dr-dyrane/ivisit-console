@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Hairline, GROUP_PANEL_FLAT } from '../canon/GroupedList';
+import { RowGroupDivider, GROUP_PANEL_FLAT } from '../canon/GroupedList';
 
 export const MobileSettingsSkeleton = () => (
   <div className="space-y-8" aria-hidden="true">
@@ -29,7 +29,7 @@ export const MobileSettingsSkeleton = () => (
                 </div>
                 <span className="h-4 w-4 shrink-0 rounded-icon bg-muted/20 shimmer" />
               </div>
-              {rowIndex < rows - 1 && <Hairline inset={56} />}
+              {rowIndex < rows - 1 && <RowGroupDivider family="setting" needed inset={56} />}
             </React.Fragment>
           ))}
         </div>

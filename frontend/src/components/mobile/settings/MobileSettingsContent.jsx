@@ -17,7 +17,7 @@ import { COMPACT_DISPLAY_HEADLINE } from '../../console/SignalPanel';
 import { Avatar, AvatarFallback, AvatarImage } from '../../ui/avatar';
 import { Badge } from '../../ui/badge';
 import { Switch } from '../../ui/switch';
-import { Hairline } from '../canon/GroupedList';
+import { RowGroupDivider } from '../canon/GroupedList';
 import { SettingsDemoSection } from './SettingsDemoSection';
 import { SettingsNavigationSection } from './SettingsNavigationSection';
 import {
@@ -87,23 +87,23 @@ export const MobileSettingsContent = ({
         onClick={onEditProfile}
         toneClass="bg-sky-500/10 text-sky-700 dark:text-sky-200"
       />
-      <Hairline inset={56} />
+      <RowGroupDivider family="setting" needed inset={56} />
       <SettingsInfoRow
         icon={Mail}
         title="Email"
         value={accountEmail}
         toneClass="bg-cyan-500/10 text-cyan-700 dark:text-cyan-200"
       />
-      <Hairline inset={56} />
+      <RowGroupDivider family="setting" needed inset={56} />
       <SettingsInfoRow
         icon={Smartphone}
         title="Phone"
         value={phone}
         toneClass="bg-amber-500/10 text-amber-700 dark:text-amber-200"
       />
-      <Hairline inset={56} />
+      <RowGroupDivider family="setting" needed inset={56} />
       <SettingsInfoRow icon={CreditCard} title="Billing" value="Plan unavailable" toneClass="bg-muted/40 text-muted-foreground" />
-      {(displayId || profile?.id) && <><Hairline inset={56} /><SettingsAccountIdRow displayId={displayId} profileId={profile?.id} /></>}
+      {(displayId || profile?.id) && <><RowGroupDivider family="setting" needed inset={56} /><SettingsAccountIdRow displayId={displayId} profileId={profile?.id} /></>}
     </SettingsSection>
 
     <SettingsSection label="Preferences">
@@ -131,7 +131,7 @@ export const MobileSettingsContent = ({
       />
       {isProvider && (
         <>
-          <Hairline inset={56} />
+          <RowGroupDivider family="setting" needed inset={56} />
           <SettingsActionRow
             icon={Shield}
             title="Professional profile"
@@ -147,7 +147,7 @@ export const MobileSettingsContent = ({
           />
         </>
       )}
-      <Hairline inset={56} />
+      <RowGroupDivider family="setting" needed inset={56} />
       <SettingsActionRow
         icon={HelpCircle}
         title="Support"

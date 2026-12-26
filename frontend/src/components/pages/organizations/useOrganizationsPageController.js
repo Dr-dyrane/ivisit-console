@@ -1,3 +1,4 @@
+import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -85,6 +86,8 @@ export const useOrganizationsPageController = () => {
     refetch,
   } = useOrganizationsQuery(queryFilter);
 
+  usePublishNavigationCount('/organizations', queryError ? null : orgStats?.total,
+    !loading && !isFetching && !isPlaceholderData && !hasActiveOrganizationFilters(filters,kpiFilter) && canManageOrganizations);
   const organizationError = queryError ? 'Organizations could not load. Try again.' : null;
   const loadError = organizationError;
   const fetchOrganizations = refetch;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronRight, CircleDashed, Loader2, LockKeyhole } from 'lucide-react';
 import { navigationIdentity } from '../../config/navigationIdentity';
-import { GroupPanel, Hairline, ROW_IDENTITY_TONES, RowTrailingValue } from '../mobile/canon/GroupedList';
+import { GroupPanel, ROW_IDENTITY_TONES, RowTrailingValue } from '../mobile/canon/GroupedList';
 import { TapCard } from '../mobile/canon/Tap';
 
 // One destination, one row. The detailed action supplies the intent and evidence;
@@ -54,7 +54,7 @@ export const DashboardPanel = ({ todayContext }) => {
           const Icon = identity.icon;
           const Row = canOpen ? TapCard : 'div';
           return <React.Fragment key={action.path || action.id || action.label}>
-            {index>0 && <Hairline inset={56}/>}
+
             <Row {...(canOpen ? {onClick:()=>handlePanelAction(action), 'aria-label':action.label, 'data-interactive-row':true} : {})}
               data-state={opening?'opening':action.disabled?'unavailable':'idle'}
               className={`group flex min-h-[52px] w-full items-center gap-3 rounded-inner px-2 py-2.5 text-left ${canOpen?'transition-colors hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]':''}`}>

@@ -7,7 +7,7 @@ import {
 
 import { Shimmer } from '../../console/primitives';
 import { SettingsInfoRow, SettingsSection, SettingsAccountIdRow } from '../../mobile/settings/MobileSettingsPrimitives';
-import { Hairline } from '../../mobile/canon/GroupedList';
+import { RowGroupDivider } from '../../mobile/canon/GroupedList';
 import {
   DetailRailShell,
 } from '../../console/WorkspaceStage';
@@ -84,9 +84,9 @@ export const SettingsDetailRail = ({
 
         <SettingsSection label="Account details">
           <SettingsInfoRow icon={Mail} title="Email" value={email} toneClass="bg-cyan-500/10 text-cyan-700 dark:text-cyan-200" />
-          <Hairline inset={56} />
+          <RowGroupDivider family="setting" needed inset={56} />
           <SettingsInfoRow icon={Phone} title="Phone" value={profile?.phone || 'Not added'} toneClass="bg-amber-500/10 text-amber-700 dark:text-amber-200" />
-          {(displayId || profile?.id) && <><Hairline inset={56} /><SettingsAccountIdRow displayId={displayId} profileId={profile?.id} /></>}
+          {(displayId || profile?.id) && <><RowGroupDivider family="setting" needed inset={56} /><SettingsAccountIdRow displayId={displayId} profileId={profile?.id} /></>}
         </SettingsSection>
       </div>
     </DetailRailShell>

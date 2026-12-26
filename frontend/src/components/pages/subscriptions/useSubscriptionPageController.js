@@ -1,3 +1,4 @@
+import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { getConsoleModuleRailItems } from '../../../config/consoleModuleRail';
@@ -80,6 +81,8 @@ export const useSubscriptionPageController = () => {
     error,
     refetch: fetchSubscribers,
   } = useSubscriptionsQuery(subscriptionQueryFilter);
+  usePublishNavigationCount('/subscriptions', error || subscriptionDenied ? null : subscriptionProjectionStats?.exactCounts === true ? subscriptionProjectionStats.total : null,
+    admin && !loading && !subscriptionIsFetching && !isPlaceholderData && !hasActiveSubscriberFilters(filters));
   const invalidateSubscriptions = useInvalidateSubscriptions();
 
   useEffect(() => {

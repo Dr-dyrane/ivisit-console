@@ -1,3 +1,4 @@
+import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../../lib/supabase';
@@ -84,6 +85,8 @@ export const useSupportTicketsPageController = ({
     refetch,
   } = useSupportTicketsQuery(queryFilter);
 
+  usePublishNavigationCount('/support-tickets', queryError ? null : supportStats?.exactCounts === true ? supportStats.total : null,
+    !loading && !isFetching && !hasActiveSupportFilters(filters,kpiFilter) && roleKind !== 'viewer');
   const supportError = queryError ? 'Support could not load. Try again.' : null;
   const loadError = supportError;
   const ticketRows = useMemo(() => (Array.isArray(tickets) ? tickets : []), [tickets]);

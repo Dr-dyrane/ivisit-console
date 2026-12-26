@@ -28,7 +28,7 @@ export const HospitalBedWorkspace = ({ hospital, availability, activeReservation
     <WorkflowHeading title="Beds" subtitle={hospital.name}/>
     {capacityReceipt && !action && <ConfirmedActionCard title="Capacity updated" detail={`${capacityReceipt.total} total beds · ${capacityReceipt.available} reported available at confirmation`} onDismiss={onDismissCapacityReceipt} dismissLabel="Dismiss capacity update" animate={false}/>}
     {waitReceipt && !action && <ConfirmedActionCard title="ER wait updated" detail={`${waitReceipt.minutes} min`} onDismiss={onDismissWaitReceipt} animate={false}/>}
-    <WorkflowGroup iconRows>{categories.map(row=><WorkflowRow key={row.id} label={row.name} detail={describeBedCategory(row)} {...bedIdentity(row.id)} onClick={action && !wide ? undefined : ()=>open('category',row.id)}/>)}</WorkflowGroup>
+    <WorkflowGroup family="record" iconRows>{categories.map(row=><WorkflowRow key={row.id} label={row.name} detail={describeBedCategory(row)} {...bedIdentity(row.id)} onClick={action && !wide ? undefined : ()=>open('category',row.id)}/>)}</WorkflowGroup>
     <WorkflowGroup iconRows><WorkflowRow {...bedFactIdentity.wait} label="ER wait" valueOnRight detail={hospital.emergency_wait_time_minutes==null?'Not reported':`${hospital.emergency_wait_time_minutes} min`} onClick={!action&&onConfigureWait?onConfigureWait:undefined}/>
     <WorkflowRow {...bedFactIdentity.reservations} label="Reservations" valueOnRight detail={count} onClick={action && !wide ? undefined : ()=>open('reservations')}/></WorkflowGroup>
     <p className="px-2 text-xs font-normal text-muted-foreground">Last reported: {time}</p>
@@ -43,7 +43,7 @@ export const HospitalBedWorkspace = ({ hospital, availability, activeReservation
     {loadingReservations ? <p role="status" className="text-sm text-muted-foreground">Loading reservations…</p> :
       reservationError ? <p role="alert" className="text-sm text-muted-foreground">Couldn’t load reservations. Go back to retry.</p> :
         visibleReservations.length===0 ? <p className="text-sm text-muted-foreground">No active bed reservations</p> :
-          <WorkflowGroup iconRows>{visibleReservations.map(row=><WorkflowRow {...bedRequestIdentity(row)} key={row.id} label={bedRequestIdentity(row).label} detail={`${row.display_id || 'Request ID not reported'} · ${row.status_display || 'Status not reported'} · ${formatHospitalDateTime(row.reserved_at)}`}/>)}</WorkflowGroup>}
+          <WorkflowGroup family="record" iconRows>{visibleReservations.map(row=><WorkflowRow {...bedRequestIdentity(row)} key={row.id} label={bedRequestIdentity(row).label} detail={`${row.display_id || 'Request ID not reported'} · ${row.status_display || 'Status not reported'} · ${formatHospitalDateTime(row.reserved_at)}`}/>)}</WorkflowGroup>}
     <p className="text-xs text-muted-foreground">Patient details are in Requests.</p>
   </div>;
   const openReservations = () => { setReservationParent(action); setAction('reservations'); };

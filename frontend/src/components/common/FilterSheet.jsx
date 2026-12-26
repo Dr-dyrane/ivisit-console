@@ -8,7 +8,7 @@ import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
 import { WorkflowTapButton } from '../mobile/canon/WorkflowTapButton';
 import { TapCard, TapButton } from '../mobile/canon/Tap';
-import { GroupPanel, Hairline, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { GroupPanel, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { DetailRailActions } from '../console/WorkspaceStage';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -133,11 +133,11 @@ export const FilterSheet = ({
     // as existing multi-select filters; default select callers are unchanged.
     if (canonicalPhone && type==='select' && (options||[]).some(option=>option.icon)) return (
       <div role="radiogroup" aria-label={label}>
-        <GroupPanel label={label} frosted={false}>
-          {(options||[]).map((option,index)=>{
+        <GroupPanel label={label} frosted={false} family="filter">
+          {(options||[]).map(option=>{
             const selected=currentValue===option.value;
             const Icon=option.icon;
-            return <Fragment key={option.value}>{index>0&&<Hairline inset={56}/>}
+            return <Fragment key={option.value}>
               <TapCard role="radio" aria-checked={selected} aria-label={option.label}
                 onClick={()=>handleFilterChange(key,option.value)}
                 className="w-full flex items-center gap-3 min-h-[48px] px-2 py-2.5 rounded-inner text-left enabled:hover:bg-foreground/[0.05]">
@@ -153,11 +153,11 @@ export const FilterSheet = ({
       </div>
     );
     if (canonicalPhone && type==='multiselect') return (
-      <GroupPanel label={label} frosted={false}>
-        {(options||[]).map((option,index)=>{
+      <GroupPanel label={label} frosted={false} family="filter">
+        {(options||[]).map(option=>{
           const selected=(currentValue||[]).includes(option.value);
           const tone=option.color || 'hsl(var(--muted-foreground))';
-          return <Fragment key={option.value}>{index>0&&<Hairline inset={56}/>}
+          return <Fragment key={option.value}>
             <TapCard role="checkbox" aria-checked={selected} aria-label={option.label} onClick={()=>handleFilterChange(key,selected?(currentValue||[]).filter(v=>v!==option.value):[...(currentValue||[]),option.value])}
               className="w-full flex items-center gap-3 min-h-[48px] px-2 py-2.5 rounded-inner text-left enabled:hover:bg-foreground/[0.05]">
               <span className="flex h-9 w-9 rounded-pill shrink-0 items-center justify-center bg-foreground/[0.06]"><span className="h-2.5 w-2.5 rounded-pill" style={{backgroundColor:tone}} data-filter-dot={option.value} aria-hidden="true"/></span>
