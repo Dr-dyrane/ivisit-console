@@ -40,11 +40,15 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
   const locked=blocked||unit.editing||ops.panelOpen||transfer;
   const projection=latestProjection?.id===ambulance.id?latestProjection:ambulance;
   const lastProjection=useRef(null);
+  const projectionFingerprint=row=>JSON.stringify([row?.id,row?.hospital_id,row?.updated_at,row?.current_call,row?.status,row?.profile_id]);
   useEffect(()=>{
-    const fingerprint=JSON.stringify([projection.id,projection.hospital_id,projection.updated_at,projection.current_call,projection.status,projection.profile_id]);
+    const fingerprint=projectionFingerprint(projection);
     if(lastProjection.current===null){lastProjection.current=fingerprint;return;}
     if(!locked&&unit.phase==='summary'&&lastProjection.current!==fingerprint){
-      lastProjection.current=fingerprint;void unit.open(ambulance);
+      lastProjection.current=fingerprint;
+      // The write controller already performed an exact readback. Its matching
+      // subscription echo must not remount the summary and erase confirmations.
+      if(projectionFingerprint(unit.record)!==fingerprint)void unit.open(ambulance);
     }
     // Exact refresh only after the directory projection actually changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
