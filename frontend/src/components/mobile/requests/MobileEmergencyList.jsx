@@ -14,6 +14,7 @@ import {
 } from '../MobileListStates';
 import { MobileSelectionBar } from '../MobileSelectionBar';
 import { MobileListRow, SearchRow, SkeletonGroupPanel } from '../canon';
+import { RowTrailingValue } from '../canon/GroupedList';
 import { buildEmergencyRenderProjection, isCashPaymentMethod } from '../../../utils/emergencyRequestMapper';
 import { formatRequestDayTime, formatRequestListTimestamp, isUnsettledCashRequest } from '../../../utils/requestDisplay';
 import { buildEmergencyLifecyclePresentation } from '../../pages/requests/emergencyLifecyclePresentation';
@@ -208,13 +209,12 @@ export const MobileRequestRow = ({
       icon={TypeIcon}
       title={name}
       titleClassName="!text-sm"
-      meta={reportedUrgency && !/^non urgent$/i.test(reportedUrgency) ? `Reported ${reportedUrgency.toLowerCase()}` : null}
       fadeOverflow
       compactTrailing
-      trailing={<div className="flex shrink-0 items-center gap-1.5 max-[359px]:gap-0 max-[359px]:-ml-1">
+      trailing={<>
         {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-8 w-8 shrink-0 max-[359px]:h-7 max-[359px]:w-7 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`} />}
-        <span className="min-w-0 max-w-[112px] shrink-0 text-right" aria-hidden="true"><span data-request-status className="block text-xs leading-5 font-medium text-foreground">{lifecycle.status.label}</span><span data-request-timestamp className="block tabular-nums text-[11px] leading-[17px] text-muted-foreground" title={time}>{stamp.time} · {stamp.day}</span></span>
-      </div>}
+        <RowTrailingValue label={time}><span data-request-timestamp className="whitespace-nowrap" aria-hidden="true" title={time}>{stamp.time} · {stamp.day}</span></RowTrailingValue>
+      </>}
       orbMarker={{status:lifecycle.status.key,label:lifecycle.status.label,className:`bg-inherit ${requestScanMarkerTone(lifecycle.status.key)}`,icon:<StatusIcon size={11} strokeWidth={2.7}/>}}
       selectable={selectable}
       selected={selected}

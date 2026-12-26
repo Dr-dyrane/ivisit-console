@@ -20,8 +20,8 @@ import {
   REQUEST_EMPTY_HEADINGS,
 } from './requestPageModel';
 
-const REQUEST_GRID_COLS = 'grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)_40px_72px_36px]';
-const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1.5fr)_minmax(0,0.9fr)_40px_72px_36px]';
+const REQUEST_GRID_COLS = 'grid-cols-[minmax(0,1fr)_40px_minmax(110px,auto)_36px]';
+const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1fr)_40px_minmax(110px,auto)_36px]';
 
 export const RequestsDesktopList = ({
   requests,
@@ -214,7 +214,6 @@ const RequestListHeader = ({ selectable, allSelected, someSelected, onSelectAll,
       />
     )}
     <span className="pl-12">Patient</span>
-    <span>Status</span>
     <span className="sr-only">Payment</span>
     <SortableColumnHeader label="Time" className="ml-auto" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
     <span className="sr-only">Action</span>
@@ -275,20 +274,13 @@ const RequestRow = ({
         </div>
         <div className="min-w-0 flex-1">
           <FadingText as="div" className="text-sm font-medium text-foreground" title={patientName}>{patientName}</FadingText>
-          {reportedUrgency && !/^non urgent$/i.test(reportedUrgency) && <FadingText as="div" className="mt-0.5 text-xs text-muted-foreground">Reported {reportedUrgency.toLowerCase()}</FadingText>}
         </div>
       </div>
 
-      <div className="min-w-0">
-        <FadingText as="div" className="text-xs font-medium text-foreground" title={lifecycle.status.label}>{lifecycle.status.label}</FadingText>
-      </div>
       <div className="flex items-center justify-center" aria-label={paymentLabel || undefined}>
         {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-8 w-8 shrink-0 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`}/>}
       </div>
-      <span data-request-timestamp className="text-right tabular-nums whitespace-nowrap" aria-hidden="true">
-        <span className="block text-[13px] leading-5 font-semibold text-foreground">{stamp.time}</span>
-        <span className="mt-0.5 block text-xs leading-[17px] text-muted-foreground">{stamp.day}</span>
-      </span>
+      <span data-request-timestamp className="text-right text-xs leading-5 text-muted-foreground tabular-nums whitespace-nowrap" aria-hidden="true" title={time}>{stamp.time} · {stamp.day}</span>
 
       <Button
         variant="ghost"
