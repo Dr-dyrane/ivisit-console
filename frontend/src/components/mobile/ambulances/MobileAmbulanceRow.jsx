@@ -1,37 +1,8 @@
 import React from 'react';
 import { Ambulance } from 'lucide-react';
 import { MobileListRow } from '../canon';
-import { statusPill } from '../../../constants/vitalTracks';
-import { getMobileAmbulanceRowModel } from './mobileAmbulancesModel';
-
-export const MobileAmbulanceRow = ({
-  ambulance,
-  onOpen,
-  selectionEnabled,
-  selectedIdSet,
-  selectionMode,
-  onSelect,
-}) => {
-  const model = getMobileAmbulanceRowModel(ambulance);
-  const selected = selectedIdSet.has(ambulance.id);
-
-  return (
-    <MobileListRow
-      item={ambulance}
-      dataAttr="data-mobile-ambulance-row"
-      onOpen={onOpen}
-      ariaLabel={`${model.title}, ${model.availabilityLabel}`}
-      orbClass={model.orbClass}
-      icon={Ambulance}
-      title={model.title}
-      meta={model.meta}
-      time={model.time}
-      pill={statusPill(model.status, model.availabilityLabel)}
-      selectable={selectionEnabled}
-      selected={selected}
-      selectionMode={selectionMode}
-      onToggleSelect={(item) => onSelect?.(item.id, !selectedIdSet.has(item.id))}
-      onLongPress={(item) => onSelect?.(item.id, true)}
-    />
-  );
-};
+import { getMobileAmbulanceRowModel, getMobileAmbulanceStation } from './mobileAmbulancesModel';
+import { getAmbulanceStatusIcon,getAmbulanceStatusToneClass } from '../../../constants/ambulanceStatus';
+import { formatRequestListTimestamp } from '../../../utils/requestDisplay';
+import { AmbulanceClassificationGlyph,classifyAmbulanceType } from './AmbulanceClassificationGlyph';
+export const MobileAmbulanceRow=({ambulance,onOpen,selectionEnabled,selectedIdSet,selectionMode,onSelect,active=false})=>{const model=getMobileAmbulanceRowModel(ambulance);const selected=selectedIdSet.has(ambulance.id),Marker=getAmbulanceStatusIcon(model.status),classification=classifyAmbulanceType(ambulance.type),stamp=formatRequestListTimestamp(ambulance.updated_at),registration=ambulance.license_plate||ambulance.vehicle_number||ambulance.vehicle_label,station=getMobileAmbulanceStation(ambulance);return <MobileListRow item={ambulance} dataAttr="data-mobile-ambulance-row" onOpen={onOpen} ariaLabel={['Open '+model.title,model.availabilityLabel,classification.label,station,registration,`updated ${stamp.day} ${stamp.time}`].filter(Boolean).join(', ')} orbClass={getAmbulanceStatusToneClass(model.status)} icon={Ambulance} title={[model.title,registration].filter(Boolean).join(' · ')} meta={station} compactTrailing fadeOverflow current={active} orbMarker={{status:model.status,label:model.availabilityLabel,className:getAmbulanceStatusToneClass(model.status),icon:<Marker size={11} strokeWidth={2.7}/>}} trailing={<div className="flex shrink-0 items-center gap-1.5 max-[359px]:gap-0 max-[359px]:-ml-1"><AmbulanceClassificationGlyph type={ambulance.type} className="h-10 w-10 shrink-0 max-[359px]:h-8 max-[359px]:w-8"/><span data-fleet-timestamp className="shrink-0 text-right tabular-nums whitespace-nowrap" aria-hidden="true"><span className="block text-[13px] leading-5 font-semibold text-foreground max-[359px]:text-xs">{stamp.time}</span><span className="mt-0.5 block text-xs leading-[17px] text-muted-foreground max-[359px]:text-[10px]">{stamp.day}</span></span></div>} selectable={selectionEnabled} selected={selected} selectionMode={selectionMode} onToggleSelect={item=>onSelect?.(item.id,!selectedIdSet.has(item.id))} onLongPress={item=>onSelect?.(item.id,true)}/>};

@@ -1,3 +1,4 @@
+import { TYPE_OPTIONS } from '../../modals/ambulance/ambulanceModalModel';
 import {
   ACTIVE_FLEET_STATUSES,
   getFleetStatus,
@@ -283,12 +284,7 @@ export const buildAmbulanceFilterSchema = ({ hospitals = [], admin = false }) =>
     key: 'type',
     type: 'multiselect',
     label: 'Type',
-    options: [
-      { value: 'Standard', label: 'Standard' },
-      { value: 'Advanced', label: 'Advanced' },
-      { value: 'ICU', label: 'ICU' },
-      { value: 'Transport', label: 'Transport' },
-    ],
+    options: TYPE_OPTIONS,
   },
   {
     key: 'hospital',

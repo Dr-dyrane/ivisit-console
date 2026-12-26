@@ -1,0 +1,7 @@
+import {classifyAmbulanceType} from './AmbulanceClassificationGlyph';
+import {exactFleetValue} from './FleetStatisticsSheet';
+import {buildAmbulanceFilterSchema} from '../../pages/ambulances/ambulancePageModel';
+import {TYPE_OPTIONS} from '../../modals/ambulance/ambulanceModalModel';
+test('classifies stored aliases without inventing unknown care level',()=>{expect(classifyAmbulanceType('BLS').tier).toBe('basic');expect(classifyAmbulanceType('advanced').code).toBe('ALS');expect(classifyAmbulanceType('critical').code).toBe('CCT');expect(classifyAmbulanceType('')).toMatchObject({tier:'unknown'})});
+test('statistics require exact scoped result, preserve zero, reject missing or invalid counts',()=>{expect(exactFleetValue({exactCounts:true,available:0},'available',false)).toBe(0);expect(exactFleetValue({available:8},'available',false)).toBeNull();expect(exactFleetValue({exactCounts:true,available:8},'available',true)).toBeNull();expect(exactFleetValue({exactCounts:true,available:null},'available',false)).toBeNull();expect(exactFleetValue({exactCounts:true,available:-1},'available',false)).toBeNull()});
+test('fleet care-level options share registration vocabulary',()=>expect(buildAmbulanceFilterSchema({}).find(f=>f.key==='type').options).toEqual(TYPE_OPTIONS));

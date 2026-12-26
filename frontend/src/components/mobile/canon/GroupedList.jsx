@@ -26,6 +26,7 @@ export const GROUP_PANEL_FLAT = 'rounded-inner surface-group surface-page-elevat
 // Hairline whisper: /0.08 alpha, h-px, inset past the orb + gap (62px for 40px
 // orbs, 56px for 36px orbs). The shared group supplies the trailing inset.
 export const ROW_IDENTITY_TONES = {
+  active: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200',
     danger: 'bg-destructive/14 text-destructive',
     warning: 'bg-amber-500/10 text-amber-700 dark:text-amber-200',
     primary: 'bg-sky-500/10 text-sky-700 dark:text-sky-200',

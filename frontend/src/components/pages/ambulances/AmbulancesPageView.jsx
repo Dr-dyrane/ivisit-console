@@ -5,7 +5,7 @@ import { BulkActionBar } from '../../common/BulkActionBar';
 import { FilterSheet } from '../../common/FilterSheet';
 import { SEOHead } from '../../common/SEOHead';
 import { AmbulanceModal } from '../../modals/AmbulanceModal';
-import { AnalyticsModal } from '../../modals/AnalyticsModal';
+import { FleetStatisticsSheet } from '../../mobile/ambulances/FleetStatisticsSheet';
 import { MobileAmbulances } from '../../mobile/MobileAmbulances';
 import { TabletAmbulances } from '../../tablet/TabletAmbulances';
 import { useNavigation } from '../../../contexts/NavigationContext';
@@ -175,16 +175,16 @@ export const AmbulancesPageView = ({ controller }) => {
         onOpenChange={setters.setFilterSheetOpen}
         filterSchema={filterSchema}
         onApply={actions.handleApplyFilters}
-        initialValues={state.filters}
+        initialValues={state.filters} resetValues={{}} resetLabel="Clear"
         viewToggle={null}
         isMobile={isMobile}
       />
 
-      <AnalyticsModal
+      <FleetStatisticsSheet
         open={state.analyticsModalOpen}
         onClose={() => setters.setAnalyticsModalOpen(false)}
-        analytics={data.ambulancePageStats}
-        type="ambulance"
+        stats={data.ambulancePageStats} loading={data.loading||data.isFetching} error={data.loadError}
+
       />
     </div>
   );
