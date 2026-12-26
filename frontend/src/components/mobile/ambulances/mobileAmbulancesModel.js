@@ -43,6 +43,9 @@ export const getMobileFleetTotals = (statistics, ambulances) => {
       statistics?.busy,
       rows.filter((unit) => ACTIVE_FLEET_STATUSES.has(getMobileAmbulanceStatus(unit))).length
     ),
+    returning: metricValue(statistics?.returning,rows.filter(unit=>getMobileAmbulanceStatus(unit)==='returning').length),
+    offline: metricValue(statistics?.offline,rows.filter(unit=>getMobileAmbulanceStatus(unit)==='offline').length),
+    pendingApproval: metricValue(statistics?.pendingApproval,rows.filter(unit=>getMobileAmbulanceStatus(unit)==='pending_approval').length),
     maintenance: metricValue(
       statistics?.maintenance,
       rows.filter((unit) => getMobileAmbulanceStatus(unit) === 'maintenance').length
@@ -50,11 +53,15 @@ export const getMobileFleetTotals = (statistics, ambulances) => {
   };
 };
 
-export const getMobileFleetKpis = (totals) => [
-  { id: 'all', label: 'Fleet', value: totals.all, color: 'hsl(var(--muted-foreground))' },
-  { id: 'available', label: 'Available', value: totals.available, color: 'hsl(160 84% 39%)' },
-  { id: 'on_route', label: 'En route', value: totals.onRoute, color: 'hsl(38 92% 50%)' },
-  { id: 'busy', label: 'Active', value: totals.busy, color: 'hsl(189 94% 43%)' },
+export const getMobileFleetKpis = totals => [
+ {id:'all', label:'Fleet',value:totals.all,color:'hsl(var(--muted-foreground))'},
+ {id:'available',label:'Available',value:totals.available,color:'hsl(160 84% 39%)'},
+ {id:'on_route',label:'En route',value:totals.onRoute,color:'hsl(38 92% 50%)'},
+ {id:'busy',label:'Active',value:totals.busy,color:'hsl(189 94% 43%)'},
+ {id:'maintenance',label:'Service',value:totals.maintenance,color:'hsl(38 92% 50%)'},
+ {id:'returning',label:'Returning',value:totals.returning,color:'hsl(var(--muted-foreground))'},
+ {id:'offline',label:'Offline',value:totals.offline,color:'hsl(var(--muted-foreground))'},
+ {id:'pending_approval',label:'Pending',value:totals.pendingApproval,color:'hsl(var(--muted-foreground))'},
 ];
 
 export const buildMobileFleetFilterSignature = (filters, kpiFilter) => JSON.stringify({
@@ -70,7 +77,7 @@ export const getMobileFleetScopeCount = (totals, kpiFilter) => {
     all: 'all',
     available: 'available',
     on_route: 'onRoute',
-    busy: 'busy',
+    busy: 'busy', maintenance:'maintenance', returning:'returning', offline:'offline', pending_approval:'pendingApproval',
   };
   return totals[kpiToTotal[kpiFilter] || 'all'] ?? totals.all;
 };

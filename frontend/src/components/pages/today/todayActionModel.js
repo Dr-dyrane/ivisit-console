@@ -122,7 +122,7 @@ export function buildActionRows({
     const organizationRow = {
       id: 'organizations',
       label: 'Review organizations',
-      meta: 'Admin access',
+      meta: null,
       detail: 'Open Organizations before changing sponsor, hospital, or billing ownership.',
       actionLabel: 'Open organizations',
       path: '/organizations',

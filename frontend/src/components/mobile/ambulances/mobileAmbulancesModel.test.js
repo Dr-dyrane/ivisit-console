@@ -23,7 +23,7 @@ describe('mobile ambulances model characterization', () => {
       available: 8,
       onRoute: 1,
       busy: 2,
-      maintenance: 1,
+      maintenance: 1, returning:0, offline:0, pendingApproval:0,
     });
   });
 
@@ -37,7 +37,7 @@ describe('mobile ambulances model characterization', () => {
     const totals = { all: 20, available: 8, onRoute: 3, busy: 4 };
     expect(getMobileFleetScopeCount(totals, 'on_route')).toBe(3);
     expect(getMobileFleetScopeCount(totals, 'busy')).toBe(4);
-    expect(getMobileFleetScopeCount(totals, 'unknown')).toBe(20);
+    expect(getMobileFleetScopeCount(totals, 'unknown')).toBe(20); expect(getMobileFleetScopeCount({...totals,offline:2},'offline')).toBe(2); expect(getMobileFleetKpis(totals)).toHaveLength(8);
   });
 
   it('preserves the committed filter axis and scope signature', () => {

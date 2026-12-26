@@ -167,11 +167,8 @@ export const TodayHome = ({ role }) => {
       >
         <RefreshCw className={`h-3.5 w-3.5 ${pageRefreshing ? 'animate-spin' : ''}`} />
       </button>
-      <span className="inline-flex items-center rounded-pill bg-card/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        {roleCopy.label}
-      </span>
     </span>
-  ), [roleCopy.label, handleRefresh, pageRefreshing]);
+  ), [handleRefresh, pageRefreshing]);
 
   usePageHeader('Today', headerAction);
   usePageFooter(null, 'status', false);
