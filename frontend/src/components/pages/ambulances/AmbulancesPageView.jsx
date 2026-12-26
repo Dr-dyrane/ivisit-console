@@ -157,7 +157,7 @@ export const AmbulancesPageView = ({ controller }) => {
       )}
 
       {state.modalMode && (state.modalMode !== 'create' && role.canManageFleet && state.selectedAmbulance ? (
-        <StandaloneFleetUnitSheet key={state.selectedAmbulance.id} ambulance={state.selectedAmbulance} onClose={actions.handleModalClose} queryFilter={queryFilter} refreshFleet={data.fetchAmbulances}/>
+        <StandaloneFleetUnitSheet key={state.selectedAmbulance.id} ambulance={state.selectedAmbulance} latestProjection={data.ambulances.find(row=>row.id===state.selectedAmbulance.id)} onClose={actions.handleModalClose} queryFilter={queryFilter} refreshFleet={data.fetchAmbulances}/>
       ) : (
         <AmbulanceModal
           isOpen={!!state.modalMode}

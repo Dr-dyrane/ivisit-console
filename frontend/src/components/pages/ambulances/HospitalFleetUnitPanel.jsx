@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { FLEET_METADATA_FIELDS, canEditMetadata, metadataDisplay, metadataDraft, parseMetadataDraft, metadataProposedDisplay } from './fleetMetadataModel';
 import {ConfirmedActionCard} from '../../console/ConfirmedActionCard';
 import { useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavigation';
+import { AmbulanceAvatar } from './AmbulanceList';
 import { getAmbulanceRailModel } from './ambulancePageModel';
 import { formatDayTime } from '../../../utils/dayTime';
 import { facilityIdentity, fleetIdentity } from '../../../constants/recordIdentity';
@@ -12,12 +13,12 @@ import { WorkFlowPanel, WorkflowActions, WorkflowBack, WorkflowHeading, Workflow
 
 export const fleetUnitLabel=record=>record?.call_sign||record?.display_id||'Unit';
 export const fleetCapability=record=>TYPE_OPTIONS.find(option=>option.value===record?.type)?.label||formatAmbulanceLabel(record?.type,'Not reported');
-export const fleetReportedStatus=record=>record?.status==='offline'?'Not ready yet':formatAmbulanceLabel(record?.status,'Not reported');
+export const fleetReportedStatus=record=>formatAmbulanceLabel(record?.status,'Not reported');
 export const fleetRun=record=>record?.current_call?'Linked request':'No active run';
 const fleetCrew=record=>crewToText(record?.crew)?'Crew recorded':record?.profile_id?'Responder assigned':'Not reported';
 const fleetRegistration=record=>record?.license_plate||'Not reported';
 
-export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=false,onTransfer,onOpenRun,runError,runLoading=false,projection})=>{
+export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=false,onTransfer,onOpenRun,runError,runLoading=false,projection,standalone=false})=>{
   const sheet=useWorkflowSheetNavigation();
   const {record,notice}=unit;
   const editing=unit.editing||ops?.panelOpen;
@@ -25,22 +26,26 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
   const inspect=kind=>contextInspect?()=>contextInspect(kind):undefined;
   if(!record)return null;
   const facts=getAmbulanceRailModel({...record,...(projection?.profile_id===record.profile_id&&record.profile_id?{driver_name:projection.driver_name,driver_phone:projection.driver_phone}: {})});
-  if(directContext)return <>
-    <WorkflowHeading title={fleetUnitLabel(record)}/>
+  if(directContext)return <div className="space-y-3">
+    <WorkflowHeading title={fleetUnitLabel(record)} onBack={standalone?undefined:unit.reset}/>
     {unit.error&&<div role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">{unit.error}</div>}
-    {staffNotice&&<ConfirmedActionCard title="Saved" detail={staffNotice.label+' · '+staffNotice.detail}/>} 
-    {!staffNotice&&notice&&<ConfirmedActionCard title="Saved" detail={notice.label+' · '+(notice.detail||notice.registration)}/>} 
+    {staffNotice&&<ConfirmedActionCard title="Saved" detail={staffNotice.label+' · '+staffNotice.detail}/>}
+    {!staffNotice&&notice&&<ConfirmedActionCard title="Saved" detail={notice.label+' · '+(notice.detail||notice.registration)}/>}
+    <div className="flex flex-col items-center gap-2 pb-2">
+      <AmbulanceAvatar size="h-16 w-16" iconSize="h-7 w-7" status={facts.status}/>
+      <p className="text-sm text-muted-foreground">{fleetCapability(record)}</p>
+    </div>
     <WorkflowGroup iconRows>
-      <WorkflowRow {...fleetIdentity.facility} label="Station" valueOnRight detail={unit.station?.name||(!record.hospital_id?'Organization fleet':name)} onClick={!editing?onTransfer:undefined} disclosure={{actionLabel:'Change station'}}/>
       <WorkflowRow {...fleetIdentity.status} label="Reported status" detail={fleetReportedStatus(record)} valueOnRight summary/>
-      {FLEET_METADATA_FIELDS.map(item=><WorkflowRow key={item.key} {...fleetIdentity[item.key]} label={item.label} valueOnRight metaValue={!metadataDraft(record,item.key)} detail={item.key==='crew'?(crewToText(record.crew)||fleetCrew(record)):metadataDisplay(record,item.key)} disclosure={{description:item.key==='crew'?'Crew notes do not assign or qualify a responder.':null,actionLabel:`Edit ${item.label.toLowerCase()}`}} onClick={!editing&&canEditMetadata(record,item.key)?()=>unit.goEdit(item.key):undefined}/>)}
-    </WorkflowGroup>
-    <WorkflowGroup iconRows>
-      <WorkflowRow {...fleetIdentity.responder} label="Responder" valueOnRight detail={record.profile_id?facts.driver.label:ops?.canStaff?"Not assigned":"Not available for assignment"} onClick={!editing&&ops?.canStaff?ops.startStaff:undefined}/>
-      {facts.driver.phone&&<WorkflowRow {...facilityIdentity.phone} label="Driver phone" valueOnRight detail={facts.driver.phone}/>}
       <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" detail="Check current eligibility" onClick={!editing?ops?.startReadiness:undefined}/>
       <WorkflowRow {...fleetIdentity.run} label="Current run" valueOnRight metaValue={!record.current_call} detail={runLoading?'Checking…':fleetRun(record)} disabled={runLoading} onClick={!editing&&record.current_call?onOpenRun:undefined}/>
-      {runError&&<p role="alert" className="px-2 py-2 text-xs text-muted-foreground">{runError}</p>}
+      <WorkflowRow {...fleetIdentity.responder} label="Responder" valueOnRight detail={record.profile_id?facts.driver.label:ops?.canStaff?"Not assigned":"Not available for assignment"} onClick={!editing&&ops?.canStaff?ops.startStaff:undefined}/>
+      {facts.driver.phone&&<WorkflowRow {...facilityIdentity.phone} label="Driver phone" valueOnRight detail={facts.driver.phone}/>}
+      <WorkflowRow {...fleetIdentity.facility} label="Station" valueOnRight detail={unit.station?.name||(!record.hospital_id?'Organization fleet':name)} onClick={!editing?onTransfer:undefined} disclosure={{actionLabel:'Change station'}}/>
+    </WorkflowGroup>
+    {runError&&<p role="alert" className="px-2 py-2 text-xs text-muted-foreground">{runError}</p>}
+    <WorkflowGroup iconRows>
+      {FLEET_METADATA_FIELDS.map(item=><WorkflowRow key={item.key} {...fleetIdentity[item.key]} label={item.label} valueOnRight metaValue={!metadataDraft(record,item.key)} detail={item.key==='crew'?(crewToText(record.crew)||fleetCrew(record)):metadataDisplay(record,item.key)} disclosure={{description:item.key==='crew'?'Crew notes do not assign or qualify a responder.':null,actionLabel:`Edit ${item.label.toLowerCase()}`}} onClick={!editing&&canEditMetadata(record,item.key)?()=>unit.goEdit(item.key):undefined}/>)}
     </WorkflowGroup>
     <WorkflowGroup iconRows>
       <WorkflowRow {...facilityIdentity.id} label="Unit ID" detail={record.display_id||record.id} valueOnRight metaValue copyValue={record.display_id||record.id}/>
@@ -51,14 +56,14 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
       <WorkflowRow {...facilityIdentity.recordUpdated} label="Commissioned" detail={record.created_at?formatDayTime(record.created_at):'Not reported'} valueOnRight metaValue/>
     </WorkflowGroup>
     {!sheet&&!editing&&<WorkflowActions><WorkflowBack onClick={unit.reset}>All ambulances</WorkflowBack></WorkflowActions>}
-  </>;
+  </div>;
   return <>
     <WorkflowHeading title="Ambulances" subtitle={name}/>
     <WorkflowRow {...fleetIdentity.unit} label={fleetUnitLabel(record)} detail={`${fleetReportedStatus(record)} · ${fleetCapability(record)}`} summary onClick={editing?inspect("unit"):()=>unit.open(record)}/>
     <WorkflowRow {...fleetIdentity.license_plate} label="Registration" detail={fleetRegistration(record)} summary onClick={editing?inspect("registration"):()=>unit.startEdit(true)}/>
     <WorkflowRow {...fleetIdentity.responder} label="Responder" detail={record.profile_id?"Responder linked":ops?.canStaff?"Not assigned":"Not available for assignment"} summary onClick={editing?inspect("responder"):ops?.canStaff?ops.startStaff:undefined}/>
     <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" detail="Check current eligibility" summary onClick={editing?inspect("readiness"):ops?.startReadiness}/>
-    <WorkflowRow summary {...fleetIdentity.run} label="Current run" detail={fleetRun(record)}/>
+    <WorkflowRow summary {...fleetIdentity.run} label="Current run" detail={runLoading?'Checking…':fleetRun(record)} disabled={runLoading} onClick={!editing&&record.current_call?onOpenRun:undefined}/>{runError&&<p role="alert" className="text-xs text-muted-foreground">{runError}</p>}
     {staffNotice&&<ConfirmedActionCard title="Saved" detail={staffNotice.label+' · '+staffNotice.detail}/>} 
     {!staffNotice&&notice&&<ConfirmedActionCard title="Saved" detail={notice.label+' · '+(notice.detail||notice.registration)}/>} 
     {!editing&&<WorkflowActions><WorkflowPrimary onClick={unit.startEdit}>Edit ambulance details</WorkflowPrimary><WorkflowBack onClick={unit.reset}>All ambulances</WorkflowBack></WorkflowActions>}
@@ -85,7 +90,7 @@ export const HospitalFleetUnitPanel=({unit,wide,name,returnToDraft=false,embedde
       <p className="text-sm font-normal">View identity, reported status and assignment.</p>
       <WorkflowRow summary {...fleetIdentity.license_plate} label="Registration" detail={fleetRegistration(record)}/>
       <WorkflowRow summary {...fleetIdentity.crew} label="Crew" detail={fleetCrew(record)}/>
-      <WorkflowRow summary {...fleetIdentity.run} label="Current run" detail={fleetRun(record)}/>
+      <WorkflowRow summary {...fleetIdentity.run} label="Current run" detail={runLoading?'Checking…':fleetRun(record)} disabled={runLoading} onClick={!editing&&record.current_call?onOpenRun:undefined}/>{runError&&<p role="alert" className="text-xs text-muted-foreground">{runError}</p>}
     </>}
     {phase==='choose'&&record&&<>
       <WorkflowProgress step={1} total={2}/>

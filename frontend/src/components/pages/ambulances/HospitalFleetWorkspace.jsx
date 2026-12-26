@@ -9,6 +9,7 @@ import { useNavigation } from '../../../contexts/NavigationContext';
 import { useTabletLayoutMode } from '../../tablet/useTabletLayoutMode';
 import { useModalChromeSuppression } from '../../../hooks/useModalChromeSuppression';
 import { useHospitalFleetUnit } from './useHospitalFleetUnit';
+import {useFleetCurrentRun} from './useFleetCurrentRun';
 import { useHospitalFleetOperations } from './useHospitalFleetOperations';
 import { HospitalFleetOperationsPanel } from './HospitalFleetOperationsPanel';
 import { useFleetContextPeek } from './useFleetContextPeek';
@@ -50,13 +51,14 @@ export const HospitalFleetWorkspace = ({ controller, embedded=false, onBack, onL
   const units=confirmed&&!rows.some(row=>row.id===confirmed.id)?[confirmed,...rows]:rows;
   const unit=useHospitalFleetUnit({stationId,queryFilter,visibleUnits:units,refreshFleet:data.fetchAmbulances,directContext:embedded});
   const ops=useHospitalFleetOperations({unit,stationId,refreshFleet:data.fetchAmbulances});
+  const run=useFleetCurrentRun(unit,stationId,creating||unit.busy||unit.editing||ops.panelOpen);
   const canPeek=wide&&!creating&&Boolean(unit.record)&&(unit.editing||ops.panelOpen)&&!unit.busy&&!unit.uncertain&&!ops.busy&&!ops.loading&&ops.phase!=='staff-uncertain';
   const peek=useFleetContextPeek({unit,stationId,allowed:canPeek});
   useModalChromeSuppression(!embedded&&(creating||unit.panelOpen||ops.panelOpen)&&!wide);
-  const locked=Boolean(creating||form.loading||form.unconfirmed||unit.editing||unit.busy||unit.uncertain||ops.busy||ops.phase.startsWith('staff-'));
+  const locked=Boolean(run.loading||creating||form.loading||form.unconfirmed||unit.editing||unit.busy||unit.uncertain||ops.busy||ops.phase.startsWith('staff-'));
   useEffect(()=>{if(embedded)onLockChange?.(locked);},[embedded,locked,onLockChange]);
   useEffect(()=>()=>{if(embedded)onLockChange?.(false);},[embedded,onLockChange]);
-  const dismissLocked=Boolean(form.loading||form.unconfirmed||unit.busy||unit.uncertain||ops.busy||ops.phase==='staff-uncertain');
+  const dismissLocked=Boolean(run.loading||form.loading||form.unconfirmed||unit.busy||unit.uncertain||ops.busy||ops.phase==='staff-uncertain');
   useEffect(()=>{if(embedded)onDismissLockChange?.(dismissLocked);},[embedded,dismissLocked,onDismissLockChange]);
   useEffect(()=>()=>{if(embedded)onDismissLockChange?.(false);},[embedded,onDismissLockChange]);
   // Scoped registration and existing unit work are distinct tasks.
@@ -145,7 +147,7 @@ export const HospitalFleetWorkspace = ({ controller, embedded=false, onBack, onL
         <><WorkflowPrimary onClick={next} disabled={stage==='identity'?!identityReady:stage==='capability'?!selectedType:!form.scopedStationReady||!form.staffingReady}>Continue</WorkflowPrimary></>}
     </WorkflowActions>
   </WorkFlowPanel>;
-  const overview=!creating&&(unit.phase==='summary'||unit.editing)?<FleetUnitOverview unit={unit} ops={ops} contextInspect={canPeek?peek.open:null} name={name} directContext={embedded}/>:fleetOverview;
+  const overview=!creating&&(unit.phase==='summary'||unit.editing)?<FleetUnitOverview unit={unit} ops={ops} contextInspect={canPeek?peek.open:null} name={name} directContext={embedded} projection={rows.find(row=>row.id===unit.record?.id)} onOpenRun={run.open} runLoading={run.loading} runError={run.error}/>:fleetOverview;
   const inspectingDraft=creating&&unit.panelOpen;
   const panel=inspectingDraft
     ? <HospitalFleetUnitPanel unit={{...unit,finishView:unit.reset}} wide={wide} embedded={embedded} name={name} returnToDraft/>
