@@ -278,7 +278,7 @@ describe('Pricing Page 18 intake contract', () => {
     expect(page).toContain('const fetchRequestRef = useRef(0);');
     expect(page).toContain('fetchRequestRef.current === requestId');
     expect(page).toContain('const mobileIsFetching = isFetching && !mobileLoadingMore;');
-    expect(mobile).toContain("isMobileGlobalPricingRule(item) ? null : getPricingFacilityName(item)");
+    expect(mobile).toContain("getMobilePricingMeta(item, displayItems)");
     expect(page).toContain('const isFetching = loading && hasPricingRows;');
     expect(page).toContain('isFetching={isFetching}');
     expect(workspace).toContain('refreshing={isFetching}');
@@ -602,7 +602,7 @@ describe('Pricing Page 18 intake contract', () => {
   });
 
   it('surfaces unit truth, distinct provenance, and a pure-read resolved-price preview', () => {
-    const rail = read('src/components/pages/pricing/PricingDetailRail.jsx');
+    const rail = read('src/components/pages/pricing/PricingDetailRail.jsx') + read('src/components/pages/pricing/PricingRuleFacts.jsx');
     const model = read('src/components/pages/pricing/pricingPageModel.js');
     const hook = read('src/components/pages/pricing/useResolvedPricePreview.js');
     const resolvedRead = read('src/services/pricing/resolvedPrice.js');
@@ -625,10 +625,10 @@ describe('Pricing Page 18 intake contract', () => {
     expect(model).toContain("import { formatRelativeTime } from '../../../utils/activityUtils';");
     expect(model).toContain('export const formatPricingRelativeDate');
     expect(rail).toContain('label="Created"');
-    expect(rail).toContain('value={formatPricingRelativeDate(price.created_at)}');
-    expect(rail).toContain('value={formatPricingRelativeDate(price.updated_at)}');
+    expect(rail).toContain("detail={formatPricingRelativeDate(price.created_at) || 'Not set'} valueOnRight");
+    expect(rail).toContain("detail={formatPricingRelativeDate(price.updated_at) || 'Not set'} valueOnRight");
     expect(rail).not.toContain('price.updated_at || price.created_at');
-    expect(workspace).toContain('{formatPricingDate(row.updated_at)}');
+    expect(workspace).not.toContain('{formatPricingDate(row.updated_at)}');
     expect(workspace).not.toContain('row.updated_at || row.created_at');
     expect(workspace.match(/<SortableColumnHeader/g)).toHaveLength(1);
     expect(workspace).not.toContain('label="Created"');
@@ -649,14 +649,14 @@ describe('Pricing Page 18 intake contract', () => {
     expect(hook).not.toContain('saveRoomPricing');
     expect(rail).toContain('useResolvedPricePreview(price)');
     expect(rail).toContain('label="Resolved price"');
-    expect(rail).toContain('value={formatResolvedPricePreview(resolvedPreview, price)}');
+    expect(rail).toContain('formatResolvedPricePreview(resolvedPreview, price)');
     expect(model).toContain("'Preview unavailable'");
     expect(model).toContain("'No resolved price'");
   });
 
   it('surfaces the fetched price-resolution key and description as read-only projection fields', () => {
     const workspace = read('src/components/pages/pricing/PricingDesktopWorkspace.jsx');
-    const rail = read('src/components/pages/pricing/PricingDetailRail.jsx');
+    const rail = read('src/components/pages/pricing/PricingDetailRail.jsx') + read('src/components/pages/pricing/PricingRuleFacts.jsx');
     const model = read('src/components/pages/pricing/pricingPageModel.js');
     const service = pricingServiceSource();
 
@@ -673,8 +673,8 @@ describe('Pricing Page 18 intake contract', () => {
     expect(model).toContain('getPricingRuleType(row),');
 
     // Canonical row shows resolution key only when useful and amount on the trailing rail.
-    expect(workspace).toContain('const ruleType = getPricingRuleType(row);');
-    expect(workspace).toMatch(/title=\{ruleType\}>\{ruleType\}/);
+    expect(workspace).toContain('const context = getPricingCardContext(row, rows);');
+    expect(workspace).toMatch(/title=\{context\}>\{context\}/);
     expect(workspace).toContain('const amount = formatPricingAmountWithUnit(row);');
     expect(workspace).toMatch(/data-pricing-trailing-price[^>]*>\{amount\}/);
     expect(workspace).toContain('<ListRowShell grouped');
@@ -682,8 +682,8 @@ describe('Pricing Page 18 intake contract', () => {
     // Rail renders the resolution key and the server-searchable description,
     // so description search hits are no longer invisible.
     expect(rail).toContain('label="Type"');
-    expect(rail).toContain("value={getPricingRuleType(price) || 'Unknown'}");
+    expect(rail).toContain("detail={getPricingRuleType(price) || 'Unknown'} valueOnRight");
     expect(rail).toContain('label="Description"');
-    expect(rail).toContain('value={getPricingDescription(price)}');
+    expect(rail).toContain('detail={description}');
   });
 });

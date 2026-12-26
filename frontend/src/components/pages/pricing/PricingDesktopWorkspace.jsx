@@ -29,11 +29,10 @@ import {
 } from '../../../hooks/useListKeyboardNav';
 import { PricingDetailRail } from './PricingDetailRail';
 import {
-  formatPricingDate,
   getPricingKpiCount,
   formatPricingAmountWithUnit,
   getPricingScopeLabel,
-  getPricingRuleType,
+  getPricingCardContext,
   getPricingRuleName,
   getPricingScopeTone,
   getPricingWorkspaceState,
@@ -54,8 +53,8 @@ const OPTIONS = PRICING_KPI_DEFINITIONS.map((option) => ({
   icon: PRICING_ICONS[option.id],
 }));
 
-const GRID = 'grid-cols-[minmax(135px,1.7fr)_minmax(68px,.7fr)_minmax(88px,1fr)_minmax(72px,auto)_minmax(125px,auto)]';
-const GRID_SELECT = 'grid-cols-[28px_minmax(135px,1.7fr)_minmax(68px,.7fr)_minmax(88px,1fr)_minmax(72px,auto)_minmax(125px,auto)]';
+const GRID = 'grid-cols-[minmax(0,1fr)_minmax(0,auto)]';
+const GRID_SELECT = 'grid-cols-[28px_minmax(0,1fr)_minmax(0,auto)]';
 
 export const PricingDesktopWorkspace = ({
   rows,
@@ -197,15 +196,13 @@ export const PricingDesktopWorkspace = ({
                 className="h-4 w-4"
               />
             )}
-            <span>Rule</span>
-            <span>Family</span>
-            <span>Applies to</span>
+            <div className="flex min-w-0 items-center gap-3"><span>Rule</span>
             <SortableColumnHeader
               label="Updated"
               sortKey="updated_at"
               sortConfig={sortConfig}
               onSort={onSort}
-            />
+            /></div>
             <span className="justify-self-end pr-9">Price</span>
           </div>
 
@@ -250,7 +247,7 @@ export const PricingDesktopWorkspace = ({
             const checked = selectedIds.includes(row.id);
             const ruleName = getPricingRuleName(row);
             const globalRule = isGlobalPricingRule(row);
-            const ruleType = getPricingRuleType(row);
+            const context = getPricingCardContext(row, rows);
             const scope = getPricingScopeLabel(row);
             const amount = formatPricingAmountWithUnit(row);
 
@@ -285,18 +282,11 @@ export const PricingDesktopWorkspace = ({
                   </span>
                   <div className="min-w-0 flex-1">
                     <FadingText as="div" className="text-sm font-medium text-foreground" title={ruleName}>{ruleName}</FadingText>
-                    {ruleType && ruleName.toLowerCase().replace(/[^a-z0-9]/g, '') !== ruleType.toLowerCase().replace(/[^a-z0-9]/g, '') && <FadingText as="div" className="text-xs leading-[17px] text-muted-foreground" title={ruleType}>{ruleType}</FadingText>}
+                    {context && <FadingText as="div" className="text-xs leading-[17px] text-muted-foreground" title={context}>{context}</FadingText>}
                   </div>
                 </div>
-                <span className="text-sm capitalize text-muted-foreground">
-                  {row.family || row._pricingType || 'service'}
-                </span>
-                <FadingText as="span" className="text-xs text-muted-foreground" title={scope}>{scope}</FadingText>
-                <span className="text-sm text-muted-foreground">
-                  {formatPricingDate(row.updated_at)}
-                </span>
                 <div className="flex min-w-0 items-center justify-end gap-1">
-                  <span data-pricing-trailing-price className="min-w-0 text-right text-xs leading-5 text-muted-foreground tabular-nums [overflow-wrap:anywhere]">{amount}</span>
+                  <span data-pricing-trailing-price className="min-w-0 whitespace-nowrap text-right text-xs leading-5 text-muted-foreground tabular-nums">{amount}</span>
                   <Button
                     variant="ghost"
                     size="sm"

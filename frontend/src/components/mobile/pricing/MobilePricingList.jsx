@@ -70,7 +70,7 @@ export const MobilePricingList = ({
                   orbClass={getPricingScopeTone(item)}
                   icon={globalRule ? Globe : Building2}
                   title={title}
-                  meta={getMobilePricingMeta(item)}
+                  meta={getMobilePricingMeta(item, displayItems)}
                   trailing={<RowTrailingValue label={value}>{value}</RowTrailingValue>}
                   selectable={selectionEnabled}
                   selected={selectedIdSet.has(item.id)}

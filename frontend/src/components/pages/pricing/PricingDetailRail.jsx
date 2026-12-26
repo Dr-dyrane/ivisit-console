@@ -1,29 +1,9 @@
 import React from 'react';
-import {
-  BadgeDollarSign,
-  Building2,
-  CalendarPlus,
-  Calculator,
-  Clock,
-  FileText,
-  Globe,
-  Tag,
-} from 'lucide-react';
-import {
-  DetailRailShell,
-  RailInsetHero,
-} from '../../console/WorkspaceStage';
-import { DetailLine, Shimmer } from '../../console/primitives';
-import {
-  formatPricingAmountWithUnit,
-  formatPricingRelativeDate,
-  formatResolvedPricePreview,
-  getPricingDescription,
-  getPricingRuleName,
-  getPricingRuleType,
-  getPricingScopeLabel,
-  isGlobalPricingRule,
-} from './pricingPageModel';
+import { BadgeDollarSign } from 'lucide-react';
+import { DetailRailShell } from '../../console/WorkspaceStage';
+import { Shimmer } from '../../console/primitives';
+import { getPricingRuleName } from './pricingPageModel';
+import { PricingRuleFacts } from './PricingRuleFacts';
 import {Button} from '../../ui/button';
 import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
 import { useResolvedPricePreview } from './useResolvedPricePreview';
@@ -60,58 +40,10 @@ export const PricingDetailRail = ({ price, loading, hasFilter, onOpenFacilityPri
     );
   }
 
-  const globalRule = isGlobalPricingRule(price);
-
   return (
     <DetailRailShell embedded={embedded} canvas={canvas}>
-      {canvas && <WorkflowSheetHeader title={getPricingRuleName(price)}/>}
-      <RailInsetHero>
-        <div className="min-w-0">
-          {!canvas && <h2 className="text-xl font-semibold">{getPricingRuleName(price)}</h2>}
-        </div>
-        <h3 className="mt-4 text-2xl font-semibold">{formatPricingAmountWithUnit(price)}</h3>
-      </RailInsetHero>
-      <div className="space-y-2">
-        <DetailLine
-          icon={BadgeDollarSign}
-          label="Family"
-          value={price.family || price._pricingType || 'service'}
-        />
-        <DetailLine
-          icon={Tag}
-          label="Type"
-          value={getPricingRuleType(price) || 'Unknown'}
-        />
-        <DetailLine
-          icon={globalRule ? Globe : Building2}
-          label="Applies to"
-          value={getPricingScopeLabel(price)}
-        />
-        <DetailLine
-          icon={FileText}
-          label="Description"
-          value={getPricingDescription(price)}
-        />
-        <DetailLine
-          icon={CalendarPlus}
-          label="Created"
-          value={formatPricingRelativeDate(price.created_at)}
-        />
-        <DetailLine
-          icon={Clock}
-          label="Updated"
-          value={formatPricingRelativeDate(price.updated_at)}
-        />
-        {resolvedPreview.status === 'loading' ? (
-          <Shimmer className="h-[52px] rounded-inner" />
-        ) : (
-          <DetailLine
-            icon={Calculator}
-            label="Resolved price"
-            value={formatResolvedPricePreview(resolvedPreview, price)}
-          />
-        )}
-      </div>
+      {canvas ? <WorkflowSheetHeader title={getPricingRuleName(price)} /> : <h2 className="mb-4 px-2 text-xl font-semibold">{getPricingRuleName(price)}</h2>}
+      <PricingRuleFacts price={price} resolvedPreview={resolvedPreview} />
       {onOpenFacilityPricing&&<Button variant="navbar" className="w-full mt-4" onClick={()=>onOpenFacilityPricing(price)}>Configure facility pricing</Button>}
       <div
         role="note"

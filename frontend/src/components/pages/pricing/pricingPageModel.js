@@ -216,12 +216,22 @@ export const getPricingRowMetaLine = (row = {}) => [
   getPricingRuleType(row),
 ].filter(Boolean).join(' \u00b7 ');
 
-export const isGlobalPricingRule = (row = {}) => !row.hospital_id && !row.hospitalId && !row.organization_id && !row.organizationId;
+export const getPricingFacilityId = (row = {}) => row.hospital_id || row.hospitalId || null;
+export const isGlobalPricingRule = (row = {}) => !getPricingFacilityId(row);
 
 export const getPricingFacilityName = (row = {}) => row.facilityName || row.facility_name || null;
 export const getPricingScopeLabel = (row = {}) => isGlobalPricingRule(row)
   ? 'Platform fallback'
-  : getPricingFacilityName(row) || 'Facility price';
+  : getPricingFacilityName(row) || 'Facility unavailable';
+
+// Only reveal a facility name when the displayed projection spans distinct sources.
+// Platform fallback identity is already represented by the globe.
+export const getPricingCardContext = (row = {}, rows = []) => {
+  if (isGlobalPricingRule(row)) return null;
+  const name = getPricingFacilityName(row);
+  if (!name) return 'Facility unavailable';
+  return rows.some(other => getPricingFacilityId(other) !== getPricingFacilityId(row)) ? name : null;
+};
 
 export const getPricingScopeTone = (row) => (
   isGlobalPricingRule(row)

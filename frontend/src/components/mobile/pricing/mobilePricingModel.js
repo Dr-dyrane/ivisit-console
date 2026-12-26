@@ -1,5 +1,5 @@
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
-import { formatPricingAmount, formatPricingAmountWithUnit, getPricingFacilityName, isGlobalPricingRule } from '../../pages/pricing/pricingPageModel';
+import { formatPricingAmount, formatPricingAmountWithUnit, getPricingCardContext, isGlobalPricingRule } from '../../pages/pricing/pricingPageModel';
 
 export const formatPricingLabel = (value, fallback = 'Unknown') => String(value || fallback)
   .replace(/_/g, ' ')
@@ -72,6 +72,4 @@ export const getMobilePricingTitle = (item = {}) => (
 
 // Source identity is already on the orb and may be on the group heading.
 // Only a facility name adds necessary differentiation below the rule.
-export const getMobilePricingMeta = (item = {}) => (
-  isMobileGlobalPricingRule(item) ? null : getPricingFacilityName(item)
-);
+export const getMobilePricingMeta = getPricingCardContext;

@@ -34,7 +34,7 @@ describe('mobilePricingModel', () => {
 
   it('preserves the mobile platform fallback classifier', () => {
     expect(isMobileGlobalPricingRule({ id: 'global' })).toBe(true);
-    expect(isMobileGlobalPricingRule({ organization_id: 'org-1' })).toBe(false);
+    expect(isMobileGlobalPricingRule({ organization_id: 'org-1' })).toBe(true);
     expect(isMobileGlobalPricingRule({ hospital_id: 'hospital-1' })).toBe(false);
   });
 
@@ -50,7 +50,9 @@ describe('mobilePricingModel', () => {
     expect(getMobilePricingFamily(room)).toBe('room');
     expect(formatMobilePricingMoney(room)).toBe('$250.00');
     expect(formatMobilePricingValue(room)).toBe('$250.00 / night');
-    expect(getMobilePricingMeta(room)).toBe('Central Hospital');
+    expect(getMobilePricingMeta(room, [room])).toBeNull();
+    expect(getMobilePricingMeta(room, [room, {hospital_id: 'h-2'}])).toBe('Central Hospital');
+    expect(getMobilePricingMeta({ hospital_id: 'missing' }, [])).toBe('Facility unavailable');
     expect(getMobilePricingMeta({ family: 'service', amount: 15 })).toBeNull();
     expect(formatMobilePricingValue({ family: 'service', amount: 15 })).toBe('$15.00');
     expect(formatMobilePricingValue({ family: 'room' })).toBe('Price not set');
