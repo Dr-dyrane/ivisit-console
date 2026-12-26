@@ -35,7 +35,7 @@ async function measure(page,route,width){
  const hospital=await measure(p,'hospitals',w);await p.screenshot({path:path.join(out,w+'-'+theme+'-hospitals.png')});
  const request=await measure(p,'emergencies',w);await p.screenshot({path:path.join(out,w+'-'+theme+'-requests.png')});
  assert.ok(Math.abs(hospital.search.x-request.search.x)<=2,'route search x drift '+JSON.stringify({hospital,request}));
- assert.ok(Math.abs(hospital.frame.x-request.frame.x)<=2&&Math.abs(hospital.frame.w-request.frame.w)<=2,'route lane drift');
+ assert.ok(Math.abs(hospital.frame.x-request.frame.x)<=2&&Math.abs(hospital.frame.w-request.frame.w)<=2,'route lane drift '+JSON.stringify({hospital,request}));
  console.log(w,theme,'shared gutters and single-row filters PASS',JSON.stringify({hospital,request}));
  }finally{await p.close();}
  }

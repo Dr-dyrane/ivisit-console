@@ -56,7 +56,9 @@ try{for(const [w,h] of [[1280,720],[1440,900]].filter(([w])=>!process.env.FIXTUR
   const create=p.getByRole('button',{name:'Create new request',exact:true});
   await create.click();
   const createDialog=p.getByRole('dialog').last();await createDialog.waitFor();
-  await p.getByText('New request',{exact:true}).last().waitFor();
+  await createDialog.locator('[data-workflow-sheet-header]').filter({hasText:'Patient'}).waitFor();
+  await createDialog.getByText('Step 1 of 4',{exact:true}).waitFor();
+  await createDialog.getByText('Select patient',{exact:true}).waitFor();
   assert.ok(await createDialog.getByRole('button',{name:'Continue',exact:true}).count(),'desktop did not use guided request workflow');
   await p.screenshot({path:path.join(output,w+'-'+theme+'-new-request.png')});
   await createDialog.getByRole('button',{name:'Close sheet'}).click();
