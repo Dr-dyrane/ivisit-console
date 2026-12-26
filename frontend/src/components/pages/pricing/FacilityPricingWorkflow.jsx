@@ -21,6 +21,6 @@ export function FacilityPricingWorkflow({entry,onClose,onConfirmed}){
  },[facilityId,retry]);
  const close=()=>{if(!saving)onClose();};
  const workflow=facilityId?<FacilityPriceEditor key={facilityId} hospitalId={facilityId} onBack={()=>setFacilityId(null)} onSavingChange={setSaving} onConfirmed={onConfirmed}/>
- :<><WorkflowHeading title="Select a facility"/>{error?<><p role="alert">Facilities could not be loaded.</p><WorkflowPrimary onClick={()=>setRetry(value=>value+1)}>Retry</WorkflowPrimary></>:facilities===null?<p role="status">Loading facilities…</p>:facilities.length===0?<p>No facilities are available in your scope.</p>:<WorkflowGroup iconRows>{facilities.map(row=><WorkflowRow key={row.id} label={row.name} icon={Building2} onClick={()=>setFacilityId(row.id)}/>)}</WorkflowGroup>}</>;
+ :<><WorkflowHeading title="Select a facility"/>{error?<><p role="alert">Facilities could not be loaded.</p><WorkflowPrimary onClick={()=>setRetry(value=>value+1)}>Retry</WorkflowPrimary></>:facilities===null?<p role="status">Loading facilities…</p>:facilities.length===0?<p>No facilities are available in your scope.</p>:<WorkflowGroup family="record" iconRows>{facilities.map(row=><WorkflowRow key={row.id} label={row.name} icon={Building2} onClick={()=>setFacilityId(row.id)}/>)}</WorkflowGroup>}</>;
  return <MobileDetailSheet isOpen onClose={close} title="Add price" workflowActive workflowCloseDisabled={saving} onWorkflowClose={close} workflow={workflow}/>;
 }

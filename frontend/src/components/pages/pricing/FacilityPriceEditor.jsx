@@ -60,7 +60,7 @@ export function FacilityPriceEditor({hospitalId,price,onBack,onSavingChange,onCo
   {state==='error'&&<><p role="alert" className="text-sm text-muted-foreground">{notice}</p><WorkflowPrimary onClick={()=>setRetry(value=>value+1)}>Reload prices</WorkflowPrimary></>}
   {state==='ready'&&!selected&&<>
    <p className="text-sm text-muted-foreground">{snapshot.facility.name}</p>
-   <WorkflowGroup iconRows>{availableNewPrices(snapshot).map(row=><WorkflowRow key={row.family+':'+row.type} {...rateIdentity(row)} label={row.name} detail={labelAmount(row)} valueOnRight onClick={()=>choose(row)}/>)}</WorkflowGroup>
+   <WorkflowGroup family="record" iconRows>{availableNewPrices(snapshot).map(row=><WorkflowRow key={row.family+':'+row.type} {...rateIdentity(row)} label={row.name} detail={labelAmount(row)} valueOnRight onClick={()=>choose(row)}/>)}</WorkflowGroup>
    {!availableNewPrices(snapshot).length&&<p className="text-sm text-muted-foreground">All available services and beds have a price.</p>}
   </>}
   {selected&&['ready','saving'].includes(state)&&<>

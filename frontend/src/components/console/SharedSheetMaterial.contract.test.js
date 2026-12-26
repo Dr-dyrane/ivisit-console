@@ -13,3 +13,12 @@ it('keeps one material vocabulary across modal, directory, rail, context, filter
   expect(source('common/FilterSheet.jsx')).toContain('${FOCUSED_SHEET_MATERIAL} px-2');
   expect(source('common/notification-center/NotificationCenterView.jsx')).toContain('rounded-card ${FOCUSED_SHEET_MATERIAL}');
 });
+
+it('keeps picker record groups distinct from editable field groups', () => {
+  expect(source('pages/pricing/FacilityPricingWorkflow.jsx')).toContain('<WorkflowGroup family="record" iconRows>{facilities.map');
+  expect(source('pages/pricing/FacilityPriceEditor.jsx')).toContain('<WorkflowGroup family="record" iconRows>{availableNewPrices(snapshot).map');
+  expect(source('pages/hospitals/HospitalCreateSheet.jsx')).toContain('<WorkflowGroup family="record" iconRows>{search.rows.map');
+  expect(source('pages/hospitals/HospitalLocationEditor.jsx')).toContain('<WorkflowGroup family="record" iconRows>{results.map');
+  expect(source('pages/ambulances/HospitalFleetWorkspace.jsx')).toContain('<WorkflowGroup family="record" iconRows>{units.map');
+  expect(source('pages/hospitals/HospitalRetirementLiveReview.jsx')).toContain('<WorkflowGroup family="record">{queue.items.map');
+});

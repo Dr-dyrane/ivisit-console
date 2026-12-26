@@ -85,7 +85,7 @@ export const HospitalFleetWorkspace = ({ controller, embedded=false, onBack, onL
     {data.loading&&!units.length?<p role="status" className="text-sm text-muted-foreground">Loading ambulances…</p>:
     data.loadError&&!units.length?<div role="alert" className="space-y-2 text-sm"><p>Ambulances could not be loaded.</p><WorkflowBack onClick={data.fetchAmbulances}>Retry</WorkflowBack></div>:
     !units.length?<div data-sheet-empty-state className="grid place-items-center py-8 text-center text-sm text-muted-foreground"><p>No ambulances at this hospital yet.</p></div>:null}
-    <WorkflowGroup iconRows>{units.map(unit=><WorkflowRow {...fleetIdentity.unit} key={unit.id} label={unitLabel(unit)} detail={unitDetail(unit)}
+    <WorkflowGroup family="record" iconRows>{units.map(unit=><WorkflowRow {...fleetIdentity.unit} key={unit.id} label={unitLabel(unit)} detail={unitDetail(unit)}
       onClick={canInspect?()=>{setShowConfirmation(false);unitTask.open(unit);}:undefined}/>)}</WorkflowGroup>
     {resultNotice}
     {!creating&&!unit.panelOpen&&<WorkflowActions>

@@ -48,7 +48,7 @@ export function HospitalCreateSheet({profile,onClose,onComplete,onOpenExisting})
      {search.status==='loading'&&<p role="status" className="text-sm text-muted-foreground">Searching hospitals...</p>}
      {search.status==='error'&&<p role="alert" className="text-sm text-muted-foreground">Search could not load. Change your search to try again.</p>}
      {search.status==='ready'&&<>
-       <WorkflowGroup iconRows>{search.rows.map(item=>{const action=candidateAction(item,profile.organization_id);const meta=hospitalCandidateMeta(action);return <MobileHospitalRow key={item.id} hospital={item} showAddress trailingValue={meta.label} ariaLabel={item.name+', '+(item.verified?'Verified facility':'Not verified')+', '+meta.ariaLabel+', '+item.address} disabled={action==='unavailable'} onOpen={()=>choose(item)}/>;})}</WorkflowGroup>
+       <WorkflowGroup family="record" iconRows>{search.rows.map(item=>{const action=candidateAction(item,profile.organization_id);const meta=hospitalCandidateMeta(action);return <MobileHospitalRow key={item.id} hospital={item} showAddress trailingValue={meta.label} ariaLabel={item.name+', '+(item.verified?'Verified facility':'Not verified')+', '+meta.ariaLabel+', '+item.address} disabled={action==='unavailable'} onOpen={()=>choose(item)}/>;})}</WorkflowGroup>
        {!search.rows.length&&<p role="status" className="text-sm text-muted-foreground">No matching hospitals.</p>}
        <WorkflowActions><WorkflowPrimary onClick={()=>{setName(draft.trim());setStep('identity');}}>Register a different hospital</WorkflowPrimary></WorkflowActions>
      </>}

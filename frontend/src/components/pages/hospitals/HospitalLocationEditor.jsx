@@ -108,7 +108,7 @@ function LocationEditor({hospital,loadedHospitals=[],onBack,onSaved,onSaving,onU
         <WorkflowPrimary type="submit" disabled={busy||!draft.street.trim()||!draft.city.trim()||(!synthetic&&!geocoder)}>{busy?'Finding location…':'Continue'}</WorkflowPrimary>
       </form>
       {searched&&!busy&&!results.length&&!error&&<p className="text-sm text-muted-foreground">No matching addresses.</p>}
-      {Boolean(results.length)&&<WorkflowGroup iconRows>{results.map(p=><WorkflowRow key={p.address+p.latitude+p.longitude} label={p.address} icon={MapPin} onClick={()=>choose(p)}/>)}</WorkflowGroup>}
+      {Boolean(results.length)&&<WorkflowGroup family="record" iconRows>{results.map(p=><WorkflowRow key={p.address+p.latitude+p.longitude} label={p.address} icon={MapPin} onClick={()=>choose(p)}/>)}</WorkflowGroup>}
     </>}
     {step==='confirm'&&<>
       {synthetic && candidate ? <DemoPinMap candidate={candidate} disabled={busy} onPick={choose}/> : candidate&&<div className="h-52 overflow-hidden rounded-card surface-card">

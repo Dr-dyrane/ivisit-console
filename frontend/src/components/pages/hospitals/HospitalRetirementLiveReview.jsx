@@ -129,7 +129,7 @@ function LiveApprovals({principal}){
           {error&&<><p role="alert">{error}</p><WorkflowBack onClick={()=>{setConfirming(false);setSelected(null);setReason('');setError('');queue.refresh();}}/></>}</>:
         <>{receipt&&<p role="status" className="text-sm text-foreground">{receipt.state==='retired'?'Hospital retired':receipt.state==='blocked'?'Retirement blocked. The hospital remains unchanged.':receipt.state==='declined'?'Request declined':'Request withdrawn'}</p>}
           {receipt?.state==='blocked'&&receipt.blockers.length>0&&<WorkflowGroup>{receipt.blockers.map(item=><WorkflowRow key={item.label} label={item.label} detail={String(item.count)} valueOnRight/>)}</WorkflowGroup>}
-          {queue.status!=='ready'?<QueueStatus queue={queue}/>:queue.items.length?<WorkflowGroup>{queue.items.map(row=><WorkflowRow key={row.request_id} icon={Archive} label={row.facility_name||'Facility unavailable'} detail={row.ownership_changed?'Ownership changed':'Pending'} valueOnRight onClick={()=>{setConfirming(false);setSelected(row);setReceipt(null);}}/>)}</WorkflowGroup>:<p className="text-sm text-muted-foreground">No pending retirement requests.</p>}</>}
+          {queue.status!=='ready'?<QueueStatus queue={queue}/>:queue.items.length?<WorkflowGroup family="record">{queue.items.map(row=><WorkflowRow key={row.request_id} icon={Archive} label={row.facility_name||'Facility unavailable'} detail={row.ownership_changed?'Ownership changed':'Pending'} valueOnRight onClick={()=>{setConfirming(false);setSelected(row);setReceipt(null);}}/>)}</WorkflowGroup>:<p className="text-sm text-muted-foreground">No pending retirement requests.</p>}</>}
       </div>
     }/>
   </section>;
