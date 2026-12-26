@@ -1,3 +1,4 @@
+import {activeFleetOnly} from '../fleetRetirementService';
 import { supabase } from '../../lib/supabase';
 import { isValidUUID } from '../../lib/utils';
 import { applyAuthFilter, getCurrentUser } from '../authService';
@@ -14,7 +15,7 @@ export async function getAmbulances(filter = {}) {
     const user = await getCurrentUser();
 
     const { data, error } = await withRetry(async () => {
-      let query = supabase.from(TABLE_NAME).select('*');
+      let query = activeFleetOnly(supabase.from(TABLE_NAME).select('*'));
 
       if (user?.role === 'provider' && user?.provider_type === 'driver') {
         query = query.eq('profile_id', user.id);
@@ -141,9 +142,9 @@ export async function getHospitalAmbulances(hospitalId) {
     if (!isValidUUID(hospitalId)) return [];
 
     const { data, error } = await withRetry(async () => {
-      const result = await supabase
+      const result = await activeFleetOnly(supabase
         .from(TABLE_NAME)
-        .select('*')
+        .select('*'))
         .eq('hospital_id', hospitalId)
         .order('created_at', { ascending: false });
 

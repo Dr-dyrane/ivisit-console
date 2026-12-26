@@ -1,3 +1,4 @@
+import {activeFleetOnly} from './fleetRetirementService';
 import { supabase } from '../lib/supabase';
 import { getCurrentUser, applyAuthFilter } from './authService';
 import { isValidUUID } from '../lib/utils';
@@ -119,7 +120,7 @@ export const supabaseMapService = {
         .limit(MAP_ENTITY_LIMIT);
 
       // Apply RBAC for ambulances
-      ambulancesQuery = applyAmbulanceScope(ambulancesQuery, user);
+      ambulancesQuery = activeFleetOnly(applyAmbulanceScope(ambulancesQuery, user));
 
       // 3. Hospitals with RBAC
       let hospitalsQuery = supabase

@@ -17,7 +17,7 @@ const plainCrew=value=>value===null||value===undefined||typeof value==='string'|
   (typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===0);
 export const canEditMetadata=(record,key)=>{
   const field=metadataField(key);
-  return Boolean(record&&field&&(!field.idle||idleMetadataUnit(record))&&(!field.notes||plainCrew(record.crew)));
+  return Boolean(record&&!record.retired_at&&field&&(!field.idle||idleMetadataUnit(record))&&(!field.notes||plainCrew(record.crew)));
 };
 export const parseMetadataDraft=(key,value)=>{
   const field=metadataField(key);

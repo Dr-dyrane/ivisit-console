@@ -42,7 +42,7 @@ export const readScopedUnit=async(selected,stationId,actor)=>{
 
 export function useHospitalFleetUnit({stationId,queryFilter,visibleUnits,refreshFleet,directContext=false}) {
   const {profile,orgId,isAdmin,isOrgAdmin}=useAuth();
-  const actor={role:isAdmin()?'admin':isOrgAdmin()?'org_admin':profile?.role,
+  const actor={id:profile?.id,role:isAdmin()?'admin':isOrgAdmin()?'org_admin':profile?.role,
     organization_id:profile?.organization_id||orgId||null,hospital_ids:Array.isArray(profile?.hospital_ids)?profile.hospital_ids:[],
     organization_scope:profile?.organization_scope||null};
   const actorKey=JSON.stringify([profile?.id,actor.role,actor.organization_id,[...actor.hospital_ids].sort(),[...(Array.isArray(actor.organization_scope?.facilityIds)?actor.organization_scope.facilityIds:[])].sort(),stationId]);

@@ -1,3 +1,4 @@
+import {FleetRetirementPanel} from './FleetRetirementPanel';
 import { fleetIdentity } from '../../../constants/recordIdentity';
 import React, { useEffect, useState } from 'react';
 import { Ambulance } from 'lucide-react';
@@ -60,10 +61,11 @@ export const HospitalFleetWorkspace = ({ controller, embedded=false, onBack, onL
   const canPeek=wide&&!creating&&Boolean(unit.record)&&(unit.editing||ops.panelOpen)&&!unit.busy&&!unit.uncertain&&!ops.busy&&!ops.loading&&ops.phase!=='staff-uncertain';
   const peek=useFleetContextPeek({unit,stationId,allowed:canPeek});
   useModalChromeSuppression(!embedded&&(creating||unit.panelOpen||ops.panelOpen)&&!wide);
-  const locked=Boolean(run.loading||creating||form.loading||form.unconfirmed||unit.editing||unit.busy||unit.uncertain||ops.busy||ops.phase.startsWith('staff-')||unitSection==='pricing'||priceEditing||priceSaving);
+  const [retirementBusy,setRetirementBusy]=useState(false);
+  const locked=Boolean(retirementBusy||unitSection==='retirement'||run.loading||creating||form.loading||form.unconfirmed||unit.editing||unit.busy||unit.uncertain||ops.busy||ops.phase.startsWith('staff-')||unitSection==='pricing'||priceEditing||priceSaving);
   useEffect(()=>{if(embedded)onLockChange?.(locked);},[embedded,locked,onLockChange]);
   useEffect(()=>()=>{if(embedded)onLockChange?.(false);},[embedded,onLockChange]);
-  const dismissLocked=Boolean(run.loading||form.loading||form.unconfirmed||unit.busy||unit.uncertain||ops.busy||ops.phase==='staff-uncertain'||priceSaving);
+  const dismissLocked=Boolean(retirementBusy||run.loading||form.loading||form.unconfirmed||unit.busy||unit.uncertain||ops.busy||ops.phase==='staff-uncertain'||priceSaving);
   useEffect(()=>{if(embedded)onDismissLockChange?.(dismissLocked);},[embedded,dismissLocked,onDismissLockChange]);
   useEffect(()=>()=>{if(embedded)onDismissLockChange?.(false);},[embedded,onDismissLockChange]);
   // Scoped registration and existing unit work are distinct tasks.
@@ -156,13 +158,14 @@ export const HospitalFleetWorkspace = ({ controller, embedded=false, onBack, onL
   const canOpenPrice=unit.station?.id===stationId&&Boolean(stationId&&unit.station?.organization_id&&priceRule);
   const closePricing=()=>{if(!priceSaving){setPriceEditing(false);setUnitSection('overview');}};
   const pricePanel=embedded&&unitSection==='pricing'&&canOpenPrice?<HospitalPricingSection key={stationId+':'+priceRule.type} hospitalId={stationId} scopeRule={priceRule} onBack={closePricing} startOpen workspace embedded onSavingChange={setPriceSaving} onEditingChange={setPriceEditing}/>:null;
-  const overview=!creating&&(unit.phase==='summary'||unit.editing)?<FleetUnitOverview unit={unit} ops={ops} contextInspect={canPeek?peek.open:null} name={name} directContext={embedded} section={unitSection} onSectionChange={setUnitSection} onPricing={canOpenPrice?()=>setUnitSection('pricing'):undefined} projection={rows.find(row=>row.id===unit.record?.id)} onOpenRun={run.open} runLoading={run.loading} runError={run.error}/>:fleetOverview;
+  const overview=!creating&&(unit.phase==='summary'||unit.editing)?<FleetUnitOverview unit={unit} ops={ops} contextInspect={canPeek?peek.open:null} name={name} directContext={embedded} onRetirement={()=>setUnitSection('retirement')} section={unitSection} onSectionChange={setUnitSection} onPricing={canOpenPrice?()=>setUnitSection('pricing'):undefined} projection={rows.find(row=>row.id===unit.record?.id)} onOpenRun={run.open} runLoading={run.loading} runError={run.error}/>:fleetOverview;
   const inspectingDraft=creating&&unit.panelOpen;
   const panel=inspectingDraft
     ? <HospitalFleetUnitPanel unit={{...unit,finishView:unit.reset}} wide={wide} embedded={embedded} name={name} returnToDraft/>
     : peek.kind?<FleetContextPeekPanel peek={peek} wide={wide} name={name} readinessContext={ops.phase==='readiness'}/>
     : createPanel||(!creating&&ops.panelOpen?<HospitalFleetOperationsPanel ops={ops} record={unit.record} wide={wide} embedded={embedded} name={name}/>:!creating&&unit.panelOpen?<HospitalFleetUnitPanel unit={unit} wide={wide} embedded={embedded} name={name}/>:null);
-  if(embedded)return <div data-fleet-create-workspace data-hospital-fleet-embedded className="min-w-0 space-y-3">{pricePanel||panel||overview}</div>;
+  const retirementPanel=embedded&&unitSection==='retirement'&&unit.record?<FleetRetirementPanel unit={unit} onBack={()=>{setUnitSection('overview');void unit.open(unit.record);}} onBusyChange={setRetirementBusy} onRetired={data.fetchAmbulances}/>:null;
+  if(embedded)return <div data-fleet-create-workspace data-hospital-fleet-embedded className="min-w-0 space-y-3">{retirementPanel||pricePanel||panel||overview}</div>;
   return <div data-fleet-create-workspace className="relative min-h-[calc(100dvh-4rem)] text-foreground">
     {isDesktop&&<ConsoleAtlasLayer/>}
     <div className={`relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-5 ${(creating||unit.panelOpen||ops.panelOpen)&&!wide?'pb-[calc(1rem+var(--safe-bottom))]':'pb-24 md:pb-10'} ${isPhone?'pt-3':'md:px-6'}`}>

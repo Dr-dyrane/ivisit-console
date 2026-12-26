@@ -1,3 +1,5 @@
+import {canRequestFleetRetirement} from '../../../services/fleetRetirementService';
+import {Trash2} from 'lucide-react';
 import React from 'react';
 import {CopilotActionButton,createFleetUnitRequest} from '../../../features/copilot';
 import { Ambulance, CreditCard, Hash, Stethoscope, Users, UserCheck, Activity, Route, Check, AlertCircle } from 'lucide-react';
@@ -15,7 +17,7 @@ import { WorkFlowPanel, WorkflowActions, WorkflowBack, WorkflowHeading, Workflow
 
 export const fleetUnitLabel=record=>record?.call_sign||record?.display_id||'Unit';
 export const fleetCapability=record=>TYPE_OPTIONS.find(option=>option.value===record?.type)?.label||formatAmbulanceLabel(record?.type,'Not reported');
-export const fleetReportedStatus=record=>formatAmbulanceLabel(record?.status,'Not reported');
+export const fleetReportedStatus=record=>record?.retired_at?'Retired':formatAmbulanceLabel(record?.status,'Not reported');
 export const fleetRun=record=>record?.current_call?'Linked request':'No active run';
 const fleetCrew=record=>crewToText(record?.crew)?'Crew recorded':record?.profile_id?'Responder assigned':'Not reported';
 const fleetRegistration=record=>record?.license_plate||'Not reported';
@@ -28,12 +30,13 @@ const ReadinessVerdict=({state})=>{
   </span>;
 };
 
-export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=false,onTransfer,onOpenRun,runError,runLoading=false,projection,standalone=false,section="overview",onSectionChange,onPricing})=>{
+export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=false,onTransfer,onOpenRun,runError,runLoading=false,projection,standalone=false,section="overview",onSectionChange,onPricing,onRetirement})=>{
   const sheet=useWorkflowSheetNavigation();
   const {record,notice}=unit;
   const editing=unit.editing||ops?.panelOpen;
   const staffNotice=ops?.notice;
-  const readiness=useFleetReadinessSummary(unit,Boolean(record&&!editing&&section==="overview"));
+  const liveReadiness=useFleetReadinessSummary(unit,Boolean(record&&!record.retired_at&&!editing&&section==="overview"));
+  const readiness=record?.retired_at?"not-ready":liveReadiness;
   const inspect=kind=>contextInspect?()=>contextInspect(kind):undefined;
   if(!record)return null;
   const facts=getAmbulanceRailModel({...record,...(projection?.profile_id===record.profile_id&&record.profile_id?{driver_name:projection.driver_name,driver_phone:projection.driver_phone}: {})});
@@ -53,7 +56,7 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
         </div>
         <WorkflowGroup iconRows family="navigation">
           <WorkflowRow {...fleetIdentity.status} label="Reported status" detail={fleetReportedStatus(record)} valueOnRight summary/>
-          <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" trailingValue={<ReadinessVerdict state={readiness}/>} onClick={!editing?ops?.startReadiness:undefined}/>
+          <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" trailingValue={<ReadinessVerdict state={readiness}/>} onClick={!editing&&!record.retired_at?ops?.startReadiness:undefined}/>
           <WorkflowRow {...fleetIdentity.run} label="Current run" valueOnRight metaValue={!record.current_call} detail={runLoading?'Checking…':fleetRun(record)} disabled={runLoading} onClick={!editing&&record.current_call?onOpenRun:undefined}/>
           <WorkflowRow {...fleetIdentity.responder} label="Responder" valueOnRight detail={record.profile_id?facts.driver.label:ops?.canStaff?"Not assigned":"Not available for assignment"} onClick={!editing&&ops?.canStaff?ops.startStaff:undefined}/>
           <WorkflowRow {...fleetIdentity.facility} label="Station" valueOnRight detail={unit.station?.name||(!record.hospital_id?'Organization fleet':name)} onClick={!editing?onTransfer:undefined} disclosure={{actionLabel:'Change station'}}/>
@@ -61,9 +64,10 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
         {runError&&<p role="alert" className="px-2 py-2 text-xs text-muted-foreground">{runError}</p>}
         <WorkflowGroup family="navigation" iconRows>
           <WorkflowRow {...fleetIdentity.vehicle} label="Vehicle details" detail={fleetRegistration(record)} valueOnRight onClick={!editing?()=>onSectionChange?.('vehicle'):undefined}/>
-          <WorkflowRow {...facilityIdentity.price_range} label="Service pricing" detail={!record.hospital_id?"No assigned station":!ambulanceServicePriceRule(record.type)?"Care level not reported":!onPricing?"Unavailable":undefined} valueOnRight onClick={!editing?onPricing:undefined}/>
+          <WorkflowRow {...facilityIdentity.price_range} label="Service pricing" detail={!record.hospital_id?"No assigned station":!ambulanceServicePriceRule(record.type)?"Care level not reported":!onPricing?"Unavailable":undefined} valueOnRight onClick={!editing&&!record.retired_at?onPricing:undefined}/>
           <WorkflowRow {...facilityIdentity.id} label="Record and telemetry" onClick={!editing?()=>onSectionChange?.('record'):undefined}/>
         </WorkflowGroup>
+        {!editing&&onRetirement&&canRequestFleetRetirement(record,unit.actor,unit.station)&&<WorkflowGroup iconRows family="navigation"><WorkflowRow icon={Trash2} tone="danger" label="Retire ambulance" onClick={onRetirement}/></WorkflowGroup>}
         {!editing&&<CopilotActionButton compact label="Explain this unit" request={copilotRequest}/>}
         {!sheet&&!editing&&<WorkflowActions><WorkflowBack onClick={unit.reset}>All ambulances</WorkflowBack></WorkflowActions>}
       </>}
@@ -94,7 +98,7 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
     {staffNotice&&<ConfirmedActionCard title="Saved" detail={staffNotice.label+' · '+staffNotice.detail}/>} 
     {!staffNotice&&notice&&<ConfirmedActionCard title="Saved" detail={notice.label+' · '+(notice.detail||notice.registration)}/>} 
     {!editing&&<CopilotActionButton compact label="Explain this unit" request={copilotRequest}/>}
-    {!editing&&<WorkflowActions><WorkflowPrimary onClick={unit.startEdit}>Edit ambulance details</WorkflowPrimary><WorkflowBack onClick={unit.reset}>All ambulances</WorkflowBack></WorkflowActions>}
+    {!editing&&<WorkflowActions>{!record.retired_at&&<WorkflowPrimary onClick={unit.startEdit}>Edit ambulance details</WorkflowPrimary>}<WorkflowBack onClick={unit.reset}>All ambulances</WorkflowBack></WorkflowActions>}
   </>;
 };
 

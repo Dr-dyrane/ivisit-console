@@ -1,3 +1,4 @@
+import {activeFleetOnly} from '../fleetRetirementService';
 import { isValidUUID } from '../../lib/utils';
 import {
   ACTIVE_AMBULANCE_STATUSES,
@@ -42,6 +43,7 @@ function applyAmbulancePageStatusFilter(query, statusValues) {
 }
 
 export function applyAmbulancePageFilters(query, filters = {}, kpiFilter = 'all') {
+  query=activeFleetOnly(query);
   const search = sanitizeAmbulanceSearchTerm(filters.search);
   if (search) {
     const pattern = `%${search}%`;

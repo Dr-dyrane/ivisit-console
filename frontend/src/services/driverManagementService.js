@@ -1,3 +1,4 @@
+import {activeFleetOnly} from './fleetRetirementService';
 import { supabase } from '../lib/supabase';
 import {
   getResponderTelemetryState,
@@ -242,7 +243,7 @@ export const driverManagementService = {
 
   async getDriverUtilization(hospitalId) {
     const [ambulanceResult, requestResult] = await Promise.all([
-      supabase.from('ambulances').select('id,status').eq('hospital_id', hospitalId),
+      activeFleetOnly(supabase.from('ambulances').select('id,status').eq('hospital_id', hospitalId)),
       supabase
         .from('emergency_requests')
         .select('id,status')

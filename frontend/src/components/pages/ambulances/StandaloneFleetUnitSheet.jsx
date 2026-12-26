@@ -1,3 +1,4 @@
+import {FleetRetirementPanel} from './FleetRetirementPanel';
 import React,{useEffect,useCallback,useRef,useState} from 'react';
 import {useAuth} from '../../../contexts/AuthContext';
 import {MobileDetailSheet} from '../../mobile/MobileDetailSheet';
@@ -33,6 +34,7 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
   const ops=useHospitalFleetOperations({unit,stationId,refreshFleet});
   const [section,setSection]=useState("overview");
   const [priceSaving,setPriceSaving]=useState(false),[priceEditing,setPriceEditing]=useState(false);
+  const [retirementBusy,setRetirementBusy]=useState(false);
   const [transfer,setTransfer]=useState(false),[transferBusy,setTransferBusy]=useState(false);
   const run=useFleetCurrentRun(unit,stationId,unit.busy||ops.busy||transferBusy||transfer||section==='pricing');
   useEffect(()=>{
@@ -40,8 +42,8 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
     void unit.open(ambulance);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[unit.actorKey,ambulance.id]);
-  const blocked=unit.busy||ops.busy||transferBusy||run.loading||priceSaving;
-  const locked=blocked||unit.editing||ops.panelOpen||transfer||section==='pricing'||priceEditing;
+  const blocked=retirementBusy||unit.busy||ops.busy||transferBusy||run.loading||priceSaving;
+  const locked=blocked||unit.editing||ops.panelOpen||transfer||(section==='pricing'||section==='retirement')||priceEditing;
   const projection=latestProjection?.id===ambulance.id?latestProjection:ambulance;
   const lastProjection=useRef(null);
   const projectionFingerprint=row=>JSON.stringify([row?.id,row?.hospital_id,row?.updated_at,row?.current_call,row?.status,row?.profile_id]);
@@ -76,7 +78,7 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
   const priceRule=ambulanceServicePriceRule(unit.record?.type);
   const canOpenPrice=unit.station?.id===stationId&&Boolean(stationId&&unit.station?.organization_id&&priceRule);
   const closePricing=()=>{if(!priceSaving){setPriceEditing(false);setSection('overview');}};
-  const content=section==='pricing'&&canOpenPrice
+  const content=section==='retirement'?<FleetRetirementPanel unit={unit} onBack={()=>{setSection('overview');void unit.open(ambulance);}} onBusyChange={setRetirementBusy} onRetired={refreshFleet}/>:section==='pricing'&&canOpenPrice
     ? <HospitalPricingSection key={stationId+':'+priceRule.type} hospitalId={stationId} scopeRule={priceRule} onBack={closePricing} startOpen workspace embedded onSavingChange={setPriceSaving} onEditingChange={setPriceEditing}/>
     : transfer
     ? <FleetStationTransfer record={unit.record} queryFilter={queryFilter} onDone={transferDone} onBack={()=>setTransfer(false)} onBusyChange={setTransferBusy}/>
@@ -86,7 +88,7 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
         ? <HospitalFleetUnitPanel unit={{...unit,back}} embedded name={name}/>
         : <FleetUnitOverview unit={{...unit,reset:close}} ops={ops} name={name} directContext standalone
           onTransfer={unit.record?.organization_id&&canStaffUnit(unit.record)?()=>setTransfer(true):undefined}
-          section={section} onSectionChange={setSection} onPricing={canOpenPrice?()=>setSection('pricing'):undefined} projection={projection} onOpenRun={run.open} runError={run.error} runLoading={run.loading}/>;
+          onRetirement={()=>setSection('retirement')} section={section} onSectionChange={setSection} onPricing={canOpenPrice?()=>setSection('pricing'):undefined} projection={projection} onOpenRun={run.open} runError={run.error} runLoading={run.loading}/>;
   if(embedded){
     const body=<WorkflowSheetNavigationProvider {...parentSheet} onClose={parentSheet?.onClose?back:undefined} onCollapse={parentSheet?.onCollapse?()=>{if(!locked)parentSheet.onCollapse();}:undefined} closeDisabled={blocked} collapseDisabled={locked}>
       <div data-testid="ambulances-detail-rail" data-canonical-fleet-detail className="min-w-0 space-y-3">{content}</div>

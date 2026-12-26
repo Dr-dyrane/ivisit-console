@@ -90,19 +90,6 @@ export async function updateAmbulance(ambulanceId, input) {
   }
 }
 
-export async function deleteAmbulance(ambulanceId) {
-  try {
-    await withAudit('ambulance.delete', 'ambulance', async () => {
-      const { error } = await supabase
-        .from(TABLE_NAME)
-        .delete()
-        .eq('id', ambulanceId);
-
-      if (error) throw error;
-      return { id: ambulanceId };
-    }, { ambulance_id: ambulanceId });
-  } catch (error) {
-    console.error(`Error deleting ambulance ${ambulanceId}:`, error);
-    throw error;
-  }
+export async function deleteAmbulance(_ambulanceId) {
+  throw Object.assign(new Error('Use the authorized retirement workflow.'), {code:'42501'});
 }

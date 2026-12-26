@@ -4,7 +4,7 @@ import { isValidUUID } from '../../../lib/utils';
 import { readScopedUnit } from './useHospitalFleetUnit';
 
 const allowedIdleStatuses=new Set(['available','offline','maintenance']);
-export const canStaffUnit=record=>Boolean(record&&!record.current_call&&allowedIdleStatuses.has(String(record.status||'').toLowerCase()));
+export const canStaffUnit=record=>Boolean(record&&!record.retired_at&&!record.current_call&&allowedIdleStatuses.has(String(record.status||'').toLowerCase()));
 export const eligibleRoster=(rows,unit)=>Array.isArray(rows)?rows.filter(row=>
   isValidUUID(row?.responder_id)&&row.provider_type==='driver'&&row.is_available===true&&!row.active_request_id&&
   (!row.linked_ambulance_id||row.linked_ambulance_id===unit.id)&&row.responder_id!==unit.profile_id

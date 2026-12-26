@@ -1,3 +1,4 @@
+import {activeFleetOnly} from '../fleetRetirementService';
 import { supabase } from '../../lib/supabase';
 import { applyAuthFilter, getCurrentUser } from '../authService';
 import { getFinanceAnalytics } from '../walletService';
@@ -84,7 +85,7 @@ export const getAnalyticsIntakePage = async ({
     orgIdField: 'organization_id',
     resourceType: 'users',
   });
-  ambulancesQuery = applyAmbulanceScope(ambulancesQuery, user);
+  ambulancesQuery = activeFleetOnly(applyAmbulanceScope(ambulancesQuery, user));
 
   const subscriptionAnalyticsRequest = canReadSubscriptionAnalytics
     ? resolveAnalyticsSource(getSubscriptionAnalytics({ quiet: true }).then((data) => ({ data })))

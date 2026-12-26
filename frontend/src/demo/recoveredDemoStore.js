@@ -1,3 +1,4 @@
+import {retireDemoAmbulance} from './ambulanceRetirementFixture';
 import {handleDemoRetirement,retirementCommands} from './retirementFixture';
 import {handleDemoPriceRemoval,resolveDemoFacilityQuote} from './pricingRemovalFixture';
 import {createDemoRequestIntent} from './requestCreateFixture';
@@ -724,6 +725,10 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
     e.completed_at = g(), B(e);
   }
   async function H(e, t, n) {
+    if (e === "retire_ambulance") {
+      try { return j(n,200,retireDemoAmbulance(t,u,_)); }
+      catch(error) { return j(n,400,{code:error.code||'42501',message:error.message}); }
+    }
     if (["review_organization_verification_document","review_console_facility_claim"].includes(e)) {
       try { return j(n,200,handleDemoFacilityReview(e,t,u,_)); }
       catch(error) { return A(n,error.message); }
@@ -921,7 +926,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
     if ("staff_ambulance_responder" === e) {
       const e = C(t.p_ambulance_id),
         r = _.profiles.find(e => e.id === t.p_responder_id && "provider" === e.role);
-      if (!e || !f(_.hospitals.find(t => t.id === e.hospital_id)) || !r || r.organization_id !== e.organization_id || "driver" !== r.provider_type || e.current_call || _.ambulances.some(t => t.id !== e.id && t.profile_id === r.id)) return A(n);
+      if (!e || e.retired_at || !f(_.hospitals.find(t => t.id === e.hospital_id)) || !r || r.organization_id !== e.organization_id || "driver" !== r.provider_type || e.current_call || _.ambulances.some(t => t.id !== e.id && t.profile_id === r.id)) return A(n);
       const a = {
         id: crypto.randomUUID(),
         ambulance_id: e.id,
@@ -1312,7 +1317,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
           }
           if ("PATCH" === i) {
             const e = k(l, n.searchParams)[0];
-            if (!e || !f(_.hospitals.find(t => t.id === e.hospital_id)) || !n.searchParams.get("id") || Object.keys(s).some(e => !["call_sign", "license_plate", "type", "crew", "vehicle_number", "hospital_id", "updated_at"].includes(e))) return A(null);
+            if (!e || e.retired_at || !f(_.hospitals.find(t => t.id === e.hospital_id)) || !n.searchParams.get("id") || Object.keys(s).some(e => !["call_sign", "license_plate", "type", "crew", "vehicle_number", "hospital_id", "updated_at"].includes(e))) return A(null);
             if (Object.hasOwn(s, "hospital_id")) {
               const t = _.hospitals.find(e => e.id === s.hospital_id);
               if (e.current_call || !["available", "offline", "maintenance"].includes(e.status) || !t || t.organization_id !== e.organization_id || !f(t)) return A(null);

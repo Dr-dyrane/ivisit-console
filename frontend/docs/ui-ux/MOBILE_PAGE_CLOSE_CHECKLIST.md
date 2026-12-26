@@ -204,3 +204,7 @@ Per-page evidence record: page/role; legacy feature and decision references; eac
 - Record/navigation caret replay: inspect populated CLCs, generic Search results/recents, all shared consumer surfaces, and single/multiple record pickers inside CRUD sheets. No forward caret or hover-only arrow on the record itself; genuine inline disclosure may use down/up. Preserve field/setting secondary-sheet affordances and pagination.
 
 - Full desktop tables: verify shared two-line timestamp typography and column alignment across comparable pages; preserve domain-specific clock and sort semantics. Keep a labelled detail button only if it opens a distinct view from row selection; no decorative carets.
+
+### V327–V328 — Pricing and fleet context
+- [x] Dedicated scoped Pricing rule, Pricing stats, fleet unit, readiness and fleet stats Copilot surfaces (50 rendered interactions across five widths/two themes, 95 focused tests).
+- [ ] Fleet retirement: exact RBAC and stale-revision confirmation, history-preserving receiver, active directory/search/count/map projections, return and recovery; no direct deletion. Verify synthetic and installed backend evidence separately before release.
