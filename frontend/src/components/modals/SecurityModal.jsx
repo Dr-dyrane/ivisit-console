@@ -271,6 +271,7 @@ const TwoFactorAuthSection = () => {
 export const SecurityModal = ({ isOpen, onClose }) => {
     const { updatePassword } = useAuth();
     const [step, setStep] = useState(null);
+    const [mfaVisited, setMfaVisited] = useState(false);
     const [loading, setLoading] = useState(false);
     const [passwords, setPasswords] = useState({
         password: '',
@@ -278,7 +279,7 @@ export const SecurityModal = ({ isOpen, onClose }) => {
     });
     const [showNewPass, setShowNewPass] = useState(false);
     const [showConfirmPass, setShowConfirmPass] = useState(false);
-    useEffect(() => { if (!isOpen) { setStep(null); setPasswords({password: "", confirmPassword: ""}); setShowNewPass(false); setShowConfirmPass(false); } }, [isOpen]);
+    useEffect(() => { if (!isOpen) { setStep(null); setMfaVisited(false); setPasswords({password: "", confirmPassword: ""}); setShowNewPass(false); setShowConfirmPass(false); } }, [isOpen]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -338,10 +339,9 @@ export const SecurityModal = ({ isOpen, onClose }) => {
                           <div className="space-y-4 px-4 pb-5 md:px-6">
                             {!step && <WorkflowGroup iconRows>
                               <WorkflowRow icon={Key} label="Change password" onClick={() => setStep('password')} />
-                              <WorkflowRow icon={ShieldCheck} label="Two-factor authentication" onClick={() => setStep('mfa')} />
+                              <WorkflowRow icon={ShieldCheck} label="Two-factor authentication" onClick={() => { setMfaVisited(true); setStep('mfa'); }} />
                             </WorkflowGroup>}
                             {step === 'password' && (
-                            {/* Password Change Section */}
                             <form onSubmit={handleSubmit} className="space-y-4">
 
 
@@ -401,7 +401,7 @@ export const SecurityModal = ({ isOpen, onClose }) => {
                                     ) : 'Update Password'}
                                 </WorkflowPrimary>
                             </form>)}
-                            {step === 'mfa' && <TwoFactorAuthSection />}
+                            {mfaVisited && <div hidden={step !== 'mfa'}><TwoFactorAuthSection /></div>}
                           </div>
                         </WorkflowSheetNavigationProvider>
                     </motion.div>

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Hospital, BadgeCheck, BadgeX, Check, Clock3, Minus, CircleHelp } from 'lucide-react';
+import { Hospital, Check, Clock3, Minus, CircleHelp } from 'lucide-react';
 import { MobileListRow } from '../canon';
+import { HospitalVerificationBadge } from './HospitalVerificationBadge';
 import { RowTrailingValue } from '../canon/GroupedList';
 import { statusPill } from '../../../constants/vitalTracks';
 import { getMobileHospitalRowModel } from './mobileHospitalsModel';
@@ -36,7 +37,7 @@ export const MobileHospitalRow = ({
       orbClass={model.orbClass}
       icon={Hospital}
       title={model.title}
-      titleAdornment={model.verified ? <BadgeCheck className="h-4 w-4 text-sky-600 dark:text-sky-300" aria-hidden="true" /> : <BadgeX className="h-4 w-4 text-muted-foreground/70" aria-hidden="true" /> }
+      titleAdornment={<HospitalVerificationBadge verified={model.verified} decorative />}
       fadeOverflow
       meta={showAddress?model.meta:showCity?model.city:null}
       trailing={<RowTrailingValue label={trailingValue!==undefined?undefined:model.availableBeds!==null?model.availableBeds+' beds available':undefined}>{trailingValue!==undefined?trailingValue:model.availableBeds}</RowTrailingValue>}

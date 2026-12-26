@@ -84,7 +84,7 @@ function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,v
         {!suggestionsLoading&&suggestionsError&&<div role="status" className="rounded-inner surface-card p-4 text-center"><p className="text-sm text-muted-foreground">Search suggestions are unavailable right now. You can still search.</p>{retry(onRetrySuggestions)}</div>}
         {!suggestionsLoading&&!suggestionsError&&recentSearches.length===0&&trendingSearches.length===0&&<div className="py-10 text-center text-muted-foreground"><Search className="mx-auto mb-3 h-7 w-7 opacity-50"/><p className="text-sm font-medium">Search the Console</p><p className="mt-1 text-xs">Enter at least two characters.</p></div>}
         {clearRecentsMessage&&<p role="status" className="text-xs text-muted-foreground px-1">{clearRecentsMessage}</p>}
-        <OverviewGroup label="Recent searches" items={uniqueRecentSearches} action={<TapButton onClick={onClearRecents} disabled={clearingRecents||suggestionsLoading} className="min-h-[44px] px-2 rounded-inner text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05] disabled:opacity-50">{clearingRecents?'Clearing…':'Clear recents'}</TapButton>} render={item=><PhoneSearchRow title={item.query} Icon={Clock} onClick={()=>onSearch(item.query)}/>}/>
+        <OverviewGroup label="Recent searches" items={uniqueRecentSearches} action={<TapButton onClick={onClearRecents} disabled={clearingRecents||suggestionsLoading} className="min-h-[44px] px-2 rounded-inner text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05] disabled:opacity-50">{clearingRecents?'Clearing…':'Clear'}</TapButton>} render={item=><PhoneSearchRow title={item.query} Icon={Clock} onClick={()=>onSearch(item.query)}/>}/>
         <OverviewGroup label="Trending this week" items={trendingSearches} render={item=><PhoneSearchRow title={item.query} subtitle={`${item.count} searches`} Icon={TrendingUp} tone="primary" onClick={()=>onSearch(item.query)}/>}/>
       </>}
     </div>
@@ -465,7 +465,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                     </div>
                   )}
                   {clearRecentsMessage&&<p role="status" className="text-xs text-muted-foreground">{clearRecentsMessage}</p>}
-                  <OverviewGroup label="Recent searches" items={recentSearches.filter((item,index,list)=>list.findIndex(v=>v.query.trim().toLowerCase()===item.query.trim().toLowerCase())===index)} action={<TapButton onClick={clearRecents} disabled={clearingRecents||suggestionsLoading} className="min-h-[44px] px-2 rounded-inner text-xs font-medium text-muted-foreground hover:text-foreground">{clearingRecents?'Clearing…':'Clear recents'}</TapButton>} render={item=><PhoneSearchRow title={item.query} Icon={Clock} onClick={()=>handleRecentClick(item.query)}/>}/>
+                  <OverviewGroup label="Recent searches" items={recentSearches.filter((item,index,list)=>list.findIndex(v=>v.query.trim().toLowerCase()===item.query.trim().toLowerCase())===index)} action={<TapButton onClick={clearRecents} disabled={clearingRecents||suggestionsLoading} className="min-h-[44px] px-2 rounded-inner text-xs font-medium text-muted-foreground hover:text-foreground">{clearingRecents?'Clearing…':'Clear'}</TapButton>} render={item=><PhoneSearchRow title={item.query} Icon={Clock} onClick={()=>handleRecentClick(item.query)}/>}/>
                   {/* Trending Searches */}
                   {trendingSearches.length > 0 && (
                     <div>
