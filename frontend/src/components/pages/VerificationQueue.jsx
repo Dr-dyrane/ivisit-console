@@ -10,6 +10,7 @@ import { getConsoleModuleRailItems } from '../../config/consoleModuleRail';
 import { useWayfindingNav } from '../console/WorkspaceStage';
 import { SortableColumnHeader } from '../console/ActivitySheet';
 import { Button } from '../ui/button';
+import { RetirementApprovalsEntry } from './hospitals/HospitalRetirementReview';
 import { VerificationModal } from '../modals/VerificationModal';
 import { AnalyticsModal } from '../modals/AnalyticsModal';
 import { BulkActionBar } from '../common/BulkActionBar';
@@ -219,6 +220,7 @@ export const VerificationQueue = () => {
     return (
       <div className="min-h-screen">
         <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
+        {canReview&&<RetirementApprovalsEntry/>}
         <MobileVerification
           queueType={queueType}
           setQueueType={setQueueType}
@@ -290,6 +292,7 @@ export const VerificationQueue = () => {
     return (
       <div className="min-h-screen text-foreground">
         <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
+        {canReview&&<RetirementApprovalsEntry/>}
         <TabletApprovals
           queueType={queueType}
           setQueueType={setQueueType}
@@ -401,6 +404,7 @@ export const VerificationQueue = () => {
   return (
     <div className="min-h-screen text-foreground">
       <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
+        {canReview&&<RetirementApprovalsEntry/>}
       <ApprovalsDesktopWorkspace
         queueType={queueType}
         setQueueType={setQueueType}

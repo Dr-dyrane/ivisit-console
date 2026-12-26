@@ -6,6 +6,7 @@ import { ChevronLeft, MapPin, Phone, BadgeCheck, Info, Hash, ExternalLink, Hospi
 import { WorkflowTapButton as Button } from '../../mobile/canon/WorkflowTapButton';
 import { ConsoleAtlasLayer } from '../../console/WorkspaceStage';
 import { HospitalPatientPhoto } from './HospitalPatientPhoto';
+import { RetirementRequestRow,HospitalRetirementRequestFlow } from './HospitalRetirementReview';
 import { HospitalOverview } from '../../modals/hospital/HospitalOverview';
 import { HospitalERWaitFlow } from '../../modals/hospital/HospitalERWaitFlow';
 import { RecoveredBedCapacityFlow as HospitalBedCapacityFlow, RecoveredBedWorkspace as HospitalBedWorkspace } from '../../modals/hospital/RecoveredBedManagement';
@@ -127,6 +128,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
         <WorkflowHeading title={hospital.name || 'Hospital'} background={sheet?<HospitalPatientPhoto hospital={record} background onChangePhoto={canManage&&hospitalPhotoWriteEnabled?changePhoto:undefined} saving={saving} photoConfirmed={photoConfirmed}/>:undefined}/>
         {!sheet&&<HospitalPatientPhoto hospital={record} onChangePhoto={canManage&&hospitalPhotoWriteEnabled?changePhoto:undefined} saving={saving} photoConfirmed={photoConfirmed}/>}
         <HospitalOverview availability={availability} fleet={formData.ambulances_count} compactFacts={embedded?facts:null} hospital={record} canManage={canManage} onSelect={choose} onFleet={openFleet} hideHeading/>
+        {canManage&&<RetirementRequestRow hospital={record} onOpen={()=>choose('retirement')}/>}
       </div>}
       {section==='photo-review'&&canManage&&photoDraft&&<div className="mx-auto max-w-xl space-y-4">
         <WorkflowHeading title="Review photo" subtitle={hospital.name} onBack={cancelPhoto} backDisabled={saving} background={sheet?<HospitalPatientPhoto hospital={record} background previewUri={photoDraft.uri} onPreviewStatus={ready=>{setPhotoReady(ready);if(!ready)toast.error("Could not open this photo");}} onChangePhoto={changePhoto} onConfirmPhoto={confirmPhoto} photoReady={photoReady} saving={saving}/>:undefined}/>
@@ -136,7 +138,8 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
       {section==='capacity'&&canManage&&<HospitalBedCapacityFlow key={hospital.id} hospital={hospital} onClose={()=>{setCapacityLocked(false);setSection('beds');}} onConfirmed={latest=>{setCapacityReceipt(latest);acceptInventory(latest);}} onLockChange={setCapacityLocked}/>}
       {section==='erwait'&&canManage&&<HospitalERWaitFlow hospital={hospital} onClose={()=>{setWaitLocked(false);setSection('beds');}} onConfirmed={latest=>{setWaitReceipt(latest);onRefresh?.();}} onLockChange={setWaitLocked}/>}
       {section==='fleet'&&canManage&&<HospitalFleetEmbedded hospital={hospital} onBack={()=>{if(!fleetLocked){setSection('overview');}}} onLockChange={setFleetLocked} onDismissLockChange={setFleetDismissLocked}/>}
-      {section==='pricing' && canManage && <HospitalPricingSection key={hospital.id} hospitalId={hospital.id} initialPrice={bedPriceIntent} startOpen onSavingChange={setSaving} onEditingChange={setActing} workspace wide={wide} embedded={embedded}/>}
+      {section==='retirement'&&canManage&&<HospitalRetirementRequestFlow hospital={record} onClose={()=>setSection('overview')}/>}
+        {section==='pricing' && canManage && <HospitalPricingSection key={hospital.id} hospitalId={hospital.id} initialPrice={bedPriceIntent} startOpen onSavingChange={setSaving} onEditingChange={setActing} workspace wide={wide} embedded={embedded}/>}
       {section==='information' && <div className="mx-auto max-w-xl space-y-4">
         <WorkflowHeading title="Facility details" subtitle={hospital.name}/>
         <WorkflowGroup iconRows>{[

@@ -7,6 +7,7 @@ import {installPreviewDemoStore} from '../lib/supabase';
 import {clearPrincipalScopedQueryCache,queryClient} from '../lib/queryClient';
 import {clearCurrentUserCache,primeCurrentUserCache} from '../services/authService';
 import {createIsolatedDemoStore} from './recoveredDemoStore';
+import {clearDemoRetirementReviews} from '../components/pages/hospitals/retirementReviewDemoModel';
 import {fixturePersona,attachFixtureStore} from './nativeFixtureBridge';
 import './recoveredDemoControls.css';
 
@@ -46,7 +47,7 @@ export function PreviewDemoProvider({children}){
         <label className="console-demo-row">Role<select value={role} onChange={e=>changeRole(e.target.value)}>{ROLES.map(item=><option key={item} value={item}>{roleName(item)}</option>)}</select></label>
         {active&&<><label className="console-demo-row">Patient<select value={active.id} onChange={e=>setSelected(e.target.value)}>{events.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <button className="console-demo-action console-demo-next" onClick={()=>{if(store.advance(active.id,active.stage)){queryClient.invalidateQueries();setOpen(false);}}}><ArrowRight size={17}/>{{accept:'Responder accepts',arrive:'Responder arrives',acknowledge:'Patient confirms arrival',complete:'Responder completes ride'}[active.stage]}</button></>}
-        <button className="console-demo-action" onClick={()=>changeRole(role)}><RotateCcw size={17}/>Reset Demo</button>
+        <button className="console-demo-action" onClick={()=>{clearDemoRetirementReviews();changeRole(role);}}><RotateCcw size={17}/>Reset Demo</button>
       </section>}
     </aside>
   </AuthContext.Provider>;
