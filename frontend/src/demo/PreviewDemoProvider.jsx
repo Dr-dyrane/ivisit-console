@@ -15,7 +15,7 @@ const LABELS={admin:'Platform admin',org_admin:'Organization admin',dispatcher:'
 const roleName=role=>LABELS[role]||role.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
 const unavailable=async()=>{throw new Error('Account changes are unavailable in isolated demo mode.');};
 const resetStore=role=>{
-  const store=attachFixtureStore(createIsolatedDemoStore(role),role,()=>queryClient.invalidateQueries());
+  const store=attachFixtureStore(createIsolatedDemoStore(role,{fixtureOwnRequest:Boolean(fixturePersona()&&window.__ivisitFixtureOwnRequest)}),role,()=>queryClient.invalidateQueries());
   installPreviewDemoStore(store);clearPrincipalScopedQueryCache();clearCurrentUserCache();primeCurrentUserCache(store.user,store.profile);
   return store;
 };

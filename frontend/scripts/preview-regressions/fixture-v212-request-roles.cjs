@@ -15,6 +15,17 @@ assert.equal(await rows.filter({hasText:'Other Scope Patient'}).count(),persona=
 if(count===1)assert.equal(await rows.filter({hasText:'Assigned Demo Patient'}).count(),1);
 }else{await p.waitForTimeout(1800);if(await all.count())await all.click();await p.waitForTimeout(600);assert.equal(await rows.count(),0);}
 const raw=await readRequests(p);assert.equal(raw.length,count);
-console.log(persona,count,'scoped records,',new URL(p.url()).pathname);await p.close();
+console.log(persona,count,'scoped records,',new URL(p.url()).pathname);
+if(['doctor','paramedic','ambulance','ambulance_service'].includes(persona)){
+  await p.addInitScript(()=>{window.__ivisitFixtureOwnRequest=true;});
+  await p.goto(origin+'/emergencies');await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
+  await all.waitFor({timeout:20000});await all.click();
+  await p.waitForFunction(()=>document.querySelectorAll('[data-mobile-request-row]').length===1,{},{timeout:15000});
+  const own=await readRequests(p);assert.equal(own.length,1);assert.equal(own[0].display_id,'REQ-MINE');
+  assert.equal(await rows.filter({hasText:'Assigned Demo Patient'}).count(),1);
+  assert.equal(await rows.filter({hasText:'Other Scope Patient'}).count(),0);
+  console.log(persona,'positive owned and unrelated denied');
+}
+await p.close();
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

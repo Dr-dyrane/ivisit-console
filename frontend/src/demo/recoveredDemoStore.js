@@ -23,7 +23,7 @@ const w = (e, t, n, r) => e.some(e => {
   var i;
   return !a || !r.includes(a) || a === n;
 });
-export function createIsolatedDemoStore(role) {
+export function createIsolatedDemoStore(role, { fixtureOwnRequest = false } = {}) {
   const t = window.location.origin,
     n = e => "00000000-1111-4000-8000-" + String(e).padStart(12, "0"),
     a = n(1),
@@ -227,7 +227,7 @@ export function createIsolatedDemoStore(role) {
         latitude: 6.5244,
         longitude: 3.3792
       })),
-      m = "driver" === u.provider_type ? a : n(52);
+      m = "driver" === u.provider_type || fixtureOwnRequest && "provider" === u.role ? a : n(52);
     p[1].current_call = n(103), p[1].status = "dispatched", p[1].profile_id = m;
     const f = p.filter(e => e.profile_id).map((e, t) => ({
         id: n(61 + t),
