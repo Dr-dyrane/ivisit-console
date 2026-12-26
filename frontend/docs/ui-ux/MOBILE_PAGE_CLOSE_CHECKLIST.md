@@ -13,6 +13,16 @@
 
 ---
 
+## Gate -1 — reconstruct the approved experience before implementing (mandatory)
+
+The checklist is an acceptance contract, not a set of compile/test signals. On every page, before edits:
+
+- [ ] **Chat-to-code decision trace:** read the available recent project conversation (including corrections and rejected variants), the existing decision ledgers/flow trees, and the relevant Git history/diffs of the approved donor pages. Identify the current approved state; a newer decision supersedes an older rule. Record sources, exact donor commit(s), the intended experience, and domain exceptions. If a source is inaccessible, mark the gap explicitly rather than inventing its contents.
+- [ ] **Side-by-side donor inventory:** actually open the approved Hospital and Requests surfaces (plus the relevant domain donor) and the page being migrated. Compare equivalent entry, grouped list, filter, statistics, Quick Actions, overview, edit, create, confirm, and return states; capture the source component/token and intended behavior for each. Reuse the shared component, not a local visual imitation. Record and justify every conscious deviation.
+- [ ] **Content and hierarchy:** inspect representative healthy and fallback groups; never repeat the active group label in every CLC. Surface the useful exception/context only when its absence impedes understanding. Reuse existing approved domain artwork (including classification glyph/avatar where appropriate), not generic substitutes; confirm it on the actual opened sheet. No invented label, count, badge, trend, or status.
+- [ ] **Progressive disclosure:** enter the selected record at its concise operational overview (identity, status/readiness, important values/next action), then deliberately open or expand the relevant detail rows. Editing belongs in the same CRUD experience, rather than exposing a large form on initial open or navigating elsewhere. Verify return/selection/scroll continuity, meaningful actions and read-only role behavior, not merely that a sheet exists.
+- [ ] **Canon comparison is a separate sign-off:** at the five approved viewport classes in both themes, capture representative donor and candidate states and compare typography, icon materials, actual sheet/rail tokens, filter presentation/selection/count, row separators, hierarchy, and transitions. Record named expected vs observed results, with actual screenshots/logs and component provenance. Runtime assertions that prove opening, closing, or no overflow alone do not prove visual/UX parity. Have a fresh reviewer replay the donor comparison before labeling the preview ready; any visual/behavioral mismatch stays BLOCKED until fixed or explicitly accepted.
+
 ## Gate 0 — static (must be green before you touch the browser)
 
 - [ ] `node scripts/check-mobile-grammar.js` — 0 fatal (page has a manifest entry + its
