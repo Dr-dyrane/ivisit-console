@@ -6,7 +6,7 @@ function runNpm(args, options={}) {
   if (process.platform !== 'win32') return spawnSync('npm',args,options);
   if (process.env.npm_execpath && /npm-cli\.js$/i.test(process.env.npm_execpath))
     return spawnSync(process.execPath,[process.env.npm_execpath,...args],options);
-  if (!args.every(arg=>/^[\w:.-]+$/.test(arg))) throw Error('Unsafe internal npm argument');
+  if (!args.every(arg=>/^[\w:.=-]+$/.test(arg))) throw Error('Unsafe internal npm argument');
   return spawnSync(process.env.ComSpec || 'cmd.exe',['/d','/s','/c','npm.cmd',...args],options);
 }
 module.exports={runNpm};
