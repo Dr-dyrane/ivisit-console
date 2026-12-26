@@ -1,4 +1,5 @@
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
+import { formatPricingAmount, formatPricingAmountWithUnit, getPricingFacilityName, isGlobalPricingRule } from '../../pages/pricing/pricingPageModel';
 
 export const formatPricingLabel = (value, fallback = 'Unknown') => String(value || fallback)
   .replace(/_/g, ' ')
@@ -18,14 +19,10 @@ export const getMobilePricingUpdatedAt = (item = {}) => (
   item.updatedAt || item.updated_at || item.created_at
 );
 
-export const isMobileGlobalPricingRule = (item = {}) => (
-  !item.organization_id && !item.hospital_id
-);
+export const isMobileGlobalPricingRule = isGlobalPricingRule;
 
-export const formatMobilePricingMoney = (item = {}) => new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: item.currency || 'USD',
-}).format(getMobilePricingAmount(item));
+export const formatMobilePricingMoney = formatPricingAmount;
+export const formatMobilePricingValue = formatPricingAmountWithUnit;
 
 export const getMobilePricingCounts = ({ pricingProjection, allPricing = [] }) => {
   const summary = pricingProjection?.summary || {};
@@ -73,6 +70,8 @@ export const getMobilePricingTitle = (item = {}) => (
   item.name || item.service_name || item.room_name || 'Unnamed price'
 );
 
+// Source identity is already on the orb and may be on the group heading.
+// Only a facility name adds necessary differentiation below the rule.
 export const getMobilePricingMeta = (item = {}) => (
-  `${formatMobilePricingMoney(item)} / ${getMobilePricingFamily(item) === 'room' ? 'night' : 'unit'} / ${isMobileGlobalPricingRule(item) ? 'Platform fallback' : item.facilityName || item.facility_name || 'Facility price'}`
+  isMobileGlobalPricingRule(item) ? null : getPricingFacilityName(item)
 );

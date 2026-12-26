@@ -21,7 +21,7 @@ import {
   getPricingDescription,
   getPricingRuleName,
   getPricingRuleType,
-  getPricingScopeTone,
+  getPricingScopeLabel,
   isGlobalPricingRule,
 } from './pricingPageModel';
 import {Button} from '../../ui/button';
@@ -64,16 +64,10 @@ export const PricingDetailRail = ({ price, loading, hasFilter, onOpenFacilityPri
 
   return (
     <DetailRailShell embedded={embedded} canvas={canvas}>
-      {canvas && <WorkflowSheetHeader title="Pricing details"/>}
+      {canvas && <WorkflowSheetHeader title={getPricingRuleName(price)}/>}
       <RailInsetHero>
         <div className="min-w-0">
-          {!canvas && <h2 className="text-xl font-semibold">Pricing details</h2>}
-          <p className="mt-1 truncate text-xs text-muted-foreground">
-            {getPricingRuleName(price)}
-          </p>
-        </div>
-        <div className={`mt-4 inline-flex rounded-pill px-3 py-1 text-xs font-semibold ${getPricingScopeTone(price)}`}>
-          {globalRule ? 'Platform fallback' : 'Facility price'}
+          {!canvas && <h2 className="text-xl font-semibold">{getPricingRuleName(price)}</h2>}
         </div>
         <h3 className="mt-4 text-2xl font-semibold">{formatPricingAmountWithUnit(price)}</h3>
       </RailInsetHero>
@@ -91,12 +85,7 @@ export const PricingDetailRail = ({ price, loading, hasFilter, onOpenFacilityPri
         <DetailLine
           icon={globalRule ? Globe : Building2}
           label="Applies to"
-          value={globalRule ? 'Platform fallback' : price.facilityName || 'Facility price'}
-        />
-        <DetailLine
-          icon={Building2}
-          label="Facility"
-          value={price.facilityName || 'Not assigned'}
+          value={getPricingScopeLabel(price)}
         />
         <DetailLine
           icon={FileText}

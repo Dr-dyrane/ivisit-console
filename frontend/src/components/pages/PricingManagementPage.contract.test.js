@@ -278,7 +278,7 @@ describe('Pricing Page 18 intake contract', () => {
     expect(page).toContain('const fetchRequestRef = useRef(0);');
     expect(page).toContain('fetchRequestRef.current === requestId');
     expect(page).toContain('const mobileIsFetching = isFetching && !mobileLoadingMore;');
-    expect(mobile).toContain("item.facilityName || item.facility_name || 'Facility price'");
+    expect(mobile).toContain("isMobileGlobalPricingRule(item) ? null : getPricingFacilityName(item)");
     expect(page).toContain('const isFetching = loading && hasPricingRows;');
     expect(page).toContain('isFetching={isFetching}');
     expect(workspace).toContain('refreshing={isFetching}');
@@ -672,11 +672,12 @@ describe('Pricing Page 18 intake contract', () => {
     expect(model).toContain('export const getPricingRowMetaLine');
     expect(model).toContain('getPricingRuleType(row),');
 
-    // List row renders amount plus the resolution key on the secondary line.
-    // The regex pins BOTH the tooltip binding and the visible child render;
-    // a bare toContain('{metaLine}') would be satisfied by title={metaLine} alone.
-    expect(workspace).toContain('const metaLine = getPricingRowMetaLine(row);');
-    expect(workspace).toMatch(/title=\{metaLine\}>\s*\{metaLine\}/);
+    // Canonical row shows resolution key only when useful and amount on the trailing rail.
+    expect(workspace).toContain('const ruleType = getPricingRuleType(row);');
+    expect(workspace).toMatch(/title=\{ruleType\}>\{ruleType\}/);
+    expect(workspace).toContain('const amount = formatPricingAmountWithUnit(row);');
+    expect(workspace).toMatch(/data-pricing-trailing-price[^>]*>\{amount\}/);
+    expect(workspace).toContain('<ListRowShell grouped');
 
     // Rail renders the resolution key and the server-searchable description,
     // so description search hits are no longer invisible.

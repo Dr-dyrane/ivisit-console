@@ -4,7 +4,7 @@ import {
   BadgeDollarSign,
   Building2,
   Globe,
-  Info, Stethoscope, BedDouble,
+  ChevronRight, Stethoscope, BedDouble,
 } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
@@ -19,10 +19,10 @@ import {
   EmptyState,
   LoadErrorState,
   Shimmer,
-  StatusPill,
 } from '../../console/primitives';
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
+import { FadingText } from '../../ui/FadingText';
 import {
   useListKeyboardNav,
   useScrollResetOnPage,
@@ -31,7 +31,9 @@ import { PricingDetailRail } from './PricingDetailRail';
 import {
   formatPricingDate,
   getPricingKpiCount,
-  getPricingRowMetaLine,
+  formatPricingAmountWithUnit,
+  getPricingScopeLabel,
+  getPricingRuleType,
   getPricingRuleName,
   getPricingScopeTone,
   getPricingWorkspaceState,
@@ -52,8 +54,8 @@ const OPTIONS = PRICING_KPI_DEFINITIONS.map((option) => ({
   icon: PRICING_ICONS[option.id],
 }));
 
-const GRID = 'grid-cols-[minmax(220px,1.8fr)_minmax(120px,1fr)_minmax(105px,auto)_minmax(110px,auto)_96px]';
-const GRID_SELECT = 'grid-cols-[28px_minmax(220px,1.8fr)_minmax(120px,1fr)_minmax(105px,auto)_minmax(110px,auto)_96px]';
+const GRID = 'grid-cols-[minmax(135px,1.7fr)_minmax(68px,.7fr)_minmax(88px,1fr)_minmax(72px,auto)_minmax(125px,auto)]';
+const GRID_SELECT = 'grid-cols-[28px_minmax(135px,1.7fr)_minmax(68px,.7fr)_minmax(88px,1fr)_minmax(72px,auto)_minmax(125px,auto)]';
 
 export const PricingDesktopWorkspace = ({
   rows,
@@ -204,7 +206,7 @@ export const PricingDesktopWorkspace = ({
               sortConfig={sortConfig}
               onSort={onSort}
             />
-            <span className="justify-self-end">Action</span>
+            <span className="justify-self-end pr-9">Price</span>
           </div>
 
           {loading && (
@@ -248,10 +250,12 @@ export const PricingDesktopWorkspace = ({
             const checked = selectedIds.includes(row.id);
             const ruleName = getPricingRuleName(row);
             const globalRule = isGlobalPricingRule(row);
-            const metaLine = getPricingRowMetaLine(row);
+            const ruleType = getPricingRuleType(row);
+            const scope = getPricingScopeLabel(row);
+            const amount = formatPricingAmountWithUnit(row);
 
             return (
-              <ListRowShell
+              <ListRowShell grouped minHeight="min-h-[72px]"
                 key={`${row.family || row._pricingType}-${row.id}`}
                 id={row.id}
                 dataAttrName="data-pricing-row"
@@ -259,6 +263,7 @@ export const PricingDesktopWorkspace = ({
                 selected={focusedPrice?.id === row.id}
                 onFocus={() => setFocused(row.id)}
                 onOpen={() => setFocused(row.id)}
+                ariaLabel={[ruleName, row.family || row._pricingType || 'service', scope, amount].join(', ')}
               >
                 {selectable && (
                   <Checkbox
@@ -273,41 +278,38 @@ export const PricingDesktopWorkspace = ({
                   />
                 )}
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-icon ${getPricingScopeTone(row)}`}>
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-pill identity-orb ${getPricingScopeTone(row)}`}>
                     {globalRule
-                      ? <Globe className="h-4 w-4" />
-                      : <Building2 className="h-4 w-4" />}
+                      ? <Globe className="h-5 w-5" aria-hidden="true" />
+                      : <Building2 className="h-5 w-5" aria-hidden="true" />}
                   </span>
-                  <div className="min-w-0">
-                    <div className="truncate text-[15px] font-semibold">{ruleName}</div>
-                    <div className="mt-1 truncate text-xs text-muted-foreground" title={metaLine}>
-                      {metaLine}
-                    </div>
+                  <div className="min-w-0 flex-1">
+                    <FadingText as="div" className="text-sm font-medium text-foreground" title={ruleName}>{ruleName}</FadingText>
+                    {ruleType && ruleName.toLowerCase().replace(/[^a-z0-9]/g, '') !== ruleType.toLowerCase().replace(/[^a-z0-9]/g, '') && <FadingText as="div" className="text-xs leading-[17px] text-muted-foreground" title={ruleType}>{ruleType}</FadingText>}
                   </div>
                 </div>
                 <span className="text-sm capitalize text-muted-foreground">
                   {row.family || row._pricingType || 'service'}
                 </span>
-                <StatusPill
-                  label={globalRule ? 'Platform' : 'Facility'}
-                  className={getPricingScopeTone(row)}
-                  compact
-                />
+                <FadingText as="span" className="text-xs text-muted-foreground" title={scope}>{scope}</FadingText>
                 <span className="text-sm text-muted-foreground">
                   {formatPricingDate(row.updated_at)}
                 </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setFocused(row.id);
-                  }}
-                  className="h-8 w-8 justify-self-end rounded-pill bg-background/45 text-muted-foreground hover:bg-foreground hover:text-background"
-                  aria-label="Inspect pricing rule"
-                >
-                  <Info className="h-4 w-4" />
-                </Button>
+                <div className="flex min-w-0 items-center justify-end gap-1">
+                  <span data-pricing-trailing-price className="min-w-0 text-right text-xs leading-5 text-muted-foreground tabular-nums [overflow-wrap:anywhere]">{amount}</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setFocused(row.id);
+                    }}
+                    className="h-8 w-8 shrink-0 rounded-pill px-0 text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:scale-95"
+                    aria-label="Inspect pricing rule"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
               </ListRowShell>
             );
           })}

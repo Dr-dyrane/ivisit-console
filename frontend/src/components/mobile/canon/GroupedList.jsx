@@ -151,6 +151,9 @@ export const MobileListRow = ({
   time,
   markerChip = null,
   pill,
+  // Some directories (e.g. Pricing) have no lifecycle status in the data.
+  // Legacy callers retain their existing status rail unless they opt out.
+  showStatusRail = true,
   // Compact identity rows can carry the status on the orb instead of a third line.
   orbMarker = null,
   // Opt-in multi-select. Off by default -> the tap-only row is byte-identical for the
@@ -253,7 +256,7 @@ export const MobileListRow = ({
       <div className="min-w-0 flex-1">
         {fadeOverflow ? (titleAdornment ? <div className="flex min-w-0 items-center gap-1"><FadingText as="p" title={typeof title==='string'?title:undefined} className={`text-[15px] leading-5 font-medium text-foreground ${titleClassName}`}>{title}</FadingText><span className="shrink-0">{titleAdornment}</span></div> : <FadingText as="p" title={typeof title==='string'?title:undefined} className={`text-[15px] leading-5 font-medium text-foreground ${titleClassName}`}>{title}</FadingText>) : <p className={`text-[15px] leading-5 font-medium text-foreground break-words ${titleClassName}`}>{title}</p>}
         {(meta!=null&&meta!==''||markerChip) && (fadeOverflow ? <FadingText as="p" title={typeof meta==='string'?meta:undefined} className={`mt-0.5 text-xs leading-[17px] text-muted-foreground ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</FadingText> : <p className={`mt-0.5 text-xs leading-[17px] text-muted-foreground break-words ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</p>)}
-        {!orbMarker && <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+        {!orbMarker && showStatusRail && <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span
             className={`rounded-pill px-2.5 py-[5px] text-[11px] font-bold ${pill?.className || 'bg-muted/34 text-muted-foreground'}`}
             {...(pill?.dataStatus ? { 'data-status': pill.dataStatus } : {})}

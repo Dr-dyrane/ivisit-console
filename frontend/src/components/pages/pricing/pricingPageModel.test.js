@@ -112,6 +112,9 @@ describe('pricingPageModel', () => {
     expect(isGlobalPricingRule({ id: 'global' })).toBe(true);
     expect(isGlobalPricingRule({ id: 'facility', hospitalId: 'hospital-1' })).toBe(false);
     expect(formatPricingAmount({ amount: 12.5, currency: 'USD' })).toBe('$12.50');
+    expect(isGlobalPricingRule({ organization_id: 'org-1' })).toBe(false);
+    expect(formatPricingAmount({})).toBe('Price not set');
+    expect(formatPricingAmount({ base_price: 0 })).toBe('$0.00');
     expect(getPricingKpiCount({ totalCount: 20 }, 9, 'all')).toBe(20);
     expect(getPricingKpiCount({ facilityPriceCount: 7 }, 9, 'override')).toBe(7);
   });

@@ -140,10 +140,14 @@ export const getPricingAmountValue = (row = {}) => (
   Number(row.amount ?? row.base_price ?? row.price_per_night ?? 0) || 0
 );
 
-export const formatPricingAmount = (row = {}) => new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: row.currency || 'USD',
-}).format(getPricingAmountValue(row));
+export const formatPricingAmount = (row = {}) => {
+  const raw = row.amount ?? row.base_price ?? row.price_per_night;
+  if (raw == null || raw === '' || !Number.isFinite(Number(raw))) return 'Price not set';
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: row.currency || 'USD',
+  }).format(Number(raw));
+};
 
 export const formatPricingDate = (value) => (
   value && !Number.isNaN(new Date(value).getTime())
@@ -173,7 +177,7 @@ export const getPricingUnitSuffix = (row = {}) => {
 export const formatPricingAmountWithUnit = (row = {}) => {
   const suffix = getPricingUnitSuffix(row);
   const amount = formatPricingAmount(row);
-  return suffix ? `${amount} ${suffix}` : amount;
+  return suffix && amount !== 'Price not set' ? `${amount} ${suffix}` : amount;
 };
 
 // ADOPT-64: honest render states for the read-only resolved-price preview.
@@ -212,7 +216,12 @@ export const getPricingRowMetaLine = (row = {}) => [
   getPricingRuleType(row),
 ].filter(Boolean).join(' \u00b7 ');
 
-export const isGlobalPricingRule = (row = {}) => !row.hospital_id && !row.hospitalId;
+export const isGlobalPricingRule = (row = {}) => !row.hospital_id && !row.hospitalId && !row.organization_id && !row.organizationId;
+
+export const getPricingFacilityName = (row = {}) => row.facilityName || row.facility_name || null;
+export const getPricingScopeLabel = (row = {}) => isGlobalPricingRule(row)
+  ? 'Platform fallback'
+  : getPricingFacilityName(row) || 'Facility price';
 
 export const getPricingScopeTone = (row) => (
   isGlobalPricingRule(row)
