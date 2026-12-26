@@ -469,9 +469,9 @@ describe('Settings Page 16 intake contract', () => {
       expect(source).toContain('Bio / About');
     }
 
-    for (const source of [oldDoctorHook, doctorHook]) {
-      expect(source).toContain('getDoctorByProfileId(user.id)');
-    }
+    expect(oldDoctorHook).toContain('getDoctorByProfileId(user.id)');
+    expect(doctorHook).toContain('getDoctorByProfileId(scope)');
+    expect(doctorHook).toContain('response?.profile_id === scope');
     expect(oldDoctorHook).toContain('updateDoctor(doctorProfile.id, updates)');
     expect(oldDoctorHook).toContain("toast.success('Professional profile updated successfully')");
     expect(oldDoctorHook).toContain("console.error('Error loading doctor profile', error)");
