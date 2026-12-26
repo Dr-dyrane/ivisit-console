@@ -18,7 +18,7 @@ const open=(p,name)=>p.getByRole('button',{name}).first().click({timeout:20000})
 async function actor(p, name) {
   if(!await p.locator('[aria-label="Demo settings"]').isVisible())await click(p,'Demo controls');
   await p.locator('select').nth(1).selectOption({label:'Demo Cash Rider'});
-  await click(p,name);
+  const action=p.locator(".console-demo-next");assert.match(await action.innerText(),new RegExp(name));await action.click();
 }
 async function ambulance(browser,width,height) {
   const p=await pageFor(browser,width,height);
