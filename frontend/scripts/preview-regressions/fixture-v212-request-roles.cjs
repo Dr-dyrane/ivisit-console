@@ -1,7 +1,9 @@
 const {setFixtureRole,readRequests}=require('./native-fixture.cjs');
 const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({executablePath:await sp.executablePath(),args:sp.args,headless:true}),origin='http://127.0.0.1:4568';try{
-for(const [persona,count,canCreate] of [['admin',7,true],['org_admin',6,true],['dispatcher',6,false],['driver',1,false],['doctor',1,false],['paramedic',1,false],['ambulance',1,false],['ambulance_service',1,false],['org_unlinked',0,true],['org_empty',0,true],['sponsor',0,false],['viewer',0,false],['patient',0,false]]){
+// Only driver owns REQ-MINE in the recovered native store; all other provider
+// roles must remain empty, never inherit another responder's request.
+for(const [persona,count,canCreate] of [['admin',7,true],['org_admin',6,true],['dispatcher',6,false],['driver',1,false],['doctor',0,false],['paramedic',0,false],['ambulance',0,false],['ambulance_service',0,false],['org_unlinked',0,true],['org_empty',0,true],['sponsor',0,false],['viewer',0,false],['patient',0,false]]){
 const p=await b.newPage({viewport:{width:Number(process.env.FIXTURE_WIDTH||390),height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
 await p.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
 await setFixtureRole(p,origin,persona);
