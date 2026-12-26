@@ -18,7 +18,7 @@ export const NotificationGroupList = ({
       {groups.map((group) => (
         <section key={group.key} className="space-y-2">
           <div className="mb-2 flex items-center justify-between px-1">
-            <h4 className="text-sm font-semibold text-foreground">{group.label}</h4>
+            <h4 className="text-base font-bold text-foreground">{group.label}</h4>
             <button
               type="button"
               onClick={() => onDismiss(group.items.map((notification) => notification.id))}
@@ -39,7 +39,7 @@ export const NotificationGroupList = ({
               />
             </AnimatePresence>
           ) : (
-            <div className="overflow-hidden rounded-card surface-card surface-page-elevation">
+            <div className="overflow-visible rounded-card surface-card surface-page-elevation">
               <AnimatePresence initial={false} mode="popLayout">
                 {group.items.map((notification, index) => (
                   <NotificationCard

@@ -35,7 +35,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,..
   const evidence=visibleEvidence(proposal),urgent=urgentEvidence(proposal);
   const actions=proposal?.suggestedActions||[];
   const back=pending?workflowProps.onCancelAction:details?()=>setDetails(false):undefined;
-  const title=pending?'Review action':details?'Details':'Copilot';
+  const title=pending?'Review action':details?'Overview':'Copilot';
   const subtitle=pending?proposal?.title:details?proposal?.title:undefined;
   return <MobileDetailSheet isOpen={isOpen} onClose={onClose} title="Copilot" workflowActive focusedMaterial
     onWorkflowClose={onClose} workflowCloseDisabled={workflowProps.isExecuting}
@@ -51,7 +51,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,..
             <WorkflowPrimary onClick={workflowProps.onConfirmAction} disabled={workflowProps.isExecuting} aria-busy={workflowProps.isExecuting}>
               {workflowProps.isExecuting&&<Loader2 className="mr-2 h-4 w-4 animate-spin"/>}{workflowProps.isExecuting?'Opening':'Open workflow'}
             </WorkflowPrimary>
-          </section>:details?<section aria-label="Details" className="space-y-2">
+          </section>:details?<section aria-label="Overview" className="space-y-2">
             <WorkflowGroup iconRows>{evidence.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup>
           </section>:<>
             <div data-copilot-guidance className="flex items-start gap-3 px-1 pb-2">
@@ -69,7 +69,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,..
                 disabled={workflowProps.isExecuting||action.availability!=='available'} onClick={()=>workflowProps.onPrepareAction?.(action)}/>)}</WorkflowGroup>
             </section>}
             {urgent.length>0&&<section aria-label="Needs attention"><WorkflowGroup iconRows>{urgent.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup></section>}
-            {evidence.length>0&&<WorkflowRow label="Details" detail={evidence.length===1?'1 item':evidence.length+' items'} {...requestIdentity.details} onClick={()=>setDetails(true)}/>}
+            {evidence.length>0&&<WorkflowRow label="Overview" detail={evidence.length===1?'1 item':evidence.length+' items'} {...requestIdentity.details} onClick={()=>setDetails(true)}/>}
           </>}
       </div>
     </>}/>;

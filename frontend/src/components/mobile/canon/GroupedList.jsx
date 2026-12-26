@@ -126,6 +126,8 @@ export const GroupedList = ({ items, getDate, getStatus, renderRow, frosted = tr
 // (bold tabular) over pill + chevron. Card press 0.988 + CLICK feedback on
 // pointerdown baked via TapCard. Row tap opens a detail sheet, never an inline
 // dropdown.
+export const RowTrailingValue = ({children, label}) => children==null||children===''?null:<span data-row-trailing-value aria-label={label} className="min-w-0 max-w-[42%] shrink-0 text-right text-xs leading-5 text-muted-foreground tabular-nums [overflow-wrap:anywhere]">{children}</span>;
+
 export const MobileListRow = ({
   item,
   dataAttr = 'data-mobile-row',
@@ -141,6 +143,8 @@ export const MobileListRow = ({
   titleAdornment = null,
   trailing = null,
   compactTrailing = false,
+  roomy = false,
+  disabled = false,
   fadeOverflow = false,
   time,
   markerChip = null,
@@ -159,7 +163,7 @@ export const MobileListRow = ({
   onToggleSelect,
   onLongPress,
 }) => {
-  const { triggerFromEvent } = useFeedback();
+  const { triggerFromEvent } = useFeedback({optional:true});
   const longPressTimerRef = useRef(null);
   const longPressHandledRef = useRef(false);
   const touchStartRef = useRef({ x: 0, y: 0 });
@@ -223,11 +227,12 @@ export const MobileListRow = ({
     <TapCard
       data-interactive-row
       {...(!layoutMotion ? { layout: false } : {})}
+      disabled={disabled}
       onClick={handleClick}
-      className={`group/row w-full flex items-center ${compactTrailing ? 'gap-2 px-1' : 'gap-3 px-2'} py-3 text-left rounded-inner transition-colors active:bg-foreground/[0.06] dark:active:bg-white/[0.08]${selected || current ? ' bg-foreground/[0.06] dark:bg-white/[0.08]' : ''}`}
+      className={`group/row w-full flex items-center ${compactTrailing ? 'gap-2 px-1' : 'gap-3 px-2'} ${roomy?"min-h-[72px] py-4":"py-3"} text-left rounded-inner transition-colors hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06] active:bg-foreground/[0.06] dark:active:bg-white/[0.08]${selected || current ? ' bg-foreground/[0.06] dark:bg-white/[0.08]' : ''}`}
+      style={selectable ? { WebkitTouchCallout: 'none' } : undefined}
       {...{ [dataAttr]: item.id }}
       {...selectionHandlers}
-      style={selectable ? { WebkitTouchCallout: 'none' } : undefined}
       aria-current={current?'true':undefined}
       aria-haspopup={inlineDetail?undefined:"dialog"}
       aria-label={ariaLabel}
@@ -245,7 +250,7 @@ export const MobileListRow = ({
       </span>
       <div className="min-w-0 flex-1">
         {fadeOverflow ? (titleAdornment ? <div className="flex min-w-0 items-center gap-1"><FadingText as="p" title={typeof title==='string'?title:undefined} className={`text-[15px] leading-5 font-medium text-foreground ${titleClassName}`}>{title}</FadingText><span className="shrink-0">{titleAdornment}</span></div> : <FadingText as="p" title={typeof title==='string'?title:undefined} className={`text-[15px] leading-5 font-medium text-foreground ${titleClassName}`}>{title}</FadingText>) : <p className={`text-[15px] leading-5 font-medium text-foreground break-words ${titleClassName}`}>{title}</p>}
-        {fadeOverflow ? <FadingText as="p" title={typeof meta==='string'?meta:undefined} className={`mt-0.5 text-xs leading-[17px] text-muted-foreground ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</FadingText> : <p className={`mt-0.5 text-xs leading-[17px] text-muted-foreground break-words ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</p>}
+        {(meta!=null&&meta!==''||markerChip) && (fadeOverflow ? <FadingText as="p" title={typeof meta==='string'?meta:undefined} className={`mt-0.5 text-xs leading-[17px] text-muted-foreground ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</FadingText> : <p className={`mt-0.5 text-xs leading-[17px] text-muted-foreground break-words ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</p>)}
         {!orbMarker && <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span
             className={`rounded-pill px-2.5 py-[5px] text-[11px] font-bold ${pill?.className || 'bg-muted/34 text-muted-foreground'}`}

@@ -29,8 +29,8 @@ export const HospitalBedWorkspace = ({ hospital, availability, activeReservation
     {capacityReceipt && !action && <ConfirmedActionCard title="Capacity updated" detail={`${capacityReceipt.total} total beds · ${capacityReceipt.available} reported available at confirmation`} onDismiss={onDismissCapacityReceipt} dismissLabel="Dismiss capacity update" animate={false}/>}
     {waitReceipt && !action && <ConfirmedActionCard title="ER wait updated" detail={`${waitReceipt.minutes} min`} onDismiss={onDismissWaitReceipt} animate={false}/>}
     <WorkflowGroup iconRows>{categories.map(row=><WorkflowRow key={row.id} label={row.name} detail={describeBedCategory(row)} {...bedIdentity(row.id)} onClick={action && !wide ? undefined : ()=>open('category',row.id)}/>)}</WorkflowGroup>
-    <WorkflowGroup iconRows><WorkflowRow {...bedFactIdentity.wait} label="ER wait" detail={hospital.emergency_wait_time_minutes==null?'Not reported':`${hospital.emergency_wait_time_minutes} min`} onClick={!action&&onConfigureWait?onConfigureWait:undefined}/>
-    <WorkflowRow {...bedFactIdentity.reservations} label="Reservations" detail={count} onClick={action && !wide ? undefined : ()=>open('reservations')}/></WorkflowGroup>
+    <WorkflowGroup iconRows><WorkflowRow {...bedFactIdentity.wait} label="ER wait" valueOnRight detail={hospital.emergency_wait_time_minutes==null?'Not reported':`${hospital.emergency_wait_time_minutes} min`} onClick={!action&&onConfigureWait?onConfigureWait:undefined}/>
+    <WorkflowRow {...bedFactIdentity.reservations} label="Reservations" valueOnRight detail={count} onClick={action && !wide ? undefined : ()=>open('reservations')}/></WorkflowGroup>
     <p className="px-2 text-xs font-normal text-muted-foreground">Last reported: {time}</p>
     {availability.inconsistent && <p role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">Bed counts disagree. Check availability before booking.</p>}
     {reservationError && <div role="alert" className="space-y-2 rounded-inner bg-amber-500/10 p-3 text-sm">{reservationError}<WorkflowBack onClick={loadBedData} disabled={loadingReservations}>Retry</WorkflowBack></div>}
@@ -52,20 +52,20 @@ export const HospitalBedWorkspace = ({ hospital, availability, activeReservation
     {action==='category' && selected && <>
       <WorkflowHeading title={selected.name} subtitle={hospital.name}/>
       <WorkflowGroup iconRows>
-        <WorkflowRow {...bedFactIdentity.available} label="Available" detail={reported(selected.available)}/>
-        <WorkflowRow {...bedFactIdentity.total} label="Total capacity" detail={reported(selected.total)}/>
-        <WorkflowRow {...bedFactIdentity.unavailable} label="Not available" detail={reported(selected.unavailable)}/>
-        <WorkflowRow {...bedFactIdentity.reported} label="Last reported" detail={time}/>
+        <WorkflowRow {...bedFactIdentity.available} label="Available" valueOnRight detail={reported(selected.available)}/>
+        <WorkflowRow {...bedFactIdentity.total} label="Total capacity" valueOnRight detail={reported(selected.total)}/>
+        <WorkflowRow {...bedFactIdentity.unavailable} label="Not available" valueOnRight detail={reported(selected.unavailable)}/>
+        <WorkflowRow {...bedFactIdentity.reported} label="Last reported" valueOnRight detail={time}/>
       </WorkflowGroup>
-      <WorkflowGroup iconRows><WorkflowRow {...bedFactIdentity.reservations} label="Reservations" detail={reservationCount(visibleReservations)} onClick={openReservations}/></WorkflowGroup>
+      <WorkflowGroup iconRows><WorkflowRow {...bedFactIdentity.reservations} label="Reservations" valueOnRight detail={reservationCount(visibleReservations)} onClick={openReservations}/></WorkflowGroup>
       {selected.unavailable!==null && <p className="px-2 text-xs text-muted-foreground">Unavailable does not mean occupied.</p>}
     </>}
     {action==='activity' && <>
       <WorkflowHeading title="Recent bed request update" subtitle={hospital.name}/>
-      {recent ? <WorkflowGroup iconRows><WorkflowRow {...bedRequestIdentity({bed_type:recent.category})} label={recent.title} detail={recent.status}/><WorkflowRow {...bedFactIdentity.reported} label="Reported" detail={formatHospitalDateTime(recent.timestamp)}/><WorkflowRow {...bedFactIdentity.available} label="Current availability" detail={availability.available===null?'Not reported':`${availability.available} available`}/></WorkflowGroup> :
+      {recent ? <WorkflowGroup iconRows><WorkflowRow {...bedRequestIdentity({bed_type:recent.category})} label={recent.title} detail={recent.status}/><WorkflowRow {...bedFactIdentity.reported} label="Reported" valueOnRight detail={formatHospitalDateTime(recent.timestamp)}/><WorkflowRow {...bedFactIdentity.available} label="Current availability" valueOnRight detail={availability.available===null?'Not reported':`${availability.available} available`}/></WorkflowGroup> :
         <p className="text-sm text-muted-foreground">Update unavailable.</p>}
       <p className="text-xs text-muted-foreground">A request update does not confirm admission.</p>
-      <WorkflowGroup iconRows><WorkflowRow {...bedFactIdentity.reservations} label="Reservations" detail={count} onClick={openReservations}/></WorkflowGroup>
+      <WorkflowGroup iconRows><WorkflowRow {...bedFactIdentity.reservations} label="Reservations" valueOnRight detail={count} onClick={openReservations}/></WorkflowGroup>
     </>}
     {action==='reservations' && <>
       <WorkflowHeading title="Reservations" subtitle={selected && selected.id!=='all' ? selected.name : hospital.name}/>

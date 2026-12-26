@@ -1,4 +1,4 @@
-import { hospitalStatusIdentity } from '../../constants/hospitalStatusIdentity';
+import { MobileHospitalRow } from '../mobile/hospitals/MobileHospitalRow';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -21,29 +21,10 @@ const toCount = (value, fallback = 0) => {
   return Number.isFinite(numeric) ? numeric : fallback;
 };
 
-const statusTone = {
-  ...Object.fromEntries(['available', 'busy', 'full'].map(status => {
-    const identity = hospitalStatusIdentity(status);
-    return [status, { label: identity.label, iconClass: identity.pill, chipClass: identity.pill }];
-  })),
-  inactive: {
-    label: 'Inactive',
-    iconClass: 'bg-muted/40 text-muted-foreground',
-    chipClass: 'bg-muted/40 text-muted-foreground',
-  },
-};
-
 const getFacilityTitle = (hospital) => (
   hospital?.name ||
   hospital?.facility_name ||
   (hospital?.id ? `Facility ${String(hospital.id).slice(0, 4)}` : 'Facility record')
-);
-
-const getFacilityLocation = (hospital) => (
-  hospital?.city ||
-  hospital?.address ||
-  hospital?.state ||
-  'Location not set'
 );
 
 export const HospitalsPanel = ({ hospitalContext }) => {
@@ -164,15 +145,10 @@ export const HospitalsPanel = ({ hospitalContext }) => {
         {facilityActions.map((action,index)=><React.Fragment key={action.label}>{index>0&&<Hairline inset={56}/>} {actionRow(action)}</React.Fragment>)}
       </GroupPanel>}
       {panelNotice!=='Facility actions ready.'&&panelNotice&&<p className="px-1 text-xs text-muted-foreground" role="status" aria-live="polite">{panelNotice}</p>}
-      <GroupPanel label="Hospitals in this view" count={loading||errorMessage?undefined:total} frosted={false}>
+      <GroupPanel label="Hospitals" count={loading||errorMessage?undefined:total} frosted={false}>
         {shown.map((hospital,index)=>{
-          const tone=statusTone[hospital.status];
           return <React.Fragment key={hospital.id||index}>{index>0&&<Hairline inset={56}/>}
-            <TapCard aria-label={`Open ${getFacilityTitle(hospital)}`} disabled={loading||!hospital.id} onClick={()=>handleOpenRecent(hospital)} className="w-full min-h-[64px] flex items-center gap-3 px-2 py-3 rounded-inner text-left enabled:hover:bg-foreground/[0.05] disabled:opacity-45">
-              <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center ${tone?.iconClass||ROW_IDENTITY_TONES.muted}`}><Hospital size={18} aria-hidden="true"/></span>
-              <span className="min-w-0 flex-1"><span className="block text-sm font-medium break-words text-foreground">{getFacilityTitle(hospital)}</span><span className="block text-xs text-muted-foreground break-words">{getFacilityLocation(hospital)}</span><span className={`inline-flex mt-1 text-[11px] font-medium ${tone?.chipClass||'text-muted-foreground'} rounded-pill px-2 py-1`}>{tone?.label||'Status unavailable'}</span></span>
-              <ChevronRight size={16} className="shrink-0 text-muted-foreground/60" aria-hidden="true"/>
-            </TapCard>
+            <MobileHospitalRow hospital={hospital} showCity disabled={loading||!hospital.id} ariaLabel={`Open ${getFacilityTitle(hospital)}`} onOpen={()=>handleOpenRecent(hospital)}/>
           </React.Fragment>;
         })}
         {shown.length===0&&<p className="px-2 py-4 text-sm text-muted-foreground">{loading?'Loading facilities.':errorMessage?'Facilities could not be refreshed.':'No facilities in the current view.'}</p>}

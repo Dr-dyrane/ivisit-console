@@ -10,14 +10,14 @@ test.each([['available','check','Available'],['busy','clock-3','Busy'],['full','
   try{
     act(()=>root.render(<MobileHospitalRow hospital={hospital} onOpen={open}/>));
     const row=host.querySelector('[data-mobile-hospital-row]');
-    expect(row.getAttribute('aria-label')).toBe(`Central Hospital, Verified facility, ${label}, 123 Main Street`);
+    expect(row.getAttribute('aria-label')).toBe(`Central Hospital, Verified facility, ${label}, 4 beds available`);
     expect(row.querySelector(`[data-orb-status="${status}"] svg.lucide-${glyph}`)).not.toBeNull();
     const marker = row.querySelector(`[data-orb-status="${status}"]`);
     expect(marker.classList.contains("bg-inherit")).toBe(true);
     expect(marker.classList.contains("bg-card")).toBe(false);
     expect(row.querySelector('svg.lucide-badge-check')).not.toBeNull();
     expect(row.textContent).not.toContain('4 of 12');
-    expect(row.textContent).toBe('Central Hospital123 Main Street');
+    expect(row.textContent).toBe('Central Hospital4');
     act(()=>row.dispatchEvent(new MouseEvent('click',{bubbles:true})));expect(open).toHaveBeenCalledWith(hospital);
   }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });

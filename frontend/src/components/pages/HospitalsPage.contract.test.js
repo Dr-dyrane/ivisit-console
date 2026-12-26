@@ -592,7 +592,8 @@ describe('HospitalsPage admission audit contract', () => {
     expect(panel).toContain("window.dispatchEvent(new CustomEvent('openAnalyticsModal'))");
     expect(panel).toContain("window.dispatchEvent(new CustomEvent('openFilters'))");
     expect(panel).toContain('Hospital actions');
-    expect(panel).toContain('Hospitals in this view');
+    expect(panel).toContain('<GroupPanel label="Hospitals"');
+    expect(panel).toContain('<MobileHospitalRow hospital={hospital} showCity');
     expect(panel).toContain('GroupPanel');
     expect(panel).toContain('No facilities in the current view.');
     expect(panel).toContain('role="status"');

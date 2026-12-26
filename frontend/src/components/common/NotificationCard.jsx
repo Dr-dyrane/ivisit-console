@@ -70,22 +70,6 @@ export const formatNotificationTime = (value) => {
   return date.toLocaleDateString();
 };
 
-// The "New" pill leans on tone: emergency/danger -> destructive red, the
-// approval / access-request lane -> amber, everything else the tone tile.
-const resolveNewPillTone = (notification, tone) => {
-  if (
-    notification.color === 'destructive'
-    || notification.type === 'emergency'
-    || notification.type === 'emergency_request'
-  ) {
-    return 'bg-destructive/15 text-destructive';
-  }
-  if (notification.type === 'verification' || notification.action_type === 'assigned') {
-    return 'bg-amber-500/15 text-amber-600 dark:text-amber-500';
-  }
-  return tone.tile;
-};
-
 export const NotificationCard = ({
   notification,
   onDismiss,
@@ -102,7 +86,7 @@ export const NotificationCard = ({
   const { profile } = useAuth();
   const destination = filterHospitalNotificationDestination(resolveNotificationDestination(notification), profile);
   const canActivate = isUnread || Boolean(destination);
-  const pillTone = resolveNewPillTone(notification, tone);
+
 
   const handleActivate = () => {
     if (isUnread) onMarkRead(notification.id);
@@ -114,6 +98,7 @@ export const NotificationCard = ({
   const standaloneSurface = isUnread ? 'surface-group' : 'surface-card';
 
   const row = (
+    <div className="group relative overflow-visible">
     <div
       role={canActivate ? 'button' : undefined}
       tabIndex={canActivate ? 0 : undefined}
@@ -126,9 +111,9 @@ export const NotificationCard = ({
           handleActivate();
         }
       }}
-      className={`group relative w-full p-3.5 transition-colors ${canActivate ? 'cursor-pointer hover:bg-muted/20 dark:hover:bg-white/[0.04]' : ''}`}
+      className={`relative w-full rounded-inner px-3.5 py-4 transition-colors ${canActivate ? 'cursor-pointer hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]' : ''}`}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         {/* Circular icon well — type-tinted, pill radius. */}
         <div className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-pill identity-orb ${tone.tile}`}>
           <IconComponent className="h-5 w-5" />
@@ -136,22 +121,19 @@ export const NotificationCard = ({
 
         {/* Title + message, tight. */}
         <div className="min-w-0 flex-1">
-          <FadingText as="h3" title={notification.title} className="text-[15px] leading-snug font-semibold text-foreground">{notification.title}</FadingText>
-          <FadingText as="p" id={messageId} title={notification.message} className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
+          <FadingText as="h3" title={notification.title} className="text-sm leading-5 font-medium text-foreground">{notification.title}</FadingText>
+          <FadingText as="p" id={messageId} title={notification.message} className="mt-0.5 text-xs leading-[17px] text-muted-foreground">
             {notification.message}
           </FadingText>
         </div>
 
-        {/* Time on top, unread "New" pill (or a faint chevron for actionable read rows) below. */}
-        <div className="ml-2 flex shrink-0 flex-col items-end">
-          <span className="text-[11px] text-muted-foreground/70">{formatNotificationTime(displayTime)}</span>
-          {isUnread ? (
-            <span className={`mt-1 rounded-pill px-2 py-0.5 text-[10px] font-semibold ${pillTone}`}>New</span>
-          ) : destination ? (
-            <ChevronRight className="mt-1 h-4 w-4 text-muted-foreground/50" />
-          ) : null}
+        <div data-notification-trailing className="flex shrink-0 items-center gap-2">
+          <span className="text-[11px] text-muted-foreground/70 tabular-nums">{formatNotificationTime(displayTime)}</span>
+          {isUnread&&<span className={`h-2 w-2 rounded-full ${tone.dot}`} aria-label="New"/>}
+          {destination&&<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" aria-hidden="true"/>}
         </div>
       </div>
+    </div>
 
       {/* Hover-only dismiss — never the primary layout. */}
       <button
@@ -161,7 +143,7 @@ export const NotificationCard = ({
           onDismiss(notification.id);
         }}
         aria-label="Dismiss notification"
-        className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-pill p-0 text-muted-foreground opacity-0 backdrop-blur-sm transition-opacity hover:bg-muted/70 hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+        className="absolute -right-2 -top-2 z-20 flex h-8 w-8 aspect-square items-center justify-center rounded-full p-0 surface-control text-muted-foreground opacity-0 transition-opacity hover:bg-foreground/[0.08] dark:hover:bg-white/[0.10] hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
       >
         <X className="h-3.5 w-3.5" />
       </button>
@@ -186,7 +168,7 @@ export const NotificationCard = ({
         </>
       ) : (
         <div
-          className={`overflow-hidden rounded-card surface-page-elevation ${standaloneSurface}`}
+          className={`overflow-visible rounded-card surface-page-elevation ${standaloneSurface}`}
         >
           {row}
         </div>

@@ -1122,3 +1122,10 @@ code {
 @media (forced-colors: active) {
   .fading-text[data-text-overflow] { -webkit-mask-image: none; mask-image: none; }
 }
+
+/* V260 approved primary: opaque monochrome core, narrow perimeter falloff. */
+.workflow-primary-falloff.workflow-primary-falloff {
+  background: radial-gradient(ellipse at center, hsl(var(--foreground)) 0%, hsl(var(--foreground)) 70%, hsl(var(--foreground) / 0.92) 90%, hsl(var(--foreground) / 0.82) 100%);
+  color: hsl(var(--background));
+}
+.workflow-primary-falloff:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 3px; }

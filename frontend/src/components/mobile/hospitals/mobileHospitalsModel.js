@@ -173,6 +173,8 @@ export const getMobileHospitalRowModel = (hospital) => {
     title: hospital?.name || 'Unnamed Hospital',
     meta: address,
     capacityText,
+    availableBeds: beds,
+    city: hospital?.city || hospital?.state || null,
     freshness: formatRelativeTime(hospital?.last_availability_update || hospital?.updated_at),
     verified: hospital?.verified === true,
   };
