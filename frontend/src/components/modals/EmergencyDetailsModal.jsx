@@ -38,6 +38,7 @@ import {
 import { canonicalizeEmergencyStatus } from '../../utils/emergencyStatus';
 import { buildEmergencyRenderProjection } from '../../utils/emergencyRequestMapper';
 import { canApplyEmergencyDetailProjection } from '../../utils/emergencyDetailRefresh';
+import { isEmergencyCashPaymentPair, shouldCombineEmergencyCashApproval } from '../../utils/emergencyCashApproval';
 import { fetchRequestVisitIdentity } from '../../utils/visitContextUtils';
 import { buildEmergencyLifecyclePresentation } from '../pages/requests/emergencyLifecyclePresentation';
 import { resolveVital } from '../../constants/vitalTracks';
@@ -103,10 +104,9 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   const isApprovalPending = normalizedStatus === 'pending_approval';
   const isPaymentDeclined = normalizedStatus === 'payment_declined';
   const canRetryPayment = typeof onRetryPayment === 'function';
-  const canReviewCash = canOperateDispatch() && (isAdmin() || (Boolean(profile?.organization_id) && paymentData?.organization_id === profile.organization_id));
+  const canReviewCash = canOperateDispatch() && isEmergencyCashPaymentPair(activeRequest, paymentData) && (isAdmin() || (Boolean(profile?.organization_id) && paymentData?.organization_id === profile.organization_id));
   const isCashPayment = String(paymentData?.payment_method || activeRequest?.payment_method || "").toLowerCase() === "cash";
-  const demoCashFulfillment = demoPreviewEnabled && ['bed', 'ambulance'].includes(activeRequest?.service_type);
-  const combinedCash = (inlineMode === 'review' && onInlinePayment && cashFulfillmentEnabled) || demoCashFulfillment;
+  const combinedCash = shouldCombineEmergencyCashApproval(activeRequest, cashFulfillmentEnabled, demoPreviewEnabled);
   const cashApprovalLabel = combinedCash ? (activeRequest?.service_type === 'bed' ? 'Approve cash & accept bed' : 'Approve cash & dispatch') : 'Approve cash';
   const showCashApprovalCard = canOperateDispatch() && isCashPayment && isApprovalPending && (
     activeRequest?.status === 'pending_approval' ||
@@ -167,7 +167,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
     }
     setIsProcessingApproval(true);
     try {
-      const approvalResult = await (demoCashFulfillment ? approveCashAndFulfill(paymentData.id, activeRequest.id) : approveCashPayment(paymentData.id, activeRequest.id));
+      const approvalResult = await (combinedCash ? approveCashAndFulfill(paymentData.id, activeRequest.id) : approveCashPayment(paymentData.id, activeRequest.id));
       await refreshProjection();
       toast.success(
         approvalResult?.outcome === 'bed_accepted' ? 'Cash approved. Bed reservation confirmed.' : approvalResult?.outcome === 'offer_sent' ? 'Cash approved. Responder offer sent.' : approvalResult?.ambulance_id || approvalResult?.responder_name
