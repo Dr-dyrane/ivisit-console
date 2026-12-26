@@ -21,6 +21,12 @@ async function hasNo(p,name){assert.equal(await p.getByRole('button',{name,exact
 async function checkRoles(b){for(const [persona,count,manages,provider] of [['admin',7,true,false],['org_admin',6,true,false],['dispatcher',6,true,false],['driver',1,false,true],['doctor',1,false,true],['paramedic',1,false,true],['ambulance',1,false,true],['ambulance_service',1,false,true],['org_unlinked',0,false,false],['org_empty',0,false,false],['sponsor',0,false,false],['viewer',0,false,false],['patient',0,false,false]]) {
  const p=await profile(b,persona);try{
   await open(p);
+  if(provider&&persona!=='driver'){
+   assert.equal((await readRequests(p)).length,0,'Unassigned provider must not have access');
+   assert.equal(await p.locator(row).count(),0);
+   await p.addInitScript(()=>{window.__ivisitFixtureOwnRequest=true;});
+   await open(p);
+  }
   const all=p.getByRole('button',{name:/^All\b/}).first();
   if(count){await all.waitFor({timeout:20000});await all.click();await p.waitForFunction(n=>document.querySelectorAll('[data-request-row]').length===n,count,{timeout:15000});}
   else {await p.waitForTimeout(900);if(await all.count())await all.click();}
