@@ -22,6 +22,10 @@ import {
 } from './pricingPageModel';
 
 describe('pricingPageModel', () => {
+  it('does not portray unknown normalized provenance as a platform rule', () => {
+    expect(getPricingDesktopScope({ hospital_id:null, hospitalId:null, scopeKnown:false })).toEqual({kind:'unknown', label:'Scope unavailable'});
+  });
+
   it('normalizes projection shape without inventing rows or aggregate truth', () => {
     const projection = normalizePricingProjection({
       rows: null,

@@ -41,8 +41,8 @@ import {
 } from './pricingPageModel';
 
 const OPTIONS = PRICING_KPI_DEFINITIONS;
-const GRID = 'grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)_minmax(0,auto)]';
-const GRID_SELECT = 'grid-cols-[28px_minmax(0,1.2fr)_minmax(0,0.85fr)_minmax(0,auto)]';
+const GRID = 'grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)_minmax(130px,0.75fr)]';
+const GRID_SELECT = 'grid-cols-[28px_minmax(0,1.2fr)_minmax(0,0.85fr)_minmax(130px,0.75fr)]';
 
 export const PricingDesktopWorkspace = ({
   rows,

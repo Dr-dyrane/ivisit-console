@@ -252,7 +252,7 @@ export const getPricingScopeLabel = (row = {}) => isGlobalPricingRule(row)
 // unhydrated facility from the table renderer.
 export const getPricingDesktopScope = (row = {}) => {
   const keys = [row.hospital_id, row.hospitalId].filter(value => value !== undefined);
-  if (!keys.length || keys.some(value => value !== keys[0])) {
+  if (row.scopeKnown === false || !keys.length || keys.some(value => value !== keys[0])) {
     return { kind: 'unknown', label: 'Scope unavailable' };
   }
   if (keys[0] === null) return { kind: 'platform', label: 'Platform fallback' };

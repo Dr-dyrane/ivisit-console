@@ -56,6 +56,7 @@ export const normalizePricingRow = (row, family, hospitalMap) => {
     family,
     hospitalId,
     hospital_id: hospitalId,
+    scopeKnown: row.hospital_id === null || (typeof row.hospital_id === 'string' && Boolean(row.hospital_id.trim())),
     organizationId,
     organization_id: organizationId,
     facilityName: hospital?.name || null,

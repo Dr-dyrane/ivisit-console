@@ -24,8 +24,8 @@ import { revealRequestRow } from './revealRequestRow';
 
 // Status is a real desktop table column, not a new field or command. Keep the
 // compact patient scan, payment glyph, sortable activity and detail affordance.
-const REQUEST_GRID_COLS = 'grid-cols-[minmax(0,1.8fr)_minmax(140px,1fr)_40px_minmax(72px,auto)_32px]';
-const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1.8fr)_minmax(140px,1fr)_40px_minmax(72px,auto)_32px]';
+const REQUEST_GRID_COLS = 'grid-cols-[minmax(0,1.8fr)_minmax(140px,1fr)_40px_88px_32px]';
+const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1.8fr)_minmax(140px,1fr)_40px_88px_32px]';
 
 export const RequestsDesktopList = ({
   requests,
