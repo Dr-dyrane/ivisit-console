@@ -31,6 +31,7 @@ describe('hospital price editor', () => {
     await click('View hospital prices');
     expect(loadFacilityPricing).toHaveBeenCalledWith('facility-a');
     expect(host.textContent).toContain('Default price');
+    expect([...host.querySelectorAll('button')].find(b=>b.textContent.includes('Consultation')).querySelector('.lucide-chevron-right')).toBeNull();
     await click('Consultation');
     await click('Continue');
     expect(host.textContent).toContain('This sets the price for Northside Hospital only.');
@@ -51,7 +52,7 @@ describe('hospital price editor', () => {
     const input=host.querySelector('#hospital-price-input');
     await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'25');input.dispatchEvent(new Event('input',{bubbles:true}));});
     const row=Array.from(host.querySelectorAll('[data-hospital-workflow-overview] button')).find(b=>b.textContent.includes('ICU Bed'));
-    expect(row.querySelector('[data-row-chevron]')).toBeTruthy();await act(async()=>row.click());
+    expect(row.querySelector('[data-row-chevron]')).toBeNull();await act(async()=>row.click());
     expect(host.textContent).toContain('Rate details');expect(host.querySelector('#hospital-price-input')).toBeNull();
     await click('Return to draft');expect(host.querySelector('#hospital-price-input').value).toBe('25');
     expect(changeFacilityPrice).not.toHaveBeenCalled();

@@ -152,7 +152,7 @@ export function HospitalPricingSection({hospitalId,initialPrice=null,initialRule
                 <span className="block text-sm font-medium">{row.name}</span>
                 <span className="block text-xs text-muted-foreground">{sourceLabel(row)}</span>
               </span>
-              <span className="flex shrink-0 items-center gap-2 tabular-nums">{money(row)} <ChevronRight aria-hidden="true" /></span>
+              <span className="flex shrink-0 items-center gap-2 tabular-nums">{money(row)}</span>
             </Button>
           ))}
           {selected && (

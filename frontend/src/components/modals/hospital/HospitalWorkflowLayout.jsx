@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useContext, createContext, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronDown, ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
 import { defaultRowIdentityTone } from '../../../constants/recordIdentity';
 import { WorkflowTapButton as Button } from '../../mobile/canon/WorkflowTapButton';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -8,6 +8,7 @@ import { mobileMotion } from '../../mobile/mobileMotion';
 import { CopyChip } from '../../console/primitives';
 import { WorkflowSheetHeader, WorkflowStepNavigationProvider, useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavigation';
 import { RowGroupDivider, ROW_IDENTITY_TONES, RowTrailingValue } from '../../mobile/canon/GroupedList';
+import { ROW_SEMANTICS } from '../../../config/rowSemantics';
 import { revealDisclosure } from '../../../utils/revealDisclosure';
 export { DetailRailActions as WorkflowActions } from '../../console/WorkspaceStage';
 
@@ -27,15 +28,16 @@ export const WorkflowGroup = ({children, iconRows=false, family='field'}) => {
   const rows=React.Children.toArray(children).filter(Boolean);
   if (!rows.length) return null;
   // One self-surfacing row owns the group: no second material or divider.
-  if (rows.length===1 && rows[0].type===WorkflowRow && !rows[0].props.embedded) return rows[0];
-  return <GroupedWorkflowContext.Provider value={{expanded,setExpanded}}><div data-workflow-group data-row-family={family} className="surface-card rounded-card p-4">
+  if (rows.length===1 && rows[0].type===WorkflowRow && !rows[0].props.embedded) return <GroupedWorkflowContext.Provider value={{expanded,setExpanded,family,standalone:true}}>{rows[0]}</GroupedWorkflowContext.Provider>;
+  return <GroupedWorkflowContext.Provider value={{expanded,setExpanded,family}}><div data-workflow-group data-row-family={family} className="surface-card rounded-card p-4">
     {rows.map((row,index)=><React.Fragment key={row.key||index}>{row}{index<rows.length-1&&<RowGroupDivider family={family} needed inset={iconRows?56:0}/>}</React.Fragment>)}
   </div></GroupedWorkflowContext.Provider>;
 };
 export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary = false, icon:Icon, tone, disclosure, copyValue, copyLabel, embedded=false, href, suggested=false, valueOnRight=false, trailingValue, addAction=false, directAction=false, metaValue=false }) => {
   const group=useContext(GroupedWorkflowContext);
   const reduceMotion=useReducedMotion();
-  const grouped=Boolean(group) || embedded;
+  const grouped=Boolean(group&&!group.standalone) || embedded;
+  const allowsForwardCaret=ROW_SEMANTICS[group?.family||'field']?.forwardCaret==='disclosure-only';
   const id=useId();
   const [localExpanded,setLocalExpanded]=useState(false);
   const expanded=group?group.expanded===id:localExpanded;
@@ -56,7 +58,7 @@ export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary 
   if(disclosure&&onClick) return <div data-workflow-row-disclosure>
     <Button row type="button" variant="ghost" data-workflow-row-kind="actionable" aria-expanded={expanded} aria-controls={id} disabled={disabled} onClick={toggle}
       className={`group ${base} whitespace-normal font-normal hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 motion-safe:active:scale-[0.988]`}>
-      {text}{value}<ChevronRight data-row-chevron className={`h-4 w-4 shrink-0 text-muted-foreground/60 motion-safe:transition-transform ${expanded?'rotate-90':''}`} aria-hidden="true"/>
+      {text}{value}{allowsForwardCaret?<ChevronRight data-row-chevron className={`h-4 w-4 shrink-0 text-muted-foreground/60 motion-safe:transition-transform ${expanded?'rotate-90':''}`} aria-hidden="true"/>:<ChevronDown data-row-disclosure-chevron className={`h-4 w-4 shrink-0 text-muted-foreground/60 motion-safe:transition-transform ${expanded?'rotate-180':''}`} aria-hidden="true"/>}
     </Button>
     {expanded&&<motion.div {...mobileMotion.pageStage({reduceMotion,distance:4,delayBase:0})} id={id} ref={disclosureContent} data-disclosure-content className={`${Icon?'pl-14':'pl-2'} pr-2 pb-3`}>
       {disclosure.description&&<p className="text-xs leading-5 text-foreground/80">{disclosure.description}</p>}
@@ -71,7 +73,7 @@ export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary 
   return onClick ? (
     <Button row type="button" variant="ghost" data-workflow-row-kind="actionable" data-suggested-action={suggested || undefined} disabled={disabled} onClick={onClick}
       className={`group ${base} whitespace-normal font-normal hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 motion-safe:active:scale-[0.988] ${suggested ? "!bg-sky-500/[0.09] hover:!bg-sky-500/[0.14]" : ""}`}>
-      {text}{value}{addAction?<Plus className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true"/>:directAction?null:<ChevronRight data-row-chevron className="h-4 w-4 shrink-0 text-muted-foreground/60 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-focus-visible:translate-x-0.5" aria-hidden="true"/>}
+      {text}{value}{addAction?<Plus className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true"/>:directAction||!allowsForwardCaret?null:<ChevronRight data-row-chevron className="h-4 w-4 shrink-0 text-muted-foreground/60 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-focus-visible:translate-x-0.5" aria-hidden="true"/>}
     </Button>
   ) : <div data-workflow-row-kind={summary ? "summary" : "read-only"} className={base}>{text}{value}</div>;
 };

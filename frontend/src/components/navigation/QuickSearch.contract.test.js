@@ -37,6 +37,7 @@ describe('QuickSearch shell dialog contract', () => {
     expect(quickSearch).toContain('aria-label="Search query"');
     expect(quickSearch).toContain('aria-label="Clear search"');
     expect(quickSearch).toContain('Rating {item.rating}');
+    expect(quickSearch).not.toMatch(/<(ChevronRight|ArrowRight)\b/);
     expect(quickSearch).not.toContain('border-0');
     expect(quickSearch).not.toContain('outline-none');
     expect(quickSearch).not.toContain('rounded border');

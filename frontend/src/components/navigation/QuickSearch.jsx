@@ -1,7 +1,7 @@
 import { SectionHeading } from '../ui/SectionHeading';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Search, Clock, TrendingUp, Loader2, ArrowRight, X, ChevronRight, Hospital, Ambulance, Calendar, ClipboardList, Stethoscope, Users } from 'lucide-react';
+import { AlertCircle, Search, Clock, TrendingUp, Loader2, X, Hospital, Ambulance, Calendar, ClipboardList, Stethoscope, Users } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import { FadingText } from '../ui/FadingText';
@@ -48,7 +48,6 @@ function PhoneSearchRow({title,subtitle,Icon,tone='muted',orbClass,avatar,rating
       {subtitle&&<FadingText className="text-xs text-muted-foreground" title={subtitle}>{subtitle}</FadingText>}
     </span>
     {rating&&<span className="text-xs text-muted-foreground shrink-0">Rating {rating}</span>}
-    <ChevronRight size={16} className="text-muted-foreground/60 shrink-0" aria-hidden="true"/>
   </TapCard>;
 }
 function PhoneSearchRequestRow({item,onClick}) {
@@ -416,7 +415,6 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                               </span>
                             )}
 
-                            <ArrowRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all flex-shrink-0" />
                           </motion.button>
                         ))}
                       </div>
@@ -489,7 +487,6 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                               <p className="font-normal text-sm text-foreground">{item.query}</p>
                               <p className="text-xs text-muted-foreground">{item.count} searches</p>
                             </div>
-                            <ArrowRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 flex-shrink-0" />
                           </motion.button>
                         ))}
                       </div>

@@ -123,6 +123,22 @@ describe('focused hospital navigation',()=>{
   expect(group.querySelectorAll('[data-row-chevron]')).toHaveLength(1);
   await act(async()=>group.querySelector('button').click());expect(click).toHaveBeenCalledTimes(1);
  });
+ test('record and navigation groups never add forward carets, including single rows; inline expansion keeps a down control',async()=>{
+  const click=jest.fn();
+  for(const family of ['record','navigation']){
+    await act(async()=>root.render(<WorkflowGroup family={family}><WorkflowRow label="A" onClick={click}/></WorkflowGroup>));
+    expect(host.querySelector('[data-row-chevron]')).toBeNull();
+    expect(host.querySelector('button').className).toContain('surface-card');
+    await act(async()=>host.querySelector('button').click());
+    await act(async()=>root.render(<WorkflowGroup family={family}><WorkflowRow label="A" onClick={click}/><WorkflowRow label="B" onClick={click} disclosure={{description:'Details'}}/></WorkflowGroup>));
+    expect(host.querySelector('[data-row-chevron]')).toBeNull();
+    const down=host.querySelector('[data-row-disclosure-chevron]');
+    expect(down).toBeTruthy();
+    await act(async()=>down.closest('button').click());
+    expect(down.closest('button').getAttribute('aria-expanded')).toBe('true');
+  }
+  expect(click).toHaveBeenCalledTimes(2);
+ });
  test('group disclosure reads first, exposes intentional edit, and rotates one row at a time',async()=>{
   const edit=jest.fn();
   await act(async()=>root.render(<WorkflowGroup><WorkflowRow label="Features" detail="Not reported" disclosure={{description:'Update listed features',actionLabel:'Edit features'}} onClick={edit}/><WorkflowRow label="Specialties" detail="General care" disclosure={{description:'Update the list'}} onClick={edit}/></WorkflowGroup>));

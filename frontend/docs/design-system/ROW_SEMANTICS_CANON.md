@@ -19,7 +19,7 @@ Every row serves a purpose; pick a semantic family before visual treatment. Shar
 - Counts currently wired from exact, unfiltered directory projections where available: Hospitals, Requests, Ambulances, Pricing, Staff, Users, Organizations, Support and Email Subscribers. Other pages need explicit authoritative count mapping at their page checkpoint.
 
 ### Responsive / checklist
-Skeletons, generic filter fallbacks, tablet collections, Today recommendations and Copilot evidence/next steps use the same family rule. A Hospital section-navigation group is navigation, not editable fields. A tablet collection is not a desktop table.
+Skeletons, generic filter fallbacks, tablet collections, Today recommendations and Copilot evidence/next steps use the same family rule. A Hospital section-navigation group is navigation, not editable fields. A tablet collection is not a desktop table. Search fallback records, recent and trending search rows, and record/navigation families inside CRUD workflows (including a single self-surfacing row) inherit the no-forward-caret rule. True inline expansion uses a down/up indicator; field/setting secondary-sheet affordances and pagination remain functional.
 
 Verify each applicable row family on mobile, small/large tablet, small/large desktop, both themes, portrait and landscape when dock changes. No overflow or lost actions at large text; optional subtext must not steal space from real values. Ensure cross-consumer parity for Search, Today, Notifications, Quick Actions and Copilot; grouped lists retain counted inline disclosure; tables retain pagination and do not inherit decorative CLC changes. No new CSS palette or orientation constants. See MOBILE_PAGE_CLOSE_CHECKLIST.md.
 
