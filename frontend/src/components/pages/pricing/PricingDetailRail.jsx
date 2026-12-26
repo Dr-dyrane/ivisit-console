@@ -1,15 +1,17 @@
-import React from 'react';
+import React,{useState} from 'react';
 import { BadgeDollarSign } from 'lucide-react';
 import { DetailRailShell } from '../../console/WorkspaceStage';
 import { Shimmer } from '../../console/primitives';
 import { getPricingRuleName } from './pricingPageModel';
 import { PricingRuleFacts } from './PricingRuleFacts';
-import {Button} from '../../ui/button';
+import { FacilityPriceEditor } from './FacilityPriceEditor';
 import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
 import { useResolvedPricePreview } from './useResolvedPricePreview';
 
-export const PricingDetailRail = ({ price, loading, hasFilter, onOpenFacilityPricing, embedded = false, canvas = false }) => {
+export const PricingDetailRail = ({ price, loading, hasFilter, canEdit, onPriceConfirmed, embedded = false, canvas = false }) => {
   const resolvedPreview = useResolvedPricePreview(price);
+  const [editingId,setEditingId]=useState(null);
+  const editing=Boolean(price&&editingId===price.id);
 
   if (loading && !price) {
     return (
@@ -42,15 +44,10 @@ export const PricingDetailRail = ({ price, loading, hasFilter, onOpenFacilityPri
 
   return (
     <DetailRailShell embedded={embedded} canvas={canvas}>
+      {editing?<FacilityPriceEditor hospitalId={price.hospital_id||price.hospitalId} price={price} onBack={()=>setEditingId(null)} onConfirmed={row=>{setEditingId(null);onPriceConfirmed?.(row);}}/>:<>
       {canvas ? <WorkflowSheetHeader title={getPricingRuleName(price)} /> : <h2 className="mb-4 px-2 text-xl font-semibold">{getPricingRuleName(price)}</h2>}
-      <PricingRuleFacts price={price} resolvedPreview={resolvedPreview} />
-      {onOpenFacilityPricing&&<Button variant="navbar" className="w-full mt-4" onClick={()=>onOpenFacilityPricing(price)}>Configure facility pricing</Button>}
-      <div
-        role="note"
-        className="mt-5 rounded-inner bg-muted/25 px-4 py-3 text-sm text-muted-foreground"
-      >
-        Select a facility before changing prices.
-      </div>
+      <PricingRuleFacts price={price} resolvedPreview={resolvedPreview} onEditPrice={canEdit&&(price.hospital_id||price.hospitalId)?()=>setEditingId(price.id):undefined}/>
+      </>}
     </DetailRailShell>
   );
 };

@@ -12,7 +12,7 @@ import { Button } from '../../ui/button';
 import { PricingDesktopWorkspace } from './PricingDesktopWorkspace';
 import { PricingDetailRail } from './PricingDetailRail';
 
-export const PricingManagementPageView = ({ controller, chrome, isPhone, isTablet, onOpenFacilityPricing }) => {
+export const PricingManagementPageView = ({ controller, chrome, isPhone, isTablet, onPriceConfirmed }) => {
   const {
     actionNotice,
     activeTab,
@@ -70,7 +70,7 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
           hasMore={pagination.hasNextPage}
           onLoadMore={handleMobileLoadMore}
           onViewAnalytics={handleOpenPricingStats}
-          onOpenFacilityPricing={onOpenFacilityPricing}
+          canEdit={canSelectPricing} onPriceConfirmed={onPriceConfirmed}
           onOpenFilters={()=>setFilterOpen(true)} filterSheetOpen={filterOpen}
           actionNotice={actionNotice}
           selectionEnabled={canSelectPricing}
@@ -109,7 +109,7 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
           renderDetail={(price, layout) => (
             <PricingDetailRail price={price} loading={initialLoading}
               hasFilter={Boolean(desktopFilters.search || (desktopFilters.kpiFilter || 'all') !== 'all' || desktopFilters.family !== 'all')}
-              onOpenFacilityPricing={onOpenFacilityPricing} {...layout} />
+              canEdit={canSelectPricing} onPriceConfirmed={onPriceConfirmed} {...layout} />
           )}
         />
         {filter}
@@ -150,7 +150,7 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
         routingPath={chrome.routingPath}
         onRailNavigate={chrome.handleRailNavigate}
         onOpenStats={handleOpenPricingStats}
-        onOpenFacilityPricing={onOpenFacilityPricing}
+        canEdit={canSelectPricing} onPriceConfirmed={onPriceConfirmed}
         onOpenFilters={()=>setFilterOpen(true)} filterSheetOpen={filterOpen}
       />
       {filter}

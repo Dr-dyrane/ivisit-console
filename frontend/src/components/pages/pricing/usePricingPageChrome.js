@@ -14,7 +14,7 @@ export const usePricingPageChrome = ({
 }) => {
   const headerActions = useMemo(() => (
     <div className="flex items-center gap-2">
-    {!compact&&openFacilityPricing&&<Button variant="navbar" onClick={()=>openFacilityPricing()}>Configure facility pricing</Button>}
+    {!compact&&openFacilityPricing&&<Button variant="navbar" onClick={()=>openFacilityPricing()}>Add price</Button>}
     <Button variant="navbar"
       onClick={handleOpenPricingStats}
       data-state={analyticsModalOpen ? 'open' : 'idle'}

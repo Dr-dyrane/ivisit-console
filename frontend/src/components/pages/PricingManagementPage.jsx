@@ -1,6 +1,6 @@
 import React,{useCallback,useState} from 'react';
+import {toast} from 'sonner';
 import {FacilityPricingWorkflow} from './pricing/FacilityPricingWorkflow';
-import {getPricingRuleType} from './pricing/pricingPageModel';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNavigation } from '../../contexts/NavigationContext';
 import { PricingManagementPageView } from './pricing/PricingManagementPageView';
@@ -24,8 +24,7 @@ export const PricingManagementPage = () => {
   const openFacilityPricing=useCallback((row=null)=>{
     if(!controller.canSelectPricing)return;
     const facilityId=row?.hospital_id||row?.hospitalId||null;
-    const rule=row?{id:row.id,family:row.family||row._pricingType,type:getPricingRuleType(row),facilityId}:null;
-    setFacilityEntry({facilityId,rule});
+    setFacilityEntry({facilityId});
   },[controller.canSelectPricing]);
   const onOpenFacilityPricing=controller.canSelectPricing?openFacilityPricing:null;
   usePricingRouteBridge({
@@ -43,21 +42,23 @@ export const PricingManagementPage = () => {
     handleOpenPricingStats: controller.handleOpenPricingStats,
   });
 
+  const confirmPrice=row=>{
+    toast.success('Price saved.');
+    if(row?.id)controller.setFocused(row.id);
+    if(controller.kpiFilter==='global'||controller.searchTerm||controller.pagination.currentPage>1){controller.setDesktopFilters({search:'',family:'all',kpiFilter:'all'});controller.pagination.resetPagination();}
+    else controller.fetchPricing();
+  };
   return (
     <>
     <PricingManagementPageView
-      onOpenFacilityPricing={onOpenFacilityPricing}
+      onPriceConfirmed={confirmPrice}
       controller={controller}
       chrome={chrome}
       isPhone={isPhone}
       isTablet={isTablet}
       isMobile={isMobile}
     />
-    {facilityEntry&&controller.canSelectPricing&&<FacilityPricingWorkflow entry={facilityEntry} onClose={()=>setFacilityEntry(null)} onConfirmed={row=>{
-      if(row?.id)controller.setFocused(row.id);
-      if(controller.kpiFilter==='global'||controller.searchTerm||controller.pagination.currentPage>1){controller.setDesktopFilters({search:'',family:'all',kpiFilter:'all'});controller.pagination.resetPagination();}
-      else controller.fetchPricing();
-    }}/>}
+    {facilityEntry&&controller.canSelectPricing&&<FacilityPricingWorkflow entry={facilityEntry} onClose={()=>setFacilityEntry(null)} onConfirmed={row=>{setFacilityEntry(null);confirmPrice(row);}}/>}
     </>
   );
 };

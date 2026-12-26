@@ -15,6 +15,7 @@ export const useResolvedPricePreview = (price) => {
   const family = price?.family || price?._pricingType || null;
   const type = getPricingRuleType(price || {});
   const hospitalId = price?.hospital_id || price?.hospitalId || null;
+  const updatedAt=price?.updated_at||price?.updatedAt||null;
 
   useEffect(() => {
     if (!priceId) {
@@ -43,7 +44,7 @@ export const useResolvedPricePreview = (price) => {
     return () => {
       cancelled = true;
     };
-  }, [family, hospitalId, priceId, type]);
+  }, [family, hospitalId, priceId, type, updatedAt]);
 
   return preview;
 };

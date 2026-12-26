@@ -3,13 +3,13 @@ import { BadgeDollarSign, Building2, CalendarPlus, Calculator, Clock, FileText, 
 import { WorkflowGroup, WorkflowRow } from '../../modals/hospital/HospitalWorkflowLayout';
 import { formatPricingAmountWithUnit, formatPricingRelativeDate, formatResolvedPricePreview, getPricingDescription, getPricingRuleType, getPricingScopeLabel, isGlobalPricingRule } from './pricingPageModel';
 
-export const PricingRuleFacts = ({ price, resolvedPreview }) => {
+export const PricingRuleFacts = ({ price, resolvedPreview, onEditPrice }) => {
   const family = price.family || price._pricingType || (price.price_per_night !== undefined ? 'room' : 'service');
   const globalRule = isGlobalPricingRule(price);
   const description = getPricingDescription(price);
   return (
     <WorkflowGroup iconRows>
-        <WorkflowRow icon={BadgeDollarSign} label="Price" detail={formatPricingAmountWithUnit(price)} valueOnRight />
+        <WorkflowRow icon={BadgeDollarSign} label="Price" detail={formatPricingAmountWithUnit(price)} valueOnRight onClick={onEditPrice} />
         <WorkflowRow icon={Layers} label="Family" detail={family === 'room' ? 'Room rate' : 'Care service'} valueOnRight />
         <WorkflowRow icon={Tag} label="Type" detail={getPricingRuleType(price) || 'Unknown'} valueOnRight />
         <WorkflowRow icon={globalRule ? Globe : Building2} label="Applies to" detail={getPricingScopeLabel(price)} tone={globalRule?'muted':'primary'} valueOnRight />

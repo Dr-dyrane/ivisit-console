@@ -41,7 +41,7 @@ export const MobilePricing = ({
   kpiFilter = 'all',
   setKpiFilter,
   onRefresh,
-  onViewAnalytics, onOpenFacilityPricing, onOpenFilters, filterSheetOpen,
+  onViewAnalytics, canEdit, onPriceConfirmed, onOpenFilters, filterSheetOpen,
   actionNotice = '',
   pricingProjection = null,
   hasMore = false,
@@ -206,8 +206,8 @@ export const MobilePricing = ({
         </div>
 
         {!onSelectRecord && <MobilePricingDetailSheet
-          activeItem={activeItem}
-          onOpenFacilityPricing={onOpenFacilityPricing?row=>{setActiveItem(null);onOpenFacilityPricing(row);}:null}
+          activeItem={pricing.find(row=>row.id===activeItem?.id)||activeItem}
+          canEdit={canEdit} onPriceConfirmed={onPriceConfirmed}
           onClose={() => setActiveItem(null)}
         />}
       </MobilePageShell>

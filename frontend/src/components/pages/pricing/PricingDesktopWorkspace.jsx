@@ -67,7 +67,7 @@ export const PricingDesktopWorkspace = ({
   onSelectAll,
   moduleRailItems,
   routingPath,
-  onRailNavigate, onOpenFacilityPricing, onOpenStats, onOpenFilters, filterSheetOpen,
+  onRailNavigate, canEdit, onPriceConfirmed, onOpenStats, onOpenFilters, filterSheetOpen,
 }) => {
   const listRef = useRef(null);
   const active = activePricingFacet(filters.family, filters.kpiFilter);
@@ -108,7 +108,7 @@ export const PricingDesktopWorkspace = ({
       rail={(
         <PricingDetailRail
           price={focusedPrice}
-          onOpenFacilityPricing={onOpenFacilityPricing}
+          canEdit={canEdit} onPriceConfirmed={onPriceConfirmed}
           loading={loading}
           hasFilter={hasFilter}
         />
