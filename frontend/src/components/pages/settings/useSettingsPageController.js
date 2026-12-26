@@ -50,6 +50,7 @@ export const useSettingsPageController = () => {
   const displayId = useSettingsDisplayId(profile?.id);
   const darkMode = theme === 'dark';
   const providerAccount = isProvider();
+  const canManageProfessionalProfile = providerAccount && profile?.provider_type === 'doctor';
   const adminAccount = isAdmin();
   const orgAdminAccount = isOrgAdmin();
   const sponsorAccount = isSponsor();
@@ -75,6 +76,7 @@ export const useSettingsPageController = () => {
   const handleOpenProfile = useCallback(() => setIsProfileModalOpen(true), []);
   const handleOpenSecurity = useCallback(() => setIsSecurityModalOpen(true), []);
   const handleOpenDoctor = useCallback(() => {
+    if (!canManageProfessionalProfile) return;
     if (doctorProfileLoading && !doctorProfile) {
       toast.info('Professional profile is still loading');
       return;
@@ -86,7 +88,7 @@ export const useSettingsPageController = () => {
     }
 
     setIsDoctorModalOpen(true);
-  }, [doctorProfile, doctorProfileLoading]);
+  }, [canManageProfessionalProfile, doctorProfile, doctorProfileLoading]);
   const handleOpenSupport = useCallback(() => {
     if (!isAdmin() && !isOrgAdmin() && !isProvider()) {
       toast.info('Support is unavailable for this role');
@@ -142,14 +144,18 @@ export const useSettingsPageController = () => {
     isSigningOut,
     isProvider: providerAccount,
     doctorProfile,
+    canManageProfessionalProfile,
+    doctorProfileLoading,
     canOpenSupport,
   }), [
     avatarFallback,
     avatarUrl,
+    canManageProfessionalProfile,
     canOpenSupport,
     darkMode,
     displayId,
     doctorProfile,
+    doctorProfileLoading,
     isSigningOut,
     profile,
     providerAccount,
@@ -184,10 +190,11 @@ export const useSettingsPageController = () => {
       canOpenSupport,
       onSignOut: handleSignOut,
       isSigningOut,
-      isProvider: providerAccount,
+      isProvider: canManageProfessionalProfile,
       hasDoctorProfile: Boolean(doctorProfile),
       doctorProfileLoading,
       onOpenDoctor: handleOpenDoctor,
+      onAvatarError: handleAvatarError,
     },
     desktopProps: {
       moduleRailItems,
@@ -198,10 +205,11 @@ export const useSettingsPageController = () => {
       avatarUrl,
       avatarFallback,
       darkMode,
-      roleLabel: formatSettingsRoleLabel(profile?.role),
+      roleLabel: formatSettingsRoleLabel(profile?.role, { providerType: profile?.provider_type }),
       isSigningOut,
-      isProvider: providerAccount,
+      isProvider: canManageProfessionalProfile,
       doctorProfile,
+      doctorProfileLoading,
       canOpenSupport,
       onAvatarError: handleAvatarError,
       onToggleDarkMode: toggleDarkMode,

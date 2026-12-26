@@ -20,6 +20,8 @@ describe('settings page model characterization', () => {
     expect(formatSettingsRoleLabel('org__admin')).toBe('Org  Admin');
     expect(formatSettingsRoleLabel('org__admin', { omitEmpty: true })).toBe('Org Admin');
     expect(formatSettingsRoleLabel(null)).toBe('Viewer');
+    expect(formatSettingsRoleLabel('provider', { providerType: 'doctor' })).toBe('Doctor');
+    expect(formatSettingsRoleLabel('provider', { providerType: 'driver' })).toBe('Driver');
   });
 
   it('preserves explicit role precedence for the module rail', () => {
@@ -31,9 +33,9 @@ describe('settings page model characterization', () => {
     expect(resolveSettingsRoleKind({ admin: false, orgAdmin: false, sponsor: false, provider: false, driver: false })).toBe('viewer');
   });
 
-  it('waits for provider evidence without blocking non-provider accounts', () => {
+  it('does not block account controls on optional doctor evidence', () => {
     expect(resolveSettingsLoading({ authLoading: true, provider: false, doctorProfileLoading: false, doctorProfile: null })).toBe(true);
-    expect(resolveSettingsLoading({ authLoading: false, provider: true, doctorProfileLoading: true, doctorProfile: null })).toBe(true);
+    expect(resolveSettingsLoading({ authLoading: false, provider: true, doctorProfileLoading: true, doctorProfile: null })).toBe(false);
     expect(resolveSettingsLoading({ authLoading: false, provider: true, doctorProfileLoading: true, doctorProfile: { id: 'doctor-1' } })).toBe(false);
     expect(resolveSettingsLoading({ authLoading: false, provider: false, doctorProfileLoading: true, doctorProfile: null })).toBe(false);
   });
@@ -64,6 +66,8 @@ describe('settings page model characterization', () => {
       isSigningOut: false,
       isProvider: true,
       hasDoctorProfile: true,
+      canManageProfessionalProfile: false,
+      doctorProfileLoading: false,
       canOpenSupport: true,
       billingAvailable: false,
     });

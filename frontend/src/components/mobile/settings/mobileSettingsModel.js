@@ -4,9 +4,10 @@ import {
 } from '../../pages/settings/settingsPageModel';
 
 export const getMobileSettingsProjection = ({ profile, user }) => ({
-  accountEmail: user?.email || profile?.email || 'Email not available',
-  phone: profile?.phone || 'Not provided',
-  roleLabel: formatSettingsRoleLabel(profile?.role, { omitEmpty: true }),
+  hasAccountEmail: Boolean(user?.email || profile?.email),
+  accountEmail: user?.email || profile?.email || 'Not set',
+  phone: profile?.phone || 'Not set',
+  roleLabel: formatSettingsRoleLabel(profile?.role, { omitEmpty: true, providerType: profile?.provider_type }),
   displayName: formatSettingsAccountName(profile, 'Your account'),
 });
 

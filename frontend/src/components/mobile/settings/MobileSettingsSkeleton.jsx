@@ -1,9 +1,9 @@
 import React from 'react';
 
-import { RowGroupDivider, GROUP_PANEL_FLAT } from '../canon/GroupedList';
+import { GROUP_PANEL_FLAT } from '../canon/GroupedList';
 
 export const MobileSettingsSkeleton = () => (
-  <div className="space-y-8" aria-hidden="true">
+  <div className="space-y-5" aria-hidden="true">
     <section className="px-4">
       <div className="surface-card rounded-card p-4">
         <div className="flex items-center gap-3">
@@ -16,9 +16,15 @@ export const MobileSettingsSkeleton = () => (
       </div>
     </section>
 
-    {[3, 1, 3, 1].map((rows, sectionIndex) => (
-      <section key={sectionIndex} className="px-4">
-        <span className="mb-2 block h-3 w-20 rounded-pill bg-muted/20 shimmer" />
+    <div className="px-4"><MobileSettingsGroupsSkeleton /></div>
+  </div>
+);
+
+export const MobileSettingsGroupsSkeleton = () => (
+  <div className="space-y-5" aria-hidden="true">
+    {[1, 1, 1, 1, 2].map((rows, sectionIndex) => (
+      <section key={sectionIndex} className="">
+        {(sectionIndex === 1 || sectionIndex === 4) && <span className="mb-2 block h-3 w-20 rounded-pill bg-muted/20 shimmer" />}
         <div className={GROUP_PANEL_FLAT}>
           {Array.from({ length: rows }).map((_, rowIndex) => (
             <React.Fragment key={rowIndex}>
@@ -29,7 +35,7 @@ export const MobileSettingsSkeleton = () => (
                 </div>
                 <span className="h-4 w-4 shrink-0 rounded-icon bg-muted/20 shimmer" />
               </div>
-              {rowIndex < rows - 1 && <RowGroupDivider family="setting" needed inset={56} />}
+
             </React.Fragment>
           ))}
         </div>

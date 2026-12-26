@@ -14,6 +14,7 @@ describe('mobile settings model characterization', () => {
       },
       user: { email: 'ada@example.com' },
     })).toEqual({
+      hasAccountEmail: true,
       accountEmail: 'ada@example.com',
       phone: '+2348000000000',
       roleLabel: 'Org Admin',
@@ -21,8 +22,9 @@ describe('mobile settings model characterization', () => {
     });
 
     expect(getMobileSettingsProjection({ profile: null, user: null })).toEqual({
-      accountEmail: 'Email not available',
-      phone: 'Not provided',
+      hasAccountEmail: false,
+      accountEmail: 'Not set',
+      phone: 'Not set',
       roleLabel: 'Viewer',
       displayName: 'Your account',
     });

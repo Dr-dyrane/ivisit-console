@@ -1,5 +1,4 @@
 import React from 'react';
-import { COMPACT_DISPLAY_HEADLINE } from '../../console/SignalPanel';
 
 import { WorkspaceStage, useWayfindingNav } from '../../console/WorkspaceStage';
 import { SettingsSheet } from './SettingsAccountSheet';
@@ -17,6 +16,7 @@ export const SettingsDesktopWorkspace = ({
   isSigningOut,
   isProvider,
   doctorProfile,
+  doctorProfileLoading,
   canOpenSupport,
   onAvatarError,
   onToggleDarkMode,
@@ -51,9 +51,9 @@ export const SettingsDesktopWorkspace = ({
         />
       )}
     >
-      <div className="mx-auto w-full max-w-[40rem] px-2 pb-5 pt-2"><h1 className={COMPACT_DISPLAY_HEADLINE}>Settings</h1></div>
 
       <SettingsSheet
+        profile={profile} user={user} displayId={displayId} doctorProfileLoading={doctorProfileLoading}
         loading={loading}
         darkMode={darkMode}
         isSigningOut={isSigningOut}

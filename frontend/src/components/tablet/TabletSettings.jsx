@@ -1,5 +1,4 @@
 import React from 'react';
-import { COMPACT_DISPLAY_HEADLINE } from '../console/SignalPanel';
 import { TabletPageShell } from './TabletPageShell';
 import { useTabletLayoutMode } from './useTabletLayoutMode';
 import { MobileSettingsContent } from '../mobile/settings/MobileSettingsContent';
@@ -20,6 +19,7 @@ export const TabletSettings = ({
   isSigningOut,
   isProvider,
   doctorProfile,
+  doctorProfileLoading,
   canOpenSupport,
   onAvatarError,
   onToggleDarkMode,
@@ -39,7 +39,7 @@ export const TabletSettings = ({
             darkMode={darkMode} onThemeChange={onToggleDarkMode} onEditProfile={onEditProfile}
             onOpenSecurity={onOpenSecurity} onOpenSupport={onOpenSupport} canOpenSupport={canOpenSupport}
             onSignOut={onSignOut} isSigningOut={isSigningOut} isProvider={isProvider}
-            hasDoctorProfile={Boolean(doctorProfile)} onOpenDoctor={onOpenDoctor} onAvatarError={onAvatarError}
+            hasDoctorProfile={Boolean(doctorProfile)} doctorProfileLoading={doctorProfileLoading} onOpenDoctor={onOpenDoctor} onAvatarError={onAvatarError}
             {...getMobileSettingsProjection({ profile, user })}
           />}
         </div>
@@ -68,9 +68,9 @@ export const TabletSettings = ({
       )}
     >
       <div className="flex h-full min-h-0 flex-col gap-3">
-        <div className="mx-auto w-full max-w-[40rem] px-2 pb-4"><h1 className={COMPACT_DISPLAY_HEADLINE}>Settings</h1></div>
 
         <SettingsSheet
+        profile={profile} user={user} displayId={displayId} doctorProfileLoading={doctorProfileLoading}
           loading={loading}
           darkMode={darkMode}
           isSigningOut={isSigningOut}

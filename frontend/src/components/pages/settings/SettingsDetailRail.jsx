@@ -1,13 +1,9 @@
 import React from 'react';
 import {
   BadgeCheck,
-  Mail,
-  Phone,
   } from 'lucide-react';
 
 import { Shimmer } from '../../console/primitives';
-import { SettingsInfoRow, SettingsSection, SettingsAccountIdRow } from '../../mobile/settings/MobileSettingsPrimitives';
-import { RowGroupDivider } from '../../mobile/canon/GroupedList';
 import {
   DetailRailShell,
 } from '../../console/WorkspaceStage';
@@ -36,19 +32,12 @@ export const SettingsDetailRail = ({
         <div data-testid="settings-detail-rail-skeleton">
           <Shimmer className="h-5 w-28 rounded-pill" />
           <Shimmer className="mt-5 h-40 rounded-modal" />
-          <div className="mt-4 space-y-3">
-            <Shimmer className="h-14 rounded-inner" />
-            <Shimmer className="h-14 rounded-inner" />
-            <Shimmer className="h-14 rounded-inner" />
-            <Shimmer className="h-14 rounded-inner" />
-          </div>
-          <Shimmer className="mt-5 h-12 rounded-button" />
+
         </div>
       </DetailRailShell>
     );
   }
 
-  const email = user?.email || profile?.email || 'Not set';
   const accountName = formatSettingsAccountName(profile);
 
   return (
@@ -82,12 +71,7 @@ export const SettingsDetailRail = ({
           </div>
         </div>
 
-        <SettingsSection label="Account details">
-          <SettingsInfoRow icon={Mail} title="Email" value={email} toneClass="bg-cyan-500/10 text-cyan-700 dark:text-cyan-200" />
-          <RowGroupDivider family="setting" needed inset={56} />
-          <SettingsInfoRow icon={Phone} title="Phone" value={profile?.phone || 'Not added'} toneClass="bg-amber-500/10 text-amber-700 dark:text-amber-200" />
-          {(displayId || profile?.id) && <><RowGroupDivider family="setting" needed inset={56} /><SettingsAccountIdRow displayId={displayId} profileId={profile?.id} /></>}
-        </SettingsSection>
+
       </div>
     </DetailRailShell>
   );

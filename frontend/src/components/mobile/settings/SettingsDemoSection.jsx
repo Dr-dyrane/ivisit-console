@@ -33,7 +33,7 @@ const DemoEntryConfirmation = ({ open, onClose, onConfirm, pending, failed }) =>
   </ModalShell>;
 };
 
-export const SettingsDemoSection = () => {
+export const SettingsDemoSection = ({ embedded = false }) => {
   const auth = useAuth();
   const authRef = React.useRef(auth);
   authRef.current = auth;
@@ -64,14 +64,16 @@ export const SettingsDemoSection = () => {
   };
   const close = () => { if (!active.current) { setFailed(false); setOpen(false); } };
   if (!demoPreviewEnabled && (!canLaunchDemo(auth) || !isDemoEntryOrigin(window.location))) return null;
-  return (
-    <SettingsSection label="Demo">
+  const rows = (
+    <>
       <SettingsActionRow icon={PlayCircle} title={localDemo ? 'Demo mode' : pending ? hostedDemoEnabled ? 'Returning to live…' : 'Entering Demo…' : hostedDemoEnabled ? 'Exit Demo' : 'Enter Demo'}
         detail={localDemo ? 'Manage sample data' : failed ? 'Unable to switch sessions. Check browser storage and try again.' : hostedDemoEnabled ? 'Return to your live account' : 'Explore with sample data'}
         value={demoPreviewEnabled ? 'On' : 'Off'} pending={pending} onClick={onClick}
+        disclosure={localDemo || (!hostedDemoEnabled && !skipsDemoReminder(auth))}
         toneClass="bg-muted/40 text-muted-foreground" />
       {open && <DemoEntryConfirmation open={open} onClose={close} onConfirm={launch} pending={pending} failed={failed}/>}
       {failed && !open && <p role="alert" className="px-2 text-sm text-destructive">Your current session is unchanged.</p>}
-    </SettingsSection>
+    </>
   );
+  return embedded ? rows : <SettingsSection label="Demo">{rows}</SettingsSection>;
 };

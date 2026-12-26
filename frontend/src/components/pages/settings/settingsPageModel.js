@@ -1,7 +1,8 @@
-export const formatSettingsRoleLabel = (role, { omitEmpty = false } = {}) => {
+export const formatSettingsRoleLabel = (role, { omitEmpty = false, providerType } = {}) => {
   if (!role) return 'Viewer';
 
-  const parts = role.split('_');
+  const label = role === 'provider' && providerType ? providerType : role;
+  const parts = label.split('_');
   const visibleParts = omitEmpty ? parts.filter(Boolean) : parts;
 
   return visibleParts
@@ -30,12 +31,7 @@ export const resolveSettingsRoleKind = ({
   return 'viewer';
 };
 
-export const resolveSettingsLoading = ({
-  authLoading,
-  provider,
-  doctorProfileLoading,
-  doctorProfile,
-}) => Boolean(authLoading || (provider && doctorProfileLoading && !doctorProfile));
+export const resolveSettingsLoading = ({ authLoading }) => Boolean(authLoading);
 
 export const buildSettingsRouteContext = ({
   user,
@@ -48,6 +44,8 @@ export const buildSettingsRouteContext = ({
   isSigningOut,
   isProvider,
   doctorProfile,
+  canManageProfessionalProfile,
+  doctorProfileLoading,
   canOpenSupport,
 }) => ({
   user,
@@ -60,6 +58,8 @@ export const buildSettingsRouteContext = ({
   isSigningOut,
   isProvider,
   hasDoctorProfile: Boolean(doctorProfile),
+  canManageProfessionalProfile: Boolean(canManageProfessionalProfile),
+  doctorProfileLoading: Boolean(doctorProfileLoading),
   canOpenSupport,
   billingAvailable: false,
 });

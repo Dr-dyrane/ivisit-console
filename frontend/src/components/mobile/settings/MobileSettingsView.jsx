@@ -1,6 +1,5 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 
-import { useFeedback } from '../../../hooks/useFeedback';
 import { MobilePageShell } from '../MobilePageShell';
 import { useSkeletonWarmup } from '../canon/Loading';
 import { MobileSettingsContent } from './MobileSettingsContent';
@@ -29,20 +28,13 @@ export const MobileSettings = ({
   hasDoctorProfile = false,
   doctorProfileLoading = false,
   onOpenDoctor,
+  onAvatarError,
 }) => {
   // grammar:hero=account-identity-card-is-the-settings-signal-hero
   const warmingUp = useSkeletonWarmup();
-  const { triggerInfo } = useFeedback();
   const showSkeleton = shouldShowMobileSettingsSkeleton({ warmingUp, loading, profile, user });
   const projection = getMobileSettingsProjection({ profile, user });
-  const handleThemeChange = useCallback((checked) => {
-    triggerInfo({
-      color: 'hsl(var(--foreground))',
-      haptic: true,
-      sound: true,
-    });
-    onToggleDarkMode?.(checked);
-  }, [onToggleDarkMode, triggerInfo]);
+
 
   return (
     <MobilePageShell
@@ -58,7 +50,7 @@ export const MobileSettings = ({
           avatarFallback={avatarFallback}
           displayId={displayId}
           darkMode={darkMode}
-          onThemeChange={handleThemeChange}
+          onThemeChange={onToggleDarkMode}
           onEditProfile={onEditProfile}
           onOpenSecurity={onOpenSecurity}
           onOpenSupport={onOpenSupport}
@@ -69,6 +61,7 @@ export const MobileSettings = ({
           hasDoctorProfile={hasDoctorProfile}
           doctorProfileLoading={doctorProfileLoading}
           onOpenDoctor={onOpenDoctor}
+          onAvatarError={onAvatarError}
           {...projection}
         />
       )}
