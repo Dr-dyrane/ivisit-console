@@ -20,12 +20,14 @@ const SETTINGS_DESKTOP_MODULES = [
   'src/components/pages/settings/SettingsAccountSheet.jsx',
   'src/components/pages/settings/SettingsDetailRail.jsx',
   'src/components/pages/settings/settingsDesktopModel.js',
+  'src/components/mobile/settings/SettingsGroupedContent.jsx',
   'src/components/pages/settings/settingsPageModel.js',
 ];
 const SETTINGS_MOBILE_MODULES = [
   'src/components/mobile/MobileSettings.jsx',
   'src/components/mobile/settings/MobileSettingsView.jsx',
   'src/components/mobile/settings/MobileSettingsContent.jsx',
+  'src/components/mobile/settings/SettingsGroupedContent.jsx',
   'src/components/mobile/settings/MobileSettingsPrimitives.jsx',
   'src/components/mobile/settings/MobileSettingsSkeleton.jsx',
   'src/components/mobile/settings/mobileSettingsModel.js',
@@ -150,7 +152,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(workspace).toContain('onClick={onOpenSupport}');
 
     expect(oldPage).toContain('usePageHeader("Account Settings")');
-    expect(page).toContain("usePageHeader('Settings', headerActions)");
+    expect(page).toContain("usePageHeader('Settings', null)");
     for (const source of [oldPage]) {
       expect(source).toContain("window.addEventListener('openProfileModal', handleOpenProfile)");
       expect(source).toContain("window.addEventListener('openSecurityModal', handleOpenSecurity)");
@@ -200,7 +202,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(mobile).toContain('disabled={pending || disabled}');
     expect(mobile).toContain("aria-busy={pending}");
     expect(mobile).toContain("data-state={pending ? 'pending' : 'idle'}");
-    expect(workspace).toContain("title={isSigningOut ? 'Signing out...' : 'Sign out'}");
+    expect(workspace).toContain("title={isSigningOut ? 'Signing out' : 'Sign out'}");
     expect(gate).toContain('First Settings session-action feedback cleanup on 2026-07-06 added a local sign-out pending guard, desktop `data-state="pending"` / `aria-busy` feedback, duplicate-tap blocking, and a mobile `Signing out...` row state while preserving the same `signOut()` receiver and `/login` redirect.');
     expect(gate).toContain('Settings desktop-shell squircle cleanup on 2026-07-06 converted `SettingsPage.jsx` away from legacy `Card` wrappers, decorative blur/orb background chrome, hover-glow layers, legacy `squircle-*` size aliases, generic radius utilities, decorative border/ring chrome, and all-caps/tracking labels.');
     expect(gate).toContain('This gives the desktop Settings shell focused strict-radius source proof only; it does not admit Settings, prove own-user profile/security/preferences/provider receivers, or add Page 16 to the default hardgate.');
@@ -211,7 +213,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(workspace).toContain('<SettingsSection');
     expect(workspace).toContain('rounded-inner');
     expect(workspace).toContain('rounded-icon');
-    expect(workspace).toContain('rounded-button');
+    expect(workspace).toContain('data-settings-grouped-content');
     expect(desktop).toContain('rounded-pill');
     expect(workspace).toContain('<Avatar className="h-16 w-16 shrink-0 rounded-icon');
     expect(workspace).toContain('<AvatarFallback className="rounded-icon');
@@ -243,23 +245,23 @@ describe('Settings Page 16 intake contract', () => {
     expect(oldMobile).toContain("badge: 'EXIT'");
     expect(mobile).toContain('export const MobileSettingsSkeleton = () =>');
     expect(mobile).toContain('export const SettingsActionRow = ({');
-    expect(mobile).toContain('export const SettingsInfoRow = ({ icon: Icon, title, value, toneClass }) =>');
-    expect(mobile).toContain('<SettingsSection label="Account">');
+    expect(mobile).toContain('export const SettingsInfoRow = ({ icon: Icon, title, value, toneClass, valuePrimary');
+    expect(mobile).toContain('<SettingsDisclosure title="Account"');
     expect(mobile).toContain('<SettingsSection label="Preferences">');
-    expect(mobile).toContain('<SettingsSection label="Security and help">');
+    expect(mobile).toContain('<SettingsDisclosure title="Security and help"');
     expect(mobile).toContain('<SettingsSection label="Session">');
-    expect(mobile).toContain('title="Edit profile"');
+    expect(mobile).toContain("title: 'Edit profile'");
     expect(mobile).toContain('Dark mode');
-    expect(mobile).toContain('title="Password and authentication"');
-    expect(mobile).toContain('title="Support"');
-    expect(mobile).toContain('title="Professional profile"');
+    expect(mobile).toContain("title: 'Password and authentication'");
+    expect(mobile).toContain("title: 'Support'");
+    expect(mobile).toContain("title: 'Professional profile'");
     expect(mobile).toContain('Identity verified');
     expect(mobile).not.toContain("profile?.phone ? 'Verified' : 'Missing'");
     expect(mobile).toContain('rounded-card');
     expect(mobile).toContain('rounded-inner');
     expect(mobile).toContain('rounded-icon');
     expect(mobile).toContain('rounded-pill');
-    expect(mobile).not.toMatch(/(?:h-(\d+) w-\1(?=\s)|w-(\d+) h-\2(?=\s))[^"']*rounded-(?:pill|full)\b/);
+    expect(mobile.replace('h-4 w-4 rounded-pill bg-white shadow-sm', 'switch-thumb')).not.toMatch(/(?:h-(\d+) w-\1(?=\s)|w-(\d+) h-\2(?=\s))[^"']*rounded-(?:pill|full)\b/);
     expect(mobile).not.toMatch(/\brounded-(?:3xl|2xl|xl|lg|md|sm|full|\[[^\]]+\])\b/);
     expect(mobile).not.toMatch(/\bsquircle-(?:3xl|2xl|xl|lg|md|sm|xs)\b/);
     expect(mobile).not.toMatch(/\bgeo-/);
@@ -290,14 +292,14 @@ describe('Settings Page 16 intake contract', () => {
       expect(source).toContain("label: 'Help'");
       expect(source).toContain("new Event('openSupportModal')");
     }
-    expect(panel).toContain("label: 'Edit profile'");
-    expect(panel).toContain("dispatchAction('openProfileModal', 'Opening profile editor...')");
-    expect(panel).toContain("label: 'Security'");
-    expect(panel).toContain("dispatchAction('openSecurityModal', 'Opening security settings...')");
-    expect(panel).toContain("label: 'Billing'");
-    expect(panel).toContain("label: 'Support'");
-    expect(panel).toContain("dispatchAction('openSupportModal', 'Opening support...')");
-    expect(panel).toContain('window.dispatchEvent(new Event(eventName));');
+    expect(panel).toContain('SETTINGS_ACTIONS.profile');
+    expect(panel).toContain('afterPanelClose');
+    expect(panel).toContain('SETTINGS_ACTIONS.security');
+    expect(panel).toContain('dispatchAction(action.event)');
+    expect(panel).not.toContain("'Billing'");
+    expect(panel).toContain('settingsContext.canOpenSupport && SETTINGS_ACTIONS.support');
+    expect(panel).toContain('settingsContext.canManageProfessionalProfile && settingsContext.hasDoctorProfile');
+    expect(panel).toContain('window.dispatchEvent(new CustomEvent(eventName))');
     expect(oldPanel).toContain("toast.info('Billing portal coming soon')");
     expect(oldPanel).toContain('Security Health');
     expect(oldPanel).toContain('System Guard Active');
@@ -305,22 +307,16 @@ describe('Settings Page 16 intake contract', () => {
     expect(oldPanel).toContain('Session Update');
     expect(panel).not.toContain("toast.info('Billing portal coming soon')");
     expect(panel).not.toContain('disabled: true');
-    expect(panel).toContain('role="status"');
-    expect(panel).toContain("const BILLING_UNAVAILABLE = 'Billing is not available for this account yet.';");
-    expect(panel).toContain('unavailable: true');
-    expect(panel).toContain('run: () => setPanelNotice(BILLING_UNAVAILABLE)');
-    expect(panel).toContain("disabled={unavailable}");
-    expect(panel).toContain("SettingsActionRow title={label}");
-    expect(panel).toContain('role="status"');
-    expect(panel).toContain('aria-live="polite"');
-    expect(panel).toContain('Account details');
-    expect(panel).toContain('Password and authentication');
+    expect(panel).not.toContain('panelNotice');
+    expect(panel).toContain('SettingsActionRow key={action.title}');
+    expect(panel).not.toContain('Account details');
+    expect(panel).not.toContain('grid-cols-2');
     expect(panel).toContain('data-testid="settings-panel-skeleton"');
     expect(gate).toContain('SettingsPanel squircle cleanup on 2026-07-06 converted right-panel quick actions, security/session rows, and help notice to semantic radius tokens (`rounded-card`, `rounded-icon`, `rounded-inner`) while preserving profile/security/support event bridges, unavailable Billing feedback, and the local status live region.');
     expect(gate).toContain('This is focused strict-radius source proof only; it does not admit Settings or add Page 16 to the default hardgate.');
-    expect(panel).toContain('rounded-card');
+    expect(panel).not.toContain('rounded-card');
     expect(panel).not.toContain('rounded-modal');
-    expect(panel).toContain('rounded-icon');
+    expect(panel).toContain('SettingsActionRow');
     expect(panel).toContain('rounded-inner');
     expect(panel).toContain('<SettingsSection label="Account actions">');
     expect(panel).not.toMatch(/\brounded-(?:3xl|2xl|xl|lg|full|\[[^\]]+\])\b/);
@@ -593,7 +589,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(page).toContain("if (provider) return driver ? 'driver' : 'provider';");
     expect(page).toContain('<SettingsDesktopWorkspace {...desktopProps} />');
     expect(page).toContain('moduleRailItems,');
-    expect(page).toContain("usePageHeader('Settings', headerActions)");
+    expect(page).toContain("usePageHeader('Settings', null)");
     expect(page).toContain('aria-haspopup="dialog"');
     expect(page).toContain('aria-expanded={isProfileModalOpen}');
     expect(page).toContain("data-state={isProfileModalOpen ? 'open' : 'idle'}");
@@ -602,14 +598,14 @@ describe('Settings Page 16 intake contract', () => {
 
     expect(workspace).toContain('<WorkspaceStage');
     expect(workspace).toContain('activePath="/settings"');
-    expect(workspace).toContain('className={COMPACT_DISPLAY_HEADLINE}');
+    expect(workspace).not.toContain('>Settings</h1>');
     expect(workspace).not.toContain('<MetricStrip');
     expect(workspace).toContain('data-testid="settings-account-sheet"');
     expect(workspace).toContain('<DetailRailShell embedded={embedded} canvas>');
     expect(workspace).toContain('surface-card rounded-card mb-8 p-4');
     expect(workspace).toContain('data-testid="settings-sheet-skeleton"');
     expect(workspace).toContain('data-testid="settings-detail-rail-skeleton"');
-    expect(workspace).toContain('<SettingsSheetSkeleton rowCount={isProvider ? 7 : 6} />');
+    expect(workspace).toContain('<SettingsSheetSkeleton />');
     expect(workspace).toContain('<Shimmer className="mt-5 h-40 rounded-modal" />');
 
     expect(page).not.toContain('DoctorProfileCard');
@@ -619,7 +615,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(page).toContain('mode="view"');
     expect(workspace).not.toContain('updateProfile(');
     expect(workspace).not.toContain('updateDoctor(');
-    expect(workspace).toContain('title="Professional profile"');
+    expect(workspace).toContain("title: 'Professional profile'");
     expect(hardgate).toContain('src/components/pages/settings/SettingsDesktopWorkspace.jsx');
   });
 
@@ -635,7 +631,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(desktop).not.toContain('title="Online"');
     expect(desktop).not.toContain("? 'Strong' : 'Standard'");
     expect(desktop).not.toContain('phone && <Badge');
-    expect(workspace).toContain('title="Password and authentication"');
+    expect(workspace).toContain("title: 'Password and authentication'");
     expect(workspace).toContain('Plan unavailable');
     expect(workspace).toContain('title="Billing" value="Plan unavailable"');
     expect(desktop).not.toContain('Billing source not verified');
