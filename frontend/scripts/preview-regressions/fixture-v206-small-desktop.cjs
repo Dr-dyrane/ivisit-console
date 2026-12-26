@@ -1,3 +1,4 @@
+const {setFixtureRole}=require('./native-fixture.cjs');
 const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const origin=process.env.LOCAL_ROUTE_ORIGIN?'http://127.0.0.1:4568':(process.env.FIXTURE_ORIGIN||'http://127.0.0.1:4568');
@@ -22,7 +23,7 @@ try{for(const [w,h] of [[1280,720],[1440,900]].filter(([w])=>!process.env.FIXTUR
  const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:1,reducedMotion:'reduce'});
  try{
   await p.route('**/*',serveLocal);
-  await p.request.post(serverOrigin+'/__demo/role?persona=org_admin',{headers:{'x-demo-role':'1'}});
+  await setFixtureRole(p,serverOrigin,'org_admin');
   await p.addInitScript(t=>localStorage.setItem('theme',t),theme);
   await p.goto(origin+'/hospitals');
   await p.locator('[data-hospital-row]').first().waitFor({timeout:25000});

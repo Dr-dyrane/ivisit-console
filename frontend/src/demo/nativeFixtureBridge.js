@@ -1,0 +1,44 @@
+// Only the stamped synthetic loopback fixture server sets this cookie. Never
+// active in production or other local review previews.
+import { demoPreviewEnabled } from '../lib/supabase';
+export const fixturePersona = () => {
+  if(!demoPreviewEnabled || window.location.origin!=='http://127.0.0.1:4568') return null;
+  const role=document.cookie.match(/(?:^|;\s*)ivisit-native-fixture=([a-z_]+)(?:;|$)/)?.[1];
+  return ['admin','org_admin','org_unlinked','org_empty','dispatcher','doctor','driver','paramedic','ambulance','ambulance_service','pharmacy','clinic','sponsor','viewer','patient'].includes(role)?role:null;
+};
+export function attachFixtureStore(store, persona, invalidate) {
+  if(!fixturePersona()) return store;
+  const original=store.fetchLocal;
+  let delayed=window.__ivisitDelayedRequest||null, started=false, withheld=0, release;
+  const hold=new Promise(resolve=>{release=resolve;});
+  const calls=[];
+  const readRequests=async(ref)=>{
+    const query=ref?'?display_id=eq.'+encodeURIComponent(ref):'';
+    const response=await original('https://console-demo.invalid/rest/v1/emergency_requests'+query);
+    if(!response.ok)throw Error('Native fixture readback failed');
+    return response.json();
+  };
+  store.fetchLocal=async(input,init)=>{
+    const request=new Request(input,init),url=new URL(request.url);
+    const isRequestRead=request.method==='GET'&&url.pathname==='/rest/v1/emergency_requests';
+    if(delayed&&isRequestRead&&url.searchParams.get('display_id')==='eq.'+delayed.ref){started=true;await hold;}
+    let result=await original(request);
+    if(delayed?.hide&&isRequestRead&&!url.searchParams.has('display_id')&&!url.searchParams.has('id')){
+      const json=await result.clone().json().catch(()=>null);
+      if(Array.isArray(json)){
+        const filtered=json.filter(row=>row.id!==delayed.id);withheld+=json.length-filtered.length;
+        result=new Response(JSON.stringify(filtered),{status:result.status,headers:result.headers});
+      }
+    }
+    if(request.method==='POST'&&url.pathname.startsWith('/rest/v1/rpc/'))calls.push({command:url.pathname.split('/').pop(),ok:result.ok,completedAt:Date.now()});
+    return result;
+  };
+  window.__ivisitNativeFixture=Object.freeze({
+    identity:{persona,role:store.profile.role,providerType:store.profile.provider_type||null,organizationId:store.profile.organization_id||null,facilityIds:[...store.profile.hospital_ids]},
+    readRequests, calls:()=>calls.slice(),
+    delayed:()=>({started,withheld}),
+    releaseLookup:()=>{delayed=null;release();},
+    advance:(id,stage)=>{const changed=store.advance(id,stage);if(changed)invalidate();return changed;},
+  });
+  return store;
+}

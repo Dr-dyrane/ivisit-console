@@ -7,6 +7,7 @@ import {installPreviewDemoStore} from '../lib/supabase';
 import {clearPrincipalScopedQueryCache,queryClient} from '../lib/queryClient';
 import {clearCurrentUserCache,primeCurrentUserCache} from '../services/authService';
 import {createIsolatedDemoStore} from './recoveredDemoStore';
+import {fixturePersona,attachFixtureStore} from './nativeFixtureBridge';
 import './recoveredDemoControls.css';
 
 const ROLES=['admin','org_admin','dispatcher','doctor','driver','paramedic','ambulance','ambulance_service','pharmacy','clinic','sponsor','viewer','patient'];
@@ -14,14 +15,14 @@ const LABELS={admin:'Platform admin',org_admin:'Organization admin',dispatcher:'
 const roleName=role=>LABELS[role]||role.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
 const unavailable=async()=>{throw new Error('Account changes are unavailable in isolated demo mode.');};
 const resetStore=role=>{
-  const store=createIsolatedDemoStore(role);
+  const store=attachFixtureStore(createIsolatedDemoStore(role),role,()=>queryClient.invalidateQueries());
   installPreviewDemoStore(store);clearPrincipalScopedQueryCache();clearCurrentUserCache();primeCurrentUserCache(store.user,store.profile);
   return store;
 };
 export function PreviewDemoProvider({children}){
   const navigate=useNavigate();
-  const [role,setRole]=useState('admin');
-  const [store,setStore]=useState(()=>resetStore('admin'));
+  const [role,setRole]=useState(()=>fixturePersona()||'admin');
+  const [store,setStore]=useState(()=>resetStore(role));
   const [generation,setGeneration]=useState(0);
   const [open,setOpen]=useState(false);
   const [events,setEvents]=useState(()=>store.events());

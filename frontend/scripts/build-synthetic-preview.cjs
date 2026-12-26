@@ -2,6 +2,7 @@
 // The demo server emulates hospital photo/location and transactional cash RPCs;
 // production feature switches remain independently gated by deployment.
 const { spawnSync } = require('node:child_process');
+const {runNpm}=require('./run-npm.cjs');
 const { writeBuildStamp } = require('./preview-artifact-gate.cjs');
 const syntheticPreviewEnv = (env = process.env) => {
   if (!env.BUILD_PATH) throw new Error('Specify a separate BUILD_PATH for the synthetic preview.');
@@ -23,7 +24,7 @@ if (require.main === module) {
   const check = spawnSync(process.execPath, ['--test','scripts/build-synthetic-preview.test.cjs','scripts/preview-artifact-gate.test.cjs'], {stdio:'inherit'});
   if (check.status !== 0) process.exit(check.status ?? 1);
   const env = syntheticPreviewEnv();
-  const status = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run','build'], {stdio:'inherit',env});
+  const status = runNpm(['run','build'], {stdio:'inherit',env});
   if (status.status === 0) writeBuildStamp(env.BUILD_PATH,env);
   process.exit(status.status ?? 1);
 }

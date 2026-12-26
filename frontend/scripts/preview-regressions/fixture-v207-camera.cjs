@@ -1,10 +1,11 @@
+const {setFixtureRole}=require('./native-fixture.cjs');
 const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),assert=require('node:assert/strict'),path=require('node:path');
 const origin='http://127.0.0.1:4574';
 const final=process.env.FINAL==='1';
 (async()=>{const b=await chromium.launch({executablePath:await sp.executablePath(),args:sp.args,headless:true});try{
 const p=await b.newPage({viewport:{width:834,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});
 await p.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin===origin)return r.continue();if(['http://127.0.0.1:4571','http://127.0.0.1:4568'].includes(u.origin)){const resp=await r.fetch({url:origin+u.pathname+u.search});return r.fulfill({response:resp,headers:{...resp.headers(),'access-control-allow-origin':origin}})}return r.abort();});
-await p.request.post(origin+'/__demo/role?persona=org_admin',{headers:{'x-demo-role':'1'}});await p.addInitScript(()=>localStorage.setItem('theme','dark'));
+await setFixtureRole(p,origin,'org_admin');await p.addInitScript(()=>localStorage.setItem('theme','dark'));
 await p.goto(origin+'/hospitals');await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});await p.locator('[data-mobile-hospital-row]').first().waitFor({timeout:20000});await p.locator('[data-mobile-hospital-row]').first().click();
 const camera=p.locator('[data-photo-phase=camera]:visible');
 for(const [w,h] of [[768,1024],[834,1194],[895,900],[896,900],[1023,768],[1024,768],[1050,768],[1194,834],[1279,834],[1280,834],[1366,768],[1440,900]]) {

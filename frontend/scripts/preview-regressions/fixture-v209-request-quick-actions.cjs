@@ -1,3 +1,4 @@
+const {setFixtureRole}=require('./native-fixture.cjs');
 const {chromium}=require('playwright'),runtime=require('./browser-runtime.cjs'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const origin=process.env.FIXTURE_ORIGIN||'http://127.0.0.1:4568';
 const out=process.env.FIXTURE_OUT||'/tmp/request-quick-actions';
@@ -46,7 +47,7 @@ for(const [width,height,theme,role] of cases){
  const create=async()=>{await p.locator('[data-workflow-sheet-header]').filter({hasText:'New request'}).waitFor({timeout:12000});await snap('create');await closeSheet();};
  try{
   await p.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
-  await p.request.post(origin+'/__demo/role?persona='+role,{headers:{'x-demo-role':'1'}});
+  await setFixtureRole(p,origin,role);
   await p.addInitScript(t=>localStorage.setItem('theme',t),theme);
   await p.goto(origin+'/emergencies');await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
   await p.locator('[data-mobile-request-row],[data-request-row]').first().waitFor({timeout:20000});

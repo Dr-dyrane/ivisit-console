@@ -1,3 +1,4 @@
+const {setFixtureRole}=require('./native-fixture.cjs');
 const {chromium}=require('playwright'),runtime=require('./browser-runtime.cjs'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const origin=process.env.FIXTURE_ORIGIN||'http://127.0.0.1:4568',out=process.env.FIXTURE_OUT||'/tmp/v209-responsive-gutters';
 fs.mkdirSync(out,{recursive:true});
@@ -29,7 +30,7 @@ async function measure(page,route,width){
  const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:1,reducedMotion:'reduce',hasTouch:w<1280});
  try{
  await p.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
- await p.request.post(origin+'/__demo/role?persona=org_admin',{headers:{'x-demo-role':'1'}});
+ await setFixtureRole(p,origin,'org_admin');
  await p.addInitScript(t=>localStorage.setItem('theme',t),theme);
  const hospital=await measure(p,'hospitals',w);await p.screenshot({path:path.join(out,w+'-'+theme+'-hospitals.png')});
  const request=await measure(p,'emergencies',w);await p.screenshot({path:path.join(out,w+'-'+theme+'-requests.png')});

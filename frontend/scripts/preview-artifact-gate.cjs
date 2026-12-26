@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { spawnSync } = require('node:child_process');
+const {runNpm}=require('./run-npm.cjs');
 const {runMatrix,assertCoverage,verifyLogs}=require('./preview-regression-matrix.cjs');
 
 const STAMP = 'ivisit-preview-build.json';
@@ -90,16 +90,16 @@ async function validateServed(stamp,origin) {
   const response=await fetch(origin+'/'+STAMP+'?ivisit-check='+stamp.digest,{cache:'no-store',redirect:'error',headers:{Connection:'close'},signal:AbortSignal.timeout(30000)});
   must(response.ok && same(await response.json(),stamp),'Served preview build stamp mismatch');
 }
-const run=(file,args,env)=>{
-  const result=spawnSync(file,args,{stdio:'inherit',env});
-  must(!result.error && result.status===0,'Regression gate failed: '+[file,...args].join(' '));
+const run=(args,env)=>{
+  const result=runNpm(args,{stdio:'inherit',env});
+  must(!result.error && result.status===0,'Regression gate failed: npm '+args.join(' '));
 };
 async function seal(root,origin,receiptFile,fixtureDir,evidenceDir) {
   must(fixtureDir&&evidenceDir,'Supply the established browser regression fixture directory and evidence output directory');
   const stamp=validateBuild(root);
   await validateServed(stamp,origin);
   const env={...process.env,CI:'true',PREVIEW_BUILD_PATH:path.resolve(root),PREVIEW_ORIGIN:localOrigin(origin),FIXTURE_ORIGIN:localOrigin(origin)};
-  run(process.platform==='win32'?'npm.cmd':'npm',['test','--','--watchAll=false','--runInBand'],env);
+  run(['test','--','--watchAll=false','--runInBand'],env);
   const matrix=runMatrix({fixtureDir,evidenceDir,origin:localOrigin(origin),buildDigest:stamp.digest,env});
   assertCoverage(matrix,stamp.digest);verifyLogs(matrix,evidenceDir);
   must(same(validateBuild(root),stamp),'Candidate changed during regression replay');

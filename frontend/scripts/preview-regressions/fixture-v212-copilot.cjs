@@ -1,8 +1,9 @@
+const {setFixtureRole}=require('./native-fixture.cjs');
 const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),assert=require('node:assert/strict'),path=require('node:path');
 (async()=>{const b=await chromium.launch({executablePath:await sp.executablePath(),args:sp.args,headless:true}),o='http://127.0.0.1:4568';try{
 for(const [theme,width] of [['dark',320],['light',390]]){
  const p=await b.newPage({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:theme==='dark'?'reduce':'no-preference'});p.on('pageerror',e=>console.log('pageerror',e.message));await p.route('**/*',r=>new URL(r.request().url()).origin===o?r.continue():r.abort());await p.addInitScript(t=>localStorage.setItem('theme',t),theme);
- await p.request.post(o+'/__demo/role?persona=org_admin',{headers:{'x-demo-role':'1'}});
+ await setFixtureRole(p,o,'org_admin');
  const shot=n=>p.screenshot({path:path.join(process.env.FIXTURE_OUT,theme+'-'+n+'.png')});
  const openRequest=async id=>{await p.goto(o+'/emergencies?id='+id);await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});await p.locator('[data-workflow-sheet-header]').first().waitFor({timeout:20000});};
  const body=p.locator('[data-copilot-mobile-body]'),dialog=body.locator('xpath=ancestor::*[@role="dialog"][1]');
@@ -22,7 +23,7 @@ for(const [theme,width] of [['dark',320],['light',390]]){
 for(const theme of ['light','dark']){
  const p=await b.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
  await p.route('**/*',r=>new URL(r.request().url()).origin===o?r.continue():r.abort());await p.addInitScript(t=>localStorage.setItem('theme',t),theme);
- await p.request.post(o+'/__demo/role?persona=org_admin',{headers:{'x-demo-role':'1'}});
+ await setFixtureRole(p,o,'org_admin');
  await p.goto(o+'/');await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
  await p.getByRole('button',{name:'Explain today'}).click();
  const rail=p.locator('[data-copilot-rail]'),orb=rail.locator('[data-copilot-header-orb]');

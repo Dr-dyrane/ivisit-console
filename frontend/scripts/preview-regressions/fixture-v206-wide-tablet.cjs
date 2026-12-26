@@ -1,3 +1,4 @@
+const {setFixtureRole,calls,delayNextDocument,delayState,releaseDelay}=require('./native-fixture.cjs');
 const {chromium}=require('playwright')
 const sp=require('./browser-runtime.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
@@ -20,14 +21,14 @@ const mapLocal=async route=>{
  fs.mkdirSync(out,{recursive:true}); let failureCount=0;
  try {for(const [w,h] of widths)for(const theme of ['light','dark'].filter(t=>!process.env.ONLY_THEME||t===process.env.ONLY_THEME)){
   const page=await browser.newPage({viewport:{width:w,height:h},deviceScaleFactor:1,reducedMotion:'reduce'});
-  const errors=[],cmds=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/rpc/'))cmds.push(r.url().split('/').pop());});
+  const errors=[],cmds=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',mapLocal);
   await page.addInitScript(t=>localStorage.setItem('theme',t),theme);
   const prefix=w+'-'+theme;
   const shot=async name=>{await stable(page);await page.screenshot({path:path.join(out,prefix+'-'+name+'.png')})};
   const checkDocument=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'document horizontal overflow');
   const open=async(route,persona='org_admin')=>{
-   await page.request.post(origin+'/__demo/role?persona='+persona,{headers:{'x-demo-role':'1'}});
+   await setFixtureRole(page,origin,persona);
    await page.goto(origin+route);await page.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
   };
   try{
@@ -145,20 +146,16 @@ const mapLocal=async route=>{
    const approve=page.getByRole('button',{name:'Approve cash',exact:true});await approve.waitFor({timeout:10000});await shot('cash-review');
    await detail.getByText('25.00 USD',{exact:true}).waitFor();await approve.click();const receipt=page.locator('[data-confirmed-action-card]');await receipt.getByText('Cash approved',{exact:true}).waitFor({timeout:15000});await shot('cash-approved');
    assert.equal(await page.locator('[data-workflow-sheet-header]:visible').count(),1);await page.getByRole('button',{name:'Accept bed',exact:true}).click();await receipt.getByText('Bed request accepted',{exact:true}).waitFor({timeout:15000});await shot('bed-accepted');
-   assert.ok(cmds.includes('approve_cash_payment'));assert.ok(cmds.includes('console_accept_bed_emergency'));assert.ok(!cmds.includes('console_approve_cash_and_fulfill'));
+   cmds.push(...(await calls(page)).filter(c=>c.ok).map(c=>c.command));assert.ok(cmds.includes('approve_cash_payment'));assert.ok(cmds.includes('console_accept_bed_emergency'));assert.ok(!cmds.includes('console_approve_cash_and_fulfill'));
    await checkDocument();
    // Deliberately delay only the explicit local synthetic lookup to expose the
    // transient default-first race. No production request is made. The visible
    // directory may load, but its default workflow must remain non-actionable.
-   let releaseLookup,lookupStarted=false;
-   const gate=new Promise(resolve=>{releaseLookup=resolve});
-   const explicitLookup=url=>url.pathname.endsWith('/emergency_requests')&&url.searchParams.get('display_id')==='eq.REQ-LOCAL2';
-   const holdLookup=async route=>{lookupStarted=true;await gate;await route.continue()};
-   await page.route(explicitLookup,holdLookup);
+   await delayNextDocument(page,{ref:'REQ-LOCAL2',hide:false});
    try{
     await open('/emergencies?id=REQ-LOCAL2');await first.waitFor({timeout:15000});
-    const deadline=Date.now()+5000;while(!lookupStarted&&Date.now()<deadline)await page.waitForTimeout(100);
-    assert.equal(lookupStarted,true,'explicit scoped lookup interception not exercised');
+    const deadline=Date.now()+5000;while(!(await delayState(page)).started&&Date.now()<deadline)await page.waitForTimeout(100);
+    assert.equal((await delayState(page)).started,true,'explicit scoped lookup interception not exercised');
     // The matching authorized list row can resolve an explicit link even while
     // its dedicated lookup is held. Either remain pending (no actions), or
     // show only the resolved exact target. The earlier bug consumed that
@@ -173,7 +170,7 @@ const mapLocal=async route=>{
       }
     }
     await shot('explicit-link-isolated');
-   }finally{releaseLookup();await page.unroute(explicitLookup,holdLookup)}
+   }finally{await releaseDelay(page)}
    await detail.getByRole('button',{name:'Accept bed',exact:true}).waitFor({timeout:15000});
    assert.equal(await detail.getByText('Review',{exact:true}).count(),0,'wrong cash request after held lookup release');
    console.log(prefix,'held explicit-link target retained across passive KPI bootstrap');
