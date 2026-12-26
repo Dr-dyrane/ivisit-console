@@ -106,7 +106,6 @@ export const AmbulanceModalView = ({
       badge={isCreate?undefined:statusBadge}
       size="lg"
       workflowSheet={isCreate}
-      focusedMaterial={isCreate}
       hideClose={isCreate}
       headerSlot={isCreate?<WorkflowSheetNavigationProvider onClose={()=>{if(!loading)closeModal(false);}} closeDisabled={loading}><div className="px-4 pt-2 md:px-6"><WorkflowSheetHeader title={['Register ambulance','Base station','Driver and crew','Review new unit'][stageIndex]} onBack={stageIndex>0&&!unconfirmed?goBack:undefined} backDisabled={loading}/></div></WorkflowSheetNavigationProvider>:undefined}
       footer={(

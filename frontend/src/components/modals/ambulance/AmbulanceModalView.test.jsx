@@ -2,7 +2,7 @@ import React,{act} from 'react';
 import {createRoot} from 'react-dom/client';
 import {AmbulanceModalView} from './AmbulanceModalView';
 
-jest.mock('../../ui/ModalShell',()=>({ModalShell:({children,footer})=><div>{children}{footer}</div>}));
+jest.mock('../../ui/ModalShell',()=>({ModalShell:({children,footer,focusedMaterial=false})=><div data-sheet-material={focusedMaterial?'focused':'standard'}>{children}{footer}</div>}));
 jest.mock('../../console/primitives',()=>({CopyChip:()=>null}));
 jest.mock('./AmbulanceModalSections',()=>({
   AmbulanceUnitSection:()=> <p>Unit inputs</p>,
@@ -24,6 +24,7 @@ describe('ambulance progressive disclosure',()=>{
   afterEach(async()=>{await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
   test('creation reveals one section at a time, preserves context, and submits only after review',async()=>{
     await render();
+    expect(host.querySelector('[data-sheet-material]').dataset.sheetMaterial).toBe('standard');
     expect(host.textContent).toContain('Unit inputs');expect(host.textContent).not.toContain('Station inputs');
     await click('Continue');expect(host.textContent).toContain('Station inputs');expect(host.textContent).not.toContain('Unit inputs');
     await click('Continue');expect(host.textContent).toContain('Crew inputs');

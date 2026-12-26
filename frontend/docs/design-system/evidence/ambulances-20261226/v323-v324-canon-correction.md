@@ -17,3 +17,7 @@ No production write or new data contracts. Existing pricing and fleet role/organ
 ## V331 classification artwork refinement
 
 The shared BLS/ALS/CCT (and unknown care level) SVG uses three adaptive gradient stops: foreground-mixed highlight, dominant care-level color, and an edge containing 24% of the existing iVisit primary burgundy. The brand is deliberately a minor accent; classification, accessibility label, status orb, code legibility, and wrapper geometry remain unchanged. This applies wherever the shared SVG is rendered, including the compact directory and the detail avatar. No backend or migration changes.
+
+### Repeated CRUD material regression — Add Ambulance (2026-12-26)
+
+Founder observed that Add Ambulance looked materially different from approved CRUD sheets. Cause: `AmbulanceModalView` requested `focusedMaterial={isCreate}` (86%/88% background and 12px blur) while Hospital Create uses the ordinary shared sheet (78%/74% and 4px blur). This was a variant-selection error, not missing tokens. Removed the focused override; no global palette change and no registration/permission changes. Added create-sheet variant regression to `AmbulanceModalView.test.jsx` and explicit actual-material parity gate to `MOBILE_PAGE_CLOSE_CHECKLIST.md`, including multiple entry points and responsive variants. The Settings recurrence must be treated as a cross-page guard, not a one-off visual fix.
