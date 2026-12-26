@@ -3,7 +3,7 @@ import { AlertTriangle, Crown, Mail, MailX, Users } from 'lucide-react';
 // LIST-type page, DIRECTORY expression. Subscriber writes and email commands remain fail-closed;
 // visible selection changes local state only and its bulk command stays disabled.
 // grammar:loadmore-append=page-owns-settled-page-accumulator
-import { SearchRow, useSkeletonWarmup, UpdatingPillRow, MobileHeading, GroupPanel, MobileListRow, Hairline, SkeletonGroupList } from './canon';
+import { SearchRow, useSkeletonWarmup, UpdatingPillRow, MobileHeading, OverviewGroup, MobileListRow, SkeletonGroupList } from './canon';
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import { PullToRefresh } from './PullToRefresh';
@@ -201,14 +201,7 @@ export const MobileSubscriptions = ({
               ) : (
                 <div className="space-y-[18px]">
                   {controller.subscriberGroups.map((group) => (
-                    <GroupPanel key={group.key} label={group.label} count={group.items.length}>
-                      {group.items.map((subscriber, index) => (
-                        <React.Fragment key={subscriber.id}>
-                          {renderSubscriberRow(subscriber)}
-                          {index < group.items.length - 1 && <Hairline />}
-                        </React.Fragment>
-                      ))}
-                    </GroupPanel>
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={subscriber=>subscriber.id===controller.activeSubscriber?.id||controller.selectedIdSet.has(subscriber.id)} render={subscriber=>(renderSubscriberRow(subscriber))}/>
                   ))}
                 </div>
               )}

@@ -1,8 +1,7 @@
 import React from 'react';
 import { Headphones } from 'lucide-react';
 import {
-  GroupPanel,
-  Hairline,
+  OverviewGroup,
   MobileHeading,
   SearchRow,
   SkeletonGroupPanel,
@@ -152,14 +151,7 @@ export const MobileSupportTickets = ({
               ) : (
                 <div className="space-y-[18px]">
                   {ticketGroups.map((group) => (
-                    <GroupPanel key={group.key} label={group.label} count={group.items.length}>
-                      {group.items.map((ticket, index) => (
-                        <React.Fragment key={ticket.id}>
-                          <MobileSupportTicketRow ticket={ticket} onOpen={setActiveTicket} />
-                          {index < group.items.length - 1 && <Hairline />}
-                        </React.Fragment>
-                      ))}
-                    </GroupPanel>
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={ticket=>ticket.id===activeTicket?.id} render={ticket=>(<MobileSupportTicketRow ticket={ticket} onOpen={setActiveTicket} />)}/>
                   ))}
                 </div>
               )}

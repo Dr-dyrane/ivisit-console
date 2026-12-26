@@ -314,7 +314,7 @@ describe('Pricing Page 18 intake contract', () => {
     expect(mobile).toContain('<MobileHeading');
     expect(mobile).toContain('<MobilePricingAtlasLayer />');
     expect(mobile).toContain('<SkeletonGroupList groups={2} rowsPerGroup={[3, 2]}');
-    expect(mobile).toContain('<GroupPanel');
+    expect(mobile).toContain('<OverviewGroup');
     expect(mobile).toContain('<MobileListRow');
     // Phone taps still open MobileDetailSheet; tablet taps focus the route-owned rail.
     // Neither surface revives inline row expansion.

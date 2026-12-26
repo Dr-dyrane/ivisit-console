@@ -169,7 +169,7 @@ describe('Organizations Page 15 revamp contract', () => {
     expect(mobile).toContain('<MobileHeading');
     expect(mobile).toContain('<MobileKPIStrip');
     expect(mobile).toContain('<SearchRow');
-    expect(mobile).toContain('<GroupPanel');
+    expect(mobile).toContain('<OverviewGroup');
     expect(mobile).toContain('<SkeletonGroupPanel');
     expect(mobile).toContain('<MobileListRow');
     expect(mobile).toContain('<MobileDetailSheet');

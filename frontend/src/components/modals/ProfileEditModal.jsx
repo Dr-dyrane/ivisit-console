@@ -11,6 +11,8 @@ import { handleApiError } from "../../utils/errorHandler";
 import { useAuth } from '../../contexts/AuthContext';
 import { getAvatarUrl } from '../../lib/avatarUtils';
 
+const PROFILE_FIELD_LABELS = {first_name:'First name',last_name:'Last name',username:'Username',phone:'Phone number'};
+
 export const ProfileEditModal = ({ isOpen, onClose }) => {
     const { user, profile, updateProfile, uploadAvatar, discardAvatarUpload } = useAuth();
     const [loading, setLoading] = useState(false);
@@ -20,6 +22,8 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
     const avatarPreviewUrlRef = useRef(null);
 
     const [formData, setFormData] = useState({
+        first_name: '',
+        last_name: '',
         username: '',
         phone: '',
         image_uri: ''
@@ -49,11 +53,13 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
 
         clearAvatarDraft();
         setFormData({
+            first_name: profile?.first_name || '',
+            last_name: profile?.last_name || '',
             username: profile?.username || '',
             phone: profile?.phone || '',
             image_uri: persistedAvatarUrl,
         });
-    }, [clearAvatarDraft, isOpen, persistedAvatarUrl, profile?.phone, profile?.username]);
+    }, [clearAvatarDraft, isOpen, persistedAvatarUrl, profile?.phone, profile?.username, profile?.first_name, profile?.last_name]);
 
     useEffect(() => () => releaseAvatarPreview(), [releaseAvatarPreview]);
 
@@ -92,7 +98,10 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
                 uploadedAvatar = await uploadAvatar(selectedAvatarFile);
             }
 
+            const nameChanged = formData.first_name !== (profile?.first_name || '') || formData.last_name !== (profile?.last_name || '');
+            const nameUpdates = nameChanged ? { first_name: formData.first_name.trim(), last_name: formData.last_name.trim(), full_name: [formData.first_name.trim(), formData.last_name.trim()].filter(Boolean).join(' ') } : {};
             await updateProfile({
+                ...nameUpdates,
                 username: formData.username,
                 phone: formData.phone,
                 image_uri: uploadedAvatar?.publicUrl || formData.image_uri,
@@ -147,7 +156,7 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
                     >
                         <WorkflowSheetNavigationProvider onClose={handleClose} closeLabel="Close profile editor" closeDisabled={loading}>
                           <div className="shrink-0 px-4 pt-3 md:px-6">
-                            <WorkflowSheetHeader title={step === 'username' ? 'Username' : step === 'phone' ? 'Phone number' : 'Edit profile'} onBack={step ? () => setStep(null) : undefined} />
+                            <WorkflowSheetHeader title={PROFILE_FIELD_LABELS[step] || 'Edit profile'} onBack={step ? () => setStep(null) : undefined} />
                           </div>
                           <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 md:px-6">
                             <form id="profile-edit-form" onSubmit={handleSubmit} className="space-y-4">
@@ -161,12 +170,12 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
                                     <button type="button" aria-label="Change profile photo" disabled={loading} onClick={() => document.getElementById('avatar-upload')?.click()} className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-pill surface-control text-foreground hover:bg-foreground/10"><Camera className="h-5 w-5" aria-hidden="true" /></button>
                                     <input type="file" id="avatar-upload" accept="image/*" onChange={handleImageSelection} className="hidden" disabled={loading} />
                                   </div>
-                                  <div className="text-center"><h3 className="text-lg font-semibold text-foreground">{[profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || profile?.username || 'Profile'}</h3>
+                                  <div className="text-center"><h3 className="text-lg font-semibold text-foreground">{[formData.first_name, formData.last_name].filter(Boolean).join(' ') || profile?.full_name || profile?.username || 'Profile'}</h3>
                                   {selectedAvatarFile && <p role="status" className="text-xs text-muted-foreground">Photo selected. Save to apply it.</p>}</div>
                                 </div>
                                 <WorkflowGroup iconRows>
-                                  <WorkflowRow icon={User} label="First name" detail={profile?.first_name || 'Not set'} valueOnRight />
-                                  <WorkflowRow icon={User} label="Last name" detail={profile?.last_name || 'Not set'} valueOnRight />
+                                  <WorkflowRow icon={User} label="First name" detail={formData.first_name || 'Not set'} valueOnRight onClick={() => setStep('first_name')} disabled={loading} />
+                                  <WorkflowRow icon={User} label="Last name" detail={formData.last_name || 'Not set'} valueOnRight onClick={() => setStep('last_name')} disabled={loading} />
                                   <WorkflowRow icon={Mail} label="Email" detail={profile?.email || user?.email || 'Not linked'} valueOnRight />
                                   <WorkflowRow icon={Calendar} label="Member since" detail={profile?.created_at ? new Date(profile.created_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}) : 'Not available'} valueOnRight />
                                 </WorkflowGroup>
@@ -175,7 +184,7 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
                                   <WorkflowRow icon={Smartphone} label="Phone number" detail={formData.phone || 'Not set'} valueOnRight onClick={() => setStep('phone')} disabled={loading} />
                                 </WorkflowGroup>
                               </div>
-                              {step && <WorkflowInput label={step === 'username' ? 'Username' : 'Phone number'} id={'profile-'+step} focusOnEntry value={formData[step]} type={step === 'phone' ? 'tel' : 'text'} onChange={e => setFormData(p => ({...p,[step]:e.target.value}))} disabled={loading} />}
+                              {step && <WorkflowInput label={PROFILE_FIELD_LABELS[step]} id={'profile-'+step} focusOnEntry value={formData[step]} type={step === 'phone' ? 'tel' : 'text'} onChange={e => setFormData(p => ({...p,[step]:e.target.value}))} disabled={loading} />}
                             </form>
                           </div>
                           <div className="shrink-0 px-4 pb-4 pt-2 md:px-6">

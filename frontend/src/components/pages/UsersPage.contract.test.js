@@ -83,7 +83,7 @@ describe('Users Page 14 identity contract', () => {
     expect(mobile).toContain('<PullToRefresh');
     expect(mobile).toContain('<MobileKPIStrip');
     expect(mobile).toContain('<SearchRow');
-    expect(mobile).toContain('<GroupPanel');
+    expect(mobile).toContain('<OverviewGroup');
     expect(mobile).toContain('<MobileListRow');
     expect(mobile).toContain('<MobileDetailSheet');
     expect(mobile).toContain('const selectionActive = selectionEnabled && canManage && Boolean(onSelect);');

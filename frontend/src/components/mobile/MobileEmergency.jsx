@@ -214,6 +214,7 @@ export const MobileEmergency = ({
               hairlineInset={52}
               groupLabel={(key,label)=>key==="active_now"&&kpiFilter==="pending"?"Awaiting review":label}
               items={displayItems}
+              isPinned={request=>request.id===activeId||request.id===controller.followedOutsidePageId||selectedIdSet.has(request.id)}
               getDate={(request) => request.created_at}
               getStatus={(request) => canonicalizeEmergencyStatus(request.status, null)}
               renderRow={(request) => (

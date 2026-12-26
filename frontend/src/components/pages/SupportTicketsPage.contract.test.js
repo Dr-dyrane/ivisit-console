@@ -184,7 +184,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(mobile).toContain('useSkeletonWarmup()');
     expect(mobile).toContain('<MobileHeading');
     expect(mobile).toContain('<SearchRow');
-    expect(mobile).toContain('<GroupPanel');
+    expect(mobile).toContain('<OverviewGroup');
     expect(mobile).toContain('<SkeletonGroupPanel');
     expect(mobile).toContain('<UpdatingPillRow');
     expect(mobile).toContain('animatePageLoad={false}');
@@ -622,7 +622,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     // REAL refetch signal (isFetching) + page-keyed load-more accumulator, all mount-motion-free.
     expect(mobile).toContain('MobileHeading');
     expect(mobile).toContain('SearchRow');
-    expect(mobile).toContain('GroupPanel');
+    expect(mobile).toContain('OverviewGroup');
     expect(mobile).toContain('SkeletonGroupPanel');
     expect(mobile).toContain('useSkeletonWarmup');
     expect(mobile).toContain('UpdatingPill');

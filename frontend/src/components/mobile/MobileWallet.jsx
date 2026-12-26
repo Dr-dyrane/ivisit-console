@@ -1,7 +1,7 @@
 import React from 'react';
 import { MobilePageShell } from './MobilePageShell';
 import { PullToRefresh } from './PullToRefresh';
-import { GroupPanel, Hairline, MobileHeading, useSkeletonWarmup } from './canon';
+import { OverviewGroup, MobileHeading, useSkeletonWarmup } from './canon';
 import { MobileDetailSheet } from './MobileDetailSheet';
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { MobileSelectionBar } from './MobileSelectionBar';
@@ -170,10 +170,7 @@ export const MobileWallet = ({
               >
                 <div className="space-y-[18px]">
                   {controller.activityGroups.map((group) => (
-                    <GroupPanel key={group.key} label={group.label} count={group.items.length}>
-                      {group.items.map((item, index) => (
-                        <React.Fragment key={item.id}>
-                          <MobileWalletActivityRow
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={item=>item.id===controller.activeEntry?.item?.id||controller.selectedIdSet.has(item.id)} render={item=>(<MobileWalletActivityRow
                             item={item}
                             activeTab={activeTab}
                             wallet={wallet}
@@ -186,11 +183,7 @@ export const MobileWallet = ({
                               !controller.selectedIdSet.has(entry.id),
                             )}
                             onLongPress={(entry) => controller.handleToggleSelect(entry.id, true)}
-                          />
-                          {index < group.items.length - 1 && <Hairline />}
-                        </React.Fragment>
-                      ))}
-                    </GroupPanel>
+                          />)}/>
                   ))}
                 </div>
               </MobileWalletActivity>

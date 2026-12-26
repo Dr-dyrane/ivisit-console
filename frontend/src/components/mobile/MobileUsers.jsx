@@ -26,7 +26,7 @@ import {
 // locked control, never a live mutation. Blur ban: GroupPanel/SkeletonGroupPanel and the
 // selection bar render frosted={false} (UsersPage.contract forbids the frosted blur on
 // Users surfaces).
-import { SearchRow, useSkeletonWarmup, UpdatingPillRow, MobileHeading, GroupPanel, MobileListRow, Hairline, SkeletonGroupPanel } from './canon';
+import { SearchRow, useSkeletonWarmup, UpdatingPillRow, MobileHeading, OverviewGroup, MobileListRow, SkeletonGroupPanel } from './canon';
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { MobileDetailSheet } from './MobileDetailSheet';
 import { MobileSelectionBar } from './MobileSelectionBar';
@@ -381,14 +381,7 @@ export const MobileUsers = ({
                             ) : (
                                 <div className="space-y-[18px]">
                                     {userGroups.map((group) => (
-                                        <GroupPanel key={group.key} label={group.label} count={group.items.length} frosted={false}>
-                                            {group.items.map((user, index) => (
-                                                <React.Fragment key={user.id}>
-                                                    {renderUserRow(user)}
-                                                    {index < group.items.length - 1 && <Hairline />}
-                                                </React.Fragment>
-                                            ))}
-                                        </GroupPanel>
+                                        <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted={false} hairlineInset={62} isPinned={user=>user.id===activeUser?.id||selectedIdSet.has(user.id)} render={user=>(renderUserRow(user))}/>
                                     ))}
                                 </div>
                             )}

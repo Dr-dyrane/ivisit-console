@@ -1,8 +1,7 @@
 import React, {useEffect} from 'react';
 import { Hospital, Trash2, Activity, Plus } from 'lucide-react';
 import {
-  GroupPanel,
-  Hairline,
+  OverviewGroup,
   MobileHeading,
   SearchRow,
   SkeletonGroupPanel,
@@ -175,10 +174,7 @@ export const MobileHospitals = ({
               ) : (
                 <div className="space-y-[18px]">
                   {controller.hospitalGroups.map((group) => (
-                    <GroupPanel key={group.key} label={group.label} count={group.items.length}>
-                      {group.items.map((hospital, index) => (
-                        <React.Fragment key={hospital.id}>
-                          <MobileHospitalRow
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={hospital=>hospital.id===activeHospitalId||hospital.id===controller.activeHospital?.id||controller.selectedIdSet.has(hospital.id)} render={hospital=>(<MobileHospitalRow
                             hospital={hospital}
                             onOpen={onSelectHospital||controller.setActiveHospital}
                             selectionEnabled={selectionEnabled}
@@ -187,11 +183,7 @@ export const MobileHospitals = ({
                             inlineDetail={inlineDetail}
                             selectionMode={controller.selectionMode}
                             onSelect={onSelect}
-                          />
-                          {index < group.items.length - 1 && <Hairline />}
-                        </React.Fragment>
-                      ))}
-                    </GroupPanel>
+                          />)}/>
                   ))}
                 </div>
               )}

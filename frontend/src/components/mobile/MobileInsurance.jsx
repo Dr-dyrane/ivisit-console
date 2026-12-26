@@ -1,8 +1,7 @@
 import React from 'react';
 import { LockKeyhole, Shield } from 'lucide-react';
 import {
-  GroupPanel,
-  Hairline,
+  OverviewGroup,
   MobileHeading,
   SearchRow,
   SkeletonGroupList,
@@ -159,10 +158,7 @@ export const MobileInsurance = ({
               ) : !denied ? (
                 <div className="space-y-[18px]">
                   {controller.policyGroups.map((group) => (
-                    <GroupPanel key={group.key} label={group.label} count={group.items.length}>
-                      {group.items.map((policy, index) => (
-                        <React.Fragment key={policy.id}>
-                          <MobileInsuranceRow
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={policy=>policy.id===controller.activePolicy?.id||controller.selectedIdSet.has(policy.id)} render={policy=>(<MobileInsuranceRow
                             policy={policy}
                             onOpen={handleOpenPolicy}
                             selectionActive={controller.selectionActive}
@@ -172,11 +168,7 @@ export const MobileInsurance = ({
                               onSelect?.(item.id, !controller.selectedIdSet.has(item.id))
                             )}
                             onLongPress={(item) => onSelect?.(item.id, true)}
-                          />
-                          {index < group.items.length - 1 && <Hairline />}
-                        </React.Fragment>
-                      ))}
-                    </GroupPanel>
+                          />)}/>
                   ))}
                 </div>
               ) : null}

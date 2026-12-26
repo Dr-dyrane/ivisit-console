@@ -59,39 +59,62 @@ export const GroupPanel = ({ label, count, action, frosted = true, children }) =
   </div>
 );
 
-// Mixed overview groups can reveal their remaining loaded rows without a new
-// route. Full directories still own filtering and pagination independently.
-export const OverviewGroup = ({label,items,render,count,action,limit=5,frosted=false,hairlineInset=56}) => {
+// The collapsed group has at most five visible rows, including disclosure.
+// Keep any currently selected/followed record in its own group. If a bulk
+// selection cannot fit in the four record slots, keep all records visible.
+export function useOverviewDisclosure({items,limit=5,isPinned,getFirstExtra}){
   const [expanded,setExpanded]=useState(false);
   const firstExtra=useRef(null);
   const toggleRef=useRef(null);
-  if (!items.length) return null;
+  const recordLimit=Math.max(1,limit-1);
   const canExpand=items.length>limit;
-  const shown=expanded?items:items.slice(0,limit);
+  const pinned=isPinned?items.filter(isPinned):[];
+  const pinnedSet=new Set(pinned);
+  const forced=canExpand&&pinned.length>recordLimit;
+  const visibleSet=new Set([...pinned,...items.filter(item=>!pinnedSet.has(item)).slice(0,Math.max(0,recordLimit-pinned.length))]);
+  const collapsed=canExpand?items.filter(item=>visibleSet.has(item)):items;
+  const hidden=items.filter(item=>!collapsed.includes(item));
+  const shown=expanded||forced?items:collapsed;
   const toggle=(event)=>{
     const opening=!expanded;
     const keyboard=event.detail===0;
     setExpanded(opening);
     requestAnimationFrame(()=>{
       if (opening) {
-        if (keyboard) firstExtra.current?.querySelector('button,[href],[tabindex="0"]')?.focus({preventScroll:true});
-        revealDisclosure(firstExtra.current);
+        const target=getFirstExtra?.(items.indexOf(hidden[0]))||firstExtra.current;
+        if (keyboard) target?.querySelector('button,[href],[tabindex="0"]')?.focus({preventScroll:true});
+        revealDisclosure(target);
       } else {
         toggleRef.current?.focus({preventScroll:true});
-        // Keep the disclosure control visible when a long group folds.
         revealDisclosure(toggleRef.current);
       }
     });
   };
+  return {shown,hidden,firstExtra,toggleRef,toggle,canExpand,expanded:expanded||forced,forced};
+}
+
+export const OverviewDisclosureButton=({label,disclosure})=>{
+  const {canExpand,forced,expanded,hidden,toggle,toggleRef}=disclosure;
+  if(!canExpand||forced)return null;
+  const copy=expanded?'Show less':`Show ${hidden.length} more`;
+  return <TapButton ref={toggleRef} onClick={toggle} aria-expanded={expanded} aria-label={`${copy}: ${label}`} className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-inner text-sm font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground">
+    {copy}<ChevronDown size={16} aria-hidden="true" className={`transition-transform ${expanded?'rotate-180':''}`}/>
+  </TapButton>;
+};
+
+// Mixed overview and directory groups reveal only the remaining loaded
+// records. Full directories own filtering and pagination independently.
+export const OverviewGroup = ({label,items,render,count,action,limit=5,frosted=false,hairlineInset=56,isPinned}) => {
+  const disclosure=useOverviewDisclosure({items,limit,isPinned});
+  const {shown,hidden,firstExtra}=disclosure;
+  if (!items.length) return null;
   return <section aria-label={label} data-overview-group={label}>
     <GroupPanel label={label} count={count} action={action} frosted={frosted}>
-      {shown.map((item,index)=><div key={item.id||item.query+'-'+index} ref={index===limit?firstExtra:undefined} data-overview-row>
+      {shown.map((item,index)=><div key={item.id||item.query+'-'+items.indexOf(item)} ref={item===hidden[0]?firstExtra:undefined} data-overview-row>
         {index>0&&<Hairline inset={hairlineInset}/>}
         {render(item)}
       </div>)}
-      {canExpand&&<><Hairline inset={0}/><TapButton ref={toggleRef} onClick={toggle} aria-expanded={expanded} aria-label={`${expanded?'Show less':'Show more'}: ${label}`} className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-inner text-sm font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground">
-        {expanded?'Show less':`Show more (${items.length-limit})`}<ChevronDown size={16} aria-hidden="true" className={`transition-transform ${expanded?'rotate-180':''}`}/>
-      </TapButton></>}
+      <OverviewDisclosureButton label={label} disclosure={disclosure}/>
     </GroupPanel>
   </section>;
 };
@@ -108,17 +131,10 @@ export const MetricRow = ({label,value,hint,icon:Icon,tone='muted',status,stacke
 
 // Recency-bucketed list: buckets from groupByRecency (active_now..older, newest
 // first, empty buckets dropped); rows render via the page's renderRow.
-export const GroupedList = ({ items, getDate, getStatus, renderRow, frosted = true, hairlineInset = 62, groupLabel }) => (
+export const GroupedList = ({ items, getDate, getStatus, renderRow, frosted = true, hairlineInset = 62, groupLabel, isPinned }) => (
   <div className="space-y-[18px]">
     {groupByRecency(items, getDate, getStatus).map(({ key, label, items: groupItems }) => (
-      <GroupPanel key={key} label={groupLabel?.(key,label) || label} count={groupItems.length} frosted={frosted}>
-        {groupItems.map((item, index) => (
-          <React.Fragment key={item.id}>
-            {renderRow(item)}
-            {index < groupItems.length - 1 && <Hairline inset={hairlineInset} />}
-          </React.Fragment>
-        ))}
-      </GroupPanel>
+      <OverviewGroup key={key} label={groupLabel?.(key,label) || label} count={groupItems.length} items={groupItems} render={renderRow} frosted={frosted} hairlineInset={hairlineInset} isPinned={isPinned}/>
     ))}
   </div>
 );

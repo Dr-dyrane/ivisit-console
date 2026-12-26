@@ -1,8 +1,7 @@
 import React from 'react';
 import { Ambulance, Trash2 } from 'lucide-react';
 import {
-  GroupPanel,
-  Hairline,
+  OverviewGroup,
   MobileHeading,
   SearchRow,
   SkeletonGroupPanel,
@@ -173,10 +172,7 @@ export const MobileAmbulances = ({
               ) : (
                 <div className="space-y-[18px]">
                   {fleetGroups.map((group) => (
-                    <GroupPanel key={group.key} label={group.label} count={group.items.length}>
-                      {group.items.map((ambulance, index) => (
-                        <React.Fragment key={ambulance.id}>
-                          <MobileAmbulanceRow
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={ambulance=>ambulance.id===activeRecordId||ambulance.id===activeAmbulance?.id||selectedIdSet.has(ambulance.id)} render={ambulance=>(<MobileAmbulanceRow
                             ambulance={ambulance}
                             onOpen={onSelectRecord || setActiveAmbulance}
                             active={activeRecordId===ambulance.id} inlineDetail={Boolean(onSelectRecord)}
@@ -184,11 +180,7 @@ export const MobileAmbulances = ({
                             selectedIdSet={selectedIdSet}
                             selectionMode={selectionMode}
                             onSelect={onSelect}
-                          />
-                          {index < group.items.length - 1 && <Hairline />}
-                        </React.Fragment>
-                      ))}
-                    </GroupPanel>
+                          />)}/>
                   ))}
                 </div>
               )}

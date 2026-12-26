@@ -11,8 +11,7 @@ import {
   Stethoscope,
 } from 'lucide-react';
 import {
-  GroupPanel,
-  Hairline,
+  OverviewGroup,
   MobileHeading,
   MobileListRow,
   SearchRow,
@@ -206,14 +205,7 @@ export const MobileDoctorsView = ({
               ) : (
                 <div className="space-y-[18px]">
                   {doctorGroups.map((group) => (
-                    <GroupPanel key={group.key} label={group.label} count={group.items.length}>
-                      {group.items.map((doctor, index) => (
-                        <React.Fragment key={doctor.id}>
-                          {renderDoctorRow(doctor)}
-                          {index < group.items.length - 1 && <Hairline />}
-                        </React.Fragment>
-                      ))}
-                    </GroupPanel>
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={doctor=>doctor.id===activeDoctor?.id||selectedIdSet.has(doctor.id)} render={doctor=>(renderDoctorRow(doctor))}/>
                   ))}
                 </div>
               )}

@@ -1,8 +1,7 @@
 import React from 'react';
 import { Building2, Trash2 } from 'lucide-react';
 import {
-  GroupPanel,
-  Hairline,
+  OverviewGroup,
   MobileHeading,
   SearchRow,
   SkeletonGroupPanel,
@@ -170,10 +169,7 @@ export const MobileOrganizations = ({
               ) : (
                 <div className="space-y-[18px]">
                   {organizationGroups.map((group) => (
-                    <GroupPanel key={group.key} label={group.label} count={group.items.length}>
-                      {group.items.map((organization, index) => (
-                        <React.Fragment key={organization.id}>
-                          <MobileOrganizationRow
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={organization=>organization.id===activeOrganization?.id||selectedIdSet.has(organization.id)} render={organization=>(<MobileOrganizationRow
                             organization={organization}
                             selectionEnabled={selectionEnabled}
                             selectedIdSet={selectedIdSet}
@@ -183,11 +179,7 @@ export const MobileOrganizations = ({
                             )}
                             onLongPress={(item) => handleToggleSelect(item.id, true)}
                             onOpen={setActiveOrganization}
-                          />
-                          {index < group.items.length - 1 && <Hairline />}
-                        </React.Fragment>
-                      ))}
-                    </GroupPanel>
+                          />)}/>
                   ))}
                 </div>
               )}

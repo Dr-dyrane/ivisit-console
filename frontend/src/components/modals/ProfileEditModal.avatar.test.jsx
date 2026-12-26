@@ -204,4 +204,19 @@ describe('ProfileEditModal avatar persistence', () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local-avatar-preview');
     expect(onClose).not.toHaveBeenCalled();
   });
+  it('edits first and last name through focused steps and saves coherent identity', async () => {
+    for (const [label, field, value] of [['First name','first_name','Alex'],['Last name','last_name','Udeogaranya']]) {
+      await click(Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes(label)));
+      const input = document.getElementById('profile-'+field);
+      expect(input).not.toBeNull();
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,value);
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+      await click(Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim()==='Done'));
+    }
+    await act(async () => document.querySelector('#profile-edit-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+    await flush();
+    expect(updateProfile).toHaveBeenCalledWith(expect.objectContaining({ first_name:'Alex',last_name:'Udeogaranya',full_name:'Alex Udeogaranya' }));
+  });
 });

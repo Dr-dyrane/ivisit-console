@@ -3,8 +3,7 @@ import { FileCheck, Newspaper } from 'lucide-react';
 import { resolveVital } from '../../../constants/vitalTracks';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import {
-  GroupPanel,
-  Hairline,
+  OverviewGroup,
   MobileHeading,
   MobileListRow,
   SearchRow,
@@ -47,6 +46,7 @@ const MobileHealthNewsRow = ({ article, onOpen }) => {
 
 export const MobileHealthNewsList = ({
   activeKpi,
+  activeArticle,
   analyticsOpen,
   armed,
   articleGroups,
@@ -128,14 +128,7 @@ export const MobileHealthNewsList = ({
         ) : (
           <div className="space-y-[18px]">
             {articleGroups.map((group) => (
-              <GroupPanel key={group.key} label={group.label} count={group.items.length}>
-                {group.items.map((article, index) => (
-                  <React.Fragment key={article.id}>
-                    <MobileHealthNewsRow article={article} onOpen={setActiveArticle} />
-                    {index < group.items.length - 1 && <Hairline />}
-                  </React.Fragment>
-                ))}
-              </GroupPanel>
+              <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={article=>article.id===activeArticle?.id} render={article=>(<MobileHealthNewsRow article={article} onOpen={setActiveArticle} />)}/>
             ))}
           </div>
         )}

@@ -228,7 +228,7 @@ describe('Insurance revamp preservation and authority contract', () => {
     expect(mobile).toContain('<MobileHeading');
     expect(mobile).toContain('<MobileKPIStrip');
     expect(mobile).toContain('<SearchRow');
-    expect(mobile).toContain('<GroupPanel');
+    expect(mobile).toContain('<OverviewGroup');
     expect(mobile).toContain('<MobileListRow');
     expect(mobile).toContain('<MobileSelectionBar');
     expect(mobile).toContain('const selectionMode = selectionActive && selectedIdSet.size > 0;');

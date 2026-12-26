@@ -3,8 +3,7 @@ import { BadgeDollarSign } from 'lucide-react';
 import { getPricingScopeLabel, getPricingRateIdentity, getPricingSourceIdentity } from '../../pages/pricing/pricingPageModel';
 import { RowTrailingValue, ROW_IDENTITY_TONES } from '../canon/GroupedList';
 import {
-  GroupPanel,
-  Hairline,
+  OverviewGroup,
   MobileListRow,
   SkeletonGroupList,
 } from '../canon';
@@ -47,8 +46,7 @@ export const MobilePricingList = ({
       {showLoading ? (
         <SkeletonGroupList groups={2} rowsPerGroup={[3, 2]} trailing="pill" />
       ) : groups.map((group) => (
-        <GroupPanel key={group.key} label={group.label} count={group.items.length}>
-          {group.items.map((item, index) => {
+        <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={item=>item.id===activeRecordId||selectedIdSet.has(item.id)} render={item=>{
             const rate = getPricingRateIdentity(item);
             const source = getPricingSourceIdentity(item);
             const SourceIcon = source.icon;
@@ -56,7 +54,6 @@ export const MobilePricingList = ({
             const value = formatMobilePricingValue(item);
             const scope = getPricingScopeLabel(item);
             return (
-              <React.Fragment key={item.id}>
                 <MobileListRow
                   item={item}
                   dataAttr="data-mobile-pricing-row"
@@ -81,11 +78,8 @@ export const MobilePricingList = ({
                   )}
                   onLongPress={(selectedItem) => onSelect?.(selectedItem.id, true)}
                 />
-                {index < group.items.length - 1 && <Hairline />}
-              </React.Fragment>
             );
-          })}
-        </GroupPanel>
+          }}/>
       ))}
     </div>
 

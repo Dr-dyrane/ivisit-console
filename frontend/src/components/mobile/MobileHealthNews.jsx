@@ -44,7 +44,7 @@ export const MobileHealthNews = ({
         contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
       >
         <MobileHealthNewsAtlasLayer />
-        <MobileHealthNewsList
+        <MobileHealthNewsList activeArticle={controller.activeArticle}
           activeKpi={controller.activeKpi}
           analyticsOpen={analyticsOpen}
           armed={controller.armed}

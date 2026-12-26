@@ -299,7 +299,7 @@ describe('DoctorsPage Staff contract', () => {
     // Canon LIST rebuild (2026-07-10): grouped panel + heading, no MobileMetricRow floating
     // cards, no metric rail / featured billboard (DASHBOARD furniture banned on a LIST page).
     expect(mobile).toContain('<MobileHeading');
-    expect(mobile).toContain('<GroupPanel');
+    expect(mobile).toContain('<OverviewGroup');
     expect(mobile).toContain('<SkeletonGroupPanel');
     expect(mobile).not.toContain('MobileMetricRow');
     expect(mobile).not.toContain('MobileSecondaryMetricRail');

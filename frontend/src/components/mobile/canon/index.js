@@ -5,6 +5,6 @@ export { SKELETON_WARMUP_MS, SEARCH_DEBOUNCE_MS, ROUTE_FEEDBACK_MS, SCROLL_COOLD
 export { TapButton, TapCard } from './Tap';
 export { StatusPill } from './StatusPill';
 export { useSkeletonWarmup, UpdatingPill, UpdatingPillRow, SkeletonGroupPanel, SkeletonGroupList } from './Loading';
-export { GroupedList, GroupPanel, MobileListRow, Hairline, GROUP_PANEL_FROSTED, GROUP_PANEL_FLAT } from './GroupedList';
+export { GroupedList, GroupPanel, OverviewGroup, MobileListRow, Hairline, GROUP_PANEL_FROSTED, GROUP_PANEL_FLAT } from './GroupedList';
 export { SearchRow, useSearchDraft, getFilterTriggerState } from './SearchRow';
 export { MobileHeading, MobileHero } from './MobileHero';

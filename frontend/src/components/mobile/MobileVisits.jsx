@@ -287,6 +287,7 @@ export const MobileVisits = ({
                         ) : (
                             <GroupedList
                                 items={displayVisits}
+                                isPinned={visit=>visit.id===activeVisit?.id||selectedIdSet.has(visit.id)}
                                 getDate={visitWhen}
                                 getStatus={(visit) => getVisitStatusKey(visit?.status)}
                                 renderRow={(visit) => (

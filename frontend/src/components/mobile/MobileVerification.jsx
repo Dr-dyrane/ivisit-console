@@ -1,8 +1,7 @@
 import React from 'react';
 import { Building2, CheckCircle, Loader2, Shield, X } from 'lucide-react';
 import {
-  GroupPanel,
-  Hairline,
+  OverviewGroup,
   MobileHeading,
   MobileListRow,
   SearchRow,
@@ -263,14 +262,7 @@ export const MobileVerification = ({
               ) : (
                 <div className="space-y-[18px]">
                   {groups.map((group) => (
-                    <GroupPanel key={group.key} label={group.label} count={group.items.length}>
-                      {group.items.map((item, index) => (
-                        <React.Fragment key={item.id}>
-                          {renderRow(item)}
-                          {index < group.items.length - 1 && <Hairline />}
-                        </React.Fragment>
-                      ))}
-                    </GroupPanel>
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={item=>item.id===activeItem?.id||selectedIdSet.has(item.id)} render={item=>(renderRow(item))}/>
                   ))}
                 </div>
               )}

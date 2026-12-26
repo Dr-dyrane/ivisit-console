@@ -369,6 +369,23 @@ Provenance: grouped list `fcb6e6dc` (2026-07-08); hairline whisper + replace-in-
 
 ---
 
+
+### Inline directory disclosure decision — 26 December 2026
+
+The approved Search `OverviewGroup` is the shared inline CLC record-directory disclosure.
+A category with five or fewer loaded records shows them all. A category with more than
+five shows four records plus **Show N more** (the count of all remaining loaded records),
+without a divider immediately above that control. Expansion reveals that category only;
+**Show less** restores the compact group. Preserve existing row identity, route handoff,
+selection, status, and outer pagination/Load more. An active, followed or selected record
+must remain visible in its group even if it moves past the initial positions; use the
+available collapsed slots for pinned records and expand when bulk selection cannot fit.
+This is presentation only: counts still represent the whole loaded group, no filtering
+or mutation changes. Keep fixed facts, settings/preferences, action menus and real tables
+untrimmed. Notifications reuse the same disclosure state/control but retain their native
+row and dismiss/clear actions. Search and grouped compact/tablet directories share this
+rule; the existing desktop table/keyboard navigation behavior is unchanged.
+
 ## 5. SearchRow
 
 **Purpose.** Flat search bar + filter/stats icon triggers, sitting directly on the page (mobile) or

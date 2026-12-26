@@ -32,7 +32,7 @@ describe('MobileVerification Approvals mobile contract', () => {
     // NOT the old glance-tile rail + featured billboard + inline-expand dropdown. These
     // lock the rebuild so the DASHBOARD furniture can't creep back onto a LIST page.
     expect(source).toContain('<MobileHeading');
-    expect(source).toContain('<GroupPanel');
+    expect(source).toContain('<OverviewGroup');
     expect(source).toContain('<SkeletonGroupPanel');
     expect(source).toContain('<MobileDetailSheet');
     expect(source).not.toContain('MobileSecondaryMetricRail');

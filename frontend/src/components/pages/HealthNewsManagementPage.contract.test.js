@@ -463,7 +463,7 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     // The MobileFeaturedMetric billboard and MobileSecondaryMetricRail glance rail are
     // DASHBOARD furniture the list grammar FATALLY bans - the rebuild removes both.
     expect(mobile).toContain('<MobileHeading');
-    expect(mobile).toContain('<GroupPanel');
+    expect(mobile).toContain('<OverviewGroup');
     expect(mobile).toContain('<SkeletonGroupPanel');
     expect(mobile).toContain('useSkeletonWarmup');
     expect(mobile).toContain('UpdatingPillRow');
