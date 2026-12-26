@@ -1,12 +1,13 @@
 import React from 'react';
 import { Shimmer } from '../console/primitives';
-import { SettingsSection, SettingsActionRow } from '../mobile/settings/MobileSettingsPrimitives';
+import { SettingsActionRow } from '../mobile/settings/MobileSettingsPrimitives';
+import { GroupPanel } from '../mobile/canon/GroupedList';
 import { SETTINGS_ACTIONS } from '../mobile/settings/SettingsGroupedContent';
 import { afterPanelClose } from './afterQuickActionsClose';
 
 const SettingsPanelSkeleton = () => (
   <div className="space-y-2 py-1" data-testid="settings-panel-skeleton">
-    {[0, 1, 2].map(item => <Shimmer key={item} className="h-16 rounded-inner" />)}
+    {[0, 1, 2].map(item => <div key={item} className="flex min-h-[64px] items-center gap-3 rounded-inner px-2 py-3"><Shimmer className="h-9 w-9 shrink-0 rounded-icon"/><Shimmer className="h-4 w-2/5 rounded-inner"/></div>)}
   </div>
 );
 
@@ -22,8 +23,8 @@ export const SettingsPanel = ({ settingsContext = null }) => {
     settingsContext.canOpenSupport && SETTINGS_ACTIONS.support,
   ].filter(Boolean);
   return <div ref={ref} data-settings-quick-actions>
-    <SettingsSection label="Account actions">
+    <GroupPanel label="Account actions" frosted={false} family="setting">
       {actions.map(action => <SettingsActionRow key={action.title} {...action} onClick={() => dispatchAction(action.event)}/>)}
-    </SettingsSection>
+    </GroupPanel>
   </div>;
 };

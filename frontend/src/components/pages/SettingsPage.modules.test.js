@@ -5,6 +5,7 @@ jest.mock('@/lib/utils', () => ({
 }), { virtual: true });
 
 import { MobileSettings } from '../mobile/MobileSettings';
+import { SettingsGroupedContent, SettingsThemeRow } from '../mobile/settings/SettingsGroupedContent';
 import { MobileSettingsContent } from '../mobile/settings/MobileSettingsContent';
 import {
   SettingsActionRow,
@@ -42,6 +43,7 @@ const SETTINGS_PRODUCTION_MODULES = [
   'src/components/pages/settings/useSettingsRouteBridge.js',
   'src/components/mobile/MobileSettings.jsx',
   'src/components/mobile/settings/MobileSettingsContent.jsx',
+  'src/components/mobile/settings/SettingsGroupedContent.jsx',
   'src/components/mobile/settings/MobileSettingsPrimitives.jsx',
   'src/components/mobile/settings/MobileSettingsSkeleton.jsx',
   'src/components/mobile/settings/MobileSettingsView.jsx',
@@ -64,6 +66,8 @@ describe('Settings module compatibility exports', () => {
     ['useSettingsRouteContextPublisher', useSettingsRouteContextPublisher],
     ['MobileSettings', MobileSettings],
     ['MobileSettingsContent', MobileSettingsContent],
+    ['SettingsGroupedContent', SettingsGroupedContent],
+    ['SettingsThemeRow', SettingsThemeRow],
     ['MobileSettingsSkeleton', MobileSettingsSkeleton],
     ['SettingsSection', SettingsSection],
     ['SettingsActionRow', SettingsActionRow],

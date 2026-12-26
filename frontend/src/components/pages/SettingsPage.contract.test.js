@@ -318,7 +318,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(panel).not.toContain('rounded-modal');
     expect(panel).toContain('SettingsActionRow');
     expect(panel).toContain('rounded-inner');
-    expect(panel).toContain('<SettingsSection label="Account actions">');
+    expect(panel).toContain('<GroupPanel label="Account actions" frosted={false} family="setting">');
     expect(panel).not.toMatch(/\brounded-(?:3xl|2xl|xl|lg|full|\[[^\]]+\])\b/);
     expect(panel).not.toMatch(/\bsquircle-(?:3xl|2xl|xl|lg|md|sm|xs)\b/);
     expect(panel).not.toMatch(/\bgeo-/);
