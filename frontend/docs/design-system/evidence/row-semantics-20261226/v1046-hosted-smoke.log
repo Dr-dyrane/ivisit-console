@@ -1,0 +1,33 @@
+PASS unauthenticated protected route guard /login
+PASS seeded admin notification age 390 [
+  '4m ago', '26m ago',
+  '1h ago', '1d ago',
+  '1d ago', '3d ago',
+  '3d ago'
+]
+PASS settings edit profile 390 dark
+PASS Copilot direct Hospital handoff 390
+PASS hosted org scope + disclosure 390 rows 6
+PASS notifications render 390 []
+network denied hosts [
+  'fonts.googleapis.com',
+  'us-assets.i.posthog.com',
+  'api.dicebear.com'
+] page errors []
+PASS hosted demo exit without authenticated session 390
+PASS seeded admin notification age 1440 [
+  '4m ago', '26m ago',
+  '1h ago', '1d ago',
+  '1d ago', '3d ago',
+  '3d ago'
+]
+PASS settings edit profile 1440 light
+PASS Copilot direct Hospital handoff 1440
+PASS hosted org scope + disclosure 1440 rows 6
+PASS notifications render 1440 []
+network denied hosts [
+  'fonts.googleapis.com',
+  'us-assets.i.posthog.com',
+  'api.dicebear.com'
+] page errors []
+PASS hosted demo exit without authenticated session 1440

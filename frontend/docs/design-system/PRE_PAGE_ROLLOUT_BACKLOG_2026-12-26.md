@@ -83,3 +83,6 @@ Founder requested one semantic row grammar across navigation/menu Quick Actions,
 
 ### v1.0.46 release candidate (12:23 PT)
 Founder authorized V311 promotion and a deep post-release reassessment before Ambulances. Preserve v1.0.45 production rollback; ship the shared materials/row grammar, navigation counts, Pricing parity, Requests Status and Pricing Scope columns, and reviewed RBAC corrections. V311 source 4a1d6203 and checklist evidence 25a54c03 are independently backed up. No database migrations, environment changes, or synthetic production artifact. Production verification and exception ledger follow the release.
+
+### v1.0.46 production outcome
+Verified live at console.ivisit.ng from f99a6c8e; prior v1.0.45 retained. [Release/decision receipt](evidence/row-semantics-20261226/v1.0.46-production-closeout.md). GO to Ambulances; earlier X1–X4 scoped implementation and later global UI checkpoints shipped, with exhaustive route/role and real authenticated lifecycle evidence explicitly outstanding. Keep B02 rejected, X5 closed by founder. Existing approved backend gates remain verified from canonical receipts; broader retirement and platform-default pricing authority remain intentionally scoped out.

@@ -1,0 +1,7 @@
+PASS src/utils/visitStatus.contract.test.js
+
+Test Suites: 351 passed, 351 total
+Tests:       2327 passed, 2327 total
+Snapshots:   0 total
+Time:        13.655 s, estimated 17 s
+Ran all test suites.
