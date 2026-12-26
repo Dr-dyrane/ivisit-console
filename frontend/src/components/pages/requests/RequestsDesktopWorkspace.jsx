@@ -148,7 +148,7 @@ export const RequestsDesktopWorkspace = ({
     ? buildEmergencyRenderProjection(controller.activeRequest).patientDisplay.name : null;
   useEffect(()=>{onRecordHeadingChange?.(breadcrumb);return ()=>onRecordHeadingChange?.(null);},[breadcrumb,onRecordHeadingChange]);
 
-  const signal = getRequestDirectorySignal({ stats, kpiFilter, loadError, loading });
+  const signal = getRequestDirectorySignal({ stats, kpiFilter, loadError, loading, filters });
   const signalTarget = signal.target;
   const hasFilter = hasActiveRequestFilters(filters);
   const kpiPool = includeMine

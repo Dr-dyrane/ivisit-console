@@ -412,10 +412,13 @@ export const getDefaultRequestKpi = (stats) => {
 };
 
 /** Summary uses authoritative aggregate counts, never the current page as totals. */
-export const getRequestDirectorySignal = ({ stats, kpiFilter, loadError, loading }) => {
+export const getRequestDirectorySignal = ({ stats, kpiFilter, loadError, loading, filters }) => {
   const activeScope = kpiFilter || 'pending';
   if (loading) return { icon: Activity, tone: 'muted', label: 'Loading', headline: 'Loading requests', target: null };
   if (loadError) return { icon: AlertCircle, tone: 'danger', label: 'Refresh needed', headline: 'Requests could not load', target: null };
+  if (hasActiveRequestFilters(filters) && stats?.total != null && Number(stats.total)===0) {
+    return { icon: LayoutGrid, tone: 'muted', label: 'Filtered', headline: 'No matching requests', target: null };
+  }
   const scope = Number(stats?.pending) > 0 ? 'pending' : activeScope;
   const countKey = scope === 'all' ? 'total' : scope;
   const count = stats?.[countKey];

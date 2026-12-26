@@ -108,10 +108,10 @@ export const MetricRow = ({label,value,hint,icon:Icon,tone='muted',status,stacke
 
 // Recency-bucketed list: buckets from groupByRecency (active_now..older, newest
 // first, empty buckets dropped); rows render via the page's renderRow.
-export const GroupedList = ({ items, getDate, getStatus, renderRow, frosted = true, hairlineInset = 62 }) => (
+export const GroupedList = ({ items, getDate, getStatus, renderRow, frosted = true, hairlineInset = 62, groupLabel }) => (
   <div className="space-y-[18px]">
     {groupByRecency(items, getDate, getStatus).map(({ key, label, items: groupItems }) => (
-      <GroupPanel key={key} label={label} count={groupItems.length} frosted={frosted}>
+      <GroupPanel key={key} label={groupLabel?.(key,label) || label} count={groupItems.length} frosted={frosted}>
         {groupItems.map((item, index) => (
           <React.Fragment key={item.id}>
             {renderRow(item)}

@@ -304,3 +304,7 @@ test('request directory headlines use authoritative aggregate counts and quiet s
   expect(getRequestDirectorySignal({ stats: {}, kpiFilter: 'pending' })).toMatchObject({ headline: 'Requests', target: null });
   expect(getRequestDirectorySignal({ stats: {pending: 3}, loadError: 'offline' })).toMatchObject({ headline: 'Requests could not load', target: null });
 });
+test('filtered empty is not an empty organization',()=>{
+  expect(getRequestDirectorySignal({stats:{total:0,pending:0},kpiFilter:'all',filters:{search:'unknown'}})).toMatchObject({headline:'No matching requests',label:'Filtered',target:null});
+  expect(getRequestDirectorySignal({stats:{total:0,pending:0},kpiFilter:'all'})).toMatchObject({headline:'No requests yet'});
+});

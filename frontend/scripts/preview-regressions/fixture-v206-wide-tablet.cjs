@@ -142,7 +142,7 @@ const mapLocal=async route=>{
    }
    // Fixture deep link + exact production-safe cash flow. This role command must
    // run through the existing app path, not a fabricated test endpoint.
-   await open('/emergencies?id=REQ-CASH1');await detail.getByText('Review',{exact:true}).waitFor({timeout:20000});await detail.getByText('Review',{exact:true}).click();
+   await open('/emergencies?id=REQ-CASH1');await detail.getByText('Review payment',{exact:true}).waitFor({timeout:20000});await detail.getByText('Review payment',{exact:true}).click();
    const approve=page.getByRole('button',{name:'Approve cash',exact:true});await approve.waitFor({timeout:10000});await shot('cash-review');
    await detail.getByText('25.00 USD',{exact:true}).waitFor();await approve.click();const receipt=page.locator('[data-confirmed-action-card]');await receipt.getByText('Cash approved',{exact:true}).waitFor({timeout:15000});await shot('cash-approved');
    assert.equal(await page.locator('[data-workflow-sheet-header]:visible').count(),1);await page.getByRole('button',{name:'Accept bed',exact:true}).click();await receipt.getByText('Bed request accepted',{exact:true}).waitFor({timeout:15000});await shot('bed-accepted');
@@ -164,7 +164,7 @@ const mapLocal=async route=>{
       await page.waitForTimeout(1000);
       if(await detail.locator('[data-workflow-sheet-header]:visible').count()){
         assert.equal(await detail.getByRole('button',{name:'Accept bed',exact:true}).count(),1,'resolved explicit target was replaced by unrelated actionable request');
-        assert.equal(await detail.getByText('Review',{exact:true}).count(),0,'wrong cash request displayed after explicit lookup resolution');
+        assert.equal(await detail.getByText('Review payment',{exact:true}).count(),0,'wrong cash request displayed after explicit lookup resolution');
       }else{
         assert.equal(await detail.getByRole('button',{name:'Cancel request',exact:true}).count(),0,'wrong request command exposed before explicit link resolved');
       }
@@ -172,7 +172,7 @@ const mapLocal=async route=>{
     await shot('explicit-link-isolated');
    }finally{await releaseDelay(page)}
    await detail.getByRole('button',{name:'Accept bed',exact:true}).waitFor({timeout:15000});
-   assert.equal(await detail.getByText('Review',{exact:true}).count(),0,'wrong cash request after held lookup release');
+   assert.equal(await detail.getByText('Review payment',{exact:true}).count(),0,'wrong cash request after held lookup release');
    console.log(prefix,'held explicit-link target retained across passive KPI bootstrap');
    // A later intentional user scope change and manual row choice should
    // release the target pin, whereas passive query bootstrap must not.

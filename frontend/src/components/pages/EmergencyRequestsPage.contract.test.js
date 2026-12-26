@@ -425,7 +425,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain("from './canon/Loading'");
     expect(mobileSource).toContain('const warmingUp = useSkeletonWarmup();');
     expect(mobileSource).toContain('const showSkeleton = warmingUp || (isPlaceholderData && currentPage === 1) || (loading && displayItems.length === 0);');
-    expect(mobileSource).toContain('<SearchRow placeholder="Search requests..."');
+    expect(mobileSource).toContain('<SearchRow placeholder="Search ID or facility"');
     expect(mobileSource).toContain('{showSkeleton ? <SkeletonGroupPanel rows={6} /> : groupedList}');
     expect(mobileSource).toContain('MobileListLoadMore armed={armed} onRequest={requestLoad} labelTone="plain"');
     expect(mobileSource).toContain('label="Requests did not load"');
@@ -616,7 +616,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(railSource).toContain("admin: ['today', 'requests', 'staff', 'payments', 'help']");
     expect(railComponentSource).toContain('aria-current={isActive ? \'page\' : undefined}');
     expect(pageSource).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS} compact');
-    expect(pageSource).toContain('getRequestDirectorySignal({ stats, kpiFilter, loadError, loading })');
+    expect(pageSource).toContain('getRequestDirectorySignal({ stats, kpiFilter, loadError, loading, filters })');
     expect(pageSource).toContain('return normalizeRequestCount(stats?.pending, rowCount);');
     expect(pageSource).toContain("id: 'active'");
     expect(pageSource).toContain("label: 'Active'");

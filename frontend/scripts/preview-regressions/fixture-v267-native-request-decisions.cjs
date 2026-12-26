@@ -24,7 +24,7 @@ async function ambulance(browser,width,height) {
   const p=await pageFor(browser,width,height);
   try {
     await open(p,/Open Demo Cash Rider/);
-    await p.getByText('Review',{exact:true}).last().click();
+    await p.getByText('Review payment',{exact:true}).last().click();
     await click(p,'Approve cash');await visibleText(p,'Cash approved');
     await visibleText(p,'Awaiting responder');
     assert.equal(await p.getByRole('button',{name:'Complete ride',exact:true}).count(),0);

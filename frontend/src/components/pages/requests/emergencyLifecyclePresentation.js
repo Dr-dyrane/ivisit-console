@@ -239,7 +239,7 @@ export const buildEmergencyLifecyclePresentation = (request = {}, {
   });
   const review = makeAction({
     kind: 'review',
-    label: 'Review',
+    label: 'Review payment',
     available: canManage && status === 'pending_approval' && details.available,
     receiver: 'request_detail',
     reason: !canManage ? 'Approval review is limited to dispatch managers.' : status === 'pending_approval'
@@ -294,7 +294,7 @@ export const buildEmergencyLifecyclePresentation = (request = {}, {
         ? { label: 'Awaiting arrival', detail: 'The responder will confirm arrival.', identity: 'arrived' }
         : status === 'arrived' && assignment.hasAccepted
           ? arrival.acknowledged
-            ? { label: 'Complete ride', detail: 'The assigned responder will complete the ride.', identity: 'completed' }
+            ? { label: 'Awaiting completion', detail: 'The assigned responder will complete the ride.', identity: 'completed' }
             : { label: 'Awaiting patient confirmation', detail: 'The patient must confirm arrival before completion.', identity: 'arrived' }
           : null
     : null;

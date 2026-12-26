@@ -162,7 +162,7 @@ export const MobileEmergency = ({
       (row || directoryScrollRef.current)?.focus({preventScroll:true});
     });
   };
-  const lead = getRequestDirectorySignal({ stats: statistics, kpiFilter, loadError, loading: showSkeleton });
+  const lead = getRequestDirectorySignal({ stats: statistics, kpiFilter, loadError, loading: showSkeleton, filters });
   const signalTarget = lead.target;
   const handleOpenRequest = (request) => {
     if (awaitingTarget || (adaptiveTablet && busy)) return;
@@ -212,6 +212,7 @@ export const MobileEmergency = ({
           groupedList={(
             <GroupedList
               hairlineInset={52}
+              groupLabel={(key,label)=>key==="active_now"&&kpiFilter==="pending"?"Awaiting review":label}
               items={displayItems}
               getDate={(request) => request.created_at}
               getStatus={(request) => canonicalizeEmergencyStatus(request.status, null)}

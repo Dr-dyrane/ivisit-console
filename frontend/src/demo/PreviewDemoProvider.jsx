@@ -57,7 +57,7 @@ export function PreviewDemoProvider({children}){
       const token=pending.current;
       if(token&&!next.some(e=>e.id===token.event.id&&e.stage===token.event.stage)){stop();}
       if(pathname==='/emergencies'&&!fixturePersona()&&!pending.current){
-        const event=next.find(e=>['accept','arrive'].includes(e.stage)&&previous.get(e.id)!==e.stage);
+        const event=next.find(e=>['accept','arrive','acknowledge'].includes(e.stage)&&previous.get(e.id)!==e.stage);
         if(event){const t={event,store,deadline:Date.now()+5000};pending.current=t;setSelected(event.id);setOpen(true);setCountdown({event,seconds:5});}
       }
       previous=new Map(next.map(e=>[e.id,e.stage]));
@@ -84,7 +84,7 @@ export function PreviewDemoProvider({children}){
         <strong className="console-demo-heading">Demo mode</strong>
         <label className="console-demo-row">Role<select value={role} onChange={e=>changeRole(e.target.value)}>{ROLES.map(item=><option key={item} value={item}>{roleName(item)}</option>)}</select></label>
         {active&&<><label className="console-demo-row">Patient<select value={active.id} onChange={e=>{stop();setSelected(e.target.value);}}>{events.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-          <button className="console-demo-action console-demo-next" onClick={()=>run(active)}><ArrowRight size={17}/>{STEPS[active.stage]}{countdown?.event.id===active.id&&countdown.event.stage===active.stage&&<span className="console-demo-countdown" data-demo-countdown={countdown.seconds} role="timer" aria-label={countdown.seconds+' seconds until simulated action'} style={{'--countdown-turn':countdown.seconds/5+'turn'}}><span>{countdown.seconds}</span></span>}</button>
+          <button className="console-demo-action console-demo-next" aria-label={STEPS[active.stage]} onClick={()=>run(active)}><ArrowRight size={17}/>{STEPS[active.stage]}{countdown?.event.id===active.id&&countdown.event.stage===active.stage&&<span className="console-demo-countdown" data-demo-countdown={countdown.seconds} role="timer" aria-label={countdown.seconds+' seconds until simulated action'} key={countdown.event.id+countdown.event.stage}><svg viewBox="0 0 32 32" aria-hidden="true"><circle className="console-demo-countdown-track" cx="16" cy="16" r="13"/><circle className="console-demo-countdown-arc" cx="16" cy="16" r="13" pathLength="100"/></svg><span>{countdown.seconds}</span></span>}</button>
           {countdown&&<p className="console-demo-countdown-note" role="status">Demo action runs automatically. Select now or close to stop.</p>}
           </>}
         <button className="console-demo-action" onClick={()=>changeRole(role)}><RotateCcw size={17}/>Reset Demo</button>

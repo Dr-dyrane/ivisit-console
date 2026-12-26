@@ -86,7 +86,7 @@ export const RequestsDesktopList = ({
         <SheetToolbar canvas
           searchValue={filters.search}
           onSearchCommit={(value) => setFilters((previous) => ({ ...previous, search: value }))}
-          searchPlaceholder="Search requests"
+          searchPlaceholder="Search ID, facility, responder or service"
           searchTestId="requests-sheet-search"
           onRefresh={onRetry}
           refreshing={isFetching}
@@ -129,7 +129,7 @@ export const RequestsDesktopList = ({
           <EmptyState
             icon={ClipboardCheck}
             heading={hasFilter ? 'No matching requests' : (REQUEST_EMPTY_HEADINGS[kpiFilter] || 'No requests yet')}
-            body={hasFilter ? 'Change filters or search again.' : 'New requests will appear here.'}
+            body={filters.search ? 'Search by request ID, facility, responder, or service.' : hasFilter ? 'Change filters or search again.' : 'New requests will appear here.'}
           >
             {hasFilter && (
               <Button

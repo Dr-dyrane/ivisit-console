@@ -76,7 +76,7 @@ export const MobileEmergencyList = ({
         />
 
         <section data-mobile-canvas-gutter className="px-4">
-          <SearchRow placeholder="Search requests..." search={filters?.search || ''}
+          <SearchRow placeholder="Search ID or facility" searchAriaLabel="Search by request ID, facility, responder, or service" search={filters?.search || ''}
             onSearchCommit={(value) => setFilters?.(previous => ({ ...previous, search: value }))}
             entityLabel="requests" onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen}
             hasFilter={hasMobileRequestFilters(filters)}
@@ -126,7 +126,7 @@ export const MobileEmergencyList = ({
               {!loading && !isFetching && hasMore && (
                 <MobileListLoadMore armed={armed} onRequest={requestLoad} labelTone="plain" />
               )}
-              {!loading && !hasMore && displayItems.length > 0 && (
+              {!loading && !hasMore && displayItems.length > 6 && (
                 <MobileListEnd label="End of requests" />
               )}
             </div>
@@ -147,7 +147,7 @@ export const MobileEmergencyList = ({
                 icon={ClipboardCheck}
                 label="No requests found"
                 reason={filters?.search ? 'search' : hasMobileRequestFilters(filters) ? 'filtered' : kpiEmptyCause ? 'filtered' : 'empty'}
-                hint={kpiEmptyCause ? `No requests in the ${kpiEmptyLabel} scope.` : undefined}
+                hint={filters?.search ? "Search by request ID, facility, responder, or service." : kpiEmptyCause ? `No requests in the ${kpiEmptyLabel} scope.` : undefined}
                 onRecover={
                   filters?.search
                     ? () => setFilters?.((previous) => ({ ...previous, search: '' }))

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { demoPreviewEnabled } from '../../lib/supabase';
 import { Button } from '../ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { ProfileIdentityHero } from '../ui/ProfileIdentityHero';
@@ -105,6 +106,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   const canReviewCash = canOperateDispatch() && (isAdmin() || (Boolean(profile?.organization_id) && paymentData?.organization_id === profile.organization_id));
   const isCashPayment = String(paymentData?.payment_method || activeRequest?.payment_method || "").toLowerCase() === "cash";
   const combinedCash = inlineMode === 'review' && onInlinePayment && cashFulfillmentEnabled;
+  const demoCashRide = demoPreviewEnabled && activeRequest?.service_type === 'ambulance';
   const cashApprovalLabel = combinedCash ? (activeRequest?.service_type === 'bed' ? 'Approve cash & accept bed' : 'Approve cash & dispatch') : 'Approve cash';
   const showCashApprovalCard = canOperateDispatch() && isCashPayment && isApprovalPending && (
     activeRequest?.status === 'pending_approval' ||
@@ -168,7 +170,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
       const approvalResult = await approveCashPayment(paymentData.id, activeRequest.id);
       await refreshProjection();
       toast.success(
-        approvalResult?.ambulance_id || approvalResult?.responder_name
+        approvalResult?.outcome === 'offer_sent' ? 'Cash approved. Responder offer sent.' : approvalResult?.ambulance_id || approvalResult?.responder_name
           ? 'Cash approved. A responder is assigned.'
           : activeRequest.service_type === 'bed' ? 'Cash approved. Ready to accept bed.' : 'Cash approved. Awaiting responder assignment.'
       );
@@ -364,21 +366,15 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
           </PanelCard>)}
 
           {!inlineMode && compact && <p className="px-2 text-sm text-muted-foreground">{facilityName}</p>}
+
           {/* Cash Payment Approval Action */}
           {showCashApprovalCard && (
             <PanelCard className="space-y-4">
-              <div className="flex items-start gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-pill bg-destructive/14 text-destructive">
-                  <Shield className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <h4 className="text-[15px] font-semibold leading-tight text-foreground">Review cash payment</h4>
-                  <p className="mt-1 text-sm text-muted-foreground">{combinedCash ? (activeRequest.service_type === 'bed' ? 'Approve cash and confirm the bed reservation together.' : 'Approve cash and send an offer to a ready responder.') : (activeRequest.service_type === 'bed' ? 'Confirm payment before accepting the bed request.' : 'Confirm payment before assigning a responder.')}</p>
-                </div>
-              </div>
-
+              {inlineMode !== 'review' && <div className="flex items-center gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-pill bg-destructive/14 text-destructive"><Shield className="h-5 w-5"/></div><h4 className="text-[15px] font-semibold leading-tight text-foreground">Review cash payment</h4></div>}
+              <p className="text-sm text-muted-foreground">{combinedCash || demoCashRide ? (activeRequest.service_type === 'bed' ? 'Approve cash and confirm the bed reservation together.' : 'Approve cash and send an offer to a ready responder.') : (activeRequest.service_type === 'bed' ? 'Confirm payment before accepting the bed request.' : 'Confirm payment before assigning a responder.')}</p>
+              {paymentData && !canReviewCash && <p role="status" className="text-sm text-muted-foreground">Only the payment-owning organization can approve or decline this payment.</p>}
               <div className={compact ? "px-1 py-2" : "rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]"}>
-                {compact ? <WorkflowRow embedded {...requestIdentity.payment} label="Payment total" detail={renderProjection.paymentDisplay.amountLabel}/> : <>
+                {compact ? <WorkflowRow embedded {...requestIdentity.payment} label="Payment total" detail={renderProjection.paymentDisplay.amountLabel} valueOnRight/> : <>
                   <p className="eyebrow">Payment total</p>
                   <p className="mt-1 text-xl font-bold text-foreground">{renderProjection.paymentDisplay.amountLabel}</p>
                 </>}
@@ -447,7 +443,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
 
           {/* Situation Report */}
           {!inlineMode && (compact ? <InfoDisclosure label="Request history and details" groupedContent>{historyAndDetails}</InfoDisclosure> : historyAndDetails)}
-          {inlineMode === "review" && !showCashApprovalCard && <p className="px-2 text-sm text-muted-foreground">No payment approval action is currently available.</p>}
+          {inlineMode === "review" && !showCashApprovalCard && <p role="status" className="px-2 text-sm text-muted-foreground">{detailLoading ? "Refreshing payment details..." : "No cash approval is available for this request. Check Details before proceeding."}</p>}
 
           {!compact && <EmergencyDetailsFooter onClose={onClose}/>}
 

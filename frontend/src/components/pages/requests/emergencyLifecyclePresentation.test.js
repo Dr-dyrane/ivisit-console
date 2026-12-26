@@ -115,7 +115,7 @@ describe('emergency lifecycle presentation', () => {
     expect(waiting.actions.complete.available).toBe(false);
     expect(waiting.actions.nextMilestone.label).toBe('Awaiting patient confirmation');
     const confirmed = {...request,status:'arrived',patient_acknowledged_arrival_at:'2026-07-14T20:40:00Z'};
-    expect(present(confirmed).actions.nextMilestone.label).toBe('Complete ride');
+    expect(present(confirmed).actions.nextMilestone.label).toBe('Awaiting completion');
     expect(present(confirmed,{canComplete:true}).actions.primary.label).toBe('Complete ride');
     expect(present({...confirmed,status:'completed'}).actions.nextMilestone).toBeNull();
   });
