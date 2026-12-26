@@ -12,9 +12,12 @@ import {
 export const useAuthSession = ({
   assuranceRef,
   assuranceRequestRef,
+  authCheckEpochRef,
+  invalidateAuthCheck,
   fetchProfile,
   loadedProfileUserIdRef,
   mfaChallengeRef,
+  principalEpochRef,
   navigate,
   refreshAssurance,
   resetMfaChallenge,
@@ -29,6 +32,7 @@ export const useAuthSession = ({
 }) => {
   useEffect(() => {
     let mounted = true;
+    let eventEpoch = 0;
     const scheduledAuthTasks = new Set();
 
     const timeoutId = setTimeout(() => {
@@ -58,9 +62,10 @@ export const useAuthSession = ({
     };
 
     const checkInitialSession = async () => {
+      const epoch = eventEpoch;
       try {
         const { data: { session }, error } = await withAuthTimeout(supabase.auth.getSession());
-        if (!mounted) return;
+        if (!mounted || eventEpoch !== epoch) return;
 
         clearTimeout(timeoutId);
         if (error) throw error;
@@ -71,7 +76,7 @@ export const useAuthSession = ({
           clearSessionState();
         }
       } catch {
-        if (mounted) {
+        if (mounted && eventEpoch === epoch) {
           setCanonicalAssuranceState(createAssuranceState(ASSURANCE_STATUS.ERROR, {
             error: 'We could not confirm your session. Try again.',
           }));
@@ -89,6 +94,7 @@ export const useAuthSession = ({
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
+      eventEpoch += 1;
 
       if (event === 'SIGNED_OUT') {
         clearSessionState();
@@ -106,10 +112,19 @@ export const useAuthSession = ({
         setProfileState(null);
         resetMfaChallenge();
       }
+      // Close the gate synchronously; do not expose a replacement principal
+      // under the preceding principal's satisfied assurance until the timer runs.
       setUserState(currentUser);
+      invalidateAuthCheck();
+      setCanonicalAssuranceState(createAssuranceState(ASSURANCE_STATUS.CHECKING, {
+        checkedUserId: currentUser.id,
+      }));
+      setLoading(true);
+      const principalEpoch = principalEpochRef.current;
+      const checkEpoch = authCheckEpochRef.current;
       const taskId = setTimeout(async () => {
         scheduledAuthTasks.delete(taskId);
-        if (!mounted || userRef.current?.id !== currentUser.id) return;
+        if (!mounted || principalEpochRef.current !== principalEpoch || authCheckEpochRef.current !== checkEpoch || userRef.current?.id !== currentUser.id) return;
 
         const requireAal2 = event === 'MFA_CHALLENGE_VERIFIED'
           || mfaChallengeRef.current.status === 'verifying';
@@ -130,8 +145,11 @@ export const useAuthSession = ({
     };
   }, [
     assuranceRequestRef,
+    authCheckEpochRef,
+    invalidateAuthCheck,
     loadedProfileUserIdRef,
     mfaChallengeRef,
+    principalEpochRef,
     navigate,
     refreshAssurance,
     resetMfaChallenge,
@@ -220,10 +238,12 @@ export const useAuthSession = ({
   ]);
 
   const refreshProfile = useCallback(async () => {
-    if (!user || assuranceRef.current.status !== ASSURANCE_STATUS.SATISFIED) return null;
+    if (!user || userRef.current?.id !== user.id
+      || assuranceRef.current.status !== ASSURANCE_STATUS.SATISFIED
+      || assuranceRef.current.checkedUserId !== user.id) return null;
     loadedProfileUserIdRef.current = null;
     return fetchProfile(user.id, user.email, user, { force: true });
-  }, [assuranceRef, fetchProfile, loadedProfileUserIdRef, user]);
+  }, [assuranceRef, fetchProfile, loadedProfileUserIdRef, user, userRef]);
 
   return { signIn, signOut, signUp, refreshProfile };
 };

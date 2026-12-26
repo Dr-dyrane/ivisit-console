@@ -1,7 +1,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { ASSURANCE_STATUS, AuthProvider, classifyAssuranceLevel } from '../../contexts/AuthContext';
+import { ASSURANCE_STATUS, AuthProvider, classifyAssuranceLevel, useAuth } from '../../contexts/AuthContext';
 import { LoginPage } from '../pages/LoginPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
@@ -198,8 +198,9 @@ const assurance = (currentLevel, nextLevel) => ({
 });
 
 const ProtectedSettings = () => {
-  mockProtectedRender();
-  return <div>Protected settings content</div>;
+  const { profile } = useAuth();
+  mockProtectedRender(profile?.id);
+  return <div>Protected settings content <span>{profile?.id}</span></div>;
 };
 
 const flush = async () => {
@@ -398,6 +399,43 @@ describe('ProtectedRoute MFA assurance boundary', () => {
       authStateCallback('SIGNED_IN', { user: nextUser });
     });
     await waitFor(() => expect(mockClearPrincipalScopedQueryCache).toHaveBeenCalledTimes(1));
+  });
+
+  it('closes access immediately on refresh and ignores an older successful assurance after a downgrade', async () => {
+    let resolveOlder, resolveLatest;
+    mockGetAssuranceLevel.mockResolvedValueOnce(assurance('aal1', 'aal1'))
+      .mockReturnValueOnce(new Promise(resolve => { resolveOlder = resolve; }))
+      .mockReturnValueOnce(new Promise(resolve => { resolveLatest = resolve; }));
+    await renderProtectedFlow();
+    await waitFor(() => expect(container.textContent).toContain('Protected settings content'));
+    await act(async () => authStateCallback('TOKEN_REFRESHED', { user: sessionUser }));
+    expect(container.textContent).not.toContain('Protected settings content');
+    await waitFor(() => expect(mockGetAssuranceLevel).toHaveBeenCalledTimes(2));
+    await act(async () => authStateCallback('TOKEN_REFRESHED', { user: sessionUser }));
+    await waitFor(() => expect(mockGetAssuranceLevel).toHaveBeenCalledTimes(3));
+    await act(async () => resolveOlder(assurance('aal1', 'aal1')));
+    expect(container.textContent).not.toContain('Protected settings content');
+    await act(async () => resolveLatest(assurance('aal1', 'aal2')));
+    expect(container.textContent).not.toContain('Protected settings content');
+  });
+
+  it('does not publish a delayed old-principal profile during account replacement', async () => {
+    const nextUser = { id: 'user-2', email: 'second@ivisit.test' };
+    let resolveOld;
+    mockGetAssuranceLevel.mockResolvedValue(assurance('aal1', 'aal1'));
+    mockRpc.mockReturnValueOnce(new Promise(resolve => { resolveOld = resolve; }))
+      .mockResolvedValueOnce({
+        data: { ...profileProjection, profile: { ...profileProjection.profile, id: nextUser.id, email: nextUser.email } },
+        error: null,
+      });
+    await renderProtectedFlow();
+    await waitFor(() => expect(mockRpc).toHaveBeenCalledTimes(1));
+    await act(async () => authStateCallback('SIGNED_IN', { user: nextUser }));
+    await waitFor(() => expect(container.textContent).toContain(nextUser.id));
+    await act(async () => resolveOld({ data: profileProjection, error: null }));
+    expect(container.textContent).toContain(nextUser.id);
+    expect(container.textContent).not.toContain(sessionUser.id);
+    expect(mockProtectedRender).not.toHaveBeenCalledWith(sessionUser.id);
   });
 
   it('fails closed with retry and sign-out actions when assurance lookup fails', async () => {

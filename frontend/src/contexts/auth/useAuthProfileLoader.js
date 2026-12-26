@@ -1,10 +1,12 @@
 import { useCallback } from 'react';
 import { clearCurrentUserCache, primeCurrentUserCache } from '../../services/authService';
 import { loadValidatedProfile } from './authIdentityProjection';
-import { withAuthTimeout } from './authState';
+import { ASSURANCE_STATUS, withAuthTimeout } from './authState';
 
 export const useAuthProfileLoader = ({
   activeFetchRef,
+  assuranceRef,
+  userRef,
   loadedProfileUserIdRef,
   profileRef,
   setAuthError,
@@ -13,18 +15,29 @@ export const useAuthProfileLoader = ({
   setProfileState,
 }) => useCallback(async (userId, email, sessionUser = null, options = {}) => {
   if (
-    activeFetchRef.current === userId
+    activeFetchRef.current?.userId === userId
     || (!options.force && profileRef.current?.id === userId)
     || (!options.force && loadedProfileUserIdRef.current === userId)
   ) {
     return undefined;
   }
 
+  const request = { userId };
+  const isCurrent = () => (
+    activeFetchRef.current === request
+    && userRef.current?.id === userId
+    && assuranceRef.current.status === ASSURANCE_STATUS.SATISFIED
+    && assuranceRef.current.checkedUserId === userId
+  );
+  if (userRef.current?.id !== userId || assuranceRef.current.status !== ASSURANCE_STATUS.SATISFIED
+    || assuranceRef.current.checkedUserId !== userId) return undefined;
   try {
-    activeFetchRef.current = userId;
+    activeFetchRef.current = request;
     setAuthError(null);
     const data = await withAuthTimeout(loadValidatedProfile(userId));
+    if (!isCurrent()) return undefined;
 
+    if (data && data.id !== userId) throw new Error('Profile principal mismatch');
     if (data) {
       loadedProfileUserIdRef.current = userId;
       primeCurrentUserCache(sessionUser || { id: userId, email }, data);
@@ -41,6 +54,7 @@ export const useAuthProfileLoader = ({
     });
     return null;
   } catch {
+    if (!isCurrent()) return undefined;
     // Keep degraded auth startup visible through app state, not raw browser diagnostics.
     clearCurrentUserCache();
     loadedProfileUserIdRef.current = null;
@@ -51,12 +65,19 @@ export const useAuthProfileLoader = ({
     });
     return null;
   } finally {
-    activeFetchRef.current = null;
-    setLoading(false);
-    setInitializing(false);
+    if (activeFetchRef.current === request) {
+      const valid = isCurrent();
+      activeFetchRef.current = null;
+      if (valid) {
+        setLoading(false);
+        setInitializing(false);
+      }
+    }
   }
 }, [
   activeFetchRef,
+  assuranceRef,
+  userRef,
   loadedProfileUserIdRef,
   profileRef,
   setAuthError,

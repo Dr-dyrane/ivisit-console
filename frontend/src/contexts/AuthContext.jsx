@@ -33,6 +33,8 @@ export const AuthProvider = ({ children, pathname = '/' }) => {
   const [initializing, setInitializing] = useState(true);
 
   const userRef = useRef(null);
+  const principalEpochRef = useRef(0);
+  const authCheckEpochRef = useRef(0);
   const profileRef = useRef(null);
   const loadedProfileUserIdRef = useRef(null);
   const assuranceRef = useRef(createAssuranceState());
@@ -42,15 +44,25 @@ export const AuthProvider = ({ children, pathname = '/' }) => {
   const verifyRequestRef = useRef(null);
   const activeFetchRef = useRef(null);
 
+  const invalidateAuthCheck = useCallback(() => {
+    authCheckEpochRef.current += 1;
+    assuranceRequestRef.current = null;
+    activeFetchRef.current = null;
+  }, []);
+
   const setUserState = useCallback((newUser) => {
     const previousUserId = userRef.current?.id || null;
     const nextUserId = newUser?.id || null;
     if (previousUserId && nextUserId && previousUserId !== nextUserId) {
       clearPrincipalScopedQueryCache();
     }
+    if (previousUserId !== nextUserId) {
+      principalEpochRef.current += 1;
+      invalidateAuthCheck();
+    }
     userRef.current = newUser;
     setUser(newUser);
-  }, []);
+  }, [invalidateAuthCheck]);
 
   const setProfileState = useCallback((newProfile) => {
     profileRef.current = newProfile;
@@ -69,6 +81,8 @@ export const AuthProvider = ({ children, pathname = '/' }) => {
 
   const fetchProfile = useAuthProfileLoader({
     activeFetchRef,
+    assuranceRef,
+    userRef,
     loadedProfileUserIdRef,
     profileRef,
     setAuthError,
@@ -85,10 +99,12 @@ export const AuthProvider = ({ children, pathname = '/' }) => {
   } = useAuthAssurance({
     assuranceRef,
     assuranceRequestRef,
+    authCheckEpochRef,
     challengeRequestRef,
     fetchProfile,
     loadedProfileUserIdRef,
     mfaChallengeRef,
+    principalEpochRef,
     setAuthError,
     setCanonicalAssuranceState,
     setCanonicalMfaChallenge,
@@ -103,9 +119,12 @@ export const AuthProvider = ({ children, pathname = '/' }) => {
   const { refreshProfile, signIn, signOut, signUp } = useAuthSession({
     assuranceRef,
     assuranceRequestRef,
+    authCheckEpochRef,
+    invalidateAuthCheck,
     fetchProfile,
     loadedProfileUserIdRef,
     mfaChallengeRef,
+    principalEpochRef,
     navigate,
     refreshAssurance,
     resetMfaChallenge,

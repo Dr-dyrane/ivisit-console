@@ -12,10 +12,12 @@ import {
 export const useAuthAssurance = ({
   assuranceRef,
   assuranceRequestRef,
+  authCheckEpochRef,
   challengeRequestRef,
   fetchProfile,
   loadedProfileUserIdRef,
   mfaChallengeRef,
+  principalEpochRef,
   setAuthError,
   setCanonicalAssuranceState,
   setCanonicalMfaChallenge,
@@ -57,6 +59,8 @@ export const useAuthAssurance = ({
       }));
     }
 
+    const request = { userId };
+    const isCurrent = () => assuranceRequestRef.current === request && userRef.current?.id === userId;
     const promise = (async () => {
       try {
         const { data, error } = await withAuthTimeout(
@@ -74,19 +78,20 @@ export const useAuthAssurance = ({
           nextLevel: data.nextLevel,
           checkedUserId: userId,
         });
-        if (userRef.current?.id === userId) setCanonicalAssuranceState(nextState);
+        if (isCurrent()) setCanonicalAssuranceState(nextState);
         return nextState;
       } catch {
         const failedState = createAssuranceState(ASSURANCE_STATUS.ERROR, {
           checkedUserId: userId,
           error: 'We could not confirm your account security. Try again.',
         });
-        if (userRef.current?.id === userId) setCanonicalAssuranceState(failedState);
+        if (isCurrent()) setCanonicalAssuranceState(failedState);
         return failedState;
       }
     })();
 
-    assuranceRequestRef.current = { userId, promise };
+    request.promise = promise;
+    assuranceRequestRef.current = request;
     try {
       return await promise;
     } finally {
@@ -115,10 +120,19 @@ export const useAuthAssurance = ({
     }
 
     setUserState(sessionUser);
+    const epoch = principalEpochRef.current;
+    const checkEpoch = authCheckEpochRef.current;
     setLoading(true);
 
     let nextState = await readAssuranceLevel(sessionUser.id, { force: options.force });
-    if (userRef.current?.id !== sessionUser.id) return nextState;
+    const stillCurrent = () => principalEpochRef.current === epoch
+      && authCheckEpochRef.current === checkEpoch
+      && userRef.current?.id === sessionUser.id;
+    const superseded = () => createAssuranceState(ASSURANCE_STATUS.ERROR, {
+      checkedUserId: sessionUser.id,
+      error: 'Your security check changed. Try again.',
+    });
+    if (!stillCurrent()) return superseded();
 
     if (
       options.requireAal2
@@ -147,12 +161,15 @@ export const useAuthAssurance = ({
       setAuthError(null);
     }
 
+    if (!stillCurrent()) return superseded();
     setLoading(false);
     setInitializing(false);
     return nextState;
   }, [
+    authCheckEpochRef,
     fetchProfile,
     loadedProfileUserIdRef,
+    principalEpochRef,
     readAssuranceLevel,
     resetMfaChallenge,
     setAuthError,
