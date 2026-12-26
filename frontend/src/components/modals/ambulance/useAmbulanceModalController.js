@@ -28,7 +28,7 @@ import {
   AMBULANCE_EDIT_FIELDS,buildAmbulanceEditPatch,unchangedAmbulanceEditFields,matchesAmbulanceEdit,
 } from './ambulanceModalModel';
 
-export const useAmbulanceModalController = ({ isOpen, onClose, ambulance, mode, listFilter, stationId, onCreated }) => {
+export const useAmbulanceModalController = ({ isOpen, onClose, ambulance, mode, listFilter, stationId, onCreated, onEdited }) => {
   const isView = mode === 'view';
   const isCreate = mode === 'create';
   const scopedCreate = Boolean(isCreate && stationId);
@@ -260,10 +260,11 @@ export const useAmbulanceModalController = ({ isOpen, onClose, ambulance, mode, 
     if(sourceStation){const station=await getHospital(sourceStation,{organizationId:editOwner});if(!station||station.id!==sourceStation||station.organization_id!==editOwner)throw new Error('Scope changed');}
   };
   const finishEdit=async(receipt)=>{
-    if(!matchesAmbulanceEdit(await getAmbulance(receipt.id),receipt)||activeSession.current!==receipt.session)throw new Error('Unconfirmed record');
+    const verified=await getAmbulance(receipt.id);
+    if(!matchesAmbulanceEdit(verified,receipt)||activeSession.current!==receipt.session)throw new Error('Unconfirmed record');
     setEditReceipt(null);setRegistrationError('');
     try{await createNotification(NotificationTypes.AMBULANCE,NotificationActions.UPDATED,receipt.id,{message:`${receipt.label} was updated`});}catch(error){console.warn('Ambulance notification was not created:',error);}
-    if(activeSession.current===receipt.session){toast.success('Unit updated');onClose(true);}
+    if(activeSession.current===receipt.session){toast.success('Unit updated');onEdited?.(verified);onClose(true);}
   };
   const checkEdit=async()=>{
     if(inFlight.current||!editReceipt)return;

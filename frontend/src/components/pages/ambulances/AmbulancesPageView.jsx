@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useState,useCallback} from 'react';
 import { Trash2 } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { BulkActionBar } from '../../common/BulkActionBar';
@@ -9,6 +9,7 @@ import { StandaloneFleetUnitSheet } from './StandaloneFleetUnitSheet';
 import { FleetStatisticsSheet } from '../../mobile/ambulances/FleetStatisticsSheet';
 import { MobileAmbulances } from '../../mobile/MobileAmbulances';
 import { CanonicalDirectoryLayout } from '../../tablet/CanonicalDirectoryLayout';
+import { WorkflowSheetNavigationProvider } from '../../mobile/canon/WorkflowSheetNavigation';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import { AmbulanceDetailRail } from './AmbulanceDetailRail';
 import { AmbulancesDesktopWorkspace } from './AmbulancesDesktopWorkspace';
@@ -29,6 +30,17 @@ export const AmbulancesPageView = ({ controller }) => {
     wayfinding,
   } = controller;
 
+  const [lockedRecord,setLockedRecord]=useState(null);
+  const [desktopCollapsed,setDesktopCollapsed]=useState(false);
+  const onRecordLock=useCallback((record,locked)=>setLockedRecord(previous=>locked?record:previous?.id===record?.id?null:previous),[]);
+  const renderCanonical=(record,desktop=false)=>{
+    if(!record||!role.canManageFleet)return null;
+    return <StandaloneFleetUnitSheet key={record.id} ambulance={record} embedded desktop={desktop}
+      queryFilter={queryFilter} refreshFleet={data.fetchAmbulances}
+      onRecordLock={onRecordLock}/>;
+  };
+  const focusDesktop=id=>{if(lockedRecord)return;setDesktopCollapsed(false);actions.setFocused(id);};
+  const railRecord=lockedRecord||state.focusedAmbulance;
   const directory = (selectRecord, activeRecordId) => (
     <MobileAmbulances
           ambulances={data.ambulances}
@@ -72,10 +84,10 @@ export const AmbulancesPageView = ({ controller }) => {
         <CanonicalDirectoryLayout
           name="Fleet" records={data.ambulances}
           focused={state.focusedAmbulance}
-          onFocus={actions.setFocused}
+          onFocus={actions.setFocused} detailLocked={Boolean(lockedRecord)} lockedRecord={lockedRecord}
           renderDirectory={directory}
           renderDetail={(ambulance, layout) => (
-            <AmbulanceDetailRail ambulance={ambulance} loading={data.loading}
+            renderCanonical(ambulance)||<AmbulanceDetailRail ambulance={ambulance} loading={data.loading}
               hasFilter={state.hasFilter} canEdit={role.canManageFleet}
               onView={actions.handleView} onEdit={actions.handleEdit}
               activeActionFeedback={state.activeActionFeedback} {...layout} />
@@ -93,12 +105,14 @@ export const AmbulancesPageView = ({ controller }) => {
           kpiFilter={state.kpiFilter}
           setKpiFilter={actions.handleKpiFilterChange}
           focusedAmbulance={state.focusedAmbulance}
-          setFocused={actions.setFocused}
+          setFocused={focusDesktop}
+          recordLocked={Boolean(lockedRecord)} detailCollapsed={desktopCollapsed}
+          recordWorkflow={!desktopCollapsed&&!state.modalMode&&railRecord&&role.canManageFleet?<WorkflowSheetNavigationProvider onCollapse={()=>setDesktopCollapsed(true)} collapseAsClose collapseDisabled={Boolean(lockedRecord)}>{renderCanonical(railRecord,true)}</WorkflowSheetNavigationProvider>:null}
           isFocused={actions.isFocused}
-          setKeyboardFocusedId={actions.setKeyboardFocusedId}
+          setKeyboardFocusedId={id=>{if(!lockedRecord){setDesktopCollapsed(false);actions.setKeyboardFocusedId(id);}}}
           canManageFleet={role.canManageFleet}
-          onView={actions.handleView}
-          onEdit={actions.handleEdit}
+          onView={record=>{if(!lockedRecord){setDesktopCollapsed(false);if(record?.id!==railRecord?.id)actions.setFocused(record.id);}}}
+          onEdit={record=>{if(!lockedRecord){setDesktopCollapsed(false);if(record?.id!==railRecord?.id)actions.setFocused(record.id);}}}
           onClearFilters={actions.handleClearFilters}
           pagination={pagination}
           openFilters={actions.handleOpenFilters}

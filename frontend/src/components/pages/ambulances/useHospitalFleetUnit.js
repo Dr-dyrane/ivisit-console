@@ -45,10 +45,11 @@ export function useHospitalFleetUnit({stationId,queryFilter,visibleUnits,refresh
   const actor={role:isAdmin()?'admin':isOrgAdmin()?'org_admin':profile?.role,
     organization_id:profile?.organization_id||orgId||null,hospital_ids:Array.isArray(profile?.hospital_ids)?profile.hospital_ids:[],
     organization_scope:profile?.organization_scope||null};
-  const actorKey=JSON.stringify([actor.role,actor.organization_id,[...actor.hospital_ids].sort(),[...(Array.isArray(actor.organization_scope?.facilityIds)?actor.organization_scope.facilityIds:[])].sort(),stationId]);
+  const actorKey=JSON.stringify([profile?.id,actor.role,actor.organization_id,[...actor.hospital_ids].sort(),[...(Array.isArray(actor.organization_scope?.facilityIds)?actor.organization_scope.facilityIds:[])].sort(),stationId]);
   const [phase,setPhase]=useState('idle');
   const [selected,setSelected]=useState(null);
   const [record,setRecord]=useState(null);
+  const [station,setStation]=useState(null);
   const [load,setLoad]=useState('idle');
   const [draft,setDraft]=useState('');
   const [fieldKey,setFieldKey]=useState('license_plate');
@@ -60,7 +61,7 @@ export function useHospitalFleetUnit({stationId,queryFilter,visibleUnits,refresh
 
   useEffect(()=>{
     version.current++;
-    setPhase('idle');setSelected(null);setRecord(null);setLoad('idle');setDraft('');setFieldKey('license_plate');setError('');setNotice(null);setUncertain(false);writeLock.current=false;
+    setPhase('idle');setSelected(null);setRecord(null);setStation(null);setLoad('idle');setDraft('');setFieldKey('license_plate');setError('');setNotice(null);setUncertain(false);writeLock.current=false;
     return ()=>{version.current++;};
   },[actorKey]);
   useEffect(()=>{
@@ -77,16 +78,16 @@ export function useHospitalFleetUnit({stationId,queryFilter,visibleUnits,refresh
   const changed=Boolean(record&&canEditMetadata(record,fieldKey)&&parsed.valid&&draft.trim()!==metadataDraft(record,fieldKey)&&!duplicate);
   const reset=()=>{
     if(inFlight.current)return;
-    version.current++;writeLock.current=false;setSelected(null);setRecord(null);setLoad('idle');setPhase('idle');setDraft('');setError('');setNotice(null);setUncertain(false);
+    version.current++;writeLock.current=false;setSelected(null);setRecord(null);setStation(null);setLoad('idle');setPhase('idle');setDraft('');setError('');setNotice(null);setUncertain(false);
   };
   const open=async(unit)=>{
     if(inFlight.current||editing||!(visibleUnits.some(row=>row.id===unit?.id&&sameStation(row,stationId))||(phase==='summary'&&record?.id===unit?.id&&sameStation(record,stationId))))return;
     const seq=++version.current;
-    setPhase('select');setSelected(unit);setRecord(null);setLoad('loading');setError('');setNotice(null);
+    setPhase('select');setSelected(unit);setRecord(null);setStation(null);setLoad('loading');setError('');setNotice(null);
     try{
-      const {record:next}=await readScopedUnit(unit,stationId,actor);
+      const {record:next,station:verifiedStation}=await readScopedUnit(unit,stationId,actor);
       if(seq!==version.current)return;
-      setRecord(next);setLoad('ready');if(directContext)setPhase('summary');
+      setRecord(next);setStation(verifiedStation);setLoad('ready');if(directContext)setPhase('summary');
     }catch{
       if(seq!==version.current)return;
       setLoad('error');setError('This ambulance could not be verified. Try again or return to the fleet.');
@@ -177,6 +178,6 @@ export function useHospitalFleetUnit({stationId,queryFilter,visibleUnits,refresh
       setRecord(next);setSelected(next);setNotice(null);
     }
   };
-  return {actor,actorKey,acceptOperationRecord,field,fieldKey,phase,selected,record,load,draft,error,notice,uncertain,busy,editing,panelOpen,duplicate,changed,
+  return {actor,actorKey,acceptOperationRecord,field,fieldKey,phase,selected,record,station,load,draft,error,notice,uncertain,busy,editing,panelOpen,duplicate,changed,
     open,retry,reset,readDetails,finishView,startEdit,goEdit,review,updateDraft,save,check,back,cancelEdit};
 }

@@ -7,7 +7,7 @@ import { WorkflowSheetNavigationProvider } from '../mobile/canon/WorkflowSheetNa
 
 // The same mobile directory remains mounted across tablet breakpoints. A
 // controller's default focus only opens the split rail, never a stacked view.
-export const CanonicalDirectoryLayout = ({ name, records = [], focused, onFocus, renderDirectory, renderDetail }) => {
+export const CanonicalDirectoryLayout = ({ name, records = [], focused, onFocus, renderDirectory, renderDetail, detailLocked=false, lockedRecord=null }) => {
   const mode = useTabletLayoutMode();
   const { usesCompactNavigation } = useNavigation();
   const [chosenId, setChosenId] = useState(null);
@@ -16,19 +16,20 @@ export const CanonicalDirectoryLayout = ({ name, records = [], focused, onFocus,
   const detailRef = useRef(null);
   const lastRowRef = useRef(null);
   const chosen = records.find(record => record.id === chosenId);
-  const record = mode === 'split' ? (chosen || focused) : chosen;
+  const record = detailLocked&&lockedRecord?lockedRecord:mode === 'split' ? (chosen || focused) : chosen;
   const showDetail = Boolean(record) && !detailCollapsed;
   useScrollEdgeFade(primaryRef, true);
   useScrollEdgeFade(detailRef, showDetail);
 
   const selectRecord = record => {
-    if (!record?.id) return;
+    if (detailLocked || !record?.id) return;
     lastRowRef.current = record.id;
     setChosenId(record.id);
     setDetailCollapsed(false);
     if (record.id !== focused?.id) onFocus?.(record.id);
   };
   const closeDetail = () => {
+    if(detailLocked)return;
     setChosenId(null);
     setDetailCollapsed(false);
     requestAnimationFrame(() => {
@@ -48,17 +49,17 @@ export const CanonicalDirectoryLayout = ({ name, records = [], focused, onFocus,
   // If filtering removes a previously selected item, never revive that stale
   // selection when a subsequent scope happens to contain it.
   useEffect(() => {
-    if (chosenId && !chosen) setChosenId(null);
-  }, [chosenId, chosen]);
+    if (!detailLocked && chosenId && !chosen) setChosenId(null);
+  }, [chosenId, chosen, detailLocked]);
 
   return (
     <div className="tablet-canonical-layout" data-tablet-canonical-layout={mode} data-tablet-dock={usesCompactNavigation || undefined} data-tablet-detail-collapsed={detailCollapsed || undefined}>
-      <section ref={primaryRef} data-scroll-edge-fade aria-label={name + ' directory'} data-tablet-primary-pane data-scroll-owner="primary" tabIndex={-1} onKeyDown={handleKeyboard} inert={mode === 'stacked' && showDetail} hidden={mode === 'stacked' && showDetail} className="min-w-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar">
+      <section ref={primaryRef} data-scroll-edge-fade aria-label={name + ' directory'} data-tablet-primary-pane data-scroll-owner="primary" tabIndex={-1} onKeyDown={handleKeyboard} inert={detailLocked || mode === 'stacked' && showDetail} hidden={mode === 'stacked' && showDetail} className="min-w-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar">
         {renderDirectory(selectRecord, mode === 'split' && showDetail ? record?.id : null)}
       </section>
       <section aria-label={name + ' details'} data-tablet-detail-pane data-scroll-owner="detail" onKeyDown={event=>{if(event.key==='Escape'&&mode==='stacked'&&!event.defaultPrevented&&!document.querySelector(OPEN_DIALOG_GUARD_SELECTOR)){event.preventDefault();closeDetail();}}} inert={!showDetail} hidden={detailCollapsed || (mode === 'stacked' && !showDetail)} className="min-w-0 min-h-0 flex flex-col overflow-hidden">
         <div ref={detailRef} data-scroll-edge-fade data-tablet-canonical-workflow className="min-w-0 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar px-4 py-3">
-          <WorkflowSheetNavigationProvider onClose={mode === 'stacked' ? closeDetail : undefined} onCollapse={mode === 'split' && record ? () => setDetailCollapsed(true) : undefined} collapseAsClose={!usesCompactNavigation} collapseLabel={'Collapse ' + name.toLowerCase() + ' details'}>
+          <WorkflowSheetNavigationProvider onClose={mode === 'stacked' ? closeDetail : undefined} onCollapse={mode === 'split' && record ? () => {if(!detailLocked)setDetailCollapsed(true);} : undefined} collapseDisabled={detailLocked} collapseAsClose={!usesCompactNavigation} collapseLabel={'Collapse ' + name.toLowerCase() + ' details'}>
             {renderDetail(record, { embedded: true, canvas: true })}
           </WorkflowSheetNavigationProvider>
         </div>

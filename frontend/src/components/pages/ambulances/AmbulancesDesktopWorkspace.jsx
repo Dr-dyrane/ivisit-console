@@ -54,6 +54,7 @@ export const AmbulancesDesktopWorkspace = ({
   sortConfig,
   onSort,
   activeActionFeedback,
+  recordWorkflow, recordLocked=false, detailCollapsed=false,
   selectable = false,
   selectedIds = [],
   onToggleSelect,
@@ -87,7 +88,8 @@ export const AmbulancesDesktopWorkspace = ({
       activePath="/ambulances"
       routingPath={routingPath}
       onRailNavigate={onRailNavigate}
-      rail={(
+      directoryLocked={recordLocked}
+      rail={detailCollapsed?null:recordWorkflow || (
         <AmbulanceDetailRail
           ambulance={focusedAmbulance}
           loading={loading}

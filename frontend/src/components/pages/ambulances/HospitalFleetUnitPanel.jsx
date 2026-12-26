@@ -5,7 +5,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { FLEET_METADATA_FIELDS, canEditMetadata, metadataDisplay, metadataDraft, parseMetadataDraft, metadataProposedDisplay } from './fleetMetadataModel';
 import {ConfirmedActionCard} from '../../console/ConfirmedActionCard';
 import { useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavigation';
-import { fleetIdentity } from '../../../constants/recordIdentity';
+import { getAmbulanceRailModel } from './ambulancePageModel';
+import { formatDayTime } from '../../../utils/dayTime';
+import { facilityIdentity, fleetIdentity } from '../../../constants/recordIdentity';
 import { WorkFlowPanel, WorkflowActions, WorkflowBack, WorkflowHeading, WorkflowField, WorkflowInput, WorkflowTextarea, workflowFieldControlClass, WorkflowPrimary, WorkflowProgress, WorkflowRow, WorkflowGroup } from '../../modals/hospital/HospitalWorkflowLayout';
 
 export const fleetUnitLabel=record=>record?.call_sign||record?.display_id||'Unit';
@@ -15,26 +17,38 @@ export const fleetRun=record=>record?.current_call?'Linked request':'No active r
 const fleetCrew=record=>crewToText(record?.crew)?'Crew recorded':record?.profile_id?'Responder assigned':'Not reported';
 const fleetRegistration=record=>record?.license_plate||'Not reported';
 
-export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=false})=>{
+export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=false,onTransfer,onOpenRun,runError,runLoading=false,projection})=>{
   const sheet=useWorkflowSheetNavigation();
   const {record,notice}=unit;
   const editing=unit.editing||ops?.panelOpen;
   const staffNotice=ops?.notice;
   const inspect=kind=>contextInspect?()=>contextInspect(kind):undefined;
   if(!record)return null;
+  const facts=getAmbulanceRailModel({...record,...(projection?.profile_id===record.profile_id&&record.profile_id?{driver_name:projection.driver_name,driver_phone:projection.driver_phone}: {})});
   if(directContext)return <>
-    <WorkflowHeading title={fleetUnitLabel(record)} subtitle={name} onBack={unit.reset}/>
+    <WorkflowHeading title={fleetUnitLabel(record)}/>
     {unit.error&&<div role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">{unit.error}</div>}
     {staffNotice&&<ConfirmedActionCard title="Saved" detail={staffNotice.label+' · '+staffNotice.detail}/>} 
     {!staffNotice&&notice&&<ConfirmedActionCard title="Saved" detail={notice.label+' · '+(notice.detail||notice.registration)}/>} 
     <WorkflowGroup iconRows>
+      <WorkflowRow {...fleetIdentity.facility} label="Station" valueOnRight detail={unit.station?.name||(!record.hospital_id?'Organization fleet':name)} onClick={!editing?onTransfer:undefined} disclosure={{actionLabel:'Change station'}}/>
       <WorkflowRow {...fleetIdentity.status} label="Reported status" detail={fleetReportedStatus(record)} valueOnRight summary/>
       {FLEET_METADATA_FIELDS.map(item=><WorkflowRow key={item.key} {...fleetIdentity[item.key]} label={item.label} valueOnRight metaValue={!metadataDraft(record,item.key)} detail={item.key==='crew'?(crewToText(record.crew)||fleetCrew(record)):metadataDisplay(record,item.key)} disclosure={{description:item.key==='crew'?'Crew notes do not assign or qualify a responder.':null,actionLabel:`Edit ${item.label.toLowerCase()}`}} onClick={!editing&&canEditMetadata(record,item.key)?()=>unit.goEdit(item.key):undefined}/>)}
     </WorkflowGroup>
     <WorkflowGroup iconRows>
-      <WorkflowRow {...fleetIdentity.responder} label="Responder" valueOnRight detail={record.profile_id?"Responder linked":ops?.canStaff?"Not assigned":"Not available for assignment"} onClick={!editing&&ops?.canStaff?ops.startStaff:undefined}/>
+      <WorkflowRow {...fleetIdentity.responder} label="Responder" valueOnRight detail={record.profile_id?facts.driver.label:ops?.canStaff?"Not assigned":"Not available for assignment"} onClick={!editing&&ops?.canStaff?ops.startStaff:undefined}/>
+      {facts.driver.phone&&<WorkflowRow {...facilityIdentity.phone} label="Driver phone" valueOnRight detail={facts.driver.phone}/>}
       <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" detail="Check current eligibility" onClick={!editing?ops?.startReadiness:undefined}/>
-      <WorkflowRow {...fleetIdentity.run} label="Current run" valueOnRight metaValue={!record.current_call} detail={fleetRun(record)}/>
+      <WorkflowRow {...fleetIdentity.run} label="Current run" valueOnRight metaValue={!record.current_call} detail={runLoading?'Checking…':fleetRun(record)} disabled={runLoading} onClick={!editing&&record.current_call?onOpenRun:undefined}/>
+      {runError&&<p role="alert" className="px-2 py-2 text-xs text-muted-foreground">{runError}</p>}
+    </WorkflowGroup>
+    <WorkflowGroup iconRows>
+      <WorkflowRow {...facilityIdentity.id} label="Unit ID" detail={record.display_id||record.id} valueOnRight metaValue copyValue={record.display_id||record.id}/>
+      <WorkflowRow {...facilityIdentity.price_range} label="Base price" detail={facts.basePriceLabel} valueOnRight metaValue={facts.basePriceLabel==='Not set'}/>
+      <WorkflowRow {...facilityIdentity.address} label="Position" detail={facts.positionLabel} valueOnRight metaValue/>
+      {record.eta&&<WorkflowRow {...facilityIdentity.recordUpdated} label="ETA" detail={formatDayTime(record.eta)} valueOnRight metaValue/>}
+      <WorkflowRow {...facilityIdentity.recordUpdated} label="Updated" detail={record.updated_at?formatDayTime(record.updated_at):'Not reported'} valueOnRight metaValue/>
+      <WorkflowRow {...facilityIdentity.recordUpdated} label="Commissioned" detail={record.created_at?formatDayTime(record.created_at):'Not reported'} valueOnRight metaValue/>
     </WorkflowGroup>
     {!sheet&&!editing&&<WorkflowActions><WorkflowBack onClick={unit.reset}>All ambulances</WorkflowBack></WorkflowActions>}
   </>;

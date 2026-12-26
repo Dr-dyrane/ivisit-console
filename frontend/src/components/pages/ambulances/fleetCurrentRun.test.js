@@ -1,0 +1,11 @@
+import {matchesFleetRun,resolveFleetRun} from './fleetCurrentRun';
+import {readScopedUnit} from './useHospitalFleetUnit';
+import {getEmergencyRequest} from '../../../services/emergencyService';
+jest.mock('./useHospitalFleetUnit',()=>({readScopedUnit:jest.fn()}));
+jest.mock('../../../services/emergencyService',()=>({getEmergencyRequest:jest.fn()}));
+const id='00000000-0000-4000-8000-000000000042', call='00000000-0000-4000-8000-000000000103', org='00000000-0000-4000-8000-000000000011';
+const unit={id,current_call:call}, request={id:call,ambulance_id:id,status:'in_progress',dispatch_organization_id:org}, actor={role:'org_admin',organization_id:org};
+beforeEach(()=>{jest.clearAllMocks();readScopedUnit.mockResolvedValue({record:unit});getEmergencyRequest.mockResolvedValue(request);});
+test('only a verified bidirectional active run navigates',async()=>{expect(matchesFleetRun(unit,request)).toBe(true);await expect(resolveFleetRun(unit,null,actor)).resolves.toBe(call);});
+test.each([{ambulance_id:'other'},{status:'completed'},{id:'other'},{dispatch_organization_id:'other'}])('denies stale or foreign request %j',async patch=>{getEmergencyRequest.mockResolvedValue({...request,...patch});await expect(resolveFleetRun(unit,null,actor)).resolves.toBeNull();});
+test('does not read a changed current call',async()=>{readScopedUnit.mockResolvedValue({record:{...unit,current_call:null}});await expect(resolveFleetRun(unit,null,actor)).resolves.toBeNull();expect(getEmergencyRequest).not.toHaveBeenCalled();});
