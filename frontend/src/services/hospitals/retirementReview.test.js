@@ -6,7 +6,8 @@ const id=n=>'aaaaaaaa-aaaa-4aaa-8aaa-'+String(n).padStart(12,'0');
 const me=id(1), own=id(2), foreign=id(3), hospital={id:id(4),organization_id:own}, token=id(5);
 const row={approval_type:'hospital_retirement',request_id:token,hospital_id:hospital.id,facility_name:'Test hospital',organization_id:own,requested_at:'2026-12-26T00:00:00Z',reason:'Review request',approval_available:false,ownership_changed:false};
 const actor={id:me,role:'org_admin',organization_id:own};
-function load(enabled=true,demo=false){
+function load(enabled=true,demo=false,final=false){
+  if(final)process.env.REACT_APP_HOSPITAL_RETIREMENT_FINAL_ENABLED='true';else delete process.env.REACT_APP_HOSPITAL_RETIREMENT_FINAL_ENABLED;
   jest.resetModules();
   if(enabled)process.env[env]='true';else delete process.env[env];
   if(demo)process.env.REACT_APP_IVISIT_SYNTHETIC_DEMO='true';else delete process.env.REACT_APP_IVISIT_SYNTHETIC_DEMO;
@@ -83,4 +84,40 @@ test('own org withdraws, platform declines, never approves/deletes',async()=>{
 test('unexpected resolution receipt fails closed',async()=>{
   const {api,rpc}=load();rpc.mockResolvedValue({data:{state:'withdrawn',request_id:id(999)}});
   await expect(api.resolveHospitalRetirementReview(me,row,'withdraw','Done')).rejects.toThrow('could not be confirmed');
+});
+
+
+test.each([[false,false,true],[true,true,true],[true,false,false]])('final approval requires both flags outside demo',async(enabled,demo,final)=>{
+  const {api,rpc,getCurrentUser}=load(enabled,demo,final);
+  await expect(api.approveHospitalRetirementReview(me,{...row,approval_available:true},'Review')).rejects.toThrow('unavailable');
+  expect(rpc).not.toHaveBeenCalled();expect(getCurrentUser).not.toHaveBeenCalled();
+});
+test('typed approval is only available to platform admin on unchanged ownership',async()=>{
+  const {api,rpc,getCurrentUser}=load(true,false,true);
+  const eligible={...row,approval_available:true};
+  rpc.mockResolvedValue({data:[eligible]});
+  await expect(api.listHospitalRetirementReviews(me)).rejects.toThrow('could not be confirmed');
+  await expect(api.approveHospitalRetirementReview(me,eligible,'Review')).rejects.toThrow('unavailable');
+  getCurrentUser.mockResolvedValue({...actor,role:'admin'});
+  expect(await api.listHospitalRetirementReviews(me)).toEqual([eligible]);
+  await expect(api.approveHospitalRetirementReview(me,{...eligible,ownership_changed:true},'Review')).rejects.toThrow('unavailable');
+  await expect(api.approveHospitalRetirementReview(me,row,'Review')).rejects.toThrow('unavailable');
+  await expect(api.approveHospitalRetirementReview(id(99),eligible,'Review')).rejects.toThrow('unavailable');
+  await expect(api.approveHospitalRetirementReview(me,eligible,' ')).rejects.toThrow('unavailable');
+  rpc.mockResolvedValue({data:{state:'retired',request_id:token,idempotent:true}});
+  expect(await api.approveHospitalRetirementReview(me,eligible,' Review ')).toEqual({state:'retired',request_id:token});
+  expect(rpc).toHaveBeenCalledWith('approve_hospital_retirement_review',{hid:hospital.id,token,note:'Review'});
+});
+test('typed blocked counts and malformed receipts never fake retirement',async()=>{
+  const {api,rpc,getCurrentUser}=load(true,false,true);
+  getCurrentUser.mockResolvedValue({...actor,role:'admin'});
+  const eligible={...row,approval_available:true};
+  rpc.mockResolvedValueOnce({data:{state:'blocked',blockers:{clinical_requests:2,visits:0,unrecognized:1}}})
+    .mockResolvedValueOnce({data:{state:'retired',request_id:id(99)}})
+    .mockResolvedValueOnce({data:{state:'blocked',blockers:{payments:-1}}})
+    .mockResolvedValueOnce({data:{state:'blocked',blockers:{payments:0}}})
+    .mockResolvedValueOnce({data:{state:'blocked',request_id:id(99),blockers:{payments:1}}})
+    .mockResolvedValueOnce({error:{message:'private'}});
+  expect(await api.approveHospitalRetirementReview(me,eligible,'Review')).toEqual({state:'blocked',blockers:[{label:'Clinical requests',count:2}]});
+  for(let i=0;i<5;i++)await expect(api.approveHospitalRetirementReview(me,eligible,'Review')).rejects.toThrow('could not be confirmed');
 });

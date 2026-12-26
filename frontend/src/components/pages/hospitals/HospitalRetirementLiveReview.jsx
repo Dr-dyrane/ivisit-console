@@ -3,8 +3,9 @@ import {Archive,Clock,ShieldCheck} from 'lucide-react';
 import {WorkflowGroup,WorkflowRow,WorkflowHeading,WorkflowTextarea,WorkflowPrimary,WorkflowBack} from '../../modals/hospital/HospitalWorkflowLayout';
 import {MobileDetailSheet} from '../../mobile/MobileDetailSheet';
 import {useAuth} from '../../../contexts/AuthContext';
+import {useQueryClient} from '@tanstack/react-query';
 import {isValidUUID} from '../../../lib/utils';
-import {hospitalRetirementReviewLiveEnabled,requestHospitalRetirementReview} from '../../../services/hospitals/retirementReview';
+import {hospitalRetirementReviewLiveEnabled,hospitalRetirementFinalLiveEnabled,requestHospitalRetirementReview,approveHospitalRetirementReview} from '../../../services/hospitals/retirementReview';
 import {listHospitalRetirementReviews,resolveHospitalRetirementReview} from '../../../services/orgVerificationService';
 
 const useLivePrincipal=()=>{
@@ -79,7 +80,7 @@ function LiveRequestFlow({principal,hospital,onClose}){
     result==='blocked'?<><WorkflowGroup><WorkflowRow icon={ShieldCheck} label="Active obligations" detail="Resolve first" valueOnRight/></WorkflowGroup><p className="text-sm text-muted-foreground">Resolve active care, financial, or fleet commitments before requesting retirement.</p><WorkflowPrimary onClick={onClose}>Done</WorkflowPrimary></>:
     ['declined','withdrawn'].includes(result)?<><p role="status" className="text-sm text-muted-foreground">This request was already {result}. The facility remains unchanged.</p><WorkflowPrimary onClick={onClose}>Done</WorkflowPrimary></>:
     queue.status!=='ready'?<QueueStatus queue={queue}/>:
-    <><p className="text-sm text-muted-foreground">Submit a request for review. The facility stays open; approval is not yet available.</p>
+    <><p className="text-sm text-muted-foreground">{hospitalRetirementFinalLiveEnabled? "Submit a request for review. The facility stays open until a platform administrator approves retirement." : "Submit a request for review. The facility stays open; approval is not yet available."}</p>
       {review?<><WorkflowGroup><WorkflowRow label="Reason" detail={review.reason}/></WorkflowGroup><WorkflowPrimary disabled={busy} onClick={submit}>{busy?'Submitting…':'Submit request'}</WorkflowPrimary>{!busy&&!error&&<WorkflowBack onClick={()=>setReview(null)}/>}</>:
       <><WorkflowTextarea id="retirement-reason" label="Reason" value={reason} maxLength={500} onChange={e=>setReason(e.target.value)}/><WorkflowPrimary disabled={!reason.trim()} onClick={chooseReview}>Review request</WorkflowPrimary></>}
       {error&&<><p role="alert" className="text-sm text-muted-foreground">{error}</p>{review&&<WorkflowBack onClick={queue.refresh}>Refresh requests</WorkflowBack>}</>}
@@ -91,30 +92,43 @@ export function LiveHospitalRetirementRequestFlow(props){
   return canRequest(principal,props.hospital)?<LiveRequestFlow key={principal.key+props.hospital.id} principal={principal} {...props}/>:null;
 }
 function LiveApprovals({principal}){
+  const queryClient=useQueryClient();
+  const [confirming,setConfirming]=useState(false);
   const queue=useReviewQueue(principal.actorId);
   const [open,setOpen]=useState(false),[selected,setSelected]=useState(null),[reason,setReason]=useState(''),[error,setError]=useState(''),[receipt,setReceipt]=useState(null),[busy,setBusy]=useState(false);
   const flight=useRef(false);
-  const close=()=>{if(flight.current)return;setOpen(false);setSelected(null);setReason('');setReceipt(null);setError('');};
-  const resolve=async()=>{
-    if(flight.current||!selected||queue.status!=='ready'||!queue.items.some(row=>row.request_id===selected.request_id))return;
+  const close=()=>{if(flight.current)return;setConfirming(false);setOpen(false);setSelected(null);setReason('');setReceipt(null);setError('');};
+  const currentRow=queue.items.find(row=>row.request_id===selected?.request_id&&row.hospital_id===selected?.hospital_id&&row.organization_id===selected?.organization_id);
+  const canApprove=Boolean(hospitalRetirementFinalLiveEnabled&&principal.role==='admin'&&currentRow?.approval_available===true&&!currentRow.ownership_changed);
+  const resolve=async(approval=false)=>{
+    if(flight.current||error||!selected||queue.status!=='ready'||!currentRow||!reason.trim()||(approval&&(!canApprove||!confirming)))return;
     flight.current=true;setBusy(true);setError('');
     try{
-      setReceipt(await resolveHospitalRetirementReview(principal.actorId,selected,principal.role==='admin'?'decline':'withdraw',reason));
-      setSelected(null);setReason('');queue.refresh();
+      const result=approval ? await approveHospitalRetirementReview(principal.actorId,currentRow,reason) :
+        await resolveHospitalRetirementReview(principal.actorId,currentRow,principal.role==='admin'?'decline':'withdraw',reason);
+      setReceipt(result);setConfirming(false);setSelected(null);setReason('');queue.refresh();
+      if(result.state==='retired')void queryClient.invalidateQueries({queryKey:['hospitals']});
     }catch{setError('Decision could not be confirmed. Refresh before trying again.');}
     finally{flight.current=false;setBusy(false);}
   };
   return <section className="w-full" data-retirement-approvals>
     <WorkflowRow icon={Archive} label="Retirement requests" detail={queue.status==='ready'?String(queue.items.length):queue.status==='error'?'Unavailable':'Checking'} valueOnRight onClick={()=>{setOpen(true);queue.refresh();}}/>
-    <MobileDetailSheet isOpen={open} onClose={close} onWorkflowClose={close} title="Retirement requests" workflowActive workflow={
-      <div className="mx-auto max-w-xl space-y-4 pb-4"><WorkflowHeading title={selected?'Retirement request':'Retirement requests'} onBack={selected&&!busy?()=>{setSelected(null);setReason('');setError('');queue.refresh();}:undefined}/>
+    <MobileDetailSheet isOpen={open} onClose={close} onWorkflowClose={close} title="Retirement requests" workflowActive workflowCloseDisabled={busy} workflow={
+      <div className="mx-auto max-w-xl space-y-4 pb-4"><WorkflowHeading title={selected?(confirming?'Confirm retirement':'Retirement request'):'Retirement requests'} onBack={selected&&!busy?()=>{if(confirming){setConfirming(false);return;}setSelected(null);setReason('');setError('');queue.refresh();}:undefined}/>
         {selected?<><WorkflowGroup><WorkflowRow label="Hospital" detail={selected.facility_name||'Facility unavailable'} valueOnRight/><WorkflowRow label="Status" detail={selected.ownership_changed?'Ownership changed':'Pending review'} valueOnRight/><WorkflowRow label="Reason" detail={selected.reason}/></WorkflowGroup>
-          <p className="text-sm text-muted-foreground">Retirement approval is unavailable. The facility remains unchanged.</p>
-          <WorkflowTextarea id="retirement-resolution-reason" label="Reason" value={reason} maxLength={500} onChange={e=>setReason(e.target.value)}/>
-          <WorkflowPrimary disabled={busy||!reason.trim()||queue.status!=='ready'||!queue.items.some(row=>row.request_id===selected.request_id)} onClick={resolve}>{busy?'Submitting…':principal.role==='admin'?'Decline request':'Withdraw request'}</WorkflowPrimary>
-          {error&&<><p role="alert">{error}</p><WorkflowBack onClick={()=>{setSelected(null);setReason('');setError('');queue.refresh();}}/></>}</>:
-        <>{receipt&&<p role="status" className="text-sm text-foreground">{receipt.state==='declined'?'Request declined':'Request withdrawn'}</p>}
-          {queue.status!=='ready'?<QueueStatus queue={queue}/>:queue.items.length?<WorkflowGroup>{queue.items.map(row=><WorkflowRow key={row.request_id} icon={Archive} label={row.facility_name||'Facility unavailable'} detail={row.ownership_changed?'Ownership changed':'Pending'} valueOnRight onClick={()=>{setSelected(row);setReceipt(null);}}/>)}</WorkflowGroup>:<p className="text-sm text-muted-foreground">No pending retirement requests.</p>}</>}
+          {confirming?<><p className="text-sm text-muted-foreground">Retire this hospital from active operations. Its existing records and history are preserved. The server will recheck outstanding obligations.</p>
+            <WorkflowGroup><WorkflowRow label="Approval reason" detail={reason}/></WorkflowGroup>
+            <WorkflowPrimary disabled={busy||Boolean(error)||!canApprove||!reason.trim()||queue.status!=='ready'} onClick={()=>resolve(true)}>{busy?'Submitting…':'Confirm retirement'}</WorkflowPrimary>
+            {!busy&&<WorkflowBack onClick={()=>setConfirming(false)}/>}</>:
+          <><p className="text-sm text-muted-foreground">{canApprove?'The facility remains unchanged until retirement is confirmed.':hospitalRetirementFinalLiveEnabled&&principal.role==='org_admin'?'Only a platform administrator can approve retirement. The facility remains unchanged.':'Retirement approval is unavailable. The facility remains unchanged.'}</p>
+          <WorkflowTextarea id="retirement-resolution-reason" label="Reason" value={reason} maxLength={500} disabled={busy} onChange={e=>setReason(e.target.value)}/>
+          {canApprove&&<WorkflowPrimary disabled={busy||Boolean(error)||!reason.trim()||queue.status!=='ready'} onClick={()=>setConfirming(true)}>Approve retirement</WorkflowPrimary>}
+          {canApprove?<WorkflowBack disabled={busy||Boolean(error)||!reason.trim()||queue.status!=='ready'} onClick={()=>resolve(false)}>Decline request</WorkflowBack>:
+          <WorkflowPrimary disabled={busy||Boolean(error)||!reason.trim()||queue.status!=='ready'||!currentRow} onClick={()=>resolve(false)}>{busy?'Submitting…':principal.role==='admin'?'Decline request':'Withdraw request'}</WorkflowPrimary>}</>}
+          {error&&<><p role="alert">{error}</p><WorkflowBack onClick={()=>{setConfirming(false);setSelected(null);setReason('');setError('');queue.refresh();}}/></>}</>:
+        <>{receipt&&<p role="status" className="text-sm text-foreground">{receipt.state==='retired'?'Hospital retired':receipt.state==='blocked'?'Retirement blocked. The hospital remains unchanged.':receipt.state==='declined'?'Request declined':'Request withdrawn'}</p>}
+          {receipt?.state==='blocked'&&receipt.blockers.length>0&&<WorkflowGroup>{receipt.blockers.map(item=><WorkflowRow key={item.label} label={item.label} detail={String(item.count)} valueOnRight/>)}</WorkflowGroup>}
+          {queue.status!=='ready'?<QueueStatus queue={queue}/>:queue.items.length?<WorkflowGroup>{queue.items.map(row=><WorkflowRow key={row.request_id} icon={Archive} label={row.facility_name||'Facility unavailable'} detail={row.ownership_changed?'Ownership changed':'Pending'} valueOnRight onClick={()=>{setConfirming(false);setSelected(row);setReceipt(null);}}/>)}</WorkflowGroup>:<p className="text-sm text-muted-foreground">No pending retirement requests.</p>}</>}
       </div>
     }/>
   </section>;

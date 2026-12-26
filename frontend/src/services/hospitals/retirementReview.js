@@ -7,6 +7,8 @@ import { getCurrentUser } from '../authService';
 export const hospitalRetirementReviewLiveEnabled =
   process.env.REACT_APP_HOSPITAL_RETIREMENT_REVIEW_ENABLED === 'true' &&
   process.env.REACT_APP_IVISIT_SYNTHETIC_DEMO !== 'true' && !demoPreviewEnabled;
+export const hospitalRetirementFinalLiveEnabled = hospitalRetirementReviewLiveEnabled &&
+  process.env.REACT_APP_HOSPITAL_RETIREMENT_FINAL_ENABLED === 'true';
 const unavailable = () => new Error('Retirement review is unavailable.');
 const unconfirmed = () => new Error('Retirement review could not be confirmed. Refresh before trying again.');
 const validReason = reason => typeof reason === 'string' && reason.trim().length >= 1 && reason.trim().length <= 500;
@@ -23,7 +25,7 @@ async function requireReviewer(expectedActorId) {
 }
 const validReview = row => row?.approval_type === 'hospital_retirement' &&
   validId(row.request_id) && validId(row.hospital_id) && validId(row.organization_id) &&
-  row.approval_available === false && typeof row.ownership_changed === 'boolean' &&
+  typeof row.approval_available === 'boolean' && typeof row.ownership_changed === 'boolean' &&
   (row.facility_name === null || typeof row.facility_name === 'string') &&
   validReason(row.reason) && typeof row.requested_at === 'string' && Number.isFinite(Date.parse(row.requested_at));
 
@@ -35,6 +37,7 @@ export async function listHospitalRetirementReviews(actorId) {
   const seen = new Set();
   for (const row of data) {
     if (!validReview(row) || seen.has(row.request_id) ||
+        (row.approval_available && (actor.role !== 'admin' || row.ownership_changed)) ||
         (actor.role === 'org_admin' && (row.organization_id !== actor.organization_id || row.ownership_changed))) throw unconfirmed();
     seen.add(row.request_id);
   }
@@ -61,6 +64,7 @@ export async function resolveHospitalRetirementReview(actorId,row,decision,reaso
   const actor = await requireReviewer(actorId);
   const expected = actor.role === 'admin' ? 'decline' : 'withdraw';
   if (!validReview(row) || decision !== expected || !validReason(reason) ||
+      (row.approval_available && (actor.role !== 'admin' || row.ownership_changed)) ||
       (actor.role === 'org_admin' && (row.organization_id !== actor.organization_id || row.ownership_changed))) throw unavailable();
   const {data,error} = await supabase.rpc('resolve_hospital_retirement_review',{
     hid:row.hospital_id, token:row.request_id, decision, note:reason.trim()
@@ -68,4 +72,43 @@ export async function resolveHospitalRetirementReview(actorId,row,decision,reaso
   if (error || data?.request_id !== row.request_id ||
       data.state !== (decision === 'decline' ? 'declined' : 'withdrawn')) throw unconfirmed();
   return {state:data.state,request_id:row.request_id};
+}
+
+const blockerLabels = Object.freeze({
+  clinical_requests:'Clinical requests', clinical_transitions:'Clinical transitions',
+  visits:'Visits', fleet:'Fleet obligations', doctors:'Doctor obligations',
+  payments:'Payments', insurance:'Insurance', ledger:'Ledger obligations',
+  ambiguous_org_payment:'Organization payments', unresolved_claim:'Facility claims',
+  unknown_or_nonzero_capacity:'Capacity', indirect_payment:'Related payments',
+  indirect_ledger:'Related ledger obligations', unresolved_org_ledger:'Organization ledger',
+  indirect_insurance:'Related insurance', indirect_chat:'Related conversations',
+  duplicate_identity:'Duplicate facility identity',
+});
+
+export async function approveHospitalRetirementReview(actorId,row,reason) {
+  if (!hospitalRetirementFinalLiveEnabled) throw unavailable();
+  const actor = await requireReviewer(actorId);
+  if (actor.role !== 'admin' || !validReview(row) || row.approval_available !== true ||
+      row.ownership_changed || !validReason(reason)) throw unavailable();
+  // The typed queue only offers the review. The server independently re-proves
+  // ownership, identity and all dependencies under its transaction lock.
+  const {data,error} = await supabase.rpc('approve_hospital_retirement_review',{
+    hid:row.hospital_id, token:row.request_id, note:reason.trim()
+  });
+  if (error || !data) throw unconfirmed();
+  if (data.state === 'retired' && data.request_id === row.request_id &&
+      (data.idempotent === undefined || typeof data.idempotent === 'boolean')) {
+    return {state:'retired',request_id:row.request_id};
+  }
+  if (data.state === 'blocked' && (data.request_id === undefined || data.request_id === row.request_id) &&
+      data.blockers && typeof data.blockers === 'object' && !Array.isArray(data.blockers)) {
+    const entries = Object.entries(data.blockers);
+    if (entries.length && entries.every(([code,count])=>/^[a-z][a-z0-9_]*$/.test(code) &&
+        Number.isSafeInteger(count) && count >= 0) && entries.some(([,count])=>count > 0)) {
+      return {state:'blocked', blockers:entries
+        .filter(([code,count])=>count > 0 && Object.hasOwn(blockerLabels,code))
+        .map(([code,count])=>({label:blockerLabels[code],count}))};
+    }
+  }
+  throw unconfirmed();
 }

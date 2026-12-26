@@ -8,6 +8,7 @@ import {getCurrentUser} from '../../../services/authService';
 jest.mock('../../../lib/supabase',()=>({demoPreviewEnabled:false,supabase:{rpc:jest.fn()}}));
 jest.mock('../../../services/authService',()=>({getCurrentUser:jest.fn()}));
 jest.mock('../../../contexts/AuthContext',()=>({useAuth:jest.fn()}));
+jest.mock('@tanstack/react-query',()=>({useQueryClient:()=>({invalidateQueries:jest.fn()})}));
 jest.mock('../../../services/orgVerificationService',()=>jest.requireActual('../../../services/hospitals/retirementReview'));
 jest.mock('../../modals/hospital/HospitalWorkflowLayout',()=>({
   WorkflowGroup:({children})=><div>{children}</div>,
@@ -21,6 +22,7 @@ jest.mock('../../mobile/MobileDetailSheet',()=>({MobileDetailSheet:({isOpen,work
 jest.mock('../../../services/hospitals/retirementReview',()=>{
   const prior=process.env.REACT_APP_HOSPITAL_RETIREMENT_REVIEW_ENABLED;
   process.env.REACT_APP_HOSPITAL_RETIREMENT_REVIEW_ENABLED='true';
+  process.env.REACT_APP_HOSPITAL_RETIREMENT_FINAL_ENABLED='true';
   const api=jest.requireActual('../../../services/hospitals/retirementReview');
   if(prior===undefined)delete process.env.REACT_APP_HOSPITAL_RETIREMENT_REVIEW_ENABLED;else process.env.REACT_APP_HOSPITAL_RETIREMENT_REVIEW_ENABLED=prior;
   return api;
@@ -76,4 +78,23 @@ test('role change clears stale private projection',async()=>{
   supabase.rpc.mockResolvedValue({data:[row]});await show(<LiveRetirementApprovalsEntry/>);await click('Retirement requests 1');
   expect(host.textContent).toContain('Northside Pending');role('provider');await show(<LiveRetirementApprovalsEntry/>);
   expect(host.textContent).not.toContain('Northside Pending');
+});
+test.each(['retired','blocked'])('platform eligible queue offers explicit confirm, then renders server %s receipt',async(state)=>{
+  role('admin');let finish;let resolved=false;
+  const eligible={...row,approval_available:true};
+  supabase.rpc.mockImplementation(rpc=>rpc==='list_hospital_retirement_reviews'?Promise.resolve({data:resolved?[]:[eligible]}):new Promise(resolve=>{finish=resolve;}));
+  await show(<LiveRetirementApprovalsEntry/>);await click('Retirement requests 1');await click('Northside Pending');
+  expect(button('Approve retirement').disabled).toBe(true);
+  await changeReason('Approval reason');await click('Approve retirement');
+  expect(host.textContent).toContain('records and history are preserved');
+  expect(supabase.rpc.mock.calls.filter(([n])=>n==='approve_hospital_retirement_review')).toHaveLength(0);
+  await click('Confirm retirement');
+  expect(button('Submitting…').disabled).toBe(true);
+  await click('Submitting…');
+  expect(supabase.rpc.mock.calls.filter(([n])=>n==='approve_hospital_retirement_review')).toHaveLength(1);
+  expect(supabase.rpc).toHaveBeenCalledWith('approve_hospital_retirement_review',{hid:hospital.id,token,note:'Approval reason'});
+  resolved=state==='retired';
+  await act(async()=>finish({data:state==='retired'?{state,request_id:token}:{state,blockers:{clinical_requests:2}}}));
+  expect(host.textContent).toContain(state==='retired'?'Hospital retired':'Retirement blocked. The hospital remains unchanged.');
+  if(state==='blocked'){expect(host.textContent).toContain('Clinical requests 2');expect(host.textContent).not.toContain('Hospital retired');}
 });
