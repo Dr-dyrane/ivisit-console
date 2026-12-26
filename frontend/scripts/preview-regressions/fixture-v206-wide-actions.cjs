@@ -38,7 +38,7 @@ async function checkRoles(b){for(const [persona,count,manages,provider] of [['ad
    await open(p,'REQ-CASH1');await p.waitForTimeout(1000);await hasNo(p,'Approve cash & accept bed');await hasNo(p,'Review');await hasNo(p,'Accept bed');assert.equal(await p.locator(row+'[data-request-row="'+id(9)+'"]').count(),0);
   } else if(manages) {
    await open(p,'REQ-MINE',id(103));await hasNo(p,'Complete ride');await hasNo(p,'Dispatch');
-   await open(p,'REQ-CASH1',id(9));await p.locator('[data-desktop-request-workflow]').getByText('Review payment',{exact:true}).first().waitFor();await click(p,'Review payment');await p.getByRole('button',{name:'Approve cash & accept bed',exact:true}).waitFor();await hasNo(p,'Approve cash');
+   await open(p,'REQ-CASH1',id(9));await p.locator('[data-desktop-request-workflow]').getByText('Review payment',{exact:true}).first().waitFor();await p.getByText('Review payment',{exact:true}).last().click();await p.getByRole('button',{name:'Approve cash & accept bed',exact:true}).waitFor();await hasNo(p,'Approve cash');
   }
   console.log('role',persona,'count',count,'authorized actions checked');await snap(p,'role-'+persona);
  }catch(e){console.log(persona,e.message,await p.locator('body').innerText());await snap(p,'fail-role-'+persona);throw e;}finally{await p.close();}
@@ -65,7 +65,7 @@ async function checkLifecycle(b,w,theme){const p=await profile(b,'org_admin',w,t
   assert.ok(elapsed<=2500,'Table status slow after confirmed command: '+label+' '+elapsed+'ms');
   if(receiptTitle)await confirm(receiptTitle);
  };
- await click(p,'Review payment');await timing('console_approve_cash_and_fulfill','Accepted',()=>click(p,'Approve cash & accept bed'),'Bed request accepted','active');await waitState(p,'REQ-CASH1',r=>r?.payment_status==='completed'&&r.status==='accepted');await hasNo(p,'Accept bed');
+ await p.getByText('Review payment',{exact:true}).last().click();await timing('console_approve_cash_and_fulfill','Accepted',()=>click(p,'Approve cash & accept bed'),'Bed request accepted','active');await waitState(p,'REQ-CASH1',r=>r?.payment_status==='completed'&&r.status==='accepted');await hasNo(p,'Accept bed');
  await click(p,'Complete');await timing('console_complete_emergency','Completed',()=>click(p,'Mark complete'),null,'all');await waitState(p,'REQ-CASH1',r=>r?.status==='completed');
  await capture();await open(p,'REQ-BED2',id(13));await click(p,'Complete');await click(p,'Mark complete');await waitState(p,'REQ-BED2',r=>r?.status==='completed');await art('bed-completed');
  await capture();await open(p,'REQ-RIDE1',id(11));await click(p,'Dispatch');let ride=await waitState(p,'REQ-RIDE1',r=>Boolean(r?.current_responder_assignment_id));assert.equal(ride.status,'in_progress');assert.equal(ride.responder_id,null);await art('offered');

@@ -11,7 +11,7 @@ const MATRIX=Object.freeze([
   {name:'hospital-camera-breakpoints',file:'fixture-v207-camera.cjs',env:{FINAL:'1'},markers:[[/^\d{3,4} \d{3,4} \{/gm,12]]},
   {name:'hospital-request-shared-gutters-and-scrollable-filters',file:'fixture-v209-responsive-gutters.cjs',markers:[[/shared gutters and single-row filters PASS/g,12]]},
   {name:'requests-quick-actions-and-header-cta',file:'fixture-v209-request-quick-actions.cjs',markers:[[/Requests quick actions PASS/g,7]]},
-  {name:'hospital-photo-edit-role-and-upload',file:'fixture-v199-camera.cjs',markers:[[/camera -> review -> confirmed -> camera PASS/g,3],[/Dispatcher camera remains hidden/g,1]]},
+  {name:'hospital-photo-edit-role-and-upload',file:'fixture-v199-camera.cjs',markers:[[/camera -> review -> confirmed -> camera PASS/g,8],[/Dispatcher camera remains hidden/g,1]]},
   {name:'hospital-request-filter-and-stats-material',file:'fixture-v206-wide-hospital-material.cjs',env:{FIXTURE_EXPECT_CANON:'1'},markers:[[/^\d+-\w+-requests-stats /gm,6]]},
   {name:'requests-small-desktop-donor-and-exact-link',file:'fixture-v206-small-desktop.cjs',env:{EXPECT_RAIL_PARITY:'1'},markers:[[/^\d+-\w+-hospital-return /gm,4],[/deep link observations \[\]/g,1]]},
   {name:'requests-wide-desktop-donor-keyboard-and-pane',file:'fixture-v206-wide-desktop.cjs',env:{FIXTURE_EXPECT_CANON:'1'},markers:[[/^semantic scan /gm,6],[/back focus/g,2],[/close focus/g,2]]},

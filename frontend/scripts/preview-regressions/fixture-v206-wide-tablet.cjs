@@ -63,11 +63,14 @@ const mapLocal=async route=>{
    };
    await open('/hospitals');
    await page.locator('[data-mobile-hospital-row][aria-current=true]').waitFor({timeout:25000});
+   const camera=page.getByRole('button',{name:'Change hospital photo',exact:true});
+   await camera.waitFor({timeout:10000});await camera.click({trial:true,timeout:25000});await stable(page);
+   // Capture donor pane and camera only after layout settles. The sidebar moves
+   // during startup; comparing its old pane bounds to the new camera gives a false clip.
    const donorP=await page.locator('[data-tablet-hospital-layout] [data-tablet-primary-pane]').evaluate(geom);
    const donorD=await page.locator('[data-tablet-hospital-layout] [data-tablet-detail-pane]').evaluate(geom);
-   const camera=page.getByRole('button',{name:'Change hospital photo',exact:true});
-   await camera.waitFor({timeout:10000});await camera.click({trial:true,timeout:25000});await stable(page);const cameraG=await camera.evaluate(geom);
-   assert.ok(cameraG.x>=donorD.x && cameraG.x+cameraG.w<=donorD.x+donorD.w+1,JSON.stringify({cameraG,donorD}));
+   const {cameraG,cameraPane}=await camera.evaluate(el=>{const r=el.getBoundingClientRect(),d=el.closest('[data-tablet-detail-pane]').getBoundingClientRect();return {cameraG:{x:r.x,y:r.y,w:r.width,h:r.height},cameraPane:{x:d.x,y:d.y,w:d.width,h:d.height}}});
+   assert.ok(cameraG.x>=cameraPane.x && cameraG.x+cameraG.w<=cameraPane.x+cameraPane.w+1,JSON.stringify({cameraG,cameraPane}));
    const visibleCamera=await camera.evaluate(el=>{const r=el.getBoundingClientRect();return [r.left+8,r.left+r.width/2,r.right-8].map(x=>{const hit=document.elementFromPoint(x,r.top+r.height/2);return {x,hit:hit?.tagName,within:el.contains(hit)}});});
    assert.ok(visibleCamera.every(hit=>hit.within),JSON.stringify({visibleCamera,cameraG}));
    console.log(prefix,'camera fully visible',JSON.stringify(cameraG));
@@ -81,7 +84,7 @@ const mapLocal=async route=>{
    assert.ok(await first.locator('[data-request-payment]').count(),'payment glyph missing');
    assert.ok(await first.locator('[data-request-timestamp]').count(),'timestamp missing');
    assert.ok(await first.locator('[data-orb-status]').count(),'status marker missing');
-   assert.ok((await first.evaluate(geom)).h<=65,'compact row expanded');
+   assert.ok(Math.abs((await first.evaluate(geom)).h-72)<=2,'approved compact row 72px geometry');
    await checkGeometry();await shot('auto-selected');
    const requestP=await primary.evaluate(geom),requestD=await detail.evaluate(geom);
    for(const key of ['x','y','w','h']){
