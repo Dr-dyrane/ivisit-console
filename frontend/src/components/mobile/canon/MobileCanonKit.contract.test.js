@@ -80,12 +80,12 @@ describe('Mobile canon kit contract', () => {
   it('centralizes one theme-aware elevation on standalone groups only', () => {
     const css = read('src/index.css');
     const elevationSelector = ':where([data-mobile-page-content]) .surface-page-elevation:not(:where(.surface-page-elevation *, .surface-card *, .surface-group *, [data-modal-shell] *, [data-console-surface="rail"] *, [data-tablet-detail-pane] *))';
-    // The dark candidate uses shared navy and neutral material films; light is unchanged.
+    // The old group and card alpha recipes are preserved, now specified once.
     expect(css).toContain('--surface-card-film: hsl(var(--foreground) / 0.05);');
     expect(css).toContain('--surface-wash-origin: 38% 36%;');
-    expect(css).toContain('--surface-card-film: hsl(var(--card) / 0.45);');
+    expect(css).toContain('--surface-card-film: hsl(0 0% 100% / 0.07);');
     expect(css).toContain('--surface-group-film: hsl(var(--foreground) / 0.06);');
-    expect(css).toContain('--surface-group-film: hsl(var(--foreground) / 0.05);');
+    expect(css).toContain('--surface-group-film: hsl(0 0% 100% / 0.08);');
     expect(css).toContain('--surface-page-shadow: 0 7px 21px -10px rgb(0 0 0 / 0.13);');
     expect(css).toContain('--surface-page-shadow: 0 6px 20px -12px rgb(0 0 0 / 0.27);');
     expect(css).toContain('.surface-group {\n\t\tbackground-color: var(--surface-group-film);');
