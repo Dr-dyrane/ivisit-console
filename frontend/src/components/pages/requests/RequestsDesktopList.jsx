@@ -38,6 +38,7 @@ export const RequestsDesktopList = ({
   setFocusedRequestId,
   onView,
   onViewAnalytics,
+  createAction,
   pagination,
   openFilters,
   filterSheetOpen,
@@ -91,6 +92,7 @@ export const RequestsDesktopList = ({
           onRefresh={onRetry}
           refreshing={isFetching}
           refreshNoun="requests"
+          preFilterSlot={createAction}
           onOpenFilters={openFilters}
           filterSheetOpen={filterSheetOpen}
           filtersActive={hasFilter}

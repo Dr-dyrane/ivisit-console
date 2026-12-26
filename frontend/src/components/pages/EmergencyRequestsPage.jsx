@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ClipboardCheck, Filter as FilterIcon, Trash2 } from 'lucide-react';
+import { Plus, Filter as FilterIcon, Trash2 } from 'lucide-react';
 import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/LayoutContext';
 import { Button } from '../ui/button';
 import { BulkActionBar } from '../common/BulkActionBar';
@@ -88,10 +88,11 @@ export const EmergencyRequestsPage = () => {
   const RequestConfirmation = RequestConfirmationSheet;
 
   const canCreate = currentUser.isAdmin() || currentUser.isOrgAdmin();
-  const headerActions = useMemo(() => (
+  const createAction = useMemo(() => (
     canCreate ? (
       <Button
-        variant="navbar"
+        variant="ghost"
+        className={compact ? "h-9 w-9 shrink-0 rounded-button surface-control p-0 text-muted-foreground hover:bg-foreground/10 hover:text-foreground" : "h-11 shrink-0 gap-2 rounded-pill surface-control px-3 text-xs font-medium text-muted-foreground hover:bg-foreground/10 hover:text-foreground"}
         onClick={handleCreateEmergency}
         data-state={isEmergencyModalOpen ? 'open' : 'idle'}
         
@@ -99,11 +100,11 @@ export const EmergencyRequestsPage = () => {
         aria-haspopup="dialog"
         aria-expanded={isEmergencyModalOpen}
       >
-        <ClipboardCheck className="mr-2 h-4 w-4" />
-        New request
+        <Plus className="h-4 w-4" aria-hidden="true" />
+        {!compact && "New request"}
       </Button>
     ) : null
-  ), [canCreate, handleCreateEmergency, isEmergencyModalOpen]);
+  ), [canCreate, compact, handleCreateEmergency, isEmergencyModalOpen]);
 
   const filterButtonComponent = useMemo(() => (
     <Button
@@ -122,7 +123,7 @@ export const EmergencyRequestsPage = () => {
   ), [filterSheetOpen, filterTriggerState, hasFilter, setFilterSheetOpen]);
 
   const desktopBreadcrumb = !compact && desktopRecordName;
-  usePageHeader(desktopBreadcrumb ? `Requests / ${desktopRecordName}` : 'Requests', headerActions, null, compact ? filterButtonComponent : null, desktopBreadcrumb ? 'breadcrumb' : 'page');
+  usePageHeader(desktopBreadcrumb ? `Requests / ${desktopRecordName}` : 'Requests', null, null, compact ? filterButtonComponent : null, desktopBreadcrumb ? 'breadcrumb' : 'page');
   usePageFooter(null, 'status', false);
   usePageShell({ bleed: true, hideFab: true });
 
@@ -132,6 +133,7 @@ export const EmergencyRequestsPage = () => {
 
       {compact ? (
         <MobileEmergency
+          createAction={createAction}
           adaptiveTablet={isTablet}
           onFocusedRequestIdChange={setFocusedRequestId}
           emergencies={requests}
@@ -180,6 +182,7 @@ export const EmergencyRequestsPage = () => {
         />
       ) : (
         <RequestsDesktopWorkspace
+          createAction={createAction}
           onViewAnalytics={canCreate ? handleOpenAnalytics : undefined}
           requests={isPlaceholderData ? [] : requests}
           loading={loading || isPlaceholderData}

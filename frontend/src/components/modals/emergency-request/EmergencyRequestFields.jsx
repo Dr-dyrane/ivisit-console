@@ -1,7 +1,6 @@
 import React from 'react';
 import { Activity, MapPin, User } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '../../ui/avatar';
-import { Input } from '../../ui/input';
 import { Button } from '../../ui/button';
 import { Label } from '../../ui/label';
 import {
@@ -149,36 +148,12 @@ export const EmergencyRequestFields = ({ controller, section = "all" }) => {
                 )}
               </div>
             )}
-            <div className="grid grid-cols-2 gap-3">
-              <Input
-                type="text"
-                inputMode="decimal"
-                aria-label="Latitude"
-                name="latitude"
-                value={formData.latitude ?? ''}
-                onChange={handleChange}
-                disabled={isView}
-                placeholder="Lat"
-                className={`${requestFieldClassName} font-mono text-xs`}
-              />
-              <Input
-                type="text"
-                inputMode="decimal"
-                aria-label="Longitude"
-                name="longitude"
-                value={formData.longitude ?? ''}
-                onChange={handleChange}
-                disabled={isView}
-                placeholder="Lng"
-                className={`${requestFieldClassName} font-mono text-xs`}
-              />
-            </div>
             {!isView && pickupNeedsConfirmation && (
               <div role="status" className="space-y-2">
-                <p className="text-xs text-amber-700 dark:text-amber-200">Check that these coordinates identify the patient pickup point.</p>
+                <p className="text-xs text-amber-700 dark:text-amber-200">Check that the selected location identifies the patient pickup point.</p>
                 <Button type="button" variant="outline" size="sm"
                   disabled={!getRequestCoordinates(formData).isValid}
-                  onClick={() => setPickupNeedsConfirmation(false)}>Confirm pickup coordinates</Button>
+                  onClick={() => setPickupNeedsConfirmation(false)}>Confirm pickup location</Button>
               </div>
             )}
           </div>

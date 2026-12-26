@@ -42,7 +42,7 @@ export function PickupSearch({ onPick, coordinates, revision }) {
   useEffect(() => {
     if (!active || query.trim().length < 3 || !places) return undefined;
     if (!places.AutocompleteSuggestion || !places.AutocompleteSessionToken) {
-      setMessage('Address lookup is not available. Enter the address and coordinates manually.');
+      setMessage('Address lookup is not available. Enter the pickup address or use current location.');
       return undefined;
     }
     const request = ++generation.current;
@@ -60,7 +60,7 @@ export function PickupSearch({ onPick, coordinates, revision }) {
       } catch {
         if (generation.current !== request) return;
         setSuggestions([]);
-        setMessage('Address lookup failed. You can still enter the address and coordinates manually.');
+        setMessage('Address lookup failed. Enter the pickup address or use current location.');
       }
     }, 400);
     return () => { clearTimeout(timer); };
@@ -83,11 +83,11 @@ export function PickupSearch({ onPick, coordinates, revision }) {
     } catch {
       if (generation.current !== request) return;
       session.current = null;
-      setMessage('Could not resolve that address. Try again or enter coordinates manually.');
+      setMessage('Could not resolve that address. Try another address or use current location.');
     }
   };
 
-  const pin = (lat, lng) => onPick(`Map pin (${lat.toFixed(6)}, ${lng.toFixed(6)})`, lat, lng);
+  const pin = (lat, lng) => onPick(`Map pin selected`, lat, lng);
 
   return (
     <div className="space-y-2">
@@ -103,7 +103,7 @@ export function PickupSearch({ onPick, coordinates, revision }) {
         }}
         onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }}
       />
-      {!places && <p className="text-xs text-muted-foreground">Loading address search. Manual entry remains available.</p>}
+      {!places && <p className="text-xs text-muted-foreground">Loading address search. You can enter a pickup address.</p>}
       {message && <p role="status" className="text-xs text-muted-foreground">{message}</p>}
       {suggestions.length > 0 && (
         <div aria-label="Address suggestions" className="max-h-48 space-y-1 overflow-y-auto rounded-inner bg-popover p-1 text-popover-foreground">
@@ -161,7 +161,7 @@ export function RequestLocationField({ controller }) {
     setLocationStatus('');
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       if (generation.current !== request) return;
-      applyPickup(`Current device location (${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)})`, coords.latitude, coords.longitude);
+      applyPickup(`Current device location`, coords.latitude, coords.longitude);
       setRevision((current) => current + 1);
       // Opening the map is a separate operator choice; do not send current
       // device coordinates to Google just because location permission was granted.
@@ -191,10 +191,10 @@ export function RequestLocationField({ controller }) {
             </Button>}
             <Button type="button" variant="outline" size="sm" onClick={useCurrentLocation} disabled={locating}>{locating ? 'Finding location…' : 'Use current location'}</Button>
           </div>
-          {!availableMaps && <p className="text-xs text-muted-foreground">Address search is not configured. Enter pickup details manually.</p>}
+          {!availableMaps && <p className="text-xs text-muted-foreground">Address search is not configured. Enter a pickup address or use current location.</p>}
           {locationStatus && <p role="status" className="text-xs text-muted-foreground">{locationStatus}</p>}
           {availableMaps && searchOpen && (
-            <APIProvider apiKey={mapsKey} onError={() => setLocationStatus('Map could not load. Manual entry remains available.')}>
+            <APIProvider apiKey={mapsKey} onError={() => setLocationStatus('Map could not load. Enter a pickup address or use current location.')}>
               <PickupSearch onPick={applyPickup} coordinates={coordinates} revision={`${revision}:${formData.latitude}:${formData.longitude}`} />
             </APIProvider>
           )}

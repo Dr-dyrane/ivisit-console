@@ -31,6 +31,7 @@ export const RequestsDesktopWorkspace = ({
   currentUser,
   onView,
   onViewAnalytics,
+  createAction,
   onDelete,
   onDispatch,
   onComplete,
@@ -196,6 +197,7 @@ export const RequestsDesktopWorkspace = ({
 
       <RequestsDesktopList
         onViewAnalytics={onViewAnalytics}
+        createAction={createAction}
         requests={loading ? requests : controller.requestItems}
         followedOutsidePageId={controller.followedOutsidePageId}
         loading={loading}

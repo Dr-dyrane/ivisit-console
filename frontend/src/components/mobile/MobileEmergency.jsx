@@ -42,6 +42,7 @@ export const MobileEmergency = ({
   onCancel,
   onRefresh,
   onViewAnalytics,
+  createAction,
   canManageRequests,
   canOpenFinance = false,
   includeMine = false,
@@ -187,6 +188,7 @@ export const MobileEmergency = ({
           canCompleteRequest={canCompleteRequest}
           onOpenFilters={onOpenFilters}
           onViewAnalytics={onViewAnalytics}
+          createAction={createAction}
           filterSheetOpen={filterSheetOpen}
           analyticsOpen={analyticsOpen}
           selectionEnabled={selectionEnabled}

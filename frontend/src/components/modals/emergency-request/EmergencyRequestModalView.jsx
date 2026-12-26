@@ -45,7 +45,7 @@ export const EmergencyRequestModalView = ({ isOpen, onClose, controller }) => {
           <form id={formId} onSubmit={handleSubmit} className="space-y-3">
             <WorkflowGroup iconRows>
               <WorkflowRow {...requestIdentity.patient} label="Patient" detail={controller.selectedUser?.username || 'Selected patient'} onClick={() => setStep(0)}/>
-              <WorkflowRow {...requestIdentity.pickup} label="Pickup" detail={formData.location || (coordinates.hasLatitude ? coordinates.latitude + ', ' + coordinates.longitude : 'Not reported')} onClick={() => setStep(1)}/>
+              <WorkflowRow {...requestIdentity.pickup} label="Pickup" detail={formData.location || (coordinates.hasLatitude ? 'Map location selected' : 'Not reported')} onClick={() => setStep(1)}/>
               {formData.hospital_name && <WorkflowRow {...requestIdentity.facility} label="Facility" detail={formData.hospital_name} onClick={() => setStep(1)}/>}
               <WorkflowRow {...requestServiceIdentity(formData)} label="Service" detail={readable(formData.service_type)} onClick={() => setStep(2)}/>
               <WorkflowRow {...requestIdentity.incident} label="Incident" detail={[readable(formData.emergency_type),readable(formData.priority),formData.description].filter(Boolean).join(' · ')} onClick={() => setStep(2)}/>
