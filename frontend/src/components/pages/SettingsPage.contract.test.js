@@ -307,8 +307,8 @@ describe('Settings Page 16 intake contract', () => {
     expect(panel).toContain("const BILLING_UNAVAILABLE = 'Billing is not available for this account yet.';");
     expect(panel).toContain('unavailable: true');
     expect(panel).toContain('run: () => setPanelNotice(BILLING_UNAVAILABLE)');
-    expect(panel).toContain("aria-disabled={unavailable ? 'true' : undefined}");
-    expect(panel).toContain("data-state={unavailable ? 'unavailable' : 'ready'}");
+    expect(panel).toContain("disabled={unavailable}");
+    expect(panel).toContain("SettingsActionRow title={label}");
     expect(panel).toContain('role="status"');
     expect(panel).toContain('aria-live="polite"');
     expect(panel).toContain('Account details');
@@ -320,7 +320,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(panel).not.toContain('rounded-modal');
     expect(panel).toContain('rounded-icon');
     expect(panel).toContain('rounded-inner');
-    expect(panel).toContain('gap-2 rounded-button bg-background/45');
+    expect(panel).toContain('<SettingsSection label="Account actions">');
     expect(panel).not.toMatch(/\brounded-(?:3xl|2xl|xl|lg|full|\[[^\]]+\])\b/);
     expect(panel).not.toMatch(/\bsquircle-(?:3xl|2xl|xl|lg|md|sm|xs)\b/);
     expect(panel).not.toMatch(/\bgeo-/);

@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM } from '../mobile/canon/constants';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -313,7 +314,7 @@ export const SecurityModal = ({ isOpen, onClose }) => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 bg-black/30 backdrop-blur-md"
+                        className={`absolute inset-0 ${MOBILE_SHEET_SCRIM}`}
                         onClick={onClose}
                     />
 
@@ -326,9 +327,9 @@ export const SecurityModal = ({ isOpen, onClose }) => {
 
                         aria-modal="true"
 
-                        className="relative z-10 w-full max-w-md max-h-[calc(100dvh-5rem)] md:max-h-[90vh] overflow-y-auto no-scrollbar rounded-modal bg-background/95 shadow-2xl backdrop-blur-xl"
+                        data-settings-crud-surface className={`relative z-10 w-full max-w-md max-h-[calc(100dvh-5rem)] md:max-h-[90vh] overflow-y-auto no-scrollbar rounded-modal ${MOBILE_SHEET_MATERIAL}`}
                     >
-                        <div className="flex items-center justify-between bg-muted/20 p-3 shadow-[0_18px_42px_rgb(0_0_0/0.06)] md:p-6">
+                        <div className="flex items-center justify-between p-3 md:p-6">
                             <div className="flex items-center gap-3">
                                 <div className="rounded-icon bg-primary/10 p-2 text-primary">
                                     <ShieldCheck className="h-5 w-5" />

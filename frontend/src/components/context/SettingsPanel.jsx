@@ -3,6 +3,8 @@ import { CreditCard, HelpCircle, KeyRound, Mail, ShieldCheck, UserCog } from 'lu
 
 import { Shimmer } from '../console/primitives';
 import { SectionHeading } from '../ui/SectionHeading';
+import { SettingsSection,SettingsActionRow } from '../mobile/settings/MobileSettingsPrimitives';
+import { Hairline } from '../mobile/canon/GroupedList';
 
 const BILLING_UNAVAILABLE = 'Billing is not available for this account yet.';
 const SUPPORT_UNAVAILABLE = 'Support is unavailable for this account.';
@@ -28,8 +30,8 @@ const SettingsPanelSkeleton = () => (
     </section>
     <section>
       <Shimmer className="h-4 w-28 rounded-inner" />
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {[0, 1, 2, 3].map((item) => <Shimmer key={item} className="h-[76px] rounded-button" />)}
+      <div className="mt-3 space-y-2">
+        {[0, 1, 2, 3].map((item) => <Shimmer key={item} className="h-[64px] rounded-inner" />)}
       </div>
     </section>
     <section className="space-y-2">
@@ -107,28 +109,16 @@ export const SettingsPanel = ({ settingsContext = null }) => {
         </div>
       </section>
 
-      <section>
-        <SectionHeading className="mb-3">Account actions</SectionHeading>
-        <div className="grid grid-cols-2 gap-2">
-          {actions.map(({ label, icon: Icon, tone, unavailable, run }) => (
-            <button
-              key={label}
-              type="button"
-              onClick={run}
-              aria-disabled={unavailable ? 'true' : undefined}
-              data-state={unavailable ? 'unavailable' : 'ready'}
-              title={unavailable ? (label === 'Billing' ? BILLING_UNAVAILABLE : SUPPORT_UNAVAILABLE) : label}
-              className={`flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-button bg-background/45 p-3 transition-all active:scale-[0.97] dark:bg-white/[0.04] ${unavailable ? 'text-muted-foreground opacity-70' : 'text-foreground hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]'}`}
-            >
-              <span className={`flex h-9 w-9 items-center justify-center rounded-icon ${tone}`}>
-                <Icon className="h-4 w-4" />
-              </span>
-              <span className="text-xs font-medium">{label}</span>
-            </button>
+      <SettingsSection label="Account actions">
+          {actions.map(({ label, icon, tone, unavailable, run }, index) => (
+            <React.Fragment key={label}>
+              {index>0 && <Hairline inset={56}/>}
+              <SettingsActionRow title={label} icon={icon} toneClass={tone} disabled={unavailable}
+                detail={unavailable ? (label === 'Billing' ? BILLING_UNAVAILABLE : SUPPORT_UNAVAILABLE) : undefined} onClick={run}/>
+            </React.Fragment>
           ))}
-        </div>
         <p role="status" aria-live="polite" className="mt-2 px-1 text-xs text-muted-foreground">{panelNotice}</p>
-      </section>
+      </SettingsSection>
 
       <section>
         <SectionHeading className="mb-3">Account details</SectionHeading>
