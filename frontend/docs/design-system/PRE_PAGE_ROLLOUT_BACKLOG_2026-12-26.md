@@ -31,3 +31,12 @@ Review only; production v1.0.43 remains unchanged. Exact candidate 6d67cafc2d640
 - X5: closed by founder design decision; no new scope.
 - Source and artifact exact hash checked and Mac browser rendered Settings V294, including Demo and navigation reset. Founder preview delivered. Next: review the numbered local candidate; Ambulances is the next domain page after approval. Support/provider and other later-page items remain in their own review scope.
 - Git hygiene: remote 22→3, local 50→3, latest and last-known-good Mac servers only (V294/V293). Exact retired refs and recovery receipts preserved; original dirty main unchanged.
+
+## Founder review: follow-up bugs and polish (2026-12-26 07:33 PT)
+
+| ID | Priority | Status | Acceptance |
+|---|---|---|---|
+| B01 | P0 emergency production hotfix | Open - narrow hotfix in progress | On mobile, tapping Search zooms the entire app, introduces overflow and leaves the screen stuck. Reproduce on current production baseline, resolve focus zoom/keyboard viewport/scroll-lock without restricting accessibility zoom. Test entry through global Search, text entry, scrolling, keyboard dismissal and return to the originating screen; check real iOS Safari/installed PWA where available. Release independently of V294, then reconcile the exact patch into V294. |
+| B02 | Design polish | Open - preview for founder review | Preserve the deliberately dark iVisit canvas, material depth, existing burgundy identity and contrast. Give it life via the shared soft neon ambient glow, not a brighter opaque background, new theme system or louder surfaces. Compare both themes across reviewed pages, sheets and five widths; no unrelated changes. |
+
+Adaptive navigation clarification: V294 learns authorized canonical visits through a single scoped context shared by the dock and Menu/More. Stable core items and role permissions are preserved; frequent/recent visits rank eligible destinations, including the flexible dock slot and menu suffix. The menu does not shuffle while open, and Settings > Navigation > Reset navigation clears learned history. This is verified in V294 only; production v1.0.43 does not yet contain that change.
