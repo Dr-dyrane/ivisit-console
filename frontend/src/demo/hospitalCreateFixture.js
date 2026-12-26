@@ -1,0 +1,38 @@
+import {candidateAction,validCoordinates} from '../components/pages/hospitals/hospitalCreateModel';
+const norm=value=>String(value||'').trim().toLowerCase().replace(/\s+/g,' ');
+const CLAIM_FIXTURE={id:'00000000-1111-4000-8000-000000000998',name:'Riverside Hospital',address:'18 Demo Riverside Road',organization_id:null,verified:false,verification_status:'pending',status:'offline',booking_eligible:false,dispatch_eligible:false,provider_type:'hospital',total_beds:0,available_beds:0};
+const denied=()=>{throw Error('Denied or stale facility selection');};
+export function handleDemoHospitalCreate(command,p,profile,store,uuid=()=>crypto.randomUUID()){
+ if(profile.role!=='org_admin'||profile.is_active!==true||!profile.organization_id||p.p_organization_id!==profile.organization_id) return denied();
+ const org=store.organizations.find(o=>o.id===profile.organization_id);
+ if(!org||org.verification_status!=='verified'||org.is_active!==true)return denied();
+ const orgId=profile.organization_id;
+ const directory=()=>[...store.hospitals,...(store.hospitals.some(h=>h.id===CLAIM_FIXTURE.id)?[]:[CLAIM_FIXTURE])];
+ if(command==='get_demo_hospital_create_candidates'){
+   const q=norm(p.p_query);if(q.length<2)return [];
+   return directory().filter(h=>h.provider_type==='hospital'&&(norm(h.name).includes(q)||norm(h.address).includes(q))).map(h=>({id:h.id,name:h.name,address:h.address,organization_id:h.organization_id?(h.organization_id===orgId?orgId:'unavailable'):null,verified:h.verified,dispatch_eligible:h.dispatch_eligible,retired_at:h.retired_at}));
+ }
+ if(command!=='request_additional_hospital')return denied();
+ let h=directory().find(row=>row.id===p.p_existing_facility_id);
+ if(p.p_existing_facility_id&&!h)return denied();
+ if(!p.p_existing_facility_id){
+   if(!norm(p.p_name)||!norm(p.p_address)||!validCoordinates(p.p_latitude,p.p_longitude))return denied();
+   const matches=directory().filter(row=>(norm(row.name)===norm(p.p_name)&&norm(row.address)===norm(p.p_address))||(row.latitude===p.p_latitude&&row.longitude===p.p_longitude));if(matches.length>1)return denied();h=matches[0];
+   if(h&&(h.organization_id!==orgId||norm(h.name)!==norm(p.p_name)||norm(h.address)!==norm(p.p_address)))return denied();
+ }
+ if(h&&h.organization_id===orgId&&!h.retired_at)return {outcome:'existing',facilityId:h.id,verificationStatus:h.verification_status};
+ if(h&&candidateAction(h,orgId)!=='claim')return denied();
+ const prev=(store.organization_facility_claims||[]).find(row=>row.facility_id===h?.id&&row.organization_id===orgId&&row.status==='pending');
+ if(prev)return {outcome:'claim_review',facilityId:h.id,claimId:prev.id,claimStatus:'pending',verificationStatus:h.verification_status};
+ if((store.organization_facility_claims||[]).some(row=>row.facility_id===h?.id&&['pending','approved','changes_requested'].includes(row.status)))return denied();
+ if(!p.p_documents?.length||p.p_documents.some(doc=>!doc.storagePath?.startsWith('onboarding/'+profile.id+'/')||!['application/pdf','image/jpeg','image/png'].includes(doc.mimeType)||doc.sizeBytes<=0||doc.sizeBytes>10485760))return denied();
+ const newFacility=!h;
+ h=h||{id:uuid(),name:p.p_name,address:p.p_address,latitude:p.p_latitude,longitude:p.p_longitude,organization_id:orgId,provider_type:'hospital',provider_source:'manual_seed',verified:false,verification_status:'pending',management_activation_pending:true,status:'offline',booking_eligible:false,dispatch_eligible:false,emergency_eligible:false,total_beds:0,available_beds:0,ambulances_count:0,bed_availability:{total:0,available:0}};
+ if(!store.hospitals.some(row=>row.id===h.id))store.hospitals.push({...h});
+ store.organization_facility_claims ||= [];
+ store.organization_verification_documents ||= [];
+ const claim=newFacility?null:{id:uuid(),organization_id:orgId,facility_id:h.id,submitted_by:profile.id,status:'pending'};
+ if(claim)store.organization_facility_claims.push(claim);
+ for(const doc of p.p_documents)store.organization_verification_documents.push({id:uuid(),organization_id:orgId,facility_id:h.id,facility_claim_id:claim?.id||null,uploaded_by:profile.id,document_type:'registration',storage_path:doc.storagePath,original_name:doc.originalName,mime_type:doc.mimeType,size_bytes:doc.sizeBytes,review_status:'pending'});
+ return {outcome:newFacility?'verification_pending':'claim_review',facilityId:h.id,claimId:claim?.id||null,claimStatus:claim?.status||null,verificationStatus:'pending'};
+}

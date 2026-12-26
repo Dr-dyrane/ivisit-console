@@ -1,3 +1,4 @@
+import {handleDemoHospitalCreate} from './hospitalCreateFixture';
 // Recovered from the user-owned, SHA-256 verified V260 build (webpack module 47012).
 // Synthetic fixture store only. This module never makes a network call, and is not yet wired to live authentication.
 // Preserve behavior while restoring editable source; named helper refactoring is intentionally separate.
@@ -742,6 +743,10 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false } = {}
     e.completed_at = g(), B(e);
   }
   async function H(e, t, n) {
+    if (["get_demo_hospital_create_candidates","request_additional_hospital"].includes(e)) {
+      try { return j(n,200,handleDemoHospitalCreate(e,t,u,_)); }
+      catch { return A(n,"Hospital selection is not available."); }
+    }
     if ("get_trending_searches" === e) {
       const e = {};
       for (const t of _.search_history) e[t.query] = (e[t.query] || 0) + 1;

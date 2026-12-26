@@ -1,0 +1,17 @@
+export const canPreviewHospitalCreate = (demo, profile) => Boolean(demo && profile?.role === 'org_admin' &&
+  profile.is_active === true && profile.onboarding_status === 'completed' && profile.organization_id &&
+  profile.organization_scope?.state === 'ready' && profile.organization_scope?.verificationStatus === 'verified');
+
+export const candidateAction = (row, orgId) => row?.organization_id === orgId ? 'existing'
+  : row?.organization_id || row?.verified || row?.dispatch_eligible || row?.retired_at ? 'unavailable' : 'claim';
+
+export const validCoordinates = (lat, lon) => String(lat).trim() !== '' && String(lon).trim() !== '' &&
+  Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)) && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lon)) <= 180;
+
+export const validEvidence = file => Boolean(file && ['application/pdf','image/jpeg','image/png'].includes(file.type) && file.size > 0 && file.size <= 10485760);
+
+export const buildHospitalCreateCommand = ({orgId,candidate,name,address,lat,lon,documents=[]}) => ({
+  p_organization_id:orgId,p_existing_facility_id:candidate?.id || null,
+  p_name:candidate?null:name.trim(),p_address:candidate?null:address.trim(),
+  p_latitude:candidate?null:Number(lat),p_longitude:candidate?null:Number(lon),p_documents:documents,
+});

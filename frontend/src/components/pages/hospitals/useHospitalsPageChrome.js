@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
-import { FileCheck, Filter } from 'lucide-react';
+import { FileCheck, Filter, Plus } from 'lucide-react';
 import { usePageFooter, usePageHeader, usePageShell } from '../../../contexts/LayoutContext';
 import { Button } from '../../ui/button';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import { hasActiveHospitalFilters } from './hospitalPageModel';
 
 export const useHospitalsPageChrome = (controller) => {
-  const { role, state, actions } = controller;
-  const { isDesktop }=useNavigation();
+  const { role, state, actions, createJourney } = controller;
+  const { isDesktop,isPhone }=useNavigation();
 
   const filterButtonComponent = useMemo(() => state.modalMode === 'view' && !isDesktop ? null : (
     <Button
@@ -28,7 +28,9 @@ export const useHospitalsPageChrome = (controller) => {
   ), [actions.handleOpenFilters, state.filterSheetOpen, state.filters, state.modalMode,isDesktop]);
 
   const headerActions = useMemo(() => {
-    if (!role.canReviewFacilityApprovals || (state.modalMode === 'view' && !isDesktop)) return null;
+    if (state.modalMode === 'view' && isPhone) return null;
+    if (role.canPreviewCreate) return <Button variant="navbar" aria-label="Add hospital" onClick={()=>createJourney.setOpen(true)}><Plus className="h-4 w-4"/>Add hospital</Button>;
+    if (!role.canReviewFacilityApprovals) return null;
 
     const opening = state.activeActionFeedback === 'facility-approvals';
     return (
@@ -44,7 +46,7 @@ export const useHospitalsPageChrome = (controller) => {
         Facility approvals
       </Button>
     );
-  }, [actions.handleFacilityApprovals, role.canReviewFacilityApprovals, state.activeActionFeedback, state.modalMode,isDesktop]);
+  }, [actions.handleFacilityApprovals, role.canReviewFacilityApprovals, role.canPreviewCreate, createJourney.setOpen, state.activeActionFeedback, state.modalMode,isDesktop,isPhone]);
 
   const recordName = state.modalMode === 'view' && state.selectedHospital?.name;
   usePageHeader(recordName ? `Hospitals / ${recordName}` : 'Hospitals', headerActions, null, filterButtonComponent, recordName ? 'breadcrumb' : 'page');

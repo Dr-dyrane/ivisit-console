@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { supabase } from '../../../lib/supabase';
+import { canPreviewHospitalCreate } from './hospitalCreateModel';
+import { supabase, demoPreviewEnabled } from '../../../lib/supabase';
 import { usePagination } from '../../../hooks/usePagination';
 import { useHospitalsQuery } from '../../../hooks/useHospitalsQuery';
 import { applyOptimisticUpsert, useHospitalsMutations } from '../../../hooks/useHospitalsMutations';
@@ -47,6 +48,7 @@ export const useHospitalsPageController = () => {
 
   const copilotIntent = useMemo(() => orgAdmin ? (getHospitalSetupIntent(profile, location.search)||getHospitalCopilotIntent(profile, location.search)) : null, [orgAdmin, profile, location.search]);
 
+  const [createSheetOpen, setCreateSheetOpen] = useState(false);
   const [selectedHospital, setSelectedHospital] = useState(null);
   const [modalMode, setModalMode] = useState(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
@@ -416,6 +418,7 @@ export const useHospitalsPageController = () => {
       orgAdmin,
       canEditHospitals,
       hospitalOperatorProfile: orgAdmin ? profile : null,
+      canPreviewCreate: canPreviewHospitalCreate(demoPreviewEnabled,profile),
       canReviewFacilityApprovals: admin,
       canEditHospital,
     },
@@ -427,6 +430,7 @@ export const useHospitalsPageController = () => {
       hospitalPageError,
       fetchHospitals,
     },
+    createJourney: {open:createSheetOpen,setOpen:setCreateSheetOpen,profile},
     state: {
       selectedHospital,
       copilotIntent,

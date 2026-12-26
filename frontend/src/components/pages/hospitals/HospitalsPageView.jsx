@@ -7,6 +7,7 @@ import { Button } from '../../ui/button';
 import { BulkActionBar } from '../../common/BulkActionBar';
 import { FilterSheet } from '../../common/FilterSheet';
 import { SEOHead } from '../../common/SEOHead';
+import { HospitalCreateSheet } from './HospitalCreateSheet';
 import { HospitalModal } from '../../modals/HospitalModal';
 import { isHospitalEditField } from '../../modals/hospital/hospitalModalModel';
 import { MobileHospitals } from '../../mobile/MobileHospitals';
@@ -230,6 +231,9 @@ export const HospitalsPageView = ({ controller }) => {
         />
       )}
 
+      {role.canPreviewCreate && controller.createJourney.open && <HospitalCreateSheet profile={controller.createJourney.profile}
+        onClose={()=>controller.createJourney.setOpen(false)} onComplete={data.fetchHospitals}
+        onOpenExisting={hospital=>{const record=data.hospitals.find(item=>item.id===hospital.id);controller.createJourney.setOpen(false);if(record)openRecord(record);else navigate('/hospitals?id='+encodeURIComponent(hospital.id));}}/>}
       <FilterSheet
         isOpen={state.filterSheetOpen}
         onOpenChange={setters.setFilterSheetOpen}
