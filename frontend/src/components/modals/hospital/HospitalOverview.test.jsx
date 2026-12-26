@@ -15,3 +15,16 @@ test('management entry exposes independent read and authorized edit categories',
   await act(async()=>root.render(<HospitalOverview availability={{available:4,total:12}} fleet={3} canManage={false} onSelect={select} onFleet={fleet}/>));expect(button('Services and pricing')).toBeUndefined();expect(button('Ambulances')).toBeUndefined();expect(button('Location and contacts')).toBeTruthy();
   await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;
 });
+
+test('retired overview stays historical even when passed management authority',async()=>{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+  await act(async()=>root.render(<HospitalOverview availability={{available:4,total:12}} fleet={3} hospital={{retired_at:'2026-12-26T00:00:00Z'}} canManage onSelect={()=>{}} onFleet={()=>{}}/>));
+  expect(host.textContent).toContain('Retired');
+  expect(host.textContent).toContain('Historical record');
+  expect(host.textContent).not.toContain('Bed availability');
+  expect(host.textContent).not.toContain('Ambulances');
+  expect(host.textContent).not.toContain('Services and pricing');
+  expect(host.textContent).toContain('Facility details');
+  await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+});

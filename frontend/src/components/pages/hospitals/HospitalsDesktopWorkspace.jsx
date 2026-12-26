@@ -302,7 +302,7 @@ const HospitalRow = ({
   onSelectClick,
 }) => {
   const statusKey = getHospitalStatus(hospital);
-  const statusLabel = hospitalStatusLabel[statusKey] || statusKey.replace(/_/g, ' ');
+  const statusLabel = hospital.retired_at?'Retired':hospitalStatusLabel[statusKey] || statusKey.replace(/_/g, ' ');
   const facilityName = hospital.name || 'Unnamed hospital';
   // Provenance chip only when it carries dispatch signal (demo, non-hospital
   // kind, unreviewed import); unknown provenance renders nothing.

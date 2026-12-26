@@ -43,6 +43,8 @@ export const MobileHospitalDetailSheet = ({
 }) => {
   if (!activeHospital) return null;
 
+  const retired = Boolean(activeHospital.retired_at);
+  canManage = canManage && !retired;
   const model = getMobileHospitalDetailModel(activeHospital);
 
   return (
@@ -53,7 +55,7 @@ export const MobileHospitalDetailSheet = ({
       iconTone={model.statusColor}
       eyebrow={facilityTypeLabel(activeHospital)}
       title={activeHospital.name || 'Unnamed Hospital'}
-      statusPill={{label: hospitalStatusIdentity(model.status).label, className: hospitalStatusIdentity(model.status).pill}}
+      statusPill={{label: retired?'Retired':hospitalStatusIdentity(model.status).label, className: hospitalStatusIdentity(model.status).pill}}
       workflow={workflow}
       workflowActive={workflowActive}
       onWorkflowClose={onWorkflowClose}
@@ -72,8 +74,8 @@ export const MobileHospitalDetailSheet = ({
           icon: Bed,
           label: 'Beds',
           tone: 'brand',
-          onPress: onOpenSection ? () => onOpenSection(activeHospital, 'beds') : undefined,
-          value: model.beds === null
+          onPress: !retired&&onOpenSection ? () => onOpenSection(activeHospital, 'beds') : undefined,
+          value: retired?'Historical record':model.beds === null
             ? 'Not reported'
             : model.totalBeds > 0
             ? `${model.beds} of ${model.totalBeds} available`
@@ -84,7 +86,7 @@ export const MobileHospitalDetailSheet = ({
           label: 'ICU beds',
           tone: 'brand',
           value: `${model.icuBeds} available`,
-          onPress: onOpenSection ? () => onOpenSection(activeHospital, 'beds') : undefined,
+          onPress: !retired&&onOpenSection ? () => onOpenSection(activeHospital, 'beds') : undefined,
         },
         {
           icon: Ambulance,
@@ -98,7 +100,7 @@ export const MobileHospitalDetailSheet = ({
         model.waitValue && {
           icon: Clock,
           label: 'Wait time',
-          onPress: onOpenSection ? () => onOpenSection(activeHospital, 'beds') : undefined,
+          onPress: !retired&&onOpenSection ? () => onOpenSection(activeHospital, 'beds') : undefined,
           value: model.waitValue,
         },
       ]}

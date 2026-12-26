@@ -235,6 +235,7 @@ export const getHospitalRoleKind = ({ admin, orgAdmin, provider, driver }) => {
 };
 
 export const canActorEditHospital = ({ admin, orgAdmin, orgId }, hospital) => {
+  if (hospital?.retired_at) return false;
   if (admin) return true;
   if (!orgAdmin) return false;
   return Boolean(hospital?.organization_id) && hospital.organization_id === orgId;

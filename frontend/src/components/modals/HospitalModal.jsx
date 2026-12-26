@@ -51,7 +51,7 @@ const HospitalSheetInlineShell=({isOpen,onClose,hideClose,title,subtitle,icon,ba
 // receiver. This modal therefore owns view and edit behavior only.
 export const HospitalModal = ({ isOpen, onClose, hospital, mode, onSave, inline=false, embeddedTablet=false, inlineSheet=false, initialEditStage='choose', initialField=null }) => {
   const sheetNavigation=useWorkflowSheetNavigation();
-  const isView = mode === 'view';
+  const isView = mode === 'view' || Boolean(hospital?.retired_at);
   const navigate = useNavigate();
   const { isAdmin, isOrgAdmin } = useAuth();
   const canManageVerification = Boolean(isAdmin?.());
@@ -71,7 +71,7 @@ export const HospitalModal = ({ isOpen, onClose, hospital, mode, onSave, inline=
   const [section, setSection] = useState('overview');
   const [priceSaving, setPriceSaving] = useState(false);
   const [priceEditing, setPriceEditing] = useState(false);
-  const canManageHospital = Boolean(isAdmin?.() || isOrgAdmin?.());
+  const canManageHospital = !hospital?.retired_at && Boolean(isAdmin?.() || isOrgAdmin?.());
   const {
     activeReservations,
     loadBedData,
@@ -215,7 +215,7 @@ export const HospitalModal = ({ isOpen, onClose, hospital, mode, onSave, inline=
         <form id={HOSPITAL_FORM_ID} onSubmit={handleSubmit} className="space-y-6">
           {isView && section === 'overview' && (
             <HospitalOverview availability={availability} fleet={formData.ambulances_count}
-              canManage={canManageHospital} onSelect={setSection} onFleet={openFleet} />
+              hospital={hospital} canManage={canManageHospital} onSelect={setSection} onFleet={openFleet} />
           )}
           {isView && section === 'beds' && <HospitalCapacitySection
             activeReservations={activeReservations}

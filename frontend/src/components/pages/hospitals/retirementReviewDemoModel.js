@@ -7,7 +7,7 @@ let sequence=0;
 const nextDemoRequestId=()=>globalThis.crypto?.randomUUID?.()||`demo-retirement-${++sequence}`;
 const roles = ['admin','org_admin'];
 const allowed = (principal) => Boolean(principal && roles.includes(principal.role) && (principal.role==='admin'||fixtureId.test(principal.orgId||'')));
-export const canRequestDemoRetirement=(principal,hospital)=> Boolean(allowed(principal)&&principal.role==='org_admin'&&fixtureId.test(hospital?.id||'')&&hospital.organization_id===principal.orgId);
+export const canRequestDemoRetirement=(principal,hospital)=> Boolean(allowed(principal)&&principal.role==='org_admin'&&!hospital?.retired_at&&fixtureId.test(hospital?.id||'')&&hospital.organization_id===principal.orgId);
 export const listDemoRetirementReviews = principal => allowed(principal) ? [...pending.values()].filter(r=>r.state==='pending'&&(principal.role==='admin'||r.organization_id===principal.orgId)).map(r=>({...r})) : [];
 export const requestDemoRetirement=(principal,hospital,reason)=>{
  if(!canRequestDemoRetirement(principal,hospital))throw Error('Not available for this facility');

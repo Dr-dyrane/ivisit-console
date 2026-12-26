@@ -121,3 +121,11 @@ test('typed blocked counts and malformed receipts never fake retirement',async()
   expect(await api.approveHospitalRetirementReview(me,eligible,'Review')).toEqual({state:'blocked',blockers:[{label:'Clinical requests',count:2}]});
   for(let i=0;i<5;i++)await expect(api.approveHospitalRetirementReview(me,eligible,'Review')).rejects.toThrow('could not be confirmed');
 });
+
+test('retired request replay is authoritative; a retired row cannot submit again',async()=>{
+  const {api,rpc}=load();
+  rpc.mockResolvedValue({data:{state:'retired',request_id:token,approval_available:false}});
+  expect(await api.requestHospitalRetirementReview(me,hospital,token,'Review')).toEqual({state:'retired',request_id:token});
+  await expect(api.requestHospitalRetirementReview(me,{...hospital,retired_at:'2026-12-26T00:00:00Z'},token,'Review')).rejects.toThrow('unavailable');
+  expect(rpc).toHaveBeenCalledTimes(1);
+});

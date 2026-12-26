@@ -33,3 +33,16 @@ test('selection variant reuses the hospital row, disambiguating address and acti
     expect(row.textContent).not.toContain('4');expect(row.querySelector('svg.lucide-badge-x')).not.toBeNull();
   }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
+
+test('retired record still opens historical detail but never advertises bed capacity',()=>{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+  const hospital={id:'retired',name:'Retired hospital',status:'offline',retired_at:'2026-12-26T00:00:00Z',available_beds:4};const open=jest.fn();
+  try{act(()=>root.render(<MobileHospitalRow hospital={hospital} onOpen={open}/>));
+    const row=host.querySelector('[data-mobile-hospital-row]');
+    expect(row.getAttribute('aria-label')).toContain('Retired');
+    expect(row.getAttribute('aria-label')).not.toContain('beds available');
+    expect(row.textContent).toContain('Retired');
+    act(()=>row.dispatchEvent(new MouseEvent('click',{bubbles:true})));expect(open).toHaveBeenCalledWith(hospital);
+  }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});

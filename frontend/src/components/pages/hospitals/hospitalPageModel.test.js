@@ -329,3 +329,9 @@ test('missing hospital availability is never presented as a verified status or z
   expect(getHospitalRailModel({id:'zero',status:'full',available_beds:0,ambulances_count:0},null))
     .toMatchObject({statusKey:'full',bedsValue:'0',fleet:'0'});
 });
+
+test('retired records cannot be edited by either administrator',()=>{
+  const hospital={organization_id:'org-1',retired_at:'2026-12-26T00:00:00Z',status:'offline'};
+  expect(canActorEditHospital({admin:true},hospital)).toBe(false);
+  expect(canActorEditHospital({orgAdmin:true,orgId:'org-1'},hospital)).toBe(false);
+});

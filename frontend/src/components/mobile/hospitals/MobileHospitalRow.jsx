@@ -23,7 +23,8 @@ export const MobileHospitalRow = ({
 }) => {
   const model = getMobileHospitalRowModel(hospital);
   const StatusIcon = ({available: Check, busy: Clock3, full: Minus})[model.status] || CircleHelp;
-  const statusLabel = statusPill(model.status).label;
+  const retired = Boolean(hospital.retired_at);
+  const statusLabel = retired ? 'Retired' : statusPill(model.status).label;
 
   return (
     <MobileListRow
@@ -33,14 +34,14 @@ export const MobileHospitalRow = ({
       disabled={disabled}
       roomy
       titleClassName="!text-sm"
-      ariaLabel={ariaLabel || [model.title, model.verified ? 'Verified facility' : 'Not verified', statusLabel, showCity?model.city:null, model.availableBeds!==null?model.availableBeds+' beds available':null].filter(Boolean).join(', ')}
+      ariaLabel={ariaLabel || [model.title, model.verified ? 'Verified facility' : 'Not verified', statusLabel, showCity?model.city:null, !retired&&model.availableBeds!==null?model.availableBeds+' beds available':null].filter(Boolean).join(', ')}
       orbClass={model.orbClass}
       icon={Hospital}
       title={model.title}
       titleAdornment={<HospitalVerificationBadge verified={model.verified} decorative />}
       fadeOverflow
       meta={showAddress?model.meta:showCity?model.city:null}
-      trailing={<RowTrailingValue label={trailingValue!==undefined?undefined:model.availableBeds!==null?model.availableBeds+' beds available':undefined}>{trailingValue!==undefined?trailingValue:model.availableBeds}</RowTrailingValue>}
+      trailing={<RowTrailingValue label={retired?"Retired":trailingValue!==undefined?undefined:model.availableBeds!==null?model.availableBeds+' beds available':undefined}>{retired?'Retired':trailingValue!==undefined?trailingValue:model.availableBeds}</RowTrailingValue>}
       orbMarker={{ status: model.status, label: statusLabel, icon: <StatusIcon size={11} strokeWidth={2.7} /> }}
       selectable={selectionEnabled}
       selected={selected}

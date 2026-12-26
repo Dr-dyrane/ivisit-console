@@ -15,7 +15,7 @@ const useLivePrincipal=()=>{
       (role==='org_admin'&&!isValidUUID(auth.orgId)))return null;
   return {actorId:auth.user.id,role,orgId:auth.orgId,key:[auth.user.id,role,auth.orgId].join(':')};
 };
-const canRequest=(principal,hospital)=>principal?.role==='org_admin'&&isValidUUID(hospital?.id)&&hospital.organization_id===principal.orgId;
+const canRequest=(principal,hospital)=>!hospital?.retired_at&&principal?.role==='org_admin'&&isValidUUID(hospital?.id)&&hospital.organization_id===principal.orgId;
 
 // No persistence or shared cross-actor cache; stale response cannot overwrite
 // a different actor's view. A failed or malformed read never means zero.
@@ -78,6 +78,7 @@ function LiveRequestFlow({principal,hospital,onClose}){
     <WorkflowGroup><WorkflowRow label="Hospital" detail={hospital.name} valueOnRight/></WorkflowGroup>
     {(existing||result==='pending')?<><WorkflowGroup><WorkflowRow icon={Clock} label="Status" detail="Pending review" valueOnRight/></WorkflowGroup><p className="text-sm text-muted-foreground">Facility status and history stay unchanged. Review or withdraw in Approvals.</p><WorkflowPrimary onClick={onClose}>Done</WorkflowPrimary></>:
     result==='blocked'?<><WorkflowGroup><WorkflowRow icon={ShieldCheck} label="Active obligations" detail="Resolve first" valueOnRight/></WorkflowGroup><p className="text-sm text-muted-foreground">Resolve active care, financial, or fleet commitments before requesting retirement.</p><WorkflowPrimary onClick={onClose}>Done</WorkflowPrimary></>:
+    result==='retired'?<><p role="status" className="text-sm text-muted-foreground">This hospital is already retired. Its history is preserved.</p><WorkflowPrimary onClick={onClose}>Done</WorkflowPrimary></>:
     ['declined','withdrawn'].includes(result)?<><p role="status" className="text-sm text-muted-foreground">This request was already {result}. The facility remains unchanged.</p><WorkflowPrimary onClick={onClose}>Done</WorkflowPrimary></>:
     queue.status!=='ready'?<QueueStatus queue={queue}/>:
     <><p className="text-sm text-muted-foreground">{hospitalRetirementFinalLiveEnabled? "Submit a request for review. The facility stays open until a platform administrator approves retirement." : "Submit a request for review. The facility stays open; approval is not yet available."}</p>

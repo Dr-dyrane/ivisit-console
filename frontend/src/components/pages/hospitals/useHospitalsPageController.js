@@ -347,7 +347,8 @@ export const useHospitalsPageController = () => {
 
   const handleEdit = useCallback((hospital) => {
     if (!canEditHospital(hospital)) {
-      toast.info('Edit is limited to facilities in your organization');
+      if(hospital?.retired_at)toast.info('Retired facilities are read-only');
+      else toast.info('Edit is limited to facilities in your organization');
       return;
     }
     markActionFeedback(`edit-${hospital?.id || 'unknown'}`);
@@ -405,7 +406,7 @@ export const useHospitalsPageController = () => {
       toast.error('Facility update could not be confirmed. Refresh the facility before trying again.');
       throw error;
     }
-  }, [modalMode, selectedHospital, updateHospitalMutation]);
+  }, [modalMode, selectedHospital, updateHospitalMutation, hospitals]);
 
   const handleModalClose = useCallback(() => {
     setModalMode(null);

@@ -40,12 +40,15 @@ const editDisclosure=(field,label)=>field?{description:FACILITY_DISCLOSURE[field
 const displayFact = value => Array.isArray(value) ? value.filter(Boolean).join(', ') || 'Not reported' : value===null||value===undefined||value==='' ? 'Not reported' : String(value);
 
 export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManage, onClose, onEditFacility, initialSection="overview", intentSection=null, intentKey=null, embedded=false, onLockChange, onDismissLockChange, onRefresh, onOpenRequest }) => {
+  const retired = Boolean(hospital?.retired_at);
+  canManage = canManage && !retired;
   const sheet=useWorkflowSheetNavigation();
   const {isAdmin} = useAuth();
   const {isPhone,isTablet,isDesktop} = useNavigation();
   const tabletLayout = useTabletLayoutMode();
   const wide = !embedded&&(isDesktop || (isTablet && tabletLayout==='split'));
-  const [section,setSection] = useState(initialSection);
+  const [requestedSection,setSection] = useState(initialSection);
+  const section = retired && !["overview","information","location","system"].includes(requestedSection) ? "overview" : requestedSection;
   const appliedIntent=useRef(intentKey);
   const [saving,setSaving] = useState(false);
   const busyPhoto=useRef(false);
@@ -112,7 +115,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
     else {setBedReturnCategory(null);setBedPriceIntent(null);setSection('overview');}
   };
   const choose = value => {
-    if(saving)return;
+    if(saving || (retired && !["overview","information","location","system"].includes(value)))return;
     if (['pricing','capacity','fleet','erwait'].includes(value) && !canManage) return;
     setActing(false); if(value==='beds')setBedReturnCategory(null); if(value==='pricing')setBedPriceIntent(null); setSection(value);
   };
@@ -156,8 +159,8 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
       {section==='location' && <div className="mx-auto max-w-xl space-y-4">
         <WorkflowHeading title="Location and contacts" subtitle={hospital.name}/>
         <WorkflowGroup iconRows>{[['Address',formData.address,'address'],['Phone',formData.phone,'phone']].map(([label,value,field])=><WorkflowRow key={label} label={label} valueOnRight detail={displayFact(value)} {...facilityIdentity[field]} disclosure={editDisclosure(field,label)} onClick={canManage&&onEditFacility&&field?()=>field==='address'&&hospitalLocationWriteEnabled?choose('location-edit'):onEditFacility('location',field):undefined}/>)}</WorkflowGroup>
-        <WorkflowGroup iconRows><WorkflowRow {...facilityIdentity.status} label="Operational status" valueOnRight detail={displayFact(formData.status)}/></WorkflowGroup>
-        <WorkflowGroup iconRows>{formData.address&&<WorkflowRow {...facilityIdentity.address} label="Copy address" copyValue={formData.address} copyLabel="Copy address"/>}<WorkflowRow {...facilityIdentity.maps} label="Open in Maps" detail={formData.address?undefined:'Address not reported'} onClick={formData.address?()=>window.open(mapsHref(record),'_blank','noopener,noreferrer'):undefined}/>{facts.phone&&<WorkflowRow {...facilityIdentity.call} label="Call facility" onClick={()=>{window.location.href='tel:'+String(facts.phone).replace(/[\s-]/g,'');}}/>}</WorkflowGroup>
+        <WorkflowGroup iconRows><WorkflowRow {...facilityIdentity.status} label="Operational status" valueOnRight detail={retired?"Retired":displayFact(formData.status)}/></WorkflowGroup>
+        <WorkflowGroup iconRows>{formData.address&&<WorkflowRow {...facilityIdentity.address} label="Copy address" copyValue={formData.address} copyLabel="Copy address"/>}<WorkflowRow {...facilityIdentity.maps} label="Open in Maps" detail={formData.address?undefined:'Address not reported'} onClick={formData.address?()=>window.open(mapsHref(record),'_blank','noopener,noreferrer'):undefined}/>{facts.phone&&<WorkflowRow {...facilityIdentity.call} label="Call facility" onClick={retired?undefined:()=>{window.location.href='tel:'+String(facts.phone).replace(/[\s-]/g,'');}}/>}</WorkflowGroup>
       </div>}
       {section==='location-edit'&&canManage&&hospitalLocationWriteEnabled&&<HospitalLocationEditor hospital={record} loadedHospitals={loadedHospitals} onBack={()=>setSection('location')} onSaved={acceptProfile} onSaving={setSaving} onUncertain={onRefresh}/>}
       {section==='system' && <div className="mx-auto max-w-xl space-y-4">

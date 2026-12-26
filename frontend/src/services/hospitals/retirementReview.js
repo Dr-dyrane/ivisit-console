@@ -48,14 +48,14 @@ export async function listHospitalRetirementReviews(actorId) {
 
 export async function requestHospitalRetirementReview(actorId,hospital,token,reason) {
   const actor = await requireReviewer(actorId);
-  if (actor.role !== 'org_admin' || hospital?.organization_id !== actor.organization_id ||
+  if (actor.role !== 'org_admin' || hospital?.retired_at || hospital?.organization_id !== actor.organization_id ||
       !validId(hospital?.id) || !validId(token) || !validReason(reason)) throw unavailable();
   const {data,error} = await supabase.rpc('request_hospital_retirement_review',{
     hid:hospital.id, expected_org:actor.organization_id, token, note:reason.trim()
   });
   if (error || data?.approval_available !== false) throw unconfirmed();
   if (data.state === 'blocked' && data.blockers?.additional_proof_required === true) return {state:'blocked'};
-  if (['pending','declined','withdrawn'].includes(data.state) && data.request_id === token)
+  if (['pending','declined','withdrawn','retired'].includes(data.state) && data.request_id === token)
     return {state:data.state,request_id:token};
   throw unconfirmed();
 }

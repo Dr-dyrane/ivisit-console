@@ -104,7 +104,7 @@ export const HospitalDetailRail = ({
               <div className="mt-4">
                 <StatusPill
                   icon={StatusIcon}
-                  label={hospitalStatusLabel[model.statusKey] || model.statusKey.replace(/_/g, ' ')}
+                  label={hospital.retired_at?'Retired':hospitalStatusLabel[model.statusKey] || model.statusKey.replace(/_/g, ' ')}
                   className={hospitalStatusPillClass[model.statusKey] || 'bg-muted/40 text-muted-foreground'}
                 />
               </div>
@@ -215,7 +215,7 @@ export const HospitalDetailRail = ({
             {model.viewOpening ? 'Opening...' : 'Details'}
             <ChevronRight className="ml-auto h-4 w-4 opacity-70" />
           </Button>
-          {canEdit && (
+          {canEdit && !hospital.retired_at && (
             <Button
               variant="ghost"
               onClick={() => onEdit(hospital)}
