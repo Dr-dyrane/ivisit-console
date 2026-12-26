@@ -61,7 +61,7 @@ test('native Demo capacity and crew failure retain payment, request and reservat
   assert.equal(stock.status,200,await stock.text());
   const before=(await read('hospitals')).find(row=>row.id===hospital.id);
   for(const name of ['approve_cash_payment','console_approve_cash_and_fulfill']){
-    const denied=await rpc(name,{p_request_id:bed.id,p_payment_id:bed.payment_id});assert.notEqual(denied.status,200);
+    const denied=await rpc(name,{p_request_id:bed.id,p_payment_id:bed.payment_id});assert.notEqual(denied.status,200);assert.match(await denied.text(),/bed capacity|No bed is available/);
     const saved=(await read('emergency_requests')).find(row=>row.id===bed.id);assert.equal(saved.status,'pending_approval');assert.equal(saved.payment_status,'pending');assert.equal((await read('payments')).find(row=>row.id===bed.payment_id).status,'pending');
     assert.deepEqual((await read('hospitals')).find(row=>row.id===hospital.id).bed_availability,before.bed_availability);
   }

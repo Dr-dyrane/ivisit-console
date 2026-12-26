@@ -1163,7 +1163,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false } = {}
         payment_id: a.id,
         request_id: r.id,
         request_status: r.status
-      }) : i || "failed" !== a.status || "payment_declined" !== r.status || "failed" !== r.payment_status ? "pending_approval" !== r.status || "pending" !== a.status || "pending" !== r.payment_status ? A(n) : (r.status = i ? "in_progress" : "payment_declined", r.payment_status = i ? "completed" : "failed", a.status = r.payment_status, i && "bed" === r.service_type && !z(r, -1) ? (r.status = "pending_approval", r.payment_status = "pending", a.status = "pending", A(n)) : (U(r, i ? "Cash approved" : "Cash declined"), j(n, 200, {
+      }) : i || "failed" !== a.status || "payment_declined" !== r.status || "failed" !== r.payment_status ? "pending_approval" !== r.status || "pending" !== a.status || "pending" !== r.payment_status ? A(n) : (r.status = i ? "in_progress" : "payment_declined", r.payment_status = i ? "completed" : "failed", a.status = r.payment_status, i && "bed" === r.service_type && !z(r, -1) ? (r.status = "pending_approval", r.payment_status = "pending", a.status = "pending", j(n, 400, { message: "Insufficient bed capacity. Cash was not approved." })) : (U(r, i ? "Cash approved" : "Cash declined"), j(n, 200, {
         success: !0,
         fee_deducted: i ? .63 : 0
       }))) : j(n, 200, {
