@@ -1,7 +1,7 @@
 const { execFileSync, spawnSync } = require('node:child_process');
 
 const { version } = require('../src/constants/consoleRelease.json');
-const resolveBuildVersion = () => 'v' + version;
+const resolveBuildVersion = () => process.env.REACT_APP_IVISIT_SYNTHETIC_DEMO === 'true' && process.env.REACT_APP_SUPABASE_ANON_KEY === 'demo' && process.env.REACT_APP_CONSOLE_BUILD_VERSION ? process.env.REACT_APP_CONSOLE_BUILD_VERSION : 'v' + version;
 
 function resolveBuildRevision(env = process.env, readGit = () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()) {
   let revision = env.VERCEL_GIT_COMMIT_SHA;

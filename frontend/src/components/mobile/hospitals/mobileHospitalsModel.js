@@ -60,7 +60,7 @@ export const getMobileHospitalTotals = (statistics) => {
 export const getMobileHospitalKpis = (totals) => [
   {
     id: 'all',
-    label: 'Hospitals',
+    label: 'All',
     value: totals.total,
     color: 'hsl(var(--muted-foreground))',
   },
