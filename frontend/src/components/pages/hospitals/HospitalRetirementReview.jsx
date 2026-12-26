@@ -4,18 +4,19 @@ import { WorkflowGroup,WorkflowRow,WorkflowHeading,WorkflowTextarea,WorkflowPrim
 import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
 import { demoPreviewEnabled } from '../../../lib/supabase';
 import { useAuth } from '../../../contexts/AuthContext';
+import { LiveRetirementRequestRow, LiveHospitalRetirementRequestFlow, LiveRetirementApprovalsEntry } from './HospitalRetirementLiveReview';
 import { canRequestDemoRetirement,listDemoRetirementReviews,requestDemoRetirement,resolveDemoRetirement } from './retirementReviewDemoModel';
 
 const principalFromAuth = auth=>({role:auth.isAdmin?.()?'admin':auth.isOrgAdmin?.()?'org_admin':'viewer',orgId:auth.orgId});
 export function useDemoRetirementPrincipal(){
  const auth=useAuth();return demoPreviewEnabled?principalFromAuth(auth):null;
 }
-export const RetirementRequestRow=({hospital,onOpen})=>{
+const DemoRetirementRequestRow=({hospital,onOpen})=>{
  const principal=useDemoRetirementPrincipal();
  if(!canRequestDemoRetirement(principal,hospital))return null;
  return <WorkflowRow icon={Archive} label="Retirement request" detail={listDemoRetirementReviews(principal).some(x=>x.hospital_id===hospital.id)?'Pending':undefined} valueOnRight onClick={onOpen}/>;
 };
-export const HospitalRetirementRequestFlow=({hospital,onClose})=>{
+const DemoHospitalRetirementRequestFlow=({hospital,onClose})=>{
  const principal=useDemoRetirementPrincipal();
  const [reason,setReason]=useState('');
  const [stage,setStage]=useState('reason');
@@ -38,7 +39,7 @@ export const HospitalRetirementRequestFlow=({hospital,onClose})=>{
     {error&&<p role="alert" className="text-sm text-muted-foreground">{error}</p>}</>}
  </div>;
 };
-export const RetirementApprovalsEntry=()=>{
+const DemoRetirementApprovalsEntry=()=>{
  const principal=useDemoRetirementPrincipal();
  const [open,setOpen]=useState(false),[selected,setSelected]=useState(null),[reason,setReason]=useState(''),[error,setError]=useState(''),[receipt,setReceipt]=useState(null);
  if(!principal||!['admin','org_admin'].includes(principal.role))return null;
@@ -57,3 +58,7 @@ export const RetirementApprovalsEntry=()=>{
   }/>
  </section>;
 };
+
+export const RetirementRequestRow=props=>demoPreviewEnabled?<DemoRetirementRequestRow {...props}/>:<LiveRetirementRequestRow {...props}/>;
+export const HospitalRetirementRequestFlow=props=>demoPreviewEnabled?<DemoHospitalRetirementRequestFlow {...props}/>:<LiveHospitalRetirementRequestFlow {...props}/>;
+export const RetirementApprovalsEntry=()=>demoPreviewEnabled?<DemoRetirementApprovalsEntry/>:<LiveRetirementApprovalsEntry/>;

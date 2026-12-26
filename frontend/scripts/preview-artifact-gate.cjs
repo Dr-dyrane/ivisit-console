@@ -12,6 +12,8 @@ const REQUIRED_FLAGS = Object.freeze({
   REACT_APP_HOSPITAL_PHOTO_WRITE_ENABLED: 'true',
   REACT_APP_HOSPITAL_LOCATION_WRITE_ENABLED: 'true',
   REACT_APP_CASH_FULFILLMENT_ENABLED: 'false',
+  REACT_APP_HOSPITAL_CREATE_CONTRACT: 'false',
+  REACT_APP_HOSPITAL_RETIREMENT_REVIEW_ENABLED: 'false',
 });
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
