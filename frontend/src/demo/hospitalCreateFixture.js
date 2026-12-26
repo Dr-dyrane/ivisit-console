@@ -1,6 +1,6 @@
 import {candidateAction,validCoordinates} from '../components/pages/hospitals/hospitalCreateModel';
 const norm=value=>String(value||'').trim().toLowerCase().replace(/\s+/g,' ');
-const CLAIM_FIXTURE={id:'00000000-1111-4000-8000-000000000998',name:'Riverside Hospital',address:'18 Demo Riverside Road',organization_id:null,verified:false,verification_status:'pending',status:'offline',booking_eligible:false,dispatch_eligible:false,provider_type:'hospital',total_beds:0,available_beds:0};
+const CLAIM_FIXTURE={id:'00000000-1111-4000-8000-000000000998',name:'Riverside Hospital',address:'18 Demo Riverside Road',organization_id:null,verified:false,verification_status:'pending',status:'offline',booking_eligible:false,dispatch_eligible:false,provider_type:'hospital',total_beds:0,available_beds:0,icu_beds_available:0,ambulances_count:0,bed_availability:{total:0,available:0},emergency_eligible:false,management_activation_pending:true};
 const denied=()=>{throw Error('Denied or stale facility selection');};
 export function handleDemoHospitalCreate(command,p,profile,store,uuid=()=>crypto.randomUUID()){
  if(profile.role!=='org_admin'||profile.is_active!==true||!profile.organization_id||p.p_organization_id!==profile.organization_id) return denied();
@@ -27,12 +27,42 @@ export function handleDemoHospitalCreate(command,p,profile,store,uuid=()=>crypto
  if((store.organization_facility_claims||[]).some(row=>row.facility_id===h?.id&&['pending','approved','changes_requested'].includes(row.status)))return denied();
  if(!p.p_documents?.length||p.p_documents.some(doc=>!doc.storagePath?.startsWith('onboarding/'+profile.id+'/')||!['application/pdf','image/jpeg','image/png'].includes(doc.mimeType)||doc.sizeBytes<=0||doc.sizeBytes>10485760))return denied();
  const newFacility=!h;
- h=h||{id:uuid(),name:p.p_name,address:p.p_address,latitude:p.p_latitude,longitude:p.p_longitude,organization_id:orgId,provider_type:'hospital',provider_source:'manual_seed',verified:false,verification_status:'pending',management_activation_pending:true,status:'offline',booking_eligible:false,dispatch_eligible:false,emergency_eligible:false,total_beds:0,available_beds:0,ambulances_count:0,bed_availability:{total:0,available:0}};
+ h=h||{id:uuid(),name:p.p_name,address:p.p_address,latitude:p.p_latitude,longitude:p.p_longitude,organization_id:orgId,provider_type:'hospital',provider_source:'manual_seed',verified:false,verification_status:'pending',management_activation_pending:true,status:'offline',booking_eligible:false,dispatch_eligible:false,emergency_eligible:false,total_beds:0,available_beds:0,icu_beds_available:0,ambulances_count:0,bed_availability:{total:0,available:0},created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
  if(!store.hospitals.some(row=>row.id===h.id))store.hospitals.push({...h});
  store.organization_facility_claims ||= [];
  store.organization_verification_documents ||= [];
- const claim=newFacility?null:{id:uuid(),organization_id:orgId,facility_id:h.id,submitted_by:profile.id,status:'pending'};
+ const claim=newFacility?null:{id:uuid(),organization_id:orgId,facility_id:h.id,submitted_by:profile.id,status:'pending',additional_facility_claim:true,created_at:new Date().toISOString()};
  if(claim)store.organization_facility_claims.push(claim);
  for(const doc of p.p_documents)store.organization_verification_documents.push({id:uuid(),organization_id:orgId,facility_id:h.id,facility_claim_id:claim?.id||null,uploaded_by:profile.id,document_type:'registration',storage_path:doc.storagePath,original_name:doc.originalName,mime_type:doc.mimeType,size_bytes:doc.sizeBytes,review_status:'pending'});
  return {outcome:newFacility?'verification_pending':'claim_review',facilityId:h.id,claimId:claim?.id||null,claimStatus:claim?.status||null,verificationStatus:'pending'};
+}
+
+export function hasAcceptedFacilityEvidence(world,hospital){
+ const org=world.organizations.find(o=>o.id===hospital.organization_id&&o.is_active&&o.verification_status==='verified');
+ if(!org)return false;
+ const claim=(world.organization_facility_claims||[]).find(c=>c.facility_id===hospital.id&&c.organization_id===org.id&&c.additional_facility_claim&&c.status==='approved');
+ return (world.organization_verification_documents||[]).some(d=>d.facility_id===hospital.id&&d.organization_id===org.id&&d.review_status==='accepted'&&(!d.facility_claim_id||d.facility_claim_id===claim?.id));
+}
+export function handleDemoFacilityReview(command,p,actor,world){
+ if(actor.role!=='admin'||!actor.is_active)return denied();
+ const now=new Date().toISOString(), note=String(p.p_note||'').trim();
+ if(note.length>1000||!['approve','accept'].includes(p.p_decision)&&!note)return denied();
+ if(command==='review_organization_verification_document'){
+  const document=(world.organization_verification_documents||[]).find(d=>d.id===p.p_document_id);
+  const status=({accept:'accepted',reject:'rejected',request_changes:'changes_requested'})[p.p_decision];
+  if(!document||!status)return denied();
+  Object.assign(document,{review_status:status,rejection_reason:status==='accepted'?null:note,reviewed_at:now,reviewed_by:actor.id});
+  return {success:true,documentId:document.id,status};
+ }
+ if(command!=='review_console_facility_claim')return denied();
+ const claim=(world.organization_facility_claims||[]).find(c=>c.id===p.p_claim_id);
+ const facility=world.hospitals.find(h=>h.id===claim?.facility_id&&!h.retired_at);
+ const status=({approve:'approved',reject:'rejected',request_changes:'changes_requested'})[p.p_decision];
+ if(!claim||!facility||!status||claim.status==='approved'&&status!=='approved')return denied();
+ if(status==='approved'){
+   if(facility.organization_id&&facility.organization_id!==claim.organization_id||!(world.organization_verification_documents||[]).some(d=>d.facility_claim_id===claim.id&&d.organization_id===claim.organization_id&&d.review_status==='accepted'))return denied();
+   Object.assign(facility,{organization_id:claim.organization_id,org_admin_id:claim.submitted_by,updated_at:now});
+ }
+ Object.assign(claim,{status,review_note:note,reviewed_at:now,reviewed_by:actor.id,updated_at:now});
+ return {success:true,claimId:claim.id,organizationId:claim.organization_id,facilityId:claim.facility_id,status,facilityOwnershipLinked:status==='approved'};
 }

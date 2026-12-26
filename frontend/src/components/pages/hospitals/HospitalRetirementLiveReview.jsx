@@ -5,13 +5,13 @@ import {MobileDetailSheet} from '../../mobile/MobileDetailSheet';
 import {useAuth} from '../../../contexts/AuthContext';
 import {useQueryClient} from '@tanstack/react-query';
 import {isValidUUID} from '../../../lib/utils';
-import {hospitalRetirementReviewLiveEnabled,hospitalRetirementFinalLiveEnabled,requestHospitalRetirementReview,approveHospitalRetirementReview} from '../../../services/hospitals/retirementReview';
+import {hospitalRetirementReviewEnabled,hospitalRetirementFinalEnabled,requestHospitalRetirementReview,approveHospitalRetirementReview} from '../../../services/hospitals/retirementReview';
 import {listHospitalRetirementReviews,resolveHospitalRetirementReview} from '../../../services/orgVerificationService';
 
 const useLivePrincipal=()=>{
   const auth=useAuth();
   const role=auth.isAdmin?.()?'admin':auth.isOrgAdmin?.()?'org_admin':null;
-  if(!hospitalRetirementReviewLiveEnabled||!role||!isValidUUID(auth.user?.id)||
+  if(!hospitalRetirementReviewEnabled||!role||!isValidUUID(auth.user?.id)||
       (role==='org_admin'&&!isValidUUID(auth.orgId)))return null;
   return {actorId:auth.user.id,role,orgId:auth.orgId,key:[auth.user.id,role,auth.orgId].join(':')};
 };
@@ -81,7 +81,7 @@ function LiveRequestFlow({principal,hospital,onClose}){
     result==='retired'?<><p role="status" className="text-sm text-muted-foreground">This hospital is already retired. Its history is preserved.</p><WorkflowPrimary onClick={onClose}>Done</WorkflowPrimary></>:
     ['declined','withdrawn'].includes(result)?<><p role="status" className="text-sm text-muted-foreground">This request was already {result}. The facility remains unchanged.</p><WorkflowPrimary onClick={onClose}>Done</WorkflowPrimary></>:
     queue.status!=='ready'?<QueueStatus queue={queue}/>:
-    <><p className="text-sm text-muted-foreground">{hospitalRetirementFinalLiveEnabled? "Submit a request for review. The facility stays open until a platform administrator approves retirement." : "Submit a request for review. The facility stays open; approval is not yet available."}</p>
+    <><p className="text-sm text-muted-foreground">{hospitalRetirementFinalEnabled? "Submit a request for review. The facility stays open until a platform administrator approves retirement." : "Submit a request for review. The facility stays open; approval is not yet available."}</p>
       {review?<><WorkflowGroup><WorkflowRow label="Reason" detail={review.reason}/></WorkflowGroup><WorkflowPrimary disabled={busy} onClick={submit}>{busy?'Submitting…':'Submit request'}</WorkflowPrimary>{!busy&&!error&&<WorkflowBack onClick={()=>setReview(null)}/>}</>:
       <><WorkflowTextarea id="retirement-reason" label="Reason" value={reason} maxLength={500} onChange={e=>setReason(e.target.value)}/><WorkflowPrimary disabled={!reason.trim()} onClick={chooseReview}>Review request</WorkflowPrimary></>}
       {error&&<><p role="alert" className="text-sm text-muted-foreground">{error}</p>{review&&<WorkflowBack onClick={queue.refresh}>Refresh requests</WorkflowBack>}</>}
@@ -100,7 +100,7 @@ function LiveApprovals({principal}){
   const flight=useRef(false);
   const close=()=>{if(flight.current)return;setConfirming(false);setOpen(false);setSelected(null);setReason('');setReceipt(null);setError('');};
   const currentRow=queue.items.find(row=>row.request_id===selected?.request_id&&row.hospital_id===selected?.hospital_id&&row.organization_id===selected?.organization_id);
-  const canApprove=Boolean(hospitalRetirementFinalLiveEnabled&&principal.role==='admin'&&currentRow?.approval_available===true&&!currentRow.ownership_changed);
+  const canApprove=Boolean(hospitalRetirementFinalEnabled&&principal.role==='admin'&&currentRow?.approval_available===true&&!currentRow.ownership_changed);
   const resolve=async(approval=false)=>{
     if(flight.current||error||!selected||queue.status!=='ready'||!currentRow||!reason.trim()||(approval&&(!canApprove||!confirming)))return;
     flight.current=true;setBusy(true);setError('');
@@ -121,7 +121,7 @@ function LiveApprovals({principal}){
             <WorkflowGroup><WorkflowRow label="Approval reason" detail={reason}/></WorkflowGroup>
             <WorkflowPrimary disabled={busy||Boolean(error)||!canApprove||!reason.trim()||queue.status!=='ready'} onClick={()=>resolve(true)}>{busy?'Submitting…':'Confirm retirement'}</WorkflowPrimary>
             {!busy&&<WorkflowBack onClick={()=>setConfirming(false)}/>}</>:
-          <><p className="text-sm text-muted-foreground">{canApprove?'The facility remains unchanged until retirement is confirmed.':hospitalRetirementFinalLiveEnabled&&principal.role==='org_admin'?'Only a platform administrator can approve retirement. The facility remains unchanged.':'Retirement approval is unavailable. The facility remains unchanged.'}</p>
+          <><p className="text-sm text-muted-foreground">{canApprove?'The facility remains unchanged until retirement is confirmed.':hospitalRetirementFinalEnabled&&principal.role==='org_admin'?'Only a platform administrator can approve retirement. The facility remains unchanged.':'Retirement approval is unavailable. The facility remains unchanged.'}</p>
           <WorkflowTextarea id="retirement-resolution-reason" label="Reason" value={reason} maxLength={500} disabled={busy} onChange={e=>setReason(e.target.value)}/>
           {canApprove&&<WorkflowPrimary disabled={busy||Boolean(error)||!reason.trim()||queue.status!=='ready'} onClick={()=>setConfirming(true)}>Approve retirement</WorkflowPrimary>}
           {canApprove?<WorkflowBack disabled={busy||Boolean(error)||!reason.trim()||queue.status!=='ready'} onClick={()=>resolve(false)}>Decline request</WorkflowBack>:

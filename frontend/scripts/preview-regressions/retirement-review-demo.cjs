@@ -1,8 +1,8 @@
 const {chromium}=require('playwright');const assert=require('node:assert/strict');
-const origin='http://127.0.0.1:3047';
+const origin=process.env.PREVIEW_ORIGIN||'http://127.0.0.1:3047';
 (async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.PREVIEW_CHROMIUM_PATH});try{
-for(const [width,height] of [[390,844],[834,1194],[1440,900]]){
- const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+for(const theme of ['light','dark'])for(const [width,height] of [[390,844],[768,1024],[834,1194],[1024,768],[1440,900]]){
+ const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',colorScheme:theme});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
  await page.goto(origin+'/');await page.getByRole('button',{name:'Demo controls'}).waitFor({timeout:90000});
@@ -26,7 +26,11 @@ for(const [width,height] of [[390,844],[834,1194],[1440,900]]){
  assert.equal(await page.locator('[data-modal-shell] [data-workflow-sheet-header]').count(),1);
  assert.equal(await page.getByRole('button',{name:'Back to previous step'}).count(),1);
  assert.ok(await page.locator('[data-modal-shell] [data-hospital-sheet-workflow]').evaluate(el=>Number.parseFloat(getComputedStyle(el).paddingLeft)>=16));
- assert.equal(await page.getByRole('button',{name:'Approve retirement',exact:true}).count(),0);
+ await page.getByRole('button',{name:'Approve retirement',exact:true}).click();
+ await page.getByRole('button',{name:'Confirm retirement',exact:true}).click();
+ await page.getByText('Retirement blocked. The hospital remains unchanged.',{exact:true}).waitFor();
+ await page.getByRole('button',{name:/Benevolent Hospital/}).last().click();
+ await page.getByLabel('Reason',{exact:true}).fill('Fixture declined');
  await page.getByRole('button',{name:'Decline request',exact:true}).click();
  await page.getByText('Request declined',{exact:true}).waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -44,7 +48,7 @@ for(const [width,height] of [[390,844],[834,1194],[1440,900]]){
  await page.getByLabel('Reason',{exact:true}).fill('Fixture withdrawn');
  await page.getByRole('button',{name:'Withdraw request',exact:true}).click();
  await page.getByText('Request withdrawn',{exact:true}).waitFor();
- console.log('PASS',width,'request role transition, platform decline, org withdraw, no approval');
+ console.log('PASS',width,theme,'request role transition, blocked approval, platform decline, org withdraw');
  await page.close();
 }
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

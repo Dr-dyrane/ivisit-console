@@ -7,7 +7,6 @@ import {installPreviewDemoStore,hostedDemoEnabled} from '../lib/supabase';
 import {clearPrincipalScopedQueryCache,queryClient} from '../lib/queryClient';
 import {clearCurrentUserCache,primeCurrentUserCache} from '../services/authService';
 import {createIsolatedDemoStore} from './recoveredDemoStore';
-import {clearDemoRetirementReviews} from '../components/pages/hospitals/retirementReviewDemoModel';
 import {fixturePersona,attachFixtureStore} from './nativeFixtureBridge';
 import {exitDemo} from './demoSession';
 import './recoveredDemoControls.css';
@@ -17,8 +16,8 @@ const LABELS={admin:'Platform admin',org_admin:'Organization admin',dispatcher:'
 const STEPS={accept:'Responder accepts',arrive:'Responder arrives',acknowledge:'Patient confirms arrival',complete:'Responder completes ride'};
 const roleName=role=>LABELS[role]||role.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
 const unavailable=async()=>{throw new Error('Account changes are unavailable in isolated demo mode.');};
-const resetStore=role=>{
-  const store=attachFixtureStore(createIsolatedDemoStore(role,{fixtureOwnRequest:Boolean(fixturePersona()&&window.__ivisitFixtureOwnRequest)}),role,()=>queryClient.invalidateQueries());
+const resetStore=(role,scenario)=>{
+  const store=attachFixtureStore(createIsolatedDemoStore(role,{scenario,isolatePersonas:!fixturePersona(),fixtureOwnRequest:Boolean(fixturePersona()&&window.__ivisitFixtureOwnRequest)}),role,()=>queryClient.invalidateQueries());
   installPreviewDemoStore(store);clearPrincipalScopedQueryCache();clearCurrentUserCache();primeCurrentUserCache(store.user,store.profile);
   return store;
 };
@@ -26,7 +25,8 @@ export function PreviewDemoProvider({children}){
   const navigate=useNavigate();
   const {pathname}=useLocation();
   const [role,setRole]=useState(()=>fixturePersona()||'admin');
-  const [store,setStore]=useState(()=>resetStore(role));
+  const [scenario,setScenario]=useState(()=>({}));
+  const [store,setStore]=useState(()=>resetStore(role,scenario));
   const [generation,setGeneration]=useState(0);
   const [open,setOpen]=useState(false);
   const [events,setEvents]=useState(()=>store.events());
@@ -74,7 +74,7 @@ export function PreviewDemoProvider({children}){
   useEffect(()=>{close();},[store,pathname,close]);
   useEffect(()=>{const show=()=>setOpen(true);window.addEventListener('ivisit:open-demo-controls',show);return()=>window.removeEventListener('ivisit:open-demo-controls',show);},[]);
   useEffect(()=>{const dismiss=e=>{if(!root.current?.contains(e.target))close();};const key=e=>{if(e.key==='Escape')close();};document.addEventListener('pointerdown',dismiss);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',key);};},[close]);
-  const changeRole=next=>{if(!ROLES.includes(next))return;close();navigate('/',{replace:true});const nextStore=resetStore(next);setStore(nextStore);setEvents(nextStore.events());setSelected('');setRole(next);setGeneration(n=>n+1);};
+  const changeRole=(next,reset=false)=>{if(!ROLES.includes(next))return;close();navigate('/',{replace:true});store.deactivate();const nextScenario=reset?{}:scenario;if(reset)setScenario(nextScenario);const nextStore=resetStore(next,nextScenario);setStore(nextStore);setEvents(nextStore.events());setSelected('');setRole(next);setGeneration(n=>n+1);};
   const value=useMemo(()=>({...capabilities,user:store.user,profile:store.profile,orgId:store.profile.organization_id,
     assuranceState:{status:ASSURANCE_STATUS.SATISFIED},authError:null,loading:false,
     signIn:unavailable,signUp:unavailable,updateProfile:unavailable,uploadAvatar:unavailable,discardAvatarUpload:unavailable,updatePassword:unavailable,
@@ -90,7 +90,7 @@ export function PreviewDemoProvider({children}){
           <button className="console-demo-action console-demo-next" aria-label={STEPS[active.stage]} onClick={()=>run(active)}><ArrowRight size={17}/>{STEPS[active.stage]}{countdown?.event.id===active.id&&countdown.event.stage===active.stage&&<span className="console-demo-countdown" data-demo-countdown={countdown.seconds} role="timer" aria-label={countdown.seconds+' seconds until simulated action'} key={countdown.event.id+countdown.event.stage}><svg viewBox="0 0 32 32" aria-hidden="true"><circle className="console-demo-countdown-track" cx="16" cy="16" r="13"/><circle className="console-demo-countdown-arc" cx="16" cy="16" r="13" pathLength="100"/></svg><span>{countdown.seconds}</span></span>}</button>
           {countdown&&<p className="console-demo-countdown-note" role="status">Demo action runs automatically. Select now or close to stop.</p>}
           </>}
-        <button className="console-demo-action" onClick={()=>{clearDemoRetirementReviews();changeRole(role);}}><RotateCcw size={17}/>Reset Demo</button>
+        <button className="console-demo-action" onClick={()=>{changeRole(role,true);}}><RotateCcw size={17}/>Reset Demo</button>
         {hostedDemoEnabled&&<button className="console-demo-action" onClick={()=>exitDemo()}>Exit Demo</button>}
       </section>}
     </aside>

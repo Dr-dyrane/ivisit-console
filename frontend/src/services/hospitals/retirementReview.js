@@ -9,6 +9,8 @@ export const hospitalRetirementReviewLiveEnabled =
   process.env.REACT_APP_IVISIT_SYNTHETIC_DEMO !== 'true' && !demoPreviewEnabled;
 export const hospitalRetirementFinalLiveEnabled = hospitalRetirementReviewLiveEnabled &&
   process.env.REACT_APP_HOSPITAL_RETIREMENT_FINAL_ENABLED === 'true';
+export const hospitalRetirementReviewEnabled = demoPreviewEnabled || hospitalRetirementReviewLiveEnabled;
+export const hospitalRetirementFinalEnabled = demoPreviewEnabled || hospitalRetirementFinalLiveEnabled;
 const unavailable = () => new Error('Retirement review is unavailable.');
 const unconfirmed = () => new Error('Retirement review could not be confirmed. Refresh before trying again.');
 const validReason = reason => typeof reason === 'string' && reason.trim().length >= 1 && reason.trim().length <= 500;
@@ -18,7 +20,7 @@ const validReviewer = actor => actor?.role === 'admin' || (actor?.role === 'org_
 // Authenticated server actor remains authoritative. Fresh role read is a
 // client defense and prevents old/foreign session state being treated as current.
 async function requireReviewer(expectedActorId) {
-  if (!hospitalRetirementReviewLiveEnabled) throw unavailable();
+  if (!hospitalRetirementReviewEnabled) throw unavailable();
   const actor = await getCurrentUser({force:true});
   if (!validReviewer(actor) || !validId(actor.id) || actor.id !== expectedActorId) throw unavailable();
   return actor;
@@ -86,7 +88,7 @@ const blockerLabels = Object.freeze({
 });
 
 export async function approveHospitalRetirementReview(actorId,row,reason) {
-  if (!hospitalRetirementFinalLiveEnabled) throw unavailable();
+  if (!hospitalRetirementFinalEnabled) throw unavailable();
   const actor = await requireReviewer(actorId);
   if (actor.role !== 'admin' || !validReview(row) || row.approval_available !== true ||
       row.ownership_changed || !validReason(reason)) throw unavailable();

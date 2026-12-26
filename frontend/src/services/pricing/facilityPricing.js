@@ -142,7 +142,7 @@ export const changeFacilityPrice=async({hospitalId,selected,amount})=>{
 };
 
 
-export const pricingRetirementEnabled = process.env.REACT_APP_PRICING_RETIREMENT_ENABLED === 'true' && !demoPreviewEnabled;
+export const pricingRetirementEnabled = demoPreviewEnabled || process.env.REACT_APP_PRICING_RETIREMENT_ENABLED === 'true';
 export const canRemoveFacilityPrice = price => Boolean(pricingRetirementEnabled && UUID.test(price?.hospital_id || price?.hospitalId || '') &&
  UUID.test(price?.id || '') && ((price.family || price._pricingType)==='room' ||
  ((price.family || price._pricingType)==='service' && isAmbulance(price.type || price.service_type))));
