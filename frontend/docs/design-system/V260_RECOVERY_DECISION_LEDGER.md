@@ -161,3 +161,7 @@ Compiled candidate modules located in V260: 190-57190 (fleet Add unit / En route
 ### Approved Hospital C/D (22:10 PT)
 - Alexander approved search-first Add hospital and Remove hospital -> request retirement -> platform approval; no direct org-admin retirement or hard delete, no bulk deletion. Exceptional platform-admin hard delete unused mistaken facility only when safeguards proven. See authority history record for UI branches and verification gates. This approves the product design, not production mutation.
 
+
+### Live Hospital authority proof (22:14 PT)
+- Linked read-only catalog confirmed historical create gate, unsafe hard-delete grants/body and all 11 FK actions. Existing deployed onboarding rollback test passed without DDL, with synthetic evidence cleanup verified. Console 56/56 and App 16/16 focused tests passed; new C/D still unavailable. Full detail in authority history.
+
