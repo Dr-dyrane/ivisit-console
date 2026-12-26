@@ -128,7 +128,7 @@ code {
 		--ds-surface-dock: rgba(255, 255, 255, 0.68);
 		--ds-surface-input: rgba(15, 23, 42, 0.05);
 		--ds-text-secondary: rgba(18, 26, 44, 0.74);
-		--ds-text-muted: rgba(18, 26, 44, 0.56);
+		--ds-text-muted: hsl(var(--muted-foreground));
 		--ds-text-subtle: rgba(18, 26, 44, 0.40);
 		--ds-stat-positive: hsl(152 65% 30%);
 		--ds-stat-positive-bg: hsla(152, 65%, 38%, 0.12);
@@ -207,13 +207,13 @@ code {
 		--chrome-float:        0 14px 40px rgba(15, 23, 42, 0.14);
 		--chrome-float-strong: 0 18px 44px rgba(15, 23, 42, 0.16);
 		/* Apple-inspired background hierarchy */
-		--background: 220 20% 98%;
+		--background: 210 40% 98%;
 		/* A luminous light canvas: blush at the source, pearl at the edges.
 		   Keep the existing slate base, cards, and semantic status colors. */
-		--canvas-ground-image: radial-gradient(ellipse at 24% 20%, hsl(var(--secondary) / 0.14), transparent 44%), linear-gradient(180deg, hsl(var(--canvas-navy)) 0%, hsl(var(--canvas-navy) / 0.55) 32%, hsl(var(--background)) 85%);
-		--canvas-wash-image: radial-gradient(circle at 35% 35%, hsl(var(--primary) / 0.10), transparent 34%), radial-gradient(circle at 78% 62%, hsl(var(--foreground) / 0.04), transparent 28%), linear-gradient(180deg, hsl(var(--background) / 0.25), hsl(var(--background)) 92%);
+		--canvas-ground-image: radial-gradient(ellipse at 24% 20%, hsl(var(--secondary) / 0.13), transparent 48%), linear-gradient(180deg, hsl(350 36% 94%) 0%, hsl(220 30% 96%) 52%, hsl(var(--background)) 90%);
+		--canvas-wash-image: radial-gradient(ellipse at 35% 35%, hsl(355 76% 88% / 0.52), transparent 36%), radial-gradient(ellipse at 78% 62%, hsl(220 55% 89% / 0.42), transparent 36%), radial-gradient(ellipse at 66% 12%, hsl(0 0% 100% / 0.74), transparent 55%), linear-gradient(180deg, transparent 50%, hsl(var(--background)) 98%);
 		/* Slate-50 - light gray background */
-		--foreground: 224 35% 12%;
+		--foreground: 0 0% 3.9%;
 		/* Apple's exact black */
 		--card: 0 0% 100%;
 		/* Pure white cards */
@@ -232,15 +232,15 @@ code {
 		--surface-raised: 0 0% 98.5%;
 		/* Cards/panels - gentle lift */
 		/* Subtle divider */
-		--primary: 357 74% 38%;
+		--primary: 357 74% 26%;
 		/* brandPrimary #86100E */
 		--primary-foreground: 0 0% 100%;
-		--secondary: 357 74% 48%;
+		--secondary: 357 74% 36%;
 		/* brandSecondary #B71C1C */
 		--secondary-foreground: 0 0% 100%;
 		--muted: 210 30% 92%;
 		/* Very light gray, subtle */
-		--muted-foreground: 224 12% 39%;
+		--muted-foreground: 0 0% 35%;
 		/* Softer muted text */
 		--accent: 357 74% 26%;
 		--accent-foreground: 0 0% 100%;
@@ -288,9 +288,9 @@ code {
 		--shadow-xl: 0 20px 40px -8px rgb(0 0 0 / 0.12);
 		--shadow-glow: 0 6px 16px rgb(0 0 0 / 0.12);
 		--shadow-premium: 0 12px 32px rgb(0 0 0 / 0.10);
-		--surface-card-film: var(--ds-surface-1);
+		--surface-card-film: hsl(var(--foreground) / 0.05);
 		--surface-wash-origin: 38% 36%;
-		--surface-group-film: var(--ds-surface-1);
+		--surface-group-film: hsl(var(--foreground) / 0.06);
 		--surface-page-shadow: 0 7px 21px -10px rgb(0 0 0 / 0.13);
 		--transition-smooth: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
@@ -313,7 +313,7 @@ code {
 		--ds-surface-dock: rgba(18, 22, 34, 0.58);
 		--ds-surface-input: rgba(255, 255, 255, 0.06);
 		--ds-text-secondary: rgba(255, 255, 255, 0.72);
-		--ds-text-muted: rgba(255, 255, 255, 0.54);
+		--ds-text-muted: rgba(255, 255, 255, 0.66);
 		--ds-text-subtle: rgba(255, 255, 255, 0.36);
 		--ds-stat-positive: hsl(152 60% 62%);
 		--ds-stat-positive-bg: hsla(152, 60%, 50%, 0.14);
@@ -353,7 +353,7 @@ code {
 		/* textLight */
 		--muted: 224 41% 14%;
 		/* bgDark */
-		--muted-foreground: 0 0% 54%;
+		--muted-foreground: 0 0% 66%;
 		/* textMutedDark */
 		--accent: 357 74% 26%;
 		/* brandPrimary */
@@ -1245,32 +1245,32 @@ code {
   padding-block: 5px;
 }
 
-/* V300: supplied DS primitives mapped to the existing console's semantic classes.
+/* V301: approved production light materials, V300 dark materials, shared type and icon wells.
    No reset, duplicate canvas, 390px shell lock, or application z-index rewrite.
    The exact reference materials are flat translucent films; layout and status
    identity remain iVisit's. Retain the existing readable sheet base because
    the supplied donor does not define a sheet-specific material. */
 html, body { font-family: var(--ds-font-sans); }
-.surface-card.surface-card,
-.surface-group.surface-group {
+.dark .surface-card.surface-card,
+.dark .surface-group.surface-group {
   background: var(--ds-surface-1);
 }
 .surface-card.rounded-card, .surface-group.rounded-inner { border-radius: var(--ds-radius-lg); }
-:where([data-mobile-page-content]) .surface-stack-face {
+.dark :where([data-mobile-page-content]) .surface-stack-face {
   background: var(--ds-surface-2);
   border-radius: var(--ds-radius-xl);
   box-shadow: var(--ds-shadow-card);
 }
-.surface-stack-face > .surface-card.surface-card { background: transparent; }
-.surface-control.surface-control,
-[data-sheet-toolbar] input[type="search"],
-[data-sheet-toolbar] button:not([data-primary-command]) { background: var(--ds-surface-input); }
-.surface-control:is(:hover,:focus-visible),
-[data-sheet-toolbar] button:not([data-primary-command]):hover { background: var(--ds-surface-3); }
+.dark .surface-stack-face > .surface-card.surface-card { background: transparent; }
+.dark .surface-control.surface-control,
+.dark [data-sheet-toolbar] input[type="search"],
+.dark [data-sheet-toolbar] button:not([data-primary-command]) { background: var(--ds-surface-input); }
+.dark .surface-control:is(:hover,:focus-visible),
+.dark [data-sheet-toolbar] button:not([data-primary-command]):hover { background: var(--ds-surface-3); }
 .identity-orb.identity-orb, [data-row-identity][data-row-identity] {
   background: var(--ds-surface-3);
 }
-[data-canon-hairline] { background: var(--ds-divider-subtle); }
+.dark [data-canon-hairline] { background: var(--ds-divider-subtle); }
 [data-section-heading] {
   font-size: var(--ds-text-h3);
   font-weight: var(--ds-weight-semibold);
@@ -1279,19 +1279,19 @@ html, body { font-family: var(--ds-font-sans); }
 .text-identity { font-size: var(--ds-text-sm); }
 .text-meta { font-size: var(--ds-text-2xs); font-weight: var(--ds-weight-regular); color: var(--ds-text-muted); }
 [data-today-hero] h1, [data-signal-panel] h1 {
-  font-size: var(--ds-text-display);
+  font-size: clamp(1.875rem, 9.74vw, var(--ds-text-display));
   font-weight: var(--ds-weight-bold);
   letter-spacing: var(--ds-tracking-tight);
   line-height: var(--ds-leading-none);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .surface-group.backdrop-blur-xl,
-  :where([data-mobile-page-content]) .surface-stack-face {
+  .dark .surface-group.backdrop-blur-xl,
+  .dark :where([data-mobile-page-content]) .surface-stack-face {
     backdrop-filter: blur(var(--ds-blur-md));
     -webkit-backdrop-filter: blur(var(--ds-blur-md));
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .surface-card.surface-card, .surface-group.surface-group { background: hsl(var(--card)); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  :where([data-mobile-page-content]) .surface-stack-face { background: hsl(var(--card)); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .dark .surface-card.surface-card, .dark .surface-group.surface-group { background: hsl(var(--card)); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .dark :where([data-mobile-page-content]) .surface-stack-face { background: hsl(var(--card)); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }

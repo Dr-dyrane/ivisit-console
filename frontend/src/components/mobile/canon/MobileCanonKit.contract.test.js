@@ -80,12 +80,15 @@ describe('Mobile canon kit contract', () => {
   it('centralizes one theme-aware elevation on standalone groups only', () => {
     const css = read('src/index.css');
     const elevationSelector = ':where([data-mobile-page-content]) .surface-page-elevation:not(:where(.surface-page-elevation *, .surface-card *, .surface-group *, [data-modal-shell] *, [data-console-surface="rail"] *, [data-tablet-detail-pane] *))';
-    // V300: exact secondary film is sourced from the shared reference palette.
+    // V301: production light film and V300 dark film both live in shared tokens.
     expect(css).toContain('--surface-card-film: var(--ds-surface-1);');
     expect(css).toContain('--surface-wash-origin: 38% 36%;');
     expect(css).toContain('--ds-surface-1: rgba(255, 255, 255, 0.05);');
     expect(css).toContain('--surface-group-film: var(--ds-surface-1);');
-    expect(css).toContain('--ds-surface-1: rgba(255, 255, 255, 0.58);');
+    expect(css).toContain('--surface-card-film: hsl(var(--foreground) / 0.05);');
+    expect(css).toContain('--surface-group-film: hsl(var(--foreground) / 0.06);');
+    expect(css).toContain('.dark .surface-card.surface-card,\n.dark .surface-group.surface-group');
+    expect(css).toContain('clamp(1.875rem, 9.74vw, var(--ds-text-display))');
     expect(css).toContain('--surface-page-shadow: 0 7px 21px -10px rgb(0 0 0 / 0.13);');
     expect(css).toContain('--surface-page-shadow: 0 6px 20px -12px rgb(0 0 0 / 0.27);');
     expect(css).toContain('.surface-group {\n\t\tbackground-color: var(--surface-group-film);');

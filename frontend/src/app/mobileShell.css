@@ -245,21 +245,27 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
    show through, rather than looking like a frosted opaque card. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .phone-five-dock:not(.desktop-vertical-dock) {
+    background: radial-gradient(ellipse at var(--surface-wash-origin), hsl(var(--card) / .40), hsl(var(--card) / .18));
+    backdrop-filter: blur(4px) saturate(135%);
+    -webkit-backdrop-filter: blur(4px) saturate(135%);
+  }
+  .dark .phone-five-dock:not(.desktop-vertical-dock) {
     background: var(--ds-surface-dock);
     backdrop-filter: blur(var(--ds-blur-lg));
     -webkit-backdrop-filter: blur(var(--ds-blur-lg));
     box-shadow: var(--ds-shadow-dock);
   }
 }
-@media (prefers-reduced-transparency: reduce) {
-  .phone-five-dock:not(.desktop-vertical-dock) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .phone-five-dock:not(.desktop-vertical-dock), .dark .phone-five-dock:not(.desktop-vertical-dock) {
     background: hsl(var(--background) / .94);
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
 }
 .phone-five-dock .compact-dock-tab { min-height: 48px; min-width: 44px; color:hsl(var(--muted-foreground)); }
 .phone-five-dock .compact-dock-tab[data-state="active"] { color:hsl(var(--foreground)); }
-.phone-five-dock .compact-dock-indicator { background: var(--ds-surface-3); }
+.phone-five-dock .compact-dock-indicator { background:linear-gradient(145deg,hsl(var(--foreground)/.10),hsl(var(--foreground)/.035)); }
+.dark .phone-five-dock .compact-dock-indicator { background: var(--ds-surface-3); }
 .phone-dock-glyph { width:25px;height:25px; flex-shrink:0; }
 .phone-dock-unread {position:absolute;top:9px;right:calc(50% - 17px);width:7px;height:7px;border-radius:var(--radius-pill);background:hsl(var(--destructive));}
 
@@ -525,13 +531,18 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
    A neutral film lets the local canvas supply its own color; no navy slab.
    Keep horizontal chrome, indicators and interaction states unchanged. */
 .desktop-vertical-dock {
+  background: radial-gradient(ellipse at var(--surface-wash-origin), hsl(var(--foreground) / .08), hsl(var(--foreground) / .025));
+  backdrop-filter: blur(4px) saturate(100%);
+  -webkit-backdrop-filter: blur(4px) saturate(100%);
+}
+.dark .desktop-vertical-dock {
   background: var(--ds-surface-dock);
   backdrop-filter: blur(var(--ds-blur-lg));
   -webkit-backdrop-filter: blur(var(--ds-blur-lg));
   box-shadow: var(--ds-shadow-dock);
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .desktop-vertical-dock { background: hsl(var(--background) / .94); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .desktop-vertical-dock, .dark .desktop-vertical-dock { background: hsl(var(--background) / .94); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 .desktop-vertical-dock .compact-dock-tab { flex:0 0 44px; width:44px; min-height:44px; }
 .desktop-vertical-dock .phone-dock-glyph { width:22px; height:22px; }

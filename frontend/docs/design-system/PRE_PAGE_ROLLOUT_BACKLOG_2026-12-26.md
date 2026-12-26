@@ -65,3 +65,7 @@ Founder approved V298 and X1-X4 for the production release before Ambulances. Pr
 ### V300 founder supplied system trial (10:54 PT)
 
 V299 rejected and reverted (aa5691ee). Apply reference CSS tokens directly to the existing primitives, for both themes. The reference secondary film, hero film, icon hover/active film, search controls, typography scale, canvas and dock values are centralized in index.css. No parallel app shell or duplicate canvas. Retain existing role permissions, CLC disclosure, semantic colored ink, custom glyphs, responsive geometry, safe areas, black status-bar behavior, no raw coordinate entry, and the existing sheet base (donor does not specify a sheet). No production deployment.
+
+### V301 hybrid candidate (11:09 PT)
+
+Founder requested best of both worlds. Preserve exact v1.0.45 light canvas, brand palette, text contrast and baseline surface relationships; retain V300 dark films and neutral icon wells across themes, keep shared 14px CLC / 12px meta / 17px heading and responsive 30–38px hero. Improve dark muted contrast to 66%; retain existing operational identity, layout and sheet semantics. V298 and V300 preserved; local review only.
