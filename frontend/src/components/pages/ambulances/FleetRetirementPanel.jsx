@@ -1,6 +1,6 @@
 import React,{useRef,useState,useEffect} from 'react';
 import {Trash2} from 'lucide-react';
-import {WorkflowActions,WorkflowBack,WorkflowGroup,WorkflowHeading,WorkflowRow} from '../../modals/hospital/HospitalWorkflowLayout';
+import {WorkflowActions,WorkflowBack,WorkflowGroup,WorkflowHeading,WorkflowPrimary,WorkflowRow} from '../../modals/hospital/HospitalWorkflowLayout';
 import {ConfirmedActionCard} from '../../console/ConfirmedActionCard';
 import {readScopedUnit} from './useHospitalFleetUnit';
 import {canRequestFleetRetirement,fleetRetirementMessage,retireFleetUnit} from '../../../services/fleetRetirementService';
@@ -37,7 +37,7 @@ export function FleetRetirementPanel({unit,onBack,onBusyChange,onRetired}){
    {error&&<p role="alert" className="px-2 text-sm text-muted-foreground">{error}</p>}
   </>}
   <WorkflowActions>
-   {!done&&!error&&<button type="button" disabled={busy} aria-busy={busy} onClick={confirm} className="min-h-11 w-full rounded-inner bg-destructive px-4 font-semibold text-destructive-foreground disabled:opacity-50">{busy?'Retiring…':'Retire ambulance'}</button>}
+   {!done&&!error&&<WorkflowPrimary disabled={busy} aria-busy={busy} onClick={confirm}>{busy?'Retiring…':'Retire ambulance'}</WorkflowPrimary>}
    <WorkflowBack disabled={busy} onClick={onBack}>{done?'Done':error?'Return and review':'Cancel'}</WorkflowBack>
   </WorkflowActions>
  </div>;
