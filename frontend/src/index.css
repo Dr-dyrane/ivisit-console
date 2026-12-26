@@ -126,6 +126,10 @@ code {
 		--ds-surface-2: rgba(255, 255, 255, 0.76);
 		--ds-surface-3: rgba(255, 255, 255, 0.88);
 		--ds-surface-dock: rgba(255, 255, 255, 0.68);
+		--ds-identity-well: hsl(224 41% 15% / .06);
+		--ds-dock-blur: 22px;
+		--ds-dock-shadow-horizontal: 0 18px 46px -14px hsl(224 41% 14% / .20), 0 2px 10px -2px hsl(224 41% 14% / .08);
+		--ds-dock-shadow-vertical: 18px 0 46px -14px hsl(224 41% 14% / .20), 2px 0 10px -2px hsl(224 41% 14% / .08);
 		--ds-surface-input: rgba(15, 23, 42, 0.05);
 		--ds-text-secondary: rgba(18, 26, 44, 0.74);
 		--ds-text-muted: hsl(var(--muted-foreground));
@@ -311,6 +315,9 @@ code {
 		--ds-surface-2: hsl(var(--canvas-navy) / 0.48);
 		--ds-surface-3: rgba(255, 255, 255, 0.10);
 		--ds-surface-dock: rgba(18, 22, 34, 0.58);
+		--ds-identity-well: rgba(255, 255, 255, .07);
+		--ds-dock-shadow-horizontal: 0 18px 46px -14px rgb(0 0 0 / .38), 0 2px 10px -2px rgb(0 0 0 / .18);
+		--ds-dock-shadow-vertical: 18px 0 46px -14px rgb(0 0 0 / .38), 2px 0 10px -2px rgb(0 0 0 / .18);
 		--ds-surface-input: rgba(255, 255, 255, 0.06);
 		--ds-text-secondary: rgba(255, 255, 255, 0.72);
 		--ds-text-muted: rgba(255, 255, 255, 0.66);
@@ -1268,7 +1275,7 @@ html, body { font-family: var(--ds-font-sans); }
 .dark .surface-control:is(:hover,:focus-visible),
 .dark [data-sheet-toolbar] button:not([data-primary-command]):hover { background: var(--ds-surface-3); }
 .identity-orb.identity-orb, [data-row-identity][data-row-identity] {
-  background: var(--ds-surface-3);
+  background: var(--ds-identity-well);
 }
 .dark [data-canon-hairline] { background: var(--ds-divider-subtle); }
 [data-section-heading] {

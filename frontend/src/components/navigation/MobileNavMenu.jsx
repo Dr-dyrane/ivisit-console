@@ -127,7 +127,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false,
             <TapCard onClick={() => handleNavigate(item.path)}
                 className={`${rowClass} ${active ? 'bg-foreground/[0.06] dark:bg-white/[0.08]' : ''}`}
                 aria-label={item.label} aria-current={active ? 'page' : undefined} data-state={active ? 'active' : 'idle'}>
-                <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center ${tone}`}>{hasDockGlyph(item.path) ? <DockGlyph id={item.path} size={18} className="shrink-0"/> : <item.icon size={18} aria-hidden="true"/>}</span>
+                <span className={`h-9 w-9 rounded-icon identity-orb shrink-0 flex items-center justify-center ${tone}`}>{hasDockGlyph(item.path) ? <DockGlyph id={item.path} size={18} className="shrink-0"/> : <item.icon size={18} aria-hidden="true"/>}</span>
                 <span className="min-w-0 flex-1 text-sm md:text-base font-medium text-foreground">{item.label}</span>
                 {active ? <Check size={16} className="shrink-0 text-foreground" aria-hidden="true"/> : <ChevronRight size={16} className="shrink-0 text-muted-foreground/60" aria-hidden="true"/>}
             </TapCard>

@@ -245,15 +245,16 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
    show through, rather than looking like a frosted opaque card. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .phone-five-dock:not(.desktop-vertical-dock) {
-    background: radial-gradient(ellipse at var(--surface-wash-origin), hsl(var(--card) / .40), hsl(var(--card) / .18));
-    backdrop-filter: blur(4px) saturate(135%);
-    -webkit-backdrop-filter: blur(4px) saturate(135%);
+    background: var(--ds-surface-dock);
+    backdrop-filter: blur(var(--ds-dock-blur));
+    -webkit-backdrop-filter: blur(var(--ds-dock-blur));
+    box-shadow: var(--ds-dock-shadow-horizontal);
   }
   .dark .phone-five-dock:not(.desktop-vertical-dock) {
     background: var(--ds-surface-dock);
-    backdrop-filter: blur(var(--ds-blur-lg));
-    -webkit-backdrop-filter: blur(var(--ds-blur-lg));
-    box-shadow: var(--ds-shadow-dock);
+    backdrop-filter: blur(var(--ds-dock-blur));
+    -webkit-backdrop-filter: blur(var(--ds-dock-blur));
+    box-shadow: var(--ds-dock-shadow-horizontal);
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -531,15 +532,16 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
    A neutral film lets the local canvas supply its own color; no navy slab.
    Keep horizontal chrome, indicators and interaction states unchanged. */
 .desktop-vertical-dock {
-  background: radial-gradient(ellipse at var(--surface-wash-origin), hsl(var(--foreground) / .08), hsl(var(--foreground) / .025));
-  backdrop-filter: blur(4px) saturate(100%);
-  -webkit-backdrop-filter: blur(4px) saturate(100%);
+  background: var(--ds-surface-dock);
+  backdrop-filter: blur(var(--ds-dock-blur));
+  -webkit-backdrop-filter: blur(var(--ds-dock-blur));
+  box-shadow: var(--ds-dock-shadow-vertical);
 }
 .dark .desktop-vertical-dock {
   background: var(--ds-surface-dock);
-  backdrop-filter: blur(var(--ds-blur-lg));
-  -webkit-backdrop-filter: blur(var(--ds-blur-lg));
-  box-shadow: var(--ds-shadow-dock);
+  backdrop-filter: blur(var(--ds-dock-blur));
+  -webkit-backdrop-filter: blur(var(--ds-dock-blur));
+  box-shadow: var(--ds-dock-shadow-vertical);
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .desktop-vertical-dock, .dark .desktop-vertical-dock { background: hsl(var(--background) / .94); backdrop-filter: none; -webkit-backdrop-filter: none; }

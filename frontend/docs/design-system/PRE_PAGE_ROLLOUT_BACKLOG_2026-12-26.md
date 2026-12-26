@@ -69,3 +69,7 @@ V299 rejected and reverted (aa5691ee). Apply reference CSS tokens directly to th
 ### V301 hybrid candidate (11:09 PT)
 
 Founder requested best of both worlds. Preserve exact v1.0.45 light canvas, brand palette, text contrast and baseline surface relationships; retain V300 dark films and neutral icon wells across themes, keep shared 14px CLC / 12px meta / 17px heading and responsive 30–38px hero. Improve dark muted contrast to 66%; retain existing operational identity, layout and sheet semantics. V298 and V300 preserved; local review only.
+
+### V302 founder CLC / dock material candidate (11:21 PT)
+
+Keep V301 hybrid canvas and typography. New CLC grammar: circular identity, main title, optional muted 12px subtext (including timestamps), main 14px semibold actual value or distinct semantic glyph at trailing edge; no decorative forward chevron or record hairline. Real navigation/CRUD action rows and data tables retain their functional affordances. Search shares the record rows; Notifications preserves relative clock, unread and dismiss. Identity wells use the reference light slate 6% / dark white 7% film instead of an opaque raised surface; retain semantic ink, selected controls and credential artwork, including Settings/navigation squircle shape. Dock inherits reference 22px blur and translucent film with directionally computed shadows for vertical/horizontal geometry; existing safe areas, active/flexible slots, orientation and accessibility fallbacks remain. Local synthetic-only review, no production or backend changes.

@@ -1,9 +1,8 @@
 import React, { useId } from 'react';
 import { FadingText } from '../ui/FadingText';
-import { ROW_TRAILING_META } from '../mobile/canon/GroupedList';
 import { formatNotificationTime, notificationDate } from './notification-center/notificationPresentation';
 export { formatNotificationTime } from './notification-center/notificationPresentation';
-import { X, ChevronRight } from 'lucide-react';
+import { X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { resolveNotificationDestination, filterHospitalNotificationDestination } from './notificationRoutes';
 import { useAuth } from '../../contexts/AuthContext';
@@ -62,13 +61,13 @@ export const NotificationCard = ({
   onMarkRead,
   onOpenNotification,
   grouped = false,
-  showDivider = false,
 }) => {
   const messageId = useId();
   const IconComponent = IconMap[notification.icon] || Bell;
   const tone = signalConfig[notification.color] || neutralTone;
   const isUnread = !notification.read;
   const displayTime = notificationDate(notification);
+  const relativeTime = formatNotificationTime(displayTime, now);
   const { profile } = useAuth();
   const destination = filterHospitalNotificationDestination(resolveNotificationDestination(notification), profile);
   const canActivate = isUnread || Boolean(destination);
@@ -108,15 +107,13 @@ export const NotificationCard = ({
         {/* Title + message, tight. */}
         <div className="min-w-0 flex-1">
           <FadingText as="h3" title={notification.title} className="text-sm leading-5 font-medium text-foreground">{notification.title}</FadingText>
-          <FadingText as="p" id={messageId} title={notification.message} className="mt-0.5 text-xs leading-[17px] text-muted-foreground">
-            {notification.message}
+          <FadingText as="p" id={messageId} data-clc-subtext title={[relativeTime,notification.message].filter(Boolean).join(' · ')} className="mt-1 text-xs leading-[17px] text-muted-foreground">
+            <span data-notification-time title={displayTime?.toLocaleString()}>{relativeTime}</span>{notification.message && <> · {notification.message}</>}
           </FadingText>
         </div>
 
         <div data-notification-trailing className="flex shrink-0 items-center gap-2">
-          <span data-notification-time className={ROW_TRAILING_META + " whitespace-nowrap"} title={displayTime?.toLocaleString()}>{formatNotificationTime(displayTime, now)}</span>
           {isUnread&&<span className={`h-2 w-2 rounded-full ${tone.dot}`} aria-label="New"/>}
-          {destination&&<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" aria-hidden="true"/>}
         </div>
       </div>
     </div>
@@ -145,11 +142,6 @@ export const NotificationCard = ({
     >
       {grouped ? (
         <>
-          {/* iOS grouped-list separator: the one sanctioned hairline (a tinted */}
-          {/* fill div, never a drawn rule), indented past the icon well. */}
-          {showDivider && (
-            <div className="h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[60px]" aria-hidden="true" />
-          )}
           {row}
         </>
       ) : (

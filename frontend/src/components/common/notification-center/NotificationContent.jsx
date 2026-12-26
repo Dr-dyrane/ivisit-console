@@ -39,7 +39,7 @@ const NotificationDayGroup=({group,now,onDismiss,onMarkRead,onOpenNotification})
   const disclosure=useOverviewDisclosure({items:group.items,getFirstExtra:index=>panel.current?.children[index]});
   const grouped=group.items.length>1;
   const cards=<AnimatePresence initial={false} mode="popLayout">
-    {disclosure.shown.map((notification,index)=><NotificationCard key={notification.id} {...{notification,now,onDismiss,onMarkRead,onOpenNotification,grouped}} showDivider={grouped&&index>0}/>)}
+    {disclosure.shown.map((notification)=><NotificationCard key={notification.id} {...{notification,now,onDismiss,onMarkRead,onOpenNotification,grouped}} showDivider={false}/>)}
   </AnimatePresence>;
   return <section className="space-y-2">
     <div className="mb-2 flex items-center justify-between px-1">

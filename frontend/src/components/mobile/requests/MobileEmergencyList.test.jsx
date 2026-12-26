@@ -23,12 +23,14 @@ test.each([['cash','pending','pending_approval'],['cash','paid','accepted'],['ca
     expect(glyph.getAttribute("class")).toContain(method==="cash"?"text-emerald-600":"text-muted-foreground");
     expect(row.querySelector('[data-request-time]').textContent).toMatch(/\d{2}:\d{2}/);
     expect(row.querySelector('[data-request-day]').textContent).toBeTruthy();
-    expect(row.querySelector('[data-request-time]').className).toContain('text-xs');
-    expect(row.querySelector('[data-request-day]').className).toContain('text-[10px]');
+    expect(row.querySelector('[data-clc-subtext]').contains(row.querySelector('[data-request-time]'))).toBe(true);
+    expect(row.querySelector('[data-clc-subtext]').contains(row.querySelector('[data-request-day]'))).toBe(true);
     expect(row.querySelector('[data-request-status]')).toBeNull();
-    expect(row.querySelector('[data-row-trailing-value]').className).toContain('text-muted-foreground');
-    expect(row.querySelectorAll('p')).toHaveLength(1);
-    expect(row.querySelectorAll('.fading-text')).toHaveLength(1);
+    expect(row.querySelector('[data-row-trailing-value]')).toBeNull();
+    expect(row.querySelector('[data-clc-subtext]').className).toContain('text-muted-foreground');
+    expect(row.querySelector('.lucide-chevron-right')).toBeNull();
+    expect(row.querySelectorAll('p')).toHaveLength(2);
+    expect(row.querySelectorAll('.fading-text')).toHaveLength(2);
     expect(row.querySelector('.truncate')).toBeNull();
     expect(row.textContent).not.toContain('Northside Hospital');
     expect(row.textContent).not.toContain('Needs attention');
@@ -59,10 +61,10 @@ test('recorded urgency remains accessible without repetitive scan subtext',()=>{
   }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
 
-test('a long patient identity and older date remain intact in accessible values while the compact time/day rail is separate',()=>{
+test('a long patient identity and older date remain intact in accessible values while the timestamp is subordinate to the identity',()=>{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
   const request={id:'long',patient_name:'Synthetic Alexandria Theodora Montgomery-Wellington',hospital_name:'Northside Hospital',service_type:'bed',payment_method:'cash',payment_status:'pending',status:'pending_approval',created_at:'2023-12-31T12:00:00Z'};
-  try{act(()=>root.render(<MobileRequestRow request={request} onOpen={()=>{}}/>));const row=host.querySelector('[data-mobile-request-row]');expect(row.getAttribute('aria-label')).toContain(request.patient_name);expect(row.querySelector('.fading-text').textContent).toBe(request.patient_name);expect(row.querySelector('[data-request-time]').textContent).toMatch(/\d{2}:\d{2}/);expect(row.querySelector('[data-request-day]').textContent).toMatch(/(?:20)?23/);expect(row.querySelectorAll('p')).toHaveLength(1);}finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+  try{act(()=>root.render(<MobileRequestRow request={request} onOpen={()=>{}}/>));const row=host.querySelector('[data-mobile-request-row]');expect(row.getAttribute('aria-label')).toContain(request.patient_name);expect(row.querySelector('.fading-text').textContent).toBe(request.patient_name);expect(row.querySelector('[data-request-time]').textContent).toMatch(/\d{2}:\d{2}/);expect(row.querySelector('[data-request-day]').textContent).toMatch(/(?:20)?23/);expect(row.querySelectorAll('p')).toHaveLength(2);}finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
 
 test('the shared request CLC uses latest activity instead of original creation',()=>{

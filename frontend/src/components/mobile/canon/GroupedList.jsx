@@ -1,11 +1,11 @@
 // Mobile canon kit - the iOS-Settings grouped list (CANON_COMPONENT_SPECS S4):
-// one frosted PANEL per recency bucket over the atlas; transparent rows separated
-// by a hairline whisper. Grouping is render-only (utils/groupByRecency).
+// one frosted PANEL per recency bucket over the atlas; record rows separated
+// by breathing room, not rules. Grouping is render-only (utils/groupByRecency).
 //
 // UsersPage.contract bans blur on its surfaces -> the frosted panel is a PROP
 // (frosted={false} drops backdrop-blur-xl), never a fork.
 import React, { useRef, useState } from 'react';
-import { ChevronRight, ChevronDown, Check } from 'lucide-react';
+import { ChevronDown, Check } from 'lucide-react';
 import { groupByRecency } from '../../../utils/groupByRecency';
 import { TapCard, TapButton } from './Tap';
 import { FadingText } from '../../ui/FadingText';
@@ -110,8 +110,7 @@ export const OverviewGroup = ({label,items,render,count,action,limit=5,frosted=f
   if (!items.length) return null;
   return <section aria-label={label} data-overview-group={label}>
     <GroupPanel label={label} count={count} action={action} frosted={frosted}>
-      {shown.map((item,index)=><div key={item.id||item.query+'-'+items.indexOf(item)} ref={item===hidden[0]?firstExtra:undefined} data-overview-row>
-        {index>0&&<Hairline inset={hairlineInset}/>}
+      {shown.map((item)=><div key={item.id||item.query+'-'+items.indexOf(item)} ref={item===hidden[0]?firstExtra:undefined} data-overview-row>
         {render(item)}
       </div>)}
       <OverviewDisclosureButton label={label} disclosure={disclosure}/>
@@ -140,12 +139,13 @@ export const GroupedList = ({ items, getDate, getStatus, renderRow, frosted = tr
 );
 
 // THE row anatomy (freshest donor: MobileVisits MobileVisitRow): 40px status-
-// tinted orb -> identity (15/500 title, 12 meta) -> trailing day-aware time
-// (bold tabular) over pill + chevron. Card press 0.988 + CLICK feedback on
+// tinted orb -> identity (main title, muted optional subtext) -> semantic
+// trailing value or glyph. No decorative forward caret. Card press 0.988 + CLICK feedback on
 // pointerdown baked via TapCard. Row tap opens a detail sheet, never an inline
 // dropdown.
 export const ROW_TRAILING_META = 'text-xs font-normal leading-5 text-muted-foreground tabular-nums';
-export const RowTrailingValue = ({children, label}) => children==null||children===''?null:<span data-row-trailing-value aria-label={label} className={`min-w-0 max-w-[42%] shrink-0 text-right ${ROW_TRAILING_META} [overflow-wrap:anywhere]`}>{children}</span>;
+export const ROW_TRAILING_VALUE = 'text-sm font-semibold leading-5 text-foreground tabular-nums';
+export const RowTrailingValue = ({children, label, primary=false}) => children==null||children===''?null:<span data-row-trailing-value aria-label={label} className={`min-w-0 max-w-[42%] shrink-0 text-right ${primary?ROW_TRAILING_VALUE:ROW_TRAILING_META} [overflow-wrap:anywhere]`}>{children}</span>;
 
 export const MobileListRow = ({
   item,
@@ -157,6 +157,7 @@ export const MobileListRow = ({
   iconSize = 20,
   title,
   meta,
+  metaTitle,
   metaClassName = '',
   titleClassName = '',
   titleAdornment = null,
@@ -272,7 +273,7 @@ export const MobileListRow = ({
       </span>
       <div className="min-w-0 flex-1">
         {fadeOverflow ? (titleAdornment ? <div className="flex min-w-0 items-center gap-1"><FadingText as="p" title={typeof title==='string'?title:undefined} className={`text-identity leading-5 font-medium text-foreground ${titleClassName}`}>{title}</FadingText><span className="shrink-0">{titleAdornment}</span></div> : <FadingText as="p" title={typeof title==='string'?title:undefined} className={`text-identity leading-5 font-medium text-foreground ${titleClassName}`}>{title}</FadingText>) : <p className={`text-identity leading-5 font-medium text-foreground break-words ${titleClassName}`}>{title}</p>}
-        {(meta!=null&&meta!==''||markerChip) && (fadeOverflow ? <FadingText as="p" title={typeof meta==='string'?meta:undefined} className={`mt-0.5 text-xs leading-[17px] text-muted-foreground ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</FadingText> : <p className={`mt-0.5 text-xs leading-[17px] text-muted-foreground break-words ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</p>)}
+        {(meta!=null&&meta!==''||markerChip) && (fadeOverflow ? <FadingText as="p" data-clc-subtext title={metaTitle ?? (typeof meta==='string'?meta:undefined)} className={`mt-1 text-xs leading-[17px] text-muted-foreground ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</FadingText> : <p data-clc-subtext className={`mt-1 text-xs leading-[17px] text-muted-foreground break-words ${metaClassName}`}>{meta}{markerChip&&<> · <span className="font-medium">{markerChip}</span></>}</p>)}
         {!orbMarker && showStatusRail && <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span
             className={`rounded-pill px-2.5 py-[5px] text-[11px] font-bold ${pill?.className || 'bg-muted/34 text-muted-foreground'}`}
@@ -282,7 +283,6 @@ export const MobileListRow = ({
         </span>}
       </div>
       {trailing}
-      {!selectionMode && <ChevronRight className={`h-4 w-4 shrink-0 text-muted-foreground/60 ${compactTrailing ? "max-[359px]:h-3 max-[359px]:w-3 max-[359px]:-ml-1" : ""}`} />}
     </TapCard>
   );
 };

@@ -68,7 +68,7 @@ export const MobilePricingList = ({
                   icon={rate.icon}
                   title={title}
                   orbMarker={source.id === "facility" ? { status: source.id, label:source.label, icon:<SourceIcon size={11} strokeWidth={2.7} /> } : undefined}
-                  trailing={<RowTrailingValue label={value}>{value}</RowTrailingValue>}
+                  trailing={<RowTrailingValue primary label={value}>{value}</RowTrailingValue>}
                   selectable={selectionEnabled}
                   selected={selectedIdSet.has(item.id)}
                   selectionMode={selectionMode}

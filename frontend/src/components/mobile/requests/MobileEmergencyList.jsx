@@ -14,7 +14,6 @@ import {
 } from '../MobileListStates';
 import { MobileSelectionBar } from '../MobileSelectionBar';
 import { MobileListRow, SearchRow, SkeletonGroupPanel } from '../canon';
-import { RowTrailingValue } from '../canon/GroupedList';
 import { buildEmergencyRenderProjection, isCashPaymentMethod } from '../../../utils/emergencyRequestMapper';
 import { formatRequestDayTime, formatRequestListTimestamp, getRequestActivityTimestamp, isUnsettledCashRequest } from '../../../utils/requestDisplay';
 import { buildEmergencyLifecyclePresentation } from '../../pages/requests/emergencyLifecyclePresentation';
@@ -211,10 +210,11 @@ export const MobileRequestRow = ({
       title={name}
       titleClassName="!text-sm"
       fadeOverflow
+      meta={<span data-request-timestamp title={time}><span data-request-day>{stamp.day}</span>, <span data-request-time>{stamp.time}</span></span>}
+      metaTitle={time}
       compactTrailing
       trailing={<>
         {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-8 w-8 shrink-0 max-[359px]:h-7 max-[359px]:w-7 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`} />}
-        <RowTrailingValue label={time}><span data-request-timestamp className="block whitespace-nowrap" aria-hidden="true" title={time}><span data-request-time className="block text-xs leading-5">{stamp.time}</span><span data-request-day className="block text-[10px] leading-4">{stamp.day}</span></span></RowTrailingValue>
       </>}
       orbMarker={{status:lifecycle.status.key,label:lifecycle.status.label,className:`bg-inherit ${requestScanMarkerTone(lifecycle.status.key)}`,icon:<StatusIcon size={11} strokeWidth={2.7}/>}}
       selectable={selectable}

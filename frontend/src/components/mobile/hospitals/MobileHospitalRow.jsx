@@ -41,7 +41,7 @@ export const MobileHospitalRow = ({
       titleAdornment={<HospitalVerificationBadge verified={model.verified} decorative />}
       fadeOverflow
       meta={showAddress?model.meta:showCity?model.city:null}
-      trailing={<RowTrailingValue label={retired?"Retired":trailingValue!==undefined?undefined:model.availableBeds!==null?model.availableBeds+' beds available':undefined}>{retired?'Retired':trailingValue!==undefined?trailingValue:model.availableBeds}</RowTrailingValue>}
+      trailing={<RowTrailingValue primary={!retired && trailingValue===undefined && model.availableBeds!==null} label={retired?"Retired":trailingValue!==undefined?undefined:model.availableBeds!==null?model.availableBeds+' beds available':undefined}>{retired?'Retired':trailingValue!==undefined?trailingValue:model.availableBeds}</RowTrailingValue>}
       orbMarker={{ status: model.status, label: statusLabel, icon: <StatusIcon size={11} strokeWidth={2.7} /> }}
       selectable={selectionEnabled}
       selected={selected}

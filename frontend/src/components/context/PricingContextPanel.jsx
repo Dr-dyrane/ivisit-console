@@ -35,9 +35,9 @@ export const PricingContextPanel = ({ pricingContext = null }) => {
     const source=getPricingSourceIdentity(item);
     const SourceIcon=source.icon;
     return <div className="flex min-h-[52px] items-center gap-3 px-2 py-2.5">
-      <span className="relative shrink-0"><span className={`flex h-9 w-9 items-center justify-center rounded-icon ${ROW_IDENTITY_TONES[rate.tone]}`}><Icon size={18} aria-hidden="true"/></span>{source.id==='facility'&&<span className="absolute -bottom-1 -right-1 bg-background rounded-icon p-0.5" aria-label={source.label}><SourceIcon size={11}/></span>}</span>
+      <span className="relative shrink-0"><span className={`flex h-9 w-9 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[rate.tone]}`}><Icon size={18} aria-hidden="true"/></span>{source.id==='facility'&&<span className="absolute -bottom-1 -right-1 bg-background rounded-icon p-0.5" aria-label={source.label}><SourceIcon size={11}/></span>}</span>
       <span className="min-w-0 flex-1 text-sm font-medium text-foreground truncate">{getPricingRuleName(item)}</span>
-      <RowTrailingValue>{formatPricingAmount(item)}</RowTrailingValue>
+      <RowTrailingValue primary>{formatPricingAmount(item)}</RowTrailingValue>
     </div>;
   };
   return <div ref={ref} className="space-y-5 px-1" data-pricing-quick-actions>
@@ -47,7 +47,7 @@ export const PricingContextPanel = ({ pricingContext = null }) => {
     </GroupPanel>
     {focused&&<GroupPanel label="Current rule" frosted={false}>{rateRow(focused)}</GroupPanel>}
     <GroupPanel label="Recent rules" count={loading?undefined:summary.totalCount??pricingContext?.totalCount} frosted={false}>
-      {rows.map((item,index)=><React.Fragment key={`${item.family||item._pricingType}-${item.id}`}>{index>0&&<Hairline inset={56}/>} {rateRow(item)}</React.Fragment>)}
+      {rows.map((item)=><React.Fragment key={`${item.family||item._pricingType}-${item.id}`}>{rateRow(item)}</React.Fragment>)}
       {rows.length===0&&<p className="px-2 py-4 text-sm text-muted-foreground">{loading?'Loading pricing rules.':'No pricing rules in the current view.'}</p>}
     </GroupPanel>
   </div>;

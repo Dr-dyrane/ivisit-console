@@ -15,7 +15,9 @@ test.each([['available','check','Available'],['busy','clock-3','Busy'],['full','
     const marker = row.querySelector(`[data-orb-status="${status}"]`);
     expect(marker.classList.contains("bg-inherit")).toBe(true);
     expect(marker.classList.contains("bg-card")).toBe(false);
-    expect(row.querySelector('svg.lucide-badge-check')).not.toBeNull();
+    expect(row.querySelector('svg defs radialGradient')).not.toBeNull();
+    expect(row.querySelector('[data-row-trailing-value]').className).toContain('font-semibold');
+    expect(row.querySelector('.lucide-chevron-right')).toBeNull();
     expect(row.textContent).not.toContain('4 of 12');
     expect(row.textContent).toBe('Central Hospital4');
     act(()=>row.dispatchEvent(new MouseEvent('click',{bubbles:true})));expect(open).toHaveBeenCalledWith(hospital);

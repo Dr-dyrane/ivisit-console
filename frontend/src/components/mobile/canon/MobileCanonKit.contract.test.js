@@ -128,14 +128,15 @@ describe('Mobile canon kit contract', () => {
     expect(src).toContain('hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06] active:bg-foreground/[0.06] dark:active:bg-white/[0.08]');
     expect(src).toContain('h-10 w-10 shrink-0 rounded-pill flex items-center justify-center');
     expect(src).toContain('text-identity leading-5 font-medium text-foreground break-words');
-    expect(src).toContain('mt-0.5 text-xs leading-[17px] text-muted-foreground break-words');
+    expect(src).toContain('mt-1 text-xs leading-[17px] text-muted-foreground break-words');
     expect(src).toContain('mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1');
     expect(src).toContain('text-xs leading-[15px] font-medium text-muted-foreground tabular-nums');
     expect(src).toContain("pill?.className || 'bg-muted/34 text-muted-foreground'");
     expect(src).toContain('aria-haspopup={inlineDetail?undefined:"dialog"}');
     expect(src).toContain("aria-current={current?'true':undefined}");
-    expect(src).toContain('h-4 w-4 shrink-0 text-muted-foreground/60');
-    expect(src).toContain('compactTrailing ? "max-[359px]:h-3 max-[359px]:w-3 max-[359px]:-ml-1"');
+    expect(src).not.toContain('<ChevronRight');
+    expect(src).not.toContain('{index>0&&<Hairline inset={hairlineInset}/>}');
+    expect(src).toContain('text-sm font-semibold leading-5 text-foreground tabular-nums');
   });
 
   it('locks the search row: debounce, immediate clear-x, context-aware triggers', () => {

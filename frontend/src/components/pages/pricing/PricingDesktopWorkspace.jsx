@@ -2,7 +2,6 @@ import React, { useRef } from 'react';
 import {
   AlertTriangle,
   BadgeDollarSign,
-  ChevronRight,
   Plus,
 } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
@@ -22,7 +21,7 @@ import {
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
 import { FadingText } from '../../ui/FadingText';
-import { ROW_IDENTITY_TONES, ROW_TRAILING_META } from '../../mobile/canon/GroupedList';
+import { ROW_IDENTITY_TONES, ROW_TRAILING_VALUE } from '../../mobile/canon/GroupedList';
 import {
   useListKeyboardNav,
   useScrollResetOnPage,
@@ -275,19 +274,7 @@ export const PricingDesktopWorkspace = ({
                   </div>
                 </div>
                 <div className="flex min-w-0 items-center justify-end gap-1">
-                  <span data-pricing-trailing-price className={`min-w-0 whitespace-nowrap text-right ${ROW_TRAILING_META}`}>{amount}</span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setFocused(row.id);
-                    }}
-                    className="h-8 w-8 shrink-0 rounded-pill px-0 text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:scale-95"
-                    aria-label="Inspect pricing rule"
-                  >
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </Button>
+                  <span data-pricing-trailing-price className={`min-w-0 whitespace-nowrap text-right ${ROW_TRAILING_VALUE}`}>{amount}</span>
                 </div>
               </ListRowShell>
             );

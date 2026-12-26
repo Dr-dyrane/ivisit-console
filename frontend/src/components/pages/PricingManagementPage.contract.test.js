@@ -210,7 +210,8 @@ describe('Pricing Page 18 intake contract', () => {
     expect(workspace).toContain('<ActivitySheet');
     expect(workspace).toContain('<SortableColumnHeader');
     expect(workspace).toContain('label="Updated"');
-    expect(workspace).toContain('aria-label="Inspect pricing rule"');
+    expect(workspace).not.toContain('aria-label="Inspect pricing rule"');
+    expect(workspace).toContain('onOpen={() => setFocused(row.id)}');
     expect(workspace).toContain('onOpen: (row) => setFocused(row.id)');
     expect(workspace).not.toContain('Details unavailable');
     expect(page).not.toContain('onView={openModal}');
