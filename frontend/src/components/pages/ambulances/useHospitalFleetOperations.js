@@ -37,7 +37,7 @@ export function useHospitalFleetOperations({unit,stationId,refreshFleet}){
   const [notice,setNotice]=useState(null);
   const [receipt,setReceipt]=useState(null);
   const [loading,setLoading]=useState(false);
-  const version=useRef(0), inFlight=useRef(false);
+  const version=useRef(0), inFlight=useRef(false), readinessRequest=useRef(null), latestRefresh=useRef(null);
   useEffect(()=>{
     version.current++;setPhase('idle');setRoster([]);setSelection(null);setOriginal(null);setReadiness(null);setError('');setNotice(null);setReceipt(null);setLoading(false);
     return ()=>{version.current++;};
@@ -123,16 +123,32 @@ export function useHospitalFleetOperations({unit,stationId,refreshFleet}){
     catch{if(seq===version.current)setError('The assignment could not be confirmed. Return to the fleet and review the current record.');}
     finally{inFlight.current=false;if(seq===version.current)setLoading(false);}
   };
-  const startReadiness=async()=>{
-    if(inFlight.current||unit.phase!=='summary')return;
-    const seq=++version.current;setPhase('readiness');setLoading(true);setReadiness(null);setError('');setNotice(null);
+  const refreshReadiness=async({initial=false}={})=>{
+    if(inFlight.current||unit.phase!=='summary'||(!initial&&phase!=='readiness'))return;
+    if(!initial&&readinessRequest.current===version.current)return;
+    const seq=++version.current;readinessRequest.current=seq;
+    if(initial){setPhase('readiness');setReadiness(null);setNotice(null);}
+    setLoading(true);setError('');
     try{
       const {record:current,organizationId}=await exact();
       const snapshot=await service.getDispatchReadiness(current.id,null);
       if(!isScopedReadiness(snapshot,current,organizationId))throw new Error('Readiness not confirmed');
-      if(seq===version.current)setReadiness(snapshot);
-    }catch{if(seq===version.current)setError('Dispatch readiness could not be checked. Try again or return.');}
-    finally{if(seq===version.current)setLoading(false);}
+      if(seq===version.current){setReadiness(snapshot);acceptOperationRecord(current);}
+    }catch{if(seq===version.current){setReadiness(null);setError('Dispatch readiness could not be checked. Try again or return.');}}
+    finally{if(readinessRequest.current===seq)readinessRequest.current=null;if(seq===version.current)setLoading(false);}
   };
-  return {phase,panelOpen,busy,loading,canStaff,roster,selection,original,readiness,error,notice,startStaff,startReadiness,select,next,back,clear,save,check};
+  const startReadiness=()=>refreshReadiness({initial:true});
+  latestRefresh.current=refreshReadiness;
+  // Readiness can change without leaving the panel (driver, status, telemetry
+  // expiry). Use the authoritative RPC, not the directory's reported status.
+  // Stop polling when closed/hidden; a foreground return always revalidates.
+  useEffect(()=>{
+    if(phase!=='readiness')return undefined;
+    const refresh=()=>{if(document.visibilityState!=='hidden')void latestRefresh.current?.();};
+    const timer=window.setInterval(refresh,10000);
+    window.addEventListener('focus',refresh);
+    document.addEventListener('visibilitychange',refresh);
+    return ()=>{window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+  },[phase,actorKey,record?.id]);
+  return {phase,panelOpen,busy,loading,canStaff,roster,selection,original,readiness,error,notice,startStaff,startReadiness,refreshReadiness,select,next,back,clear,save,check};
 }

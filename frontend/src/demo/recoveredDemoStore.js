@@ -3,6 +3,7 @@ import {handleDemoPriceRemoval,resolveDemoFacilityQuote} from './pricingRemovalF
 import {createDemoRequestIntent} from './requestCreateFixture';
 import {handleDemoHospitalCreate,handleDemoFacilityReview,hasAcceptedFacilityEvidence} from './hospitalCreateFixture';
 import {sortRequestsByActivity} from '../utils/requestDisplay';
+import {evaluateDemoFleetReadiness,tickDemoFleetTelemetry} from './fleetReadinessFixture';
 // Recovered from the user-owned, SHA-256 verified V260 build (webpack module 47012).
 // Synthetic fixture store only. This module never makes a network call, and is not yet wired to live authentication.
 // Preserve behavior while restoring editable source; named helper refactoring is intentionally separate.
@@ -171,6 +172,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
         status: "available",
         verified: !0,
         verification_status: "verified",
+        dispatch_eligible: true,
         total_beds: 12,
         available_beds: 4,
         icu_beds_available: 1,
@@ -213,6 +215,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
       }].map(e => (0, r.A)((0, r.A)({}, e), {}, {
         role: "provider",
         organization_id: i,
+        onboarding_status: "complete",
         is_active: !0,
         email: "demo-" + e.id.slice(-2) + "@example.invalid",
         created_at: d,
@@ -635,36 +638,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
     S = e => N(e) && ["admin", "org_admin", "dispatcher"].includes(u.role),
     E = e => _.emergency_requests.find(t => t.id === e),
     C = e => _.ambulances.find(t => t.id === e),
-    T = e => {
-      const t = String(e || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_");
-      return /(^|_)(critical|icu|cct|intensive)(_|$)/.test(t) ? "critical" : /(^|_)(advanced|als|cardiac)(_|$)/.test(t) ? "advanced" : /(^|_)(ambulance|basic|standard|bls)(_|$)/.test(t) ? "basic" : t;
-    },
-    P = (e, t) => {
-      var n, r;
-      const a = Boolean(null === e || void 0 === e ? void 0 : e.profile_id),
-        s = "available" === (null === e || void 0 === e ? void 0 : e.status),
-        o = a && s,
-        l = E(t),
-        c = !l || (null === e || void 0 === e ? void 0 : e.organization_id) === (l.dispatch_organization_id || (null === (n = _.hospitals.find(e => e.id === l.hospital_id)) || void 0 === n ? void 0 : n.organization_id)),
-        d = !(null !== l && void 0 !== l && l.ambulance_type) || "ambulance" === l.ambulance_type.toLowerCase() || T(l.ambulance_type) === T(null === e || void 0 === e ? void 0 : e.type);
-      return {
-        ready: o && c && d && !e.current_call,
-        ambulance_id: null === e || void 0 === e ? void 0 : e.id,
-        request_id: null !== t && void 0 !== t ? t : null,
-        responder_id: null !== (r = null === e || void 0 === e ? void 0 : e.profile_id) && void 0 !== r ? r : null,
-        organization_id: i,
-        status_ready: s,
-        staffed: a,
-        responder_eligible: a,
-        organization_ready: !0,
-        facility_ready: !0,
-        organization_match: c,
-        located: o,
-        telemetry_fresh: o,
-        type_supported: d,
-        no_conflicting_call: !(null !== e && void 0 !== e && e.current_call)
-      };
-    },
+    P = (e, t) => evaluateDemoFleetReadiness(_, e, t ?? null),
     R = e => "string" === typeof e && e.length <= 500,
     O = "initial-bed-inventory-v1",
     D = "bed-category-inventory-v1",
@@ -958,7 +932,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
         starts_at: g(),
         ends_at: null
       };
-      return _.ambulance_responder_staffing.splice(0, _.ambulance_responder_staffing.length, ..._.ambulance_responder_staffing.filter(t => t.ambulance_id !== e.id), a), e.profile_id = r.id, j(n, 200, {
+      return _.ambulance_responder_staffing.splice(0, _.ambulance_responder_staffing.length, ..._.ambulance_responder_staffing.filter(t => t.ambulance_id !== e.id), a), e.profile_id = r.id, e.location=null, e.location_received_at=null, e.telemetry_lease_expires_at=null, e.updated_at=g(), j(n, 200, {
         success: !0,
         staffing_id: a.id,
         ambulance_id: e.id,
@@ -1218,6 +1192,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
   }
   if (!Object.hasOwn(p, role)) throw new Error("Unsupported demo role");
   Object.assign(u, h, p[role]);
+  if(u.role==="provider"&&u.provider_type==="driver")u.onboarding_status="complete";
   _ = scenario.tables || x();
   scenario.tables = _;
   // Opt-in synthetic browser data only. Ordinary Demo and production unchanged.
@@ -1259,6 +1234,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
         n = new URL(t.url),
         i = t.method;
       if (!active() || "console-demo.invalid" !== n.hostname) return A(null);
+      tickDemoFleetTelemetry(_, {"00000000-1111-4000-8000-000000000041":"00000000-1111-4000-8000-000000000051","00000000-1111-4000-8000-000000000042":"00000000-1111-4000-8000-000000000052"});
       if ("/functions/v1/hospital-media-upload" === n.pathname && "POST" === i) {
         let e;
         try {

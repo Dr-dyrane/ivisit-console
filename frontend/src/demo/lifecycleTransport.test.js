@@ -38,3 +38,17 @@ test('canonical synthetic transport: role handoffs, evidence, retirement, rate f
  expect((await read(reset,'hospitals')).data.some(h=>h.id===id)).toBe(false);
 });
 
+
+test('fleet readiness, staffing and dispatch use the same synthetic receiver state',async()=>{
+ const store=createIsolatedDemoStore('org_admin',{scenario:{},isolatePersonas:true});
+ const fleet=(await read(store,'ambulances')).data;
+ const available=fleet.find(row=>row.call_sign==='A01'),offline=fleet.find(row=>row.call_sign==='A03');
+ expect((await rpc(store,'get_ambulance_dispatch_readiness',{p_ambulance_id:available.id,p_request_id:null})).data).toMatchObject({ready:true,status_ready:true,staffed:true,located:true});
+ expect((await rpc(store,'get_ambulance_dispatch_readiness',{p_ambulance_id:offline.id,p_request_id:null})).data).toMatchObject({ready:false,status_ready:false,staffed:false,located:false});
+ const roster=(await rpc(store,'get_eligible_ambulance_responders',{p_organization_id:offline.organization_id})).data;
+ const driver=roster.find(row=>!row.linked_ambulance_id);
+ expect((await rpc(store,'staff_ambulance_responder',{p_ambulance_id:offline.id,p_responder_id:driver.responder_id})).status).toBe(200);
+ const actual=(await read(store,'ambulances')).data.find(row=>row.id===offline.id);
+ expect(actual).toMatchObject({profile_id:driver.responder_id,status:'offline'});
+ expect((await rpc(store,'get_ambulance_dispatch_readiness',{p_ambulance_id:offline.id,p_request_id:null})).data).toMatchObject({ready:false,status_ready:false,staffed:true,responder_eligible:true,located:false,telemetry_fresh:false});
+});

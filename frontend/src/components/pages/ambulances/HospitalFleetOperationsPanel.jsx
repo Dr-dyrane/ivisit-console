@@ -63,16 +63,16 @@ export const HospitalFleetOperationsPanel=({ops,record,wide,name,embedded=false}
       <p className="text-xs text-muted-foreground">This does not mark the vehicle ready for dispatch.</p>
     </>}
     {phase==='readiness'&&<>
-      {loading?<p role="status" className="text-sm text-muted-foreground">Checking current readiness…</p>:readiness&&<>
-        <ReadinessChecks record={record} readiness={readiness}/>
-      </>}
+      {loading&&<p role="status" className="text-xs text-muted-foreground">{readiness?'Refreshing readiness…':'Checking current readiness…'}</p>}
+      {readiness&&!loading&&<ReadinessChecks record={record} readiness={readiness}/>}
+      {readiness&&loading&&<div aria-hidden="true" className="opacity-60 pointer-events-none"><ReadinessChecks record={record} readiness={readiness}/></div>}
     </>}
     <WorkflowActions>
       {phase==='staff-choose'?<><WorkflowPrimary disabled={loading||(!(error&&!roster.length)&&!selection)} onClick={error&&!roster.length?ops.startStaff:ops.next}>{error&&!roster.length?'Retry':'Continue'}</WorkflowPrimary></>:
       phase==='staff-assignment'?<><WorkflowPrimary disabled={!selection} onClick={ops.next}>Continue</WorkflowPrimary></>:
       ['staff-review','staff-saving'].includes(phase)?<><WorkflowPrimary disabled={busy||!selection} aria-busy={busy} onClick={ops.save}>{busy?'Saving…':'Save changes'}</WorkflowPrimary>{!wide&&!embedded&&<WorkflowBack disabled={busy} onClick={ops.clear}>{busy?'Please wait':'Cancel'}</WorkflowBack>}</>:
       phase==='staff-uncertain'?<><WorkflowPrimary disabled={busy} onClick={ops.check}>{busy?'Checking…':'Check saved assignment'}</WorkflowPrimary><WorkflowBack disabled={busy} onClick={ops.back}>Return to fleet</WorkflowBack></>:
-      <><WorkflowPrimary disabled={loading} onClick={error?ops.startReadiness:ops.clear}>{error?'Retry':'Done'}</WorkflowPrimary></>}
+      <><WorkflowPrimary disabled={loading} onClick={error?ops.startReadiness:ops.clear}>{error?'Retry':'Done'}</WorkflowPrimary>{!error&&<WorkflowBack disabled={loading} onClick={()=>ops.refreshReadiness()}>Refresh checks</WorkflowBack>}</>}
     </WorkflowActions>
   </WorkFlowPanel>;
 };

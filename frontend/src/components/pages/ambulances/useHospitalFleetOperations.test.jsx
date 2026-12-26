@@ -64,4 +64,15 @@ describe('hospital staffing and readiness',()=>{
   await render();svc.getDispatchReadiness.mockResolvedValueOnce({...snapshot,organization_id:OTHER});await act(async()=>latest.startReadiness());expect(latest.readiness).toBeNull();expect(latest.error).toContain('could not be checked');
   await act(async()=>latest.startReadiness());expect(latest.readiness.ready).toBe(false);expect(svc.getDispatchReadiness).toHaveBeenCalledWith(U,null);expect(svc.staffResponder).not.toHaveBeenCalled();
  });
+ it('refreshes open readiness on foreground, drops failed snapshots, and stops on close',async()=>{
+  await render();await act(async()=>latest.startReadiness());expect(latest.readiness.ready).toBe(false);
+  const ready=Object.fromEntries(Object.entries(snapshot).map(([key,value])=>[key,typeof value==='boolean'?true:value]));
+  svc.getDispatchReadiness.mockResolvedValueOnce(ready);
+  await act(async()=>window.dispatchEvent(new Event('focus')));expect(latest.readiness.ready).toBe(true);
+  svc.getDispatchReadiness.mockRejectedValueOnce(new Error('network'));
+  await act(async()=>latest.refreshReadiness());expect(latest.readiness).toBeNull();expect(latest.error).toContain('could not be checked');
+  act(()=>latest.clear());const calls=svc.getDispatchReadiness.mock.calls.length;
+  await act(async()=>window.dispatchEvent(new Event('focus')));expect(svc.getDispatchReadiness).toHaveBeenCalledTimes(calls);
+ });
+
 });
