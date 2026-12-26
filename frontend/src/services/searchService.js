@@ -1,4 +1,7 @@
 import { supabase } from '../lib/supabase';
+import { applyAmbulancePageAuth } from './ambulances/scope';
+import { applyAmbulancePageFilters, applyAmbulancePageSort } from './ambulances/filters';
+import { isValidUUID } from '../lib/utils';
 import { searchEmergencyRequestRows } from './emergency/listQueries';
 
 const SEARCH_HISTORY_TABLE = 'search_history';
@@ -58,7 +61,7 @@ export const searchService = {
       const projections = await Promise.allSettled([
         this.searchDoctors(searchTerm, limit),
         this.searchHospitals(searchTerm, limit, profile),
-        this.searchAmbulances(searchTerm, limit),
+        this.searchAmbulances(searchTerm, limit, profile),
         this.searchVisits(searchTerm, limit),
         this.searchEmergencies(searchTerm, limit),
         this.searchUsers(searchTerm, limit),
@@ -156,19 +159,28 @@ export const searchService = {
     }));
   },
 
-  async searchAmbulances(query, limit) {
-    const { data, error } = await supabase
-      .from('ambulances')
-      .select('id, call_sign, type, status')
-      .or(`call_sign.ilike.%${query}%,type.ilike.%${query}%`)
-      .limit(limit);
-
+  async searchAmbulances(query, limit, profile) {
+    if (profile?.role !== 'admin' && (profile?.role !== 'org_admin' || !isValidUUID(profile.organization_id))) return [];
+    // Same scope and search semantics as the fleet directory, with a minimal
+    // projection: Search does not fetch drivers, contact details or call history.
+    let projection = supabase.from('ambulances')
+      .select('id, call_sign, type, status, hospital_id, created_at, updated_at');
+    projection = applyAmbulancePageAuth(projection, profile);
+    projection = applyAmbulancePageFilters(projection, { search: query });
+    const { data, error } = await applyAmbulancePageSort(projection).limit(limit);
     if (error) throw error;
-
-    return (data || []).map(a => ({
+    const rows = data || [];
+    const stationIds = [...new Set(rows.map(row=>row.hospital_id).filter(isValidUUID))];
+    let names = new Map();
+    if (stationIds.length) {
+      const {data:stations,error:stationError}=await supabase.from('hospitals').select('id,name').in('id',stationIds);
+      if (!stationError) names = new Map((stations||[]).map(station=>[station.id,station.name]));
+    }
+    return rows.map(a => ({
       id: a.id,
       title: a.call_sign || 'Unknown Ambulance',
-      subtitle: `${a.type || 'Unknown Type'} • Status: ${a.status || 'Unknown'}`,
+      subtitle: names.get(a.hospital_id) || 'Fleet unit',
+      ambulance: {...a, station_name:names.get(a.hospital_id)||null},
       type: 'ambulance',
       path: `/ambulances?id=${a.id}`
     }));
