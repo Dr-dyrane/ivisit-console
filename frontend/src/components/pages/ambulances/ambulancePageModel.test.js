@@ -1,4 +1,5 @@
 import {
+  ambulanceServicePriceRule,
   buildAmbulanceFilterSchema,
   buildAmbulanceQueryFilter,
   buildAmbulanceRouteContext,
@@ -334,4 +335,11 @@ describe('ambulance page model characterization', () => {
 test('fleet heading shows exact filtered results rather than broader facet counts',()=>{
   expect(getFleetDirectorySignal({stats:{total:10,available:5},ambulances:[],kpiFilter:'available',exactCount:1,filters:{hospital:'h1'}})).toMatchObject({headline:'1 unit reported available',label:'Filtered fleet'});
   expect(getFleetDirectorySignal({stats:{total:10,available:5},ambulances:[],kpiFilter:'available',exactCount:0})).toMatchObject({headline:'0 units reported available'});
+});
+
+test('ambulance pricing follows canonical service tier instead of unit metadata',()=>{
+  expect(ambulanceServicePriceRule('BLS')).toEqual({family:'service',type:'ambulance'});
+  expect(ambulanceServicePriceRule('ALS')).toEqual({family:'service',type:'ambulance_advanced'});
+  expect(ambulanceServicePriceRule('critical')).toEqual({family:'service',type:'ambulance_critical'});
+  expect(ambulanceServicePriceRule('unknown')).toBeNull();
 });

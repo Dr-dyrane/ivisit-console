@@ -8,6 +8,8 @@ import {HospitalFleetOperationsPanel} from './HospitalFleetOperationsPanel';
 import {useHospitalFleetUnit} from './useHospitalFleetUnit';
 import {useHospitalFleetOperations,canStaffUnit} from './useHospitalFleetOperations';
 import {FleetStationTransfer} from './FleetStationTransfer';
+import {HospitalPricingSection} from '../../modals/hospital/HospitalPricingSection';
+import {ambulanceServicePriceRule} from './ambulancePageModel';
 import {useFleetCurrentRun} from './useFleetCurrentRun';
 
 // The wrapper owns the verified post-transfer record; changing stations
@@ -30,15 +32,16 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
   const unit=useHospitalFleetUnit({stationId,queryFilter,visibleUnits:[ambulance],refreshFleet,directContext:true});
   const ops=useHospitalFleetOperations({unit,stationId,refreshFleet});
   const [section,setSection]=useState("overview");
+  const [priceSaving,setPriceSaving]=useState(false),[priceEditing,setPriceEditing]=useState(false);
   const [transfer,setTransfer]=useState(false),[transferBusy,setTransferBusy]=useState(false);
-  const run=useFleetCurrentRun(unit,stationId,unit.busy||ops.busy||transferBusy||transfer);
+  const run=useFleetCurrentRun(unit,stationId,unit.busy||ops.busy||transferBusy||transfer||section==='pricing');
   useEffect(()=>{
     setTransfer(false);
     void unit.open(ambulance);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[unit.actorKey,ambulance.id]);
-  const blocked=unit.busy||ops.busy||transferBusy||run.loading;
-  const locked=blocked||unit.editing||ops.panelOpen||transfer;
+  const blocked=unit.busy||ops.busy||transferBusy||run.loading||priceSaving;
+  const locked=blocked||unit.editing||ops.panelOpen||transfer||section==='pricing'||priceEditing;
   const projection=latestProjection?.id===ambulance.id?latestProjection:ambulance;
   const lastProjection=useRef(null);
   const projectionFingerprint=row=>JSON.stringify([row?.id,row?.hospital_id,row?.updated_at,row?.current_call,row?.status,row?.profile_id]);
@@ -61,7 +64,7 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
     if(transfer)setTransfer(false);
     else if(ops.panelOpen)ops.back();
     else if(unit.editing)unit.back();
-    else if(section!=='overview')setSection('overview');
+    else if(section!=='overview'){setPriceEditing(false);setSection('overview');}
     else if(embedded){if(parentSheet?.onClose)parentSheet.onClose();else parentSheet?.onCollapse?.();}
     else close();
   };
@@ -70,7 +73,12 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
     setTransfer(false);
   },[onTransferred,refreshFleet,ambulance.profile_id,ambulance.driver_name,ambulance.driver_phone]);
   const name=unit.station?.name||ambulance.hospital_name||ambulance.hospital?.name||ambulance.hospitals?.name||(stationId?'Station':'Organization fleet');
-  const content=transfer
+  const priceRule=ambulanceServicePriceRule(unit.record?.type);
+  const canOpenPrice=unit.station?.id===stationId&&Boolean(stationId&&unit.station?.organization_id&&priceRule);
+  const closePricing=()=>{if(!priceSaving){setPriceEditing(false);setSection('overview');}};
+  const content=section==='pricing'&&canOpenPrice
+    ? <HospitalPricingSection key={stationId+':'+priceRule.type} hospitalId={stationId} scopeRule={priceRule} onBack={closePricing} startOpen workspace embedded onSavingChange={setPriceSaving} onEditingChange={setPriceEditing}/>
+    : transfer
     ? <FleetStationTransfer record={unit.record} queryFilter={queryFilter} onDone={transferDone} onBack={()=>setTransfer(false)} onBusyChange={setTransferBusy}/>
     : ops.panelOpen
       ? <HospitalFleetOperationsPanel ops={ops} record={unit.record} embedded name={name}/>
@@ -78,7 +86,7 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
         ? <HospitalFleetUnitPanel unit={{...unit,back}} embedded name={name}/>
         : <FleetUnitOverview unit={{...unit,reset:close}} ops={ops} name={name} directContext standalone
           onTransfer={unit.record?.organization_id&&canStaffUnit(unit.record)?()=>setTransfer(true):undefined}
-          section={section} onSectionChange={setSection} projection={projection} onOpenRun={run.open} runError={run.error} runLoading={run.loading}/>;
+          section={section} onSectionChange={setSection} onPricing={canOpenPrice?()=>setSection('pricing'):undefined} projection={projection} onOpenRun={run.open} runError={run.error} runLoading={run.loading}/>;
   if(embedded){
     const body=<WorkflowSheetNavigationProvider {...parentSheet} onClose={parentSheet?.onClose?back:undefined} onCollapse={parentSheet?.onCollapse?()=>{if(!locked)parentSheet.onCollapse();}:undefined} closeDisabled={blocked} collapseDisabled={locked}>
       <div data-testid="ambulances-detail-rail" data-canonical-fleet-detail className="min-w-0 space-y-3">{content}</div>

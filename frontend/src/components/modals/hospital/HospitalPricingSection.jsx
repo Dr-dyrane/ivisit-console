@@ -17,7 +17,7 @@ const sourceLabel = row => row.quoteSource==='hospital'||row.snapshotAmount!=nul
 const allRows = snapshot => [...(snapshot?.rows||[]),...(snapshot?.configurable||[])];
 const needsPositive = row => row?.source==='unconfigured'||row?.family==='service'&&['ambulance','ambulance_advanced','ambulance_critical'].includes(String(row.type).trim().toLowerCase());
 
-export function HospitalPricingSection({hospitalId,initialPrice=null,initialRule=initialPrice,startOpen=false,onSavingChange,onEditingChange,onPriceConfirmed,workspace=false,wide=false,embedded=false}) {
+export function HospitalPricingSection({hospitalId,initialPrice=null,initialRule=initialPrice,startOpen=false,onSavingChange,onEditingChange,onPriceConfirmed,workspace=false,wide=false,embedded=false,scopeRule=null,onBack}) {
   const [open, setOpen] = useState(startOpen);
   const [snapshot, setSnapshot] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -96,14 +96,15 @@ export function HospitalPricingSection({hospitalId,initialPrice=null,initialRule
     const selectionBack = () => {setInspection(null);setSelected(null);setChoosing(selectedFromPicker);};
     const actionBack = review ? ()=>setReview(false) : selectionBack;
     const facility = snapshot?.facility.name || '';
-    const orderedRows = allRows(snapshot).sort((a,b)=>{const order=row=>row.family==='room'?(row.type==='standard'?0:row.type==='icu'?1:2):3;return order(a)-order(b);});
+    const orderedRows = allRows(snapshot).filter(row=>!scopeRule||(row.family===scopeRule.family&&row.type===scopeRule.type)).sort((a,b)=>{const order=row=>row.family==='room'?(row.type==='standard'?0:row.type==='icu'?1:2):3;return order(a)-order(b);});
     const priceLabel = selected?.family === 'room' ? 'Price per night (USD)' : 'Price (USD)';
     const overview = <>
-      <WorkflowHeading title="Services & pricing" subtitle={facility}/>
+      <WorkflowHeading title={scopeRule?"Ambulance pricing":"Services & pricing"} subtitle={facility} onBack={onBack}/>
       {state==='loading' && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin"/>Loading prices…</p>}
       {state==='error' && <><p role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">{notice}</p><WorkflowPrimary onClick={()=>load(retryDraft)}>Reload prices</WorkflowPrimary></>}
       {state==='ready' && notice && !confirmedChange && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
-      {snapshot && allRows(snapshot).length===0 && <p className="text-sm text-muted-foreground">No prices are configured.</p>}
+      {snapshot && orderedRows.length===0 && <p role="status" className="text-sm text-muted-foreground">{scopeRule?'No exact canonical rate for this care level could be verified. Review this facility in Pricing.':'No prices are configured.'}</p>}
+      {scopeRule&&snapshot&&orderedRows.length>0&&<p className="text-xs text-muted-foreground">Applies to the care level at {facility}, not just this unit.</p>}
       {['room','service'].map(family=><WorkflowGroup key={family} family="record" iconRows>{orderedRows.filter(row=>row.family===family).map(row=><WorkflowRow key={row.family+':'+row.type} label={row.name} {...rateIdentity(row)}
         detail={`${money(row)} · ${sourceLabel(row)}`} disclosure={!selected&&!choosing?{description:row.source==='facility'?'Applies to this hospital.':'Uses the default rate.',actionLabel:'Edit price'}:undefined}
         onClick={state==='saving'?undefined:selected?(wide?()=>setInspection(row):undefined):choosing&&!wide?undefined:()=>choose(row)}/>)}</WorkflowGroup>)}

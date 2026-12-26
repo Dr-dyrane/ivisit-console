@@ -1,3 +1,4 @@
+import { classifyAmbulanceType } from '../../mobile/ambulances/AmbulanceClassificationGlyph';
 import { MapPin } from 'lucide-react';
 import { TYPE_OPTIONS } from '../../modals/ambulance/ambulanceModalModel';
 import {
@@ -7,6 +8,12 @@ import {
 } from '../../../constants/ambulanceStatus';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import { formatDayTime } from '../../../utils/dayTime';
+
+// Exact, canonical service pricing keys, not per-vehicle metadata.
+export const ambulanceServicePriceRule = type => {
+  const canonical={basic:'ambulance',advanced:'ambulance_advanced',critical:'ambulance_critical'}[classifyAmbulanceType(type).tier];
+  return canonical?{family:'service',type:canonical}:null;
+};
 
 export const AMBULANCE_PAGE_SIZE = 20;
 export const AMBULANCE_DEFAULT_SORT = { key: '', direction: 'asc' };

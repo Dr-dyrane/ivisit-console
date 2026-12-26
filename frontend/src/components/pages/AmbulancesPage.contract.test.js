@@ -286,9 +286,12 @@ describe('AmbulancesPage visual-start repair contract', () => {
     // Adaptive, data-driven grouping (2026-07-10): station is degenerate on real fleets
     // (147 groups / 85% singletons measured), so resolveAdaptiveGroups scores it and
     // falls to update-recency; the station factor keeps its 'Unassigned' orphan bucket.
-    expect(mobile).toContain('resolveAdaptiveGroups');
-    expect(mobile).toContain("orphanLabel: 'Unassigned'");
-    expect(mobile).toContain("type: 'coarse-recency'");
+    const fleetGroupingModel=fs.readFileSync('src/components/mobile/ambulances/mobileAmbulancesModel.js','utf8');
+    expect(mobile).toContain('getMobileFleetGrouping');
+    expect(fleetGroupingModel).toContain('resolveAdaptiveGroups');
+    expect(fleetGroupingModel).toContain("orphanLabel:'Unassigned'");
+    expect(fleetGroupingModel).toContain("type:'coarse-recency'");
+    expect(mobile).toContain("showStation={fleetGrouping!=='station'}");
     expect(mobile).toContain('formatRelativeTime(ambulance.updated_at)');
     // Dock/FAB grammar (corrected 2026-07-10): /ambulances is in routeOwnsAction, so it MUST
     // carry a route-owned FAB or the dock collapses to a lone pill. The FAB MIRRORS the desktop's

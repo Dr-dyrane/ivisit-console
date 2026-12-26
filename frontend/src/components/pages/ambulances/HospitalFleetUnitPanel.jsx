@@ -6,7 +6,7 @@ import { FLEET_METADATA_FIELDS, canEditMetadata, metadataDisplay, metadataDraft,
 import {ConfirmedActionCard} from '../../console/ConfirmedActionCard';
 import { useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavigation';
 import { AmbulanceAvatar } from './AmbulanceList';
-import { getAmbulanceRailModel } from './ambulancePageModel';
+import { ambulanceServicePriceRule, getAmbulanceRailModel } from './ambulancePageModel';
 import { formatDayTime } from '../../../utils/dayTime';
 import { facilityIdentity, fleetIdentity } from '../../../constants/recordIdentity';
 import { WorkFlowPanel, WorkflowActions, WorkflowBack, WorkflowHeading, WorkflowField, WorkflowInput, WorkflowTextarea, workflowFieldControlClass, WorkflowPrimary, WorkflowProgress, WorkflowRow, WorkflowGroup } from '../../modals/hospital/HospitalWorkflowLayout';
@@ -18,7 +18,7 @@ export const fleetRun=record=>record?.current_call?'Linked request':'No active r
 const fleetCrew=record=>crewToText(record?.crew)?'Crew recorded':record?.profile_id?'Responder assigned':'Not reported';
 const fleetRegistration=record=>record?.license_plate||'Not reported';
 
-export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=false,onTransfer,onOpenRun,runError,runLoading=false,projection,standalone=false,section="overview",onSectionChange})=>{
+export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=false,onTransfer,onOpenRun,runError,runLoading=false,projection,standalone=false,section="overview",onSectionChange,onPricing})=>{
   const sheet=useWorkflowSheetNavigation();
   const {record,notice}=unit;
   const editing=unit.editing||ops?.panelOpen;
@@ -49,6 +49,7 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
         {runError&&<p role="alert" className="px-2 py-2 text-xs text-muted-foreground">{runError}</p>}
         <WorkflowGroup family="navigation" iconRows>
           <WorkflowRow {...fleetIdentity.vehicle} label="Vehicle details" detail={fleetRegistration(record)} valueOnRight onClick={!editing?()=>onSectionChange?.('vehicle'):undefined}/>
+          <WorkflowRow {...facilityIdentity.price_range} label="Service pricing" detail={!record.hospital_id?"No assigned station":!ambulanceServicePriceRule(record.type)?"Care level not reported":!onPricing?"Unavailable":undefined} valueOnRight onClick={!editing?onPricing:undefined}/>
           <WorkflowRow {...facilityIdentity.id} label="Record and telemetry" onClick={!editing?()=>onSectionChange?.('record'):undefined}/>
         </WorkflowGroup>
         {!sheet&&!editing&&<WorkflowActions><WorkflowBack onClick={unit.reset}>All ambulances</WorkflowBack></WorkflowActions>}
@@ -60,7 +61,7 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
         <WorkflowGroup iconRows>
           <WorkflowRow {...facilityIdentity.id} label="Unit ID" detail={record.display_id||record.id} valueOnRight metaValue copyValue={record.display_id||record.id}/>
           {facts.driver.phone&&<WorkflowRow {...facilityIdentity.phone} label="Driver phone" valueOnRight detail={facts.driver.phone}/>}
-          <WorkflowRow {...facilityIdentity.price_range} label="Base price" detail={facts.basePriceLabel} valueOnRight metaValue={facts.basePriceLabel==='Not set'}/>
+          <WorkflowRow {...facilityIdentity.price_range} label="Unit base price (recorded)" detail={facts.basePriceLabel} valueOnRight metaValue={facts.basePriceLabel==='Not set'}/>
           <WorkflowRow {...facilityIdentity.address} label="Position" detail={facts.positionLabel} valueOnRight metaValue/>
           {record.eta&&<WorkflowRow {...facilityIdentity.recordUpdated} label="ETA" detail={formatDayTime(record.eta)} valueOnRight metaValue/>}
           <WorkflowRow {...facilityIdentity.recordUpdated} label="Updated" detail={record.updated_at?formatDayTime(record.updated_at):'Not reported'} valueOnRight metaValue/>

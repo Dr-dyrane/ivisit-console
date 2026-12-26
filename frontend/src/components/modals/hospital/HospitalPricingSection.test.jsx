@@ -57,6 +57,33 @@ describe('hospital price editor', () => {
     await click('Return to draft');expect(host.querySelector('#hospital-price-input').value).toBe('25');
     expect(changeFacilityPrice).not.toHaveBeenCalled();
   });
+  test('fleet pricing opens only the exact facility care level and discloses read before edit',async()=>{
+    const scopeRule={family:'service',type:'ambulance_advanced'};
+    const exact={id:'price-als',family:'service',type:'ambulance_advanced',name:'Advanced Ambulance',amount:125,source:'fallback',hospitalId:'facility-a'};
+    loadFacilityPricing.mockResolvedValue({...fixture,rows:[...fixture.rows,exact,{...exact,id:'price-bls',type:'ambulance',name:'Basic Ambulance'}]});
+    await act(async()=>root.render(<HospitalPricingSection hospitalId="facility-a" scopeRule={scopeRule} startOpen workspace embedded/>));
+    expect(host.textContent).toContain('Ambulance pricing');
+    expect(host.textContent).toContain('Advanced Ambulance');
+    expect(host.textContent).not.toContain('Basic Ambulance');
+    expect(host.textContent).not.toContain('Consultation');
+    expect(host.querySelector('#hospital-price-input')).toBeNull();
+    await click('Advanced Ambulance');await click('Edit price');
+    const input=host.querySelector('#hospital-price-input');
+    await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'175');input.dispatchEvent(new Event('input',{bubbles:true}));});
+    await click('Continue');
+    expect(changeFacilityPrice).not.toHaveBeenCalled();
+    changeFacilityPrice.mockResolvedValue({...fixture,rows:[{...exact,source:'facility',amount:175}]});
+    await click('Save changes');
+    expect(changeFacilityPrice).toHaveBeenCalledWith({hospitalId:'facility-a',selected:exact,amount:'175'});
+    expect(host.textContent).toContain('Price updated.');
+  });
+  test('missing exact canonical tier does not open unrelated edit or fallback',async()=>{
+    await act(async()=>root.render(<HospitalPricingSection hospitalId="facility-a" scopeRule={{family:'service',type:'ambulance_critical'}} startOpen workspace embedded/>));
+    expect(host.textContent).toContain('No exact canonical rate');
+    expect(host.textContent).not.toContain('Consultation');
+    expect(host.querySelector('#hospital-price-input')).toBeNull();
+    expect(changeFacilityPrice).not.toHaveBeenCalled();
+  });
   test('unconfirmed save shows reload, never a success or silent retry',async()=>{
     changeFacilityPrice.mockRejectedValue(new Error('unknown'));
     await click('View hospital prices');await click('Consultation');await click('Continue');await click('Save price');

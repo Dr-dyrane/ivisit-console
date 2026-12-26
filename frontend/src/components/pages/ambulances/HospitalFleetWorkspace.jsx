@@ -14,6 +14,8 @@ import { useHospitalFleetOperations } from './useHospitalFleetOperations';
 import { HospitalFleetOperationsPanel } from './HospitalFleetOperationsPanel';
 import { useFleetContextPeek } from './useFleetContextPeek';
 import { FleetContextPeekPanel } from './FleetContextPeekPanel';
+import {HospitalPricingSection} from '../../modals/hospital/HospitalPricingSection';
+import {ambulanceServicePriceRule} from './ambulancePageModel';
 import { HospitalFleetUnitPanel, FleetUnitOverview } from './HospitalFleetUnitPanel';
 import { useAmbulanceModalController } from '../../modals/ambulance/useAmbulanceModalController';
 import { formatAmbulanceLabel, TYPE_OPTIONS, hasMatchingFleetIdentity } from '../../modals/ambulance/ambulanceModalModel';
@@ -34,6 +36,7 @@ export const HospitalFleetWorkspace = ({ controller, embedded=false, onBack, onL
   const name=state.stationFilterName || 'Hospital';
   const creating=state.modalMode==='create';
   const [unitSection,setUnitSection]=useState('overview');
+  const [priceEditing,setPriceEditing]=useState(false),[priceSaving,setPriceSaving]=useState(false);
   const [stage,setStage]=useState('identity');
   const [confirmed,setConfirmed]=useState(null);
   const [showConfirmation,setShowConfirmation]=useState(false);
@@ -51,16 +54,16 @@ export const HospitalFleetWorkspace = ({ controller, embedded=false, onBack, onL
   // Confirmed readback can bridge a list refresh, but is never a fabricated row.
   const units=confirmed&&!rows.some(row=>row.id===confirmed.id)?[confirmed,...rows]:rows;
   const unit=useHospitalFleetUnit({stationId,queryFilter,visibleUnits:units,refreshFleet:data.fetchAmbulances,directContext:embedded});
-  useEffect(()=>{setUnitSection('overview');},[unit.record?.id]);
+  useEffect(()=>{setUnitSection('overview');setPriceEditing(false);},[unit.record?.id]);
   const ops=useHospitalFleetOperations({unit,stationId,refreshFleet:data.fetchAmbulances});
-  const run=useFleetCurrentRun(unit,stationId,creating||unit.busy||unit.editing||ops.panelOpen);
+  const run=useFleetCurrentRun(unit,stationId,creating||unit.busy||unit.editing||ops.panelOpen||unitSection==='pricing');
   const canPeek=wide&&!creating&&Boolean(unit.record)&&(unit.editing||ops.panelOpen)&&!unit.busy&&!unit.uncertain&&!ops.busy&&!ops.loading&&ops.phase!=='staff-uncertain';
   const peek=useFleetContextPeek({unit,stationId,allowed:canPeek});
   useModalChromeSuppression(!embedded&&(creating||unit.panelOpen||ops.panelOpen)&&!wide);
-  const locked=Boolean(run.loading||creating||form.loading||form.unconfirmed||unit.editing||unit.busy||unit.uncertain||ops.busy||ops.phase.startsWith('staff-'));
+  const locked=Boolean(run.loading||creating||form.loading||form.unconfirmed||unit.editing||unit.busy||unit.uncertain||ops.busy||ops.phase.startsWith('staff-')||unitSection==='pricing'||priceEditing||priceSaving);
   useEffect(()=>{if(embedded)onLockChange?.(locked);},[embedded,locked,onLockChange]);
   useEffect(()=>()=>{if(embedded)onLockChange?.(false);},[embedded,onLockChange]);
-  const dismissLocked=Boolean(run.loading||form.loading||form.unconfirmed||unit.busy||unit.uncertain||ops.busy||ops.phase==='staff-uncertain');
+  const dismissLocked=Boolean(run.loading||form.loading||form.unconfirmed||unit.busy||unit.uncertain||ops.busy||ops.phase==='staff-uncertain'||priceSaving);
   useEffect(()=>{if(embedded)onDismissLockChange?.(dismissLocked);},[embedded,dismissLocked,onDismissLockChange]);
   useEffect(()=>()=>{if(embedded)onDismissLockChange?.(false);},[embedded,onDismissLockChange]);
   // Scoped registration and existing unit work are distinct tasks.
@@ -149,13 +152,17 @@ export const HospitalFleetWorkspace = ({ controller, embedded=false, onBack, onL
         <><WorkflowPrimary onClick={next} disabled={stage==='identity'?!identityReady:stage==='capability'?!selectedType:!form.scopedStationReady||!form.staffingReady}>Continue</WorkflowPrimary></>}
     </WorkflowActions>
   </WorkFlowPanel>;
-  const overview=!creating&&(unit.phase==='summary'||unit.editing)?<FleetUnitOverview unit={unit} ops={ops} contextInspect={canPeek?peek.open:null} name={name} directContext={embedded} section={unitSection} onSectionChange={setUnitSection} projection={rows.find(row=>row.id===unit.record?.id)} onOpenRun={run.open} runLoading={run.loading} runError={run.error}/>:fleetOverview;
+  const priceRule=ambulanceServicePriceRule(unit.record?.type);
+  const canOpenPrice=unit.station?.id===stationId&&Boolean(stationId&&unit.station?.organization_id&&priceRule);
+  const closePricing=()=>{if(!priceSaving){setPriceEditing(false);setUnitSection('overview');}};
+  const pricePanel=embedded&&unitSection==='pricing'&&canOpenPrice?<HospitalPricingSection key={stationId+':'+priceRule.type} hospitalId={stationId} scopeRule={priceRule} onBack={closePricing} startOpen workspace embedded onSavingChange={setPriceSaving} onEditingChange={setPriceEditing}/>:null;
+  const overview=!creating&&(unit.phase==='summary'||unit.editing)?<FleetUnitOverview unit={unit} ops={ops} contextInspect={canPeek?peek.open:null} name={name} directContext={embedded} section={unitSection} onSectionChange={setUnitSection} onPricing={canOpenPrice?()=>setUnitSection('pricing'):undefined} projection={rows.find(row=>row.id===unit.record?.id)} onOpenRun={run.open} runLoading={run.loading} runError={run.error}/>:fleetOverview;
   const inspectingDraft=creating&&unit.panelOpen;
   const panel=inspectingDraft
     ? <HospitalFleetUnitPanel unit={{...unit,finishView:unit.reset}} wide={wide} embedded={embedded} name={name} returnToDraft/>
     : peek.kind?<FleetContextPeekPanel peek={peek} wide={wide} name={name} readinessContext={ops.phase==='readiness'}/>
     : createPanel||(!creating&&ops.panelOpen?<HospitalFleetOperationsPanel ops={ops} record={unit.record} wide={wide} embedded={embedded} name={name}/>:!creating&&unit.panelOpen?<HospitalFleetUnitPanel unit={unit} wide={wide} embedded={embedded} name={name}/>:null);
-  if(embedded)return <div data-fleet-create-workspace data-hospital-fleet-embedded className="min-w-0 space-y-3">{panel||overview}</div>;
+  if(embedded)return <div data-fleet-create-workspace data-hospital-fleet-embedded className="min-w-0 space-y-3">{pricePanel||panel||overview}</div>;
   return <div data-fleet-create-workspace className="relative min-h-[calc(100dvh-4rem)] text-foreground">
     {isDesktop&&<ConsoleAtlasLayer/>}
     <div className={`relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-5 ${(creating||unit.panelOpen||ops.panelOpen)&&!wide?'pb-[calc(1rem+var(--safe-bottom))]':'pb-24 md:pb-10'} ${isPhone?'pt-3':'md:px-6'}`}>
