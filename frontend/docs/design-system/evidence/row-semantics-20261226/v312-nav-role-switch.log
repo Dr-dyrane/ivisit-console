@@ -1,0 +1,22 @@
+admin [
+  [ 'Hospitals', '6 records' ],
+  [ 'Requests', '7 records' ],
+  [ 'Staff', '0 records' ],
+  [ 'More destinations', '11 destinations' ],
+  [ 'Ambulances', '3 records' ],
+  [ 'Support', '0 records' ],
+  [ 'Users', '8 records' ],
+  [ 'Organizations', '1 records' ],
+  [ 'Email Subscribers', '0 records' ],
+  [ 'Pricing', '4 records' ]
+]
+org [
+  [ 'Hospitals', '5 records' ],
+  [ 'Requests', '6 records' ],
+  [ 'Staff', '0 records' ],
+  [ 'More destinations', '8 destinations' ],
+  [ 'Ambulances', '3 records' ],
+  [ 'Support', '0 records' ],
+  [ 'Users', '8 records' ],
+  [ 'Pricing', '4 records' ]
+]
