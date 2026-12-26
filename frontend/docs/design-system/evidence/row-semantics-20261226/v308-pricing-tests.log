@@ -1,0 +1,19 @@
+
+> ivisit-console@0.1.0 test
+> craco test --watchAll=false --runInBand --testPathPattern=PricingManagementPage|pricingPageModel|MobilePricingList|mobilePricingModel|PageCoverageChecklist|SignalPanel
+
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+PASS src/components/pages/PricingManagementPage.modules.test.js
+PASS src/app/PageCoverageChecklist.contract.test.js
+PASS src/components/pages/PricingManagementPage.contract.test.js
+PASS src/components/mobile/pricing/MobilePricingList.test.jsx
+PASS src/components/console/SignalPanel.test.jsx
+PASS src/components/pages/pricing/pricingPageModel.test.js
+PASS src/components/mobile/pricing/mobilePricingModel.test.js
+
+Test Suites: 7 passed, 7 total
+Tests:       38 passed, 38 total
+Snapshots:   0 total
+Time:        1.461 s, estimated 2 s
+Ran all test suites matching /PricingManagementPage|pricingPageModel|MobilePricingList|mobilePricingModel|PageCoverageChecklist|SignalPanel/i.
