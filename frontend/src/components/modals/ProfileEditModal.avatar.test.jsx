@@ -20,6 +20,7 @@ jest.mock('../../utils/errorHandler', () => ({
 }));
 
 jest.mock('../../lib/avatarUtils', () => ({
+  getAvatarFallback: () => 'U',
   getAvatarUrl: (profile) => profile?.image_uri || profile?.avatar_url || '',
 }));
 

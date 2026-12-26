@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useEffect, useRef } from 'react';
+import React, { useCallback, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { ModalShell } from '../ui/ModalShell';
 import { Button } from '../ui/button';
 import { WorkflowGroup, WorkflowRow, WorkflowField, WorkflowPrimary, workflowFieldControlClass } from './hospital/HospitalWorkflowLayout';
@@ -261,6 +261,14 @@ export const SecurityModal = ({isOpen, onClose}) => {
     const {updatePassword, isIsolatedDemo} = useAuth();
     const demo = Boolean(isIsolatedDemo || demoPreviewEnabled);
     const [step, setStep] = useState(null);
+    const contentRef = useRef(null);
+    useLayoutEffect(() => {
+        if (!isOpen) return;
+        const shell = contentRef.current?.closest('[data-modal-shell]');
+        if (shell && !shell.contains(document.activeElement)) {
+            (shell.querySelector(step ? '[data-sheet-back]' : '[data-sheet-close]') || shell).focus({preventScroll:true});
+        }
+    }, [isOpen, step]);
     const [loading, setLoading] = useState(false);
     const [mfaLocked, setMfaLocked] = useState(false);
     const lockRef = useRef(false);
@@ -324,7 +332,7 @@ export const SecurityModal = ({isOpen, onClose}) => {
         <WorkflowSheetNavigationProvider onClose={close} closeLabel="Close security settings" closeDisabled={busy}>
             <ModalShell isOpen={isOpen} ariaLabel={title} onClose={close} size="sm" hideClose workflowSheet
                     headerSlot={<div className="px-4 pt-3 md:px-6"><WorkflowSheetHeader title={title} onBack={step ? back : undefined} backDisabled={busy}/></div>}>
-                <div data-settings-crud-surface className="space-y-4 px-4 pb-5 md:px-6">
+                <div ref={contentRef} data-settings-crud-surface className="space-y-4 px-4 pb-5 md:px-6">
                     {!step && <>
                         {demo && <p role="note" className="text-xs text-muted-foreground">Security status and account changes are unavailable in Demo mode.</p>}
                         <WorkflowGroup iconRows>

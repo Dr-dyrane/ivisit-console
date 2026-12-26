@@ -6,7 +6,7 @@ import { User, Smartphone, Camera, Loader2, Mail, Calendar } from 'lucide-react'
 import { toast } from 'sonner';
 import { handleApiError } from '../../utils/errorHandler';
 import { useAuth } from '../../contexts/AuthContext';
-import { getAvatarUrl } from '../../lib/avatarUtils';
+import { getAvatarFallback, getAvatarUrl } from '../../lib/avatarUtils';
 
 const PROFILE_FIELD_LABELS = {first_name:'First name',last_name:'Last name',username:'Username',phone:'Phone number',photo:'Change profile photo'};
 const accountValues = profile => ({
@@ -14,6 +14,15 @@ const accountValues = profile => ({
     username: profile?.username || '', phone: profile?.phone || '',
     image_uri: profile?.image_uri || profile?.avatar_url || '',
 });
+
+// The same account orb treatment as Settings; failed remote images never show alt text.
+const ProfilePhoto = ({src, fallback}) => {
+    const [failedSrc, setFailedSrc] = useState(null);
+    return <div data-profile-orb className="header-account-orb header-account-orb-face relative flex h-full w-full items-center justify-center overflow-hidden rounded-pill">
+        <span aria-hidden="true" className="header-account-orb-initial flex h-full w-full items-center justify-center text-3xl font-semibold">{fallback}</span>
+        {src && src !== failedSrc && <img src={src} alt="Profile" onError={()=>setFailedSrc(src)} className="header-account-orb-image absolute inset-0 h-full w-full object-cover"/>}
+    </div>;
+};
 
 export const ProfileEditModal = ({ isOpen, onClose }) => {
     const { user, profile, updateProfile, uploadAvatar, discardAvatarUpload, isIsolatedDemo } = useAuth();
@@ -158,7 +167,8 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
     };
 
     const title = discardIntent ? 'Discard changes?' : PROFILE_FIELD_LABELS[step] || 'Edit profile';
-    const photo = avatarPreviewUrl || persistedAvatarUrl || getAvatarUrl(profile);
+    const photo = avatarPreviewUrl || persistedAvatarUrl || (isIsolatedDemo ? null : getAvatarUrl(profile, user));
+    const fallback = getAvatarFallback(profile,user);
     return <WorkflowSheetNavigationProvider onClose={handleClose} closeLabel="Close profile editor" closeDisabled={loading}>
         <ModalShell isOpen={isOpen} onClose={handleClose} ariaLabel={title} size="md" className="max-w-xl" workflowSheet hideClose
             headerSlot={<div className="px-4 pt-2 md:px-6"><WorkflowSheetHeader title={title} onBack={step ? back : undefined} backDisabled={loading}/></div>}
@@ -169,7 +179,7 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
                 {!step && <>
                     <div className="flex flex-col items-center gap-3 py-2">
                         <div className="relative h-28 w-28">
-                            <div className="h-full w-full overflow-hidden rounded-pill bg-muted identity-orb"><img src={photo} alt="Profile" className="h-full w-full object-cover"/></div>
+                            <ProfilePhoto src={photo} fallback={fallback}/>
                             <button type="button" aria-label="Change profile photo" disabled={loading} onClick={() => document.getElementById('avatar-upload')?.click()} className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-pill surface-control text-foreground hover:bg-foreground/10"><Camera className="h-5 w-5" aria-hidden="true"/></button>
                         </div>
                         <h3 className="text-lg font-semibold text-foreground text-center">{[values.first_name,values.last_name].filter(Boolean).join(' ') || profile?.full_name || profile?.username || 'Profile'}</h3>
@@ -186,7 +196,7 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
                     </WorkflowGroup>
                 </>}
                 {step === 'photo' && <div className="flex flex-col items-center gap-3 py-4">
-                    <div className="h-28 w-28 overflow-hidden rounded-pill bg-muted identity-orb">{loading ? <div role="status" className="flex h-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" aria-hidden="true"/></div> : <img src={photo} alt="Profile" className="h-full w-full object-cover"/>}</div>
+                    <div className="h-28 w-28 overflow-hidden rounded-pill bg-muted identity-orb">{loading ? <div role="status" className="flex h-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" aria-hidden="true"/></div> : <ProfilePhoto src={photo} fallback={fallback}/>}</div>
                     {selectedAvatarFile && <p role="status" className="text-xs text-muted-foreground">Photo selected. Save to apply it.</p>}
                 </div>}
                 <input type="file" id="avatar-upload" accept="image/*" onChange={handleImageSelection} className="hidden" disabled={loading}/>
