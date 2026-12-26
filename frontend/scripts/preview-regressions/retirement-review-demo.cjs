@@ -23,6 +23,9 @@ for(const [width,height] of [[390,844],[834,1194],[1440,900]]){
  await page.getByRole('button',{name:/Retirement requests/}).first().click();
  await page.getByRole('button',{name:/Benevolent Hospital/}).last().click();
  await page.getByLabel('Reason',{exact:true}).fill('Fixture declined');
+ assert.equal(await page.locator('[data-modal-shell] [data-workflow-sheet-header]').count(),1);
+ assert.equal(await page.getByRole('button',{name:'Back to previous step'}).count(),1);
+ assert.ok(await page.locator('[data-modal-shell] [data-hospital-sheet-workflow]').evaluate(el=>Number.parseFloat(getComputedStyle(el).paddingLeft)>=16));
  assert.equal(await page.getByRole('button',{name:'Approve retirement',exact:true}).count(),0);
  await page.getByRole('button',{name:'Decline request',exact:true}).click();
  await page.getByText('Request declined',{exact:true}).waitFor();
@@ -45,6 +48,3 @@ for(const [width,height] of [[390,844],[834,1194],[1440,900]]){
  await page.close();
 }
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
-
-
-
