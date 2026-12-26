@@ -1,8 +1,9 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {WorkflowActions,WorkflowGroup,WorkflowHeading,WorkflowInput,WorkflowPrimary,WorkflowRow} from '../../modals/hospital/HospitalWorkflowLayout';
+import {WorkflowActions,WorkflowGroup,WorkflowInput,WorkflowPrimary,WorkflowRow} from '../../modals/hospital/HospitalWorkflowLayout';
 import {loadFacilityPricing,changeFacilityPrice,parseFacilityPriceInput} from '../../../services/pricing/facilityPricing';
 import {formatPricingAmountWithUnit} from './pricingPageModel';
 import {rateIdentity} from '../../../constants/recordIdentity';
+import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
 
 const labelAmount = row => row.amount == null ? 'Price not set' : formatPricingAmountWithUnit({...row,currency:'USD'});
 const positiveRequired = row => row?.source==='unconfigured'||row?.family==='service'&&['ambulance','ambulance_advanced','ambulance_critical'].includes(row.type);
@@ -54,7 +55,7 @@ export function FacilityPriceEditor({hospitalId,price,onBack,onSavingChange,onCo
  const back=review?()=>setReview(false):selected&&!price?()=>setSelected(null):onBack;
  const title=review?'Review price':selected?(price?'Edit price':'Add price'):'Select a price';
  return <>
-  <WorkflowHeading title={title} onBack={back} backDisabled={state==='saving'}/>
+  <WorkflowSheetHeader title={title} onBack={back} backDisabled={state==='saving'}/>
   {state==='loading'&&<p role="status">Loading prices…</p>}
   {state==='error'&&<><p role="alert" className="text-sm text-muted-foreground">{notice}</p><WorkflowPrimary onClick={()=>setRetry(value=>value+1)}>Reload prices</WorkflowPrimary></>}
   {state==='ready'&&!selected&&<>

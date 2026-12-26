@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BadgeDollarSign,
   ChevronRight,
+  Plus,
 } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
@@ -67,7 +68,7 @@ export const PricingDesktopWorkspace = ({
   onSelectAll,
   moduleRailItems,
   routingPath,
-  onRailNavigate, canEdit, onPriceConfirmed, onOpenStats, onOpenFilters, filterSheetOpen,
+  onRailNavigate, canEdit, onPriceConfirmed, onOpenAdd, onOpenStats, onOpenFilters, filterSheetOpen,
 }) => {
   const listRef = useRef(null);
   const active = activePricingFacet(filters.family, filters.kpiFilter);
@@ -154,6 +155,7 @@ export const PricingDesktopWorkspace = ({
             onRefresh={retry}
             refreshing={isFetching}
             refreshNoun="pricing rules"
+            preFilterSlot={canEdit&&onOpenAdd?<Button variant="ghost" size="icon" aria-label="Add price" title="Add price" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95" onClick={()=>onOpenAdd()}><Plus className="h-4 w-4"/></Button>:null}
             primarySlot={<Button variant="ghost" onClick={onOpenStats}>Statistics</Button>}
             onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen} filtersActive={hasFilter}
           />

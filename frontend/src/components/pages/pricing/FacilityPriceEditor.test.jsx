@@ -3,8 +3,8 @@ import {createRoot} from 'react-dom/client';
 import {FacilityPriceEditor,exactFacilityPrice,availableNewPrices} from './FacilityPriceEditor';
 import {loadFacilityPricing,changeFacilityPrice} from '../../../services/pricing/facilityPricing';
 jest.mock('../../../services/pricing/facilityPricing',()=>({...jest.requireActual('../../../services/pricing/facilityPricing'),loadFacilityPricing:jest.fn(),changeFacilityPrice:jest.fn()}));
+jest.mock('../../mobile/canon/WorkflowSheetNavigation',()=>({WorkflowSheetHeader:({title,onBack})=><h2>{title}<button onClick={onBack}>Back</button></h2>}));
 jest.mock('../../modals/hospital/HospitalWorkflowLayout',()=>({
- WorkflowHeading:({title,onBack})=><h2>{title}<button onClick={onBack}>Back</button></h2>,
  WorkflowGroup:({children})=><div>{children}</div>, WorkflowActions:({children})=><div>{children}</div>,
  WorkflowPrimary:({children,...props})=><button {...props}>{children}</button>,
  WorkflowRow:({label,detail,onClick})=>onClick?<button onClick={onClick}>{label}</button>:<div>{label} {detail}</div>,

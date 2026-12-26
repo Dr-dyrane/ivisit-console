@@ -12,7 +12,7 @@ import { Button } from '../../ui/button';
 import { PricingDesktopWorkspace } from './PricingDesktopWorkspace';
 import { PricingDetailRail } from './PricingDetailRail';
 
-export const PricingManagementPageView = ({ controller, chrome, isPhone, isTablet, onPriceConfirmed }) => {
+export const PricingManagementPageView = ({ controller, chrome, isPhone, isTablet, onPriceConfirmed, onOpenAdd }) => {
   const {
     actionNotice,
     activeTab,
@@ -70,7 +70,7 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
           hasMore={pagination.hasNextPage}
           onLoadMore={handleMobileLoadMore}
           onViewAnalytics={handleOpenPricingStats}
-          canEdit={canSelectPricing} onPriceConfirmed={onPriceConfirmed}
+          canEdit={canSelectPricing} onPriceConfirmed={onPriceConfirmed} onOpenAdd={onOpenAdd}
           onOpenFilters={()=>setFilterOpen(true)} filterSheetOpen={filterOpen}
           actionNotice={actionNotice}
           selectionEnabled={canSelectPricing}
@@ -150,7 +150,7 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
         routingPath={chrome.routingPath}
         onRailNavigate={chrome.handleRailNavigate}
         onOpenStats={handleOpenPricingStats}
-        canEdit={canSelectPricing} onPriceConfirmed={onPriceConfirmed}
+        canEdit={canSelectPricing} onPriceConfirmed={onPriceConfirmed} onOpenAdd={onOpenAdd}
         onOpenFilters={()=>setFilterOpen(true)} filterSheetOpen={filterOpen}
       />
       {filter}

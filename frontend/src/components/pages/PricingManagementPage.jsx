@@ -36,8 +36,6 @@ export const PricingManagementPage = () => {
 
   const chrome = usePricingPageChrome({
     roleKind: controller.roleKind,
-    compact:isPhone||isTablet,
-    openFacilityPricing:onOpenFacilityPricing,
     analyticsModalOpen: controller.analyticsModalOpen,
     handleOpenPricingStats: controller.handleOpenPricingStats,
   });
@@ -52,6 +50,7 @@ export const PricingManagementPage = () => {
     <>
     <PricingManagementPageView
       onPriceConfirmed={confirmPrice}
+      onOpenAdd={onOpenFacilityPricing}
       controller={controller}
       chrome={chrome}
       isPhone={isPhone}

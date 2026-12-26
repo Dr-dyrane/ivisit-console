@@ -70,6 +70,7 @@ export const SheetToolbar = ({
   onOpenFilters,
   filterSheetOpen = false,
   filtersActive = false,
+  preFilterSlot = null,
   primarySlot = null,
   canvas = false,
 }) => {
@@ -100,6 +101,7 @@ export const SheetToolbar = ({
       >
         <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
       </Button>
+      {preFilterSlot}
       <Button
         variant="ghost"
         onClick={onOpenFilters}

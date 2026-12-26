@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { LockKeyhole } from 'lucide-react';
+import { LockKeyhole, Plus } from 'lucide-react';
+import { Button } from '../ui/button';
 import {
   MobileHeading,
   SearchRow,
@@ -41,7 +42,7 @@ export const MobilePricing = ({
   kpiFilter = 'all',
   setKpiFilter,
   onRefresh,
-  onViewAnalytics, canEdit, onPriceConfirmed, onOpenFilters, filterSheetOpen,
+  onViewAnalytics, canEdit, onPriceConfirmed, onOpenAdd, onOpenFilters, filterSheetOpen,
   actionNotice = '',
   pricingProjection = null,
   hasMore = false,
@@ -131,6 +132,7 @@ export const MobilePricing = ({
               entityLabel="pricing"
               onOpenStats={onViewAnalytics}
               onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen} hasFilter={hasFilter}
+              scopeControl={canEdit&&onOpenAdd?<Button variant="navbar" size="icon" aria-label="Add price" title="Add price" onClick={()=>onOpenAdd()}><Plus className="h-4 w-4"/></Button>:null}
               statsLabel="Open analytics"
             />
             <UpdatingPillRow show={(refetching || isBuffering) && !showLoading} />
