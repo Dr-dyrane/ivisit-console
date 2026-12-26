@@ -116,10 +116,24 @@ async function checkDesktop(browser){
    assert(windows.some(c=>c.offset===0&&c.limit===20&&c.order==='created_at.asc,id.asc'));
    report.push({width:1440,mode:'desktop',windows:[20,20,5],sortReset:true,refresh:true,removed:remove.id,queryWindows:windows});
    console.log('1440 dark PASS desktop 20/20/5, next/back, sort resets to first page, refresh/remove');
+   // Compact layouts have no sort widget by design. Respect and retain the
+   // desktop selection during responsive changes rather than forcing a new sort.
+   const compactAttr='data-mobile-hospital-row', liveAsc=asc.slice(1);
+   await page.setViewportSize({width:390,height:844});
+   await settle(page,compactAttr,20);
+   eqSet(await ids(page,compactAttr),liveAsc.slice(0,20).map(x=>x.id));
+   await page.getByRole('button',{name:'Load more',exact:true}).click();
+   await settle(page,compactAttr,40);eqSet(await ids(page,compactAttr),liveAsc.slice(0,40).map(x=>x.id));
+   await page.setViewportSize({width:834,height:1194});
+   await settle(page,compactAttr,40);eqSet(await ids(page,compactAttr),liveAsc.slice(0,40).map(x=>x.id));
+   await page.setViewportSize({width:1440,height:900});await settle(page,attr,20);
+   assert.deepEqual(await ids(page,attr),liveAsc.slice(0,20).map(x=>x.id));
+   report.push({mode:'responsive-sort-continuity',desktop:20,phone:40,tablet:40,desktopReturn:20});
+   console.log('1440→390→834→1440 PASS sorted-prefix continuity, compact load and desktop reset');
    // Real UI role change in same browser document clears the old principal
    // and navigates to Today; return via the Hospitals menu/page navigation.
    await page.getByRole('button',{name:'Demo controls'}).click();
-   await page.getByLabel('Role',{exact:true}).selectOption('org_admin');
+   await page.locator('[aria-label="Demo settings"] select').first().selectOption('org_admin');
    await page.waitForFunction(()=>window.__ivisitNativeFixture.identity.persona==='org_admin');
    const roleRows=await expected(page);assert.equal(roleRows.length,44);
    const link=page.locator('a[href="/hospitals"]').first();
@@ -135,13 +149,13 @@ async function checkDesktop(browser){
    assert(scopedWindows.length&&scopedWindows.every(c=>c.organization==='eq.'+roleRows[0].organization_id));
    report.push({width:1440,mode:'desktop-role-switch-in-document',roles:['admin','org_admin'],loaded:20,scopedTotal:44,queryWindows:scopedWindows});
    console.log('1440 dark PASS in-document Demo role switch and scoped first page');
- }finally{await context.close();}
+ }catch(error){await page.screenshot({path:path.join(out,'1440-failure.png')});console.log('Desktop failure',page.url(),(await page.locator('body').innerText()).slice(0,2500));throw error;}finally{await context.close();}
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:await runtime.executablePath(),args:runtime.args,headless:true});
  try{
-   for(const [width,height,theme] of [[390,844,'light'],[834,1194,'dark'],[1194,834,'light']])await checkCompact(browser,width,height,theme);
-   await checkDesktop(browser);
+   if(process.env.PAGING_ONLY!=='desktop')for(const [width,height,theme] of [[390,844,'light'],[834,1194,'dark'],[1194,834,'light']])await checkCompact(browser,width,height,theme);
+   if(process.env.PAGING_ONLY!=='compact')await checkDesktop(browser);
  }finally{
    await browser.close();
    fs.writeFileSync(path.join(out,'pagination-evidence.json'),JSON.stringify({digest:stamp.digest,origin,report},null,2));
