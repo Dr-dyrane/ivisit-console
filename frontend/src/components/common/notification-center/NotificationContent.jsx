@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { AlertCircle, Bell, Loader2 } from 'lucide-react';
 import { Button } from '../../ui/button';
@@ -12,7 +12,19 @@ export const NotificationGroupList = ({
   onMarkRead,
   onOpenNotification,
 }) => {
-  const groups = useMemo(() => groupNotificationsByDay(notifications), [notifications]);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    const timer = setInterval(refresh, 15000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  const groups = useMemo(() => groupNotificationsByDay(notifications, new Date(now)), [notifications, now]);
 
   return (
     <div className="space-y-5">
@@ -34,6 +46,7 @@ export const NotificationGroupList = ({
               <NotificationCard
                 key={group.items[0].id}
                 notification={group.items[0]}
+                now={now}
                 onDismiss={onDismiss}
                 onMarkRead={onMarkRead}
                 onOpenNotification={onOpenNotification}
@@ -46,6 +59,7 @@ export const NotificationGroupList = ({
                   <NotificationCard
                     key={notification.id}
                     notification={notification}
+                    now={now}
                     onDismiss={onDismiss}
                     onMarkRead={onMarkRead}
                     onOpenNotification={onOpenNotification}

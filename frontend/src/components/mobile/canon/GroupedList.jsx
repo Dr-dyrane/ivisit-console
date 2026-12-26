@@ -128,7 +128,8 @@ export const GroupedList = ({ items, getDate, getStatus, renderRow, frosted = tr
 // (bold tabular) over pill + chevron. Card press 0.988 + CLICK feedback on
 // pointerdown baked via TapCard. Row tap opens a detail sheet, never an inline
 // dropdown.
-export const RowTrailingValue = ({children, label}) => children==null||children===''?null:<span data-row-trailing-value aria-label={label} className="min-w-0 max-w-[42%] shrink-0 text-right text-xs leading-5 text-muted-foreground tabular-nums [overflow-wrap:anywhere]">{children}</span>;
+export const ROW_TRAILING_META = 'text-xs font-normal leading-5 text-muted-foreground tabular-nums';
+export const RowTrailingValue = ({children, label}) => children==null||children===''?null:<span data-row-trailing-value aria-label={label} className={`min-w-0 max-w-[42%] shrink-0 text-right ${ROW_TRAILING_META} [overflow-wrap:anywhere]`}>{children}</span>;
 
 export const MobileListRow = ({
   item,

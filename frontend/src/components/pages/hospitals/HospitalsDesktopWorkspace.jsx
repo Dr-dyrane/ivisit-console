@@ -5,7 +5,7 @@ import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
-import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
+import { GROUP_PANEL_FLAT, Hairline, ROW_TRAILING_META } from '../../mobile/canon/GroupedList';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { getMobileHospitalKpis, getHospitalStatus } from '../../mobile/hospitals/mobileHospitalsModel';
 import { getHospitalMobileStats, reportedCount } from '../../mobile/hospitals/hospitalMobileStatsModel';
@@ -359,7 +359,7 @@ const HospitalRow = ({
         )}
       </span>
 
-      <span className="text-sm tabular-nums text-foreground/85">
+      <span data-hospital-bed-meta className={ROW_TRAILING_META}>
         {reportedCount(hospital.available_beds) ?? <span title="Not reported" aria-label="Beds not reported">—</span>}
       </span>
 

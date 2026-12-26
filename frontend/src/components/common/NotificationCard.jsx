@@ -1,5 +1,8 @@
 import React, { useId } from 'react';
 import { FadingText } from '../ui/FadingText';
+import { ROW_TRAILING_META } from '../mobile/canon/GroupedList';
+import { formatNotificationTime, notificationDate } from './notification-center/notificationPresentation';
+export { formatNotificationTime } from './notification-center/notificationPresentation';
 import { X, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { resolveNotificationDestination, filterHospitalNotificationDestination } from './notificationRoutes';
@@ -52,26 +55,9 @@ const signalConfig = {
 
 const neutralTone = { tile: 'bg-muted/50 text-muted-foreground', dot: 'bg-foreground/40' };
 
-// Relative for recent events ("3h ago", "1d ago"), short date past a week.
-// Pure — the caller passes an ISO/date value; we never read module-scope time.
-export const formatNotificationTime = (value) => {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  const diffMs = Date.now() - date.getTime();
-  if (diffMs < 0) return date.toLocaleDateString();
-  const minutes = Math.floor(diffMs / 60000);
-  if (minutes < 1) return 'Just now';
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return date.toLocaleDateString();
-};
-
 export const NotificationCard = ({
   notification,
+  now = Date.now(),
   onDismiss,
   onMarkRead,
   onOpenNotification,
@@ -82,7 +68,7 @@ export const NotificationCard = ({
   const IconComponent = IconMap[notification.icon] || Bell;
   const tone = signalConfig[notification.color] || neutralTone;
   const isUnread = !notification.read;
-  const displayTime = notification.timestamp || notification.created_at;
+  const displayTime = notificationDate(notification);
   const { profile } = useAuth();
   const destination = filterHospitalNotificationDestination(resolveNotificationDestination(notification), profile);
   const canActivate = isUnread || Boolean(destination);
@@ -128,7 +114,7 @@ export const NotificationCard = ({
         </div>
 
         <div data-notification-trailing className="flex shrink-0 items-center gap-2">
-          <span className="text-[11px] text-muted-foreground/70 tabular-nums">{formatNotificationTime(displayTime)}</span>
+          <span data-notification-time className={ROW_TRAILING_META + " whitespace-nowrap"} title={displayTime?.toLocaleString()}>{formatNotificationTime(displayTime, now)}</span>
           {isUnread&&<span className={`h-2 w-2 rounded-full ${tone.dot}`} aria-label="New"/>}
           {destination&&<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" aria-hidden="true"/>}
         </div>

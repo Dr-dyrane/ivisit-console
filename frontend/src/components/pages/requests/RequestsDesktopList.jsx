@@ -4,7 +4,7 @@ import { Button } from '../../ui/button';
 import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
 import { ActivitySheet, SheetToolbar, SortableColumnHeader, ListRowShell } from '../../console/ActivitySheet';
-import { GROUP_PANEL_FLAT } from '../../mobile/canon/GroupedList';
+import { GROUP_PANEL_FLAT, ROW_TRAILING_META } from '../../mobile/canon/GroupedList';
 import { EmptyState, SkeletonRows } from '../../console/primitives';
 import { useScrollEdgeFade } from '../../../hooks/useScrollEdgeFade';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
@@ -286,7 +286,7 @@ const RequestRow = ({
       <div className="flex items-center justify-center" aria-label={paymentLabel || undefined}>
         {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-8 w-8 shrink-0 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`}/>}
       </div>
-      <span data-request-timestamp className="text-right text-xs leading-5 text-muted-foreground tabular-nums whitespace-nowrap" aria-hidden="true" title={time}><span data-request-time className="block text-xs leading-5">{stamp.time}</span><span data-request-day className="block text-[10px] leading-4">{stamp.day}</span></span>
+      <span data-request-timestamp className={`text-right whitespace-nowrap ${ROW_TRAILING_META}`} aria-hidden="true" title={time}><span data-request-time className="block text-xs leading-5">{stamp.time}</span><span data-request-day className="block text-[10px] leading-4">{stamp.day}</span></span>
 
       <Button
         variant="ghost"
