@@ -6,7 +6,7 @@ import {
   } from 'lucide-react';
 
 import { Shimmer } from '../../console/primitives';
-import { SettingsInfoRow, SettingsSection } from '../../mobile/settings/MobileSettingsPrimitives';
+import { SettingsInfoRow, SettingsSection, SettingsAccountIdRow } from '../../mobile/settings/MobileSettingsPrimitives';
 import { Hairline } from '../../mobile/canon/GroupedList';
 import {
   DetailRailShell,
@@ -66,11 +66,7 @@ export const SettingsDetailRail = ({
               <h2 className="text-xl font-bold [overflow-wrap:anywhere] text-foreground" title={accountName}>
                 {accountName}
               </h2>
-              {displayId && (
-                <p className="mt-1 truncate font-mono text-[11px] text-muted-foreground" title={displayId}>
-                  {displayId}
-                </p>
-              )}
+
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -90,6 +86,7 @@ export const SettingsDetailRail = ({
           <SettingsInfoRow icon={Mail} title="Email" value={email} toneClass="bg-cyan-500/10 text-cyan-700 dark:text-cyan-200" />
           <Hairline inset={56} />
           <SettingsInfoRow icon={Phone} title="Phone" value={profile?.phone || 'Not added'} toneClass="bg-amber-500/10 text-amber-700 dark:text-amber-200" />
+          {(displayId || profile?.id) && <><Hairline inset={56} /><SettingsAccountIdRow displayId={displayId} profileId={profile?.id} /></>}
         </SettingsSection>
       </div>
     </DetailRailShell>

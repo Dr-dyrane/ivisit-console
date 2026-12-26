@@ -1,5 +1,6 @@
 import React from 'react';
-import { ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronRight, Loader2, Hash, Copy } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
 import { TapCard } from '../canon/Tap';
@@ -59,3 +60,17 @@ export const SettingsInfoRow = ({ icon: Icon, title, value, toneClass }) => (
     <RowTrailingValue>{value}</RowTrailingValue>
   </div>
 );
+
+export const SettingsAccountIdRow = ({ displayId, profileId }) => {
+  const id = displayId || profileId;
+  if (!id) return null;
+  const copyId = async () => {
+    try { await navigator.clipboard.writeText(id); toast.success('Account ID copied'); }
+    catch { toast.error('Could not copy account ID'); }
+  };
+  return <TapCard onClick={copyId} aria-label="Copy account ID" className="flex min-h-[64px] w-full items-center gap-3 rounded-inner px-2 py-3 text-left transition-colors hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-icon bg-muted/40 text-muted-foreground"><Hash className="h-4 w-4" /></span>
+    <span className="min-w-0 flex-1 text-[15px] font-medium text-foreground">Account ID</span>
+    <RowTrailingValue>{displayId || 'Copy'}</RowTrailingValue><Copy className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
+  </TapCard>;
+};

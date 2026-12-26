@@ -3,7 +3,6 @@ import {
   BadgeCheck,
   CreditCard,
   HelpCircle,
-  Hash,
   Key,
   LogOut,
   Mail,
@@ -22,6 +21,7 @@ import { Hairline } from '../canon/GroupedList';
 import { SettingsDemoSection } from './SettingsDemoSection';
 import {
   SettingsActionRow,
+  SettingsAccountIdRow,
   SettingsInfoRow,
   SettingsSection,
 } from './MobileSettingsPrimitives';
@@ -102,7 +102,7 @@ export const MobileSettingsContent = ({
       />
       <Hairline inset={56} />
       <SettingsInfoRow icon={CreditCard} title="Billing" value="Plan unavailable" toneClass="bg-muted/40 text-muted-foreground" />
-      {displayId && <><Hairline inset={56} /><SettingsInfoRow icon={Hash} title="Account ID" value={displayId} toneClass="bg-muted/40 text-muted-foreground" /></>}
+      {(displayId || profile?.id) && <><Hairline inset={56} /><SettingsAccountIdRow displayId={displayId} profileId={profile?.id} /></>}
     </SettingsSection>
 
     <SettingsSection label="Preferences">

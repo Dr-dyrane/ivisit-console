@@ -6,3 +6,5 @@ test('every menu and rail destination shares the existing dock path identity',()
  for(const item of paths){expect(NAVIGATION_IDENTITY[item.path]).toBeDefined();expect(item.icon).toBe(navigationIdentity(item.path).icon);}
  expect(new Set(Object.values(NAVIGATION_IDENTITY).map(v=>v.icon)).size).toBe(Object.keys(NAVIGATION_IDENTITY).length);
 });
+
+test('operational overflow destinations have a meaningful destination tone',()=>{for(const path of ['/analytics','/visits','/wallet','/insurance','/users','/organizations','/health-news','/support-tickets','/subscriptions','/pricing'])expect(navigationIdentity(path).tone).not.toBe('muted');});

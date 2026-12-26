@@ -3,10 +3,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM } from '../mobile/canon/constants';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Label } from '../ui/label';
-import { X, User, Smartphone, Camera, Loader2 } from 'lucide-react';
+import { WorkflowGroup, WorkflowRow, WorkflowInput, WorkflowPrimary } from './hospital/HospitalWorkflowLayout';
+import { WorkflowSheetHeader, WorkflowSheetNavigationProvider } from '../mobile/canon/WorkflowSheetNavigation';
+import { User, Smartphone, Camera, Loader2, Mail, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 import { handleApiError } from "../../utils/errorHandler";
 import { useAuth } from '../../contexts/AuthContext';
@@ -15,6 +14,7 @@ import { getAvatarUrl } from '../../lib/avatarUtils';
 export const ProfileEditModal = ({ isOpen, onClose }) => {
     const { user, profile, updateProfile, uploadAvatar, discardAvatarUpload } = useAuth();
     const [loading, setLoading] = useState(false);
+    const [step, setStep] = useState(null);
     const [selectedAvatarFile, setSelectedAvatarFile] = useState(null);
     const [avatarPreviewUrl, setAvatarPreviewUrl] = useState(null);
     const avatarPreviewUrlRef = useRef(null);
@@ -42,6 +42,7 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
 
     useEffect(() => {
         if (!isOpen) {
+            setStep(null);
             clearAvatarDraft();
             return;
         }
@@ -81,6 +82,8 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (step) { setStep(null); return; }
+        if (loading) return;
         setLoading(true);
         let uploadedAvatar = null;
 
@@ -142,155 +145,44 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
 
                         data-settings-crud-surface className={`relative z-10 flex w-full max-w-xl max-h-[calc(100dvh-5rem)] flex-col overflow-hidden rounded-modal md:max-h-[85vh] ${MOBILE_SHEET_MATERIAL}`}
                     >
-                        <div className="flex shrink-0 items-center justify-between p-3 md:p-6">
-                            <h2 className="text-xl font-bold tracking-tight">Edit Profile</h2>
-                            <Button
-                                variant="ghost"
-                                onClick={handleClose}
-                                disabled={loading}
-                                aria-label="Close profile editor"
-                                className="h-8 w-8 rounded-pill bg-muted/50 p-0 transition-colors hover:bg-muted"
-                            >
-                                <X className="h-4 w-4" />
-                            </Button>
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto">
-                            <form id="profile-edit-form" onSubmit={handleSubmit} className="p-3 md:p-6 space-y-4 md:space-y-6">
-                                {/* Avatar Section */}
-                                <div className="flex flex-col items-center gap-4">
-                                    <div className="relative group cursor-pointer">
-                                        <div className="h-28 w-28 overflow-hidden rounded-card bg-muted shadow-xl">
-                                            {(loading && selectedAvatarFile) ? (
-                                                <div role="status" aria-live="polite" className="flex h-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
-                                                    <Loader2 className="h-8 w-8 animate-spin" aria-hidden="true" />
-                                                    <span className="text-[10px] font-semibold">Saving photo</span>
-                                                </div>
-                                            ) : (
-                                                <img
-                                                    src={avatarPreviewUrl || formData.image_uri || getAvatarUrl(profile)}
-                                                    alt="Profile"
-                                                    className="h-full w-full object-cover transition-opacity group-hover:opacity-75"
-                                                />
-                                            )}
-                                        </div>
-                                        <label
-                                            htmlFor="avatar-upload"
-                                            aria-disabled={loading ? 'true' : undefined}
-                                            data-state={selectedAvatarFile ? 'selected' : 'ready'}
-                                            className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-card bg-black/40 opacity-0 transition-all group-hover:opacity-100"
-                                        >
-                                            <Camera className="w-8 h-8 text-white" />
-                                        </label>
-                                        <input
-                                            type="file"
-                                            id="avatar-upload"
-                                            accept="image/*"
-                                            onChange={handleImageSelection}
-                                            className="hidden"
-                                            disabled={loading}
-                                        />
+                        <WorkflowSheetNavigationProvider onClose={handleClose} closeLabel="Close profile editor" closeDisabled={loading}>
+                          <div className="shrink-0 px-4 pt-3 md:px-6">
+                            <WorkflowSheetHeader title={step === 'username' ? 'Username' : step === 'phone' ? 'Phone number' : 'Edit profile'} onBack={step ? () => setStep(null) : undefined} />
+                          </div>
+                          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 md:px-6">
+                            <form id="profile-edit-form" onSubmit={handleSubmit} className="space-y-4">
+                              <div hidden={Boolean(step)} className="space-y-4">
+                                <div className="flex flex-col items-center gap-3 py-2">
+                                  <div className="relative h-28 w-28">
+                                    <div className="h-full w-full overflow-hidden rounded-pill bg-muted identity-orb">
+                                      {loading && selectedAvatarFile ? <div role="status" className="flex h-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" aria-hidden="true" /></div>
+                                        : <img src={avatarPreviewUrl || formData.image_uri || getAvatarUrl(profile)} alt="Profile" className="h-full w-full object-cover" />}
                                     </div>
-                                    <p role="status" aria-live="polite" className="text-xs font-medium text-muted-foreground">
-                                        {selectedAvatarFile ? 'Photo selected. Save to apply it.' : 'Tap to change photo'}
-                                    </p>
+                                    <button type="button" aria-label="Change profile photo" disabled={loading} onClick={() => document.getElementById('avatar-upload')?.click()} className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-pill surface-control text-foreground hover:bg-foreground/10"><Camera className="h-5 w-5" aria-hidden="true" /></button>
+                                    <input type="file" id="avatar-upload" accept="image/*" onChange={handleImageSelection} className="hidden" disabled={loading} />
+                                  </div>
+                                  <div className="text-center"><h3 className="text-lg font-semibold text-foreground">{[profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || profile?.username || 'Profile'}</h3>
+                                  {selectedAvatarFile && <p role="status" className="text-xs text-muted-foreground">Photo selected. Save to apply it.</p>}</div>
                                 </div>
-
-                                <div className="space-y-4">
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div className="space-y-2 col-span-2">
-                                            <Label className="ml-1 text-xs font-bold text-muted-foreground">Identity</Label>
-                                            <div className="flex flex-col gap-4 rounded-inner bg-muted/20 p-4 shadow-sm">
-                                                <div className="grid grid-cols-2 gap-4">
-                                                    <div>
-                                                        <span className="mb-1 block text-[10px] font-bold text-muted-foreground">First name</span>
-                                                        <div className="text-sm font-semibold">{profile?.first_name || 'Not Set'}</div>
-                                                    </div>
-                                                    <div>
-                                                        <span className="mb-1 block text-[10px] font-bold text-muted-foreground">Last name</span>
-                                                        <div className="text-sm font-semibold">{profile?.last_name || 'Not Set'}</div>
-                                                    </div>
-                                                </div>
-                                                <div className="h-1 w-full rounded-pill bg-muted/20" />
-                                                <div>
-                                                    <span className="mb-1 block text-[10px] font-bold text-muted-foreground">Email</span>
-                                                    <div className="text-sm font-semibold font-mono tracking-tight">{profile?.email || user?.email || 'No email linked'}</div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-2 col-span-2">
-                                            <Label className="ml-1 text-xs font-bold text-muted-foreground">Member since</Label>
-                                            <div className="cursor-not-allowed rounded-inner bg-muted/20 p-3 text-sm font-medium text-muted-foreground opacity-80 shadow-sm">
-                                                {profile?.created_at ? new Date(profile.created_at).toLocaleDateString(undefined, {
-                                                    year: 'numeric',
-                                                    month: 'long',
-                                                    day: 'numeric'
-                                                }) : 'N/A'}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="my-1 h-1 rounded-pill bg-muted/20" />
-
-                                    <div className="space-y-2">
-                                        <Label className="ml-1 text-xs font-bold text-muted-foreground">Username</Label>
-                                        <div className="relative">
-                                            <User className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
-                                            <Input
-                                                value={formData.username}
-                                                onChange={(e) => setFormData(p => ({ ...p, username: e.target.value }))}
-                                                className="h-12 rounded-button bg-muted/30 pl-10 shadow-sm"
-                                                placeholder="jdoe"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label className="ml-1 text-xs font-bold text-muted-foreground">Phone number</Label>
-                                        <div className="relative">
-                                            <Smartphone className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
-                                            <Input
-                                                value={formData.phone}
-                                                onChange={(e) => setFormData(p => ({ ...p, phone: e.target.value }))}
-                                                className="h-12 rounded-button bg-muted/30 pl-10 shadow-sm"
-                                                placeholder="+1 (555) 000-0000"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
+                                <WorkflowGroup iconRows>
+                                  <WorkflowRow icon={User} label="First name" detail={profile?.first_name || 'Not set'} valueOnRight />
+                                  <WorkflowRow icon={User} label="Last name" detail={profile?.last_name || 'Not set'} valueOnRight />
+                                  <WorkflowRow icon={Mail} label="Email" detail={profile?.email || user?.email || 'Not linked'} valueOnRight />
+                                  <WorkflowRow icon={Calendar} label="Member since" detail={profile?.created_at ? new Date(profile.created_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}) : 'Not available'} valueOnRight />
+                                </WorkflowGroup>
+                                <WorkflowGroup iconRows>
+                                  <WorkflowRow icon={User} label="Username" detail={formData.username || 'Not set'} valueOnRight onClick={() => setStep('username')} disabled={loading} />
+                                  <WorkflowRow icon={Smartphone} label="Phone number" detail={formData.phone || 'Not set'} valueOnRight onClick={() => setStep('phone')} disabled={loading} />
+                                </WorkflowGroup>
+                              </div>
+                              {step && <WorkflowInput label={step === 'username' ? 'Username' : 'Phone number'} id={'profile-'+step} focusOnEntry value={formData[step]} type={step === 'phone' ? 'tel' : 'text'} onChange={e => setFormData(p => ({...p,[step]:e.target.value}))} disabled={loading} />}
                             </form>
-                        </div>
-
-                        <div className="mt-auto shrink-0 p-6 pt-2">
-                            <div className="flex gap-3">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={handleClose}
-                                    disabled={loading}
-                                    data-state={loading ? 'blocked' : 'ready'}
-                                    className="h-12 flex-1 rounded-button bg-muted/50 font-semibold hover:bg-muted"
-                                >
-                                    Cancel
-                                </Button>
-                                <Button
-                                    type="submit"
-                                    form="profile-edit-form"
-                                    disabled={loading}
-                                    aria-busy={loading ? 'true' : undefined}
-                                    data-state={loading ? 'pending' : 'ready'}
-                                    className="h-12 flex-1 rounded-button bg-foreground font-bold text-background transition-transform active:scale-[0.98] hover:bg-foreground/90"
-                                >
-                                    {loading ? (
-                                        <>
-                                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                                            Saving...
-                                        </>
-                                    ) : 'Save Changes'}
-                                </Button>
-                            </div>
-                        </div>
+                          </div>
+                          <div className="shrink-0 px-4 pb-4 pt-2 md:px-6">
+                            {step ? <WorkflowPrimary onClick={() => setStep(null)} disabled={loading}>Done</WorkflowPrimary>
+                              : <WorkflowPrimary type="submit" form="profile-edit-form" disabled={loading} aria-busy={loading || undefined} data-state={loading ? 'pending' : 'ready'}>{loading ? 'Saving…' : 'Save changes'}</WorkflowPrimary>}
+                          </div>
+                        </WorkflowSheetNavigationProvider>
                     </motion.div>
                 </div>
             )}

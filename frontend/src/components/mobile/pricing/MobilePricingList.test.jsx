@@ -25,7 +25,7 @@ test('room and care prices use the canonical compact row, preserve scope, and op
     expect(global.querySelector('.identity-orb').className).toContain('bg-emerald-500/10');
     expect(facility.querySelector('.identity-orb').className).toContain('bg-sky-500/10');
     expect(facility.textContent).toBe('Private room$90.00 / night');
-    expect(global.querySelector('[data-orb-status="platform"]')).not.toBeNull();
+    expect(global.querySelector('[data-orb-status="platform"]')).toBeNull();
     expect(facility.querySelector('[data-orb-status="facility"]')).not.toBeNull();
     expect(facility.getAttribute('aria-label')).toContain('Central Hospital');
     expect(facility.querySelector('[data-row-trailing-value]').textContent).toBe('$90.00 / night');

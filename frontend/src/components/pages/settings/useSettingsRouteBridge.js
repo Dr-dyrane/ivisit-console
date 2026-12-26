@@ -3,20 +3,15 @@ import { useEffect, useState } from 'react';
 import { getDisplayId } from '../../../services/displayIdService';
 
 export const useSettingsDisplayId = (profileId) => {
-  const [displayId, setDisplayId] = useState(null);
+  const [resolvedId, setResolvedId] = useState(null);
 
   useEffect(() => {
-    const fetchId = async () => {
-      if (profileId) {
-        const id = await getDisplayId(profileId);
-        setDisplayId(id);
-      }
-    };
-
-    fetchId();
+    let active = true;
+    if (profileId) getDisplayId(profileId).then(id => { if (active) setResolvedId({ profileId, id }); }).catch(() => {});
+    return () => { active = false; };
   }, [profileId]);
 
-  return displayId;
+  return resolvedId?.profileId === profileId ? resolvedId.id : null;
 };
 
 export const useSettingsActionBridge = ({

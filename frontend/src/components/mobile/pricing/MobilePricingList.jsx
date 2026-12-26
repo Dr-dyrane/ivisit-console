@@ -70,7 +70,7 @@ export const MobilePricingList = ({
                   orbClass={ROW_IDENTITY_TONES[rate.tone]}
                   icon={rate.icon}
                   title={title}
-                  orbMarker={{ status: source.id, label:source.label, icon:<SourceIcon size={11} strokeWidth={2.7} /> }}
+                  orbMarker={source.id === "facility" ? { status: source.id, label:source.label, icon:<SourceIcon size={11} strokeWidth={2.7} /> } : undefined}
                   trailing={<RowTrailingValue label={value}>{value}</RowTrailingValue>}
                   selectable={selectionEnabled}
                   selected={selectedIdSet.has(item.id)}

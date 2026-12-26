@@ -4,9 +4,11 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM } from '../mobile/canon/constants';
 import { Button } from '../ui/button';
+import { WorkflowGroup, WorkflowRow, WorkflowField, WorkflowPrimary, workflowFieldControlClass } from './hospital/HospitalWorkflowLayout';
+import { WorkflowSheetHeader, WorkflowSheetNavigationProvider } from '../mobile/canon/WorkflowSheetNavigation';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
-import { X, Lock, ShieldCheck, Key, Loader2, Eye, EyeOff } from 'lucide-react';
+import { ShieldCheck, Key, Loader2, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { handleAuthError } from "../../utils/errorHandler";
 import { useAuth } from '../../contexts/AuthContext';
@@ -268,6 +270,7 @@ const TwoFactorAuthSection = () => {
 
 export const SecurityModal = ({ isOpen, onClose }) => {
     const { updatePassword } = useAuth();
+    const [step, setStep] = useState(null);
     const [loading, setLoading] = useState(false);
     const [passwords, setPasswords] = useState({
         password: '',
@@ -275,6 +278,7 @@ export const SecurityModal = ({ isOpen, onClose }) => {
     });
     const [showNewPass, setShowNewPass] = useState(false);
     const [showConfirmPass, setShowConfirmPass] = useState(false);
+    useEffect(() => { if (!isOpen) { setStep(null); setPasswords({password: "", confirmPassword: ""}); setShowNewPass(false); setShowConfirmPass(false); } }, [isOpen]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -315,7 +319,7 @@ export const SecurityModal = ({ isOpen, onClose }) => {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         className={`absolute inset-0 ${MOBILE_SHEET_SCRIM}`}
-                        onClick={onClose}
+                        onClick={loading ? undefined : onClose}
                     />
 
                     <motion.div
@@ -329,38 +333,26 @@ export const SecurityModal = ({ isOpen, onClose }) => {
 
                         data-settings-crud-surface className={`relative z-10 w-full max-w-md max-h-[calc(100dvh-5rem)] md:max-h-[90vh] overflow-y-auto no-scrollbar rounded-modal ${MOBILE_SHEET_MATERIAL}`}
                     >
-                        <div className="flex items-center justify-between p-3 md:p-6">
-                            <div className="flex items-center gap-3">
-                                <div className="rounded-icon bg-primary/10 p-2 text-primary">
-                                    <ShieldCheck className="h-5 w-5" />
-                                </div>
-                                <h2 className="text-xl font-bold tracking-tight">Security Settings</h2>
-                            </div>
-                            <Button
-                                variant="ghost"
-                                onClick={onClose}
-                                aria-label="Close security settings"
-                                className="h-8 w-8 rounded-pill bg-muted/50 p-0 transition-colors hover:bg-muted"
-                            >
-                                <X className="h-4 w-4" />
-                            </Button>
-                        </div>
-
-                        <div className="p-3 md:p-6 space-y-4 md:space-y-6">
-
+                        <WorkflowSheetNavigationProvider onClose={onClose} closeLabel="Close security settings" closeDisabled={loading}>
+                          <div className="sticky top-0 z-10 px-4 pt-3 md:px-6"><WorkflowSheetHeader title={step === 'password' ? 'Change password' : step === 'mfa' ? 'Two-factor authentication' : 'Security settings'} onBack={step ? () => setStep(null) : undefined} backDisabled={loading} /></div>
+                          <div className="space-y-4 px-4 pb-5 md:px-6">
+                            {!step && <WorkflowGroup iconRows>
+                              <WorkflowRow icon={Key} label="Change password" onClick={() => setStep('password')} />
+                              <WorkflowRow icon={ShieldCheck} label="Two-factor authentication" onClick={() => setStep('mfa')} />
+                            </WorkflowGroup>}
+                            {step === 'password' && (
                             {/* Password Change Section */}
                             <form onSubmit={handleSubmit} className="space-y-4">
-                                <h3 className="mb-2 text-sm font-bold text-muted-foreground">Change password</h3>
 
-                                <div className="space-y-2">
-                                    <Label className="text-xs font-semibold ml-1">New Password</Label>
+
+                                <WorkflowField label="New password" htmlFor="new-password">
                                     <div className="relative">
-                                        <Lock className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
+
                                         <Input
-                                            type={showNewPass ? "text" : "password"}
+                                            id="new-password" autoComplete="new-password" type={showNewPass ? "text" : "password"}
                                             value={passwords.password}
                                             onChange={(e) => setPasswords(p => ({ ...p, password: e.target.value }))}
-                                            className="h-12 rounded-button bg-muted/30 pl-10 pr-10 shadow-sm"
+                                            className={workflowFieldControlClass + " pr-10"}
                                             placeholder="********"
                                         />
                                         <button
@@ -372,17 +364,16 @@ export const SecurityModal = ({ isOpen, onClose }) => {
                                             {showNewPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                         </button>
                                     </div>
-                                </div>
+                                </WorkflowField>
 
-                                <div className="space-y-2">
-                                    <Label className="text-xs font-semibold ml-1">Confirm Password</Label>
+                                <WorkflowField label="Confirm password" htmlFor="confirm-password">
                                     <div className="relative">
-                                        <Key className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
+
                                         <Input
-                                            type={showConfirmPass ? "text" : "password"}
+                                            id="confirm-password" autoComplete="new-password" type={showConfirmPass ? "text" : "password"}
                                             value={passwords.confirmPassword}
                                             onChange={(e) => setPasswords(p => ({ ...p, confirmPassword: e.target.value }))}
-                                            className="h-12 rounded-button bg-muted/30 pl-10 pr-10 shadow-sm"
+                                            className={workflowFieldControlClass + " pr-10"}
                                             placeholder="********"
                                         />
                                         <button
@@ -394,14 +385,13 @@ export const SecurityModal = ({ isOpen, onClose }) => {
                                             {showConfirmPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                         </button>
                                     </div>
-                                </div>
+                                </WorkflowField>
 
-                                <Button
+                                <WorkflowPrimary
                                     type="submit"
                                     disabled={loading}
                                     aria-busy={loading ? 'true' : undefined}
                                     data-state={loading ? 'pending' : 'ready'}
-                                    className="mt-2 h-12 w-full rounded-button bg-primary font-bold text-primary-foreground hover:bg-primary/90"
                                 >
                                     {loading ? (
                                         <>
@@ -409,14 +399,11 @@ export const SecurityModal = ({ isOpen, onClose }) => {
                                             Updating...
                                         </>
                                     ) : 'Update Password'}
-                                </Button>
-                            </form>
-
-                            <div className="my-4 h-1 rounded-pill bg-muted/20" />
-
-                            {/* 2FA Section */}
-                            <TwoFactorAuthSection />
-                        </div>
+                                </WorkflowPrimary>
+                            </form>)}
+                            {step === 'mfa' && <TwoFactorAuthSection />}
+                          </div>
+                        </WorkflowSheetNavigationProvider>
                     </motion.div>
                 </div>
             )}

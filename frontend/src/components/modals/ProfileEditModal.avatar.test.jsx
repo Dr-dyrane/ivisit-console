@@ -2,6 +2,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ProfileEditModal } from './ProfileEditModal';
 
+jest.mock('../../hooks/useFeedback', () => ({useFeedback: () => ({triggerFromEvent: jest.fn()})}));
 const mockUseAuth = jest.fn();
 const mockHandleApiError = jest.fn();
 const mockToastSuccess = jest.fn();
@@ -20,6 +21,7 @@ jest.mock('../../lib/avatarUtils', () => ({
 }));
 
 jest.mock('../ui/button', () => ({
+  buttonVariants: () => '',
   Button: ({ children, ...props }) => <button {...props}>{children}</button>,
 }));
 
@@ -50,7 +52,8 @@ jest.mock('framer-motion', () => {
 
   return {
     AnimatePresence: ({ children }) => children,
-    motion: { div: MotionDiv },
+    useReducedMotion: () => true,
+    motion: { div: MotionDiv, button: ActualReact.forwardRef(({layout,whileTap,...props},ref)=>ActualReact.createElement('button',{...props,ref})) },
   };
 });
 
@@ -139,8 +142,7 @@ describe('ProfileEditModal avatar persistence', () => {
       .toBe('blob:local-avatar-preview');
     expect(uploadAvatar).not.toHaveBeenCalled();
 
-    const cancelButton = Array.from(document.querySelectorAll('[role="dialog"] button'))
-      .find((button) => button.textContent === 'Cancel');
+    const cancelButton = document.querySelector('[aria-label="Close profile editor"]');
     await click(cancelButton);
 
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local-avatar-preview');
