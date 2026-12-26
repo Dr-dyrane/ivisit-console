@@ -25,7 +25,7 @@ import {
   StatusPill,
 } from '../../console/primitives';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
-import { formatDayTime } from '../../../utils/dayTime';
+import { TableTimestamp } from '../../console/TableTimestamp';
 import {
   formatHospitalWait,
   getHospitalRowMarker,
@@ -288,7 +288,7 @@ const HospitalListHeader = ({
     <span>Status</span>
     <span>Beds</span>
     <span>Wait</span>
-    <SortableColumnHeader label="Created" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
+    <SortableColumnHeader label="Created" className="ml-auto" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
     <span className="sr-only">Action</span>
   </div>
 );
@@ -368,9 +368,7 @@ const HospitalRow = ({
         {formatHospitalWait(hospital.emergency_wait_time_minutes)}
       </span>
 
-      <span className="text-sm tabular-nums text-muted-foreground">
-        {formatDayTime(hospital.created_at)}
-      </span>
+      <TableTimestamp value={hospital.created_at} prefix="hospital"/>
 
       <Button
         variant="ghost"

@@ -438,7 +438,8 @@ describe('HospitalsPage admission audit contract', () => {
     // Sort truth (F1): Time -> created_at is the ONLY sortable header, plumbed
     // sortConfig -> queryFilter.sortKey/sortDirection -> service allowlist.
     expect(page).toContain('const HOSPITAL_GRID_COLS');
-    expect(page).toContain('<SortableColumnHeader label="Created" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />');
+    expect(page).toContain('<SortableColumnHeader label="Created" className="ml-auto" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />');
+    expect(page).toContain('<TableTimestamp value={hospital.created_at} prefix="hospital"/>');
     expect(page).toContain("rowAttr: 'data-hospital-row'");
     expect(page).toContain('useScrollResetOnPage(listScrollRef, pagination.currentPage)');
     expect(page).not.toContain('min-h-[520px]');

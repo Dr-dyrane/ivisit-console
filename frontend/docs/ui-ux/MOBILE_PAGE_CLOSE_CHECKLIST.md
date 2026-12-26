@@ -191,3 +191,5 @@ Per-page evidence record: page/role; legacy feature and decision references; eac
 - Source `4a1d6203`; local synthetic-only V311 compiled manifest and source independently backed up. [Evidence](../design-system/evidence/row-semantics-20261226/v311-receipt.json). This is local review evidence, not a production promotion or a live backend test.
 
 - Record/navigation caret replay: inspect populated CLCs, generic Search results/recents, all shared consumer surfaces, and single/multiple record pickers inside CRUD sheets. No forward caret or hover-only arrow on the record itself; genuine inline disclosure may use down/up. Preserve field/setting secondary-sheet affordances and pagination.
+
+- Full desktop tables: verify shared two-line timestamp typography and column alignment across comparable pages; preserve domain-specific clock and sort semantics. Keep a labelled detail button only if it opens a distinct view from row selection; no decorative carets.

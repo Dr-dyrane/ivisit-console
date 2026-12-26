@@ -37,17 +37,8 @@ export const isUnsettledCashRequest = (request) => (
   !SETTLED_PAYMENT_STATUSES.has(String(request?.payment_status || '').toLowerCase())
 );
 
-// Split display for dense two-line list rows; never hide the date for older requests.
-export const formatRequestListTimestamp = (value, now = new Date()) => {
-  const date = value ? new Date(value) : null;
-  if (!date || Number.isNaN(date.getTime())) return { time: '—', day: 'No date' };
-  const start = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-  const days = (start(now) - start(date)) / 86400000;
-  return {
-    time: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
-    day: days === 0 ? 'Today' : days === 1 ? 'Yesterday' : date.toLocaleDateString([], { month: 'short', day: 'numeric', ...(date.getFullYear() !== now.getFullYear() ? { year: '2-digit' } : {}) }),
-  };
-};
+// Shared split timestamp grammar; retain the established request API.
+export { formatListTimestamp as formatRequestListTimestamp } from './dayTime';
 
 // The request row clock is the authoritative request record's activity clock.
 // Historic/sparse rows may fall back to their actual creation timestamp, never now.

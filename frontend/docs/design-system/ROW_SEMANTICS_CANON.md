@@ -28,3 +28,6 @@ The existing shared resting and focused sheet material constants apply on every 
 
 ### Shared display heading
 Today, Hospitals, Requests, Pricing and Settings use `.console-display-heading` with existing responsive display size, bold weight, tight tracking and display line-height variables. All SignalPanel layouts use it; a non-compact signal must not silently expose the legacy 60px font. Keep section headings on `SectionHeading`; no page-specific type-scale overrides.
+
+### Full desktop table timestamps and action column
+Hospital Created and Request Activity share one TableTimestamp primitive: right-aligned tabular 12px/400 clock over 10px/400 muted day, with consistent line heights. Preserve Hospital created_at and Request latest meaningful updated_at/created_at fallback and original sort semantics. A named detail action in a full desktop table is functional when row selection only focuses the rail; retain its caret. Do not add a redundant action caret where row selection already opens the same detail (Pricing). This exception does not apply to any CLC.

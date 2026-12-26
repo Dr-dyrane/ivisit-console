@@ -4,7 +4,8 @@ import { Button } from '../../ui/button';
 import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
 import { ActivitySheet, SheetToolbar, SortableColumnHeader, ListRowShell } from '../../console/ActivitySheet';
-import { GROUP_PANEL_FLAT, ROW_TRAILING_META } from '../../mobile/canon/GroupedList';
+import { TableTimestamp } from '../../console/TableTimestamp';
+import { GROUP_PANEL_FLAT } from '../../mobile/canon/GroupedList';
 import { EmptyState, SkeletonRows, StatusPill } from '../../console/primitives';
 import { useScrollEdgeFade } from '../../../hooks/useScrollEdgeFade';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
@@ -12,7 +13,7 @@ import { requestIdentity, requestStatusMarker, requestScanMarkerTone } from '../
 import { isCashPaymentMethod } from '../../../utils/emergencyRequestMapper';
 import { getMobileRequestAvatarClass, getMobileRequestTypeIcon } from '../../mobile/requests/mobileEmergencyModel';
 import { buildEmergencyLifecyclePresentation } from './emergencyLifecyclePresentation';
-import { formatRequestDayTime, formatRequestListTimestamp, getRequestActivityTimestamp, isUnsettledCashRequest } from '../../../utils/requestDisplay';
+import { formatRequestDayTime, getRequestActivityTimestamp, isUnsettledCashRequest } from '../../../utils/requestDisplay';
 import {
   getRequestProjection,
   getRequestServiceLabel,
@@ -258,7 +259,6 @@ const RequestRow = ({
   const paymentIdentity = cash ? requestIdentity.cashMethod : method === 'card' ? requestIdentity.cardMethod : method === 'wallet' ? requestIdentity.walletMethod : null;
   const PaymentIcon = paymentIdentity?.icon;
   const paymentLabel = cash ? (isUnsettledCashRequest(request) ? 'Cash · unsettled' : 'Cash') : method === 'card' ? 'Card' : method === 'wallet' ? 'Wallet' : null;
-  const stamp = formatRequestListTimestamp(getRequestActivityTimestamp(request));
   const time = formatRequestDayTime(getRequestActivityTimestamp(request));
   const reportedUrgency = !lifecycle.status.terminal && projection.reportedIncidentDisplay.triageUrgency;
 
@@ -300,7 +300,7 @@ const RequestRow = ({
       <div className="flex items-center justify-center" aria-label={paymentLabel || undefined}>
         {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-8 w-8 shrink-0 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`}/>}
       </div>
-      <span data-request-timestamp className={`text-right whitespace-nowrap ${ROW_TRAILING_META}`} aria-hidden="true" title={time}><span data-request-time className="block text-xs leading-5">{stamp.time}</span><span data-request-day className="block text-[10px] leading-4">{stamp.day}</span></span>
+      <TableTimestamp value={getRequestActivityTimestamp(request)} prefix="request" ariaHidden title={time}/>
 
       <Button
         variant="ghost"
