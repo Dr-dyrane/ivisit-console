@@ -27,7 +27,7 @@ for(const theme of ['light','dark']){
  await p.goto(o+'/');await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
  await p.getByRole('button',{name:'Explain today'}).click();
  const rail=p.locator('[data-copilot-rail]'),orb=rail.locator('[data-copilot-header-orb]');
- await orb.waitFor();assert.ok(await orb.evaluate(n=>getComputedStyle(n).backgroundImage.includes('radial-gradient')));
+ await orb.waitFor();assert.ok(await orb.evaluate(n=>{const probe=document.createElement('span');probe.style.background='var(--ds-identity-well)';n.after(probe);const expected=getComputedStyle(probe).backgroundColor;probe.remove();return n.classList.contains('identity-orb')&&getComputedStyle(n).backgroundColor===expected&&expected!=='rgba(0, 0, 0, 0)';}),'Copilot header must inherit the current shared identity-well token');
  await rail.getByRole('button',{name:'Manage bed capacity',exact:true}).waitFor();
  await p.screenshot({path:path.join(process.env.FIXTURE_OUT,'desktop-'+theme+'.png')});
  await rail.getByRole('button',{name:'Manage bed capacity',exact:true}).click();

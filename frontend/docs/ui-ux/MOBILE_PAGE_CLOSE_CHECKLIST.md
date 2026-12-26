@@ -180,3 +180,12 @@ Per-page evidence record: page/role; legacy feature and decision references; eac
 - [ ] Render and exercise counts, badges, disclosure, filter selection, editable field, and navigation in both themes and all five surfaces; preserve prior screenshots/version.
 
 - [ ] **Sheet material parity:** compare actual computed surface paint and backdrop blur on full desktop with the shared resting/focused sheet constants. Check list/detail rails, CRUD, filters and menu/context sheets; embedded canvas panes must stay transparent.
+
+### Checkpoint V311 — Requests, Pricing, and Copilot (2026-12-26)
+
+- [x] Requests and Pricing full-desktop table semantics: aligned Status and Scope columns at the real desktop boundary; shared compact/mobile CLC grammar unchanged. Scope comes from authorized projections; malformed provenance stays unknown.
+- [x] Rendered Hospital/Requests/Pricing comparison: all 48 page/width/theme observations passed across 320, 390, 768, 834, 1024, 1200, 1280, 1440px. One transient navigation-context error was separately replayed successfully.
+- [x] Exact synthetic full-demo desktop RBAC replay: platform admin, organization admin, dispatcher, driver, unlinked organization; verify scoped rows and prohibited Pricing access. 119 focused tests in 17 suites. Pricing KPI/reset and desktop detail collapse/reopen passed.
+- [x] Copilot shared UI and direct handoff reverified: mobile Today, Hospitals and Requests at 320 dark / 390 light; desktop Today rail and direct Hospital workflow in both themes. Header identity uses the current shared identity-well token, not the previously superseded radial-gradient test expectation.
+- [ ] No standalone Pricing Copilot entry is wired; Today may recommend the existing Hospital service-pricing workflow. Record separately if dedicated Pricing guidance becomes a requirement. No invented action or permission.
+- Source `4a1d6203`; local synthetic-only V311 compiled manifest and source independently backed up. [Evidence](../design-system/evidence/row-semantics-20261226/v311-receipt.json). This is local review evidence, not a production promotion or a live backend test.

@@ -1,0 +1,4 @@
+PASS 834 dark hospital {"headline":"3 of 6 facilities available","heading":["38px","700","-1.14px","39.9px","rgb(245, 245, 245)"],"eyebrow":"2 hospitals full","eyebrowType":["11px","500"],"wrap":"false","overflow":false,"compact":null,"listSurface":null}
+PASS 834 dark request {"headline":"3 requests to review","heading":["38px","700","-1.14px","39.9px","rgb(245, 245, 245)"],"eyebrow":"Needs attention","eyebrowType":["11px","500"],"wrap":"false","overflow":false,"compact":null,"listSurface":null}
+PASS 834 dark pricing {"headline":"4 pricing rules","heading":["38px","700","-1.14px","39.9px","rgb(245, 245, 245)"],"eyebrow":"All","eyebrowType":["11px","500"],"wrap":"false","overflow":false,"compact":null,"listSurface":null}
+{"failures":[]}
