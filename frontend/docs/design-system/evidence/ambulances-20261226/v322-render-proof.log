@@ -1,0 +1,120 @@
+=== detail ===
+READINESS 390 light Ready for dispatch
+READINESS 390 dark Ready for dispatch
+PASS 390 dark same sheet exact registration, readiness, no errors
+PASS 390 light same sheet exact registration, readiness, no errors
+READINESS 768 light Ready for dispatch
+READINESS 768 dark Ready for dispatch
+PASS 768 light same sheet exact registration, readiness, no errors
+PASS 768 dark same sheet exact registration, readiness, no errors
+READINESS 1024 light Ready for dispatch
+READINESS 1024 dark Ready for dispatch
+PASS 1024 light same sheet exact registration, readiness, no errors
+PASS 1024 dark same sheet exact registration, readiness, no errors
+READINESS 1280 light Ready for dispatch
+READINESS 1280 dark Ready for dispatch
+PASS 1280 dark same sheet exact registration, readiness, no errors
+PASS 1280 light same sheet exact registration, readiness, no errors
+READINESS 1440 dark Ready for dispatch
+READINESS 1440 light Ready for dispatch
+PASS 1440 dark same sheet exact registration, readiness, no errors
+PASS 1440 light same sheet exact registration, readiness, no errors
+{"failures":[]}
+=== relationships ===
+STAFF 1440 confirmed
+STAFF 390 confirmed
+RUN 1440 http://127.0.0.1:4713/emergencies?id=00000000-1111-4000-8000-000000000103
+PASS 1440
+RUN 390 http://127.0.0.1:4713/emergencies?id=00000000-1111-4000-8000-000000000103
+PASS 390
+{"fails":[]}
+=== create ===
+PASS 390 exact registered unit on directory
+PASS 1440 exact registered unit on directory
+=== parity ===
+FILTER 390 light 3 1
+FILTER 768 light 3 1
+PASS 768 light 3 fleet units 3
+FILTER 768 dark 3 1
+PASS 768 dark 3 fleet units 3
+FILTER 1280 light 3 1
+PASS 1280 light 3 fleet units 3
+FILTER 390 dark 3 1
+FILTER 1440 light 3 1
+FILTER 1440 dark 3 1
+FILTER 1024 dark 3 1
+PASS 1024 dark 3 fleet units 3
+FILTER 1280 dark 3 1
+PASS 1280 dark 3 fleet units 3
+PASS 390 dark 3 fleet units 3
+PASS 390 light 3 fleet units 3
+PASS 1440 dark 3 fleet units 3
+PASS 1440 light 3 fleet units 3
+FILTER 1024 light 3 1
+PASS 1024 light 3 fleet units 3
+{"failures":[]}
+=== entrypoints ===
+PASS notifications http://127.0.0.1:4713/ambulances?id=00000000-1111-4000-8000-000000000041
+PASS search http://127.0.0.1:4713/ambulances?id=00000000-1111-4000-8000-000000000041
+PASS hospitals http://127.0.0.1:4713/emergencies?id=00000000-1111-4000-8000-000000000103
+{"fails":[]}
+=== roles-v2 ===
+PASS dispatcher route http://127.0.0.1:4713/unauthorized authorized false rows 0
+PASS doctor route http://127.0.0.1:4713/unauthorized authorized false rows 0
+PASS admin route http://127.0.0.1:4713/ambulances authorized true rows 3
+PASS org_admin route http://127.0.0.1:4713/ambulances authorized true rows 3
+PASS ambulance_service route http://127.0.0.1:4713/unauthorized authorized false rows 0
+PASS driver route http://127.0.0.1:4713/unauthorized authorized false rows 0
+PASS paramedic route http://127.0.0.1:4713/unauthorized authorized false rows 0
+PASS ambulance route http://127.0.0.1:4713/unauthorized authorized false rows 0
+PASS clinic route http://127.0.0.1:4713/unauthorized authorized false rows 0
+PASS sponsor route http://127.0.0.1:4713/unauthorized authorized false rows 0
+PASS viewer route http://127.0.0.1:4713/unauthorized authorized false rows 0
+PASS pharmacy route http://127.0.0.1:4713/unauthorized authorized false rows 0
+PASS patient route http://127.0.0.1:4713/unauthorized authorized false rows 0
+{"fails":[]}
+=== menu ===
+COUNT 1440 Ambulances
+COUNT 390 Ambulances
+PASS 390
+PASS 1440
+{"fails":[]}
+=== stats-approval-v3 ===
+PASS stats 768 light
+PASS stats 390 dark
+PASS stats 390 light
+PASS stats 768 dark
+PASS approvals 390 dark http://127.0.0.1:4713/verification?queue=providers&type=driver
+PASS stats 1440 light
+PASS stats 1280 light
+PASS stats 1440 dark
+PASS stats 1280 dark
+PASS stats 1024 dark
+PASS stats 1024 light
+PASS approvals 1440 light http://127.0.0.1:4713/verification?queue=providers&type=driver
+{"fails":[]}
+=== Focused Jest ===
+Test Suites: 31 passed, 31 total
+Tests:       223 passed, 223 total
+=== Copilot and approvals ===
+Test Suites: 4 passed, 4 total
+Tests:       43 passed, 43 total
+=== Synthetic lifecycle receiver ===
+✔ V260 isolated transport preserves role-specific facility and photo contracts (286.326416ms)
+✔ native Demo terminal cancellation preserves canonical timestamp and clears only active assignment pointers (3.455334ms)
+✔ native Demo capacity and crew failure retain payment, request and reservation state (2.850292ms)
+✔ native Demo cross-org and unassigned requests and linked visits are unreadable and immutable (2.068208ms)
+✔ native Demo cash ride approval reserves and offers once, responder stages reject duplicate execution (1.297ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 343.462042
+=== Browser end-to-end synthetic dispatch progression ===
+390 org admin entry, cash approval, smooth arc, all 4 automatic stages PASS
+834 org admin entry, cash approval, smooth arc, all 4 automatic stages PASS
+1440 org admin entry, cash approval, smooth arc, all 4 automatic stages PASS
+manual override each stage and reduced motion PASS
