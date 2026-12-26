@@ -134,3 +134,7 @@ Compiled candidate modules located in V260: 190-57190 (fleet Add unit / En route
 | Settings | Platform-admin-only isolated Demo entry originally pending in Hospital/Requests visual ledger R5. | Not implemented; preview-only pill exists; never persist into patient demo preference or route production writes to synthetic data. |
 
 43 focused Today tests passed after V266 change; no source tests waived.
+
+#### V266 verified handoff (21:52 PT)
+- Application source a3326bd9, page register 3dbf9b6f, archive SHA256 0f848822e3b9a0b8ec1ba94f256842fb90a5504334c59e910da193ba1c98d658. Exact Mac port 4576, HTTP 200 on Today/Hospitals/Search/Notifications, V265 port 4574 remains 200. Source bundle and compiled zip duplicated externally and on Mac.
+- Browser test proved the V265 navy fill defect and V266 fix: all three visible expanded Today tiles maintain their original gradient/background and show shared neutral pointer film in dark and light. Separate four recommended menu actions, notification/search headings, Hospital CRUD rails and responsive geometry at 390/834/1440 also passed. No production deployment occurred.
