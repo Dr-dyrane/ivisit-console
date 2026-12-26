@@ -154,7 +154,7 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
         moduleRailItems={chrome.moduleRailItems}
         routingPath={chrome.routingPath}
         onRailNavigate={chrome.handleRailNavigate}
-        onOpenStats={handleOpenPricingStats}
+        onOpenStats={handleOpenPricingStats} analyticsModalOpen={analyticsModalOpen}
         canEdit={canSelectPricing} onPriceConfirmed={onPriceConfirmed} onOpenAdd={onOpenAdd}
         onOpenFilters={()=>setFilterOpen(true)} filterSheetOpen={filterOpen}
       />

@@ -22,7 +22,7 @@ import {
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
 import { FadingText } from '../../ui/FadingText';
-import { GROUP_PANEL_FLAT, ROW_IDENTITY_TONES, ROW_TRAILING_VALUE } from '../../mobile/canon/GroupedList';
+import { GROUP_PANEL_FLAT, Hairline, ROW_IDENTITY_TONES, ROW_TRAILING_VALUE } from '../../mobile/canon/GroupedList';
 import {
   useListKeyboardNav,
   useScrollResetOnPage,
@@ -68,7 +68,7 @@ export const PricingDesktopWorkspace = ({
   onSelectAll,
   moduleRailItems,
   routingPath,
-  onRailNavigate, canEdit, onPriceConfirmed, onOpenAdd, onOpenStats, onOpenFilters, filterSheetOpen,
+  onRailNavigate, canEdit, onPriceConfirmed, onOpenAdd, onOpenStats, analyticsModalOpen, onOpenFilters, filterSheetOpen,
 }) => {
   const listRef = useRef(null);
   const [collapsed,setCollapsed] = useState(false);
@@ -156,7 +156,7 @@ export const PricingDesktopWorkspace = ({
             refreshing={isFetching}
             refreshNoun="pricing rules"
             preFilterSlot={canEdit&&onOpenAdd?<Button variant="ghost" size="icon" aria-label="Add price" title="Add price" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95" onClick={()=>onOpenAdd()}><Plus className="h-5 w-5"/></Button>:null}
-            primarySlot={<Button variant="ghost" onClick={onOpenStats} aria-label="Pricing stats" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
+            primarySlot={<Button variant="ghost" onClick={onOpenStats} aria-label="Pricing stats" aria-haspopup="dialog" aria-expanded={analyticsModalOpen} data-state={analyticsModalOpen ? 'open' : 'idle'} className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
             onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen} filtersActive={hasFilter}
           />
         )}
@@ -233,7 +233,7 @@ export const PricingDesktopWorkspace = ({
             </EmptyState>
           )}
 
-          {!loading && rows.map((row) => {
+          {!loading && rows.map((row,index) => {
             const checked = selectedIds.includes(row.id);
             const ruleName = getPricingRuleName(row);
             const rate = getPricingRateIdentity(row);
@@ -244,8 +244,9 @@ export const PricingDesktopWorkspace = ({
             const amount = formatPricingAmountWithUnit(row);
 
             return (
+              <React.Fragment key={`${row.family || row._pricingType}-${row.id}`}>
+              {index>0 && <Hairline inset={0}/>}
               <ListRowShell grouped minHeight="min-h-[72px]"
-                key={`${row.family || row._pricingType}-${row.id}`}
                 id={row.id}
                 dataAttrName="data-pricing-row"
                 gridCols={grid}
@@ -279,6 +280,7 @@ export const PricingDesktopWorkspace = ({
                   <span data-pricing-trailing-price className={`min-w-0 whitespace-nowrap text-right ${ROW_TRAILING_VALUE}`}>{amount}</span>
                 </div>
               </ListRowShell>
+              </React.Fragment>
             );
           })}
           </div>

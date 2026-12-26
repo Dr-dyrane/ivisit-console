@@ -36,8 +36,6 @@ export const PricingManagementPage = () => {
 
   const chrome = usePricingPageChrome({
     roleKind: controller.roleKind,
-    analyticsModalOpen: controller.analyticsModalOpen,
-    handleOpenPricingStats: controller.handleOpenPricingStats,
   });
 
   const confirmPrice=row=>{

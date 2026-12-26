@@ -122,6 +122,7 @@ describe('Pricing Page 18 intake contract', () => {
     expect(workspace).toContain('<ActivitySheet canvas');
     expect(workspace).toContain('<SheetToolbar canvas');
     expect(workspace).toContain('<PricingDetailRail canvas');
+    expect(workspace).toContain('index>0 && <Hairline inset={0}/>');
     const mobile=mobilePricingEntrySource();
     expect(mobile).toContain('title={signal.headline}');
     expect(mobile).toContain('prominent hideSummary');
@@ -147,7 +148,7 @@ describe('Pricing Page 18 intake contract', () => {
     expect(workspace).toContain("aria-label={allSelected ? 'Clear pricing selection' : 'Select all pricing rules'}");
     expect(workspace).toContain('onSelectClick?.(event)');
 
-    expect(page).toContain('onClick={handleOpenPricingStats}');
+    expect(workspace).toContain('onClick={onOpenStats}');
     expect(page).toContain("data-state={analyticsModalOpen ? 'open' : 'idle'}");
     expect(page).toContain('Pricing stats');
     expect(page).toContain("window.addEventListener('openPricingAnalytics', handleOpenPricingStats)");
