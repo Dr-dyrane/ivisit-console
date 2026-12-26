@@ -11,6 +11,7 @@ import { TapCard, TapButton } from '../mobile/canon/Tap';
 import { GroupPanel, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { DetailRailActions } from '../console/WorkspaceStage';
 import { motion, AnimatePresence } from 'framer-motion';
+import { FOCUSED_SHEET_MATERIAL } from '../mobile/canon/constants';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 
 const filterInputClassName = 'w-full rounded-inner bg-background/60 px-3 py-2.5 text-sm transition-[background,box-shadow] focus-visible:shadow-[0_0_0_2px_hsl(var(--foreground)/0.22)] dark:bg-white/[0.06]';
@@ -404,7 +405,7 @@ export const FilterSheet = ({
           : "fixed top-16 left-4 right-4 z-[70] mx-auto max-w-2xl"
         }
       >
-        <div className={`bg-card/95 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_12px_32px_rgb(0_0_0/0.10)] px-2 md:px-6 py-6 dark:bg-card/85 ${usesSheetPresentation ? 'rounded-t-sheet pb-8' : 'rounded-card'}`}>
+        <div className={`${FOCUSED_SHEET_MATERIAL} px-2 md:px-6 py-6 ${usesSheetPresentation ? 'rounded-t-sheet pb-8' : 'rounded-card'}`}>
 
               {/* Mobile Drag Handle */}
               {usesSheetPresentation && (

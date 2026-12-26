@@ -674,7 +674,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     const activitySheetSource = fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8');
     expect(workspaceStageSource).toContain('min-h-[calc(100dvh-3rem)] overflow-hidden bg-background text-foreground');
     expect(workspaceStageSource).toContain('lg:h-[calc(100dvh-3rem)]');
-    expect(activitySheetSource).toContain('rounded-t-sheet bg-card/68');
+    expect(activitySheetSource).toContain('rounded-t-sheet ${SHEET_MATERIAL}');
     expect(activitySheetSource).toContain('mx-auto mb-3 h-1.5 w-[42px]');
     expect(pageSource).toContain('<ActivitySheet canvas');
     expect(pageSource).toContain('overflow-y-auto overflow-x-hidden overscroll-contain');

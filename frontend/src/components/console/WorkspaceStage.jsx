@@ -9,6 +9,7 @@
 import React, { useState, useCallback, createContext, useContext, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { SHEET_MATERIAL } from '../mobile/canon/constants';
 import { useScrollEdgeFade } from '../../hooks/useScrollEdgeFade';
 
 // Route-feedback window for the wayfinding dock pills.
@@ -94,9 +95,9 @@ export const DetailRailShell = ({ children, embedded = false, footer = null, wor
     data-console-surface="rail"
     data-detail-rail-layout={embedded ? 'embedded' : 'workspace'}
     className={'isolate bg-clip-padding min-w-0 '+(footer||workflow?'flex flex-col !overflow-hidden ':'')+(embedded
-      ? canvas ? 'relative z-20 h-full w-full min-h-0 overflow-y-auto overflow-x-hidden bg-transparent text-foreground no-scrollbar' : 'relative z-20 max-h-[calc(100dvh-10rem-var(--safe-bottom))] w-full overflow-y-auto rounded-sheet bg-card/78 p-4 text-foreground shadow-none backdrop-blur-2xl no-scrollbar dark:bg-card/55 lg:max-h-[calc(100dvh-6rem)]'
+      ? canvas ? 'relative z-20 h-full w-full min-h-0 overflow-y-auto overflow-x-hidden bg-transparent text-foreground no-scrollbar' : `relative z-20 max-h-[calc(100dvh-10rem-var(--safe-bottom))] w-full overflow-y-auto rounded-sheet ${SHEET_MATERIAL} p-4 text-foreground no-scrollbar lg:max-h-[calc(100dvh-6rem)]`
       : canvas ? 'relative z-20 mt-auto overflow-y-auto bg-transparent p-0 text-foreground no-scrollbar lg:mt-5 lg:h-[calc(100dvh-5.5rem)] lg:w-[380px] lg:shrink-0 lg:self-stretch xl:w-[440px]'
-      : 'relative z-20 mt-auto overflow-y-auto rounded-t-sheet bg-card/78 p-4 text-foreground shadow-none backdrop-blur-2xl no-scrollbar dark:bg-card/55 md:mx-5 md:mb-5 md:rounded-sheet lg:mt-5 lg:h-[calc(100dvh-5.5rem)] lg:w-[380px] lg:shrink-0 lg:self-stretch xl:w-[440px]')}
+      : `relative z-20 mt-auto overflow-y-auto rounded-t-sheet ${SHEET_MATERIAL} p-4 text-foreground no-scrollbar md:mx-5 md:mb-5 md:rounded-sheet lg:mt-5 lg:h-[calc(100dvh-5.5rem)] lg:w-[380px] lg:shrink-0 lg:self-stretch xl:w-[440px]`)}
   >
     {!canvas && <div className="mx-auto mb-4 h-1.5 w-[42px] shrink-0 rounded-pill bg-foreground/20" />}
     {footer || workflow ? <><div ref={scrollRef} data-scroll-edge-fade={edgeFade ? true : undefined} data-detail-rail-body className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"><RailActionHost.Provider value={host}>{children}</RailActionHost.Provider></div><div ref={workflow?setHost:undefined} data-detail-rail-footer className="shrink-0 pt-3 space-y-2 empty:hidden">{footer}</div></> : children}

@@ -178,3 +178,5 @@ Per-page evidence record: page/role; legacy feature and decision references; eac
 - [ ] Main value 14px/600, optional timestamp/context 12px/400 muted, no redundant subtext or badges; never truncate the actual value or sacrifice action targets.
 - [ ] Navigation count comes from an authorized exact unfiltered source (zero vs unknown, scope/session isolation, freshness, More count); if no count source, record the exception. Trend direction has a named like-for-like period and explicit domain polarity.
 - [ ] Render and exercise counts, badges, disclosure, filter selection, editable field, and navigation in both themes and all five surfaces; preserve prior screenshots/version.
+
+- [ ] **Sheet material parity:** compare actual computed surface paint and backdrop blur on full desktop with the shared resting/focused sheet constants. Check list/detail rails, CRUD, filters and menu/context sheets; embedded canvas panes must stay transparent.

@@ -1,6 +1,6 @@
 // Console design system - activity sheet, toolbar, sortable header, row shell
 // (donor: Requests). ARCHITECTURE RULES LIVE HERE:
-//   - sheet: frosted sheet radius, bg-card/68, no outer shadow,
+//   - sheet: centralized resting material, no outer shadow,
 //     drag handle, count-row triplet (loading / failed-empty / normal) + Updating pill
 //   - toolbar: debounced search (300ms draft commit), refresh with spin, Filters
 //     trigger with aria-haspopup/aria-expanded, primary command slot (fg-on-bg pill)
@@ -8,6 +8,7 @@
 //     semantics; selected = e2-strong raise, rest = hairline hover lift; NO entrance
 //     stagger ever (replace-in-place canon)
 import React from 'react';
+import { SHEET_MATERIAL } from '../mobile/canon/constants';
 import { useSearchDraft } from '../../hooks/useSearchDraft';
 import { motion } from 'framer-motion';
 import { ChevronDown, ChevronsUpDown, ChevronUp, Filter, Plus, RefreshCw, Search } from 'lucide-react';
@@ -18,7 +19,7 @@ import { UpdatingPill } from './primitives';
 export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, itemNoun = 'items', loadingLabel, toolbar, errorBanner, children, hideCountWhenSinglePage = false, canvas = false }) => (
   <section
     data-console-surface="list"
-    className={`isolate min-w-0 overflow-hidden bg-clip-padding flex min-h-0 flex-1 flex-col ${canvas ? "bg-transparent" : "rounded-t-sheet bg-card/68 p-3 shadow-none backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet"}`}
+    className={`isolate min-w-0 overflow-hidden bg-clip-padding flex min-h-0 flex-1 flex-col ${canvas ? "bg-transparent" : `rounded-t-sheet ${SHEET_MATERIAL} p-3 md:rounded-sheet`}`}
     data-testid={`${itemNoun}-activity-sheet`}
   >
     {!canvas && <div className="mx-auto mb-3 h-1.5 w-[42px] rounded-pill bg-foreground/20" />}

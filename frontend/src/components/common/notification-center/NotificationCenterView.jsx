@@ -5,6 +5,7 @@ import { Badge } from '../../ui/badge';
 import { Button } from '../../ui/button';
 import { WorkflowTapButton } from '../../mobile/canon/WorkflowTapButton';
 import { Sheet, SheetContent, SheetOverlay } from '../../ui/sheet';
+import { FOCUSED_SHEET_MATERIAL } from '../../mobile/canon/constants';
 import { MarkAllReadButton, NotificationListState } from './NotificationContent';
 
 const NotificationPanelHeader = ({ compact = false, unreadCount }) => (
@@ -68,7 +69,7 @@ const DesktopNotificationDropdown = ({ controller }) => {
             exit={{ opacity: 0, y: -10 }}
             className="absolute top-full right-0 mt-2 w-96 max-h-[600px] z-50 backdrop-blur-sm"
           >
-            <div className="flex flex-col overflow-hidden rounded-card bg-card/90 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_12px_32px_rgb(0_0_0/0.10)] dark:bg-card/85">
+            <div className={`flex flex-col overflow-hidden rounded-card ${FOCUSED_SHEET_MATERIAL}`}>
               <div className="flex items-center justify-between px-3 pt-4 pb-3">
                 <NotificationPanelHeader compact unreadCount={unreadCount} />
                 <Button
@@ -87,7 +88,7 @@ const DesktopNotificationDropdown = ({ controller }) => {
               </div>
 
               {controller.notifications.length > 0 && (
-                <div className="px-3 py-3 bg-card/40 backdrop-blur-xl">
+                <div className="px-3 py-3">
                   <MarkAllReadButton controller={controller} />
                 </div>
               )}

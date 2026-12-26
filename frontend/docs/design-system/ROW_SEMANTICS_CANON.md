@@ -20,3 +20,6 @@ Every row serves a purpose; pick a semantic family before visual treatment. Shar
 
 ### Responsive / checklist
 Verify each applicable row family on mobile, small/large tablet, small/large desktop, both themes, portrait and landscape when dock changes. No overflow or lost actions at large text; optional subtext must not steal space from real values. Ensure cross-consumer parity for Search, Today, Notifications, Quick Actions and Copilot; grouped lists retain counted inline disclosure; tables retain pagination and do not inherit decorative CLC changes. No new CSS palette or orientation constants. See MOBILE_PAGE_CLOSE_CHECKLIST.md.
+
+### Sheet surface parity
+The existing shared resting and focused sheet material constants apply on every breakpoint, including the full desktop modal, list/rail shells and filter presentation. Do not use a separate desktop `bg-card` recipe. Embedded canvas panes remain transparent; internal record groups inherit the shared surface-group token. Keep the approved light/dark canvas and dock unchanged.

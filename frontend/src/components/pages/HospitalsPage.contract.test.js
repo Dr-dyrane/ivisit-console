@@ -322,7 +322,7 @@ describe('HospitalsPage admission audit contract', () => {
     // standard): the frosted sheet/rail glass now lives in the console DS
     // components -- the page itself carries no blur of its own (Visits parity).
     expect(page).not.toContain('backdrop-blur');
-    expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain('rounded-t-sheet bg-card/68 p-3 shadow-none backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet');
+    expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain('rounded-t-sheet ${SHEET_MATERIAL} p-3 md:rounded-sheet');
     expect(page).not.toContain('glass-card');
     expect(page).toContain('const getHospitalSignal =');
     // Converted 2026-07-09: the page-local HospitalSignalPanel/HospitalStateStrip

@@ -84,7 +84,8 @@ describe('NotificationCenter quiet startup contract', () => {
     expect(cardSource).toContain("destination ? `Open ${notification.title || 'notification'}`");
     expect(cardSource).toContain('aria-label="Dismiss notification"');
     expect(cardSource).toContain('<FadingText as="h3" title={notification.title}');
-    expect(cardSource).toContain('<FadingText as="p" id={messageId} title={notification.message}');
+    expect(cardSource).toContain('<FadingText as="p" id={messageId} data-clc-subtext');
+    expect(cardSource).toContain('title={[relativeTime,notification.message].filter(Boolean).join(');
     expect(cardSource).toContain('aria-describedby={canActivate && notification.message ? messageId : undefined}');
     expect(cardSource).not.toContain('line-clamp-2');
     expect(cardSource).toContain('resolveNotificationDestination(notification)');

@@ -1032,8 +1032,8 @@ describe('VisitsPage admission contract', () => {
     expect(fs.readFileSync('src/components/mobile/canon/GroupedList.jsx', 'utf8')).toContain('rounded-inner surface-group surface-page-elevation backdrop-blur-xl px-3 py-1.5');
     expect(mobileSource()).toContain("from './canon/Loading'");
     // Donor-parity frosted surfaces live in the console DS, not the page.
-    expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain('rounded-t-sheet bg-card/68 p-3 shadow-none backdrop-blur-2xl dark:bg-card/50 md:rounded-sheet');
-    expect(fs.readFileSync('src/components/console/WorkspaceStage.jsx', 'utf8')).toContain('shadow-none backdrop-blur-2xl');
+    expect(fs.readFileSync('src/components/console/ActivitySheet.jsx', 'utf8')).toContain('rounded-t-sheet ${SHEET_MATERIAL} p-3 md:rounded-sheet');
+    expect(fs.readFileSync('src/components/console/WorkspaceStage.jsx', 'utf8')).toContain('rounded-t-sheet ${SHEET_MATERIAL}');
     expect(listSource()).not.toContain('bg-white/');
     expect(tableSource()).not.toContain('bg-white/');
   });

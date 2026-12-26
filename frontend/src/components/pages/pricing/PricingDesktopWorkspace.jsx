@@ -172,7 +172,7 @@ export const PricingDesktopWorkspace = ({
           onKeyDown={onKeyDown}
           aria-label="Pricing rules list"
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card bg-background/30 p-3 no-scrollbar dark:bg-black/[0.08]"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card surface-group p-3 no-scrollbar"
         >
           <div className={`grid ${grid} items-center gap-2 px-4 pb-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground`}>
             {selectable && (
