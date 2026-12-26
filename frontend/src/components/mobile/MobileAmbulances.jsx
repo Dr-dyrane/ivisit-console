@@ -1,5 +1,5 @@
 import React from 'react';
-import { Ambulance, Trash2 } from 'lucide-react';
+import { Ambulance, Plus, Trash2 } from 'lucide-react';
 import {
   OverviewGroup,
   MobileHeading,
@@ -8,6 +8,10 @@ import {
   UpdatingPillRow,
   useSkeletonWarmup,
 } from './canon';
+import { Button } from '../ui/button';
+import { SignalEyebrow } from '../console/SignalPanel';
+import { getFleetDirectorySignal } from '../pages/ambulances/ambulancePageModel';
+import { resolveAmbulanceSignal, ambulanceToneClass } from '../pages/ambulances/ambulancePresentation';
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import { PullToRefresh } from './PullToRefresh';
@@ -36,6 +40,7 @@ export const MobileAmbulances = ({
   onEdit,
   onRefresh,
   onViewAnalytics,
+  onOpenAdd, onClearFilters,
   isAdmin,
   isOrgAdmin,
   onOpenFilters,
@@ -89,6 +94,8 @@ export const MobileAmbulances = ({
     requestLoad,
   } = controller;
 
+  const signal = resolveAmbulanceSignal(getFleetDirectorySignal({stats:statistics,ambulances:displayAmbulances,kpiFilter,loadError:errorMessage,exactCount,filters}));
+  const onSignalActivate = signal.iconKey === 'error' ? onRetry : (hasFilter || kpiFilter !== 'all') ? onClearFilters : undefined;
   return (
     <PullToRefresh onRefresh={onRefresh}>
       <MobilePageShell
@@ -97,9 +104,11 @@ export const MobileAmbulances = ({
       >
         <MobileAmbulancesAtlasLayer />
 
-        <div data-canonical-content-frame className="relative z-10 space-y-3">
+        <div data-canonical-content-frame className="relative z-10 space-y-4">
           <MobileHeading
-            title="Ambulances"
+            title={signal.headline}
+            prominent hideSummary
+            leading={<SignalEyebrow quiet label={signal.label} icon={signal.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${ambulanceToneClass[signal.tone]||ambulanceToneClass.muted}`} onActivate={onSignalActivate} actionLabel={signal.iconKey==='error'?'Retry fleet':'Show all units'}/>}
             noun="unit"
             count={scopeCount}
             showSkeleton={showTopSectionLoading}
@@ -108,6 +117,7 @@ export const MobileAmbulances = ({
 
           <MobileKPIStrip
             loading={showTopSectionLoading}
+            wrap={false}
             kpis={ambulanceKPIs}
             activeKpi={kpiFilter || 'all'}
             onKpiClick={(id) => setKpiFilter?.(id)}
@@ -124,6 +134,7 @@ export const MobileAmbulances = ({
               hasFilter={hasFilter}
               onOpenStats={canManage ? onViewAnalytics : null}
               statsOpen={analyticsOpen}
+              scopeControl={canManage&&onOpenAdd?<Button variant="navbar" size="icon" aria-label="Add unit" title="Add unit" onClick={onOpenAdd}><Plus className="h-4 w-4"/></Button>:null}
               statsLabel="Open fleet statistics"
             />
 
@@ -221,7 +232,7 @@ export const MobileAmbulances = ({
                         ? 'Try resetting filters to see the full fleet.'
                         : 'Units will appear here once registered.'}
                   onRecover={!errorMessage && (filters?.search || hasFilter)
-                    ? () => setFilters(() => ({}))
+                    ? onClearFilters || (() => setFilters(() => ({})))
                     : undefined}
                   recoverLabel={!errorMessage && filters?.search
                     ? 'Clear Search'
@@ -247,4 +258,4 @@ export const MobileAmbulances = ({
   );
 };
 
-// grammar:loadmore-append=useMobileAmbulancesController owns the id-keyed accumulatorRef.
+// grammar:loadmore-append=ambulancePageModel owns the growing server window.

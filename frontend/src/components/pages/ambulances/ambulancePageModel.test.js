@@ -7,7 +7,7 @@ import {
   getAmbulanceDriverModel,
   getAmbulanceRailModel,
   getAmbulanceRoleKind,
-  getAmbulanceSignal,
+  getAmbulanceSignal, getFleetDirectorySignal,
   getFleetStateCount,
   hasActiveAmbulanceFilters,
 } from './ambulancePageModel';
@@ -329,4 +329,9 @@ describe('ambulance page model characterization', () => {
       location_accuracy_meters: 5,
     }, null).positionLabel).toBe('No recent telemetry');
   });
+});
+
+test('fleet heading shows exact filtered results rather than broader facet counts',()=>{
+  expect(getFleetDirectorySignal({stats:{total:10,available:5},ambulances:[],kpiFilter:'available',exactCount:1,filters:{hospital:'h1'}})).toMatchObject({headline:'1 unit reported available',label:'Filtered fleet'});
+  expect(getFleetDirectorySignal({stats:{total:10,available:5},ambulances:[],kpiFilter:'available',exactCount:0})).toMatchObject({headline:'0 units reported available'});
 });

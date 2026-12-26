@@ -202,11 +202,11 @@ describe('AmbulancesPage visual-start repair contract', () => {
     // only its fleet domain (vocabulary, columns, guards, data wiring).
     expect(page).toContain("from '../../console/WorkspaceStage'");
     expect(page).toContain("from '../../console/SignalPanel'");
-    expect(page).toContain("from '../../console/KpiStrip'");
+    expect(page).toContain("from '../../mobile/MobileKPIStrip'");
     expect(page).toContain("from '../../console/ActivitySheet'");
     expect(page).toContain('<WorkspaceStage');
-    expect(page).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={ambulanceToneClass}>');
-    expect(page).toContain('<KpiStrip');
+    expect(page).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={ambulanceToneClass} compact prominent');
+    expect(page).toContain('<MobileKPIStrip');
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('<DetailRailShell embedded={embedded} canvas={canvas}>');
     expect(page).toContain('<CanonicalDirectoryLayout');
@@ -400,9 +400,9 @@ describe('AmbulancesPage visual-start repair contract', () => {
     // feedback, and the modal submit shows a pending spinner. (The row-button
     // press was a real gap the floor missed -- see the estate gate comment.)
     expect(page).toContain('active:scale-95 ${viewOpening');
-    expect(page).toContain('active:scale-95 ${editOpening');
+    expect(page).toContain('<ChevronRight className="h-4 w-4" aria-hidden="true"/>');
     expect(page).toContain('aria-busy={viewOpening}');
-    expect(page).toContain('aria-busy={editOpening}');
+    expect(page).toContain('<TableTimestamp value={ambulance.updated_at||ambulance.created_at} prefix="ambulance"/>');
     expect(modal).toContain('<Loader2 className="mr-2 h-4 w-4 animate-spin" />');
 
     expect(service).toContain('export async function assignDriverToAmbulance(ambulanceId, driverId)');
@@ -429,9 +429,10 @@ describe('AmbulancesPage visual-start repair contract', () => {
     // getAmbulancesPageData directly). Removal proof, not source assertion.
     expect(fs.existsSync('src/hooks/useAmbulances.js')).toBe(false);
     expect(panel).toContain('ambulanceContext');
-    expect(panel).toContain('Fleet context');
-    expect(panel).toContain('From this page');
-    expect(panel).toContain('Details not ready');
+    expect(panel).toContain('Fleet actions');
+    expect(panel).toContain('Recent units');
+    expect(panel).toContain('context.canEdit===true');
+    expect(panel).toContain('afterPanelClose');
     expect(panel).toContain("dispatchPanelEvent('openAmbulanceModal')");
     expect(panel).not.toContain('Live Fleet');
     expect(panel).not.toContain('Ready Units');
@@ -441,8 +442,8 @@ describe('AmbulancesPage visual-start repair contract', () => {
     // that the page AND the context panel consume, so they cannot drift (the
     // panel used to color en_route cyan while the page/mobile use amber). Lock
     // that the panel imports the shared source and defines NO local status map.
-    expect(panel).toContain("from '../../constants/ambulanceStatus'");
-    expect(panel).toContain('getAmbulanceStatusToneClass(status)');
+    expect(panel).toContain("from '../mobile/ambulances/MobileAmbulanceRow'");
+    expect(panel).toContain('<MobileAmbulanceRow');
     expect(panel).not.toContain('const toneByStatus');
     expect(page).toContain("from '../../../constants/ambulanceStatus'");
     expect(page).not.toContain('const ambulanceStatusPillClass =');

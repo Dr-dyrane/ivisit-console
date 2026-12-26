@@ -1,24 +1,22 @@
 import React, { useRef } from 'react';
-import { Activity, Ambulance, MapPin } from 'lucide-react';
+import { Ambulance, Plus, ChartNoAxesCombined } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
-import { KpiStrip } from '../../console/KpiStrip';
+import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
+import { getMobileFleetKpis, getMobileFleetTotals } from '../../mobile/ambulances/mobileAmbulancesModel';
+import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
 import { ActivitySheet, SheetToolbar } from '../../console/ActivitySheet';
 import {
   EmptyState,
   ErrorBanner,
   LoadErrorState,
-  Shimmer,
   SkeletonRows,
 } from '../../console/primitives';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
-import { getAmbulanceSignal, getFleetStateCount } from './ambulancePageModel';
+import { getFleetDirectorySignal } from './ambulancePageModel';
 import {
   AMBULANCE_EMPTY_HEADINGS,
-  AMBULANCE_KPI_IMPORTANCE,
-  PINNED_AMBULANCE_STATE_IDS,
-  ambulanceStateOptions,
   ambulanceToneClass,
   resolveAmbulanceSignal,
 } from './ambulancePresentation';
@@ -29,7 +27,7 @@ export const AmbulancesDesktopWorkspace = ({
   ambulances,
   loading,
   isFetching = false,
-  stats,
+  stats, exactCount, onOpenAdd, onOpenStats, analyticsModalOpen,
   filters,
   setFilters,
   kpiFilter,
@@ -64,7 +62,8 @@ export const AmbulancesDesktopWorkspace = ({
   allSelected = false,
   someSelected = false,
 }) => {
-  const signal = resolveAmbulanceSignal(getAmbulanceSignal({
+  const signal = resolveAmbulanceSignal(getFleetDirectorySignal({
+    exactCount, filters,
     stats,
     ambulances,
     kpiFilter,
@@ -81,9 +80,6 @@ export const AmbulancesDesktopWorkspace = ({
     scrollRef: listScrollRef,
     rowAttr: 'data-ambulance-row',
   });
-
-  const availableCount = getFleetStateCount({ id: 'available', stats, ambulances });
-  const activeCount = getFleetStateCount({ id: 'busy', stats, ambulances });
 
   return (
     <WorkspaceStage
@@ -103,53 +99,22 @@ export const AmbulancesDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={ambulanceToneClass}>
-        <div
-          className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-muted-foreground"
-          aria-live="polite"
-        >
-          {loading ? (
-            <>
-              <Shimmer className="h-8 w-28 rounded-pill" />
-              <Shimmer className="h-8 w-28 rounded-pill" />
-            </>
-          ) : (
-            <>
-              <span className="inline-flex items-center gap-2 rounded-pill bg-muted/30 px-3 py-2">
-                <MapPin className="h-4 w-4 text-emerald-600 dark:text-emerald-200" />
-                Available
-                <strong className="text-foreground">{availableCount}</strong>
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-pill bg-muted/30 px-3 py-2">
-                <Activity className="h-4 w-4 text-cyan-600 dark:text-cyan-200" />
-                Active
-                <strong className="text-foreground">{activeCount}</strong>
-              </span>
-            </>
-          )}
-        </div>
-
-        <KpiStrip
-          options={ambulanceStateOptions}
-          getCount={(id) => getFleetStateCount({ id, stats, ambulances })}
-          kpiFilter={kpiFilter}
-          setKpiFilter={setKpiFilter}
-          loading={loading}
-          isFetching={isFetching}
-          pinnedIds={PINNED_AMBULANCE_STATE_IDS}
-          importance={AMBULANCE_KPI_IMPORTANCE}
-          dataAttr="data-ambulance-state"
-        />
+      <SignalPanel signal={signal} loading={loading} toneClassMap={ambulanceToneClass} compact prominent
+        onSignalActivate={failedEmpty?onRetry:hasFilter||kpiFilter!=='all'?onClearFilters:undefined}
+        signalActionLabel={failedEmpty?'Retry fleet':'Show all units'}>
+        <MobileKPIStrip kpis={getMobileFleetKpis(getMobileFleetTotals(stats,ambulances))}
+          activeKpi={kpiFilter} onKpiClick={setKpiFilter} loading={loading}
+          animateOnMount={false} wrap={false} dataAttr="data-ambulance-state"/>
       </SignalPanel>
 
-      <ActivitySheet
+      <ActivitySheet canvas hideCountWhenSinglePage
         loading={loading}
         isFetching={isFetching}
         failedEmpty={failedEmpty}
         pagination={pagination}
         itemNoun="ambulances"
         toolbar={(
-          <SheetToolbar
+          <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={(value) => setFilters((current) => ({ ...current, search: value }))}
             searchPlaceholder="Search call sign, plate, vehicle..."
@@ -157,6 +122,8 @@ export const AmbulancesDesktopWorkspace = ({
             onRefresh={onRefresh}
             refreshing={isFetching}
             refreshNoun="ambulances"
+            preFilterSlot={canManageFleet&&onOpenAdd?<Button variant="ghost" size="icon" aria-label="Add unit" title="Add unit" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95" onClick={onOpenAdd}><Plus className="h-5 w-5"/></Button>:null}
+            primarySlot={<Button variant="ghost" onClick={onOpenStats} aria-label="Fleet stats" aria-haspopup="dialog" aria-expanded={analyticsModalOpen} className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
@@ -178,8 +145,9 @@ export const AmbulancesDesktopWorkspace = ({
           role="list"
           aria-label="Ambulances list"
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card bg-background/30 p-3 no-scrollbar dark:bg-black/[0.08]"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
         >
+          <div data-desktop-ambulance-group className={GROUP_PANEL_FLAT}>
           {loading && <SkeletonRows />}
 
           {!loading && failedEmpty && (
@@ -219,9 +187,10 @@ export const AmbulancesDesktopWorkspace = ({
                 </EmptyState>
               )}
 
-              {ambulances.map((ambulance) => (
+              {ambulances.map((ambulance,index) => (
+                <React.Fragment key={ambulance.id}>
+                {index>0&&<Hairline inset={0}/>}
                 <AmbulanceRow
-                  key={ambulance.id}
                   ambulance={ambulance}
                   selected={isFocused(ambulance.id)}
                   onFocus={() => setFocused(ambulance.id)}
@@ -234,9 +203,11 @@ export const AmbulancesDesktopWorkspace = ({
                   onToggleSelect={onToggleSelect}
                   onSelectClick={onSelectClick}
                 />
+                </React.Fragment>
               ))}
             </>
           )}
+          </div>
         </div>
       </ActivitySheet>
     </WorkspaceStage>

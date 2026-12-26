@@ -1,10 +1,11 @@
 import React from 'react';
-import { Ambulance, Edit, Eye } from 'lucide-react';
+import { Ambulance, ChevronRight } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
 import { ListRowShell, SortableColumnHeader } from '../../console/ActivitySheet';
 import { StatusPill } from '../../console/primitives';
-import { formatDayTime } from '../../../utils/dayTime';
+import { TableTimestamp } from '../../console/TableTimestamp';
+import { FadingText } from '../../ui/FadingText';
 import {
   getFleetStatus,
   getAmbulanceStatusLabel,
@@ -14,8 +15,8 @@ import {
 import { getAmbulanceStation, getAmbulanceVehicle } from './ambulancePageModel';
 import { AMBULANCE_GRID_COLS, AMBULANCE_GRID_COLS_SELECT } from './ambulancePresentation';
 
-export const AmbulanceAvatar = ({ size = 'h-9 w-9', iconSize = 'h-4 w-4' }) => (
-  <span className={`flex ${size} shrink-0 items-center justify-center rounded-pill bg-cyan-500/10 text-cyan-700 dark:text-cyan-200`}>
+export const AmbulanceAvatar = ({ size = 'h-9 w-9', iconSize = 'h-4 w-4', status }) => (
+  <span className={`flex ${size} shrink-0 items-center justify-center rounded-pill identity-orb ${status?getAmbulanceStatusToneClass(status):'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200'}`}>
     <Ambulance className={iconSize} aria-hidden="true" />
   </span>
 );
@@ -75,10 +76,10 @@ export const AmbulanceRow = ({
   // rail carries the honest Unassigned/truncated-UUID state).
   const unitSubline = `${ambulance.type || 'Standard'}${ambulance.driver_name ? ` \u00B7 ${ambulance.driver_name}` : ''}`;
   const viewOpening = activeActionFeedback === `view-${ambulance.id}`;
-  const editOpening = activeActionFeedback === `edit-${ambulance.id}`;
 
   return (
     <ListRowShell
+      grouped minHeight="min-h-[72px]"
       id={ambulance.id}
       dataAttrName="data-ambulance-row"
       gridCols={selectable ? AMBULANCE_GRID_COLS_SELECT : AMBULANCE_GRID_COLS}
@@ -100,14 +101,10 @@ export const AmbulanceRow = ({
       )}
 
       <span className="flex min-w-0 items-center gap-3">
-        <AmbulanceAvatar />
+        <AmbulanceAvatar status={status}/>
         <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold text-foreground" title={callSign}>
-            {callSign}
-          </span>
-          <span className="block truncate text-xs text-muted-foreground" title={unitSubline}>
-            {unitSubline}
-          </span>
+          <FadingText className="block text-sm font-semibold text-foreground" title={callSign}>{callSign}</FadingText>
+          <FadingText className="block text-xs text-muted-foreground" title={unitSubline}>{unitSubline}</FadingText>
         </span>
       </span>
 
@@ -122,9 +119,7 @@ export const AmbulanceRow = ({
 
       <span className="truncate text-sm text-muted-foreground" title={station}>{station}</span>
       <span className="truncate text-sm tabular-nums text-foreground/85" title={vehicle}>{vehicle}</span>
-      <span className="text-sm tabular-nums text-muted-foreground">
-        {ambulance.updated_at ? formatDayTime(ambulance.updated_at) : 'Unknown'}
-      </span>
+      <TableTimestamp value={ambulance.updated_at||ambulance.created_at} prefix="ambulance"/>
 
       <span className="flex items-center justify-end gap-1">
         <Button
@@ -139,25 +134,9 @@ export const AmbulanceRow = ({
           aria-busy={viewOpening}
           data-state={viewOpening ? 'opening' : 'idle'}
         >
-          <Eye className="h-4 w-4" />
+          <ChevronRight className="h-4 w-4" aria-hidden="true"/>
         </Button>
 
-        {canManageFleet && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(event) => {
-              event.stopPropagation();
-              onEdit(ambulance);
-            }}
-            className={`h-8 w-8 rounded-button p-0 text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95 ${editOpening ? 'scale-95 bg-foreground/10 text-foreground' : ''}`}
-            aria-label={`Edit ${callSign}`}
-            aria-busy={editOpening}
-            data-state={editOpening ? 'opening' : 'idle'}
-          >
-            <Edit className="h-4 w-4" />
-          </Button>
-        )}
       </span>
     </ListRowShell>
   );

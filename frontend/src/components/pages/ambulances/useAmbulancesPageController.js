@@ -245,6 +245,15 @@ export const useAmbulancesPageController = () => {
   }, [markActionFeedback, setFocused, canManageFleet]);
 
   useEffect(() => {
+    const openVisible = event => {
+      const unit = ambulances.find(row=>row.id===event.detail?.id);
+      if (canManageFleet && !loading && unit) handleView(unit);
+    };
+    window.addEventListener('openVisibleFleetRecord',openVisible);
+    return ()=>window.removeEventListener('openVisibleFleetRecord',openVisible);
+  }, [ambulances,canManageFleet,loading,handleView]);
+
+  useEffect(() => {
     if (!canManageFleet) return undefined;
     const params = new URLSearchParams(location.search);
     if (params.get('add') === 'true') {

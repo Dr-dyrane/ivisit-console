@@ -44,6 +44,7 @@ export const AmbulancesPageView = ({ controller }) => {
           onEdit={actions.handleEdit}
           onRefresh={data.fetchAmbulances}
           onViewAnalytics={actions.handleOpenAnalytics}
+          onOpenAdd={actions.handleCreate} onClearFilters={actions.handleClearFilters}
           isAdmin={role.admin}
           isOrgAdmin={role.orgAdmin}
           onOpenFilters={actions.handleOpenFilters}
@@ -85,6 +86,7 @@ export const AmbulancesPageView = ({ controller }) => {
           loading={data.loading}
           isFetching={data.isFetching}
           stats={data.ambulancePageStats}
+          exactCount={data.ambulanceCount} onOpenAdd={actions.handleCreate} onOpenStats={actions.handleOpenAnalytics} analyticsModalOpen={state.analyticsModalOpen}
           filters={state.filters}
           setFilters={actions.handleApplyFilters}
           kpiFilter={state.kpiFilter}

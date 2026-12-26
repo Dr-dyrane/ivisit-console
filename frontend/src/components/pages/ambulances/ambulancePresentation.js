@@ -93,8 +93,8 @@ export const AMBULANCE_KPI_IMPORTANCE = {
 
 export const PINNED_AMBULANCE_STATE_IDS = ['available', 'on_route'];
 
-export const AMBULANCE_GRID_COLS = 'grid-cols-[minmax(160px,1.4fr)_minmax(96px,auto)_minmax(120px,1fr)_minmax(110px,auto)_minmax(96px,auto)_72px]';
-export const AMBULANCE_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(160px,1.4fr)_minmax(96px,auto)_minmax(120px,1fr)_minmax(110px,auto)_minmax(96px,auto)_72px]';
+export const AMBULANCE_GRID_COLS = 'grid-cols-[minmax(0,1.4fr)_minmax(78px,auto)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(68px,auto)_32px]';
+export const AMBULANCE_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(0,1.4fr)_minmax(78px,auto)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(68px,auto)_32px]';
 
 export const AMBULANCE_EMPTY_HEADINGS = {
   available: 'No available units',

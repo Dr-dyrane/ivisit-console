@@ -201,12 +201,24 @@ export const getAmbulanceSignal = ({ stats, ambulances, kpiFilter, loadError }) 
   };
 };
 
+// Headline and results share a single exact route projection (facet stats are broader).
+export const getFleetDirectorySignal = ({stats, ambulances, kpiFilter, loadError, exactCount, filters}) => {
+  const signal = getAmbulanceSignal({stats, ambulances, kpiFilter, loadError});
+  if (signal.iconKey === 'error') return {...signal, subhead: undefined};
+  const exact = Number.isSafeInteger(exactCount) && exactCount >= 0 ? exactCount : getFleetStateCount({id:kpiFilter||'all',stats,ambulances});
+  const noun = exact === 1 ? 'unit' : 'units';
+  const suffix = {available:'reported available',on_route:'en route',busy:'active',maintenance:'in service review',pending_approval:'awaiting approval',returning:'returning',offline:'offline'}[kpiFilter];
+  const filtered = hasActiveAmbulanceFilters(filters);
+  return {...signal, label: filtered ? 'Filtered fleet' : signal.label, headline: suffix ? `${exact} ${noun} ${suffix}` : `${exact} fleet ${noun}`, subhead: undefined};
+};
+
 export const hasActiveAmbulanceFilters = (filters = {}) => Boolean(
   filters.search
   || (filters.status && filters.status.length > 0)
   || (filters.type && filters.type.length > 0)
   || filters.hospital
   || filters.created_at
+  || filters.dateRange
 );
 
 export const buildAmbulanceQueryFilter = ({
@@ -258,6 +270,8 @@ export const buildAmbulanceRouteContext = ({
       call_sign: unit.call_sign,
       vehicle_number: unit.vehicle_number,
       license_plate: unit.license_plate,
+      type: unit.type,
+      updated_at: unit.updated_at, created_at: unit.created_at, station_name: getAmbulanceStation(unit),
       status: getFleetStatus(unit),
       statusLabel: getAmbulanceStatusLabel(getFleetStatus(unit)),
       station: getAmbulanceStation(unit),
