@@ -169,3 +169,5 @@ Use the following actual commits and decision ledgers as the reference for every
 | Durable release | 49361212 and REVIEW_CLOSEOUT_2026-12-26.md: source and compiled files independently archived, exact manifest and threaded test evidence; approved preview remains intact, production verification separate. |
 
 Per-page evidence record: page/role; legacy feature and decision references; each gate status and exact evidence; outstanding backend gaps; version/commit/manifest; reviewer and release disposition. Read the full Hospital/Requests decision trees before implementing a domain-specific action.
+
+- [ ] **Mobile text-entry and keyboard regression:** test actual global Search, local search, input controls in sheets and route/close/blur transitions on touch. Editable controls must have a touch font-size floor of 16 CSS px without disabling pinch zoom. Verify no focus-induced document zoom/overflow or stuck scroll/inset, keyboard dismissal and navigation restore, desktop typography preserved. Chromium/WebKit emulation is useful but distinguish it from physical iOS Safari/PWA keyboard verification. (B01 emergency v1.0.44, 2026-12-26.)
