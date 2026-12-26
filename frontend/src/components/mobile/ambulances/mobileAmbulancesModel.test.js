@@ -105,12 +105,13 @@ describe('mobile ambulances model characterization', () => {
   });
 });
 
-test('only keeps station in CLC metadata when group heading does not already identify it',()=>{
+test('fleet directory and Quick Actions leave station out of CLC metadata, even with recency grouping; Search opts in',()=>{
   const rows=['North','North','South','South'].map((station_name,i)=>({id:String(i),station_name,updated_at:new Date().toISOString()}));
   const station=getMobileFleetGrouping(rows);
   expect(station.factorKey).toBe('station');
-  station.groups.forEach(group=>group.items.forEach(unit=>expect(fleetRowStationMeta(unit,station.factorKey!=='station')).toBeNull()));
+  station.groups.forEach(group=>group.items.forEach(unit=>expect(fleetRowStationMeta(unit)).toBeNull()));
   const freshness=getMobileFleetGrouping(rows.slice(0,2));
   expect(freshness.factorKey).toBe('freshness');
-  expect(fleetRowStationMeta(rows[0],freshness.factorKey!=='station')).toBe('North');
+  expect(fleetRowStationMeta(rows[0])).toBeNull();
+  expect(fleetRowStationMeta(rows[0],true)).toBe('North');
 });

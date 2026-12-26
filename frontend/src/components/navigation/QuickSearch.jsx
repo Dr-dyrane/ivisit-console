@@ -71,7 +71,7 @@ function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,v
       {showResults&&!loading&&!searchError&&visibleResults.map(group=>{
         const [Icon,tone]=phoneIdentity[group.category]||[Search,'muted'];
         return <OverviewGroup key={query+group.category} label={group.category} items={group.items} count={group.items.length} hairlineInset={['Hospitals','Requests','Ambulances'].includes(group.category)?62:56}
-          render={item=>item.type==='ambulance'&&item.ambulance?<MobileAmbulanceRow ambulance={item.ambulance} onOpen={()=>onSelect(item)}/>:item.type==='hospital'&&item.hospital?<MobileHospitalRow hospital={item.hospital} onOpen={()=>onSelect(item)}/>:item.type==='emergency'&&item.request?<PhoneSearchRequestRow item={item} onClick={()=>onSelect(item)}/>:<PhoneSearchRow title={item.title||'Untitled'} subtitle={item.subtitle} Icon={Icon} tone={tone} avatar={item.avatar} rating={item.rating} onClick={()=>onSelect(item)}/>}/>;
+          render={item=>item.type==='ambulance'&&item.ambulance?<MobileAmbulanceRow showStation ambulance={item.ambulance} onOpen={()=>onSelect(item)}/>:item.type==='hospital'&&item.hospital?<MobileHospitalRow hospital={item.hospital} onOpen={()=>onSelect(item)}/>:item.type==='emergency'&&item.request?<PhoneSearchRequestRow item={item} onClick={()=>onSelect(item)}/>:<PhoneSearchRow title={item.title||'Untitled'} subtitle={item.subtitle} Icon={Icon} tone={tone} avatar={item.avatar} rating={item.rating} onClick={()=>onSelect(item)}/>}/>;
       })}
       {showResults&&!loading&&!searchError&&visibleResults.length>0&&<CopilotActionButton label="Ask Copilot about these results" compact request={copilotRequest} onBeforeOpen={onClose}/>}
       {showPlaceholder&&!loading&&<>
@@ -378,7 +378,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                       </div>
 
                       <div className="space-y-1">
-                        {category.items.map((item) => item.type==='ambulance'&&item.ambulance?<MobileAmbulanceRow key={item.id} ambulance={item.ambulance} onOpen={()=>handleSelect(item)}/>:item.type==='emergency' && item.request ? <PhoneSearchRequestRow key={item.id} item={item} onClick={()=>handleSelect(item)}/> : item.type==='hospital' && item.hospital ? <MobileHospitalRow key={item.id} hospital={item.hospital} onOpen={()=>handleSelect(item)}/> : (
+                        {category.items.map((item) => item.type==='ambulance'&&item.ambulance?<MobileAmbulanceRow showStation key={item.id} ambulance={item.ambulance} onOpen={()=>handleSelect(item)}/>:item.type==='emergency' && item.request ? <PhoneSearchRequestRow key={item.id} item={item} onClick={()=>handleSelect(item)}/> : item.type==='hospital' && item.hospital ? <MobileHospitalRow key={item.id} hospital={item.hospital} onOpen={()=>handleSelect(item)}/> : (
                           <motion.button
                             key={item.id}
 

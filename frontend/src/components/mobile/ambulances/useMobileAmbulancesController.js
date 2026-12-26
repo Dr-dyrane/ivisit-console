@@ -69,7 +69,7 @@ export const useMobileAmbulancesController = ({
   const scopeCount = getMobileFleetScopeCount(totals, kpiFilter, exactCount);
   const hasFilter = hasMobileFleetFilters(filters);
 
-  const {groups:fleetGroups,factorKey:fleetGrouping}=useMemo(()=>getMobileFleetGrouping(displayAmbulances),[displayAmbulances]);
+  const {groups:fleetGroups}=useMemo(()=>getMobileFleetGrouping(displayAmbulances),[displayAmbulances]);
 
   return {
     observerTarget,
@@ -87,7 +87,6 @@ export const useMobileAmbulancesController = ({
     scopeCount,
     hasFilter,
     fleetGroups,
-    fleetGrouping,
     armed,
     requestLoad,
   };

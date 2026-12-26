@@ -291,7 +291,9 @@ describe('AmbulancesPage visual-start repair contract', () => {
     expect(fleetGroupingModel).toContain('resolveAdaptiveGroups');
     expect(fleetGroupingModel).toContain("orphanLabel:'Unassigned'");
     expect(fleetGroupingModel).toContain("type:'coarse-recency'");
-    expect(mobile).toContain("showStation={fleetGrouping!=='station'}");
+    expect(fs.readFileSync('src/components/mobile/MobileAmbulances.jsx','utf8')).not.toContain('showStation=');
+    expect(fs.readFileSync('src/components/mobile/ambulances/MobileAmbulanceRow.jsx','utf8')).toContain('showStation=false');
+    expect(fs.readFileSync('src/components/navigation/QuickSearch.jsx','utf8')).toContain('<MobileAmbulanceRow showStation');
     expect(mobile).toContain('formatRelativeTime(ambulance.updated_at)');
     // Dock/FAB grammar (corrected 2026-07-10): /ambulances is in routeOwnsAction, so it MUST
     // carry a route-owned FAB or the dock collapses to a lone pill. The FAB MIRRORS the desktop's

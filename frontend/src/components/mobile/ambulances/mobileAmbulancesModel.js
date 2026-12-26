@@ -30,7 +30,7 @@ export const getMobileFleetGrouping = rows => resolveAdaptiveGroups(rows,[
   {key:'station',assign:getMobileAmbulanceStation,orphanLabel:'Unassigned'},
   {type:'coarse-recency',key:'freshness',getDate:unit=>unit.updated_at||unit.created_at},
 ]);
-export const fleetRowStationMeta = (unit,showStation=true) => showStation?getMobileAmbulanceStation(unit):null;
+export const fleetRowStationMeta = (unit,showStation=false) => showStation?getMobileAmbulanceStation(unit):null;
 
 export const getMobileAmbulanceStatus = (ambulance) => (
   getFleetStatus(ambulance)
