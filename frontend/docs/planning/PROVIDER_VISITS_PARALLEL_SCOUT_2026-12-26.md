@@ -63,3 +63,30 @@ Existing transition_scheduled_visit authorizes platform/owning org admin or assi
 - services/visits/{scheduledQueries,pageQueries,pageProjection,normalization}: honest bounded generic count, exact scheduled counts, search currently omits patient despite copy; choose safe authorized patient search. Normalize timezone boundaries (UTC Today vs facility-local display), date end exclusive next day, no-show semantics. Retain current source split and RLS.
 - VisitsPanel old tile/scale and AnalyticsModal -> current scope-safe Quick Actions and StatisticsSheet donor; useVisitsRouteBridge exact scoped context. Copilot page/CRUD/stats read-only evidence, no private comment/PHI. Search current old snapshot renderer, verify deep-link lane and actual role-safe navigation counts/Today relationship.
 - Page coverage acceptance Cells OPEN as of V336; no new production/DB operations. Verify source and role matrices plus five widths x two themes, exact lifecycle and all related surfaces. Reuse approved tokens and checklist; no new aesthetic design requirement.
+
+## Original visual ledger reconciliation (founder reminder, 2026-12-26)
+Re-read the original 150-page *iVisit Console Visual User Flow Ledger* (32 flow families, 71 journeys), the storyboard inventory (32 source packets), current PAGE_COVERAGE_CHECKLIST, ROW_SEMANTICS_CANON, PAGE_REVAMP_GATE, and the historical service-alignment plans and Git history. Original storyboard drawings are intended experiences, not evidence of installed authority. Preserve the stable journey IDs; subsequent design decisions supersede obsolete visual treatments, not workflow responsibilities.
+
+| Original journey | PDF pages | Current admission/decision |
+|---|---:|---|
+| 07A/B registration and correction | 69–72 | Preserve search-first, draft recovery, actual receipt, no self-approval. Reuse Hospital Create/claim and onboarding; don't introduce a duplicate receiver. |
+| 08A claim | 73–74 | Existing facility, private evidence, duplicate/other-owner block; explicit claim status. |
+| 09A/B verification and correction/reject | 75–78 | Platform review exact evidence and ordered decisions. Verification is not dispatch/booking readiness. |
+| 10A/B/C staff invite, role change, revoke | 79–84 | Preserve invitation acceptance, scoped responsibility edits, protected owner and care dependency guards. Invitation revocation is not doctor/history deletion. |
+| 11A/B organization metadata and membership | 85–88 | Preserve exact org and role scope; registry read-only wherever receiver not proven, no self-escalation. |
+| 15A new scheduled visit | 97–98 | Explicit design-to-contract gap: the storyboard intends provider booking, but the existing patient-only booking receiver cannot authorize operator booking. Keep gated, do not forget the design intent or fake create. |
+| 15B reschedule/cancel | 99–100 | Existing transition command; preserve original on failed reschedule, exact cancellation reason, no-show distinct from generic cancellation, completion recorded individually. |
+| 16A add/adjust provider slots | 101–102 | Separate Staff scheduling scope, not just Visits. July 14 commit e61a989a already implements real schedule reads/mutations and scheduled-visit actions. Reuse upsert_doctor_schedule, delete_doctor_schedule, confirm_hospital_timezone and existing overlap checks. Trace roster/slot window, booked visit protection, timezone, authorization, error recovery, patient availability and refresh before closure; do not rebuild older May status-derived implementation. |
+| 21A viewer access | 117–118 | Request access only; no patient admin access; no automatic role grants. |
+| 24A/25A/26A account recovery/walkthrough/Demo | 125–130 | Secure MFA and recovery; walkthrough progress only; Demo fully isolated/resettable; coherent first-time role entry. Preserve existing Settings boundary. |
+
+### Final independent V336 first-paint scout
+100/100 first paints (five viewport widths × two roles × two themes × five routes), no browser runtime errors, overflow, or navigation failure. This is **not** complete journey verification. Organizations denies org_admin correctly. Reopen all relevant checklist cells:
+- Demo onboarding status differs from canonical completion status; fix synthetic fixture/domain mapping, not live workflow vocabulary. Verification seeds lack explicit bvn_verified values, creating false pending/approved totals; no invented counts on failure.
+- Verification queue and statistics require actual two-sided tenant proof; cache must key by principal/org/role/type/search/filter; date filter must actually affect results or not be offered.
+- Remove redundant summary→details modal layers; reuse approved first-paint overview, field-level progressive disclosure, meaningful action/confirmation and state receipt. Desktop rail and Copilot must not duplicate the detail.
+- Preserve genuine provider evidence and onboarding setup readiness. Today shows exact primary hospital setup (5/7, next contact); do not replace with generic onboarding or false completion.
+- Recheck all cross-surface identity/counts, navigation/adaptive menu, Search/Notification, Quick Actions in both sheets, Copilot CRUD/stats/own sheet, role-scoped data, and existing patient App consequences. All targeted routes remain OPEN/PARTIAL, not approved.
+
+### Work sequencing
+Parallel scouting only; one integrated implementation/release candidate at a time. Derive each route's decision tree from the original journey ID, active authority, current approved donor and failure/recovery paths before touching UI. Priorize already-proven CRUD and lifecycle receivers; explicitly track the operator-booking gap and any blocked unsafe removal separately. No new tables or migration files by default. Preserve V336 exact artifact; production Ambulance integration remains a separate release gate.
