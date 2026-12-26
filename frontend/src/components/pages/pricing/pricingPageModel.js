@@ -22,29 +22,9 @@ export const EMPTY_PRICING_PROJECTION = Object.freeze({
   }),
 });
 
-export const PRICING_KPI_DEFINITIONS = Object.freeze([
-  {
-    id: 'all',
-    label: 'Rules',
-    countKey: 'total',
-    colorClass: 'text-sky-700 dark:text-sky-200',
-    activeClass: 'bg-sky-500/10 text-sky-700 shadow-e2 dark:text-sky-200',
-  },
-  {
-    id: 'override',
-    label: 'Facility',
-    countKey: 'facilityPriceCount',
-    colorClass: 'text-emerald-700 dark:text-emerald-200',
-    activeClass: 'bg-emerald-500/10 text-emerald-700 shadow-e2 dark:text-emerald-200',
-  },
-  {
-    id: 'global',
-    label: 'Platform',
-    countKey: 'globalFallbackCount',
-    colorClass: 'text-amber-700 dark:text-amber-200',
-    activeClass: 'bg-amber-500/10 text-amber-700 shadow-e2 dark:text-amber-200',
-  },
-]);
+export const PRICING_KPI_DEFINITIONS = Object.freeze([['all','Rules','totalCount'],['services','Care services','services'],['rooms','Room rates','rooms'],['global','Platform','globalFallbackCount'],['override','Facility','facilityPriceCount']].map(([id,label,countKey])=>({id,label,countKey,colorClass:'text-muted-foreground',activeClass:'bg-foreground/[0.06] text-foreground'})));
+export const activePricingFacet=(family,scope)=>family&&family!=='all'?family:scope||'all';
+export const pricingFacetFilters=facet=>({family:['services','rooms'].includes(facet)?facet:'all',kpiFilter:['global','override'].includes(facet)?facet:'all'});
 
 export const PRICING_SIGNAL_TONES = Object.freeze({
   primary: 'bg-sky-500/10 text-sky-700 shadow-e2 dark:text-sky-200',
@@ -145,6 +125,8 @@ export const createPricingDesktopFilters = ({ searchTerm, activeTab, kpiFilter }
 });
 
 export const getPricingKpiCount = (summary, totalCount, id) => {
+  if (summary?.facetCounts) return summary.facetCounts[id] ?? null;
+  if (['services','rooms'].includes(id)) return null;
   if (id === 'all') return Number(summary?.totalCount ?? totalCount ?? 0);
   const definition = PRICING_KPI_DEFINITIONS.find((option) => option.id === id);
   return Number(summary?.[definition?.countKey] || 0);

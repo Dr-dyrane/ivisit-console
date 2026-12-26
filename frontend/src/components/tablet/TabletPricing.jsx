@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { BadgeDollarSign, Building2, Globe } from 'lucide-react';
+import { BadgeDollarSign, Building2, Globe, Stethoscope, BedDouble } from 'lucide-react';
 import {
   formatPricingAmount,
   formatPricingDate,
@@ -7,55 +7,16 @@ import {
   getPricingRuleName,
   getPricingScopeTone,
   isGlobalPricingRule,
-  PRICING_KPI_DEFINITIONS,
+  PRICING_KPI_DEFINITIONS, activePricingFacet, pricingFacetFilters,
 } from '../pages/pricing/pricingPageModel';
 import { TABLET_FOCUS_RING, TabletCollectionPage } from './TabletCollectionPage';
 
-const pricingFamilyTabs = [
-  { id: 'all', label: 'All' },
-  { id: 'services', label: 'Services' },
-  { id: 'rooms', label: 'Rooms' },
-];
-
 const pricingKpiIcons = {
+  services: Stethoscope,rooms: BedDouble,
   all: BadgeDollarSign,
   override: Building2,
   global: Globe,
 };
-
-const TabletPricingTabs = ({ activeTab, onChange, actionNotice }) => (
-  <div className="space-y-2">
-    <div
-      className="grid grid-cols-3 gap-1 rounded-inner bg-muted/20 p-1"
-      role="tablist"
-      aria-label="Pricing family"
-    >
-      {pricingFamilyTabs.map((tab) => {
-        const selected = activeTab === tab.id;
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            onClick={() => onChange?.(tab.id)}
-            aria-selected={selected}
-            className={`h-11 rounded-button text-xs font-semibold transition-all active:scale-[0.97] ${TABLET_FOCUS_RING} ${selected
-              ? 'bg-card text-foreground shadow-e1'
-              : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {tab.label}
-          </button>
-        );
-      })}
-    </div>
-    {actionNotice && (
-      <p className="rounded-inner bg-muted/25 px-3 py-2 text-xs text-muted-foreground" role="status">
-        {actionNotice}
-      </p>
-    )}
-  </div>
-);
 
 export const TabletPricing = ({
   pricing = [],
@@ -73,7 +34,7 @@ export const TabletPricing = ({
   errorMessage = null,
   onRetry,
   onRefresh,
-  onViewAnalytics,
+  onViewAnalytics, onOpenFilters, filterSheetOpen,
   actionNotice = '',
   focusedPrice,
   onFocusPrice,
@@ -129,8 +90,8 @@ export const TabletPricing = ({
       detail={detail}
       records={records}
       kpis={kpis}
-      activeKpi={kpiFilter}
-      onKpiChange={setKpiFilter}
+      activeKpi={activePricingFacet(activeTab,kpiFilter)}
+      onKpiChange={id=>{const next=pricingFacetFilters(id);setActiveTab(next.family);setKpiFilter(next.kpiFilter);}}
       kpiPinnedIds={['override', 'global']}
       kpiImportance={{ all: 0, override: 1, global: 2 }}
       loading={loading}
@@ -143,6 +104,7 @@ export const TabletPricing = ({
       searchPlaceholder="Search pricing rules..."
       filtersActive={Boolean(searchTerm || activeTab !== 'all' || kpiFilter !== 'all')}
       onOpenAnalytics={onViewAnalytics}
+      onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen}
       focusedId={focusedPrice?.id}
       onFocus={onFocusPrice}
       onOpen={(price) => onFocusPrice?.(price.id)}
@@ -157,13 +119,7 @@ export const TabletPricing = ({
       emptyBody="Pricing rules in this scope will appear here."
       countLabel={`${totalCount || pricing.length} pricing rules`}
       footer={footer}
-      toolbarSlot={(
-        <TabletPricingTabs
-          activeTab={activeTab}
-          onChange={setActiveTab}
-          actionNotice={actionNotice}
-        />
-      )}
+      toolbarSlot={actionNotice ? <p className="rounded-inner bg-muted/25 px-3 py-2 text-xs text-muted-foreground" role="status">{actionNotice}</p> : null}
     />
   );
 };

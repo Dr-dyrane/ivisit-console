@@ -151,6 +151,7 @@ describe('pricingService exact page projection', () => {
     expect(projection.rows.map((row) => row.id)).toEqual(['service-1', 'room-1', 'service-2']);
     expect(projection.totalCount).toBe(5);
     expect(projection.summary).toMatchObject({
+      facetCounts: {all:5,services:3,rooms:2,global:2,override:3},
       totalCount: 5,
       globalFallbackCount: 2,
       facilityPriceCount: 3,
@@ -209,7 +210,8 @@ describe('pricingService exact page projection', () => {
       state.table === 'hospitals' && hasFilter(state, 'eq', 'organization_id')
     ));
     expect(getFilter(organizationQuery, 'eq', 'organization_id').args[1]).toBe('org-1');
-    expect(queryStates.some((state) => state.table === 'room_pricing')).toBe(false);
+    expect(queryStates.filter(state=>state.table==='room_pricing').every(state=>state.options?.head)).toBe(true);
+    expect(projection.summary.facetCounts.services).toBe(1);
 
     const serviceQueries = queryStates.filter((state) => state.table === 'service_pricing');
     serviceQueries.forEach((state) => {

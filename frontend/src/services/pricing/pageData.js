@@ -48,11 +48,15 @@ export const getPricingPageData = async ({
     facilitySearchIds,
   };
   const recentCutoff = new Date(Date.now() - (PRICING_RECENT_DAYS * 86400000)).toISOString();
-  const familySummaries = await Promise.all(
-    requestedFamilies.map((requestedFamily) => (
+  const allFamilySummaries = await Promise.all(
+    getFamiliesForPage('all').map((requestedFamily) => (
       getPricingFamilySummary(context, requestedFamily, recentCutoff)
     )),
   );
+  const familySummaries = allFamilySummaries.filter(item => requestedFamilies.includes(item.family));
+  const allSummary = combinePricingSummaries(allFamilySummaries);
+  const facetBreakdown = Object.fromEntries(allFamilySummaries.map(item => [item.family,item]));
+  const facetCounts = {all:allSummary.totalCount, services:facetBreakdown.service.totalCount, rooms:facetBreakdown.room.totalCount,global:allSummary.globalFallbackCount,override:allSummary.facilityPriceCount};
   const combinedSummary = combinePricingSummaries(familySummaries);
   const totalCount = familySummaries.reduce(
     (total, familySummary) => total + getScopedFamilyCount(familySummary, scope),
@@ -93,6 +97,8 @@ export const getPricingPageData = async ({
     totalCount,
     summary: {
       ...combinedSummary,
+      facetCounts,
+      facetBreakdown,
       averageAmount: null,
       averageAvailable: false,
       exactCounts: true,

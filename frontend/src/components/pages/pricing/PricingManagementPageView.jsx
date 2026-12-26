@@ -1,8 +1,11 @@
-import React from 'react';
+import React,{useState} from 'react';
+import {FilterSheet} from '../../common/FilterSheet';
+import {activePricingFacet,pricingFacetFilters} from './pricingPageModel';
+import {getMobilePricingKpis} from '../../mobile/pricing/mobilePricingModel';
 import { LockKeyhole } from 'lucide-react';
 import { MobilePricing } from '../../mobile/MobilePricing';
 import { TabletPricing } from '../../tablet/TabletPricing';
-import { AnalyticsModal } from '../../modals/AnalyticsModal';
+import { PricingStatisticsSheet } from '../../mobile/pricing/PricingStatisticsSheet';
 import { BulkActionBar } from '../../common/BulkActionBar';
 import { SEOHead } from '../../common/SEOHead';
 import { Button } from '../../ui/button';
@@ -45,6 +48,8 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
     sortConfig,
   } = controller;
 
+  const [filterOpen,setFilterOpen]=useState(false);
+  const filter=<FilterSheet isOpen={filterOpen} onOpenChange={setFilterOpen} filterSchema={[{key:'facet',type:'select',label:'Show',options:getMobilePricingKpis({}).map(({id,label,color})=>({value:id,label:id==='all'?'All rules':label,color}))}]} initialValues={{search:searchTerm,facet:activePricingFacet(activeTab,kpiFilter)}} resetValues={{search:searchTerm,facet:'all'}} resetLabel="Clear" onApply={next=>setDesktopFilters({search:next.search,...pricingFacetFilters(next.facet)})} workflowPresentation isMobile={isPhone||isTablet}/>;
   if (isPhone) {
     return (
       <div className="min-h-screen">
@@ -70,18 +75,15 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
           hasMore={pagination.hasNextPage}
           onLoadMore={handleMobileLoadMore}
           onViewAnalytics={handleOpenPricingStats}
+          onOpenFilters={()=>setFilterOpen(true)} filterSheetOpen={filterOpen}
           actionNotice={actionNotice}
           selectionEnabled={canSelectPricing}
           selectedIds={selection.selectedIds}
           onSelect={selection.handleToggleSelect}
           onSelectAll={selection.handleSelectAll}
         />
-        <AnalyticsModal
-          open={analyticsModalOpen}
-          onClose={() => setAnalyticsModalOpen(false)}
-          type="generic"
-          analytics={{ ...pricingAnalytics }}
-        />
+        {filter}
+        <PricingStatisticsSheet open={analyticsModalOpen} onClose={()=>setAnalyticsModalOpen(false)} summary={pricingSummary} loading={initialLoading||isFetching} error={loadError}/>
       </div>
     );
   }
@@ -110,6 +112,7 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
           onRetry={fetchPricing}
           onRefresh={fetchPricing}
           onViewAnalytics={handleOpenPricingStats}
+          onOpenFilters={()=>setFilterOpen(true)} filterSheetOpen={filterOpen}
           actionNotice={actionNotice}
           focusedPrice={focusedPrice}
           onFocusPrice={setFocused}
@@ -153,12 +156,8 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
             </Button>
           </BulkActionBar>
         )}
-        <AnalyticsModal
-          open={analyticsModalOpen}
-          onClose={() => setAnalyticsModalOpen(false)}
-          type="generic"
-          analytics={{ ...pricingAnalytics }}
-        />
+        {filter}
+        <PricingStatisticsSheet open={analyticsModalOpen} onClose={()=>setAnalyticsModalOpen(false)} summary={pricingSummary} loading={initialLoading||isFetching} error={loadError}/>
       </>
     );
   }
@@ -194,7 +193,11 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
         moduleRailItems={chrome.moduleRailItems}
         routingPath={chrome.routingPath}
         onRailNavigate={chrome.handleRailNavigate}
+        onOpenStats={handleOpenPricingStats}
+        onOpenFilters={()=>setFilterOpen(true)} filterSheetOpen={filterOpen}
       />
+      {filter}
+        <PricingStatisticsSheet open={analyticsModalOpen} onClose={()=>setAnalyticsModalOpen(false)} summary={pricingSummary} loading={initialLoading||isFetching} error={loadError}/>
       {canSelectPricing && (
         <BulkActionBar
           selectedCount={selection.selectedIds.length}

@@ -4,7 +4,7 @@ import {
   BadgeDollarSign,
   Building2,
   Globe,
-  Info,
+  Info, Stethoscope, BedDouble,
 } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
@@ -36,11 +36,12 @@ import {
   getPricingScopeTone,
   getPricingWorkspaceState,
   isGlobalPricingRule,
-  PRICING_KPI_DEFINITIONS,
+  PRICING_KPI_DEFINITIONS, activePricingFacet, pricingFacetFilters,
   PRICING_SIGNAL_TONES,
 } from './pricingPageModel';
 
 const PRICING_ICONS = {
+  services: Stethoscope, rooms: BedDouble,
   all: BadgeDollarSign,
   override: Building2,
   global: Globe,
@@ -78,10 +79,10 @@ export const PricingDesktopWorkspace = ({
   onSelectAll,
   moduleRailItems,
   routingPath,
-  onRailNavigate,
+  onRailNavigate, onOpenStats, onOpenFilters, filterSheetOpen,
 }) => {
   const listRef = useRef(null);
-  const active = filters.kpiFilter || 'all';
+  const active = activePricingFacet(filters.family, filters.kpiFilter);
   const { failedEmpty, signal: signalState } = getPricingWorkspaceState({
     summary,
     totalCount,
@@ -135,7 +136,7 @@ export const PricingDesktopWorkspace = ({
           kpiFilter={active}
           setKpiFilter={(id) => setFilters((previous) => ({
             ...previous,
-            kpiFilter: id,
+            ...pricingFacetFilters(id),
           }))}
           loading={loading}
           isFetching={isFetching}
@@ -164,6 +165,8 @@ export const PricingDesktopWorkspace = ({
             onRefresh={retry}
             refreshing={isFetching}
             refreshNoun="pricing rules"
+            primarySlot={<Button variant="ghost" onClick={onOpenStats}>Statistics</Button>}
+            onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen} filtersActive={hasFilter}
           />
         )}
         errorBanner={error && rows.length ? (
@@ -172,19 +175,6 @@ export const PricingDesktopWorkspace = ({
           </div>
         ) : null}
       >
-        <div className="mt-3 flex gap-1 rounded-inner bg-muted/20 p-1">
-          {['all', 'services', 'rooms'].map((family) => (
-            <button
-              key={family}
-              type="button"
-              onClick={() => setFilters((previous) => ({ ...previous, family }))}
-              className={`h-9 rounded-button px-4 text-sm font-semibold capitalize transition-colors ${filters.family === family ? 'bg-background shadow-e1 text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-            >
-              {family}
-            </button>
-          ))}
-        </div>
-
         <div
           ref={listRef}
           role="listbox"

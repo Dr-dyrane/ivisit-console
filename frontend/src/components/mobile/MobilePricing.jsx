@@ -15,7 +15,7 @@ import { useLoadMoreControl } from './useLoadMoreControl';
 import { MobilePricingAtlasLayer } from './pricing/MobilePricingAtlasLayer';
 import { MobilePricingDetailSheet } from './pricing/MobilePricingDetailSheet';
 import { MobilePricingList } from './pricing/MobilePricingList';
-import { PricingFamilyTabs } from './pricing/PricingFamilyTabs';
+import { activePricingFacet,pricingFacetFilters } from '../pages/pricing/pricingPageModel';
 import {
   getMobilePricingCounts,
   getMobilePricingGroups,
@@ -41,7 +41,7 @@ export const MobilePricing = ({
   kpiFilter = 'all',
   setKpiFilter,
   onRefresh,
-  onViewAnalytics,
+  onViewAnalytics, onOpenFilters, filterSheetOpen,
   actionNotice = '',
   pricingProjection = null,
   hasMore = false,
@@ -66,7 +66,9 @@ export const MobilePricing = ({
   const showLoading = warmingUp || (loading && displayItems.length === 0);
   const refetching = Boolean(isFetching);
   const hasFilter = hasMobilePricingFilters({ searchTerm, kpiFilter, activeTab });
-  const scopeCount = getMobilePricingScopeCount(counts, kpiFilter);
+  const facet = activePricingFacet(activeTab,kpiFilter);
+  const scopeCount = getMobilePricingScopeCount(counts, facet);
+  const chooseFacet = id => {const next=pricingFacetFilters(id);setActiveTab(next.family);setKpiFilter(next.kpiFilter);};
   const { armed, requestLoad, triggerLoad } = useLoadMoreControl({
     hasMore,
     loading: loading || isLoadingMore,
@@ -116,18 +118,18 @@ export const MobilePricing = ({
           <MobileKPIStrip
             loading={showLoading}
             kpis={kpis}
-            activeKpi={kpiFilter}
-            onKpiClick={setKpiFilter}
+            activeKpi={facet}
+            onKpiClick={chooseFacet}
           />
 
           <section className="px-4">
-            <PricingFamilyTabs activeTab={activeTab} setActiveTab={setActiveTab} />
             <SearchRow
               placeholder="Search pricing..."
               search={searchTerm}
               onSearchCommit={setSearchTerm}
               entityLabel="pricing"
               onOpenStats={onViewAnalytics}
+              onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen} hasFilter={hasFilter}
               statsLabel="Open analytics"
             />
             <UpdatingPillRow show={(refetching || isBuffering) && !showLoading} />

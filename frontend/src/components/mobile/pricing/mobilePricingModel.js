@@ -29,6 +29,7 @@ export const formatMobilePricingMoney = (item = {}) => new Intl.NumberFormat('en
 
 export const getMobilePricingCounts = ({ pricingProjection, allPricing = [] }) => {
   const summary = pricingProjection?.summary || {};
+  if (summary.facetCounts) return summary.facetCounts;
   const total = Number(pricingProjection?.totalCount ?? allPricing.length ?? 0);
 
   return {
@@ -44,31 +45,10 @@ export const getMobilePricingCounts = ({ pricingProjection, allPricing = [] }) =
   };
 };
 
-export const getMobilePricingKpis = (counts) => [
-  {
-    id: 'all',
-    label: 'Rules',
-    value: counts.all,
-    color: 'hsl(var(--muted-foreground))',
-  },
-  {
-    id: 'global',
-    label: 'Platform',
-    value: counts.global,
-    color: 'hsl(199 89% 38%)',
-  },
-  {
-    id: 'override',
-    label: 'Facility',
-    value: counts.override,
-    color: 'hsl(162 94% 24%)',
-  },
-];
+export const getMobilePricingKpis = (counts) => [['all','Rules'],['services','Care services'],['rooms','Room rates'],['global','Platform'],['override','Facility']].map(([id,label])=>({id,label,value:counts[id]??null,color:'hsl(var(--muted-foreground))'}));
 
 export const getMobilePricingScopeCount = (counts, kpiFilter) => {
-  if (kpiFilter === 'global') return counts.global;
-  if (kpiFilter === 'override') return counts.override;
-  return counts.all;
+  return counts[kpiFilter] ?? counts.all;
 };
 
 export const hasMobilePricingFilters = ({ searchTerm, kpiFilter, activeTab }) => (
