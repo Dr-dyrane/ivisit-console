@@ -13,3 +13,7 @@ The 2026-12-26 founder review exposed three missing donor comparisons in V322: r
 V323 runtime detail and filter comparisons passed ten combinations (390/768/1024/1280/1440, both themes). The filter fixture renders Hospital, Requests and Ambulances and compares actual row computed height, radius, color and class, semantic filter dots, lack of hairlines/overflow, and exact available-filter result and trigger state. Detail fixture checks the classification artwork, absence of Unit ID and crew fields on first open, verified registration edit under Vehicle details, readiness and independently accessible record metadata. Temporary synthetic origin 4714; prior V322 artifact unaffected. V324 integrates pricing and the independent readiness source changes; browser proof follows exact build.
 
 No production write or new data contracts. Existing pricing and fleet role/organization receiver gates remain authoritative. Broader live business outcome not proved by these synthetic tests.
+
+## V331 classification artwork refinement
+
+The shared BLS/ALS/CCT (and unknown care level) SVG uses three adaptive gradient stops: foreground-mixed highlight, dominant care-level color, and an edge containing 24% of the existing iVisit primary burgundy. The brand is deliberately a minor accent; classification, accessibility label, status orb, code legibility, and wrapper geometry remain unchanged. This applies wherever the shared SVG is rendered, including the compact directory and the detail avatar. No backend or migration changes.
