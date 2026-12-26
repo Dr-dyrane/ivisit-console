@@ -1,4 +1,4 @@
-const {setFixtureRole}=require('./native-fixture.cjs');
+const {setFixtureRole,calls}=require('./native-fixture.cjs');
 const {chromium}=require('playwright'),runtime=require('./browser-runtime.cjs'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const origin=process.env.FIXTURE_ORIGIN||'http://127.0.0.1:4568';
 const out=process.env.FIXTURE_OUT||'/tmp/request-quick-actions';
@@ -7,7 +7,7 @@ const cases=[[390,844,'dark','org_admin'],[834,1194,'light','org_admin'],[1194,8
 (async()=>{const b=await chromium.launch({executablePath:await runtime.executablePath(),args:runtime.args,headless:true});try{
 for(const [width,height,theme,role] of cases){
  const p=await b.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce',hasTouch:width<1280});
- const errors=[],writes=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.method()==='POST'&&/\/rest\/v1\/rpc\/(console_(?:accept|dispatch|complete|cancel|update|create|release|approve|decline)|approve_cash|create_emergency)/.test(r.url()))writes.push(r.url());});
+ const errors=[],writes=[];p.on('pageerror',e=>errors.push(e.message));
  const tag=width+'-'+theme+'-'+role,compact=width<1024,canCreate=['admin','org_admin'].includes(role);
  const panel=p.locator('[data-request-quick-actions]');
  async function snap(name){await p.screenshot({path:path.join(out,tag+'-'+name+'.png')});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,'page horizontal overflow');}
@@ -73,7 +73,7 @@ for(const [width,height,theme,role] of cases){
   await openPanel();await waitForRows.first().waitFor({timeout:12000});const row=waitForRows.last(),id=await row.getAttribute('data-request-panel-row'),title=await row.getAttribute('aria-label');
   await row.click();await panel.waitFor({state:'detached'});await p.waitForURL(url=>url.searchParams.get('id')===id);
   const detail=width>=1280?p.locator('[data-desktop-request-workflow][data-request-record="'+id+'"] [data-profile-identity]'):p.locator('[data-profile-identity]:visible').filter({hasText:title.split(',')[0].replace(/^Open /,'')});
-  await detail.waitFor({timeout:16000});await snap('exact-request');assert.equal(writes.length,0,'quick actions opened only; no mutation');
+  await detail.waitFor({timeout:16000});await snap('exact-request');writes.push(...(await calls(p)).filter(c=>/^(console_(?:accept|dispatch|complete|cancel|update|create|release|approve|decline)|approve_cash|create_emergency)/.test(c.command)));assert.equal(writes.length,0,'quick actions opened only; no mutation');
   assert.equal(errors.length,0,errors.join(';'));console.log(tag,'Requests quick actions PASS');
  }catch(e){await snap('failed').catch(()=>{});console.log(tag,(await p.locator('body').innerText()).slice(0,1800));throw e;}finally{await p.close();}
 }

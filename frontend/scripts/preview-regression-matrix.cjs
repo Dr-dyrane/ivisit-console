@@ -7,6 +7,7 @@ const {spawnSync}=require('node:child_process');
 const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const MATRIX=Object.freeze([
   {name:'shared-pointer-section-and-crud-value-parity',file:'fixture-v265-shared-interaction.cjs',markers:[[/shared interaction and value rail PASS/g,2],[/responsive CRUD value geometry PASS/g,3]]},
+  {name:'pricing-fleet-canonical-directory',file:'fixture-v267-pricing-fleet-responsive.cjs',markers:[[/canonical responsive directory, collapse and exact reopen PASS/g,8]]},
   {name:'hospital-camera-breakpoints',file:'fixture-v207-camera.cjs',env:{FINAL:'1'},markers:[[/^\d{3,4} \d{3,4} \{/gm,12]]},
   {name:'hospital-request-shared-gutters-and-scrollable-filters',file:'fixture-v209-responsive-gutters.cjs',markers:[[/shared gutters and single-row filters PASS/g,12]]},
   {name:'requests-quick-actions-and-header-cta',file:'fixture-v209-request-quick-actions.cjs',markers:[[/Requests quick actions PASS/g,7]]},
