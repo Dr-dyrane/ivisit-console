@@ -185,6 +185,7 @@ const ApprovalRow = ({
 };
 
 export const ApprovalsDesktopWorkspace = ({
+  retirementEntry = null,
   queueType,
   setQueueType,
   items,
@@ -269,6 +270,7 @@ export const ApprovalsDesktopWorkspace = ({
         />
       </SignalPanel>
 
+      {retirementEntry}
       <ActivitySheet
         loading={loading}
         isFetching={isFetching}

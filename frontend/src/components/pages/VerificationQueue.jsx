@@ -221,8 +221,9 @@ export const VerificationQueue = () => {
     return (
       <div className="min-h-screen">
         <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
-        {canReview&&<RetirementApprovalsEntry/>}
+
         <MobileVerification
+          retirementEntry={canReview?<RetirementApprovalsEntry/>:null}
           queueType={queueType}
           setQueueType={setQueueType}
           providers={providers}
@@ -294,8 +295,9 @@ export const VerificationQueue = () => {
     return (
       <div className="min-h-screen text-foreground">
         <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
-        {canReview&&<RetirementApprovalsEntry/>}
+
         <TabletApprovals
+          retirementEntry={canReview?<RetirementApprovalsEntry/>:null}
           queueType={queueType}
           setQueueType={setQueueType}
           items={sortedItems}
@@ -407,8 +409,9 @@ export const VerificationQueue = () => {
   return (
     <div className="min-h-screen text-foreground">
       <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
-        {canReview&&<RetirementApprovalsEntry/>}
+
       <ApprovalsDesktopWorkspace
+        retirementEntry={canReview?<RetirementApprovalsEntry/>:null}
         queueType={queueType}
         setQueueType={setQueueType}
         items={sortedItems}

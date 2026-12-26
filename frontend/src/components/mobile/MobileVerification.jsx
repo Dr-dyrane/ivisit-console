@@ -54,6 +54,7 @@ const MobileVerificationAtlasLayer = () => (
 );
 
 export const MobileVerification = ({
+  retirementEntry = null,
   queueType = 'providers',
   setQueueType,
   providers = [],
@@ -166,6 +167,7 @@ export const MobileVerification = ({
             failedEmpty={false}
           />
 
+          {retirementEntry&&<div className="px-4">{retirementEntry}</div>}
           <MobileKPIStrip
             loading={showTopSectionLoading}
             kpis={kpis}

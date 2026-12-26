@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import { Archive, Clock, ShieldCheck } from 'lucide-react';
 import { WorkflowGroup,WorkflowRow,WorkflowHeading,WorkflowTextarea,WorkflowPrimary,WorkflowBack } from '../../modals/hospital/HospitalWorkflowLayout';
-import { ModalShell } from '../../ui/ModalShell';
+import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
 import { demoPreviewEnabled } from '../../../lib/supabase';
 import { useAuth } from '../../../contexts/AuthContext';
 import { canRequestDemoRetirement,listDemoRetirementReviews,requestDemoRetirement,resolveDemoRetirement } from './retirementReviewDemoModel';
@@ -45,16 +45,15 @@ export const RetirementApprovalsEntry=()=>{
  const items=listDemoRetirementReviews(principal);
  const close=()=>{setOpen(false);setSelected(null);setReason('');setReceipt(null);setError('');};
  const resolve=()=>{try{setReceipt(resolveDemoRetirement(principal,selected.request_id,principal.role==='admin'?'decline':'withdraw',reason));setSelected(null);setReason('');}catch(e){setError(e.message);}};
- return <section className="mx-auto w-full max-w-[1280px] px-4 py-2" data-retirement-approvals>
+ return <section className="w-full" data-retirement-approvals>
   <WorkflowRow icon={Archive} label="Retirement requests" detail={String(items.length)} valueOnRight onClick={()=>setOpen(true)}/>
-  <ModalShell isOpen={open} onClose={close} title={selected?'Retirement request':'Retirement requests'} workflowSheet size="md">
-   <div className="mx-auto max-w-xl space-y-4">
+  <MobileDetailSheet isOpen={open} onClose={close} onWorkflowClose={close} title="Retirement requests" workflowActive workflow={
+   <div className="mx-auto max-w-xl space-y-4 pb-4"><WorkflowHeading title={selected?'Retirement request':'Retirement requests'} onBack={selected?()=>{setSelected(null);setReason('');setError('');}:undefined}/>
     {selected?<><WorkflowGroup><WorkflowRow label="Hospital" detail={selected.facility_name} valueOnRight/><WorkflowRow label="Status" detail="Pending review" valueOnRight/><WorkflowRow label="Reason" detail={selected.reason}/></WorkflowGroup><p className="text-sm text-muted-foreground">Retirement approval is unavailable in this review-only Demo. The facility remains unchanged.</p>
-    <WorkflowTextarea id="retirement-resolution-reason" label="Reason" value={reason} maxLength={500} onChange={e=>setReason(e.target.value)}/><WorkflowPrimary disabled={!reason.trim()} onClick={resolve}>{principal.role==='admin'?'Decline request':'Withdraw request'}</WorkflowPrimary><WorkflowBack onClick={()=>{setSelected(null);setReason('');setError('');}}/>{error&&<p role="alert">{error}</p>}</>:
+    <WorkflowTextarea id="retirement-resolution-reason" label="Reason" value={reason} maxLength={500} onChange={e=>setReason(e.target.value)}/><WorkflowPrimary disabled={!reason.trim()} onClick={resolve}>{principal.role==='admin'?'Decline request':'Withdraw request'}</WorkflowPrimary>{error&&<p role="alert">{error}</p>}</>:
      <>{receipt&&<p role="status" className="text-sm text-foreground">{receipt.state==='declined'?'Request declined':'Request withdrawn'}</p>}
      {items.length?<WorkflowGroup>{items.map(row=><WorkflowRow key={row.request_id} icon={Archive} label={row.facility_name} detail="Pending" valueOnRight onClick={()=>{setSelected(row);setReceipt(null);}}/>)}</WorkflowGroup>:<p className="text-sm text-muted-foreground">No pending retirement requests.</p>}</>}
    </div>
-  </ModalShell>
+  }/>
  </section>;
 };
-

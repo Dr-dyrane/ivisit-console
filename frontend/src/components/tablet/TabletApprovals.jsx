@@ -20,6 +20,7 @@ import { TABLET_FOCUS_RING, TabletCollectionPage } from './TabletCollectionPage'
 import { TabletPaginationFooter } from './TabletCollectionControls';
 
 export const TabletApprovals = ({
+  retirementEntry = null,
   queueType = 'providers',
   setQueueType,
   items = [],
@@ -113,7 +114,7 @@ export const TabletApprovals = ({
       emptyTitle={emptyState?.heading || 'No applications'}
       emptyBody={emptyState?.body || 'Applications in this scope will appear here.'}
       countLabel={`${Number.isFinite(totalCount) ? totalCount : (activeStats.total || items.length)} applications`}
-      toolbarSlot={(
+      toolbarSlot={(<>
         <div className="flex items-center justify-between gap-3">
           <div className="flex h-11 items-center rounded-button bg-card/68 p-1 shadow-e1" role="group" aria-label="Approval queue">
             {[
@@ -135,7 +136,8 @@ export const TabletApprovals = ({
             ))}
           </div>
         </div>
-      )}
+        {retirementEntry}
+      </>)}
       footer={pagination?.totalPages > 1
         ? <TabletPaginationFooter pagination={pagination} loading={loading || isFetching} />
         : null}
