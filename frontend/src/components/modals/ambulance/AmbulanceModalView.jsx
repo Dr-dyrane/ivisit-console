@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import { Ambulance, Loader2 } from 'lucide-react';
-import { WorkflowRow } from '../hospital/HospitalWorkflowLayout';
+import { WorkflowRow, WorkflowGroup, WorkflowProgress } from '../hospital/HospitalWorkflowLayout';
 
 import { getAmbulanceStatusLabel } from '../../../constants/ambulanceStatus';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
@@ -8,6 +8,7 @@ import { WorkflowField, workflowFieldControlClass } from '../../ui/workflow-fiel
 import { CopyChip } from '../../console/primitives';
 import { Badge } from '../../ui/badge';
 import { Button } from '../../ui/button';
+import { WorkflowSheetHeader, WorkflowSheetNavigationProvider } from '../../mobile/canon/WorkflowSheetNavigation';
 import { ModalShell } from '../../ui/ModalShell';
 import {
   formatAmbulanceLabel,
@@ -52,7 +53,7 @@ export const AmbulanceModalView = ({
     if (isOpen) setStage(isCreate ? 'unit' : 'choose');
   }, [isOpen, isCreate, ambulance?.id]);
   const stepAllowed = !loading && (!isCreate?editScopeReady&&editValid&&!editReceipt&&!editNeedsRefresh: (
-    stage === 'unit' ? Boolean(formData.call_sign?.trim() && formData.type) :
+    stage === 'unit' ? Boolean(formData.call_sign?.trim() && formData.type && formData.license_plate?.trim()) :
     stage === 'station' ? !stationOutOfScope && !loadingHospitals :
     stage === 'readiness' ? (!isCreate || staffingReady) : false
   ));
@@ -96,13 +97,17 @@ export const AmbulanceModalView = ({
   return (
     <ModalShell
       isOpen={isOpen}
-      onClose={() => closeModal(false)}
-      title={modalTitle}
-      subtitle={modalSubtitle}
-      icon={<Ambulance className="h-5 w-5 text-primary" />}
-      badge={statusBadge}
+      onClose={() => {if(!loading)closeModal(false);}}
+      title={isCreate?undefined:modalTitle}
+      ariaLabel={isCreate?'Register ambulance':undefined}
+      subtitle={isCreate?undefined:modalSubtitle}
+      icon={isCreate?undefined:<Ambulance className="h-5 w-5 text-primary" />}
+      badge={isCreate?undefined:statusBadge}
       size="lg"
-      className="bg-background"
+      workflowSheet={isCreate}
+      focusedMaterial={isCreate}
+      hideClose={isCreate}
+      headerSlot={isCreate?<WorkflowSheetNavigationProvider onClose={()=>{if(!loading)closeModal(false);}} closeDisabled={loading}><div className="px-4 pt-2 md:px-6"><WorkflowSheetHeader title={['Register ambulance','Base station','Driver and crew','Review new unit'][stageIndex]} onBack={stageIndex>0&&!unconfirmed?goBack:undefined} backDisabled={loading}/></div></WorkflowSheetNavigationProvider>:undefined}
       footer={(
         <div className="flex flex-col gap-2 sm:mx-auto sm:w-full sm:max-w-md">
           {unconfirmed && <Button type="button" disabled={loading} onClick={unconfirmed.canFinish?finishRegistration:checkRegistration}>{loading?'Checking…':unconfirmed.canFinish?'Finish driver assignment':'Check saved unit'}</Button>}
@@ -124,11 +129,11 @@ export const AmbulanceModalView = ({
             <Button type="button" className="h-11 rounded-button bg-foreground text-background hover:bg-foreground/90"
               onClick={continueFlow} disabled={!stepAllowed}>Continue</Button>
           )}
-          <Button type="button" variant="ghost"
+          {(!isCreate||unconfirmed)&&<Button type="button" variant="ghost"
             onClick={unconfirmed||editReceipt||editNeedsRefresh||isView || stage === 'choose' ? () => closeModal(Boolean(editReceipt||editNeedsRefresh)) : goBack}
             className="h-11 rounded-button text-muted-foreground hover:bg-muted" disabled={loading}>
             {unconfirmed||editReceipt||editNeedsRefresh?'Return to fleet':isView ? 'Close' : stage === 'choose' || (isCreate && stage === 'unit') ? 'Cancel' : 'Back'}
-          </Button>
+          </Button>}
         </div>
       )}
     >
@@ -136,7 +141,7 @@ export const AmbulanceModalView = ({
         <form id={formId} onSubmit={submitStep} className={isView ? 'space-y-6' : 'mx-auto max-w-xl space-y-4'}>
           {registrationError&&<p role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">{registrationError}</p>}
           {!isView && isCreate && (
-            <p className="text-sm text-muted-foreground" aria-live="polite">{stageIndex + 1} of {order.length}</p>
+            <WorkflowProgress step={stageIndex+1} total={order.length}/>
           )}
           {!isView && stage === 'choose' && (
             <div className="space-y-3">
@@ -151,19 +156,16 @@ export const AmbulanceModalView = ({
           )}
           {!isView && !isCreate && stage==='review'&&<section className="space-y-2" aria-label="Review changes"><h3 className="text-lg font-medium">Review changes</h3>{Object.entries(editPatch).map(([key,value])=><WorkflowRow key={key} label={{call_sign:'Call sign',type:'Care level',vehicle_number:'Vehicle number',license_plate:'Plate',hospital_id:'Base station',crew:'Crew notes'}[key]} detail={`${key==='hospital_id'?(hospitals.find(row=>row.id===editOriginal[key])?.name||'No station'):editOriginal[key]||'Not set'} → ${key==='hospital_id'?stationName:Array.isArray(value)?value.join(', ')||'Clear notes':value||'Clear value'}`}/>)}{!Object.keys(editPatch).length&&<p className="text-sm text-muted-foreground">No changes to save.</p>}</section>}
           {!isView && isCreate && stage === 'review' && (
-            <section className="surface-card space-y-3 rounded-card p-4" aria-label="Review ambulance">
-              <h3 className="text-lg font-medium">Review {isCreate ? 'new unit' : 'changes'}</h3>
-              <dl className="space-y-3 text-sm">
+            <section className="space-y-3" aria-label="Review ambulance">
+              <h3 className="sr-only">Review new unit</h3>
+              <WorkflowGroup iconRows>
                 {[
-                  ['Call sign',formData.call_sign],['Type',formatAmbulanceLabel(formData.type)],
-                  ['Vehicle',formData.vehicle_number],['Plate',formData.license_plate],
-                  ['Station',stationName],['Status',isCreate?'Set by system':getAmbulanceStatusLabel(status)],
-                  ...(isCreate?[['Driver',driver?.full_name||driver?.display_id]]:[]),
-                  ['Crew',formData.crew],['ETA',formData.eta ? new Date(formData.eta).toLocaleString() : ''],
-                ].map(([label,value]) => <div key={label} className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">{label}</dt><dd className="break-words text-right">{value || 'Not set'}</dd>
-                </div>)}
-              </dl>
+                  ['Unit label',formData.call_sign],['Care level',formatAmbulanceLabel(formData.type)],
+                  ['Vehicle number',formData.vehicle_number],['Registration',formData.license_plate],
+                  ['Base station',stationName],['Reported status','Set by system'],
+                  ['Driver',driver?.full_name||driver?.display_id],['Crew on duty',formData.crew],
+                ].map(([label,value]) => <WorkflowRow key={label} label={label} detail={value||'Not set'} summary/>)}
+              </WorkflowGroup>
               {stationOutOfScope && <p role="alert" className="text-sm text-muted-foreground">Choose a station in your organization before saving.</p>}
             </section>
           )}
@@ -171,8 +173,9 @@ export const AmbulanceModalView = ({
             formData={formData}
             handleChange={handleChange}
             isView={isView}
+            isCreate={isCreate}
             updateField={updateField}
-            genericEdit={!isView&&!isCreate} canEditField={canEditField}
+            genericEdit={!isView&&!isCreate} canEditField={isCreate?()=>true:canEditField}
           />}
           {(isView || stage === 'station') && <AmbulanceStationSection
             formData={formData}
@@ -180,6 +183,7 @@ export const AmbulanceModalView = ({
             hospitals={hospitals}
             isAdminRole={isAdminRole}
             isView={isView}
+            isCreate={isCreate}
             loadingHospitals={loadingHospitals}
             selectedStationIsInScope={selectedStationIsInScope}
             stationName={stationName}

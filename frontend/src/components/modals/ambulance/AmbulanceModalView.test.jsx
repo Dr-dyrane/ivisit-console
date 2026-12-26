@@ -17,7 +17,7 @@ describe('ambulance progressive disclosure',()=>{
   const click=async(label)=>{const button=Array.from(host.querySelectorAll('button')).find(b=>b.textContent.includes(label));expect(button).toBeTruthy();await act(async()=>button.click());};
   beforeEach(()=>{
     globalThis.IS_REACT_ACT_ENVIRONMENT=true;host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);
-    props={formData:{call_sign:'Unit 1',type:'BLS',crew:'Ada',vehicle_number:'123'}, stationName:'Northside',
+    props={formData:{call_sign:'Unit 1',type:'BLS',license_plate:'DEMO-001',crew:'Ada',vehicle_number:'123'}, stationName:'Northside',
       isCreate:true,isOpen:true,isView:false,canSubmit:true,loading:false,loadingHospitals:false,stationOutOfScope:false,
       status:'available',staffingReady:true,closeModal:jest.fn(),handleSubmit:jest.fn(e=>e.preventDefault())};
   });
