@@ -107,6 +107,18 @@ eyes-on because they're per-element judgment:
 - [ ] No entrance motion on the data body (skeleton-first replace-in-place); the KPI-strip
       mount reveal is the ONE sanctioned settle (sticky-bar exception, do not "fix" it).
 
+### Gate 2d - state-transition experience (founder decision, 2026-12-26)
+
+A correct backend response is not a complete user experience. The Requests lifecycle is the reference: the operator should understand what just happened, what is happening now, and what is next, without losing context. Apply to every applicable page and shared surface (including Settings, Search, Quick Actions, and Demo).
+
+- [ ] **Intent and consequence:** use a focused canonical confirmation sheet for consequential or unfamiliar mode changes; clearly say what changes, what does not, and how to return. Do not add routine confirmations to reversible familiar actions.
+- [ ] **Immediate feedback:** the action responds at once; use a localized pending state or named transition (e.g. "Entering Demo..."), preserve context and prevent duplicate submission. No silent pause, blank page, abrupt reload, or premature success.
+- [ ] **State continuity:** retain the selected record, sheet and relevant scroll position when appropriate; if status changes its group/filter, follow the record into the correct scope, update relevant CLC/KPI/Search/Notifications consumers, and keep the actual next action clear. Use meaningful activity time, not merely creation time.
+- [ ] **Truthful completion:** success feedback and next action follow the canonical receiver's confirmed result; distinguish waiting, failed/retry, declined, cancelled and completed states. Realtime reconciliation and repeat actions must be safe. Never simulate live authority or silently skip required actors.
+- [ ] **Motion:** use shared smooth, brief, non-distorting state transitions and purposeful progress feedback; no page scale/skew or unnecessary delay. Respect reduced motion; keep visual and accessible status feedback, keyboard focus and escape/recovery working across all five widths and both themes.
+- [ ] **Demo entry/exit:** first live entry presents a clear explanation that sample data is isolated from live data, a cancel path, and an unchecked optional "Don't show this again" preference. Remember preference only for the relevant user context; subsequent optional explanation can be skipped, but not required safety/unsaved-change prompts. Show "Entering Demo..." / "Returning to live..." across the necessary clean session reload, maintain a persistent Demo indicator and an unmistakable exit. Failure keeps the current mode truthful and recoverable. Local synthetic review must never be able to open a live database connection.
+- [ ] **Evidence:** drive each relevant transition from idle through pending, success and error/retry, including fast/slow responses, duplicate taps, keyboard/reduced motion, and role boundaries. Record actual browser results; code presence or backend-only green tests do not pass this gate.
+
 ## Gate 3 — record + close
 
 - [ ] Pre-rebuild changelog + this matrix's results in `FEATURE_PARITY_VS_MAIN.md`.
