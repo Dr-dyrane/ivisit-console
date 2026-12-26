@@ -124,6 +124,7 @@ A correct backend response is not a complete user experience. The Requests lifec
 - [ ] Pre-rebuild changelog + this matrix's results in `FEATURE_PARITY_VS_MAIN.md`.
 - [ ] Divergences from the donor RECORDED with a domain reason (never omission).
 - [ ] Push at the checkpoint; ledger the close + any handed-off items.
+- [ ] **Git and preview hygiene:** one integration branch; temporary lane branches closed or reason recorded; exact source and compiled checkpoints archived and verified; latest and last-known-good previews active; obsolete verified jobs retired without touching dirty or unique work. Follow `docs/testing/GIT_PREVIEW_HYGIENE.md`.
 
 ---
 

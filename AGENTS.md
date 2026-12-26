@@ -9,6 +9,15 @@ These instructions apply to the whole `ivisit-console` repository unless a more 
 - Before any review candidate, commit the intended source and decision ledger; never use dirty source. Run the existing synthetic build command with a unique empty BUILD_PATH outside the repository. The build wrapper creates and verifies source ZIP, Git bundle, exact compiled archive and receipt automatically.
 - A review handoff is not complete until those checkpoint files are copied to independent durable storage, received and verified. Keep previous previews unchanged. No source/artifact-only recovery claims; review Git diff, exact browser checks and separate production-safe build before deployment. See frontend/docs/design-system/V260_RECOVERY_DECISION_LEDGER.md.
 
+## Git and preview hygiene gate
+
+- One canonical production branch (`main`), one active integration branch, and temporary lane branches/worktrees only for genuinely independent work. Reuse the integration workspace for sequential fixes; do not create a branch per preview version.
+- Every checkpoint has a source commit, exact compiled receipt/hash, and independently verified source bundle/artifact. Use local versioned artifacts or tags for history; keep only the latest and last known-good preview listeners active, plus explicitly named temporary reviews. Stop superseded launch jobs reversibly after both retained previews are verified; keep their receipts and restart path.
+- At every page close and release checkpoint, inventory branches, worktrees, stash, dirty/untracked/ignored files, preview processes, remote main and active lanes. Verify ancestry against actual remote main, not a stale local main. Do not assume cherry-picked or divergent work is merged; reconcile unique patches explicitly.
+- Before retiring an obsolete local branch/worktree, capture a verified bundle with its exact ref/commit and a restoration manifest. No force-delete, reset, clean, stash drop, orphan-prune, or remote ref deletion as hygiene. Never touch dirty, untracked, ignored private/config artifacts, detached unique work, active agent worktrees, or unrelated projects. If uncertain, retain and record an owner/reason; use scoped non-forced Git operations only.
+- Close the lane: merge reviewed source once, record disposition, stop superseded preview, remove only proven safe temporary resources, and report remaining exceptions. No new cloud preview without purpose or approval. Keep build outputs and credentials out of Git.
+
+See `frontend/docs/testing/GIT_PREVIEW_HYGIENE.md` for the lifecycle and recovery procedure.
 ## Product Role
 
 `ivisit-console` is the provider, operator, sponsor, and administrator surface for the iVisit ecosystem. It supports onboarding, provider operations, dispatch, approval, content/support workflows, analytics, and CRUD-like operational work that serves the canonical patient product.
