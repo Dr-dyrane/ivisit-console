@@ -116,13 +116,20 @@ describe('Pricing Page 18 intake contract', () => {
     expect(page).toContain("usePageFooter(null, 'status', false)");
     expect(page).not.toContain('usePageFooter(footerContent');
 
-    expect(workspace.match(/<KpiStrip/g)).toHaveLength(1);
-    expect(workspace).toContain("pinnedIds={['override', 'global']}");
-    expect(workspace).toContain('importance={{ all: 0, override: 1, global: 2 }}');
-    expect(workspace).not.toMatch(/<KpiStrip[^>]*\bmax=/);
+    expect(workspace.match(/<MobileKPIStrip/g)).toHaveLength(1);
+    expect(workspace).toContain('animateOnMount={false} wrap={false}');
+    expect(workspace).toContain('compact prominent');
+    expect(workspace).toContain('<ActivitySheet canvas');
+    expect(workspace).toContain('<SheetToolbar canvas');
+    expect(workspace).toContain('<PricingDetailRail canvas');
+    const mobile=mobilePricingEntrySource();
+    expect(mobile).toContain('title={signal.headline}');
+    expect(mobile).toContain('prominent hideSummary');
+    expect(mobile).toContain('<SignalEyebrow quiet');
+    expect(mobile).toContain('getPricingWorkspaceState(');
     expect(workspace.match(/<ActivitySheet/g)).toHaveLength(1);
     expect(workspace.match(/<SortableColumnHeader/g)).toHaveLength(1);
-    expect(workspace).toContain('onOpen: (row) => setFocused(row.id)');
+    expect(workspace).toContain('onOpen: (row) => openRecord(row.id)');
     expect(workspace).toContain('searchTestId="pricing-sheet-search"');
     expect(workspace).toContain('onRefresh={retry}');
 
@@ -211,8 +218,8 @@ describe('Pricing Page 18 intake contract', () => {
     expect(workspace).toContain('<SortableColumnHeader');
     expect(workspace).toContain('label="Updated"');
     expect(workspace).not.toContain('aria-label="Inspect pricing rule"');
-    expect(workspace).toContain('onOpen={() => setFocused(row.id)}');
-    expect(workspace).toContain('onOpen: (row) => setFocused(row.id)');
+    expect(workspace).toContain('onOpen={() => openRecord(row.id)}');
+    expect(workspace).toContain('onOpen: (row) => openRecord(row.id)');
     expect(workspace).not.toContain('Details unavailable');
     expect(page).not.toContain('onView={openModal}');
     expect(page).toContain('useRowSelection(paginatedPricing)');

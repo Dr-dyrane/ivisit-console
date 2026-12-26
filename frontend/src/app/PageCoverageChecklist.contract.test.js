@@ -27,8 +27,8 @@ const columns = [
   'Regression / retention', 'Evidence',
 ];
 const cells = (line) => line.split('|').slice(1, -1).map((cell) => cell.trim());
-const status = /^(?:OPEN|PASS|(?:N\/A|BLOCKED):\s*\S.*)$/;
-const themeStatus = /^(?:L (?:OPEN|PASS|(?:N\/A|BLOCKED):\s*\S.*?) \/ D (?:OPEN|PASS|(?:N\/A|BLOCKED):\s*\S.*))$/;
+const status = /^(?:OPEN|PARTIAL|PASS|(?:N\/A|BLOCKED):\s*\S.*)$/;
+const themeStatus = /^(?:L (?:OPEN|PARTIAL|PASS|(?:N\/A|BLOCKED):\s*\S.*?) \/ D (?:OPEN|PARTIAL|PASS|(?:N\/A|BLOCKED):\s*\S.*))$/;
 
 const routeTable = () => {
   const section = read(checklist).split('## Route inventory')[1]?.split('## Evidence record')[0] || '';

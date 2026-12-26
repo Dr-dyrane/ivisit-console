@@ -17,7 +17,7 @@ Before changing a route, inspect its current source, prior accepted screenshots/
 
 | Cell | Review requirement (verify only applicable behavior) |
 | --- | --- |
-| Header / CTA | Title/eyebrow, breadcrumb/back, role-appropriate primary action, exact header/CTA background and foreground tokens, canvas relationship, icon, contrast and hover/focus/press in both themes; no unnecessary extra action or stale title. |
+| Header / CTA | Rendered contextual summary headline and actionable semantic eyebrow (same shared display/eyebrow styles, scope and loading/error truth, no redundant generic title or copy) against approved Hospitals and Requests at every breakpoint; breadcrumb/back, role-appropriate primary action, exact header/CTA background and foreground tokens, canvas relationship, icon, contrast and hover/focus/press in both themes; no unnecessary extra action or stale title. |
 | List / card / table | Established scan order, two-line/fading overflow where approved, proper identifiers/status/payment glyphs, cardinality-aware surface ownership (0/1/2+ visible items after role/filter; singleton flat, no double material or sibling divider, real table semantics preserved), spacing/hairline, loading/empty/error/retry, sorting/pagination and scroll. |
 | Detail / sheet | Correct selected record and direct open; shared material, progressive disclosure, cardinality-aware groups with no redundant wrapper, actual receiving workflow, validation/confirmations/receipts, close/back/focus restoration, independent scroll and safe area. |
 | Context Quick Actions | Open the actual context panel from its shell trigger; inspect every role-visible action, identity, material, status, and direct handoff. Validate selection, pending/unavailable state, and close/return. |

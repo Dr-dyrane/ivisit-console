@@ -1,12 +1,13 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   AlertTriangle,
   BadgeDollarSign,
-  Plus,
+  Plus, ChartNoAxesCombined,
 } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
-import { KpiStrip } from '../../console/KpiStrip';
+import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
+import { WorkflowSheetNavigationProvider } from '../../mobile/canon/WorkflowSheetNavigation';
 import {
   ActivitySheet,
   ListRowShell,
@@ -21,7 +22,7 @@ import {
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
 import { FadingText } from '../../ui/FadingText';
-import { ROW_IDENTITY_TONES, ROW_TRAILING_VALUE } from '../../mobile/canon/GroupedList';
+import { GROUP_PANEL_FLAT, ROW_IDENTITY_TONES, ROW_TRAILING_VALUE } from '../../mobile/canon/GroupedList';
 import {
   useListKeyboardNav,
   useScrollResetOnPage,
@@ -70,6 +71,8 @@ export const PricingDesktopWorkspace = ({
   onRailNavigate, canEdit, onPriceConfirmed, onOpenAdd, onOpenStats, onOpenFilters, filterSheetOpen,
 }) => {
   const listRef = useRef(null);
+  const [collapsed,setCollapsed] = useState(false);
+  const openRecord = id=>{setCollapsed(false);setFocused(id);};
   const active = activePricingFacet(filters.family, filters.kpiFilter);
   const { failedEmpty, signal: signalState } = getPricingWorkspaceState({
     summary,
@@ -83,6 +86,7 @@ export const PricingDesktopWorkspace = ({
   );
   const signal = {
     ...signalState,
+    subhead: undefined,
     icon: signalState.iconId === 'error'
       ? AlertTriangle
       : OPTIONS.find(option => option.id === signalState.iconId)?.icon || BadgeDollarSign,
@@ -94,7 +98,7 @@ export const PricingDesktopWorkspace = ({
     items: rows,
     focusedItem: focusedPrice,
     setFocusedId: setFocused,
-    onOpen: (row) => setFocused(row.id),
+    onOpen: (row) => openRecord(row.id),
     scrollRef: listRef,
     rowAttr: 'data-pricing-row',
   });
@@ -106,56 +110,53 @@ export const PricingDesktopWorkspace = ({
       routingPath={routingPath}
       onRailNavigate={onRailNavigate}
       rail={(
-        <PricingDetailRail
+        <div style={{display:collapsed?'none':'contents'}} aria-hidden={collapsed?true:undefined}>
+        <WorkflowSheetNavigationProvider onCollapse={()=>setCollapsed(true)} collapseLabel="Collapse pricing details">
+        <PricingDetailRail canvas
           price={focusedPrice}
           canEdit={canEdit} onPriceConfirmed={onPriceConfirmed}
           loading={loading}
           hasFilter={hasFilter}
         />
+        </WorkflowSheetNavigationProvider>
+        </div>
       )}
     >
       <SignalPanel
         signal={signal}
         loading={loading}
-        toneClassMap={PRICING_SIGNAL_TONES}
+        toneClassMap={PRICING_SIGNAL_TONES} compact prominent
+        onSignalActivate={failedEmpty?retry:active!=='all'?()=>setFilters(previous=>({...previous,...pricingFacetFilters('all')})):undefined}
+        signalActionLabel={failedEmpty?'Retry pricing':'Show all pricing rules'}
       >
-        <KpiStrip
-          options={OPTIONS}
-          getCount={(id) => getPricingKpiCount(summary, totalCount, id)}
-          kpiFilter={active}
-          setKpiFilter={(id) => setFilters((previous) => ({
-            ...previous,
-            ...pricingFacetFilters(id),
-          }))}
-          loading={loading}
-          isFetching={isFetching}
-          pinnedIds={['override', 'global']}
-          importance={{ all: 0, override: 1, global: 2 }}
-          defaultId="all"
-          dataAttr="data-pricing-state"
+        <MobileKPIStrip
+          kpis={OPTIONS.map(option=>({...option,value:getPricingKpiCount(summary,totalCount,option.id)}))}
+          activeKpi={active}
+          onKpiClick={(id)=>setFilters(previous=>({...previous,...pricingFacetFilters(id)}))}
+          loading={loading} loadingCount={5} animateOnMount={false} wrap={false}
         />
       </SignalPanel>
 
-      <ActivitySheet
+      <ActivitySheet canvas hideCountWhenSinglePage
         loading={loading}
         isFetching={isFetching}
         failedEmpty={failedEmpty}
         pagination={pagination}
         itemNoun="pricing rules"
         toolbar={(
-          <SheetToolbar
+          <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={(search) => setFilters((previous) => ({
               ...previous,
               search,
             }))}
-            searchPlaceholder="Search pricing rules..."
+            searchPlaceholder="Search pricing rules"
             searchTestId="pricing-sheet-search"
             onRefresh={retry}
             refreshing={isFetching}
             refreshNoun="pricing rules"
-            preFilterSlot={canEdit&&onOpenAdd?<Button variant="ghost" size="icon" aria-label="Add price" title="Add price" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95" onClick={()=>onOpenAdd()}><Plus className="h-4 w-4"/></Button>:null}
-            primarySlot={<Button variant="ghost" onClick={onOpenStats}>Statistics</Button>}
+            preFilterSlot={canEdit&&onOpenAdd?<Button variant="ghost" size="icon" aria-label="Add price" title="Add price" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95" onClick={()=>onOpenAdd()}><Plus className="h-5 w-5"/></Button>:null}
+            primarySlot={<Button variant="ghost" onClick={onOpenStats} aria-label="Pricing stats" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
             onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen} filtersActive={hasFilter}
           />
         )}
@@ -167,13 +168,14 @@ export const PricingDesktopWorkspace = ({
       >
         <div
           ref={listRef}
-          role="listbox"
+          role="region"
           tabIndex={0}
           onKeyDown={onKeyDown}
           aria-label="Pricing rules list"
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card surface-group p-3 no-scrollbar"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
         >
+          <div data-desktop-pricing-group className={GROUP_PANEL_FLAT}>
           <div className={`grid ${grid} items-center gap-2 px-4 pb-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground`}>
             {selectable && (
               <Checkbox
@@ -249,7 +251,7 @@ export const PricingDesktopWorkspace = ({
                 gridCols={grid}
                 selected={focusedPrice?.id === row.id}
                 onFocus={() => setFocused(row.id)}
-                onOpen={() => setFocused(row.id)}
+                onOpen={() => openRecord(row.id)}
                 ariaLabel={[ruleName, row.family || row._pricingType || 'service', scope, amount].join(', ')}
               >
                 {selectable && (
@@ -279,6 +281,7 @@ export const PricingDesktopWorkspace = ({
               </ListRowShell>
             );
           })}
+          </div>
         </div>
       </ActivitySheet>
     </WorkspaceStage>

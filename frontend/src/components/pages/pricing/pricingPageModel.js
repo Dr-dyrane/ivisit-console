@@ -277,11 +277,9 @@ export const getPricingWorkspaceState = ({
     || PRICING_KPI_DEFINITIONS[0];
   const activeCount = getPricingKpiCount(summary, totalCount, active);
   const failedEmpty = Boolean(error) && rowCount === 0;
-  const signalHeadline = activeCount
-    ? `${activeCount} ${active === 'all' ? 'pricing ' : `${option.label.toLowerCase()} `}rule${activeCount === 1 ? '' : 's'}`
-    : active === 'all'
-      ? 'No pricing rules'
-      : `No ${option.label.toLowerCase()} rules`;
+  const nouns = {all:['pricing rule','pricing rules'],services:['care service rate','care service rates'],rooms:['room rate','room rates'],global:['platform fallback','platform fallbacks'],override:['facility price','facility prices']};
+  const [singular,plural] = nouns[option.id];
+  const signalHeadline = activeCount == null ? plural[0].toUpperCase()+plural.slice(1) : activeCount ? `${activeCount} ${activeCount===1?singular:plural}` : `No ${plural}`;
 
   return {
     activeCount,

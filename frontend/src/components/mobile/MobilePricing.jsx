@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { LockKeyhole, Plus } from 'lucide-react';
+import { AlertTriangle, BadgeDollarSign, LockKeyhole, Plus } from 'lucide-react';
 import { Button } from '../ui/button';
 import {
   MobileHeading,
@@ -16,7 +16,8 @@ import { useLoadMoreControl } from './useLoadMoreControl';
 import { MobilePricingAtlasLayer } from './pricing/MobilePricingAtlasLayer';
 import { MobilePricingDetailSheet } from './pricing/MobilePricingDetailSheet';
 import { MobilePricingList } from './pricing/MobilePricingList';
-import { activePricingFacet,pricingFacetFilters } from '../pages/pricing/pricingPageModel';
+import { SignalEyebrow } from '../console/SignalPanel';
+import { activePricingFacet,pricingFacetFilters,getPricingWorkspaceState,PRICING_SIGNAL_TONES } from '../pages/pricing/pricingPageModel';
 import {
   getMobilePricingCounts,
   getMobilePricingGroups,
@@ -71,6 +72,8 @@ export const MobilePricing = ({
   const facet = activePricingFacet(activeTab,kpiFilter);
   const scopeCount = getMobilePricingScopeCount(counts, facet);
   const chooseFacet = id => {const next=pricingFacetFilters(id);setActiveTab(next.family);setKpiFilter(next.kpiFilter);};
+  const {signal,failedEmpty} = getPricingWorkspaceState({summary:{facetCounts:counts},totalCount:counts.all,active:facet,error:errorMessage,rowCount:displayItems.length});
+  const SignalIcon = failedEmpty ? AlertTriangle : kpis.find(option=>option.id===signal.iconId)?.icon || BadgeDollarSign;
   const { armed, requestLoad, triggerLoad } = useLoadMoreControl({
     hasMore,
     loading: loading || isLoadingMore,
@@ -105,21 +108,20 @@ export const MobilePricing = ({
         contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
       >
         <MobilePricingAtlasLayer />
-        <div data-canonical-content-frame className="relative z-10 space-y-3">
+        <div data-canonical-content-frame className="relative z-10 space-y-4">
           <MobileHeading
-            title="Pricing"
-            prominent
+            title={signal.headline}
+            prominent hideSummary
             noun="rule"
             count={scopeCount}
-            summary={showLoading
-              ? 'Loading pricing...'
-              : errorMessage && displayItems.length === 0
-                ? 'Pricing did not load'
-                : `${scopeCount} ${scopeCount === 1 ? 'rule' : 'rules'}`}
+            showSkeleton={showLoading}
+            failedEmpty={failedEmpty}
+            leading={<SignalEyebrow quiet label={signal.label} icon={SignalIcon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${PRICING_SIGNAL_TONES[signal.tone]||PRICING_SIGNAL_TONES.muted}`} onActivate={failedEmpty?onRefresh:facet!=='all'?()=>chooseFacet('all'):undefined} actionLabel={failedEmpty?'Retry pricing':'Show all pricing rules'}/>}
           />
 
           <MobileKPIStrip
             loading={showLoading}
+            wrap={false}
             kpis={kpis}
             activeKpi={facet}
             onKpiClick={chooseFacet}
