@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import { Ambulance, Loader2 } from 'lucide-react';
 import { WorkflowRow, WorkflowGroup, WorkflowProgress } from '../hospital/HospitalWorkflowLayout';
 
+import { fleetIdentity } from '../../../constants/recordIdentity';
 import { getAmbulanceStatusLabel } from '../../../constants/ambulanceStatus';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { WorkflowField, workflowFieldControlClass } from '../../ui/workflow-field';
@@ -12,7 +13,7 @@ import { WorkflowSheetHeader, WorkflowSheetNavigationProvider } from '../../mobi
 import { ModalShell } from '../../ui/ModalShell';
 import {
   formatAmbulanceLabel,
-  formId,
+  formId, TYPE_OPTIONS,
   getAmbulanceStatusTone,
 } from './ambulanceModalModel';
 import {
@@ -160,11 +161,11 @@ export const AmbulanceModalView = ({
               <h3 className="sr-only">Review new unit</h3>
               <WorkflowGroup iconRows>
                 {[
-                  ['Unit label',formData.call_sign],['Care level',formatAmbulanceLabel(formData.type)],
-                  ['Vehicle number',formData.vehicle_number],['Registration',formData.license_plate],
-                  ['Base station',stationName],['Reported status','Set by system'],
-                  ['Driver',driver?.full_name||driver?.display_id],['Crew on duty',formData.crew],
-                ].map(([label,value]) => <WorkflowRow key={label} label={label} detail={value||'Not set'} summary/>)}
+                  ['call_sign','Unit label',formData.call_sign],['type','Care level',TYPE_OPTIONS.find(option=>option.value===formData.type)?.label||formatAmbulanceLabel(formData.type)],
+                  ['vehicle_number','Vehicle number',formData.vehicle_number],['license_plate','Registration',formData.license_plate],
+                  ['facility','Base station',stationName],['status','Reported status','Set by system'],
+                  ['responder','Driver',driver?.full_name||driver?.display_id],['crew','Crew on duty',formData.crew],
+                ].map(([identity,label,value]) => <WorkflowRow key={label} {...fleetIdentity[identity]} label={label} detail={value||'Not set'} valueOnRight metaValue={!value||identity==='status'} summary/>)}
               </WorkflowGroup>
               {stationOutOfScope && <p role="alert" className="text-sm text-muted-foreground">Choose a station in your organization before saving.</p>}
             </section>

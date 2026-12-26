@@ -28,13 +28,13 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
     {staffNotice&&<ConfirmedActionCard title="Saved" detail={staffNotice.label+' · '+staffNotice.detail}/>} 
     {!staffNotice&&notice&&<ConfirmedActionCard title="Saved" detail={notice.label+' · '+(notice.detail||notice.registration)}/>} 
     <WorkflowGroup iconRows>
-      <WorkflowRow {...fleetIdentity.status} label="Reported status" detail={fleetReportedStatus(record)} summary/>
-      {FLEET_METADATA_FIELDS.map(item=><WorkflowRow key={item.key} {...fleetIdentity[item.key]} label={item.label} detail={item.key==='crew'?(crewToText(record.crew)||fleetCrew(record)):metadataDisplay(record,item.key)} disclosure={{description:item.key==='crew'?'Crew notes do not assign or qualify a responder.':null,actionLabel:`Edit ${item.label.toLowerCase()}`}} onClick={!editing&&canEditMetadata(record,item.key)?()=>unit.goEdit(item.key):undefined}/>)}
+      <WorkflowRow {...fleetIdentity.status} label="Reported status" detail={fleetReportedStatus(record)} valueOnRight summary/>
+      {FLEET_METADATA_FIELDS.map(item=><WorkflowRow key={item.key} {...fleetIdentity[item.key]} label={item.label} valueOnRight metaValue={!metadataDraft(record,item.key)} detail={item.key==='crew'?(crewToText(record.crew)||fleetCrew(record)):metadataDisplay(record,item.key)} disclosure={{description:item.key==='crew'?'Crew notes do not assign or qualify a responder.':null,actionLabel:`Edit ${item.label.toLowerCase()}`}} onClick={!editing&&canEditMetadata(record,item.key)?()=>unit.goEdit(item.key):undefined}/>)}
     </WorkflowGroup>
     <WorkflowGroup iconRows>
-      <WorkflowRow {...fleetIdentity.responder} label="Responder" detail={record.profile_id?"Responder linked":ops?.canStaff?"Not assigned":"Not available for assignment"} onClick={!editing&&ops?.canStaff?ops.startStaff:undefined}/>
+      <WorkflowRow {...fleetIdentity.responder} label="Responder" valueOnRight detail={record.profile_id?"Responder linked":ops?.canStaff?"Not assigned":"Not available for assignment"} onClick={!editing&&ops?.canStaff?ops.startStaff:undefined}/>
       <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" detail="Check current eligibility" onClick={!editing?ops?.startReadiness:undefined}/>
-      <WorkflowRow {...fleetIdentity.run} label="Current run" detail={fleetRun(record)}/>
+      <WorkflowRow {...fleetIdentity.run} label="Current run" valueOnRight metaValue={!record.current_call} detail={fleetRun(record)}/>
     </WorkflowGroup>
     {!sheet&&!editing&&<WorkflowActions><WorkflowBack onClick={unit.reset}>All ambulances</WorkflowBack></WorkflowActions>}
   </>;
