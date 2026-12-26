@@ -21,11 +21,13 @@ test.each([['cash','pending','pending_approval'],['cash','paid','accepted'],['ca
     expect(glyph).not.toBeNull();
     expect(row.querySelector('[data-request-timestamp]').contains(glyph)).toBe(false);
     expect(glyph.getAttribute("class")).toContain(method==="cash"?"text-emerald-600":"text-muted-foreground");
-    expect(row.querySelector('[data-request-timestamp]').children).toHaveLength(2);
-    expect(row.querySelectorAll('p')).toHaveLength(2);
-    expect(row.querySelectorAll('.fading-text')).toHaveLength(2);
+    expect(row.querySelector('[data-request-timestamp]').textContent).toMatch(/05:00|\d{2}:\d{2}/);
+    expect(row.querySelector('[data-request-status]').textContent).toBeTruthy();
+    expect(row.querySelectorAll('p')).toHaveLength(1);
+    expect(row.querySelectorAll('.fading-text')).toHaveLength(1);
     expect(row.querySelector('.truncate')).toBeNull();
-    expect(row.textContent).not.toContain('Needs attention');
+    expect(row.textContent).not.toContain('Northside Hospital');
+    if(status==='pending_approval')expect(row.querySelector('[data-request-status]').textContent).toBe('Needs attention');
     expect(row.getAttribute('aria-label')).toContain('Northside Hospital');
     expect(row.getAttribute('aria-label')).toContain('Ambulance');
     act(()=>row.dispatchEvent(new MouseEvent('click',{bubbles:true})));expect(open).toHaveBeenCalledWith(request);
@@ -37,4 +39,17 @@ test('date and time remain distinct, local and day aware',()=>{
   expect(formatRequestListTimestamp(yesterday,now)).toEqual({time:'05:00',day:'Yesterday'});
   expect(formatRequestListTimestamp(null,now)).toEqual({time:'—',day:'No date'});
   expect(formatRequestListTimestamp(now,now)).toEqual({time:'12:00',day:'Today'});
+});
+
+test('only recorded actionable urgency earns explicit supporting text',()=>{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+  const request={id:'r1',patient_name:'Demo Patient',hospital_name:'Northside Hospital',service_type:'ambulance',status:'in_progress',patient_snapshot:{triage:{progress:{severityBand:'urgent'}}}};
+  try{
+    act(()=>root.render(<MobileRequestRow request={request} onOpen={()=>{}}/>));
+    expect(host.textContent).toContain('Reported urgent');
+    expect(host.querySelector('[data-mobile-request-row]').getAttribute('aria-label')).toContain('reported Urgent');
+    act(()=>root.render(<MobileRequestRow request={{...request,status:'completed'}} onOpen={()=>{}}/>));
+    expect(host.textContent).not.toContain('Reported urgent');
+  }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });

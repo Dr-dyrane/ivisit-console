@@ -48,3 +48,34 @@ test('native Demo terminal cancellation preserves canonical timestamp and clears
     }
   }
 });
+
+// The App's canonical failure behavior is not a payment success or capacity allocation.
+test('native Demo capacity and crew failure retain payment, request and reservation state',async()=>{
+  const store=await loadStore('admin'),base='https://console-demo.invalid/rest/v1/';
+  const read=table=>store.fetchLocal(base+table+'?select=*').then(res=>res.json());
+  const rpc=(name,params)=>store.fetchLocal(base+'rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)});
+  const rows=await read('emergency_requests');
+  const bed=rows.find(row=>row.display_id==='REQ-CASH1'),cashRide=rows.find(row=>row.display_id==='REQ-CASH-RIDE'),paidRide=rows.find(row=>row.display_id==='REQ-RIDE1');
+  const hospital=(await read('hospitals')).find(row=>row.id===bed.hospital_id);
+  const stock=await rpc('update_hospital_by_admin',{target_hospital_id:hospital.id,payload:{bed_category_inventory:{version:'bed-category-inventory-v1',expected_updated_at:hospital.updated_at,expected_bed_availability:hospital.bed_availability,category:'standard',available:0}}});
+  assert.equal(stock.status,200,await stock.text());
+  const before=(await read('hospitals')).find(row=>row.id===hospital.id);
+  for(const name of ['approve_cash_payment','console_approve_cash_and_fulfill']){
+    const denied=await rpc(name,{p_request_id:bed.id,p_payment_id:bed.payment_id});assert.notEqual(denied.status,200);
+    const saved=(await read('emergency_requests')).find(row=>row.id===bed.id);assert.equal(saved.status,'pending_approval');assert.equal(saved.payment_status,'pending');assert.equal((await read('payments')).find(row=>row.id===bed.payment_id).status,'pending');
+    assert.deepEqual((await read('hospitals')).find(row=>row.id===hospital.id).bed_availability,before.bed_availability);
+  }
+  const available=(await read('ambulances')).find(row=>row.call_sign==='A01');
+  assert.equal((await rpc('console_dispatch_emergency',{p_request_id:paidRide.id,p_ambulance_id:available.id,p_hospital_id:paidRide.hospital_id})).status,200);
+  const denied=await rpc('console_approve_cash_and_fulfill',{p_request_id:cashRide.id,p_payment_id:cashRide.payment_id});assert.notEqual(denied.status,200);assert.match(await denied.text(),/No eligible ambulance/);
+  const saved=(await read('emergency_requests')).find(row=>row.id===cashRide.id);assert.equal(saved.status,'pending_approval');assert.equal(saved.payment_status,'pending');assert.equal((await read('payments')).find(row=>row.id===cashRide.payment_id).status,'pending');assert.equal((await read('ambulances')).find(row=>row.id===available.id).current_call,paidRide.id);
+});
+
+test('native Demo cross-org and unassigned requests and linked visits are unreadable and immutable',async()=>{
+  const base='https://console-demo.invalid/rest/v1/';
+  for(const role of ['org_admin','dispatcher','doctor','driver','patient']){
+    const store=await loadStore(role);const read=table=>store.fetchLocal(base+table+'?select=*').then(res=>res.json());
+    for(const table of ['emergency_requests','visits','payments'])assert.ok(!(await read(table)).some(row=>row.display_id==='REQ-OTHER'||row.request_id==='00000000-1111-4000-8000-000000000101'||row.emergency_request_id==='00000000-1111-4000-8000-000000000101'),role+table);
+    for(const name of ['decline_cash_payment','console_cancel_emergency']){const denied=await store.fetchLocal(base+'rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_request_id:'00000000-1111-4000-8000-000000000101',p_payment_id:'00000000-1111-4000-8000-000000000102',p_reason:'test'})});assert.notEqual(denied.status,200,role+name);}
+  }
+});

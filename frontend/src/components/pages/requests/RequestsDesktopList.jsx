@@ -246,12 +246,13 @@ const RequestRow = ({
   const paymentLabel = cash ? (isUnsettledCashRequest(request) ? 'Cash · unsettled' : 'Cash') : method === 'card' ? 'Card' : method === 'wallet' ? 'Wallet' : null;
   const stamp = formatRequestListTimestamp(request.created_at);
   const time = formatRequestDayTime(request.created_at);
+  const reportedUrgency = !lifecycle.status.terminal && projection.reportedIncidentDisplay.triageUrgency;
 
   return (
     <ListRowShell grouped id={request.id} dataAttrName="data-request-row"
       gridCols={selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS}
       selected={selected} onFocus={onFocus} onOpen={() => onView(request)}
-      ariaLabel={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}, ${serviceLabel}, ${facilityName}, ${time}${paymentLabel ? ', '+paymentLabel : ''}`}
+      ariaLabel={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}, ${serviceLabel}, ${facilityName}, ${time}${reportedUrgency ? `, reported ${reportedUrgency}` : ""}${paymentLabel ? ', '+paymentLabel : ''}`}
     >
       {selectable && (
         <Checkbox
@@ -274,16 +275,15 @@ const RequestRow = ({
         </div>
         <div className="min-w-0 flex-1">
           <FadingText as="div" className="text-sm font-medium text-foreground" title={patientName}>{patientName}</FadingText>
-          <FadingText as="div" className="mt-0.5 text-xs text-muted-foreground" title={facilityName}>{facilityName}</FadingText>
+          {reportedUrgency && !/^non urgent$/i.test(reportedUrgency) && <FadingText as="div" className="mt-0.5 text-xs text-muted-foreground">Reported {reportedUrgency.toLowerCase()}</FadingText>}
         </div>
       </div>
 
       <div className="min-w-0">
-        <FadingText as="div" className={`text-xs font-semibold ${requestScanMarkerTone(lifecycle.status.key)}`} title={lifecycle.status.label}>{lifecycle.status.label}</FadingText>
-        <FadingText as="div" className="mt-0.5 text-xs text-muted-foreground" title={serviceLabel}>{serviceLabel}</FadingText>
+        <FadingText as="div" className="text-xs font-medium text-foreground" title={lifecycle.status.label}>{lifecycle.status.label}</FadingText>
       </div>
       <div className="flex items-center justify-center" aria-label={paymentLabel || undefined}>
-        {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-10 w-10 shrink-0 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`}/>}
+        {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-8 w-8 shrink-0 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`}/>}
       </div>
       <span data-request-timestamp className="text-right tabular-nums whitespace-nowrap" aria-hidden="true">
         <span className="block text-[13px] leading-5 font-semibold text-foreground">{stamp.time}</span>
