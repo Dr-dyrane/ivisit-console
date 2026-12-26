@@ -127,6 +127,7 @@ export const HospitalsPageView = ({ controller }) => {
           onRefresh={data.fetchHospitals}
           isAdmin={role.admin}
           isOrgAdmin={role.orgAdmin}
+          onCreateHospital={role.canPreviewCreate?()=>controller.createJourney.setOpen(true):undefined}
           onOpenFilters={actions.handleOpenFilters}
           onOpenStats={()=>setters.setAnalyticsModalOpen(true)}
           statsOpen={state.analyticsModalOpen}

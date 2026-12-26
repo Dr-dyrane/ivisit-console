@@ -1,5 +1,5 @@
 import React, {useEffect} from 'react';
-import { Hospital, Trash2, Activity } from 'lucide-react';
+import { Hospital, Trash2, Activity, Plus } from 'lucide-react';
 import {
   GroupPanel,
   Hairline,
@@ -8,6 +8,7 @@ import {
   SkeletonGroupPanel,
   UpdatingPillRow,
 } from './canon';
+import { Button } from '../ui/button';
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import { PullToRefresh } from './PullToRefresh';
@@ -45,6 +46,7 @@ export const MobileHospitals = ({
   isAdmin,
   isOrgAdmin,
   onOpenFilters,
+  onCreateHospital,
   onOpenStats,
   statsOpen=false,
   filterSheetOpen = false,
@@ -117,6 +119,7 @@ export const MobileHospitals = ({
               search={filters?.search || ''}
               onSearchCommit={(value) => setFilters((previous) => ({ ...previous, search: value }))}
               entityLabel="hospitals"
+              scopeControl={onCreateHospital ? <Button variant="navbar" size="icon" aria-label="Add hospital" title="Add hospital" onClick={onCreateHospital}><Plus className="h-4 w-4"/></Button> : null}
               onOpenFilters={onOpenFilters}
               onOpenStats={onOpenStats}
               statsOpen={statsOpen}

@@ -29,7 +29,7 @@ export const useHospitalsPageChrome = (controller) => {
 
   const headerActions = useMemo(() => {
     if (state.modalMode === 'view' && isPhone) return null;
-    if (role.canPreviewCreate) return <Button variant="navbar" aria-label="Add hospital" onClick={()=>createJourney.setOpen(true)}><Plus className="h-4 w-4"/>Add hospital</Button>;
+    if (role.canPreviewCreate && isDesktop) return <Button variant="navbar" aria-label="Add hospital" onClick={()=>createJourney.setOpen(true)}><Plus className="h-4 w-4"/>Add hospital</Button>;
     if (!role.canReviewFacilityApprovals) return null;
 
     const opening = state.activeActionFeedback === 'facility-approvals';
