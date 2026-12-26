@@ -120,3 +120,17 @@ Compiled candidate modules located in V260: 190-57190 (fleet Add unit / En route
 ### V266 expanded Today shortcut hover
 - V265 browser replay reproduced the exact report: expanding More recommendations reveals action tiles with legacy hover background rgba(18,25,43,0.9), despite the global neutral pointer film. Remove the isolated hover:bg-card/90 utility; preserve the original adaptive card gradient, identity, action labels, and press geometry. The shared regression fixture now opens the expanded section and asserts all tile background paints remain unchanged while the neutral shadow film responds in both themes. This is distinct from the separate menu Quick Actions recommended rows.
 
+### Release page register (21:49 PT)
+| Surface | Approved adjustment / flow | Evidence or follow-up |
+|---|---|---|
+| Today | Bold data-led headline; quiet eyebrow; remove role pill; concise recommendations; section headings match Notifications; expanded shortcuts use adaptive hover only. | V265 shared gates passed, V266 shortcut replay pending. |
+| Hospitals | Summary headline; single-line availability; neutral X verification; name-only CRUD title; label-left/value-right; location and tier in their own rows; stepper and capacity/category/retirement; camera select-review-upload. | V265 responsive CRUD and upload passed; Create/Delete separate authority review. |
+| Search | Shared cards, concise relevant secondary values, same section hierarchy and exact-result handoff. | V265 section parity passed. |
+| Notifications | Same section hierarchy, useful event detail, right timestamp and caret; circular dismiss independent of group clipping; adaptive hover. | V265 section parity passed. |
+| Shared CRUD/navigation | Adaptive monochrome CTA with opaque center and narrow edge falloff; Requests navbar control shared globally; semantic hover, focus, press; retained sheet back navigation. | Preserve exact source and responsive screenshot gates. |
+| Copilot | Overview title; nested sheet, Back restores context; no inline expansion. | Keep previous interaction gates. |
+| Requests | Preserve existing decision tree/status, payment, responder and patient authority; next design lane. | Do not conflate Create/Delete with request state transitions. |
+| Pricing/Fleet/Provider setup | Preserve prior agent work, scoped rate writes, service/category configuration, status/vehicle identity and role gates. | V265 real synthetic rate readback passed; canonical larger-screen directories remain outstanding. |
+| Settings | Platform-admin-only isolated Demo entry originally pending in Hospital/Requests visual ledger R5. | Not implemented; preview-only pill exists; never persist into patient demo preference or route production writes to synthetic data. |
+
+43 focused Today tests passed after V266 change; no source tests waived.
