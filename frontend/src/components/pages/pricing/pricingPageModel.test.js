@@ -10,6 +10,9 @@ import {
   getPricingKpiCount,
   getPricingRoleKind,
   getPricingRowMetaLine,
+  getPricingCardContext,
+  getPricingRateIdentity,
+  PRICING_KPI_DEFINITIONS,
   getPricingRuleType,
   getPricingUnitSuffix,
   getPricingWorkspaceState,
@@ -117,6 +120,16 @@ describe('pricingPageModel', () => {
     expect(formatPricingAmount({ base_price: 0 })).toBe('$0.00');
     expect(getPricingKpiCount({ totalCount: 20 }, 9, 'all')).toBe(20);
     expect(getPricingKpiCount({ facilityPriceCount: 7 }, 9, 'override')).toBe(7);
+  });
+
+  it('uses canonical rate identity and shows context only for same-rate duplicates across hospitals', () => {
+    const rate={family:'room',type:'icu',name:'ICU',hospital_id:'a',facilityName:'Central'};
+    expect(getPricingRateIdentity(rate).tone).toBe('warning');
+    expect(getPricingCardContext(rate,[rate,{...rate,hospital_id:'b',type:'standard'}])).toBeNull();
+    expect(getPricingCardContext(rate,[rate,{...rate,hospital_id:null}])).toBeNull();
+    expect(getPricingCardContext(rate,[rate,{...rate,hospital_id:'b'}])).toBe('Central');
+    expect(getPricingCardContext({...rate,facilityName:null},[{...rate,hospital_id:'b'}])).toBe('Facility unavailable');
+    expect(PRICING_KPI_DEFINITIONS.map(x=>x.tone)).toEqual(['muted','success','primary','muted','primary']);
   });
 
   it('surfaces the price-resolution key and description with honest absence', () => {

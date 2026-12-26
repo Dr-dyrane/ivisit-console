@@ -51,8 +51,9 @@ describe('mobilePricingModel', () => {
     expect(formatMobilePricingMoney(room)).toBe('$250.00');
     expect(formatMobilePricingValue(room)).toBe('$250.00 / night');
     expect(getMobilePricingMeta(room, [room])).toBeNull();
-    expect(getMobilePricingMeta(room, [room, {hospital_id: 'h-2'}])).toBe('Central Hospital');
-    expect(getMobilePricingMeta({ hospital_id: 'missing' }, [])).toBe('Facility unavailable');
+    expect(getMobilePricingMeta(room, [room, {hospital_id: 'h-2'}])).toBeNull();
+    expect(getMobilePricingMeta(room, [room, {...room, hospital_id:'h-2'}])).toBe('Central Hospital');
+    expect(getMobilePricingMeta({ ...room, hospital_id: 'missing', facilityName: null }, [room])).toBe('Facility unavailable');
     expect(getMobilePricingMeta({ family: 'service', amount: 15 })).toBeNull();
     expect(formatMobilePricingValue({ family: 'service', amount: 15 })).toBe('$15.00');
     expect(formatMobilePricingValue({ family: 'room' })).toBe('Price not set');

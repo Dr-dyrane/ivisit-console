@@ -1,7 +1,7 @@
 import React from 'react';
-import { BadgeDollarSign, Building2, Globe } from 'lucide-react';
-import { getPricingScopeLabel, getPricingScopeTone } from '../../pages/pricing/pricingPageModel';
-import { RowTrailingValue } from '../canon/GroupedList';
+import { BadgeDollarSign } from 'lucide-react';
+import { getPricingScopeLabel, getPricingRateIdentity } from '../../pages/pricing/pricingPageModel';
+import { RowTrailingValue, ROW_IDENTITY_TONES } from '../canon/GroupedList';
 import {
   GroupPanel,
   Hairline,
@@ -18,7 +18,6 @@ import {
   formatMobilePricingValue,
   getMobilePricingMeta,
   getMobilePricingTitle,
-  isMobileGlobalPricingRule,
   getMobilePricingFamily,
 } from './mobilePricingModel';
 
@@ -51,7 +50,7 @@ export const MobilePricingList = ({
       ) : groups.map((group) => (
         <GroupPanel key={group.key} label={group.label} count={group.items.length}>
           {group.items.map((item, index) => {
-            const globalRule = isMobileGlobalPricingRule(item);
+            const rate = getPricingRateIdentity(item);
             const title = getMobilePricingTitle(item);
             const value = formatMobilePricingValue(item);
             const scope = getPricingScopeLabel(item);
@@ -67,8 +66,8 @@ export const MobilePricingList = ({
                   titleClassName="!text-sm"
                   showStatusRail={false}
                   ariaLabel={[title, getMobilePricingFamily(item) === 'room' ? 'Room rate' : 'Care service', scope, value].join(', ')}
-                  orbClass={getPricingScopeTone(item)}
-                  icon={globalRule ? Globe : Building2}
+                  orbClass={ROW_IDENTITY_TONES[rate.tone]}
+                  icon={rate.icon}
                   title={title}
                   meta={getMobilePricingMeta(item, displayItems)}
                   trailing={<RowTrailingValue label={value}>{value}</RowTrailingValue>}

@@ -2,9 +2,7 @@ import React, { useRef } from 'react';
 import {
   AlertTriangle,
   BadgeDollarSign,
-  Building2,
-  Globe,
-  ChevronRight, Stethoscope, BedDouble,
+  ChevronRight,
 } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
@@ -23,6 +21,7 @@ import {
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
 import { FadingText } from '../../ui/FadingText';
+import { ROW_IDENTITY_TONES } from '../../mobile/canon/GroupedList';
 import {
   useListKeyboardNav,
   useScrollResetOnPage,
@@ -34,25 +33,13 @@ import {
   getPricingScopeLabel,
   getPricingCardContext,
   getPricingRuleName,
-  getPricingScopeTone,
+  getPricingRateIdentity,
   getPricingWorkspaceState,
-  isGlobalPricingRule,
   PRICING_KPI_DEFINITIONS, activePricingFacet, pricingFacetFilters,
   PRICING_SIGNAL_TONES,
 } from './pricingPageModel';
 
-const PRICING_ICONS = {
-  services: Stethoscope, rooms: BedDouble,
-  all: BadgeDollarSign,
-  override: Building2,
-  global: Globe,
-};
-
-const OPTIONS = PRICING_KPI_DEFINITIONS.map((option) => ({
-  ...option,
-  icon: PRICING_ICONS[option.id],
-}));
-
+const OPTIONS = PRICING_KPI_DEFINITIONS;
 const GRID = 'grid-cols-[minmax(0,1fr)_minmax(0,auto)]';
 const GRID_SELECT = 'grid-cols-[28px_minmax(0,1fr)_minmax(0,auto)]';
 
@@ -98,7 +85,7 @@ export const PricingDesktopWorkspace = ({
     ...signalState,
     icon: signalState.iconId === 'error'
       ? AlertTriangle
-      : PRICING_ICONS[signalState.iconId],
+      : OPTIONS.find(option => option.id === signalState.iconId)?.icon || BadgeDollarSign,
   };
   const grid = selectable ? GRID_SELECT : GRID;
 
@@ -246,7 +233,8 @@ export const PricingDesktopWorkspace = ({
           {!loading && rows.map((row) => {
             const checked = selectedIds.includes(row.id);
             const ruleName = getPricingRuleName(row);
-            const globalRule = isGlobalPricingRule(row);
+            const rate = getPricingRateIdentity(row);
+            const RateIcon = rate.icon;
             const context = getPricingCardContext(row, rows);
             const scope = getPricingScopeLabel(row);
             const amount = formatPricingAmountWithUnit(row);
@@ -275,10 +263,8 @@ export const PricingDesktopWorkspace = ({
                   />
                 )}
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-pill identity-orb ${getPricingScopeTone(row)}`}>
-                    {globalRule
-                      ? <Globe className="h-5 w-5" aria-hidden="true" />
-                      : <Building2 className="h-5 w-5" aria-hidden="true" />}
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[rate.tone]}`}>
+                    <RateIcon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <FadingText as="div" className="text-sm font-medium text-foreground" title={ruleName}>{ruleName}</FadingText>

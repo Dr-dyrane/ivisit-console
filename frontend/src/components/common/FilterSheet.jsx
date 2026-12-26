@@ -8,7 +8,7 @@ import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
 import { WorkflowTapButton } from '../mobile/canon/WorkflowTapButton';
 import { TapCard, TapButton } from '../mobile/canon/Tap';
-import { GroupPanel, Hairline } from '../mobile/canon/GroupedList';
+import { GroupPanel, Hairline, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { DetailRailActions } from '../console/WorkspaceStage';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -129,6 +129,29 @@ export const FilterSheet = ({
       }
     }
 
+    // Named option identities opt into the same grouped workflow controls
+    // as existing multi-select filters; default select callers are unchanged.
+    if (canonicalPhone && type==='select' && (options||[]).some(option=>option.icon)) return (
+      <div role="radiogroup" aria-label={label}>
+        <GroupPanel label={label} frosted={false}>
+          {(options||[]).map((option,index)=>{
+            const selected=currentValue===option.value;
+            const Icon=option.icon;
+            return <Fragment key={option.value}>{index>0&&<Hairline inset={56}/>}
+              <TapCard role="radio" aria-checked={selected} aria-label={option.label}
+                onClick={()=>handleFilterChange(key,option.value)}
+                className="w-full flex items-center gap-3 min-h-[48px] px-2 py-2.5 rounded-inner text-left enabled:hover:bg-foreground/[0.05]">
+                <span className={`flex h-9 w-9 rounded-pill shrink-0 items-center justify-center ${ROW_IDENTITY_TONES[option.tone]||ROW_IDENTITY_TONES.muted}`} data-filter-identity={option.value}>
+                  {Icon ? <Icon className="h-4 w-4" aria-hidden="true"/> : <span className="h-2.5 w-2.5 rounded-pill" style={{backgroundColor:option.color}} aria-hidden="true"/>}
+                </span>
+                <span className="flex-1 text-sm font-medium text-foreground">{option.label}</span>
+                <span className={`h-5 w-5 rounded-pill flex justify-center items-center ${selected?'bg-foreground text-background':'bg-foreground/[0.10]'}`} aria-hidden="true">{selected&&<Check size={13}/>}</span>
+              </TapCard>
+            </Fragment>;
+          })}
+        </GroupPanel>
+      </div>
+    );
     if (canonicalPhone && type==='multiselect') return (
       <GroupPanel label={label} frosted={false}>
         {(options||[]).map((option,index)=>{

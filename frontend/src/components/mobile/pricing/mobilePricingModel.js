@@ -1,5 +1,5 @@
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
-import { formatPricingAmount, formatPricingAmountWithUnit, getPricingCardContext, isGlobalPricingRule } from '../../pages/pricing/pricingPageModel';
+import { formatPricingAmount, formatPricingAmountWithUnit, getPricingCardContext, isGlobalPricingRule, PRICING_KPI_DEFINITIONS } from '../../pages/pricing/pricingPageModel';
 
 export const formatPricingLabel = (value, fallback = 'Unknown') => String(value || fallback)
   .replace(/_/g, ' ')
@@ -42,7 +42,7 @@ export const getMobilePricingCounts = ({ pricingProjection, allPricing = [] }) =
   };
 };
 
-export const getMobilePricingKpis = (counts) => [['all','Rules'],['services','Care services'],['rooms','Room rates'],['global','Platform'],['override','Facility']].map(([id,label])=>({id,label,value:counts[id]??null,color:'hsl(var(--muted-foreground))'}));
+export const getMobilePricingKpis = (counts) => PRICING_KPI_DEFINITIONS.map(option => ({...option, value:counts[option.id]??null}));
 
 export const getMobilePricingScopeCount = (counts, kpiFilter) => {
   return counts[kpiFilter] ?? counts.all;

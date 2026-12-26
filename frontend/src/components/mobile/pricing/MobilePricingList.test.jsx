@@ -7,7 +7,7 @@ import { Globe } from 'lucide-react';
 jest.mock('../../../hooks/useFeedback', () => ({useFeedback: () => ({triggerFromEvent: jest.fn()})}));
 
 const service = {id: 's', name: 'Consultation', family: 'service', amount: 45, updated_at: '2026-07-01'};
-const room = {id: 'r', name: 'Private room', family: 'room', amount: 90, hospital_id: 'h', facilityName: 'Central Hospital'};
+const room = {id: 'r', name: 'Private room', family: 'room', type: 'private', amount: 90, hospital_id: 'h', facilityName: 'Central Hospital'};
 
 test('room and care prices use the canonical compact row, preserve scope, and open the exact record', () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -22,9 +22,9 @@ test('room and care prices use the canonical compact row, preserve scope, and op
     expect(global.textContent).toBe('Consultation$45.00');
     expect(global.getAttribute('aria-label')).toBe('Consultation, Care service, Platform fallback, $45.00');
     expect(global.querySelector('[data-row-trailing-value]').textContent).toBe('$45.00');
-    expect(global.querySelector('.identity-orb').className).toContain('bg-amber-500/10');
-    expect(facility.querySelector('.identity-orb').className).toContain('bg-emerald-500/10');
-    expect(facility.textContent).toBe('Private roomCentral Hospital$90.00 / night');
+    expect(global.querySelector('.identity-orb').className).toContain('bg-emerald-500/10');
+    expect(facility.querySelector('.identity-orb').className).toContain('bg-sky-500/10');
+    expect(facility.textContent).toBe('Private room$90.00 / night');
     expect(facility.getAttribute('aria-label')).toContain('Central Hospital');
     expect(facility.querySelector('[data-row-trailing-value]').textContent).toBe('$90.00 / night');
     expect(global.className).toContain('hover:bg-foreground/[0.05]');

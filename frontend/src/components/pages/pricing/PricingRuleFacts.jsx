@@ -12,7 +12,7 @@ export const PricingRuleFacts = ({ price, resolvedPreview }) => {
         <WorkflowRow icon={BadgeDollarSign} label="Price" detail={formatPricingAmountWithUnit(price)} valueOnRight />
         <WorkflowRow icon={Layers} label="Family" detail={family === 'room' ? 'Room rate' : 'Care service'} valueOnRight />
         <WorkflowRow icon={Tag} label="Type" detail={getPricingRuleType(price) || 'Unknown'} valueOnRight />
-        <WorkflowRow icon={globalRule ? Globe : Building2} label="Applies to" detail={getPricingScopeLabel(price)} tone={globalRule?'warning':'success'} valueOnRight />
+        <WorkflowRow icon={globalRule ? Globe : Building2} label="Applies to" detail={getPricingScopeLabel(price)} tone={globalRule?'muted':'primary'} valueOnRight />
         {description && <WorkflowRow icon={FileText} label="Description" detail={description} />}
         <WorkflowRow icon={CalendarPlus} label="Created" detail={formatPricingRelativeDate(price.created_at) || 'Not set'} valueOnRight />
         <WorkflowRow icon={Clock} label="Updated" detail={formatPricingRelativeDate(price.updated_at) || 'Not set'} valueOnRight />
