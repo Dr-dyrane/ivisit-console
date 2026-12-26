@@ -1,0 +1,38 @@
+import {Request,Response,Headers} from "whatwg-fetch";
+import {randomUUID} from "crypto";
+import {createIsolatedDemoStore} from './recoveredDemoStore';
+const base='https://console-demo.invalid/rest/v1/';
+const rpc=async(store,action,args)=>{const res=await store.fetchLocal(base+'rpc/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});return {status:res.status,data:await res.json()};};
+const read=async(store,table)=>{const res=await store.fetchLocal(base+table+'?select=*');return {status:res.status,data:await res.json()};};
+beforeAll(()=>{Object.assign(global,{Request,Response,Headers});if(!global.crypto)global.crypto={randomUUID};else if(!global.crypto.randomUUID)global.crypto.randomUUID=randomUUID;});
+test('canonical synthetic transport: role handoffs, evidence, retirement, rate fallback and reset',async()=>{
+ const scenario={};
+ const create=role=>createIsolatedDemoStore(role,{scenario,isolatePersonas:true});
+ const org=create('org_admin'),orgId=org.profile.organization_id;
+ const created=await rpc(org,'request_additional_hospital',{p_organization_id:orgId,p_name:'Demo Unused',p_address:'Demo Test Road',p_latitude:2,p_longitude:3,p_documents:[{storagePath:'onboarding/'+org.user.id+'/test.pdf',mimeType:'application/pdf',sizeBytes:2,originalName:'test.pdf'}]});
+ expect(created.status).toBe(200);const id=created.data.facilityId;
+ const platform=create('admin');expect(platform.user.id).not.toBe(org.user.id);expect((await read(org,'hospitals')).status).not.toBe(200);
+ const doc=(await read(platform,'organization_verification_documents')).data.find(d=>d.facility_id===id),verifyArgs={target_hospital_id:id,payload:{verification_status:'verified',verified:true}};
+ expect((await rpc(platform,'update_hospital_by_admin',verifyArgs)).status).not.toBe(200);
+ expect((await rpc(platform,'review_organization_verification_document',{p_document_id:doc.id,p_decision:'accept'})).status).toBe(200);
+ expect((await rpc(platform,'update_hospital_by_admin',verifyArgs)).status).toBe(200);
+ const org2=create('org_admin');expect(org2.profile.hospital_ids).toContain(id);
+ const token='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+ expect((await rpc(org2,'request_hospital_retirement_review',{hid:id,expected_org:orgId,token,note:'Unused'})).data.state).toBe('pending');
+ const admin2=create('admin');expect((await rpc(admin2,'list_hospital_retirement_reviews',{})).data[0].hospital_id).toBe(id);
+ expect((await rpc(admin2,'approve_hospital_retirement_review',{hid:id,token,note:'Unused'})).data.state).toBe('retired');
+ const org3=create('org_admin');expect(org3.profile.hospital_ids).not.toContain(id);
+ expect((await read(org3,'hospitals')).data.find(h=>h.id===id).retired_at).toBeTruthy();
+ const hospital=(await read(org3,'hospitals')).data.find(h=>h.name==='Benevolent Hospital');
+ expect((await rpc(org3,'upsert_room_pricing',{payload:{hospital_id:hospital.id,room_type:'standard',price_per_night:200}})).status).toBe(200);
+ const rate=(await read(org3,'room_pricing')).data.find(r=>r.hospital_id===hospital.id);
+ const args={p_hospital_id:hospital.id,p_family:'room',p_target_id:rate.id,p_expected_amount:200,p_expected_updated_at:rate.updated_at,p_preview:true};
+ const quote=await rpc(org3,'retire_facility_pricing_override',args);expect(quote.status).toBe(200);expect(quote.data.fallback.standard.amount).toBe(150);
+ const admin3=create('admin');expect((await rpc(admin3,'retire_facility_pricing_override',{...args,p_preview:false,p_expected_fallback:quote.data.fallback})).status).toBe(200);
+ expect((await read(admin3,'room_pricing')).data.some(r=>r.id===rate.id)).toBe(false);
+ admin3.deactivate();
+ const reset=createIsolatedDemoStore('admin',{scenario:{},isolatePersonas:true});
+ expect((await read(admin3,'hospitals')).status).not.toBe(200);
+ expect((await read(reset,'hospitals')).data.some(h=>h.id===id)).toBe(false);
+});
+

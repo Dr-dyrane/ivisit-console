@@ -7,10 +7,10 @@ const zeroInventory=value=>typeof value==='number'?value===0:!!value&&typeof val
 function blockers(world,hospital,strict){
  const id=hospital.id, fleet=rows(world,'ambulances').filter(x=>x.hospital_id===id), fleetIds=new Set(fleet.map(x=>x.id));
  const clinical=rows(world,'emergency_requests').filter(x=>x.hospital_id===id||fleetIds.has(x.ambulance_id));
- const active=clinical.filter(x=>!['completed','cancelled','declined'].includes(x.status));
+ const active=clinical.filter(x=>!['completed','cancelled'].includes(x.status)||x.card_bed_hold_intent_id||!['paid','completed','refunded','failed','declined'].includes(x.payment_status));
  const requestIds=new Set(clinical.map(x=>x.id));
  const matches=x=>x.hospital_id===id||x.facility_id===id||requestIds.has(x.emergency_request_id)||requestIds.has(x.request_id)||x.metadata?.hospital_id===id||x.metadata?.facility_id===id;
- if(!strict)return active.length+fleet.filter(x=>x.current_call).length;
+ if(!strict)return active.length+fleet.length+rows(world,'doctors').filter(matches).length+rows(world,'visits').filter(x=>matches(x)&&!['completed','cancelled'].includes(x.status)).length+rows(world,'organization_facility_claims').filter(x=>matches(x)&&!['approved','rejected','withdrawn'].includes(x.status)).length+rows(world,'payments').filter(x=>matches(x)&&!['completed','refunded','failed','declined'].includes(x.status)).length;
  const counts={
   clinical_requests:clinical.length, clinical_transitions:rows(world,'emergency_responder_assignments').filter(x=>matches(x)||fleetIds.has(x.ambulance_id)).length,
   visits:rows(world,'visits').filter(matches).length, fleet:fleet.length, doctors:rows(world,'doctors').filter(matches).length,
@@ -24,7 +24,7 @@ function blockers(world,hospital,strict){
 }
 export function handleDemoRetirement(command,p,actor,world){
  const admin=actor.role==='admin',org=actor.role==='org_admin'&&actor.organization_id;
- if(!actor.is_active||(!admin&&!org))return denied();
+ if(!actor.is_active||(!admin&&!org)||org&&!rows(world,'organizations').some(o=>o.id===org&&o.is_active&&o.verification_status==='verified'))return denied();
  const records=world.hospital_retirement_reviews ||= [];
  const find=id=>world.hospitals.find(h=>h.id===id);
  const owned=r=>find(r.hospital_id)?.organization_id===r.organization_id;
@@ -39,12 +39,12 @@ export function handleDemoRetirement(command,p,actor,world){
  if(command==='request_hospital_retirement_review'){
   if(!org||p.expected_org!==org||h.organization_id!==org||h.verification_status!=='verified')return denied();
   if(record){
-   if(record.hospital_id!==h.id||record.organization_id!==org||record.reason!==note)return denied();
+   if(record.hospital_id!==h.id||record.organization_id!==org||record.actor_id!==actor.id||record.reason!==note)return denied();
    return {state:record.state,request_id:p.token,approval_available:false};
   }
   if(h.retired_at||records.some(r=>r.hospital_id===h.id&&r.state==='pending'))return denied();
   if(blockers(world,h,false))return {state:'blocked',approval_available:false,blockers:{additional_proof_required:true}};
-  records.push({request_id:p.token,hospital_id:h.id,organization_id:org,requested_at:new Date().toISOString(),reason:note,state:'pending'});
+  records.push({request_id:p.token,hospital_id:h.id,organization_id:org,actor_id:actor.id,requested_at:new Date().toISOString(),reason:note,state:'pending'});
   return {state:'pending',request_id:p.token,approval_available:false};
  }
  if(!record||record.hospital_id!==h.id)return denied();

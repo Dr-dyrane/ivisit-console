@@ -21,7 +21,7 @@ test('same world supports create, scoped request and platform retirement without
  expect(retire('list_hospital_retirement_reviews',{},org,w)[0].approval_available).toBe(false);
  expect(retire('list_hospital_retirement_reviews',{},admin,w)[0].approval_available).toBe(true);
  expect(()=>retire('list_hospital_retirement_reviews',{}, {...org,role:'dispatcher'},w)).toThrow();
- expect(retire('list_hospital_retirement_reviews',{}, {...org,organization_id:'foreign'},w)).toEqual([]);
+ w.organizations.push({id:'foreign',verification_status:'verified',is_active:true});expect(retire('list_hospital_retirement_reviews',{}, {...org,organization_id:'foreign'},w)).toEqual([]);
  expect(request(w,h).state).toBe('pending');
  expect(approve(w,h)).toMatchObject({state:'retired',idempotent:false});
  expect(approve(w,h)).toMatchObject({state:'retired',idempotent:true});
@@ -32,7 +32,7 @@ test('same world supports create, scoped request and platform retirement without
 });
 test('completed clinical history, fleet and nonzero capacity block final retirement; role-specific resolution replays',()=>{
  const w=world(),h=createFacility(w);h.total_beds=1;
- w.emergency_requests=[{id:'old',hospital_id:h.id,status:'completed'}];
+ w.emergency_requests=[{id:'old',hospital_id:h.id,status:'completed',payment_status:'completed'}];
  expect(request(w,h).state).toBe('pending');
  expect(approve(w,h)).toMatchObject({state:'blocked',blockers:{clinical_requests:1,unknown_or_nonzero_capacity:1}});
  expect(h.retired_at).toBeUndefined();

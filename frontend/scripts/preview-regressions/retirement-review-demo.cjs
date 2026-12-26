@@ -5,7 +5,9 @@ for(const theme of ['light','dark'])for(const [width,height] of [[390,844],[768,
  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',colorScheme:theme});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+ await page.addInitScript(theme=>localStorage.setItem('theme',theme),theme);
  await page.goto(origin+'/');await page.getByRole('button',{name:'Demo controls'}).waitFor({timeout:90000});
+ assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('dark')),theme==='dark');
  const change=async role=>{await page.getByRole('button',{name:'Demo controls'}).click();await page.locator('.console-demo-panel select').first().selectOption(role);await page.waitForTimeout(500)};
  const navigate=async path=>{await page.evaluate(path=>{history.pushState({},'',path);window.dispatchEvent(new PopStateEvent('popstate'));},path)};
  await change('org_admin');await navigate('/hospitals');

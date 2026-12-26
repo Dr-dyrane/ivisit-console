@@ -29,9 +29,11 @@ export function handleDemoPriceRemoval(p,actor,world){
   fallback[category]={amount:Number(row[amount]),currency:row.currency||'USD',source:row.hospital_id?'facility':'platform',row_id:row.id};
  }
  // Conservative synthetic proof: history quoting this row and unsettled affected requests block removal.
- const affected=(world.emergency_requests||[]).filter(x=>x.hospital_id===facility.id&&(room?x.service_type==='bed'&&roomType(x.bed_type)===key:x.service_type==='ambulance'));
- if(affected.some(x=>!['completed','cancelled','declined'].includes(x.status)))return denied();
- if((world.payments||[]).some(x=>JSON.stringify(x.metadata||{}).includes(target.id)))return denied();
+ const affected=(world.emergency_requests||[]).filter(x=>x.hospital_id===facility.id&&x.service_type===(room?'bed':'ambulance'));
+ const payments=world.payments||[];
+ const fixed=p=>p&&p.metadata?.canonical_total!=null&&/^[0-9]+(?:\.[0-9]+)?$/.test(String(p.metadata.canonical_total))&&Number(p.metadata.canonical_total)===Number(p.amount);
+ if(affected.some(x=>(!['completed','cancelled'].includes(x.status)||x.card_bed_hold_intent_id)&&!payments.some(p=>p.id===x.payment_id&&p.amount===x.total_cost&&fixed(p))))return denied();
+ if(payments.some(p=>p.metadata?.pricing_row_id===target.id&&!fixed(p)))return denied();
  if(!p.p_preview){
   if(!same(fallback,p.p_expected_fallback))return denied();
   world[table]=remaining;
