@@ -18,7 +18,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import { useTabletLayoutMode } from '../../tablet/useTabletLayoutMode';
 import { useModalChromeSuppression } from '../../../hooks/useModalChromeSuppression';
-import { getMobileHospitalDetailModel, facilityTypeLabel, mapsHref } from '../../mobile/hospitals/mobileHospitalsModel';
+import { getMobileHospitalDetailModel, mapsHref } from '../../mobile/hospitals/mobileHospitalsModel';
 import { WorkflowStepNavigationProvider, useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavigation';
 import { facilityIdentity } from '../../../constants/recordIdentity';
 import { getHospitalRailModel } from './hospitalPageModel';
@@ -119,7 +119,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
     <div className={embedded?"min-w-0 space-y-2":`relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-5 ${acting && !wide ? 'pb-[calc(1rem+var(--safe-bottom))]' : 'pb-24 md:pb-10'} ${isPhone?'pt-3':'md:px-6'}`}>
       {!sheet && !acting && section!=='capacity' && section!=='erwait' && section!=='fleet' && <Button type="button" variant="ghost" onClick={back} disabled={saving} className="mb-3 h-11 gap-1 rounded-button px-2 text-muted-foreground"><ChevronLeft className="h-4 w-4"/>Back</Button>}
       {section==='overview' && <div className={`mx-auto max-w-xl space-y-3 ${wide ? "rounded-sheet bg-card px-5 py-4 shadow-e1" : ""}`}>
-        <WorkflowHeading title={hospital.name || 'Hospital'} subtitle={facilityTypeLabel(hospital)} background={sheet?<HospitalPatientPhoto hospital={record} background onChangePhoto={canManage&&hospitalPhotoWriteEnabled?changePhoto:undefined} saving={saving} photoConfirmed={photoConfirmed}/>:undefined}/>
+        <WorkflowHeading title={hospital.name || 'Hospital'} background={sheet?<HospitalPatientPhoto hospital={record} background onChangePhoto={canManage&&hospitalPhotoWriteEnabled?changePhoto:undefined} saving={saving} photoConfirmed={photoConfirmed}/>:undefined}/>
         {!sheet&&<HospitalPatientPhoto hospital={record} onChangePhoto={canManage&&hospitalPhotoWriteEnabled?changePhoto:undefined} saving={saving} photoConfirmed={photoConfirmed}/>}
         <HospitalOverview availability={availability} fleet={formData.ambulances_count} compactFacts={embedded?facts:null} hospital={record} canManage={canManage} onSelect={choose} onFleet={openFleet} hideHeading/>
       </div>}

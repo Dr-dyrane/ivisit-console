@@ -1,7 +1,7 @@
 import { hospitalStatusIdentity } from '../../../constants/hospitalStatusIdentity';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import { getHospitalStatus } from '../../mobile/hospitals/mobileHospitalsModel';
-import { getHospitalLead, reportedCount } from '../../mobile/hospitals/hospitalMobileStatsModel';
+import { getHospitalLead, getHospitalHeadline, reportedCount } from '../../mobile/hospitals/hospitalMobileStatsModel';
 
 export const HOSPITAL_PAGE_SIZE = 20;
 
@@ -157,8 +157,8 @@ export const getHospitalSignal = ({ stats, hospitals, kpiFilter, loadError, filt
     tone: lead.tone==='success'?'clear':lead.tone,
     label: lead.label,
     actionFilter: lead.actionFilter,
-    headline: scopedCount>0?scopedCount+' hospital'+(scopedCount===1?'':'s'):'No hospitals found',
-    subhead: scopedCount>0?'Review facilities and manage capacity.':'Try a different filter or refresh the facility list.',
+    headline: getHospitalHeadline({stats,error:Boolean(loadError)}),
+    subhead: null,
   };
 };
 

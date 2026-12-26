@@ -22,7 +22,7 @@ import { MobileHospitalsAtlasLayer } from './hospitals/MobileHospitalsAtlasLayer
 import { MobileHospitalRow } from './hospitals/MobileHospitalRow';
 import { MobileHospitalDetailSheet } from './hospitals/MobileHospitalDetailSheet';
 import { useMobileHospitalsController } from './hospitals/useMobileHospitalsController';
-import { getHospitalLead } from './hospitals/hospitalMobileStatsModel';
+import { getHospitalLead, getHospitalHeadline } from './hospitals/hospitalMobileStatsModel';
 import { ROW_IDENTITY_TONES } from './canon/GroupedList';
 import { SignalEyebrow } from '../console/SignalPanel';
 
@@ -91,12 +91,13 @@ export const MobileHospitals = ({
         contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
       >
         <MobileHospitalsAtlasLayer />
-        <div data-hospital-content-frame className="relative z-10 space-y-3">
+        <div data-hospital-content-frame className="relative z-10 space-y-4">
           <MobileHeading
-            title="Hospitals"
+            title={getHospitalHeadline({stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage)})}
+            prominent
+            hideSummary
             noun="hospital"
             count={controller.scopeCount}
-            summary={lead.subhead}
             showSkeleton={controller.showTopSectionLoading}
             failedEmpty={Boolean(errorMessage) && controller.displayHospitals.length === 0}
             leading={<SignalEyebrow label={lead.label} icon={Activity} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${ROW_IDENTITY_TONES[lead.tone]||ROW_IDENTITY_TONES.primary}`} onActivate={lead.actionFilter?()=>controller.handleStatusFilter(lead.actionFilter):undefined} actionLabel={lead.actionFilter==='all'?'Show all hospitals':`Show ${lead.actionFilter} hospitals`}/>}

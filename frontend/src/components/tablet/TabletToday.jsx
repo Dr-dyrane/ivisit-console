@@ -147,14 +147,11 @@ export const TabletToday = ({
               </button>
             )}
           </div>
-          <h2 className="mt-5 text-[30px] font-semibold leading-[1.08] text-foreground [overflow-wrap:anywhere]">
+          <h2 className="mt-5 text-[30px] font-[750] leading-[1.08] text-foreground [overflow-wrap:anywhere]">
             {today.headline}
           </h2>
           <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">{today.subhead}</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {role?.label && <span className="surface-card rounded-pill px-3 py-1.5 text-xs font-medium text-muted-foreground">{role.label}</span>}
-            {!live && <span className="surface-card rounded-pill px-3 py-1.5 text-xs font-medium text-muted-foreground">Retry needed</span>}
-          </div>
+          {!live && <div className="mt-4 flex flex-wrap gap-2"><span className="surface-card rounded-pill px-3 py-1.5 text-xs font-medium text-muted-foreground">Retry needed</span></div>}
           <div className="mt-6 grid grid-cols-2 gap-3">
             {glanceItems.map((item) => (
               <TodayGlance key={item.label} item={item} opening={routingPath === item.path} onAction={onAction} />

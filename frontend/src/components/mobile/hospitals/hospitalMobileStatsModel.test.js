@@ -1,4 +1,4 @@
-import {getHospitalMobileStats,getHospitalLead,reportedCount} from './hospitalMobileStatsModel';
+import {getHospitalMobileStats,getHospitalLead,getHospitalHeadline,reportedCount} from './hospitalMobileStatsModel';
 
 test('hospital stats use exact facility counts and only reported capacity from current page',()=>{
   const stats={total:12,available:7,busy:2,full:1,verified:8,exactCounts:true,emergency:99,active:99};
@@ -28,4 +28,15 @@ test('full and busy signals prioritize actual scoped status, and explicit filter
  expect(getHospitalLead({stats,statusFilter:'available'})).toMatchObject({label:'2 hospitals available',actionFilter:'all'});
  expect(getHospitalLead({stats:{...stats,exactCounts:false}})).toMatchObject({label:'Availability unknown',actionFilter:null});
  expect(getHospitalLead({stats:{...stats,full:0,available:3},statusFilter:'full'})).toMatchObject({label:'No full hospitals',tone:'muted',actionFilter:'all'});
+});
+
+test('summary never invents availability from incomplete, filtered or failed data',()=>{
+  const stats={exactCounts:true,total:6,available:3};
+  expect(getHospitalHeadline({stats})).toBe('3 of 6 facilities available');
+  expect(getHospitalHeadline({stats:{exactCounts:true,total:1,available:1}})).toBe('1 of 1 facility available');
+  expect(getHospitalHeadline({stats:{exactCounts:true,total:0,available:0}})).toBe('No facilities registered');
+  expect(getHospitalHeadline({stats:{...stats,exactCounts:false}})).toBe('Review facility availability');
+  expect(getHospitalHeadline({stats:{...stats,available:7}})).toBe('Review facility availability');
+  expect(getHospitalHeadline({stats,error:true})).toBe('Refresh facility availability');
+  expect(getHospitalHeadline({stats,loading:true})).toBe('Checking facility availability');
 });

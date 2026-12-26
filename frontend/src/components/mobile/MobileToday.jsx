@@ -290,22 +290,15 @@ export const MobileToday = ({
                                             so its appearance never shifts layout. */}
                                         {isFetching && <UpdatingPill />}
                                     </div>
-                                    <h1 className="mt-4 text-2xl font-semibold leading-tight tracking-tight text-foreground [overflow-wrap:anywhere]">
+                                    <h1 className="mt-4 text-[32px] font-[750] leading-tight tracking-tight text-foreground [overflow-wrap:anywhere]">
                                         {hero.headline}
                                     </h1>
                                     {presentation.subhead && <p className="mt-2 text-sm leading-6 text-muted-foreground">{presentation.subhead}</p>}
-                                    <div className="mt-4 flex flex-wrap gap-2">
-                                        {role?.label && (
-                                            <span className="surface-card rounded-pill px-3 py-1.5 text-xs font-medium text-muted-foreground">
-                                                {role.label}
-                                            </span>
-                                        )}
-                                        {!live && (
+                                    {!live && <div className="mt-4 flex flex-wrap gap-2">
                                             <span className="surface-card rounded-pill px-3 py-1.5 text-xs font-medium text-muted-foreground">
                                                 Retry needed
                                             </span>
-                                        )}
-                                    </div>
+                                        </div>}
                                 </section>
     );
     const recommendationContent = (

@@ -45,3 +45,13 @@ export const getHospitalLead = ({stats,loading=false,error=false,scopeCount=null
   if(other>0)return result('Availability unknown');
   return result('No hospitals');
 };
+
+/** Page-wide summary, deliberately independent of the filtered or paginated list. */
+export const getHospitalHeadline = ({stats,loading=false,error=false}={}) => {
+  if(loading) return 'Checking facility availability';
+  if(error) return 'Refresh facility availability';
+  const {total,available}=getHospitalMobileStats(stats);
+  if(total===null||available===null||available>total) return 'Review facility availability';
+  if(total===0) return 'No facilities registered';
+  return available+' of '+total+' '+(total===1?'facility':'facilities')+' available';
+};

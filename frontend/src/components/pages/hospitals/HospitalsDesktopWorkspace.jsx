@@ -139,7 +139,7 @@ export const HospitalsDesktopWorkspace = ({
         </div>
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={hospitalToneClass} compact onSignalActivate={signal.actionFilter?()=>setKpiFilter(signal.actionFilter):undefined} signalActionLabel={signal.actionFilter==='all'?'Show all hospitals':'Show '+signal.actionFilter+' hospitals'}>
+      <SignalPanel signal={signal} loading={loading} toneClassMap={hospitalToneClass} compact onSignalActivate={signal.actionFilter?()=>setKpiFilter(signal.actionFilter):undefined} prominent signalActionLabel={signal.actionFilter==='all'?'Show all hospitals':'Show '+signal.actionFilter+' hospitals'}>
         <div data-hospital-capacity-summary className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground" aria-live="polite">
           {loading ? (
             <>

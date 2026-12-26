@@ -12,7 +12,7 @@ export const SignalEyebrow = ({ label, icon:Icon, className='', onActivate, acti
   return onActivate?<button type="button" disabled={disabled} data-actionable-signal className={`${className} relative appearance-none cursor-pointer focus-visible:ring-2 focus-visible:ring-current after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']`} aria-label={`${label}. ${actionLabel}`} onClick={onActivate}>{content}</button>:<span className={className} role="status">{content}</span>;
 };
 
-export const SignalPanel = ({ signal, loading, toneClassMap, children, compact = false, onSignalActivate, signalActionLabel }) => {
+export const SignalPanel = ({ signal, loading, toneClassMap, children, compact = false, onSignalActivate, signalActionLabel, prominent = false }) => {
   const SignalIcon = signal.icon;
 
   return (
@@ -27,12 +27,12 @@ export const SignalPanel = ({ signal, loading, toneClassMap, children, compact =
         ) : (
           <div>
             <SignalEyebrow label={signal.label} icon={SignalIcon} className={`mb-3 inline-flex items-center gap-2 rounded-pill px-3 py-2 text-xs font-semibold ${toneClassMap[signal.tone] || toneClassMap.muted}`} onActivate={onSignalActivate} actionLabel={signalActionLabel}/>
-            <h1 className={compact ? "text-[34px] font-semibold leading-[1.05] tracking-tight text-foreground md:text-5xl" : "text-[34px] font-semibold leading-[1.05] tracking-tight text-foreground md:text-6xl"}>
+            <h1 className={prominent ? (compact ? "text-[34px] font-[750] leading-[1.05] tracking-tight text-foreground md:text-5xl" : "text-[34px] font-[750] leading-[1.05] tracking-tight text-foreground md:text-6xl") : compact ? "text-[34px] font-semibold leading-[1.05] tracking-tight text-foreground md:text-5xl" : "text-[34px] font-semibold leading-[1.05] tracking-tight text-foreground md:text-6xl"}>
               {signal.headline}
             </h1>
-            <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground">
+            {signal.subhead && <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground">
               {signal.subhead}
-            </p>
+            </p>}
           </div>
         )}
 
