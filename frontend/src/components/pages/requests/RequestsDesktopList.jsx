@@ -20,8 +20,8 @@ import {
   REQUEST_EMPTY_HEADINGS,
 } from './requestPageModel';
 
-const REQUEST_GRID_COLS = 'grid-cols-[minmax(0,1fr)_40px_minmax(110px,auto)_36px]';
-const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1fr)_40px_minmax(110px,auto)_36px]';
+const REQUEST_GRID_COLS = 'grid-cols-[minmax(0,1fr)_40px_minmax(72px,auto)_36px]';
+const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1fr)_40px_minmax(72px,auto)_36px]';
 
 export const RequestsDesktopList = ({
   requests,
@@ -280,7 +280,7 @@ const RequestRow = ({
       <div className="flex items-center justify-center" aria-label={paymentLabel || undefined}>
         {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-8 w-8 shrink-0 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`}/>}
       </div>
-      <span data-request-timestamp className="text-right text-xs leading-5 text-muted-foreground tabular-nums whitespace-nowrap" aria-hidden="true" title={time}>{stamp.time} · {stamp.day}</span>
+      <span data-request-timestamp className="text-right text-xs leading-5 text-muted-foreground tabular-nums whitespace-nowrap" aria-hidden="true" title={time}><span data-request-time className="block text-xs leading-5">{stamp.time}</span><span data-request-day className="block text-[10px] leading-4">{stamp.day}</span></span>
 
       <Button
         variant="ghost"

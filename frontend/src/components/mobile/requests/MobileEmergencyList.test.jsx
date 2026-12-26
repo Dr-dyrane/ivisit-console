@@ -21,7 +21,10 @@ test.each([['cash','pending','pending_approval'],['cash','paid','accepted'],['ca
     expect(glyph).not.toBeNull();
     expect(row.querySelector('[data-request-timestamp]').contains(glyph)).toBe(false);
     expect(glyph.getAttribute("class")).toContain(method==="cash"?"text-emerald-600":"text-muted-foreground");
-    expect(row.querySelector('[data-request-timestamp]').textContent).toMatch(/05:00|\d{2}:\d{2}/);
+    expect(row.querySelector('[data-request-time]').textContent).toMatch(/\d{2}:\d{2}/);
+    expect(row.querySelector('[data-request-day]').textContent).toBeTruthy();
+    expect(row.querySelector('[data-request-time]').className).toContain('text-xs');
+    expect(row.querySelector('[data-request-day]').className).toContain('text-[10px]');
     expect(row.querySelector('[data-request-status]')).toBeNull();
     expect(row.querySelector('[data-row-trailing-value]').className).toContain('text-muted-foreground');
     expect(row.querySelectorAll('p')).toHaveLength(1);

@@ -213,7 +213,7 @@ export const MobileRequestRow = ({
       compactTrailing
       trailing={<>
         {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-8 w-8 shrink-0 max-[359px]:h-7 max-[359px]:w-7 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`} />}
-        <RowTrailingValue label={time}><span data-request-timestamp className="whitespace-nowrap" aria-hidden="true" title={time}>{stamp.time} · {stamp.day}</span></RowTrailingValue>
+        <RowTrailingValue label={time}><span data-request-timestamp className="block whitespace-nowrap" aria-hidden="true" title={time}><span data-request-time className="block text-xs leading-5">{stamp.time}</span><span data-request-day className="block text-[10px] leading-4">{stamp.day}</span></span></RowTrailingValue>
       </>}
       orbMarker={{status:lifecycle.status.key,label:lifecycle.status.label,className:`bg-inherit ${requestScanMarkerTone(lifecycle.status.key)}`,icon:<StatusIcon size={11} strokeWidth={2.7}/>}}
       selectable={selectable}
