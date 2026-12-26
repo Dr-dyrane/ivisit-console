@@ -2,6 +2,8 @@ import React from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { ProtectedRoute, UnauthorizedPage } from '../components/common/ProtectedRoute';
 import { AuthProvider } from '../contexts/AuthContext';
+import { demoPreviewEnabled } from '../lib/supabase';
+import { PreviewDemoProvider } from '../demo/PreviewDemoProvider';
 import { AppLayout } from './AppLayout';
 import { APP_ROUTE_METADATA } from './appRouteMetadata';
 import { RouteLoadingState } from './RouteLoadingState';
@@ -57,8 +59,8 @@ const createRouteElement = ({ id, public: isPublic, minRole, additionalRoles }) 
 export function AppRoutes() {
   const location = useLocation();
 
-  return (
-    <AuthProvider pathname={location.pathname}>
+
+  const content = (
       <AppLayout>
         <React.Suspense fallback={<RouteLoadingState />}>
           <Routes>
@@ -72,6 +74,6 @@ export function AppRoutes() {
           </Routes>
         </React.Suspense>
       </AppLayout>
-    </AuthProvider>
   );
+  return demoPreviewEnabled ? <PreviewDemoProvider>{content}</PreviewDemoProvider> : <AuthProvider pathname={location.pathname}>{content}</AuthProvider>;
 }

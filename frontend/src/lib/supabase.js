@@ -7,7 +7,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('Missing Supabase environment variables');
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+const liveClient = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
@@ -18,6 +18,38 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     }
   }
 });
+
+// Review-only isolation: the flag, dummy credentials and loopback host must all match.
+export const demoPreviewEnabled = process.env.REACT_APP_IVISIT_SYNTHETIC_DEMO === 'true' &&
+  supabaseAnonKey === 'demo' && /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(supabaseUrl) &&
+  typeof window !== 'undefined' && ['127.0.0.1','localhost'].includes(window.location.hostname);
+let isolatedClient = null;
+export function installPreviewDemoStore(store) {
+  if (!demoPreviewEnabled) throw new Error('Synthetic demo requires the isolated review build.');
+  const client=createClient('https://console-demo.invalid','isolated-demo-only',{
+    global:{fetch:store.fetchLocal},
+    auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
+  });
+  const unavailable=async()=>({data:null,error:new Error('Unavailable in isolated demo')});
+  const channel={on(){return this;},subscribe(callback){callback?.('SUBSCRIBED');return this;},unsubscribe:()=>Promise.resolve('ok')};
+  const auth={
+    getUser:async()=>({data:{user:store.user},error:null}),
+    getSession:async()=>({data:{session:{user:store.user,access_token:'isolated-demo-only'}},error:null}),
+    signOut:unavailable,updateUser:unavailable,signInWithPassword:unavailable,signUp:unavailable,
+    mfa:{listFactors:unavailable},
+  };
+  isolatedClient=new Proxy(client,{get(target,key){
+    if(key==='auth')return auth;
+    if(key==='channel')return ()=>channel;
+    if(['removeChannel','removeAllChannels'].includes(key))return ()=>Promise.resolve('ok');
+    const value=target[key];return typeof value==='function'?value.bind(target):value;
+  }});
+}
+export const supabase = new Proxy(liveClient,{get(target,key){
+  if(demoPreviewEnabled&&!isolatedClient)throw new Error('Isolated preview store not initialized');
+  const owner=isolatedClient||target,value=owner[key];
+  return typeof value==='function'?value.bind(owner):value;
+}});
 
 export const subscribeToTable = (tableName, callback, filter = '*') => {
   const channel = supabase

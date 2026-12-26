@@ -14,7 +14,7 @@ import {
 
 export { ASSURANCE_STATUS, classifyAssuranceLevel } from './auth/authState';
 
-const AuthContext = createContext({});
+export const AuthContext = createContext({});
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
