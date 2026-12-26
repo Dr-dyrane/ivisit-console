@@ -19,7 +19,7 @@ export const UpdateNotification = ({ isVisible, onUpdate, onDismiss }) => {
                     transition={{ type: 'spring', damping: 25, stiffness: 300 }}
                     className="fixed top-20 right-4 z-[100] max-w-sm"
                 >
-                    <div className="relative rounded-card bg-card/92 p-4 shadow-[0_12px_32px_rgb(0_0_0/0.10)] backdrop-blur-2xl dark:bg-card/72">
+                    <div className="relative rounded-card popover-glass p-4">
                         {/* Close button */}
                         <button
                             onClick={onDismiss}
