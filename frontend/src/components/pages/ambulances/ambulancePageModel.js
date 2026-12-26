@@ -204,6 +204,7 @@ export const getAmbulanceSignal = ({ stats, ambulances, kpiFilter, loadError }) 
 // Headline and results share a single exact route projection (facet stats are broader).
 export const getFleetDirectorySignal = ({stats, ambulances, kpiFilter, loadError, exactCount, filters}) => {
   const signal = getAmbulanceSignal({stats, ambulances, kpiFilter, loadError});
+  if (loadError && !ambulances?.length) return {...getAmbulanceSignal({stats:null,ambulances:[],kpiFilter,loadError}), subhead:undefined};
   if (signal.iconKey === 'error') return {...signal, subhead: undefined};
   const exact = Number.isSafeInteger(exactCount) && exactCount >= 0 ? exactCount : getFleetStateCount({id:kpiFilter||'all',stats,ambulances});
   const noun = exact === 1 ? 'unit' : 'units';

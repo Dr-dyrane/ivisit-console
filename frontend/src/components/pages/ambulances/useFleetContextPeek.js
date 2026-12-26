@@ -22,7 +22,7 @@ export function useFleetContextPeek({unit,stationId,allowed}){
     setKind(next);setData(null);setError('');setLoading(true);
     try{
       const {record:current,station}=await readScopedUnit(record,stationId,actor);
-      const organizationId=current.organization_id||station.organization_id;
+      const organizationId=current.organization_id||station?.organization_id;
       if(!isValidUUID(organizationId))throw new Error('Scope not confirmed');
       let readiness=null,staffingConfirmed=false;
       if(next==='readiness'){

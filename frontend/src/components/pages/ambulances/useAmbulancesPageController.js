@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { isValidUUID } from '../../../lib/utils';
+import { readScopedUnit } from './useHospitalFleetUnit';
 import { getAmbulance } from '../../../services/ambulancesService';
 import { getHospitals } from '../../../services/hospitalsService';
 import { useAmbulancesQuery } from '../../../hooks/useAmbulancesQuery';
@@ -23,7 +25,7 @@ import {
 } from './ambulancePageModel';
 
 export const useAmbulancesPageController = () => {
-  const { isAdmin, isOrgAdmin } = useAuth();
+  const { isAdmin, isOrgAdmin, profile, orgId } = useAuth();
   const { isMobile } = useNavigation();
   const location = useLocation();
   const { routingPath, handleRailNavigate } = useWayfindingNav();
@@ -42,6 +44,8 @@ export const useAmbulancesPageController = () => {
   const [analyticsModalOpen, setAnalyticsModalOpen] = useState(false);
   const [activeActionFeedback, setActiveActionFeedback] = useState(null);
   const actionFeedbackTimeoutRef = useRef(null);
+  const selectionVersion = useRef(0);
+  const actor=useMemo(()=>({role:admin?'admin':orgAdmin?'org_admin':profile?.role,organization_id:profile?.organization_id||orgId||null,hospital_ids:profile?.hospital_ids||[],organization_scope:profile?.organization_scope||null}),[admin,orgAdmin,profile,orgId]);
 
   const pagination = usePagination(AMBULANCE_PAGE_SIZE);
   const {
@@ -224,12 +228,15 @@ export const useAmbulancesPageController = () => {
 
   const handleCreate = useCallback(() => {
     if (!canManageFleet) return;
+    selectionVersion.current++;
     markActionFeedback('create');
     setSelectedAmbulance(null);
     setModalMode('create');
   }, [markActionFeedback, canManageFleet]);
 
   const handleView = useCallback((ambulance) => {
+    if(!ambulance?.id)return;
+    selectionVersion.current++;
     markActionFeedback(`view-${ambulance.id}`);
     if (ambulance?.id) setFocused(ambulance.id);
     setSelectedAmbulance(ambulance);
@@ -238,6 +245,7 @@ export const useAmbulancesPageController = () => {
 
   const handleEdit = useCallback((ambulance) => {
     if (!canManageFleet || !ambulance?.id) return;
+    selectionVersion.current++;
     markActionFeedback(`edit-${ambulance.id}`);
     if (ambulance?.id) setFocused(ambulance.id);
     setSelectedAmbulance(ambulance);
@@ -262,14 +270,17 @@ export const useAmbulancesPageController = () => {
     }
 
     const unitId = params.get('id');
-    if (!unitId) return undefined;
+    if (!isValidUUID(unitId)) return undefined;
 
     let active = true;
+    const seq=++selectionVersion.current;
     getAmbulance(unitId)
-      .then((unit) => {
-        if (!active || !unit) return;
-        setFocused(unit.id);
-        setSelectedAmbulance(unit);
+      .then(async (unit) => {
+        if (!active || seq!==selectionVersion.current || unit?.id!==unitId) return;
+        const {record}=await readScopedUnit(unit,unit.hospital_id||null,actor);
+        if(!active||seq!==selectionVersion.current)return;
+        setFocused(record.id);
+        setSelectedAmbulance(record);
         setModalMode('view');
       })
       .catch((error) => console.error('Error loading ambulance deep link:', error));
@@ -277,7 +288,7 @@ export const useAmbulancesPageController = () => {
     return () => {
       active = false;
     };
-  }, [handleCreate, location.search, setFocused, canManageFleet]);
+  }, [handleCreate, location.search, setFocused, canManageFleet, actor]);
 
   useEffect(() => {
     const handleOpenModal = () => handleCreate();
@@ -293,6 +304,7 @@ export const useAmbulancesPageController = () => {
   }, [handleCreate, handleOpenAnalytics, handleOpenFilters]);
 
   const handleModalClose = useCallback(() => {
+    selectionVersion.current++;
     setModalMode(null);
     setSelectedAmbulance(null);
   }, []);
