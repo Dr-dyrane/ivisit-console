@@ -1,4 +1,4 @@
-import { SignalEyebrow } from '../console/SignalPanel';
+import { SignalEyebrow, COMPACT_DISPLAY_HEADLINE, DESKTOP_DISPLAY_HEADLINE } from '../console/SignalPanel';
 import React, { useCallback, useMemo, useState, useLayoutEffect, useRef } from 'react';
 import { revealDisclosure } from '../../utils/revealDisclosure';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -290,7 +290,7 @@ export const MobileToday = ({
                                             so its appearance never shifts layout. */}
                                         {isFetching && <UpdatingPill />}
                                     </div>
-                                    <h1 className="mt-4 text-[32px] font-[750] leading-tight tracking-tight text-foreground [overflow-wrap:anywhere]">
+                                    <h1 className={"mt-4 " + (desktop ? DESKTOP_DISPLAY_HEADLINE : COMPACT_DISPLAY_HEADLINE)}>
                                         {hero.headline}
                                     </h1>
                                     {presentation.subhead && <p className="mt-2 text-sm leading-6 text-muted-foreground">{presentation.subhead}</p>}

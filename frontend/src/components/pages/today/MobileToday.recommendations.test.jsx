@@ -36,6 +36,15 @@ describe('mobile Today expandable recommendations',()=>{
     expect(details.hasAttribute('inert')).toBe(true);
     expect(host.querySelectorAll('[data-organization-setup-card]')).toHaveLength(1);
   });
+  it('uses the shared Hospital display scale on desktop while keeping phone and tablet compact',async()=>{
+    await act(async()=>root.render(<MobileToday today={next} live/>));
+    expect(host.querySelector('h1').className).toContain('text-[32px] font-[750]');
+    expect(host.querySelector('h1').className).not.toContain('md:text-5xl');
+    await act(async()=>root.render(<MobileToday today={next} live desktop adaptiveTablet/>));
+    expect(host.querySelector('h1').className).toContain('md:text-5xl');
+    expect(host.querySelector('h1').className).toContain('font-[750]');
+    expect(host.querySelector('[data-actionable-signal]').className).toContain('signal-eyebrow-quiet');
+  });
   it('prioritizes incomplete setup over routine work without duplicate primary cards',async()=>{
     await act(async()=>root.render(<MobileToday today={{...next,tone:'success'}} setupContent={setup} quickActions={quickActions} rows={rows} live/>));
     const details=host.querySelector('#today-recommendation-details');
