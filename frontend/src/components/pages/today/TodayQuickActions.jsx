@@ -19,7 +19,7 @@ export function TodayQuickActions({ items = [], routingPath, onAction, desktop =
             data-today-quick-action={id}
             data-state={routingPath === path ? 'opening' : 'idle'}
             aria-label={label}
-            className="surface-card flex min-h-11 min-w-0 items-center gap-2.5 rounded-card px-3 py-3 text-left text-foreground transition-colors hover:bg-card/90 focus-visible:ring-2 focus-visible:ring-primary/50 disabled:opacity-60"
+            className="surface-card flex min-h-11 min-w-0 items-center gap-2.5 rounded-card px-3 py-3 text-left text-foreground transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 disabled:opacity-60"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill identity-orb bg-primary/10 text-primary">
               {routingPath === path ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Icon className="h-4 w-4" aria-hidden="true" />}

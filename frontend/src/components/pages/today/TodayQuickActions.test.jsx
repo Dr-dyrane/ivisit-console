@@ -22,6 +22,8 @@ describe('Today quick actions', () => {
     const jsx = fs.readFileSync(path.join(process.cwd(),'src/components/pages/today/TodayQuickActions.jsx'),'utf8');
     expect(jsx).not.toContain('overflow-wrap:anywhere');
     expect(jsx).not.toContain('ChevronRight');
+    // The shared pointer film owns hover; the legacy card fill is navy in dark mode.
+    expect(jsx).not.toContain('hover:bg-card');
   });
 
   it('shows the four hospital-operation destinations, including visible Hospitals', () => {
