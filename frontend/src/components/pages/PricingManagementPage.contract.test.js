@@ -202,7 +202,9 @@ describe('Pricing Page 18 intake contract', () => {
     expect(page).not.toContain("useViewMode('pricing'");
     expect(page).toContain('<MobilePricing');
     expect(page).toContain('<PricingDesktopWorkspace');
-    expect(page).toContain('<AnalyticsModal');
+    // Recovered V260 uses the pricing-specific exact scoped statistics sheet across all breakpoints.
+    expect(page.match(/<PricingStatisticsSheet\b/g)).toHaveLength(3);
+    expect(page).not.toContain('<AnalyticsModal');
     expect(page).not.toContain('<PricingTableView');
     expect(page).not.toContain('<PricingListView');
     expect(workspace).toContain('<ActivitySheet');
@@ -341,7 +343,11 @@ describe('Pricing Page 18 intake contract', () => {
     expect(mobile).not.toMatch(/\bring-/);
     expect(mobile).not.toMatch(/\boutline-/);
     expect(mobile).not.toMatch(/\buppercase\b/);
-    expect(mobile).not.toMatch(/\btracking-/);
+    // The stats total is the same tabular headline as Hospital, not a new row typography variant.
+    const statsHeadline = 'text-4xl font-semibold tracking-tight tabular-nums text-foreground';
+    expect(read('src/components/mobile/hospitals/HospitalStatisticsSheet.jsx')).toContain(statsHeadline);
+    expect(read('src/components/mobile/pricing/PricingStatisticsSheet.jsx')).toContain(statsHeadline);
+    expect(mobile.replace(statsHeadline, '')).not.toMatch(/\btracking-/);
 
     expect(oldPanel).toContain("new CustomEvent('openPricingModal')");
     expect(oldPanel).toContain("new CustomEvent('openAnalyticsModal')");

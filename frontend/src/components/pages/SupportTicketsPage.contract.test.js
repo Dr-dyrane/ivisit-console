@@ -243,10 +243,15 @@ describe('SupportTicketsPage canonical source contract', () => {
       'aria-label': [],
     };
 
+    // Approved global navbar treatment replaces the old private inverted fill.
+    const LEGACY_NAVBAR_FILL = 'h-9 rounded-pill bg-foreground px-4 text-[12px] font-semibold text-background shadow-e2-strong transition-all hover:scale-[1.02] hover:bg-foreground/90 active:scale-95';
+    expect(currentPage).toMatch(/<Button variant="navbar"[\s\S]*?onClick=\{handleCreate\}[\s\S]*?New ticket/);
+    const sharedButton = fs.readFileSync('src/components/ui/button.jsx', 'utf8');
+    expect(sharedButton).toContain('navbar: "h-9 rounded-pill surface-control');
     ['className', 'data-testid', 'aria-label'].forEach((attribute) => {
       expect(literalAttributeValues(currentPage, attribute))
         .toEqual([
-          ...literalAttributeValues(oldPage, attribute),
+          ...literalAttributeValues(oldPage, attribute).filter(value => attribute !== 'className' || value !== LEGACY_NAVBAR_FILL),
           ...DESKTOP_ADOPTION_ADDITIONS[attribute],
         ].sort());
       expect(literalAttributeValues(currentMobile, attribute))

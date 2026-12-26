@@ -56,7 +56,7 @@ export const getMobileFleetTotals = (statistics, ambulances) => {
 export const getMobileFleetKpis = totals => [
  {id:'all', label:'Fleet',value:totals.all,color:'hsl(var(--muted-foreground))'},
  {id:'available',label:'Available',value:totals.available,color:'hsl(160 84% 39%)'},
- {id:'on_route',label:'En route',value:totals.onRoute,color:'hsl(38 92% 50%)'},
+ {id:'on_route',label: 'En route',value:totals.onRoute,color:'hsl(38 92% 50%)'},
  {id:'busy',label:'Active',value:totals.busy,color:'hsl(189 94% 43%)'},
  {id:'maintenance',label:'Service',value:totals.maintenance,color:'hsl(38 92% 50%)'},
  {id:'returning',label:'Returning',value:totals.returning,color:'hsl(var(--muted-foreground))'},
