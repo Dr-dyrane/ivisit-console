@@ -27,4 +27,11 @@ test('owner withdraw and repeated request retain pending identity',()=>{
  expect(resolveDemoRetirement(owner,request.request_id,'withdraw','Reason')).toEqual({state:'withdrawn'});
  expect(listDemoRetirementReviews(admin)).toEqual([]);
 });
-
+test('isolated LAN preview does not require secure-context randomUUID',()=>{
+ Object.defineProperty(globalThis,'crypto',{configurable:true,value:{}});
+ const first=requestDemoRetirement(owner,hospital,'Review').request;
+ expect(first.request_id).toMatch(/^demo-retirement-\d+$/);
+ resolveDemoRetirement(owner,first.request_id,'withdraw','Reason');
+ const second=requestDemoRetirement(owner,hospital,'Review again').request;
+ expect(second.request_id).not.toBe(first.request_id);
+});

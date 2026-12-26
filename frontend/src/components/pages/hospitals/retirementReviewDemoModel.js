@@ -1,6 +1,10 @@
 // Synthetic review adapter only. App owns actual RPC contract; no live requests.
 const fixtureId = /^00000000-1111-4000-8000-\d{12}$/;
 const pending = new Map();
+// A LAN-only Demo can run in a non-secure context without crypto.randomUUID.
+// Its token never leaves this in-memory fixture; a monotonic ID is sufficient.
+let sequence=0;
+const nextDemoRequestId=()=>globalThis.crypto?.randomUUID?.()||`demo-retirement-${++sequence}`;
 const roles = ['admin','org_admin'];
 const allowed = (principal) => Boolean(principal && roles.includes(principal.role) && (principal.role==='admin'||fixtureId.test(principal.orgId||'')));
 export const canRequestDemoRetirement=(principal,hospital)=> Boolean(allowed(principal)&&principal.role==='org_admin'&&fixtureId.test(hospital?.id||'')&&hospital.organization_id===principal.orgId);
@@ -13,7 +17,7 @@ export const requestDemoRetirement=(principal,hospital,reason)=>{
  // Fixed synthetic scenario: Northside has active care/fleet; idle fixture
  // hospitals demonstrate the intent workflow only, not actual dependency proof.
  if(Number(hospital.ambulances_count)>0 || hospital.id.endsWith('000000000003'))return {state:'blocked'};
- const request={approval_type:'hospital_retirement',request_id:crypto.randomUUID(),hospital_id:hospital.id,facility_name:hospital.name,organization_id:principal.orgId,requested_at:new Date().toISOString(),reason:reason.trim(),approval_available:false,state:'pending'};
+ const request={approval_type:'hospital_retirement',request_id:nextDemoRequestId(),hospital_id:hospital.id,facility_name:hospital.name,organization_id:principal.orgId,requested_at:new Date().toISOString(),reason:reason.trim(),approval_available:false,state:'pending'};
  pending.set(request.request_id,request); return {state:'pending',request:{...request}};
 };
 export const resolveDemoRetirement=(principal,id,decision,reason)=>{
