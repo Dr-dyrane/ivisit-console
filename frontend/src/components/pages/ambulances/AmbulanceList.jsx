@@ -5,6 +5,7 @@ import { Checkbox } from '../../ui/checkbox';
 import { ListRowShell, SortableColumnHeader } from '../../console/ActivitySheet';
 import { StatusPill } from '../../console/primitives';
 import { TableTimestamp } from '../../console/TableTimestamp';
+import { AmbulanceClassificationGlyph } from '../../mobile/ambulances/AmbulanceClassificationGlyph';
 import { FadingText } from '../../ui/FadingText';
 import {
   getFleetStatus,
@@ -15,9 +16,9 @@ import {
 import { getAmbulanceStation, getAmbulanceVehicle } from './ambulancePageModel';
 import { AMBULANCE_GRID_COLS, AMBULANCE_GRID_COLS_SELECT } from './ambulancePresentation';
 
-export const AmbulanceAvatar = ({ size = 'h-9 w-9', iconSize = 'h-4 w-4', status }) => (
+export const AmbulanceAvatar = ({ size = 'h-9 w-9', iconSize = 'h-4 w-4', status, type }) => (
   <span className={`flex ${size} shrink-0 items-center justify-center rounded-pill identity-orb ${status?getAmbulanceStatusToneClass(status):'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200'}`}>
-    <Ambulance className={iconSize} aria-hidden="true" />
+    {type!==undefined?<AmbulanceClassificationGlyph type={type} className={iconSize}/>:<Ambulance className={iconSize} aria-hidden="true" />}
   </span>
 );
 

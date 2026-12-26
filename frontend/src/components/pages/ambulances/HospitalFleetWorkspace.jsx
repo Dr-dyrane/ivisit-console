@@ -33,6 +33,7 @@ export const HospitalFleetWorkspace = ({ controller, embedded=false, onBack, onL
   const stationId=state.hospitalWorkspaceId;
   const name=state.stationFilterName || 'Hospital';
   const creating=state.modalMode==='create';
+  const [unitSection,setUnitSection]=useState('overview');
   const [stage,setStage]=useState('identity');
   const [confirmed,setConfirmed]=useState(null);
   const [showConfirmation,setShowConfirmation]=useState(false);
@@ -50,6 +51,7 @@ export const HospitalFleetWorkspace = ({ controller, embedded=false, onBack, onL
   // Confirmed readback can bridge a list refresh, but is never a fabricated row.
   const units=confirmed&&!rows.some(row=>row.id===confirmed.id)?[confirmed,...rows]:rows;
   const unit=useHospitalFleetUnit({stationId,queryFilter,visibleUnits:units,refreshFleet:data.fetchAmbulances,directContext:embedded});
+  useEffect(()=>{setUnitSection('overview');},[unit.record?.id]);
   const ops=useHospitalFleetOperations({unit,stationId,refreshFleet:data.fetchAmbulances});
   const run=useFleetCurrentRun(unit,stationId,creating||unit.busy||unit.editing||ops.panelOpen);
   const canPeek=wide&&!creating&&Boolean(unit.record)&&(unit.editing||ops.panelOpen)&&!unit.busy&&!unit.uncertain&&!ops.busy&&!ops.loading&&ops.phase!=='staff-uncertain';
@@ -147,7 +149,7 @@ export const HospitalFleetWorkspace = ({ controller, embedded=false, onBack, onL
         <><WorkflowPrimary onClick={next} disabled={stage==='identity'?!identityReady:stage==='capability'?!selectedType:!form.scopedStationReady||!form.staffingReady}>Continue</WorkflowPrimary></>}
     </WorkflowActions>
   </WorkFlowPanel>;
-  const overview=!creating&&(unit.phase==='summary'||unit.editing)?<FleetUnitOverview unit={unit} ops={ops} contextInspect={canPeek?peek.open:null} name={name} directContext={embedded} projection={rows.find(row=>row.id===unit.record?.id)} onOpenRun={run.open} runLoading={run.loading} runError={run.error}/>:fleetOverview;
+  const overview=!creating&&(unit.phase==='summary'||unit.editing)?<FleetUnitOverview unit={unit} ops={ops} contextInspect={canPeek?peek.open:null} name={name} directContext={embedded} section={unitSection} onSectionChange={setUnitSection} projection={rows.find(row=>row.id===unit.record?.id)} onOpenRun={run.open} runLoading={run.loading} runError={run.error}/>:fleetOverview;
   const inspectingDraft=creating&&unit.panelOpen;
   const panel=inspectingDraft
     ? <HospitalFleetUnitPanel unit={{...unit,finishView:unit.reset}} wide={wide} embedded={embedded} name={name} returnToDraft/>

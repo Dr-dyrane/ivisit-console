@@ -6,6 +6,8 @@ import {
   getMobileFleetScopeCount,
   getMobileFleetTotals,
   getMobileFleetKpis,
+  getMobileFleetGrouping,
+  fleetRowStationMeta,
   hasMobileFleetFilters,
 } from './mobileAmbulancesModel';
 
@@ -101,4 +103,14 @@ describe('mobile ambulances model characterization', () => {
     expect(model.etaLabel).not.toContain('T03:58');
     expect(model.currentCallLabel).toBe('REQ-123456 \u00b7 Accepted');
   });
+});
+
+test('only keeps station in CLC metadata when group heading does not already identify it',()=>{
+  const rows=['North','North','South','South'].map((station_name,i)=>({id:String(i),station_name,updated_at:new Date().toISOString()}));
+  const station=getMobileFleetGrouping(rows);
+  expect(station.factorKey).toBe('station');
+  station.groups.forEach(group=>group.items.forEach(unit=>expect(fleetRowStationMeta(unit,station.factorKey!=='station')).toBeNull()));
+  const freshness=getMobileFleetGrouping(rows.slice(0,2));
+  expect(freshness.factorKey).toBe('freshness');
+  expect(fleetRowStationMeta(rows[0],freshness.factorKey!=='station')).toBe('North');
 });

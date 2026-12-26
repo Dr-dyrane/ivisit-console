@@ -90,6 +90,7 @@ export const MobileAmbulances = ({
     scopeCount,
     hasFilter,
     fleetGroups,
+    fleetGrouping,
     armed,
     requestLoad,
   } = controller;
@@ -187,6 +188,7 @@ export const MobileAmbulances = ({
                   {fleetGroups.map((group) => (
                     <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={ambulance=>ambulance.id===activeRecordId||ambulance.id===activeAmbulance?.id||selectedIdSet.has(ambulance.id)} render={ambulance=>(<MobileAmbulanceRow
                             ambulance={ambulance}
+                            showStation={fleetGrouping!=='station'}
                             onOpen={onSelectRecord || setActiveAmbulance}
                             active={activeRecordId===ambulance.id} inlineDetail={Boolean(onSelectRecord)}
                             selectionEnabled={selectionEnabled}

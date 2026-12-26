@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLoadMoreControl } from '../useLoadMoreControl';
-import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 import {
-  getMobileAmbulanceStation,
+  getMobileFleetGrouping,
   getMobileFleetKpis,
   getMobileFleetScopeCount,
   getMobileFleetTotals,
@@ -70,18 +69,7 @@ export const useMobileAmbulancesController = ({
   const scopeCount = getMobileFleetScopeCount(totals, kpiFilter, exactCount);
   const hasFilter = hasMobileFleetFilters(filters);
 
-  const { groups: fleetGroups } = useMemo(() => resolveAdaptiveGroups(displayAmbulances, [
-    {
-      key: 'station',
-      assign: getMobileAmbulanceStation,
-      orphanLabel: 'Unassigned',
-    },
-    {
-      type: 'coarse-recency',
-      key: 'freshness',
-      getDate: (ambulance) => ambulance.updated_at || ambulance.created_at,
-    },
-  ]), [displayAmbulances]);
+  const {groups:fleetGroups,factorKey:fleetGrouping}=useMemo(()=>getMobileFleetGrouping(displayAmbulances),[displayAmbulances]);
 
   return {
     observerTarget,
@@ -99,6 +87,7 @@ export const useMobileAmbulancesController = ({
     scopeCount,
     hasFilter,
     fleetGroups,
+    fleetGrouping,
     armed,
     requestLoad,
   };

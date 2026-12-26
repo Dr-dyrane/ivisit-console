@@ -3,6 +3,7 @@ import {
   getAmbulanceStatusLabel,
   getFleetStatus,
 } from '../../../constants/ambulanceStatus';
+import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import { formatDayTime } from '../../../utils/dayTime';
 
@@ -24,6 +25,12 @@ export const hasMobileFleetFilters = (filters = {}) => Boolean(
 export const getMobileAmbulanceStation = (ambulance) => (
   ambulance?.station_name || ambulance?.hospital || null
 );
+
+export const getMobileFleetGrouping = rows => resolveAdaptiveGroups(rows,[
+  {key:'station',assign:getMobileAmbulanceStation,orphanLabel:'Unassigned'},
+  {type:'coarse-recency',key:'freshness',getDate:unit=>unit.updated_at||unit.created_at},
+]);
+export const fleetRowStationMeta = (unit,showStation=true) => showStation?getMobileAmbulanceStation(unit):null;
 
 export const getMobileAmbulanceStatus = (ambulance) => (
   getFleetStatus(ambulance)

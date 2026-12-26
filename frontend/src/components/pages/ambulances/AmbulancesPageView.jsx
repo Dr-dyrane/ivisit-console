@@ -171,9 +171,11 @@ export const AmbulancesPageView = ({ controller }) => {
       <FilterSheet
         isOpen={state.filterSheetOpen}
         onOpenChange={setters.setFilterSheetOpen}
-        filterSchema={filterSchema}
+        filterSchema={filterSchema.filter(field=>!field.hidden)}
         onApply={actions.handleApplyFilters}
-        initialValues={state.filters} resetValues={{}} resetLabel="Clear"
+        initialValues={state.filters}
+        resetValues={state.filters?.search?{search:state.filters.search}:{}}
+        workflowPresentation={true}
         viewToggle={null}
         isMobile={isMobile}
       />

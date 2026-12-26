@@ -127,7 +127,7 @@ describe('ambulance page model characterization', () => {
     const adminStation = adminSchema.find((field) => field.key === 'hospital');
     const viewerStation = viewerSchema.find((field) => field.key === 'hospital');
 
-    expect(adminStation.options).toEqual([{ value: 'hospital-1', label: 'Central Hospital' }]);
+    expect(adminStation.options).toEqual([expect.objectContaining({value:'',label:'All stations'}),expect.objectContaining({ value: 'hospital-1', label: 'Central Hospital' })]);
     expect(adminStation.hidden).toBe(false);
     expect(viewerStation.hidden).toBe(true);
   });
@@ -158,7 +158,7 @@ describe('ambulance page model characterization', () => {
     const schema = buildAmbulanceFilterSchema({ hospitals: [], admin: false });
     const statusOptions = schema.find((field) => field.key === 'status').options;
 
-    expect(statusOptions).toEqual([
+    expect(statusOptions.map(({color,...option})=>{expect(color).toBeTruthy();return option;})).toEqual([
       { value: 'available', label: 'Available' },
       { value: 'en_route', label: 'En Route' },
       { value: 'busy', label: 'Busy' },

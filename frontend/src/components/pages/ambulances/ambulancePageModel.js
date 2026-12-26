@@ -1,3 +1,4 @@
+import { MapPin } from 'lucide-react';
 import { TYPE_OPTIONS } from '../../modals/ambulance/ambulanceModalModel';
 import {
   ACTIVE_FLEET_STATUSES,
@@ -280,6 +281,14 @@ export const buildAmbulanceRouteContext = ({
   };
 };
 
+// Match the actual fleet KPI/status orb palette, not arbitrary filter colors.
+const fleetStatusFilterColor = status => {
+  if(status==='available')return 'hsl(160 84% 39%)';
+  if(status==='en_route'||status==='maintenance')return 'hsl(38 92% 50%)';
+  if(status==='busy')return 'hsl(189 94% 43%)';
+  return 'hsl(var(--muted-foreground))';
+};
+const fleetCareFilterColor = { BLS:'hsl(199 89% 48%)', basic:'hsl(199 89% 48%)', ALS:'hsl(189 94% 43%)', advanced:'hsl(189 94% 43%)', critical:'hsl(38 92% 50%)' };
 export const buildAmbulanceFilterSchema = ({ hospitals = [], admin = false }) => [
   {
     key: 'search',
@@ -302,25 +311,25 @@ export const buildAmbulanceFilterSchema = ({ hospitals = [], admin = false }) =>
       { value: 'maintenance', label: 'Maintenance' },
       { value: 'offline', label: 'Offline' },
       { value: 'pending_approval', label: 'Pending approval' },
-    ],
+    ].map(option=>({...option,color:fleetStatusFilterColor(option.value)})),
   },
   {
     key: 'type',
     type: 'multiselect',
     label: 'Type',
-    options: TYPE_OPTIONS,
+    options: TYPE_OPTIONS.map(option=>({...option,color:fleetCareFilterColor[option.value]})),
   },
   {
     key: 'hospital',
     type: 'select',
-    label: 'Station/Hospital',
-    options: hospitals.map((hospital) => ({ value: hospital.id, label: hospital.name })),
+    label: 'Station',
+    options: [{value:'',label:'All stations',icon:MapPin,tone:'muted'},...hospitals.map((hospital) => ({ value: hospital.id, label: hospital.name, icon:MapPin,tone:'primary' }))],
     hidden: !admin,
   },
   {
     key: 'created_at',
     type: 'date',
-    label: 'Commission Date',
+    label: 'Commissioned on',
     placeholder: 'Select dates',
     shortcuts: [
       { label: 'Today', value: 'today' },

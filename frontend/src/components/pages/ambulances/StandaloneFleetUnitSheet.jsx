@@ -29,6 +29,7 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
   const parentSheet=useWorkflowSheetNavigation();
   const unit=useHospitalFleetUnit({stationId,queryFilter,visibleUnits:[ambulance],refreshFleet,directContext:true});
   const ops=useHospitalFleetOperations({unit,stationId,refreshFleet});
+  const [section,setSection]=useState("overview");
   const [transfer,setTransfer]=useState(false),[transferBusy,setTransferBusy]=useState(false);
   const run=useFleetCurrentRun(unit,stationId,unit.busy||ops.busy||transferBusy||transfer);
   useEffect(()=>{
@@ -60,6 +61,7 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
     if(transfer)setTransfer(false);
     else if(ops.panelOpen)ops.back();
     else if(unit.editing)unit.back();
+    else if(section!=='overview')setSection('overview');
     else if(embedded){if(parentSheet?.onClose)parentSheet.onClose();else parentSheet?.onCollapse?.();}
     else close();
   };
@@ -76,7 +78,7 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
         ? <HospitalFleetUnitPanel unit={{...unit,back}} embedded name={name}/>
         : <FleetUnitOverview unit={{...unit,reset:close}} ops={ops} name={name} directContext standalone
           onTransfer={unit.record?.organization_id&&canStaffUnit(unit.record)?()=>setTransfer(true):undefined}
-          projection={projection} onOpenRun={run.open} runError={run.error} runLoading={run.loading}/>;
+          section={section} onSectionChange={setSection} projection={projection} onOpenRun={run.open} runError={run.error} runLoading={run.loading}/>;
   if(embedded){
     const body=<WorkflowSheetNavigationProvider {...parentSheet} onClose={parentSheet?.onClose?back:undefined} onCollapse={parentSheet?.onCollapse?()=>{if(!locked)parentSheet.onCollapse();}:undefined} closeDisabled={blocked} collapseDisabled={locked}>
       <div data-testid="ambulances-detail-rail" data-canonical-fleet-detail className="min-w-0 space-y-3">{content}</div>
