@@ -31,7 +31,7 @@ import { PricingDetailRail } from './PricingDetailRail';
 import {
   getPricingKpiCount,
   formatPricingAmountWithUnit,
-  getPricingScopeLabel,
+  getPricingDesktopScope,
   getPricingSourceIdentity,
   getPricingRuleName,
   getPricingRateIdentity,
@@ -41,8 +41,8 @@ import {
 } from './pricingPageModel';
 
 const OPTIONS = PRICING_KPI_DEFINITIONS;
-const GRID = 'grid-cols-[minmax(0,1fr)_minmax(0,auto)]';
-const GRID_SELECT = 'grid-cols-[28px_minmax(0,1fr)_minmax(0,auto)]';
+const GRID = 'grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)_minmax(0,auto)]';
+const GRID_SELECT = 'grid-cols-[28px_minmax(0,1.2fr)_minmax(0,0.85fr)_minmax(0,auto)]';
 
 export const PricingDesktopWorkspace = ({
   rows,
@@ -193,7 +193,8 @@ export const PricingDesktopWorkspace = ({
               sortConfig={sortConfig}
               onSort={onSort}
             /></div>
-            <span className="justify-self-end pr-9">Price</span>
+            <span data-pricing-scope-header>Scope</span>
+            <span className="justify-self-end">Price</span>
           </div>
 
           {loading && (
@@ -240,7 +241,7 @@ export const PricingDesktopWorkspace = ({
             const RateIcon = rate.icon;
             const source = getPricingSourceIdentity(row);
             const SourceIcon = source.icon;
-            const scope = getPricingScopeLabel(row);
+            const scope = getPricingDesktopScope(row);
             const amount = formatPricingAmountWithUnit(row);
 
             return (
@@ -253,7 +254,7 @@ export const PricingDesktopWorkspace = ({
                 selected={focusedPrice?.id === row.id}
                 onFocus={() => openRecord(row.id)}
                 onOpen={() => openRecord(row.id)}
-                ariaLabel={[ruleName, row.family || row._pricingType || 'service', scope, amount].join(', ')}
+                ariaLabel={[ruleName, row.family || row._pricingType || 'service', scope.label, amount].join(', ')}
               >
                 {selectable && (
                   <Checkbox
@@ -270,12 +271,13 @@ export const PricingDesktopWorkspace = ({
                 <div className="flex min-w-0 items-center gap-3">
                   <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[rate.tone]}`}>
                     <RateIcon className="h-5 w-5" aria-hidden="true" />
-                    {source.id === "facility" && <span data-orb-status={source.id} title={source.label} aria-hidden="true" className="absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker bg-inherit"><SourceIcon size={11} strokeWidth={2.7}/></span>}
+                    {source.id === "facility" && scope.kind === "facility" && <span data-orb-status={source.id} title={source.label} aria-hidden="true" className="absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker bg-inherit"><SourceIcon size={11} strokeWidth={2.7}/></span>}
                   </span>
                   <div className="min-w-0 flex-1">
                     <FadingText as="div" className="text-sm font-medium text-foreground" title={ruleName}>{ruleName}</FadingText>
                   </div>
                 </div>
+                <FadingText as="div" data-pricing-scope-column data-scope-kind={scope.kind} className="min-w-0 text-sm text-muted-foreground" title={scope.label}>{scope.label}</FadingText>
                 <div className="flex min-w-0 items-center justify-end gap-1">
                   <span data-pricing-trailing-price className={`min-w-0 whitespace-nowrap text-right ${ROW_TRAILING_VALUE}`}>{amount}</span>
                 </div>

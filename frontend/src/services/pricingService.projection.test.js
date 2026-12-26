@@ -229,6 +229,16 @@ describe('pricingService exact page projection', () => {
     expect(serviceQueries.filter((state) => state.options?.head)).toHaveLength(4);
   });
 
+  it('keeps a linked organization without facilities on explicit platform fallbacks only', async () => {
+    const projection = await getPricingPageData({organizationId: 'org-empty'});
+    expect(projection.rows.map(row=>row.id)).toEqual(['service-2','room-2']);
+    expect(projection.rows.every(row=>row.hospital_id===null && row.facilityName===null)).toBe(true);
+    expect(projection.summary.facetCounts).toEqual({all:2,services:1,rooms:1,global:2,override:0});
+    expect(queryStates.filter(state=>state.table!=='hospitals').every(state=>hasFilter(state,'is','hospital_id'))).toBe(true);
+    expect(queryStates.filter(state=>state.table==='hospitals')).toHaveLength(1);
+    expect(getFilter(queryStates.find(state=>state.table==='hospitals'),'eq','organization_id').args[1]).toBe('org-empty');
+  });
+
   it('sorts the complete union before slicing later pages in either direction', async () => {
     const descendingPage = await getPricingPageData({
       family: 'all',

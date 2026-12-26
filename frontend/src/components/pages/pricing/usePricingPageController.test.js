@@ -39,8 +39,8 @@ describe('usePricingPageController', () => {
   let latest;
   let consoleError;
 
-  const Harness = () => {
-    latest = usePricingPageController(controllerProps);
+  const Harness = ({ props = controllerProps }) => {
+    latest = usePricingPageController(props);
     return null;
   };
 
@@ -102,6 +102,35 @@ describe('usePricingPageController', () => {
       totalCount: 1,
       readState: { basis: 'exact_server_counts' },
     });
+  });
+
+  it('never requests or retains platform-shaped rows for an unlinked org admin', async () => {
+    const linked = { rows: [{id: 'linked-facility-price', hospital_id: 'h1'}], totalCount: 1, summary: {}, readState: {} };
+    getPricingPageData.mockResolvedValue(linked);
+    const unlinked = {...controllerProps, profile: {organization_id: null}};
+    await act(async () => {
+      root.render(<Harness props={unlinked} />);
+      await flush();
+    });
+    expect(getPricingPageData).not.toHaveBeenCalled();
+    expect(latest.canSelectPricing).toBe(false);
+    expect(latest.pricing).toEqual([]);
+    expect(latest.pricingTotalCount).toBe(0);
+    expect(latest.loadError).toBe('Pricing is unavailable until your organization is linked.');
+    await act(async () => {
+      root.render(<Harness />);
+      await flush();
+    });
+    expect(getPricingPageData).toHaveBeenCalledWith(expect.objectContaining({organizationId:'org-1'}));
+    expect(latest.pricing).toEqual(linked.rows);
+    await act(async () => {
+      root.render(<Harness props={unlinked} />);
+      await flush();
+    });
+    expect(getPricingPageData).toHaveBeenCalledTimes(1);
+    expect(latest.pricing).toEqual([]);
+    expect(latest.pricingProjection.rows).toEqual([]);
+    expect(latest.canSelectPricing).toBe(false);
   });
 
   it('ignores an older request that resolves after a newer request', async () => {

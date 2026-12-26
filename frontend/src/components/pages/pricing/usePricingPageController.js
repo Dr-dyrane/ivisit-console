@@ -26,7 +26,8 @@ export const usePricingPageController = ({
   isMobile,
 }) => {
   const [loading, setLoading] = useState(true);
-  const [pricing, setPricing] = useState([]);
+  const [loadedPricing, setPricing] = useState([]);
+  const [confirmedScopeKey, setConfirmedScopeKey] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState('all');
@@ -35,7 +36,7 @@ export const usePricingPageController = ({
   const [analyticsModalOpen, setAnalyticsModalOpen] = useState(false);
   const [actionNotice, setActionNotice] = useState('');
   const [mobileLoadingMore, setMobileLoadingMore] = useState(false);
-  const [pricingProjection, setPricingProjection] = useState(EMPTY_PRICING_PROJECTION);
+  const [loadedProjection, setPricingProjection] = useState(EMPTY_PRICING_PROJECTION);
   const pagination = usePagination(12);
   const {
     currentPage,
@@ -48,11 +49,20 @@ export const usePricingPageController = ({
   const isMountedRef = useRef(false);
   const fetchRequestRef = useRef(0);
 
+  // A linked organization can request its bounded projection; an unlinked
+  // org admin must never fall through to a platform-wide null selector.
+  // Retained snapshots are visible only to the same authorized scope.
+  const organizationId = typeof profile?.organization_id === 'string' && profile.organization_id.trim()
+    ? profile.organization_id : null;
+  const scopeKey = admin ? 'platform' : orgAdmin && organizationId ? `org:${organizationId}` : null;
+  const canSelectPricing = Boolean(scopeKey);
+  const sameScope = Boolean(scopeKey && scopeKey === confirmedScopeKey);
+  const pricing = useMemo(() => sameScope ? loadedPricing : [], [sameScope, loadedPricing]);
+  const pricingProjection = sameScope ? loadedProjection : EMPTY_PRICING_PROJECTION;
   const pricingSummary = pricingProjection.summary || EMPTY_PRICING_SUMMARY;
   usePublishNavigationCount('/pricing', loadError ? null : pricingSummary.exactCounts === true ? pricingSummary.facetCounts?.all : null,
     !loading && activeTab === 'all' && !searchTerm.trim() && (admin || (orgAdmin && Boolean(profile?.organization_id))));
   const pricingTotalCount = pricingProjection.totalCount || 0;
-  const canSelectPricing = admin || orgAdmin;
   const roleKind = useMemo(() => getPricingRoleKind({
     admin,
     orgAdmin,
@@ -80,6 +90,14 @@ export const usePricingPageController = ({
       isMountedRef.current && fetchRequestRef.current === requestId
     );
     if (!canUpdateRouteState()) return;
+    if (!scopeKey) {
+      setConfirmedScopeKey(null);
+      setTotalCount(0);
+      setLoadError(orgAdmin ? 'Pricing is unavailable until your organization is linked.' : 'Pricing access is unavailable.');
+      setLoading(false);
+      setMobileLoadingMore(false);
+      return;
+    }
 
     setLoading(true);
     setLoadError(null);
@@ -87,7 +105,7 @@ export const usePricingPageController = ({
       const projection = normalizePricingProjection(await getPricingPageData(
         buildPricingPageQuery({
           activeTab,
-          organizationId: orgAdmin ? profile?.organization_id || null : null,
+          organizationId: admin ? null : organizationId,
           searchTerm,
           kpiFilter,
           sortDirection: sortConfig.direction,
@@ -100,6 +118,7 @@ export const usePricingPageController = ({
       if (!canUpdateRouteState()) return;
       setPricing(projection.rows);
       setPricingProjection(projection);
+      setConfirmedScopeKey(scopeKey);
       setTotalCount(projection.totalCount || 0);
     } catch (error) {
       if (!canUpdateRouteState()) return;
@@ -114,12 +133,14 @@ export const usePricingPageController = ({
     }
   }, [
     activeTab,
+    admin,
     isMobile,
     kpiFilter,
     orgAdmin,
+    organizationId,
+    scopeKey,
     currentPage,
     itemsPerPage,
-    profile?.organization_id,
     searchTerm,
     setTotalCount,
     sortConfig.direction,

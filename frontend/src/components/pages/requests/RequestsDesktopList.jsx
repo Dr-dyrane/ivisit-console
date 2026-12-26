@@ -5,7 +5,7 @@ import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
 import { ActivitySheet, SheetToolbar, SortableColumnHeader, ListRowShell } from '../../console/ActivitySheet';
 import { GROUP_PANEL_FLAT, ROW_TRAILING_META } from '../../mobile/canon/GroupedList';
-import { EmptyState, SkeletonRows } from '../../console/primitives';
+import { EmptyState, SkeletonRows, StatusPill } from '../../console/primitives';
 import { useScrollEdgeFade } from '../../../hooks/useScrollEdgeFade';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
 import { requestIdentity, requestStatusMarker, requestScanMarkerTone } from '../../../constants/recordIdentity';
@@ -22,8 +22,10 @@ import {
 
 import { revealRequestRow } from './revealRequestRow';
 
-const REQUEST_GRID_COLS = 'grid-cols-[minmax(0,1fr)_40px_minmax(72px,auto)_36px]';
-const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1fr)_40px_minmax(72px,auto)_36px]';
+// Status is a real desktop table column, not a new field or command. Keep the
+// compact patient scan, payment glyph, sortable activity and detail affordance.
+const REQUEST_GRID_COLS = 'grid-cols-[minmax(0,1.8fr)_minmax(140px,1fr)_40px_minmax(72px,auto)_32px]';
+const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1.8fr)_minmax(140px,1fr)_40px_minmax(72px,auto)_32px]';
 
 export const RequestsDesktopList = ({
   requests,
@@ -167,6 +169,7 @@ export const RequestsDesktopList = ({
             selected={focusedRequest?.id === request.id}
             onFocus={() => setFocusedRequestId(request.id)}
             onView={onView}
+            selectionColumn={selectable}
             selectable={selectable && request.id!==followedOutsidePageId}
             checked={selectedIds.includes(request.id)}
             onToggleSelect={onToggleSelect}
@@ -224,6 +227,7 @@ const RequestListHeader = ({ selectable, allSelected, someSelected, onSelectAll,
       />
     )}
     <span className="pl-12">Patient</span>
+    <span data-request-status-header>Status</span>
     <span><span className="sr-only">Payment</span></span>
     <SortableColumnHeader label="Activity" className="ml-auto" sortKey="updated_at" sortConfig={sortConfig} onSort={onSort} />
     <span><span className="sr-only">Action</span></span>
@@ -236,6 +240,7 @@ const RequestRow = ({
   onFocus,
   onView,
   selectable = false,
+  selectionColumn = selectable,
   checked = false,
   onToggleSelect,
   onSelectClick,
@@ -259,11 +264,11 @@ const RequestRow = ({
 
   return (
     <ListRowShell grouped id={request.id} dataAttrName="data-request-row"
-      gridCols={selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS}
+      gridCols={selectionColumn ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS}
       selected={selected} onFocus={onFocus} onOpen={() => onView(request)}
       ariaLabel={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}, ${serviceLabel}, ${facilityName}, ${time}${reportedUrgency ? `, reported ${reportedUrgency}` : ""}${paymentLabel ? ', '+paymentLabel : ''}`}
     >
-      {selectable && (
+      {selectable ? (
         <Checkbox
           checked={checked}
           onCheckedChange={(value) => onToggleSelect?.(request.id, value)}
@@ -274,7 +279,7 @@ const RequestRow = ({
           aria-label={checked ? `Deselect request from ${patientName}` : `Select request from ${patientName}`}
           className="h-4 w-4"
         />
-      )}
+      ) : selectionColumn ? <span aria-hidden="true" /> : null}
       <div className="flex min-w-0 items-center gap-2">
         <div className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-pill identity-orb ${rowAvatarClass}`}>
           <ServiceIcon className="h-5 w-5" aria-hidden="true"/>
@@ -286,6 +291,11 @@ const RequestRow = ({
           <FadingText as="div" className="text-sm font-medium text-foreground" title={patientName}>{patientName}</FadingText>
         </div>
       </div>
+
+      {/* Same authorized row's lifecycle label/palette as the detail view. */}
+      <span data-request-status-column={lifecycle.status.key} className="flex min-w-0 items-center">
+        <StatusPill compact label={lifecycle.status.pill.label} className={lifecycle.status.pill.className} />
+      </span>
 
       <div className="flex items-center justify-center" aria-label={paymentLabel || undefined}>
         {PaymentIcon && <PaymentIcon data-request-payment={cash?'cash':method} aria-hidden="true" className={`h-8 w-8 shrink-0 ${cash ? 'text-emerald-600 dark:text-emerald-500' : 'text-muted-foreground'}`}/>}

@@ -11,6 +11,7 @@ import {
   getPricingRoleKind,
   getPricingRowMetaLine,
   getPricingCardContext,
+  getPricingDesktopScope,
   getPricingRateIdentity,
   PRICING_KPI_DEFINITIONS,
   getPricingRuleType,
@@ -120,6 +121,16 @@ describe('pricingPageModel', () => {
     expect(formatPricingAmount({ base_price: 0 })).toBe('$0.00');
     expect(getPricingKpiCount({ totalCount: 20 }, 9, 'all')).toBe(20);
     expect(getPricingKpiCount({ facilityPriceCount: 7 }, 9, 'override')).toBe(7);
+  });
+
+  it('labels desktop scope only from an explicit projected key and hydrated name', () => {
+    expect(getPricingDesktopScope({ hospital_id: null, hospitalId: null })).toEqual({ kind: 'platform', label: 'Platform fallback' });
+    expect(getPricingDesktopScope({ hospital_id: 'a', hospitalId: 'a', facilityName: 'Central Hospital' })).toEqual({ kind: 'facility', label: 'Central Hospital' });
+    expect(getPricingDesktopScope({ hospital_id: 'a', facilityName: null })).toEqual({ kind: 'facility', label: 'Facility unavailable' });
+    expect(getPricingDesktopScope({ hospital_id: 'a', facility_name: ' West Hospital ' })).toEqual({ kind: 'facility', label: 'West Hospital' });
+    for (const row of [{}, {hospital_id: ''}, {hospital_id: 3}, {hospital_id:'a', hospitalId:'b'}, {hospital_id:null,hospitalId:'a'}, {facilityName:'unverified'}]) {
+      expect(getPricingDesktopScope(row)).toEqual({ kind: 'unknown', label: 'Scope unavailable' });
+    }
   });
 
   it('uses canonical rate identity and shows context only for same-rate duplicates across hospitals', () => {

@@ -246,6 +246,26 @@ export const getPricingScopeLabel = (row = {}) => isGlobalPricingRule(row)
   ? 'Platform fallback'
   : getPricingFacilityName(row) || 'Facility unavailable';
 
+// Full-desktop scope is display-only, from the already authorized projection.
+// Explicit null means platform fallback. A missing, invalid, or conflicting
+// key is not evidence of a global rule. Never substitute IDs or look up an
+// unhydrated facility from the table renderer.
+export const getPricingDesktopScope = (row = {}) => {
+  const keys = [row.hospital_id, row.hospitalId].filter(value => value !== undefined);
+  if (!keys.length || keys.some(value => value !== keys[0])) {
+    return { kind: 'unknown', label: 'Scope unavailable' };
+  }
+  if (keys[0] === null) return { kind: 'platform', label: 'Platform fallback' };
+  if (typeof keys[0] !== 'string' || !keys[0].trim()) {
+    return { kind: 'unknown', label: 'Scope unavailable' };
+  }
+  const name = getPricingFacilityName(row);
+  return {
+    kind: 'facility',
+    label: typeof name === 'string' && name.trim() ? name.trim() : 'Facility unavailable',
+  };
+};
+
 // Show facility subtext ONLY for the same rate at different hospitals.
 // Match the canonical resolution key, not amount or updated date. Names
 // are the fallback discriminator only where a key is absent.

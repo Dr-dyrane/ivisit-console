@@ -136,7 +136,8 @@ describe('Pricing Page 18 intake contract', () => {
 
     expect(page).toContain("import { useRowSelection } from '../../../hooks/useRowSelection';");
     expect(page).toContain("import { BulkActionBar } from '../../common/BulkActionBar';");
-    expect(page).toContain('const canSelectPricing = admin || orgAdmin;');
+    expect(page).toContain('const canSelectPricing = Boolean(scopeKey);');
+    expect(page).toContain('if (!scopeKey) {');
     expect(page).toContain('useRowSelection(paginatedPricing)');
     expect(page).toContain('selectable={canSelectPricing}');
     expect(page).toContain('<BulkActionBar');
@@ -687,6 +688,10 @@ describe('Pricing Page 18 intake contract', () => {
     expect(workspace).not.toContain('title={context}');
     expect(workspace).toContain('data-orb-status={source.id}');
     expect(workspace).toContain('const amount = formatPricingAmountWithUnit(row);');
+    expect(workspace).toContain('data-pricing-scope-header>Scope</span>');
+    expect(workspace).toContain('const scope = getPricingDesktopScope(row);');
+    expect(workspace).toContain('data-pricing-scope-column data-scope-kind={scope.kind}');
+    expect(mobilePricingSource()).not.toContain('data-pricing-scope-column');
     expect(workspace).toMatch(/data-pricing-trailing-price[^>]*>\{amount\}/);
     expect(workspace).toContain('<ListRowShell grouped');
 
