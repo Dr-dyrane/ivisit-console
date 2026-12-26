@@ -42,11 +42,12 @@ export const SearchRow = ({
   const [searchDraft, setSearchDraft] = useSearchDraft(search, onSearchCommit);
 
   return (
-    <div className="flex items-center gap-2">
-      <div className="relative flex-1">
+    <div className="flex min-w-0 items-center gap-2">
+      <div className="relative min-w-0 flex-1">
         <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
         <input
           type="text"
+          data-search-editor="true"
           inputMode="search"
           placeholder={placeholder}
           value={searchDraft}

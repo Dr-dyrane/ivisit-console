@@ -23,7 +23,7 @@ export const AppShell = ({ children }) => {
   const compactChrome=!hideNav&&isPhone;
   const todayCanvas=!hideNav&&location.pathname==='/';
   const mapCanvas=compactChrome&&location.pathname==='/map';
-  useShellKeyboardViewport(compactChrome);
+  useShellKeyboardViewport(compactChrome,location.pathname);
 
   const shell = (
     <div data-shared-canvas={!hideNav?true:undefined} data-app-shell={compactChrome?'compact':'standard'} data-tablet-shell={isTablet?(usesCompactNavigation?'dock':'rail'):undefined} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">

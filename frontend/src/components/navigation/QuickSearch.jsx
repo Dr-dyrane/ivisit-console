@@ -258,6 +258,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
             <Search className="w-5 h-5 text-muted-foreground mr-3" />
             <input
               autoFocus={!page}
+              data-search-editor="true"
               className="flex-1 min-w-0 h-12 bg-transparent text-xs md:text-lg placeholder:text-muted-foreground/50 font-normal focus-visible:shadow-[0_10px_32px_-24px_hsl(var(--primary)/0.8)]"
               placeholder={page ? "Search iVisit" : "Search doctors, hospitals, visits, requests..."}
               value={query}

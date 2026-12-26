@@ -574,3 +574,10 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
    horizontal sheet inset inside the already-guttered workspace. */
 [data-desktop-request-workflow] [data-workflow-header-host],
 [data-desktop-request-workflow] [data-workflow-scrollport] > div:not([data-workflow-chrome]) { padding-inline: 0; }
+
+/* Touch browsers (notably iOS Safari/PWA) magnify focused text controls below
+   16 CSS px. Keep both search entry points readable without restricting pinch
+   zoom or changing desktop typography. */
+@media (any-pointer: coarse) {
+  input[data-search-editor] { font-size: max(16px, 1rem); }
+}
