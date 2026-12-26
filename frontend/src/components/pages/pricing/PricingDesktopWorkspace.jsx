@@ -2,9 +2,7 @@ import React, { useRef } from 'react';
 import {
   AlertTriangle,
   BadgeDollarSign,
-  Building2,
-  Globe,
-  Info, Stethoscope, BedDouble,
+  ChevronRight,
 } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
@@ -19,41 +17,31 @@ import {
   EmptyState,
   LoadErrorState,
   Shimmer,
-  StatusPill,
 } from '../../console/primitives';
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
+import { FadingText } from '../../ui/FadingText';
+import { ROW_IDENTITY_TONES, ROW_TRAILING_META } from '../../mobile/canon/GroupedList';
 import {
   useListKeyboardNav,
   useScrollResetOnPage,
 } from '../../../hooks/useListKeyboardNav';
 import { PricingDetailRail } from './PricingDetailRail';
 import {
-  formatPricingDate,
   getPricingKpiCount,
-  getPricingRowMetaLine,
+  formatPricingAmountWithUnit,
+  getPricingScopeLabel,
+  getPricingSourceIdentity,
   getPricingRuleName,
-  getPricingScopeTone,
+  getPricingRateIdentity,
   getPricingWorkspaceState,
-  isGlobalPricingRule,
   PRICING_KPI_DEFINITIONS, activePricingFacet, pricingFacetFilters,
   PRICING_SIGNAL_TONES,
 } from './pricingPageModel';
 
-const PRICING_ICONS = {
-  services: Stethoscope, rooms: BedDouble,
-  all: BadgeDollarSign,
-  override: Building2,
-  global: Globe,
-};
-
-const OPTIONS = PRICING_KPI_DEFINITIONS.map((option) => ({
-  ...option,
-  icon: PRICING_ICONS[option.id],
-}));
-
-const GRID = 'grid-cols-[minmax(220px,1.8fr)_minmax(120px,1fr)_minmax(105px,auto)_minmax(110px,auto)_96px]';
-const GRID_SELECT = 'grid-cols-[28px_minmax(220px,1.8fr)_minmax(120px,1fr)_minmax(105px,auto)_minmax(110px,auto)_96px]';
+const OPTIONS = PRICING_KPI_DEFINITIONS;
+const GRID = 'grid-cols-[minmax(0,1fr)_minmax(0,auto)]';
+const GRID_SELECT = 'grid-cols-[28px_minmax(0,1fr)_minmax(0,auto)]';
 
 export const PricingDesktopWorkspace = ({
   rows,
@@ -97,7 +85,7 @@ export const PricingDesktopWorkspace = ({
     ...signalState,
     icon: signalState.iconId === 'error'
       ? AlertTriangle
-      : PRICING_ICONS[signalState.iconId],
+      : OPTIONS.find(option => option.id === signalState.iconId)?.icon || BadgeDollarSign,
   };
   const grid = selectable ? GRID_SELECT : GRID;
 
@@ -195,16 +183,14 @@ export const PricingDesktopWorkspace = ({
                 className="h-4 w-4"
               />
             )}
-            <span>Rule</span>
-            <span>Family</span>
-            <span>Applies to</span>
+            <div className="flex min-w-0 items-center gap-3"><span>Rule</span>
             <SortableColumnHeader
               label="Updated"
               sortKey="updated_at"
               sortConfig={sortConfig}
               onSort={onSort}
-            />
-            <span className="justify-self-end">Action</span>
+            /></div>
+            <span className="justify-self-end pr-9">Price</span>
           </div>
 
           {loading && (
@@ -247,11 +233,15 @@ export const PricingDesktopWorkspace = ({
           {!loading && rows.map((row) => {
             const checked = selectedIds.includes(row.id);
             const ruleName = getPricingRuleName(row);
-            const globalRule = isGlobalPricingRule(row);
-            const metaLine = getPricingRowMetaLine(row);
+            const rate = getPricingRateIdentity(row);
+            const RateIcon = rate.icon;
+            const source = getPricingSourceIdentity(row);
+            const SourceIcon = source.icon;
+            const scope = getPricingScopeLabel(row);
+            const amount = formatPricingAmountWithUnit(row);
 
             return (
-              <ListRowShell
+              <ListRowShell grouped minHeight="min-h-[72px]"
                 key={`${row.family || row._pricingType}-${row.id}`}
                 id={row.id}
                 dataAttrName="data-pricing-row"
@@ -259,6 +249,7 @@ export const PricingDesktopWorkspace = ({
                 selected={focusedPrice?.id === row.id}
                 onFocus={() => setFocused(row.id)}
                 onOpen={() => setFocused(row.id)}
+                ariaLabel={[ruleName, row.family || row._pricingType || 'service', scope, amount].join(', ')}
               >
                 {selectable && (
                   <Checkbox
@@ -273,41 +264,29 @@ export const PricingDesktopWorkspace = ({
                   />
                 )}
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-icon ${getPricingScopeTone(row)}`}>
-                    {globalRule
-                      ? <Globe className="h-4 w-4" />
-                      : <Building2 className="h-4 w-4" />}
+                  <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[rate.tone]}`}>
+                    <RateIcon className="h-5 w-5" aria-hidden="true" />
+                    <span data-orb-status={source.id} title={source.label} aria-hidden="true" className="absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker bg-inherit"><SourceIcon size={11} strokeWidth={2.7}/></span>
                   </span>
-                  <div className="min-w-0">
-                    <div className="truncate text-[15px] font-semibold">{ruleName}</div>
-                    <div className="mt-1 truncate text-xs text-muted-foreground" title={metaLine}>
-                      {metaLine}
-                    </div>
+                  <div className="min-w-0 flex-1">
+                    <FadingText as="div" className="text-sm font-medium text-foreground" title={ruleName}>{ruleName}</FadingText>
                   </div>
                 </div>
-                <span className="text-sm capitalize text-muted-foreground">
-                  {row.family || row._pricingType || 'service'}
-                </span>
-                <StatusPill
-                  label={globalRule ? 'Platform' : 'Facility'}
-                  className={getPricingScopeTone(row)}
-                  compact
-                />
-                <span className="text-sm text-muted-foreground">
-                  {formatPricingDate(row.updated_at)}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setFocused(row.id);
-                  }}
-                  className="h-8 w-8 justify-self-end rounded-pill bg-background/45 text-muted-foreground hover:bg-foreground hover:text-background"
-                  aria-label="Inspect pricing rule"
-                >
-                  <Info className="h-4 w-4" />
-                </Button>
+                <div className="flex min-w-0 items-center justify-end gap-1">
+                  <span data-pricing-trailing-price className={`min-w-0 whitespace-nowrap text-right ${ROW_TRAILING_META}`}>{amount}</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setFocused(row.id);
+                    }}
+                    className="h-8 w-8 shrink-0 rounded-pill px-0 text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:scale-95"
+                    aria-label="Inspect pricing rule"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
               </ListRowShell>
             );
           })}

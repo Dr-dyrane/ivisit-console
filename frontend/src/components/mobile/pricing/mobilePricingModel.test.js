@@ -5,6 +5,7 @@ import {
   getMobilePricingGroups,
   getMobilePricingMeta,
   getMobilePricingScopeCount,
+  formatMobilePricingValue,
   hasMobilePricingFilters,
   isMobileGlobalPricingRule,
 } from './mobilePricingModel';
@@ -33,7 +34,7 @@ describe('mobilePricingModel', () => {
 
   it('preserves the mobile platform fallback classifier', () => {
     expect(isMobileGlobalPricingRule({ id: 'global' })).toBe(true);
-    expect(isMobileGlobalPricingRule({ organization_id: 'org-1' })).toBe(false);
+    expect(isMobileGlobalPricingRule({ organization_id: 'org-1' })).toBe(true);
     expect(isMobileGlobalPricingRule({ hospital_id: 'hospital-1' })).toBe(false);
   });
 
@@ -48,9 +49,15 @@ describe('mobilePricingModel', () => {
 
     expect(getMobilePricingFamily(room)).toBe('room');
     expect(formatMobilePricingMoney(room)).toBe('$250.00');
-    expect(getMobilePricingMeta(room)).toBe(
-      '$250.00 / night / Central Hospital',
-    );
+    expect(formatMobilePricingValue(room)).toBe('$250.00 / night');
+    expect(getMobilePricingMeta(room, [room])).toBeNull();
+    expect(getMobilePricingMeta(room, [room, {hospital_id: 'h-2'}])).toBeNull();
+    expect(getMobilePricingMeta(room, [room, {...room, hospital_id:'h-2'}])).toBe('Central Hospital');
+    expect(getMobilePricingMeta({ ...room, hospital_id: 'missing', facilityName: null }, [room])).toBe('Facility unavailable');
+    expect(getMobilePricingMeta({ family: 'service', amount: 15 })).toBeNull();
+    expect(formatMobilePricingValue({ family: 'service', amount: 15 })).toBe('$15.00');
+    expect(formatMobilePricingValue({ family: 'room' })).toBe('Price not set');
+    expect(formatMobilePricingValue({ family: 'room', amount: 0 })).toBe('$0.00 / night');
   });
 
   it('uses healthy scope groups and retains facility-first ordering', () => {

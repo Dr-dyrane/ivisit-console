@@ -1,10 +1,12 @@
 import React,{useState} from 'react';
-import {Stethoscope,BedDouble,Globe,Building2,Clock} from 'lucide-react';
+import {Clock} from 'lucide-react';
 import {MobileDetailSheet} from '../MobileDetailSheet';
 import {MobileKPIStrip} from '../MobileKPIStrip';
 import {WorkflowSheetHeader} from '../canon/WorkflowSheetNavigation';
 import {GroupPanel,Hairline,MetricRow} from '../canon/GroupedList';
 import {getMobilePricingKpis} from './mobilePricingModel';
+import {PRICING_KPI_DEFINITIONS} from '../../pages/pricing/pricingPageModel';
+const identity=id=>{const {icon,tone}=PRICING_KPI_DEFINITIONS.find(option=>option.id===id);return {icon,tone};};
 const valid=n=>n!==null&&n!==undefined&&n!==''&&Number.isSafeInteger(Number(n))&&Number(n)>=0?Number(n):null;
 const sum=(a,b)=>a===null||b===null?null:a+b;
 export const getPricingStats=(summary,facet,loadingOrError=false)=>{
@@ -13,7 +15,7 @@ export const getPricingStats=(summary,facet,loadingOrError=false)=>{
  const family=facet==='services'?'service':facet==='rooms'?'room':null;
  const scope=facet==='global'?'globalFallbackCount':facet==='override'?'facilityPriceCount':null;
  const metric=key=>family?get(family,key):sum(get('service',key),get('room',key));
- return {counts:Object.fromEntries(['all','services','rooms','global','override'].map(id=>[id,available?valid(summary?.facetCounts?.[id]):null])),familyRows:family?[]:[{label:'Care services',value:get('service',scope||'totalCount'),icon:Stethoscope,tone:'success'},{label:'Room rates',value:get('room',scope||'totalCount'),icon:BedDouble,tone:'muted'}],scopeRows:scope?[]:[{label:'Platform fallback',value:metric('globalFallbackCount'),icon:Globe,tone:'warning'},{label:'Facility price',value:metric('facilityPriceCount'),icon:Building2,tone:'success'}],recent:scope?null:metric('recentCount'),showRecent:!scope,unavailable:!available||!summary?.facetBreakdown};
+ return {counts:Object.fromEntries(['all','services','rooms','global','override'].map(id=>[id,available?valid(summary?.facetCounts?.[id]):null])),familyRows:family?[]:[{label:'Care services',value:get('service',scope||'totalCount'),...identity('services')},{label:'Room rates',value:get('room',scope||'totalCount'),...identity('rooms')}],scopeRows:scope?[]:[{label:'Platform fallback',value:metric('globalFallbackCount'),...identity('global')},{label:'Facility price',value:metric('facilityPriceCount'),...identity('override')}],recent:scope?null:metric('recentCount'),showRecent:!scope,unavailable:!available||!summary?.facetBreakdown};
 };
 export const PricingStatisticsSheet=({open,onClose,summary,loading,error})=>{
  const [facet,setFacet]=useState('all'); if(!open)return null;

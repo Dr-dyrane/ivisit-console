@@ -1,7 +1,7 @@
 import React from 'react';
-import { BadgeDollarSign, Building2, Globe } from 'lucide-react';
-import { statusPill } from '../../../constants/vitalTracks';
-import { formatRelativeTime } from '../../../utils/activityUtils';
+import { BadgeDollarSign } from 'lucide-react';
+import { getPricingScopeLabel, getPricingRateIdentity, getPricingSourceIdentity } from '../../pages/pricing/pricingPageModel';
+import { RowTrailingValue, ROW_IDENTITY_TONES } from '../canon/GroupedList';
 import {
   GroupPanel,
   Hairline,
@@ -15,11 +15,9 @@ import {
   MobileListLoadingMore,
 } from '../MobileListStates';
 import {
-  formatMobilePricingMoney,
-  getMobilePricingMeta,
+  formatMobilePricingValue,
   getMobilePricingTitle,
-  getMobilePricingUpdatedAt,
-  isMobileGlobalPricingRule,
+  getMobilePricingFamily,
 } from './mobilePricingModel';
 
 export const MobilePricingList = ({
@@ -47,11 +45,16 @@ export const MobilePricingList = ({
   <>
     <div className="mt-3 space-y-[18px]">
       {showLoading ? (
-        <SkeletonGroupList groups={2} rowsPerGroup={[3, 2]} trailing="timePill" />
+        <SkeletonGroupList groups={2} rowsPerGroup={[3, 2]} trailing="pill" />
       ) : groups.map((group) => (
         <GroupPanel key={group.key} label={group.label} count={group.items.length}>
           {group.items.map((item, index) => {
-            const globalRule = isMobileGlobalPricingRule(item);
+            const rate = getPricingRateIdentity(item);
+            const source = getPricingSourceIdentity(item);
+            const SourceIcon = source.icon;
+            const title = getMobilePricingTitle(item);
+            const value = formatMobilePricingValue(item);
+            const scope = getPricingScopeLabel(item);
             return (
               <React.Fragment key={item.id}>
                 <MobileListRow
@@ -59,15 +62,16 @@ export const MobilePricingList = ({
                   dataAttr="data-mobile-pricing-row"
                   onOpen={onOpen}
                   current={activeRecordId===item.id} inlineDetail={inlineDetail}
-                  ariaLabel={`${item.name || item.service_name || item.room_name || 'Pricing rule'}, ${formatMobilePricingMoney(item)}`}
-                  orbClass={globalRule
-                    ? 'bg-sky-500/12 text-sky-700 dark:text-sky-200'
-                    : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-200'}
-                  icon={globalRule ? Globe : Building2}
-                  title={getMobilePricingTitle(item)}
-                  meta={getMobilePricingMeta(item)}
-                  time={formatRelativeTime(getMobilePricingUpdatedAt(item))}
-                  pill={statusPill(item.status || (item.is_active ? 'active' : 'inactive'))}
+                  roomy
+                  fadeOverflow
+                  titleClassName="!text-sm"
+                  showStatusRail={false}
+                  ariaLabel={[title, getMobilePricingFamily(item) === 'room' ? 'Room rate' : 'Care service', scope, value].join(', ')}
+                  orbClass={ROW_IDENTITY_TONES[rate.tone]}
+                  icon={rate.icon}
+                  title={title}
+                  orbMarker={{ status: source.id, label:source.label, icon:<SourceIcon size={11} strokeWidth={2.7} /> }}
+                  trailing={<RowTrailingValue label={value}>{value}</RowTrailingValue>}
                   selectable={selectionEnabled}
                   selected={selectedIdSet.has(item.id)}
                   selectionMode={selectionMode}

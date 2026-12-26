@@ -1,4 +1,7 @@
 import { formatRelativeTime } from '../../../utils/activityUtils';
+import { rateIdentity, bedIdentity, facilityIdentity } from '../../../constants/recordIdentity';
+import { emergencyStatusIdentity } from '../../../constants/vitalTracks';
+import { BadgeDollarSign } from 'lucide-react';
 
 export const PRICING_MUTATION_COMMANDS_ENABLED = false;
 
@@ -22,7 +25,24 @@ export const EMPTY_PRICING_PROJECTION = Object.freeze({
   }),
 });
 
-export const PRICING_KPI_DEFINITIONS = Object.freeze([['all','Rules','totalCount'],['services','Care services','services'],['rooms','Room rates','rooms'],['global','Platform','globalFallbackCount'],['override','Facility','facilityPriceCount']].map(([id,label,countKey])=>({id,label,countKey,colorClass:'text-muted-foreground',activeClass:'bg-foreground/[0.06] text-foreground'})));
+// Rate categories use the same identity as Hospital's price editor. Scope is
+// a price source, not a clinical achievement or warning.
+const FACET_IDENTITY = {
+  all: {icon: BadgeDollarSign, tone:'muted'},
+  services: rateIdentity({family:'service'}),
+  rooms: bedIdentity('all'),
+  global: facilityIdentity.source,
+  override: facilityIdentity.name,
+};
+const FACET_PALETTE = {
+  muted: { color:'hsl(var(--muted-foreground))', colorClass:'text-muted-foreground', activeClass:'bg-foreground/[0.06] text-foreground' },
+  primary: { color:emergencyStatusIdentity('arrived').accent, colorClass:'text-sky-700 dark:text-sky-200', activeClass:'bg-sky-500/10 text-sky-800 dark:text-sky-100' },
+  success: { color:emergencyStatusIdentity('completed').accent, colorClass:'text-emerald-700 dark:text-emerald-200', activeClass:'bg-emerald-500/10 text-emerald-800 dark:text-emerald-100' },
+};
+export const PRICING_KPI_DEFINITIONS = Object.freeze([
+  ['all','All','totalCount'],['services','Care services','services'],['rooms','Room rates','rooms'],
+  ['global','Platform fallback','globalFallbackCount'],['override','Facility prices','facilityPriceCount'],
+].map(([id,label,countKey])=>({id,label,countKey,...FACET_IDENTITY[id],...FACET_PALETTE[FACET_IDENTITY[id].tone]})));
 export const activePricingFacet=(family,scope)=>family&&family!=='all'?family:scope||'all';
 export const pricingFacetFilters=facet=>({family:['services','rooms'].includes(facet)?facet:'all',kpiFilter:['global','override'].includes(facet)?facet:'all'});
 
@@ -140,10 +160,14 @@ export const getPricingAmountValue = (row = {}) => (
   Number(row.amount ?? row.base_price ?? row.price_per_night ?? 0) || 0
 );
 
-export const formatPricingAmount = (row = {}) => new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: row.currency || 'USD',
-}).format(getPricingAmountValue(row));
+export const formatPricingAmount = (row = {}) => {
+  const raw = row.amount ?? row.base_price ?? row.price_per_night;
+  if (raw == null || raw === '' || !Number.isFinite(Number(raw))) return 'Price not set';
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: row.currency || 'USD',
+  }).format(Number(raw));
+};
 
 export const formatPricingDate = (value) => (
   value && !Number.isNaN(new Date(value).getTime())
@@ -173,7 +197,7 @@ export const getPricingUnitSuffix = (row = {}) => {
 export const formatPricingAmountWithUnit = (row = {}) => {
   const suffix = getPricingUnitSuffix(row);
   const amount = formatPricingAmount(row);
-  return suffix ? `${amount} ${suffix}` : amount;
+  return suffix && amount !== 'Price not set' ? `${amount} ${suffix}` : amount;
 };
 
 // ADOPT-64: honest render states for the read-only resolved-price preview.
@@ -212,7 +236,27 @@ export const getPricingRowMetaLine = (row = {}) => [
   getPricingRuleType(row),
 ].filter(Boolean).join(' \u00b7 ');
 
-export const isGlobalPricingRule = (row = {}) => !row.hospital_id && !row.hospitalId;
+export const getPricingFacilityId = (row = {}) => row.hospital_id || row.hospitalId || null;
+export const isGlobalPricingRule = (row = {}) => !getPricingFacilityId(row);
+
+export const getPricingFacilityName = (row = {}) => row.facilityName || row.facility_name || null;
+export const getPricingScopeLabel = (row = {}) => isGlobalPricingRule(row)
+  ? 'Platform fallback'
+  : getPricingFacilityName(row) || 'Facility unavailable';
+
+// Show facility subtext ONLY for the same rate at different hospitals.
+// Match the canonical resolution key, not amount or updated date. Names
+// are the fallback discriminator only where a key is absent.
+const pricingFamily = (row = {}) => row.family || row._pricingType || (row.price_per_night !== undefined ? 'room' : 'service');
+const pricingIdentityKey = row => [pricingFamily(row), (getPricingRuleType(row) || getPricingRuleName(row)).trim().toLowerCase()].join(':');
+export const getPricingSourceIdentity = row => isGlobalPricingRule(row) ? { ...facilityIdentity.source, id: "platform", label: "Platform fallback" } : { ...facilityIdentity.name, id: "facility", label: "Facility price" };
+export const getPricingRateIdentity = row => rateIdentity({family:pricingFamily(row), type:getPricingRuleType(row)?.toLowerCase()});
+export const getPricingCardContext = (row = {}, rows = []) => {
+  const facilityId = getPricingFacilityId(row);
+  if (!facilityId) return null;
+  const duplicated = rows.some(other => getPricingFacilityId(other) && getPricingFacilityId(other) !== facilityId && pricingIdentityKey(other) === pricingIdentityKey(row));
+  return duplicated ? getPricingFacilityName(row) || 'Facility unavailable' : null;
+};
 
 export const getPricingScopeTone = (row) => (
   isGlobalPricingRule(row)
@@ -251,13 +295,7 @@ export const getPricingWorkspaceState = ({
       }
       : {
         iconId: option.id,
-        tone: activeCount
-          ? active === 'override'
-            ? 'clear'
-            : active === 'global'
-              ? 'warning'
-              : 'primary'
-          : 'muted',
+        tone: activeCount ? option.tone === 'success' ? 'clear' : option.tone : 'muted',
         label: option.label,
         headline: signalHeadline,
         subhead: 'Review platform fallbacks and facility prices. Select a facility before changing prices.',

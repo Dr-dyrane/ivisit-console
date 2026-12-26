@@ -1,4 +1,5 @@
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
+import { formatPricingAmount, formatPricingAmountWithUnit, getPricingCardContext, isGlobalPricingRule, PRICING_KPI_DEFINITIONS } from '../../pages/pricing/pricingPageModel';
 
 export const formatPricingLabel = (value, fallback = 'Unknown') => String(value || fallback)
   .replace(/_/g, ' ')
@@ -18,14 +19,10 @@ export const getMobilePricingUpdatedAt = (item = {}) => (
   item.updatedAt || item.updated_at || item.created_at
 );
 
-export const isMobileGlobalPricingRule = (item = {}) => (
-  !item.organization_id && !item.hospital_id
-);
+export const isMobileGlobalPricingRule = isGlobalPricingRule;
 
-export const formatMobilePricingMoney = (item = {}) => new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: item.currency || 'USD',
-}).format(getMobilePricingAmount(item));
+export const formatMobilePricingMoney = formatPricingAmount;
+export const formatMobilePricingValue = formatPricingAmountWithUnit;
 
 export const getMobilePricingCounts = ({ pricingProjection, allPricing = [] }) => {
   const summary = pricingProjection?.summary || {};
@@ -45,7 +42,7 @@ export const getMobilePricingCounts = ({ pricingProjection, allPricing = [] }) =
   };
 };
 
-export const getMobilePricingKpis = (counts) => [['all','Rules'],['services','Care services'],['rooms','Room rates'],['global','Platform'],['override','Facility']].map(([id,label])=>({id,label,value:counts[id]??null,color:'hsl(var(--muted-foreground))'}));
+export const getMobilePricingKpis = (counts) => PRICING_KPI_DEFINITIONS.map(option => ({...option, value:counts[option.id]??null}));
 
 export const getMobilePricingScopeCount = (counts, kpiFilter) => {
   return counts[kpiFilter] ?? counts.all;
@@ -73,6 +70,6 @@ export const getMobilePricingTitle = (item = {}) => (
   item.name || item.service_name || item.room_name || 'Unnamed price'
 );
 
-export const getMobilePricingMeta = (item = {}) => (
-  `${formatMobilePricingMoney(item)} / ${getMobilePricingFamily(item) === 'room' ? 'night' : 'unit'} / ${isMobileGlobalPricingRule(item) ? 'Platform fallback' : item.facilityName || item.facility_name || 'Facility price'}`
-);
+// Source identity is already on the orb and may be on the group heading.
+// Only a facility name adds necessary differentiation below the rule.
+export const getMobilePricingMeta = getPricingCardContext;
