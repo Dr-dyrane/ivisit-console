@@ -122,6 +122,11 @@ async function checkDesktop(browser){
    await page.setViewportSize({width:390,height:844});
    await settle(page,compactAttr,20);
    eqSet(await ids(page,compactAttr),liveAsc.slice(0,20).map(x=>x.id));
+   // Desktop-selected record opens as the phone sheet. Dismiss it normally
+   // before issuing a directory action on its underlying list.
+   const dismiss=page.locator('[data-sheet-close],button[aria-label="Close details"]').first();
+   if(await dismiss.isVisible())await dismiss.click();
+
    await page.getByRole('button',{name:'Load more',exact:true}).click();
    await settle(page,compactAttr,40);eqSet(await ids(page,compactAttr),liveAsc.slice(0,40).map(x=>x.id));
    await page.setViewportSize({width:834,height:1194});
