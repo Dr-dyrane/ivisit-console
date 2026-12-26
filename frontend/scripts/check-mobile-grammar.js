@@ -139,7 +139,7 @@ function lintList(src, appendOwnerSrc = '') {
   // page-local equivalent (the canon requires the anatomy, not the exact component).
   if (!hasTag(src, 'MobileHeading') && !waived(src, 'heading')) fatal.push('missing MobileHeading (title + honest scope count line, §5)');
   if (!hasTag(src, 'SearchRow') && !waived(src, 'search')) fatal.push('missing canon SearchRow (§3 search field) — waive with `// grammar:search=<reason>` if rendered inline');
-  if (!hasAnyTag(src, ['GroupPanel', 'GroupedList'])) fatal.push('missing grouped panel (GroupPanel/GroupedList) — a LIST renders a grouped list, not floating cards');
+  if (!hasAnyTag(src, ['GroupPanel', 'GroupedList', 'OverviewGroup'])) fatal.push('missing grouped panel (GroupPanel/GroupedList/OverviewGroup) — a LIST renders a grouped list, not floating cards');
   if (!hasAnyTag(src, ['SkeletonGroupPanel', 'SkeletonGroupList']) && !waived(src, 'skeleton')) fatal.push('missing group-shaped skeleton (§5.2 — must mirror the panel 1:1) — waive with `// grammar:skeleton=<reason>` for a page-local group skeleton');
   if (!has(src, 'useSkeletonWarmup')) fatal.push('missing useSkeletonWarmup (§5.1 — skeleton-first on cached bottom-nav mounts)');
   if (!hasTag(src, 'UpdatingPill')) fatal.push('missing UpdatingPill/UpdatingPillRow (§5.5 — the isFetching refetch signal)');
@@ -186,7 +186,7 @@ function lintHybrid(src) {
   if (!hasTag(src, 'MobileKPIStrip')) fatal.push('missing MobileKPIStrip (HYBRID finance KPIs)');
   if (!has(src, 'interactive={false}')) fatal.push('HYBRID finance KPIs must not impersonate source tabs');
   if (!has(src, 'role="tablist"')) fatal.push('missing separate source tablist below finance KPIs');
-  if (!hasAnyTag(src, ['GroupPanel', 'GroupedList'])) fatal.push('missing grouped activity feed');
+  if (!hasAnyTag(src, ['GroupPanel', 'GroupedList', 'OverviewGroup'])) fatal.push('missing grouped activity feed');
   if (!hasAnyTag(src, ['SkeletonGroupPanel', 'SkeletonGroupList']) && !waived(src, 'skeleton')) fatal.push('missing group-shaped feed skeleton');
   if (!has(src, 'useSkeletonWarmup')) fatal.push('missing useSkeletonWarmup');
   if (!has(src, 'isFetching')) fatal.push('missing background-refetch signal');
@@ -218,7 +218,7 @@ function lintListMigrating(src) {
   // Debt report (non-fatal): the rebuild to grouped-panel + rail removal is pending.
   if (hasTag(src, 'MobileSecondaryMetricRail')) warn.push('DEBT: still carries MobileSecondaryMetricRail (glance-tile rail) — remove on the grouped-panel rebuild');
   if (hasTag(src, 'MobileFeaturedMetric')) warn.push('DEBT: still carries MobileFeaturedMetric (billboard) — remove on the grouped-panel rebuild');
-  if (!hasAnyTag(src, ['GroupPanel', 'GroupedList'])) warn.push('DEBT: not yet on the grouped panel (renders floating MobileMetricRow cards)');
+  if (!hasAnyTag(src, ['GroupPanel', 'GroupedList', 'OverviewGroup'])) warn.push('DEBT: not yet on the grouped panel (renders floating MobileMetricRow cards)');
   return { fatal, warn };
 }
 
