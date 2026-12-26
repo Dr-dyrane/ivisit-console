@@ -16,7 +16,7 @@ const click=(p,name)=>p.getByRole('button',{name,exact:true}).last().click({time
 const visibleText=(p,name)=>p.getByText(name,{exact:true}).last().waitFor({timeout:12000});
 const open=(p,name)=>p.getByRole('button',{name}).first().click({timeout:20000});
 async function actor(p, name) {
-  await click(p,'Demo controls');
+  if(!await p.locator('[aria-label="Demo settings"]').isVisible())await click(p,'Demo controls');
   await p.locator('select').nth(1).selectOption({label:'Demo Cash Rider'});
   await click(p,name);
 }
@@ -26,7 +26,7 @@ async function ambulance(browser,width,height) {
     await open(p,/Open Demo Cash Rider/);
     await p.getByText('Review',{exact:true}).last().click();
     await click(p,'Approve cash');await visibleText(p,'Cash approved');
-    await click(p,'Dispatch');await visibleText(p,'Responder offer sent');await visibleText(p,'Awaiting responder');
+    await visibleText(p,'Awaiting responder');
     assert.equal(await p.getByRole('button',{name:'Complete ride',exact:true}).count(),0);
     await actor(p,'Responder accepts');await visibleText(p,'Dispatched');
     await actor(p,'Responder arrives');await visibleText(p,'Arrived');

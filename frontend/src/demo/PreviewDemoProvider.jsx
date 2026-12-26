@@ -1,5 +1,5 @@
-import React, {useEffect,useState,useMemo,useRef} from 'react';
-import {useNavigate} from 'react-router-dom';
+import React, {useEffect,useState,useMemo,useRef,useCallback} from 'react';
+import {useNavigate,useLocation} from 'react-router-dom';
 import {ChevronDown,RotateCcw,ArrowRight} from 'lucide-react';
 import {AuthContext,ASSURANCE_STATUS} from '../contexts/AuthContext';
 import {useAuthCapabilities} from '../contexts/auth/useAuthCapabilities';
@@ -12,6 +12,7 @@ import './recoveredDemoControls.css';
 
 const ROLES=['admin','org_admin','dispatcher','doctor','driver','paramedic','ambulance','ambulance_service','pharmacy','clinic','sponsor','viewer','patient'];
 const LABELS={admin:'Platform admin',org_admin:'Organization admin',dispatcher:'Dispatcher',viewer:'Viewer',sponsor:'Sponsor',patient:'Patient'};
+const STEPS={accept:'Responder accepts',arrive:'Responder arrives',acknowledge:'Patient confirms arrival',complete:'Responder completes ride'};
 const roleName=role=>LABELS[role]||role.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
 const unavailable=async()=>{throw new Error('Account changes are unavailable in isolated demo mode.');};
 const resetStore=role=>{
@@ -21,18 +22,56 @@ const resetStore=role=>{
 };
 export function PreviewDemoProvider({children}){
   const navigate=useNavigate();
+  const {pathname}=useLocation();
   const [role,setRole]=useState(()=>fixturePersona()||'admin');
   const [store,setStore]=useState(()=>resetStore(role));
   const [generation,setGeneration]=useState(0);
   const [open,setOpen]=useState(false);
   const [events,setEvents]=useState(()=>store.events());
   const [selected,setSelected]=useState('');
+  const [countdown,setCountdown]=useState(null);
+  const pending=useRef(null);
+  const context=useRef({store,pathname});
+  context.current={store,pathname};
   const root=useRef(null);
   const capabilities=useAuthCapabilities(store.profile);
   const active=events.find(event=>event.id===selected)||events[0];
-  useEffect(()=>{const timer=setInterval(()=>setEvents(store.events()),500);return()=>clearInterval(timer);},[store]);
-  useEffect(()=>{const dismiss=e=>{if(!root.current?.contains(e.target))setOpen(false);};const key=e=>{if(e.key==='Escape')setOpen(false);};document.addEventListener('pointerdown',dismiss);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',key);};},[]);
-  const changeRole=next=>{if(!ROLES.includes(next))return;navigate('/',{replace:true});setStore(resetStore(next));setRole(next);setGeneration(n=>n+1);setOpen(false);};
+  const stop=useCallback(()=>{pending.current=null;setCountdown(null);},[]);
+  const close=useCallback(()=>{stop();setOpen(false);},[stop]);
+  const run=useCallback((event,token)=>{
+    if(!event || (token&&pending.current!==token))return;
+    const current=context.current;
+    if(token&&(current.store!==token.store||current.pathname!=='/emergencies')){stop();return;}
+    stop();
+    if(current.store.advance(event.id,event.stage)){
+      queryClient.invalidateQueries();
+      setEvents(current.store.events());
+      setOpen(false);
+    }
+  },[stop]);
+  useEffect(()=>{
+    let previous=new Map(store.events().map(e=>[e.id,e.stage]));
+    const timer=setInterval(()=>{
+      const next=store.events();
+      setEvents(next);
+      const token=pending.current;
+      if(token&&!next.some(e=>e.id===token.event.id&&e.stage===token.event.stage)){stop();}
+      if(pathname==='/emergencies'&&!fixturePersona()&&!pending.current){
+        const event=next.find(e=>['accept','arrive'].includes(e.stage)&&previous.get(e.id)!==e.stage);
+        if(event){const t={event,store,deadline:Date.now()+5000};pending.current=t;setSelected(event.id);setOpen(true);setCountdown({event,seconds:5});}
+      }
+      previous=new Map(next.map(e=>[e.id,e.stage]));
+      const t=pending.current;
+      if(t&&t.store===store){
+        const seconds=Math.ceil((t.deadline-Date.now())/1000);
+        if(seconds<=0)run(t.event,t);else setCountdown(last=>last?.seconds===seconds?last:{event:t.event,seconds});
+      }
+    },100);
+    return()=>{clearInterval(timer);pending.current=null;};
+  },[store,pathname,run,stop]);
+  useEffect(()=>{close();},[store,pathname,close]);
+  useEffect(()=>{const dismiss=e=>{if(!root.current?.contains(e.target))close();};const key=e=>{if(e.key==='Escape')close();};document.addEventListener('pointerdown',dismiss);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',key);};},[close]);
+  const changeRole=next=>{if(!ROLES.includes(next))return;close();navigate('/',{replace:true});const nextStore=resetStore(next);setStore(nextStore);setEvents(nextStore.events());setSelected('');setRole(next);setGeneration(n=>n+1);};
   const value=useMemo(()=>({...capabilities,user:store.user,profile:store.profile,orgId:store.profile.organization_id,
     assuranceState:{status:ASSURANCE_STATUS.SATISFIED},authError:null,loading:false,
     signIn:unavailable,signUp:unavailable,updateProfile:unavailable,uploadAvatar:unavailable,discardAvatarUpload:unavailable,updatePassword:unavailable,
@@ -40,12 +79,14 @@ export function PreviewDemoProvider({children}){
   return <AuthContext.Provider value={value}>
     <React.Fragment key={generation}>{children}</React.Fragment>
     <aside className="console-demo-control" aria-label="Isolated demo" ref={root}>
-      <button className="console-demo-pill" aria-label="Demo controls" aria-expanded={open} data-ready={Boolean(active)} onClick={()=>setOpen(x=>!x)}><span className="console-demo-orb"/> Demo <ChevronDown size={12} aria-hidden="true" className={open?'rotate-180':''}/></button>
+      <button className="console-demo-pill" aria-label="Demo controls" aria-expanded={open} data-ready={Boolean(active)} data-counting={Boolean(countdown)} onClick={()=>open?close():setOpen(true)}><span className="console-demo-orb"/> Demo <ChevronDown size={12} aria-hidden="true" className={open?'rotate-180':''}/></button>
       {open&&<section className="console-demo-panel" aria-label="Demo settings">
         <strong className="console-demo-heading">Demo mode</strong>
         <label className="console-demo-row">Role<select value={role} onChange={e=>changeRole(e.target.value)}>{ROLES.map(item=><option key={item} value={item}>{roleName(item)}</option>)}</select></label>
-        {active&&<><label className="console-demo-row">Patient<select value={active.id} onChange={e=>setSelected(e.target.value)}>{events.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-          <button className="console-demo-action console-demo-next" onClick={()=>{if(store.advance(active.id,active.stage)){queryClient.invalidateQueries();setOpen(false);}}}><ArrowRight size={17}/>{{accept:'Responder accepts',arrive:'Responder arrives',acknowledge:'Patient confirms arrival',complete:'Responder completes ride'}[active.stage]}</button></>}
+        {active&&<><label className="console-demo-row">Patient<select value={active.id} onChange={e=>{stop();setSelected(e.target.value);}}>{events.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <button className="console-demo-action console-demo-next" onClick={()=>run(active)}><ArrowRight size={17}/>{STEPS[active.stage]}{countdown?.event.id===active.id&&countdown.event.stage===active.stage&&<span className="console-demo-countdown" data-demo-countdown={countdown.seconds} role="timer" aria-label={countdown.seconds+' seconds until simulated action'} style={{'--countdown-turn':countdown.seconds/5+'turn'}}><span>{countdown.seconds}</span></span>}</button>
+          {countdown&&<p className="console-demo-countdown-note" role="status">Demo action runs automatically. Select now or close to stop.</p>}
+          </>}
         <button className="console-demo-action" onClick={()=>changeRole(role)}><RotateCcw size={17}/>Reset Demo</button>
       </section>}
     </aside>

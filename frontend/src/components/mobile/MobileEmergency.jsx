@@ -9,6 +9,7 @@ import { MobileHeading } from './canon/MobileHero';
 import { canonicalizeEmergencyStatus } from '../../utils/emergencyStatus';
 import { MobileEmergencyList, MobileRequestRow } from './requests/MobileEmergencyList';
 import { MobileEmergencyDetailSheet } from './requests/MobileEmergencyDetailSheet';
+import { revealRequestRow } from '../pages/requests/revealRequestRow';
 import { useNavigation } from '../../contexts/NavigationContext';
 import { useTabletLayoutMode } from '../tablet/useTabletLayoutMode';
 import { useScrollEdgeFade } from '../../hooks/useScrollEdgeFade';
@@ -145,6 +146,13 @@ export const MobileEmergency = ({
     setActiveRequestId(first?.id || null);
   },[adaptiveTablet, tabletMode, detailCollapsed, incomingRequestId, busy, showSkeleton, loading, isFetching, isPlaceholderData, loadError, scopeIntentRevision, activeId, displayItems, setActiveRequestId, controller.inlineDispatch, hasMore, linkUnconsumed]);
   const showDetail = Boolean(controller.activeRequest) && !detailCollapsed && !detailBlocked;
+  const lastVisibleRequest=useRef(null);
+  useEffect(()=>{
+    if(activeId)lastVisibleRequest.current=activeId;
+    if(!lastVisibleRequest.current || (showDetail && (!adaptiveTablet || tabletMode==='stacked')) || showSkeleton || loading)return;
+    const frame=requestAnimationFrame(()=>revealRequestRow(lastVisibleRequest.current,'data-mobile-request-row',directoryScrollRef.current||document));
+    return()=>cancelAnimationFrame(frame);
+  },[activeId,showDetail,adaptiveTablet,tabletMode,showSkeleton,loading]);
   const dismissTabletDetail = () => {
     if (busy) return;
     if (tabletMode === 'split') setDetailCollapsed(true);

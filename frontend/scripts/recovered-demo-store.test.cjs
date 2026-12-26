@@ -67,7 +67,7 @@ test('native Demo capacity and crew failure retain payment, request and reservat
   }
   const available=(await read('ambulances')).find(row=>row.call_sign==='A01');
   assert.equal((await rpc('console_dispatch_emergency',{p_request_id:paidRide.id,p_ambulance_id:available.id,p_hospital_id:paidRide.hospital_id})).status,200);
-  const denied=await rpc('console_approve_cash_and_fulfill',{p_request_id:cashRide.id,p_payment_id:cashRide.payment_id});assert.notEqual(denied.status,200);assert.match(await denied.text(),/No eligible ambulance/);
+  for(const name of ['approve_cash_payment','console_approve_cash_and_fulfill']){const denied=await rpc(name,{p_request_id:cashRide.id,p_payment_id:cashRide.payment_id});assert.notEqual(denied.status,200);assert.match(await denied.text(),/No eligible ambulance/);}
   const saved=(await read('emergency_requests')).find(row=>row.id===cashRide.id);assert.equal(saved.status,'pending_approval');assert.equal(saved.payment_status,'pending');assert.equal((await read('payments')).find(row=>row.id===cashRide.payment_id).status,'pending');assert.equal((await read('ambulances')).find(row=>row.id===available.id).current_call,paidRide.id);
 });
 
@@ -78,4 +78,21 @@ test('native Demo cross-org and unassigned requests and linked visits are unread
     for(const table of ['emergency_requests','visits','payments'])assert.ok(!(await read(table)).some(row=>row.display_id==='REQ-OTHER'||row.request_id==='00000000-1111-4000-8000-000000000101'||row.emergency_request_id==='00000000-1111-4000-8000-000000000101'),role+table);
     for(const name of ['decline_cash_payment','console_cancel_emergency']){const denied=await store.fetchLocal(base+'rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_request_id:'00000000-1111-4000-8000-000000000101',p_payment_id:'00000000-1111-4000-8000-000000000102',p_reason:'test'})});assert.notEqual(denied.status,200,role+name);}
   }
+});
+
+test('native Demo cash ride approval reserves and offers once, responder stages reject duplicate execution', async()=>{
+  const store=await loadStore('admin'),base='https://console-demo.invalid/rest/v1/';
+  const read=table=>store.fetchLocal(base+table+'?select=*').then(res=>res.json());
+  const request=(await read('emergency_requests')).find(r=>r.display_id==='REQ-CASH-RIDE');
+  const approve=()=>store.fetchLocal(base+'rpc/approve_cash_payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_request_id:request.id,p_payment_id:request.payment_id})});
+  assert.equal((await approve()).status,200);
+  const saved=(await read('emergency_requests')).find(r=>r.id===request.id);
+  assert.equal(saved.status,'in_progress');assert.equal(saved.payment_status,'completed');assert.ok(saved.current_responder_assignment_id);
+  assert.equal((await approve()).status,200);
+  assert.equal((await read('emergency_responder_assignments')).filter(r=>r.emergency_request_id===request.id).length,1);
+  assert.equal(store.events().find(e=>e.id===request.id).stage,'accept');
+  assert.equal(store.advance(request.id,'accept'),true);assert.equal(store.advance(request.id,'accept'),false);
+  assert.equal(store.events().find(e=>e.id===request.id).stage,'arrive');
+  assert.equal(store.advance(request.id,'arrive'),true);assert.equal(store.advance(request.id,'arrive'),false);
+  assert.equal(store.events().find(e=>e.id===request.id).stage,'acknowledge');
 });

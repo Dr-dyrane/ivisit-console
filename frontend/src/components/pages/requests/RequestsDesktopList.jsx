@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AlertCircle, BarChart3, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { FadingText } from '../../ui/FadingText';
@@ -19,6 +19,8 @@ import {
   hasActiveRequestFilters,
   REQUEST_EMPTY_HEADINGS,
 } from './requestPageModel';
+
+import { revealRequestRow } from './revealRequestRow';
 
 const REQUEST_GRID_COLS = 'grid-cols-[minmax(0,1fr)_40px_minmax(72px,auto)_36px]';
 const REQUEST_GRID_COLS_SELECT = 'grid-cols-[20px_minmax(0,1fr)_40px_minmax(72px,auto)_36px]';
@@ -60,6 +62,10 @@ export const RequestsDesktopList = ({
 
   useScrollResetOnPage(listScrollRef, pagination.currentPage);
   useScrollEdgeFade(listScrollRef);
+  useEffect(()=>{
+    const frame=requestAnimationFrame(()=>revealRequestRow(focusedRequest?.id,'data-request-row',listScrollRef.current));
+    return()=>cancelAnimationFrame(frame);
+  },[focusedRequest?.id,pagination.currentPage,loading]);
   const handleListKeyDown = useListKeyboardNav({
     items: requests,
     focusedItem: focusedRequest,
