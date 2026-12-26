@@ -47,11 +47,11 @@ describe('Settings Page 16 intake contract', () => {
 
     expect(page).toContain("import { useModalChromeSuppression } from '../../../hooks/useModalChromeSuppression';");
     expect(page).toContain('useModalChromeSuppression(isProfileModalOpen || isSecurityModalOpen);');
-    expect(profileModal).toContain('fixed inset-0 z-[420]');
+    expect(profileModal).toContain('<ModalShell isOpen={isOpen}');
     expect(securityModal).toContain('fixed inset-0 z-[420]');
-    expect(profileModal).toContain("import { createPortal } from 'react-dom';");
+    expect(profileModal).toContain("import { ModalShell } from '../ui/ModalShell';");
     expect(securityModal).toContain("import { createPortal } from 'react-dom';");
-    expect(profileModal).toContain('document.body,');
+    expect(profileModal).toContain('ariaLabel={title}');
     expect(securityModal).toContain('document.body,');
     expect(chromeSuppression).toContain('[data-modal-chrome="true"], #dynamic-bottom-bar');
     expect(chromeSuppression).toContain("node.style.visibility = 'hidden';");
@@ -392,8 +392,8 @@ describe('Settings Page 16 intake contract', () => {
       expect(source).toContain('updateProfile({');
       expect(source).toContain("toast.success('Profile updated successfully')");
       expect(source).toContain('avatar-upload');
-      expect(source).toContain('AnimatePresence');
-      expect(source).toContain('role="dialog"');
+      if(source === oldProfileModal) { expect(source).toContain('AnimatePresence'); expect(source).toContain('role="dialog"'); }
+      else { expect(source).toContain('<ModalShell'); expect(source).toContain('ariaLabel={title}'); }
     }
     expect(oldProfileModal).toContain('Tap to change photo');
     expect(oldProfileModal).toContain('Save Changes');
@@ -406,7 +406,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(profileModal).toContain('<WorkflowRow icon={Smartphone} label="Phone number"');
     expect(profileModal).toContain('<WorkflowInput');
     expect(profileModal).toContain('focusOnEntry');
-    expect(profileModal).toContain('<WorkflowPrimary type="submit" form="profile-edit-form" disabled={loading}');
+    expect(profileModal).toContain('step && <WorkflowPrimary type="submit" form="profile-edit-form" disabled={loading || !dirty}');
     expect(profileModal).toContain('Save changes');
     expect(oldProfileModal).toContain("toast.success('Image uploaded successfully')");
     expect(oldProfileModal).toContain("console.error('Error uploading image:', error)");
@@ -428,7 +428,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(profileModal).toContain("data-state={loading ? 'pending' : 'ready'}");
     expect(profileModal).toContain('aria-busy={loading || undefined}');
     expect(profileModal).toContain('Saving…');
-    expect(profileModal).toContain('rounded-modal');
+    expect(profileModal).toContain('workflowSheet hideClose');
     expect(profileModal).toContain('<WorkflowGroup iconRows>');
     expect(workflow).toContain('surface-card rounded-card');
     expect(profileModal).toContain('<WorkflowInput');

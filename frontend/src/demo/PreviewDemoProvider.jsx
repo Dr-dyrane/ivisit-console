@@ -84,7 +84,7 @@ export function PreviewDemoProvider({children}){
     }
   },[stop]);
   const value=useMemo(()=>({...capabilities,user:store.user,profile:store.profile,orgId:store.profile.organization_id,
-    assuranceState:{status:ASSURANCE_STATUS.SATISFIED},authError:null,loading:false,
+    assuranceState:{status:ASSURANCE_STATUS.SATISFIED},authError:null,loading:false,isIsolatedDemo:true,
     signIn:unavailable,signUp:unavailable,updateProfile:unavailable,uploadAvatar:unavailable,discardAvatarUpload:unavailable,updatePassword:unavailable,
     refreshProfile:async()=>store.profile,signOut:async()=>hostedDemoEnabled?returnToLive():changeRole('admin')}),[capabilities,store,returnToLive]); // preview-only
   return <AuthContext.Provider value={value}>

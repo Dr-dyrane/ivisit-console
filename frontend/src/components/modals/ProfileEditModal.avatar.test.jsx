@@ -2,6 +2,9 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ProfileEditModal } from './ProfileEditModal';
 
+jest.mock('../../hooks/useBreakpoint', () => ({ useBreakpoint: () => ({isMobile:false,isTablet:false}) }));
+jest.mock('../../hooks/useModalChromeSuppression', () => ({useModalChromeSuppression:()=>{}}));
+jest.mock('../../contexts/FeedbackContext', () => ({useFeedback:()=>({triggerFromEvent:jest.fn()}),FEEDBACK_TYPES:{CLICK:'click'}}));
 jest.mock('../../hooks/useFeedback', () => ({useFeedback: () => ({triggerFromEvent: jest.fn()})}));
 const mockUseAuth = jest.fn();
 const mockHandleApiError = jest.fn();
@@ -153,6 +156,8 @@ describe('ProfileEditModal avatar persistence', () => {
 
     const cancelButton = document.querySelector('[aria-label="Close profile editor"]');
     await click(cancelButton);
+    expect(document.querySelector('[role="dialog"]').getAttribute('aria-label')).toBe('Discard changes?');
+    await click(Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Discard changes'));
 
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local-avatar-preview');
     expect(uploadAvatar).not.toHaveBeenCalled();
@@ -170,7 +175,7 @@ describe('ProfileEditModal avatar persistence', () => {
     await selectFile(document.querySelector('#avatar-upload'), file);
 
     const save = document.querySelector('[data-visual-role="workflow-primary"][form="profile-edit-form"]');
-    expect(save.textContent.trim()).toBe('Save changes');
+    expect(save.textContent.trim()).toBe('Save photo');
     expect(save.type).toBe('submit');
     expect(save.disabled).toBe(false);
     await click(save);
@@ -182,7 +187,7 @@ describe('ProfileEditModal avatar persistence', () => {
     }));
     expect(discardAvatarUpload).not.toHaveBeenCalled();
     expect(mockToastSuccess).toHaveBeenCalledWith('Profile updated successfully');
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('cleans a new upload and restores the persisted avatar when Save fails', async () => {
@@ -198,7 +203,7 @@ describe('ProfileEditModal avatar persistence', () => {
     await selectFile(document.querySelector('#avatar-upload'), file);
 
     const save = document.querySelector('[data-visual-role="workflow-primary"][form="profile-edit-form"]');
-    expect(save.textContent.trim()).toBe('Save changes');
+    expect(save.textContent.trim()).toBe('Save photo');
     expect(save.type).toBe('submit');
     expect(save.disabled).toBe(false);
     await click(save);
@@ -207,8 +212,8 @@ describe('ProfileEditModal avatar persistence', () => {
     expect(discardAvatarUpload).toHaveBeenCalledWith(upload);
     expect(mockHandleApiError).toHaveBeenCalledWith(saveError, 'update');
     expect(document.querySelector('img[alt="Profile"]').getAttribute('src'))
-      .toBe(profile.image_uri);
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local-avatar-preview');
+      .toBe('blob:local-avatar-preview');
+    expect(document.querySelector('[role="alert"]').textContent).toContain('Unable to save');
     expect(onClose).not.toHaveBeenCalled();
   });
   it('blocks competing photo, save, and close actions during a pending upload', async () => {
@@ -223,27 +228,69 @@ describe('ProfileEditModal avatar persistence', () => {
     expect(save.disabled).toBe(true);
     expect(save.getAttribute('aria-busy')).toBe('true');
     expect(save.getAttribute('data-state')).toBe('pending');
-    expect(document.querySelector('button[aria-label="Change profile photo"]').disabled).toBe(true);
+    expect(document.querySelector('button[aria-label="Change profile photo"]')).toBeNull();
     expect(document.querySelector('[aria-label="Close profile editor"]').disabled).toBe(true);
     expect(updateProfile).not.toHaveBeenCalled();
     await act(async()=>resolveUpload(upload));
     expect(updateProfile).toHaveBeenCalledWith(expect.objectContaining({image_uri:upload.publicUrl}));
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('edits first and last name through focused steps and saves coherent identity', async () => {
-    for (const [label, field, value] of [['First name','first_name','Alex'],['Last name','last_name','Udeogaranya']]) {
-      await click(Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes(label)));
-      const input = document.getElementById('profile-'+field);
-      expect(input).not.toBeNull();
-      await act(async () => {
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,value);
-        input.dispatchEvent(new Event('input',{bubbles:true}));
-      });
-      await click(Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim()==='Done'));
-    }
+  it('has no save on the summary, rejects pristine submits, and saves only the selected field', async () => {
+    expect(document.querySelector('[data-visual-role="workflow-primary"]')).toBeNull();
     await act(async () => document.querySelector('#profile-edit-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
-    await flush();
-    expect(updateProfile).toHaveBeenCalledWith(expect.objectContaining({ first_name:'Alex',last_name:'Udeogaranya',full_name:'Alex Udeogaranya' }));
+    expect(updateProfile).not.toHaveBeenCalled();
+    await click(Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('First name')));
+    const input = document.getElementById('profile-first_name');
+    const save = document.querySelector('[data-visual-role="workflow-primary"]');
+    expect(save.disabled).toBe(true);
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Alex');
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    expect(save.disabled).toBe(false);
+    await click(save); await flush();
+    expect(updateProfile).toHaveBeenCalledWith({first_name:'Alex',full_name:'Alex',updated_at:expect.any(String)});
+    expect(document.querySelector('[data-visual-role="workflow-primary"]')).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+  it('applies sample-only changes in Demo without account writes', async () => {
+    mockUseAuth.mockReturnValue({user:{id:profile.id},profile,updateProfile,uploadAvatar,discardAvatarUpload,isIsolatedDemo:true});
+    await act(async()=>root.render(<ProfileEditModal isOpen onClose={onClose}/>));
+    await click(Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('First name')));
+    const input=document.getElementById('profile-first_name');
+    await act(async()=>{
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Sample');
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    const save=document.querySelector('[data-visual-role="workflow-primary"]');
+    expect(save.textContent).toContain('Apply sample change');
+    await click(save);await flush();
+    expect(updateProfile).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-visual-role="workflow-primary"]')).toBeNull();
+    expect(Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('First name')).textContent).toContain('Sample');
+  });
+  it('preserves a same-principal draft but refuses an externally changed field', async () => {
+    await click(Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Username')));
+    const input=document.getElementById('profile-username');
+    await act(async()=>{
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'newname');
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    mockUseAuth.mockReturnValue({user:{id:profile.id},profile:{...profile,username:'different'},updateProfile,uploadAvatar,discardAvatarUpload});
+    await act(async()=>root.render(<ProfileEditModal isOpen onClose={onClose}/>));
+    expect(document.getElementById('profile-username').value).toBe('newname');
+    await click(document.querySelector('[data-visual-role="workflow-primary"]'));
+    expect(updateProfile).not.toHaveBeenCalled();
+    expect(document.querySelector('[role="alert"]').textContent).toContain('changed elsewhere');
+  });
+  it('never uploads or writes a sample photo', async () => {
+    mockUseAuth.mockReturnValue({user:{id:profile.id},profile,updateProfile,uploadAvatar,discardAvatarUpload,isIsolatedDemo:true});
+    await act(async()=>root.render(<ProfileEditModal isOpen onClose={onClose}/>));
+    await selectFile(document.querySelector('#avatar-upload'),new File(['avatar'],'avatar.png',{type:'image/png'}));
+    await click(document.querySelector('[data-visual-role="workflow-primary"]'));
+    expect(updateProfile).not.toHaveBeenCalled(); expect(uploadAvatar).not.toHaveBeenCalled();
+    expect(document.querySelector('img[alt="Profile"]').getAttribute('src')).toBe('blob:local-avatar-preview');
+    expect(document.querySelector('[data-visual-role="workflow-primary"]')).toBeNull();
   });
 });
