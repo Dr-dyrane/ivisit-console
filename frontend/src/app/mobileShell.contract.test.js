@@ -145,10 +145,10 @@ test('split tablet and desktop hospital photo controls compensate for the hero b
  expect(css).toContain('[data-workflow-artwork-layer] [data-photo-phase] {\n  inset-inline-end: calc(1.25rem + 1.5rem);');
 });
 
-test('vertical dock borrows canvas color while horizontal dock retains its existing material',()=>{
+test('vertical and horizontal dock share the supplied material token',()=>{
  const css=read('src/app/mobileShell.css');
  expect(css).toContain('.phone-five-dock:not(.desktop-vertical-dock)');
- expect(css).toContain('.desktop-vertical-dock {\n  background: radial-gradient(ellipse at var(--surface-wash-origin), hsl(var(--foreground) / .08), hsl(var(--foreground) / .025));');
+ expect(css).toContain('.desktop-vertical-dock {\n  background: var(--ds-surface-dock);');
 });
 
 test('hospital and requests share the compact lane gutter and single-row KPI rail at every breakpoint',()=>{

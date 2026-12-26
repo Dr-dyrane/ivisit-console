@@ -80,12 +80,12 @@ describe('Mobile canon kit contract', () => {
   it('centralizes one theme-aware elevation on standalone groups only', () => {
     const css = read('src/index.css');
     const elevationSelector = ':where([data-mobile-page-content]) .surface-page-elevation:not(:where(.surface-page-elevation *, .surface-card *, .surface-group *, [data-modal-shell] *, [data-console-surface="rail"] *, [data-tablet-detail-pane] *))';
-    // The old group and card alpha recipes are preserved, now specified once.
-    expect(css).toContain('--surface-card-film: hsl(var(--foreground) / 0.05);');
+    // V300: exact secondary film is sourced from the shared reference palette.
+    expect(css).toContain('--surface-card-film: var(--ds-surface-1);');
     expect(css).toContain('--surface-wash-origin: 38% 36%;');
-    expect(css).toContain('--surface-card-film: hsl(0 0% 100% / 0.07);');
-    expect(css).toContain('--surface-group-film: hsl(var(--foreground) / 0.06);');
-    expect(css).toContain('--surface-group-film: hsl(0 0% 100% / 0.08);');
+    expect(css).toContain('--ds-surface-1: rgba(255, 255, 255, 0.05);');
+    expect(css).toContain('--surface-group-film: var(--ds-surface-1);');
+    expect(css).toContain('--ds-surface-1: rgba(255, 255, 255, 0.58);');
     expect(css).toContain('--surface-page-shadow: 0 7px 21px -10px rgb(0 0 0 / 0.13);');
     expect(css).toContain('--surface-page-shadow: 0 6px 20px -12px rgb(0 0 0 / 0.27);');
     expect(css).toContain('.surface-group {\n\t\tbackground-color: var(--surface-group-film);');
@@ -124,7 +124,7 @@ describe('Mobile canon kit contract', () => {
     expect(src).toContain('min-h-[72px] py-4');
     expect(src).toContain('hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06] active:bg-foreground/[0.06] dark:active:bg-white/[0.08]');
     expect(src).toContain('h-10 w-10 shrink-0 rounded-pill flex items-center justify-center');
-    expect(src).toContain('text-[15px] leading-5 font-medium text-foreground break-words');
+    expect(src).toContain('text-identity leading-5 font-medium text-foreground break-words');
     expect(src).toContain('mt-0.5 text-xs leading-[17px] text-muted-foreground break-words');
     expect(src).toContain('mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1');
     expect(src).toContain('text-xs leading-[15px] font-medium text-muted-foreground tabular-nums');

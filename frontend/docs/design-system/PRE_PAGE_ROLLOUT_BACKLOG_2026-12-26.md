@@ -61,3 +61,7 @@ Founder cancelled the new canvas treatment. Restore the exact production v1.0.44
 ### v1.0.45 release authorization (10:33 PT)
 
 Founder approved V298 and X1-X4 for the production release before Ambulances. Preserve current v1.0.44 as rollback, existing backend feature switches, and exact production canvas CSS. V298 source b413ccb79832c928e4119056099d78f34f995d30 and independent compiled checkpoint verified. No schema or environment changes; no synthetic artifact in production. Production release requires focused tests, non-synthetic build, and public deployment verification.
+
+### V300 founder supplied system trial (10:54 PT)
+
+V299 rejected and reverted (aa5691ee). Apply reference CSS tokens directly to the existing primitives, for both themes. The reference secondary film, hero film, icon hover/active film, search controls, typography scale, canvas and dock values are centralized in index.css. No parallel app shell or duplicate canvas. Retain existing role permissions, CLC disclosure, semantic colored ink, custom glyphs, responsive geometry, safe areas, black status-bar behavior, no raw coordinate entry, and the existing sheet base (donor does not specify a sheet). No production deployment.
