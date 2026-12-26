@@ -18,3 +18,6 @@ Status: required guardrail, founder checkpoint 2026-12-26.
 ## Definition of done
 
 A page/release cannot close without the evidence above and a final checkout/preview inventory. Hygiene is a recurring closeout gate, not a cleanup emergency. Test artifacts and rollback history remain recoverable even when foreground branch and listener counts shrink.
+
+## Explicitly approved remote reconciliation
+Remote ref retirement is an exception, not a count target: require founder authorization for the specific repository and cleanup scope, a fresh remote SHA and open-PR check, no active/protected branch, and recorded ancestry, patch equivalence, squash-file proof or explicitly superseded behavior plus an independently verified exact ref bundle. Delete with explicit expected-SHA lease (atomic for a batch); verify remote refs and production SHA afterward. Never delete unreviewed unique work, and preserve a rollback mapping for every retired ref. Local ref cleanup follows the same evidence standard; do not remove historical worktrees merely because their branch has been retired.

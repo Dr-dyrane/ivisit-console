@@ -21,3 +21,13 @@ Reconciled against the conversation, 126 Activity items, review closeout, canoni
 - Next domain page is Ambulances (including registration/crew readiness, fleet status, class glyphs, safe CRUD, existing patient/dispatch contracts). Then provider/onboarding, visits/appointments, and remaining pages using MOBILE_PAGE_CLOSE_CHECKLIST.md. Live real-organization Festac onboarding remains a separate business outcome; no claim of full pilot acceptance based on synthetic tests.
 
 Four immediate workstreams remain open. X5 is closed by founder decision, not claimed as a new device test. X1/X2 precede Adaptive Navigation, then shared regression. Use numbered Mac preview, preserve source/artifact pairs, never push a new preview to production by implication.
+
+## V294 integration checkpoint (2026-12-26, 07:30 PT)
+Review only; production v1.0.43 remains unchanged. Exact candidate 6d67cafc2d640756f82571e44cbc9ed772c2b174, local Mac http://127.0.0.1:4684/; V293 at 4683 is retained as fallback. Compiled and source archives independently preserved with SHA-256 receipts.
+- X1: integrated; real navigation arrival, 5 widths x 2 themes x 2 motion settings passed (40 arrivals). Malformed, stale and mismatched transition hints inert. Local-only Demo cannot enter live.
+- X2: integrated; role-scenario preservation, explicit reset and countdown cancellation passed; retirement review verified 10 responsive/theme combinations. Existing settlement and role constraints remain intact.
+- X3: integrated; adaptive fourth dock slot, menu ordering, cold-start defaults, role partitioning and Settings reset passed 10 responsive/theme combinations.
+- X4: integrated; role-gated Hospital Add on toolbar and Quick Actions passed 10 responsive/theme combinations. Shared CLC and existing behavior preserved; historical pagination recovery replayed 20→40→45 compact rows, count clamping, role isolation, sorting and desktop table transitions. 97 focused tests across 17 suites passed; no live records changed.
+- X5: closed by founder design decision; no new scope.
+- Source and artifact exact hash checked and Mac browser rendered Settings V294, including Demo and navigation reset. Founder preview delivered. Next: review the numbered local candidate; Ambulances is the next domain page after approval. Support/provider and other later-page items remain in their own review scope.
+- Git hygiene: remote 22→3, local 50→3, latest and last-known-good Mac servers only (V294/V293). Exact retired refs and recovery receipts preserved; original dirty main unchanged.
