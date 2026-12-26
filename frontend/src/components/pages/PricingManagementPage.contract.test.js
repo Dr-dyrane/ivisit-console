@@ -220,6 +220,7 @@ describe('Pricing Page 18 intake contract', () => {
     expect(workspace).toContain('label="Updated"');
     expect(workspace).not.toContain('aria-label="Inspect pricing rule"');
     expect(workspace).toContain('onOpen={() => openRecord(row.id)}');
+    expect(workspace).toContain('onFocus={() => openRecord(row.id)}');
     expect(workspace).toContain('onOpen: (row) => openRecord(row.id)');
     expect(workspace).not.toContain('Details unavailable');
     expect(page).not.toContain('onView={openModal}');

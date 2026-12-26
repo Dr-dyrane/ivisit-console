@@ -251,7 +251,7 @@ export const PricingDesktopWorkspace = ({
                 dataAttrName="data-pricing-row"
                 gridCols={grid}
                 selected={focusedPrice?.id === row.id}
-                onFocus={() => setFocused(row.id)}
+                onFocus={() => openRecord(row.id)}
                 onOpen={() => openRecord(row.id)}
                 ariaLabel={[ruleName, row.family || row._pricingType || 'service', scope, amount].join(', ')}
               >
