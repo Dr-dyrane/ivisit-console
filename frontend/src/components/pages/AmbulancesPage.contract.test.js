@@ -431,6 +431,8 @@ describe('AmbulancesPage visual-start repair contract', () => {
     expect(panel).toContain('ambulanceContext');
     expect(panel).toContain('Fleet actions');
     expect(panel).toContain('Recent units');
+    expect(panel).toContain('<OverviewGroup label="Recent units" count={recent.length} items={recent}');
+    expect(fs.readFileSync('src/components/navigation/MobileNavMenu.jsx','utf8')).toContain("!location.pathname.startsWith('/ambulances')");
     expect(panel).toContain('context.canEdit===true');
     expect(panel).toContain('afterPanelClose');
     expect(panel).toContain("dispatchPanelEvent('openAmbulanceModal')");

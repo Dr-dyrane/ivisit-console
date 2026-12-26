@@ -1,7 +1,7 @@
 import React from 'react';
 import { Ambulance, BarChart3, ChevronRight, Filter, Plus, FileCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { GroupPanel, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { GroupPanel, OverviewGroup, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { TapCard } from '../mobile/canon/Tap';
 import { MobileAmbulanceRow } from '../mobile/ambulances/MobileAmbulanceRow';
 import { afterPanelClose } from './afterQuickActionsClose';
@@ -33,9 +33,8 @@ export const AmbulancesPanel = ({ambulanceContext}) => {
   return <div ref={ref} className="space-y-5 px-1" data-fleet-quick-actions>
     <GroupPanel label="Fleet actions" frosted={false}>{actions.map(action=><Action key={action.label} {...action}/>)}</GroupPanel>
     {context.error&&<p role="alert" className="px-1 text-sm text-muted-foreground">{context.error}</p>}
-    <GroupPanel label="Recent units" count={loading||context.error?undefined:context.stats?.totalCount} frosted={false}>
-      {recent.map(unit=><MobileAmbulanceRow key={unit.id} ambulance={unit} onOpen={openRecord} selectedIdSet={new Set()}/>)}
-      {recent.length===0&&<p className="flex items-center gap-2 px-2 py-4 text-sm text-muted-foreground"><Ambulance size={18}/>{loading?'Loading fleet.':'No units in the current view.'}</p>}
-    </GroupPanel>
+    {recent.length>0?<OverviewGroup label="Recent units" count={recent.length} items={recent}
+      render={unit=><MobileAmbulanceRow ambulance={unit} onOpen={openRecord} selectedIdSet={new Set()}/>}/>
+      :<GroupPanel label="Recent units" frosted={false}><p className="flex items-center gap-2 px-2 py-4 text-sm text-muted-foreground"><Ambulance size={18}/>{loading?'Loading fleet.':'No units in the current view.'}</p></GroupPanel>}
   </div>;
 };

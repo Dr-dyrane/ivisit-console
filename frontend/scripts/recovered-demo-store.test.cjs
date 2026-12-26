@@ -1,9 +1,18 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),{test}=require('node:test'),path=require('node:path');
 async function loadStore(role){
   globalThis.window={location:{origin:'http://127.0.0.1:4568'}};
-  const source=fs.readFileSync(path.join(__dirname,'../src/demo/recoveredDemoStore.js'),'utf8');
-  const m=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
-  return m.createIsolatedDemoStore(role);
+  // The recovered store now imports maintained fixture modules. A data URL
+  // cannot resolve those relative imports; compile only repo source in this
+  // isolated test process using the project's existing Babel transform.
+  const Module=require('node:module'),babel=require('@babel/core');
+  const root=path.resolve(__dirname,'../src')+path.sep;
+  const original=Module._extensions['.js'];
+  Module._extensions['.js']=(mod,file)=>{
+    if(!file.startsWith(root))return original(mod,file);
+    const {code}=babel.transformSync(fs.readFileSync(file,'utf8'),{filename:file,babelrc:false,configFile:false,plugins:['@babel/plugin-transform-modules-commonjs']});
+    mod._compile(code,file);
+  };
+  try{return require('../src/demo/recoveredDemoStore').createIsolatedDemoStore(role);}finally{Module._extensions['.js']=original;}
 }
 test('V260 isolated transport preserves role-specific facility and photo contracts',async()=>{
   const admin=await loadStore('admin');

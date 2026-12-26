@@ -266,7 +266,7 @@ export const buildAmbulanceRouteContext = ({
       visible: rows.length,
       totalCount,
     },
-    recent: rows.slice(0, 5).map((unit) => ({
+    recent: rows.map((unit) => ({
       id: unit.id,
       call_sign: unit.call_sign,
       vehicle_number: unit.vehicle_number,
