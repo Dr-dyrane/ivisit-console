@@ -13,6 +13,7 @@ import {
 } from './requestPageModel';
 import { RequestDetailRail } from './RequestDetailRail';
 import { RequestsDesktopList } from './RequestsDesktopList';
+import { sortRequestsByActivity } from '../../../utils/requestDisplay';
 
 export const RequestsDesktopWorkspace = ({
   requests,
@@ -66,7 +67,7 @@ export const RequestsDesktopWorkspace = ({
   const controller = useMobileEmergencyController({
     emergencies: requests, loading, statistics: stats, filters, setFilters,
     filterSheetOpen, hasMore: false, currentPage: 1, kpiFilter,
-    selectionEnabled: selectable, selectedIds, includeMine, scopeIntentRevision,
+    selectionEnabled: selectable, selectedIds, includeMine, scopeIntentRevision, listPageScope: pagination.currentPage,
     onFollowRequestStatus: (follow, record) => {
       explicitId.current = record.id;
       setFocusedRequestId(record.id);
@@ -198,7 +199,7 @@ export const RequestsDesktopWorkspace = ({
       <RequestsDesktopList
         onViewAnalytics={onViewAnalytics}
         createAction={createAction}
-        requests={loading ? requests : controller.requestItems}
+        requests={loading ? requests : sortConfig?.key === "updated_at" ? sortRequestsByActivity(controller.requestItems, sortConfig.direction) : controller.requestItems}
         followedOutsidePageId={controller.followedOutsidePageId}
         loading={loading}
         isFetching={isFetching}

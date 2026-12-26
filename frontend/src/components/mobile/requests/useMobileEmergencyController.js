@@ -54,6 +54,7 @@ export const useMobileEmergencyController = ({
   warmingUp,
   includeMine = false,
   scopeIntentRevision = 0,
+  listPageScope = null,
   onFollowRequestStatus,
 }) => {
   const observerTarget = useRef(null);
@@ -77,6 +78,15 @@ export const useMobileEmergencyController = ({
   const accumulatedActiveRequest = activeRequestId
     ? accumulatorRef.current.find((request) => request.id === activeRequestId) || null
     : null;
+  // Preserve a genuinely selected row displaced by a live reorder on the
+  // same server page. A deliberate filter/sort/page change releases it.
+  const retainedSelection = useRef(null);
+  const selectionScope = JSON.stringify([scopeIntentRevision, listPageScope]);
+  if (retainedSelection.current?.id !== activeRequestId || retainedSelection.current?.scope !== selectionScope) {
+    retainedSelection.current = null;
+  }
+  if (accumulatedActiveRequest) retainedSelection.current = { id: activeRequestId, scope: selectionScope };
+  const retainedInScope = Boolean(retainedSelection.current);
   const activeRequestQuery = useEmergencyRequestQuery(activeRequestId);
   const serverActiveRequest = activeRequestQuery.request?.id === activeRequestId
     ? activeRequestQuery.request
@@ -166,7 +176,7 @@ export const useMobileEmergencyController = ({
   const requestItems = useMemo(() => {
     if (!activeRequestId || !activeRequestQuery.isSuccess) return accumulatedRequests;
     const activeIndex = accumulatedRequests.findIndex((request) => request.id === activeRequestId);
-    if (activeIndex < 0) return following && serverActiveRequest ? [serverActiveRequest, ...accumulatedRequests] : accumulatedRequests;
+    if (activeIndex < 0) return (following || retainedInScope) && serverActiveRequest ? [serverActiveRequest, ...accumulatedRequests] : accumulatedRequests;
     if (!serverActiveRequest) {
       return accumulatedRequests.filter((request) => request.id !== activeRequestId);
     }
@@ -180,6 +190,7 @@ export const useMobileEmergencyController = ({
     activeRequestQuery.isSuccess,
     serverActiveRequest,
     following,
+    retainedInScope,
   ]);
 
   useEffect(() => {
@@ -241,7 +252,7 @@ export const useMobileEmergencyController = ({
     selectionMode,
     displayItems,
     requestItems,
-    followedOutsidePageId: following && !accumulatedActiveRequest ? activeRequestId : null,
+    followedOutsidePageId: (following || retainedInScope) && serverActiveRequest && !accumulatedActiveRequest ? activeRequestId : null,
     armed,
     requestLoad,
     showSkeleton,

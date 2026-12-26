@@ -14,6 +14,7 @@ import { useNavigation } from '../../contexts/NavigationContext';
 import { useTabletLayoutMode } from '../tablet/useTabletLayoutMode';
 import { useScrollEdgeFade } from '../../hooks/useScrollEdgeFade';
 import { groupByRecency } from '../../utils/groupByRecency';
+import { getRequestActivityTimestamp } from '../../utils/requestDisplay';
 import { useMobileEmergencyController } from './requests/useMobileEmergencyController';
 
 // Compatibility facade for existing imports. Requests-only state and presentation
@@ -143,17 +144,20 @@ export const MobileEmergency = ({
       return;
     }
     if (retainActive) return;
-    const first = groupByRecency(displayItems, item=>item.created_at, item=>canonicalizeEmergencyStatus(item.status,null))[0]?.items[0];
+    const first = groupByRecency(displayItems, getRequestActivityTimestamp, item=>canonicalizeEmergencyStatus(item.status,null))[0]?.items[0];
     setActiveRequestId(first?.id || null);
   },[adaptiveTablet, tabletMode, detailCollapsed, incomingRequestId, busy, showSkeleton, loading, isFetching, isPlaceholderData, loadError, scopeIntentRevision, activeId, displayItems, setActiveRequestId, controller.inlineDispatch, hasMore, linkUnconsumed]);
   const showDetail = Boolean(controller.activeRequest) && !detailCollapsed && !detailBlocked;
   const lastVisibleRequest=useRef(null);
+  const visibleOrder = groupByRecency(displayItems, getRequestActivityTimestamp, item=>canonicalizeEmergencyStatus(item.status,null)).flatMap(group=>group.items);
+  const visibleIndex = visibleOrder.findIndex(item=>item.id===(activeId || lastVisibleRequest.current));
+  const activeActivity = getRequestActivityTimestamp(controller.activeRequest);
   useEffect(()=>{
     if(activeId)lastVisibleRequest.current=activeId;
     if(!lastVisibleRequest.current || (showDetail && (!adaptiveTablet || tabletMode==='stacked')) || showSkeleton || loading)return;
     const frame=requestAnimationFrame(()=>revealRequestRow(lastVisibleRequest.current,'data-mobile-request-row',directoryScrollRef.current||document));
     return()=>cancelAnimationFrame(frame);
-  },[activeId,showDetail,adaptiveTablet,tabletMode,showSkeleton,loading]);
+  },[activeId,visibleIndex,activeActivity,showDetail,adaptiveTablet,tabletMode,showSkeleton,loading]);
   const dismissTabletDetail = () => {
     if (busy) return;
     if (tabletMode === 'split') setDetailCollapsed(true);
@@ -217,7 +221,7 @@ export const MobileEmergency = ({
               groupLabel={(key,label)=>key==="active_now"&&kpiFilter==="pending"?"Awaiting review":label}
               items={displayItems}
               isPinned={request=>request.id===activeId||request.id===controller.followedOutsidePageId||selectedIdSet.has(request.id)}
-              getDate={(request) => request.created_at}
+              getDate={getRequestActivityTimestamp}
               getStatus={(request) => canonicalizeEmergencyStatus(request.status, null)}
               renderRow={(request) => (
                 <MobileRequestRow

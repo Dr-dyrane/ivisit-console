@@ -12,7 +12,7 @@ import { requestIdentity, requestStatusMarker, requestScanMarkerTone } from '../
 import { isCashPaymentMethod } from '../../../utils/emergencyRequestMapper';
 import { getMobileRequestAvatarClass, getMobileRequestTypeIcon } from '../../mobile/requests/mobileEmergencyModel';
 import { buildEmergencyLifecyclePresentation } from './emergencyLifecyclePresentation';
-import { formatRequestDayTime, formatRequestListTimestamp, isUnsettledCashRequest } from '../../../utils/requestDisplay';
+import { formatRequestDayTime, formatRequestListTimestamp, getRequestActivityTimestamp, isUnsettledCashRequest } from '../../../utils/requestDisplay';
 import {
   getRequestProjection,
   getRequestServiceLabel,
@@ -60,13 +60,15 @@ export const RequestsDesktopList = ({
     && selectableRows.every((row) => selectedIds.includes(row.id));
   const someSelected = selectable && !allSelected && selectedIds.length > 0;
   const listScrollRef = useRef(null);
+  const focusedRowIndex = requests.findIndex(request => request.id === focusedRequest?.id);
+  const focusedActivity = getRequestActivityTimestamp(focusedRequest);
 
   useScrollResetOnPage(listScrollRef, pagination.currentPage);
   useScrollEdgeFade(listScrollRef);
   useEffect(()=>{
     const frame=requestAnimationFrame(()=>revealRequestRow(focusedRequest?.id,'data-request-row',listScrollRef.current));
     return()=>cancelAnimationFrame(frame);
-  },[focusedRequest?.id,pagination.currentPage,loading]);
+  },[focusedRequest?.id,focusedRowIndex,focusedActivity,pagination.currentPage,loading]);
   const handleListKeyDown = useListKeyboardNav({
     items: requests,
     focusedItem: focusedRequest,
@@ -223,7 +225,7 @@ const RequestListHeader = ({ selectable, allSelected, someSelected, onSelectAll,
     )}
     <span className="pl-12">Patient</span>
     <span><span className="sr-only">Payment</span></span>
-    <SortableColumnHeader label="Time" className="ml-auto" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
+    <SortableColumnHeader label="Activity" className="ml-auto" sortKey="updated_at" sortConfig={sortConfig} onSort={onSort} />
     <span><span className="sr-only">Action</span></span>
   </div>
 );
@@ -251,8 +253,8 @@ const RequestRow = ({
   const paymentIdentity = cash ? requestIdentity.cashMethod : method === 'card' ? requestIdentity.cardMethod : method === 'wallet' ? requestIdentity.walletMethod : null;
   const PaymentIcon = paymentIdentity?.icon;
   const paymentLabel = cash ? (isUnsettledCashRequest(request) ? 'Cash · unsettled' : 'Cash') : method === 'card' ? 'Card' : method === 'wallet' ? 'Wallet' : null;
-  const stamp = formatRequestListTimestamp(request.created_at);
-  const time = formatRequestDayTime(request.created_at);
+  const stamp = formatRequestListTimestamp(getRequestActivityTimestamp(request));
+  const time = formatRequestDayTime(getRequestActivityTimestamp(request));
   const reportedUrgency = !lifecycle.status.terminal && projection.reportedIncidentDisplay.triageUrgency;
 
   return (

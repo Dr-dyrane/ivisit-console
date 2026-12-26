@@ -101,6 +101,20 @@ describe('useMobileEmergencyController selected request', () => {
     expect(latest.kpis.some(kpi => kpi.id === 'mine')).toBe(false);
   });
 
+  it('retains a scoped selection displaced by a live page reorder, but releases it on deliberate page/filter changes', () => {
+    const first = { id: 'request-1', updated_at: '2026-12-25T12:00:00Z' };
+    const second = { id: 'request-2', updated_at: '2026-12-26T12:00:00Z' };
+    render({ emergencies: [first], listPageScope: 1 });
+    act(() => latest.setActiveRequestId(first.id));
+    useEmergencyRequestQuery.mockReturnValue({ request: first, isSuccess: true });
+    render({ emergencies: [second] });
+    expect(latest.requestItems.map(row => row.id)).toEqual([first.id, second.id]);
+    expect(latest.followedOutsidePageId).toBe(first.id);
+    render({ listPageScope: 2 });
+    expect(latest.requestItems.map(row => row.id)).toEqual([second.id]);
+    expect(latest.followedOutsidePageId).toBeNull();
+  });
+
   it('does not accumulate an old page while a new filter is loading', () => {
     const first = { id: 'bed-1', service_type: 'bed' };
     const next = { id: 'bed-2', service_type: 'bed' };

@@ -64,3 +64,17 @@ test('a long patient identity and older date remain intact in accessible values 
   const request={id:'long',patient_name:'Synthetic Alexandria Theodora Montgomery-Wellington',hospital_name:'Northside Hospital',service_type:'bed',payment_method:'cash',payment_status:'pending',status:'pending_approval',created_at:'2023-12-31T12:00:00Z'};
   try{act(()=>root.render(<MobileRequestRow request={request} onOpen={()=>{}}/>));const row=host.querySelector('[data-mobile-request-row]');expect(row.getAttribute('aria-label')).toContain(request.patient_name);expect(row.querySelector('.fading-text').textContent).toBe(request.patient_name);expect(row.querySelector('[data-request-time]').textContent).toMatch(/\d{2}:\d{2}/);expect(row.querySelector('[data-request-day]').textContent).toMatch(/(?:20)?23/);expect(row.querySelectorAll('p')).toHaveLength(1);}finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
+
+test('the shared request CLC uses latest activity instead of original creation',()=>{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+  const today=new Date();today.setHours(13,32,0,0);
+  const request={id:'activity',patient_name:'Synthetic Patient',status:'accepted',service_type:'bed',created_at:'2023-12-31T12:00:00Z',updated_at:today.toISOString()};
+  try{
+    act(()=>root.render(<MobileRequestRow request={request} onOpen={()=>{}}/>));
+    const row=host.querySelector('[data-mobile-request-row]');
+    expect(row.querySelector('[data-request-time]').textContent).toBe('13:32');
+    expect(row.querySelector('[data-request-day]').textContent).toBe('Today');
+    expect(request.created_at).toBe('2023-12-31T12:00:00Z');
+  }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});

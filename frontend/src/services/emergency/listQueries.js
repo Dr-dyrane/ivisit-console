@@ -19,6 +19,7 @@ const EMERGENCY_AUTH_SCOPE = {
 
 const EMERGENCY_REQUEST_SORT_FIELDS = new Set([
   'created_at',
+  'updated_at',
   'display_id',
   'service_type',
   'status',
@@ -213,9 +214,9 @@ export async function searchEmergencyRequestRows(term, limit) {
   const user = await getCurrentUser();
   const safeTerm = String(term ?? '').replace(/,/g, ' ').trim();
   if (!safeTerm) return [];
-  let query = supabase.from(TABLE_NAME).select('id,display_id,service_type,hospital_id,hospital_name,status,created_at,bed_type,specialty,ambulance_type,payment_method_id,payment_status,user_id,patient_full_name:patient_snapshot->>fullName,patient_full_name_legacy:patient_snapshot->>full_name,patient_username:patient_snapshot->>username');
+  let query = supabase.from(TABLE_NAME).select('id,display_id,service_type,hospital_id,hospital_name,status,created_at,updated_at,bed_type,specialty,ambulance_type,payment_method_id,payment_status,user_id,patient_full_name:patient_snapshot->>fullName,patient_full_name_legacy:patient_snapshot->>full_name,patient_username:patient_snapshot->>username');
   query = applyEmergencyRequestScope(query, user);
-  const { data, error } = await query.or(`service_type.ilike.%${safeTerm}%,hospital_name.ilike.%${safeTerm}%,status.ilike.%${safeTerm}%,display_id.ilike.%${safeTerm}%`).limit(limit);
+  const { data, error } = await query.or(`service_type.ilike.%${safeTerm}%,hospital_name.ilike.%${safeTerm}%,status.ilike.%${safeTerm}%,display_id.ilike.%${safeTerm}%`).order('updated_at', { ascending: false, nullsFirst: false }).order('id', { ascending: true }).limit(limit);
   if (error) throw error;
   const payments = await getLatestPaymentMapForRequests(data || []);
   return (data || []).map(row => normalizeEmergencyRequestRow({
@@ -273,8 +274,8 @@ export async function getEmergencyRequestsPage(filter = {}) {
     dataQuery = applyEmergencyListFilters(dataQuery, filter);
     dataQuery = applyEmergencyKpiFilter(dataQuery, filter.kpiFilter);
 
-    const sortKey = EMERGENCY_REQUEST_SORT_FIELDS.has(filter.sortKey) ? filter.sortKey : 'created_at';
-    dataQuery = dataQuery.order(sortKey, { ascending: filter.sortDirection === 'asc' });
+    const sortKey = EMERGENCY_REQUEST_SORT_FIELDS.has(filter.sortKey) ? filter.sortKey : 'updated_at';
+    dataQuery = dataQuery.order(sortKey, { ascending: filter.sortDirection === 'asc', nullsFirst: false }).order('id', { ascending: true });
 
     const limit = Number(filter.limit);
     const offset = Number(filter.offset) || 0;

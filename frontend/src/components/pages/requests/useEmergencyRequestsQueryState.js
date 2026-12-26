@@ -33,7 +33,7 @@ export const useEmergencyRequestsQueryState = ({ authReady }) => {
     if (clearStatus) setFilterState(previous => ({ ...previous, status: [] }));
     // This is a confirmed lifecycle handoff, not a new user scope intent.
   }, [resetPage]);
-  const [sortConfig, setSortConfig] = useState({ key: 'created_at', direction: 'desc' });
+  const [sortConfig, setSortConfig] = useState({ key: 'updated_at', direction: 'desc' });
 
   const selectedKpiFilter = useMemo(
     () => kpiFilter || getDefaultRequestKpi(requestStats),

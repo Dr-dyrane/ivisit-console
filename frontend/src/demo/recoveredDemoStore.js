@@ -1,4 +1,5 @@
 import {handleDemoHospitalCreate} from './hospitalCreateFixture';
+import {sortRequestsByActivity} from '../utils/requestDisplay';
 // Recovered from the user-owned, SHA-256 verified V260 build (webpack module 47012).
 // Synthetic fixture store only. This module never makes a network call, and is not yet wired to live authentication.
 // Preserve behavior while restoring editable source; named helper refactoring is intentionally separate.
@@ -1295,6 +1296,11 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false } = {}
         const e = n.pathname.split("/").pop();
         let r = k(((e, t) => t.filter(t => "emergency_requests" === e ? N(t) : ["payments", "emergency_responder_assignments"].includes(e) ? N(E(t.emergency_request_id)) : ["notifications", "search_history", "search_selections"].includes(e) ? t.user_id === a : ["service_pricing", "room_pricing"].includes(e) ? null == t.hospital_id || f(_.hospitals.find(e => e.id === t.hospital_id)) : "visits" === e ? t.request_id && N(E(t.request_id)) : "admin" === u.role || !t.organization_id || t.organization_id === u.organization_id))(e, _[e] || []), n.searchParams);
         ["notifications", "search_history"].includes(e) && null !== (l = n.searchParams.get("order")) && void 0 !== l && l.startsWith("created_at.desc") && r.sort((e, t) => Date.parse(t.created_at) - Date.parse(e.created_at));
+        // Match production's request activity order before slicing a page.
+        const requestOrder = n.searchParams.get("order");
+        if ("emergency_requests" === e && requestOrder?.startsWith("updated_at.")) {
+          r = sortRequestsByActivity(r.sort((a,b)=>String(a.id).localeCompare(String(b.id))), requestOrder.startsWith("updated_at.asc") ? "asc" : "desc");
+        }
         const s = r.length,
           o = Number(n.searchParams.get("offset") || 0),
           c = Number(n.searchParams.get("limit") || s);

@@ -126,7 +126,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('setSortConfig((current) => ({');
     expect(pageSource).toContain("import { ActivitySheet, SheetToolbar, SortableColumnHeader, ListRowShell } from '../../console/ActivitySheet';");
     expect(pageSource).toContain("import { getFilterTriggerState } from '../../console/ActivitySheet';");
-    expect(pageSource).toContain('<SortableColumnHeader label="Time" className="ml-auto" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />');
+    expect(pageSource).toContain('<SortableColumnHeader label="Activity" className="ml-auto" sortKey="updated_at" sortConfig={sortConfig} onSort={onSort} />');
     expect(pageSource).toContain('onSort={handleSort}');
     expect(pageSource).toContain('setRequestTotalCount(count || 0);');
     expect(pageSource).toContain('<ActivitySheet');
@@ -150,8 +150,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(serviceSource).toContain("if (kpiFilter === 'booking') return query.eq('service_type', 'booking');");
     expect(serviceSource).toContain('const countPromise = getEmergencyPageExactCount(filter, user, abortSignal);');
     expect(serviceSource).toContain('const statsPromise = getEmergencyRequestsPageStats(statsFilter, user, true, abortSignal);');
-    expect(serviceSource).toContain("const sortKey = EMERGENCY_REQUEST_SORT_FIELDS.has(filter.sortKey) ? filter.sortKey : 'created_at';");
-    expect(serviceSource).toContain("dataQuery = dataQuery.order(sortKey, { ascending: filter.sortDirection === 'asc' });");
+    expect(serviceSource).toContain("const sortKey = EMERGENCY_REQUEST_SORT_FIELDS.has(filter.sortKey) ? filter.sortKey : 'updated_at';");
+    expect(serviceSource).toContain("dataQuery = dataQuery.order(sortKey, { ascending: filter.sortDirection === 'asc', nullsFirst: false }).order('id', { ascending: true });");
     expect(serviceSource).toContain('const limit = Number(filter.limit);');
     expect(serviceSource).toContain('const offset = Number(filter.offset) || 0;');
     expect(serviceSource).toContain('dataQuery = dataQuery.range(offset, offset + limit - 1);');

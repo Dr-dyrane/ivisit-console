@@ -16,7 +16,7 @@ import { MobileSelectionBar } from '../MobileSelectionBar';
 import { MobileListRow, SearchRow, SkeletonGroupPanel } from '../canon';
 import { RowTrailingValue } from '../canon/GroupedList';
 import { buildEmergencyRenderProjection, isCashPaymentMethod } from '../../../utils/emergencyRequestMapper';
-import { formatRequestDayTime, formatRequestListTimestamp, isUnsettledCashRequest } from '../../../utils/requestDisplay';
+import { formatRequestDayTime, formatRequestListTimestamp, getRequestActivityTimestamp, isUnsettledCashRequest } from '../../../utils/requestDisplay';
 import { buildEmergencyLifecyclePresentation } from '../../pages/requests/emergencyLifecyclePresentation';
 import {
   getMobileRequestAvatarClass,
@@ -191,9 +191,9 @@ export const MobileRequestRow = ({
   const paymentIdentity = cash ? requestIdentity.cashMethod : method === 'card' ? requestIdentity.cardMethod : method === 'wallet' ? requestIdentity.walletMethod : null;
   const PaymentIcon = paymentIdentity?.icon;
   const paymentLabel = cash ? (isUnsettledCashRequest(request) ? 'Cash · unsettled' : 'Cash') : method === 'card' ? 'Card' : method === 'wallet' ? 'Wallet' : null;
-  const stamp = formatRequestListTimestamp(request.created_at);
+  const stamp = formatRequestListTimestamp(getRequestActivityTimestamp(request));
   const StatusIcon = requestStatusMarker(lifecycle.status.key);
-  const time = formatRequestDayTime(request.created_at);
+  const time = formatRequestDayTime(getRequestActivityTimestamp(request));
   const reportedUrgency = !lifecycle.status.terminal && projection.reportedIncidentDisplay.triageUrgency;
 
   return (

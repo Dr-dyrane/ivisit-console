@@ -48,3 +48,17 @@ export const formatRequestListTimestamp = (value, now = new Date()) => {
     day: days === 0 ? 'Today' : days === 1 ? 'Yesterday' : date.toLocaleDateString([], { month: 'short', day: 'numeric', ...(date.getFullYear() !== now.getFullYear() ? { year: '2-digit' } : {}) }),
   };
 };
+
+// The request row clock is the authoritative request record's activity clock.
+// Historic/sparse rows may fall back to their actual creation timestamp, never now.
+export const getRequestActivityTimestamp = (request) => {
+  const valid = value => typeof value === 'string' && value.trim() !== '' && Number.isFinite(Date.parse(value));
+  return valid(request?.updated_at) ? request.updated_at : valid(request?.created_at) ? request.created_at : null;
+};
+
+export const sortRequestsByActivity = (requests, direction = 'desc') => [...requests].sort((a, b) => {
+  const left = getRequestActivityTimestamp(a);
+  const right = getRequestActivityTimestamp(b);
+  if (!left || !right) return left ? -1 : right ? 1 : 0;
+  return (Date.parse(left) - Date.parse(right)) * (direction === 'asc' ? 1 : -1);
+});
