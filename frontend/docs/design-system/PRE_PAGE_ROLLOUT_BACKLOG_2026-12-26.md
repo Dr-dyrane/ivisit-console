@@ -53,3 +53,7 @@ V295 render exposed a legacy opaque mobile Settings content layer over the canva
 ### B02 founder correction (09:58 PT)
 
 Founder rejected visible wash; use a single continuously blended burgundy/deep navy diagonal gradient with pure black edge fades. Remove dark overlay, not the shared canvas. Light theme, fixed status bar, cards and sheets unchanged. V297 remains local review only; preserve V296.
+
+### B02 founder closeout (10:28 PT)
+
+Founder cancelled the new canvas treatment. Restore the exact production v1.0.44 canvas tokens; retain only the mobile Settings dark background transparency fix so it inherits the shared production canvas. Preserve V296/V297 as historical review artifacts. No new color or surface changes. V298 is a local review checkpoint; production is unchanged.
