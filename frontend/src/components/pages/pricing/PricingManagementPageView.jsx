@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {FilterSheet} from '../../common/FilterSheet';
 import {activePricingFacet,pricingFacetFilters} from './pricingPageModel';
 import {getMobilePricingKpis} from '../../mobile/pricing/mobilePricingModel';
@@ -49,6 +49,11 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
   } = controller;
 
   const [filterOpen,setFilterOpen]=useState(false);
+  useEffect(()=>{
+    const open=()=>setFilterOpen(true);
+    window.addEventListener("openPricingFilters",open);
+    return ()=>window.removeEventListener("openPricingFilters",open);
+  },[]);
   const filter=<FilterSheet isOpen={filterOpen} onOpenChange={setFilterOpen} filterSchema={[{key:'facet',type:'select',label:'Show',options:getMobilePricingKpis({}).map(({id,label,color,icon,tone})=>({value:id,label:id==='all'?'All rules':label,color,icon,tone}))}]} initialValues={{search:searchTerm,facet:activePricingFacet(activeTab,kpiFilter)}} resetValues={{search:searchTerm,facet:'all'}} resetLabel="Clear" onApply={next=>setDesktopFilters({search:next.search,...pricingFacetFilters(next.facet)})} workflowPresentation isMobile={isPhone||isTablet}/>;
   const directory = (selectRecord, activeRecordId) => (
     <MobilePricing

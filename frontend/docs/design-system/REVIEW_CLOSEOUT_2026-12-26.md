@@ -33,3 +33,8 @@ This handoff distinguishes reviewed UI, source-only changes, and live backend au
 3. Run focused component/contract and browser proofs at five widths and both themes for affected surfaces, including hover, keyboard and reduced motion. Test complete modified journeys, do not blindly rerun unrelated suites. Preserve exact test evidence.
 4. Before prod merge, review Git diff against release baseline, scoped behavior, RBAC/backend and patient app compatibility, feature flag state; verify public version/revision after deployment. Keep pending UI refinements separate from backend release gates.
 5. Both durable follow-up monitors active: local review every 30 minutes until remaining candidates verified; backend hourly until three gates resolved. No repeated progress messages unless meaningful.
+
+## V290 Quick Actions follow-up
+- History-derived mandatory page checklist is in docs/ui-ux/MOBILE_PAGE_CLOSE_CHECKLIST.md. Separate Create, Read, Update, Delete, exact RBAC and receiver proof; per-page Quick Actions; cross-consumer parity; responsive and release gates.
+- Pricing Quick Actions adopts grouped action rows with quiet hover, role-gated Add using the same route-owned facility selector, Stats and Filters using their existing sheets, and honest disabled Export. A shared chooser dismissal helper also preserves Requests behavior. 26 existing focused checks and two direct action/role tests passed; actual five-width review pending. No live backend or production changes.
+- Requests source integrated at 8f607936 / 072f589e; 47 focused integrated tests passed across six suites. V290 is not yet delivered.

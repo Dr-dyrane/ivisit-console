@@ -124,3 +124,35 @@ grammar-composition miss class mechanically; this checklist is the disciplined f
 one irreducible tool — the live click-test — so it runs BY DEFAULT at close, not only when
 the user asks. Together they close the Lesson 26 gap: static for structure, driven-live for
 behavior and data-fit.
+
+## Mandatory per-page CRUD and Quick Actions acceptance (2026-12-26)
+
+A green read/update walkthrough is NOT complete CRUD. Every applicable page must have a page-specific evidence record before closing. Mark each item Pass, Blocked (exact reason and receiver), or N/A (why); never infer from the existence of a button.
+
+- [ ] **C - Create:** authorized roles see muted Add/New immediately before Filter on the shared Search row and in Quick Actions; same receiver and sheet, complete real or isolated synthetic flow; unauthorized roles cannot invoke receiver. No duplicate header CTA.
+- [ ] **R - Read:** CLC, detail sheet, deep link and Search consumers retrieve only role-scoped records, preserve meaningful meta, pagination and selection.
+- [ ] **U - Update:** read and edit in the same mounted CRUD sheet, with appropriate validation, save feedback and refresh; no separate edit page for an inline field; verify authority and stale-write handling.
+- [ ] **D - Delete/retire/revert:** demonstrate exact safe backend command and authorized scope, dependencies/history retention, confirmation, refusal paths and eventual list refresh; if receiver absent, explicitly gate with reason and track it separately. Never expose unsafe raw delete.
+- [ ] **Quick Actions:** open on every surface; match latest grouped action rows, icon identity, neutral pointer feedback and section typography. Check Add, Stats, Filters and any native/domain actions against the page's capabilities. One tap opens destination and dismisses chooser, with accessible way back. Remove obsolete duplicate and unsupported claims.
+- [ ] **Cross-consumer parity:** Search, Today, Notifications, Copilot, menu and Quick Actions where applicable; shared identity and 12/400/muted trailing meta; no unnecessary subtext.
+- [ ] **Responsive evidence:** phone, small tablet, large tablet, small desktop, large desktop in light/dark; verify shared surfaces, hover, keyboard, reduced motion, create/read/update/delete interactions and no layout regressions.
+- [ ] **Release evidence:** source commit, exact compiled manifest, independent source and artifact backups, focused tests, role/receiver evidence, git diff against current production. Review build does not imply live backend installation.
+
+### Hospital and Requests history-derived porting matrix
+
+Use the following actual commits and decision ledgers as the reference for every next page. Start from the page's own prior workflow/role decisions and diff them against its legacy implementation; never equate visual resemblance with contract parity.
+
+| Gate | Hospital/Requests history and required regression proof |
+|---|---|
+| Entry, hierarchy, canvas | 640b056c, 6af8dab1, 27073f18: meaningful summary + quiet eyebrow, shared canvas, safe-area bleed, no redundant subtitle, correct status priority, title/section scale. Compare Today/Search/Notifications. |
+| CLC and identity | 7c94d32d, 9345dc2b, 6364723e, f6084d98, c4540715: 1-line title, genuine contextual second line only, 12/400/muted meta, semantic orb/marker, no redundant badge or state text, long-name fade, accessible full identity. |
+| Groups and recency | 9345dc2b, 072f589e, 7ac7cbca, a41f52bd: 4 records + counted Show more when overflow, no divider above, expand inline, selection retained, meaningful activity time for operational feeds, scope before pagination; desktop table pagination preserved. |
+| Search / KPI / Filter / Stats | 5e5fbbd3, ddc7cc99, 27759fd7, 568f7bb3: real counts, matching state tones, canonical All and active filter indicator, mobile scroll/tablet wrap/desktop horizontal, actual same scoped record row in Search, truthful stats. |
+| Navigation / Quick Actions / Copilot | 354771b9, 87c7addb, 8947a9b7, eae8de1f, 455ee8b9: same contextual action sheet, neutral hover, role-scoped commands, one-click handoff/dismissal, direct route, consistent identity and no nested redundant wrapper. |
+| CRUD sheet / detail / photo | a75bdbb5, e239a1b8, b2838556, 2e1c8fad, c0821efc, 3f4590e6: same material/backdrop, left label/right value, no redundant subheading, photo accessible without hover, focused edit from read, retained sheet/Back/Close/scroll. Real confirmation only. |
+| Create and retirement | 79b5fa27, 2b2bd1af, 8f607936, d92415c1; HOSPITAL_CREATE_DELETE_AUTHORITY_HISTORY.md, HOSPITAL_PRIVATE_APPROVALS_DECISION_LEDGER_2026-12-25.md: Add before Filter plus Quick Actions, existing scope/approval chain and search, no raw coordinates; deletion is not an unguarded table operation. |
+| Lifecycle and backend | ba2404fb, 21025626, fa608fd4, b3f2ecce, 3978aecf: role-specific transition tree, one atomic cash-to-care action, deduplicated events, error/decline/cancel semantics, actual responder/patient milestones, scoped confirmation and no impossible completion. Reuse App backend test history, mark missing receivers blocked. |
+| Responsive & motion | 3d4f818f, fb43d9ae, 23ffac13, 500f7604, 354771b9: 5 widths x 2 themes; centered directory, split rail and responsive gutters; neutral hover and focus, no scale/skew on mount, reduced motion; test empty/loading/error. |
+| Durable release | 49361212 and REVIEW_CLOSEOUT_2026-12-26.md: source and compiled files independently archived, exact manifest and threaded test evidence; approved preview remains intact, production verification separate. |
+
+Per-page evidence record: page/role; legacy feature and decision references; each gate status and exact evidence; outstanding backend gaps; version/commit/manifest; reviewer and release disposition. Read the full Hospital/Requests decision trees before implementing a domain-specific action.

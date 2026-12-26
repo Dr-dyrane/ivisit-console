@@ -206,8 +206,10 @@ export const usePricingPageController = ({
     loading,
     loadError,
     projection: pricingProjection,
+    canCreate: canSelectPricing,
   }), [
     activeTab,
+    canSelectPricing,
     focusedPrice,
     kpiFilter,
     loadError,

@@ -144,8 +144,8 @@ describe('Pricing Page 18 intake contract', () => {
     expect(page).toContain("data-state={analyticsModalOpen ? 'open' : 'idle'}");
     expect(page).toContain('Pricing stats');
     expect(page).toContain("window.addEventListener('openPricingAnalytics', handleOpenPricingStats)");
-    expect(panel).toContain("new CustomEvent('openPricingAnalytics')");
-    expect(panel).toContain('Opening pricing stats...');
+    expect(panel).toContain("open('openPricingAnalytics')");
+    expect(panel).toContain('afterPanelClose');
 
     expect(workspace).toContain('Array.from({ length: 7 }');
     expect(workspace).toContain('<LoadErrorState title="Pricing did not load"');
@@ -159,7 +159,7 @@ describe('Pricing Page 18 intake contract', () => {
     expect(workspace).not.toContain('facility authority');
     expect(panel).not.toContain('Read-only pricing evidence');
     expect(panel).not.toContain('Pricing scope');
-    expect(panel).toContain('Pricing changes are unavailable until a facility is selected.');
+    expect(panel).toContain('pricingContext?.canCreate===true');
   });
 
   it('preserves the old Pricing behavior inventory as evidence, not canon', () => {
@@ -358,26 +358,26 @@ describe('Pricing Page 18 intake contract', () => {
     expect(oldPanel).toContain('Overrides');
     expect(oldPanel).toContain('Add Item');
 
-    expect(panel).not.toContain("new CustomEvent('openPricingModal')");
+    expect(panel).toContain("open('openPricingModal')");
     expect(panel).not.toContain("new CustomEvent('openAnalyticsModal')");
     expect(panel).not.toContain('const globalPricing = pricing.filter');
     expect(panel).not.toContain('const overrides = pricing.filter');
     expect(panel).not.toContain('const avgPrice = pricing.length > 0');
-    expect(panel).toContain("const PRICING_UNAVAILABLE_MESSAGE = 'Pricing changes are unavailable until a facility is selected.';");
+    expect(panel).toContain('pricingContext?.canCreate===true');
     expect(panel).toContain('pricingContext = null');
     expect(panel).toContain('pricingContext?.focusedPrice');
-    expect(panel).toContain('summary.globalFallbackCount');
-    expect(panel).toContain('summary.facilityPriceCount');
-    expect(panel).toContain('Pricing details are available to view.');
+    expect(panel).toContain('summary.totalCount');
+    expect(panel).toContain("open('openPricingFilters')");
+    expect(panel).toContain('RowTrailingValue');
     expect(panel).not.toContain('Details unavailable');
-    expect(panel).toContain('role="status"');
-    expect(panel).toContain('aria-live="polite"');
+    expect(panel).toContain('role="alert"');
+    expect(panel).toContain('disabled={unavailable}');
     expect(panel).toContain("data-state={unavailable ? 'unavailable' : 'available'}");
-    expect(panel).toContain('rounded-card');
+    expect(panel).toContain('GroupPanel');
     expect(panel).not.toContain('rounded-modal');
     expect(panel).toContain('rounded-inner');
     expect(panel).toContain('rounded-icon');
-    expect(panel).toContain('rounded-pill');
+    expect(panel).not.toContain('grid-cols-2');
     expect(panel).not.toMatch(/\brounded-(?:3xl|2xl|xl|lg|md|sm|full|\[[^\]]+\])\b/);
     expect(panel).not.toMatch(/\bsquircle-(?:3xl|2xl|xl|lg|md|sm|xs)\b/);
     expect(panel).not.toMatch(/\bgeo-/);
@@ -527,10 +527,10 @@ describe('Pricing Page 18 intake contract', () => {
     expect(contextPanel).not.toContain('roomPricing');
     expect(contextPanel).toContain('<PricingContextPanel pricingContext={pricingRouteContext} />');
     expect(contextPanel).toContain("new CustomEvent('requestPricingRouteContext')");
-    expect(panel).not.toContain("new CustomEvent('openPricingModal')");
+    expect(panel).toContain("open('openPricingModal')");
     expect(panel).not.toContain("new CustomEvent('openAnalyticsModal')");
-    expect(panel).toContain('Select a pricing rule to view more details.');
-    expect(panel).toContain('Pricing changes are unavailable until a facility is selected.');
+    expect(panel).toContain('Pricing actions');
+    expect(panel).toContain('pricingContext?.canCreate===true');
     expect(page).toContain('new CustomEvent(');
     expect(page).toContain("'pricingRouteContextUpdated'");
     expect(page).toContain("window.addEventListener('requestPricingRouteContext'");

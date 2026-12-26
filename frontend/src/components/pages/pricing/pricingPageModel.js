@@ -122,6 +122,7 @@ export const buildPricingRouteContext = ({
   loading,
   loadError,
   projection,
+  canCreate = false,
 }) => ({
   pricing,
   recentPricing: pricing.slice(0, 4),
@@ -136,6 +137,7 @@ export const buildPricingRouteContext = ({
   readState: projection.readState,
   scope: projection.scope,
   canManagePricing: PRICING_MUTATION_COMMANDS_ENABLED,
+  canCreate: canCreate === true,
 });
 
 export const createPricingDesktopFilters = ({ searchTerm, activeTab, kpiFilter }) => ({
