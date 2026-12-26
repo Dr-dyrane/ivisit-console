@@ -87,7 +87,10 @@ export async function createEmergencyRequest(input) {
       parsePointInput(createInput.patient_location) ||
       parsePointInput(createInput.pickup_location);
 
+    // Operator creation without a payment method records intent only. The patient atomic receiver requires payment.
+    const paymentInput = normalizeEmergencyPaymentInput(createInput);
     const canUseAtomicRpc = Boolean(
+      paymentInput.method &&
       createInput?.user_id &&
       createInput?.hospital_id &&
       createInput?.service_type &&
@@ -107,7 +110,6 @@ export async function createEmergencyRequest(input) {
         patient_location: normalizedPatientLocation
       };
 
-      const paymentInput = normalizeEmergencyPaymentInput(createInput);
       const paymentData = paymentInput.method ? {
         method: paymentInput.method,
         method_id: paymentInput.methodId,

@@ -1,3 +1,4 @@
+import {createDemoRequestIntent} from './requestCreateFixture';
 import {handleDemoHospitalCreate} from './hospitalCreateFixture';
 import {sortRequestsByActivity} from '../utils/requestDisplay';
 // Recovered from the user-owned, SHA-256 verified V260 build (webpack module 47012).
@@ -744,6 +745,10 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false } = {}
     e.completed_at = g(), B(e);
   }
   async function H(e, t, n) {
+    if (e === "console_create_emergency_request") {
+      try { return j(n,200,createDemoRequestIntent(t,u,_)); }
+      catch (error) { return A(n,error.message); }
+    }
     if (["get_demo_hospital_create_candidates","request_additional_hospital"].includes(e)) {
       try { return j(n,200,handleDemoHospitalCreate(e,t,u,_)); }
       catch { return A(n,"Hospital selection is not available."); }

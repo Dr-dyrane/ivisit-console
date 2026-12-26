@@ -6,26 +6,8 @@ import {
   normalizeEmergencyRequestRow,
 } from '../../utils/emergencyRequestMapper';
 import { applyQueryAbortSignal, throwIfQueryAborted } from '../queryAbort';
-import { TABLE_NAME } from './constants';
+import { TABLE_NAME, ORGANIZATION_OPERATOR_ROLES, EMERGENCY_AUTH_SCOPE, EMERGENCY_REQUEST_SORT_FIELDS } from './constants';
 import { isValidUUID } from '../../lib/utils';
-
-const ORGANIZATION_OPERATOR_ROLES = new Set(['org_admin', 'dispatcher']);
-const EMERGENCY_AUTH_SCOPE = {
-  userIdField: 'user_id',
-  orgIdField: 'hospital_id',
-  providerIdField: 'responder_id',
-  resourceType: 'emergency',
-};
-
-const EMERGENCY_REQUEST_SORT_FIELDS = new Set([
-  'created_at',
-  'updated_at',
-  'display_id',
-  'service_type',
-  'status',
-  'hospital_name',
-  'payment_status',
-]);
 
 function applyEmergencyListFilters(query, filter = {}) {
   if (Array.isArray(filter.status)) {

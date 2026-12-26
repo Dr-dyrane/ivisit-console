@@ -141,6 +141,13 @@ describe('emergencyService create command contract', () => {
     expect(supabase.rpc).not.toHaveBeenCalled();
   });
 
+  it('uses operator intent receiver with real coordinates but no payment method', async () => {
+    getCurrentUser.mockResolvedValue({id:'admin-1',role:'admin'});
+    supabase.rpc.mockResolvedValue({data:{success:true,request:{id:'intent-1',status:'pending_approval'}},error:null});
+    await expect(createEmergencyRequest({user_id:'patient-1',hospital_id:'hospital-1',service_type:'ambulance',patient_location:{lat:6.5,lng:3.4}})).resolves.toMatchObject({id:'intent-1'});
+    expect(supabase.rpc).toHaveBeenCalledWith('console_create_emergency_request',{p_payload:expect.objectContaining({user_id:'patient-1',hospital_id:'hospital-1',patient_location:{lat:6.5,lng:3.4}})});
+    expect(supabase.rpc).not.toHaveBeenCalledWith('create_emergency_v4',expect.anything());
+  });
   it('preserves the atomic receiver payload and canonical request reload', async () => {
     const requestId = '11111111-1111-4111-8111-111111111111';
     const request = { id: requestId, status: 'pending_approval' };
