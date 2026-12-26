@@ -245,16 +245,15 @@ code {
 
 	.dark {
 		--background: 0 0% 0%;
-		/* One dark canvas: pure-black perimeter matches the PWA chrome.
-		   Smoked iVisit navy carries depth inward; two diffused, static
-		   elliptical neon arcs add reflected light without painting cards. */
+		/* Pure AMOLED perimeter, with one continuous diagonal color field.
+		   Burgundy blends through the deep iVisit navy; no separate glow pools
+		   or wash above the shared ground. The light canvas is unchanged. */
 		--canvas-navy: 224 41% 7%;
-		--canvas-ground-image: radial-gradient(ellipse at 50% 48%, hsl(var(--canvas-navy)) 0%, hsl(var(--canvas-navy) / 0.82) 42%, hsl(var(--background)) 100%);
-		--canvas-wash-image:
-			linear-gradient(180deg, hsl(var(--background)) 0%, transparent 13%, transparent 85%, hsl(var(--background)) 100%),
-			linear-gradient(90deg, hsl(var(--background)) 0%, transparent 9%, transparent 91%, hsl(var(--background)) 100%),
-			radial-gradient(ellipse 58% 45% at 11% 19%, transparent 0%, hsl(var(--secondary) / 0.05) 29%, hsl(var(--secondary) / 0.23) 48%, hsl(var(--secondary) / 0.11) 62%, transparent 88%),
-			radial-gradient(ellipse 56% 46% at 89% 82%, transparent 0%, hsl(224 65% 38% / 0.05) 29%, hsl(224 65% 38% / 0.22) 48%, hsl(224 65% 38% / 0.09) 62%, transparent 88%);
+		--canvas-ground-image:
+			linear-gradient(180deg, #000 0%, transparent 17%, transparent 83%, #000 100%),
+			linear-gradient(90deg, #000 0%, transparent 12%, transparent 88%, #000 100%),
+			linear-gradient(145deg, hsl(344 60% 17%) 0%, hsl(335 43% 11%) 27%, hsl(var(--canvas-navy)) 53%, hsl(224 56% 16%) 81%, hsl(222 64% 20%) 100%);
+		--canvas-wash-image: none;
 		--foreground: 0 0% 100%;
 		/* Pure white text */
 		--card: 224 41% 12%;
