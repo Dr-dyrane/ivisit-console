@@ -633,6 +633,17 @@ describe('Console design system contract', () => {
       // FilterIcon alias) -- never a domain icon (Shield/Users/Stethoscope/...).
       const filterIcon = (src.match(/aria-label="Filter[^"]*"[\s\S]{0,160}?<([A-Za-z]\w*) className="h-4 w-4"/) || [])[1];
       const filterIconExcluded = Boolean(pageEntry.exclusions?.includes('filter-icon'));
+      // Ambulances delegates the controls to the shared mobile and desktop owners.
+      // Verify both real call sites, their callbacks, and the canonical glyphs.
+      if (entry.name === 'ambulances') {
+        const mobile = read('src/components/mobile/MobileAmbulances.jsx');
+        const desktop = read('src/components/pages/ambulances/AmbulancesDesktopWorkspace.jsx');
+        expect(mobile).toMatch(/<SearchRow[\s\S]*?onOpenFilters=\{onOpenFilters\}/);
+        expect(desktop).toMatch(/<SheetToolbar[\s\S]*?onOpenFilters=\{openFilters\}/);
+        expect(read('src/components/mobile/canon/SearchRow.jsx')).toMatch(/aria-label=\{`Filter \$\{entityLabel\}\x60\}[\s\S]*?<Filter size=\{18\}/);
+        expect(activitySheet()).toMatch(/onClick=\{onOpenFilters\}[\s\S]*?<Filter className="mr-2 h-4 w-4"/);
+        continue;
+      }
       expect({ page: entry.name, canonFilterIcon: /^Filter(Icon)?$/.test(filterIcon || '') || filterIconExcluded })
         .toEqual({ page: entry.name, canonFilterIcon: true });
     }
