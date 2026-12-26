@@ -208,6 +208,22 @@ async function getLatestPaymentMapForRequests(rows, abortSignal) {
   return buildLatestPaymentMap(data);
 }
 
+// Search and Requests share the same authorization and payment normalization.
+export async function searchEmergencyRequestRows(term, limit) {
+  const user = await getCurrentUser();
+  const safeTerm = String(term ?? '').replace(/,/g, ' ').trim();
+  if (!safeTerm) return [];
+  let query = supabase.from(TABLE_NAME).select('id,display_id,service_type,hospital_id,hospital_name,status,created_at,bed_type,specialty,ambulance_type,payment_method_id,payment_status,user_id,patient_full_name:patient_snapshot->>fullName,patient_full_name_legacy:patient_snapshot->>full_name,patient_username:patient_snapshot->>username');
+  query = applyEmergencyRequestScope(query, user);
+  const { data, error } = await query.or(`service_type.ilike.%${safeTerm}%,hospital_name.ilike.%${safeTerm}%,status.ilike.%${safeTerm}%,display_id.ilike.%${safeTerm}%`).limit(limit);
+  if (error) throw error;
+  const payments = await getLatestPaymentMapForRequests(data || []);
+  return (data || []).map(row => normalizeEmergencyRequestRow({
+    ...row,
+    patient_name: row.patient_full_name || row.patient_full_name_legacy || row.patient_username || row.patient_name,
+  }, payments.get(row.id)));
+}
+
 export async function getEmergencyRequests(filter) {
   try {
     const user = await getCurrentUser();

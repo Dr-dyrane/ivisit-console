@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { searchEmergencyRequestRows } from './emergency/listQueries';
 
 const SEARCH_HISTORY_TABLE = 'search_history';
 const SEARCH_EVENTS_TABLE = 'search_events';
@@ -192,19 +193,13 @@ export const searchService = {
   },
 
   async searchEmergencies(query, limit) {
-    const { data, error } = await supabase
-      .from('emergency_requests')
-      .select('id, service_type, hospital_name, status, created_at, bed_type, specialty')
-      .or(`service_type.ilike.%${query}%,hospital_name.ilike.%${query}%,status.ilike.%${query}%`)
-      .limit(limit);
-
-    if (error) throw error;
+    const data = await searchEmergencyRequestRows(query, limit);
 
     return (data || []).map(e => ({
       id: e.id,
       title: e.service_type || 'Unknown request',
       subtitle: `${e.hospital_name || 'Unknown Hospital'} • ${e.status || 'Unknown Status'}`,
-      request: {service_type:e.service_type,bed_type:e.bed_type,specialty:e.specialty,status:e.status,hospital_name:e.hospital_name},
+      request: e,
       type: 'emergency',
       path: `/emergencies?id=${e.id}`
     }));

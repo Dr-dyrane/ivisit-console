@@ -7,9 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dia
 import { FadingText } from '../ui/FadingText';
 import { SearchRow } from '../mobile/canon/SearchRow';
 import { MobileHospitalRow } from '../mobile/hospitals/MobileHospitalRow';
-import { bedRequestIdentity } from '../../constants/recordIdentity';
-import { resolveVital, emergencyStatusIdentity } from '../../constants/vitalTracks';
-import { canonicalizeEmergencyStatus } from '../../utils/emergencyStatus';
+import { MobileRequestRow } from '../mobile/requests/MobileEmergencyList';
 import { OverviewGroup, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { TapCard, TapButton } from '../mobile/canon/Tap';
 import { SkeletonGroupPanel } from '../mobile/canon/Loading';
@@ -54,10 +52,7 @@ function PhoneSearchRow({title,subtitle,Icon,tone='muted',orbClass,avatar,rating
   </TapCard>;
 }
 function PhoneSearchRequestRow({item,onClick}) {
-  const request=item.request;
-  const identity=request.service_type==='bed'?bedRequestIdentity(request):request.service_type==='ambulance'?{icon:Ambulance,tone:'primary',label:'Ambulance request'}:{icon:ClipboardList,tone:'muted',label:'Request'};
-  const status=request.service_type==='bed'&&canonicalizeEmergencyStatus(request.status)==='accepted'?'Accepted':request.status?resolveVital('emergency',request.status)?.pill.label:'Status unavailable';
-  return <PhoneSearchRow title={identity.label} subtitle={`${request.hospital_name || 'Unknown hospital'} · ${status}`} Icon={identity.icon} tone={identity.tone} orbClass={emergencyStatusIdentity(request.status).orb} onClick={onClick}/>;
+  return <MobileRequestRow request={item.request} dataAttr="data-search-request-row" onOpen={onClick}/>;
 }
 function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,visibleSearchIssues,showResults,showPlaceholder,recentSearches,trendingSearches,suggestionsLoading,suggestionsError,onRetrySuggestions,onSelect,copilotRequest,onClose,onClearRecents,clearingRecents,clearRecentsMessage}) {
   const uniqueRecentSearches=recentSearches.filter((item,index,list)=>list.findIndex(v=>v.query.trim().toLowerCase()===item.query.trim().toLowerCase())===index);
@@ -75,7 +70,7 @@ function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,v
       {showResults&&!loading&&!searchError&&visibleSearchIssues.length>0&&<div role="status" className="rounded-inner bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-100">Some result groups could not be loaded. The results shown are still available.</div>}
       {showResults&&!loading&&!searchError&&visibleResults.map(group=>{
         const [Icon,tone]=phoneIdentity[group.category]||[Search,'muted'];
-        return <OverviewGroup key={query+group.category} label={group.category} items={group.items} count={group.items.length} hairlineInset={group.category==='Hospitals'?62:56}
+        return <OverviewGroup key={query+group.category} label={group.category} items={group.items} count={group.items.length} hairlineInset={['Hospitals','Requests'].includes(group.category)?62:56}
           render={item=>item.type==='hospital'&&item.hospital?<MobileHospitalRow hospital={item.hospital} onOpen={()=>onSelect(item)}/>:item.type==='emergency'&&item.request?<PhoneSearchRequestRow item={item} onClick={()=>onSelect(item)}/>:<PhoneSearchRow title={item.title||'Untitled'} subtitle={item.subtitle} Icon={Icon} tone={tone} avatar={item.avatar} rating={item.rating} onClick={()=>onSelect(item)}/>}/>;
       })}
       {showResults&&!loading&&!searchError&&visibleResults.length>0&&<CopilotActionButton label="Ask Copilot about these results" compact request={copilotRequest} onBeforeOpen={onClose}/>}
@@ -382,7 +377,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                       </div>
 
                       <div className="space-y-1">
-                        {category.items.map((item) => (
+                        {category.items.map((item) => item.type==='emergency' && item.request ? <PhoneSearchRequestRow key={item.id} item={item} onClick={()=>handleSelect(item)}/> : item.type==='hospital' && item.hospital ? <MobileHospitalRow key={item.id} hospital={item.hospital} onOpen={()=>handleSelect(item)}/> : (
                           <motion.button
                             key={item.id}
 

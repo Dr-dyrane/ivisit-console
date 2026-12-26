@@ -1,6 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import { applyAuthFilter, getCurrentUser } from '../authService';
-import { getEmergencyRequests, getEmergencyRequestsPageStats } from './listQueries';
+import { getEmergencyRequests, getEmergencyRequestsPageStats, searchEmergencyRequestRows } from './listQueries';
 
 jest.mock('../../lib/supabase', () => ({
   supabase: {
@@ -161,4 +161,20 @@ describe('emergency page stats status distribution (ADOPT-31)', () => {
     // No priority column exists on emergency_requests -- nothing invents one.
     expect(stats.byPriority).toBeUndefined();
   });
+});
+
+test('Search uses scoped request rows, canonical payment and minimized patient name projection', async () => {
+  jest.clearAllMocks();
+  const row={id:'request-1',hospital_id:HOSPITAL_ID,service_type:'bed',status:'pending_approval',created_at:'2026-12-26T12:00:00Z',patient_full_name:'Demo Patient'};
+  const requests=createQueryBuilder({data:[row],error:null});
+  const payments=createQueryBuilder({data:[{id:'payment-1',emergency_request_id:row.id,payment_method:'cash',status:'pending'}],error:null});
+  getCurrentUser.mockResolvedValue({id:'operator',role:'org_admin',organization_id:ORGANIZATION_ID,hospital_ids:[HOSPITAL_ID]});
+  supabase.from.mockImplementation(table=>table==='payments'?payments:requests);
+  const result=await searchEmergencyRequestRows('bed',50);
+  expect(result).toHaveLength(1);
+  expect(result[0]).toMatchObject({id:row.id,patient_name:'Demo Patient',created_at:row.created_at,payment_method:'cash'});
+  expect(requests.or).toHaveBeenCalledWith('hospital_id.in.('+HOSPITAL_ID+'),'+DISPATCH_SCOPE);
+  expect(requests.or).toHaveBeenCalledWith(expect.stringContaining('status.ilike.%bed%'));
+  expect(payments.in).toHaveBeenCalledWith('emergency_request_id',[row.id]);
+  expect(requests.select).toHaveBeenCalledWith(expect.stringContaining('patient_full_name:patient_snapshot->>fullName'));
 });
