@@ -16,6 +16,7 @@ const REQUIRED_FLAGS = Object.freeze({
   REACT_APP_HOSPITAL_RETIREMENT_REVIEW_ENABLED: 'false',
   REACT_APP_HOSPITAL_RETIREMENT_FINAL_ENABLED: 'false',
   REACT_APP_PRICING_RETIREMENT_ENABLED: 'false',
+  REACT_APP_AMBULANCE_RETIREMENT_ENABLED: 'false',
 });
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
