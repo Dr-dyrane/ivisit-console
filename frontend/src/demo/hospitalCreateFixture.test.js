@@ -40,3 +40,13 @@ test('reject foreign, stale id, stale ownership, cross scope, no evidence withou
  expect(()=>submit(store,register,{...actor,role:'provider'})).toThrow();
 });
 test('evidence and location checks',()=>{expect(validCoordinates('',5)).toBe(false);expect(validCoordinates(91,5)).toBe(false);expect(validCoordinates(5,6)).toBe(true);expect(validEvidence({type:'application/pdf',size:10})).toBe(true);expect(validEvidence({type:'text/html',size:10})).toBe(false);});
+
+test('live search rejects old results while typing, in-flight, failed, and cleared',()=>{
+ const {getHospitalCreateSearchState}=require('../components/pages/hospitals/hospitalCreateModel');
+ const old={key:'North',rows:[{id:'1'}]};
+ expect(getHospitalCreateSearchState('North','North',old)).toEqual({status:'ready',rows:[{id:'1'}]});
+ expect(getHospitalCreateSearchState('South','North',old)).toEqual({status:'loading',rows:[]});
+ expect(getHospitalCreateSearchState('South','South',old)).toEqual({status:'loading',rows:[]});
+ expect(getHospitalCreateSearchState('South','South',{key:'South',error:true})).toEqual({status:'error',rows:[]});
+ expect(getHospitalCreateSearchState('','South',old)).toEqual({status:'idle',rows:[]});
+});

@@ -15,3 +15,13 @@ export const buildHospitalCreateCommand = ({orgId,candidate,name,address,lat,lon
   p_name:candidate?null:name.trim(),p_address:candidate?null:address.trim(),
   p_latitude:candidate?null:Number(lat),p_longitude:candidate?null:Number(lon),p_documents:documents,
 });
+
+// A resolved result belongs only to its committed query and the visible draft.
+// Old requests may finish after rapid typing; never show those rows or permit registration.
+export const getHospitalCreateSearchState = (draft,committed,result) => {
+ const key=String(draft||'').trim();
+ if(key.length<2)return {status:'idle',rows:[]};
+ if(key!==String(committed||'').trim()||result?.key!==key)return {status:'loading',rows:[]};
+ if(result.error)return {status:'error',rows:[]};
+ return {status:'ready',rows:result.rows||[]};
+};

@@ -21,3 +21,15 @@ test.each([['available','check','Available'],['busy','clock-3','Busy'],['full','
     act(()=>row.dispatchEvent(new MouseEvent('click',{bubbles:true})));expect(open).toHaveBeenCalledWith(hospital);
   }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
+
+test('selection variant reuses the hospital row, disambiguating address and action meta without bed count',()=>{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+  const hospital={id:'h1',name:'Central Hospital',address:'123 Main Street',verified:false,status:'unknown',available_beds:4};
+  try{
+    act(()=>root.render(<MobileHospitalRow hospital={hospital} showAddress trailingValue="Claim" ariaLabel="Central Hospital, Claim" onOpen={()=>{}}/>));
+    const row=host.querySelector('[data-mobile-hospital-row]');
+    expect(row.textContent).toContain('123 Main Street');expect(row.textContent).toContain('Claim');
+    expect(row.textContent).not.toContain('4');expect(row.querySelector('svg.lucide-badge-x')).not.toBeNull();
+  }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});

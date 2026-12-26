@@ -10,7 +10,7 @@ export function handleDemoHospitalCreate(command,p,profile,store,uuid=()=>crypto
  const directory=()=>[...store.hospitals,...(store.hospitals.some(h=>h.id===CLAIM_FIXTURE.id)?[]:[CLAIM_FIXTURE])];
  if(command==='get_demo_hospital_create_candidates'){
    const q=norm(p.p_query);if(q.length<2)return [];
-   return directory().filter(h=>h.provider_type==='hospital'&&(norm(h.name).includes(q)||norm(h.address).includes(q))).map(h=>({id:h.id,name:h.name,address:h.address,organization_id:h.organization_id?(h.organization_id===orgId?orgId:'unavailable'):null,verified:h.verified,dispatch_eligible:h.dispatch_eligible,retired_at:h.retired_at}));
+   return directory().filter(h=>h.provider_type==='hospital'&&(norm(h.name).includes(q)||norm(h.address).includes(q))).map(h=>({id:h.id,name:h.name,address:h.address,organization_id:h.organization_id?(h.organization_id===orgId?orgId:'unavailable'):null,verified:h.verified,status:h.status,dispatch_eligible:h.dispatch_eligible,retired_at:h.retired_at}));
  }
  if(command!=='request_additional_hospital')return denied();
  let h=directory().find(row=>row.id===p.p_existing_facility_id);

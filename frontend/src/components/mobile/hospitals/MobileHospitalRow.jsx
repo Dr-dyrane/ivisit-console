@@ -15,6 +15,8 @@ export const MobileHospitalRow = ({
   selectionMode,
   onSelect,
   showCity=false,
+  showAddress=false,
+  trailingValue,
   disabled=false,
   ariaLabel,
 }) => {
@@ -36,8 +38,8 @@ export const MobileHospitalRow = ({
       title={model.title}
       titleAdornment={model.verified ? <BadgeCheck className="h-4 w-4 text-sky-600 dark:text-sky-300" aria-hidden="true" /> : <BadgeX className="h-4 w-4 text-muted-foreground/70" aria-hidden="true" /> }
       fadeOverflow
-      meta={showCity?model.city:null}
-      trailing={<RowTrailingValue label={model.availableBeds!==null?model.availableBeds+' beds available':undefined}>{model.availableBeds}</RowTrailingValue>}
+      meta={showAddress?model.meta:showCity?model.city:null}
+      trailing={<RowTrailingValue label={trailingValue!==undefined?undefined:model.availableBeds!==null?model.availableBeds+' beds available':undefined}>{trailingValue!==undefined?trailingValue:model.availableBeds}</RowTrailingValue>}
       orbMarker={{ status: model.status, label: statusLabel, icon: <StatusIcon size={11} strokeWidth={2.7} /> }}
       selectable={selectionEnabled}
       selected={selected}
