@@ -76,7 +76,7 @@ describe('mobile request sheet lifecycle', () => {
     expect(reported).toEqual([
       { ...requestIdentity.incident, label: 'Reported incident', value: 'Respiratory' },
       { ...requestIdentity.clinicalRecord, label: 'Reported description', value: 'Patient reports difficulty breathing.' },
-      { ...requestIdentity.priority, label: 'Reported triage urgency', value: 'Urgent' },
+      { ...requestIdentity.priority, label: 'Reported triage urgency', value: 'Urgent', valueOnRight: true },
     ]);
     expect(props.secondaryFocus).toBe(true);
     expect(props.primary).toBeUndefined();

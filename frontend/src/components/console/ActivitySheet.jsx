@@ -175,7 +175,7 @@ export const SortableColumnHeader = ({ label, sortKey, sortConfig, onSort, class
 
 // Canonical list row shell: focus/open/keyboard/context-menu semantics + the
 // selected/rest elevation states. Cells are children on the page's grid.
-export const ListRowShell = ({ id, dataAttrName, gridCols, selected, onFocus, onOpen, minHeight = 'min-h-[80px]', grouped = false, children }) => (
+export const ListRowShell = ({ id, dataAttrName, gridCols, selected, onFocus, onOpen, minHeight = 'min-h-[80px]', grouped = false, ariaLabel, children }) => (
   <motion.div
     layout="position"
     className={`group mb-2 grid ${minHeight} ${gridCols} items-center gap-2 rounded-card px-4 py-3.5 transition-[background,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${grouped ? (selected ? 'bg-foreground/[0.06] dark:bg-white/[0.08]' : 'hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]') : selected ? 'bg-card/88 shadow-e2-strong dark:bg-white/[0.08]' : 'bg-card/50 hover:-translate-y-0.5 hover:bg-card/72 hover:shadow-e2 dark:bg-white/[0.035] dark:hover:bg-white/[0.06]'}`}
@@ -201,6 +201,7 @@ export const ListRowShell = ({ id, dataAttrName, gridCols, selected, onFocus, on
       }
     }}
     aria-pressed={selected}
+    aria-label={ariaLabel}
   >
     {children}
   </motion.div>

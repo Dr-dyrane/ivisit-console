@@ -1,10 +1,9 @@
 import React, { useRef } from 'react';
-import { motion } from 'framer-motion';
 import { AlertCircle, BarChart3, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
-import { ActivitySheet, SheetToolbar, SortableColumnHeader } from '../../console/ActivitySheet';
+import { ActivitySheet, SheetToolbar, SortableColumnHeader, ListRowShell } from '../../console/ActivitySheet';
 import { GROUP_PANEL_FLAT } from '../../mobile/canon/GroupedList';
 import { EmptyState, SkeletonRows } from '../../console/primitives';
 import { useScrollEdgeFade } from '../../../hooks/useScrollEdgeFade';
@@ -217,8 +216,7 @@ const RequestListHeader = ({ selectable, allSelected, someSelected, onSelectAll,
     <span className="pl-12">Patient</span>
     <span>Status</span>
     <span className="sr-only">Payment</span>
-    <span />
-    <SortableColumnHeader label="Time" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
+    <SortableColumnHeader label="Time" className="ml-auto" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
     <span className="sr-only">Action</span>
   </div>
 );
@@ -250,30 +248,10 @@ const RequestRow = ({
   const time = formatRequestDayTime(request.created_at);
 
   return (
-    <motion.div
-      layout="position"
-      className={`group grid min-h-[64px] ${selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS} items-center gap-2 rounded-card px-4 py-2 transition-[background,box-shadow,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${selected ? 'bg-foreground/[0.06] dark:bg-white/[0.08]' : 'bg-transparent hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]'}`}
-      data-request-row={request.id}
-      data-state={selected ? 'selected' : 'idle'}
-      role="button"
-      tabIndex={0}
-      onClick={onFocus}
-      onDoubleClick={(event) => {
-        event.stopPropagation();
-        onView(request);
-      }}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        onFocus();
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onFocus();
-        }
-      }}
-      aria-pressed={selected}
-      aria-label={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}, ${serviceLabel}, ${facilityName}, ${time}${paymentLabel ? ', '+paymentLabel : ''}`}
+    <ListRowShell grouped id={request.id} dataAttrName="data-request-row"
+      gridCols={selectable ? REQUEST_GRID_COLS_SELECT : REQUEST_GRID_COLS}
+      selected={selected} onFocus={onFocus} onOpen={() => onView(request)}
+      ariaLabel={`${selected ? 'Selected' : 'Open'} ${patientName}, ${lifecycle.status.label}, ${serviceLabel}, ${facilityName}, ${time}${paymentLabel ? ', '+paymentLabel : ''}`}
     >
       {selectable && (
         <Checkbox
@@ -295,7 +273,7 @@ const RequestRow = ({
           </span>
         </div>
         <div className="min-w-0 flex-1">
-          <FadingText as="div" className="text-[15px] font-semibold text-foreground" title={patientName}>{patientName}</FadingText>
+          <FadingText as="div" className="text-sm font-medium text-foreground" title={patientName}>{patientName}</FadingText>
           <FadingText as="div" className="mt-0.5 text-xs text-muted-foreground" title={facilityName}>{facilityName}</FadingText>
         </div>
       </div>
@@ -324,6 +302,6 @@ const RequestRow = ({
       >
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </Button>
-    </motion.div>
+    </ListRowShell>
   );
 };

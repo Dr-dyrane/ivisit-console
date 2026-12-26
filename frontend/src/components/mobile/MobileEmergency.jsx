@@ -3,8 +3,7 @@ import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
 import { GroupedList, ROW_IDENTITY_TONES } from './canon/GroupedList';
 import { SignalEyebrow } from '../console/SignalPanel';
-import { getRequestSignal } from '../pages/requests/requestPageModel';
-import { Activity } from 'lucide-react';
+import { getRequestDirectorySignal } from '../pages/requests/requestPageModel';
 import { UpdatingPillRow, useSkeletonWarmup } from './canon/Loading';
 import { MobileHeading } from './canon/MobileHero';
 import { canonicalizeEmergencyStatus } from '../../utils/emergencyStatus';
@@ -97,7 +96,6 @@ export const MobileEmergency = ({
     selectionMode,
     setActiveRequestId,
     showSkeleton,
-    totalRequests,
   } = controller;
   const { usesCompactNavigation } = useNavigation();
   const tabletMode = useTabletLayoutMode();
@@ -156,14 +154,8 @@ export const MobileEmergency = ({
       (row || directoryScrollRef.current)?.focus({preventScroll:true});
     });
   };
-  const activeScope = kpiFilter || 'pending';
-  const signalScope = Number(statistics?.pending) > 0 ? 'pending' : activeScope;
-  const signal = getRequestSignal({ stats: statistics, requests: displayItems, kpiFilter: signalScope, loadError });
-  const signalTarget = activeScope === signalScope ? 'all' : signalScope;
-  const lead = showSkeleton ? { label: 'Loading', tone: 'muted', icon: Activity }
-    : loadError ? { label: 'Refresh needed', tone: 'danger', icon: Activity }
-    : !statistics ? { label: 'Request status unavailable', tone: 'muted', icon: Activity }
-    : signalScope === 'pending' && Number(statistics?.pending) > 0 ? { ...signal, label: signal.headline } : signal;
+  const lead = getRequestDirectorySignal({ stats: statistics, kpiFilter, loadError, loading: showSkeleton });
+  const signalTarget = lead.target;
   const handleOpenRequest = (request) => {
     if (awaitingTarget || (adaptiveTablet && busy)) return;
     if (unavailableTarget) setConsumedDeepLinkKey(deepLinkKey);
@@ -198,13 +190,11 @@ export const MobileEmergency = ({
           hasMore={hasMore}
           heading={(
             <MobileHeading
-              title="Requests"
-              noun="request"
-              count={totalRequests}
-              summary={showSkeleton || loadError ? null : `${totalRequests} request${totalRequests === 1 ? '' : 's'} in this view`}
-              leading={<SignalEyebrow label={lead.label} icon={lead.icon}
+              title={lead.headline}
+              prominent hideSummary
+              leading={<SignalEyebrow quiet label={lead.label} icon={lead.icon}
                 className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${ROW_IDENTITY_TONES[({ clear: 'success', info: 'primary' })[lead.tone] || lead.tone] || ROW_IDENTITY_TONES.muted}`}
-                onActivate={showSkeleton ? undefined : loadError ? onRetry : statistics ? () => setKpiFilter?.(signalTarget) : undefined}
+                onActivate={showSkeleton ? undefined : loadError ? onRetry : signalTarget ? () => setKpiFilter?.(signalTarget) : undefined}
                 actionLabel={loadError ? 'Retry requests' : signalTarget === 'all' ? 'Show all requests' : 'Show this request scope'}/>}
               showSkeleton={showSkeleton}
               failedEmpty={Boolean(loadError) && displayItems.length === 0}

@@ -1,4 +1,5 @@
 import {
+  Activity,
   AlertCircle,
   Ambulance,
   BedDouble,
@@ -408,4 +409,22 @@ export const getDefaultRequestKpi = (stats) => {
   if (pending > 0) return 'pending';
   if (active > 0) return 'active';
   return 'all';
+};
+
+/** Summary uses authoritative aggregate counts, never the current page as totals. */
+export const getRequestDirectorySignal = ({ stats, kpiFilter, loadError, loading }) => {
+  const activeScope = kpiFilter || 'pending';
+  if (loading) return { icon: Activity, tone: 'muted', label: 'Loading', headline: 'Loading requests', target: null };
+  if (loadError) return { icon: AlertCircle, tone: 'danger', label: 'Refresh needed', headline: 'Requests could not load', target: null };
+  const scope = Number(stats?.pending) > 0 ? 'pending' : activeScope;
+  const countKey = scope === 'all' ? 'total' : scope;
+  const count = stats?.[countKey];
+  if (count == null || !Number.isFinite(Number(count))) return {
+    icon: Activity, tone: 'muted', label: 'Status unavailable', headline: 'Requests', target: null,
+  };
+  return {
+    ...getRequestSignal({ stats, kpiFilter: scope }),
+    subhead: null,
+    target: activeScope === scope ? 'all' : scope,
+  };
 };

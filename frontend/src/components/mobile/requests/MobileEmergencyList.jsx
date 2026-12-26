@@ -63,7 +63,7 @@ export const MobileEmergencyList = ({
 
   return (
     <>
-      <div data-request-content-frame className="relative z-10 space-y-3">
+      <div data-request-content-frame className="relative z-10 space-y-4">
         {heading}
 
         <MobileKPIStrip
@@ -196,6 +196,7 @@ export const MobileRequestRow = ({
   return (
     <MobileListRow
       item={request}
+      roomy
       dataAttr={dataAttr}
       layoutMotion={false}
       current={current}
@@ -205,7 +206,7 @@ export const MobileRequestRow = ({
       orbClass={avatarClass}
       icon={TypeIcon}
       title={name}
-      titleClassName="max-[359px]:text-sm"
+      titleClassName="!text-sm"
       meta={projection.facilityDisplay.name}
       fadeOverflow
       compactTrailing

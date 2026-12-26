@@ -150,7 +150,7 @@ export const MobileDetailSheet = ({
     content?.closest('[data-detail-rail-body]')?.scrollTo?.({top:0,behavior:'instant'});
     if (!content?.contains(document.activeElement)) content?.querySelector('button:not([disabled])')?.focus?.();
   },[workflowActive]);
-  const secondaryContent = workflowDisclosure ? <WorkflowGroup iconRows>{secondaryIslands.filter(Boolean).map(({label,value,icon,tone,href,onPress}) => <WorkflowRow key={label} label={label} detail={value} icon={icon} tone={tone} href={href} onClick={onPress} summary={!href&&!onPress}/>)}</WorkflowGroup> : <MobileDetailIslands items={secondaryIslands} withinGroup/>;
+  const secondaryContent = workflowDisclosure ? <WorkflowGroup iconRows>{secondaryIslands.filter(Boolean).map(({label,value,icon,tone,href,onPress,valueOnRight}) => <WorkflowRow key={label} label={label} detail={value} valueOnRight={valueOnRight} icon={icon} tone={tone} href={href} onClick={onPress} summary={!href&&!onPress}/>)}</WorkflowGroup> : <MobileDetailIslands items={secondaryIslands} withinGroup/>;
   const Surface = embedded ? EmbeddedDetailSurface : ModalShell;
   return (
   <Surface

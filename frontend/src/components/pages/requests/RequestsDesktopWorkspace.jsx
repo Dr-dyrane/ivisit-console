@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Activity } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
@@ -8,7 +7,7 @@ import { useMobileEmergencyController } from '../../mobile/requests/useMobileEme
 import { MOBILE_REQUEST_KPIS } from '../../mobile/requests/mobileEmergencyModel';
 import {
   getRequestKpiCount,
-  getRequestSignal,
+  getRequestDirectorySignal,
   hasActiveRequestFilters,
   REQUEST_TONE_CLASS,
 } from './requestPageModel';
@@ -149,9 +148,8 @@ export const RequestsDesktopWorkspace = ({
     ? buildEmergencyRenderProjection(controller.activeRequest).patientDisplay.name : null;
   useEffect(()=>{onRecordHeadingChange?.(breadcrumb);return ()=>onRecordHeadingChange?.(null);},[breadcrumb,onRecordHeadingChange]);
 
-  const signalScope = getRequestKpiCount({ id: "pending", stats, requests }) > 0 ? "pending" : (kpiFilter || "pending");
-  const signal = { ...getRequestSignal({ stats, requests, kpiFilter: signalScope, loadError }), icon: Activity };
-  const signalTarget = kpiFilter === signalScope ? "all" : signalScope;
+  const signal = getRequestDirectorySignal({ stats, kpiFilter, loadError, loading });
+  const signalTarget = signal.target;
   const hasFilter = hasActiveRequestFilters(filters);
   const kpiPool = includeMine
     ? MOBILE_REQUEST_KPIS
@@ -183,7 +181,7 @@ export const RequestsDesktopWorkspace = ({
         </div>
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS} compact onSignalActivate={loadError ? onRetry : () => setKpiFilter(signalTarget)} signalActionLabel={loadError ? "Retry requests" : signalTarget === "all" ? "Show all requests" : "Show this request scope"}>
+      <SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS} compact prominent onSignalActivate={loadError ? onRetry : signalTarget ? () => setKpiFilter(signalTarget) : undefined} signalActionLabel={loadError ? "Retry requests" : signalTarget === "all" ? "Show all requests" : "Show this request scope"}>
         <MobileKPIStrip
           kpis={kpiPool.map((option) => ({ ...option, value: getRequestKpiCount({ id: option.id, stats, requests }) }))}
           activeKpi={kpiFilter || 'pending'}
