@@ -44,7 +44,7 @@ for(const [width,height,theme,role] of cases){
   await trigger.waitFor({state:'visible',timeout:5000});
   await trigger.click({trial:true,timeout:5000});
  };
- const create=async()=>{await p.locator('[data-workflow-sheet-header]').filter({hasText:'New request'}).waitFor({timeout:12000});await snap('create');await closeSheet();};
+ const create=async()=>{await p.locator('[data-workflow-sheet-header]').filter({hasText:'Patient'}).waitFor({timeout:12000});await p.getByText('Step 1 of 4',{exact:true}).waitFor({timeout:12000});await p.getByText('Select patient',{exact:true}).waitFor({timeout:12000});await snap('create');await closeSheet();};
  try{
   await p.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
   await setFixtureRole(p,origin,role);
