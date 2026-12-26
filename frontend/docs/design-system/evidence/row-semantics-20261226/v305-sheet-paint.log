@@ -1,0 +1,126 @@
+390 light menu [
+  'rgba(248, 250, 252, 0.78)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+390 light create [
+  'rgba(248, 250, 252, 0.78)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+390 dark menu [
+  'rgba(0, 0, 0, 0.74)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+390 dark create [
+  'rgba(0, 0, 0, 0.74)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+768 light menu [
+  'rgba(248, 250, 252, 0.78)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+768 light rail [ 'rgba(0, 0, 0, 0)', 'none', 'none' ]
+768 light create [
+  'rgba(248, 250, 252, 0.78)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+768 dark menu [
+  'rgba(0, 0, 0, 0.74)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+768 dark rail [ 'rgba(0, 0, 0, 0)', 'none', 'none' ]
+768 dark create [
+  'rgba(0, 0, 0, 0.74)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+834 light menu [
+  'rgba(248, 250, 252, 0.78)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+834 light rail [ 'rgba(0, 0, 0, 0)', 'none', 'none' ]
+834 light create [
+  'rgba(248, 250, 252, 0.78)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+834 dark menu [
+  'rgba(0, 0, 0, 0.74)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+834 dark rail [ 'rgba(0, 0, 0, 0)', 'none', 'none' ]
+834 dark create [
+  'rgba(0, 0, 0, 0.74)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+1024 light menu [
+  'rgba(248, 250, 252, 0.78)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+1024 light rail [ 'rgba(0, 0, 0, 0)', 'none', 'none' ]
+1024 light create [
+  'rgba(248, 250, 252, 0.78)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+1024 dark menu [
+  'rgba(0, 0, 0, 0.74)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+1024 dark rail [ 'rgba(0, 0, 0, 0)', 'none', 'none' ]
+1024 dark create [
+  'rgba(0, 0, 0, 0.74)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+1440 light menu [
+  'rgba(248, 250, 252, 0.78)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+1440 light list [
+  'rgba(248, 250, 252, 0.78)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+1440 light rail [
+  'rgba(248, 250, 252, 0.78)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+1440 light create [
+  'rgba(248, 250, 252, 0.78)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+1440 dark menu [
+  'rgba(0, 0, 0, 0.74)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+1440 dark list [
+  'rgba(0, 0, 0, 0.74)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+1440 dark rail [
+  'rgba(0, 0, 0, 0.74)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]
+1440 dark create [
+  'rgba(0, 0, 0, 0.74)',
+  'blur(4px)',
+  'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px'
+]

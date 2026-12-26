@@ -209,3 +209,7 @@ No new tables, schema changes, backend changes, patient-app writes, or invented 
 
 - Exact V213 artifact: 2,143 tests / 311 suites and all 16 cumulative browser groups passed. Confirmed status follows the same selected request from Needs attention to Active to All after completion; no extra Completed KPI and no refresh. Exact desktop replay: 164–267 ms after confirmed response.
 - Production keeps the existing photo/location flags and existing two-step cash path. No database or patient-app source changes; separate singleton component implementation remains outside this release.
+
+### December 26 coverage reconciliation (V305)
+
+The historical per-journey table above is not the exhaustive live release ledger. It explicitly assesses 52 of 71 original journeys (28 with rendered evidence, six solely tagged R; overlapping G/P/O flags describe constraints, partial projections or open work). The [current route coverage register](../planning/PAGE_COVERAGE_CHECKLIST.md#2026-12-26--reconciled-scoped-review-v303v305) links subsequent release and visual receipts, without silently treating historic R/P/G evidence as complete current-candidate proof. Latest semantic rows and material are governed by [ROW_SEMANTICS_CANON](ROW_SEMANTICS_CANON.md).
