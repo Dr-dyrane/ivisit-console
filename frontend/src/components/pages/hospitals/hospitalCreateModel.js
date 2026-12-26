@@ -25,3 +25,7 @@ export const getHospitalCreateSearchState = (draft,committed,result) => {
  if(result.error)return {status:'error',rows:[]};
  return {status:'ready',rows:result.rows||[]};
 };
+
+export const hospitalCandidateMeta = action => action==='existing'
+ ? {label:'Added',ariaLabel:'In your organization'}
+ : action==='claim' ? {label:'Claim',ariaLabel:'Claim'} : {label:'Unavailable',ariaLabel:'Unavailable'};

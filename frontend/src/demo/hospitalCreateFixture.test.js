@@ -50,3 +50,10 @@ test('live search rejects old results while typing, in-flight, failed, and clear
  expect(getHospitalCreateSearchState('South','South',{key:'South',error:true})).toEqual({status:'error',rows:[]});
  expect(getHospitalCreateSearchState('','South',old)).toEqual({status:'idle',rows:[]});
 });
+
+test('same-org card uses compact Added visually while retaining explicit accessible ownership wording',()=>{
+ const {hospitalCandidateMeta}=require('../components/pages/hospitals/hospitalCreateModel');
+ expect(hospitalCandidateMeta('existing')).toEqual({label:'Added',ariaLabel:'In your organization'});
+ expect(hospitalCandidateMeta('claim')).toEqual({label:'Claim',ariaLabel:'Claim'});
+ expect(hospitalCandidateMeta('unavailable')).toEqual({label:'Unavailable',ariaLabel:'Unavailable'});
+});
