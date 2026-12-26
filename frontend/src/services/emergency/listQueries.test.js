@@ -180,3 +180,11 @@ test('Search uses scoped request rows, canonical payment and minimized patient n
   expect(payments.in).toHaveBeenCalledWith('emergency_request_id',[row.id]);
   expect(requests.select).toHaveBeenCalledWith(expect.stringContaining('patient_full_name:patient_snapshot->>fullName'));
 });
+
+test('Search request projection propagates query failure for partial-result recovery', async () => {
+  jest.clearAllMocks();
+  const failure = new Error('request projection unavailable');
+  getCurrentUser.mockResolvedValue({id:'operator',role:'org_admin',organization_id:ORGANIZATION_ID,hospital_ids:[HOSPITAL_ID]});
+  supabase.from.mockImplementation(() => createQueryBuilder({data:null,error:failure}));
+  await expect(searchEmergencyRequestRows('bed',50)).rejects.toBe(failure);
+});

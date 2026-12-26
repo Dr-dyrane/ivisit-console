@@ -89,7 +89,11 @@ describe('QuickSearch shell dialog contract', () => {
     expect(searchService).toContain("errors.push({ category: category.category, path: category.path });");
     expect(searchService).toContain('results,\n        errors,');
     expect(searchService).not.toContain('return { results: [], total: 0, error };');
-    expect((projectionMethods.match(/if \(error\) throw error;/g) || [])).toHaveLength(6);
+    expect((projectionMethods.match(/if \(error\) throw error;/g) || [])).toHaveLength(5);
+    expect(projectionMethods).toContain('await searchEmergencyRequestRows(query, limit)');
+    const requestProjection = fs.readFileSync('src/services/emergency/listQueries.js','utf8').split('export async function searchEmergencyRequestRows')[1].split('export async function')[0];
+    expect(requestProjection).toContain('applyEmergencyRequestScope(query, user)');
+    expect(requestProjection).toContain('if (error) throw error;');
   });
 
   it('filters query-string destinations through the active navigation authority', () => {

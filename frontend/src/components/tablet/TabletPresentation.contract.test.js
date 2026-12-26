@@ -40,12 +40,23 @@ describe('dedicated tablet presentation ownership', () => {
     expect(tabletFiles.length).toBeGreaterThanOrEqual(routePresentations.length);
 
     tabletFiles.forEach((fileName) => {
-      const source = read(`./${fileName}`)
+      let source = read(`./${fileName}`)
         .replace("import { MobileKPIStrip } from '../mobile/MobileKPIStrip';", '')
         .replace("import { GROUP_PANEL_FLAT } from '../mobile/canon/GroupedList';", '')
         .replace("import { MOBILE_REQUEST_KPIS } from '../mobile/requests/mobileEmergencyModel';", '')
         .replace(/<MobileKPIStrip\b/g, '<SharedKpiStrip');
 
+      if (fileName === 'TabletSettings.jsx') {
+        // The approved stacked tablet uses the shared Settings row content,
+        // not the phone page shell; split layout retains its own detail rail.
+        expect(source).toContain('<TabletPageShell');
+        expect(source).toContain('<SettingsDetailRail');
+        source = source
+          .replace("import { MobileSettingsContent } from '../mobile/settings/MobileSettingsContent';", '')
+          .replace("import { MobileSettingsSkeleton } from '../mobile/settings/MobileSettingsSkeleton';", '')
+          .replace("import { getMobileSettingsProjection } from '../mobile/settings/mobileSettingsModel';", '')
+          .replace(/<MobileSettings(Content|Skeleton)\b/g, '<SharedSettings$1');
+      }
       expect(source).not.toMatch(/from\s+['"][^'"]*\/mobile(?:\/|['"])/);
       expect(source).not.toContain('MobilePageShell');
       expect(source).not.toMatch(/<Mobile[A-Z]/);

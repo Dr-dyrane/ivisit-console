@@ -29,7 +29,7 @@ it('routes prominent headings through one shared display token regardless of sig
   expect(panel).toContain('console-display-heading');
   expect(panel).toContain('className={DESKTOP_DISPLAY_HEADLINE}');
   expect(source('mobile/canon/MobileHero.jsx')).toContain('prominent ? COMPACT_DISPLAY_HEADLINE');
-  expect(source('mobile/MobilePricing.jsx')).toContain('title="Pricing"\n            prominent');
+  expect(source('mobile/MobilePricing.jsx')).toContain('title={signal.headline}\n            prominent hideSummary');
   expect(css).toContain('.console-display-heading {\n  font-size: clamp(1.875rem, 9.74vw, var(--ds-text-display));');
   expect(css).toContain('font-weight: var(--ds-weight-bold);');
 });
