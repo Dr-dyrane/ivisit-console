@@ -25,7 +25,7 @@ async function ambulance(browser,width,height) {
   try {
     await open(p,/Open Demo Cash Rider/);
     await p.getByText('Review payment',{exact:true}).last().click();
-    await click(p,'Approve cash');await visibleText(p,'Cash approved');
+    await click(p,'Approve cash & dispatch');await visibleText(p,'Responder offer sent');
     await visibleText(p,'Awaiting responder');
     assert.equal(await p.getByRole('button',{name:'Complete ride',exact:true}).count(),0);
     await actor(p,'Responder accepts');await visibleText(p,'Dispatched');
@@ -33,7 +33,7 @@ async function ambulance(browser,width,height) {
     assert.equal(await p.getByRole('button',{name:'Complete ride',exact:true}).count(),0);
     await actor(p,'Patient confirms arrival');await visibleText(p,'Arrival confirmed');
     assert.equal(await p.getByRole('button',{name:'Complete ride',exact:true}).count(),0);
-    await actor(p,'Responder completes ride');await visibleText(p,'Completed');
+    await actor(p,'Responder completes ride');await visibleText(p,'Completion confirmed');
     assert.equal(await p.getByRole('button',{name:'Cancel request',exact:true}).count(),0);
     assert(await p.getByText('Demo Cash Rider',{exact:true}).last().isVisible());
     console.log(width,'cash -> offer -> accepted -> arrived -> acknowledged -> completed PASS');

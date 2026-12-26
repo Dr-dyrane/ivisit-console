@@ -51,7 +51,7 @@ try{for(const [w,h] of [[1280,720],[1440,900]].filter(([w])=>!process.env.FIXTUR
   await p.getByRole('link',{name:'Requests',exact:true}).click();
   await p.waitForURL('**/emergencies');await p.locator(rowSel).first().waitFor({timeout:25000});
   await p.getByRole('button',{name:/\bAll\b/}).first().click();
-  await p.locator(rowSel).filter({hasText:'Ready to accept'}).first().waitFor({timeout:20000});
+  await p.locator(rowSel).locator('xpath=self::*[contains(@aria-label, \"Ready to accept\")]').first().waitFor({timeout:20000});
   await p.waitForTimeout(300);
   const directory=await snapshot(p,w+'-'+theme+'-requests');
   const create=p.getByRole('button',{name:'Create new request',exact:true});
@@ -77,7 +77,7 @@ try{for(const [w,h] of [[1280,720],[1440,900]].filter(([w])=>!process.env.FIXTUR
   assert.ok(directory.rowFades.every(x=>x.ws==='nowrap'));assert.equal(directory.markers.length,directory.rows.length);
   assert.ok(directory.pay.every(x=>x.h===40&&x.w===40),'cash/card art not full size');
   assert.equal(await p.locator(rowSel).filter({hasText:'Other Scope Patient'}).count(),0,'scope leak');
-  const bed=p.locator(rowSel).filter({hasText:'Ready to accept'}).first();
+  const bed=p.locator(rowSel).locator('xpath=self::*[contains(@aria-label, \"Ready to accept\")]').first();
   await bed.click();await p.getByRole('button',{name:'Accept bed',exact:true}).waitFor({timeout:10000});
   const summary=await snapshot(p,w+'-'+theme+'-bed-summary');
   assert.equal(summary.headers.length,1,'duplicate header');assert.equal(summary.scrollports.length,1,'nested scroll');

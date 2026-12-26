@@ -35,10 +35,10 @@ async function checkRoles(b){for(const [persona,count,manages,provider] of [['ad
   if(provider){
    assert.equal(await p.locator(row).filter({hasText:'Assigned Demo Patient'}).count(),1);
    await open(p,'REQ-MINE',id(103));await p.getByRole('button',{name:'Complete ride',exact:true}).waitFor({timeout:10000});await hasNo(p,'Dispatch');await hasNo(p,'Accept bed');
-   await open(p,'REQ-CASH1');await p.waitForTimeout(1000);await hasNo(p,'Approve cash');await hasNo(p,'Review');await hasNo(p,'Accept bed');assert.equal(await p.locator(row+'[data-request-row="'+id(9)+'"]').count(),0);
+   await open(p,'REQ-CASH1');await p.waitForTimeout(1000);await hasNo(p,'Approve cash & accept bed');await hasNo(p,'Review');await hasNo(p,'Accept bed');assert.equal(await p.locator(row+'[data-request-row="'+id(9)+'"]').count(),0);
   } else if(manages) {
    await open(p,'REQ-MINE',id(103));await hasNo(p,'Complete ride');await hasNo(p,'Dispatch');
-   await open(p,'REQ-CASH1',id(9));await p.locator('[data-desktop-request-workflow]').getByText('Review payment',{exact:true}).first().waitFor();await click(p,'Review payment');await p.getByRole('button',{name:'Approve cash',exact:true}).waitFor();await hasNo(p,'Approve cash & accept bed');
+   await open(p,'REQ-CASH1',id(9));await p.locator('[data-desktop-request-workflow]').getByText('Review payment',{exact:true}).first().waitFor();await click(p,'Review payment');await p.getByRole('button',{name:'Approve cash & accept bed',exact:true}).waitFor();await hasNo(p,'Approve cash');
   }
   console.log('role',persona,'count',count,'authorized actions checked');await snap(p,'role-'+persona);
  }catch(e){console.log(persona,e.message,await p.locator('body').innerText());await snap(p,'fail-role-'+persona);throw e;}finally{await p.close();}
@@ -57,7 +57,7 @@ async function checkLifecycle(b,w,theme){const p=await profile(b,'org_admin',w,t
   await action();
   await p.waitForFunction(({command,before})=>window.__ivisitNativeFixture.calls().slice(before).some(c=>c.command===command&&c.ok),{command,before});
   const start=(await nativeCalls(p)).slice(before).find(c=>c.command===command&&c.ok).completedAt;
-  await exact.filter({has:p.getByText(label,{exact:true})}).waitFor({timeout:10000});
+  await exact.locator('xpath=self::*[contains(@aria-label, '+JSON.stringify(label)+')]').waitFor({timeout:10000});
   if(nextScope) await p.locator(`[data-request-kpi="${nextScope}"][aria-pressed="true"]`).waitFor({timeout:10000});
   await exact.locator('xpath=self::*[@data-state="selected"]').waitFor({timeout:10000});
   const elapsed=Date.now()-start;
@@ -65,17 +65,16 @@ async function checkLifecycle(b,w,theme){const p=await profile(b,'org_admin',w,t
   assert.ok(elapsed<=2500,'Table status slow after confirmed command: '+label+' '+elapsed+'ms');
   if(receiptTitle)await confirm(receiptTitle);
  };
- await click(p,'Review payment');await timing('approve_cash_payment','Ready to accept',()=>click(p,'Approve cash'),'Cash approved','active');await waitState(p,'REQ-CASH1',r=>r?.payment_status==='completed'&&r.status==='in_progress');
- await timing('console_accept_bed_emergency','Accepted',()=>click(p,'Accept bed'),'Bed request accepted','active');await waitState(p,'REQ-CASH1',r=>r?.status==='accepted');
+ await click(p,'Review payment');await timing('console_approve_cash_and_fulfill','Accepted',()=>click(p,'Approve cash & accept bed'),'Bed request accepted','active');await waitState(p,'REQ-CASH1',r=>r?.payment_status==='completed'&&r.status==='accepted');await hasNo(p,'Accept bed');
  await click(p,'Complete');await timing('console_complete_emergency','Completed',()=>click(p,'Mark complete'),null,'all');await waitState(p,'REQ-CASH1',r=>r?.status==='completed');
  await capture();await open(p,'REQ-BED2',id(13));await click(p,'Complete');await click(p,'Mark complete');await waitState(p,'REQ-BED2',r=>r?.status==='completed');await art('bed-completed');
  await capture();await open(p,'REQ-RIDE1',id(11));await click(p,'Dispatch');let ride=await waitState(p,'REQ-RIDE1',r=>Boolean(r?.current_responder_assignment_id));assert.equal(ride.status,'in_progress');assert.equal(ride.responder_id,null);await art('offered');
  const simulate=async stage=>assert.ok(await advance(p,id(11),stage),stage+' simulation failed');
  await simulate('accept');await waitState(p,'REQ-RIDE1',r=>r?.status==='accepted');await p.locator('[data-request-next-milestone]').getByText('Awaiting arrival',{exact:true}).waitFor({timeout:15000});await art('accepted');
  await simulate('arrive');await waitState(p,'REQ-RIDE1',r=>r?.status==='arrived');await p.locator('[data-request-next-milestone]').getByText('Awaiting patient confirmation',{exact:true}).waitFor({timeout:15000});
- await simulate('acknowledge');await waitState(p,'REQ-RIDE1',r=>r?.patient_acknowledged_arrival_at);await p.locator('[data-request-next-milestone]').getByText('Complete ride',{exact:true}).waitFor({timeout:15000});await hasNo(p,'Complete ride');
+ await simulate('acknowledge');await waitState(p,'REQ-RIDE1',r=>r?.patient_acknowledged_arrival_at);await p.locator('[data-request-next-milestone]').getByText('Awaiting completion',{exact:true}).waitFor({timeout:15000});await hasNo(p,'Complete ride');
  await simulate('complete');await waitState(p,'REQ-RIDE1',r=>r?.status==='completed');await art('ride-completed');
- await capture();assert.ok(calls.includes('approve_cash_payment'));assert.ok(calls.includes('console_accept_bed_emergency'));assert.ok(calls.includes('console_dispatch_emergency'));assert.ok(calls.includes('console_complete_emergency'));assert.ok(!calls.includes('console_approve_cash_and_fulfill'));
- console.log(w,theme,'safe two-step cash, bed completion, ride offered to accepted to arrival/patient confirmation to completed',calls);
+ await capture();assert.equal(calls.filter(c=>c==='console_approve_cash_and_fulfill').length,1);assert.ok(!calls.includes('approve_cash_payment'));assert.ok(!calls.includes('console_accept_bed_emergency'));assert.ok(calls.includes('console_dispatch_emergency'));assert.ok(calls.includes('console_complete_emergency'));
+ console.log(w,theme,'atomic cash and bed acceptance, bed completion, ride offered to accepted to arrival/patient confirmation to completed',calls);
  }catch(e){console.log('FAILED',w,theme,e.message,await p.locator('body').innerText());await art('failure');throw e;}finally{await p.close();}}
 (async()=>{const b=await chromium.launch({executablePath:await sp.executablePath(),args:sp.args,headless:true});try{if(process.env.FIXTURE_MODE==='delayed')await checkDelayedLink(b);else {if(process.env.FIXTURE_MODE!=='actions')await checkRoles(b);if(process.env.FIXTURE_MODE!=='roles'){if(!process.env.FIXTURE_SKIP_DELAYED)await checkDelayedLink(b);if(!process.env.FIXTURE_WIDTH||process.env.FIXTURE_WIDTH==='1536')await checkLifecycle(b,1536,'dark');if(!process.env.FIXTURE_WIDTH||process.env.FIXTURE_WIDTH==='1920')await checkLifecycle(b,1920,'light');}}}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

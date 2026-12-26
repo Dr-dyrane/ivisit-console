@@ -128,8 +128,8 @@ const mapLocal=async route=>{
    if(scrollCheck.max.r>0)assert.ok(scrollCheck.right.r>0);
    const back=detail.getByRole('button',{name:'Back to previous step'});await back.click();await details.waitFor();await stable(page);assert.equal(await details.evaluate(el=>el===document.activeElement),true,'back should focus previous Details row');
    // Actual settled filter; explicit empty cannot continue showing stale record.
-   const search=page.getByPlaceholder('Search requests...');await search.fill('xxyy-no-fixture-request');await search.press('Enter');
-   await primary.getByText('No requests found',{exact:true}).waitFor({timeout:15000});await selected.waitFor({state:'detached'});
+   const search=page.getByPlaceholder('Search ID or facility');await search.fill('xxyy-no-fixture-request');await search.press('Enter');
+   await primary.getByText('No matching requests',{exact:true}).waitFor({timeout:15000});await selected.waitFor({state:'detached'});
    if(!process.env.SKIP_KNOWN_EMPTY_DEFECT){
    await detail.locator('[data-workflow-sheet-header]:visible').waitFor({state:'detached',timeout:5000});
    assert.equal(await detail.locator('[data-workflow-sheet-header]:visible').count(),0,'empty filter stale selected workflow');
@@ -143,10 +143,10 @@ const mapLocal=async route=>{
    // Fixture deep link + exact production-safe cash flow. This role command must
    // run through the existing app path, not a fabricated test endpoint.
    await open('/emergencies?id=REQ-CASH1');await detail.getByText('Review payment',{exact:true}).waitFor({timeout:20000});await detail.getByText('Review payment',{exact:true}).click();
-   const approve=page.getByRole('button',{name:'Approve cash',exact:true});await approve.waitFor({timeout:10000});await shot('cash-review');
-   await detail.getByText('25.00 USD',{exact:true}).waitFor();await approve.click();const receipt=page.locator('[data-confirmed-action-card]');await receipt.getByText('Cash approved',{exact:true}).waitFor({timeout:15000});await shot('cash-approved');
-   assert.equal(await page.locator('[data-workflow-sheet-header]:visible').count(),1);await page.getByRole('button',{name:'Accept bed',exact:true}).click();await receipt.getByText('Bed request accepted',{exact:true}).waitFor({timeout:15000});await shot('bed-accepted');
-   cmds.push(...(await calls(page)).filter(c=>c.ok).map(c=>c.command));assert.ok(cmds.includes('approve_cash_payment'));assert.ok(cmds.includes('console_accept_bed_emergency'));assert.ok(!cmds.includes('console_approve_cash_and_fulfill'));
+   const approve=page.getByRole('button',{name:'Approve cash & accept bed',exact:true});await approve.waitFor({timeout:10000});await shot('cash-review');
+   await detail.getByText('25.00 USD',{exact:true}).waitFor();await approve.click();const receipt=page.locator('[data-confirmed-action-card]');await receipt.getByText('Bed request accepted',{exact:true}).waitFor({timeout:15000});await shot('bed-accepted');
+   assert.equal(await page.locator('[data-workflow-sheet-header]:visible').count(),1);assert.equal(await page.getByRole('button',{name:'Accept bed',exact:true}).count(),0);
+   cmds.push(...(await calls(page)).filter(c=>c.ok).map(c=>c.command));assert.equal(cmds.filter(c=>c==='console_approve_cash_and_fulfill').length,1);assert.ok(!cmds.includes('approve_cash_payment'));assert.ok(!cmds.includes('console_accept_bed_emergency'));
    await checkDocument();
    // Deliberately delay only the explicit local synthetic lookup to expose the
    // transient default-first race. No production request is made. The visible
@@ -177,7 +177,7 @@ const mapLocal=async route=>{
    // A later intentional user scope change and manual row choice should
    // release the target pin, whereas passive query bootstrap must not.
    await search.fill('zero-fixture-xyz');await search.press('Enter');
-   await primary.getByText('No requests found',{exact:true}).waitFor({timeout:15000});await detail.locator('[data-workflow-sheet-header]:visible').waitFor({state:'detached',timeout:7000});
+   await primary.getByText('No matching requests',{exact:true}).waitFor({timeout:15000});await detail.locator('[data-workflow-sheet-header]:visible').waitFor({state:'detached',timeout:7000});
    await shot('explicit-link-search-empty');
    await page.getByRole('button',{name:'Clear search',exact:true}).first().click();await selected.waitFor({timeout:10000});
    await open('/emergencies?id=REQ-LOCAL2');await detail.getByRole('button',{name:'Accept bed',exact:true}).waitFor({timeout:15000});
@@ -192,7 +192,7 @@ const mapLocal=async route=>{
    await open('/emergencies','driver');await page.getByRole('button',{name:/^All\b/}).first().click({timeout:15000});await first.waitFor({timeout:15000});await page.waitForFunction(()=>document.querySelectorAll('[data-mobile-request-row]').length===1);
    assert.equal(await row.filter({hasText:'Assigned Demo Patient'}).count(),1);assert.equal(await row.filter({hasText:'Other Scope Patient'}).count(),0);
    await selected.waitFor({timeout:10000});assert.equal(await first.getAttribute('aria-current'),'true');
-   assert.equal(await detail.getByRole('button',{name:'Approve cash',exact:true}).count(),0);
+   assert.equal(await detail.getByRole('button',{name:'Approve cash & accept bed',exact:true}).count(),0);
    assert.equal(await detail.getByRole('button',{name:'Accept bed',exact:true}).count(),0);
    await shot('provider-scope');
    if(w===1024&&theme==='light'){
