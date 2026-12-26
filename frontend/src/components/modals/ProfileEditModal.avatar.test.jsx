@@ -135,7 +135,16 @@ describe('ProfileEditModal avatar persistence', () => {
 
   it('keeps selection local and revokes the preview when cancelled', async () => {
     const file = new File(['avatar'], 'avatar.png', { type: 'image/png' });
-    await selectFile(document.querySelector('#avatar-upload'), file);
+    const picker = document.querySelector('#avatar-upload');
+    const photoAction = document.querySelector('button[aria-label="Change profile photo"]');
+    expect(photoAction).not.toBeNull();
+    expect(photoAction.disabled).toBe(false);
+    const pickerClick = jest.spyOn(picker, 'click');
+    await click(photoAction);
+    expect(pickerClick).toHaveBeenCalledTimes(1);
+    pickerClick.mockRestore();
+    await selectFile(picker, file);
+    expect(document.querySelector('[role="status"]').textContent).toContain('Photo selected. Save to apply it.');
 
     expect(URL.createObjectURL).toHaveBeenCalledWith(file);
     expect(document.querySelector('img[alt="Profile"]').getAttribute('src'))
@@ -160,12 +169,11 @@ describe('ProfileEditModal avatar persistence', () => {
     uploadAvatar.mockResolvedValue(upload);
     await selectFile(document.querySelector('#avatar-upload'), file);
 
-    await act(async () => {
-      document.querySelector('#profile-edit-form').dispatchEvent(new Event('submit', {
-        bubbles: true,
-        cancelable: true,
-      }));
-    });
+    const save = document.querySelector('[data-visual-role="workflow-primary"][form="profile-edit-form"]');
+    expect(save.textContent.trim()).toBe('Save changes');
+    expect(save.type).toBe('submit');
+    expect(save.disabled).toBe(false);
+    await click(save);
     await flush();
 
     expect(uploadAvatar).toHaveBeenCalledWith(file);
@@ -189,12 +197,11 @@ describe('ProfileEditModal avatar persistence', () => {
     updateProfile.mockRejectedValue(saveError);
     await selectFile(document.querySelector('#avatar-upload'), file);
 
-    await act(async () => {
-      document.querySelector('#profile-edit-form').dispatchEvent(new Event('submit', {
-        bubbles: true,
-        cancelable: true,
-      }));
-    });
+    const save = document.querySelector('[data-visual-role="workflow-primary"][form="profile-edit-form"]');
+    expect(save.textContent.trim()).toBe('Save changes');
+    expect(save.type).toBe('submit');
+    expect(save.disabled).toBe(false);
+    await click(save);
     await flush();
 
     expect(discardAvatarUpload).toHaveBeenCalledWith(upload);
@@ -204,6 +211,26 @@ describe('ProfileEditModal avatar persistence', () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local-avatar-preview');
     expect(onClose).not.toHaveBeenCalled();
   });
+  it('blocks competing photo, save, and close actions during a pending upload', async () => {
+    const file=new File(['avatar'],'avatar.png',{type:'image/png'});
+    const upload={bucket:'images',path:'user-1/pending-avatar.png',publicUrl:'https://cdn.test/pending-avatar.png'};
+    let resolveUpload;
+    uploadAvatar.mockReturnValue(new Promise(resolve=>{resolveUpload=resolve;}));
+    await selectFile(document.querySelector('#avatar-upload'),file);
+    const save=document.querySelector('[data-visual-role="workflow-primary"]');
+    await click(save);
+    expect(uploadAvatar).toHaveBeenCalledTimes(1);
+    expect(save.disabled).toBe(true);
+    expect(save.getAttribute('aria-busy')).toBe('true');
+    expect(save.getAttribute('data-state')).toBe('pending');
+    expect(document.querySelector('button[aria-label="Change profile photo"]').disabled).toBe(true);
+    expect(document.querySelector('[aria-label="Close profile editor"]').disabled).toBe(true);
+    expect(updateProfile).not.toHaveBeenCalled();
+    await act(async()=>resolveUpload(upload));
+    expect(updateProfile).toHaveBeenCalledWith(expect.objectContaining({image_uri:upload.publicUrl}));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('edits first and last name through focused steps and saves coherent identity', async () => {
     for (const [label, field, value] of [['First name','first_name','Alex'],['Last name','last_name','Udeogaranya']]) {
       await click(Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes(label)));
