@@ -1,21 +1,18 @@
 import React from 'react';
 import {
   BadgeCheck,
-  KeyRound,
   Mail,
-  Palette,
   Phone,
-  ShieldCheck,
-  Stethoscope,
-} from 'lucide-react';
+  } from 'lucide-react';
 
-import { DetailLine, Shimmer } from '../../console/primitives';
+import { Shimmer } from '../../console/primitives';
+import { SettingsInfoRow, SettingsSection } from '../../mobile/settings/MobileSettingsPrimitives';
+import { Hairline } from '../../mobile/canon/GroupedList';
 import {
   DetailRailShell,
   RailInsetHero,
 } from '../../console/WorkspaceStage';
 import { Avatar, AvatarFallback, AvatarImage } from '../../ui/avatar';
-import { Button } from '../../ui/button';
 import { formatSettingsAccountName } from './settingsPageModel';
 
 export const SettingsDetailRail = ({
@@ -67,8 +64,7 @@ export const SettingsDetailRail = ({
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-muted-foreground">Signed-in account</p>
-              <h2 className="mt-1 truncate text-xl font-semibold text-foreground" title={accountName}>
+              <h2 className="text-xl font-bold [overflow-wrap:anywhere] text-foreground" title={accountName}>
                 {accountName}
               </h2>
               {displayId && (
@@ -91,35 +87,11 @@ export const SettingsDetailRail = ({
           </div>
         </RailInsetHero>
 
-        <div className="space-y-2">
-          <DetailLine icon={Mail} label="Email" value={email} />
-          <DetailLine icon={Phone} label="Mobile" value={profile?.phone || 'Not added'} />
-          <DetailLine icon={Palette} label="Appearance" value={darkMode ? 'Dark' : 'Light'} />
-          <DetailLine icon={ShieldCheck} label="Access" value={roleLabel} />
-        </div>
-
-        <div className="mt-5 space-y-2">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onOpenSecurity}
-            className="h-12 w-full justify-start rounded-button bg-foreground/[0.055] px-4 text-sm font-semibold hover:bg-foreground/10"
-          >
-            <KeyRound className="mr-3 h-4 w-4 text-muted-foreground" />
-            Security settings
-          </Button>
-          {isProvider && doctorProfile && (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={onOpenDoctor}
-              className="h-12 w-full justify-start rounded-button bg-foreground/[0.055] px-4 text-sm font-semibold hover:bg-foreground/10"
-            >
-              <Stethoscope className="mr-3 h-4 w-4 text-muted-foreground" />
-              View professional profile
-            </Button>
-          )}
-        </div>
+        <SettingsSection label="Account details">
+          <SettingsInfoRow icon={Mail} title="Email" value={email} toneClass="bg-cyan-500/10 text-cyan-700 dark:text-cyan-200" />
+          <Hairline inset={56} />
+          <SettingsInfoRow icon={Phone} title="Phone" value={profile?.phone || 'Not added'} toneClass="bg-amber-500/10 text-amber-700 dark:text-amber-200" />
+        </SettingsSection>
       </div>
     </DetailRailShell>
   );

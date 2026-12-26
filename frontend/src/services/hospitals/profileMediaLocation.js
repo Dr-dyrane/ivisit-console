@@ -1,11 +1,10 @@
-import { supabase } from '../../lib/supabase';
+import { supabase, demoPreviewEnabled } from '../../lib/supabase';
 import { updateHospital } from './commands';
 import { getHospital } from './queries';
 
-export const hospitalPhotoWriteEnabled = process.env.REACT_APP_HOSPITAL_PHOTO_WRITE_ENABLED === 'true';
-export const hospitalLocationWriteEnabled = process.env.REACT_APP_HOSPITAL_LOCATION_WRITE_ENABLED === 'true';
-export const isSyntheticProfileDemo = process.env.REACT_APP_IVISIT_SYNTHETIC_DEMO === 'true' &&
-  typeof window !== 'undefined' && window.location.hostname === '127.0.0.1';
+export const hospitalPhotoWriteEnabled = demoPreviewEnabled || process.env.REACT_APP_HOSPITAL_PHOTO_WRITE_ENABLED === 'true';
+export const hospitalLocationWriteEnabled = demoPreviewEnabled || process.env.REACT_APP_HOSPITAL_LOCATION_WRITE_ENABLED === 'true';
+export const isSyntheticProfileDemo = demoPreviewEnabled;
 
 export const PHOTO_TYPES = ['image/jpeg','image/png','image/webp'];
 export function validateHospitalPhoto(file) {

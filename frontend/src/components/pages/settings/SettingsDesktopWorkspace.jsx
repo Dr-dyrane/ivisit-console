@@ -1,16 +1,9 @@
-import React, { useMemo } from 'react';
+import React from 'react';
+import { COMPACT_DISPLAY_HEADLINE } from '../../console/SignalPanel';
 
-import { MetricStrip } from '../../console/MetricStrip';
-import { SignalPanel } from '../../console/SignalPanel';
 import { WorkspaceStage, useWayfindingNav } from '../../console/WorkspaceStage';
 import { SettingsSheet } from './SettingsAccountSheet';
 import { SettingsDetailRail } from './SettingsDetailRail';
-import {
-  getSettingsMetrics,
-  getSettingsSignal,
-  SETTINGS_TONE_CLASS,
-} from './settingsDesktopModel';
-
 export const SettingsDesktopWorkspace = ({
   moduleRailItems,
   loading,
@@ -34,13 +27,6 @@ export const SettingsDesktopWorkspace = ({
   onSignOut,
 }) => {
   const { routingPath, handleRailNavigate } = useWayfindingNav();
-  const signal = useMemo(() => getSettingsSignal(roleLabel), [roleLabel]);
-  const metrics = useMemo(() => getSettingsMetrics({
-    roleLabel,
-    darkMode,
-    phone: profile?.phone,
-  }), [darkMode, profile?.phone, roleLabel]);
-
   return (
     <WorkspaceStage
       moduleRailItems={moduleRailItems}
@@ -65,9 +51,7 @@ export const SettingsDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={SETTINGS_TONE_CLASS}>
-        <MetricStrip items={metrics} loading={loading} max={3} dataAttr="data-settings-metric" />
-      </SignalPanel>
+      <div className="mx-auto w-full max-w-[40rem] px-2 pb-5 pt-2"><h1 className={COMPACT_DISPLAY_HEADLINE}>Settings</h1></div>
 
       <SettingsSheet
         loading={loading}

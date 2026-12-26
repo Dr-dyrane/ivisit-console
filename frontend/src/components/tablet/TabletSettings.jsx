@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react';
+import React from 'react';
+import { COMPACT_DISPLAY_HEADLINE } from '../console/SignalPanel';
 import { TabletPageShell } from './TabletPageShell';
 import { SettingsSheet } from '../pages/settings/SettingsAccountSheet';
 import { SettingsDetailRail } from '../pages/settings/SettingsDetailRail';
-import { getSettingsMetrics } from '../pages/settings/settingsDesktopModel';
 
 export const TabletSettings = ({
   loading,
@@ -25,12 +25,6 @@ export const TabletSettings = ({
   onOpenDoctor,
   onSignOut,
 }) => {
-  const metrics = useMemo(() => getSettingsMetrics({
-    roleLabel,
-    darkMode,
-    phone: profile?.phone,
-  }).slice(0, 3), [darkMode, profile?.phone, roleLabel]);
-
   return (
     <TabletPageShell
       detail={(
@@ -53,22 +47,7 @@ export const TabletSettings = ({
       )}
     >
       <div className="flex h-full min-h-0 flex-col gap-3">
-        <div className="grid grid-cols-3 gap-2" aria-label="Account summary">
-          {metrics.map((metric) => {
-            const Icon = metric.icon;
-            return (
-              <div key={metric.id} className="flex min-h-[64px] min-w-0 items-center gap-2.5 rounded-card bg-card/68 px-3 shadow-e1">
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-icon ${metric.toneClass || 'bg-muted/35 text-muted-foreground'}`}>
-                  {Icon && <Icon className="h-4 w-4" />}
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-[11px] text-muted-foreground">{metric.label}</span>
-                  <span className="mt-0.5 block truncate text-sm font-semibold text-foreground">{loading ? '-' : metric.value}</span>
-                </span>
-              </div>
-            );
-          })}
-        </div>
+        <div className="mx-auto w-full max-w-[40rem] px-2 pb-4"><h1 className={COMPACT_DISPLAY_HEADLINE}>Settings</h1></div>
 
         <SettingsSheet
           loading={loading}

@@ -22,6 +22,7 @@ export const MobileSettings = ({
   onEditProfile,
   onOpenSecurity,
   onOpenSupport,
+  canOpenSupport,
   onSignOut,
   isSigningOut = false,
   isProvider,
@@ -61,6 +62,7 @@ export const MobileSettings = ({
           onEditProfile={onEditProfile}
           onOpenSecurity={onOpenSecurity}
           onOpenSupport={onOpenSupport}
+          canOpenSupport={canOpenSupport}
           onSignOut={onSignOut}
           isSigningOut={isSigningOut}
           isProvider={isProvider}

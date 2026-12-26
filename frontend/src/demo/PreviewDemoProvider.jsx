@@ -3,12 +3,13 @@ import {useNavigate,useLocation} from 'react-router-dom';
 import {ChevronDown,RotateCcw,ArrowRight} from 'lucide-react';
 import {AuthContext,ASSURANCE_STATUS} from '../contexts/AuthContext';
 import {useAuthCapabilities} from '../contexts/auth/useAuthCapabilities';
-import {installPreviewDemoStore} from '../lib/supabase';
+import {installPreviewDemoStore,hostedDemoEnabled} from '../lib/supabase';
 import {clearPrincipalScopedQueryCache,queryClient} from '../lib/queryClient';
 import {clearCurrentUserCache,primeCurrentUserCache} from '../services/authService';
 import {createIsolatedDemoStore} from './recoveredDemoStore';
 import {clearDemoRetirementReviews} from '../components/pages/hospitals/retirementReviewDemoModel';
 import {fixturePersona,attachFixtureStore} from './nativeFixtureBridge';
+import {exitDemo} from './demoSession';
 import './recoveredDemoControls.css';
 
 const ROLES=['admin','org_admin','dispatcher','doctor','driver','paramedic','ambulance','ambulance_service','pharmacy','clinic','sponsor','viewer','patient'];
@@ -76,7 +77,7 @@ export function PreviewDemoProvider({children}){
   const value=useMemo(()=>({...capabilities,user:store.user,profile:store.profile,orgId:store.profile.organization_id,
     assuranceState:{status:ASSURANCE_STATUS.SATISFIED},authError:null,loading:false,
     signIn:unavailable,signUp:unavailable,updateProfile:unavailable,uploadAvatar:unavailable,discardAvatarUpload:unavailable,updatePassword:unavailable,
-    refreshProfile:async()=>store.profile,signOut:async()=>changeRole('admin')}),[capabilities,store]); // preview-only
+    refreshProfile:async()=>store.profile,signOut:async()=>hostedDemoEnabled?exitDemo():changeRole('admin')}),[capabilities,store]); // preview-only
   return <AuthContext.Provider value={value}>
     <React.Fragment key={generation}>{children}</React.Fragment>
     <aside className="console-demo-control" aria-label="Isolated demo" ref={root}>
@@ -89,6 +90,7 @@ export function PreviewDemoProvider({children}){
           {countdown&&<p className="console-demo-countdown-note" role="status">Demo action runs automatically. Select now or close to stop.</p>}
           </>}
         <button className="console-demo-action" onClick={()=>{clearDemoRetirementReviews();changeRole(role);}}><RotateCcw size={17}/>Reset Demo</button>
+        {hostedDemoEnabled&&<button className="console-demo-action" onClick={()=>exitDemo()}>Exit Demo</button>}
       </section>}
     </aside>
   </AuthContext.Provider>;

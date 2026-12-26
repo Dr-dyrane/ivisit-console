@@ -180,3 +180,9 @@ Compiled candidate modules located in V260: 190-57190 (fleet Add unit / En route
 
 ### PWA floating prompt surface (22:57 PT)
 - Update Available and Install iVisit previously used dark bg-card (224 41% 12% navy). Use the same neutral popover-glass material as the approved tooltip: theme-aware solid-readable center, soft perimeter, existing blur and shadow, plus reduced-transparency/fallback behavior. No new color, no global card/canvas or CTA change. Preserve the update, Later, dismissal, install timer, and blocking-sheet behavior. Offline status retains its semantic warning.
+
+### Settings / authenticated isolated Demo (2026-12-26)
+- Alexander requested Settings as a central surface alongside Today, Hospitals, Requests, Search, Notifications, Copilot, Quick Actions, Menu and navigation. Reuse the existing canon, not a separate settings aesthetic.
+- One strong shared headline; shared SectionHeading and GroupPanel, quiet metadata on the right, neutral adaptive hover/focus. No fake analytics or repeated role/theme/contact tiles; preserve explicit account identity/role, verification, email, mobile, ID, profile editing, local appearance, password/MFA, provider read-only route, authorized support, unavailable billing, sign-out pending behavior. No new backend schema or identity palette.
+- Demo entry is a scoped Settings action for an authenticated, assurance-satisfied platform admin. The mode switch reloads the document and uses a tab-scoped marker; synthetic documents instantiate only an isolated client with local fixture transport, no persistent auth or live Supabase client. Exit restores the live Settings route without signing out the real account. Synthetic identity is not live authorization. Existing role controls/countdown and native preview remain intact. Live feature flags unchanged.
+- Pricing remains a separate review worktree and artifact. No prod claim until exact responsive rendered review, isolation proof, and approved promotion.

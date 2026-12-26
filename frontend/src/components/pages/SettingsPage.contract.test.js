@@ -136,7 +136,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(desktop).not.toContain('Free Tier');
     expect(desktop).not.toContain('Current Plan');
     expect(workspace).toContain('Plan unavailable');
-    expect(workspace).toContain('Billing details are not available for this account yet.');
+    expect(workspace).toContain('title="Billing" value="Plan unavailable"');
     expect(workspace).not.toContain('Billing source not verified');
     expect(oldPage).toContain('<SupportModal');
     expect(page).not.toContain("import { SupportModal }");
@@ -194,9 +194,10 @@ describe('Settings Page 16 intake contract', () => {
     expect(page).toContain('setIsSigningOut(false);');
     expect(page).toContain('onSignOut: handleSignOut');
     expect(page).toContain('isSigningOut,');
-    expect(workspace).toContain('disabled={isSigningOut}');
-    expect(workspace).toContain("aria-busy={isSigningOut ? 'true' : undefined}");
-    expect(workspace).toContain("data-state={isSigningOut ? 'pending' : 'ready'}");
+    expect(workspace).toContain('pending={isSigningOut}');
+    expect(mobile).toContain('disabled={pending || disabled}');
+    expect(mobile).toContain("aria-busy={pending}");
+    expect(mobile).toContain("data-state={pending ? 'pending' : 'idle'}");
     expect(workspace).toContain("title={isSigningOut ? 'Signing out...' : 'Sign out'}");
     expect(gate).toContain('First Settings session-action feedback cleanup on 2026-07-06 added a local sign-out pending guard, desktop `data-state="pending"` / `aria-busy` feedback, duplicate-tap blocking, and a mobile `Signing out...` row state while preserving the same `signOut()` receiver and `/login` redirect.');
     expect(gate).toContain('Settings desktop-shell squircle cleanup on 2026-07-06 converted `SettingsPage.jsx` away from legacy `Card` wrappers, decorative blur/orb background chrome, hover-glow layers, legacy `squircle-*` size aliases, generic radius utilities, decorative border/ring chrome, and all-caps/tracking labels.');
@@ -205,7 +206,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(desktop).not.toContain('<Card');
     expect(desktop).not.toContain('hover-glow');
     expect(desktop).not.toContain('blur-3xl');
-    expect(workspace).toContain('rounded-card');
+    expect(workspace).toContain('<SettingsSection');
     expect(workspace).toContain('rounded-inner');
     expect(workspace).toContain('rounded-icon');
     expect(workspace).toContain('rounded-button');
@@ -302,7 +303,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(oldPanel).toContain('Session Update');
     expect(panel).not.toContain("toast.info('Billing portal coming soon')");
     expect(panel).not.toContain('disabled: true');
-    expect(panel).toContain("const [panelNotice, setPanelNotice] = React.useState('Choose an account action.');");
+    expect(panel).toContain('role="status"');
     expect(panel).toContain("const BILLING_UNAVAILABLE = 'Billing is not available for this account yet.';");
     expect(panel).toContain('unavailable: true');
     expect(panel).toContain('run: () => setPanelNotice(BILLING_UNAVAILABLE)');
@@ -576,8 +577,8 @@ describe('Settings Page 16 intake contract', () => {
 
     expect(workspace).toContain('<WorkspaceStage');
     expect(workspace).toContain('activePath="/settings"');
-    expect(workspace).toContain('<SignalPanel');
-    expect(workspace).toContain('<MetricStrip items={metrics} loading={loading} max={3}');
+    expect(workspace).toContain('className={COMPACT_DISPLAY_HEADLINE}');
+    expect(workspace).not.toContain('<MetricStrip');
     expect(workspace).toContain('data-testid="settings-account-sheet"');
     expect(workspace).toContain('<DetailRailShell embedded={embedded}>');
     expect(workspace).toContain('<RailInsetHero>');
@@ -593,7 +594,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(page).toContain('mode="view"');
     expect(workspace).not.toContain('updateProfile(');
     expect(workspace).not.toContain('updateDoctor(');
-    expect(workspace).toContain('View professional profile');
+    expect(workspace).toContain('title="Professional profile"');
     expect(hardgate).toContain('src/components/pages/settings/SettingsDesktopWorkspace.jsx');
   });
 
@@ -609,9 +610,9 @@ describe('Settings Page 16 intake contract', () => {
     expect(desktop).not.toContain('title="Online"');
     expect(desktop).not.toContain("? 'Strong' : 'Standard'");
     expect(desktop).not.toContain('phone && <Badge');
-    expect(workspace).toContain('Review password and authentication options');
+    expect(workspace).toContain('title="Password and authentication"');
     expect(workspace).toContain('Plan unavailable');
-    expect(workspace).toContain('Billing details are not available for this account yet.');
+    expect(workspace).toContain('title="Billing" value="Plan unavailable"');
     expect(desktop).not.toContain('Billing source not verified');
     expect(desktop).not.toContain('Account evidence');
     expect(desktop).not.toContain('read-only');

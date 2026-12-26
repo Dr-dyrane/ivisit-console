@@ -1,3 +1,4 @@
+import { hostedDemoEnabled } from '../../../lib/supabase';
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -179,6 +180,7 @@ export const useSettingsPageController = () => {
       onEditProfile: handleOpenProfile,
       onOpenSecurity: handleOpenSecurity,
       onOpenSupport: handleOpenSupport,
+      canOpenSupport,
       onSignOut: handleSignOut,
       isSigningOut,
       isProvider: providerAccount,

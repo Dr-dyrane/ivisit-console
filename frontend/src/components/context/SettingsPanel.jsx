@@ -2,6 +2,7 @@ import React from 'react';
 import { CreditCard, HelpCircle, KeyRound, Mail, ShieldCheck, UserCog } from 'lucide-react';
 
 import { Shimmer } from '../console/primitives';
+import { SectionHeading } from '../ui/SectionHeading';
 
 const BILLING_UNAVAILABLE = 'Billing is not available for this account yet.';
 const SUPPORT_UNAVAILABLE = 'Support is unavailable for this account.';
@@ -40,7 +41,7 @@ const SettingsPanelSkeleton = () => (
 );
 
 export const SettingsPanel = ({ settingsContext = null }) => {
-  const [panelNotice, setPanelNotice] = React.useState('Choose an account action.');
+  const [panelNotice, setPanelNotice] = React.useState('');
 
   if (!settingsContext || (settingsContext.loading && !settingsContext.profile)) {
     return <SettingsPanelSkeleton />;
@@ -107,7 +108,7 @@ export const SettingsPanel = ({ settingsContext = null }) => {
       </section>
 
       <section>
-        <h3 className="mb-3 text-sm font-semibold">Account actions</h3>
+        <SectionHeading className="mb-3">Account actions</SectionHeading>
         <div className="grid grid-cols-2 gap-2">
           {actions.map(({ label, icon: Icon, tone, unavailable, run }) => (
             <button
@@ -117,7 +118,7 @@ export const SettingsPanel = ({ settingsContext = null }) => {
               aria-disabled={unavailable ? 'true' : undefined}
               data-state={unavailable ? 'unavailable' : 'ready'}
               title={unavailable ? (label === 'Billing' ? BILLING_UNAVAILABLE : SUPPORT_UNAVAILABLE) : label}
-              className={`flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-button bg-background/45 p-3 transition-all active:scale-[0.97] dark:bg-white/[0.04] ${unavailable ? 'text-muted-foreground opacity-70' : 'text-foreground hover:bg-foreground/10'}`}
+              className={`flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-button bg-background/45 p-3 transition-all active:scale-[0.97] dark:bg-white/[0.04] ${unavailable ? 'text-muted-foreground opacity-70' : 'text-foreground hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06]'}`}
             >
               <span className={`flex h-9 w-9 items-center justify-center rounded-icon ${tone}`}>
                 <Icon className="h-4 w-4" />
@@ -130,7 +131,7 @@ export const SettingsPanel = ({ settingsContext = null }) => {
       </section>
 
       <section>
-        <h3 className="mb-3 text-sm font-semibold">Account details</h3>
+        <SectionHeading className="mb-3">Account details</SectionHeading>
         <div className="space-y-2">
           <div className="flex items-center gap-3 rounded-inner bg-background/45 p-3 dark:bg-white/[0.04]">
             <Mail className="h-4 w-4 text-sky-700 dark:text-sky-200" />
