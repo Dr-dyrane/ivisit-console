@@ -7,7 +7,7 @@ import { SEOHead } from '../../common/SEOHead';
 import { AmbulanceModal } from '../../modals/AmbulanceModal';
 import { FleetStatisticsSheet } from '../../mobile/ambulances/FleetStatisticsSheet';
 import { MobileAmbulances } from '../../mobile/MobileAmbulances';
-import { TabletAmbulances } from '../../tablet/TabletAmbulances';
+import { CanonicalDirectoryLayout } from '../../tablet/CanonicalDirectoryLayout';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import { AmbulanceDetailRail } from './AmbulanceDetailRail';
 import { AmbulancesDesktopWorkspace } from './AmbulancesDesktopWorkspace';
@@ -28,13 +28,10 @@ export const AmbulancesPageView = ({ controller }) => {
     wayfinding,
   } = controller;
 
-  return (
-    <div className={isPhone || isTablet ? 'min-h-screen' : 'min-h-screen text-foreground'}>
-      <SEOHead title="Ambulances" description="Manage ambulance units, status, and tracking." />
-
-      {isPhone ? (
-        <MobileAmbulances
+  const directory = (selectRecord, activeRecordId) => (
+    <MobileAmbulances
           ambulances={data.ambulances}
+          onSelectRecord={selectRecord} activeRecordId={activeRecordId}
           loading={data.loading}
           isFetching={data.isFetching}
           statistics={data.ambulancePageStats}
@@ -60,44 +57,25 @@ export const AmbulancesPageView = ({ controller }) => {
           onSelect={selection.handleToggleSelect}
           onSelectAll={selection.handleSelectAll}
         />
+  );
+
+  return (
+    <div className={isTablet ? 'min-h-0' : isPhone ? 'min-h-screen' : 'min-h-screen text-foreground'}>
+      <SEOHead title="Ambulances" description="Manage ambulance units, status, and tracking." />
+
+      {isPhone ? (
+        directory()
       ) : isTablet ? (
-        <TabletAmbulances
-          ambulances={data.ambulances}
-          loading={data.loading}
-          isFetching={data.isFetching}
-          statistics={data.ambulancePageStats}
-          filters={state.filters}
-          setFilters={actions.handleApplyFilters}
-          kpiFilter={state.kpiFilter}
-          setKpiFilter={actions.handleKpiFilterChange}
-          focusedAmbulance={state.focusedAmbulance}
+        <CanonicalDirectoryLayout
+          name="Fleet" records={data.ambulances}
+          focused={state.focusedAmbulance}
           onFocus={actions.setFocused}
-          onView={actions.handleView}
-          onRefresh={data.fetchAmbulances}
-          onRetry={data.fetchAmbulances}
-          errorMessage={data.loadError}
-          onOpenFilters={actions.handleOpenFilters}
-          filterSheetOpen={state.filterSheetOpen}
-          onViewAnalytics={actions.handleOpenAnalytics}
-          selectionEnabled={role.canManageFleet}
-          selectedIds={selection.selectedIds}
-          onSelect={selection.handleToggleSelect}
-          onSelectClick={selection.handleSelectClick}
-          onSelectAll={selection.handleSelectAll}
-          allSelected={selection.allSelected}
-          someSelected={selection.someSelected}
-          pagination={pagination}
-          detail={(
-            <AmbulanceDetailRail
-              ambulance={state.focusedAmbulance}
-              loading={data.loading}
-              hasFilter={state.hasFilter}
-              canEdit={role.canManageFleet}
-              onView={actions.handleView}
-              onEdit={actions.handleEdit}
-              activeActionFeedback={state.activeActionFeedback}
-              embedded
-            />
+          renderDirectory={directory}
+          renderDetail={(ambulance, layout) => (
+            <AmbulanceDetailRail ambulance={ambulance} loading={data.loading}
+              hasFilter={state.hasFilter} canEdit={role.canManageFleet}
+              onView={actions.handleView} onEdit={actions.handleEdit}
+              activeActionFeedback={state.activeActionFeedback} {...layout} />
           )}
         />
       ) : (
@@ -142,7 +120,7 @@ export const AmbulancesPageView = ({ controller }) => {
         />
       )}
 
-      {!isPhone && role.canManageFleet && (
+      {!isPhone && !isTablet && role.canManageFleet && (
         <BulkActionBar
           selectedCount={selection.selectedIds.length}
           onClear={selection.clearSelection}

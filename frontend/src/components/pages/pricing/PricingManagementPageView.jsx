@@ -4,7 +4,7 @@ import {activePricingFacet,pricingFacetFilters} from './pricingPageModel';
 import {getMobilePricingKpis} from '../../mobile/pricing/mobilePricingModel';
 import { LockKeyhole } from 'lucide-react';
 import { MobilePricing } from '../../mobile/MobilePricing';
-import { TabletPricing } from '../../tablet/TabletPricing';
+import { CanonicalDirectoryLayout } from '../../tablet/CanonicalDirectoryLayout';
 import { PricingStatisticsSheet } from '../../mobile/pricing/PricingStatisticsSheet';
 import { BulkActionBar } from '../../common/BulkActionBar';
 import { SEOHead } from '../../common/SEOHead';
@@ -50,15 +50,10 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
 
   const [filterOpen,setFilterOpen]=useState(false);
   const filter=<FilterSheet isOpen={filterOpen} onOpenChange={setFilterOpen} filterSchema={[{key:'facet',type:'select',label:'Show',options:getMobilePricingKpis({}).map(({id,label,color})=>({value:id,label:id==='all'?'All rules':label,color}))}]} initialValues={{search:searchTerm,facet:activePricingFacet(activeTab,kpiFilter)}} resetValues={{search:searchTerm,facet:'all'}} resetLabel="Clear" onApply={next=>setDesktopFilters({search:next.search,...pricingFacetFilters(next.facet)})} workflowPresentation isMobile={isPhone||isTablet}/>;
-  if (isPhone) {
-    return (
-      <div className="min-h-screen">
-        <SEOHead
-          title="Pricing"
-          description="Review platform fallback and facility pricing evidence."
-        />
-        <MobilePricing
+  const directory = (selectRecord, activeRecordId) => (
+    <MobilePricing
           pricing={paginatedPricing}
+          onSelectRecord={selectRecord} activeRecordId={activeRecordId}
           allPricing={pricing}
           pricingProjection={pricingProjection}
           loading={initialLoading}
@@ -83,6 +78,15 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
           onSelect={selection.handleToggleSelect}
           onSelectAll={selection.handleSelectAll}
         />
+  );
+  if (isPhone) {
+    return (
+      <div className="min-h-screen">
+        <SEOHead
+          title="Pricing"
+          description="Review platform fallback and facility pricing evidence."
+        />
+        {directory()}
         {filter}
         <PricingStatisticsSheet open={analyticsModalOpen} onClose={()=>setAnalyticsModalOpen(false)} summary={pricingSummary} loading={initialLoading||isFetching} error={loadError}/>
       </div>
@@ -96,68 +100,18 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
           title="Pricing"
           description="Review platform fallback and facility pricing evidence."
         />
-        <TabletPricing
-          pricing={paginatedPricing}
-          summary={pricingSummary}
-          totalCount={pricingTotalCount}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          kpiFilter={kpiFilter}
-          setKpiFilter={setKpiFilter}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          loading={initialLoading}
-          isFetching={mobileIsFetching}
-          isLoadingMore={mobileLoadingMore}
-          errorMessage={loadError}
-          onRetry={fetchPricing}
-          onRefresh={fetchPricing}
-          onViewAnalytics={handleOpenPricingStats}
-          onOpenFilters={()=>setFilterOpen(true)} filterSheetOpen={filterOpen}
-          actionNotice={actionNotice}
-          focusedPrice={focusedPrice}
-          onFocusPrice={setFocused}
-          selectionEnabled={canSelectPricing}
-          selectedIds={selection.selectedIds}
-          onSelect={selection.handleToggleSelect}
-          onSelectClick={selection.handleSelectClick}
-          onSelectAll={selection.handleSelectAll}
-          allSelected={selection.allSelected}
-          someSelected={selection.someSelected}
-          hasMore={pagination.hasNextPage}
-          onLoadMore={handleMobileLoadMore}
-          detail={(
-            <PricingDetailRail
-              price={focusedPrice}
-              loading={initialLoading}
-              hasFilter={Boolean(
-                desktopFilters.search
-                || (desktopFilters.kpiFilter || 'all') !== 'all'
-                || desktopFilters.family !== 'all'
-              )}
-              onOpenFacilityPricing={onOpenFacilityPricing}
-              embedded
-            />
+        <CanonicalDirectoryLayout
+          name="Pricing"
+          records={paginatedPricing}
+          focused={focusedPrice}
+          onFocus={setFocused}
+          renderDirectory={directory}
+          renderDetail={(price, layout) => (
+            <PricingDetailRail price={price} loading={initialLoading}
+              hasFilter={Boolean(desktopFilters.search || (desktopFilters.kpiFilter || 'all') !== 'all' || desktopFilters.family !== 'all')}
+              onOpenFacilityPricing={onOpenFacilityPricing} {...layout} />
           )}
         />
-        {canSelectPricing && (
-          <BulkActionBar
-            selectedCount={selection.selectedIds.length}
-            onClear={selection.clearSelection}
-          >
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled
-              data-state="unavailable"
-              title="Bulk price changes are unavailable"
-              aria-label="Bulk price changes are unavailable"
-              className="h-10 w-10 rounded-pill bg-muted/30 text-muted-foreground disabled:opacity-40"
-            >
-              <LockKeyhole className="h-5 w-5" />
-            </Button>
-          </BulkActionBar>
-        )}
         {filter}
         <PricingStatisticsSheet open={analyticsModalOpen} onClose={()=>setAnalyticsModalOpen(false)} summary={pricingSummary} loading={initialLoading||isFetching} error={loadError}/>
       </>

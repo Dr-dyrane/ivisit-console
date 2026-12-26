@@ -25,14 +25,15 @@ import {
   isGlobalPricingRule,
 } from './pricingPageModel';
 import {Button} from '../../ui/button';
+import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
 import { useResolvedPricePreview } from './useResolvedPricePreview';
 
-export const PricingDetailRail = ({ price, loading, hasFilter, onOpenFacilityPricing, embedded = false }) => {
+export const PricingDetailRail = ({ price, loading, hasFilter, onOpenFacilityPricing, embedded = false, canvas = false }) => {
   const resolvedPreview = useResolvedPricePreview(price);
 
   if (loading && !price) {
     return (
-      <DetailRailShell embedded={embedded}>
+      <DetailRailShell embedded={embedded} canvas={canvas}>
         <Shimmer className="h-32 rounded-modal" />
         <div className="mt-4 space-y-2">
           {[0, 1, 2, 3, 4, 5].map((index) => (
@@ -45,7 +46,7 @@ export const PricingDetailRail = ({ price, loading, hasFilter, onOpenFacilityPri
 
   if (!price) {
     return (
-      <DetailRailShell embedded={embedded}>
+      <DetailRailShell embedded={embedded} canvas={canvas}>
         <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
           <BadgeDollarSign className="mb-4 h-10 w-10 text-muted-foreground/60" />
           <h2 className="text-xl font-semibold">No rule selected</h2>
@@ -62,10 +63,11 @@ export const PricingDetailRail = ({ price, loading, hasFilter, onOpenFacilityPri
   const globalRule = isGlobalPricingRule(price);
 
   return (
-    <DetailRailShell embedded={embedded}>
+    <DetailRailShell embedded={embedded} canvas={canvas}>
+      {canvas && <WorkflowSheetHeader title="Pricing details"/>}
       <RailInsetHero>
         <div className="min-w-0">
-          <h2 className="text-xl font-semibold">Pricing details</h2>
+          {!canvas && <h2 className="text-xl font-semibold">Pricing details</h2>}
           <p className="mt-1 truncate text-xs text-muted-foreground">
             {getPricingRuleName(price)}
           </p>

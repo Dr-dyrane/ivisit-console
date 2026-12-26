@@ -16,6 +16,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { Button } from '../../ui/button';
+import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
 import { DetailRailShell, RailInsetHero } from '../../console/WorkspaceStage';
 import { CopyChip, DetailLine, Shimmer, StatusPill } from '../../console/primitives';
 import {
@@ -36,10 +37,11 @@ export const AmbulanceDetailRail = ({
   onEdit,
   activeActionFeedback,
   embedded = false,
+  canvas = false,
 }) => {
   if (loading) {
     return (
-      <DetailRailShell embedded={embedded}>
+      <DetailRailShell embedded={embedded} canvas={canvas}>
         <div className="mb-4 h-5 w-28 rounded-pill bg-muted/40" />
         <Shimmer className="h-28 rounded-card" />
         <div className="mt-4 space-y-3">
@@ -53,7 +55,7 @@ export const AmbulanceDetailRail = ({
 
   if (!ambulance) {
     return (
-      <DetailRailShell embedded={embedded}>
+      <DetailRailShell embedded={embedded} canvas={canvas}>
         <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
           <Ambulance className="mb-4 h-10 w-10 text-muted-foreground/60" />
           <h2 className="text-lg font-semibold">No unit selected</h2>
@@ -71,12 +73,13 @@ export const AmbulanceDetailRail = ({
   const StatusIcon = getAmbulanceStatusIcon(model.status);
 
   return (
-    <DetailRailShell embedded={embedded}>
+    <DetailRailShell embedded={embedded} canvas={canvas}>
       <div data-testid="ambulances-detail-rail">
+        {canvas && <WorkflowSheetHeader title="Unit details"/>}
         <RailInsetHero>
           <div className="mb-4 flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <h2 className="text-xl font-semibold tracking-tight">Unit details</h2>
+              {!canvas && <h2 className="text-xl font-semibold tracking-tight">Unit details</h2>}
               {model.displayId && (
                 <div className="mt-1 flex min-w-0 items-center gap-1">
                   <p

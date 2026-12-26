@@ -51,6 +51,7 @@ export const MobilePricing = ({
   selectedIds = [],
   onSelect,
   onSelectAll,
+  onSelectRecord, activeRecordId,
 }) => {
   const observerTarget = useRef(null);
   const [activeItem, setActiveItem] = useState(null);
@@ -74,7 +75,7 @@ export const MobilePricing = ({
     loading: loading || isLoadingMore,
     onLoadMore,
   });
-  const handleOpenItem = (item) => setActiveItem(item);
+  const handleOpenItem = (item) => onSelectRecord ? onSelectRecord(item) : setActiveItem(item);
 
   useEffect(() => {
     if (!hasMore) return undefined;
@@ -103,7 +104,7 @@ export const MobilePricing = ({
         contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
       >
         <MobilePricingAtlasLayer />
-        <div className="relative z-10 space-y-3">
+        <div data-canonical-content-frame className="relative z-10 space-y-3">
           <MobileHeading
             title="Pricing"
             noun="rule"
@@ -122,7 +123,7 @@ export const MobilePricing = ({
             onKpiClick={chooseFacet}
           />
 
-          <section className="px-4">
+          <section data-mobile-canvas-gutter className="px-4">
             <SearchRow
               placeholder="Search pricing..."
               search={searchTerm}
@@ -187,6 +188,7 @@ export const MobilePricing = ({
               selectionMode={selectionMode}
               onSelect={onSelect}
               onOpen={handleOpenItem}
+              activeRecordId={activeRecordId} inlineDetail={Boolean(onSelectRecord)}
               observerTarget={observerTarget}
               isLoadingMore={isLoadingMore}
               displayItems={displayItems}
@@ -203,11 +205,11 @@ export const MobilePricing = ({
           </section>
         </div>
 
-        <MobilePricingDetailSheet
+        {!onSelectRecord && <MobilePricingDetailSheet
           activeItem={activeItem}
           onOpenFacilityPricing={onOpenFacilityPricing?row=>{setActiveItem(null);onOpenFacilityPricing(row);}:null}
           onClose={() => setActiveItem(null)}
-        />
+        />}
       </MobilePageShell>
     </PullToRefresh>
   );

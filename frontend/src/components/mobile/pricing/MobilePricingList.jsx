@@ -30,6 +30,7 @@ export const MobilePricingList = ({
   selectionMode,
   onSelect,
   onOpen,
+  activeRecordId, inlineDetail=false,
   observerTarget,
   isLoadingMore,
   displayItems,
@@ -57,6 +58,7 @@ export const MobilePricingList = ({
                   item={item}
                   dataAttr="data-mobile-pricing-row"
                   onOpen={onOpen}
+                  current={activeRecordId===item.id} inlineDetail={inlineDetail}
                   ariaLabel={`${item.name || item.service_name || item.room_name || 'Pricing rule'}, ${formatMobilePricingMoney(item)}`}
                   orbClass={globalRule
                     ? 'bg-sky-500/12 text-sky-700 dark:text-sky-200'

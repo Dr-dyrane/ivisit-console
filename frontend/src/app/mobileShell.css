@@ -352,13 +352,16 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
 
 /* The same directory and workflow stay mounted while tablet panes rearrange. */
 .tablet-request-layout,
+.tablet-canonical-layout,
 .tablet-hospital-layout { --tablet-pane-height: calc(100dvh - 6rem - var(--safe-bottom,0px)); display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; height: var(--tablet-pane-height); min-height: 20rem; margin-inline: auto; max-width: 1180px; padding: 0; }
 .tablet-request-layout[data-tablet-request-layout="split"],
+.tablet-canonical-layout[data-tablet-canonical-layout="split"],
 .tablet-hospital-layout[data-tablet-hospital-layout="split"] { grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); }
 /* One shared gutter owns the split geometry. The pane content must not add
    a second inset to either side of the divider; single-pane/collapsed layouts
    retain their existing max-width and padding. */
 .tablet-request-layout[data-tablet-request-layout="split"]:not([data-tablet-detail-collapsed]),
+.tablet-canonical-layout[data-tablet-canonical-layout="split"]:not([data-tablet-detail-collapsed]),
 .tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed]) {
   --tablet-hospital-gutter: clamp(12px, calc(10vw - 78px), 26px);
   gap: var(--tablet-hospital-gutter);
@@ -369,21 +372,29 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
 .tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed]) [data-hospital-content-frame] > [data-mobile-canvas-gutter],
 .tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed]) [data-hospital-content-frame] > [data-kpi-strip],
 .tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed]) [data-tablet-hospital-workflow],
+.tablet-canonical-layout[data-tablet-canonical-layout="split"]:not([data-tablet-detail-collapsed]) [data-canonical-content-frame] > [data-mobile-canvas-gutter],
+.tablet-canonical-layout[data-tablet-canonical-layout="split"]:not([data-tablet-detail-collapsed]) [data-canonical-content-frame] > [data-kpi-strip],
+.tablet-canonical-layout[data-tablet-canonical-layout="split"]:not([data-tablet-detail-collapsed]) [data-tablet-canonical-workflow],
 .tablet-hospital-layout[data-tablet-hospital-layout="split"]:not([data-tablet-detail-collapsed]) [data-tablet-hospital-footer] {
   padding-inline: 0;
 }
 
 .tablet-request-layout[data-tablet-dock],
+.tablet-canonical-layout[data-tablet-dock],
 .tablet-hospital-layout[data-tablet-dock] { --tablet-pane-height: calc(100dvh - 9rem - var(--safe-bottom,0px)); }
 .tablet-request-layout [data-tablet-primary-pane] [data-mobile-page-content],
+.tablet-canonical-layout [data-tablet-primary-pane] [data-mobile-page-content],
 .tablet-hospital-layout [data-tablet-primary-pane] [data-mobile-page-content] { min-height: var(--tablet-pane-height); }
 .tablet-request-layout[data-tablet-detail-collapsed],
+.tablet-canonical-layout[data-tablet-detail-collapsed],
 .tablet-hospital-layout[data-tablet-detail-collapsed] { grid-template-columns: minmax(0,1fr); }
 .tablet-request-layout > [hidden],
+.tablet-canonical-layout > [hidden],
 .tablet-hospital-layout > [hidden] { display: none; }
 
 /* Both tablet panes scroll vertically; artwork and long content cannot widen a pane. */
 .tablet-request-layout > section,
+.tablet-canonical-layout > section,
 .tablet-hospital-layout > section { min-width: 0; overflow-x: clip; }
 .tablet-hospital-layout [data-tablet-hospital-workflow] { max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
 .tablet-hospital-layout [data-tablet-hospital-workflow] [data-workflow-sheet-header] { max-width: 100%; overflow-wrap: anywhere; }
@@ -408,6 +419,8 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
 [data-app-shell="compact"] [data-today-content-frame],
 [data-hospital-content-frame],
 [data-request-content-frame],
+[data-canonical-content-frame],
+.tablet-canonical-layout [data-tablet-canonical-workflow],
 .tablet-request-layout [data-tablet-request-workflow],
 .tablet-hospital-layout [data-tablet-hospital-workflow],
 .tablet-hospital-layout [data-tablet-hospital-footer] {

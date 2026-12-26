@@ -50,6 +50,7 @@ export const MobileAmbulances = ({
   selectedIds = [],
   onSelect,
   onSelectAll,
+  onSelectRecord, activeRecordId,
 }) => {
   const warmingUp = useSkeletonWarmup();
   const controller = useMobileAmbulancesController({
@@ -95,7 +96,7 @@ export const MobileAmbulances = ({
       >
         <MobileAmbulancesAtlasLayer />
 
-        <div className="relative z-10 space-y-3">
+        <div data-canonical-content-frame className="relative z-10 space-y-3">
           <MobileHeading
             title="Ambulances"
             noun="unit"
@@ -111,7 +112,7 @@ export const MobileAmbulances = ({
             onKpiClick={(id) => setKpiFilter?.(id)}
           />
 
-          <section className="px-4">
+          <section data-mobile-canvas-gutter className="px-4">
             <SearchRow
               placeholder="Search ambulances..."
               search={filters?.search || ''}
@@ -177,7 +178,8 @@ export const MobileAmbulances = ({
                         <React.Fragment key={ambulance.id}>
                           <MobileAmbulanceRow
                             ambulance={ambulance}
-                            onOpen={setActiveAmbulance}
+                            onOpen={onSelectRecord || setActiveAmbulance}
+                            active={activeRecordId===ambulance.id} inlineDetail={Boolean(onSelectRecord)}
                             selectionEnabled={selectionEnabled}
                             selectedIdSet={selectedIdSet}
                             selectionMode={selectionMode}
@@ -239,13 +241,13 @@ export const MobileAmbulances = ({
           </section>
         </div>
 
-        <MobileAmbulanceDetailSheet
+        {!onSelectRecord && <MobileAmbulanceDetailSheet
           ambulance={activeAmbulance}
           canManage={canManage}
           onClose={() => setActiveAmbulance(null)}
           onView={onView}
           onEdit={onEdit}
-        />
+        />}
       </MobilePageShell>
     </PullToRefresh>
   );

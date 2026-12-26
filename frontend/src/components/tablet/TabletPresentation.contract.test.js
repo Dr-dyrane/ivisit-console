@@ -8,7 +8,7 @@ const routePresentations = [
   ['../pages/GodModeMap.jsx', 'TabletMap'],
   ['../pages/analytics/AnalyticsPageView.jsx', 'TabletAnalytics'],
   ['../pages/hospitals/HospitalsPageView.jsx', 'MobileHospitals'],
-  ['../pages/ambulances/AmbulancesPageView.jsx', 'TabletAmbulances'],
+  ['../pages/ambulances/AmbulancesPageView.jsx', 'CanonicalDirectoryLayout'],
   ['../pages/doctors/DoctorsPageView.jsx', 'TabletStaff'],
   ['../pages/VisitsPage.jsx', 'TabletVisits'],
   ['../pages/EmergencyRequestsPage.jsx', 'MobileEmergency'],
@@ -21,7 +21,7 @@ const routePresentations = [
   ['../pages/insurance/InsurancePageView.jsx', 'TabletInsurance'],
   ['../pages/subscriptions/SubscriptionManagementPageView.jsx', 'TabletSubscriptions'],
   ['../pages/WalletManagementPage.jsx', 'TabletWallet'],
-  ['../pages/pricing/PricingManagementPageView.jsx', 'TabletPricing'],
+  ['../pages/pricing/PricingManagementPageView.jsx', 'CanonicalDirectoryLayout'],
 ];
 
 describe('dedicated tablet presentation ownership', () => {
