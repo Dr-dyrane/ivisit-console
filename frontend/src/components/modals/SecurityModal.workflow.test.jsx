@@ -3,14 +3,15 @@ import {createRoot} from 'react-dom/client';
 import {SecurityModal} from './SecurityModal';
 
 const mockUpdatePassword = jest.fn(), mockStatus = jest.fn(), mockError = jest.fn(),
-  mockSuccess = jest.fn(), mockToastError = jest.fn(), mockList = jest.fn(), mockUnenroll = jest.fn(), mockEnroll = jest.fn();
+  mockSuccess = jest.fn(), mockToastError = jest.fn(), mockList = jest.fn(), mockUnenroll = jest.fn(), mockEnroll = jest.fn(), mockChallenge = jest.fn(), mockVerify = jest.fn();
 let mockDemo = false;
 jest.mock('../../hooks/useFeedback', () => ({useFeedback: () => ({triggerFromEvent: jest.fn()})}));
 jest.mock('../../contexts/AuthContext', () => ({useAuth: () => ({updatePassword: mockUpdatePassword, isIsolatedDemo: mockDemo})}));
-jest.mock('../../lib/supabase', () => ({supabase: {auth:{mfa:{getAuthenticatorAssuranceLevel: (...args) => mockStatus(...args), listFactors: (...args) => mockList(...args), unenroll: (...args) => mockUnenroll(...args), enroll: (...args) => mockEnroll(...args)}}}}));
+jest.mock('../../lib/supabase', () => ({supabase: {auth:{mfa:{getAuthenticatorAssuranceLevel: (...args) => mockStatus(...args), listFactors: (...args) => mockList(...args), unenroll: (...args) => mockUnenroll(...args), enroll: (...args) => mockEnroll(...args), challenge: (...args) => mockChallenge(...args), verify: (...args) => mockVerify(...args)}}}}));
 jest.mock('../../utils/errorHandler', () => ({handleAuthError: (...args) => mockError(...args)}));
 jest.mock('sonner', () => ({toast: {success: (...args) => mockSuccess(...args), error: (...args) => mockToastError(...args)}}));
 jest.mock('../ui/button', () => ({buttonVariants: () => '', Button: ({children, ...props}) => <button {...props}>{children}</button>}));
+jest.mock('qrcode.react', () => ({QRCodeCanvas: () => <canvas aria-label="Authenticator QR"/>}));
 jest.mock('../ui/input', () => ({Input: props => <input {...props}/>}));
 jest.mock('../ui/label', () => ({Label: ({children, ...props}) => <label {...props}>{children}</label>}));
 jest.mock('framer-motion', () => {
@@ -145,4 +146,37 @@ describe('Settings security workflow', () => {
   expect(document.body.textContent).toContain('Your account has two-step protection.');
   expect(document.body.textContent).not.toContain('Second');
  });
+ it('verifies enrollment through exact post-write factor proof and locks dismissal during setup', async () => {
+  mockEnroll.mockResolvedValue({data:{id:'new-factor',totp:{uri:'otpauth://test',secret:'TEST-KEY'}}});
+  mockChallenge.mockResolvedValue({data:{id:'challenge'}});
+  mockVerify.mockResolvedValue({data:{id:'new-factor'}});
+  mockList.mockResolvedValueOnce({data:{all:[]}}).mockResolvedValue({data:{all:[{id:'new-factor',factor_type:'totp',status:'verified'}]}});
+  await click(row('Two-factor authentication'));
+  await click([...document.querySelectorAll('button')].find(b=>b.textContent==='Set up'));
+  expect(document.querySelector('[aria-label="Close security settings"]').disabled).toBe(true);
+  expect(document.querySelector('[aria-label="Back to previous step"]').disabled).toBe(true);
+  const input = document.getElementById('mfa-verification-code');
+  expect(input.getAttribute('autocomplete')).toBe('one-time-code');
+  expect(input.getAttribute('inputmode')).toBe('numeric');
+  await fill(input.id,'123456');
+  await click([...document.querySelectorAll('button')].find(b=>b.textContent==='Verify'));
+  expect(mockChallenge).toHaveBeenCalledWith({factorId:'new-factor'});
+  expect(mockVerify).toHaveBeenCalledWith({factorId:'new-factor',challengeId:'challenge',code:'123456'});
+  expect(mockSuccess).toHaveBeenCalledWith('Two-factor authentication enabled.');
+  expect(document.body.textContent).not.toContain('TEST-KEY');
+  expect(document.querySelector('[aria-label="Close security settings"]').disabled).toBe(false);
+ });
+ it('requires explicit discard of entered passwords before closing', async () => {
+  await click(row('Change password'));
+  await fill('new-password','draft-password');
+  await click(document.querySelector('[aria-label="Close security settings"]'));
+  expect(onClose).not.toHaveBeenCalled();
+  expect(document.body.textContent).toContain('Discard password changes?');
+  await click([...document.querySelectorAll('button')].find(b=>b.textContent==='Keep editing'));
+  expect(document.getElementById('new-password').value).toBe('draft-password');
+  await click(document.querySelector('[aria-label="Close security settings"]'));
+  await click([...document.querySelectorAll('button')].find(b=>b.textContent==='Discard'));
+  expect(onClose).toHaveBeenCalledTimes(1);
+ });
+
 });
