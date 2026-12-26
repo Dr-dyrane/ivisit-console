@@ -100,7 +100,7 @@ export const MobileHospitals = ({
             count={controller.scopeCount}
             showSkeleton={controller.showTopSectionLoading}
             failedEmpty={Boolean(errorMessage) && controller.displayHospitals.length === 0}
-            leading={<SignalEyebrow label={lead.label} icon={Activity} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${ROW_IDENTITY_TONES[lead.tone]||ROW_IDENTITY_TONES.primary}`} onActivate={lead.actionFilter?()=>controller.handleStatusFilter(lead.actionFilter):undefined} actionLabel={lead.actionFilter==='all'?'Show all hospitals':`Show ${lead.actionFilter} hospitals`}/>}
+            leading={<SignalEyebrow quiet label={lead.label} icon={Activity} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${ROW_IDENTITY_TONES[lead.tone]||ROW_IDENTITY_TONES.primary}`} onActivate={lead.actionFilter?()=>controller.handleStatusFilter(lead.actionFilter):undefined} actionLabel={lead.actionFilter==='all'?'Show all hospitals':`Show ${lead.actionFilter} hospitals`}/>}
           />
 
           <MobileKPIStrip

@@ -76,7 +76,7 @@ export const WorkflowRow = ({ label, detail, onClick, disabled = false, summary 
   ) : <div data-workflow-row-kind={summary ? "summary" : "read-only"} className={base}>{text}{value}</div>;
 };
 
-export { WorkflowField, WorkflowInput, WorkflowTextarea, workflowFieldControlClass } from '../../ui/workflow-field';
+export { WorkflowField, WorkflowInput, WorkflowNumberStepper, WorkflowTextarea, workflowFieldControlClass } from '../../ui/workflow-field';
 
 export const WorkflowPrimary = ({ children, ...props }) => (
   <Button type="button" data-visual-role="workflow-primary" {...props} className="h-auto min-h-12 w-full whitespace-normal rounded-button bg-foreground font-medium text-background hover:bg-foreground/90 workflow-primary-falloff">{children}</Button>

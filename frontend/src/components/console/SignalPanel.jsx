@@ -7,9 +7,10 @@
 import React from 'react';
 import { Shimmer } from './primitives';
 
-export const SignalEyebrow = ({ label, icon:Icon, className='', onActivate, actionLabel, disabled=false }) => {
+export const SignalEyebrow = ({ label, icon:Icon, className='', quiet=false, onActivate, actionLabel, disabled=false }) => {
+  const toneClass=quiet?className+' signal-eyebrow-quiet':className;
   const content=<><Icon className="h-4 w-4" aria-hidden="true"/>{label}</>;
-  return onActivate?<button type="button" disabled={disabled} data-actionable-signal className={`${className} relative appearance-none cursor-pointer focus-visible:ring-2 focus-visible:ring-current after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']`} aria-label={`${label}. ${actionLabel}`} onClick={onActivate}>{content}</button>:<span className={className} role="status">{content}</span>;
+  return onActivate?<button type="button" disabled={disabled} data-actionable-signal className={`${toneClass} relative appearance-none cursor-pointer focus-visible:ring-2 focus-visible:ring-current after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']`} aria-label={`${label}. ${actionLabel}`} onClick={onActivate}>{content}</button>:<span className={toneClass} role="status">{content}</span>;
 };
 
 export const SignalPanel = ({ signal, loading, toneClassMap, children, compact = false, onSignalActivate, signalActionLabel, prominent = false }) => {
@@ -26,7 +27,7 @@ export const SignalPanel = ({ signal, loading, toneClassMap, children, compact =
           </div>
         ) : (
           <div>
-            <SignalEyebrow label={signal.label} icon={SignalIcon} className={`mb-3 inline-flex items-center gap-2 rounded-pill px-3 py-2 text-xs font-semibold ${toneClassMap[signal.tone] || toneClassMap.muted}`} onActivate={onSignalActivate} actionLabel={signalActionLabel}/>
+            <SignalEyebrow quiet={prominent} label={signal.label} icon={SignalIcon} className={`mb-3 inline-flex items-center gap-2 rounded-pill px-3 py-2 text-xs font-semibold ${toneClassMap[signal.tone] || toneClassMap.muted}`} onActivate={onSignalActivate} actionLabel={signalActionLabel}/>
             <h1 className={prominent ? (compact ? "text-[34px] font-[750] leading-[1.05] tracking-tight text-foreground md:text-5xl" : "text-[34px] font-[750] leading-[1.05] tracking-tight text-foreground md:text-6xl") : compact ? "text-[34px] font-semibold leading-[1.05] tracking-tight text-foreground md:text-5xl" : "text-[34px] font-semibold leading-[1.05] tracking-tight text-foreground md:text-6xl"}>
               {signal.headline}
             </h1>

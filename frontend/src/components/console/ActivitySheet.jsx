@@ -135,7 +135,7 @@ export const PrimaryCommand = ({ onClick, opening = false, label, openingLabel =
   <Button
     data-primary-command
     onClick={onClick}
-    className={`h-12 rounded-button bg-foreground px-4 text-sm font-semibold text-background shadow-sm transition-all hover:bg-foreground/90 active:scale-95 ${opening ? 'scale-95' : ''}`}
+    className={`h-12 rounded-button bg-foreground px-4 text-sm font-semibold text-background workflow-primary-falloff shadow-sm transition-all hover:bg-foreground/90 active:scale-95 ${opening ? 'scale-95' : ''}`}
     aria-busy={opening}
     data-state={opening ? 'opening' : 'idle'}
   >

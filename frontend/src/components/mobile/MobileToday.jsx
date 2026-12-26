@@ -282,7 +282,7 @@ export const MobileToday = ({
     const heroContent = (
 <section data-mobile-canvas-gutter className="px-4" data-today-hero>
                                     <div className="flex items-center justify-between gap-2">
-                                        <SignalEyebrow label={hero.status} icon={HeroIcon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${toneClass[hero.tone] || toneClass.muted}`} onActivate={live&&hero.path&&hero.tone!=='muted'?()=>onAction?.(hero.path):undefined} actionLabel={hero.primaryAction} disabled={Boolean(routingPath)}/>
+                                        <SignalEyebrow quiet label={hero.status} icon={HeroIcon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${toneClass[hero.tone] || toneClass.muted}`} onActivate={live&&hero.path&&hero.tone!=='muted'?()=>onAction?.(hero.path):undefined} actionLabel={hero.primaryAction} disabled={Boolean(routingPath)}/>
                                         {/* Background-refetch feedback: the parent keeps placeholder
                                             data on screen while refetching, so `loading` stays false —
                                             `isFetching` is the only signal. Hidden under the skeleton,

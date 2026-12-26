@@ -1129,3 +1129,12 @@ code {
   color: hsl(var(--background));
 }
 .workflow-primary-falloff:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 3px; }
+
+/* Preserve semantic ink, but quiet the eyebrow film rather than making it another CTA. */
+.signal-eyebrow-quiet.signal-eyebrow-quiet {
+  background-color: transparent;
+  background-image: radial-gradient(ellipse at var(--surface-wash-origin), color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 2%, transparent));
+  font-size: 11px;
+  font-weight: 500;
+  padding-block: 5px;
+}

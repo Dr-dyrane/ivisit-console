@@ -5,7 +5,7 @@ import {Button} from '../../ui/button';
 import { useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavigation';
 import {ConfirmedActionCard} from '../../console/ConfirmedActionCard';
 import {changeBedCapacity,checkBedCapacity,loadBedCapacity,validateCapacityChange,parseCapacity} from '../../../services/hospitals/bedCapacity';
-import {WorkflowActions,WorkflowHeading,WorkflowRow,WorkflowInput,WorkflowPrimary,WorkflowBack,WorkflowProgress} from './HospitalWorkflowLayout';
+import {WorkflowActions,WorkflowHeading,WorkflowRow,WorkflowNumberStepper,WorkflowPrimary,WorkflowBack,WorkflowProgress} from './HospitalWorkflowLayout';
 
 const display = value => value===null || value===undefined ? 'Not reported' : String(value);
 
@@ -63,9 +63,9 @@ export function HospitalBedCapacityFlow({hospital,onClose,onConfirmed,onLockChan
     </>}
     {state==='change' && snapshot && <>
       <WorkflowProgress step={1} total={2} label="Capacity · 1 of 2"/>
-      <WorkflowRow {...bedFactIdentity.total} label="Current total" detail={display(snapshot.total)}/>
-      <WorkflowRow {...bedFactIdentity.available} label="Reported available" detail={display(snapshot.available)}/>
-      <WorkflowInput focusOnEntry label="New total beds" id="new-total-beds" inputMode="numeric" value={draft} onChange={editDraft} aria-describedby="capacity-guidance"/>
+      <WorkflowRow {...bedFactIdentity.total} label="Current total" valueOnRight detail={display(snapshot.total)}/>
+      <WorkflowRow {...bedFactIdentity.available} label="Reported available" valueOnRight detail={display(snapshot.available)}/>
+      <WorkflowNumberStepper focusOnEntry label="New total beds" id="new-total-beds" inputMode="numeric" value={draft} onChange={editDraft} aria-describedby="capacity-guidance"/>
       <p id="capacity-guidance" className="text-xs text-muted-foreground">Adding capacity does not mark those beds available. Availability is reported separately. Only remove capacity that is not occupied or committed to a patient.</p>
       {problem && draft!==String(snapshot.total) && <p role="alert" className="text-sm text-muted-foreground">{problem}</p>}
       <WorkflowActions>
@@ -75,13 +75,13 @@ export function HospitalBedCapacityFlow({hospital,onClose,onConfirmed,onLockChan
     </>}
     {state==='review' && snapshot && <>
       <WorkflowProgress step={2} total={2} label="Capacity · 2 of 2"/>
-      <WorkflowRow {...bedFactIdentity.total} label="Current total" detail={display(snapshot.total)}/>
-      <WorkflowInput label="New total beds" id="new-total-beds" inputMode="numeric" value={draft} onChange={editDraft} disabled={busy}/>
+      <WorkflowRow {...bedFactIdentity.total} label="Current total" valueOnRight detail={display(snapshot.total)}/>
+      <WorkflowNumberStepper label="New total beds" id="new-total-beds" inputMode="numeric" value={draft} onChange={editDraft} disabled={busy}/>
       <p className="text-xs text-muted-foreground">{snapshot.total} → {parseCapacity(draft) ?? '—'}</p>
-      <WorkflowRow {...bedFactIdentity.available} label="Reported available" detail={`${snapshot.available} at review`}/>
+      <WorkflowRow {...bedFactIdentity.available} label="Reported available" valueOnRight detail={`${snapshot.available} at review`}/>
       <p className="text-xs text-muted-foreground">Only total capacity changes. Existing reservations and availability are not edited. The counts will be checked again before saving.</p>
       {problem && <p role="alert" className="text-sm text-muted-foreground">{problem}</p>}
-      {reducing && Number.isInteger(snapshot.activeCommitments) && <WorkflowRow {...bedFactIdentity.reservations} label="Active bed commitments" detail={String(snapshot.activeCommitments)}/> }
+      {reducing && Number.isInteger(snapshot.activeCommitments) && <WorkflowRow {...bedFactIdentity.reservations} label="Active bed commitments" valueOnRight detail={String(snapshot.activeCommitments)}/> }
       {reducing && !problem && <label className="flex min-h-11 gap-3 rounded-inner bg-amber-500/10 p-3 text-sm"><input type="checkbox" checked={confirmedInventory} onChange={e=>setConfirmedInventory(e.target.checked)} disabled={busy} className="h-5 w-5 shrink-0 accent-current"/><span>I verified the removed beds are not occupied, reserved, or otherwise committed to a patient.</span></label>}
       <WorkflowActions>
         <WorkflowPrimary disabled={busy || !!problem || (reducing && !confirmedInventory)} onClick={()=>run()}>{busy?'Saving…':'Confirm capacity'}</WorkflowPrimary>
@@ -90,15 +90,15 @@ export function HospitalBedCapacityFlow({hospital,onClose,onConfirmed,onLockChan
     </>}
     {state==='uncertain' && <>
       <p role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">{message} Check again without resubmitting.</p>
-      <WorkflowRow {...bedFactIdentity.total} label="Requested total" detail={display(parseCapacity(draft))}/>
-      {latest && <WorkflowRow {...bedFactIdentity.total} label="Latest reported total" detail={display(latest.total)}/>}
+      <WorkflowRow {...bedFactIdentity.total} label="Requested total" valueOnRight detail={display(parseCapacity(draft))}/>
+      {latest && <WorkflowRow {...bedFactIdentity.total} label="Latest reported total" valueOnRight detail={display(latest.total)}/>}
       <WorkflowActions><WorkflowPrimary disabled={busy} onClick={()=>run(true)}>{busy?'Checking…':'Check current capacity'}</WorkflowPrimary>
       <WorkflowBack disabled={busy} onClick={onClose}>Close without another save</WorkflowBack></WorkflowActions>
     </>}
     {state==='result' && latest && <>
       <ConfirmedActionCard title="New total confirmed." detail="Capacity updated successfully."/>
-      <WorkflowRow {...bedFactIdentity.total} label="Total beds" detail={display(latest.total)}/>
-      <WorkflowRow {...bedFactIdentity.available} label="Latest reported available" detail={display(latest.available)}/>
+      <WorkflowRow {...bedFactIdentity.total} label="Total beds" valueOnRight detail={display(latest.total)}/>
+      <WorkflowRow {...bedFactIdentity.available} label="Latest reported available" valueOnRight detail={display(latest.available)}/>
       <WorkflowActions><WorkflowPrimary onClick={onClose}>Done</WorkflowPrimary></WorkflowActions>
     </>}
   </section>;

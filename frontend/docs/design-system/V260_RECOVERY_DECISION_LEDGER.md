@@ -36,3 +36,13 @@
 ## Recovery checkpoint
 
 Source recovery isolated in branch recovery/v260-source-20261225, starting from the last verified committed production revision. Record each reconstructed batch, tests and explicit remaining gaps. Last pre-loss logs: HOSPITAL_REQUESTS_VISUAL_LEDGER_COMPARISON.md and CANON_COMPONENT_SPECS.md. Restore compatible components from source; use compiled references and screenshots to confirm behavior, not to substitute a minified production source tree. No production deployment until independently verified.
+
+## 2026-12-25 20:42 PT: explicitly pending Alexander's visual approval
+
+Do not mark the following as accepted merely because they were rendered in a prior preview or reconstructed in source:
+- Today, Search and Notifications: Apple-inspired page-title weight and scale, compared alongside Hospital; quiet eyebrows with preserved semantic colors.
+- Hospital: a short truthful data-derived page summary instead of the title, no redundant label; approved boldness is the donor, not proof of final approval.
+- Shared desktop button surface: the prior Requests-only correction must become consistent on Hospital and other shared controls. Do not add a new navy hover or red tint.
+- CRUD primary CTA: monochrome inverse core plus narrow perimeter falloff, no washed-out core, inspect both themes on phone/tablet/desktop.
+- Review with Alexander before calling these visual decisions closed. The recovery branch is not a release; only source-aligned rendered evidence and full relevant behavioral parity can clear production.
+
