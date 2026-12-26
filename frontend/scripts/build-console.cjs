@@ -13,10 +13,17 @@ function resolveBuildRevision(env = process.env, readGit = () => execFileSync('g
 }
 
 if (require.main === module) {
+  const isolatedReview = process.env.REACT_APP_IVISIT_SYNTHETIC_DEMO === 'true' && process.env.REACT_APP_SUPABASE_ANON_KEY === 'demo';
+  const checkpoint = isolatedReview ? require('./review-checkpoint.cjs') : null;
+  let state;
+  try { if (checkpoint) state = checkpoint.beforeBuild(); } catch (error) { console.error(error.message); process.exit(1); }
   const result = spawnSync(process.execPath, [require.resolve('@craco/craco/dist/bin/craco.js'), 'build'], {
     stdio: 'inherit',
-    env: { ...process.env, REACT_APP_CONSOLE_BUILD_VERSION: resolveBuildVersion(), REACT_APP_CONSOLE_BUILD_REVISION: resolveBuildRevision() },
+    env: { ...process.env, REACT_APP_CONSOLE_BUILD_VERSION: resolveBuildVersion(), REACT_APP_CONSOLE_BUILD_REVISION: state?.manifest.revision || resolveBuildRevision() },
   });
+  if (result.status === 0 && checkpoint) {
+    try { checkpoint.afterBuild(state); } catch (error) { console.error(error.message); process.exit(1); }
+  }
   process.exit(result.status ?? 1);
 }
 

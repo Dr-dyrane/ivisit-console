@@ -4,6 +4,11 @@
 
 These instructions apply to the whole `ivisit-console` repository unless a more specific `AGENTS.md` exists in a subdirectory.
 
+## Review Build Recovery Gate
+
+- Before any review candidate, commit the intended source and decision ledger; never use dirty source. Run the existing synthetic build command with a unique empty BUILD_PATH outside the repository. The build wrapper creates and verifies source ZIP, Git bundle, exact compiled archive and receipt automatically.
+- A review handoff is not complete until those checkpoint files are copied to independent durable storage, received and verified. Keep previous previews unchanged. No source/artifact-only recovery claims; review Git diff, exact browser checks and separate production-safe build before deployment. See frontend/docs/design-system/V260_RECOVERY_DECISION_LEDGER.md.
+
 ## Product Role
 
 `ivisit-console` is the provider, operator, sponsor, and administrator surface for the iVisit ecosystem. It supports onboarding, provider operations, dispatch, approval, content/support workflows, analytics, and CRUD-like operational work that serves the canonical patient product.
