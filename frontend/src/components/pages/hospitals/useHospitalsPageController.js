@@ -72,6 +72,9 @@ export const useHospitalsPageController = () => {
     if (JSON.parse(previousPagingScope)[0] !== actorScope) {
       setSelectedHospital(null);
       setModalMode(null);
+      setCreateSheetOpen(false);
+      setFilterSheetOpen(false);
+      setAnalyticsModalOpen(false);
     }
     setPreviousPagingScope(pagingScope);
     resetPagination();

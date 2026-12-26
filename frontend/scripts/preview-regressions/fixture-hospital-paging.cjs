@@ -10,7 +10,27 @@ assert.equal(stamp.origin,origin);
 fs.mkdirSync(out,{recursive:true});
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.mp4':'video/mp4','.woff2':'font/woff2','.woff':'font/woff','.ico':'image/x-icon'};
 const report=[];
-const settle=async(page,attr,count)=>await page.waitForFunction(({attr,count})=>document.querySelectorAll('['+attr+']').length===count,{attr,count},{timeout:30000});
+const settle=async(page,attr,count)=>{
+  if(attr==='data-mobile-hospital-row'){
+    // Inline CLC disclosure renders only four records per group (unless pinned).
+    // Expand through the actual counted buttons, never equate DOM rows with
+    // the loaded server window before the user has disclosed the remainder.
+    const deadline=Date.now()+30000;
+    while(Date.now()<deadline){
+      const collapsed=page.locator('[data-overview-group] button[aria-expanded="false"][aria-label^="Show "]');
+      if(await collapsed.count()){
+        const button=collapsed.first();
+        assert.match(await button.getAttribute('aria-label'),/^Show \d+ more: /);
+        const rows=await button.locator('xpath=ancestor::section[@data-overview-group][1]').locator('[data-overview-row]').count();
+        assert(rows>=4,'Collapsed CLC must not discard its first four rows');
+        await button.click();
+      }else if(await page.locator('['+attr+']').count()===count)return;
+      else await page.waitForTimeout(100);
+    }
+    throw Error('Compact disclosure/paging did not settle to '+count);
+  }
+  await page.waitForFunction(({attr,count})=>document.querySelectorAll('['+attr+']').length===count,{attr,count},{timeout:30000});
+};
 const ids=(page,attr)=>page.locator('['+attr+']').evaluateAll((rows,attr)=>rows.map(row=>row.getAttribute(attr)),attr);
 const expected=(page)=>page.evaluate(()=>window.__ivisitNativeFixture.readHospitals());
 const calls=page=>page.evaluate(()=>window.__ivisitNativeFixture.hospitalReads());
@@ -120,12 +140,13 @@ async function checkDesktop(browser){
    // desktop selection during responsive changes rather than forcing a new sort.
    const compactAttr='data-mobile-hospital-row', liveAsc=asc.slice(1);
    await page.setViewportSize({width:390,height:844});
-   await settle(page,compactAttr,20);
-   eqSet(await ids(page,compactAttr),liveAsc.slice(0,20).map(x=>x.id));
+   await page.locator('['+compactAttr+']').first().waitFor({timeout:30000});
    // Desktop-selected record opens as the phone sheet. Dismiss it normally
    // before issuing a directory action on its underlying list.
    const dismiss=page.locator('[data-sheet-close],button[aria-label="Close details"]').first();
    if(await dismiss.isVisible())await dismiss.click();
+   await settle(page,compactAttr,20);
+   eqSet(await ids(page,compactAttr),liveAsc.slice(0,20).map(x=>x.id));
 
    await page.getByRole('button',{name:'Load more',exact:true}).click();
    await settle(page,compactAttr,40);eqSet(await ids(page,compactAttr),liveAsc.slice(0,40).map(x=>x.id));
@@ -140,7 +161,7 @@ async function checkDesktop(browser){
    await page.getByRole('button',{name:'Demo controls'}).click();
    await page.locator('[aria-label="Demo settings"] select').first().selectOption('org_admin');
    await page.waitForFunction(()=>window.__ivisitNativeFixture.identity.persona==='org_admin');
-   const roleRows=await expected(page);assert.equal(roleRows.length,44);
+   const roleRows=await expected(page);assert.equal(roleRows.length,43);assert(!roleRows.some(row=>row.id===remove.id));
    const link=page.locator('a[href="/hospitals"]').first();
    if(await link.isVisible())await link.click();
    else {
@@ -152,7 +173,7 @@ async function checkDesktop(browser){
    eqSet(await ids(page,attr),roleRows.slice(0,20).map(x=>x.id));
    const scopedWindows=(await calls(page)).filter(c=>c.method==='GET'&&c.limit&&c.order);
    assert(scopedWindows.length&&scopedWindows.every(c=>c.organization==='eq.'+roleRows[0].organization_id));
-   report.push({width:1440,mode:'desktop-role-switch-in-document',roles:['admin','org_admin'],loaded:20,scopedTotal:44,queryWindows:scopedWindows});
+   report.push({width:1440,mode:'desktop-role-switch-in-document',roles:['admin','org_admin'],loaded:20,scopedTotal:roleRows.length,queryWindows:scopedWindows});
    console.log('1440 dark PASS in-document Demo role switch and scoped first page');
  }catch(error){await page.screenshot({path:path.join(out,'1440-failure.png')});console.log('Desktop failure',page.url(),(await page.locator('body').innerText()).slice(0,2500));throw error;}finally{await context.close();}
 }
