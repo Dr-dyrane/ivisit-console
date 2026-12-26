@@ -19,7 +19,7 @@ export const useWorkflowSheetNavigation = () => useContext(SheetContext);
 export const useWorkflowStepNavigation = () => useContext(StepContext);
 // Reuse the shared neutral outline interaction pair; ghost uses the maroon accent foreground.
 const controlClass = 'h-11 w-11 shrink-0 rounded-pill p-0 shadow-none';
-export const WorkflowSheetHeader = ({title,subtitle,onBack,backDisabled,closeDisabled,background,compact=false}) => {
+export const WorkflowSheetHeader = ({title,onBack,backDisabled,closeDisabled,background,compact=false}) => {
   const sheet=useWorkflowSheetNavigation();
   const step=useWorkflowStepNavigation();
   const suppressed=useContext(HeaderSuppressedContext);
@@ -33,7 +33,7 @@ export const WorkflowSheetHeader = ({title,subtitle,onBack,backDisabled,closeDis
     {back?<Button type="button" variant="outline" aria-label="Back to previous step" data-sheet-back onClick={back} disabled={disabled} className={controlClass}><ChevronLeft className="h-5 w-5" aria-hidden="true"/></Button>:<span aria-hidden="true"/>}
     <div className="min-w-0 text-center">
       <h2 data-visual-role="workflow-title" className="break-words text-lg font-semibold leading-tight text-foreground">{title}</h2>
-      {subtitle&&<p data-visual-role="workflow-subtitle" className="mt-1 break-words text-xs leading-4 text-muted-foreground">{subtitle}</p>}
+      {/* CRUD chrome is title-only. Record identity and supporting facts belong in the sheet body. */}
     </div>
     {sheet?.onClose?<Button type="button" variant="outline" aria-label="Close sheet" data-sheet-close disabled={closeDisabled||disabled||sheet.closeDisabled} onClick={sheet.onClose} className={controlClass}><X className="h-5 w-5" aria-hidden="true"/></Button>:sheet?.onCollapse?<Button type="button" variant="outline" aria-label={sheet.collapseLabel || (sheet.collapseAsClose?"Close hospital details":"Collapse hospital details")} title={sheet.collapseLabel || (sheet.collapseAsClose?"Close hospital details":"Collapse hospital details")} data-sheet-collapse disabled={disabled||sheet.collapseDisabled} onClick={sheet.onCollapse} className={controlClass}>{sheet.collapseAsClose?<X className="h-5 w-5" aria-hidden="true"/>:<PanelRightClose className="h-5 w-5" aria-hidden="true"/>}</Button>:<span aria-hidden="true"/>}
   </div>

@@ -11,13 +11,13 @@ import { Hairline, ROW_IDENTITY_TONES, RowTrailingValue } from '../../mobile/can
 import { revealDisclosure } from '../../../utils/revealDisclosure';
 export { DetailRailActions as WorkflowActions } from '../../console/WorkspaceStage';
 
-export const WorkflowHeading = ({ title, subtitle, onBack, backDisabled, closeDisabled, background, compact=false }) => {
+export const WorkflowHeading = ({ title, onBack, backDisabled, closeDisabled, background, compact=false }) => {
   const sheet=useWorkflowSheetNavigation();
-  if(sheet)return <WorkflowSheetHeader {...{title,subtitle,onBack,backDisabled,closeDisabled,background,compact}}/>;
+  if(sheet)return <WorkflowSheetHeader {...{title,onBack,backDisabled,closeDisabled,background,compact}}/>;
   return (
   <div className="space-y-1 pb-2">
     <h2 data-visual-role="workflow-title" className="text-2xl [overflow-wrap:anywhere] font-semibold tracking-normal text-foreground">{title}</h2>
-    {subtitle && <p data-visual-role="workflow-subtitle" className="text-sm font-normal text-muted-foreground">{subtitle}</p>}
+
   </div>
 );};
 

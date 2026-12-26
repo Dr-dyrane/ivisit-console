@@ -1,0 +1,1311 @@
+// Recovered from the user-owned, SHA-256 verified V260 build (webpack module 47012).
+// Synthetic fixture store only. This module never makes a network call, and is not yet wired to live authentication.
+// Preserve behavior while restoring editable source; named helper refactoring is intentionally separate.
+const r={ A: (target,...sources)=>Object.assign(target,...sources) };
+const y={ A: (source,excluded)=>Object.fromEntries(Object.entries(source||{}).filter(([key])=>!excluded.includes(key))) };
+const b = ["price", "base_price", "price_per_night"];
+const x = {
+  general: "standard",
+  ward: "standard",
+  shared: "standard",
+  standard_bed: "standard",
+  vip: "private",
+  private_room: "private",
+  suite: "private",
+  critical: "icu",
+  critical_care: "icu",
+  intensive_care: "icu",
+  peds: "pediatric"
+};
+const w = (e, t, n, r) => e.some(e => {
+  if (e.hospital_id !== t || "bed" !== e.service_type || ["completed", "cancelled"].includes(e.status) && null == e.card_bed_hold_intent_id) return !1;
+  const a = "string" === typeof (i = e.bed_type) && i.trim() ? x[i.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_")] || i.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_") : null;
+  var i;
+  return !a || !r.includes(a) || a === n;
+});
+export function createIsolatedDemoStore(role) {
+  const t = window.location.origin,
+    n = e => "00000000-1111-4000-8000-" + String(e).padStart(12, "0"),
+    a = n(1),
+    i = n(2),
+    s = n(3),
+    o = n(92),
+    l = n(93),
+    c = n(197),
+    d = "2026-12-24T13:00:00Z",
+    u = {
+      id: a,
+      role: "org_admin",
+      organization_id: i,
+      hospital_ids: [s],
+      full_name: "Demo Operator",
+      first_name: "Demo",
+      last_name: "Operator",
+      email: "fixture@example.invalid",
+      is_active: !0,
+      onboarding_status: "completed",
+      created_at: d,
+      updated_at: d
+    },
+    h = (0, r.A)({}, u),
+    p = {
+      admin: {
+        role: "admin",
+        organization_id: null
+      },
+      org_admin: {
+        role: "org_admin",
+        organization_id: i
+      },
+      org_unlinked: {
+        role: "org_admin",
+        organization_id: null
+      },
+      org_empty: {
+        role: "org_admin",
+        organization_id: n(94)
+      },
+      dispatcher: {
+        role: "dispatcher",
+        organization_id: i
+      },
+      doctor: {
+        role: "provider",
+        provider_type: "doctor",
+        organization_id: i
+      },
+      driver: {
+        role: "provider",
+        provider_type: "driver",
+        organization_id: i
+      },
+      paramedic: {
+        role: "provider",
+        provider_type: "paramedic",
+        organization_id: i
+      },
+      ambulance: {
+        role: "provider",
+        provider_type: "ambulance",
+        organization_id: i
+      },
+      ambulance_service: {
+        role: "provider",
+        provider_type: "ambulance_service",
+        organization_id: i
+      },
+      pharmacy: {
+        role: "provider",
+        provider_type: "pharmacy",
+        organization_id: i
+      },
+      clinic: {
+        role: "provider",
+        provider_type: "clinic",
+        organization_id: i
+      },
+      sponsor: {
+        role: "sponsor",
+        organization_id: null
+      },
+      viewer: {
+        role: "viewer",
+        organization_id: null
+      },
+      patient: {
+        role: "patient",
+        organization_id: null
+      }
+    },
+    m = () => ({
+      state: u.organization_id ? "ready" : "missing_org",
+      organizationId: u.organization_id,
+      organizationDisplayId: u.organization_id ? "ORG-FIXTURE" : null,
+      facilityIds: u.organization_id === i ? [s, n(91), n(195), n(196), c] : [],
+      primaryFacilityId: u.organization_id === i ? s : null,
+      verificationStatus: u.organization_id ? "verified" : null,
+      walletInitialized: null
+    }),
+    f = e => Boolean(e) && ("admin" === u.role || "org_admin" === u.role && u.organization_id && u.organization_id === e.organization_id),
+    v = {
+      id: a,
+      aud: "authenticated",
+      role: "authenticated",
+      email: u.email,
+      email_confirmed_at: d,
+      confirmed_at: d,
+      created_at: d,
+      updated_at: d,
+      app_metadata: {
+        provider: "email",
+        providers: ["email"]
+      },
+      user_metadata: {
+        full_name: u.full_name
+      },
+      identities: [],
+      factors: [],
+      is_anonymous: !1
+    },
+    g = () => new Date().toISOString();
+  function x() {
+    const e = {
+        id: s,
+        display_id: "HSP-FIX1",
+        organization_id: i,
+        name: "Northside Hospital",
+        provider_type: "hospital",
+        address: "120 Sample Avenue, Northside Medical District, Lagos Mainland, Nigeria",
+        city: "Lagos",
+        country: "NG",
+        latitude: 6.5244,
+        longitude: 3.3792,
+        status: "available",
+        verified: !0,
+        verification_status: "verified",
+        total_beds: 12,
+        available_beds: 4,
+        icu_beds_available: 1,
+        ambulances_count: 3,
+        emergency_wait_time_minutes: 12,
+        last_availability_update: d,
+        created_at: d,
+        updated_at: d,
+        service_types: ["bed", "ambulance"],
+        bed_availability: {
+          icu: 1,
+          private: 1,
+          standard: 1,
+          available: 4,
+          total: 12,
+          observation: 1
+        },
+        specialties: ["General care"],
+        features: [],
+        hospital_type: "general",
+        type: "standard",
+        tier: "standard"
+      },
+      h = [{
+        id: n(51),
+        full_name: "Daniel Gray",
+        provider_type: "driver"
+      }, {
+        id: n(52),
+        full_name: "Ada Reed",
+        provider_type: "driver"
+      }, {
+        id: n(53),
+        full_name: "Sam Jones",
+        provider_type: "driver"
+      }, {
+        id: n(54),
+        full_name: "Taylor Lane",
+        provider_type: "driver"
+      }].map(e => (0, r.A)((0, r.A)({}, e), {}, {
+        role: "provider",
+        organization_id: i,
+        is_active: !0,
+        email: "demo-" + e.id.slice(-2) + "@example.invalid",
+        created_at: d,
+        updated_at: d
+      })),
+      p = ["A01", "A02", "A03"].map((e, t) => ({
+        id: n(41 + t),
+        display_id: "AMB-FIX" + (t + 1),
+        call_sign: e,
+        type: 1 === t ? "ALS" : "BLS",
+        status: 2 === t ? "offline" : "available",
+        hospital_id: s,
+        organization_id: i,
+        profile_id: t < 2 ? h[t].id : null,
+        current_call: null,
+        license_plate: "DEMO-00" + (t + 1),
+        created_at: d,
+        updated_at: d,
+        crew: "Demo crew",
+        latitude: 6.5244,
+        longitude: 3.3792
+      })),
+      m = "driver" === u.provider_type ? a : n(52);
+    p[1].current_call = n(103), p[1].status = "dispatched", p[1].profile_id = m;
+    const f = p.filter(e => e.profile_id).map((e, t) => ({
+        id: n(61 + t),
+        ambulance_id: e.id,
+        responder_id: e.profile_id,
+        organization_id: i,
+        duty_role: "driver",
+        status: "active",
+        starts_at: d,
+        ends_at: null
+      })),
+      v = {
+        hospital_id: s,
+        hospital_name: e.name,
+        user_id: n(70),
+        patient_name: "Demo Patient",
+        patient_location: {
+          type: "Point",
+          coordinates: [3.3795, 6.525],
+          address: "24 Demo Junction, Lagos Mainland"
+        },
+        destination_location: {
+          type: "Point",
+          coordinates: [3.3792, 6.5244],
+          address: "120 Sample Avenue, Lagos Mainland"
+        },
+        payment_status: "completed",
+        status: "in_progress",
+        created_at: d,
+        updated_at: d,
+        total_cost: 10
+      },
+      g = [(0, r.A)((0, r.A)({}, v), {}, {
+        id: n(7),
+        display_id: "REQ-LOCAL2",
+        payment_id: n(8),
+        service_type: "bed",
+        bed_type: "standard",
+        bed_number: null,
+        payment_method: "cash"
+      }), (0, r.A)((0, r.A)({}, v), {}, {
+        id: n(9),
+        display_id: "REQ-CASH1",
+        payment_id: n(10),
+        service_type: "bed",
+        bed_type: "standard",
+        bed_number: null,
+        payment_method: "cash",
+        payment_status: "pending",
+        status: "pending_approval",
+        total_cost: 25
+      }), (0, r.A)((0, r.A)({}, v), {}, {
+        id: n(11),
+        display_id: "REQ-RIDE1",
+        payment_id: n(12),
+        service_type: "ambulance",
+        ambulance_type: "BLS",
+        payment_method: "card"
+      }), (0, r.A)((0, r.A)({}, v), {}, {
+        id: n(13),
+        display_id: "REQ-BED2",
+        payment_id: n(14),
+        service_type: "bed",
+        bed_type: "icu",
+        bed_number: null,
+        payment_method: "cash",
+        status: "accepted",
+        bed_count: 2
+      })];
+    g.push((0, r.A)((0, r.A)({}, v), {}, {
+      id: n(105),
+      display_id: "REQ-CASH-RIDE",
+      payment_id: n(106),
+      user_id: n(108),
+      patient_name: "Demo Cash Rider",
+      service_type: "ambulance",
+      ambulance_type: "BLS",
+      payment_method: "cash",
+      payment_status: "pending",
+      status: "pending_approval",
+      total_cost: 45
+    }), (0, r.A)((0, r.A)({}, v), {}, {
+      id: n(101),
+      display_id: "REQ-OTHER",
+      payment_id: n(102),
+      hospital_id: l,
+      hospital_name: "Other Organization Hospital",
+      service_type: "bed",
+      bed_type: "standard",
+      patient_name: "Other Scope Patient",
+      status: "pending_approval",
+      payment_status: "pending",
+      payment_method: "cash"
+    }), (0, r.A)((0, r.A)({}, v), {}, {
+      id: n(103),
+      display_id: "REQ-MINE",
+      patient_snapshot: {
+        incident_type: "medical",
+        description: "Demo patient reports shortness of breath.",
+        triage: {
+          progress: {
+            severityBand: "urgent"
+          }
+        }
+      },
+      payment_id: n(104),
+      service_type: "ambulance",
+      ambulance_type: "BLS",
+      responder_id: m,
+      responder_name: m === a ? "Demo Operator" : "Ada Reed",
+      patient_name: "Assigned Demo Patient",
+      user_id: n(71),
+      status: "arrived",
+      patient_acknowledged_arrival_at: d,
+      ambulance_id: n(42),
+      current_responder_assignment_id: n(107),
+      payment_method: "card"
+    }));
+    const y = g.map(e => ({
+        id: e.payment_id,
+        emergency_request_id: e.id,
+        organization_id: e.hospital_id === l ? o : i,
+        payment_method: e.payment_method,
+        status: e.payment_status,
+        amount: e.total_cost,
+        ivisit_fee_amount: "REQ-CASH1" === e.display_id ? 1.25 : null,
+        currency: "USD",
+        created_at: d
+      })),
+      b = [{
+        id: n(4),
+        hospital_id: null,
+        service_type: "consultation",
+        service_name: "Consultation",
+        base_price: 10,
+        description: null,
+        updated_at: d
+      }, {
+        id: n(33),
+        hospital_id: null,
+        service_type: "ambulance",
+        service_name: "Ambulance",
+        base_price: 50,
+        description: null,
+        updated_at: d
+      }],
+      x = [{
+        id: n(31),
+        hospital_id: null,
+        room_type: "standard",
+        room_name: "Standard Bed",
+        price_per_night: 150,
+        description: "Standard emergency bed",
+        updated_at: d
+      }, {
+        id: n(32),
+        hospital_id: null,
+        room_type: "icu",
+        room_name: "ICU Bed",
+        price_per_night: 400,
+        description: null,
+        updated_at: d
+      }],
+      w = e => new Date(Date.now() - 6e4 * e).toISOString(),
+      _ = function (e, t, r, i, s, o, l, c) {
+        let d = arguments.length > 8 && void 0 !== arguments[8] && arguments[8],
+          u = arguments.length > 9 && void 0 !== arguments[9] ? arguments[9] : "updated";
+        return {
+          id: n(300 + e),
+          user_id: a,
+          type: r,
+          title: i,
+          message: s,
+          icon: o,
+          color: l,
+          target_id: c,
+          read: d,
+          action_type: u,
+          created_at: w(t),
+          updated_at: w(t),
+          dismissed_at: null
+        };
+      },
+      k = [_(1, 4, "emergency", "Bed request awaiting approval", "Northside Hospital \xb7 Cash payment requires review.", "AlertTriangle", "destructive", g[1].id, !1, "view_emergency_request"), _(2, 26, "hospital", "Bed capacity updated", "Northside Hospital \xb7 4 beds available.", "Building2", "info", s, !1), _(3, 74, "ambulance", "Ambulance ready", "A01 is staffed and available.", "Ambulance", "success", p[0].id, !1), _(4, 1620, "hospital", "Facility profile updated", "Benevolent Hospital \xb7 Facility details reviewed.", "Building2", "info", n(91), !0), _(5, 1740, "emergency", "Request in progress", "Northside Hospital \xb7 Standard bed request.", "Zap", "warning", g[0].id, !0, "view_emergency_request"), _(6, 4530, "verification", "Verification approved", "Northside Health has been verified.", "CheckCircle", "success", i, !0, "verified"), _(7, 4550, "hospital", "Historical facility update", "Other Organization Hospital \xb7 Previously recorded event.", "Building2", "info", l, !0)],
+      A = ["northside", "benevolent", "BLS", "cedar", "harbor", "ICU", "standard bed", "capacity", "northside", "BLS", "northside"].map((e, t) => ({
+        id: n(320 + t),
+        user_id: a,
+        query: e,
+        result_count: 1 === t ? 1 : 2,
+        created_at: w(30 + 50 * t)
+      }));
+    return A.push(...["Community clinic", "Emergency room", "Patient transport", "General ward", "Ambulance", "Hospital directory"].map((e, t) => ({
+      id: n(390 + t),
+      user_id: n(70),
+      query: e,
+      result_count: 1,
+      created_at: w(30 + 50 * t)
+    }))), {
+      hospitals: [e, (0, r.A)((0, r.A)({}, e), {}, {
+        id: l,
+        organization_id: o,
+        display_id: "HSP-OTHER",
+        name: "Other Organization Hospital",
+        address: "Other District Road",
+        ambulances_count: 0
+      }), (0, r.A)((0, r.A)({}, e), {}, {
+        id: n(91),
+        display_id: "HSP-FIX2",
+        name: "Benevolent Hospital",
+        address: "Demo Medical Road",
+        ambulances_count: 0,
+        latitude: 6.5235,
+        longitude: 3.3781,
+        total_beds: 18,
+        available_beds: 7,
+        bed_availability: {
+          available: 7,
+          icu: 1,
+          total: 18,
+          standard: 6
+        }
+      }), (0, r.A)((0, r.A)({}, e), {}, {
+        id: n(195),
+        display_id: "HSP-BUSY",
+        name: "Cedar Hospital",
+        address: "45 Demo Garden Avenue, Lagos",
+        status: "busy",
+        latitude: 6.5262,
+        longitude: 3.3812,
+        total_beds: 12,
+        available_beds: 1,
+        icu_beds_available: 0,
+        ambulances_count: 0,
+        emergency_wait_time_minutes: 30,
+        service_types: ["bed"],
+        bed_availability: {
+          available: 1,
+          icu: 0,
+          total: 12,
+          standard: 1
+        }
+      }), (0, r.A)((0, r.A)({}, e), {}, {
+        id: n(196),
+        display_id: "HSP-FULL",
+        name: "Harbor Hospital",
+        address: "82 Demo Harbor Road, Lagos",
+        status: "full",
+        latitude: 6.5291,
+        longitude: 3.3831,
+        total_beds: 10,
+        available_beds: 0,
+        icu_beds_available: 0,
+        ambulances_count: 0,
+        emergency_wait_time_minutes: 60,
+        service_types: ["bed"],
+        bed_availability: {
+          available: 0,
+          icu: 0,
+          total: 10,
+          standard: 0
+        }
+      }), (0, r.A)((0, r.A)({}, e), {}, {
+        id: c,
+        display_id: "HSP-SETUP",
+        name: "Newborough Hospital",
+        address: "19 Demo Newborough Road, Lagos",
+        phone: "0123456789",
+        provider_type: "hospital",
+        provider_source: "manual_seed",
+        verified: !1,
+        verification_status: "pending",
+        status: "full",
+        emergency_eligible: !0,
+        dispatch_eligible: !1,
+        booking_eligible: !1,
+        total_beds: 0,
+        available_beds: 0,
+        icu_beds_available: 0,
+        ambulances_count: 0,
+        service_types: [],
+        bed_availability: {
+          standard: 0,
+          icu: 0,
+          available: 0,
+          total: 0
+        }
+      })],
+      organizations: [{
+        id: i,
+        name: "Northside Health (demo)",
+        display_id: "ORG-FIXTURE",
+        verification_status: "verified",
+        is_active: !0
+      }],
+      profiles: [u, ...h, {
+        id: n(70),
+        role: "patient",
+        organization_id: i,
+        username: "Demo Patient",
+        full_name: "Demo Patient",
+        email: "patient@example.invalid",
+        image_uri: t + "/demo-patient.svg"
+      }, {
+        id: n(71),
+        role: "patient",
+        organization_id: i,
+        full_name: "Assigned Demo Patient",
+        email: "assigned@example.invalid"
+      }, {
+        id: n(108),
+        role: "patient",
+        organization_id: i,
+        full_name: "Demo Cash Rider",
+        email: "cash-rider@example.invalid",
+        image_uri: t + "/demo-patient.svg"
+      }],
+      ambulances: p,
+      ambulance_staff_assignments: f,
+      ambulance_responder_staffing: f,
+      ambulance_responder_staffings: f,
+      emergency_requests: g,
+      payments: y,
+      service_pricing: b,
+      room_pricing: x,
+      emergency_responder_assignments: [{
+        id: n(107),
+        emergency_request_id: n(103),
+        ambulance_id: n(42),
+        responder_id: m,
+        organization_id: i,
+        status: "arrived",
+        accepted_at: d,
+        arrived_at: d
+      }],
+      visits: [],
+      notifications: k,
+      search_history: A,
+      search_selections: []
+    };
+  }
+  let _ = x();
+  const k = (e, t) => {
+      let n = [...e];
+      for (const [r, a] of t) {
+        if ("or" === r) {
+          if ("total_beds.gt.0,available_beds.gt.0,ambulances_count.gt.0" === a.replace(/^\(|\)$/g, "")) {
+            n = n.filter(e => [e.total_beds, e.available_beds, e.ambulances_count].some(e => Number(e) > 0));
+            continue;
+          }
+          const e = /^\(?hospital_id\.is\.null,hospital_id\.eq\.([0-9a-f-]+)\)?$/i.exec(a);
+          if (e) {
+            n = n.filter(t => null == t.hospital_id || t.hospital_id === e[1]);
+            continue;
+          }
+          const t = a.replace(/^\(|\)$/g, "").split(/,(?![^()]*\))/).map(e => {
+            const t = /^([a-z_]+)\.ilike\.(.*)$/i.exec(e);
+            if (t) return e => {
+              var n;
+              return String(null !== (n = e[t[1]]) && void 0 !== n ? n : "").toLowerCase().includes(t[2].replace(/^[%*]|[%*]$/g, "").toLowerCase());
+            };
+            if ("hospital_id.is.null" === e) return e => null == e.hospital_id;
+            const n = /^hospital_id\.in\.\(([0-9a-f,-]+)\)$/i.exec(e);
+            return n ? e => n[1].split(",").includes(e.hospital_id) : null;
+          });
+          t.length && t.every(Boolean) && (n = n.filter(e => t.some(t => t(e))));
+          continue;
+        }
+        if (n.some(e => Object.hasOwn(e, r))) {
+          if (a.startsWith("ilike.") && (n = n.filter(e => {
+            var t;
+            return String(null !== (t = e[r]) && void 0 !== t ? t : "").toLowerCase().includes(a.slice(6).replace(/^[%*]|[%*]$/g, "").toLowerCase());
+          })), a.startsWith("eq.") && (n = n.filter(e => String(e[r]) === a.slice(3))), a.startsWith("neq.") && (n = n.filter(e => String(e[r]) !== a.slice(4))), a.startsWith("in.(")) {
+            const e = a.slice(4, -1).split(",").map(e => e.replace(/"/g, ""));
+            n = n.filter(t => e.includes(String(t[r])));
+          }
+          "is.null" === a && (n = n.filter(e => null == e[r])), "not.is.null" === a && (n = n.filter(e => null != e[r]));
+        }
+      }
+      return n;
+    },
+    A = function (e) {
+      return j(e, 403, {
+        code: "42501",
+        message: arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : "Not supported in this isolated demo"
+      });
+    };
+  function j(e, t, n) {
+    let a = arguments.length > 3 && void 0 !== arguments[3] ? arguments[3] : {};
+    return new Response([204, 205].includes(t) || void 0 === n ? null : JSON.stringify(n), {
+      status: t,
+      headers: (0, r.A)({
+        "Content-Type": "application/json"
+      }, a)
+    });
+  }
+  const N = e => Boolean(e) && ("admin" === u.role || ["org_admin", "dispatcher"].includes(u.role) && Boolean(u.organization_id) && (m().facilityIds.includes(e.hospital_id) || e.dispatch_organization_id === u.organization_id) || "provider" === u.role && e.responder_id === a),
+    S = e => N(e) && ["admin", "org_admin", "dispatcher"].includes(u.role),
+    E = e => _.emergency_requests.find(t => t.id === e),
+    C = e => _.ambulances.find(t => t.id === e),
+    T = e => {
+      const t = String(e || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      return /(^|_)(critical|icu|cct|intensive)(_|$)/.test(t) ? "critical" : /(^|_)(advanced|als|cardiac)(_|$)/.test(t) ? "advanced" : /(^|_)(ambulance|basic|standard|bls)(_|$)/.test(t) ? "basic" : t;
+    },
+    P = (e, t) => {
+      var n, r;
+      const a = Boolean(null === e || void 0 === e ? void 0 : e.profile_id),
+        s = "available" === (null === e || void 0 === e ? void 0 : e.status),
+        o = a && s,
+        l = E(t),
+        c = !l || (null === e || void 0 === e ? void 0 : e.organization_id) === (l.dispatch_organization_id || (null === (n = _.hospitals.find(e => e.id === l.hospital_id)) || void 0 === n ? void 0 : n.organization_id)),
+        d = !(null !== l && void 0 !== l && l.ambulance_type) || "ambulance" === l.ambulance_type.toLowerCase() || T(l.ambulance_type) === T(null === e || void 0 === e ? void 0 : e.type);
+      return {
+        ready: o && c && d && !e.current_call,
+        ambulance_id: null === e || void 0 === e ? void 0 : e.id,
+        request_id: null !== t && void 0 !== t ? t : null,
+        responder_id: null !== (r = null === e || void 0 === e ? void 0 : e.profile_id) && void 0 !== r ? r : null,
+        organization_id: i,
+        status_ready: s,
+        staffed: a,
+        responder_eligible: a,
+        organization_ready: !0,
+        facility_ready: !0,
+        organization_match: c,
+        located: o,
+        telemetry_fresh: o,
+        type_supported: d,
+        no_conflicting_call: !(null !== e && void 0 !== e && e.current_call)
+      };
+    },
+    R = e => "string" === typeof e && e.length <= 500,
+    O = "initial-bed-inventory-v1",
+    D = "bed-category-inventory-v1",
+    I = "bed-category-retirement-v1",
+    M = e => null === e || "object" !== typeof e ? JSON.stringify(e) : Array.isArray(e) ? "[" + e.map(M).join(",") + "]" : "{" + Object.keys(e).sort().map(t => JSON.stringify(t) + ":" + M(e[t])).join(",") + "}",
+    L = (e, t) => e && "object" === typeof e && !Array.isArray(e) && Object.keys(e).length === t.length && t.every(t => Object.hasOwn(e, t));
+  const F = new Set(["available", "total", "occupied", "capacity", "utilization", "last_updated", "updated_at", "timestamp", "all", "peds", "general", "ward", "shared", "standard_bed", "vip", "private_room", "suite", "critical", "critical_care", "intensive_care", "__proto__", "constructor", "prototype"]);
+  const q = e => Math.max(1, Number(e.bed_count) || 1);
+  function z(e, t) {
+    var n;
+    const a = _.hospitals.find(t => t.id === e.hospital_id),
+      i = q(e),
+      s = e.bed_type || "standard";
+    if (!a || !a.bed_availability) return !1;
+    const o = Number(null !== (n = a.bed_availability[s]) && void 0 !== n ? n : 0),
+      l = a.available_beds + t * i,
+      c = o + t * i;
+    return !(l < 0 || l > a.total_beds || c < 0) && (a.available_beds = l, a.bed_availability = (0, r.A)((0, r.A)({}, a.bed_availability), {}, {
+      available: l,
+      [s]: c
+    }), "icu" === s && (a.icu_beds_available = c), a.last_availability_update = g(), !0);
+  }
+  function U(e, t) {
+    B(e);
+    const n = e.id + ":" + t;
+    _.notifications.some(e => e.demo_event_key === n) || _.notifications.unshift({
+      id: crypto.randomUUID(),
+      user_id: a,
+      type: "emergency",
+      title: t,
+      message: e.hospital_name + " \xb7 " + e.patient_name,
+      action_type: "view_emergency_request",
+      target_id: e.id,
+      read: !1,
+      created_at: g(),
+      updated_at: g(),
+      demo_event_key: n
+    });
+  }
+  function B(e) {
+    const t = g(),
+      n = _.visits.find(t => t.request_id === e.id),
+      a = {
+        completed: "completed",
+        cancelled: "cancelled",
+        payment_declined: "cancelled",
+        in_progress: "in_progress",
+        accepted: "in_progress",
+        arrived: "in_progress"
+      }[e.status] || "pending",
+      i = {
+        pending_approval: "initiated",
+        payment_declined: "payment_declined",
+        in_progress: "confirmed",
+        accepted: "dispatched",
+        arrived: "arrived",
+        completed: "completed",
+        cancelled: "cancelled"
+      }[e.status],
+      s = {
+        hospital_id: e.hospital_id,
+        hospital_name: e.hospital_name,
+        type: e.service_type,
+        status: a,
+        lifecycle_state: i || (null === n || void 0 === n ? void 0 : n.lifecycle_state) || null,
+        lifecycle_updated_at: t,
+        updated_at: t,
+        cost: e.total_cost
+      };
+    if (n) return void Object.assign(n, s);
+    const o = e.created_at || t;
+    _.visits.push((0, r.A)({
+      id: crypto.randomUUID(),
+      request_id: e.id,
+      user_id: e.user_id,
+      date: o.slice(0, 10),
+      time: o.slice(11, 19),
+      created_at: t,
+      patient: _.profiles.find(t => t.id === e.user_id)
+    }, s));
+  }
+  function V(e) {
+    e.completed_at = g(), B(e);
+  }
+  async function H(e, t, n) {
+    if ("get_trending_searches" === e) {
+      const e = {};
+      for (const t of _.search_history) e[t.query] = (e[t.query] || 0) + 1;
+      return j(n, 200, Object.entries(e).sort((e, t) => t[1] - e[1]).slice(0, Math.min(8, Number(t.limit_count) || 8)).map(e => {
+        let [t, n] = e;
+        return {
+          query: t,
+          count: n
+        };
+      }));
+    }
+    if ("update_hospital_availability" === e) {
+      const e = _.hospitals.find(e => e.id === t.hospital_id && f(e));
+      return !e || null !== t.beds_available || null !== t.p_status || null !== t.ambulance_count || !Number.isInteger(t.er_wait_time) || t.er_wait_time < 0 ? A(n) : (e.emergency_wait_time_minutes = t.er_wait_time, e.wait_time = t.er_wait_time + " mins", e.last_availability_update = g(), e.updated_at = g(), j(n, 200, !0));
+    }
+    if ("update_hospital_by_admin" === e) {
+      const e = _.hospitals.find(e => e.id === t.target_hospital_id && f(e)),
+        a = t.payload;
+      if (!e || !a) return A(n);
+      if (Object.hasOwn(a, "initial_bed_inventory")) return function (e, t, n) {
+        var r;
+        const a = t.initial_bed_inventory,
+          i = t.total_beds,
+          s = t.available_beds,
+          o = null !== (r = t.icu_beds_available) && void 0 !== r ? r : 0,
+          l = _.organizations.find(t => t.id === e.organization_id);
+        if (!L(t, ["total_beds", "available_beds", "initial_bed_inventory", ...(Object.hasOwn(t, "icu_beds_available") ? ["icu_beds_available"] : [])]) || !L(a, ["version", "expected_updated_at", "expected_bed_availability"]) || a.version !== O || !f(e) || !0 !== (null === l || void 0 === l ? void 0 : l.is_active) || "hospital" !== e.provider_type || "manual_seed" !== e.provider_source || !["available", "full"].includes(e.status) || !["pending", "verified", "changes_requested"].includes(e.verification_status) || 0 !== e.total_beds || 0 !== e.available_beds || 0 !== e.icu_beds_available || !e.bed_availability || a.expected_updated_at !== e.updated_at || M(a.expected_bed_availability) !== M(e.bed_availability) || _.emergency_requests.some(t => t.hospital_id === e.id && "bed" === t.service_type) || !Number.isInteger(i) || i < 1 || i > 2147483647 || !Number.isInteger(s) || s < 0 || s > i || !Number.isInteger(o) || o < 0 || o > s) return A(n, "Initial bed stock is not eligible or changed.");
+        const c = g(),
+          d = s > 0 && "full" === e.status ? "available" : e.status;
+        return Object.assign(e, {
+          total_beds: i,
+          available_beds: s,
+          icu_beds_available: o,
+          bed_availability: {
+            standard: s - o,
+            icu: o,
+            available: s,
+            total: i
+          },
+          status: d,
+          booking_eligible: s > 0,
+          dispatch_eligible: !0 === e.emergency_eligible && s > 0 && "verified" === e.verification_status,
+          updated_at: c,
+          last_availability_update: c
+        }), j(n, 200, {
+          success: !0,
+          id: e.id,
+          initialBedInventory: O
+        });
+      }(e, a, n);
+      if (Object.hasOwn(a, "bed_category_inventory")) return function (e, t, n) {
+        var a;
+        const i = t.bed_category_inventory;
+        if (!L(t, ["bed_category_inventory"]) || !L(i, ["version", "expected_updated_at", "expected_bed_availability", "category", "available", ...(Object.hasOwn(i || {}, "from_category") ? ["from_category"] : []), ...(Object.hasOwn(i || {}, "retire") ? ["retire"] : [])]) || i.version !== D || !f(e) || !_.organizations.some(t => t.id === e.organization_id && !0 === t.is_active) || "hospital" !== e.provider_type || e.total_beds <= 0 || i.expected_updated_at !== e.updated_at || M(i.expected_bed_availability) !== M(e.bed_availability) || "string" !== typeof i.category || !/^[a-z][a-z0-9_]{0,39}$/.test(i.category) || F.has(i.category) || !Number.isInteger(i.available) || i.available < 0 || i.available > 2147483647) return A(n, "Bed availability changed or is not eligible.");
+        const s = Object.entries(e.bed_availability).filter(e => {
+          let [t] = e;
+          return !["available", "total", "occupied", "capacity", "utilization", "last_updated", "updated_at", "timestamp"].includes(t);
+        });
+        if (!s.every(e => {
+          let [t, n] = e;
+          return !F.has(t) && Number.isInteger(n) && n >= 0;
+        }) || s.reduce((e, t) => {
+          let [, n] = t;
+          return e + n;
+        }, 0) !== e.available_beds || e.bed_availability.icu !== e.icu_beds_available) return A(n, "Bed counts disagree.");
+        if (Object.hasOwn(i, "retire")) {
+          if (!0 !== i.retire || 0 !== i.available || Object.hasOwn(i, "from_category") || ["standard", "icu"].includes(i.category) || !Object.hasOwn(e.bed_availability, i.category) || !Number.isInteger(e.bed_availability.standard) || w(_.emergency_requests, e.id, i.category, s.map(e => {
+            let [t] = e;
+            return t;
+          }))) return A(n, "This bed type cannot be removed while requests are pending.");
+          const t = (0, r.A)((0, r.A)({}, e.bed_availability), {}, {
+            standard: e.bed_availability.standard + e.bed_availability[i.category]
+          });
+          delete t[i.category];
+          const a = g();
+          return Object.assign(e, {
+            bed_availability: t,
+            updated_at: a,
+            last_availability_update: a
+          }), j(n, 200, {
+            success: !0,
+            id: e.id,
+            bedCategoryInventory: D,
+            bedCategoryRetirement: I
+          });
+        }
+        const o = i.available - (null !== (a = e.bed_availability[i.category]) && void 0 !== a ? a : 0),
+          l = i.from_category;
+        if (Object.hasOwn(i, "from_category") && ("string" !== typeof l || !/^[a-z][a-z0-9_]{0,39}$/.test(l) || F.has(l) || l === i.category || !Number.isInteger(e.bed_availability[l]) || o <= 0 || o > e.bed_availability[l])) return A(n, "Source bed type has insufficient free beds.");
+        const c = e.available_beds + (void 0 !== l ? 0 : o);
+        if (c + _.emergency_requests.filter(t => t.hospital_id === e.id && "bed" === t.service_type && ["in_progress", "accepted", "arrived"].includes(t.status)).reduce((e, t) => e + q(t), 0) > e.total_beds) return A(n, "Available beds exceed capacity.");
+        const d = g(),
+          u = "icu" === i.category ? i.available : "icu" === l ? e.icu_beds_available - o : e.icu_beds_available;
+        return Object.assign(e, {
+          available_beds: c,
+          icu_beds_available: u,
+          bed_availability: (0, r.A)((0, r.A)((0, r.A)({}, e.bed_availability), void 0 !== l ? {
+            [l]: e.bed_availability[l] - o
+          } : {}), {}, {
+            [i.category]: i.available,
+            available: c
+          }),
+          status: c > 0 && "full" === e.status ? "available" : e.status,
+          last_availability_update: d,
+          updated_at: d
+        }), j(n, 200, {
+          success: !0,
+          id: e.id,
+          bedCategoryInventory: D
+        });
+      }(e, a, n);
+      const i = Object.keys(a).filter(e => "updated_at" !== e),
+        s = ["name", "address", "phone", "type", "emergency_level", "price_range", "specialties", "features"];
+      if (3 === i.length && ["address", "latitude", "longitude"].every(e => i.includes(e))) return "string" !== typeof a.address || !a.address.trim() || !Number.isFinite(a.latitude) || !Number.isFinite(a.longitude) || Math.abs(a.latitude) > 90 || Math.abs(a.longitude) > 180 ? A(n) : (Object.assign(e, {
+        address: a.address.trim(),
+        latitude: a.latitude,
+        longitude: a.longitude,
+        coordinates: {
+          type: "Point",
+          coordinates: [a.longitude, a.latitude]
+        },
+        updated_at: g()
+      }), j(n, 200, {
+        success: !0,
+        id: e.id
+      }));
+      if (1 !== i.length) return A(n);
+      const o = i[0];
+      if ("total_beds" === o) {
+        if (!Number.isInteger(a.total_beds) || a.total_beds < e.available_beds + _.emergency_requests.filter(t => t.hospital_id === e.id && "bed" === t.service_type && ["in_progress", "accepted", "arrived"].includes(t.status)).reduce((e, t) => e + q(t), 0)) return A(n);
+        e.total_beds = a.total_beds, e.bed_availability = (0, r.A)((0, r.A)({}, e.bed_availability), {}, {
+          total: e.total_beds
+        });
+      } else {
+        if (!s.includes(o)) return A(n);
+        if (["specialties", "features"].includes(o) ? !Array.isArray(a[o]) : "string" !== typeof a[o] || ["name", "address", "type"].includes(o) && !a[o].trim()) return A(n);
+        e[o] = a[o];
+      }
+      return e.updated_at = g(), j(n, 200, {
+        success: !0,
+        id: e.id
+      });
+    }
+    if ("get_console_identity_projection" === e) return j(n, 200, {
+      profile: u,
+      organizationScope: m(),
+      capabilities: {
+        initialBedInventory: O,
+        bedCategoryInventory: D,
+        bedCategoryRetirement: I
+      }
+    });
+    if ("get_eligible_ambulance_responders" === e && t.p_organization_id === i && ["admin", "org_admin"].includes(u.role) && ("admin" === u.role || u.organization_id === i)) return j(n, 200, _.profiles.filter(e => "provider" === e.role && "driver" === e.provider_type && e.organization_id === i).map(e => {
+      var t;
+      return {
+        responder_id: e.id,
+        full_name: e.full_name,
+        provider_type: "driver",
+        linked_ambulance_id: (null === (t = _.ambulances.find(t => t.profile_id === e.id)) || void 0 === t ? void 0 : t.id) || null,
+        active_request_id: null,
+        is_available: !0
+      };
+    }));
+    if ("get_ambulance_dispatch_readiness" === e) {
+      const e = C(t.p_ambulance_id);
+      return !e || "admin" !== u.role && e.organization_id !== u.organization_id ? A(n) : j(n, 200, P(e, t.p_request_id));
+    }
+    if ("nearby_ambulances" === e) return j(n, 200, _.ambulances.filter(e => ("admin" === u.role || e.organization_id === u.organization_id) && "available" === e.status).map((e, t) => ({
+      id: e.id,
+      distance: 2 + t
+    })));
+    if ("staff_ambulance_responder" === e) {
+      const e = C(t.p_ambulance_id),
+        r = _.profiles.find(e => e.id === t.p_responder_id && "provider" === e.role);
+      if (!e || !f(_.hospitals.find(t => t.id === e.hospital_id)) || !r || r.organization_id !== e.organization_id || "driver" !== r.provider_type || e.current_call || _.ambulances.some(t => t.id !== e.id && t.profile_id === r.id)) return A(n);
+      const a = {
+        id: crypto.randomUUID(),
+        ambulance_id: e.id,
+        responder_id: r.id,
+        organization_id: i,
+        duty_role: "driver",
+        status: "active",
+        starts_at: g(),
+        ends_at: null
+      };
+      return _.ambulance_responder_staffing.splice(0, _.ambulance_responder_staffing.length, ..._.ambulance_responder_staffing.filter(t => t.ambulance_id !== e.id), a), e.profile_id = r.id, j(n, 200, {
+        success: !0,
+        staffing_id: a.id,
+        ambulance_id: e.id,
+        responder_id: r.id
+      });
+    }
+    if ("upsert_room_pricing" === e || "upsert_service_pricing" === e) {
+      var s;
+      const a = t.payload || {},
+        i = "upsert_room_pricing" === e ? "room_type" : "service_type",
+        o = "upsert_room_pricing" === e ? "price_per_night" : "base_price",
+        l = "upsert_room_pricing" === e ? "room_pricing" : "service_pricing",
+        c = _[l].find(e => e[i] === a[i] && null === e.hospital_id),
+        d = _.hospitals.find(e => e.id === a.hospital_id && f(e)),
+        u = _[l].find(e => e[i] === a[i] && e.hospital_id === a.hospital_id),
+        h = a[i],
+        p = null === d || void 0 === d || null === (s = d.bed_availability) || void 0 === s ? void 0 : s[h],
+        m = e => e && "object" === typeof e && !Array.isArray(e) ? ["available", "count", "beds", "units", "value"].some(t => m(e[t])) : ("number" === typeof e || "string" === typeof e && "" !== e.trim()) && Number.isInteger(Number(e)) && Number(e) >= 0,
+        v = "upsert_room_pricing" === e && /^[a-z][a-z0-9]*(?:[_-][a-z0-9]+)*$/.test(h) && !["available", "total", "occupied", "capacity", "utilization", "last_updated", "updated_at", "timestamp", "peds"].includes(h) && m(p) && a[o] > 0;
+      if (!d || !u && !c && !v && !("upsert_service_pricing" === e && ["ambulance", "ambulance_advanced", "ambulance_critical"].includes(a[i]) && a[o] > 0) || "number" !== typeof a[o] || !Number.isFinite(a[o]) || a[o] < 0) return A(n);
+      if (u && a.id !== u.id || !u && a.id) return A(n);
+      const x = (0, r.A)((0, r.A)((0, r.A)({}, c), a), {}, {
+        id: (null === u || void 0 === u ? void 0 : u.id) || crypto.randomUUID(),
+        updated_at: g()
+      });
+      if (_[l] = _[l].filter(e => e.id !== x.id).concat(x), "upsert_room_pricing" === e && p && "object" === typeof p && !Array.isArray(p)) {
+        const {
+            price: e,
+            base_price: t,
+            price_per_night: n
+          } = p,
+          a = (0, y.A)(p, b);
+        d.bed_availability = (0, r.A)((0, r.A)({}, d.bed_availability), {}, {
+          [h]: a
+        });
+      }
+      return j(n, 200, {
+        success: !0
+      });
+    }
+    if ("get_room_price" === e || "get_service_price" === e) {
+      const r = "get_room_price" === e,
+        a = r ? "room_pricing" : "service_pricing",
+        i = r ? "room_type" : "service_type",
+        s = r ? "room_name" : "service_name",
+        o = _.hospitals.find(e => e.id === t.p_hospital_id);
+      if (t.p_hospital_id && !f(o)) return A(n);
+      const l = _[a].filter(e => e[i] === t["p_" + i]),
+        c = l.find(e => e.hospital_id === t.p_hospital_id) || l.find(e => null === e.hospital_id);
+      return j(n, 200, c ? [{
+        [s]: c[s],
+        price: c[r ? "price_per_night" : "base_price"],
+        currency: "USD"
+      }] : []);
+    }
+    if ("console_accept_bed_emergency" === e) {
+      var o, l;
+      const e = E(t.p_request_id);
+      return S(e) && "bed" === e.service_type ? "accepted" === e.status ? j(n, 200, {
+        success: !0,
+        already_accepted: !0,
+        request: e
+      }) : e.hospital_id !== t.p_hospital_id || (null !== (o = t.p_bed_number) && void 0 !== o ? o : null) !== (null !== (l = e.bed_number) && void 0 !== l ? l : null) || "in_progress" !== e.status || "completed" !== e.payment_status ? A(n) : (e.status = "accepted", e.updated_at = g(), U(e, "Bed request accepted"), j(n, 200, {
+        success: !0,
+        request: e
+      })) : A(n);
+    }
+    if ("console_dispatch_emergency" === e) {
+      const e = E(t.p_request_id),
+        r = C(t.p_ambulance_id);
+      if (!S(e) || "ambulance" !== e.service_type || "in_progress" !== e.status || "completed" !== e.payment_status || null != t.p_hospital_id && e.hospital_id !== t.p_hospital_id || e.current_responder_assignment_id || !r || !P(r, e.id).ready) return A(n);
+      const a = {
+        id: crypto.randomUUID(),
+        emergency_request_id: e.id,
+        ambulance_id: r.id,
+        responder_id: r.profile_id,
+        organization_id: i,
+        status: "offered",
+        offer_expires_at: new Date(Date.now() + 3e5).toISOString()
+      };
+      return _.emergency_responder_assignments.push(a), e.current_responder_assignment_id = a.id, e.ambulance_id = r.id, e.responder_id = null, e.dispatch_organization_id = r.organization_id, r.current_call = e.id, U(e, "Responder offer sent"), j(n, 200, {
+        success: !0,
+        assignment_id: a.id,
+        request: e
+      });
+    }
+    if ("dispatcher_release_responder_assignment" === e) {
+      const e = E(t.p_request_id),
+        r = _.emergency_responder_assignments.find(t => t.id === (null === e || void 0 === e ? void 0 : e.current_responder_assignment_id));
+      if (!S(e) || !r || !["offered", "accepted"].includes(r.status) || !R(t.p_reason) || !t.p_reason.trim()) return A(n);
+      r.status = "released", r.decline_reason = t.p_reason.trim(), r.ended_at = g();
+      const a = C(r.ambulance_id);
+      return (null === a || void 0 === a ? void 0 : a.current_call) === e.id && (a.current_call = null, ["offline", "maintenance"].includes(a.status) || (a.status = "available")), Object.assign(e, {
+        status: "accepted" === e.status ? "in_progress" : e.status,
+        ambulance_id: null,
+        dispatch_organization_id: null,
+        current_responder_assignment_id: null,
+        responder_id: null,
+        responder_name: null,
+        responder_phone: null,
+        updated_at: g()
+      }), U(e, "Responder assignment released"), j(n, 200, {
+        success: !0,
+        request: e
+      });
+    }
+    if ("get_driver_dispatch_feed" === e) return "provider" !== u.role || "driver" !== u.provider_type ? A(n) : j(n, 200, {
+      success: !0,
+      items: _.emergency_responder_assignments.filter(e => e.responder_id === a && ["offered", "accepted", "arrived"].includes(e.status)).map(e => {
+        const t = E(e.emergency_request_id);
+        return (0, r.A)((0, r.A)({}, t), {}, {
+          assignment_id: e.id,
+          request_id: t.id,
+          request_display_id: t.display_id,
+          request_status: t.status,
+          assignment_status: e.status,
+          ambulance_id: e.ambulance_id
+        });
+      })
+    });
+    if ("get_current_emergency_responder" === e) {
+      const e = E(t.p_request_id);
+      return N(e) ? j(n, 200, {
+        success: !0,
+        available: Boolean(e.current_responder_assignment_id),
+        patient_acknowledged_arrival_at: e.patient_acknowledged_arrival_at || null
+      }) : A(n);
+    }
+    if ("responder_complete_emergency" === e) {
+      const e = E(t.p_request_id);
+      if (!e || "provider" !== u.role || e.responder_id !== a || "ambulance" !== e.service_type || "arrived" !== e.status || !e.patient_acknowledged_arrival_at) return A(n);
+      e.status = "completed", e.updated_at = g();
+      const r = _.emergency_responder_assignments.find(t => t.id === e.current_responder_assignment_id);
+      if (r) {
+        r.status = "completed", r.ended_at = g();
+        const t = C(r.ambulance_id);
+        (null === t || void 0 === t ? void 0 : t.current_call) === e.id && (t.current_call = null, t.status = "available");
+      }
+      return V(e), U(e, "Ride completed"), j(n, 200, {
+        success: !0,
+        request: e
+      });
+    }
+    if ("console_complete_emergency" === e || "console_cancel_emergency" === e) {
+      const r = E(t.p_request_id);
+      if (!S(r)) return A(n);
+      if ("console_complete_emergency" === e) {
+        if ("bed" !== r.service_type) return A(n);
+        if ("completed" === r.status) return j(n, 200, {
+          success: !0,
+          already_completed: !0
+        });
+        if (!["accepted", "arrived"].includes(r.status)) return A(n);
+      } else {
+        if ("cancelled" === r.status) return j(n, 200, {
+          success: !0,
+          already_cancelled: !0
+        });
+        if (!["pending_approval", "in_progress", "accepted", "arrived"].includes(r.status) || !R(t.p_reason)) return A(n);
+      }
+      const a = ["in_progress", "accepted", "arrived"].includes(r.status);
+      if ("bed" === r.service_type && a && !z(r, 1)) return A(n);
+      if (r.status = "console_complete_emergency" === e ? "completed" : "cancelled", r.updated_at = g(), "completed" === r.status && V(r), "ambulance" === r.service_type && "cancelled" === r.status) {
+        const e = _.emergency_responder_assignments.find(e => e.id === r.current_responder_assignment_id);
+        if (e) {
+          e.status = "released", e.ended_at = g();
+          const t = C(e.ambulance_id);
+          (null === t || void 0 === t ? void 0 : t.current_call) === r.id && (t.current_call = null, ["offline", "maintenance"].includes(t.status) || (t.status = "available"));
+        }
+      }
+      return U(r, "completed" === r.status ? "Request completed" : "Request cancelled"), j(n, 200, {
+        success: !0,
+        request: r
+      });
+    }
+    if ("console_approve_cash_and_fulfill" === e) {
+      var c, d;
+      const e = E(t.p_request_id),
+        r = _.payments.find(n => n.id === t.p_payment_id && n.emergency_request_id === (null === e || void 0 === e ? void 0 : e.id));
+      if (!S(e) || !r || "cash" !== r.payment_method || "pending_approval" !== e.status || "pending" !== r.status) return A(n);
+      const a = _.hospitals.find(t => t.id === e.hospital_id),
+        s = "ambulance" === e.service_type ? _.ambulances.find(t => P(t, e.id).ready) : null;
+      if ("bed" === e.service_type && (!a || a.available_beds < q(e) || (null !== (c = null === (d = a.bed_availability) || void 0 === d ? void 0 : d[e.bed_type]) && void 0 !== c ? c : 0) < q(e) || "full" === a.status)) return j(n, 400, {
+        message: "No bed is available. Cash was not approved."
+      });
+      if ("ambulance" === e.service_type && !s) return j(n, 400, {
+        message: "No eligible ambulance is ready. Cash was not approved."
+      });
+      if (!["bed", "ambulance"].includes(e.service_type)) return A(n);
+      if (r.status = "completed", e.payment_status = "completed", e.updated_at = g(), "bed" === e.service_type) return z(e, -1), e.status = "accepted", U(e, "Cash approved \xb7 bed accepted"), j(n, 200, {
+        success: !0,
+        outcome: "bed_accepted",
+        request_id: e.id
+      });
+      const o = {
+        id: crypto.randomUUID(),
+        emergency_request_id: e.id,
+        ambulance_id: s.id,
+        responder_id: s.profile_id,
+        organization_id: i,
+        status: "offered",
+        offer_expires_at: new Date(Date.now() + 3e5).toISOString()
+      };
+      return _.emergency_responder_assignments.push(o), e.status = "in_progress", e.current_responder_assignment_id = o.id, e.ambulance_id = s.id, e.responder_id = null, e.dispatch_organization_id = s.organization_id, s.current_call = e.id, U(e, "Cash approved \xb7 responder offer sent"), j(n, 200, {
+        success: !0,
+        outcome: "offer_sent",
+        request_id: e.id,
+        assignment_id: o.id
+      });
+    }
+    if ("approve_cash_payment" === e || "decline_cash_payment" === e) {
+      const r = E(t.p_request_id),
+        a = _.payments.find(e => e.id === t.p_payment_id && e.emergency_request_id === (null === r || void 0 === r ? void 0 : r.id));
+      if (!S(r) || !a || "cash" !== a.payment_method) return A(n);
+      const i = "approve_cash_payment" === e;
+      return i && "completed" === a.status && "completed" === r.payment_status ? j(n, 200, {
+        success: !0,
+        already_completed: !0,
+        payment_id: a.id,
+        request_id: r.id,
+        request_status: r.status
+      }) : i || "failed" !== a.status || "payment_declined" !== r.status || "failed" !== r.payment_status ? "pending_approval" !== r.status || "pending" !== a.status || "pending" !== r.payment_status ? A(n) : (r.status = i ? "in_progress" : "payment_declined", r.payment_status = i ? "completed" : "failed", a.status = r.payment_status, i && "bed" === r.service_type && !z(r, -1) ? (r.status = "pending_approval", r.payment_status = "pending", a.status = "pending", A(n)) : (U(r, i ? "Cash approved" : "Cash declined"), j(n, 200, {
+        success: !0,
+        fee_deducted: i ? .63 : 0
+      }))) : j(n, 200, {
+        success: !0,
+        already_declined: !0,
+        payment_id: a.id,
+        request_id: r.id
+      });
+    }
+    return e.startsWith("get_") || e.startsWith("resolve_") ? j(n, 200, []) : A(n);
+  }
+  if (!Object.hasOwn(p, role)) throw new Error("Unsupported demo role");
+  Object.assign(u, h, p[role]), u.hospital_ids = m().facilityIds, _ = x();
+  const W = e => {
+    if ("ambulance" !== e.service_type || !S(e)) return null;
+    const t = _.emergency_responder_assignments.find(t => t.id === e.current_responder_assignment_id && t.emergency_request_id === e.id);
+    return t ? "in_progress" !== e.status || e.responder_id || "offered" !== t.status ? t.responder_id !== e.responder_id ? null : "accepted" === e.status && "accepted" === t.status ? "arrive" : "arrived" === e.status && "arrived" === t.status ? e.patient_acknowledged_arrival_at ? "complete" : "acknowledge" : null : "accept" : null;
+  };
+  return {
+    profile: (0, r.A)((0, r.A)({}, u), {}, {
+      organization_scope_state: m().state,
+      organization_scope: m()
+    }),
+    user: v,
+    fetchLocal: async function (e) {
+      const t = new Request(e, arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : {}),
+        n = new URL(t.url),
+        i = t.method;
+      if ("console-demo.invalid" !== n.hostname) return A(null);
+      if ("/functions/v1/hospital-media-upload" === n.pathname && "POST" === i) {
+        let e;
+        try {
+          e = await t.formData();
+        } catch (c) {
+          return A(null);
+        }
+        const n = _.hospitals.find(t => t.id === e.get("hospital_id") && f(t)),
+          r = e.get("photo");
+        if (!n || e.get("expected_image") !== (n.image || "") || !r || !["image/jpeg", "image/png", "image/webp"].includes(r.type) || !r.size || r.size > 5242880) return A(null, "Photo is invalid or facility changed.");
+        const a = URL.createObjectURL(r),
+          i = n.image,
+          s = g();
+        return Object.assign(n, {
+          image: a,
+          image_source: "hospital_upload",
+          image_confidence: 1,
+          image_synced_at: s,
+          image_attribution_text: null,
+          updated_at: s
+        }), null !== i && void 0 !== i && i.startsWith("blob:") && URL.revokeObjectURL(i), j(null, 200, {
+          success: !0,
+          id: n.id,
+          image: a,
+          image_source: "hospital_upload"
+        });
+      }
+      let s = {};
+      if (["POST", "PATCH"].includes(i)) try {
+        s = await t.json();
+      } catch (d) {
+        return A(null);
+      }
+      if (n.pathname.startsWith("/rest/v1/rpc/") && "POST" === i) {
+        const e = n.pathname.split("/").pop();
+        return ("dispatcher" !== u.role || e.startsWith("get_") || e.startsWith("resolve_") || ["nearby_ambulances", "console_dispatch_emergency", "dispatcher_release_responder_assignment", "console_accept_bed_emergency", "console_complete_emergency", "console_cancel_emergency", "console_approve_cash_and_fulfill", "approve_cash_payment", "decline_cash_payment"].includes(e)) && (e.startsWith("get_") || e.startsWith("resolve_") || ["nearby_ambulances", "responder_complete_emergency"].includes(e) || ["admin", "org_admin", "dispatcher"].includes(u.role)) ? H(e, s, null) : A(null);
+      }
+      if (n.pathname.startsWith("/rest/v1/") && !["GET", "HEAD"].includes(i)) {
+        const e = n.pathname.split("/").pop(),
+          l = _[e],
+          c = (t.headers.get("accept") || "").includes("vnd.pgrst.object");
+        if ("notifications" === e && "PATCH" === i) {
+          const e = Object.keys(s),
+            t = 1 === e.length && !0 === s.read,
+            r = 2 === e.length && e.every(e => ["dismissed_at", "updated_at"].includes(e)) && Number.isFinite(Date.parse(s.dismissed_at)) && Number.isFinite(Date.parse(s.updated_at));
+          if (!n.searchParams.get("id") || !t && !r) return A(null);
+          const i = k(l, n.searchParams).filter(e => e.user_id === a);
+          return i.length ? (i.forEach(e => Object.assign(e, s)), j(null, 204)) : A(null);
+        }
+        if ("search_history" === e && "DELETE" === i) return n.searchParams.get("user_id") !== "eq." + a || [...n.searchParams.keys()].some(e => "user_id" !== e) ? A(null) : (_.search_history = l.filter(e => e.user_id !== a), j(null, 204));
+        if (["search_history", "search_selections"].includes(e) && "POST" === i) {
+          const t = Array.isArray(s) && 1 === s.length ? s[0] : s,
+            n = "search_history" === e ? ["user_id", "query", "result_count", "created_at"] : ["user_id", "query", "result_type", "result_id", "created_at"];
+          return (null === t || void 0 === t ? void 0 : t.user_id) !== a || "string" !== typeof t.query || t.query.length > 150 || Object.keys(t).some(e => !n.includes(e)) ? A(null) : (l.push((0, r.A)((0, r.A)({}, t), {}, {
+            id: crypto.randomUUID(),
+            created_at: g()
+          })), j(null, 201));
+        }
+        if ("ambulances" === e && ["admin", "org_admin"].includes(u.role)) {
+          if ("POST" === i) {
+            var o;
+            const e = Array.isArray(s) && 1 === s.length ? s[0] : s;
+            if (!f(_.hospitals.find(t => t.id === (null === e || void 0 === e ? void 0 : e.hospital_id))) || e.organization_id !== (null === (o = _.hospitals.find(t => t.id === (null === e || void 0 === e ? void 0 : e.hospital_id))) || void 0 === o ? void 0 : o.organization_id) || !R(e.call_sign) || !R(e.license_plate) || !e.call_sign.trim() || !e.license_plate.trim() || l.some(t => t.id === e.id || t.call_sign === e.call_sign || t.license_plate === e.license_plate) || !/^[0-9a-f-]{36}$/i.test(e.id || "") || Object.keys(e).some(e => !["id", "organization_id", "hospital_id", "call_sign", "license_plate", "type", "crew", "vehicle_number", "base_price", "created_at", "updated_at"].includes(e))) return A(null);
+            const t = (0, r.A)((0, r.A)({}, e), {}, {
+              display_id: "AMB-DEMO-" + (l.length + 1),
+              status: "available",
+              profile_id: null,
+              current_call: null,
+              created_at: g(),
+              updated_at: g()
+            });
+            return l.push(t), j(null, 201, c ? t : [t]);
+          }
+          if ("PATCH" === i) {
+            const e = k(l, n.searchParams)[0];
+            if (!e || !f(_.hospitals.find(t => t.id === e.hospital_id)) || !n.searchParams.get("id") || Object.keys(s).some(e => !["call_sign", "license_plate", "type", "crew", "vehicle_number", "hospital_id", "updated_at"].includes(e))) return A(null);
+            if (Object.hasOwn(s, "hospital_id")) {
+              const t = _.hospitals.find(e => e.id === s.hospital_id);
+              if (e.current_call || !["available", "offline", "maintenance"].includes(e.status) || !t || t.organization_id !== e.organization_id || !f(t)) return A(null);
+            }
+            return Object.assign(e, s, {
+              updated_at: g()
+            }), j(null, 200, c ? e : [e]);
+          }
+        }
+        return A(null);
+      }
+      if (n.pathname.startsWith("/rest/v1/") && ["GET", "HEAD"].includes(i)) {
+        var l;
+        const e = n.pathname.split("/").pop();
+        let r = k(((e, t) => t.filter(t => "emergency_requests" === e ? N(t) : ["payments", "emergency_responder_assignments"].includes(e) ? N(E(t.emergency_request_id)) : ["notifications", "search_history", "search_selections"].includes(e) ? t.user_id === a : ["service_pricing", "room_pricing"].includes(e) ? null == t.hospital_id || f(_.hospitals.find(e => e.id === t.hospital_id)) : "visits" === e ? t.request_id && N(E(t.request_id)) : "admin" === u.role || !t.organization_id || t.organization_id === u.organization_id))(e, _[e] || []), n.searchParams);
+        ["notifications", "search_history"].includes(e) && null !== (l = n.searchParams.get("order")) && void 0 !== l && l.startsWith("created_at.desc") && r.sort((e, t) => Date.parse(t.created_at) - Date.parse(e.created_at));
+        const s = r.length,
+          o = Number(n.searchParams.get("offset") || 0),
+          c = Number(n.searchParams.get("limit") || s);
+        r = r.slice(o, o + c);
+        const d = (t.headers.get("accept") || "").includes("vnd.pgrst.object");
+        return j(null, 200, "HEAD" === i ? void 0 : d ? r[0] || null : r, {
+          "Content-Range": s ? o + "-" + Math.max(o, o + r.length - 1) + "/" + s : "*/0",
+          "Preference-Applied": "count=exact"
+        });
+      }
+      return A(null, "This action is unavailable in isolated demo mode.");
+    },
+    events: () => _.emergency_requests.map(e => ({
+      id: e.id,
+      name: e.patient_name,
+      stage: W(e)
+    })).filter(e => e.stage),
+    advance: (e, t) => {
+      const n = E(e);
+      if (!n || W(n) !== t) return !1;
+      const r = _.emergency_responder_assignments.find(e => e.id === n.current_responder_assignment_id);
+      if ("accept" === t) r.status = "accepted", r.accepted_at = g(), n.status = "accepted", n.responder_id = r.responder_id;else if ("arrive" === t) r.status = "arrived", r.arrived_at = g(), n.status = "arrived", n.arrived_at = g();else if ("acknowledge" === t) n.patient_acknowledged_arrival_at = g();else {
+        if ("complete" !== t) return !1;
+        {
+          r.status = "completed", n.status = "completed", V(n);
+          const e = C(r.ambulance_id);
+          (null === e || void 0 === e ? void 0 : e.current_call) === n.id && (e.status = "available", e.current_call = null);
+        }
+      }
+      return n.updated_at = g(), U(n, {
+        accept: "Responder accepted",
+        arrive: "Responder arrived",
+        acknowledge: "Patient confirmed arrival",
+        complete: "Ride completed"
+      }[t]), !0;
+    }
+  };
+}

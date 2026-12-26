@@ -45,4 +45,4 @@ Do not mark the following as accepted merely because they were rendered in a pri
 - Shared desktop button surface: the prior Requests-only correction must become consistent on Hospital and other shared controls. Do not add a new navy hover or red tint.
 - CRUD primary CTA: monochrome inverse core plus narrow perimeter falloff, no washed-out core, inspect both themes on phone/tablet/desktop.
 - Review with Alexander before calling these visual decisions closed. The recovery branch is not a release; only source-aligned rendered evidence and full relevant behavioral parity can clear production.
-
+- 20:45 PT: shared CRUD sheet heading region is title-only; no routine subtitle or subheading. Keep meaningful identity and detail in the body, not lost from the record.
