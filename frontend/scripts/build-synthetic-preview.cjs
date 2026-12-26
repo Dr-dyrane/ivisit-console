@@ -13,6 +13,8 @@ const syntheticPreviewEnv = (env = process.env) => {
     REACT_APP_SUPABASE_URL: 'http://127.0.0.1:4568',
     REACT_APP_SUPABASE_ANON_KEY: 'demo',
     REACT_APP_IVISIT_SYNTHETIC_DEMO: 'true',
+    REACT_APP_HOSPITAL_CREATE_CONTRACT: 'false',
+    REACT_APP_HOSPITAL_RETIREMENT_REVIEW_ENABLED: 'false',
     REACT_APP_HOSPITAL_PHOTO_WRITE_ENABLED: 'true',
     REACT_APP_HOSPITAL_LOCATION_WRITE_ENABLED: 'true',
     REACT_APP_CASH_FULFILLMENT_ENABLED: profile === 'production-safe' ? 'false' : 'true',

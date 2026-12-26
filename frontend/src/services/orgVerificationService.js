@@ -450,3 +450,7 @@ export function subscribeToOrgVerificationQueue(callback) {
 
     return () => supabase.removeChannel(channel);
 }
+
+// Dedicated request-only retirement projection, never the facility verification
+// receiver or an ownership claim. It remains disabled until App staging parity.
+export { listHospitalRetirementReviews, resolveHospitalRetirementReview } from './hospitals/retirementReview';

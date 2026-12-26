@@ -20,7 +20,7 @@ const withOrigin=(origin,extra={})=>({...REQUIRED_FLAGS,REACT_APP_SUPABASE_URL:o
 test('missing stamp, omitted switches, unsafe cash, mutation and unexpected files fail closed',t=>{
   const {root}=fixture(t);
   assert.throws(()=>validateBuild(root),/ENOENT/);
-  for(const flags of [{REACT_APP_HOSPITAL_PHOTO_WRITE_ENABLED:undefined},{REACT_APP_HOSPITAL_LOCATION_WRITE_ENABLED:'false'},{REACT_APP_CASH_FULFILLMENT_ENABLED:'true'}]){
+  for(const flags of [{REACT_APP_HOSPITAL_PHOTO_WRITE_ENABLED:undefined},{REACT_APP_HOSPITAL_LOCATION_WRITE_ENABLED:'false'},{REACT_APP_CASH_FULFILLMENT_ENABLED:'true'},{REACT_APP_HOSPITAL_CREATE_CONTRACT:'true'},{REACT_APP_HOSPITAL_CREATE_CONTRACT:undefined},{REACT_APP_HOSPITAL_RETIREMENT_REVIEW_ENABLED:'true'},{REACT_APP_HOSPITAL_RETIREMENT_REVIEW_ENABLED:undefined}]){
     writeBuildStamp(root,withOrigin('http://127.0.0.1:4568',flags));
     assert.throws(()=>validateBuild(root),/production-safe/);
   }
