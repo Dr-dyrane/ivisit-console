@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { hashKey, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getAmbulancesPageData } from '../services/ambulancesService';
 import { isTransientReadError } from '../services/queryAbort';
 
@@ -22,6 +22,14 @@ export const shouldRetryAmbulanceQuery = (failureCount, error) => (
  * @returns {{ ambulances: any[], count: number, stats: object|null, recent: any[],
  *   loading: boolean, isFetching: boolean, error: unknown, refetch: function }}
  */
+// A wider page may preserve its previous snapshot, but a changed scope
+// must never display stale rows or counts from the old filter.
+export const sameAmbulanceQueryScope = (previous = {}, next = {}) => {
+  const { limit: _oldLimit, offset: _oldOffset, ...oldScope } = previous;
+  const { limit: _newLimit, offset: _newOffset, ...newScope } = next;
+  return hashKey([oldScope]) === hashKey([newScope]);
+};
+
 export function useAmbulancesQuery(filter = {}) {
   const query = useQuery({
     queryKey: ['ambulances', filter],
@@ -31,7 +39,8 @@ export function useAmbulancesQuery(filter = {}) {
     retry: shouldRetryAmbulanceQuery,
     staleTime: 30_000,
     // v5 equivalent of keepPreviousData - avoids a flash to empty while refetching
-    placeholderData: (previous) => previous,
+    placeholderData: (previous, previousQuery) =>
+      sameAmbulanceQueryScope(previousQuery?.queryKey?.[1], filter) ? previous : undefined,
   });
 
   return {

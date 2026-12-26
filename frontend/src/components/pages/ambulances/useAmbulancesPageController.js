@@ -223,10 +223,11 @@ export const useAmbulancesPageController = () => {
   }, [markActionFeedback]);
 
   const handleCreate = useCallback(() => {
+    if (!canManageFleet) return;
     markActionFeedback('create');
     setSelectedAmbulance(null);
     setModalMode('create');
-  }, [markActionFeedback]);
+  }, [markActionFeedback, canManageFleet]);
 
   const handleView = useCallback((ambulance) => {
     markActionFeedback(`view-${ambulance.id}`);
@@ -236,13 +237,15 @@ export const useAmbulancesPageController = () => {
   }, [markActionFeedback, setFocused]);
 
   const handleEdit = useCallback((ambulance) => {
+    if (!canManageFleet || !ambulance?.id) return;
     markActionFeedback(`edit-${ambulance.id}`);
     if (ambulance?.id) setFocused(ambulance.id);
     setSelectedAmbulance(ambulance);
     setModalMode('edit');
-  }, [markActionFeedback, setFocused]);
+  }, [markActionFeedback, setFocused, canManageFleet]);
 
   useEffect(() => {
+    if (!canManageFleet) return undefined;
     const params = new URLSearchParams(location.search);
     if (params.get('add') === 'true') {
       handleCreate();
@@ -265,7 +268,7 @@ export const useAmbulancesPageController = () => {
     return () => {
       active = false;
     };
-  }, [handleCreate, location.search, setFocused]);
+  }, [handleCreate, location.search, setFocused, canManageFleet]);
 
   useEffect(() => {
     const handleOpenModal = () => handleCreate();
@@ -300,6 +303,7 @@ export const useAmbulancesPageController = () => {
     data: {
       ambulances,
       ambulancePageStats,
+      ambulanceCount,
       loading,
       isFetching,
       loadError,

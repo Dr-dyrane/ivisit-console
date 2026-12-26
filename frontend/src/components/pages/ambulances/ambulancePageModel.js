@@ -110,7 +110,16 @@ export const getAmbulanceSignal = ({ stats, ambulances, kpiFilter, loadError }) 
     };
   }
 
-  if (kpiFilter === 'on_route' || kpiFilter === 'busy') {
+  if (kpiFilter === 'on_route') {
+    const enRoute = getFleetStateCount({ id: 'on_route', stats, ambulances: rows });
+    return {
+      iconKey: 'active', tone: 'attention', label: 'En route',
+      headline: enRoute > 0 ? `${enRoute} unit${enRoute === 1 ? '' : 's'} en route` : 'No units en route',
+      subhead: 'Dispatch changes stay in Requests.',
+    };
+  }
+
+  if (kpiFilter === 'busy') {
     return {
       iconKey: 'active',
       tone: 'active',

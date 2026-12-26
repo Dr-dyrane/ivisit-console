@@ -192,6 +192,9 @@ describe('ambulance page model characterization', () => {
     expect(getFleetStateCount({id:'available',stats:null,ambulances:fleet})).toBe(1);
     expect(getAmbulanceSignal({stats:null,ambulances:fleet,kpiFilter:'available',loadError:null})).toMatchObject({label:'Available',headline:'1 unit reported available'});
   });
+  it('uses en-route count rather than broader active count', () => {
+    expect(getAmbulanceSignal({stats:{total:9,onRoute:2,busy:5},ambulances:[],kpiFilter:'on_route'})).toMatchObject({label:'En route',headline:'2 units en route'});
+  });
   it('speaks an honest zero when the approval-core filter matches nothing (ADOPT-38)', () => {
     expect(getAmbulanceSignal({
       stats: { total: 9, pendingApproval: 0 },

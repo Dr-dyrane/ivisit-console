@@ -82,7 +82,7 @@ export const AmbulancesDesktopWorkspace = ({
     rowAttr: 'data-ambulance-row',
   });
 
-  const readyCount = getFleetStateCount({ id: 'available', stats, ambulances });
+  const availableCount = getFleetStateCount({ id: 'available', stats, ambulances });
   const activeCount = getFleetStateCount({ id: 'busy', stats, ambulances });
 
   return (
@@ -117,8 +117,8 @@ export const AmbulancesDesktopWorkspace = ({
             <>
               <span className="inline-flex items-center gap-2 rounded-pill bg-muted/30 px-3 py-2">
                 <MapPin className="h-4 w-4 text-emerald-600 dark:text-emerald-200" />
-                Ready
-                <strong className="text-foreground">{readyCount}</strong>
+                Available
+                <strong className="text-foreground">{availableCount}</strong>
               </span>
               <span className="inline-flex items-center gap-2 rounded-pill bg-muted/30 px-3 py-2">
                 <Activity className="h-4 w-4 text-cyan-600 dark:text-cyan-200" />

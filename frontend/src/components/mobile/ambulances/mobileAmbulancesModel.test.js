@@ -47,9 +47,18 @@ describe('mobile ambulances model characterization', () => {
       search: 'alpha',
       type: null,
       station: 'hospital-1',
+      status: null,
       date: { start: '2026-07-01' },
       kpi: 'available',
     });
+  });
+
+  it('uses exact filtered count even if it is zero, and resets by status or hospital', () => {
+    expect(getMobileFleetScopeCount({all: 20, available: 8}, 'available', 0)).toBe(0);
+    expect(getMobileFleetScopeCount({all: 20, available: 8}, 'all', 2)).toBe(2);
+    expect(hasMobileFleetFilters({status:['offline']})).toBe(true);
+    expect(hasMobileFleetFilters({status:[],type:[]})).toBe(false);
+    expect(buildMobileFleetFilterSignature({status:['offline'],hospital:'a'}, 'all')).not.toBe(buildMobileFleetFilterSignature({status:['available'],hospital:'b'}, 'all'));
   });
 
   it('keeps active-run ETA and vehicle evidence in the directory row', () => {

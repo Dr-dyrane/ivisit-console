@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useStableList } from '../useStableList';
 import { useLoadMoreControl } from '../useLoadMoreControl';
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 import {
-  buildMobileFleetFilterSignature,
   getMobileAmbulanceStation,
   getMobileFleetKpis,
   getMobileFleetScopeCount,
@@ -15,6 +13,7 @@ export const useMobileAmbulancesController = ({
   ambulances,
   loading,
   statistics,
+  exactCount,
   filters,
   kpiFilter,
   hasMore,
@@ -27,12 +26,6 @@ export const useMobileAmbulancesController = ({
   warmingUp,
 }) => {
   const observerTarget = useRef(null);
-  const accumulatorRef = useRef({
-    signature: null,
-    order: [],
-    byId: new Map(),
-    lastSource: null,
-  });
   const [activeAmbulance, setActiveAmbulance] = useState(null);
 
   const canManage = isAdmin || isOrgAdmin;
@@ -69,41 +62,12 @@ export const useMobileAmbulancesController = ({
     [statistics, sourceAmbulances]
   );
   const ambulanceKPIs = useMemo(() => getMobileFleetKpis(totals), [totals]);
-  const filterSignature = buildMobileFleetFilterSignature(filters, kpiFilter);
-
-  const ambulanceRows = useMemo(() => {
-    const store = accumulatorRef.current;
-    const reset = () => {
-      store.order = [];
-      store.byId = new Map();
-    };
-    const absorb = (row) => {
-      const id = row?.id;
-      if (id === null || id === undefined) return;
-      if (!store.byId.has(id)) store.order.push(id);
-      store.byId.set(id, row);
-    };
-
-    if (store.signature !== filterSignature) {
-      store.signature = filterSignature;
-      store.lastSource = sourceAmbulances;
-      reset();
-      sourceAmbulances.forEach(absorb);
-    } else if (store.lastSource !== sourceAmbulances) {
-      store.lastSource = sourceAmbulances;
-      if (sourceAmbulances.length === 0) reset();
-      else sourceAmbulances.forEach(absorb);
-    }
-
-    return store.order.map((id) => store.byId.get(id));
-  }, [sourceAmbulances, filterSignature]);
-
-  const {
-    displayItems: displayAmbulances,
-    isBuffering,
-  } = useStableList(ambulanceRows, loading);
+  // The route fetches an authoritative cumulative server window. Unioning
+  // snapshots resurrects rows removed by filters or realtime state changes.
+  const displayAmbulances = sourceAmbulances;
+  const isBuffering = Boolean(loading);
   const showTopSectionLoading = warmingUp || (loading && displayAmbulances.length === 0);
-  const scopeCount = getMobileFleetScopeCount(totals, kpiFilter);
+  const scopeCount = getMobileFleetScopeCount(totals, kpiFilter, exactCount);
   const hasFilter = hasMobileFleetFilters(filters);
 
   const { groups: fleetGroups } = useMemo(() => resolveAdaptiveGroups(displayAmbulances, [

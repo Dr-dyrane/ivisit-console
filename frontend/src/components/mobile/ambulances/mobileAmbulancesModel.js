@@ -13,7 +13,9 @@ export const metricValue = (value, fallback = 0) => {
 
 export const hasMobileFleetFilters = (filters = {}) => Boolean(
   filters?.search
-  || filters?.type
+  || Boolean(filters?.type?.length)
+  || Boolean(filters?.status?.length)
+  || filters?.hospital
   || filters?.station
   || filters?.created_at?.start
   || filters?.created_at?.end
@@ -67,12 +69,16 @@ export const getMobileFleetKpis = totals => [
 export const buildMobileFleetFilterSignature = (filters, kpiFilter) => JSON.stringify({
   search: filters?.search || '',
   type: filters?.type || null,
-  station: filters?.station || null,
+  station: filters?.hospital || filters?.station || null,
+  status: filters?.status?.length ? filters.status : null,
   date: filters?.created_at || null,
   kpi: kpiFilter || 'all',
 });
 
-export const getMobileFleetScopeCount = (totals, kpiFilter) => {
+export const getMobileFleetScopeCount = (totals, kpiFilter, exactCount) => {
+  // The page projection applies BOTH the sheet filters and selected KPI.
+  // Broad facet counts intentionally omit sheet status and cannot be the heading.
+  if (Number.isSafeInteger(exactCount) && exactCount >= 0) return exactCount;
   const kpiToTotal = {
     all: 'all',
     available: 'available',

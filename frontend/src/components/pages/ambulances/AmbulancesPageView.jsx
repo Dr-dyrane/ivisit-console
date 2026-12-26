@@ -35,6 +35,7 @@ export const AmbulancesPageView = ({ controller }) => {
           loading={data.loading}
           isFetching={data.isFetching}
           statistics={data.ambulancePageStats}
+          exactCount={data.ambulanceCount}
           filters={state.filters}
           setFilters={actions.handleApplyFilters}
           kpiFilter={state.kpiFilter}

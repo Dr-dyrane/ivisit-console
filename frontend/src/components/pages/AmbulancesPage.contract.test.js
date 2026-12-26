@@ -280,8 +280,8 @@ describe('AmbulancesPage visual-start repair contract', () => {
     expect(mobile).toContain('MobileHeading');
     expect(mobile).toContain('MobileAmbulancesAtlasLayer');
     expect(mobile).toContain('SkeletonGroupPanel');
-    expect(mobile).toContain('const scopeCount = getMobileFleetScopeCount(totals, kpiFilter);');
-    expect(mobile).toContain('accumulatorRef');
+    expect(mobile).toContain('const scopeCount = getMobileFleetScopeCount(totals, kpiFilter, exactCount);');
+    expect(mobile).toContain('const displayAmbulances = sourceAmbulances;');
     expect(mobile).toContain('hasMobileFleetFilters');
     // Adaptive, data-driven grouping (2026-07-10): station is degenerate on real fleets
     // (147 groups / 85% singletons measured), so resolveAdaptiveGroups scores it and
