@@ -28,6 +28,7 @@ import { SignalEyebrow } from '../console/SignalPanel';
 
 export const MobileHospitals = ({
   hospitals,
+  pagingScope,
   loading,
   statistics,
   filters,
@@ -62,6 +63,7 @@ export const MobileHospitals = ({
 }) => {
   const controller = useMobileHospitalsController({
     hospitals,
+    pagingScope,
     loading,
     statistics,
     filters,

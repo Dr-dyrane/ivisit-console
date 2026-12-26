@@ -58,6 +58,34 @@ export async function getHospitalPageStats(filters = {}, quiet = false, abortSig
  * Route-owned Hospitals projection: bounded rows, exact counts, and visible
  * capacity/fleet values share one service boundary.
  */
+// Compact surfaces grow a prefix, not an append-only local cache. PostgREST
+// may cap a response below the requested limit: continue at the actual offset
+// rather than leaving Load More stuck at the server row cap.
+async function readHospitalWindow(options, compact) {
+  const first = await getHospitals(options);
+  if (!compact) return first;
+  const data = [...(first.data || [])];
+  const count = first.count;
+  const target = Math.min(options.limit, Math.max(0, count - options.offset));
+  const seen = new Set(data.map(row => row.id));
+  while (data.length < target) {
+    throwIfQueryAborted(options.abortSignal);
+    const next = await getHospitals({
+      ...options,
+      offset: options.offset + data.length,
+      limit: target - data.length,
+    });
+    if (next.count !== count || !next.data?.length || next.data.some(row => seen.has(row.id))) {
+      // The ordered window shifted while reading chunks; never publish a
+      // silently incomplete snapshot. A subsequent retry obtains fresh truth.
+      throw new Error('Hospital list changed while loading. Please retry.');
+    }
+    next.data.forEach(row => seen.add(row.id));
+    data.push(...next.data);
+  }
+  return { ...first, data };
+}
+
 export async function getHospitalsPageData(options = {}) {
   const {
     filters = {},
@@ -68,12 +96,13 @@ export async function getHospitalsPageData(options = {}) {
     sortDirection,
     quiet = false,
     abortSignal,
+    compact = false,
   } = options;
 
   try {
     throwIfQueryAborted(abortSignal);
     const [pageResult, stats] = await Promise.all([
-      getHospitals({
+      readHospitalWindow({
         ...filters,
         limit,
         offset,
@@ -82,7 +111,7 @@ export async function getHospitalsPageData(options = {}) {
         count: true,
         quiet,
         abortSignal,
-      }),
+      }, compact),
       getHospitalPageStats(statsFilters, quiet, abortSignal),
     ]);
     throwIfQueryAborted(abortSignal);

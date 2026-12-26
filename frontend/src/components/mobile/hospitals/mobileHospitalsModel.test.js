@@ -1,6 +1,5 @@
 import {
-  accumulateHospitalRows,
-  createHospitalAccumulator,
+  uniqueHospitalRows,
   facilityTypeLabel,
   getActiveHospitalStatusFilter,
   getHospitalScopeCount,
@@ -33,18 +32,16 @@ describe('mobile hospitals model characterization', () => {
       .toEqual({ total: null, available: null, busy: null, full: null });
   });
 
-  it('accumulates bounded pages and resets after a real response for a new scope', () => {
-    const store = createHospitalAccumulator();
-    const empty = [];
-    const firstPage = [{ id: 'h1', name: 'One' }, { id: 'h2', name: 'Two' }];
-    const secondPage = [{ id: 'h3', name: 'Three' }];
-
-    expect(accumulateHospitalRows(store, empty, 'all')).toEqual([]);
-    expect(accumulateHospitalRows(store, firstPage, 'all')).toEqual(firstPage);
-    expect(accumulateHospitalRows(store, secondPage, 'all')).toEqual([...firstPage, ...secondPage]);
-
-    expect(accumulateHospitalRows(store, secondPage, 'search')).toEqual(secondPage);
-    expect(accumulateHospitalRows(store, [], 'search')).toEqual([]);
+  it('renders only the authoritative prefix, including refresh, removal and reordering', () => {
+    const rows = Array.from({length: 45}, (_, index) => ({id: 'h' + (index + 1)}));
+    expect(uniqueHospitalRows(rows.slice(0,20))).toHaveLength(20);
+    expect(uniqueHospitalRows(rows.slice(0,40))).toHaveLength(40);
+    expect(uniqueHospitalRows(rows)).toHaveLength(45);
+    const refreshed = rows.filter(row => row.id !== 'h2').reverse();
+    expect(uniqueHospitalRows(refreshed)).toEqual(refreshed);
+    expect(uniqueHospitalRows([...refreshed, {id:'h45', name:'Updated'}])).toHaveLength(44);
+    expect(uniqueHospitalRows([...refreshed, {id:'h45', name:'Updated'}])[0]).toEqual({id:'h45', name:'Updated'});
+    expect(uniqueHospitalRows([])).toEqual([]);
   });
 
   it('keeps active KPI scope aligned with heading counts', () => {

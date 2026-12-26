@@ -84,51 +84,14 @@ export const getMobileHospitalKpis = (totals) => [
   },
 ];
 
-export const createHospitalFilterSignature = (filters = {}) => JSON.stringify({
-  search: filters?.search || '',
-  status: filters?.status || null,
-  verified: Boolean(filters?.verified),
-  date: filters?.created_at || null,
-});
-
-export const createHospitalAccumulator = () => ({
-  signature: null,
-  order: [],
-  byId: new Map(),
-  lastSource: null,
-  provisional: false,
-});
-
-export const accumulateHospitalRows = (store, sourceHospitals, filterSignature) => {
-  const rows = Array.isArray(sourceHospitals) ? sourceHospitals : [];
-  const absorb = (row) => {
-    const id = row?.id;
-    if (id === null || id === undefined) return;
-    if (!store.byId.has(id)) store.order.push(id);
-    store.byId.set(id, row);
-  };
-  const scopeChanged = store.signature !== filterSignature;
-
-  if (scopeChanged) {
-    store.signature = filterSignature;
-    store.order = [];
-    store.byId = new Map();
-    store.provisional = true;
+// The compact query returns a complete, authoritative prefix. Keep only
+// identities in that response; never merge historical pages into a second store.
+export const uniqueHospitalRows = (sourceHospitals) => {
+  const byId = new Map();
+  for (const row of Array.isArray(sourceHospitals) ? sourceHospitals : []) {
+    if (row?.id != null) byId.set(row.id, row);
   }
-
-  if (store.lastSource !== rows) {
-    store.lastSource = rows;
-    if (store.provisional && !scopeChanged) {
-      store.order = [];
-      store.byId = new Map();
-      store.provisional = false;
-    }
-    rows.forEach(absorb);
-  } else if (scopeChanged) {
-    rows.forEach(absorb);
-  }
-
-  return store.order.map((id) => store.byId.get(id));
+  return [...byId.values()];
 };
 
 export const getActiveHospitalStatusFilter = (filters = {}) => (

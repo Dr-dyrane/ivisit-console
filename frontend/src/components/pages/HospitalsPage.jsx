@@ -9,5 +9,5 @@ export const HospitalsPage = () => {
   const controller = useHospitalsPageController();
   useHospitalsPageChrome(controller);
 
-  return <HospitalsPageView controller={controller} />;
+  return <HospitalsPageView key={controller.role.actorScope} controller={controller} />;
 };

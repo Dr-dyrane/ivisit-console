@@ -1,22 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export const useLoadMoreControl = ({ hasMore, loading, onLoadMore }) => {
-    const [armed, setArmed] = useState(false);
+export const useLoadMoreControl = ({ hasMore, loading, onLoadMore, scopeKey = null }) => {
+    const [armedScope, setArmedScope] = useState(null);
+    const armed = armedScope?.key === scopeKey;
 
     useEffect(() => {
-        if (!hasMore) {
-            setArmed(false);
+        if (!hasMore || (armedScope && armedScope.key !== scopeKey)) {
+            setArmedScope(null);
         }
-    }, [hasMore]);
+    }, [hasMore, armedScope, scopeKey]);
 
     const requestLoad = useCallback(() => {
         if (!hasMore || loading) return;
-        setArmed(true);
-    }, [hasMore, loading]);
+        setArmedScope({ key: scopeKey });
+    }, [hasMore, loading, scopeKey]);
 
     const triggerLoad = useCallback(() => {
         if (!hasMore || loading || !armed) return;
-        setArmed(false);
+        setArmedScope(null);
         onLoadMore?.();
     }, [hasMore, loading, armed, onLoadMore]);
 

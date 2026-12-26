@@ -79,7 +79,7 @@ describe('HospitalsPage admission audit contract', () => {
     expect(pageEntry).toContain('export const HospitalsPage = () =>');
     expect(pageEntry).toContain('useHospitalsPageController()');
     expect(pageEntry).toContain('useHospitalsPageChrome(controller)');
-    expect(pageEntry).toContain('<HospitalsPageView controller={controller} />');
+    expect(pageEntry).toContain('<HospitalsPageView key={controller.role.actorScope} controller={controller} />');
     expect(pageEntry.split(/\r?\n/).length).toBeLessThan(40);
 
     expect(mobileEntry).toContain('export const MobileHospitals = ({');
@@ -91,7 +91,8 @@ describe('HospitalsPage admission audit contract', () => {
     expect(page).toContain("useFocusedRecord('hospitals', hospitals)");
     expect(page).toContain(".channel('hospitals_page_changes')");
     expect(page).toContain('<HospitalsDesktopWorkspace');
-    expect(mobile).toContain('accumulateHospitalRows(');
+    expect(mobile).toContain('uniqueHospitalRows(');
+    expect(mobile).not.toContain('accumulateHospitalRows(');
     expect(mobile).toContain('<MobileHospitalRow');
   });
 
@@ -473,7 +474,8 @@ describe('HospitalsPage admission audit contract', () => {
     expect(mobile).toContain("'No capacity reported'");
     expect(mobile).toContain("type: 'coarse-recency'");
     expect(mobile).toContain('const scopeCount = getHospitalScopeCount(hospitalTotals, activeStatusFilter)');
-    expect(mobile).toContain('accumulatorRef');
+    expect(mobile).not.toContain('accumulatorRef');
+    expect(page).toContain('compact: isMobile');
     expect(mobile).toContain('MobileHospitalsAtlasLayer');
     expect(mobile).toContain('SkeletonGroupPanel');
     expect(mobile).toContain('formatRelativeTime(hospital?.last_availability_update || hospital?.updated_at)');

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { hashKey, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { canPreviewHospitalCreate } from './hospitalCreateModel';
 import { canLiveHospitalCreate,liveHospitalCreateEnabled } from './hospitalCreateLiveService';
 import { supabase, demoPreviewEnabled } from '../../../lib/supabase';
 import { usePagination } from '../../../hooks/usePagination';
-import { useHospitalsQuery } from '../../../hooks/useHospitalsQuery';
+import { seedClampedHospitalPrefix, useHospitalsQuery } from '../../../hooks/useHospitalsQuery';
 import { applyOptimisticUpsert, useHospitalsMutations } from '../../../hooks/useHospitalsMutations';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import { getHospitalSetupIntent } from '../today/hospitalSetupModel';
@@ -63,6 +63,19 @@ export const useHospitalsPageController = () => {
 
   const pagination = usePagination(HOSPITAL_PAGE_SIZE);
   const { resetPagination, setTotalCount } = pagination;
+  // Actor identity belongs to the query cache as well as its RLS filter.
+  // Switching actor or window/prefix mode starts at page one before any child commits.
+  const actorScope = JSON.stringify([profile?.id || null, admin, orgAdmin, provider, driver, organizationScopeId]);
+  const pagingScope = JSON.stringify([actorScope, isMobile]);
+  const [previousPagingScope, setPreviousPagingScope] = useState(pagingScope);
+  if (previousPagingScope !== pagingScope) {
+    if (JSON.parse(previousPagingScope)[0] !== actorScope) {
+      setSelectedHospital(null);
+      setModalMode(null);
+    }
+    setPreviousPagingScope(pagingScope);
+    resetPagination();
+  }
   const isMountedRef = useRef(false);
   const consumedCreateLink = useRef(null);
   const actionFeedbackTimerRef = useRef(null);
@@ -93,21 +106,27 @@ export const useHospitalsPageController = () => {
       itemsPerPage: pagination.itemsPerPage,
       offset: pagination.paginationRange.start,
       sortConfig,
+      compact: isMobile,
+      currentPage: pagination.currentPage,
     });
+    const scopedFilter = { ...nextFilter, actorScope, compact: isMobile };
 
-    if (admin) return nextFilter;
+    if (admin) return scopedFilter;
 
     return {
-      ...nextFilter,
+      ...scopedFilter,
       filters: { ...nextFilter.filters, organization_id: organizationScopeId },
       statsFilters: { ...nextFilter.statsFilters, organization_id: organizationScopeId },
     };
   }, [
     admin,
+    actorScope,
+    isMobile,
     filters,
     kpiFilter,
     organizationScopeId,
     pagination.itemsPerPage,
+    pagination.currentPage,
     pagination.paginationRange.start,
     sortConfig,
   ]);
@@ -118,6 +137,7 @@ export const useHospitalsPageController = () => {
     stats: hospitalPageStats,
     loading,
     isFetching,
+    isPlaceholderData,
     error: queryError,
     refetch,
   } = useHospitalsQuery(queryFilter);
@@ -160,8 +180,17 @@ export const useHospitalsPageController = () => {
   }, []);
 
   useEffect(() => {
+    if (loading || isPlaceholderData || queryError) return;
+    const lastPage = Math.max(1, Math.ceil(count / pagination.itemsPerPage));
+    if (isMobile && pagination.currentPage > lastPage) {
+      // The refreshed prefix already contains the authoritative smaller set.
+      // Seed the exact clamped cache key before its render; do not resurrect a
+      // previous page or briefly erase rows after a retirement.
+      seedClampedHospitalPrefix(queryClient, queryFilter, lastPage * pagination.itemsPerPage);
+    }
     setTotalCount(count);
-  }, [count, setTotalCount]);
+  }, [count, loading, isPlaceholderData, queryError, setTotalCount, isMobile,
+    pagination.currentPage, pagination.itemsPerPage, queryClient, queryFilter]);
 
   const markActionFeedback = useCallback((actionId) => {
     if (!actionId) return;
@@ -374,11 +403,12 @@ export const useHospitalsPageController = () => {
   }, [handleApplyFilters, handleKpiFilterChange]);
 
   const handleSort = useCallback((key) => {
+    resetPagination();
     setSortConfig((current) => ({
       key,
       direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc',
     }));
-  }, []);
+  }, [resetPagination]);
 
   const updateHospitalMutation = useHospitalsMutations({
     mutationFn: (formData) => updateHospital(selectedHospital.id, formData),
@@ -427,6 +457,7 @@ export const useHospitalsPageController = () => {
   return {
     isMobile,
     role: {
+      actorScope,
       admin,
       orgAdmin,
       canEditHospitals,
@@ -436,6 +467,7 @@ export const useHospitalsPageController = () => {
       canEditHospital,
     },
     data: {
+      pagingScope: hashKey([queryFilter.actorScope, queryFilter.compact, queryFilter.filters, queryFilter.statsFilters, queryFilter.sortKey, queryFilter.sortDirection]),
       hospitals,
       hospitalPageStats,
       loading,

@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSkeletonWarmup } from '../canon';
 import { useFeedback } from '../../../hooks/useFeedback';
-import { useStableList } from '../useStableList';
 import { useLoadMoreControl } from '../useLoadMoreControl';
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 import {
-  accumulateHospitalRows,
-  createHospitalAccumulator,
-  createHospitalFilterSignature,
+  uniqueHospitalRows,
   getActiveHospitalStatusFilter,
   getHospitalScopeCount,
   getMobileHospitalKpis,
@@ -18,6 +15,7 @@ import {
 
 export const useMobileHospitalsController = ({
   hospitals,
+  pagingScope,
   loading,
   statistics,
   filters,
@@ -31,13 +29,12 @@ export const useMobileHospitalsController = ({
   selectedIds,
 }) => {
   const observerTarget = useRef(null);
-  const accumulatorRef = useRef(createHospitalAccumulator());
   const [activeHospital, setActiveHospital] = useState(null);
   const { triggerFromEvent } = useFeedback();
   const selectedIdSet = useMemo(() => new Set(selectedIds || []), [selectedIds]);
   const selectionMode = selectionEnabled && selectedIdSet.size > 0;
   const sourceHospitals = useMemo(() => (Array.isArray(hospitals) ? hospitals : []), [hospitals]);
-  const { armed, requestLoad, triggerLoad } = useLoadMoreControl({ hasMore, loading, onLoadMore });
+  const { armed, requestLoad, triggerLoad } = useLoadMoreControl({ hasMore, loading: loading || isFetching, onLoadMore, scopeKey: pagingScope });
 
   useEffect(() => {
     if (!hasMore) return undefined;
@@ -56,13 +53,11 @@ export const useMobileHospitalsController = ({
     [sourceHospitals, statistics]
   );
   const kpis = useMemo(() => getMobileHospitalKpis(hospitalTotals), [hospitalTotals]);
-  const filterSignature = createHospitalFilterSignature(filters);
-  const hospitalRows = useMemo(() => accumulateHospitalRows(
-    accumulatorRef.current,
-    sourceHospitals,
-    filterSignature
-  ), [sourceHospitals, filterSignature]);
-  const { displayItems: displayHospitals, isBuffering } = useStableList(hospitalRows, loading);
+  // React Query retains only the previous same-scope prefix while loading more.
+  // Do not buffer old records here: a new filter/actor or a retirement must
+  // replace the rendered rows without a one-render stale-list window.
+  const displayHospitals = useMemo(() => uniqueHospitalRows(sourceHospitals), [sourceHospitals]);
+  const isBuffering = Boolean(loading);
   const warmingUp = useSkeletonWarmup();
   const showTopSectionLoading = warmingUp || (loading && displayHospitals.length === 0);
   const refetching = isFetching || false;
@@ -110,7 +105,7 @@ export const useMobileHospitalsController = ({
     kpis,
     displayHospitals,
     isBuffering,
-    settledRows: displayHospitals === hospitalRows,
+    settledRows: !loading && !isFetching,
     refetching,
     showTopSectionLoading,
     canManage,

@@ -111,6 +111,7 @@ export const HospitalsPageView = ({ controller }) => {
   const directory=(
         <MobileHospitals
           hospitals={data.hospitals}
+          pagingScope={data.pagingScope}
           loading={data.loading}
           statistics={data.hospitalPageStats}
           filters={state.filters}

@@ -13,6 +13,13 @@ import {
 } from './hospitalPageModel';
 
 describe('hospital page model characterization', () => {
+  it('grows compact prefix but preserves desktop page windows', () => {
+    expect(buildHospitalQueryFilter({compact:true,currentPage:1,offset:0})).toMatchObject({limit:20,offset:0});
+    expect(buildHospitalQueryFilter({compact:true,currentPage:2,offset:20})).toMatchObject({limit:40,offset:0});
+    expect(buildHospitalQueryFilter({compact:true,currentPage:3,offset:40})).toMatchObject({limit:60,offset:0});
+    expect(buildHospitalQueryFilter({compact:false,currentPage:3,offset:40})).toMatchObject({limit:20,offset:40});
+  });
+
   it('builds one bounded, sorted list query and keeps KPI stats status-agnostic', () => {
     const query = buildHospitalQueryFilter({
       filters: {

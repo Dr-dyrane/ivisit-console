@@ -94,6 +94,8 @@ export const buildHospitalQueryFilter = ({
   itemsPerPage = HOSPITAL_PAGE_SIZE,
   offset = 0,
   sortConfig = HOSPITAL_DEFAULT_SORT,
+  compact = false,
+  currentPage = 1,
 } = {}) => {
   const serviceFilters = buildHospitalServiceFilters(filters);
 
@@ -109,8 +111,8 @@ export const buildHospitalQueryFilter = ({
           : {}),
     },
     statsFilters: getHospitalStatsFilters(serviceFilters),
-    limit: itemsPerPage,
-    offset,
+    limit: compact ? currentPage * itemsPerPage : itemsPerPage,
+    offset: compact ? 0 : offset,
     sortKey: sortConfig.key,
     sortDirection: sortConfig.direction,
     quiet: true,

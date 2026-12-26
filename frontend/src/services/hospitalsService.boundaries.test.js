@@ -202,6 +202,24 @@ describe('hospital read and realtime boundaries', () => {
     expect(organizationsBuilder.in).toHaveBeenCalledWith('id', [ORGANIZATION_ID]);
   });
 
+  it('continues a compact prefix past a bounded server response without losing records', async () => {
+    const rows=Array.from({length:45},(_,index)=>({id:'h'+(index+1),organization_id:null}));
+    const first=createQueryBuilder({data:rows.slice(0,20),error:null,count:45});
+    const second=createQueryBuilder({data:rows.slice(20,40),error:null,count:45});
+    const third=createQueryBuilder({data:rows.slice(40),error:null,count:45});
+    const counts=[45,45,0,0,0].map(count=>createQueryBuilder({data:null,error:null,count}));
+    supabase.from.mockReturnValueOnce(first);
+    counts.forEach(builder=>supabase.from.mockReturnValueOnce(builder));
+    supabase.from.mockReturnValueOnce(second).mockReturnValueOnce(third);
+    const result=await getHospitalsPageData({compact:true,limit:60,offset:0});
+    expect(result.data.map(row=>row.id)).toEqual(rows.map(row=>row.id));
+    expect(result.count).toBe(45);
+    expect(first.range).toHaveBeenCalledWith(0,59);
+    expect(second.range).toHaveBeenCalledWith(20,44);
+    expect(third.range).toHaveBeenCalledWith(40,44);
+    expect(first.order).toHaveBeenCalledWith('id',{ascending:true});
+  });
+
   it('skips the organizations read entirely when the window carries no organization ids (ADOPT-60)', async () => {
     const rows = [{ id: HOSPITAL_ID, organization_id: null, available_beds: 1, ambulances_count: 0 }];
     const pageBuilder = createQueryBuilder({ data: rows, error: null, count: 1 });

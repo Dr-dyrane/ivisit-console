@@ -21,6 +21,7 @@ export async function getHospitals(filter = {}) {
 
       const sortKey = HOSPITAL_SORT_FIELDS.has(filter?.sortKey) ? filter.sortKey : 'created_at';
       query = query.order(sortKey, { ascending: filter?.sortDirection === 'asc' });
+      if (sortKey !== 'id') query = query.order('id', { ascending: true });
 
       if (filter?.offset !== undefined && filter?.offset !== null) {
         query = query.range(filter.offset, filter.offset + (filter.limit || 10) - 1);
