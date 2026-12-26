@@ -41,7 +41,7 @@ export const MobilePricing = ({
   kpiFilter = 'all',
   setKpiFilter,
   onRefresh,
-  onViewAnalytics, onOpenFilters, filterSheetOpen,
+  onViewAnalytics, onOpenFacilityPricing, onOpenFilters, filterSheetOpen,
   actionNotice = '',
   pricingProjection = null,
   hasMore = false,
@@ -205,6 +205,7 @@ export const MobilePricing = ({
 
         <MobilePricingDetailSheet
           activeItem={activeItem}
+          onOpenFacilityPricing={onOpenFacilityPricing?row=>{setActiveItem(null);onOpenFacilityPricing(row);}:null}
           onClose={() => setActiveItem(null)}
         />
       </MobilePageShell>

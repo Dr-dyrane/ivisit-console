@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 export const usePricingRouteBridge = ({
   pricingRouteContext,
   showPricingCommandUnavailable,
+  openFacilityPricing,
   handleOpenPricingStats,
 }) => {
   useEffect(() => {
@@ -22,12 +23,12 @@ export const usePricingRouteBridge = ({
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    const handleOpenAdd = () => showPricingCommandUnavailable();
+    const handleOpenAdd = () => openFacilityPricing ? openFacilityPricing() : showPricingCommandUnavailable();
     window.addEventListener('openPricingModal', handleOpenAdd);
     window.addEventListener('openPricingAnalytics', handleOpenPricingStats);
     return () => {
       window.removeEventListener('openPricingModal', handleOpenAdd);
       window.removeEventListener('openPricingAnalytics', handleOpenPricingStats);
     };
-  }, [handleOpenPricingStats, showPricingCommandUnavailable]);
+  }, [handleOpenPricingStats, showPricingCommandUnavailable, openFacilityPricing]);
 };

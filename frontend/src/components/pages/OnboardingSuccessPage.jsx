@@ -8,7 +8,7 @@ import { AlertCircle, ArrowRight, Building2, Check, CheckCircle2, Clock, FileChe
 import ThemeToggle from '../ui/theme-toggle';
 
 const setupItems = {
-  hospital: ['Departments and specialties', 'Bed capacity', 'Care team'],
+  hospital: ['Bed capacity and availability', 'Service pricing', 'Ambulance fleet (if operated)'],
   clinic: ['Specialties and hours', 'Care team', 'Services'],
   ambulance_service: ['Fleet and coverage', 'Response team', 'Operating hours'],
 };

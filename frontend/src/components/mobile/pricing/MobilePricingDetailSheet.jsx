@@ -16,7 +16,7 @@ import {
   getMobilePricingUpdatedAt,
 } from './mobilePricingModel';
 
-export const MobilePricingDetailSheet = ({ activeItem, onClose }) => {
+export const MobilePricingDetailSheet = ({ activeItem, onClose, onOpenFacilityPricing }) => {
   if (!activeItem) return null;
 
   const pricingFamily = getMobilePricingFamily(activeItem);
@@ -34,6 +34,7 @@ export const MobilePricingDetailSheet = ({ activeItem, onClose }) => {
       statusPill={statusPill(
         activeItem.status || (activeItem.is_active ? 'active' : 'inactive'),
       )}
+      primary={onOpenFacilityPricing?{label:'Configure facility pricing',onClick:()=>onOpenFacilityPricing(activeItem)}:undefined}
       islands={[
         {
           icon: BadgeDollarSign,

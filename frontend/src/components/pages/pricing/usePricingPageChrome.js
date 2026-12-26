@@ -7,10 +7,14 @@ import { useWayfindingNav } from '../../console/WorkspaceStage';
 
 export const usePricingPageChrome = ({
   roleKind,
+  compact,
+  openFacilityPricing,
   analyticsModalOpen,
   handleOpenPricingStats,
 }) => {
   const headerActions = useMemo(() => (
+    <div className="flex items-center gap-2">
+    {!compact&&openFacilityPricing&&<Button variant="navbar" onClick={()=>openFacilityPricing()}>Configure facility pricing</Button>}
     <Button variant="navbar"
       onClick={handleOpenPricingStats}
       data-state={analyticsModalOpen ? 'open' : 'idle'}
@@ -22,7 +26,8 @@ export const usePricingPageChrome = ({
       <BarChart3 className="mr-2 h-4 w-4" />
       Pricing stats
     </Button>
-  ), [analyticsModalOpen, handleOpenPricingStats]);
+    </div>
+  ), [analyticsModalOpen, handleOpenPricingStats,compact,openFacilityPricing]);
 
   usePageHeader('Pricing', headerActions);
   usePageFooter(null, 'status', false);

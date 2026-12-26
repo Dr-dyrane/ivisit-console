@@ -1,6 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import { getCurrentUser } from '../authService';
-import { changeFacilityPrice, loadFacilityPricing, parseFacilityPriceInput } from './facilityPricing';
+import { changeFacilityPrice, loadFacilityPricing, listPricingFacilities, parseFacilityPriceInput } from './facilityPricing';
 
 jest.mock('../../lib/supabase', () => ({supabase: {from: jest.fn(), rpc: jest.fn()}}));
 jest.mock('../authService', () => ({getCurrentUser: jest.fn()}));
@@ -20,7 +20,8 @@ const setup = () => {
       select: jest.fn(() => chain),
       eq: jest.fn((key,value) => {record.filters.push([key,value]); return chain;}),
       or: jest.fn(value => {record.or=value; return chain;}),
-      limit: jest.fn(async () => ({data:tables[table], count:tables[table].length, error:null})),
+      not:jest.fn(()=>chain),order:jest.fn(()=>chain),
+      limit: jest.fn(async () => {const data=tables[table].filter(row=>record.filters.every(([key,val])=>row[key]===val));return {data,count:data.length,error:null};}),
       single: jest.fn(async () => ({data:tables[table].find(row => record.filters.every(([key,val]) => row[key]===val)),error:null})),
     };
     return chain;
@@ -70,6 +71,27 @@ describe('facility pricing', () => {
     await expect(loadFacilityPricing(hospitalId)).rejects.toMatchObject({code:'ambiguous_price'});
     tables.service_pricing=[{...platform,hospital_id:otherId}];
     await expect(loadFacilityPricing(hospitalId)).rejects.toMatchObject({code:'invalid_price'});
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+  test('facility picker lists only authorized organization and denies provider role',async()=>{
+    tables.hospitals.push({id:otherId,organization_id:'other-org',name:'Other'});
+    expect(await listPricingFacilities()).toEqual([expect.objectContaining({id:hospitalId})]);
+    expect(queries[0].filters).toEqual([['organization_id',org]]);
+    getCurrentUser.mockResolvedValue({role:'provider',organization_id:org});
+    await expect(listPricingFacilities()).rejects.toMatchObject({code:'facility_denied'});
+  });
+  test('known bed categories and ambulance types preserve configurable rates with quote precedence',async()=>{
+    tables.hospitals[0].bed_availability={pediatric:{available:1},icu:{available:1,price:200}};
+    tables.hospitals[0].base_price=125;
+    tables.room_pricing=[{id:'icu',hospital_id:null,room_type:'critical_care',room_name:'ICU',price_per_night:220}];
+    const result=await loadFacilityPricing(hospitalId);
+    expect(result.rows.find(row=>row.family==='room')).toMatchObject({type:'icu',snapshotAmount:200,amount:220});
+    expect(result.configurable).toEqual(expect.arrayContaining([
+      expect.objectContaining({family:'room',type:'pediatric',source:'unconfigured',amount:null}),
+      expect.objectContaining({family:'service',type:'ambulance_critical',quoteAmount:125,quoteSource:'hospital'}),
+    ]));
+    const ambulance=result.configurable.find(row=>row.type==='ambulance_critical');
+    await expect(changeFacilityPrice({hospitalId,selected:ambulance,amount:'0'})).rejects.toMatchObject({code:'price_changed'});
     expect(supabase.rpc).not.toHaveBeenCalled();
   });
   test('RPC response alone does not prove success', async () => {

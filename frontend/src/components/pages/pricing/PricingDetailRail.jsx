@@ -24,9 +24,10 @@ import {
   getPricingScopeTone,
   isGlobalPricingRule,
 } from './pricingPageModel';
+import {Button} from '../../ui/button';
 import { useResolvedPricePreview } from './useResolvedPricePreview';
 
-export const PricingDetailRail = ({ price, loading, hasFilter, embedded = false }) => {
+export const PricingDetailRail = ({ price, loading, hasFilter, onOpenFacilityPricing, embedded = false }) => {
   const resolvedPreview = useResolvedPricePreview(price);
 
   if (loading && !price) {
@@ -120,6 +121,7 @@ export const PricingDetailRail = ({ price, loading, hasFilter, embedded = false 
           />
         )}
       </div>
+      {onOpenFacilityPricing&&<Button variant="navbar" className="w-full mt-4" onClick={()=>onOpenFacilityPricing(price)}>Configure facility pricing</Button>}
       <div
         role="note"
         className="mt-5 rounded-inner bg-muted/25 px-4 py-3 text-sm text-muted-foreground"

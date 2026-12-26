@@ -50,3 +50,17 @@ test('next step skips unactionable review and prioritizes unfinished work over u
  expect(p.remaining.map(i=>i.id)).toEqual(['pending','unknown','no-access']);
  expect(p.saved.map(i=>i.id)).toEqual(['saved']);
 });
+
+test('hospital setup requires bed capacity and missing bed rates, but fleet is optional if not operated',()=>{
+  const model=buildHospitalSetup({scope,hospital:{...hospital,provider_type:'hospital',service_types:[],ambulances_count:0},pricing:{...pricing,configurable:[{hospitalId:'h',family:'room',type:'pediatrics',source:'unconfigured'}]},staffCount:2});
+  expect(model.items.find(i=>i.id==='beds')).toMatchObject({state:'complete'});
+  expect(model.items.find(i=>i.id==='fleet')).toMatchObject({state:'optional'});
+  expect(model.items.find(i=>i.id==='pricing')).toMatchObject({state:'todo',detail:'Review missing bed rates'});
+  expect(model.total).toBe(model.items.length-1);
+});
+test('initial capacity guidance never makes a blocked backend command appear available',()=>{
+ const manual={...hospital,provider_type:'hospital',provider_source:'manual_seed',total_beds:0,available_beds:0};
+ const pending={...scope,verification:'pending'};
+ expect(buildHospitalSetup({scope:pending,hospital:manual}).items.find(i=>i.id==='availability')).toMatchObject({state:'blocked',section:null});
+ expect(buildHospitalSetup({scope:pending,hospital:manual,initialInventoryEnabled:true}).items.find(i=>i.id==='beds')).toMatchObject({state:'todo',detail:'Record total and available beds'});
+});

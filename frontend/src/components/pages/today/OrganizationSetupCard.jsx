@@ -2,6 +2,7 @@ import React,{useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {ChevronRight,CircleCheck,ClipboardList,Users,BadgeCheck} from 'lucide-react';
 import {getHospital} from '../../../services/hospitalsService';
+import {isBedCategoryInventoryEnabled} from '../../../services/hospitals/recoveredBedInventory';
 import {loadFacilityPricing} from '../../../services/pricing/facilityPricing';
 import {getAccessibleNav} from '../../../config/navigation';
 import {getProtectedRoutesForRole} from '../../../config/routes';
@@ -13,7 +14,7 @@ import {bedIdentity,facilityIdentity,fleetIdentity} from '../../../constants/rec
 import {getSetupScope,buildHospitalSetup,getHospitalSetupPresentation} from './hospitalSetupModel';
 
 const icons={profile:facilityIdentity.name,location:facilityIdentity.address,services:facilityIdentity.service_types,
- beds:bedIdentity('all'),fleet:fleetIdentity.unit,pricing:facilityIdentity.price_range,team:{icon:Users,tone:'primary'},verify:{icon:BadgeCheck,tone:'success'}};
+ beds:bedIdentity('all'),availability:bedIdentity('all'),fleet:fleetIdentity.unit,pricing:facilityIdentity.price_range,team:{icon:Users,tone:'primary'},verify:{icon:BadgeCheck,tone:'success'}};
 const allowed=(profile,path)=>{
   const nav=getAccessibleNav(profile);
   const items=[...nav.main,...[nav.ops,nav.mgmt,nav.finance,nav.user].flatMap(group=>group?.items||[])];
@@ -27,7 +28,7 @@ const destination=(item,scope,profile)=>{
   if(item.id==='verify'&&item.state==='todo'&&scope.verification==='changes_requested')return '/onboarding';
   return null;
 };
-const stateLabel={complete:'Saved',todo:'To complete',unknown:'Check needed',pending:'Pending review'};
+const stateLabel={complete:'Saved',todo:'To complete',unknown:'Check needed',pending:'Pending review',optional:'Optional',blocked:'Unavailable'};
 
 function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,children}) {
  const [open,setOpen]=useState(false);
@@ -35,7 +36,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  const hospital=useQuery({queryKey:[...key,'facility'],queryFn:({signal})=>getHospital(scope.hospitalId,{organizationId:scope.organizationId,abortSignal:signal}),staleTime:0});
  const exact=hospital.data?.id===scope.hospitalId&&hospital.data?.organization_id===scope.organizationId;
  const pricing=useQuery({queryKey:[...key,'pricing'],queryFn:()=>loadFacilityPricing(scope.hospitalId),enabled:exact,staleTime:0});
- const model=exact?buildHospitalSetup({scope,hospital:hospital.data,pricing:pricing.isError?null:pricing.data,staffCount:live?staffCount:null}):null;
+ const model=exact?buildHospitalSetup({scope,hospital:hospital.data,pricing:pricing.isError?null:pricing.data,staffCount:live?staffCount:null,initialInventoryEnabled:isBedCategoryInventoryEnabled()}):null;
  const syncing=hospital.isFetching||pricing.isFetching;
  if(hospital.isLoading||(!model&&!hospital.isError))return <>{children?children(null):null}{null}</>;
  if(hospital.isError){const retry=<TapButton onClick={()=>hospital.refetch()} className="surface-card w-full rounded-card p-4 text-left text-sm font-medium">Hospital setup unavailable · Retry</TapButton>;return <>{children?children(retry):<div className="px-4">{retry}</div>}{null}</>;}
