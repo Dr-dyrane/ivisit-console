@@ -1,5 +1,5 @@
 import React from 'react';
-import { Ambulance, CreditCard, Hash, Stethoscope, Users, UserCheck, Activity, Route } from 'lucide-react';
+import { Ambulance, CreditCard, Hash, Stethoscope, Users, UserCheck, Activity, Route, Check, AlertCircle } from 'lucide-react';
 import { formatAmbulanceLabel, TYPE_OPTIONS, crewToText } from '../../modals/ambulance/ambulanceModalModel';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { FLEET_METADATA_FIELDS, canEditMetadata, metadataDisplay, metadataDraft, parseMetadataDraft, metadataProposedDisplay } from './fleetMetadataModel';
@@ -7,6 +7,7 @@ import {ConfirmedActionCard} from '../../console/ConfirmedActionCard';
 import { useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavigation';
 import { AmbulanceAvatar } from './AmbulanceList';
 import { ambulanceServicePriceRule, getAmbulanceRailModel } from './ambulancePageModel';
+import { useFleetReadinessSummary } from './useFleetReadinessSummary';
 import { formatDayTime } from '../../../utils/dayTime';
 import { facilityIdentity, fleetIdentity } from '../../../constants/recordIdentity';
 import { WorkFlowPanel, WorkflowActions, WorkflowBack, WorkflowHeading, WorkflowField, WorkflowInput, WorkflowTextarea, workflowFieldControlClass, WorkflowPrimary, WorkflowProgress, WorkflowRow, WorkflowGroup } from '../../modals/hospital/HospitalWorkflowLayout';
@@ -18,11 +19,20 @@ export const fleetRun=record=>record?.current_call?'Linked request':'No active r
 const fleetCrew=record=>crewToText(record?.crew)?'Crew recorded':record?.profile_id?'Responder assigned':'Not reported';
 const fleetRegistration=record=>record?.license_plate||'Not reported';
 
+const ReadinessVerdict=({state})=>{
+  const ready=state==='ready',notReady=state==='not-ready';
+  const label=ready?'Ready':notReady?'Not ready':state==='checking'?'Checking…':state==='unchecked'?'Not checked':'Unavailable';
+  return <span data-fleet-readiness-verdict={state} aria-live="polite" className={`inline-flex items-center justify-end gap-1.5 ${ready?'text-emerald-700 dark:text-emerald-300':notReady?'text-amber-700 dark:text-amber-300':'text-muted-foreground'}`}>
+    {ready?<Check aria-hidden="true" className="h-4 w-4 shrink-0"/>:notReady?<AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0"/>:null}{label}
+  </span>;
+};
+
 export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=false,onTransfer,onOpenRun,runError,runLoading=false,projection,standalone=false,section="overview",onSectionChange,onPricing})=>{
   const sheet=useWorkflowSheetNavigation();
   const {record,notice}=unit;
   const editing=unit.editing||ops?.panelOpen;
   const staffNotice=ops?.notice;
+  const readiness=useFleetReadinessSummary(unit,Boolean(record&&!editing&&section==="overview"));
   const inspect=kind=>contextInspect?()=>contextInspect(kind):undefined;
   if(!record)return null;
   const facts=getAmbulanceRailModel({...record,...(projection?.profile_id===record.profile_id&&record.profile_id?{driver_name:projection.driver_name,driver_phone:projection.driver_phone}: {})});
@@ -41,7 +51,7 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
         </div>
         <WorkflowGroup iconRows family="navigation">
           <WorkflowRow {...fleetIdentity.status} label="Reported status" detail={fleetReportedStatus(record)} valueOnRight summary/>
-          <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" detail="Check current eligibility" onClick={!editing?ops?.startReadiness:undefined}/>
+          <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" trailingValue={<ReadinessVerdict state={readiness}/>} onClick={!editing?ops?.startReadiness:undefined}/>
           <WorkflowRow {...fleetIdentity.run} label="Current run" valueOnRight metaValue={!record.current_call} detail={runLoading?'Checking…':fleetRun(record)} disabled={runLoading} onClick={!editing&&record.current_call?onOpenRun:undefined}/>
           <WorkflowRow {...fleetIdentity.responder} label="Responder" valueOnRight detail={record.profile_id?facts.driver.label:ops?.canStaff?"Not assigned":"Not available for assignment"} onClick={!editing&&ops?.canStaff?ops.startStaff:undefined}/>
           <WorkflowRow {...fleetIdentity.facility} label="Station" valueOnRight detail={unit.station?.name||(!record.hospital_id?'Organization fleet':name)} onClick={!editing?onTransfer:undefined} disclosure={{actionLabel:'Change station'}}/>
@@ -76,7 +86,7 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
     <WorkflowRow {...fleetIdentity.unit} label={fleetUnitLabel(record)} detail={`${fleetReportedStatus(record)} · ${fleetCapability(record)}`} summary onClick={editing?inspect("unit"):()=>unit.open(record)}/>
     <WorkflowRow {...fleetIdentity.license_plate} label="Registration" detail={fleetRegistration(record)} summary onClick={editing?inspect("registration"):()=>unit.startEdit(true)}/>
     <WorkflowRow {...fleetIdentity.responder} label="Responder" detail={record.profile_id?"Responder linked":ops?.canStaff?"Not assigned":"Not available for assignment"} summary onClick={editing?inspect("responder"):ops?.canStaff?ops.startStaff:undefined}/>
-    <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" detail="Check current eligibility" summary onClick={editing?inspect("readiness"):ops?.startReadiness}/>
+    <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" trailingValue={<ReadinessVerdict state={readiness}/>} summary onClick={editing?inspect("readiness"):ops?.startReadiness}/>
     <WorkflowRow summary {...fleetIdentity.run} label="Current run" detail={runLoading?'Checking…':fleetRun(record)} disabled={runLoading} onClick={!editing&&record.current_call?onOpenRun:undefined}/>{runError&&<p role="alert" className="text-xs text-muted-foreground">{runError}</p>}
     {staffNotice&&<ConfirmedActionCard title="Saved" detail={staffNotice.label+' · '+staffNotice.detail}/>} 
     {!staffNotice&&notice&&<ConfirmedActionCard title="Saved" detail={notice.label+' · '+(notice.detail||notice.registration)}/>} 
