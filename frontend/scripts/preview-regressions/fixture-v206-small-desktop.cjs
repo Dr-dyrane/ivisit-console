@@ -28,7 +28,8 @@ try{for(const [w,h] of [[1280,720],[1440,900]].filter(([w])=>!process.env.FIXTUR
   await p.goto(origin+'/hospitals');
   await p.locator('[data-hospital-row]').first().waitFor({timeout:25000});
   await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
-  await p.waitForTimeout(250);const hospital=await snapshot(p,w+'-'+theme+'-hospital');
+  await p.locator('[data-workspace-stage="hospitals"] [data-kpi-chip]').first().waitFor({timeout:20000});
+  await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(600);const hospital=await snapshot(p,w+'-'+theme+'-hospital');
   const camera=p.getByRole('button',{name:'Change hospital photo'});
   await camera.waitFor({timeout:7000});
   const cameraGeometry=await camera.evaluate(e=>{const c=e.getBoundingClientRect(),r=e.closest('[data-detail-rail-body]').getBoundingClientRect();return {gap:r.right-c.right,w:c.width,h:c.height,hit:document.elementFromPoint(c.x+c.width/2,c.y+c.height/2)===e||e.contains(document.elementFromPoint(c.x+c.width/2,c.y+c.height/2))}});
