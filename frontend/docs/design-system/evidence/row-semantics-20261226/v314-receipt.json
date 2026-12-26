@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "status": "compiled-secured",
+  "revision": "df4a2689ae2226a90587f87679497fc86b42a1b6",
+  "tree": "28823903e5bc26da73731a77044004a7716b0531",
+  "baseline": "f99a6c8ee7b8ce772ecf62b41045ae3c13432a5b",
+  "version": "V314",
+  "source": [
+    {
+      "file": "source.zip",
+      "bytes": 43938077,
+      "sha256": "4f60ecb6ca7c88a3ac24fd5c3304f1d8ba602b72514ddd5d5ed3c080c1d0f292"
+    },
+    {
+      "file": "source.bundle",
+      "bytes": 55168,
+      "sha256": "7063f78b1ae516f4dc918fe7942f7fc29cd5580033d0e97a758cdc1f80ac1003"
+    }
+  ],
+  "artifact": {
+    "file": "compiled.tar.gz",
+    "bytes": 22325582,
+    "sha256": "25f14b47590613db6ae6b7a3961ef25412febe8d45205f3a776c737f981cd157"
+  },
+  "assetManifest": "041660ac23829345256768eaea6e35f01a9685ac87bb970e268a321630de823b"
+}

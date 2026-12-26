@@ -1,0 +1,12 @@
+PASS 1280 light request {"time":"05:00","day":"Dec 24","timeCSS":["12px","400","20px","rgb(89, 89, 89)","right","tabular-nums"],"dayCSS":["10px","400","16px","rgb(89, 89, 89)","right","tabular-nums"],"overflow":false} rows 3
+PASS 1440 dark request {"time":"05:00","day":"Dec 24","timeCSS":["12px","400","20px","rgb(168, 168, 168)","right","tabular-nums"],"dayCSS":["10px","400","16px","rgb(168, 168, 168)","right","tabular-nums"],"overflow":false} rows 3
+PASS 1280 dark request {"time":"05:00","day":"Dec 24","timeCSS":["12px","400","20px","rgb(168, 168, 168)","right","tabular-nums"],"dayCSS":["10px","400","16px","rgb(168, 168, 168)","right","tabular-nums"],"overflow":false} rows 3
+PASS 1440 light request {"time":"05:00","day":"Dec 24","timeCSS":["12px","400","20px","rgb(89, 89, 89)","right","tabular-nums"],"dayCSS":["10px","400","16px","rgb(89, 89, 89)","right","tabular-nums"],"overflow":false} rows 3
+PASS 1280 light hospital {"time":"05:00","day":"Dec 24","timeCSS":["12px","400","20px","rgb(89, 89, 89)","right","tabular-nums"],"dayCSS":["10px","400","16px","rgb(89, 89, 89)","right","tabular-nums"],"overflow":false} rows 6
+PASS 1440 dark hospital {"time":"05:00","day":"Dec 24","timeCSS":["12px","400","20px","rgb(168, 168, 168)","right","tabular-nums"],"dayCSS":["10px","400","16px","rgb(168, 168, 168)","right","tabular-nums"],"overflow":false} rows 6
+PASS 1280 dark hospital {"time":"05:00","day":"Dec 24","timeCSS":["12px","400","20px","rgb(168, 168, 168)","right","tabular-nums"],"dayCSS":["10px","400","16px","rgb(168, 168, 168)","right","tabular-nums"],"overflow":false} rows 6
+PASS 1280 light pricing no redundant table caret
+PASS 1440 dark pricing no redundant table caret
+PASS 1440 light hospital {"time":"05:00","day":"Dec 24","timeCSS":["12px","400","20px","rgb(89, 89, 89)","right","tabular-nums"],"dayCSS":["10px","400","16px","rgb(89, 89, 89)","right","tabular-nums"],"overflow":false} rows 6
+PASS 1280 dark pricing no redundant table caret
+PASS 1440 light pricing no redundant table caret
