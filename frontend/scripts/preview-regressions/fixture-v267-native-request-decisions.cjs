@@ -42,7 +42,7 @@ async function ambulance(browser,width,height) {
 async function cancellation(browser,width,height) {
   const p=await pageFor(browser,width,height);
   try {
-    await open(p,/Open Demo Patient, Needs attention/);
+    await open(p,/(?:Open|Selected) Demo Patient, Needs attention/);
     await click(p,'Cancel request');await click(p,'Cancel request');
     await visibleText(p,'Request cancelled');
     assert.equal(await p.getByRole('button',{name:'Cancel request',exact:true}).count(),0);
@@ -51,6 +51,17 @@ async function cancellation(browser,width,height) {
     assert.equal(await p.getByText(/Recorded by Attending Physician/).count(),0);
     const record=p.getByRole('button',{name:'View visit record',exact:true});await record.waitFor();
     console.log(width,'terminal cancellation, persisted chronology and honest linked record PASS');
+  }finally{await p.close();}
+}
+async function assignedDriver(browser) {
+  const p=await pageFor(browser,390,844);
+  try {
+    await click(p,'Demo controls');await p.locator('select').first().selectOption('driver');
+    await click(p,'Open requests');await open(p,/Open Assigned Demo Patient/);
+    assert.equal(await p.getByRole('button',{name:'Cancel request',exact:true}).count(),0);
+    assert.equal(await p.getByRole('button',{name:'Dispatch',exact:true}).count(),0);
+    await click(p,'Complete ride');await click(p,'Mark complete');await visibleText(p,'Request completed');
+    console.log('Assigned driver completes acknowledged ride via actual Requests command PASS');
   }finally{await p.close();}
 }
 async function roles(browser) {
@@ -66,7 +77,7 @@ async function roles(browser) {
       }
       await p.waitForTimeout(450);
       const all=p.getByRole('button',{name:/^All\b/}).first();
-      if(await all.isVisible())await all.click();
+      if(allowed){await all.waitFor({timeout:12000});await all.click();await p.waitForFunction(n=>document.querySelectorAll('[data-mobile-request-row]').length===n,count,{timeout:12000});}
       await p.waitForTimeout(300);
       const labels=await p.locator('[data-mobile-request-row]:visible').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')));
       assert.equal(labels.length,count,role);
@@ -80,6 +91,6 @@ async function roles(browser) {
 }
 (async()=>{
  const browser=await chromium.launch(process.env.FIXTURE_BROWSER_CHANNEL?{channel:process.env.FIXTURE_BROWSER_CHANNEL,headless:true}:{executablePath:await runtime.executablePath(),args:runtime.args,headless:true});
- try{for(const [width,height] of widths){await ambulance(browser,width,height);await cancellation(browser,width,height);}await roles(browser);}
+ try{if(process.env.FIXTURE_ONLY==='provider')await assignedDriver(browser);else{if(process.env.FIXTURE_ONLY!=='roles')for(const [width,height] of widths){await ambulance(browser,width,height);await cancellation(browser,width,height);}await roles(browser);await assignedDriver(browser);}}
  finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
