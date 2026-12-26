@@ -10,6 +10,11 @@ async function measure(page,route,width){
  await page.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:25000});
  const rail=page.locator(ready+' [data-kpi-scroll-rail]');
  await rail.locator('[data-kpi-chip]').first().waitFor({timeout:20000});
+ // Wait for actual records and settled route geometry rather than the initial
+ // loading shell (the desktop layout can expand/collapse on first selection).
+ await page.locator(route==='hospitals'?'[data-mobile-hospital-row],[data-hospital-row]':'[data-mobile-request-row],[data-request-row]').first().waitFor({timeout:20000});
+ await page.evaluate(()=>document.fonts.ready);
+ await page.waitForTimeout(450);
  const result=await page.evaluate(({ready,compact})=>{
   const root=document.querySelector(ready),rail=root.querySelector('[data-kpi-scroll-rail]'),chips=[...rail.querySelectorAll('[data-kpi-chip]')],search=root.querySelector('input[placeholder*="Search"]'),heading=root.querySelector('h1');
   const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};};
@@ -22,7 +27,7 @@ async function measure(page,route,width){
  assert.ok(Math.abs(result.heading.x-result.search.x)<=2,'heading/search x alignment '+JSON.stringify(result));
  assert.equal(result.documentWidth,width,'viewport overflow');
  if(compact)assert.ok(result.frame.w<=640.5,'readable lane cap exceeded '+JSON.stringify(result));
- if(result.scrollWidth>result.clientWidth+2){await rail.evaluate(e=>e.scrollLeft=e.scrollWidth);await page.waitForTimeout(220);assert.ok(await rail.evaluate(e=>e.scrollLeft>0),'horizontal scrolling broken');const last=rail.locator('[data-kpi-chip]').last();await last.focus();assert.ok(await last.evaluate(e=>{const r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return r.right<=p.right+2&&r.left>=p.left-2;}),'last filter unreachable');await rail.evaluate(e=>e.scrollLeft=0);}
+ if(result.scrollWidth>result.clientWidth+2){await rail.evaluate(e=>e.scrollTo({left:e.scrollWidth,behavior:'instant'}));await page.waitForFunction(selector=>document.querySelector(selector).scrollLeft>0,ready+' [data-kpi-scroll-rail]',{timeout:3000});const last=rail.locator('[data-kpi-chip]').last();await last.focus();assert.ok(await last.evaluate(e=>{const r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return r.right<=p.right+2&&r.left>=p.left-2;}),'last filter unreachable');await rail.evaluate(e=>e.scrollLeft=0);}
  return result;
 }
 (async()=>{const b=await chromium.launch({executablePath:await runtime.executablePath(),args:runtime.args,headless:true});try{
