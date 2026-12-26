@@ -5,6 +5,8 @@ import {
   ACTIVE_FLEET_STATUSES,
   getFleetStatus,
   getAmbulanceStatusLabel,
+  getAmbulanceStatusIcon,
+  getAmbulanceStatusRowTone,
 } from '../../../constants/ambulanceStatus';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import { formatDayTime } from '../../../utils/dayTime';
@@ -92,7 +94,7 @@ export const getFleetStateCount = ({ id, stats, ambulances }) => {
 export const getAmbulanceSignal = ({ stats, ambulances, kpiFilter, loadError }) => {
   const rows = Array.isArray(ambulances) ? ambulances : [];
   const total = getFleetStateCount({ id: 'all', stats, ambulances: rows });
-  const ready = getFleetStateCount({ id: 'available', stats, ambulances: rows });
+  const available = getFleetStateCount({ id: 'available', stats, ambulances: rows });
   const active = getFleetStateCount({ id: 'busy', stats, ambulances: rows });
   const service = getFleetStateCount({ id: 'maintenance', stats, ambulances: rows });
 
@@ -121,7 +123,7 @@ export const getAmbulanceSignal = ({ stats, ambulances, kpiFilter, loadError }) 
   if (kpiFilter === 'on_route') {
     const enRoute = getFleetStateCount({ id: 'on_route', stats, ambulances: rows });
     return {
-      iconKey: 'active', tone: 'attention', label: 'En route',
+      iconKey: 'en-route', tone: 'attention', label: 'En route',
       headline: enRoute > 0 ? `${enRoute} unit${enRoute === 1 ? '' : 's'} en route` : 'No units en route',
       subhead: 'Dispatch changes stay in Requests.',
     };
@@ -131,7 +133,7 @@ export const getAmbulanceSignal = ({ stats, ambulances, kpiFilter, loadError }) 
     return {
       iconKey: 'active',
       tone: 'active',
-      label: 'In motion',
+      label: 'Active',
       headline: active > 0
         ? `${active} unit${active === 1 ? '' : 's'} active now`
         : 'No active units',
@@ -141,10 +143,10 @@ export const getAmbulanceSignal = ({ stats, ambulances, kpiFilter, loadError }) 
 
   if (kpiFilter === 'available') {
     return {
-      iconKey: 'ready',
+      iconKey: 'available',
       tone: 'ready',
       label: 'Available',
-      headline: ready > 0 ? `${ready} unit${ready === 1 ? '' : 's'} reported available` : 'No available units',
+      headline: available > 0 ? `${available} unit${available === 1 ? '' : 's'} reported available` : 'No available units',
       subhead: 'Reported availability is separate from dispatch readiness.',
     };
   }
@@ -202,10 +204,10 @@ export const getAmbulanceSignal = ({ stats, ambulances, kpiFilter, loadError }) 
 
   return {
     iconKey: 'fleet',
-    tone: ready > 0 ? 'ready' : 'attention',
+    tone: available > 0 ? 'ready' : 'attention',
     label: 'Fleet',
     headline: `${total} unit${total === 1 ? '' : 's'} in the fleet`,
-    subhead: `${ready} available, ${active} active, ${service} in service review.`,
+    subhead: `${available} available, ${active} active, ${service} in service review.`,
   };
 };
 
@@ -312,13 +314,13 @@ export const buildAmbulanceFilterSchema = ({ hospitals = [], admin = false }) =>
     // the read path already accepted but the grammar never offered.
     options: [
       { value: 'available', label: 'Available' },
-      { value: 'en_route', label: 'En Route' },
-      { value: 'busy', label: 'Busy' },
+      { value: 'en_route', label: 'En route' },
+      { value: 'busy', label: 'Active' },
       { value: 'returning', label: 'Returning' },
       { value: 'maintenance', label: 'Maintenance' },
       { value: 'offline', label: 'Offline' },
       { value: 'pending_approval', label: 'Pending approval' },
-    ].map(option=>({...option,color:fleetStatusFilterColor(option.value)})),
+    ].map(option=>({...option,color:fleetStatusFilterColor(option.value),icon:getAmbulanceStatusIcon(option.value),tone:getAmbulanceStatusRowTone(option.value)})),
   },
   {
     key: 'type',

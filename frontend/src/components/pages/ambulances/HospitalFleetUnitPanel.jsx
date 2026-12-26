@@ -12,12 +12,14 @@ import { AmbulanceAvatar } from './AmbulanceList';
 import { ambulanceServicePriceRule, getAmbulanceRailModel } from './ambulancePageModel';
 import { useFleetReadinessSummary } from './useFleetReadinessSummary';
 import { formatDayTime } from '../../../utils/dayTime';
+import { getAmbulanceStatusIcon, getAmbulanceStatusLabel, getAmbulanceStatusRowTone, getFleetStatus } from '../../../constants/ambulanceStatus';
 import { facilityIdentity, fleetIdentity } from '../../../constants/recordIdentity';
 import { WorkFlowPanel, WorkflowActions, WorkflowBack, WorkflowHeading, WorkflowField, WorkflowInput, WorkflowTextarea, workflowFieldControlClass, WorkflowPrimary, WorkflowProgress, WorkflowRow, WorkflowGroup } from '../../modals/hospital/HospitalWorkflowLayout';
 
 export const fleetUnitLabel=record=>record?.call_sign||record?.display_id||'Unit';
 export const fleetCapability=record=>TYPE_OPTIONS.find(option=>option.value===record?.type)?.label||formatAmbulanceLabel(record?.type,'Not reported');
-export const fleetReportedStatus=record=>record?.retired_at?'Retired':formatAmbulanceLabel(record?.status,'Not reported');
+export const fleetReportedStatus=record=>record?.retired_at?'Retired':getAmbulanceStatusLabel(getFleetStatus(record));
+export const fleetStatusIdentity=record=>record?.retired_at?fleetIdentity.status:{icon:getAmbulanceStatusIcon(getFleetStatus(record)),tone:getAmbulanceStatusRowTone(getFleetStatus(record))};
 export const fleetRun=record=>record?.current_call?'Linked request':'No active run';
 const fleetCrew=record=>crewToText(record?.crew)?'Crew recorded':record?.profile_id?'Responder assigned':'Not reported';
 const fleetRegistration=record=>record?.license_plate||'Not reported';
@@ -55,7 +57,7 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
           <p className="text-sm text-muted-foreground">{fleetCapability(record)}</p>
         </div>
         <WorkflowGroup iconRows family="navigation">
-          <WorkflowRow {...fleetIdentity.status} label="Reported status" detail={fleetReportedStatus(record)} valueOnRight summary/>
+          <WorkflowRow {...fleetStatusIdentity(record)} label="Reported status" detail={fleetReportedStatus(record)} valueOnRight summary/>
           <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" trailingValue={<ReadinessVerdict state={readiness}/>} onClick={!editing&&!record.retired_at?ops?.startReadiness:undefined}/>
           <WorkflowRow {...fleetIdentity.run} label="Current run" valueOnRight metaValue={!record.current_call} detail={runLoading?'Checking…':fleetRun(record)} disabled={runLoading} onClick={!editing&&record.current_call?onOpenRun:undefined}/>
           <WorkflowRow {...fleetIdentity.responder} label="Responder" valueOnRight detail={record.profile_id?facts.driver.label:ops?.canStaff?"Not assigned":"Not available for assignment"} onClick={!editing&&ops?.canStaff?ops.startStaff:undefined}/>
@@ -114,7 +116,7 @@ export const HospitalFleetUnitPanel=({unit,wide,name,returnToDraft=false,embedde
       <p className="text-sm font-normal">View one vehicle.</p>
       {load==='loading'?<p role="status" className="text-sm text-muted-foreground">Checking unit…</p>:record&&<>
         <WorkflowRow summary {...fleetIdentity.unit} label={fleetUnitLabel(record)} detail={fleetCapability(record)}/>
-        <WorkflowRow summary {...fleetIdentity.status} label="Reported status" detail={fleetReportedStatus(record)}/>
+        <WorkflowRow summary {...fleetStatusIdentity(record)} label="Reported status" detail={fleetReportedStatus(record)}/>
       </>}
     </>}
     {phase==='details'&&record&&<>

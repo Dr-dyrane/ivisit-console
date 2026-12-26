@@ -158,10 +158,11 @@ export const FilterSheet = ({
         {(options||[]).map(option=>{
           const selected=(currentValue||[]).includes(option.value);
           const tone=option.color || 'hsl(var(--muted-foreground))';
+          const Icon=option.icon;
           return <Fragment key={option.value}>
             <TapCard role="checkbox" aria-checked={selected} aria-label={option.label} onClick={()=>handleFilterChange(key,selected?(currentValue||[]).filter(v=>v!==option.value):[...(currentValue||[]),option.value])}
               className="w-full flex items-center gap-3 min-h-[48px] px-2 py-2.5 rounded-inner text-left enabled:hover:bg-foreground/[0.05]">
-              <span className="flex h-9 w-9 rounded-pill shrink-0 items-center justify-center bg-foreground/[0.06]"><span className="h-2.5 w-2.5 rounded-pill" style={{backgroundColor:tone}} data-filter-dot={option.value} aria-hidden="true"/></span>
+              <span className={`flex h-9 w-9 rounded-pill shrink-0 items-center justify-center ${Icon ? ROW_IDENTITY_TONES[option.tone]||ROW_IDENTITY_TONES.muted : "bg-foreground/[0.06]"}`}>{Icon ? <Icon className="h-4 w-4" data-filter-identity={option.value} aria-hidden="true"/> : <span className="h-2.5 w-2.5 rounded-pill" style={{backgroundColor:tone}} data-filter-dot={option.value} aria-hidden="true"/>}</span>
               <span className="flex-1 text-sm font-medium text-foreground">{option.label}</span>
               <span className={`h-5 w-5 rounded-pill flex justify-center items-center ${selected?'bg-foreground text-background':'bg-foreground/[0.10]'}`} aria-hidden="true">{selected&&<Check size={13}/>}</span>
             </TapCard>
@@ -218,6 +219,7 @@ export const FilterSheet = ({
             <div className="rounded-inner bg-foreground/[0.05] px-3 py-1.5 dark:bg-white/[0.07]">
               {(options || []).map((option) => {
                 const isSelected = selectedValues.includes(option.value);
+                const Icon=option.icon;
                 return (
                   <Fragment key={option.value}>
                     <div className={`flex items-center gap-3 rounded-inner px-2 py-2.5 transition-colors cursor-pointer ${isSelected ? 'bg-foreground/[0.06] text-foreground' : ''}`}>
@@ -232,7 +234,8 @@ export const FilterSheet = ({
                         }}
                         className="w-5 h-5"
                       />
-                      <Label htmlFor={`${key}-${option.value}`} className="text-sm font-normal cursor-pointer">
+                      <Label htmlFor={`${key}-${option.value}`} className="text-sm font-normal cursor-pointer inline-flex items-center gap-2">
+                        {Icon&&<span className={`flex h-7 w-7 rounded-pill shrink-0 items-center justify-center ${ROW_IDENTITY_TONES[option.tone]||ROW_IDENTITY_TONES.muted}`}><Icon className="h-4 w-4" data-filter-identity={option.value} aria-hidden="true"/></span>}
                         {option.label}
                       </Label>
                     </div>
@@ -282,7 +285,8 @@ export const FilterSheet = ({
                         onChange={(e) => handleFilterChange(key, e.target.value)}
                         className="w-5 h-5 rounded-pill accent-primary"
                       />
-                      <Label htmlFor={`${key}-${option.value}`} className="text-sm font-normal cursor-pointer">
+                      <Label htmlFor={`${key}-${option.value}`} className="text-sm font-normal cursor-pointer inline-flex items-center gap-2">
+                        {Icon&&<span className={`flex h-7 w-7 rounded-pill shrink-0 items-center justify-center ${ROW_IDENTITY_TONES[option.tone]||ROW_IDENTITY_TONES.muted}`}><Icon className="h-4 w-4" data-filter-identity={option.value} aria-hidden="true"/></span>}
                         {option.label}
                       </Label>
                     </div>

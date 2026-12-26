@@ -159,10 +159,10 @@ describe('ambulance page model characterization', () => {
     const schema = buildAmbulanceFilterSchema({ hospitals: [], admin: false });
     const statusOptions = schema.find((field) => field.key === 'status').options;
 
-    expect(statusOptions.map(({color,...option})=>{expect(color).toBeTruthy();return option;})).toEqual([
+    expect(statusOptions.map(({color,icon,tone,...option})=>{expect(color).toBeTruthy();expect(icon).toBeTruthy();expect(tone).toBeTruthy();return option;})).toEqual([
       { value: 'available', label: 'Available' },
-      { value: 'en_route', label: 'En Route' },
-      { value: 'busy', label: 'Busy' },
+      { value: 'en_route', label: 'En route' },
+      { value: 'busy', label: 'Active' },
       { value: 'returning', label: 'Returning' },
       { value: 'maintenance', label: 'Maintenance' },
       { value: 'offline', label: 'Offline' },

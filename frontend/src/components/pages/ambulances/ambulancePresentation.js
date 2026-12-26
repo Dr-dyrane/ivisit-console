@@ -1,14 +1,8 @@
 import {
-  Activity,
   AlertCircle,
   Ambulance,
-  Clock,
-  MapPin,
-  PowerOff,
-  Route,
-  Undo2,
-  Wrench,
 } from 'lucide-react';
+import { getAmbulanceStatusIcon } from '../../../constants/ambulanceStatus';
 
 export const ambulanceToneClass = {
   ready: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',
@@ -29,28 +23,28 @@ export const ambulanceStateOptions = [
   {
     id: 'available',
     label: 'Available',
-    icon: MapPin,
+    icon: getAmbulanceStatusIcon('available'),
     colorClass: 'text-emerald-600 dark:text-emerald-200',
     activeClass: 'bg-emerald-500/10 text-emerald-800 shadow-e2 dark:text-emerald-100',
   },
   {
     id: 'on_route',
     label: 'En route',
-    icon: Route,
+    icon: getAmbulanceStatusIcon('on_route'),
     colorClass: 'text-amber-600 dark:text-amber-200',
     activeClass: 'bg-amber-500/10 text-amber-800 shadow-e2 dark:text-amber-100',
   },
   {
     id: 'busy',
     label: 'Active',
-    icon: Activity,
+    icon: getAmbulanceStatusIcon('busy'),
     colorClass: 'text-cyan-600 dark:text-cyan-200',
     activeClass: 'bg-cyan-500/10 text-cyan-800 shadow-e2 dark:text-cyan-100',
   },
   {
     id: 'maintenance',
     label: 'Service',
-    icon: Wrench,
+    icon: getAmbulanceStatusIcon('maintenance'),
     colorClass: 'text-amber-600 dark:text-amber-200',
     activeClass: 'bg-amber-500/10 text-amber-800 shadow-e2 dark:text-amber-100',
   },
@@ -60,21 +54,21 @@ export const ambulanceStateOptions = [
   {
     id: 'returning',
     label: 'Returning',
-    icon: Undo2,
+    icon: getAmbulanceStatusIcon('returning'),
     colorClass: 'text-muted-foreground',
     activeClass: 'bg-muted/40 text-foreground shadow-e2',
   },
   {
     id: 'offline',
     label: 'Offline',
-    icon: PowerOff,
+    icon: getAmbulanceStatusIcon('offline'),
     colorClass: 'text-muted-foreground',
     activeClass: 'bg-muted/40 text-foreground shadow-e2',
   },
   {
     id: 'pending_approval',
     label: 'Pending',
-    icon: Clock,
+    icon: getAmbulanceStatusIcon('pending_approval'),
     colorClass: 'text-muted-foreground',
     activeClass: 'bg-muted/40 text-foreground shadow-e2',
   },
@@ -108,13 +102,14 @@ export const AMBULANCE_EMPTY_HEADINGS = {
 
 const signalIcons = {
   error: AlertCircle,
-  service: Wrench,
-  active: Activity,
-  ready: MapPin,
+  service: getAmbulanceStatusIcon('maintenance'),
+  active: getAmbulanceStatusIcon('busy'),
+  available: getAmbulanceStatusIcon('available'),
+  'en-route': getAmbulanceStatusIcon('en_route'),
   fleet: Ambulance,
-  pending: Clock,
-  returning: Undo2,
-  offline: PowerOff,
+  pending: getAmbulanceStatusIcon('pending_approval'),
+  returning: getAmbulanceStatusIcon('returning'),
+  offline: getAmbulanceStatusIcon('offline'),
 };
 
 export const resolveAmbulanceSignal = (signal) => ({

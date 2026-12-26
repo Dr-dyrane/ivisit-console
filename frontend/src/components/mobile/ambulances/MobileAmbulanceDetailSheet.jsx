@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Activity,
   Ambulance,
   Car,
   Clock,
@@ -13,6 +12,7 @@ import {
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { useFeedback } from '../../../hooks/useFeedback';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
+import { getAmbulanceStatusIcon } from '../../../constants/ambulanceStatus';
 import { statusPill } from '../../../constants/vitalTracks';
 import { getMobileAmbulanceDetailModel } from './mobileAmbulancesModel';
 
@@ -45,7 +45,7 @@ export const MobileAmbulanceDetailSheet = ({
           label: 'Active call',
           value: model.currentCallLabel,
         },
-        { icon: Activity, label: 'Status', value: model.availabilityLabel },
+        { icon: getAmbulanceStatusIcon(model.status), label: 'Reported status', value: model.availabilityLabel },
         {
           icon: Hash,
           label: 'Unit ID',

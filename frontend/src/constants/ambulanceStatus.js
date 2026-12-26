@@ -6,7 +6,7 @@
 // two different colors depending on where you looked (user: "color coding ...
 // something we didn't get to harden"). Literal palette only -- the theme's
 // --primary/--success/--warning/--info all resolve to RED.
-import { Activity, Ambulance, MapPin, Wrench } from 'lucide-react';
+import { Ambulance, CircleDot, Clock, PowerOff, Radio, Route, Undo2, Wrench } from 'lucide-react';
 
 // Statuses that mean "on an active run" (dispatch-owned). `en_route`/`on_route`
 // are handled BEFORE this set in the tone/label lookups so they read as their
@@ -41,8 +41,20 @@ export const getAmbulanceStatusToneClass = (status) => {
 };
 
 export const getAmbulanceStatusIcon = (status) => {
-  if (status === 'available') return MapPin;
-  if (status === 'maintenance' || status === 'offline') return Wrench;
-  if (ACTIVE_FLEET_STATUSES.has(status)) return Activity;
+  if (status === 'available') return CircleDot;
+  if (status === 'en_route' || status === 'on_route') return Route;
+  if (ACTIVE_FLEET_STATUSES.has(status) || status === 'busy') return Radio;
+  if (status === 'maintenance') return Wrench;
+  if (status === 'offline') return PowerOff;
+  if (status === 'returning') return Undo2;
+  if (status === 'pending_approval') return Clock;
   return Ambulance;
+};
+
+// Semantic row tones are also consumed by the shared filter/workflow renderer.
+export const getAmbulanceStatusRowTone = (status) => {
+  if (status === 'available') return 'success';
+  if (['en_route', 'on_route', 'maintenance'].includes(status)) return 'warning';
+  if (ACTIVE_FLEET_STATUSES.has(status) || status === 'busy') return 'active';
+  return 'muted';
 };
