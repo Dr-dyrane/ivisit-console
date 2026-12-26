@@ -73,7 +73,7 @@ export const NotificationLoadError = ({ onRetry }) => (
     <Button
       variant="ghost"
       size="sm"
-      className="mt-3 rounded-button bg-muted/50 text-xs font-semibold hover:bg-muted"
+      className="mt-3 rounded-button surface-control text-xs font-semibold"
       onClick={onRetry}
     >
       Try again
@@ -165,7 +165,7 @@ export const MarkAllReadButton = ({ controller }) => {
     <Button
       variant="ghost"
       size="sm"
-      className="w-full rounded-button text-xs font-semibold text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+      className="w-full rounded-button text-xs font-semibold text-muted-foreground hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06] hover:text-foreground"
       onClick={handleMarkAllRead}
       disabled={markingAll || unreadCount === 0}
       aria-busy={markingAll}

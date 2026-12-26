@@ -38,8 +38,8 @@ describe('SmartHeader shell chrome contract', () => {
     expect(header).toContain('aria-expanded={isContextPanelOpen}');
     expect(header).toContain('aria-controls="quick-actions-panel"');
     expect(header).toContain("data-state={isContextPanelOpen ? 'open' : 'closed'}");
-    expect(header).toContain("'bg-muted text-foreground'");
-    expect(header).toContain("'bg-muted/35 text-muted-foreground hover:bg-muted/70 hover:text-foreground'");
+    expect(header).toContain("'bg-foreground/[0.10] dark:bg-white/[0.12] text-foreground'");
+    expect(header).toContain("'surface-control text-muted-foreground hover:text-foreground'");
     expect(header).not.toContain("'bg-primary/20 text-primary shadow-inner'");
     expect(header).toContain('<TooltipProvider delayDuration={300}>');
     expect(header).toContain('<TooltipContent side="bottom">');

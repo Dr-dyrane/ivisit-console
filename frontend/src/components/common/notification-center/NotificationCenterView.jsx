@@ -76,7 +76,7 @@ const DesktopNotificationDropdown = ({ controller }) => {
                   size="icon"
                   onClick={() => setIsOpen(false)}
                   aria-label="Close notifications"
-                  className="h-8 w-8 rounded-pill p-0 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  className="h-8 w-8 rounded-pill p-0 text-muted-foreground hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06] hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -118,8 +118,8 @@ export const NotificationCenterView = ({ controller }) => {
         aria-haspopup={isMobile ? 'dialog' : 'menu'}
         onClick={toggleNotifications}
         className={`${isMobile
-          ? 'h-11 w-11 rounded-pill hover:bg-muted/60 hover:text-foreground'
-          : 'h-9 w-9 rounded-button hover:bg-muted/60 hover:text-foreground'
+          ? 'h-11 w-11 rounded-pill hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06] hover:text-foreground'
+          : 'h-9 w-9 rounded-button hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06] hover:text-foreground'
         } relative transition-[color,background] duration-200 ease-out`}
       >
         <Bell className={`h-4 w-4 ${isMobile ? 'text-foreground/80' : ''}`} />

@@ -46,7 +46,7 @@ export const CopyChip = ({ value, label, compact = true }) => (
         toast.error('Could not copy. Select the value and try again.');
       }
     }}
-    className={`inline-flex ${compact?'h-5 w-5':'h-11 w-11'} shrink-0 items-center justify-center rounded-pill text-muted-foreground/70 transition-colors hover:bg-muted/40 hover:text-foreground active:scale-95`}
+    className={`inline-flex ${compact?'h-5 w-5':'h-11 w-11'} shrink-0 items-center justify-center rounded-pill text-muted-foreground/70 transition-colors hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06] hover:text-foreground active:scale-95`}
     aria-label={label}
     title={label}
   >

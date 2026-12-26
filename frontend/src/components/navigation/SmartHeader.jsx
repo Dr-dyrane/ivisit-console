@@ -273,8 +273,8 @@ export const SmartHeader = () => {
                                         <button
                                             onClick={isContextPanelOpen ? closeContextPanel : openContextPanel}
                                             className={`flex items-center justify-center h-9 w-9 rounded-icon transition-all duration-300 ${isContextPanelOpen
-                                                ? 'bg-muted text-foreground'
-                                                : 'bg-muted/35 text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+                                                ? 'bg-foreground/[0.10] dark:bg-white/[0.12] text-foreground'
+                                                : 'surface-control text-muted-foreground hover:text-foreground'
                                                 }`}
                                             aria-label={isContextPanelOpen ? "Close quick actions panel" : "Open quick actions panel"}
                                             aria-expanded={isContextPanelOpen}

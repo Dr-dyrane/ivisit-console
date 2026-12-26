@@ -80,3 +80,7 @@ Compiled candidate modules located in V260: 190-57190 (fleet Add unit / En route
 
 ### 21:09 PT Today desktop heading correction
 - User caught the desktop Today headline retaining the 32px mobile-only scale while Hospital desktop used 48px. Share the compact 32px/750 and desktop 48px/750 headline tokens between Today and Hospital; keep the eyebrow quiet and card typography unchanged. Verify computed rendering before releasing the next review.
+
+### 21:20 PT full-desktop hover correction
+- Actual V262 browser audit at 1440 dark showed the shared Quick Actions nav trigger on Today, Hospital and Requests still had bg-muted/35 and hover:bg-muted/70 (navy token). Replaced closed state with the approved surface-control skin and open state with neutral foreground film. Also removed explicit old navy hover overrides in notification controls and shared copy affordance. 25 focused header/design-system checks passed. No changed routes or handlers.
+- Rendered Today versus Hospital directly at 1024,1194,1280,1440,1920. Both computed Inter 32px/750, 40px line at tablet widths and 48px/750, 50.4px line, -1.2px tracking at full desktop. Position differs by page architecture; typography matches. V262 is user-local launch-agent hosted and exact build ed0bdecb; no production release.
