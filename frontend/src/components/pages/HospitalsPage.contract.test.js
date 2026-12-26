@@ -263,7 +263,7 @@ describe('HospitalsPage admission audit contract', () => {
     expect(page).not.toContain("data-state={activeActionFeedback === 'create-unavailable' ? 'opening' : 'unavailable'}");
     expect(page).not.toContain('aria-disabled="true"');
     expect(page).not.toContain('ADD HOSPITAL');
-    expect(page).toContain("handleOpenModal = () => handleCreateUnavailable()");
+    expect(page).toContain("handleOpenModal = () => handleOpenCreate()");
     expect(page).toContain("params.get('add') === 'true'");
     expect(page).toContain("modalMode !== 'edit'");
     expect(page).toContain('updatedHospital?.id || selectedHospital.id');
@@ -579,7 +579,9 @@ describe('HospitalsPage admission audit contract', () => {
     const gate = gateSource();
 
     expect(page).toContain('const hospitalPanelContext = useMemo(() => buildHospitalPanelContext({');
-    expect(page).toContain('canAdd: false');
+    expect(page).toContain('canAdd: canCreate');
+    expect(page).toContain('if (!canCreate) return handleCreateUnavailable()');
+    expect(page).toContain('canPreviewCreate: canCreate');
     expect(page).toContain('canEdit: canEditHospitals');
     expect(page).toContain("window.dispatchEvent(new CustomEvent('hospitalsRouteContextUpdated', {");
     expect(page).toContain("window.addEventListener('requestHospitalsRouteContext', publishHospitalsRouteContext);");
@@ -598,21 +600,19 @@ describe('HospitalsPage admission audit contract', () => {
     expect(panel).toContain('No facilities in the current view.');
     expect(panel).toContain('role="status"');
     expect(panel).toContain('aria-live="polite"');
-    // Working actions distributed to the panel (user arbitration #2): the gated
-    // Add button LEAVES the panel (create is DB-fail-closed); the page-level
-    // working action is the facility approval queue (same decoded action as the
-    // navbar/FAB) -- SPA navigate, not a dead window event.
+    // X4: proven Create receiver is now role-gated in Quick Actions; approvals
+    // keep their scoped SPA destination.
     expect(panel).toContain("navigate('/verification?queue=organizations')");
     expect(panel).toContain('Approvals');
-    expect(panel).not.toContain('const canAdd = context.canAdd === true;');
-    expect(panel).not.toContain("window.dispatchEvent(new CustomEvent('openHospitalModal'))");
+    expect(panel).toContain('const canAdd = context.canAdd === true;');
+    expect(panel).toContain("window.dispatchEvent(new CustomEvent('openHospitalModal'))");
     expect(panel).toContain("label:'Stats',Icon:BarChart3,onClick:handleOpenAnalytics");
     expect(panel).toContain("label:'Filters',Icon:Filter,onClick:handleOpenFilters");
     // Focused-facility native quick actions (decision 3): call / maps / copy-ID,
     // each honestly disabled when the focused facility lacks that datum, the
     // whole group hidden when nothing is focused.
     expect(panel).toContain('const focused = context.focusedHospital || null;');
-    expect(panel).toContain('const contactPhone = focused?.phone || null;');
+    expect(panel).toContain('const contactPhone = !focused?.retired_at ? focused?.phone || null : null;');
     expect(panel).toContain('disabled:!contactPhone');
     expect(panel).toContain("window.location.href = `tel:${contactPhone}`");
     expect(panel).toContain('disabled:!hasCoords');

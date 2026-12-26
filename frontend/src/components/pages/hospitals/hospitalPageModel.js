@@ -250,6 +250,8 @@ export const buildHospitalPanelContext = ({
   errorMessage,
   currentState,
   canEdit,
+  canAdd,
+  canReviewApprovals,
 }) => ({
   stats: stats || {},
   recent: (Array.isArray(hospitals) ? hospitals : []).slice(0, 4),
@@ -258,7 +260,8 @@ export const buildHospitalPanelContext = ({
   loading,
   errorMessage,
   currentState,
-  canAdd: false,
+  canAdd: canAdd === true,
+  canReviewApprovals: canReviewApprovals === true,
   canEdit,
 });
 

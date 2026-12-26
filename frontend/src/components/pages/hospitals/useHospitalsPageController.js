@@ -45,6 +45,7 @@ export const useHospitalsPageController = () => {
   const provider = isProvider();
   const driver = isDriver();
   const canEditHospitals = admin || orgAdmin;
+  const canCreate = canPreviewHospitalCreate(demoPreviewEnabled,profile) || (!demoPreviewEnabled && canLiveHospitalCreate(liveHospitalCreateEnabled,profile));
   const organizationScopeId = admin ? null : (orgId || EMPTY_ORGANIZATION_SCOPE);
 
   const copilotIntent = useMemo(() => orgAdmin ? (getHospitalSetupIntent(profile, location.search)||getHospitalCopilotIntent(profile, location.search)) : null, [orgAdmin, profile, location.search]);
@@ -63,6 +64,7 @@ export const useHospitalsPageController = () => {
   const pagination = usePagination(HOSPITAL_PAGE_SIZE);
   const { resetPagination, setTotalCount } = pagination;
   const isMountedRef = useRef(false);
+  const consumedCreateLink = useRef(null);
   const actionFeedbackTimerRef = useRef(null);
   const lastInsertToastAtRef = useRef(0);
 
@@ -268,6 +270,12 @@ export const useHospitalsPageController = () => {
     toast.info('Add facility is unavailable');
   }, [markActionFeedback]);
 
+  const handleOpenCreate = useCallback(() => {
+    if (!canCreate) return handleCreateUnavailable();
+    if (modalMode === 'edit') return toast.info('Finish editing the hospital before adding another.');
+    setCreateSheetOpen(true);
+  }, [canCreate, handleCreateUnavailable, modalMode]);
+
   const handleOpenFilters = useCallback(() => {
     markActionFeedback('filters');
     setFilterSheetOpen(true);
@@ -287,8 +295,10 @@ export const useHospitalsPageController = () => {
     errorMessage: hospitalPageError,
     currentState: kpiFilter,
     canEdit: canEditHospitals,
+    canAdd: canCreate,
+    canReviewApprovals: admin || orgAdmin,
   }), [
-    canEditHospitals,
+    canEditHospitals, canCreate, admin, orgAdmin,
     focusedHospital,
     hospitalPageError,
     hospitalPageStats,
@@ -319,13 +329,14 @@ export const useHospitalsPageController = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    if (params.get('add') === 'true') {
-      handleCreateUnavailable();
+    if (profile && params.get('add') === 'true' && consumedCreateLink.current !== location.key) {
+      consumedCreateLink.current = location.key;
+      handleOpenCreate();
     }
-  }, [handleCreateUnavailable, location.search]);
+  }, [handleOpenCreate, location.search, location.key, profile]);
 
   useEffect(() => {
-    const handleOpenModal = () => handleCreateUnavailable();
+    const handleOpenModal = () => handleOpenCreate();
 
     window.addEventListener('openHospitalModal', handleOpenModal);
     window.addEventListener('openFilters', handleOpenFilters);
@@ -336,7 +347,7 @@ export const useHospitalsPageController = () => {
       window.removeEventListener('openFilters', handleOpenFilters);
       window.removeEventListener('openAnalyticsModal', handleOpenAnalytics);
     };
-  }, [handleCreateUnavailable, handleOpenAnalytics, handleOpenFilters]);
+  }, [handleOpenCreate, handleOpenAnalytics, handleOpenFilters]);
 
   const handleView = useCallback((hospital) => {
     markActionFeedback(`view-${hospital?.id || 'unknown'}`);
@@ -420,7 +431,7 @@ export const useHospitalsPageController = () => {
       orgAdmin,
       canEditHospitals,
       hospitalOperatorProfile: orgAdmin ? profile : null,
-      canPreviewCreate: canPreviewHospitalCreate(demoPreviewEnabled,profile) || (!demoPreviewEnabled && canLiveHospitalCreate(liveHospitalCreateEnabled,profile)),
+      canPreviewCreate: canCreate,
       canReviewFacilityApprovals: admin,
       canEditHospital,
     },
@@ -453,6 +464,7 @@ export const useHospitalsPageController = () => {
       handleApplyFilters,
       handleKpiFilterChange,
       handleFacilityApprovals,
+      handleOpenCreate,
       handleOpenFilters,
       handleOpenAnalytics,
       handleView,

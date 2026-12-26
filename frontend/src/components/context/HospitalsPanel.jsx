@@ -11,9 +11,11 @@ import {
   Hospital,
   Navigation,
   Phone,
+  Plus,
 } from 'lucide-react';
 import { GroupPanel, Hairline, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { TapCard } from '../mobile/canon/Tap';
+import { afterPanelClose } from './afterQuickActionsClose';
 import {requestScopedHospitalOpen} from '../pages/hospitals/hospitalPanelNavigation';
 
 const toCount = (value, fallback = 0) => {
@@ -29,7 +31,10 @@ const getFacilityTitle = (hospital) => (
 
 export const HospitalsPanel = ({ hospitalContext }) => {
   const navigate = useNavigate();
+  const panelRef = React.useRef(null);
+  const handoff = action => afterPanelClose(panelRef.current?.closest('[role="dialog"]'), action);
   const context = hospitalContext || {};
+  const canAdd = context.canAdd === true;
   const stats = context.stats || {};
   const recent = Array.isArray(context.recent) ? context.recent : [];
   const hasContext = Boolean(hospitalContext);
@@ -39,10 +44,10 @@ export const HospitalsPanel = ({ hospitalContext }) => {
   // Focused-facility native quick actions (user arbitration #2 decision 3): the
   // panel offers what the operator can DO with the focused record right now --
   // call it, open it on a map, copy its ID -- each honestly disabled when the
-  // focused facility lacks that datum. Create is DB-enforced fail-closed, so
-  // the panel's page-level working action is the approval queue, not Add.
+  // focused facility lacks that datum. Add and Approvals use the same scoped
+  // capabilities as the route, with a server-enforced receiver.
   const focused = context.focusedHospital || null;
-  const contactPhone = focused?.phone || null;
+  const contactPhone = !focused?.retired_at ? focused?.phone || null : null;
   const facilityLat = Number(focused?.latitude);
   const facilityLng = Number(focused?.longitude);
   const hasCoords = focused?.latitude != null && focused?.longitude != null && Number.isFinite(facilityLat) && Number.isFinite(facilityLng);
@@ -57,20 +62,20 @@ export const HospitalsPanel = ({ hospitalContext }) => {
 
   const handleApprovals = () => {
     setPanelNotice('Opening facility approvals.');
-    window.dispatchEvent(new CustomEvent('closeMobileMenu'));
-    window.dispatchEvent(new CustomEvent('closeContextPanel'));
-    navigate('/verification?queue=organizations');
+    handoff(() => navigate('/verification?queue=organizations'));
   };
 
   const handleOpenAnalytics = () => {
     setPanelNotice('Opening facility statistics.');
-    window.dispatchEvent(new CustomEvent('openAnalyticsModal'));
+    handoff(() => window.dispatchEvent(new CustomEvent('openAnalyticsModal')));
   };
 
   const handleOpenFilters = () => {
     setPanelNotice('Opening filters.');
-    window.dispatchEvent(new CustomEvent('openFilters'));
+    handoff(() => window.dispatchEvent(new CustomEvent('openFilters')));
   };
+
+  const handleOpenCreate = () => handoff(() => window.dispatchEvent(new CustomEvent('openHospitalModal')));
 
   const handleOpenRecent = hospital => {
     if(!loading&&requestScopedHospitalOpen(hospital?.id)){
@@ -127,17 +132,18 @@ export const HospitalsPanel = ({ hospitalContext }) => {
       </TapCard>
     );
     const actions=[
-      {label:'Approvals',Icon:FileCheck,onClick:handleApprovals,tone:'primary'},
+      canAdd&&{label:'Add hospital',Icon:Plus,onClick:handleOpenCreate,tone:'success'},
+      context.canReviewApprovals===true&&{label:'Approvals',Icon:FileCheck,onClick:handleApprovals,tone:'primary'},
       {label:'Stats',Icon:BarChart3,onClick:handleOpenAnalytics,tone:'muted'},
       {label:'Filters',Icon:Filter,onClick:handleOpenFilters,tone:'muted'},
-    ];
+    ].filter(Boolean);
     const facilityActions=[
       {label:'Call',Icon:Phone,onClick:handleContact,disabled:!contactPhone,chevron:false,tone:'success'},
       {label:'Maps',Icon:Navigation,onClick:handleOpenMaps,disabled:!hasCoords,chevron:false,tone:'primary'},
       {label:'Copy ID',Icon:Copy,onClick:handleCopyId,disabled:!facilityId,chevron:false},
     ];
     const shown=recent.slice(0,4);
-    return <div className="space-y-5 px-1" data-phone-hospital-actions>
+    return <div ref={panelRef} className="space-y-5 px-1" data-phone-hospital-actions>
       <GroupPanel label="Hospital actions" frosted={false}>
         {actions.map((action,index)=><React.Fragment key={action.label}>{index>0&&<Hairline inset={56}/>} {actionRow(action)}</React.Fragment>)}
       </GroupPanel>

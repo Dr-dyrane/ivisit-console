@@ -127,7 +127,7 @@ export const HospitalsPageView = ({ controller }) => {
           onRefresh={data.fetchHospitals}
           isAdmin={role.admin}
           isOrgAdmin={role.orgAdmin}
-          onCreateHospital={role.canPreviewCreate?()=>controller.createJourney.setOpen(true):undefined}
+          onCreateHospital={role.canPreviewCreate?actions.handleOpenCreate:undefined}
           onOpenFilters={actions.handleOpenFilters}
           onOpenStats={()=>setters.setAnalyticsModalOpen(true)}
           statsOpen={state.analyticsModalOpen}
@@ -180,6 +180,7 @@ export const HospitalsPageView = ({ controller }) => {
           onEdit={actions.handleEdit}
           onClearFilters={actions.handleClearFilters}
           pagination={pagination}
+          onCreateHospital={role.canPreviewCreate?actions.handleOpenCreate:undefined}
           openFilters={actions.handleOpenFilters}
           openStats={()=>setters.setAnalyticsModalOpen(true)}
           filterSheetOpen={state.filterSheetOpen}

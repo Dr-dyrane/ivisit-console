@@ -1,6 +1,6 @@
 import { HospitalVerificationBadge } from '../../mobile/hospitals/HospitalVerificationBadge';
 import React, { useRef } from 'react';
-import { Activity, Ambulance, Bed, Hospital, ChartNoAxesCombined, ChevronRight } from 'lucide-react';
+import { Activity, Ambulance, Bed, Hospital, ChartNoAxesCombined, ChevronRight, Plus } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
@@ -68,6 +68,7 @@ export const HospitalsDesktopWorkspace = ({
   onEdit,
   onClearFilters,
   pagination,
+  onCreateHospital,
   openFilters,
   openStats,
   filterSheetOpen,
@@ -183,6 +184,7 @@ export const HospitalsDesktopWorkspace = ({
             onRefresh={onRefresh}
             refreshing={isFetching}
             refreshNoun="hospitals"
+            preFilterSlot={onCreateHospital?<Button variant="ghost" size="icon" aria-label="Add hospital" title="Add hospital" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95" onClick={onCreateHospital}><Plus className="h-5 w-5"/></Button>:undefined}
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}

@@ -177,6 +177,9 @@ describe('hospital page model characterization', () => {
       canEdit: true,
     });
     expect(context.recent).toEqual(hospitals.slice(0, 4));
+    expect(context.canReviewApprovals).toBe(false);
+    expect(buildHospitalPanelContext({ canAdd: true, canReviewApprovals: true })).toMatchObject({ canAdd: true, canReviewApprovals: true });
+    expect(buildHospitalPanelContext({ canAdd: 'true', canReviewApprovals: 'true' })).toMatchObject({ canAdd: false, canReviewApprovals: false });
   });
 
   it('normalizes rail evidence without changing mutation identity', () => {

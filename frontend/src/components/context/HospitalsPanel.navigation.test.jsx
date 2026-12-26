@@ -22,3 +22,23 @@ test('selecting a current-list facility opens the exact route record and closes 
     locked=false;hospitals=[h1];await act(async()=>row.click());expect(onOpen).toHaveBeenCalledTimes(1);expect(onClose).toHaveBeenCalledTimes(1);expect(onMenuClose).toHaveBeenCalledTimes(1);
   }finally{window.removeEventListener(OPEN_SCOPED_HOSPITAL_FROM_PANEL,handler);window.removeEventListener('closeContextPanel',onClose);window.removeEventListener('closeMobileMenu',onMenuClose);await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
+
+test('creation and approval actions follow explicit scoped capabilities; chooser closes before Add dispatch',async()=>{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+  const order=[];const opened=()=>order.push('add');const closed=()=>order.push('close');
+  window.addEventListener('openHospitalModal',opened);window.addEventListener('closeContextPanel',closed);
+  try {
+    await act(async()=>root.render(<HospitalsPanel hospitalContext={{canAdd:true,canReviewApprovals:true}}/>));
+    const add=host.querySelector('button[aria-label="Add hospital"]');
+    expect(add).not.toBeNull();expect(host.querySelector('button[aria-label="Approvals"]')).not.toBeNull();
+    await act(async()=>add.click());expect(order).toEqual(['close','add']);
+    await act(async()=>root.render(<HospitalsPanel hospitalContext={{canAdd:false,canReviewApprovals:true}}/>));
+    expect(host.querySelector('button[aria-label="Add hospital"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Approvals"]')).not.toBeNull();
+    await act(async()=>root.render(<HospitalsPanel hospitalContext={{canAdd:false,canReviewApprovals:false,focusedHospital:{id:'retired',retired_at:'2026-12-26',phone:'123'}}}/>));
+    expect(host.querySelector('button[aria-label="Add hospital"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Approvals"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Call"]').disabled).toBe(true);
+  } finally {window.removeEventListener('openHospitalModal',opened);window.removeEventListener('closeContextPanel',closed);await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});
