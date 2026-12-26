@@ -72,6 +72,7 @@ export function PreviewDemoProvider({children}){
     return()=>{clearInterval(timer);pending.current=null;};
   },[store,pathname,run,stop]);
   useEffect(()=>{close();},[store,pathname,close]);
+  useEffect(()=>{const show=()=>setOpen(true);window.addEventListener('ivisit:open-demo-controls',show);return()=>window.removeEventListener('ivisit:open-demo-controls',show);},[]);
   useEffect(()=>{const dismiss=e=>{if(!root.current?.contains(e.target))close();};const key=e=>{if(e.key==='Escape')close();};document.addEventListener('pointerdown',dismiss);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',key);};},[close]);
   const changeRole=next=>{if(!ROLES.includes(next))return;close();navigate('/',{replace:true});const nextStore=resetStore(next);setStore(nextStore);setEvents(nextStore.events());setSelected('');setRole(next);setGeneration(n=>n+1);};
   const value=useMemo(()=>({...capabilities,user:store.user,profile:store.profile,orgId:store.profile.organization_id,
