@@ -1,5 +1,5 @@
 import {handleDemoRetirement as retire} from './retirementFixture';
-import {handleDemoPriceRemoval as remove} from './pricingRemovalFixture';
+import {handleDemoPriceRemoval as remove,resolveDemoFacilityQuote} from './pricingRemovalFixture';
 import {handleDemoHospitalCreate as create} from './hospitalCreateFixture';
 const org={id:'org',role:'org_admin',organization_id:'org',is_active:true};
 const admin={id:'admin',role:'admin',is_active:true};
@@ -55,4 +55,11 @@ test('facility removal previews positive fallback and rejects stale quotes, unau
  expect(remove({...p,p_preview:false,p_expected_fallback:preview.fallback},admin,w)).toMatchObject({success:true,preview:false});
  expect(w.room_pricing).toHaveLength(1);
  expect(()=>remove(p,org,w)).toThrow();
+});
+
+test('exact platform tier outranks generic facility and room snapshot is authoritative',()=>{
+ const facility={id:'h',base_price:75,bed_availability:{standard:{price:60}}};
+ const rates=[{id:'local',hospital_id:'h',service_type:'ambulance',base_price:100},{id:'global',hospital_id:null,service_type:'ambulance_advanced',base_price:125}];
+ expect(resolveDemoFacilityQuote(facility,false,'ambulance_advanced',rates)).toMatchObject({amount:125,source:'global_tier_pricing',row_id:'global'});
+ expect(resolveDemoFacilityQuote(facility,true,'standard',[])).toMatchObject({amount:60,source:'hospital_room_snapshot',row_id:null});
 });

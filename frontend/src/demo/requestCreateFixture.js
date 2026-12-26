@@ -5,7 +5,7 @@ export function createDemoRequestIntent(input, actor, store, uuid = () => crypto
   if (!request || !['admin', 'org_admin'].includes(actor?.role)) throw new Error('Request creation is unavailable.');
   const patient = store.profiles.find(p => p.id === request.user_id && p.role === 'patient');
   const facility = store.hospitals.find(h => h.id === request.hospital_id);
-  if (!patient || (request.hospital_id && !facility) || (actor.role === 'org_admin' && (!actor.organization_id || !facility || facility.organization_id !== actor.organization_id))) throw new Error('Request is outside your scope.');
+  if (!patient || (request.hospital_id && (!facility || facility.retired_at)) || (actor.role === 'org_admin' && (!actor.organization_id || !facility || facility.organization_id !== actor.organization_id))) throw new Error('Request is outside your scope.');
   if (!['ambulance', 'bed', 'booking'].includes(request.service_type)) throw new Error('Unsupported service.');
   const point = request.patient_location;
   const lat = point?.lat, lng = point?.lng;

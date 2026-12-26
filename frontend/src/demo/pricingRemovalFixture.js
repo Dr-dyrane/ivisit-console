@@ -4,6 +4,32 @@ const roomType=value=>{const normalized=String(value||'').trim().toLowerCase().r
 const ambulanceTypes=['ambulance','ambulance_advanced','ambulance_critical'];
 const ordered=value=>value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(k=>[k,ordered(value[k])])):value;
 const same=(a,b)=>JSON.stringify(ordered(a))===JSON.stringify(ordered(b));
+// Quote precedence mirrors the App's bed/ambulance resolvers. Ambiguous rows fail closed.
+export function resolveDemoFacilityQuote(facility,room,category,rows){
+ category=room?roomType(category):String(category||'').trim().toLowerCase();
+ const type=room?'room_type':'service_type',amount=room?'price_per_night':'base_price';
+ const match=(row,k)=>room?roomType(row[type])===k:String(row[type]||'').trim().toLowerCase()===k;
+ const value=x=>x!==null&&x!==undefined&&String(x).trim()!==''&&Number.isFinite(Number(x))&&Number(x)>=0;
+ const positive=x=>value(x)&&Number(x)>0;
+ const quote=(v,source,row_id=null)=>({amount:Number(v),currency:'USD',source,row_id});
+ const select=(scope,k,source)=>{
+   const matches=rows.filter(x=>x.hospital_id===scope&&match(x,k)&&(room?value(x[amount]):positive(x[amount])));
+   if(matches.length>1)return denied();
+   return matches.length?quote(matches[0][amount],source,matches[0].id):null;
+ };
+ if(room){
+   const snapshot=facility.bed_availability?.[category];
+   for(const key of ['price','base_price','price_per_night'])if(value(snapshot?.[key]))return quote(snapshot[key],'hospital_room_snapshot');
+   return select(facility.id,category,'hospital_room_pricing')||select(null,category,'global_room_pricing')||(value(facility.base_price)?quote(facility.base_price,'hospital_base_price_fallback'):null);
+ }
+ if(!ambulanceTypes.includes(category))return null;
+ return select(facility.id,category,category==='ambulance'?'hospital_service_pricing':'hospital_tier_pricing')
+   ||select(null,category,category==='ambulance'?'global_service_pricing':'global_tier_pricing')
+   ||select(facility.id,'ambulance','hospital_generic_ambulance_fallback')
+   ||(positive(facility.base_price)?quote(facility.base_price,'hospital_base_price_fallback'):null)
+   ||select(null,'ambulance','global_generic_ambulance_fallback')
+   ||quote(150,'default_ambulance_fallback');
+}
 export function handleDemoPriceRemoval(p,actor,world){
  const facility=world.hospitals.find(h=>h.id===p.p_hospital_id&&!h.retired_at);
  if(!actor.is_active||!facility||!(actor.role==='admin'||actor.role==='org_admin'&&actor.organization_id===facility.organization_id))return denied();
@@ -17,18 +43,14 @@ export function handleDemoPriceRemoval(p,actor,world){
  const categories=!room&&key==='ambulance'?ambulanceTypes:[key], fallback={};
  const matching=(row,category)=>room?roomType(row[type])===category:row[type]===category;
  if(world[table].filter(x=>x.hospital_id===facility.id&&matching(x,key)).length!==1)return denied();
- // In Demo only the explicit canonical, positive pricing rows are proved; never fabricate a fallback.
+ if(resolveDemoFacilityQuote(facility,room,key,world[table])?.row_id!==target.id)return denied();
  const remaining=world[table].filter(x=>x.id!==target.id);
  for(const category of categories){
-  const tiers=[remaining.filter(x=>x.hospital_id===facility.id&&matching(x,category)),remaining.filter(x=>x.hospital_id===null&&matching(x,category))];
-  if(!room&&category!=='ambulance')tiers.splice(1,0,remaining.filter(x=>x.hospital_id===facility.id&&x[type]==='ambulance'));
-  if(!room&&category!=='ambulance')tiers.push(remaining.filter(x=>x.hospital_id===null&&x[type]==='ambulance'));
-  const tier=tiers.find(x=>x.length);
-  if(!tier||tier.length!==1||!Number.isFinite(Number(tier[0][amount]))||Number(tier[0][amount])<=0)return denied();
-  const row=tier[0];
-  fallback[category]={amount:Number(row[amount]),currency:row.currency||'USD',source:row.hospital_id?'facility':'platform',row_id:row.id};
+   const next=resolveDemoFacilityQuote(facility,room,category,remaining);
+   if(!next||next.amount<=0||next.row_id===target.id)return denied();
+   fallback[category]=next;
  }
- // Conservative synthetic proof: history quoting this row and unsettled affected requests block removal.
+ // Conservative synthetic proof: only consistent fixed settlements can survive rate removal.
  const affected=(world.emergency_requests||[]).filter(x=>x.hospital_id===facility.id&&x.service_type===(room?'bed':'ambulance'));
  const payments=world.payments||[];
  const fixed=p=>p&&p.metadata?.canonical_total!=null&&/^[0-9]+(?:\.[0-9]+)?$/.test(String(p.metadata.canonical_total))&&Number(p.metadata.canonical_total)===Number(p.amount);

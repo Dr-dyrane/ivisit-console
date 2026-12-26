@@ -1,5 +1,5 @@
 import {handleDemoRetirement,retirementCommands} from './retirementFixture';
-import {handleDemoPriceRemoval} from './pricingRemovalFixture';
+import {handleDemoPriceRemoval,resolveDemoFacilityQuote} from './pricingRemovalFixture';
 import {createDemoRequestIntent} from './requestCreateFixture';
 import {handleDemoHospitalCreate,handleDemoFacilityReview,hasAcceptedFacilityEvidence} from './hospitalCreateFixture';
 import {sortRequestsByActivity} from '../utils/requestDisplay';
@@ -1006,6 +1006,11 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, scena
         s = r ? "room_name" : "service_name",
         o = _.hospitals.find(e => e.id === t.p_hospital_id);
       if (t.p_hospital_id && !f(o)) return A(n);
+      if(o&&(r||["ambulance","ambulance_advanced","ambulance_critical"].includes(t["p_"+i]))){
+        const category=r?String(t["p_"+i]||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"_"):t["p_"+i];
+        try {const quote=resolveDemoFacilityQuote(o,r,category,_[a]);return j(n,200,quote?[{[s]:_[a].find(row=>row.id===quote.row_id)?.[s]||category,price:quote.amount,currency:quote.currency}]:[]);}
+        catch(error){return A(n,error.message);}
+      }
       const l = _[a].filter(e => e[i] === t["p_" + i]),
         c = l.find(e => e.hospital_id === t.p_hospital_id) || l.find(e => null === e.hospital_id);
       return j(n, 200, c ? [{

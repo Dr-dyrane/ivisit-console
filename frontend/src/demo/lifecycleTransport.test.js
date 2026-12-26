@@ -23,6 +23,8 @@ test('canonical synthetic transport: role handoffs, evidence, retirement, rate f
  expect((await rpc(admin2,'approve_hospital_retirement_review',{hid:id,token,note:'Unused'})).data.state).toBe('retired');
  const org3=create('org_admin');expect(org3.profile.hospital_ids).not.toContain(id);
  expect((await read(org3,'hospitals')).data.find(h=>h.id===id).retired_at).toBeTruthy();
+ const patient=(await read(org3,'profiles')).data.find(x=>x.role==='patient');
+ expect((await rpc(org3,'console_create_emergency_request',{p_payload:{hospital_id:id,user_id:patient.id,service_type:'bed'}})).status).not.toBe(200);
  const hospital=(await read(org3,'hospitals')).data.find(h=>h.name==='Benevolent Hospital');
  expect((await rpc(org3,'upsert_room_pricing',{payload:{hospital_id:hospital.id,room_type:'standard',price_per_night:200}})).status).toBe(200);
  const rate=(await read(org3,'room_pricing')).data.find(r=>r.hospital_id===hospital.id);

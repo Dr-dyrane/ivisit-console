@@ -3,7 +3,7 @@ import { isValidUUID } from '../../lib/utils';
 import { getCurrentUser } from '../authService';
 
 // App owns the private request-only RPCs. No live activation until staged
-// HTTP verification and explicit release. Synthetic Demo never calls them.
+// HTTP verification and explicit release. Demo dispatches these commands only through its synthetic transport.
 export const hospitalRetirementReviewLiveEnabled =
   process.env.REACT_APP_HOSPITAL_RETIREMENT_REVIEW_ENABLED === 'true' &&
   process.env.REACT_APP_IVISIT_SYNTHETIC_DEMO !== 'true' && !demoPreviewEnabled;
