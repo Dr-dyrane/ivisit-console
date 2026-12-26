@@ -1,0 +1,38 @@
+# V260 recovery decisions and release parity checklist
+
+2026-12-25 (Pacific). Baseline: 812f97c56be318c412736a01fb4422905c50c78b (production v1.0.40). V260 is a preserved local synthetic review build, not a deployable source checkpoint. This is a reconstructed decision log, not proof that an implementation or test has passed on the recovery branch.
+
+## Release invariants
+
+- Preserve the app-owned backend contracts, current role scopes, existing schema and patient-app behavior. No new tables, no production writes for testing.
+- Preserve the native Demo pill, role switch, isolation and flag configuration. Source and compiled artifacts must be checkpointed together after each accepted change.
+- Inspect the first-time hospital administrator workflow. Every interaction, word and visual element must earn its place. Keep the settled decisions unless a concrete usability gap requires change.
+- Audit legacy affordances before replacing a view. Explicitly preserve, adapt, or retire each useful interaction. Desktop tables already include Select All; mobile/tablet lists enter selection on long press. Do not add a redundant standalone control.
+- Use one private review build, not many tabs/servers. Verify phone, tablet and desktop, light/dark, keyboard/touch, role permissions, direct handoffs and return path. Production is not authorized by synthetic tests alone.
+
+## Post-V213 evidence and recovery scope
+
+| Area | Approved outcome to match | Recovery state |
+| --- | --- | --- |
+| V214–V240 responsive and workflow refinements | Preserve prior Hospital and Requests flows, pricing/fleet parity, role scope, dynamic directory widths, full-screen bleed, existing navigation and Demo. | Pending source reconstruction; V240 compiled reference survives. |
+| V241–V244 shared row presentation | 14px medium title, 12px supporting text where needed, generous vertical padding, compact trailing metadata/caret; preserve original icon/wrapper/targets. Subtle current adaptive hover, not old navy. Apply to Today, Hospital, contextual Quick Actions, Copilot and CRUD, use shared composable row/card. | Pending. |
+| V246 smart list treatment | One heading plus useful trailing value by default; subtext only when it distinguishes or explains the action. Today recommendations: concise action and typed count, no redundant admin-access copy; Quick Action cards may retain two lines. Hospital directory: name and available-bed count, no address; Quick Actions facility picker uses actual Hospital card with city to distinguish. | Pending. |
+| V246 bed counts | Plus/minus stepper and direct numeric input across all sizes; capacity bounds and existing add/remove/reallocation safeguards. | Pending. |
+| V248 Hospital CRUD | Label left and compact value right. Facility name, Tier, trauma, services, operational status, location update and verification use compact values; copyable ID; actual address accessible in Location. No redundant subtitles. Preserve editing/navigation and permission gates. | Pending. |
+| V249 Search/Notifications | Real shared search list-card, neutral X for unverified and existing blue check for verified; keep meaningful notification messages. | Pending. |
+| V254–V257 Notifications and Copilot | Timestamp then caret flush on right; dismiss is a true circle, absolute overlay outside clipping and independent of row geometry. All hover adopts current shared surface token, including dismiss. Copilot Overview nested sheet, Back restores Copilot; no inline expansion. | Pending. |
+| V257–V258 primary CTA | Retain monochrome design: near-black light, near-white dark, solid legible center and narrowly blended perimeter. No burgundy/red tint or washed out fill. Keep destructive red identity. | Pending. |
+| V259–V260 photo flow, title, address | Camera visible and unclipped across phone/tablet/desktop for authorized roles only. Select > review > explicit upload > confirmation; Demo upload transport isolated, preserve real contract. Hospital page remove redundant heading/subtitle repetition. Subsequent review approved name-only CRUD header; Tier stays in Facility details, address in Location. | Pending. |
+| Final heading review | Today bold actionable data headline, quiet Needs attention eyebrow, omit Platform admin role chip. Hospital: actionable quiet priority eyebrow plus actual data-backed contextual headline, not redundant Hospitals title. Search &amp; Notifications stronger page titles; match heading weight, 32px/750 mobile review target, retain adaptive desktop sizing, quiet eyebrow and breathing room. No changes to saved filters or icon sizing. | Pending; review-only override on Mac is not a source release. |
+
+## Available verification evidence, not a substitute for rebuilt tests
+
+- V240: 2259 tests; 26 native synthetic browser groups reported passed.
+- V241: 98 focused tests; three responsive replays. V242: 74 focused tests; three responsive replays.
+- V254: 45 focused checks; broader V259: 330 suites / 2263 tests.
+- V260: 27 focused tests; 390 dark, 834 light, 1440 dark photo select-review-confirm and no clipping. Dispatcher upload hidden. Recheck all after reconstruction.
+- The Mac V260 build and earlier versions are the visual/behavioral reference, not original source. Compare on identical data and roles. Do not ship a synthetic build to production.
+
+## Recovery checkpoint
+
+Source recovery isolated in branch recovery/v260-source-20261225, starting from the last verified committed production revision. Record each reconstructed batch, tests and explicit remaining gaps. Last pre-loss logs: HOSPITAL_REQUESTS_VISUAL_LEDGER_COMPARISON.md and CANON_COMPONENT_SPECS.md. Restore compatible components from source; use compiled references and screenshots to confirm behavior, not to substitute a minified production source tree. No production deployment until independently verified.
