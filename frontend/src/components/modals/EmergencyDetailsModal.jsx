@@ -2,7 +2,6 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../ui/button';
-import { Badge } from '../ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { ProfileIdentityHero } from '../ui/ProfileIdentityHero';
 import { InfoDisclosure } from '../console/InfoDisclosure';
@@ -322,15 +321,8 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
               </div>
             ) : (normalizedStatus === 'completed' || normalizedStatus === 'cancelled') ? (
               <div className="space-y-2 rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
-                <div className="flex items-center gap-2">
-                  <Badge variant="secondary" className="bg-amber-500/10 text-[10px] font-bold uppercase text-amber-600 dark:text-amber-300">Clinical Record</Badge>
-                  <span className="text-xs text-muted-foreground">No linked visit found</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {visitVisibilityState === 'missing_terminal'
-                    ? 'This emergency is terminal, but no linked visit record was found.'
-                    : 'No linked visit is available in your current scope.'}
-                </p>
+                <p className="text-sm font-medium text-foreground">Linked visit</p>
+                <p className="text-xs text-muted-foreground">No linked visit is available in your current scope.</p>
               </div>
             ) : null}
 

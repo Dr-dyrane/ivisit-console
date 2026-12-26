@@ -61,7 +61,11 @@ async function assignedDriver(browser) {
     assert.equal(await p.getByRole('button',{name:'Cancel request',exact:true}).count(),0);
     assert.equal(await p.getByRole('button',{name:'Dispatch',exact:true}).count(),0);
     await click(p,'Complete ride');await click(p,'Mark complete');await visibleText(p,'Request completed');
-    console.log('Assigned driver completes acknowledged ride via actual Requests command PASS');
+    await click(p,'Details');await visibleText(p,'No linked visit is available in your current scope.');
+    assert.equal(await p.getByRole('button',{name:'View visit record',exact:true}).count(),0);
+    assert.equal(await p.getByText('No linked visit found',{exact:true}).count(),0);
+    await click(p,'Back to previous step');await visibleText(p,'Completed');
+    console.log('Assigned driver completes acknowledged ride, terminal linked visit scoped and Back preserved PASS');
   }finally{await p.close();}
 }
 async function roles(browser) {

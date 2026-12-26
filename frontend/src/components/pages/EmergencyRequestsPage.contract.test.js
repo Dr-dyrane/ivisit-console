@@ -1116,3 +1116,10 @@ test('linked request history never fabricates clinical authorship from privacy-l
   expect(source).not.toContain('visitOutcome.summary');
   expect(source).toContain('activeRequest.cancelled_at');
 });
+
+it('does not claim missing terminal clinical records when scope and absence are indistinguishable', () => {
+  const modal = require('fs').readFileSync(require('path').resolve(__dirname, '../modals/EmergencyDetailsModal.jsx'), 'utf8');
+  expect(modal).toContain('No linked visit is available in your current scope.');
+  expect(modal).not.toContain('No linked visit found');
+  expect(modal).not.toContain('This emergency is terminal, but no linked visit record was found.');
+});
