@@ -10,8 +10,13 @@ async function setFixtureRole(page,origin,persona){
   const goto=page.goto.bind(page);
   page.goto=async(...args)=>{
     const result=await goto(...args);
-    await page.waitForFunction(()=>Boolean(window.__ivisitNativeFixture),{},{timeout:20000});
-    const identity=await page.evaluate(()=>window.__ivisitNativeFixture.identity);
+    // A scoped deep-link can redirect while the new synthetic store mounts.
+    // Retry only a destroyed navigation context, never an identity mismatch.
+    let identity;const deadline=Date.now()+20000;
+    for(;;){
+      try{await page.waitForFunction(()=>Boolean(window.__ivisitNativeFixture),{},{timeout:Math.max(1,deadline-Date.now())});identity=await page.evaluate(()=>window.__ivisitNativeFixture.identity);break;}
+      catch(error){if(Date.now()>=deadline||!/Execution context was destroyed|Cannot find context/i.test(error.message))throw error;}
+    }
     const expected=page.__ivisitExpectedPersona;
     assert.equal(identity.persona,expected);
     assert.equal(identity.role,providers.has(expected)?'provider':expected.startsWith('org_')?'org_admin':expected);
