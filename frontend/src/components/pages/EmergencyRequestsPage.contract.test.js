@@ -1106,3 +1106,13 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('isLoading={cancelPending}');
   });
 });
+
+test('linked request history never fabricates clinical authorship from privacy-limited visit rows',()=>{
+  const source=fs.readFileSync('src/components/modals/EmergencyDetailsModal.jsx','utf8');
+  expect(source).toContain('Linked visit');
+  expect(source).toContain('Clinical outcome is not available in this view.');
+  expect(source).toContain('navigate(`/visits?view=${visitOutcome.id}`)');
+  expect(source).not.toContain('Attending Physician');
+  expect(source).not.toContain('visitOutcome.summary');
+  expect(source).toContain('activeRequest.cancelled_at');
+});

@@ -1090,13 +1090,27 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false } = {}
       }
       const a = ["in_progress", "accepted", "arrived"].includes(r.status);
       if ("bed" === r.service_type && a && !z(r, 1)) return A(n);
-      if (r.status = "console_complete_emergency" === e ? "completed" : "cancelled", r.updated_at = g(), "completed" === r.status && V(r), "ambulance" === r.service_type && "cancelled" === r.status) {
-        const e = _.emergency_responder_assignments.find(e => e.id === r.current_responder_assignment_id);
-        if (e) {
-          e.status = "released", e.ended_at = g();
-          const t = C(e.ambulance_id);
-          (null === t || void 0 === t ? void 0 : t.current_call) === r.id && (t.current_call = null, ["offline", "maintenance"].includes(t.status) || (t.status = "available"));
+      r.status = "console_complete_emergency" === e ? "completed" : "cancelled";
+      r.updated_at = g();
+      if ("completed" === r.status) V(r);
+      if ("cancelled" === r.status) {
+        // App console_cancel_emergency persists the terminal timestamp and clears active responder pointers.
+        r.cancelled_at ||= r.updated_at;
+        const assignment = _.emergency_responder_assignments.find(item => item.id === r.current_responder_assignment_id);
+        if (assignment && ["offered", "accepted", "arrived"].includes(assignment.status)) {
+          assignment.status = "cancelled";
+          assignment.decline_reason = t.p_reason || "request_cancelled";
+          assignment.ended_at ||= r.updated_at;
+          assignment.updated_at = r.updated_at;
         }
+        const ambulance = C(r.ambulance_id);
+        if (ambulance?.current_call === r.id) {
+          ambulance.current_call = null;
+          ambulance.eta = null;
+          ambulance.updated_at = r.updated_at;
+          if (!["offline", "maintenance"].includes(ambulance.status)) ambulance.status = "available";
+        }
+        for (const field of ["ambulance_id", "dispatch_organization_id", "current_responder_assignment_id", "responder_id", "responder_name", "responder_phone", "responder_vehicle_type", "responder_vehicle_plate", "responder_location", "responder_heading", "responder_location_accuracy_meters", "responder_location_observed_at", "responder_location_received_at", "responder_telemetry_sequence", "responder_telemetry_lease_expires_at"]) r[field] = null;
       }
       return U(r, "completed" === r.status ? "Request completed" : "Request cancelled"), j(n, 200, {
         success: !0,

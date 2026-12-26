@@ -298,26 +298,12 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
             {loadingOutcome ? (
               <div className="flex items-center justify-center rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                <span className="ml-2 text-xs text-muted-foreground">Loading clinical outcome...</span>
+                <span className="ml-2 text-xs text-muted-foreground">Loading linked visit...</span>
               </div>
             ) : visitOutcome ? (
-              <div className="space-y-3 rounded-inner bg-emerald-500/[0.07] p-4">
-                <div className="flex items-center gap-2">
-                  <Badge variant="secondary" className="bg-emerald-500/10 text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-300">Clinical Outcome</Badge>
-                  <span className="text-xs text-muted-foreground">Recorded by {visitOutcome.doctor || 'Attending Physician'}</span>
-                </div>
-                <div className="space-y-2">
-                  {visitOutcome.summary && (
-                    <p className="text-sm font-medium text-foreground">&quot;{visitOutcome.summary}&quot;</p>
-                  )}
-                  {visitOutcome.prescriptions && (
-                    <div className="flex flex-wrap gap-2">
-                      {Array.isArray(visitOutcome.prescriptions) ? visitOutcome.prescriptions.map((p, i) => (
-                        <Badge key={i} variant="secondary" className="bg-foreground/[0.06] text-[10px] uppercase tracking-tighter dark:bg-white/[0.08]">{p}</Badge>
-                      )) : <Badge variant="secondary" className="bg-foreground/[0.06] text-[10px] uppercase tracking-tighter dark:bg-white/[0.08]">{visitOutcome.prescriptions}</Badge>}
-                    </div>
-                  )}
-                </div>
+              <div className="space-y-3 rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
+                <p className="text-sm font-medium text-foreground">Linked visit</p>
+                <p className="text-xs text-muted-foreground">Clinical outcome is not available in this view.</p>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -330,7 +316,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                     onClose(false);
                   }}
                 >
-                  <span>View Full Clinical Record</span>
+                  <span>View visit record</span>
                   <ChevronRight className="h-3 w-3" />
                 </Button>
               </div>
@@ -338,12 +324,12 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
               <div className="space-y-2 rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary" className="bg-amber-500/10 text-[10px] font-bold uppercase text-amber-600 dark:text-amber-300">Clinical Record</Badge>
-                  <span className="text-xs text-muted-foreground">No visit outcome recorded</span>
+                  <span className="text-xs text-muted-foreground">No linked visit found</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {visitVisibilityState === 'missing_terminal'
                     ? 'This emergency is terminal, but no linked visit record was found.'
-                    : 'This emergency was completed but no detailed clinical record was found in the system.'}
+                    : 'No linked visit is available in your current scope.'}
                 </p>
               </div>
             ) : null}
