@@ -109,6 +109,7 @@ export const useSettingsPageController = () => {
 
     try {
       await signOut();
+      if (hostedDemoEnabled) return; // Mode switch reloads into the authenticated Settings page.
       toast.success('Signed out successfully');
       navigate('/login');
     } catch (error) {

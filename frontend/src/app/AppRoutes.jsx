@@ -8,6 +8,7 @@ import { PreviewDemoProvider } from '../demo/PreviewDemoProvider';
 import { AppLayout } from './AppLayout';
 import { APP_ROUTE_METADATA } from './appRouteMetadata';
 import { RouteLoadingState } from './RouteLoadingState';
+import { finishDemoArrival } from '../demo/demoTransition';
 
 const lazyNamedPage = (load, exportName) => React.lazy(
   () => load().then((module) => ({ default: module[exportName] })),
@@ -42,9 +43,14 @@ const ROUTE_COMPONENTS = Object.freeze({
   notFound: lazyNamedPage(() => import('../components/pages/NotFoundPage'), 'NotFoundPage'),
 });
 
+const CommittedRoute = ({ children }) => {
+  React.useEffect(() => { finishDemoArrival(); }, []);
+  return children;
+};
+
 const createRouteElement = ({ id, path, public: isPublic, minRole, additionalRoles }) => {
   const Component = ROUTE_COMPONENTS[id];
-  const page = isPublic ? <Component /> : <AuthorizedNavigationVisit path={path}><Component /></AuthorizedNavigationVisit>;
+  const page = <CommittedRoute>{isPublic ? <Component /> : <AuthorizedNavigationVisit path={path}><Component /></AuthorizedNavigationVisit>}</CommittedRoute>;
 
   if (isPublic) return page;
   if (minRole || additionalRoles) {

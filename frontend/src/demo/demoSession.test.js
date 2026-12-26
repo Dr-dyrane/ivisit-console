@@ -29,3 +29,25 @@ test('bad origin or role cannot launch and blocked storage fails closed', () => 
   expect(sessionStorage.getItem(DEMO_SESSION_KEY)).toBeNull();
   expect(location.replace).not.toHaveBeenCalled();
 });
+
+test('failed document navigation restores the current mode marker', () => {
+  const failingLocation = {...location,replace(){throw new Error('navigation blocked');}};
+  expect(enterDemo(admin,failingLocation,sessionStorage)).toBe(false);
+  expect(readHostedDemoSession(location,sessionStorage)).toBe(false);
+  sessionStorage.setItem(DEMO_SESSION_KEY,'synthetic');
+  expect(exitDemo(failingLocation,sessionStorage)).toBe(false);
+  expect(readHostedDemoSession(location,sessionStorage)).toBe(true);
+});
+test('reminder preference is explicit, verified-principal scoped and never grants authority', () => {
+  const {skipsDemoReminder,rememberDemoPreference}=require('./demoSession');
+  localStorage.clear();
+  const other={...admin,user:{id:'b'},profile:{id:'b',role:'admin'},assuranceState:{status:'satisfied',checkedUserId:'b'}};
+  expect(skipsDemoReminder(admin)).toBe(false);
+  expect(rememberDemoPreference(admin)).toBe(true);
+  expect(skipsDemoReminder(admin)).toBe(true);
+  expect(skipsDemoReminder(other)).toBe(false);
+  expect(skipsDemoReminder({...admin,profile:{id:'a',role:'viewer'}})).toBe(false);
+  expect(skipsDemoReminder(admin,{getItem(){throw new Error('denied');}})).toBe(false);
+  expect(rememberDemoPreference(admin,{setItem(){throw new Error('denied');}})).toBe(false);
+  localStorage.clear();
+});

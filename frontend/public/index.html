@@ -308,6 +308,68 @@
 <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
+    <!-- A mode switch deliberately creates a clean document. Only a short-lived,
+         cosmetic receipt is read here; it cannot select or authorize a data client. -->
+    <style>
+        #console-demo-transition[hidden] { display: none !important; }
+        #console-demo-transition {
+            position: fixed; inset: 0; z-index: 2147483647; display: grid; place-content: center;
+            justify-items: center; gap: 14px; padding: 24px; text-align: center;
+            background: hsl(var(--background, 210 40% 98%)); color: hsl(var(--foreground, 0 0% 3.9%));
+            font: 500 16px/1.4 -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+            animation: ivisit-demo-transition-in .16s ease-out both;
+        }
+        #console-demo-transition[data-phase="arriving"] { animation: none; }
+        #console-demo-transition.dark {
+            background: hsl(var(--background, 0 0% 0%)); color: hsl(var(--foreground, 0 0% 100%));
+        }
+        #console-demo-transition .console-demo-transition-ring {
+            width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%;
+            border: 2px solid currentColor; border-right-color: transparent; opacity: .65;
+            animation: ivisit-demo-transition-spin .8s linear infinite;
+        }
+        @keyframes ivisit-demo-transition-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes ivisit-demo-transition-spin { to { transform: rotate(1turn); } }
+        @media (prefers-reduced-motion: reduce) {
+            #console-demo-transition, #console-demo-transition .console-demo-transition-ring { animation: none; }
+        }
+    </style>
+    <div id="console-demo-transition" role="status" aria-live="polite" tabindex="-1" hidden>
+        <span class="console-demo-transition-ring" aria-hidden="true"></span>
+        <span data-demo-transition-label></span>
+    </div>
+    <script>
+        (function () {
+            var key = "ivisit.console.demo-transition.v1";
+            var overlay = document.getElementById("console-demo-transition");
+            var root = document.getElementById("root");
+            try {
+                var receipt = JSON.parse(sessionStorage.getItem(key) || "null");
+                if (!receipt) return;
+                sessionStorage.removeItem(key);
+                var entering = receipt.direction === "enter";
+                if (!entering && receipt.direction !== "exit") return;
+                if (typeof receipt.expires !== "number" || Date.now() > receipt.expires ||
+                    receipt.expires > Date.now() + 15000) return;
+                if ((sessionStorage.getItem("ivisit.console.isolated-demo.v1") === "synthetic") !== entering) return;
+                if (location.pathname !== (entering ? "/" : "/settings")) return;
+                overlay.classList.toggle("dark", receipt.dark === true);
+                overlay.querySelector("[data-demo-transition-label]").textContent = entering ? "Entering Demo…" : "Returning to live…";
+                overlay.dataset.phase = "arriving";
+                overlay.hidden = false;
+                root.setAttribute("inert", "");
+                // Never mask an unavailable route or authentication recovery indefinitely.
+                setTimeout(function () {
+                    if (overlay.dataset.phase !== "arriving") return;
+                    overlay.hidden = true;
+                    delete overlay.dataset.phase;
+                    root.removeAttribute("inert");
+                }, Math.max(0, receipt.expires - Date.now()));
+            } catch (_error) {
+                // Blocked or malformed storage is not a mode selection.
+            }
+        })();
+    </script>
     <script>
         (function () {
             var isLocalhost =

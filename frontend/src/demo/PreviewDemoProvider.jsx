@@ -8,7 +8,7 @@ import {clearPrincipalScopedQueryCache,queryClient} from '../lib/queryClient';
 import {clearCurrentUserCache,primeCurrentUserCache} from '../services/authService';
 import {createIsolatedDemoStore} from './recoveredDemoStore';
 import {fixturePersona,attachFixtureStore} from './nativeFixtureBridge';
-import {exitDemo} from './demoSession';
+import {beginDemoModeTransition} from './demoTransition';
 import './recoveredDemoControls.css';
 
 const ROLES=['admin','org_admin','dispatcher','doctor','driver','paramedic','ambulance','ambulance_service','pharmacy','clinic','sponsor','viewer','patient'];
@@ -29,6 +29,7 @@ export function PreviewDemoProvider({children}){
   const [store,setStore]=useState(()=>resetStore(role,scenario));
   const [generation,setGeneration]=useState(0);
   const [open,setOpen]=useState(false);
+  const [exiting,setExiting]=useState(false), [exitFailed,setExitFailed]=useState(false);
   const [events,setEvents]=useState(()=>store.events());
   const [selected,setSelected]=useState('');
   const [countdown,setCountdown]=useState(null);
@@ -75,10 +76,17 @@ export function PreviewDemoProvider({children}){
   useEffect(()=>{const show=()=>setOpen(true);window.addEventListener('ivisit:open-demo-controls',show);return()=>window.removeEventListener('ivisit:open-demo-controls',show);},[]);
   useEffect(()=>{const dismiss=e=>{if(!root.current?.contains(e.target))close();};const key=e=>{if(e.key==='Escape')close();};document.addEventListener('pointerdown',dismiss);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',key);};},[close]);
   const changeRole=(next,reset=false)=>{if(!ROLES.includes(next))return;close();navigate('/',{replace:true});store.deactivate();const nextScenario=reset?{}:scenario;if(reset)setScenario(nextScenario);const nextStore=resetStore(next,nextScenario);setStore(nextStore);setEvents(nextStore.events());setSelected('');setRole(next);setGeneration(n=>n+1);};
+  const returnToLive=useCallback(async()=>{
+    setExitFailed(false);setExiting(true);stop();
+    if(!await beginDemoModeTransition('exit',{onFailure:()=>{setExiting(false);setExitFailed(true);}})) {
+      setExiting(false);setExitFailed(true);
+      throw new Error('Unable to return to your live account. Check browser storage and try again.');
+    }
+  },[stop]);
   const value=useMemo(()=>({...capabilities,user:store.user,profile:store.profile,orgId:store.profile.organization_id,
     assuranceState:{status:ASSURANCE_STATUS.SATISFIED},authError:null,loading:false,
     signIn:unavailable,signUp:unavailable,updateProfile:unavailable,uploadAvatar:unavailable,discardAvatarUpload:unavailable,updatePassword:unavailable,
-    refreshProfile:async()=>store.profile,signOut:async()=>hostedDemoEnabled?exitDemo():changeRole('admin')}),[capabilities,store]); // preview-only
+    refreshProfile:async()=>store.profile,signOut:async()=>hostedDemoEnabled?returnToLive():changeRole('admin')}),[capabilities,store,returnToLive]); // preview-only
   return <AuthContext.Provider value={value}>
     <React.Fragment key={generation}>{children}</React.Fragment>
     <aside className="console-demo-control" aria-label="Isolated demo" ref={root}>
@@ -91,7 +99,7 @@ export function PreviewDemoProvider({children}){
           {countdown&&<p className="console-demo-countdown-note" role="status">Demo action runs automatically. Select now or close to stop.</p>}
           </>}
         <button className="console-demo-action" onClick={()=>{changeRole(role,true);}}><RotateCcw size={17}/>Reset Demo</button>
-        {hostedDemoEnabled&&<button className="console-demo-action" onClick={()=>exitDemo()}>Exit Demo</button>}
+        {hostedDemoEnabled&&<><button className="console-demo-action" disabled={exiting} aria-busy={exiting} onClick={()=>void returnToLive().catch(()=>{})}>{exiting?"Returning to live…":"Exit Demo"}</button>{exitFailed&&<p role="alert" className="console-demo-countdown-note">Unable to switch modes. Check browser storage and try again.</p>}</>}
       </section>}
     </aside>
   </AuthContext.Provider>;
