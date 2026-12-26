@@ -214,9 +214,9 @@ const RequestListHeader = ({ selectable, allSelected, someSelected, onSelectAll,
       />
     )}
     <span className="pl-12">Patient</span>
-    <span className="sr-only">Payment</span>
+    <span><span className="sr-only">Payment</span></span>
     <SortableColumnHeader label="Time" className="ml-auto" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
-    <span className="sr-only">Action</span>
+    <span><span className="sr-only">Action</span></span>
   </div>
 );
 
