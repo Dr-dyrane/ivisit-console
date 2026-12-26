@@ -28,7 +28,7 @@ const w = (e, t, n, r) => e.some(e => {
   var i;
   return !a || !r.includes(a) || a === n;
 });
-export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, scenario = {}, isolatePersonas = false } = {}) {
+export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtureHospitalPaging = false, scenario = {}, isolatePersonas = false } = {}) {
   const owner = {};
   scenario.owner = owner;
   const active = () => scenario.owner === owner;
@@ -1220,6 +1220,19 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, scena
   Object.assign(u, h, p[role]);
   _ = scenario.tables || x();
   scenario.tables = _;
+  // Opt-in synthetic browser data only. Ordinary Demo and production unchanged.
+  if (fixtureHospitalPaging && !scenario.hospitalPagingSeeded) {
+    const template = _.hospitals[0];
+    _.hospitals.push(...Array.from({length: 45 - _.hospitals.length}, (_, index) => ({
+      ...template,
+      id: n(1000 + index),
+      name: 'Paging Hospital ' + String(index + 1).padStart(2,'0'),
+      display_id: 'HSP-PAGE-' + String(index + 1).padStart(2,'0'),
+      ambulances_count: 0,
+      created_at: new Date(Date.parse(d) - (index + 1) * 86400000).toISOString(),
+    })));
+    scenario.hospitalPagingSeeded = true;
+  }
   u.hospital_ids = m().facilityIds;
   _.profiles = [u, ..._.profiles.filter(profile => profile.id !== a)];
   const W = e => {
@@ -1234,6 +1247,13 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, scena
     }),
     user: v,
     deactivate: () => { if(active()) scenario.owner = null; },
+    fixtureRemoveHospital: fixtureHospitalPaging ? id => {
+      if (!active()) return false;
+      const row = _.hospitals.find(item => item.id === id && item.id.startsWith('00000000-1111-4000-8000-000000001') && (u.role === 'admin' || item.organization_id === u.organization_id));
+      if (!row) return false;
+      _.hospitals = _.hospitals.filter(item => item.id !== id);
+      return true;
+    } : undefined,
     fetchLocal: async function (e) {
       const t = new Request(e, arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : {}),
         n = new URL(t.url),
@@ -1337,6 +1357,18 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, scena
         const requestOrder = n.searchParams.get("order");
         if ("emergency_requests" === e && requestOrder?.startsWith("updated_at.")) {
           r = sortRequestsByActivity(r.sort((a,b)=>String(a.id).localeCompare(String(b.id))), requestOrder.startsWith("updated_at.asc") ? "asc" : "desc");
+        }
+        // The opt-in pagination fixture mirrors ordered PostgREST reads before
+        // offset/limit slicing. Stable ID tie-breaker comes from the real query.
+        if (fixtureHospitalPaging && e === 'hospitals' && n.searchParams.has('order')) {
+          const sort = n.searchParams.get('order').split(',').map(part=>part.split('.'));
+          r.sort((left,right)=>{
+            for (const [key,direction] of sort) {
+              const delta=String(left[key] ?? '').localeCompare(String(right[key] ?? ''));
+              if (delta) return direction === 'desc' ? -delta : delta;
+            }
+            return 0;
+          });
         }
         const s = r.length,
           o = Number(n.searchParams.get("offset") || 0),

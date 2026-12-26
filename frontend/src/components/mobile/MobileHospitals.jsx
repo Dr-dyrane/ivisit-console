@@ -1,3 +1,4 @@
+// grammar:loadmore-append=useHospitalsPageController growing server prefix (20,40,60...)
 import React, {useEffect} from 'react';
 import { Hospital, Trash2, Activity, Plus } from 'lucide-react';
 import {

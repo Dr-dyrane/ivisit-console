@@ -11,7 +11,7 @@ export function attachFixtureStore(store, persona, invalidate) {
   const original=store.fetchLocal;
   let delayed=window.__ivisitDelayedRequest||null, started=false, withheld=0, release;
   const hold=new Promise(resolve=>{release=resolve;});
-  const calls=[];
+  const calls=[], hospitalReads=[];
   const readRequests=async(ref)=>{
     const query=ref?'?display_id=eq.'+encodeURIComponent(ref):'';
     const response=await original('https://console-demo.invalid/rest/v1/emergency_requests'+query);
@@ -30,12 +30,21 @@ export function attachFixtureStore(store, persona, invalidate) {
         result=new Response(JSON.stringify(filtered),{status:result.status,headers:result.headers});
       }
     }
+    if(store.fixtureRemoveHospital&&['GET','HEAD'].includes(request.method)&&url.pathname==='/rest/v1/hospitals')hospitalReads.push({
+      method:request.method,offset:Number(url.searchParams.get('offset')||0),limit:Number(url.searchParams.get('limit')||0),
+      order:url.searchParams.get('order'),organization:url.searchParams.get('organization_id'),range:result.headers.get('Content-Range')
+    });
     if(request.method==='POST'&&url.pathname.startsWith('/rest/v1/rpc/'))calls.push({command:url.pathname.split('/').pop(),ok:result.ok,completedAt:Date.now()});
     return result;
   };
   window.__ivisitNativeFixture=Object.freeze({
     identity:{persona,role:store.profile.role,providerType:store.profile.provider_type||null,organizationId:store.profile.organization_id||null,facilityIds:[...store.profile.hospital_ids]},
     readRequests, calls:()=>calls.slice(),
+    ...(store.fixtureRemoveHospital?{
+      hospitalReads:()=>hospitalReads.slice(),
+      readHospitals:async()=>{const response=await original('https://console-demo.invalid/rest/v1/hospitals?order=created_at.desc,id.asc');if(!response.ok)throw Error('Hospital fixture readback failed');return response.json();},
+      removeSyntheticHospital:id=>{const removed=store.fixtureRemoveHospital(id);if(removed)invalidate();return removed;},
+    }:{}),
     delayed:()=>({started,withheld}),
     releaseLookup:()=>{delayed=null;release();},
     advance:(id,stage)=>{const changed=store.advance(id,stage);if(changed)invalidate();return changed;},
