@@ -1157,9 +1157,9 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false } = {}
         a = _.payments.find(e => e.id === t.p_payment_id && e.emergency_request_id === (null === r || void 0 === r ? void 0 : r.id));
       if (!S(r) || !a || "cash" !== a.payment_method) return A(n);
       const i = "approve_cash_payment" === e;
-      // Isolated Demo only: the approved cash ride simulation atomically reserves
-      // an eligible crew and creates the offer. The live service flag stays off.
-      if (i && "ambulance" === r.service_type && "pending_approval" === r.status && "pending" === a.status && "pending" === r.payment_status) {
+      // Isolated Demo only: the approved cash simulation atomically reserves
+      // an eligible bed or crew and creates the offer. The live service flag stays off.
+      if (i && ["bed", "ambulance"].includes(r.service_type) && "pending_approval" === r.status && "pending" === a.status && "pending" === r.payment_status) {
         return H("console_approve_cash_and_fulfill", t, n);
       }
       return i && "completed" === a.status && "completed" === r.payment_status ? j(n, 200, {

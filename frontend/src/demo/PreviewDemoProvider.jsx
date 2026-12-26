@@ -57,7 +57,7 @@ export function PreviewDemoProvider({children}){
       const token=pending.current;
       if(token&&!next.some(e=>e.id===token.event.id&&e.stage===token.event.stage)){stop();}
       if(pathname==='/emergencies'&&!fixturePersona()&&!pending.current){
-        const event=next.find(e=>['accept','arrive','acknowledge'].includes(e.stage)&&previous.get(e.id)!==e.stage);
+        const event=next.find(e=>['accept','arrive','acknowledge','complete'].includes(e.stage)&&previous.get(e.id)!==e.stage);
         if(event){const t={event,store,deadline:Date.now()+5000};pending.current=t;setSelected(event.id);setOpen(true);setCountdown({event,seconds:5});}
       }
       previous=new Map(next.map(e=>[e.id,e.stage]));
