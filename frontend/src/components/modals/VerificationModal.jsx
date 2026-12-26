@@ -60,6 +60,20 @@ export const runVerificationAction = async ({
  * The old "verification notes" textarea is gone: no notes column exists on
  * profiles OR hospitals (types/database.ts), so it silently discarded input.
  */
+/** Open during the click gesture; never retain or log private signed URLs. */
+export const openPrivateEvidenceTab = async ({ openTab, getUrl }) => {
+  const tab = openTab();
+  if (!tab) return false;
+  tab.opener = null;
+  try {
+    const url = await getUrl();
+    if (!tab.closed) tab.location.replace(url);
+    return true;
+  } catch {
+    tab.close();
+    throw new Error('Document could not be opened.');
+  }
+};
 export const VerificationModal = ({
   isOpen,
   provider,
@@ -68,6 +82,7 @@ export const VerificationModal = ({
   onClose,
   onVerify,
   onReviewEvidence,
+  onViewEvidence,
   onReviewClaim,
   onReviewOrganization,
 }) => {
@@ -83,6 +98,7 @@ export const VerificationModal = ({
   });
   const [loading, setLoading] = useState(false);
   const [reviewNote, setReviewNote] = useState('');
+  const [viewingEvidenceId, setViewingEvidenceId] = useState(null);
 
   useEffect(() => {
     if (provider && !isFacility && (mode === 'edit' || mode === 'view')) {
@@ -175,6 +191,21 @@ export const VerificationModal = ({
     }
   };
 
+  const viewPrivateEvidence = async (documentId) => {
+    if (!onViewEvidence || !provider?.id || viewingEvidenceId) return;
+    setViewingEvidenceId(documentId);
+    try {
+      const opened = await openPrivateEvidenceTab({
+        openTab: () => window.open('about:blank', '_blank'),
+        getUrl: () => onViewEvidence(documentId, provider.id),
+      });
+      if (!opened) toast.error('Allow pop-ups to view this document.');
+    } catch {
+      toast.error('Document could not be opened. Please try again.');
+    } finally {
+      setViewingEvidenceId(null);
+    }
+  };
   const runOnboardingReview = async (command, ...args) => {
     setLoading(true);
     try {
@@ -377,7 +408,18 @@ export const VerificationModal = ({
                                     {document.document_type} · {document.review_status.replace(/_/g, ' ')}
                                   </p>
                                 </div>
-                                {reviewable && onReviewEvidence && (
+                                {onViewEvidence && (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => viewPrivateEvidence(document.id)}
+                                    disabled={Boolean(viewingEvidenceId)}
+                                    aria-label={`View ${document.original_name}`}
+                                    className="h-9 rounded-button px-3 text-xs"
+                                  >
+                                    {viewingEvidenceId === document.id ? 'Opening…' : 'View'}
+                                  </Button>
+                                )}                                {reviewable && onReviewEvidence && (
                                   <div className="flex flex-wrap justify-end gap-2">
                                     <Button
                                       type="button"

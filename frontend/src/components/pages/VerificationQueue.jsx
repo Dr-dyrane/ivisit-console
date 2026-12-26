@@ -82,6 +82,7 @@ export const VerificationQueue = () => {
     handleVerify,
     handleVerifyOrg,
     handleReviewEvidence,
+    handleViewEvidence,
     handleReviewClaim,
     handleReviewOnboardingOrganization,
     handleBulkAction: executeBulkAction,
@@ -279,6 +280,7 @@ export const VerificationQueue = () => {
           onClose={() => setSelectedProvider(null)}
           onVerify={canApprove ? modalVerifyHandler : null}
           onReviewEvidence={canApprove ? handleReviewEvidence : null}
+          onViewEvidence={canApprove ? handleViewEvidence : null}
           onReviewClaim={canApprove ? handleReviewClaim : null}
           onReviewOrganization={canApprove ? handleReviewOnboardingOrganization : null}
         />
@@ -375,6 +377,7 @@ export const VerificationQueue = () => {
           onClose={() => setSelectedProvider(null)}
           onVerify={canApprove ? modalVerifyHandler : null}
           onReviewEvidence={canApprove ? handleReviewEvidence : null}
+          onViewEvidence={canApprove ? handleViewEvidence : null}
           onReviewClaim={canApprove ? handleReviewClaim : null}
           onReviewOrganization={canApprove ? handleReviewOnboardingOrganization : null}
         />
@@ -482,6 +485,7 @@ export const VerificationQueue = () => {
         onClose={() => setSelectedProvider(null)}
         onVerify={canApprove ? modalVerifyHandler : null}
         onReviewEvidence={canApprove ? handleReviewEvidence : null}
+        onViewEvidence={canApprove ? handleViewEvidence : null}
         onReviewClaim={canApprove ? handleReviewClaim : null}
         onReviewOrganization={canApprove ? handleReviewOnboardingOrganization : null}
       />

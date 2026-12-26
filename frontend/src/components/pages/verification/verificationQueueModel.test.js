@@ -68,6 +68,32 @@ describe('verification queue model', () => {
     });
   });
 
+  it('requires exact accepted claim evidence, not accepted sibling or facility evidence', () => {
+    const claim = { id: 'claim-1', organization_id: 'org-1', status: 'pending' };
+    const base = { facility_claim: claim, onboarding_organization: { verification_status: 'verified' } };
+    expect(getFacilityReviewGates({
+      ...base, verification_documents: [{ review_status: 'accepted', facility_claim_id: 'other-claim', organization_id: 'org-1' }],
+    }).canApproveClaim).toBe(false);
+    expect(getFacilityReviewGates({
+      ...base, verification_documents: [{ review_status: 'accepted', facility_claim_id: 'claim-1', organization_id: 'other-org' }],
+    }).canApproveClaim).toBe(false);
+    expect(getFacilityReviewGates({
+      ...base, verification_documents: [{ review_status: 'accepted', facility_claim_id: 'claim-1', organization_id: 'org-1' }],
+    }).canApproveClaim).toBe(true);
+  });
+
+  it('managed facility requires exact accepted non-claim evidence while legacy semantics remain', () => {
+    const item = { id: 'facility-1', organization_id: 'org-1', management_activation_pending: true,
+      onboarding_organization: { verification_status: 'verified' } };
+    const sibling = { review_status: 'accepted', facility_id: 'facility-2', organization_id: 'org-1', facility_claim_id: null };
+    const exact = { ...sibling, facility_id: 'facility-1' };
+    expect(getFacilityReviewGates({ ...item, verification_documents: [sibling] }).canApproveFacility).toBe(false);
+    expect(getFacilityReviewGates({ ...item, verification_documents: [{ ...exact, facility_claim_id: 'claim' }] }).canApproveFacility).toBe(false);
+    expect(getFacilityReviewGates({ ...item, verification_documents: [{ ...exact, organization_id: 'other' }] }).canApproveFacility).toBe(false);
+    expect(getFacilityReviewGates({ ...item, verification_documents: [exact] }).canApproveFacility).toBe(true);
+    expect(getFacilityReviewGates({ ...item, management_activation_pending: null }).canApproveFacility).toBe(true);
+    expect(getFacilityReviewGates({ ...item, management_activation_pending: undefined }).canApproveFacility).toBe(true);
+  });
   it('sorts the visible page by applied time without mutating service rows', () => {
     const rows = [
       { id: 'older', created_at: '2026-01-01T00:00:00Z' },

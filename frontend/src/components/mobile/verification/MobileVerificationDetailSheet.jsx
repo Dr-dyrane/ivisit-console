@@ -16,7 +16,7 @@ import {
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { resolveVital } from '../../../constants/vitalTracks';
 import { formatRelativeTime } from '../../../utils/activityUtils';
-import { getProviderPersonaKind } from '../../pages/verification/verificationQueueModel';
+import { getFacilityReviewGates, getProviderPersonaKind } from '../../pages/verification/verificationQueueModel';
 import {
   APPROVE_TONE,
   isPendingItem,
@@ -50,6 +50,8 @@ export const MobileVerificationDetailSheet = ({
   const appliedAt = item.created_at ? formatRelativeTime(item.created_at) : null;
   const idValue = item.display_id || `#${String(item.id || '').slice(0, 12).toUpperCase()}`;
   const canApproveNow = pending && canApprove;
+  const managedPending = !isProviders && item.management_activation_pending === true;
+  const needsManagedEvidence = managedPending && !getFacilityReviewGates(item).canApproveFacility;
 
   const approveProvider = canApproveNow && isProviders && onVerifyProvider
     ? {
@@ -62,7 +64,7 @@ export const MobileVerificationDetailSheet = ({
       },
     }
     : null;
-  const approveOrganization = canApproveNow && !isProviders && onVerifyOrganization
+  const approveOrganization = canApproveNow && !isProviders && !managedPending && onVerifyOrganization
     ? {
       label: 'Approve',
       icon: CheckCircle,
@@ -95,6 +97,18 @@ export const MobileVerificationDetailSheet = ({
     }
     : null;
 
+  // The facility dossier is shared with tablet/desktop; mobile must reach
+  // the same private View and exact evidence gates, never an inline expansion.
+  const viewFacility = !isProviders && onViewProvider
+    ? {
+      label: managedPending ? 'Review' : 'View',
+      icon: Eye,
+      onClick: () => {
+        setActiveItem(null);
+        onViewProvider(item);
+      },
+    }
+    : null;
   let primary;
   let secondary;
   if (approveProvider) {
@@ -102,6 +116,9 @@ export const MobileVerificationDetailSheet = ({
     secondary = viewProvider || undefined;
   } else if (approveOrganization) {
     primary = approveOrganization;
+    secondary = rejectOrganization || undefined;
+  } else if (viewFacility) {
+    primary = viewFacility;
     secondary = rejectOrganization || undefined;
   } else if (viewProvider) {
     primary = viewProvider;
@@ -143,7 +160,16 @@ export const MobileVerificationDetailSheet = ({
       primary={primary}
       secondary={secondary}
     >
-      {pending && !canApprove && (
+      {needsManagedEvidence && canApprove && (
+        <p className="text-sm text-muted-foreground">
+          Accept the facility evidence before approval.
+        </p>
+      )}
+      {approveOrganization && viewFacility && (
+        <button type="button" onClick={viewFacility.onClick} className="w-full rounded-button py-2 text-sm font-medium text-muted-foreground">
+          View application
+        </button>
+      )}      {pending && !canApprove && (
         <div className="flex h-11 w-full items-center justify-center rounded-button bg-amber-500/10 text-sm font-semibold text-amber-700 dark:text-amber-200">
           ADMIN REVIEW
         </div>

@@ -6,6 +6,7 @@ import {
 } from '../../../services/verificationService';
 import {
   getOrgVerificationQueue,
+  getPrivateVerificationDocumentUrl,
   reviewFacilityClaim,
   reviewOnboardingOrganization,
   reviewOrganizationEvidence,
@@ -19,6 +20,7 @@ import {
   DEFAULT_FACILITY_STATS,
   DEFAULT_PROVIDER_STATS,
   executeVerificationBulkAction,
+  getFacilityReviewGates,
   isTransientVerificationRefreshError,
   normalizeActiveStats,
   sortVerificationItems,
@@ -241,6 +243,11 @@ export const useVerificationQueueController = ({
       return false;
     }
 
+    const facility = organizations.find((item) => item.id === hospitalId);
+    if (approved && facility?.management_activation_pending === true && !getFacilityReviewGates(facility).canApproveFacility) {
+      toast.error('Accept the facility evidence before approval.');
+      return false;
+    }
     setActionLoading(true);
     try {
       await verifyOrganization(hospitalId, approved);
@@ -253,7 +260,7 @@ export const useVerificationQueueController = ({
     } finally {
       setActionLoading(false);
     }
-  }, [canApprove, fetchOrgVerificationData]);
+  }, [canApprove, fetchOrgVerificationData, organizations]);
 
   const runOnboardingReviewCommand = useCallback(async (command, successMessage) => {
     if (!canApprove) {
@@ -275,6 +282,10 @@ export const useVerificationQueueController = ({
     }
   }, [canApprove, fetchOrgVerificationData]);
 
+  const handleViewEvidence = useCallback((documentId, facilityId) => {
+    if (!canApprove) throw new Error('Platform admin access required.');
+    return getPrivateVerificationDocumentUrl(documentId, facilityId);
+  }, [canApprove]);
   const handleReviewEvidence = useCallback(
     (documentId, decision, note = '') => runOnboardingReviewCommand(
       () => reviewOrganizationEvidence(documentId, decision, note),
@@ -306,6 +317,12 @@ export const useVerificationQueueController = ({
     }
     if (!Array.isArray(ids) || ids.length === 0) return;
 
+    if (queueType === 'organizations' && approved && organizations.some((item) =>
+      ids.includes(item.id) && item.management_activation_pending === true && !getFacilityReviewGates(item).canApproveFacility
+    )) {
+      toast.error('Accept the facility evidence before approving the selection.');
+      return;
+    }
     setActionLoading(true);
     const result = await executeVerificationBulkAction({
       ids,
@@ -324,7 +341,7 @@ export const useVerificationQueueController = ({
     } else {
       toast.success(`${result.total} ${result.total === 1 ? result.noun : result.plural} ${approved ? 'approved' : 'rejected'}`);
     }
-  }, [canApprove, queueType, refetchActive]);
+  }, [canApprove, queueType, refetchActive, organizations]);
 
   return {
     providers,
@@ -352,6 +369,7 @@ export const useVerificationQueueController = ({
     handleVerify,
     handleVerifyOrg,
     handleReviewEvidence,
+    handleViewEvidence,
     handleReviewClaim,
     handleReviewOnboardingOrganization,
     handleBulkAction,

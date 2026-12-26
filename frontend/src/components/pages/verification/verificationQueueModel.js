@@ -231,6 +231,20 @@ export const getFacilityReviewGates = (item) => {
   const acceptedEvidence = verificationDocuments.some(
     (document) => document.review_status === 'accepted',
   );
+  // Claims require accepted evidence for that precise claim (not sibling docs).
+  const acceptedClaimEvidence = Boolean(facilityClaim?.id) && verificationDocuments.some(
+    (document) => document.review_status === 'accepted'
+      && document.facility_claim_id === facilityClaim.id
+      && document.organization_id === facilityClaim.organization_id,
+  );
+  // New managed facilities have a separate backend evidence gate. Legacy rows
+  // do not acquire a new gate just because the marker column is absent/null.
+  const managedPending = item?.management_activation_pending === true;
+  const acceptedManagedFacilityEvidence = Boolean(item?.id && item?.organization_id)
+    && verificationDocuments.some((document) => document.review_status === 'accepted'
+      && document.facility_id === item.id
+      && document.organization_id === item.organization_id
+      && document.facility_claim_id == null);
   const claimApproved = !facilityClaim || facilityClaim.status === 'approved';
   const organizationVerified = onboardingOrganization?.verification_status === 'verified';
 
@@ -238,9 +252,9 @@ export const getFacilityReviewGates = (item) => {
     onboardingOrganization,
     facilityClaim,
     verificationDocuments,
-    canApproveClaim: acceptedEvidence && facilityClaim?.status !== 'approved',
+    canApproveClaim: acceptedClaimEvidence && facilityClaim?.status !== 'approved',
     canApproveOrganization: acceptedEvidence && claimApproved && !organizationVerified,
-    canApproveFacility: organizationVerified && claimApproved,
+    canApproveFacility: organizationVerified && claimApproved && (!managedPending || acceptedManagedFacilityEvidence),
   };
 };
 

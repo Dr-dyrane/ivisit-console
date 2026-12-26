@@ -75,6 +75,22 @@ const readFacilityVerificationStats = async ({ recentPendingSince = null } = {})
     };
 };
 
+export const selectFacilityReviewClaims = (facilities, claims) => {
+    const owners = new Map(facilities.map((facility) => [facility.id, facility.organization_id]));
+    const active = new Set(['pending', 'changes_requested', 'approved']);
+    const selected = new Map();
+    for (const claim of claims) {
+        if (!owners.has(claim.facility_id)) continue;
+        const owner = owners.get(claim.facility_id);
+        // Never attach another organization's terminal claim to an owned dossier.
+        if (owner && claim.organization_id !== owner) continue;
+        const prior = selected.get(claim.facility_id);
+        if (!prior || (active.has(claim.status) && !active.has(prior.status))) {
+            selected.set(claim.facility_id, claim);
+        }
+    }
+    return selected;
+};
 const enrichOnboardingReview = async (facilities = []) => {
     if (!facilities.length) return facilities;
 
@@ -86,10 +102,7 @@ const enrichOnboardingReview = async (facilities = []) => {
         .order('created_at', { ascending: false });
     if (claimsError) throw claimsError;
 
-    const claimByFacility = new Map();
-    (claims || []).forEach((claim) => {
-        if (!claimByFacility.has(claim.facility_id)) claimByFacility.set(claim.facility_id, claim);
-    });
+    const claimByFacility = selectFacilityReviewClaims(facilities, claims || []);
 
     const organizationIds = [...new Set(facilities
         .map((facility) => (
@@ -299,6 +312,56 @@ export async function verifyOrganization(hospitalId, approved, notes = '') {
     }
 }
 
+/**
+ * Platform-only, on-demand private document view. Listing stays metadata-only.
+ * Canonical Storage RLS authorizes the signed request, not the UI gate.
+ */
+export async function getPrivateVerificationDocumentUrl(documentId, facilityId) {
+    const unavailable = () => new Error('Document could not be opened.');
+    if (!(await isAdmin()) || !documentId || !facilityId) {
+        throw new Error('Platform admin access required to view verification evidence.');
+    }
+    const { data: document, error: documentError } = await supabase
+        .from('organization_verification_documents')
+        .select('id,organization_id,facility_id,facility_claim_id,uploaded_by,storage_path')
+        .eq('id', documentId)
+        .maybeSingle();
+    if (documentError || !document?.organization_id || !document?.uploaded_by || !document?.storage_path) throw unavailable();
+
+    // Re-prove the requested dossier with persisted ownership/claim fields.
+    if (document.facility_claim_id) {
+        const { data: claim, error: claimError } = await supabase
+            .from('organization_facility_claims')
+            .select('id,facility_id,organization_id')
+            .eq('id', document.facility_claim_id)
+            .maybeSingle();
+        if (claimError || claim?.facility_id !== facilityId
+            || claim.organization_id !== document.organization_id
+            || (document.facility_id && document.facility_id !== facilityId)) throw unavailable();
+    } else {
+        if (document.facility_id !== facilityId) throw unavailable();
+        const { data: facility, error: facilityError } = await supabase
+            .from(TABLE_NAME)
+            .select('id,organization_id')
+            .eq('id', facilityId)
+            .maybeSingle();
+        if (facilityError || facility?.organization_id !== document.organization_id) throw unavailable();
+    }
+    const storagePath = document.storage_path;
+    if (!storagePath.startsWith('onboarding/' + document.uploaded_by + '/')
+        || storagePath.includes('..') || !/\.(pdf|jpe?g|png)$/i.test(storagePath)) throw unavailable();
+    // Keep the short-lived URL out of React state, telemetry, logs and the queue.
+    const { data, error } = await supabase.storage.from('documents').createSignedUrl(storagePath, 60);
+    if (error || !data?.signedUrl) throw unavailable();
+    try {
+        const url = new URL(data.signedUrl);
+        const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+        if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) throw unavailable();
+        return url.href;
+    } catch {
+        throw unavailable();
+    }
+}
 export async function reviewOrganizationEvidence(documentId, decision, note = '') {
     const { data, error } = await supabase.rpc('review_organization_verification_document', {
         p_document_id: documentId,
