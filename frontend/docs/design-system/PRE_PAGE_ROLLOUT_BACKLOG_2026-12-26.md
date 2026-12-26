@@ -47,3 +47,5 @@ Production v1.0.44 deployed from 51873d21a5639dfc436f555244f96eaa34b532fe; conso
 ### B02 founder direction (09:23 PT)
 
 Local V295 review only: pure black canvas perimeter to match the fixed black status bar in both themes; smoked iVisit navy inward, diffuse burgundy arc upper-left and navy arc lower-right. Two static elliptical light bands and edge fades live on the existing stationary shared canvas, not cards or sheets. Light-theme tokens and PWA chrome unchanged. No production release until review.
+
+V295 render exposed a legacy opaque mobile Settings content layer over the canvas. V296 removes only that dark-theme backing; light Settings and all CRUD/card/chrome tokens stay unchanged. V295 archived intact; V296 is the next local candidate.
