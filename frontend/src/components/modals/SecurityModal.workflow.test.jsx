@@ -3,10 +3,11 @@ import {createRoot} from 'react-dom/client';
 import {SecurityModal} from './SecurityModal';
 
 const mockUpdatePassword = jest.fn(), mockStatus = jest.fn(), mockError = jest.fn(),
-  mockSuccess = jest.fn(), mockToastError = jest.fn();
+  mockSuccess = jest.fn(), mockToastError = jest.fn(), mockList = jest.fn(), mockUnenroll = jest.fn(), mockEnroll = jest.fn();
+let mockDemo = false;
 jest.mock('../../hooks/useFeedback', () => ({useFeedback: () => ({triggerFromEvent: jest.fn()})}));
-jest.mock('../../contexts/AuthContext', () => ({useAuth: () => ({updatePassword: mockUpdatePassword})}));
-jest.mock('../../lib/supabase', () => ({supabase: {auth:{mfa:{getAuthenticatorAssuranceLevel: (...args) => mockStatus(...args)}}}}));
+jest.mock('../../contexts/AuthContext', () => ({useAuth: () => ({updatePassword: mockUpdatePassword, isIsolatedDemo: mockDemo})}));
+jest.mock('../../lib/supabase', () => ({supabase: {auth:{mfa:{getAuthenticatorAssuranceLevel: (...args) => mockStatus(...args), listFactors: (...args) => mockList(...args), unenroll: (...args) => mockUnenroll(...args), enroll: (...args) => mockEnroll(...args)}}}}));
 jest.mock('../../utils/errorHandler', () => ({handleAuthError: (...args) => mockError(...args)}));
 jest.mock('sonner', () => ({toast: {success: (...args) => mockSuccess(...args), error: (...args) => mockToastError(...args)}}));
 jest.mock('../ui/button', () => ({buttonVariants: () => '', Button: ({children, ...props}) => <button {...props}>{children}</button>}));
@@ -22,6 +23,7 @@ jest.mock('framer-motion', () => {
       button: R.forwardRef(({layout,whileTap,...props},ref) => R.createElement('button',{...props,ref})),
     },
   };
+
 });
 const click = async node => {
   expect(node).not.toBeNull();
@@ -41,6 +43,8 @@ describe('Settings security workflow', () => {
  beforeEach(async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   jest.resetAllMocks();
+  mockDemo = false;
+  mockList.mockResolvedValue({data:{all:[]}});
   container=document.createElement('div');document.body.appendChild(container);root=createRoot(container);
   onClose=jest.fn();
   mockStatus.mockResolvedValue({data:{currentLevel:'aal1',nextLevel:'aal1'}});
@@ -69,7 +73,8 @@ describe('Settings security workflow', () => {
   await fill('new-password','new-password-123');
   await fill('confirm-password','mismatch');
   await click(save);
-  expect(mockToastError).toHaveBeenCalledWith('Passwords do not match');
+  expect(document.querySelector('#confirm-password-error').textContent).toBe('Passwords do not match');
+  expect(mockToastError).not.toHaveBeenCalled();
   expect(mockUpdatePassword).not.toHaveBeenCalled();
   await fill('confirm-password','new-password-123');
   let resolve;
@@ -82,8 +87,62 @@ describe('Settings security workflow', () => {
   expect(save.getAttribute('data-state')).toBe('pending');
   expect(document.querySelector('[aria-label="Close security settings"]').disabled).toBe(true);
   expect(document.querySelector('[aria-label="Back to previous step"]').disabled).toBe(true);
+  expect(document.getElementById('new-password').disabled).toBe(true);
+  expect(document.querySelector('[aria-label="Show new password"]').disabled).toBe(true);
+  await act(async () => save.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
+  expect(onClose).not.toHaveBeenCalled();
   await act(async () => resolve());
   expect(mockSuccess).toHaveBeenCalledWith('Password updated successfully');
   expect(onClose).toHaveBeenCalledTimes(1);
+ });
+ it('names the canonical dialog and restores Escape behavior', async () => {
+  const dialog = document.querySelector('[role="dialog"]');
+  expect(dialog.getAttribute('aria-label')).toBe('Security settings');
+  await act(async () => dialog.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
+  expect(onClose).toHaveBeenCalledTimes(1);
+ });
+ it('blocks all security requests and write affordances in isolated Demo', async () => {
+  mockDemo = true;
+  await act(async () => root.render(<SecurityModal isOpen onClose={onClose}/>));
+  await click(row('Two-factor authentication'));
+  expect(document.body.textContent).toContain('Security status and authenticator changes are unavailable in Demo mode.');
+  expect(mockStatus).not.toHaveBeenCalled();
+  expect(mockList).not.toHaveBeenCalled();
+  await click(document.querySelector('[aria-label="Back to previous step"]'));
+  await click(row('Change password'));
+  expect(document.querySelector('input[type="password"]')).toBeNull();
+  expect(mockUpdatePassword).not.toHaveBeenCalled();
+ });
+ it('fails closed on unavailable MFA status and retries explicitly', async () => {
+  mockStatus.mockResolvedValueOnce({error:{message:'offline'}});
+  await click(row('Two-factor authentication'));
+  expect(document.body.textContent).toContain('Status unavailable');
+  expect(document.body.textContent).not.toContain('Set up');
+  await click([...document.querySelectorAll('button')].find(b=>b.textContent==='Retry'));
+  expect(document.body.textContent).toContain('Set up');
+  expect(mockStatus).toHaveBeenCalledTimes(2);
+  expect(mockEnroll).not.toHaveBeenCalled();
+ });
+ it('confirms a specific verified factor, then proves removal without disabling other factors', async () => {
+  const first = {id:'first',factor_type:'totp',status:'verified',friendly_name:'First'};
+  const second = {id:'second',factor_type:'totp',status:'verified',friendly_name:'Second'};
+  const unverified = {id:'other',factor_type:'totp',status:'unverified'};
+  mockStatus.mockResolvedValue({data:{currentLevel:'aal2',nextLevel:'aal2'}});
+  mockList.mockResolvedValueOnce({data:{all:[unverified,first,second]}}).mockResolvedValueOnce({data:{all:[unverified,first,second]}}).mockResolvedValue({data:{all:[first,unverified]}});
+  await click(row('Two-factor authentication'));
+  const removes = [...document.querySelectorAll('button')].filter(b=>b.textContent==='Remove');
+  expect(removes).toHaveLength(2);
+  await click(removes[1]);
+  expect(mockUnenroll).not.toHaveBeenCalled();
+  let resolve;
+  mockUnenroll.mockReturnValue(new Promise(r=>{resolve=r;}));
+  await click([...document.querySelectorAll('button')].find(b=>b.textContent==='Remove authenticator'));
+  expect(mockUnenroll).toHaveBeenCalledWith({factorId:'second'});
+  expect(document.querySelector('[aria-label="Close security settings"]').disabled).toBe(true);
+  await act(async () => resolve({error:null}));
+  expect(mockList).toHaveBeenCalledTimes(3);
+  expect(mockSuccess).toHaveBeenCalledWith('Authenticator removed.');
+  expect(document.body.textContent).toContain('Your account has two-step protection.');
+  expect(document.body.textContent).not.toContain('Second');
  });
 });
