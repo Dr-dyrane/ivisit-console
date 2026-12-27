@@ -362,11 +362,11 @@ describe('DoctorsPage Staff contract', () => {
     expect(getStaffCaseload({ current_patients: 3, max_patients: null })).toBeNull();
     expect(getStaffCaseload({ current_patients: 3, max_patients: 0 })).toBeNull();
 
-    // ADOPT-13: consultation_fee reaches the render in view AND edit modes as a
-    // read-only item; no editable input exists (that would be a new write surface).
-    expect((modal.match(/label="Consultation fee"/g) || []).length).toBe(2);
+    // ADOPT-13: consultation_fee remains read-only in Professional details.
+    // Single-field editors intentionally omit unrelated read-only fields.
+    expect((modal.match(/label="Consultation fee"/g) || []).length).toBe(1);
     expect(modal).toContain('detail={formData.consultation_fee');
-    expect(modal).toContain('value={formData.consultation_fee}');
+    expect(modal).toContain("detailGroup==='professional'");
     expect(modal).not.toContain("updateField('consultation_fee'");
     expect(modal).not.toContain("onChange={(event) => updateField('consultation_fee'");
   });
@@ -406,11 +406,11 @@ describe('DoctorsPage Staff contract', () => {
     expect(getStaffRating({ rating: '', reviews_count: 12 })).toBeNull();
 
     // ADOPT-43: department (service-writable, previously zero UI) reaches the
-    // render in view AND edit modes as a read-only item; no input exists, and
+    // render in the progressively disclosed Professional details; no input exists, and
     // the write payload provably omits it in both create and edit shapes.
-    expect((modal.match(/label="Department"/g) || []).length).toBe(2);
+    expect((modal.match(/label="Department"/g) || []).length).toBe(1);
     expect(modal).toContain('detail={formData.department');
-    expect(modal).toContain('value={formData.department}');
+    expect(modal).toContain("detailGroup==='professional'");
     expect(modal).not.toContain("updateField('department'");
     expect(modal).not.toContain('department: cleanText');
     const departmentForm = {

@@ -23,7 +23,8 @@ import {
   UpdatingPillRow,
 } from '../canon';
 import { SignalEyebrow } from '../../console/SignalPanel';
-import { getStaffSignal, staffToneClass } from '../../pages/doctors/staffPageModel';
+import { RowTrailingValue } from '../canon/GroupedList';
+import { getStaffCaseload, getStaffSignal, staffToneClass } from '../../pages/doctors/staffPageModel';
 import { Button } from '../../ui/button';
 import { MobileKPIStrip } from '../MobileKPIStrip';
 import { MobileDetailSheet } from '../MobileDetailSheet';
@@ -114,7 +115,7 @@ export const MobileDoctorsView = ({
     && displayDoctors.length === 0
     && scopeCount > 0
   );
-  const signal = getStaffSignal({stats:{...statistics,total:scopeCount,[activeKpi]:scopeCount},kpiFilter:activeKpi,loadError:errorMessage,hasAny:displayDoctors.length>0});
+  const signal = getStaffSignal({stats:{...statistics,total:scopeCount,[activeKpi]:scopeCount},kpiFilter:activeKpi,loading:showTopSectionLoading,loadError:errorMessage,hasAny:displayDoctors.length>0});
   const showDirectoryLoading = showTopSectionLoading || awaitingKnownRows;
 
   const renderDoctorRow = doctor => <MobileStaffRow {...{doctor,activeRecordId,canSelect,selectedIdSet,selectionMode,onSelect}} onOpen={onView || setActiveDoctor}/>;
@@ -262,6 +263,7 @@ export const MobileStaffRow = ({doctor,onOpen,activeRecordId,canSelect=false,sel
     const stamp = rawTime && !Number.isNaN(new Date(rawTime).getTime()) ? formatRelativeTime(rawTime) : null;
     const StatusMarker = ({available:Check,on_call:Phone,busy:Clock,off_duty:Minus,unavailable:Minus,invited:Clock})[status] || CircleHelp;
     const statusLabel = getDoctorStatusPill(doctor).label;
+    const caseload = getStaffCaseload(doctor);
 
     return (
       <MobileListRow
@@ -269,11 +271,14 @@ export const MobileStaffRow = ({doctor,onOpen,activeRecordId,canSelect=false,sel
         dataAttr="data-mobile-doctor-row"
         onOpen={onOpen}
         current={doctor.id===activeRecordId}
-        ariaLabel={[doctor.name || 'Unknown staff',statusLabel,specialty,stamp].filter(Boolean).join(', ')}
+        ariaLabel={[doctor.name || 'Unknown staff',statusLabel,specialty,stamp,caseload?caseload+' patients assigned/capacity':null].filter(Boolean).join(', ')}
         orbClass={orbClassFor(status)}
         icon={Stethoscope}
         title={doctor.name || 'Unknown staff'}
         meta={[specialty,stamp].filter(Boolean).join(' · ')}
+        trailing={<RowTrailingValue primary label={caseload?caseload+' patients assigned/capacity':undefined}>{caseload}</RowTrailingValue>}
+        roomy
+        titleClassName="!text-sm"
         fadeOverflow
         compactTrailing
         showStatusRail={false}

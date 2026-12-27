@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Award, CalendarClock,
   Check,
@@ -20,9 +20,10 @@ import {
 import { CopilotActionButton } from '../../../features/copilot';
 import { createStaffRecordRequest } from '../../../features/copilot/staffApprovalEvidence';
 import { Button } from '../../ui/button';
-import { Label } from '../../ui/label';
+import { Input } from '../../ui/input';
+import { Textarea } from '../../ui/textarea';
 import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
-import { WorkflowHeading, WorkflowGroup, WorkflowRow, WorkflowPrimary, workflowFieldControlClass } from '../hospital/HospitalWorkflowLayout';
+import { WorkflowHeading, WorkflowGroup, WorkflowRow, WorkflowPrimary, WorkflowProgress, WorkflowField, workflowFieldControlClass } from '../hospital/HospitalWorkflowLayout';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../../ui/command';
 import { getStaffProjection,formatJoinedDate } from '../../pages/doctors/staffPageModel';
@@ -48,121 +49,140 @@ export const DoctorModalView = ({
   saving,
   selectedFacilityIsInScope,
   status,
-  subtitle,
   title,
   updateField, editingField, setEditingField, doctor, onSchedule, embedded,
 }) => {
+  const [detailGroup,setDetailGroup]=useState(null);
+  const [createStep,setCreateStep]=useState(1);
+  useEffect(()=>{setDetailGroup(null);setCreateStep(1);},[isOpen,doctor?.id]);
   const editable = (name) => canManageStaff && !facilityOutOfScope && !(isProfileLinked && ['name','email','phone'].includes(name));
   const fieldProps = (name) => editable(name) ? {onClick:()=>setEditingField(name)} : {};
-  const show = (name) => isCreate || editingField===name;
+  const requiredFields=['name','specialization','email','hospital_id'];
+  const show = name => isCreate ? (createStep===1 ? requiredFields.includes(name) : createStep===2 && !requiredFields.includes(name)) : editingField===name;
+  const canAdvance=canManageStaff&&!saving&&!facilityOutOfScope&&!loadingFacilities&&!facilityError&&Boolean(formData.hospital_id&&formData.name?.trim()&&formData.specialization?.trim()&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(formData.email).trim()));
+  const validExperience=formData.experience===''||(Number.isInteger(Number(formData.experience))&&Number(formData.experience)>=0);
+  const submit=event=>{
+    if(isCreate&&createStep<3){event.preventDefault();if(createStep===1?canAdvance:validExperience)setCreateStep(step=>step+1);return;}
+    return handleSubmit(event);
+  };
+  const heading=isCreate?['Add staff','Additional details','Review new staff'][createStep-1]:isView?({contact:'Contact and identity',professional:'Professional details',activity:'Activity'}[detailGroup]||'Staff details'):`Edit ${({name:'name',specialization:'specialty',email:'email',phone:'phone',license_number:'license',experience:'experience',about:'notes'})[editingField]||'staff'}`;
+  const back=isCreate?(createStep>1?()=>setCreateStep(step=>step-1):undefined):!isView?()=>setEditingField(null):detailGroup?()=>setDetailGroup(null):undefined;
   const projection = doctor ? getStaffProjection(doctor) : null;
-  const workflow = <form onSubmit={handleSubmit} className="min-w-0 space-y-3">
-      <WorkflowHeading title={isCreate?'Add staff':isView?'Staff details':`Edit ${({name:'name',specialization:'specialty',email:'email',phone:'phone',license_number:'license',experience:'experience',about:'notes'})[editingField]||'staff'}`} onBack={!isCreate&&!isView?()=>setEditingField(null):undefined} backDisabled={saving}/>
+  const workflow = <form onSubmit={submit} className="min-w-0 space-y-3" data-staff-workflow-stage={isCreate?'create-'+createStep:isView?detailGroup||'summary':'edit'}>
+      <WorkflowHeading title={heading} onBack={back} backDisabled={saving}/>
+      {isCreate&&<WorkflowProgress step={createStep} total={3}/>}
       {isView ? <>
+        {!detailGroup&&<>
         <div className="surface-card rounded-card p-4 flex items-center gap-3">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-pill identity-orb bg-sky-500/12 text-sky-700 dark:text-sky-200"><Stethoscope className="h-7 w-7"/></span>
-          <div className="min-w-0"><h3 className="text-lg font-semibold text-foreground break-words">{formData.name || 'Staff member'}</h3><p className="text-xs text-muted-foreground">{subtitle}</p><span className={`mt-2 inline-flex rounded-pill px-2 py-1 text-xs font-medium ${status.className}`}>{status.label}</span></div>
+          <div className="min-w-0 flex-1"><h3 className="text-lg font-semibold text-foreground break-words">{formData.name || 'Staff member'}</h3></div>
+          <span className={`shrink-0 inline-flex rounded-pill px-2 py-1 text-xs font-medium ${status.className}`}>{status.label}</span>
         </div>
         <WorkflowGroup iconRows family="field">
           <WorkflowRow icon={UserRound} label="Full name" detail={formData.name||'Not set'} valueOnRight {...fieldProps('name')}/>
           <WorkflowRow icon={Award} label="Specialty" detail={formData.specialization||'Not set'} valueOnRight {...fieldProps('specialization')}/>
           <WorkflowRow icon={Building2} label="Facility" detail={facilityName} valueOnRight/>
-          <WorkflowRow icon={CheckCircle2} label="Status" detail={status.label} valueOnRight/>
         </WorkflowGroup>
         <WorkflowGroup iconRows family="field">
+          <WorkflowRow icon={Mail} label="Contact and identity" onClick={()=>setDetailGroup('contact')}/>
+          <WorkflowRow icon={Award} label="Professional details" onClick={()=>setDetailGroup('professional')}/>
+          <WorkflowRow icon={Clock} label="Activity" onClick={()=>setDetailGroup('activity')}/>
+        </WorkflowGroup>
+        <CopilotActionButton label="Explain staff status" request={createStaffRecordRequest({status:status.label,canManage:canManageStaff&&!facilityOutOfScope,canSchedule:!!onSchedule})} onBeforeOpen={embedded?undefined:()=>closeModal(false)}/>
+        {onSchedule && <WorkflowGroup family="field"><WorkflowRow icon={CalendarClock} label="Schedule" onClick={()=>{closeModal(false);onSchedule(doctor);}}/></WorkflowGroup>}
+        {!canManageStaff&&<p className="text-xs text-muted-foreground px-2">This role can view staff but cannot change records.</p>}
+        </>}
+        {detailGroup==='contact'&&<>
+          {isProfileLinked&&<p className="px-2 text-xs text-muted-foreground">Synced from the linked account. Name, email and phone are read-only here.</p>}
+          <WorkflowGroup iconRows family="field">
           <WorkflowRow icon={Mail} label="Email" detail={formData.email||'Not set'} valueOnRight {...fieldProps('email')}/>
           <WorkflowRow icon={Phone} label="Phone" detail={formData.phone||'Not set'} valueOnRight {...fieldProps('phone')}/>
+          {doctor?.id&&<WorkflowRow icon={IdCard} label="Staff ID" detail={doctor.id} copyValue={doctor.id}/>}
+        </WorkflowGroup></>}
+        {detailGroup==='professional'&&<WorkflowGroup iconRows family="field">
           <WorkflowRow icon={IdCard} label="License" detail={formData.license_number||'Not set'} valueOnRight {...fieldProps('license_number')}/>
           <WorkflowRow icon={Clock} label="Experience" detail={formData.experience!==''?`${formData.experience} years`:'Not set'} valueOnRight {...fieldProps('experience')}/>
           <WorkflowRow icon={Layers} label="Department" detail={formData.department||'Not set'} valueOnRight/>
           <WorkflowRow icon={Banknote} label="Consultation fee" detail={formData.consultation_fee||'Not set'} valueOnRight/>
           <WorkflowRow icon={FileText} label="Notes" detail={formData.about||'Not set'} {...fieldProps('about')}/>
-          {doctor?.id&&<WorkflowRow icon={IdCard} label="Staff ID" detail={doctor.id} copyValue={doctor.id}/>}
-        </WorkflowGroup>
-        {projection && <WorkflowGroup iconRows family="field">
+        </WorkflowGroup>}
+        {detailGroup==='activity'&&projection && <WorkflowGroup iconRows family="field">
           <WorkflowRow icon={Clock} label="Joined" detail={formatJoinedDate(projection.joined)} valueOnRight metaValue/>
           {projection.updatedAgo&&<WorkflowRow icon={Clock} label="Updated" detail={projection.updatedAgo} valueOnRight metaValue/>}
           {projection.caseload&&<WorkflowRow icon={UserRound} label="Caseload" detail={projection.caseload} valueOnRight/>}
           {projection.ratingChip&&<WorkflowRow icon={Award} label="Rating" detail={projection.ratingChip} valueOnRight/>}
         </WorkflowGroup>}
-        <CopilotActionButton label="Explain staff status" request={createStaffRecordRequest({status:status.label,canManage:canManageStaff&&!facilityOutOfScope,canSchedule:!!onSchedule})} onBeforeOpen={embedded?undefined:()=>closeModal(false)}/>
-        {onSchedule && <WorkflowGroup family="action"><WorkflowRow icon={CalendarClock} label="Schedule" directAction onClick={()=>{closeModal(false);onSchedule(doctor);}}/></WorkflowGroup>}
-        {!canManageStaff&&<p className="text-xs text-muted-foreground px-2">This role can view staff but cannot change records.</p>}
-      </>      : (
-              <div className="surface-card rounded-card p-4 grid gap-4">
-                {isProfileLinked ? (
-                  <ReadOnlyItem visible={isCreate}
-                    icon={UserRound}
-                    label="Full name"
-                    value={formData.name}
-                    hint="Synced from the linked account"
-                  />
-                ) : (
+      </> : isCreate&&createStep===3 ? (
+        <section aria-label="Review new staff" className="space-y-3">
+          <WorkflowGroup iconRows family="field">
+            <WorkflowRow icon={UserRound} label="Full name" detail={formData.name} valueOnRight/>
+            <WorkflowRow icon={Award} label="Specialty" detail={formData.specialization} valueOnRight/>
+            <WorkflowRow icon={Building2} label="Facility" detail={facilityName} valueOnRight/>
+            <WorkflowRow icon={Mail} label="Email" detail={formData.email} valueOnRight/>
+          </WorkflowGroup>
+          <WorkflowGroup iconRows family="field">
+            {formData.phone&&<WorkflowRow icon={Phone} label="Phone" detail={formData.phone} valueOnRight/>}
+            {formData.license_number&&<WorkflowRow icon={IdCard} label="License" detail={formData.license_number} valueOnRight/>}
+            {formData.experience!==''&&<WorkflowRow icon={Clock} label="Experience" detail={formData.experience+' years'} valueOnRight/>}
+            {formData.about&&<WorkflowRow icon={FileText} label="Notes" detail={formData.about}/>}
+            <WorkflowRow icon={CheckCircle2} label="Status" detail={status.label} valueOnRight/>
+          </WorkflowGroup>
+          <p className="px-2 text-xs text-muted-foreground">This adds a staff directory record. It does not create a sign-in account.</p>
+        </section>
+      ) : (
+              <div className="grid gap-3">
+                {!isProfileLinked && (
                   <Field visible={show('name')} label="Full name" htmlFor="doctor-full-name">
-                    <input
+                    <Input
                       id="doctor-full-name"
                       value={formData.name}
                       onChange={(event) => updateField('name', event.target.value)}
                       required
                       placeholder="Name"
-                      className={fieldClassName}
+                      className={`${fieldClassName} w-full min-w-0 text-base md:text-sm`}
                     />
                   </Field>
                 )}
 
                 <Field visible={show('specialization')} label="Specialty" htmlFor="doctor-specialty">
-                  <input
+                  <Input
                     id="doctor-specialty"
                     value={formData.specialization}
                     onChange={(event) => updateField('specialization', event.target.value)}
                     required
                     placeholder="Primary care"
-                    className={fieldClassName}
+                    className={`${fieldClassName} w-full min-w-0 text-base md:text-sm`}
                   />
                 </Field>
 
-                {isProfileLinked ? (
-                  <ReadOnlyItem visible={isCreate}
-                    icon={Mail}
-                    label="Email"
-                    value={formData.email}
-                    hint="Synced from the linked account"
-                  />
-                ) : (
+                {!isProfileLinked && (
                   <Field visible={show('email')} label="Email" htmlFor="doctor-email">
-                    <input
+                    <Input
                       id="doctor-email"
                       type="email"
                       value={formData.email}
                       onChange={(event) => updateField('email', event.target.value)}
                       required
                       placeholder="name@example.com"
-                      className={fieldClassName}
+                      className={`${fieldClassName} w-full min-w-0 text-base md:text-sm`}
                     />
                   </Field>
                 )}
 
-                {isProfileLinked ? (
-                  <ReadOnlyItem visible={isCreate}
-                    icon={Phone}
-                    label="Phone"
-                    value={formData.phone}
-                    hint="Synced from the linked account"
-                  />
-                ) : (
+                {!isProfileLinked && (
                   <Field visible={show('phone')} label="Phone" htmlFor="doctor-phone">
-                    <input
+                    <Input
                       id="doctor-phone"
                       type="tel"
                       value={formData.phone}
                       onChange={(event) => updateField('phone', event.target.value)}
                       placeholder="Phone"
-                      className={fieldClassName}
+                      className={`${fieldClassName} w-full min-w-0 text-base md:text-sm`}
                     />
                   </Field>
                 )}
 
-                {isCreate ? (
+                {isCreate && (
                 <Field visible={show('hospital_id')} label="Facility" htmlFor="doctor-facility">
                   <StaffFacilityPicker
                     value={selectedFacilityIsInScope ? formData.hospital_id : ''}
@@ -189,31 +209,21 @@ export const DoctorModalView = ({
                     </span>
                   )}
                 </Field>
-                ) : (
-                  <ReadOnlyItem visible={isCreate} icon={Building2} label="Facility" value={facilityName} hint="Reassignment requires a separate authorized workflow" />
                 )}
 
-                <ReadOnlyItem visible={isCreate}
-                  icon={CheckCircle2}
-                  label="Status"
-                  value={status.label}
-                  hint={isCreate
-                    ? 'New staff starts available for assignment'
-                    : 'Managed by the authorized availability workflow'}
-                />
 
                 <Field visible={show('license_number')} label="License" htmlFor="doctor-license">
-                  <input
+                  <Input
                     id="doctor-license"
                     value={formData.license_number}
                     onChange={(event) => updateField('license_number', event.target.value)}
                     placeholder="License"
-                    className={fieldClassName}
+                    className={`${fieldClassName} w-full min-w-0 text-base md:text-sm`}
                   />
                 </Field>
 
                 <Field visible={show('experience')} label="Experience" htmlFor="doctor-experience">
-                  <input
+                  <Input
                     id="doctor-experience"
                     type="number"
                     min="0"
@@ -223,42 +233,23 @@ export const DoctorModalView = ({
                     value={formData.experience}
                     onChange={(event) => updateField('experience', event.target.value)}
                     placeholder="Years"
-                    className={fieldClassName}
+                    className={`${fieldClassName} w-full min-w-0 text-base md:text-sm`}
                   />
                 </Field>
 
-                {/* Display-only (ADOPT-43): department is service-writable but has
-                    no console input; buildStaffPayload omits it entirely, so saves
-                    never touch the stored value. */}
-                <ReadOnlyItem visible={isCreate}
-                  icon={Layers}
-                  label="Department"
-                  value={formData.department}
-                  hint="Read-only in this form"
-                />
-
-                {/* Display-only: the stored fee round-trips through the payload
-                    unchanged; an editable input here would be a new write surface. */}
-                <ReadOnlyItem visible={isCreate}
-                  icon={Banknote}
-                  label="Consultation fee"
-                  value={formData.consultation_fee}
-                  hint="Read-only in this form"
-                />
-
-                <Field visible={show('about')} label="Notes" htmlFor="doctor-notes" wide>
-                  <textarea
+                <Field visible={show('about')} label="Notes" htmlFor="doctor-notes">
+                  <Textarea
                     id="doctor-notes"
                     value={formData.about}
                     onChange={(event) => updateField('about', event.target.value)}
                     placeholder="Short note"
-                    className={`${fieldClassName} min-h-[96px] resize-none py-3`}
+                    className={`${fieldClassName} w-full min-w-0 min-h-[96px] resize-none py-3 text-base md:text-sm`}
                   />
                 </Field>
               </div>
       )}
-      {!isView && <WorkflowPrimary type="submit" disabled={saving||!canManageStaff||facilityOutOfScope}>
-          {saving?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:null}{saving?'Saving':isCreate?'Add staff':'Save changes'}
+      {!isView && <WorkflowPrimary type="submit" disabled={saving||!canManageStaff||facilityOutOfScope||(isCreate&&(createStep===1?!canAdvance:createStep===2?!validExperience:!canAdvance||!validExperience))}>
+          {saving?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:null}{saving?'Saving':isCreate?createStep<3?'Continue':'Add staff':'Save changes'}
         </WorkflowPrimary>}
       </form>;
   if (embedded) return workflow;
@@ -317,48 +308,8 @@ export const StaffFacilityPicker = ({ value, choices, loading, disabled, onChang
   );
 };
 
-const Field = ({ visible=true, label, htmlFor, children, wide = false }) => visible ? (
-  <div className={`space-y-2 ${wide ? 'sm:col-span-2' : ''}`}>
-    <Label htmlFor={htmlFor} className="ml-1 text-[11px] font-semibold text-muted-foreground">
-      {label}
-    </Label>
-    {children}
-  </div>
-):null;
-
-const SummaryItem = ({ icon: Icon, label, value }) => (
-  <div className="flex items-center gap-3 rounded-inner bg-background/48 p-3 dark:bg-white/[0.045]">
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-icon bg-muted/28 text-muted-foreground">
-      <Icon className="h-4 w-4" />
-    </span>
-    <span className="min-w-0">
-      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        {label}
-      </span>
-      <span className="mt-1 block truncate text-sm font-semibold text-foreground">
-        {value || 'Not set'}
-      </span>
-    </span>
-  </div>
-);
-
-const ReadOnlyItem = ({ visible=true, icon: Icon, label, value, hint, wide = false }) => visible ? (
-  <div className={`rounded-inner bg-muted/22 p-4 shadow-[0_12px_34px_rgb(0_0_0/0.07)] ${wide ? 'sm:col-span-2' : ''}`}>
-    <div className="flex items-center gap-2 text-muted-foreground">
-      <Icon className="h-4 w-4" />
-      <span className="text-[10px] font-semibold uppercase tracking-[0.14em]">
-        {label}
-      </span>
-    </div>
-    <p className="mt-2 text-sm font-semibold text-foreground">
-      {value || 'Not set'}
-    </p>
-    {hint && (
-      <p className="mt-1 text-xs text-muted-foreground">
-        {hint}
-      </p>
-    )}
-  </div>
+const Field = ({ visible=true, label, htmlFor, children }) => visible ? (
+  <WorkflowField label={label} htmlFor={htmlFor}>{children}</WorkflowField>
 ):null;
 
 export default DoctorModalView;

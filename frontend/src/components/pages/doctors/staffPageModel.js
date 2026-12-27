@@ -199,10 +199,12 @@ export const getStaffProjection = (staff) => ({
   statusMeta: getStaffStatusMeta(getEffectiveStaffStatus(staff)),
 });
 
-export const getStaffSignal = ({ stats, kpiFilter, loadError, hasAny }) => {
+export const getStaffSignal = ({ stats, kpiFilter, loading=false, loadError, hasAny }) => {
   const activeId = kpiFilter || 'all';
   const option = STAFF_KPI_OPTIONS.find((item) => item.id === activeId) || STAFF_KPI_OPTIONS[0];
   const count = getStaffKpiCount(option.id, stats);
+
+  if (loading && !hasAny) return { icon: Users, tone: 'muted', label: 'Loading', headline: 'Checking staff availability' };
 
   if (loadError && !hasAny) {
     return { icon: ShieldAlert, tone: 'danger', label: 'Load failed', headline: 'Staff did not load', subhead: 'Retry to load the directory.' };

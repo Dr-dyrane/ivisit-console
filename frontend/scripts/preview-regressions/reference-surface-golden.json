@@ -1,0 +1,1046 @@
+{
+  "donorVersion": "V340",
+  "donorDigest": "5a296a1559b852abdf4238e11738dfcf445f766a802816d83423373520145668",
+  "routes": {
+    "1024-dark-ambulances": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 459
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "1024-dark-emergencies": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 459
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "1024-dark-hospitals": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 459
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "1024-dark-pricing": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 459
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "1024-light-ambulances": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 459
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "1024-light-emergencies": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 459
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "1024-light-hospitals": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 459
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "1024-light-pricing": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 459
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "1280-dark-ambulances": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1280-dark-emergencies": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1280-dark-hospitals": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1280-dark-pricing": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1280-light-ambulances": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1280-light-emergencies": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1280-light-hospitals": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1280-light-pricing": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1536-dark-ambulances": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1536-dark-emergencies": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1536-dark-hospitals": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1536-dark-pricing": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1536-light-ambulances": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1536-light-emergencies": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1536-light-hospitals": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "1536-light-pricing": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 0px 0px 44px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 440
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "38px",
+        "width": 768
+      }
+    },
+    "390-dark-ambulances": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 343
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0.88)",
+        "blur": "blur(12px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      }
+    },
+    "390-dark-emergencies": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 343
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      }
+    },
+    "390-dark-hospitals": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 343
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      }
+    },
+    "390-dark-pricing": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 343
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      }
+    },
+    "390-light-ambulances": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 343
+      },
+      "record": {
+        "material": "rgba(248, 250, 252, 0.86)",
+        "blur": "blur(12px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      }
+    },
+    "390-light-emergencies": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 343
+      },
+      "record": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      }
+    },
+    "390-light-hospitals": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 343
+      },
+      "record": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      }
+    },
+    "390-light-pricing": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 343
+      },
+      "record": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 390
+      }
+    },
+    "820-dark-ambulances": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 820
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "820-dark-emergencies": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 820
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "820-dark-hospitals": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 820
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "820-dark-pricing": {
+      "filters": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 820
+      },
+      "statistics": {
+        "material": "rgba(0, 0, 0, 0.74)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "820-light-ambulances": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 820
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "820-light-emergencies": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 820
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "820-light-hospitals": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 820
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    },
+    "820-light-pricing": {
+      "filters": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      },
+      "quick-actions": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "0px 44px 44px 0px",
+        "width": 384
+      },
+      "record": {
+        "material": "rgba(0, 0, 0, 0)",
+        "blur": "none",
+        "radius": "0px",
+        "width": 820
+      },
+      "statistics": {
+        "material": "rgba(248, 250, 252, 0.78)",
+        "blur": "blur(4px)",
+        "radius": "44px 44px 0px 0px",
+        "width": 768
+      }
+    }
+  }
+}

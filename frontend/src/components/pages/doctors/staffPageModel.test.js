@@ -143,6 +143,7 @@ describe('staff page model characterization', () => {
   });
 
   it('keeps failed-empty and route-panel projections honest', () => {
+    expect(getStaffSignal({stats:{total:0},loading:true,hasAny:false})).toMatchObject({label:'Loading',headline:'Checking staff availability'});
     expect(getStaffSignal({
       stats: { total: 0 },
       kpiFilter: 'all',
