@@ -325,7 +325,9 @@ describe('VisitsPage admission contract', () => {
     expect(page).toContain('<DetailLine');
     expect(page).toContain('<CopyChip value={displayId} label="Copy record ID" />');
     expect(page).toContain('<StageStrip');
-    expect(page).toContain('onFocus={() => setFocusedVisitId(visit.id)}');
+    expect(page).toContain('onFocus={() => focus(visit.id)}');
+    expect(page).toContain('setCollapsed(false);setFocusedVisitId(id)');
+    expect(page).toContain('recordWorkflow?<DetailRailShell canvas workflow>');
     expect(page).toContain('<ListRowShell');
     expect(page).toContain('event.stopPropagation();');
     expect(page).not.toContain('deleteVisit');
