@@ -22,7 +22,7 @@ export const ApprovalCompactRow = ({item, queueType, onOpen, dataAttr='data-mobi
   return <MobileListRow item={item} dataAttr={dataAttr} onOpen={onOpen} ariaLabel={title+', '+label}
     orbClass={isProviders ? providerPersonaOrb(item.provider_type) : facilityOrbClass(statusKey==='approved'?'verified':statusKey)}
     icon={isProviders ? getProviderTypeIcon(projection.meta) : Building2}
-    title={title} meta={[facet,stamp].filter(Boolean).join(' · ')} fadeOverflow showStatusRail={false}
+    title={title} meta={[facet,stamp].filter(Boolean).join(' · ')} fadeOverflow compactTrailing showStatusRail={false}
     orbMarker={{status:statusKey,label,className:getApprovalToneClass(statusKey),icon:<Marker size={11} strokeWidth={2.7}/>}}
     selectable={selectable} selected={selected} current={current} selectionMode={selectionMode} onToggleSelect={onToggleSelect} onLongPress={onLongPress}/>;
 };

@@ -53,6 +53,7 @@ export const MobileVisitRow = ({
       title={row.patientName}
       meta={row.careTeam.kind === 'responder' ? `Driver: ${row.careTeam.name} · ${formatRequestDayTime(visitWhen(visit))}` : scheduled ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit))}
       fadeOverflow
+      compactTrailing
       showStatusRail={false}
       orbMarker={{status:row.statusKey,label:row.statusLabel,icon:<Marker size={11}/>,className:orbClass}}
       trailing={scheduled && visit.careModeLabel ? <RowTrailingValue primary>{visit.careModeLabel}</RowTrailingValue> : null}
