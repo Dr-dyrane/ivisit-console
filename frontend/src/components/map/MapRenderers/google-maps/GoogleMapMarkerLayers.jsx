@@ -3,6 +3,7 @@ import { AdvancedMarker, AdvancedMarkerAnchorPoint } from '@vis.gl/react-google-
 import { GoogleMapsOverlayMarker } from './GoogleMapsOverlayMarker';
 import { markerLabel } from './presentation';
 import { getMapMarkerHtml } from '../../MarkerIcons/createIcon';
+import { getProviderMarkerHtml } from '../../MarkerIcons/providerMarker';
 import { getStatusColor } from '../../god-mode/mapPresentation';
 
 const getPosition = (item) => ({ lat: Number(item.lat), lng: Number(item.lng) });
@@ -12,7 +13,7 @@ const hasPosition = item => item?.lat != null && item?.lat !== '' && item?.lng !
 
 // The same trusted service/state icon as the OpenStreetMap viewport. Raw entity
 // text is never interpolated into the HTML; marker names remain accessible labels.
-const markerHtml = (type, record, selected) => getMapMarkerHtml(type, record, getStatusColor, selected);
+const markerHtml = (type, record, selected) => getProviderMarkerHtml(type, record, selected) || getMapMarkerHtml(type, record, getStatusColor, selected);
 const createNode = (type, record, selected) => {
   const node = document.createElement('div');
   node.innerHTML = markerHtml(type, record, selected);
@@ -49,12 +50,12 @@ export function AmbulanceMarkerLayer({ambulances,canUseAdvancedMarkers,selectedM
 export function HospitalMarkerLayer({canUseAdvancedMarkers,hospitals,selectedMarker,setSelectedMarker}) {
   return hospitals.filter(hasPosition).map(hospital => canUseAdvancedMarkers ? (
     <AdvancedMarker key={`hospital-${hospital.id}`} title={markerLabel('hospital', hospital)} position={getPosition(hospital)}
-      zIndex={selectedMarker?.type==='hospital'&&selectedMarker?.data?.id===hospital.id?300:1} anchorPoint={AdvancedMarkerAnchorPoint.BOTTOM_CENTER} onClick={()=>setSelectedMarker({type:'hospital',data:hospital})}>
+      zIndex={selectedMarker?.type==='hospital'&&selectedMarker?.data?.id===hospital.id?300:1} anchorPoint={AdvancedMarkerAnchorPoint.CENTER} onClick={()=>setSelectedMarker({type:'hospital',data:hospital})}>
       <Glyph type="hospital" record={hospital} selected={selectedMarker?.type==='hospital'&&selectedMarker?.data?.id===hospital.id}/>
     </AdvancedMarker>
   ) : (
     <GoogleMapsOverlayMarker key={`hospital-${hospital.id}`} ariaLabel={markerLabel('hospital', hospital)} position={getPosition(hospital)}
-      onClick={()=>setSelectedMarker({type:'hospital',data:hospital})} anchor="bottom" zIndex={selectedMarker?.type==='hospital'&&selectedMarker?.data?.id===hospital.id?300:1}
+      onClick={()=>setSelectedMarker({type:'hospital',data:hospital})} anchor="center" zIndex={selectedMarker?.type==='hospital'&&selectedMarker?.data?.id===hospital.id?300:1}
       renderNode={()=>createNode('hospital',hospital,selectedMarker?.type==='hospital'&&selectedMarker?.data?.id===hospital.id)} renderKey={`${hospital.id}:${hospital.networkAttention}:${hospital.networkExact}:${selectedMarker?.type==='hospital'&&selectedMarker?.data?.id===hospital.id}`}/>
   ));
 }

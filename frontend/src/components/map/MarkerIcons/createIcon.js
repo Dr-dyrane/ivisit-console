@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import { getProviderMarkerHtml } from './providerMarker';
 
 // Service type color mapping for emergency markers
 const getServiceTypeColor = (serviceType) => {
@@ -72,11 +73,12 @@ export const getMapMarkerHtml = (type, data, getStatusColor, selected = false) =
 };
 
 export const createMarkerIcon = (type, data, getPriorityColor, getStatusColor, selected = false) => {
-    const size = getAppMarkerSize(type, selected);
+    const providerHtml = getProviderMarkerHtml(type, data, selected);
+    const size = providerHtml ? [44,44] : getAppMarkerSize(type, selected);
     return L.divIcon({
-        html: getMapMarkerHtml(type, data, getStatusColor, selected),
+        html: providerHtml || getMapMarkerHtml(type, data, getStatusColor, selected),
         className: "bg-transparent border-0",
         iconSize: size,
-        iconAnchor: [size[0] / 2, type === 'hospital' ? size[1] : size[1] / 2],
+        iconAnchor: [size[0] / 2, size[1] / 2],
     });
 };
