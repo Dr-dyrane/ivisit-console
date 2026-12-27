@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Banknote,
   BarChart3,
@@ -49,6 +49,7 @@ import {
   TonedAvatar,
 } from '../../console/primitives';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
+import { WorkflowSheetNavigationProvider } from '../../mobile/canon/WorkflowSheetNavigation';
 import { TableTimestamp } from '../../console/TableTimestamp';
 import { getVisitPresentationStatus } from '../../../utils/visitRowProjection';
 import { formatDayTime } from '../../../utils/dayTime';
@@ -96,6 +97,7 @@ export const VisitsDesktopWorkspace = ({
   kpiFilter,
   setKpiFilter,
   focusedVisit,
+  recordWorkflow,
   setFocusedVisitId,
   canEdit,
   canCreate,
@@ -132,13 +134,15 @@ export const VisitsDesktopWorkspace = ({
   const hasFilter = hasActiveVisitFilters(filters);
   const failedEmpty = Boolean(loadError) && visits.length === 0;
   const listScrollRef = useRef(null);
+  const [collapsed,setCollapsed]=useState(false);
+  const focus=id=>{setCollapsed(false);setFocusedVisitId(id);};
 
   useScrollResetOnPage(listScrollRef, pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
     items: visits,
     focusedItem: focusedVisit,
-    setFocusedId: setFocusedVisitId,
-    onOpen: onView,
+    setFocusedId: focus,
+    onOpen: recordWorkflow ? row=>focus(row.id) : onView,
     scrollRef: listScrollRef,
     rowAttr: 'data-visit-row',
   });
@@ -149,7 +153,7 @@ export const VisitsDesktopWorkspace = ({
       activePath="/visits"
       routingPath={routingPath}
       onRailNavigate={onRailNavigate}
-      rail={(
+      rail={collapsed?null:recordWorkflow?<DetailRailShell canvas workflow><WorkflowSheetNavigationProvider onCollapse={()=>setCollapsed(true)} collapseLabel="Collapse visit details">{recordWorkflow}</WorkflowSheetNavigationProvider></DetailRailShell>:(
         <VisitsDetailRail
           visit={focusedVisit}
           loading={loading}
@@ -273,8 +277,8 @@ export const VisitsDesktopWorkspace = ({
                 <VisitRow
                   visit={visit}
                   selected={focusedVisit?.id === visit.id}
-                  onFocus={() => setFocusedVisitId(visit.id)}
-                  onView={onView}
+                  onFocus={() => focus(visit.id)}
+                  onView={recordWorkflow?record=>focus(record.id):onView}
                   selectable={selectable}
                   checked={selectedIds.includes(visit.id)}
                   onToggleSelect={onToggleSelect}

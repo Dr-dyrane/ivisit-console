@@ -18,6 +18,7 @@ import { formatVisitInFacilityTimezone } from '../../services/visits/normalizati
 import { visitWhen } from '../mobile/visits/mobileVisitsModel';
 import { resolveVital } from '../../constants/vitalTracks';
 import { SignalPanel } from '../console/SignalPanel';
+import { CanonicalDirectoryLayout } from './CanonicalDirectoryLayout';
 import { TabletCollectionPage } from './TabletCollectionPage';
 import { TabletPaginationFooter } from './TabletCollectionControls';
 import { VisitSourceToggle } from '../pages/visits/VisitSourceToggle';
@@ -53,6 +54,7 @@ export const TabletVisits = ({
   focusedVisit,
   onFocusVisit,
   detail,
+  renderRecordDetail,
 }) => {
   const kpis = useMemo(() => visitStateOptions.map((option) => ({
     ...option,
@@ -85,10 +87,11 @@ export const TabletVisits = ({
 
   const signal = getVisitSignal({stats:statistics,visits,kpiFilter:activeKpi,loadError:errorMessage,viewMode,scopedCount:count});
   return (
-    <TabletCollectionPage canvas
+    <CanonicalDirectoryLayout name="Visits" records={visits} focused={focusedVisit} onFocus={onFocusVisit}
+      renderDetail={(visit, layout)=>visit&&renderRecordDetail?renderRecordDetail(visit,layout):detail}
+      renderDirectory={(selectRecord,activeRecordId)=><TabletCollectionPage canvas directoryOnly
       headingSlot={<SignalPanel compact prominent signal={{...signal,subhead:null}} loading={loading} toneClassMap={visitToneClass}/>}
       kpiWrap={false} compactIdentity scopeControlBelow
-      detail={detail}
       records={records}
       groupRecords={{ getDate: record => visitWhen(record.source), getStatus: record => getVisitStatusKey(record.source.status), upcomingFirst: viewMode === "scheduled" }}
       kpis={kpis}
@@ -115,9 +118,9 @@ export const TabletVisits = ({
           surface="tablet"
         />
       ) : null}
-      focusedId={focusedVisit?.id}
-      onFocus={onFocusVisit}
-      onOpen={onView}
+      focusedId={activeRecordId}
+      onFocus={id=>selectRecord(visits.find(visit=>visit.id===id))}
+      onOpen={selectRecord}
       selectable={selectionEnabled}
       selectedIds={selectedIds}
       onToggleSelect={onSelect}
@@ -130,7 +133,7 @@ export const TabletVisits = ({
       emptyBody="Visits in this scope will appear here."
       countLabel={`${count ?? visits.length} ${viewMode === "scheduled" ? "appointments" : "visits"}`}
       footer={footer}
-    />
+    />}/>
   );
 };
 

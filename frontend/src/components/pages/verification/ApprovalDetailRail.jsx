@@ -25,7 +25,7 @@ import { WorkflowSheetHeader } from '../../mobile/canon/WorkflowSheetNavigation'
 import { DetailRailShell, RailInsetHero } from '../../console/WorkspaceStage';
 import { DetailLine, Shimmer } from '../../console/primitives';
 import { Button } from '../../ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '../../ui/avatar';
+import { ProfileIdentityHero } from '../../ui/ProfileIdentityHero';
 import { getAvatarFallback } from '../../../lib/avatarUtils';
 import {
   getApprovalIcon,
@@ -134,10 +134,8 @@ export const ApprovalDetailRail = ({
 
   return (
     <DetailRailShell embedded={embedded} canvas={canvas}>
-      <CopilotActionButton label="Explain review status" request={createApprovalRecordRequest({queueType,status:statusLabel,canApprove})}/>
-
       {canvas && <WorkflowSheetHeader title="Application details"/>}
-      <RailInsetHero>
+      {isProviders?<ProfileIdentityHero centered name={projection.primary} eyebrow={projection.meta} avatar={projection.avatarUrl} initials={getAvatarFallback(item)} statusPill={{label:statusLabel,className:toneClass}}/>:<RailInsetHero>
         <div className="mb-4 flex items-start justify-between gap-4">
           <div className="min-w-0">
 
@@ -165,24 +163,15 @@ export const ApprovalDetailRail = ({
         </div>
 
         <div className="flex items-center gap-4">
-          {isProviders ? (
-            <Avatar className="h-14 w-14 shrink-0 rounded-pill shadow-sm">
-              <AvatarImage src={projection.avatarUrl || undefined} />
-              <AvatarFallback className="rounded-pill bg-amber-500/10 text-lg font-semibold text-amber-700 dark:text-amber-200">
-                {getAvatarFallback(item)}
-              </AvatarFallback>
-            </Avatar>
-          ) : (
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-pill bg-sky-500/10 text-lg font-semibold text-sky-700 dark:text-sky-200">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-pill bg-sky-500/10 text-lg font-semibold text-sky-700 dark:text-sky-200">
               {getFacilityInitials(projection.primary)}
-            </span>
-          )}
+          </span>
           <div className="min-w-0">
             <h3 className="truncate text-lg font-semibold" title={projection.primary}>{projection.primary}</h3>
             <p className="mt-1 truncate text-sm capitalize text-muted-foreground" title={projection.meta}>{projection.meta}</p>
           </div>
         </div>
-      </RailInsetHero>
+      </RailInsetHero>}
 
       <div className="space-y-2">
         <DetailLine icon={Clock} label="Applied" value={formatAppliedDate(item.created_at)} />
@@ -190,6 +179,7 @@ export const ApprovalDetailRail = ({
         <details data-approval-evidence-disclosure className="rounded-card surface-control px-3 py-2"><summary className="cursor-pointer text-sm font-medium py-2">Application information</summary><div className="space-y-2 pt-2">
         {isProviders ? (
           <>
+            {projection.displayId&&<DetailLine icon={User} label="Application ID" value={projection.displayId}/>}
             <DetailLine icon={User} label="Applicant" value={item.username || item.email} />
             <DetailLine icon={UserCheck} label="Legal name" value={item.full_name} />
             <DetailLine icon={MetaIcon} label="Provider type" value={projection.meta} />
@@ -221,6 +211,7 @@ export const ApprovalDetailRail = ({
         </div></details>
       </div>
 
+      <CopilotActionButton label="Explain review status" request={createApprovalRecordRequest({queueType,status:statusLabel,canApprove})}/>
       <div className="mt-5 space-y-2.5">
         <Button
           className="h-12 w-full rounded-button bg-foreground text-base font-semibold text-background transition-all hover:bg-foreground/90 active:scale-[0.99]"

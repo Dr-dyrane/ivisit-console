@@ -354,6 +354,7 @@ export const TabletCollectionPage = ({
   scopeControl = null,
   canvas = false,
   groupRecords = null,
+  directoryOnly = false,
 }) => {
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const visibleSelectedCount = useMemo(
@@ -478,14 +479,7 @@ export const TabletCollectionPage = ({
     compactIdentity={compactIdentity}
   />;
 
-  return (
-    <TabletPageShell
-      detail={detail}
-      detailOpen={layoutMode === 'stacked' && detailPushed}
-      onDetailClose={closeDetail}
-      detailClassName={canvas ? "overflow-x-hidden !self-stretch !overflow-y-hidden" : ""}
-      className={canvas ? "tablet-request-canvas" : ""}
-    >
+  const directory=(
       <div className="flex h-full min-h-0 flex-col gap-3">
         {headingSlot}
         {kpis.length > 0 && (canvas ? <MobileKPIStrip kpis={kpis} activeKpi={activeKpi} onKpiClick={onKpiChange} loading={loading} animateOnMount={false} wrap={kpiWrap} /> : (
@@ -623,8 +617,15 @@ export const TabletCollectionPage = ({
           {footer && <div className="shrink-0 px-3 pb-3 pt-2">{footer}</div>}
         </div>
       </div>
-    </TabletPageShell>
   );
+  if(directoryOnly)return directory;
+  return <TabletPageShell
+      detail={detail}
+      detailOpen={layoutMode === 'stacked' && detailPushed}
+      onDetailClose={closeDetail}
+      detailClassName={canvas ? "overflow-x-hidden !self-stretch !overflow-y-hidden" : ""}
+      className={canvas ? "tablet-request-canvas" : ""}
+    >{directory}</TabletPageShell>;
 };
 
 export default TabletCollectionPage;

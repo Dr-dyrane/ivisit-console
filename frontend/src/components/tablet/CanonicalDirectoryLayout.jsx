@@ -35,7 +35,8 @@ export const CanonicalDirectoryLayout = ({ name, records = [], focused, onFocus,
     requestAnimationFrame(() => {
       const row = [...(primaryRef.current?.querySelectorAll('[data-interactive-row]') || [])]
         .find(node => node.dataset.mobilePricingRow === lastRowRef.current || node.dataset.mobileAmbulanceRow === lastRowRef.current || node.dataset.mobileDoctorRow === lastRowRef.current || node.dataset.mobileApprovalRow === lastRowRef.current || node.dataset.mobileVisitRow === lastRowRef.current);
-      (row || primaryRef.current)?.focus();
+      const tabletRow=[...(primaryRef.current?.querySelectorAll('[data-tablet-record-row]')||[])].find(node=>node.dataset.tabletRecordRow===lastRowRef.current)?.querySelector('[data-tablet-row-trigger]');
+      (row || tabletRow || primaryRef.current)?.focus();
     });
   };
   const handleKeyboard = event => {

@@ -374,6 +374,7 @@ export const VisitsPage = () => {
   }, [fetchVisits]);
   const openLinkedRequest = useCallback(id=>{handleModalClose(false);navigate('/emergencies?id='+encodeURIComponent(id));},[handleModalClose,navigate]);
   const recordSheet=modalMode&&selectedVisit?<VisitRecordSheet key={selectedVisit.id} visit={selectedVisit} initialManage={modalMode==='manage'} onClose={handleModalClose} roleKind={roleKind} profileId={profile?.id} actionsEnabled={scheduledActionsEnabled} onChanged={handleVisitChanged} onOpenRequest={openLinkedRequest}/>:null;
+  const renderVisitDetail=visit=><VisitRecordSheet key={visit.id} visit={visit} embedded roleKind={roleKind} profileId={profile?.id} actionsEnabled={scheduledActionsEnabled} onChanged={handleVisitChanged} onOpenRequest={openLinkedRequest}/>;
   const statisticsSheet=<VisitStatisticsSheet open={analyticsModalOpen} onClose={()=>setAnalyticsModalOpen(false)} stats={visitPageStats} viewMode={viewMode} loading={loading||isFetching} error={visitPageError}/>;
   const filterSchema = React.useMemo(() => [
     {
@@ -546,6 +547,7 @@ export const VisitsPage = () => {
           onSelectAll={handleSelectAll}
           allSelected={allSelected}
           someSelected={someSelected}
+          renderRecordDetail={renderVisitDetail}
           detail={(
             <VisitsDetailRail
               visit={focusedVisit}
@@ -606,6 +608,7 @@ export const VisitsPage = () => {
         kpiFilter={selectedKpiFilter}
         setKpiFilter={setKpiFilter}
         focusedVisit={focusedVisit}
+        recordWorkflow={focusedVisit?renderVisitDetail(focusedVisit):null}
         setFocusedVisitId={setFocusedVisitId}
         canEdit={canEditVisits}
         canCreate={canCreateVisits}

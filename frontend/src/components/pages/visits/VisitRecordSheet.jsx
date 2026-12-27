@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import {CalendarClock,Clock,Hospital,Stethoscope,Siren,Hash,Phone,Info,Star,Banknote,GraduationCap,CheckCircle} from 'lucide-react';
 import {MobileDetailSheet} from '../../mobile/MobileDetailSheet';
 import {WorkflowGroup,WorkflowRow} from '../../modals/hospital/HospitalWorkflowLayout';
-import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
+import {WorkflowSheetHeader,useWorkflowSheetNavigation} from '../../mobile/canon/WorkflowSheetNavigation';
 import {getPatientInitials} from '../../../utils/patientUtils';
 import {visitRowProjection} from '../../../utils/visitRowProjection';
 import {formatVisitInFacilityTimezone} from '../../../services/visits/normalization';
@@ -14,7 +14,8 @@ import {CopilotActionButton} from '../../../features/copilot';
 import {createVisitRecordRequest} from './visitCopilot';
 import {visitStatusPillClass} from './visitPageModel';
 
-export function VisitRecordSheet({visit,onClose,roleKind,profileId,actionsEnabled,onChanged,initialManage=false,onOpenRequest}){
+export function VisitRecordSheet({visit,onClose,roleKind,profileId,actionsEnabled,onChanged,initialManage=false,onOpenRequest,embedded=false}){
+ const navigation=useWorkflowSheetNavigation();
  const [stage,setStage]=useState(initialManage?'manage':'summary');
  const [pending,setPending]=useState(false);
  const [receipt,setReceipt]=useState(null);
@@ -31,15 +32,16 @@ export function VisitRecordSheet({visit,onClose,roleKind,profileId,actionsEnable
    setStage('summary');
  };
  const onBack=()=>setStage('summary');
+ const close=()=>{if(!pending)(embedded?(navigation?.onClose||navigation?.onCollapse):onClose)?.();};
  const facts=[
  ['Reference',visit.display_id||visit.id,Hash],['Patient contact',getVisitPatientContact(visit),Phone],
  ['Specialty',meta.specialty,GraduationCap],['Responder contact',meta.contact,Phone],
  ['Clinical window',window,CalendarClock],['Last updated',getVisitRecordUpdatedRelative(visit),Clock],
  ['Rating',getVisitRatingEvidence(visit)?.lineValue,Star],['Tip',getVisitTipEvidence(visit)?.lineValue,Banknote]
  ].filter(([,value])=>value!=null&&value!=='');
- return <MobileDetailSheet isOpen onClose={()=>!pending&&onClose()} title={row.patientName} profileHero profileCentered avatarUrl={row.patientAvatar} avatarInitials={getPatientInitials(row.patientName)} icon={scheduled?CalendarClock:row.careTeam.kind==='responder'?Siren:Stethoscope}
+ return <MobileDetailSheet isOpen embedded={embedded} onClose={close} onCollapse={embedded&&navigation?.onCollapse?close:undefined} collapseAsClose={navigation?.collapseAsClose} collapseLabel={navigation?.collapseLabel} title={row.patientName} eyebrow={scheduled?'Appointment':'Visit details'} profileHero profileCentered compactSummary avatarUrl={row.patientAvatar} avatarInitials={getPatientInitials(row.patientName)} icon={scheduled?CalendarClock:row.careTeam.kind==='responder'?Siren:Stethoscope}
  statusPill={{label:row.statusLabel,className:visitStatusPillClass[row.statusKey==='no_show'?'cancelled':row.statusKey]}}
- summaryWorkflow workflowActive={stage!=='summary'} workflowCloseDisabled={pending} onWorkflowClose={()=>!pending&&onClose()} workflow={
+ summaryWorkflow workflowActive={stage!=='summary'} workflowCloseDisabled={pending} onWorkflowClose={close} workflow={
  stage==='manage'?<><WorkflowSheetHeader title="Manage appointment" onBack={pending?undefined:onBack}/><ScheduledVisitActionBody visit={visit} roleKind={roleKind} profileId={profileId} actionsEnabled={actionsEnabled} onChanged={changed} onPendingChange={setPending}/></>:
  stage==='details'?<><WorkflowSheetHeader title="Record information" onBack={onBack}/><WorkflowGroup iconRows>{facts.map(([label,value,icon])=><WorkflowRow key={label} label={label} detail={String(value)} icon={icon} summary valueOnRight copyValue={label==='Reference'?String(value):undefined}/>)}</WorkflowGroup></>:null}>
  <div className="space-y-3 pb-4" data-visit-record-summary>
@@ -55,7 +57,7 @@ export function VisitRecordSheet({visit,onClose,roleKind,profileId,actionsEnable
  {visit.request_id&&<WorkflowRow label="Linked request" icon={Siren} onClick={()=>onOpenRequest?.(visit.request_id)}/>}
  <WorkflowRow label="Record information" icon={Info} onClick={()=>setStage('details')}/>
  </WorkflowGroup>
- <CopilotActionButton label="Explain visit lifecycle" request={createVisitRecordRequest({source:visit.sourceKind,status:row.statusLabel,careMode:scheduled?row.serviceType:'History',capabilities})} onBeforeOpen={onClose}/>
+ <CopilotActionButton label="Explain visit lifecycle" request={createVisitRecordRequest({source:visit.sourceKind,status:row.statusLabel,careMode:scheduled?row.serviceType:'History',capabilities})} onBeforeOpen={embedded?undefined:onClose}/>
  </div>
  </MobileDetailSheet>;
 }
