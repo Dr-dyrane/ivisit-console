@@ -17,9 +17,18 @@ import { useWalletReceiptHandoff } from './wallet/useWalletReceiptHandoff';
 // and BulkActionBar while this route remains the public WalletManagementPage export.
 export const WalletManagementPage = () => {
   const { user, profile, isAdmin, isOrgAdmin } = useAuth();
-  const { isPhone, isTablet, isMobile } = useNavigation();
   const admin = isAdmin();
   const orgAdmin = isOrgAdmin();
+  // Financial presentation state (including selected receipts) belongs to the
+  // authenticated actor and organization. A scope switch never reuses the
+  // previous actor's cached data, filters or open detail sheet.
+  if (!user?.id || (!admin && !orgAdmin)) return null;
+  const scopeKey = [user.id, admin ? 'admin' : 'org_admin', profile?.organization_id || 'none'].join(':');
+  return <ScopedWalletManagementPage key={scopeKey} user={user} profile={profile} admin={admin} orgAdmin={orgAdmin}/>;
+};
+
+const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin }) => {
+  const { isPhone, isTablet, isMobile } = useNavigation();
   const controller = useWalletPageController({
     profile,
     isAdmin: admin,

@@ -182,7 +182,7 @@ export const MobileWallet = ({
           )}
         </div>
 
-        {detailProps && <MobileDetailSheet {...detailProps} />}
+        {detailProps && <MobileDetailSheet key={controller.activeEntry?.item?.id} {...detailProps} />}
       </MobilePageShell>
     </PullToRefresh>
   );

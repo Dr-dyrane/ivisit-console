@@ -282,7 +282,7 @@ describe('WalletManagementPage Payments contract', () => {
 
     expect(service).toContain('export const deletePaymentMethod = async');
     expect(service).toContain("body: { action: 'delete-payment-method', organization_id: organizationId, payment_method_id: paymentMethodId }");
-    expect(page).toContain('Saved cards');
+    expect(walletModuleSource('WalletRecordOverview.jsx')).not.toContain('Saved cards');
     expect(panel).toContain("readState.paymentMethods === 'ready'");
     expect(panel).toContain("paymentMethods.length : 'Unavailable'");
     expect(page).not.toContain('deletePaymentMethod');
@@ -314,8 +314,8 @@ describe('WalletManagementPage Payments contract', () => {
     const service = serviceSource();
     const activePaymentsUi = `${page}\n${mobile}\n${modals}`;
 
-    expect(page).toContain('Saved cards');
-    expect(page).toContain('Money changes unavailable');
+    expect(walletModuleSource('WalletRecordOverview.jsx')).not.toContain('Saved cards');
+    expect(walletModuleSource('WalletRecordOverview.jsx')).not.toMatch(/Add funds|Withdraw|Save/);
     expect(mobile).toContain('title="Payments"');
     expect(mobile).toContain("'Balance unavailable'");
     expect(mobile).not.toContain("label: 'No saved cards'");
@@ -416,14 +416,14 @@ describe('WalletManagementPage Payments contract', () => {
     expect(page).toContain('<SortableColumnHeader label="Time"');
     expect(page).toContain('<ListRowShell');
     expect(page).toContain('<DetailRailShell embedded={embedded}>');
-    expect(page).toContain('<RailInsetHero>');
+    expect(page).toContain('<WalletRecordOverview projection={p}/>');
     expect(page).toContain('dataAttrName="data-payment-row"');
     expect(page).toContain("useListKeyboardNav({");
     expect(page).toContain('activePath="/wallet"');
     expect(page).toContain("getConsoleModuleRailItems(roleKind)");
     expect(page).toContain("searchParams.get('id')");
     expect(page).toContain("nextParams.set('tab', activeTab)");
-    expect(page).toContain('Open receipt');
+    expect(page).toContain("label={p.isLedger ? 'Details' : 'Receipt'}");
     expect(page).toContain("{isPayment ? 'Receipt' : 'Details'}");
   });
 
@@ -518,8 +518,7 @@ describe('WalletManagementPage Payments contract', () => {
     const panel = walletPanelSource();
     const desktopSurface = `${page}\n${panel}`;
 
-    expect(page).toContain('Money changes unavailable');
-    expect(page).toContain('Add funds, withdrawals, and card changes are not available for this account.');
+    expect(walletModuleSource('WalletRecordOverview.jsx')).not.toMatch(/Add funds|Withdraw|Save/);
     expect(panel).toContain('Payment history is available here. Money and card changes are unavailable.');
     expect(panel).not.toContain('aria-disabled="true"');
     expect(page).toContain('useRowSelection');
@@ -629,23 +628,19 @@ describe('WalletManagementPage Payments contract', () => {
     expect(page).toContain('formatCurrency(payment.amount, payment.currency)');
     expect(page).toContain('MobileDetailSheet');
     expect(page).toContain('<MobileDetailSheet');
-    expect(page).toContain('title="Payment details"');
-    expect(page).toContain('workflowActive');
-    expect(page).toContain('WorkflowSheetHeader');
+    expect(page).toContain('summaryWorkflow: true');
+    expect(page).toContain('secondaryFocus: true');
     expect(page).not.toContain('<DialogContent');
     expect(page).not.toContain('<DialogTitle');
     expect(page).not.toContain('<DialogDescription');
-    expect(page).toContain('isPayment ? item.currency : walletCurrency');
-    expect(page).toContain('amountAvailable ? formatCurrency(payment.amount, payment.currency)');
-    expect(page).toContain('isPayment ? entry.currency : undefined');
-    expect(page).toContain("const lifecycleLabel = isCompleted ? 'Processed' : 'Recorded';");
-    expect(page).toContain('payment?.processed_at || payment?.updated_at || payment?.created_at');
-    expect(page).toContain("hasRecordedFee ? formatCurrency(feeValue, payment?.currency) : 'Not recorded'");
+    expect(page).toContain('const currency = isLedger ? wallet?.currency : item?.currency');
+    expect(page).toContain('numericAmount != null && currencyKnown(currency)');
+    expect(page).toContain("timeLabel: !isLedger && status === 'completed' ? 'Processed' : 'Recorded'");
+    expect(page).toContain('item?.processed_at || item?.updated_at || item?.created_at');
+    expect(page).toContain("p.fee ?? 'Not recorded'");
     expect(page).not.toContain('<span>Included</span>');
     expect(page).not.toContain('<span>Subtotal</span>');
     expect(mobile).toContain('const rowCurrency = isLedger ? wallet?.currency : item.currency;');
-    expect(mobile).toContain("label: isCompletedPayment(item) ? 'Processed' : 'Recorded'");
-    expect(mobile).toContain('item.processed_at || item.updated_at || item.created_at');
     expect(mobile).not.toContain("label: 'Paid'");
   });
 
@@ -653,9 +648,9 @@ describe('WalletManagementPage Payments contract', () => {
     const page = pageSource();
     const panel = walletPanelSource();
 
-    expect(page).toContain('<StatusPill label={paymentStatusLabel} className={statusClass} />');
+    expect(page).toContain('statusPill: { label: p.statusLabel, className: p.tone }');
     expect(page).toContain('<StatusPill label={label} className={statusTone} />');
-    expect(page).toContain('<StatusPill label={statusLabel} className={statusTone} />');
+    expect(page).toContain('<StatusPill label={p.statusLabel} className={p.tone}/>');
     expect(panel).toContain("import { StatusPill } from '../console/primitives';");
     expect(panel).toContain('<StatusPill label={freshnessLabel} className={freshnessTone} />');
     expect(panel).toContain('financeMetrics.credits');
@@ -750,11 +745,12 @@ describe('WalletManagementPage Payments contract', () => {
     expect(mobile).toContain('<MobileListRow');
     expect(mobile).toContain('controller.setActiveEntry({ kind: activeTab, item: entry })');
     expect(mobile).toContain('<MobileDetailSheet');
-    expect(mobile).toContain('isOpen');
+    expect(pageSource()).toContain('isOpen: Boolean(item)');
     expect(mobile).toContain('onClose: () => setActiveEntry(null)');
 
-    // Read-only ledger: the payment receipt CTA is the only action, still via onOpenPayment.
-    expect(mobile).toContain('onOpenPayment(item)');
+    // Both payment and ledger use the same read-only evidence disclosure.
+    expect(pageSource()).toContain('secondaryFocus: true');
+    expect(mobile).toContain('walletRecordSheetProps');
 
     // The inline-expand affordance is fully removed from the ledger rows.
     expect(mobile).not.toContain('expandedContent');
