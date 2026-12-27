@@ -122,7 +122,11 @@ test('fresh onboarding persona is canonical pending patient and cannot provision
 
 test('actual synthetic persona exposes Add hospital only to an eligible organization admin',()=>{
  const create=role=>createIsolatedDemoStore(role,{scenario:{},isolatePersonas:true});
- expect(canPreviewHospitalCreate(true,create('org_admin').profile)).toBe(true);
+ const profile=create('org_admin').profile;
+ expect(profile.onboarding_status).toBe('complete');
+ expect(canPreviewHospitalCreate(true,profile)).toBe(true);
+ expect(canPreviewHospitalCreate(true,{...profile,onboarding_status:'completed'})).toBe(true);
+ expect(canPreviewHospitalCreate(true,{...profile,onboarding_status:'pending'})).toBe(false);
  for(const role of ['admin','org_unlinked','dispatcher','doctor','viewer']) expect(canPreviewHospitalCreate(true,create(role).profile)).toBe(false);
  expect(canPreviewHospitalCreate(false,create('org_admin').profile)).toBe(false);
 });

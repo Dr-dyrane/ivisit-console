@@ -1,5 +1,5 @@
 export const canPreviewHospitalCreate = (demo, profile) => Boolean(demo && profile?.role === 'org_admin' &&
-  profile.is_active === true && profile.onboarding_status === 'complete' && profile.organization_id &&
+  profile.is_active === true && ['complete', 'completed'].includes(profile.onboarding_status) && profile.organization_id &&
   profile.organization_scope?.state === 'ready' && profile.organization_scope?.verificationStatus === 'verified');
 
 export const candidateAction = (row, orgId) => ['existing','claim','unavailable'].includes(row?.action) ? row.action : row?.organization_id === orgId ? 'existing'
