@@ -625,7 +625,7 @@ describe('WalletManagementPage Payments contract', () => {
     const page = pageSource();
     const mobile = mobileSource();
 
-    expect(page).toContain('formatCurrency(payment.amount, payment.currency)');
+    expect(page).toContain('formatCurrency(sign ? Math.abs(numericAmount) : numericAmount, currency)');
     expect(page).toContain('MobileDetailSheet');
     expect(page).toContain('<MobileDetailSheet');
     expect(page).toContain('summaryWorkflow: true');
