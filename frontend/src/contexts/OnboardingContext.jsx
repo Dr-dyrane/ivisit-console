@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { onboardingService } from '../services/onboardingService';
 import { useAuth } from './AuthContext';
+import { demoPreviewEnabled } from '../lib/supabase';
 import {
   clearOnboardingDraftStorage,
   ONBOARDING_STEP_KEY,
@@ -111,7 +112,8 @@ const readStoredStep = (user) => {
 export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const navigate = useNavigate();
   const { user, profile, refreshProfile, isIsolatedDemo } = useAuth();
-  const resume = useRef(!correctionMode ? readOnboardingResume(user?.id, isIsolatedDemo) : null);
+  const demo = Boolean(isIsolatedDemo || demoPreviewEnabled);
+  const resume = useRef(!correctionMode ? readOnboardingResume(user?.id, demo) : null);
   const submittingRef = useRef(false);
   const correctionLoadedRef = useRef(false);
 
@@ -220,8 +222,8 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   }, [currentStep]);
 
   useEffect(() => {
-    if (!correctionMode) setResumeSaved(writeOnboardingResume(user?.id, isIsolatedDemo, currentStep, cardIndex, formData));
-  }, [correctionMode,user?.id,isIsolatedDemo,currentStep,cardIndex,formData]);
+    if (!correctionMode) setResumeSaved(writeOnboardingResume(user?.id, demo, currentStep, cardIndex, formData));
+  }, [correctionMode,user?.id,demo,currentStep,cardIndex,formData]);
 
   const currentStepConfig = ONBOARDING_STEPS[currentStep];
   const isFirstStep = currentStep === 0;

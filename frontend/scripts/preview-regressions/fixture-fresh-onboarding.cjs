@@ -2,7 +2,7 @@
 const {setFixtureRole,calls}=require('./native-fixture.cjs');
 const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),assert=require('node:assert/strict'),path=require('node:path');
 (async()=>{const browser=await chromium.launch({executablePath:await sp.executablePath(),args:sp.args,headless:true}),origin='http://127.0.0.1:4568';try{
- for(const [width,height,theme] of [[390,844,'dark'],[1536,900,'light']]){
+ for(const [width,height,theme] of [320,390,820,1024,1280,1536].flatMap(w=>['light','dark'].map(t=>[w,900,t]))){
   const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
   await p.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
   await setFixtureRole(p,origin,'onboarding_fresh');
@@ -11,6 +11,7 @@ const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),asser
   const heading=s=>p.getByRole('heading',{name:s,exact:true}),next=p.getByRole('button',{name:'Continue',exact:true});
   await heading('Tell us who you represent').waitFor();
   assert.equal(await next.isEnabled(),false);
+  await p.locator('#organization-name').waitFor({state:'hidden'});
   assert.equal(await p.locator('#organization-name').count(),0,'name is not exposed during type decision');
   await p.getByRole('button',{name:'Hospital',exact:true}).click();
   await next.click();await heading('Find your organization').waitFor();
@@ -18,6 +19,7 @@ const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),asser
   await p.locator('#organization-name').fill('Synthetic Review Hospital');
   await next.click();
   await heading('How can we reach your organization?').waitFor();
+  await p.locator('#organization-address').waitFor({state:'hidden'});
   assert.equal(await p.locator('#organization-address').count(),0,'address is not exposed during contact decision');
   await p.locator('#organization-email').fill('review@example.invalid');
   await next.click();await heading('Where is your organization?').waitFor();
@@ -41,6 +43,8 @@ const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),asser
   assert.equal(await next.isEnabled(),false,'missing evidence blocks next card');
   await p.locator('input[type=file]').setInputFiles({name:'synthetic-review.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n% local review only\n%%EOF')});
   await p.getByText('synthetic-review.pdf',{exact:true}).waitFor();
+  assert.ok(await p.getByText('synthetic-review.pdf',{exact:true}).evaluate(e=>e.getBoundingClientRect().width>=45),'filename is legible');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('ivisit_onboarding_resume_v1')),null,'Demo must not write live durable resume storage');
   await next.click();await heading('Ready to submit?').waitFor();
   const submit=p.getByRole('button',{name:'Submit registration',exact:true});
   assert.equal(await submit.isEnabled(),false,'consent is required');
