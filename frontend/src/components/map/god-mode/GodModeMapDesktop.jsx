@@ -19,7 +19,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
     activeRoutes,
     closeSelectedMarker,
     allMarkers,
-    network, networkUnits,
+    network, networkUnits, networkVisibility, changeVisibility,
     assignedAmbulance,
     driverAction,
     driverAssignment,
@@ -127,7 +127,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
               onAssignmentAction={handleDriverAssignmentAction}
               hospitals={driverHospitals}
             />
-          ) : network ? <NetworkMapSheet network={network} units={networkUnits} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/> : !selectedMarker && (
+          ) : network ? <NetworkMapSheet network={network} units={networkUnits} visibility={networkVisibility} changeVisibility={changeVisibility} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/> : !selectedMarker && (
             <MapViewportSummary
               lens={mapLens}
               locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}

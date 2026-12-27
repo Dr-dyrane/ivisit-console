@@ -14,7 +14,7 @@ const GodModeMapContent = () => {
   const {
     activeRoutes, closeSelectedMarker,
     allMarkers,
-    network, networkUnits,
+    network, networkUnits, networkVisibility, changeVisibility,
     assignedAmbulance,
     driverAction,
     driverAssignment,
@@ -86,7 +86,7 @@ const GodModeMapContent = () => {
   if (isPhone) {
     return (
       <MobileMap
-        network={network} networkUnits={networkUnits}
+        network={network} networkUnits={networkUnits} networkVisibility={networkVisibility} changeVisibility={changeVisibility}
         mapData={mapData}
         toggleLayer={toggleLayer}
         setFilter={setFilter}

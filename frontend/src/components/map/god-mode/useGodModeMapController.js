@@ -28,7 +28,7 @@ import {
 } from './mapPresentation';
 import { useDriverLocationTracking } from './useDriverLocationTracking';
 import { useDriverDispatchFeed } from './useDriverDispatchFeed';
-import { buildNetworkMapModel, projectScopedNetwork } from './networkMapModel';
+import { buildNetworkMapModel, projectScopedNetwork, initialNetworkVisibility, setNetworkVisibility, visibleNetworkProjection } from './networkMapModel';
 
 const isDriverProvider = (profile) => profile?.role === 'provider'
   && ['driver', 'paramedic', 'ambulance', 'ambulance_service'].includes(profile?.provider_type);
@@ -59,6 +59,7 @@ export function useGodModeMapController() {
     error,
   } = mapData;
   const [driverAction, setDriverAction] = useState(null);
+  const [networkVisibility, setVisibility] = useState(initialNetworkVisibility);
   const [notificationPermission, setNotificationPermission] = useState(() => (
     typeof Notification === 'undefined' ? 'unsupported' : Notification.permission
   ));
@@ -79,6 +80,8 @@ export function useGodModeMapController() {
     () => getRoleKind(profile),
     [profile],
   );
+  useEffect(()=>setVisibility(initialNetworkVisibility()),[user?.id,roleKind,demo]);
+  const changeVisibility=useCallback((markers,visible,group)=>setVisibility(state=>setNetworkVisibility(state,markers,visible,group)),[]);
   const moduleRailItems = useMemo(() => getConsoleModuleRailItems(roleKind), [roleKind]);
   const mapStyles = useMemo(() => (isDark ? MAP_STYLES.dark : MAP_STYLES.light), [isDark]);
   const routePrimaryColor = useMemo(() => getRoutePrimaryColor(isDark), [isDark]);
@@ -186,9 +189,12 @@ export function useGodModeMapController() {
   const network = useMemo(() => !isDriverMode ? buildNetworkMapModel({
     hospitals, emergencies: emergencyRequests, sourceState: mapData.sourceState, role: roleKind,
   }) : null, [roleKind, isDriverMode, hospitals, emergencyRequests, mapData.sourceState]);
-  const networkMarkers=useMemo(()=>projectScopedNetwork({network,selectedMarker,ambulances,mappedAmbulances,mappedHospitals,processedEmergencies,processedHospitals,filteredRequests,processedAmbulances}),
-    [network,selectedMarker,ambulances,mappedAmbulances,mappedHospitals,processedEmergencies,processedHospitals,filteredRequests,processedAmbulances]);
-  const networkLayers = network ? {hospitals:true, emergencies:selectedMarker?.type==='emergency', ambulances:['emergency','ambulance'].includes(selectedMarker?.type)} : null;
+  const networkMarkers=useMemo(()=>{
+    if(!network)return null;
+    const base=projectScopedNetwork({network,selectedMarker,ambulances,mappedAmbulances,mappedHospitals,processedEmergencies,processedHospitals,filteredRequests,processedAmbulances});
+    return visibleNetworkProjection({base,network,visibility:networkVisibility,selectedMarker,mappedHospitals,mappedAmbulances,processedEmergencies,processedHospitals});
+  },[network,networkVisibility,selectedMarker,ambulances,mappedAmbulances,mappedHospitals,processedEmergencies,processedHospitals,filteredRequests,processedAmbulances]);
+  const networkLayers=networkMarkers?{hospitals:true,emergencies:networkMarkers.requests.length>0,ambulances:networkMarkers.ambulances.length>0}:null;
   const hasMapPoints = allMarkers.length > 0;
 
   const handleDriverAssignmentAction = useCallback(async (action, reason = null) => {
@@ -340,7 +346,7 @@ export function useGodModeMapController() {
     activeRoutes,
     closeSelectedMarker,
     allMarkers: networkMarkers ? [...networkMarkers.hospitals,...networkMarkers.requests,...networkMarkers.ambulances] : allMarkers,
-    network, networkUnits: ambulances,
+    network, networkUnits: ambulances, networkVisibility, changeVisibility,
     assignedAmbulance,
     driverAction,
     driverAssignment,

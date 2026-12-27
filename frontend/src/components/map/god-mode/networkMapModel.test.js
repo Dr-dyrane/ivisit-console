@@ -55,3 +55,24 @@ test('moving request-owned telemetry stays visible outside the browse lens with 
  expect(projectNetworkMarkers({network,hospitals,requests:[moved],ambulances:projection.ambulances,selectedMarker:{type:'emergency',data:moved}}).ambulances)
   .toMatchObject([{id:'u',lng:3.51,lat:6.61}]);
 });
+
+test('operator pins are independent of temporary focused records and group toggles',()=>{
+ const {initialNetworkVisibility,setNetworkVisibility,visibleNetworkProjection}=require('./networkMapModel');
+ const units=[{id:'u1',lat:6.5,lng:3.5,hospital_id:'a'},{id:'u2',lat:6.6,lng:3.6}];
+ const network=buildNetworkMapModel({hospitals,emergencies,sourceState});
+ const markers=units.map(data=>({type:'ambulance',data}));
+ const base={hospitals:[],requests:[],ambulances:[]};
+ let visibility=initialNetworkVisibility();
+ const render=(selectedMarker=null,focused=base)=>visibleNetworkProjection({base:focused,network,visibility,selectedMarker,mappedHospitals:hospitals,mappedAmbulances:units,processedEmergencies:emergencies,processedHospitals:hospitals});
+ expect(render().ambulances).toEqual([]);
+ visibility=setNetworkVisibility(visibility,markers,true,'fleet');
+ expect(render().ambulances).toEqual(units);
+ visibility=setNetworkVisibility(visibility,[markers[1]],false);
+ expect(render().ambulances).toEqual([units[0]]);
+ visibility=setNetworkVisibility(visibility,markers,false,'fleet');
+ expect(render().ambulances).toEqual([]);
+ expect(render(markers[1],{...base,ambulances:[units[1]]}).ambulances).toEqual([units[1]]);
+ expect(render().ambulances).toEqual([]);
+ visibility=setNetworkVisibility(visibility,[markers[1]],true);
+ expect(render().ambulances).toEqual([units[1]]);
+});

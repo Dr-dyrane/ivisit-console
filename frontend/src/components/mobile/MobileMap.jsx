@@ -6,7 +6,7 @@ import { MobileMapDetailSheet } from './mobile-map/MobileMapDetailSheet';
 import { MobileDriverAssignmentSheet } from './mobile-map/MobileDriverAssignmentSheet';
 import { useMobileMapController } from './mobile-map/useMobileMapController';
 export const MobileMap = ({
-  mapData, network, networkUnits, toggleLayer,
+  mapData, network, networkUnits, networkVisibility, changeVisibility, toggleLayer,
   setFilter, setSelectedMarker, closeSelectedMarker,
   refresh,
   userLocation,
@@ -93,7 +93,7 @@ export const MobileMap = ({
         ]}
         onSelectRecord={setSelectedMarker}
       />
-      {network && <NetworkMapSheet network={network} units={networkUnits} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/>}
+      {network && <NetworkMapSheet network={network} units={networkUnits} visibility={networkVisibility} changeVisibility={changeVisibility} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/>}
       {isDriverMode ? (
         <MobileDriverAssignmentSheet
           assignedAmbulance={assignedAmbulance}

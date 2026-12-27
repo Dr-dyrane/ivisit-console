@@ -52,3 +52,38 @@ export function projectScopedNetwork({network,selectedMarker,ambulances,mappedAm
   return projectNetworkMarkers({hospitals:selectedMarker?mappedHospitals:processedHospitals,
     requests:request?processedEmergencies:filteredRequests,ambulances:units,selectedMarker,network});
 }
+
+// Local presentation preferences, never a dispatch or data permission change.
+export const visibilityGroup = marker => marker.type==='hospital'?'facilities':marker.type==='ambulance'?'fleet':marker.data.service_type==='bed'?'beds':'rides';
+export const visibilityKey = marker => `${marker.type}:${marker.data.id}`;
+export const initialNetworkVisibility = () => ({groups:{facilities:true,fleet:false,beds:false,rides:false},overrides:{},explicit:{}});
+export const isMarkerVisible = (state,marker) => state.overrides[visibilityKey(marker)] ?? state.groups[visibilityGroup(marker)] ?? false;
+export function setNetworkVisibility(state,markers,visible,group) {
+  const overrides={...state.overrides};
+  for(const marker of markers) {
+    if(group) delete overrides[visibilityKey(marker)];
+    else overrides[visibilityKey(marker)]=visible;
+  }
+  return group?{groups:{...state.groups,[group]:visible},overrides,explicit:{...state.explicit,[group]:true}}:{...state,overrides};
+}
+export function visibleNetworkProjection({base,network,visibility,selectedMarker,mappedHospitals,mappedAmbulances,processedEmergencies,processedHospitals}) {
+  const counts=new Map(network.facilities.map(f=>[f.hospital.id,f.attention]));
+  const active=new Set(network.active.map(r=>r.id));
+  const merge=(points,type,selected=[])=>{
+    const result=new Map(selected.map(data=>[data.id,data]));
+    for(const data of points) {
+      const marker={type,data},group=visibilityGroup(marker);
+      if(!isMarkerVisible(visibility,marker))continue;
+      // Default facilities are a browse lens; explicit pins survive focus.
+      if(type==='hospital'&&!visibility.explicit[group]&&visibility.overrides[visibilityKey(marker)]===undefined
+        &&(selectedMarker||!processedHospitals.some(h=>h.id===data.id)))continue;
+      if(!result.has(data.id))result.set(data.id,type==='hospital'?{...data,networkAttention:counts.get(data.id)??null,networkExact:network.exact}:data);
+    }
+    return [...result.values()];
+  };
+  return {
+    hospitals:merge(mappedHospitals,'hospital',selectedMarker?base.hospitals.filter(h=>h.id===(selectedMarker.type==='hospital'?selectedMarker.data.id:selectedMarker.data.hospital_id)):[]),
+    requests:merge(processedEmergencies.filter(r=>active.has(r.id)),'emergency',selectedMarker?base.requests:[]),
+    ambulances:merge(mappedAmbulances,'ambulance',selectedMarker?base.ambulances:[]),
+  };
+}
