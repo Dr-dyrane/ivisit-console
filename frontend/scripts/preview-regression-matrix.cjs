@@ -7,6 +7,11 @@ const {spawnSync}=require('node:child_process');
 const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const MATRIX=Object.freeze([
   {name:"canonical-rendered-reference-shell",file:"reference-shell.cjs",markers:[[/REFERENCE PASS (?:hospitals|requests|pricing|ambulance|staff|approvals|visits) \d{3,4}-(?:light|dark)/g,70],[/REFERENCE RESULT 10 matrices; 0 failures/g,1]]},
+  {name:"canonical-rendered-secondary-surfaces",file:"reference-surfaces.cjs",markers:[[/SURFACE CANON PASS /g,280],[/SURFACE CANON RESULT 280 0/g,1]]},
+  {name:"contextual-person-record-identity",file:"fixture-person-context.cjs",markers:[[/PERSON CONTEXT PASS /g,40],[/PERSON CONTEXT RESULT 40 0/g,1]]},
+  {name:"directory-filter-quick-action-and-disclosure",file:"fixture-directory-filter-disclosure.cjs",markers:[[/DIRECTORY FILTER PASS /g,30],[/DIRECTORY FILTER RESULT 30 0/g,1]]},
+  {name:"operational-filter-semantic-identity",file:"fixture-operational-filter-identity.cjs",markers:[[/OPERATIONAL FILTER IDENTITY PASS /g,40],[/OPERATIONAL FILTER IDENTITY RESULT 40 0/g,1]]},
+  {name:"pricing-crud-semantic-identity",file:"fixture-pricing-detail-identity.cjs",markers:[[/PRICING DETAIL IDENTITY PASS /g,10],[/PRICING DETAIL IDENTITY RESULT 10 0/g,1]]},
   {name:"progressive-resumable-onboarding",file:"fixture-fresh-onboarding.cjs",markers:[[/signed-in pending patient; organization -> essentials -> review; state retained; local document validation; no submission/g,12]]},
   {name:"onboarding-existing-facility-claim",file:"fixture-onboarding-claim.cjs",markers:[[/claim fixture PASS; managed listing denied; selected claim resumes; legal name and evidence still required; no submission/g,6]]},
   {name:"staff-create-and-inline-edit",file:"fixture-staff-write.cjs",markers:[[/staff create edit same-record receipt PASS/g,4]]},
