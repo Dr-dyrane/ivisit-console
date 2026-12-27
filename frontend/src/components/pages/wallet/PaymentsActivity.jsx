@@ -99,6 +99,7 @@ export const PaymentRow = ({
   onToggleSelect,
   onSelectClick,
   formatCurrency,
+  walletCurrency,
   formatPaymentMethod,
   formatPaymentDescription,
 }) => {
@@ -107,7 +108,11 @@ export const PaymentRow = ({
   const transactionType = String(item.transaction_type || '').toLowerCase();
   const isCredit = isPayment ? paymentStatus === 'completed' : transactionType === 'credit';
   const Icon = isPayment ? CreditCard : isCredit ? ArrowDownLeft : ArrowUpRight;
-  const amountPrefix = !isPayment ? (isCredit ? '+' : '-') : '';
+  const amountPrefix = !isPayment && ['credit','debit'].includes(transactionType) ? (isCredit ? '+' : '-') : '';
+  const currency = isPayment ? item.currency : walletCurrency;
+  const amount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
+  const amountLabel = Number.isFinite(amount) && /^[A-Z]{3}$/i.test(currency || '')
+    ? amountPrefix + formatCurrency(amountPrefix ? Math.abs(amount) : amount, currency) : 'Unavailable';
   const label = isPayment ? formatPaymentMethod(item) : titleCase(item.transaction_type || 'transaction');
   const description = isPayment ? formatPaymentDescription(item) : item.description || 'Transaction';
   const subline = isPayment
@@ -157,7 +162,7 @@ export const PaymentRow = ({
 
       <div className="text-right">
         <div className="text-base font-semibold text-foreground">
-          {amountPrefix} {formatCurrency(Math.abs(Number(item.amount || 0)), isPayment ? item.currency : undefined)}
+          {amountLabel}
         </div>
         <div className="mt-1 text-[11px] font-medium text-muted-foreground">{formatTime(item.created_at)}</div>
       </div>

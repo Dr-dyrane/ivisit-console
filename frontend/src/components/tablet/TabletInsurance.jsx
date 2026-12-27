@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Shield } from 'lucide-react';
+import { Shield, Check, Clock, AlertTriangle } from 'lucide-react';
 import {
   formatInsuranceCoverage,
   formatInsurancePlanType,
@@ -12,7 +12,6 @@ import {
   INSURANCE_STATE_OPTIONS,
 } from '../pages/insurance/insurancePresentation';
 import { TABLET_FOCUS_RING, TabletCollectionPage } from './TabletCollectionPage';
-import { formatTabletDateTime } from './tabletFormatters';
 
 export const TabletInsurance = ({
   policies = [],
@@ -58,9 +57,9 @@ export const TabletInsurance = ({
       id: policy.id,
       source: policy,
       title: policy.policy_holder_name || policy.policy_number || 'Unnamed policy',
-      subtitle: policy.provider_name || 'Unknown provider',
-      meta: [plan, coverage].filter(Boolean).join(' - '),
-      trailing: formatTabletDateTime(policy.created_at),
+      subtitle: policy.provider_name || plan || null,
+      trailing: coverage || (policy.verified === true ? 'Verified' : null),
+      statusMarker: ({active:Check,pending:Clock,expired:AlertTriangle})[policy.status] || Shield,
       statusLabel: status.label,
       statusClass: status.className,
       icon: Shield,
@@ -82,6 +81,10 @@ export const TabletInsurance = ({
 
   return (
     <TabletCollectionPage
+      compactIdentity
+      entityLabel="policies"
+      statsLabel="Policy statistics"
+      groupRecords={{ getDate: record => record.source.created_at, getStatus: record => record.statusLabel }}
       detail={detail}
       records={records}
       kpis={kpis}

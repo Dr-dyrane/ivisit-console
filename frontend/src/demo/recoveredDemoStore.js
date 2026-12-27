@@ -33,7 +33,7 @@ const w = (e, t, n, r) => e.some(e => {
   var i;
   return !a || !r.includes(a) || a === n;
 });
-export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, fixtureOwnRequest = false, fixtureHospitalPaging = false, fixtureStaffPaging = false, fixtureScheduledVisits = false, fixtureVisitPaging = false, populateReviewVisits = false, scenario = {}, isolatePersonas = false } = {}) {
+export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, fixtureOwnRequest = false, fixtureHospitalPaging = false, fixtureStaffPaging = false, fixtureScheduledVisits = false, fixtureVisitPaging = false, fixtureFinancialCount = null, populateReviewVisits = false, scenario = {}, isolatePersonas = false } = {}) {
   const scheduledDemoEnabled = fixtureScheduledVisits || populateReviewVisits;
   const owner = {};
   scenario.owner = owner;
@@ -640,6 +640,14 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
             const e = a.slice(4, -1).split(",").map(e => e.replace(/"/g, ""));
             n = n.filter(t => e.includes(String(t[r])));
           }
+          if ([0,1,12].includes(fixtureFinancialCount)) {
+            if (a.startsWith("lte.")) n = n.filter(e => e[r] != null && String(e[r]) <= a.slice(4));
+            if (a.startsWith("not.eq.")) n = n.filter(e => e[r] != null && String(e[r]) !== a.slice(7));
+            if (a.startsWith("not.in.(")) {
+              const excluded = a.slice(8,-1).split(",").map(e=>e.replace(/"/g,""));
+              n = n.filter(e => e[r] != null && !excluded.includes(String(e[r])));
+            }
+          }
           if (a.startsWith("gte.")) n = n.filter(e => e[r] != null && String(e[r]) >= a.slice(4));
           if (a.startsWith("lt.")) n = n.filter(e => e[r] != null && String(e[r]) < a.slice(3));
           "is.null" === a && (n = n.filter(e => null == e[r])), "not.is.null" === a && (n = n.filter(e => null != e[r]));
@@ -1244,6 +1252,28 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
   if(u.role==="provider"&&u.provider_type==="driver")u.onboarding_status="complete";
   _ = scenario.tables || x();
   scenario.tables = _;
+  // Explicit loopback review scenario only, no production, live or ordinary Demo mutation.
+  if ([0,1,12].includes(fixtureFinancialCount) && !scenario.financeSeeded) {
+    const count = fixtureFinancialCount;
+    const timestamp = index => new Date(Date.parse(d) - index * 86400000).toISOString();
+    _.insurance_policies = Array.from({length: count}, (_,x) => ({
+      id:n(4100+x),user_id:n(70),provider_name:'Sample payer '+(x%3+1),policy_number:'DEMO-POL-'+(x+1),
+      plan_type:x%2?'PPO':'HMO',status:x<6?'active':x<10?'pending':'expired',
+      coverage_percentage:x===0?0:x===1?null:80,verified:x%2===0,is_active:x<6,is_default:x===0,
+      starts_at:timestamp(30),expires_at:new Date(Date.parse(d)+(x<10?20:-20)*86400000).toISOString(),
+      coverage_details:{policy_holder_name:'Synthetic policy holder '+(x+1),group_number:'DEMO-GROUP'},
+      created_at:timestamp(x),updated_at:timestamp(x)
+    }));
+    _.subscribers = Array.from({length: count}, (_,x) => ({
+      id:n(4300+x),email:'subscriber-'+(x+1)+'@example.invalid',type:x%2?'paid':'free',
+      status:x<6?'active':x<10?'pending':'unsubscribed',welcome_email_sent:x%3===0,
+      new_user:x<2,source:'synthetic review',subscription_date:timestamp(x),created_at:timestamp(x),updated_at:timestamp(x)
+    }));
+    _.ivisit_main_wallet = [{id:n(4500),balance:count?120:0,currency:'USD',last_updated:d}];
+    _.organization_wallets = [{id:n(4501),organization_id:i,balance:count?80:0,currency:'USD',last_updated:d}];
+    _.wallet_ledger = Array.from({length:count},(_,x)=>({id:n(4600+x),wallet_id:n(4500),amount:10,transaction_type:x%2?'debit':'credit',description:'Synthetic ledger entry '+(x+1),created_at:timestamp(x)}));
+    scenario.financeSeeded = true;
+  }
   if (populateReviewVisits && !scenario.reviewVisitsSeeded) {
     // Populate history from synthetic requests only, preserving their real demo timestamps.
     for (const request of _.emergency_requests || []) {
@@ -1465,7 +1495,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
       if (n.pathname.startsWith("/rest/v1/") && ["GET", "HEAD"].includes(i)) {
         var l;
         const e = n.pathname.split("/").pop();
-        let r = k(((e, t) => t.filter(t => "emergency_requests" === e ? N(t) : ["payments", "emergency_responder_assignments"].includes(e) ? N(E(t.emergency_request_id)) : ["notifications", "search_history", "search_selections"].includes(e) ? t.user_id === a : ["service_pricing", "room_pricing"].includes(e) ? null == t.hospital_id || f(_.hospitals.find(e => e.id === t.hospital_id)) : "visits" === e ? t.request_id ? N(E(t.request_id)) : scheduledDemoEnabled && canReadDemoScheduledVisit(t,u,_) : "doctors" === e ? f(_.hospitals.find(h => h.id === t.hospital_id)) : "doctor_schedules" === e ? f(_.hospitals.find(h => h.id === _.doctors.find(d => d.id === t.doctor_id)?.hospital_id)) : "admin" === u.role || !t.organization_id || t.organization_id === u.organization_id))(e, _[e] || []), n.searchParams);
+        let r = k(((e, t) => t.filter(t => ["insurance_policies","subscribers","insurance_billing","ivisit_main_wallet","wallet_ledger"].includes(e) ? u.role === "admin" : "organization_wallets" === e ? u.role === "admin" || u.role === "org_admin" && t.organization_id === u.organization_id : "emergency_requests" === e ? N(t) : ["payments", "emergency_responder_assignments"].includes(e) ? N(E(t.emergency_request_id)) : ["notifications", "search_history", "search_selections"].includes(e) ? t.user_id === a : ["service_pricing", "room_pricing"].includes(e) ? null == t.hospital_id || f(_.hospitals.find(e => e.id === t.hospital_id)) : "visits" === e ? t.request_id ? N(E(t.request_id)) : scheduledDemoEnabled && canReadDemoScheduledVisit(t,u,_) : "doctors" === e ? f(_.hospitals.find(h => h.id === t.hospital_id)) : "doctor_schedules" === e ? f(_.hospitals.find(h => h.id === _.doctors.find(d => d.id === t.doctor_id)?.hospital_id)) : "admin" === u.role || !t.organization_id || t.organization_id === u.organization_id))(e, _[e] || []), n.searchParams);
         ["notifications", "search_history"].includes(e) && null !== (l = n.searchParams.get("order")) && void 0 !== l && l.startsWith("created_at.desc") && r.sort((e, t) => Date.parse(t.created_at) - Date.parse(e.created_at));
         // Match production's request activity order before slicing a page.
         const requestOrder = n.searchParams.get("order");
@@ -1474,7 +1504,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
         }
         // The opt-in pagination fixture mirrors ordered PostgREST reads before
         // offset/limit slicing. Stable ID tie-breaker comes from the real query.
-        if (((fixtureHospitalPaging && e === 'hospitals') || (fixtureStaffPaging && e === 'doctors') || (scheduledDemoEnabled && e === 'visits')) && n.searchParams.has('order')) {
+        if (((fixtureHospitalPaging && e === 'hospitals') || (fixtureStaffPaging && e === 'doctors') || (scheduledDemoEnabled && e === 'visits') || ([0,1,12].includes(fixtureFinancialCount) && ['insurance_policies','subscribers','wallet_ledger'].includes(e))) && n.searchParams.has('order')) {
           const sort = n.searchParams.get('order').split(',').map(part=>part.split('.'));
           r.sort((left,right)=>{
             for (const [key,direction] of sort) {

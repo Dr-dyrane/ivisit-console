@@ -3,6 +3,9 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   CreditCard,
+  Check,
+  Clock,
+  X,
   Eye,
   EyeOff,
   History,
@@ -14,7 +17,6 @@ import { Button } from '../ui/button';
 import { PaymentDetailRail } from '../pages/wallet/PaymentDetailRail';
 import { usePaymentsDesktopController } from '../pages/wallet/usePaymentsDesktopController';
 import {
-  formatDateTime,
   getLedgerTotalsProjection,
   titleCase,
 } from '../pages/wallet/walletPageModel';
@@ -22,6 +24,7 @@ import {
   getPaymentOrbTone,
   getPaymentStatusTone,
 } from '../pages/wallet/walletPresentation';
+import { formatRelativeTime } from '../../utils/activityUtils';
 import { TABLET_FOCUS_RING, TabletCollectionPage } from './TabletCollectionPage';
 
 const TabletWalletMetrics = ({ totals, formatCurrency, showBalance, onToggleBalance }) => {
@@ -141,26 +144,23 @@ export const TabletWallet = ({ controller }) => {
     const status = String(item.status || '').toLowerCase();
     const transactionType = String(item.transaction_type || '').toLowerCase();
     const isCredit = isPayment ? status === 'completed' : transactionType === 'credit';
-    const amount = controller.formatCurrency(
-      Math.abs(Number(item.amount || 0)),
-      isPayment ? item.currency : controller.wallet?.currency,
-    );
-    const patientName = [item.user_details?.first_name, item.user_details?.last_name]
-      .filter(Boolean)
-      .join(' ');
+    const numericAmount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
+    const currency = isPayment ? item.currency : controller.wallet?.currency;
+    const sign = !isPayment && ['credit','debit'].includes(transactionType) ? (isCredit ? '+' : '-') : '';
+    const amount = Number.isFinite(numericAmount) && /^[A-Z]{3}$/i.test(currency||'')
+      ? sign + controller.formatCurrency(sign ? Math.abs(numericAmount) : numericAmount, currency)
+      : 'Unavailable';
+    const date = item.processed_at || item.updated_at || item.created_at;
     return {
       id: item.id,
       source: item,
       title: isPayment
         ? controller.formatPaymentDescription(item)
         : item.description || 'Transaction',
-      subtitle: isPayment
-        ? patientName || titleCase(controller.formatPaymentMethod(item))
-        : titleCase(transactionType || 'transaction'),
-      meta: isPayment
-        ? `${amount} - ${item.emergency_requests?.hospitals?.name || 'Facility unavailable'}`
-        : `${amount}${item.reference_id ? ` - ${item.reference_id}` : ''}`,
-      trailing: formatDateTime(item.processed_at || item.updated_at || item.created_at),
+      subtitle: date && Number.isFinite(Date.parse(date)) ? formatRelativeTime(date) : null,
+      trailing: amount,
+      trailingPrimary: amount !== 'Unavailable',
+      statusMarker: isPayment ? (status === 'completed' ? Check : ['failed','declined'].includes(status) ? X : Clock) : (isCredit ? ArrowDownLeft : ArrowUpRight),
       statusLabel: isPayment
         ? titleCase(status || 'unknown')
         : titleCase(transactionType || 'transaction'),
@@ -207,7 +207,11 @@ export const TabletWallet = ({ controller }) => {
     <>
       <TabletCollectionPage
         detail={detail}
-        records={records}
+        compactIdentity
+      entityLabel="payments"
+      statsLabel="Payment statistics"
+      groupRecords={{ getDate: record => record.source.created_at }}
+      records={records}
         loading={controller.loading && !controller.hasLoaded}
         isFetching={controller.isFetching || controller.loadingMore}
         error={workspace.failedEmpty ? controller.loadError : null}

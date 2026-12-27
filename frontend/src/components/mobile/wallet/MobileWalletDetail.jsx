@@ -47,11 +47,12 @@ export const getMobileWalletDetailProps = ({
         : paymentStatus === 'refunded'
           ? infoColor
           : waitingColor;
-  const amount = Math.abs(Number(item.amount || 0));
+  const amount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
   const entryCurrency = isLedger ? wallet?.currency : item.currency;
-  const signedAmount = `${isLedger ? (isCredit ? '+' : '-') : ''}${formatCurrency(amount, entryCurrency)}`;
+  const direction = isLedger && ['credit','debit'].includes(normalizedValue(item.transaction_type)) ? (isCredit ? '+' : '-') : '';
+  const signedAmount = Number.isFinite(amount) && /^[A-Z]{3}$/i.test(entryCurrency||'') ? direction + formatCurrency(direction ? Math.abs(amount) : amount, entryCurrency) : 'Unavailable';
   const typeLabel = formatServiceTypeLabel(item.transaction_type) || 'Transaction';
-  const methodLabel = formatServiceTypeLabel(item.payment_method) || 'Card';
+  const methodLabel = formatServiceTypeLabel(item.payment_method) || 'Unavailable';
   const facilityName = item.emergency_requests?.hospitals?.name || 'Hospital unavailable';
   const referenceValue = item.reference_id || item.external_reference || null;
   const RowIcon = isLedger ? (isCredit ? ArrowDownLeft : ArrowUpRight) : CreditCard;
@@ -71,7 +72,7 @@ export const getMobileWalletDetailProps = ({
       referenceValue && { icon: Hash, label: 'Reference', value: referenceValue },
       { icon: Clock, label: 'Recorded', value: formatDateTime(item.created_at) },
     ] : [
-      { icon: Wallet, label: 'Amount', value: formatCurrency(amount, item.currency) },
+      { icon: Wallet, label: 'Amount', value: signedAmount },
       { icon: CreditCard, label: 'Method', value: methodLabel },
       { icon: Building, label: 'Facility', value: facilityName },
       {

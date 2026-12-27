@@ -473,8 +473,8 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(mobile).toContain("type: 'coarse-recency'");
     expect(mobile).toContain("const vital = resolveVital('subscription', status);");
     expect(mobile).toContain('statusPill={vital?.pill}');
-    expect(mobile).toContain("meta={`${planLabel(subscriber.type)} plan`}");
-    expect(mobile).toContain("markerChip={welcomed ? 'Welcome' : null}");
+    expect(mobile).toContain("trailing={<RowTrailingValue primary>{tier}</RowTrailingValue>}");
+    expect(mobile).toContain("showStatusRail={false}");
 
     // Phone taps open one detail sheet; tablet taps focus the route-owned rail. No inline
     // row expansion or live write command survives.
@@ -487,7 +487,7 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(mobile).toContain('onClose={() => controller.setActiveSubscriber(null)}');
     expect(mobile).toContain("vital={vital ? { ...vital, label: 'Subscription status' } : null}");
     expect(mobile).toContain('islands={[');
-    expect(mobile).toContain("value: planLabel(activeSubscriber.type)");
+    expect(mobile).toContain("planLabel(activeSubscriber.type) : 'Unknown'");
 
     // The inline-expand mechanism is fully removed (no dropdown state or reveal props).
     expect(mobile).not.toContain('expandedContent');

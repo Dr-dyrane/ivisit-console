@@ -1,11 +1,12 @@
 import React, { useMemo } from 'react';
-import { AlertTriangle, Clock, Crown, Mail, UserPlus, Users } from 'lucide-react';
+import { AlertTriangle, Check, Clock, Crown, Mail, MailX, UserPlus, Users } from 'lucide-react';
 import {
   getSubscriberStatusTone,
   hasActiveSubscriberFilters,
 } from '../pages/subscriptions/subscriptionPageModel';
 import { TABLET_FOCUS_RING, TabletCollectionPage } from './TabletCollectionPage';
-import { formatTabletDateTime, titleCase } from './tabletFormatters';
+import { titleCase } from './tabletFormatters';
+import { formatRelativeTime } from '../../utils/activityUtils';
 
 const subscriptionKpiOptions = [
   {
@@ -87,7 +88,7 @@ export const TabletSubscriptions = ({
   const activeKpi = filters.kpiFilter || 'all';
   const kpis = useMemo(() => subscriptionKpiOptions.map((option) => ({
     ...option,
-    value: Number(stats?.[option.countKey] || 0),
+    value: stats?.[option.countKey] == null ? null : Number(stats[option.countKey]),
   })), [stats]);
 
   const records = useMemo(() => subscribers.map((subscriber) => {
@@ -97,9 +98,9 @@ export const TabletSubscriptions = ({
       id: subscriber.id,
       source: subscriber,
       title: subscriber.email || 'Unknown subscriber',
-      subtitle: `${titleCase(subscriber.type, 'free')} plan`,
-      meta: subscriber.welcome_email_sent ? 'Welcome sent' : 'Welcome pending',
-      trailing: formatTabletDateTime(subscriber.subscription_date || subscriber.created_at),
+      subtitle: subscriber.subscription_date || subscriber.created_at ? formatRelativeTime(subscriber.subscription_date || subscriber.created_at) : null,
+      trailing: ['free','paid'].includes(subscriber.type) ? titleCase(subscriber.type) : null,
+      statusMarker: status === 'active' ? Check : status === 'pending' ? Clock : MailX,
       statusLabel: titleCase(status),
       statusClass: getSubscriberStatusTone(status),
       icon: paid ? Crown : Mail,
@@ -121,6 +122,10 @@ export const TabletSubscriptions = ({
 
   return (
     <TabletCollectionPage
+      compactIdentity
+      entityLabel="subscribers"
+      statsLabel="Subscriber statistics"
+      groupRecords={{ getDate: record => record.source.subscription_date || record.source.created_at, getStatus: record => record.statusLabel }}
       detail={detail}
       records={records}
       kpis={kpis}

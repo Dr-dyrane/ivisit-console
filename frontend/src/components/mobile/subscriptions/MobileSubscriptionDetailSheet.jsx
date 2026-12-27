@@ -26,11 +26,13 @@ export const MobileSubscriptionDetailSheet = ({ activeSubscriber, onClose, onVie
       statusPill={vital?.pill}
       vital={vital ? { ...vital, label: 'Subscription status' } : null}
       islands={[
-        { icon: Mail, label: 'Email', value: activeSubscriber.email || 'No email' },
-        { icon: Crown, label: 'Plan', value: planLabel(activeSubscriber.type) },
-        { icon: BadgeCheck, label: 'Status', value: vital?.pill?.label || planLabel(activeSubscriber.status) },
+        { icon: Crown, label: 'List type', value: ['free','paid'].includes(activeSubscriber.type) ? planLabel(activeSubscriber.type) : 'Unknown' },
         { icon: Clock, label: 'Subscribed', value: dateLabel(activeSubscriber.subscription_date || activeSubscriber.created_at) },
-        { icon: Mail, label: 'Welcome email', value: activeSubscriber.welcome_email_sent ? 'Sent' : 'Pending' },
+      ]}
+      secondaryLabel="Subscriber information"
+      secondaryIslands={[
+        { icon: BadgeCheck, label: 'Status', value: vital?.pill?.label || status },
+        { icon: Mail, label: 'Welcome email', value: activeSubscriber.welcome_email_sent === true ? 'Sent' : activeSubscriber.welcome_email_sent === false ? 'Not sent' : 'Unavailable' },
       ]}
       primary={{
         label: 'Details',

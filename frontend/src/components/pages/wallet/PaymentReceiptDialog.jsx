@@ -29,7 +29,9 @@ export const PaymentReceiptDialog = ({
   const lifecycleLabel = isCompleted ? 'Processed' : 'Recorded';
   const receiptLabel = payment?.display_id || payment?.id?.slice(0, 12) || 'Not available';
   const feeValue = payment?.ivisit_fee_amount;
-  const hasRecordedFee = feeValue !== null && feeValue !== undefined && Number.isFinite(Number(feeValue));
+  const currencyAvailable = /^[A-Z]{3}$/i.test(payment?.currency || '');
+  const amountAvailable = currencyAvailable && payment?.amount != null && payment.amount !== '' && Number.isFinite(Number(payment.amount));
+  const hasRecordedFee = currencyAvailable && feeValue !== null && feeValue !== undefined && feeValue !== '' && Number.isFinite(Number(feeValue));
   const statusClass = paymentStatus === 'completed'
     ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-200'
     : paymentStatus === 'failed' || paymentStatus === 'declined'
@@ -59,7 +61,7 @@ export const PaymentReceiptDialog = ({
           <section className="rounded-card bg-foreground/[0.05] p-5 dark:bg-white/[0.07]">
             <p className="text-sm font-medium text-muted-foreground">Payment amount</p>
             <p className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
-              {payment ? formatCurrency(payment.amount, payment.currency) : 'Amount unavailable'}
+              {amountAvailable ? formatCurrency(payment.amount, payment.currency) : 'Amount unavailable'}
             </p>
             <div className="mt-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
               <Clock className="h-3.5 w-3.5" />

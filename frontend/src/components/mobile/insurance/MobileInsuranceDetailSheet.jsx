@@ -60,17 +60,20 @@ export const MobileInsuranceDetailSheet = ({
       statusPill={vital?.pill || getMobileInsurancePill(policyStatus)}
       vital={vital ? { ...vital, label: 'Policy status' } : null}
       islands={[
-        { icon: User, label: 'Holder', value: activePolicy.policy_holder_name },
         { icon: Building2, label: 'Provider', value: activePolicy.provider_name },
-        { icon: Hash, label: 'Policy number', value: activePolicy.policy_number },
-        { icon: Tag, label: 'Plan type', value: planType },
         { icon: Percent, label: 'Coverage rate', value: formatInsuranceCoverage(activePolicy) },
-        { icon: Calendar, label: 'Expires', value: formatInsuranceDate(activePolicy.end_date, null) },
         {
           icon: ShieldCheck,
           label: 'Verification',
           value: activePolicy.verified ? 'Verified' : 'Not verified',
         },
+      ]}
+      secondaryLabel="Policy information"
+      secondaryIslands={[
+        { icon: User, label: 'Holder', value: activePolicy.policy_holder_name },
+        { icon: Hash, label: 'Policy number', value: activePolicy.policy_number },
+        { icon: Tag, label: 'Plan type', value: planType },
+        { icon: Calendar, label: 'Expires', value: formatInsuranceDate(activePolicy.end_date, null) },
       ]}
       primary={{
         label: 'Details',

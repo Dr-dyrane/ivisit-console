@@ -172,3 +172,17 @@ test('synthetic Staff create and edit honor existing column authority without li
  const verify=createIsolatedDemoStore('admin',{scenario,isolatePersonas:true});expect((await read(verify,'doctors')).data.find(r=>r.id===id).specialization).toBe('Emergency Medicine');
  expect((await read(createIsolatedDemoStore('admin'),'doctors')).data.some(r=>r.id===id)).toBe(false);
 });
+
+test.each([0,1,12])('opt-in finance fixture preserves exact counts and role gates (%s)', async count => {
+ const admin=createIsolatedDemoStore('admin',{fixtureFinancialCount:count});
+ for(const table of ['insurance_policies','subscribers','wallet_ledger']){
+   expect((await read(admin,table)).data).toHaveLength(count);
+   const head=await admin.fetchLocal(base+table+'?select=id',{method:'HEAD',headers:{Prefer:'count=exact'}});
+   expect(head.headers.get('Content-Range').split('/')[1]).toBe(String(count));
+   expect((await admin.fetchLocal(base+table,{method:'POST',body:JSON.stringify({})})).status).toBe(403);
+ }
+ const org=createIsolatedDemoStore('org_admin',{fixtureFinancialCount:count});
+ for(const table of ['insurance_policies','subscribers','wallet_ledger','ivisit_main_wallet']) expect((await read(org,table)).data).toHaveLength(0);
+ expect((await read(org,'organization_wallets')).data).toHaveLength(1);
+ expect((await read(createIsolatedDemoStore('admin'),'subscribers')).data).toHaveLength(0);
+});

@@ -181,6 +181,7 @@ export const PaymentsDesktopWorkspace = ({
                     onToggleSelect={workspace.handleToggleSelect}
                     onSelectClick={workspace.handleSelectClick}
                     formatCurrency={formatCurrency}
+                    walletCurrency={wallet?.currency}
                     formatPaymentMethod={formatPaymentMethod}
                     formatPaymentDescription={formatPaymentDescription}
                   />

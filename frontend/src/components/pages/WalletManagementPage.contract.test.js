@@ -634,7 +634,8 @@ describe('WalletManagementPage Payments contract', () => {
     expect(page).not.toContain('<DialogContent');
     expect(page).not.toContain('<DialogTitle');
     expect(page).not.toContain('<DialogDescription');
-    expect(page).toContain('isPayment ? item.currency : undefined');
+    expect(page).toContain('isPayment ? item.currency : walletCurrency');
+    expect(page).toContain('amountAvailable ? formatCurrency(payment.amount, payment.currency)');
     expect(page).toContain('isPayment ? entry.currency : undefined');
     expect(page).toContain("const lifecycleLabel = isCompleted ? 'Processed' : 'Recorded';");
     expect(page).toContain('payment?.processed_at || payment?.updated_at || payment?.created_at');
