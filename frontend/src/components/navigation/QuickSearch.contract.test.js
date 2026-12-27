@@ -90,8 +90,16 @@ describe('QuickSearch shell dialog contract', () => {
     expect(searchService).toContain("errors.push({ category: category.category, path: category.path });");
     expect(searchService).toContain('results,\n        errors,');
     expect(searchService).not.toContain('return { results: [], total: 0, error };');
-    expect((projectionMethods.match(/if \(error\) throw error;/g) || [])).toHaveLength(5);
+    expect((projectionMethods.match(/if \(error\) throw error;/g) || [])).toHaveLength(4);
     expect(projectionMethods).toContain('await searchEmergencyRequestRows(query, limit)');
+    expect(projectionMethods).toContain('await searchVisitRows(query, limit)');
+    const visitProjection = fs.readFileSync('src/services/visits/searchQueries.js','utf8');
+    expect(visitProjection).toContain('applyAuthFilter(query, actor');
+    expect(visitProjection).toContain('if (error) throw error;');
+    expect(visitProjection).toContain('searchScheduledVisitRows(search,limit)');
+    const scheduledProjection = fs.readFileSync('src/services/visits/scheduledQueries.js','utf8').split('export async function searchScheduledVisitRows')[1];
+    expect(scheduledProjection).toContain('applySourceScope(query, scope)');
+    expect(scheduledProjection).toContain('if(error) throw error;');
     const requestProjection = fs.readFileSync('src/services/emergency/listQueries.js','utf8').split('export async function searchEmergencyRequestRows')[1].split('export async function')[0];
     expect(requestProjection).toContain('applyEmergencyRequestScope(query, user)');
     expect(requestProjection).toContain('if (error) throw error;');

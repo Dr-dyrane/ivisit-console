@@ -120,7 +120,7 @@ export const MobileKPIStrip = ({
                                 ...(isActive ? { backgroundImage: `linear-gradient(145deg, color-mix(in srgb, ${chipColor} 24%, transparent), color-mix(in srgb, ${chipColor} 9%, transparent))` } : null)
                             }}
                         >
-                            {IdentityIcon ? <IdentityIcon data-kpi-identity className="h-3.5 w-3.5 shrink-0" style={{color:chipColor}} aria-hidden="true"/> : !isActive && (
+                            {IdentityIcon ? <IdentityIcon data-kpi-identity className="h-3 w-3 shrink-0" style={{color:chipColor}} aria-hidden="true"/> : !isActive && (
                                 <span
                                     className="h-1.5 w-1.5 shrink-0 rounded-pill"
                                     style={{ backgroundColor: chipColor }}

@@ -242,7 +242,7 @@ const TabletRecordRow = ({
     <div
       data-tablet-record-row={record.id}
       data-state={focused ? 'focused' : 'idle'}
-      className={`group flex ${compact ? "min-h-[60px] rounded-inner" : "min-h-[72px]"} items-center gap-3 px-3 py-2.5 transition-colors ${focused
+      className={`group flex ${compact ? (compactIdentity ? "min-h-[65px] rounded-inner" : "min-h-[60px] rounded-inner") : "min-h-[72px]"} items-center gap-3 px-3 py-2.5 transition-colors ${focused
         ? 'bg-foreground/[0.055] dark:bg-white/[0.06]'
         : 'hover:bg-foreground/[0.035] dark:hover:bg-white/[0.04]'
       }`}
