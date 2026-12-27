@@ -114,6 +114,7 @@ export const MobileWalletActivityRow = ({
       ariaLabel={[isLedger ? 'Transaction' : 'Patient payment', signedAmount, isLedger ? ledgerType : paymentStatus, timestamp].filter(Boolean).join(', ')}
       roomy
       titleClassName="!text-sm"
+      showStatusRail={false}
       fadeOverflow
       orbClass={orbClass}
       icon={isLedger ? (isCredit ? ArrowDownLeft : ArrowUpRight) : CreditCard}

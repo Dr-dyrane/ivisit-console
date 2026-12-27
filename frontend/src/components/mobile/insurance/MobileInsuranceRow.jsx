@@ -50,6 +50,7 @@ export const MobileInsuranceRow = ({
       ariaLabel={[title, qualifier, vital?.pill?.label || status, policy.verified === true ? 'Verified' : null, coverage ? coverage + ' coverage' : null].filter(Boolean).join(', ')}
       roomy
       titleClassName="!text-sm"
+      showStatusRail={false}
       fadeOverflow
       orbClass={getMobileInsuranceOrbClass(status)}
       icon={getStatusIcon(status)}

@@ -85,6 +85,7 @@ export const MobileSubscriptions = ({
         ariaLabel={[subscriber.email || 'Subscriber', vital?.pill?.label || status, tier, welcomed ? 'Welcome email recorded' : null, timestamp].filter(Boolean).join(', ')}
         roomy
         titleClassName="!text-sm"
+        showStatusRail={false}
         fadeOverflow
         orbClass={subscriptionOrbClass(status)}
         icon={paid ? Crown : Mail}
