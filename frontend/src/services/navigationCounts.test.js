@@ -1,4 +1,5 @@
 import { getNavigationCountRoutes, readScopedNavigationCount } from './navigationCounts';
+import { getHealthNewsExactCount } from './health-news/pageQueries';
 import { getCurrentUser } from './authService';
 import { getVisitHistoryExactCount } from './visits/pageQueries';
 import { getScheduledVisitExactCount } from './visits/scheduledQueries';
@@ -15,6 +16,7 @@ jest.mock('./emergency/listQueries',()=>({getEmergencyPageExactCount:jest.fn()})
 jest.mock('./ambulances/pageQueries',()=>({getAmbulanceExactCount:jest.fn()}));
 jest.mock('./doctorsService',()=>({getDoctorExactCount:jest.fn()}));
 jest.mock('./profiles/usersPageRead',()=>({getUserExactCount:jest.fn()}));
+jest.mock('./health-news/pageQueries',()=>({getHealthNewsExactCount:jest.fn()}));
 jest.mock('./support-tickets/pageQueries',()=>({getSupportTicketExactCount:jest.fn()}));
 jest.mock('./organizationsService',()=>({getOrganizationNavigationCount:jest.fn()}));
 jest.mock('./subscriptions/pageQueries',()=>({exactSubscriberCount:jest.fn()}));
@@ -70,4 +72,12 @@ test('Visits count uses only admitted disjoint sources and hides an unavailable 
   getScheduledVisitExactCount.mockResolvedValue(null);
   await expect(readScopedNavigationCount('/visits',scope('org_admin','org'))).rejects.toThrow('Visit count unavailable');
   expect(getNavigationCountRoutes(JSON.stringify(['live','actor','provider','driver','org']),['/visits'])).toEqual([]);
+});
+
+test('published health news count is available only to admitted management roles',async()=>{
+ getCurrentUser.mockResolvedValue(actor('org_admin','org'));
+ getHealthNewsExactCount.mockResolvedValue(0);
+ await expect(readScopedNavigationCount('/health-news',scope('org_admin','org'))).resolves.toBe(0);
+ expect(getHealthNewsExactCount).toHaveBeenCalledWith({},true,undefined);
+ await expect(readScopedNavigationCount('/health-news',scope('provider'))).rejects.toThrow('scope unavailable');
 });

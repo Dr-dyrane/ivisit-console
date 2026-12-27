@@ -177,10 +177,10 @@ export const SupportDetailRail = ({
           request={createSupportTicketGuidanceRequest({ ticket, faqs })}
         />
 
-        {(canEdit || canAssign) && (
-          <div className={`grid gap-3 ${canEdit && canAssign ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        {(canEdit || (canAssign && ticket.status === "open" && !ticket.assigned_to)) && (
+          <div className={`grid gap-3 ${canEdit && canAssign && ticket.status === 'open' && !ticket.assigned_to ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {canEdit && <RailActionButton icon={Edit} label="Edit" onClick={() => onEdit(ticket)} />}
-            {canAssign && (
+            {canAssign && ticket.status === 'open' && !ticket.assigned_to && (
               <RailActionButton
                 icon={UserPlus}
                 label="Assign to me"

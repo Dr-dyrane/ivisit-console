@@ -68,13 +68,7 @@ function installReceivers(results) {
   return builders;
 }
 
-const emptyAnalytics = {
-  total: 0,
-  published: 0,
-  bySource: {},
-  byCategory: {},
-  recent: 0,
-};
+const emptyAnalytics = { available: false, reason: "analytics_query_failed" };
 
 describe('Health News service behavior boundary', () => {
   let consoleErrorSpy;
@@ -115,6 +109,7 @@ describe('Health News service behavior boundary', () => {
           { category: 'medical' },
           { category: null },
         ],
+        count: 4,
         error: null,
       },
       { data: [rawRow], count: 12, error: null },
@@ -141,7 +136,7 @@ describe('Health News service behavior boundary', () => {
       expect(builder.eq).toHaveBeenCalledWith('published', true);
       expect(builder.range).not.toHaveBeenCalled();
     });
-    expect(builders[3].select).toHaveBeenCalledWith('category');
+    expect(builders[3].select).toHaveBeenCalledWith('category', { count: 'exact' });
     expect(builders[3].eq).toHaveBeenCalledWith('published', true);
     expect(builders[4].select).toHaveBeenCalledWith('*', { count: 'exact' });
     expect(builders[4].eq.mock.calls).toEqual(expect.arrayContaining([
@@ -390,37 +385,34 @@ describe('Health News service behavior boundary', () => {
           created_at: '2026-07-12T12:00:00.000Z',
         },
         {
-          source: 'Desk A',
-          category: 'general',
-          published: false,
-          created_at: '2026-06-01T12:00:00.000Z',
-        },
-        {
           source: 'Desk B',
           category: 'medical',
           published: true,
           created_at: '2026-07-10T12:00:00.000Z',
         },
       ],
+      count: 2,
       error: null,
     }]);
 
     await expect(getHealthNewsAnalytics()).resolves.toEqual({
-      total: 3,
+      available: true,
+      total: 2,
       published: 2,
-      bySource: { 'Desk A': 2, 'Desk B': 1 },
-      byCategory: { medical: 2, general: 1 },
+      bySource: { 'Desk A': 1, 'Desk B': 1 },
+      byCategory: { medical: 2 },
       recent: 2,
     });
     expect(builders[0].select).toHaveBeenCalledWith(
-      'source, category, published, created_at'
+      'source, category, published, created_at', { count: 'exact' }
     );
+    expect(builders[0].eq).toHaveBeenCalledWith('published', true);
 
     jest.clearAllMocks();
     installReceivers([{ data: null, error: new Error('analytics denied') }]);
     await expect(getHealthNewsAnalytics()).resolves.toEqual(emptyAnalytics);
     expect(consoleErrorSpy).toHaveBeenCalledWith(
-      'Analytics query error:',
+      'Error fetching health news analytics:',
       expect.objectContaining({ message: 'analytics denied' })
     );
   });

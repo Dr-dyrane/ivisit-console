@@ -6,32 +6,20 @@ import { TABLE_NAME } from './constants';
  */
 export async function getHealthNewsAnalytics() {
   try {
-    const { data, error } = await supabase
+    const { data, count, error } = await supabase
       .from(TABLE_NAME)
-      .select('source, category, published, created_at');
+      .select('source, category, published, created_at', { count: 'exact' })
+      .eq('published', true);
 
-    if (error) {
-      console.error('Analytics query error:', error);
-      return {
-        total: 0,
-        published: 0,
-        bySource: {},
-        byCategory: {},
-        recent: 0,
-      };
-    }
-
-    if (!data || data.length === 0) {
-      return {
-        total: 0,
-        published: 0,
-        bySource: {},
-        byCategory: {},
-        recent: 0,
-      };
+    if (error) throw error;
+    // PostgREST may cap a result window; never label an incomplete sample as
+    // the complete patient feed. The route's visible-row fallback stays honest.
+    if (!Number.isInteger(count) || count < 0 || !Array.isArray(data) || data.length !== count) {
+      return { available: false, reason: 'analytics_projection_incomplete' };
     }
 
     const analytics = {
+      available: true,
       total: data?.length || 0,
       published: data?.filter((item) => item.published).length || 0,
       bySource: {},
@@ -59,12 +47,6 @@ export async function getHealthNewsAnalytics() {
     return analytics;
   } catch (error) {
     console.error('Error fetching health news analytics:', error);
-    return {
-      total: 0,
-      published: 0,
-      bySource: {},
-      byCategory: {},
-      recent: 0,
-    };
+    return { available: false, reason: 'analytics_query_failed' };
   }
 }

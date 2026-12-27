@@ -421,9 +421,9 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     // service's swallowed-error zero shape falls back to the visible-page
     // projection (fallback strings stay pinned by the visible-page gate above).
     expect(model).toContain('export const isUsableHealthNewsTableAnalytics');
-    expect(model).toContain('return Number.isFinite(total) && total > 0;');
+    expect(model).toContain('return tableAnalytics.available === true && Number.isInteger(total) && total >= 0;');
     expect(model).toContain("distributionScope: 'whole_table'");
-    expect(model).toContain("distributionLabel: 'All articles'");
+    expect(model).toContain("distributionLabel: 'Published feed'");
     expect(model).toContain("distributionScope: 'visible_page'");
   });
 

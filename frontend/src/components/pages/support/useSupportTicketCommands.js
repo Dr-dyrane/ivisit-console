@@ -199,7 +199,7 @@ export const useSupportTicketCommands = ({
   const canAssign = canManageSupport;
   const handleAssign = useCallback(async (ticket) => {
     if (assignPendingRef.current) return;
-    if (!canAssign || !ticket?.id || !profile?.id) {
+    if (!canAssign || !ticket?.id || !profile?.id || ticket.status !== 'open' || ticket.assigned_to) {
       toast.info('Assignment is unavailable for this request');
       return;
     }

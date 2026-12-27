@@ -183,9 +183,9 @@ export const MobileSupportTicketDetailSheet = ({
         request={createSupportTicketGuidanceRequest({ ticket, faqs })}
         onBeforeOpen={() => setActiveTicket(null)}
       />
-      {(canAssign || canManage) && (
+      {((canAssign && ticket.status === 'open' && !ticket.assigned_to) || canManage) && (
         <div className="flex gap-2 pt-1">
-          {canAssign && (
+          {canAssign && ticket.status === 'open' && !ticket.assigned_to && (
             <button
               type="button"
               onClick={() => { setActiveTicket(null); onAssign?.(ticket); }}

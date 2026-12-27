@@ -48,7 +48,7 @@ function makeBuilder(table) {
     } else if (state.options?.head) {
       result = { data: null, count: 1, error: null };
     } else if (state.select === 'category') {
-      result = { data: [{ category: 'medical' }], count: null, error: null };
+      result = { data: [{ category: 'medical' }], count: 1, error: null };
     } else {
       result = {
         data: [{

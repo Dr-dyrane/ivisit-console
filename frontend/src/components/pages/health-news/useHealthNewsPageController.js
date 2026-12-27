@@ -1,3 +1,4 @@
+import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getConsoleModuleRailItems } from '../../../config/consoleModuleRail';
@@ -81,6 +82,7 @@ export const useHealthNewsPageController = () => {
     refetch,
   } = useHealthNewsQuery(queryFilter);
 
+  usePublishNavigationCount('/health-news', pageStats?.exactCounts === true && !queryError ? pageStats.total : null, !loading && !isFetching && !hasAppliedFilters(filters, kpiFilter));
   const projectionStats = pageStats || HEALTH_NEWS_EMPTY_STATS;
   const healthNewsError = queryError ? 'Health news could not load. Try again.' : null;
   const loadError = healthNewsError;

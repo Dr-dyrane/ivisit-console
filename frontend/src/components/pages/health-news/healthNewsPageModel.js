@@ -267,14 +267,12 @@ export const buildHealthNewsQueryFilter = ({
   };
 };
 
-// ADOPT-62: the whole-table analytics read (getHealthNewsAnalytics) swallows
-// query errors into an all-zero shape, so a zero total is indistinguishable
-// from that failure. Adopt the whole-table result only when it actually has
-// rows; otherwise the modal keeps the honest visible-page projection.
+// A complete, exact-count-paired published feed is authoritative, even if empty.
+// Failure or partial results use the explicitly scoped page projection.
 export const isUsableHealthNewsTableAnalytics = (tableAnalytics) => {
   if (!tableAnalytics || typeof tableAnalytics !== 'object') return false;
-  const total = Number(tableAnalytics.total);
-  return Number.isFinite(total) && total > 0;
+  const total = tableAnalytics.total;
+  return tableAnalytics.available === true && Number.isInteger(total) && total >= 0;
 };
 
 export const buildHealthNewsAnalytics = ({ rows, stats, statsUnavailable, tableAnalytics = null }) => {
@@ -288,7 +286,7 @@ export const buildHealthNewsAnalytics = ({ rows, stats, statsUnavailable, tableA
       bySource: tableAnalytics.bySource || {},
       byCategory: tableAnalytics.byCategory || {},
       distributionScope: 'whole_table',
-      distributionLabel: 'All articles',
+      distributionLabel: 'Published feed',
       scope: 'whole_table',
       visibleCount: visibleRows.length,
     };

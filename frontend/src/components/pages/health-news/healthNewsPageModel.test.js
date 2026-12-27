@@ -80,6 +80,7 @@ describe('healthNewsPageModel', () => {
 
   it('adopts whole-table analytics only when the read returned rows (ADOPT-62)', () => {
     const tableAnalytics = {
+      available: true,
       total: 40,
       published: 31,
       recent: 6,
@@ -100,7 +101,7 @@ describe('healthNewsPageModel', () => {
       bySource: { WHO: 22, CDC: 18 },
       byCategory: { medical: 25, policy: 15 },
       distributionScope: 'whole_table',
-      distributionLabel: 'All articles',
+      distributionLabel: 'Published feed',
     });
 
     // The service swallows query errors into an all-zero shape; that shape must

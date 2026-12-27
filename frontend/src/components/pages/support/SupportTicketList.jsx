@@ -279,7 +279,7 @@ const SupportTicketRow = ({
         >
           <Eye className="h-4 w-4" />
         </Button>
-        {canAssign && (
+        {canAssign && ticket.status === 'open' && !ticket.assigned_to && (
           <Button
             variant="ghost"
             size="icon"

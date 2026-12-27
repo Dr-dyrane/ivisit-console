@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import { getCurrentUser } from '../authService';
+import { applyQueryAbortSignal } from '../queryAbort';
 import {
   HEALTH_NEWS_SORT_FIELDS,
   HEALTH_NEWS_STATS_UNAVAILABLE,
@@ -8,15 +9,16 @@ import {
 import { normalizeHealthNewsRow } from './normalization';
 import { applyHealthNewsFilters } from './queryFilters';
 
-async function getHealthNewsExactCount(filter = {}, quiet = false) {
+export async function getHealthNewsExactCount(filter = {}, quiet = false, signal) {
   try {
     let query = supabase.from(TABLE_NAME).select('id', { count: 'exact', head: true });
     query = applyHealthNewsFilters(query, filter);
 
-    const { count, error } = await query;
+    const { count, error } = await applyQueryAbortSignal(query, signal);
     if (error) throw error;
 
-    return Number.isFinite(count) ? count : 0;
+    if (!Number.isInteger(count) || count < 0) throw new Error("Health news count unavailable");
+    return count;
   } catch (error) {
     if (!quiet) {
       console.error('Error fetching health news exact count:', error);
@@ -27,11 +29,12 @@ async function getHealthNewsExactCount(filter = {}, quiet = false) {
 
 async function getHealthNewsCategoryCount(filter = {}, quiet = false) {
   try {
-    let query = supabase.from(TABLE_NAME).select('category');
+    let query = supabase.from(TABLE_NAME).select('category', { count: 'exact' });
     query = applyHealthNewsFilters(query, filter);
 
-    const { data, error } = await query;
+    const { data, count, error } = await query;
     if (error) throw error;
+    if (!Number.isInteger(count) || !Array.isArray(data) || data.length !== count) throw new Error("Health news category projection incomplete");
 
     return new Set((data || []).map((row) => row.category).filter(Boolean)).size;
   } catch (error) {
