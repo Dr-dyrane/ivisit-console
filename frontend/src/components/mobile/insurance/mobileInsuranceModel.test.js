@@ -20,9 +20,10 @@ describe('mobileInsuranceModel', () => {
       { id: 'active', value: 8 },
       { id: 'pending', value: 5 },
       { id: 'expired', value: 3 },
+      { id: 'expiringSoon', value: null },
       { id: 'unverified', value: 4 },
     ]);
-    expect(buildMobileInsuranceKpis({}, 2).map(kpi => kpi.value)).toEqual([2, null, null, null, null]);
+    expect(buildMobileInsuranceKpis({}, 2).map(kpi => kpi.value)).toEqual([2, null, null, null, null, null]);
   });
 
   it('keeps unknown status neutral and ordinary expiration amber', () => {

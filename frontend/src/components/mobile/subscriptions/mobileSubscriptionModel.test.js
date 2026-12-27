@@ -33,11 +33,12 @@ describe('mobileSubscriptionModel', () => {
       { id: 'all', value: 20 },
       { id: 'active', value: 12 },
       { id: 'pending', value: 5 },
+      { id: 'new', value: null },
       { id: 'unsubscribed', value: 3 },
     ]);
     expect(getMobileSubscriptionScopeCount({ stats, activeKpi: 'pending' })).toBe(5);
     expect(getMobileSubscriptionScopeCount({ stats: null, activeKpi: 'all', fallbackTotal: 4 })).toBe(4);
-    expect(buildMobileSubscriptionKpis(null, 4).map(kpi => kpi.value)).toEqual([4, null, null, null]);
+    expect(buildMobileSubscriptionKpis(null, 4).map(kpi => kpi.value)).toEqual([4, null, null, null, null]);
   });
 
   it('keeps KPI scope outside the separate filter trigger', () => {
