@@ -19,6 +19,8 @@ export const COPILOT_ACTION_IDS = Object.freeze({
   STAFF_RECORD_EXPLAIN: 'staff.record.explain',
   APPROVAL_STATISTICS_EXPLAIN: 'approval.statistics.explain',
   APPROVAL_RECORD_EXPLAIN: 'approval.record.explain',
+  USERS_STATISTICS_EXPLAIN: 'users.statistics.explain',
+  USERS_RECORD_EXPLAIN: 'users.record.explain',
 });
 
 export const COPILOT_COMMAND_IDS = Object.freeze({
@@ -163,6 +165,9 @@ const staffRecordRequestSchema = z.object({actionId:z.literal(COPILOT_ACTION_IDS
 const approvalStatisticsRequestSchema = z.object({actionId:z.literal(COPILOT_ACTION_IDS.APPROVAL_STATISTICS_EXPLAIN),context:z.object({approvalStatistics:readOnlyEvidenceContext}).strict()}).strict();
 const approvalRecordRequestSchema = z.object({actionId:z.literal(COPILOT_ACTION_IDS.APPROVAL_RECORD_EXPLAIN),context:z.object({approvalRecord:readOnlyEvidenceContext}).strict()}).strict();
 
+const usersStatisticsRequestSchema=z.object({actionId:z.literal(COPILOT_ACTION_IDS.USERS_STATISTICS_EXPLAIN),context:z.object({usersStatistics:readOnlyEvidenceContext}).strict()}).strict();
+const usersRecordRequestSchema=z.object({actionId:z.literal(COPILOT_ACTION_IDS.USERS_RECORD_EXPLAIN),context:z.object({usersRecord:readOnlyEvidenceContext}).strict()}).strict();
+
 export const copilotRequestSchema = z.discriminatedUnion('actionId', [
   dashboardRequestSchema,
   organizationRequestSchema,
@@ -182,6 +187,8 @@ export const copilotRequestSchema = z.discriminatedUnion('actionId', [
   staffRecordRequestSchema,
   approvalStatisticsRequestSchema,
   approvalRecordRequestSchema,
+  usersStatisticsRequestSchema,
+  usersRecordRequestSchema,
 ]);
 
 export const copilotProposalSchema = z.object({
@@ -206,6 +213,8 @@ export const copilotProposalSchema = z.object({
     COPILOT_ACTION_IDS.STAFF_RECORD_EXPLAIN,
     COPILOT_ACTION_IDS.APPROVAL_STATISTICS_EXPLAIN,
     COPILOT_ACTION_IDS.APPROVAL_RECORD_EXPLAIN,
+    COPILOT_ACTION_IDS.USERS_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.USERS_RECORD_EXPLAIN,
   ]),
   kind: z.enum(['explanation', 'guidance']),
   availability: z.enum(['available', 'unavailable']),

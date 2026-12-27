@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 
 import { UsersPageDialogs } from './UsersPageOverlays';
 
+jest.mock('../../../features/copilot',()=>({CopilotActionButton:()=>null}));
+
 jest.mock('../../modals/ConfirmationModal', () => ({
   ConfirmationModal: () => null,
 }));

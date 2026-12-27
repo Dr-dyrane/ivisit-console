@@ -9,7 +9,7 @@ import { AnalyticsDistributionPhase } from './AnalyticsDistributionPhase';
 import { getDisplayType } from './analyticsModalModel';
 import { AnalyticsSummaryPhase } from './AnalyticsSummaryPhase';
 
-export const AnalyticsModalView = ({ analytics, controller, open, type }) => {
+export const AnalyticsModalView = ({ analytics, controller, open, type, contextAction }) => {
   const {
     handleClose,
     isFirst,
@@ -110,6 +110,7 @@ export const AnalyticsModalView = ({ analytics, controller, open, type }) => {
             {phaseRenderers[phase] || null}
           </AnimatePresence>
         </div>
+        {contextAction}
       </div>
     </ModalShell>
   );

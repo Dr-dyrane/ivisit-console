@@ -2,6 +2,7 @@ import { supabase } from '../../lib/supabase';
 import { applyAuthFilter, getCurrentUser } from '../authService';
 import { withRetry } from '../supabaseHelpers';
 import { PROFILE_TABLE_NAME } from './constants';
+import { isValidUUID } from '../../lib/utils';
 
 const USER_SORT_FIELDS = new Set(['created_at', 'updated_at', 'username', 'email', 'role']);
 
@@ -203,4 +204,18 @@ export async function getUsersPage(filter = {}) {
     if (!filter.quiet) console.error('Error fetching users page:', error);
     throw error;
   }
+}
+
+// Exact record handoff from Search: scope before querying, and never query on unresolved authority.
+export async function getUserDirectoryRecord(recordId) {
+  if (!isValidUUID(recordId)) return null;
+  const actor = await getCurrentUser();
+  if (!actor || !['admin','org_admin'].includes(actor.role) || (actor.role==='org_admin' && !isValidUUID(actor.organization_id))) return null;
+  let query = supabase.from(PROFILE_TABLE_NAME).select('*').eq('id',recordId);
+  query = applyAuthFilter(query,actor,{userIdField:'id',orgIdField:'organization_id'});
+  const {data,error} = await query.maybeSingle();
+  if(error) throw error;
+  if(!data || data.id!==recordId || (actor.role==='org_admin' && data.organization_id!==actor.organization_id)) return null;
+  const [record] = await attachLastSignIn([data],actor);
+  return record;
 }

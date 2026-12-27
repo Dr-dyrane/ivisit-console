@@ -4,6 +4,8 @@ import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
 import { getOrganizationOptions } from '../../services/organizationsService';
 import { handleApiError } from '../../utils/errorHandler';
+import { CopilotActionButton } from '../../features/copilot';
+import { createUsersRecordRequest } from '../../features/copilot/usersEvidence';
 import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
 import { ProfileIdentityHero } from '../ui/ProfileIdentityHero';
 import { Input } from '../ui/input';
@@ -63,6 +65,7 @@ export const UserModal = ({isOpen,onClose,user,mode,onSave}) => {
       <ProfileIdentityHero centered name={name} avatar={(record.avatar_url||record.image_uri||undefined)} initials={getUserInitials(name)} eyebrow={getRoleMeta(role).label} statusPill={status}/>
       <WorkflowGroup iconRows>{row('full_name',name)}{row('role',getRoleMeta(role).label)}{role==='provider'&&row('provider_type',label(record.provider_type)||'Not set')}{(record.organization_id||role==='provider'||role==='org_admin')&&row('organization_id',orgName||'Organization name unavailable')}</WorkflowGroup>
       <WorkflowGroup iconRows family="action"><WorkflowRow icon={Mail} label="Contact and identity" onClick={()=>setGroup('contact')}/><WorkflowRow icon={Shield} label="Role and access" onClick={()=>setGroup('access')}/><WorkflowRow icon={Clock} label="Activity" onClick={()=>setGroup('activity')}/></WorkflowGroup>
+      <CopilotActionButton label="Explain user access" request={createUsersRecordRequest({role,verified:record.bvn_verified,onboarding:record.onboarding_status,canEdit:editable('full_name')})} onBeforeOpen={()=>onClose(false)}/>
     </>:group==='contact'?<WorkflowGroup iconRows>{row('username',record.username||record.profile_username||'Not set')}<WorkflowRow icon={Mail} label="Email" detail={record.email||'Not set'} valueOnRight/>{row('phone',record.phone||'Not set')}{row('date_of_birth',record.date_of_birth||'Not set')}<WorkflowRow icon={Hash} label="Account ID" detail={record.display_id||record.id} copyValue={record.id} valueOnRight/></WorkflowGroup>:group==='access'?<WorkflowGroup iconRows>{row('bvn_verified',status.label)}{row('role',getRoleMeta(role).label)}{role==='provider'&&row('provider_type',label(record.provider_type)||'Not set')}{(record.organization_id||role==='provider'||role==='org_admin')&&row('organization_id',orgName||'Organization name unavailable')}</WorkflowGroup>:<WorkflowGroup iconRows><WorkflowRow icon={Calendar} label="Joined" detail={record.created_at?formatJoinedDate(record.created_at):'Not set'} valueOnRight metaValue/>{formatLastSignIn(record.last_sign_in_at)&&<WorkflowRow icon={Clock} label="Last sign-in" detail={formatLastSignIn(record.last_sign_in_at)} valueOnRight metaValue/>}{getOnboardingStatusMeta(record.onboarding_status)&&<WorkflowRow icon={Check} label="Onboarding" detail={getOnboardingStatusMeta(record.onboarding_status).label} valueOnRight/>}</WorkflowGroup>}
   </form>;
   return <MobileDetailSheet isOpen={isOpen} onClose={()=>onClose(false)} title="User details" workflowActive workflowCloseDisabled={saving} onWorkflowClose={()=>onClose(false)} workflow={workflow}/>;

@@ -84,7 +84,8 @@ describe('Users Page 14 identity contract', () => {
     expect(mobile).toContain('<MobileKPIStrip');
     expect(mobile).toContain('<SearchRow');
     expect(mobile).toContain('<OverviewGroup');
-    expect(mobile).toContain('<MobileListRow');
+    expect(mobile).toContain('<MobileUserRow');
+    expect(read('src/components/mobile/users/MobileUserRow.jsx')).toContain('<MobileListRow');
     expect(mobile).toContain('onOpen={onView}');
     expect(read('src/components/modals/UserModal.jsx')).toContain('<MobileDetailSheet');
     expect(mobile).toContain('const selectionActive = selectionEnabled && canManage && Boolean(onSelect);');
@@ -212,7 +213,8 @@ describe('Users Page 14 identity contract', () => {
     // The context panel dead-end is closed: the published route context feeds
     // the existing last_sign_in_at renderer from the same enriched rows.
     expect(page).toContain('recent: userRows.slice(0, 5)');
-    expect(panel).toContain('formatLastSignIn(user.last_sign_in_at)');
+    expect(panel).toContain('preferLastSignIn');
+    expect(read('src/components/mobile/users/MobileUserRow.jsx')).toContain('formatLastSignIn(user.last_sign_in_at)');
   });
 
   it('surfaces the onboarding_status vocabulary as pill and read filter without coercion', () => {

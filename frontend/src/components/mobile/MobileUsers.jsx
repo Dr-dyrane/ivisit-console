@@ -23,7 +23,7 @@ import {
 import { SearchRow, useSkeletonWarmup, UpdatingPillRow, MobileHeading, OverviewGroup, MobileListRow, SkeletonGroupPanel } from './canon';
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { Button } from '../ui/button';
-import { getUserInitials } from '../pages/users/usersPageModel';
+import { MobileUserRow } from './users/MobileUserRow';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
@@ -230,31 +230,10 @@ export const MobileUsers = ({
         { type: 'coarse-recency', key: 'joined', getDate: (u) => u.created_at },
     ]), [displayUsers]);
 
-    const renderUserRow = (user) => {
-        const role = user.role || 'patient';
-        const providerType = user.providerType || user.provider_type;
-        const verified = Boolean(user.bvn_verified);
-        return (
-            <MobileListRow
-                item={user}
-                dataAttr="data-mobile-user-row"
-                onOpen={onView}
-                ariaLabel={`${user.full_name || user.username || 'Unknown user'}, ${personaLabel(role, providerType)}`}
-                orbClass={personaOrbClass(role, providerType)}
-                avatarUrl={(user.avatar_url||user.image_uri||undefined)} avatarInitials={getUserInitials(user.full_name||user.username)}
-                title={user.full_name || user.username || 'Unknown User'}
-                meta={[personaLabel(role, providerType),user.organization_name].filter(Boolean).join(' · ')}
-                trailing={user.created_at ? <span className="text-xs font-normal text-muted-foreground">{formatRelativeTime(user.created_at)}</span>:null}
-                compactTrailing showStatusRail={false}
-                orbMarker={{status:verified?'verified':'unverified',label:verified?'Verified':'Unverified',className:verified?'bg-emerald-500/15 text-emerald-700 dark:text-emerald-200':'bg-muted text-muted-foreground',icon:verified?<Check size={11}/>:<X size={11}/>}}
-                selectable={selectionActive}
-                selected={selectedIdSet.has(user.id)}
-                selectionMode={selectionMode}
-                onToggleSelect={(it) => onSelect?.(it.id, !selectedIdSet.has(it.id))}
-                onLongPress={(it) => onSelect?.(it.id, true)}
-            />
-        );
-    };
+    const renderUserRow = (user) => <MobileUserRow user={user} onOpen={onView}
+        selectable={selectionActive} selected={selectedIdSet.has(user.id)} selectionMode={selectionMode}
+        onToggleSelect={(it) => onSelect?.(it.id, !selectedIdSet.has(it.id))}
+        onLongPress={(it) => onSelect?.(it.id, true)}/>;
 
     return (
         <PullToRefresh onRefresh={onRefresh}>

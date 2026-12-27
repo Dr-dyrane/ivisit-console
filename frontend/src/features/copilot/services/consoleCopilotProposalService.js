@@ -52,6 +52,8 @@ const COPY = Object.freeze({
   [COPILOT_ACTION_IDS.STAFF_RECORD_EXPLAIN]: {title:'Staff status',empty:'Staff status is unavailable.',guardrail:'Only existing authorized staff and scheduling workflows can change records.'},
   [COPILOT_ACTION_IDS.APPROVAL_STATISTICS_EXPLAIN]: {title:'Approval statistics',empty:'Approval counts are unavailable.',guardrail:'Counts reflect the selected review queue; provider and facility approval states are distinct.'},
   [COPILOT_ACTION_IDS.APPROVAL_RECORD_EXPLAIN]: {title:'Review status',empty:'Review status is unavailable.',guardrail:'Copilot cannot approve, reject, or review private evidence on your behalf.'},
+  [COPILOT_ACTION_IDS.USERS_STATISTICS_EXPLAIN]: {title:'User statistics',empty:'Exact user counts are unavailable.',guardrail:'Counts reflect the authorized directory scope. Missing counts are not zero.'},
+  [COPILOT_ACTION_IDS.USERS_RECORD_EXPLAIN]: {title:'User access',empty:'User status is unavailable.',guardrail:'Copilot cannot edit identities, grant roles, verify identities, or delete accounts.'},
 });
 
 const getEvidenceContext = (request, action) => request.context[action.contextKey];
@@ -128,6 +130,10 @@ export const createLocalCopilotProposal = (request) => {
       ? 'Review the reported availability in scope. A status count is not proof of a staffed schedule.'
       : evidence.length && action.id===COPILOT_ACTION_IDS.STAFF_RECORD_EXPLAIN
       ? 'Review the reported staff status and use only the active record or scheduling actions for your role.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.USERS_STATISTICS_EXPLAIN
+      ? 'These are scoped directory counts. Role totals and identity verification describe different facets and do not indicate account activity.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.USERS_RECORD_EXPLAIN
+      ? 'Review the recorded access role and verification state. Use only the existing authorized account workflow; verification is not an access grant.'
       : evidence.length && action.id===COPILOT_ACTION_IDS.APPROVAL_STATISTICS_EXPLAIN
       ? 'Compare the status counts in the selected queue. Provider verification and facility approval are different processes.'
       : evidence.length && action.id===COPILOT_ACTION_IDS.APPROVAL_RECORD_EXPLAIN

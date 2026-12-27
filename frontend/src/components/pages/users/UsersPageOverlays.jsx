@@ -8,6 +8,8 @@ import { FilterSheet } from '../../common/FilterSheet';
 import { BulkActionBar } from '../../common/BulkActionBar';
 import { Button } from '../../ui/button';
 import { toUsersAnalyticsShape } from './usersPageModel';
+import { CopilotActionButton } from '../../../features/copilot';
+import { createUsersStatisticsRequest } from '../../../features/copilot/usersEvidence';
 
 const Confirmation = ({ confirmationModal, setConfirmationModal }) => (
   <ConfirmationModal
@@ -69,6 +71,7 @@ export const UsersPageDialogs = ({
       onClose={() => setAnalyticsModalOpen(false)}
       analytics={toUsersAnalyticsShape(statistics)}
       type="user"
+      contextAction={statistics?<CopilotActionButton label="Explain these numbers" request={createUsersStatisticsRequest({stats:statistics})} onBeforeOpen={()=>setAnalyticsModalOpen(false)}/>:null}
     />
     {!isMobile && (
       <Confirmation

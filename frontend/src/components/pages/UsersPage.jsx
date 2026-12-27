@@ -13,6 +13,8 @@ import { usePagination } from '../../hooks/usePagination';
 import { useProfilesQuery } from '../../hooks/useProfilesQuery';
 import { useRowSelection } from '../../hooks/useRowSelection';
 import { updateProfile } from '../../services/profilesService';
+import { getUserDirectoryRecord } from '../../services/profiles/usersPageRead';
+import { isValidUUID } from '../../lib/utils';
 import { useWayfindingNav } from '../console/WorkspaceStage';
 import { SEOHead } from '../common/SEOHead';
 import { MobileUsers } from '../mobile/MobileUsers';
@@ -29,9 +31,8 @@ import {
   USER_DELETE_UNAVAILABLE_MESSAGE,
   USERS_FILTER_SCHEMA,
 } from './users/usersPageModel';
-
 export const UsersPage = () => {
-  const { isAdmin, isOrgAdmin } = useAuth();
+  const { isAdmin, isOrgAdmin, profile, orgId } = useAuth();
   const { isMobile, isPhone, isTablet } = useNavigation();
   const location = useLocation();
   const [selectedUser, setSelectedUser] = useState(null);
@@ -57,7 +58,6 @@ export const UsersPage = () => {
   const canManage = isAdmin() || isOrgAdmin();
   const roleKind = isAdmin() ? 'admin' : (isOrgAdmin() ? 'org_admin' : 'viewer');
   const visibleModuleRail = useMemo(() => getConsoleModuleRailItems(roleKind), [roleKind]);
-
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     if (params.get('role') === 'provider') {
@@ -121,7 +121,6 @@ export const UsersPage = () => {
   const hasFilter = hasActiveUserFilters(filters);
   const activeUsersFilter = filters.kpiFilter || 'all';
   const fetchUsers = refetch;
-
   useEffect(() => {
     if (Number.isFinite(count)) setUsersTotalCount(count);
   }, [count, setUsersTotalCount]);
@@ -178,6 +177,24 @@ export const UsersPage = () => {
     setSelectedUser(user);
     setModalMode('view');
   }, [isFocused, setFocused]);
+  // Search links carry only the record key, never a customer profile. Resolve from the
+  // current actor's directory scope, independently of pagination/active filters.
+  const handledLink = useRef(null);
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get('id');
+    const key = id && `${profile?.id||''}:${profile?.role||''}:${orgId||''}:${id}`;
+    if (!key) { handledLink.current=null; return; }
+    if (!canManage || !profile?.id || handledLink.current===key) return;
+    if (!isValidUUID(id)) { handledLink.current=key; toast.error('User record unavailable.'); return; }
+    let current = true;
+    getUserDirectoryRecord(id).then(record=>{
+      if(!current)return;
+      handledLink.current=key;
+      if(!record){toast.error('User record unavailable in this scope.');return;}
+      setSelectedUser(record);setModalMode('view');setFocused(record.id);
+    }).catch(()=>{if(current){handledLink.current=key;toast.error('User record could not load.');}});
+    return()=>{current=false;};
+  },[location.search,canManage,profile?.id,profile?.role,orgId,setFocused]);
   const handleEdit = useCallback((user) => {
     if (!canManage) return;
     setSelectedUser(user);
