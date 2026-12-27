@@ -26,6 +26,7 @@ describe('VerificationQueue Approvals desktop contract', () => {
     fs.readFileSync('src/app/appRouteMetadata.js', 'utf8'),
   ].join('\n');
   const modalSource = () => fs.readFileSync('src/components/modals/VerificationModal.jsx', 'utf8');
+  const workflowSource = () => fs.readFileSync('src/components/modals/ApprovalReviewWorkflow.jsx', 'utf8');
   const contextPanelSource = () => fs.readFileSync('src/components/context/VerificationPanel.jsx', 'utf8');
   const colorSource = () => fs.readFileSync('src/constants/verificationStatus.js', 'utf8');
   const islandSource = () => readIslandNavigationImplementation();
@@ -136,46 +137,38 @@ describe('VerificationQueue Approvals desktop contract', () => {
     expect(color).not.toContain('bg-warning');
   });
 
-  it('surfaces adopted schema truth on the detail rail: identity, facility claims, provenance', () => {
+  it('preserves adopted schema truth behind progressive application details', () => {
     const source = pageSource();
-    // ADOPT-07: the provider lane binds the fetched profile identity columns to
-    // the rail render -- full_name was searchable but invisible before this pass.
-    expect(source).toContain('label="Legal name" value={item.full_name}');
-    expect(source).toContain('label="Organization" value={item.organization_name}');
-    expect(source).toContain('value={formatOnboardingStatus(item.onboarding_status)}');
-    // ADOPT-08: the facility lane renders the claims approval unlocks, parsed
-    // defensively at the projection boundary (arrays may arrive as Json strings).
-    expect(source).toContain('const facilityClaims = isProviders ? null : getFacilityClaims(item);');
+    const workflow = workflowSource();
+    expect(workflow).toContain('label="Legal name" value={provider.full_name}');
+    expect(workflow).toContain('label="Organization" value={provider.organization_name}');
+    expect(workflow).toContain('value={formatOnboardingStatus(provider.onboarding_status)}');
+    expect(workflow).toContain('getFacilityClaims(provider)');
     expect(source).toContain('toFacilityClaimList(item?.specialties)');
     expect(source).toContain('toFacilityClaimList(item?.service_types)');
-    expect(source).toContain('label="Beds" value={facilityClaims.beds}');
-    expect(source).toContain('label="Eligibility" value={facilityClaims.eligibility}');
-    expect(source).toContain('{facilityClaims.specialties.length > 0 && (');
-    expect(source).toContain('{facilityClaims.serviceTypes.length > 0 && (');
-    // ADOPT-09: provenance is presence-only and renders NOTHING when both columns
-    // are null (the pill is gated on the projection's honest null).
-    expect(source).toContain('const provenance = isProviders ? null : getFacilityProvenance(item);');
-    expect(source).toContain('{provenance && (');
+    expect(workflow).toContain('label="Beds" value={claims.beds}');
+    expect(workflow).toContain('label="Eligibility" value={claims.eligibility}');
+    expect(workflow).toContain("claims.specialties.join(', ')");
+    expect(workflow).toContain("claims.serviceTypes.join(', ')");
+    expect(workflow).toContain('getFacilityProvenance(provider)');
+    expect(workflow).toContain('{provenance&&');
     expect(source).toContain("if (source) return 'Self-registered';");
     expect(source).toContain("return 'Demo seed';");
+    expect(modalSource()).toContain('<ApprovalReviewWorkflow');
   });
 
   it('surfaces payout readiness presence-only and never a raw Stripe identifier (ADOPT-40)', () => {
     const source = pageSource();
-    // ADOPT-40: the provider rail binds profiles.payout_method_brand/_last4 --
-    // fetched by the queue's select('*') but invisible before this pass. The line
-    // is gated on the projection's honest null: production rows are mostly
-    // unpopulated, and both-null renders NOTHING (no fabricated unfunded state).
+    const workflow = workflowSource();
     expect(source).toContain('export const formatPayoutMethod = (item) => {');
     expect(source).toContain("typeof item?.payout_method_brand === 'string'");
     expect(source).toContain("typeof item?.payout_method_last4 === 'string'");
-    expect(source).toContain('const payoutMethod = isProviders ? formatPayoutMethod(item) : null;');
-    expect(source).toContain('{payoutMethod && <DetailLine icon={CreditCard} label="Payout method" value={payoutMethod} />}');
-    // Presence-only Stripe semantics: the same profiles row carries raw
-    // payment-method/account/customer identifiers; none may enter this estate.
-    expect(source).not.toContain('payout_method_id');
-    expect(source).not.toContain('stripe_account_id');
-    expect(source).not.toContain('stripe_customer_id');
+    expect(workflow).toContain('{formatPayoutMethod(provider)&&<Fact');
+    expect(workflow).toContain('label="Payout method" value={formatPayoutMethod(provider)}');
+    for (const key of ['payout_method_id','stripe_account_id','stripe_customer_id']) {
+      expect(source).not.toContain(key);
+      expect(workflow).not.toContain(key);
+    }
   });
 
   it('gives BOTH lanes multi-select + bulk, routed per queue (providers approve-only, facilities tri-state)', () => {
@@ -462,12 +455,15 @@ describe('VerificationQueue Approvals desktop contract', () => {
 
     expect(page).toContain('getFacilityReviewGates(item)');
     expect(page).toContain('canApproveFacility: organizationVerified && claimApproved');
-    expect(page).toContain('disabled={actionLoading || !facilityApprovalReady}');
-    expect(page).toContain('Review evidence, ownership, and organization before approving this facility.');
-    expect(modal).toContain('getFacilityReviewGates(provider)');
-    expect(modal).toContain('disabled={loading || !canApproveClaim}');
-    expect(modal).toContain('disabled={loading || !canApproveOrganization}');
-    expect(modal).toContain('disabled={loading || !canApproveFacility}');
+    const workflow = workflowSource();
+    expect(workflow).toContain('getFacilityReviewGates(provider)');
+    expect(workflow).toContain('disabled={!g.canApproveFacility}');
+    expect(workflow).toContain("'Approve ownership',g.canApproveClaim");
+    expect(workflow).toContain("'Approve organization',g.canApproveOrganization");
+    expect(workflow).toContain('if(ok!==true)');
+    expect(page).toContain('confirmed?.id !== hospitalId');
+    expect(modal).toContain('<ApprovalReviewWorkflow');
+
   });
 
   it('lets an org_admin reviewer see the review panel (route is org_admin-reachable)', () => {

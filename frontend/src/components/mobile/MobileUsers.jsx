@@ -36,7 +36,7 @@ import { MobileListEnd, MobileListEmpty, MobileListLoadMore, MobileListLoadingMo
 import { useStableList } from './useStableList';
 import { useLoadMoreControl } from './useLoadMoreControl';
 import { statusPill } from '../../constants/vitalTracks';
-import { formatRelativeTime } from '../../utils/activityUtils';
+import { getAvatarFallback } from '../../lib/avatarUtils';
 import { resolveAdaptiveGroups } from '../../utils/adaptiveGrouping';
 
 const metricValue = (value, fallback = 0) => {
@@ -235,7 +235,7 @@ export const MobileUsers = ({
     // Adaptive, DATA-DRIVEN grouping: ROLE is the directory's mental axis, but on a
     // provider-heavy tenant one role can exceed the scorer's 85% share cap, so it falls to
     // coarse join-recency (always buckets). Decided per-render from the actual rows.
-    const { groups: userGroups } = useMemo(() => resolveAdaptiveGroups(displayUsers, [
+    const { groups: userGroups, factorKey: userGroupFactor } = useMemo(() => resolveAdaptiveGroups(displayUsers, [
         { key: 'role', assign: (u) => u.role || 'patient', labelFor: (k) => roleLabel(k), orphanLabel: 'Other' },
         { type: 'coarse-recency', key: 'joined', getDate: (u) => u.created_at },
     ]), [displayUsers]);
@@ -243,20 +243,24 @@ export const MobileUsers = ({
     const renderUserRow = (user) => {
         const role = user.role || 'patient';
         const providerType = user.providerType || user.provider_type;
-        const verified = Boolean(user.bvn_verified);
+        const verified = user.bvn_verified === true;
+        const verificationKnown = typeof user.bvn_verified === 'boolean';
+        const persona = userGroupFactor !== 'role' || (role==='provider' && providerType) ? personaLabel(role, providerType) : null;
+        const meta = [persona,user.organization_name].filter(Boolean).join(' · ') || null;
         return (
             <MobileListRow
                 item={user}
                 dataAttr="data-mobile-user-row"
                 onOpen={setActiveUser}
-                ariaLabel={`${user.full_name || user.username || 'Unknown user'}, ${personaLabel(role, providerType)}`}
+                ariaLabel={[user.full_name || user.username || 'Unknown user',personaLabel(role,providerType),verificationKnown?(verified?'KYC verified':'KYC pending'):null].filter(Boolean).join(', ')}
                 orbClass={personaOrbClass(role, providerType)}
                 icon={personaIcon(role, providerType)}
                 title={user.full_name || user.username || 'Unknown User'}
-                meta={`${personaLabel(role, providerType)} · ${user.organization_name || 'Independent'}`}
-                time={formatRelativeTime(user.created_at)}
-                markerChip={verified ? 'KYC' : null}
-                pill={statusPill(verified ? 'verified' : 'pending')}
+                avatarUrl={user.avatar_url}
+                avatarInitials={user.avatar_url ? getAvatarFallback(user) : undefined}
+                meta={meta}
+                compactTrailing fadeOverflow showStatusRail={false}
+                orbMarker={verificationKnown ? {status:verified?'verified':'pending',label:verified?'KYC verified':'KYC pending',icon:verified?<ShieldCheck size={11}/>:<Shield size={11}/>} : null}
                 selectable={selectionActive}
                 selected={selectedIdSet.has(user.id)}
                 selectionMode={selectionMode}

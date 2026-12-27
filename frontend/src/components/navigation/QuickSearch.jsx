@@ -414,9 +414,9 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                               <FadingText as="p" className="font-medium text-sm text-foreground" title={item.title}>
                                 {item.title || 'Untitled'}
                               </FadingText>
-                              <FadingText as="p" className="text-xs text-muted-foreground" title={item.subtitle}>
-                                {item.subtitle || 'No description available'}
-                              </FadingText>
+                              {item.subtitle && <FadingText as="p" className="text-xs text-muted-foreground" title={item.subtitle}>
+                                {item.subtitle}
+                              </FadingText>}
                             </div>
 
                             {item.rating && (

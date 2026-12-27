@@ -54,14 +54,12 @@ const ScopedVerificationQueue = () => {
   const routeScope = getVerificationRouteScope(
     typeof window !== 'undefined' ? window.location.search : '',
   );
-  const closeProviderModal = useCallback(() => setSelectedProvider(null), []);
 
   const controller = useVerificationQueueController({
     canReview,
     canApprove,
     initialQueueType: canApprove ? routeScope.queueType : 'organizations',
     providerTypeFilter: routeScope.providerTypeFilter,
-    onProviderVerified: closeProviderModal,
   });
   const {
     stats,
@@ -238,6 +236,7 @@ const ScopedVerificationQueue = () => {
           canReview={canReview}
           pagination={pagination}
           onSelectRecord={selectRecord}
+          onOpenRecord={setSelectedProvider}
           activeRecordId={activeRecordId}
           stats={stats}
           orgStats={orgStats}

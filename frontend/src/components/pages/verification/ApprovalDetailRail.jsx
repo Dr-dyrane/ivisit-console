@@ -1,66 +1,16 @@
 import { CopilotActionButton } from '../../../features/copilot';
 import { createApprovalRecordRequest } from '../../../features/copilot/staffApprovalEvidence';
 import React from 'react';
-import {
-  BadgeCheck,
-  Ban,
-  Bed,
-  Building2,
-  CheckCircle,
-  ChevronRight,
-  Clock,
-  CreditCard,
-  Eye,
-  FileCheck,
-  ListChecks,
-  Loader2,
-  Mail,
-  MapPin,
-  Phone,
-  Shield,
-  User,
-  UserCheck,
-} from 'lucide-react';
+import {Building2, Clock, FileCheck, FileText, Shield} from 'lucide-react';
 import { WorkflowSheetHeader } from '../../mobile/canon/WorkflowSheetNavigation';
-import { DetailRailShell, RailInsetHero } from '../../console/WorkspaceStage';
-import { DetailLine, Shimmer } from '../../console/primitives';
-import { Button } from '../../ui/button';
+import { DetailRailShell } from '../../console/WorkspaceStage';
+import { Shimmer } from '../../console/primitives';
+import { WorkflowGroup, WorkflowRow, WorkflowPrimary } from '../../modals/hospital/HospitalWorkflowLayout';
+import {HospitalVerificationBadge} from '../../mobile/hospitals/HospitalVerificationBadge';
 import { ProfileIdentityHero } from '../../ui/ProfileIdentityHero';
 import { getAvatarFallback } from '../../../lib/avatarUtils';
-import {
-  getApprovalIcon,
-  getApprovalLabel,
-  getApprovalToneClass,
-} from '../../../constants/verificationStatus';
-import {
-  formatAppliedDate,
-  formatOnboardingStatus,
-  formatPayoutMethod,
-  getApprovalProjection,
-  getFacilityClaims,
-  getFacilityInitials,
-  getFacilityProvenance,
-  getFacilityReviewGates,
-} from './verificationQueueModel';
-import { getProviderTypeIcon } from './approvalPresentation';
-
-// What a facility CLAIMS to offer -- the substance approval unlocks. Same
-// fill-film row recipe as DetailLine; entries render as quiet chips.
-const FacilityClaimChips = ({ label, entries }) => (
-  <div className="rounded-inner bg-foreground/[0.045] p-2.5 dark:bg-white/[0.055]">
-    <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{label}</div>
-    <div className="mt-2 flex flex-wrap gap-1.5">
-      {entries.map((entry) => (
-        <span
-          key={entry}
-          className="rounded-pill bg-background/45 px-2.5 py-1 text-[11px] font-medium text-foreground/80"
-        >
-          {entry}
-        </span>
-      ))}
-    </div>
-  </div>
-);
+import {getApprovalLabel,getApprovalToneClass} from '../../../constants/verificationStatus';
+import {formatAppliedDate,getApprovalProjection,getFacilityReviewGates,getFacilityStatusPresentation} from './verificationQueueModel';
 
 const ApprovalRailSkeleton = ({ embedded = false, canvas = true }) => (
   <DetailRailShell embedded={embedded} canvas={canvas}>
@@ -100,171 +50,26 @@ const ApprovalRailEmpty = ({ hasFilter, embedded = false, canvas = true }) => (
   </DetailRailShell>
 );
 
-export const ApprovalDetailRail = ({
-  item,
-  queueType,
-  canApprove,
-  actionLoading,
-  loading,
-  hasFilter,
-  onOpen,
-  onApprove,
-  onReject,
-  embedded = false,
-  canvas = true,
-}) => {
-  if (loading) return <ApprovalRailSkeleton embedded={embedded} />;
-  if (!item) return <ApprovalRailEmpty hasFilter={hasFilter} embedded={embedded} />;
-
-  const projection = getApprovalProjection(item, queueType);
-  const isProviders = queueType === 'providers';
-  const isPending = projection.statusKey === 'pending';
-  const toneClass = getApprovalToneClass(projection.statusKey);
-  const StatusIcon = getApprovalIcon(projection.statusKey);
-  const statusLabel = getApprovalLabel(projection.statusKey);
-  const MetaIcon = isProviders ? getProviderTypeIcon(projection.meta) : Building2;
-  const canReject = queueType === 'organizations' && typeof onReject === 'function';
-  const facilityClaims = isProviders ? null : getFacilityClaims(item);
-  const provenance = isProviders ? null : getFacilityProvenance(item);
-  const facilityReviewGates = isProviders ? null : getFacilityReviewGates(item);
-  const facilityApprovalReady = isProviders || facilityReviewGates.canApproveFacility;
-  // ADOPT-40: presence-only payout readiness (brand + last4). Production rows
-  // are mostly unpopulated -- null hides the line, never a fabricated state.
-  const payoutMethod = isProviders ? formatPayoutMethod(item) : null;
-
-  return (
-    <DetailRailShell embedded={embedded} canvas={canvas}>
-      {canvas && <WorkflowSheetHeader title="Application details"/>}
-      {isProviders?<ProfileIdentityHero centered name={projection.primary} eyebrow={projection.meta} avatar={projection.avatarUrl} initials={getAvatarFallback(item)} statusPill={{label:statusLabel,className:toneClass}}/>:<RailInsetHero>
-        <div className="mb-4 flex items-start justify-between gap-4">
-          <div className="min-w-0">
-
-            {projection.displayId && (
-              <p
-                className="mt-1 truncate font-mono text-[11px] font-medium tracking-wide text-muted-foreground"
-                title={projection.displayId}
-              >
-                {projection.displayId}
-              </p>
-            )}
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className={`inline-flex items-center gap-2 rounded-pill px-3 py-1 text-xs font-semibold ${toneClass}`}>
-                <StatusIcon className="h-3.5 w-3.5" />
-                {statusLabel}
-              </span>
-              {provenance && (
-                <span className="inline-flex items-center rounded-pill bg-foreground/[0.055] px-3 py-1 text-xs font-semibold text-muted-foreground dark:bg-white/[0.06]">
-                  {provenance}
-                </span>
-              )}
-            </div>
-          </div>
-
-        </div>
-
-        <div className="flex items-center gap-4">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-pill bg-sky-500/10 text-lg font-semibold text-sky-700 dark:text-sky-200">
-              {getFacilityInitials(projection.primary)}
-          </span>
-          <div className="min-w-0">
-            <h3 className="truncate text-lg font-semibold" title={projection.primary}>{projection.primary}</h3>
-            <p className="mt-1 truncate text-sm capitalize text-muted-foreground" title={projection.meta}>{projection.meta}</p>
-          </div>
-        </div>
-      </RailInsetHero>}
-
-      <div className="space-y-2">
-        <DetailLine icon={Clock} label="Applied" value={formatAppliedDate(item.created_at)} />
-        {!isProviders && <DetailLine icon={BadgeCheck} label="Evidence readiness" value={facilityApprovalReady ? "Ready" : "Review required"} />}
-        <details data-approval-evidence-disclosure className="rounded-card surface-control px-3 py-2"><summary className="cursor-pointer text-sm font-medium py-2">Application information</summary><div className="space-y-2 pt-2">
-        {isProviders ? (
-          <>
-            {projection.displayId&&<DetailLine icon={User} label="Application ID" value={projection.displayId}/>}
-            <DetailLine icon={User} label="Applicant" value={item.username || item.email} />
-            <DetailLine icon={UserCheck} label="Legal name" value={item.full_name} />
-            <DetailLine icon={MetaIcon} label="Provider type" value={projection.meta} />
-            {item.organization_name && (
-              <DetailLine icon={Building2} label="Organization" value={item.organization_name} />
-            )}
-            <DetailLine icon={Shield} label="Role" value={item.role} />
-            <DetailLine icon={Mail} label="Contact" value={item.email} />
-            {item.phone && <DetailLine icon={Phone} label="Phone" value={item.phone} />}
-            <DetailLine icon={ListChecks} label="Onboarding" value={formatOnboardingStatus(item.onboarding_status)} />
-            {payoutMethod && <DetailLine icon={CreditCard} label="Payout method" value={payoutMethod} />}
-          </>
-        ) : (
-          <>
-            <DetailLine icon={Building2} label="Facility" value={item.name} />
-            <DetailLine icon={MetaIcon} label="Type" value={projection.meta} />
-            <DetailLine icon={MapPin} label="Address" value={item.address} />
-            {item.phone && <DetailLine icon={Phone} label="Phone" value={item.phone} />}
-            <DetailLine icon={Bed} label="Beds" value={facilityClaims.beds} />
-            <DetailLine icon={BadgeCheck} label="Eligibility" value={facilityClaims.eligibility} />
-            {facilityClaims.specialties.length > 0 && (
-              <FacilityClaimChips label="Specialties" entries={facilityClaims.specialties} />
-            )}
-            {facilityClaims.serviceTypes.length > 0 && (
-              <FacilityClaimChips label="Services" entries={facilityClaims.serviceTypes} />
-            )}
-          </>
-        )}
-        </div></details>
-      </div>
-
-      <CopilotActionButton label="Explain review status" request={createApprovalRecordRequest({queueType,status:statusLabel,canApprove})}/>
-      <div className="mt-5 space-y-2.5">
-        <Button
-          className="h-12 w-full rounded-button bg-foreground text-base font-semibold text-background transition-all hover:bg-foreground/90 active:scale-[0.99]"
-          onClick={() => onOpen(item)}
-        >
-          <Eye className="mr-2 h-5 w-5" />
-          {canApprove && isPending ? "Review application" : "View application"}
-          <ChevronRight className="ml-auto h-5 w-5" />
-        </Button>
-
-        {canApprove && isPending && (
-          <div className={canReject ? 'grid grid-cols-2 gap-3' : ''}>
-            {canReject && (
-              <Button
-                disabled={actionLoading}
-                className="h-11 rounded-button bg-destructive text-sm font-bold text-white transition-all hover:bg-destructive/90 active:scale-[0.98] disabled:opacity-60"
-                onClick={() => onReject(item)}
-              >
-                {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Ban className="mr-2 h-4 w-4" />}
-                Reject
-              </Button>
-            )}
-            <Button
-              disabled={actionLoading || !facilityApprovalReady}
-              className="h-11 w-full rounded-button bg-emerald-500/90 text-sm font-bold text-white transition-all hover:bg-emerald-400 active:scale-[0.98] disabled:opacity-60"
-              onClick={() => onApprove(item)}
-            >
-              {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle className="mr-2 h-4 w-4" />}
-              Approve
-            </Button>
-          </div>
-        )}
-
-        {canApprove && isPending && !facilityApprovalReady && (
-          <div
-            role="note"
-            className="rounded-button bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-900 dark:text-amber-100"
-          >
-            Review evidence, ownership, and organization before approving this facility.
-          </div>
-        )}
-
-
-        {!canApprove && (
-          <div
-            role="note"
-            className="flex items-center gap-2 rounded-button bg-muted/25 px-4 py-3 text-sm font-semibold text-muted-foreground"
-          >
-            <Shield className="h-4 w-4 shrink-0" />
-            Approvals are read-only until admin authority is verified.
-          </div>
-        )}
-      </div>
-    </DetailRailShell>
-  );
+export const ApprovalDetailRail = ({item,queueType,canApprove,loading,hasFilter,onOpen,embedded=false,canvas=true})=>{
+ if(loading)return <ApprovalRailSkeleton embedded={embedded}/>;
+ if(!item)return <ApprovalRailEmpty hasFilter={hasFilter} embedded={embedded}/>;
+ const projection=getApprovalProjection(item,queueType),isProviders=queueType==='providers';
+ const gates=isProviders?null:getFacilityReviewGates(item);
+ const status=isProviders?getApprovalLabel(projection.statusKey):getFacilityStatusPresentation(item.verification_status)?.label||'Not recorded';
+ return <DetailRailShell embedded={embedded} canvas={canvas}>
+   {canvas&&<WorkflowSheetHeader title="Application details"/>}
+   <div data-approval-rail-overview className="space-y-4">
+    {isProviders?<ProfileIdentityHero centered name={projection.primary} eyebrow={projection.meta} avatar={projection.avatarUrl} initials={getAvatarFallback(item)} statusPill={{label:status,className:getApprovalToneClass(projection.statusKey)}}/>:<div className="flex flex-col items-center text-center gap-2 px-2 py-2">
+     <span className="relative flex h-20 w-20 items-center justify-center rounded-pill bg-sky-500/10 text-sky-700 dark:text-sky-200"><Building2 className="h-9 w-9"/><HospitalVerificationBadge verified={item.verified===true&&item.verification_status==='verified'} className="absolute -bottom-1 -right-1 h-7 w-7"/></span>
+     <p className="eyebrow">{projection.meta}</p><h3 className="text-xl font-semibold break-words">{projection.primary}</h3><span className={`rounded-pill px-2.5 py-1 text-xs font-semibold ${getApprovalToneClass(projection.statusKey)}`}>{status}</span>
+    </div>}
+    <WorkflowGroup family="record">
+      <WorkflowRow icon={Clock} label="Applied" trailingValue={formatAppliedDate(item.created_at)} metaValue/>
+      {isProviders?<WorkflowRow icon={Shield} label="BVN verification" trailingValue={item.bvn_verified?'Verified':'Pending'}/>:<WorkflowRow icon={Shield} label="Evidence readiness" trailingValue={gates.canApproveFacility?'Ready':'Review required'}/>}
+    </WorkflowGroup>
+    {!isProviders&&<WorkflowGroup family="record"><WorkflowRow icon={FileText} label="Verification evidence" trailingValue={gates.verificationDocuments.length}/></WorkflowGroup>}
+    <CopilotActionButton label="Explain review status" request={createApprovalRecordRequest({queueType,status,canApprove})}/>
+    <WorkflowPrimary onClick={()=>onOpen(item)}>{canApprove&&projection.statusKey==='pending'?'Review application':'View application'}</WorkflowPrimary>
+   </div>
+ </DetailRailShell>;
 };

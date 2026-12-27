@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { ApprovalReviewWorkflow } from './ApprovalReviewWorkflow';
 import { Button } from '../ui/button';
 import { ModalShell } from '../ui/ModalShell';
 import { Input } from '../ui/input';
@@ -74,7 +75,7 @@ export const openPrivateEvidenceTab = async ({ openTab, getUrl }) => {
     throw new Error('Document could not be opened.');
   }
 };
-export const VerificationModal = ({
+const LegacyVerificationModal = ({
   isOpen,
   provider,
   isFacility = false,
@@ -771,3 +772,9 @@ const FacilityClaimChips = ({ label, entries }) => (
     </div>
   </div>
 );
+
+// All current route mounts use view mode. The legacy edit caller (if introduced externally)
+ // remains isolated rather than widening verification authority.
+export const VerificationModal = props => props.mode === 'view'
+  ? (props.isOpen && props.provider ? <ApprovalReviewWorkflow key={props.provider.id} {...props} openPrivateEvidenceTab={openPrivateEvidenceTab}/> : null)
+  : <LegacyVerificationModal {...props}/>;

@@ -34,6 +34,7 @@ import {
   getProviderTypeIcon,
 } from './approvalPresentation';
 import { ApprovalDetailRail } from './ApprovalDetailRail';
+import {HospitalVerificationBadge} from '../../mobile/hospitals/HospitalVerificationBadge';
 
 const ApprovalListHeader = ({
   queueType,
@@ -114,7 +115,7 @@ const ApprovalRow = ({
           </span>
         )}
         <div className="min-w-0">
-          <div className="truncate text-sm font-semibold text-foreground" title={projection.primary}>{projection.primary}</div>
+          <div className="flex min-w-0 items-center gap-1"><span className="truncate text-sm font-semibold text-foreground" title={projection.primary}>{projection.primary}</span>{!projection.isProvider&&item.verified===true&&item.verification_status==='verified'&&<HospitalVerificationBadge verified/>}</div>
           {projection.listSecondary && <div className="truncate text-xs text-muted-foreground" title={projection.listSecondary}>{projection.listSecondary}</div>}
         </div>
       </div>

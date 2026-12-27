@@ -71,6 +71,7 @@ export const MobileVerification = ({
   loadError,
   pagination,
   onSelectRecord,
+  onOpenRecord,
   activeRecordId,
   canReview = true,
 }) => {
@@ -118,7 +119,7 @@ export const MobileVerification = ({
   const failedEmpty = Boolean(loadError) && !displayItems.length;
   const signal = getApprovalSignal({queueType, activeStats: {...activeStats, approved: queueType === 'providers' ? activeStats?.approved : activeStats?.verified}, activeId: activeStatus, loadError, hasAny: !!displayItems.length});
   const SignalIcon = signal.icon;
-  const renderRow = item => <ApprovalCompactRow item={item} queueType={queueType} onOpen={onSelectRecord || setActiveItem}
+  const renderRow = item => <ApprovalCompactRow item={item} queueType={queueType} onOpen={onSelectRecord || onOpenRecord || setActiveItem}
     selectable={selectionEnabled} selected={selectedIdSet.has(item.id)} current={item.id===activeRecordId} selectionMode={selectionMode}
     onToggleSelect={selectedItem=>{if(!bulkApproving)onSelect?.(selectedItem.id,!selectedIdSet.has(selectedItem.id));}}
     onLongPress={selectedItem=>{if(!bulkApproving)onSelect?.(selectedItem.id,true);}}/>;

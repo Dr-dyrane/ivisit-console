@@ -220,7 +220,7 @@ export const searchService = {
     return (data || []).map(u => ({
       id: u.id,
       title: u.username || 'Unknown User',
-      subtitle: `${u.email || 'No email'} • ${u.role || 'Unknown Role'}`,
+      subtitle: u.role ? String(u.role).replace(/_/g, ' ') : null,
       avatar: u.avatar_url,
       type: 'user',
       path: `/users?id=${u.id}`

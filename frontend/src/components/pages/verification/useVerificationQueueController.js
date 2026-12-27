@@ -261,7 +261,12 @@ export const useVerificationQueueController = ({
     }
     setActionLoading(true);
     try {
-      await verifyOrganization(hospitalId, approved);
+      const confirmed = await verifyOrganization(hospitalId, approved);
+      if (confirmed?.id !== hospitalId || confirmed.verified !== approved || confirmed.verification_status !== (approved ? 'verified' : 'rejected')) {
+        toast.error('Verification could not be confirmed. Refresh the application before reviewing again.');
+        await fetchOrgVerificationData();
+        return false;
+      }
       toast.success(approved ? 'Facility approved' : 'Facility rejected');
       fetchOrgVerificationData();
       return true;

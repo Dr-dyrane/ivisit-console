@@ -1,11 +1,13 @@
 import React from 'react';
 import { Building2 } from 'lucide-react';
-import { MobileListRow } from '../canon';
+import {HospitalVerificationBadge} from '../hospitals/HospitalVerificationBadge';
+import {getAvatarFallback} from '../../../lib/avatarUtils';
+import { MobileListRow, RowTrailingValue } from '../canon/GroupedList';
 import { getApprovalProjection } from '../../pages/verification/verificationQueueModel';
 import { getApprovalLabel, getApprovalToneClass, getApprovalIcon } from '../../../constants/verificationStatus';
 import { getProviderTypeIcon } from '../../pages/verification/approvalPresentation';
 import { formatRelativeTime } from '../../../utils/activityUtils';
-import { providerPersonaLabel, providerPersonaOrb, facilityOrbClass, tokenLabel } from './mobileVerificationModel';
+import { providerPersonaLabel, providerPersonaOrb, facilityOrbClass } from './mobileVerificationModel';
 
 // The exact compact record identity used by directory and route context. No
 // email/address repeat, third line, decorative caret or inferred status.
@@ -14,15 +16,17 @@ export const ApprovalCompactRow = ({item, queueType, onOpen, dataAttr='data-mobi
   const statusKey = projection.statusKey;
   const isProviders = projection.isProvider;
   const title = projection.primary;
-  const facet = isProviders ? providerPersonaLabel(item.provider_type) : tokenLabel(item.type, 'facility');
+  const facet = isProviders && item.provider_type ? providerPersonaLabel(item.provider_type) : null;
   const rawTime = projection.applied;
   const stamp = rawTime && !Number.isNaN(new Date(rawTime).getTime()) ? formatRelativeTime(rawTime) : null;
   const Marker = getApprovalIcon(statusKey);
   const label = getApprovalLabel(statusKey);
-  return <MobileListRow item={item} dataAttr={dataAttr} onOpen={onOpen} ariaLabel={title+', '+label}
+  return <MobileListRow item={item} dataAttr={dataAttr} onOpen={onOpen} ariaLabel={[title,label,facet,stamp].filter(Boolean).join(', ')}
     orbClass={isProviders ? providerPersonaOrb(item.provider_type) : facilityOrbClass(statusKey==='approved'?'verified':statusKey)}
     icon={isProviders ? getProviderTypeIcon(projection.meta) : Building2}
-    title={title} meta={[facet,stamp].filter(Boolean).join(' · ')} fadeOverflow compactTrailing showStatusRail={false}
+    avatarUrl={isProviders ? projection.avatarUrl : undefined} avatarInitials={isProviders ? getAvatarFallback(item) : undefined}
+    titleAdornment={!isProviders&&item.verified===true&&item.verification_status==='verified' ? <HospitalVerificationBadge verified decorative/> : null}
+    title={title} meta={facet} trailing={<RowTrailingValue>{stamp}</RowTrailingValue>} roomy titleClassName="!text-sm" fadeOverflow compactTrailing showStatusRail={false}
     orbMarker={{status:statusKey,label,className:getApprovalToneClass(statusKey),icon:<Marker size={11} strokeWidth={2.7}/>}}
     selectable={selectable} selected={selected} current={current} selectionMode={selectionMode} onToggleSelect={onToggleSelect} onLongPress={onLongPress}/>;
 };

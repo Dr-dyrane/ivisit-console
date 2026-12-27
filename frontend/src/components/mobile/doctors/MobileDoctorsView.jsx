@@ -34,7 +34,6 @@ import {
   MobileListLoadMore,
   MobileListLoadingMore,
 } from '../MobileListStates';
-import { formatRelativeTime } from '../../../utils/activityUtils';
 import {
   getDoctorStatusPill,
   getMobileDoctorDetail,
@@ -256,8 +255,6 @@ export const MobileDoctorsView = ({
 export const MobileStaffRow = ({doctor,onOpen,activeRecordId,canSelect=false,selectedIdSet=new Set(),selectionMode=false,onSelect}) => {
     const status = getStatus(doctor);
     const specialty = doctor.specialization;
-    const rawTime = doctor.updated_at || doctor.created_at;
-    const stamp = rawTime && !Number.isNaN(new Date(rawTime).getTime()) ? formatRelativeTime(rawTime) : null;
     const StatusMarker = getStaffStatusMeta(status).icon;
     const statusLabel = getDoctorStatusPill(doctor).label;
     const cases = getStaffCaseCount(doctor);
@@ -270,13 +267,13 @@ export const MobileStaffRow = ({doctor,onOpen,activeRecordId,canSelect=false,sel
         dataAttr="data-mobile-doctor-row"
         onOpen={onOpen}
         current={doctor.id===activeRecordId}
-        ariaLabel={[doctor.name || 'Unknown staff',statusLabel,specialty,stamp,caseLabel].filter(Boolean).join(', ')}
+        ariaLabel={[doctor.name || 'Unknown staff',statusLabel,specialty,caseLabel].filter(Boolean).join(', ')}
         orbClass={orbClassFor(status)}
         icon={Stethoscope}
         avatarUrl={person.avatar}
         avatarInitials={getInitials(person.name)}
         title={doctor.name || 'Unknown staff'}
-        meta={[specialty,stamp].filter(Boolean).join(' · ')}
+        meta={specialty || null}
         trailing={<RowTrailingValue primary label={caseLabel||undefined}>{caseLabel}</RowTrailingValue>}
         roomy
         titleClassName="!text-sm"

@@ -39,6 +39,8 @@ export const MobileVisitRow = ({
   const orbClass=visitStatusPillClass[row.statusKey==='no_show'?'cancelled':row.statusKey]||'bg-muted/34 text-muted-foreground';
   const isEmergency = String(visit?.visit_type || visit?.type || '').includes('emergency');
   const scheduled = visit?.sourceKind === 'scheduled_visit';
+  const stamp = scheduled ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit));
+  const assignedDriver = row.careTeam.kind==='responder' && row.careTeam.name && row.careTeam.name!=='Unassigned' ? 'Driver: '+row.careTeam.name : null;
   const Marker = identity.icon;
   const TypeIcon = isEmergency ? Siren : scheduled ? CalendarClock : Stethoscope;
 
@@ -47,18 +49,18 @@ export const MobileVisitRow = ({
       item={visit}
       dataAttr="data-mobile-visit-row"
       onOpen={() => onOpen(visit)}
-      ariaLabel={`Open ${row.patientName}, ${row.statusLabel}`}
+      ariaLabel={['Open '+row.patientName,row.statusLabel,assignedDriver,stamp,scheduled?visit.careModeLabel:null].filter(Boolean).join(', ')}
       orbClass={orbClass}
       icon={TypeIcon}
       avatarUrl={row.patientAvatar}
       avatarInitials={getPatientInitials(row.patientName)}
       title={row.patientName}
-      meta={row.careTeam.kind === 'responder' ? `Driver: ${row.careTeam.name} · ${formatRequestDayTime(visitWhen(visit))}` : scheduled ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit))}
+      meta={scheduled && visit.careModeLabel ? stamp : assignedDriver}
       fadeOverflow
       compactTrailing
       showStatusRail={false}
       orbMarker={{status:row.statusKey,label:row.statusLabel,icon:<Marker size={11}/>,className:orbClass}}
-      trailing={scheduled && visit.careModeLabel ? <RowTrailingValue primary>{visit.careModeLabel}</RowTrailingValue> : null}
+      trailing={scheduled && visit.careModeLabel ? <RowTrailingValue primary>{visit.careModeLabel}</RowTrailingValue> : <RowTrailingValue>{stamp}</RowTrailingValue>}
       metaTitle={scheduled ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit))}
 
       selectable={selectable}
