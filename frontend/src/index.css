@@ -1363,3 +1363,11 @@ html, body { font-family: var(--ds-font-sans); }
   [data-profile-identity] .record-overview-avatar { width: 4rem; height: 4rem; font-size: 1.125rem; }
   [data-profile-identity] .record-overview-identity-body { flex: 1; width: auto; }
 }
+
+/* Keep short-screen overview whitespace compact without reducing touch targets,
+   text size or clipping content. Natural scroll remains available when needed. */
+@media (max-height: 740px) {
+  [data-compact-record-overview] { padding-bottom: .5rem; }
+  [data-compact-record-overview] > :not([hidden]) ~ :not([hidden]) { margin-top: .375rem; }
+  [data-hospital-sheet-workflow]:has([data-hospital-overview]) { padding-top: .375rem; padding-bottom: 0; }
+}
