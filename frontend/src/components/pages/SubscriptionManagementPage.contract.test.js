@@ -541,7 +541,7 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(panel).toContain("new CustomEvent('openAnalyticsModal')");
     expect(panel).toContain('Subscriber overview');
     expect(panel).toContain('Current subscriber');
-    expect(panel).toContain('Actions');
+    expect(panel).toContain('label="Subscriber actions"');
     expect(panel).toContain('Recent subscribers');
     expect(panel).toContain('subscriber.email');
     expect(panel).toContain('subscriptionsContext');
