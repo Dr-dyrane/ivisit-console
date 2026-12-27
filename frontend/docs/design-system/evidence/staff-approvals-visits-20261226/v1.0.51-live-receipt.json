@@ -1,0 +1,18 @@
+{
+  "revision": "340cfe3cccad9227f012cab88a4bb1f7ad00ae31",
+  "version": "1.0.51",
+  "js": "/static/js/main.04210a8b.js",
+  "css": "/static/css/main.2654a700.css",
+  "public_routes": [
+    "/doctors",
+    "/verification",
+    "/visits",
+    "/"
+  ],
+  "deployment_id": "dpl_4AhmrUkenStw9B1WPLTGW5657tQg",
+  "js_assets_scanned": 39,
+  "private_credential_matches": 0,
+  "tests": 2526,
+  "suites": 381,
+  "library_checkpoint": "libfile_0d3167fc70e88191a4dbb5d9a4865c6f"
+}
