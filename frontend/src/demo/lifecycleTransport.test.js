@@ -1,6 +1,7 @@
 import {Request,Response,Headers} from "whatwg-fetch";
 import {randomUUID} from "crypto";
 import {createIsolatedDemoStore} from './recoveredDemoStore';
+import {canPreviewHospitalCreate} from '../components/pages/hospitals/hospitalCreateModel';
 const base='https://console-demo.invalid/rest/v1/';
 const rpc=async(store,action,args)=>{const res=await store.fetchLocal(base+'rpc/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});return {status:res.status,data:await res.json()};};
 const read=async(store,table)=>{const res=await store.fetchLocal(base+table+'?select=*');return {status:res.status,data:await res.json()};};
@@ -51,4 +52,15 @@ test('fleet readiness, staffing and dispatch use the same synthetic receiver sta
  const actual=(await read(store,'ambulances')).data.find(row=>row.id===offline.id);
  expect(actual).toMatchObject({profile_id:driver.responder_id,status:'offline'});
  expect((await rpc(store,'get_ambulance_dispatch_readiness',{p_ambulance_id:offline.id,p_request_id:null})).data).toMatchObject({ready:false,status_ready:false,staffed:true,responder_eligible:true,located:false,telemetry_fresh:false});
+});
+
+
+test('hospital creation preview accepts both canonical and legacy complete synthetic org admins only',()=>{
+ const create=role=>createIsolatedDemoStore(role,{scenario:{},isolatePersonas:true});
+ const profile=create('org_admin').profile;
+ expect(canPreviewHospitalCreate(true,profile)).toBe(true);
+ expect(canPreviewHospitalCreate(true,{...profile,onboarding_status:'complete'})).toBe(true);
+ expect(canPreviewHospitalCreate(true,{...profile,onboarding_status:'pending'})).toBe(false);
+ for(const role of ['admin','org_unlinked','dispatcher','doctor','viewer']) expect(canPreviewHospitalCreate(true,create(role).profile)).toBe(false);
+ expect(canPreviewHospitalCreate(false,profile)).toBe(false);
 });
