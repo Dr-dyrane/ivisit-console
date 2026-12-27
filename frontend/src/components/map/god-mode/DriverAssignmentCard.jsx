@@ -188,7 +188,7 @@ export function DriverAssignmentCard({
                   {declineArmed ? 'Confirm' : 'Decline'}
                 </Button>
               )}
-              <Button type="button" onClick={handlePrimaryAction} disabled={driverAction !== null || nextAction.disabled} className="h-11 rounded-button bg-foreground font-semibold text-background hover:bg-foreground/90" aria-busy={primaryPending}>
+              <Button type="button" variant="ghost" onClick={handlePrimaryAction} disabled={driverAction !== null || nextAction.disabled} className="h-11 rounded-button map-spatial-cta font-semibold" aria-busy={primaryPending}>
                 {primaryPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : nextAction.action === 'complete' ? <CheckCircle2 className="mr-2 h-4 w-4" /> : <Navigation className="mr-2 h-4 w-4" />}
                 {primaryPending ? nextAction.busyLabel : completionArmed ? 'Confirm complete' : nextAction.label}
               </Button>

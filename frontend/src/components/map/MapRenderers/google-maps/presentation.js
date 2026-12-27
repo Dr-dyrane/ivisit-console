@@ -16,13 +16,13 @@ const sanitizeStrokeColor = (value, fallback = '#86100E') => {
   return color;
 };
 
-export const getRouteStrokeOptions = ({ color, dashed }) => {
+export const getRouteStrokeOptions = ({ color, dashed, opacity = .82, weight = 4, dashGap = 18 }) => {
   const strokeColor = sanitizeStrokeColor(color, '#86100E');
   if (!dashed) {
     return {
       strokeColor,
-      strokeOpacity: 0.82,
-      strokeWeight: 4,
+      strokeOpacity: opacity,
+      strokeWeight: weight,
       geodesic: false,
     };
   }
@@ -36,12 +36,12 @@ export const getRouteStrokeOptions = ({ color, dashed }) => {
       icon: {
         path: 'M 0,-1 0,1',
         strokeColor,
-        strokeOpacity: 0.72,
-        strokeWeight: 4,
+        strokeOpacity: opacity,
+        strokeWeight: weight,
         scale: 3,
       },
       offset: '0',
-      repeat: '18px',
+      repeat: `${dashGap}px`,
     }],
   };
 };

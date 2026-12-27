@@ -1,5 +1,5 @@
-import { matchesAssignedUnit, projectRequestUnit, resolveMapEntityLocation, toMapPoint } from '../mapViewModel';
-import { canonicalizeEmergencyStatus, isActiveEmergencyStatus } from '../../../utils/emergencyStatus';
+import { getRequestTracking, matchesAssignedUnit, projectRequestUnit, resolveMapEntityLocation, toMapPoint } from '../mapViewModel';
+import { canonicalizeEmergencyStatus, isActiveEmergencyStatus, isTerminalEmergencyStatus } from '../../../utils/emergencyStatus';
 
 // The Requests directory calls pending_approval "Needs attention". Do not
 // count every active request, invent a geofence assignment, or infer payment.
@@ -46,7 +46,7 @@ export function projectScopedNetwork({network,selectedMarker,ambulances,mappedAm
   if (!network) return null;
   const request=selectedMarker?.type==='emergency'?selectedMarker.data:null;
   const unit=selectedMarker?.type==='ambulance'?selectedMarker.data:null;
-  const units=request ? ambulances.filter(a=>matchesAssignedUnit(request,a))
+  const units=request ? ambulances.filter(a=>matchesAssignedUnit(request,a) && (getRequestTracking(request).point || (!isTerminalEmergencyStatus(request.status) && (!a.current_call || a.current_call === request.id))))
     .map(a=>projectRequestUnit(request,resolveMapEntityLocation(a)||a)).filter(toMapPoint)
     : unit?mappedAmbulances:processedAmbulances;
   return projectNetworkMarkers({hospitals:selectedMarker?mappedHospitals:processedHospitals,

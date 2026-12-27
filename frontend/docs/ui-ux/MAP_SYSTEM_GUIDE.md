@@ -48,7 +48,7 @@ DOM and interaction cost while preserving authorization truth.
 
 ## Routes
 
-- Draw route context only for the selected active emergency, or the driver's positively assigned active mission.
+- Draw connection context only for the selected authorized record, including historical and station connections; distinguish direct relationships from routed travel, or the driver's positively assigned active mission.
 - Ambulance-to-patient is a dashed pickup leg; patient-to-facility is a solid destination leg.
 - Label the result as a route preview. Do not claim ETA, traffic confidence, dispatch, or telemetry freshness
   from a geometric connector.

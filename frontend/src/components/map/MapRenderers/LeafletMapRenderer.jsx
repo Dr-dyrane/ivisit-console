@@ -28,14 +28,14 @@ export const LeafletMapRenderer = ({
     fallback,
     selectedMarker,
 }) => {
-    return <LeafletBasemap key={theme} {...{center,zoom,emergencies,ambulances,hospitals,routes,userLocation,focusLocation,viewRadiusKm,showLayers,onMarkerClick,getStatusColor,getPriorityColor,theme,fallback,selectedMarker}} />;
+    return <LeafletBasemap {...{center,zoom,emergencies,ambulances,hospitals,routes,userLocation,focusLocation,viewRadiusKm,showLayers,onMarkerClick,getStatusColor,getPriorityColor,theme,fallback,selectedMarker}} />;
 };
 
 const LeafletBasemap = ({center,zoom,emergencies,ambulances,hospitals,routes,userLocation,focusLocation,viewRadiusKm,showLayers,onMarkerClick,getStatusColor,getPriorityColor,theme,fallback,selectedMarker}) => {
     const [hasTiles, setHasTiles] = useState(false);
     const [tileError, setTileError] = useState(false);
-    return (<div className="relative isolate h-full w-full" data-geographic-basemap={hasTiles ? 'ready' : 'unavailable'}>
-        <style>{'.ivisit-demo-dark-tiles { filter: invert(0.92) hue-rotate(180deg) brightness(0.82) saturate(0.75) }'}</style>
+    return (<div className={`relative isolate h-full w-full ivisit-osm-${theme}`} data-geographic-basemap={hasTiles ? 'ready' : 'unavailable'}>
+        <style>{'.ivisit-osm-light .leaflet-tile-pane{filter:saturate(.45) contrast(.94) brightness(1.04)} .ivisit-osm-dark .leaflet-tile-pane{filter:invert(.96) hue-rotate(192deg) brightness(.68) saturate(.62)}'}</style>
         {!hasTiles && <div className="absolute inset-0 z-[2]">{fallback}</div>}
         <div className="absolute inset-0 z-[1]" style={{visibility: hasTiles ? 'visible' : 'hidden'}} aria-hidden={!hasTiles}>
 
@@ -55,7 +55,7 @@ const LeafletBasemap = ({center,zoom,emergencies,ambulances,hospitals,routes,use
                 eventHandlers={{ tileload: () => setHasTiles(true), tileerror: () => setTileError(true) }}
                 keepBuffer={0}
 				url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-                className={theme === 'dark' ? 'ivisit-demo-dark-tiles' : ''}
+
 				attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 			/>
 
@@ -70,13 +70,13 @@ const LeafletBasemap = ({center,zoom,emergencies,ambulances,hospitals,routes,use
 			{routes &&
 				routes.map((route, idx) => (
 					<LeafletPolylineComponent
-						key={`route-${idx}`}
+						key={route.id || `route-${idx}`}
 						positions={route.positions}
 						pathOptions={{
 							color: route.color || "hsl(var(--primary))",
-							weight: 4,
-							opacity: 0.8,
-							dashArray: "12, 12",
+							weight: route.weight || 3,
+							opacity: route.opacity ?? 0.8,
+							dashArray: `6, ${route.dashGap || 12}`,
 						}}
 					/>
 				))}
@@ -119,7 +119,7 @@ const LeafletBasemap = ({center,zoom,emergencies,ambulances,hospitals,routes,use
 				))}
 		</MapContainer>
         </div>
-        {hasTiles && (tileError || routes?.length > 0) && <div className="absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">{tileError ? 'Some map tiles unavailable' : 'Straight-line preview'}</div>}
+        {hasTiles && (tileError || routes?.length > 0) && <div className="absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">{tileError ? 'Some map tiles unavailable' : 'Direct connection · not a driving route'}</div>}
         </div>
 	);
 };

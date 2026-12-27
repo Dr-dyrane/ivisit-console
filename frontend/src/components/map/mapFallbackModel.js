@@ -39,6 +39,6 @@ export function projectVisibleRouteSegments(routes, bounds) {
     const endpoints = route.positions.map(position => ({ lat: position?.[0], lng: position?.[1] }));
     if (endpoints.some(({lat,lng}) => !Number.isFinite(lat) || !Number.isFinite(lng)
       || lat < bounds.minLat || lat > bounds.maxLat || lng < bounds.minLng || lng > bounds.maxLng)) return [];
-    return [{ id: route.id, points: endpoints.map(point => projectFallbackMarker(point, bounds)), dashed: route.dashed }];
+    return [{ id: route.id, points: endpoints.map(point => projectFallbackMarker(point, bounds)), dashed: route.dashed, color:route.color, opacity:route.opacity, weight:route.weight, dashGap:route.dashGap }];
   });
 }

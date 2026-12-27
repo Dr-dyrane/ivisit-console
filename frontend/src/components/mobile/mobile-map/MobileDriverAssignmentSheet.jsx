@@ -129,7 +129,7 @@ export function MobileDriverAssignmentSheet({
         size="sm"
         variant="ghost"
         onClick={() => (driverTracking.isActive ? driverTracking.stop() : driverTracking.start())}
-        className={`h-9 shrink-0 rounded-button px-3 ${driverTracking.isActive ? 'bg-emerald-500/14 text-emerald-700 dark:text-emerald-200' : 'bg-foreground/[0.07]'}`}
+        className="h-9 shrink-0 rounded-button bg-foreground/[0.07] px-3"
         aria-busy={driverTracking.status === 'starting'}
       >
         {driverTracking.status === 'starting'
@@ -197,7 +197,7 @@ export function MobileDriverAssignmentSheet({
                     {driverAction === 'decline' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <XCircle className="mr-2 h-4 w-4" />}{declineArmed ? 'Confirm' : 'Decline'}
                   </Button>
                 )}
-                <Button type="button" onClick={handlePrimaryAction} disabled={driverAction !== null || nextAction.disabled} aria-busy={primaryPending} className="h-12 rounded-button bg-foreground font-semibold text-background hover:bg-foreground/90">
+                <Button type="button" variant="ghost" onClick={handlePrimaryAction} disabled={driverAction !== null || nextAction.disabled} aria-busy={primaryPending} className="h-12 rounded-button map-spatial-cta font-semibold">
                   {primaryPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : nextAction.action === 'complete' ? <CheckCircle2 className="mr-2 h-4 w-4" /> : <Navigation className="mr-2 h-4 w-4" />}
                   {primaryPending ? nextAction.busyLabel : completionArmed ? 'Confirm complete' : nextAction.label}
                 </Button>

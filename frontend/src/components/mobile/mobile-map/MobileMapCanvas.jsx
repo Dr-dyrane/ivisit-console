@@ -76,7 +76,7 @@ export const MobileMapCanvas = ({
         >
           {['private', 'limited'].includes(mapProvider) ? fallbackMap : mapProvider === 'google' ? (
             <GoogleMapsRenderer
-                key={theme}
+
               theme={theme}
               mapStyles={mapStyles}
               userLocation={userLocation}

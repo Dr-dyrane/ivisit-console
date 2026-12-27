@@ -1,6 +1,6 @@
 import { NetworkMapSheet } from '../map/god-mode/NetworkMapSheet';
 import React from 'react';
-import { AlertTriangle, Navigation, RefreshCw } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import {
   GoogleMapsRenderer,
   LeafletMapRenderer,
@@ -13,21 +13,7 @@ import {
 import { DEFAULT_MAP_CENTER, MAP_VIEW_RADIUS_KM } from '../map/mapViewModel';
 import { DriverAssignmentCard } from '../map/god-mode/DriverAssignmentCard';
 import { TabletPageShell } from './TabletPageShell';
-import { TABLET_FOCUS_RING } from './TabletCollectionPage';
-
-const TabletMapButton = ({ label, busy = false, onClick, children }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={busy}
-    aria-label={label}
-    aria-busy={busy}
-    title={label}
-    className={`flex h-11 w-11 items-center justify-center rounded-button chrome-glass text-foreground transition-all active:scale-95 disabled:opacity-60 ${TABLET_FOCUS_RING}`}
-  >
-    {children}
-  </button>
-);
+import { MapFloatingControls } from '../map/MapFloatingControls';
 
 export const TabletMap = ({ controller, fallbackMap }) => {
   const {
@@ -87,7 +73,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
         {['private', 'limited'].includes(mapProvider) ? fallbackMap : mapProvider === 'google' ? (
           <MapErrorBoundary fallback={fallbackMap} onError={switchToBackupMap}>
             <GoogleMapsRenderer
-                key={theme}
+
               theme={theme}
               mapStyles={mapStyles}
               userLocation={userLocation}
@@ -151,15 +137,9 @@ export const TabletMap = ({ controller, fallbackMap }) => {
           />
         )}
 
-        <div className="absolute top-5 right-5 z-[320] flex flex-col items-end gap-2">
-          <TabletMapButton label={loading ? 'Refreshing map' : 'Refresh map'} busy={loading} onClick={refresh}>
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          </TabletMapButton>
+        <MapFloatingControls onRefresh={refresh} onLocate={handleRouteRecenter} refreshing={loading} locating={locationStatus==='locating'} privateLocationView={privateLocationView}>
           {!isDriverMode && !network && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
-          <TabletMapButton label={privateLocationView ? 'Return to Demo operations' : 'My location'} busy={locationStatus === 'locating'} onClick={handleRouteRecenter}>
-            <Navigation className="h-4 w-4" />
-          </TabletMapButton>
-        </div>
+        </MapFloatingControls>
 
         <MarkerDetailPanel
           selectedMarker={network && selectedMarker?.type==='hospital' ? null : selectedMarker}

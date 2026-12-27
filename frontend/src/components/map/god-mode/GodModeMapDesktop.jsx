@@ -1,7 +1,6 @@
 import { NetworkMapSheet } from './NetworkMapSheet';
 import React from 'react';
-import { motion } from 'framer-motion';
-import { AlertTriangle, Navigation, RefreshCw } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import {
   GoogleMapsRenderer,
   LeafletMapRenderer,
@@ -13,6 +12,7 @@ import {
 } from '..';
 import { DEFAULT_MAP_CENTER, MAP_VIEW_RADIUS_KM } from '../mapViewModel';
 import { DriverAssignmentCard } from './DriverAssignmentCard';
+import { MapFloatingControls } from '../MapFloatingControls';
 
 export function GodModeMapDesktop({ controller, fallbackMap }) {
   const {
@@ -72,7 +72,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
           {['private', 'limited'].includes(mapProvider) ? fallbackMap : mapProvider === 'google' ? (
             <MapErrorBoundary fallback={fallbackMap} onError={() => switchToBackupMap()}>
               <GoogleMapsRenderer
-                key={theme}
+
                 theme={theme}
                 mapStyles={mapStyles}
                 userLocation={userLocation}
@@ -136,39 +136,9 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
             />
           )}
 
-          <div className="absolute top-5 right-6 z-[100] flex flex-col items-end gap-3">
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={(event) => {
-                event.stopPropagation();
-                refresh();
-              }}
-              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button chrome-glass transition-all hover:bg-card/80"
-              title="Refresh map"
-              aria-label="Refresh map"
-              aria-busy={loading}
-            >
-              <RefreshCw size={20} className={`${loading ? 'animate-spin' : ''} text-foreground/70`} />
-            </motion.button>
-
-            {!isDriverMode && !network && (
-              <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />
-            )}
-
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={(event) => {
-                event.stopPropagation();
-                handleRouteRecenter();
-              }}
-              aria-busy={locationStatus === 'locating'}
-              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button chrome-glass transition-all hover:bg-card/80"
-              title={privateLocationView ? 'Return to Demo operations' : 'My location'}
-              aria-label={privateLocationView ? 'Return to Demo operations' : 'My location'}
-            >
-              <Navigation size={20} className="text-foreground/60" />
-            </motion.button>
-          </div>
+          <MapFloatingControls onRefresh={refresh} onLocate={handleRouteRecenter} refreshing={loading} locating={locationStatus==='locating'} privateLocationView={privateLocationView}>
+            {!isDriverMode && !network && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
+          </MapFloatingControls>
         </div>
 
         <MarkerDetailPanel

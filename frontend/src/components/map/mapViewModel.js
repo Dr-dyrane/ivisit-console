@@ -1,9 +1,8 @@
 import { decodePostGISGeometry } from '../../utils/locationUtils';
+import { canonicalizeEmergencyStatus, isTerminalEmergencyStatus } from '../../utils/emergencyStatus';
 
 export const DEFAULT_MAP_CENTER = Object.freeze({ lat: 6.5244, lng: 3.3792 });
 export const MAP_VIEW_RADIUS_KM = 5;
-
-const TERMINAL_REQUEST_STATUSES = new Set(['completed', 'cancelled', 'canceled']);
 
 const asCoordinate = (value) => {
   if (value == null || typeof value === "boolean" || (typeof value === "string" && !value.trim())) return null;
@@ -155,42 +154,59 @@ export const projectRequestUnit = (request, unit) => {
   return {...unit, ...tracking.point, heading:request.responder_heading ?? unit.heading};
 };
 
+// The line represents an explicitly recorded relationship, not proof of travel.
+// Only an actionable ambulance leg is eligible for road routing.
+export const getConnectionStyle = (state, color) => {
+  switch (state) {
+    case 'completed': return {color:'#15803d', dashed:true, opacity:.66, weight:3, dashGap:12};
+    case 'cancelled':
+    case 'payment_declined': return {color:'#888b96', dashed:true, opacity:.55, weight:2, dashGap:20};
+    case 'pickup_complete': return {color:'#15803d', dashed:true, opacity:.68, weight:3, dashGap:12};
+    case 'arrived': return {color:'#15803d', dashed:true, opacity:.84, weight:4, dashGap:10};
+    case 'active': return {color:color || '#86100e', dashed:false, opacity:.9, weight:4, dashGap:12};
+    case 'station': return {color:'#7775cf', dashed:true, opacity:.62, weight:3, dashGap:18};
+    default: return {color:color || '#86100e', dashed:true, opacity:.72, weight:3, dashGap:18};
+  }
+};
+
+const makeConnection = (id, kind, from, to, state, color, routable = false) => ({
+  id, kind, state, positions:[[from.lat,from.lng],[to.lat,to.lng]],
+  ...getConnectionStyle(state,color), routable,
+});
+
 export const buildRoutePreview = ({
-  emergency,
-  ambulances = [],
-  hospitals = [],
-  color,
+  emergency, ambulances = [], hospitals = [], color, selectedUnit,
 } = {}) => {
-  const status = String(emergency?.status || '').toLowerCase();
+  if (!emergency && selectedUnit?.id && selectedUnit.hospital_id) {
+    const from = toMapPoint(selectedUnit);
+    const to = toMapPoint(hospitals.find(h => h.id === selectedUnit.hospital_id));
+    return from && to ? [makeConnection(`station-${selectedUnit.id}`,'station',from,to,'station',color)] : [];
+  }
+  const status = canonicalizeEmergencyStatus(emergency?.status);
+  const terminal = isTerminalEmergencyStatus(status);
   const patient = toMapPoint(decodePostGISGeometry(emergency?.patient_location))
     || toMapPoint(decodePostGISGeometry(emergency?.pickup_location))
     || toMapPoint(emergency);
   const id = emergency?.id || emergency?.request_id;
-  if (!id || !patient || emergency?.service_type !== 'ambulance' || TERMINAL_REQUEST_STATUSES.has(status)) return [];
-
+  if (!id || !patient || !['ambulance','bed'].includes(emergency?.service_type)) return [];
   const routes = [];
   const ambulance = ambulances.find(item => matchesAssignedUnit(emergency, item));
   const requestPoint = getRequestTracking(emergency).point;
-  // Don't borrow a vehicle position from another active call.
-  const ambulancePoint = requestPoint || (ambulance && (!ambulance.current_call || ambulance.current_call === id) ? toMapPoint(ambulance) : null);
+  // Never borrow a vehicle's current position for an ended or unrelated call.
+  const ambulancePoint = requestPoint || (!terminal && ambulance && (!ambulance.current_call || ambulance.current_call === id) ? toMapPoint(ambulance) : null);
   const hospital = emergency.hospital_id ? hospitals.find(item => item?.id === emergency.hospital_id) : null;
-  const hospitalPoint = toMapPoint(decodePostGISGeometry(emergency.destination_location)) || toMapPoint(hospital);
+  const hospitalPoint = toMapPoint(hospital) || toMapPoint(decodePostGISGeometry(emergency.destination_location));
   const transporting = Boolean(emergency.patient_acknowledged_arrival_at);
-  if (ambulancePoint && !transporting) {
-    routes.push({
-      id: `route-amb-${id}`,
-      positions: [[ambulancePoint.lat, ambulancePoint.lng], [patient.lat, patient.lng]],
-      color, dashed: true, kind: 'pickup',
-    });
+  const active = ['accepted','in_progress'].includes(status);
+  const ambulanceService = emergency.service_type === 'ambulance';
+  if (ambulanceService && ambulancePoint) {
+    const state = terminal ? status : transporting ? 'pickup_complete' : status === 'arrived' ? 'arrived' : active ? 'active' : 'pending';
+    routes.push(makeConnection(`route-amb-${id}`,'pickup',ambulancePoint,patient,state,color,!terminal && !transporting && active));
   }
-  // After patient acknowledgment the current responder coordinate starts the destination leg.
-  const origin = transporting ? ambulancePoint : patient;
-  if (origin && hospitalPoint) {
-    routes.push({
-      id: `route-hosp-${id}`,
-      positions: [[origin.lat, origin.lng], [hospitalPoint.lat, hospitalPoint.lng]],
-      color, dashed: !transporting, kind: 'destination',
-    });
+  const origin = ambulanceService && transporting && ambulancePoint ? ambulancePoint : patient;
+  if (hospitalPoint) {
+    const state = terminal ? status : ambulanceService && transporting ? 'active' : status === 'arrived' ? 'arrived' : 'pending';
+    routes.push(makeConnection(`route-hosp-${id}`,'destination',origin,hospitalPoint,state,color,!terminal && ambulanceService && transporting));
   }
   return routes;
 };

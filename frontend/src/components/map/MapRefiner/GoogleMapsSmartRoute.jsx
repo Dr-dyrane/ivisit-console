@@ -1,17 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useMap as useGoogleMap } from '@vis.gl/react-google-maps';
+import { getRouteStrokeOptions } from '../MapRenderers/google-maps/presentation';
 
 /**
  * GoogleMapsSmartRoute
  * Draws road-following routes using the modern Google Routes library.
  * Falls back to a deterministic straight segment if routing is unavailable.
  */
-export const GoogleMapsSmartRoute = ({ start, end, options, onRouteState }) => {
+export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, routable = true, onRouteState }) => {
 	const map = useGoogleMap();
 	const polylineRef = useRef(null);
 	const routesLibPromiseRef = useRef(null);
 	const requestSeqRef = useRef(0);
-    const fallbackRef=useRef(false);
+    const fallbackRef=useRef(true);
+    const previewRef=useRef(previewOptions);
+    previewRef.current=previewOptions;
+    const directOptions=()=>previewRef.current || getRouteStrokeOptions({color:optionsRef.current.strokeColor,dashed:true});
     const optionsRef=useRef(options);
     optionsRef.current=options;
     const onStateRef=useRef(onRouteState);
@@ -31,7 +35,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, onRouteState }) => {
 
     latestEndpoints.current=endpoints;
     useEffect(()=>{
-      if (!map) return undefined;
+      if (!map || !routable) return undefined;
       const sync=()=>setRoutedEndpoints(previous=>{
         const next=latestEndpoints.current;
         if(!next || !previous) return next;
@@ -43,10 +47,10 @@ export const GoogleMapsSmartRoute = ({ start, end, options, onRouteState }) => {
       sync();
       const interval=setInterval(sync,5000);
       return ()=>clearInterval(interval);
-    },[map]);
+    },[map,routable]);
     useEffect(()=>{
-      if(!routedEndpoints && endpoints) setRoutedEndpoints(endpoints);
-    },[endpoints,routedEndpoints]);
+      if(routable && !routedEndpoints && endpoints) setRoutedEndpoints(endpoints);
+    },[endpoints,routedEndpoints,routable]);
 
 	useEffect(() => {
 		if (!map) return undefined;
@@ -54,22 +58,34 @@ export const GoogleMapsSmartRoute = ({ start, end, options, onRouteState }) => {
 		if (!polylineRef.current) {
 			polylineRef.current = new window.google.maps.Polyline({
 				path: [],
-				...options,
+				...directOptions(),
 			});
 			polylineRef.current.setMap(map);
 		}
 
-		return undefined;
+		return () => { polylineRef.current?.setMap(null); polylineRef.current=null; };
 	}, [map]);
 
 	useEffect(() => {
-		if (polylineRef.current && !fallbackRef.current) {
-			polylineRef.current.setOptions({ icons:[], ...options });
-		}
-	}, [options]);
+		if (polylineRef.current) {
+      polylineRef.current.setOptions({icons:[], ...(fallbackRef.current?directOptions():options)});
+    }
+  }, [options, previewOptions]);
+
+  // Paint the current direct connection immediately, including before the route
+  // provider responds, and for historical/administrative relationships.
+  useEffect(() => {
+    if (!map || !polylineRef.current || !endpoints) return;
+    fallbackRef.current=true;
+    polylineRef.current.setOptions({icons:[], ...directOptions(), path:[
+      {lat:endpoints.startLat,lng:endpoints.startLng},
+      {lat:endpoints.endLat,lng:endpoints.endLng},
+    ]});
+    onStateRef.current?.('preview');
+  }, [map, endpoints, routable]);
 
 	useEffect(() => {
-		if (!map || !routedEndpoints || !window.google?.maps) return undefined;
+		if (!map || !routable || !routedEndpoints || !window.google?.maps) return undefined;
         const endpoints=routedEndpoints;
 		let isCancelled = false;
 		const requestId = ++requestSeqRef.current;
@@ -87,12 +103,11 @@ export const GoogleMapsSmartRoute = ({ start, end, options, onRouteState }) => {
 		};
 
 		const updatePolyline = (path, isFallback = false) => {
-			if (!polylineRef.current) return;
+			if (!polylineRef.current || latestEndpoints.current !== endpoints && (latestEndpoints.current?.startLat !== endpoints.startLat || latestEndpoints.current?.startLng !== endpoints.startLng || latestEndpoints.current?.endLat !== endpoints.endLat || latestEndpoints.current?.endLng !== endpoints.endLng)) return;
             fallbackRef.current=isFallback;
             onStateRef.current?.(isFallback?"preview":"road");
 			polylineRef.current.setOptions({
-				icons:[], ...optionsRef.current,
-                ...(isFallback ? {strokeOpacity:0,strokeWeight:0,icons:[{icon:{path:"M 0,-1 0,1",strokeColor:optionsRef.current.strokeColor,strokeOpacity:.8,strokeWeight:3,scale:3},offset:"0",repeat:"18px"}]} : {}),
+				icons:[], ...(isFallback ? directOptions() : optionsRef.current),
 				path,
 			});
 		};
@@ -151,7 +166,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, onRouteState }) => {
 		return () => {
 			isCancelled = true;
 		};
-	}, [map, routedEndpoints]);
+	}, [map, routedEndpoints, routable]);
 
 	useEffect(() => {
 		return () => {

@@ -69,7 +69,7 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSele
 									{/* Send unit for unassigned emergencies */}
 									{canManageRequests && emergencyActionState?.canDispatch && (
 											<Button
-										className="h-14 flex-1 rounded-button bg-emerald-500/15 font-semibold text-emerald-700 dark:text-emerald-200"
+										variant="ghost" className="h-14 flex-1 rounded-button map-spatial-cta font-semibold"
 												size="lg"
 												disabled={commandBusy}
 												aria-busy={mapCommand === "send"}
@@ -95,7 +95,7 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSele
 									{/* Close completed emergencies */}
 									{canCompleteFromMap && (
 											<Button
-										className="h-14 flex-1 rounded-button bg-sky-500/15 font-semibold text-sky-700 dark:text-sky-200"
+										variant="ghost" className="h-14 flex-1 rounded-button map-spatial-cta font-semibold"
 												size="lg"
 												disabled={commandBusy}
 												aria-busy={mapCommand === "close"}

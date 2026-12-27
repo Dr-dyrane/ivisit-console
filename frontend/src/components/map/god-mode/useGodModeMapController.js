@@ -178,10 +178,11 @@ export function useGodModeMapController() {
     : driverMapEmergency;
   const activeRoutes = useMemo(() => buildRoutePreview({
     emergency: routeEmergency,
+    selectedUnit: selectedMarker?.type === 'ambulance' ? mappedAmbulances.find(unit=>unit.id===selectedMarker.data?.id) : null,
     ambulances: mappedAmbulances,
     hospitals: mappedHospitals,
     color: routePrimaryColor,
-  }), [mappedAmbulances, mappedHospitals, routeEmergency, routePrimaryColor]);
+  }), [mappedAmbulances, mappedHospitals, routeEmergency, routePrimaryColor, selectedMarker]);
   const network = useMemo(() => !isDriverMode ? buildNetworkMapModel({
     hospitals, emergencies: emergencyRequests, sourceState: mapData.sourceState, role: roleKind,
   }) : null, [roleKind, isDriverMode, hospitals, emergencyRequests, mapData.sourceState]);

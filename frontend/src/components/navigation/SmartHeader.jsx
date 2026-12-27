@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useNavigation } from '../../contexts/NavigationContext';
 import { useLayout } from '../../contexts/LayoutContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -15,6 +15,7 @@ import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM, SHARED_MENU_SHEET_WIDTH } fr
 import { getAccessibleNav, hospitalFleetParentPath } from '../../config/navigation';
 import { getPhoneNavigationItems } from '../../config/mobileNavigation';
 import { PhoneDock } from './PhoneDock';
+import {useRouteBackHistory} from '../../app/RouteBackHistory';
 
 const HeaderDivider = () => (
     <div className="mx-2 h-6 w-[2px] rounded-pill bg-foreground/[0.06]" aria-hidden="true" />
@@ -23,7 +24,6 @@ const HeaderDivider = () => (
 export const SmartHeader = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const navigationType = useNavigationType();
     const { isPhone, isTablet, usesCompactNavigation } = useNavigation();
     const { adaptiveNavigation } = useNavigation();
     const { isScrolledDown, headerConfig, sidebarWidth, isContextPanelOpen, openContextPanel, closeContextPanel } = useLayout();
@@ -38,8 +38,7 @@ export const SmartHeader = () => {
     },[profile,can,activeDockPath,adaptiveNavigation]);
     const [menuOpen, setMenuOpen] = useState(false);
     const [headerFocused,setHeaderFocused]=useState(false);
-    const [previousPath, setPreviousPath] = useState(null);
-    const historyRef = useRef({ entries: [], index: -1 });
+    const previousPath=useRouteBackHistory();
 
     // Context actions and legacy shell triggers can open or close the mobile account sheet.
     useEffect(() => {
@@ -72,22 +71,6 @@ export const SmartHeader = () => {
         return () => window.removeEventListener('keydown', handleShortcut);
     }, [navigate]);
 
-    useEffect(() => {
-        const history = historyRef.current;
-        const entry = { key: location.key, path: location.pathname };
-        if (history.entries[history.index]?.key === entry.key) return;
-        if (navigationType === 'POP') {
-            const index = history.entries.findIndex(item => item.key === entry.key);
-            if (index >= 0) history.index = index;
-            else { history.entries = [entry]; history.index = 0; }
-        } else if (navigationType === 'REPLACE' && history.index >= 0) {
-            history.entries[history.index] = entry;
-        } else {
-            history.entries = [...history.entries.slice(0, history.index + 1), entry].slice(-24);
-            history.index = history.entries.length - 1;
-        }
-        setPreviousPath(history.entries[history.index - 1]?.path || null);
-    }, [location.key, location.pathname, navigationType]);
 
     const isHome = location.pathname === '/';
     const sharedTabletPage = isTablet && (isHome || ['/hospitals','/emergencies','/search','/notifications'].includes(location.pathname));

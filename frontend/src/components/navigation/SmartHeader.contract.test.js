@@ -83,6 +83,6 @@ test('all responsive headers reuse one leading labelled back control', () => {
  expect(header).toContain('!isHome && <div aria-hidden="true" className="w-11 shrink-0" />');
  expect(header).toContain("<span className=\"truncate\">{fleetParentPath ? 'Hospitals' : getRouteLabel(previousPath)}</span>");
  expect(header).toContain("previousPath ? navigate(-1) : navigate('/')");
- expect(header).toContain("navigationType === 'POP'");
+ expect(header).toContain("useRouteBackHistory()");
  expect(header).not.toContain("isDesktop?'right-3':'left-3'");
 });

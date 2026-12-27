@@ -56,7 +56,7 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker, closeSelec
                     <div className="flex gap-2">
                       {canManageRequests && emergencyActionState?.canDispatch && (
                         <Button
-                          className="h-12 flex-1 rounded-button bg-emerald-500/15 font-semibold text-emerald-700 dark:text-emerald-200"
+                          variant="ghost" className="h-12 flex-1 rounded-button map-spatial-cta font-semibold"
                           disabled={commandBusy}
                           aria-busy={mapCommand === "send"}
                           onClick={handleDispatch}
@@ -69,7 +69,7 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker, closeSelec
                       )}
                       {canCompleteFromMap && (
                         <Button
-                          className="h-12 flex-1 rounded-button bg-sky-500/15 font-semibold text-sky-700 dark:text-sky-200"
+                          variant="ghost" className="h-12 flex-1 rounded-button map-spatial-cta font-semibold"
                           disabled={commandBusy}
                           aria-busy={mapCommand === "close"}
                           data-confirming={confirmClose ? "true" : "false"}

@@ -186,11 +186,11 @@ describe('MapContext selected marker', () => {
       await emit();
       expect(getRequestTracking(selected()).state).toBe('live');
       expect(buildRoutePreview({ emergency: selected(), ambulances: [unit, unrelated], hospitals: [facility] }))
-        .toMatchObject([{ kind: 'destination', positions: [[1.2, 2.2], [3, 4]] }]);
+        .toMatchObject([{kind:'pickup',state:'pickup_complete'}, { kind: 'destination', positions: [[1.2, 2.2], [3, 4]] }]);
       backendRow = { ...backendRow, status: 'completed' };
       await emit();
       expect(getRequestTracking(selected()).state).toBe('last_known');
-      expect(buildRoutePreview({ emergency: selected(), ambulances: [unit], hospitals: [facility] })).toEqual([]);
+      expect(buildRoutePreview({ emergency: selected(), ambulances: [unit], hospitals: [facility] })).toMatchObject([{kind:'pickup',state:'completed',routable:false},{kind:'destination',state:'completed',routable:false}]);
       // New scope must not retain any selected or previously loaded request.
       backendRow = null;
       mockActorId = 'foreign-actor';

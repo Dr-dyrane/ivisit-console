@@ -29,7 +29,7 @@ export const getMapMarkerHtml = (type, data, getStatusColor, selected = false) =
 		html = `
         <div style="position: relative; width: 24px; height: 24px;">
             <div style="position: absolute; inset: -12px; background-color: #3b82f64d; border-radius: 50%; animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
-            <div style="width: 24px; height: 24px; border-radius: 50%; background-color: #3b82f6; border: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;">
+            <div style="width: 24px; height: 24px; border-radius: 50%; background-color: #3b82f6; border: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.16); display: flex; align-items: center; justify-content: center;">
                 <div style="width: 8px; height: 8px; background-color: white; border-radius: 50%;"></div>
             </div>
         </div>`;
@@ -65,7 +65,7 @@ export const getMapMarkerHtml = (type, data, getStatusColor, selected = false) =
         html = artwork(selected ? 'selected_hospital.png' : 'hospital.png', getAppMarkerSize(type, selected));
         if (Number.isSafeInteger(data?.networkAttention) && data.networkAttention > 0) {
             const count = data.networkAttention;
-            html = `<div style="position:relative">${html}<span style="position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 4px;border-radius:999px;background:#b42345;color:#fff;font:700 11px system-ui;border:0;box-shadow:0 2px 7px #0004;backdrop-filter:blur(4px)">${count}${data.networkExact?'':'+'}</span></div>`;
+            html = `<div style="position:relative">${html}<span style="position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 4px;border-radius:999px;background:#b42345;color:#fff;font:700 11px system-ui;border:0;box-shadow:0 1px 4px #0002;backdrop-filter:blur(4px)">${count}${data.networkExact?'':'+'}</span></div>`;
         }
     }
 

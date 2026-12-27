@@ -221,25 +221,27 @@ export const APP_MAP_STYLES = {light: buildMapStyle(MAP_THEME.light), dark: buil
 // Street hierarchy and geographic labels are retained; operational markers own
 // the high-salience clinical information rather than the basemap.
 export const PROVIDER_MAP_PALETTE = {
+  // Console canvas tokens: pearl/blush light, AMOLED black and 224° navy dark.
+  // Cartographic road hierarchy remains independently legible on both.
   light: {
-    base: '#e9e9e3', land: '#e9e9e3', landcover: '#e9e9e3',
-    building: '#deded8', buildingStroke: '#deded8',
-    poi: '#e9e9e3', poiLabel: '#626b73',
-    roadLocal: '#fffffe', roadArterial: '#fffefa', roadHighway: '#fffefa',
-    roadStroke: '#d7d7d0', roadLabel: '#626b73',
-    label: '#626b73', labelStroke: '#fffffe',
-    water: '#aad9ec', waterLabel: '#526b79', park: '#c3dfbb',
-    medicalFill: '#e9e9e3', medicalLabel: '#626b73',
+    base: '#eef0f5', land: '#eef0f5', landcover: '#e9edea',
+    building: '#e5e5ed', buildingStroke: '#dadce5',
+    poi: '#f1edf1', poiLabel: '#626c7b',
+    roadLocal: '#ffffff', roadArterial: '#fdfdff', roadHighway: '#f8f5f8',
+    roadStroke: '#d5d9e4', roadLabel: '#535e70',
+    label: '#5b6576', labelStroke: '#f8fafc',
+    water: '#cadbe9', waterLabel: '#536d83', park: '#d9e5de',
+    medicalFill: '#f2e7ed', medicalLabel: '#79505e',
   },
   dark: {
-    base: '#1f2935', land: '#1f2935', landcover: '#1f2935',
-    building: '#293645', buildingStroke: '#293645',
-    poi: '#1f2935', poiLabel: '#bac7d8',
-    roadLocal: '#415064', roadArterial: '#56667b', roadHighway: '#56667b',
-    roadStroke: '#324152', roadLabel: '#bac7d8',
-    label: '#bac7d8', labelStroke: '#1f2935',
-    water: '#224964', waterLabel: '#a6c9ea', park: '#213f39',
-    medicalFill: '#1f2935', medicalLabel: '#bac7d8',
+    base: '#0b0f1a', land: '#0d1120', landcover: '#101924',
+    building: '#151b2b', buildingStroke: '#1f293c',
+    poi: '#111727', poiLabel: '#93a1b8',
+    roadLocal: '#273248', roadArterial: '#34435c', roadHighway: '#44516b',
+    roadStroke: '#1e283a', roadLabel: '#b0bed2',
+    label: '#a3afc2', labelStroke: '#0b0f1a',
+    water: '#0c2035', waterLabel: '#90adca', park: '#142527',
+    medicalFill: '#241825', medicalLabel: '#d6a3ae',
   },
 };
 

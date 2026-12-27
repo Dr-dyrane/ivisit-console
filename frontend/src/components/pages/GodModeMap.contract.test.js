@@ -228,17 +228,17 @@ describe('GodModeMap Live Map contract', () => {
     expect(page).toContain("const routeEmergency = selectedMarker?.type === 'emergency'");
     expect(page).toContain(': driverMapEmergency');
     expect(page).toContain('buildRoutePreview({');
-    expect(viewModel).toContain("const TERMINAL_REQUEST_STATUSES = new Set(['completed', 'cancelled', 'canceled'])");
-    expect(viewModel).toContain("kind: 'pickup'");
-    expect(viewModel).toContain('dashed: true');
-    expect(viewModel).toContain("kind: 'destination'");
-    expect(viewModel).toContain('dashed: !transporting');
+    expect(viewModel).toContain("isTerminalEmergencyStatus(status)");
+    expect(viewModel).toContain("'pickup',ambulancePoint,patient");
+    expect(viewModel).toContain('dashed:true');
+    expect(viewModel).toContain("'destination',origin,hospitalPoint");
+    expect(viewModel).toContain('!terminal && ambulanceService && transporting');
     expect(googleRenderer).toContain('getRouteStrokeOptions');
     expect(googleRenderer).toContain("path: 'M 0,-1 0,1'");
-    expect(leafletRenderer).toContain('dashArray: "12, 12"');
+    expect(leafletRenderer).toContain("route.dashGap");
     expect(fallback).toContain('Straight-line preview');
     expect(fallback).toContain('projectVisibleRouteSegments(activeRoutes, bounds)');
-    expect(mapGuideSource()).toContain('Draw route context only for the selected active emergency');
+    expect(mapGuideSource()).toContain('Draw connection context only for the selected authorized record');
   });
 
   it('keeps current map commands tied to named backend receivers', () => {
@@ -436,7 +436,7 @@ describe('GodModeMap Live Map contract', () => {
     expect(mobile).toContain('rounded-button px-3 py-2 text-left');
     expect(layers).toContain('rounded-pill chrome-glass p-1');
     expect(fallback).toContain('rounded-button bg-background/85');
-    expect(fallback).toContain('rounded-pill px-2 shadow-e2');
+    expect(fallback).toContain('rounded-pill px-2 map-spatial-pin');
     expect(panel).toContain('gap-2 rounded-button bg-background/45');
     expect(panel).toContain('rounded-card bg-card/60 p-3');
     expect(marker).toContain('FOCUSED_SHEET_MATERIAL');

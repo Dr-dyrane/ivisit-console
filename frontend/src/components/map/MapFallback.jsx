@@ -168,7 +168,7 @@ export const MapFallback = ({
             <div ref={plottingArea} className="absolute map-spatial-plot">
                 {focusLocation && <MapSpatialLens radiusKm={viewRadiusKm} />}
                 {routeSegments.length > 0 && <svg className="absolute inset-0 h-full w-full pointer-events-none text-primary" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                  {routeSegments.map(segment => <line key={segment.id} x1={segment.points[0].x*100} y1={segment.points[0].y*100} x2={segment.points[1].x*100} y2={segment.points[1].y*100} stroke="currentColor" opacity=".8" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeDasharray={segment.dashed ? "6 5" : undefined} />)}
+                  {routeSegments.map(segment => <line key={segment.id} x1={segment.points[0].x*100} y1={segment.points[0].y*100} x2={segment.points[1].x*100} y2={segment.points[1].y*100} stroke={segment.color || "currentColor"} opacity={segment.opacity ?? .8} strokeWidth={segment.weight || 3} vectorEffect="non-scaling-stroke" strokeDasharray={`6 ${segment.dashGap || 12}`} />)}
                 </svg>}
 			{groups.map(group => {
 				const marker = group.members[0];
@@ -189,7 +189,7 @@ export const MapFallback = ({
 						className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
 						style={position}
 						aria-label={clustered ? `${group.members.length} nearby points` : `${meta.label}: ${getMarkerName(marker)}`}>
-						<span className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-pill px-2 shadow-e2 map-spatial-pin ${clustered ? 'bg-foreground text-background' : meta.tone} ${isSelected ? 'shadow-e3 opacity-100' : 'opacity-90'}`}>
+						<span className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-pill px-2 map-spatial-pin ${clustered ? 'bg-foreground text-background' : meta.tone} ${isSelected ? 'opacity-100' : 'opacity-90'}`}>
 							<Icon className="h-5 w-5" aria-hidden="true" />{clustered && <span className="text-xs font-semibold tabular-nums">{group.members.length}</span>}
 						</span>
 						<span className="max-w-[6.5rem] truncate rounded-pill chrome-glass px-2 py-1 text-[10px] font-semibold text-foreground shadow-e2">{clustered ? 'Nearby points' : getMarkerName(marker)}</span>

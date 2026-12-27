@@ -1,15 +1,15 @@
 import React, {useState} from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, Loader2, RefreshCw, LocateFixed, Navigation } from 'lucide-react';
+import { AlertTriangle, Loader2 } from 'lucide-react';
 import {
   MapLayerControls,
   MapLoadingState,
   MapViewportSummary,
 } from '../../map';
-import mobileMotion from '../mobileMotion';
 import { AppMapSheet } from '../../map/AppMapSheet';
 import { MapRecordIdentity } from '../../map/MapRecordOverview';
 import { KPI_TILE_REST } from '../../console/KpiStrip';
+import { MapFloatingControls } from '../../map/MapFloatingControls';
 
 export const MobileMapChrome = ({
   activeRoutes,
@@ -41,7 +41,6 @@ export const MobileMapChrome = ({
   const [expandedGroups,setExpandedGroups] = useState({});
   const groups = [['emergency','Requests'],['hospital','Hospitals'],['ambulance','Ambulances']]
     .map(([type,label])=>({type,label,items:records.filter(record=>record.type===type)})).filter(group=>group.items.length);
-  const hasStatusBanner = Boolean(showRefreshState || error || (!loading && !hasMapPoints));
 
   return (
     <>
@@ -138,42 +137,10 @@ export const MobileMapChrome = ({
         <p className="sr-only" role="status" aria-live="polite">{mapNotice}</p>
       )}
 
-      {!selectedMarker && <div
-        className="app-map-controls absolute right-4 z-[100] flex flex-col items-end gap-3 transition-[bottom] duration-200"
-        style={{
-          bottom: 'auto',
-          top: `calc(env(safe-area-inset-top) + ${hasStatusBanner ? '7.5rem' : '4rem'})`,
-        }}
-      >
-        <motion.button
-          whileTap={mobileMotion.press.control}
-          onClick={(event) => {
-            event.stopPropagation();
-            handleRefresh();
-          }}
-          disabled={loading || isRefreshing}
-          className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button chrome-glass disabled:opacity-60"
-          aria-label={loading || isRefreshing ? 'Refreshing map' : 'Refresh map'}
-          aria-busy={loading || isRefreshing}
-        >
-          <RefreshCw
-            size={20}
-            className={`${loading || isRefreshing ? 'animate-spin' : ''} text-foreground/70`}
-          />
-        </motion.button>
-
-        <motion.button
-          whileTap={mobileMotion.press.control}
-          onClick={() => window.dispatchEvent(new Event('mapRecenterRequested'))}
-          disabled={locationStatus === 'locating'}
-          aria-busy={locationStatus === 'locating'}
-          aria-label={privateLocationView ? 'Return to Demo operations' : 'My location'}
-          className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button chrome-glass disabled:opacity-60"
-        >
-          {privateLocationView ? <Navigation size={20} /> : <LocateFixed size={20} />}
-        </motion.button>
+      <MapFloatingControls onRefresh={handleRefresh} onLocate={()=>window.dispatchEvent(new Event('mapRecenterRequested'))}
+        refreshing={loading || isRefreshing} locating={locationStatus === 'locating'} privateLocationView={privateLocationView}>
         {!driverMode && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
-      </div>}
+      </MapFloatingControls>
     </>
   );
 };
