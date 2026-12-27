@@ -82,7 +82,8 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  const canAct=item=>item.id==='guide'||(item.id==='facility-check'&&hospital.isError)||Boolean(destination(item,scope,profile));
  const items=model.groups.flatMap(group=>group.items);
  const next=['todo','unknown'].flatMap(state=>items.filter(item=>item.id!=='guide'&&item.state===state)).find(canAct);
- const invitation=useTodayInvitation(guide.scope,'setup',Boolean(!model.done&&next));
+ const requirements=Object.fromEntries(model.groups.filter(group=>group.id!=='guide').flatMap(group=>group.items.filter(item=>['complete','optional','pending','todo'].includes(item.state)&& (item.state!=='todo'||canAct(item))).map(item=>[(group.id==='facility'?scope?.hospitalId+':':'account:')+item.id,item.state])));
+ const invitation=useTodayInvitation(guide.scope,'setup',Boolean(!model.done&&next),requirements);
  const step=items.find(item=>item.id===selected&&item.state!=='complete')||next;
  const field=getGuidedSetupField(step,effectiveProfile,editableFacility?effectiveHospital:null);
  const fieldKey=field?field.entity+':'+field.key:'';

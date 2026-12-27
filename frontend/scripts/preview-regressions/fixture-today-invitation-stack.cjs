@@ -10,7 +10,7 @@ fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const b=await chromium.launch({executablePath:await runtime.executablePath(),args:runtime.args,headless:true});
  try {
- for(const [width,height] of (process.env.FIXTURE_DESKTOP_ONLY==='1'?[[1280,800],[1536,960]]:[[320,844],[700,900],[1194,834],[1280,800],[1536,960]]))for(const theme of ['light','dark']){
+ for(const [width,height] of (process.env.FIXTURE_SNOOZE_ONLY==='1'?[[320,844]]:process.env.FIXTURE_DESKTOP_ONLY==='1'?[[1280,800],[1536,960]]:[[320,844],[700,900],[1194,834],[1280,800],[1536,960]]))for(const theme of ['light','dark']){
   const p=await b.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce',hasTouch:width<1280});
   try{
    await p.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
@@ -58,10 +58,16 @@ fs.mkdirSync(out,{recursive:true});
    await stack.getByRole('button',{name:'Dismiss workspace guide'}).click();await guide.waitFor({state:'hidden'});
    await p.reload();await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
    assert.equal(await setup.count(),0);assert.equal(await guide.count(),0);
+   // Both X actions hide for one Today window, including after a reload.
+   const snoozedUntil=await p.evaluate(()=>Math.max(...Object.keys(sessionStorage).filter(k=>k.startsWith('ivisit:today-invitation:v1:')).map(k=>JSON.parse(sessionStorage.getItem(k)).snoozedUntil||0)));
+   assert.ok(snoozedUntil>Date.now()+23*60*60*1000);
+   await p.clock.setFixedTime(new Date(snoozedUntil+1000));
+   await p.reload();await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
+   await setup.waitFor();await swap.waitFor();await swap.click();await guide.waitFor();
    await p.goto(origin+'/settings');
    await p.getByRole('button',{name:'Setup checklist',exact:true}).waitFor();
    await p.getByRole('button',{name:/Workspace guide|Resume workspace guide/}).first().waitFor();
-   console.log('PASS',width,theme,'stack, hit areas, interaction, persistent dismissal, Settings reopening');
+   console.log('PASS',width,theme,'stack, hit areas, interaction, 24-hour return, Settings reopening');
   }finally{await p.close();}
  }
  }finally{await b.close();}
