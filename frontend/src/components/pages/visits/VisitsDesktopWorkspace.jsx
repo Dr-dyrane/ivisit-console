@@ -174,12 +174,12 @@ export const VisitsDesktopWorkspace = ({
         />
       </SignalPanel>
 
-      <ActivitySheet canvas
+      <ActivitySheet canvas hideCountWhenSinglePage
         loading={loading}
         isFetching={isFetching}
         failedEmpty={failedEmpty}
         pagination={pagination}
-        itemNoun="visits"
+        itemNoun={viewMode === "scheduled" ? "appointments" : "visits"}
         toolbar={(
           <>
           <SheetToolbar canvas
@@ -558,7 +558,7 @@ export const VisitsDetailRail = ({
         )}
         <DetailLine icon={Hospital} label="Facility" value={getVisitFacilityLabel(visit)} />
         <DetailLine icon={MapPin} label="Location" value={roomLabel} />
-        <DetailLine icon={Clock} label="Scheduled" value={dateLabel} />
+        <DetailLine icon={Clock} label={visit.sourceKind === "scheduled_visit" ? "Scheduled" : "Visit time"} value={dateLabel} />
         {clinicalWindow && (
           <DetailLine icon={CalendarClock} label="Clinical window" value={clinicalWindow} />
         )}
