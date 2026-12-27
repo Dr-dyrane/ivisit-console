@@ -55,7 +55,7 @@ async function createPage(b,width,height,theme,role){
    await p.goto(origin+'/settings');
    await p.getByRole('button',{name:'Setup checklist',exact:true}).click();
    await sheet.waitFor();
-   assert.equal(await sheet.locator('[data-organization-setup-next]').innerText(),nextBeforePause);
+   await p.waitForFunction(expected=>document.querySelector('[data-organization-setup-next]')?.innerText===expected,nextBeforePause);
    await p.getByRole('button',{name:'View setup checklist'}).click();
    await sheet.getByRole('region',{name:'Your facility'}).waitFor();
    await sheet.getByRole('region',{name:'Your account'}).waitFor();
