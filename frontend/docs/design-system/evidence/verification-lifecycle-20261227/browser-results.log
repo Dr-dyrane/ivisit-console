@@ -1,0 +1,4 @@
+reload heading 390 light [ 'Review your registration' ]
+PASS 390 light three files, fourth rejected, remove/add/back retains, reload drops bytes
+reload heading 1536 dark [ 'Review your registration' ]
+PASS 1536 dark three files, fourth rejected, remove/add/back retains, reload drops bytes
