@@ -330,7 +330,11 @@ describe('Console Copilot independent harness', () => {
     const healthNewsRail = fs.readFileSync(path.resolve(COPILOT_ROOT, '../../components/pages/health-news/HealthNewsDetailRail.jsx'), 'utf8');
     const proposalService = read('./services/consoleCopilotProposalService.js');
 
-    expect(supportRail).toContain('createSupportTicketGuidanceRequest({ ticket, faqs })');
+    const supportOverview = fs.readFileSync(path.resolve(COPILOT_ROOT, '../../components/pages/support/SupportRequestOverview.jsx'), 'utf8');
+    expect(supportRail).toContain('<SupportRequestOverview');
+    expect(supportRail).toContain('record={ticket}');
+    expect(supportRail).toContain('faqs={faqs}');
+    expect(supportOverview).toContain('createSupportTicketGuidanceRequest({ticket:record,faqs})');
     expect(quickSearch).toContain('resultGroups: visibleResults');
     expect(quickSearch).toContain('onBeforeOpen={onClose}');
     const healthNewsWorkflow = fs.readFileSync(path.resolve(COPILOT_ROOT, '../../components/modals/HealthNewsModal.jsx'), 'utf8');
