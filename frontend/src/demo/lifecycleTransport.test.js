@@ -86,3 +86,15 @@ test('synthetic staff roster has confirmed facility time and remains scoped', as
  const empty=createIsolatedDemoStore('org_empty',{scenario,isolatePersonas:true});
  expect((await read(empty,'doctors')).data).toEqual([]);
 });
+
+test('opt-in scheduled fixture has scoped reads and canonical simple lifecycle receiver; default unchanged',async()=>{
+ const admin=createIsolatedDemoStore('admin',{fixtureScheduledVisits:true,scenario:{},isolatePersonas:true});
+ const list=await read(admin,'visits');expect(list.data).toHaveLength(10);
+ const chosen=list.data.find(v=>v.display_id==='APT-DEMO-1');
+ expect((await rpc(admin,'transition_scheduled_visit',{p_visit_id:chosen.id,p_action:'start'})).data.visit.status).toBe('in_progress');
+ const orgEmpty=createIsolatedDemoStore('org_empty',{fixtureScheduledVisits:true,scenario:{},isolatePersonas:true});
+ expect((await read(orgEmpty,'visits')).data).toEqual([]);
+ expect((await rpc(orgEmpty,'transition_scheduled_visit',{p_visit_id:chosen.id,p_action:'complete'})).status).not.toBe(200);
+ const baseline=createIsolatedDemoStore('admin',{scenario:{},isolatePersonas:true});
+ expect((await read(baseline,'visits')).data).toEqual([]);
+});

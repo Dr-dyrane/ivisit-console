@@ -1,3 +1,4 @@
+import {createDemoScheduledVisits,canReadDemoScheduledVisit,transitionDemoScheduledVisit} from './scheduledVisitFixture';
 import {handleDemoStaffSchedule,schedulingCommands} from './staffSchedulingFixture';
 import {retireDemoAmbulance} from './ambulanceRetirementFixture';
 import {handleDemoRetirement,retirementCommands} from './retirementFixture';
@@ -31,7 +32,7 @@ const w = (e, t, n, r) => e.some(e => {
   var i;
   return !a || !r.includes(a) || a === n;
 });
-export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtureHospitalPaging = false, scenario = {}, isolatePersonas = false } = {}) {
+export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtureHospitalPaging = false, fixtureScheduledVisits = false, scenario = {}, isolatePersonas = false } = {}) {
   const owner = {};
   scenario.owner = owner;
   const active = () => scenario.owner === owner;
@@ -581,7 +582,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
         accepted_at: d,
         arrived_at: d
       }],
-      visits: [],
+      visits: fixtureScheduledVisits ? createDemoScheduledVisits({id:n,facility:e,organizationId:i,doctor:{id:n(2102),hospital_id:s,name:"Demo Dr. Ada",profile_id:null,specialization:"Emergency Medicine"},patient:{id:n(70),full_name:"Demo Patient"}}) : [],
       notifications: k,
       search_history: A,
       search_selections: []
@@ -734,6 +735,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
     e.completed_at = g(), B(e);
   }
   async function H(e, t, n) {
+    if(e==="transition_scheduled_visit"&&fixtureScheduledVisits){try{return j(n,200,transitionDemoScheduledVisit(t,u,_));}catch(error){return A(n,error.message);}}
     if(schedulingCommands.includes(e)){try{return j(n,200,handleDemoStaffSchedule(e,t,u,_));}catch(error){return A(n,error.message);}}
     // Demo mirrors just the admitted Approvals operation, not the generic
     // profile editor. Platform authorization and exact identity are required.
@@ -1353,7 +1355,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
       if (n.pathname.startsWith("/rest/v1/") && ["GET", "HEAD"].includes(i)) {
         var l;
         const e = n.pathname.split("/").pop();
-        let r = k(((e, t) => t.filter(t => "emergency_requests" === e ? N(t) : ["payments", "emergency_responder_assignments"].includes(e) ? N(E(t.emergency_request_id)) : ["notifications", "search_history", "search_selections"].includes(e) ? t.user_id === a : ["service_pricing", "room_pricing"].includes(e) ? null == t.hospital_id || f(_.hospitals.find(e => e.id === t.hospital_id)) : "visits" === e ? t.request_id && N(E(t.request_id)) : "doctors" === e ? f(_.hospitals.find(h => h.id === t.hospital_id)) : "doctor_schedules" === e ? f(_.hospitals.find(h => h.id === _.doctors.find(d => d.id === t.doctor_id)?.hospital_id)) : "admin" === u.role || !t.organization_id || t.organization_id === u.organization_id))(e, _[e] || []), n.searchParams);
+        let r = k(((e, t) => t.filter(t => "emergency_requests" === e ? N(t) : ["payments", "emergency_responder_assignments"].includes(e) ? N(E(t.emergency_request_id)) : ["notifications", "search_history", "search_selections"].includes(e) ? t.user_id === a : ["service_pricing", "room_pricing"].includes(e) ? null == t.hospital_id || f(_.hospitals.find(e => e.id === t.hospital_id)) : "visits" === e ? t.request_id ? N(E(t.request_id)) : fixtureScheduledVisits && canReadDemoScheduledVisit(t,u,_) : "doctors" === e ? f(_.hospitals.find(h => h.id === t.hospital_id)) : "doctor_schedules" === e ? f(_.hospitals.find(h => h.id === _.doctors.find(d => d.id === t.doctor_id)?.hospital_id)) : "admin" === u.role || !t.organization_id || t.organization_id === u.organization_id))(e, _[e] || []), n.searchParams);
         ["notifications", "search_history"].includes(e) && null !== (l = n.searchParams.get("order")) && void 0 !== l && l.startsWith("created_at.desc") && r.sort((e, t) => Date.parse(t.created_at) - Date.parse(e.created_at));
         // Match production's request activity order before slicing a page.
         const requestOrder = n.searchParams.get("order");
@@ -1362,7 +1364,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
         }
         // The opt-in pagination fixture mirrors ordered PostgREST reads before
         // offset/limit slicing. Stable ID tie-breaker comes from the real query.
-        if (fixtureHospitalPaging && e === 'hospitals' && n.searchParams.has('order')) {
+        if (((fixtureHospitalPaging && e === 'hospitals') || (fixtureScheduledVisits && e === 'visits')) && n.searchParams.has('order')) {
           const sort = n.searchParams.get('order').split(',').map(part=>part.split('.'));
           r.sort((left,right)=>{
             for (const [key,direction] of sort) {

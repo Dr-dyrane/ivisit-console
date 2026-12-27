@@ -17,7 +17,7 @@ const STEPS={accept:'Responder accepts',arrive:'Responder arrives',acknowledge:'
 const roleName=role=>LABELS[role]||role.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
 const unavailable=async()=>{throw new Error('Account changes are unavailable in isolated demo mode.');};
 const resetStore=(role,scenario)=>{
-  const store=attachFixtureStore(createIsolatedDemoStore(role,{scenario,isolatePersonas:!fixturePersona(),fixtureOwnRequest:Boolean(fixturePersona()&&window.__ivisitFixtureOwnRequest),fixtureHospitalPaging:Boolean(fixturePersona()&&window.__ivisitFixtureHospitalPaging)}),role,()=>queryClient.invalidateQueries());
+  const store=attachFixtureStore(createIsolatedDemoStore(role,{scenario,isolatePersonas:!fixturePersona(),fixtureOwnRequest:Boolean(fixturePersona()&&window.__ivisitFixtureOwnRequest),fixtureHospitalPaging:Boolean(fixturePersona()&&window.__ivisitFixtureHospitalPaging),fixtureScheduledVisits:Boolean(fixturePersona()&&window.__ivisitFixtureScheduledVisits)}),role,()=>queryClient.invalidateQueries());
   installPreviewDemoStore(store);clearPrincipalScopedQueryCache();clearCurrentUserCache();primeCurrentUserCache(store.user,store.profile);
   return store;
 };
