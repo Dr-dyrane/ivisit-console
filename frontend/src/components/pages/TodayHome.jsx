@@ -296,11 +296,11 @@ export const TodayHome = ({ role }) => {
   // Only the desktop container and the available-width layout differ.
   const adaptiveView = !isPhone;
   return (
-    <><OrganizationSetupCard profile={profile} live={live} staffCount={live&&providerCount>0?providerCount:null} onAction={handleAction}>
+    <OrganizationSetupCard profile={profile} live={live} staffCount={live&&providerCount>0?providerCount:null} onAction={handleAction}>
       {setupContent=>{
         const props = {
           adaptiveTablet: adaptiveView,
-          today, glanceItems, quickActions, setupContent, rows, live,
+          today, glanceItems, quickActions, setupContent, guideEntry:<TodayGuideEntry/>, rows, live,
           role: roleCopy, loading: isPhone || isTablet ? hasTodayInitialLoading : isTodayInitialLoading, isFetching,
           routingPath, onAction: handleAction, onRefresh: handleRefresh,
         };
@@ -308,7 +308,7 @@ export const TodayHome = ({ role }) => {
           ? <MobileToday {...props} />
           : <TodayDesktopView {...props}/>;
       }}
-    </OrganizationSetupCard><TodayGuideEntry /></>
+    </OrganizationSetupCard>
   );
 };
 

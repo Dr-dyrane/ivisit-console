@@ -11,7 +11,7 @@ const origin=process.env.FIXTURE_ORIGIN||'http://127.0.0.1:4568';
 assert.match(origin,/^http:\/\/127\.0\.0\.1:4[56]\d{2}$/,'Synthetic loopback previews only');
 const out=process.env.FIXTURE_OUT||path.join(os.tmpdir(),'ivisit-guide-evidence');
 fs.mkdirSync(out,{recursive:true});
-const widths=[[390,844],[768,1024],[1194,834],[1280,800],[1536,960]];
+const widths=[[320,844],[390,844],[700,900],[768,1024],[1194,834],[1280,800],[1536,960]];
 const title='Your Today workspace',account='Your account';
 const roles={
  admin:[[title,'/'],['Hospital directory','/hospitals'],['Requests','/emergencies'],['Approvals','/verification'],[account,'/settings']],
@@ -46,11 +46,14 @@ async function checkSheet(p,heading,w,h,theme,tag){
  await p.waitForFunction(t=>document.documentElement.classList.contains('dark')===(t==='dark'),theme);
  const dimensions=await sheet.evaluate(el=>{
   const r=el.getBoundingClientRect();
-  return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,overflow:el.scrollWidth-el.clientWidth,focused:el.contains(document.activeElement)};
+  return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,overflow:el.scrollWidth-el.clientWidth,focused:el.contains(document.activeElement),filter:getComputedStyle(el).backdropFilter,background:getComputedStyle(el).backgroundColor,animation:getComputedStyle(el).animationName};
  });
  assert.ok(dimensions.x>=-1&&dimensions.y>=-1&&dimensions.right<=w+1&&dimensions.bottom<=h+1,JSON.stringify(dimensions));
  assert.ok(dimensions.overflow<=2,'horizontal sheet overflow');
  assert.ok(dimensions.focused,'dialog must receive focus');
+ assert.equal(dimensions.animation,'none','reduced motion should suppress guide entrance animation');
+ assert.match(dimensions.filter,/blur\(12px\)/,'guide uses canonical reading-intensive focused sheet material');
+ assert.equal(await sheet.getByRole('progressbar').count(),1);
  for(let i=0;i<7;i++){await p.keyboard.press('Tab');assert.ok(await sheet.evaluate(el=>el.contains(document.activeElement)),'Tab escaped dialog');}
  if(tag)await p.screenshot({path:path.join(out,tag+'.png')});
 }
@@ -71,6 +74,9 @@ async function matrix(b){
   try{
    await gotoRole(p,'admin');
    assert.equal(await guide(p).count(),0,'guide is optional, not forced');
+   await entry(p).waitFor();
+   assert.equal(await p.locator('[data-today-guide-entry]').count(),1,'one native invitation');
+   assert.ok(await entry(p).evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),'Today invitation must be in the initial viewport');
    await start(p);await checkSheet(p,title,w,h,theme,tag+'-entry');
    await guide(p).getByRole('button',{name:'Next',exact:true}).click();
    await checkSheet(p,'Hospital directory',w,h,theme,tag+'-next');

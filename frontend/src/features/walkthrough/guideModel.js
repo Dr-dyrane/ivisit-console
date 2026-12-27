@@ -3,7 +3,7 @@ import { getAccessibleNav } from '../../config/navigation';
 export function guideScope(auth, demo) {
   const {user,profile,assuranceState,loading}=auth;
   if(loading || !user?.id || user.id!==profile?.id || assuranceState?.status!=='satisfied' || !profile.role) return null;
-  return JSON.stringify([demo?'demo':'live',user.id,profile.role,profile.provider_type||'',profile.organization_id||'']);
+  return JSON.stringify([(demo||auth.isIsolatedDemo===true)?'demo':'live',user.id,profile.role,profile.provider_type||'',profile.organization_id||'']);
 }
 const step = (path,title,detail) => ({path,title,detail});
 const common = [

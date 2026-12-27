@@ -199,6 +199,7 @@ export const MobileToday = ({
     glanceItems = [],
     quickActions = [],
     setupContent = null,
+    guideEntry = null,
     rows = [],
     live = false,
     role,
@@ -394,12 +395,12 @@ presentation.glance.length > 0 && <section data-mobile-canvas-gutter className="
                             <div data-today-split={splitToday?true:undefined} className={adaptiveTablet?"tablet-today-content space-y-8":"space-y-8 md:space-y-6"}>
                                 {splitToday ? <>
                                     <div data-today-left-pane className="tablet-today-pane">
-                                        <div className="tablet-today-pane-content space-y-6">{heroContent}{glanceContent}</div>
+                                        <div className="tablet-today-pane-content space-y-6">{heroContent}{guideEntry}{glanceContent}</div>
                                     </div>
                                     <div data-today-right-pane className="tablet-today-pane">
                                         <div className="tablet-today-pane-content">{recommendationContent}</div>
                                     </div>
-                                </> : <>{heroContent}{recommendationContent}{glanceContent}</>}
+                                </> : <>{heroContent}{recommendationContent}{guideEntry}{glanceContent}</>}
                             </div>
 
                         </div>

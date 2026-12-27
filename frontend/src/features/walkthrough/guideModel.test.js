@@ -17,7 +17,13 @@ test('scoped persistence, quiet preference and isolation',()=>{
  writeGuide(scope,{at:2,status:'paused',quiet:true});
  expect(readGuide(scope)).toEqual({at:2,status:'paused',quiet:true});
  expect(readGuide(guideScope(auth,true))).toEqual(blankGuide());
+ const hostedDemo=guideScope({...auth,isIsolatedDemo:true},false);
+ expect(hostedDemo).toBe(guideScope(auth,true));
+ writeGuide(hostedDemo,{at:1,status:'paused',quiet:false});
+ expect(readGuide(scope)).toEqual({at:2,status:'paused',quiet:true});
+ expect(readGuide(hostedDemo)).toEqual({at:1,status:'paused',quiet:false});
  expect(readGuide(guideScope({...auth,profile:{...auth.profile,role:'viewer'}},false))).toEqual(blankGuide());
  expect(guideScope({...auth,user:{id:'changed'}},false)).toBeNull();
  localStorage.clear();
+ sessionStorage.clear();
 });
