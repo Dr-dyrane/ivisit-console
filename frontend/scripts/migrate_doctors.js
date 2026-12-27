@@ -8,7 +8,7 @@ require('dotenv').config(); // Fallback to .env
 // in environment variables or hardcoded for the migration session.
 
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL || process.env.SUPABASE_URL;
-const supabaseServiceKey = process.env.REACT_APP_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 if (!supabaseUrl || !supabaseServiceKey) {
     console.error('Error: Required environment variables SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are missing.');

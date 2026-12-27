@@ -1,6 +1,9 @@
 // craco.config.js
 const path = require("path");
+// Load the same environment as CRA before validating public variables.
+require("react-scripts/config/env");
 require("dotenv").config();
+require("./scripts/check-public-env.cjs").assertSafePublicEnv();
 
 // Check if we're in development/preview mode (not production build)
 // Craco sets NODE_ENV=development for start, NODE_ENV=production for build
