@@ -46,6 +46,8 @@ const COPY = Object.freeze({
   [COPILOT_ACTION_IDS.FLEET_STATISTICS_EXPLAIN]: {title:'Fleet statistics',empty:'Fleet statistics are unavailable.',guardrail:'Reported availability is not dispatch readiness. Check the selected vehicle separately.'},
   [COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN]: {title:'Fleet unit',empty:'Unit details are unavailable.',guardrail:'Readiness is checked automatically; operational changes require the authorized fleet or request workflow.'},
   [COPILOT_ACTION_IDS.FLEET_READINESS_EXPLAIN]: {title:'Dispatch readiness',empty:'Current readiness could not be confirmed.',guardrail:'This snapshot is read-only. The dispatch workflow rechecks readiness for the actual request.'},
+  [COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN]: {title:'Visit statistics',empty:'Visit statistics are unavailable.',guardrail:'Counts reflect only the current authorized visit source, date range and filters.'},
+  [COPILOT_ACTION_IDS.VISIT_RECORD_EXPLAIN]: {title:'Visit lifecycle',empty:'Visit details are unavailable.',guardrail:'Only the existing authorized workflow can change a visit. Historical emergency visits are read-only.'},
 });
 
 const getEvidenceContext = (request, action) => request.context[action.contextKey];
@@ -118,7 +120,13 @@ export const createLocalCopilotProposal = (request) => {
     kind: suggestedActions.length > 0 ? 'guidance' : 'explanation',
     availability: evidence.length > 0 ? 'available' : 'unavailable',
     title: context.heading || copy.title,
-    summary: evidence.length && action.id===COPILOT_ACTION_IDS.PRICING_STATISTICS_EXPLAIN
+    summary: evidence.length && action.id===COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN
+      ? 'Review the selected visit source and its status counts. Appointments and emergency history are distinct; unavailable counts are not zero.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.VISIT_RECORD_EXPLAIN
+      ? evidence.find(item=>item.label==='Available actions')?.value==='Read only'
+        ? 'This record has no currently authorized lifecycle action.'
+        : 'Review the current status and use only the actions available in the visit workflow.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.PRICING_STATISTICS_EXPLAIN
       ? 'Platform fallback rates apply when no matching facility rate exists. Facility prices override matching fallback rules within their authorized scope.'
       : evidence.length && action.id===COPILOT_ACTION_IDS.PRICING_RULE_EXPLAIN
       ? evidence.find(item=>item.label==='Price source')?.value==='Platform fallback'

@@ -76,6 +76,8 @@ export const COPILOT_ACTION_REGISTRY = Object.freeze({
   [COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN]: Object.freeze({
     id:COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN,title:'Explain this unit',contextKey:'fleetUnit',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection',
   }),
+  [COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN,title:'Explain these numbers',contextKey:'visitStatistics',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.VISIT_RECORD_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.VISIT_RECORD_EXPLAIN,title:'Explain visit lifecycle',contextKey:'visitRecord',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
 });
 
 export const getCopilotAction = (actionId) => COPILOT_ACTION_REGISTRY[actionId] || null;

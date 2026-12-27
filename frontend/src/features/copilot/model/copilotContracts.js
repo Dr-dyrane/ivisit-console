@@ -13,6 +13,8 @@ export const COPILOT_ACTION_IDS = Object.freeze({
   FLEET_STATISTICS_EXPLAIN: 'fleet.explain_statistics',
   FLEET_READINESS_EXPLAIN: 'fleet.explain_readiness',
   FLEET_UNIT_EXPLAIN: 'fleet.explain_unit',
+  VISIT_STATISTICS_EXPLAIN: 'visit.statistics.explain',
+  VISIT_RECORD_EXPLAIN: 'visit.record.explain',
 });
 
 export const COPILOT_COMMAND_IDS = Object.freeze({
@@ -149,6 +151,9 @@ const fleetReadinessRequestSchema = z.object({ actionId:z.literal(COPILOT_ACTION
 
 const fleetUnitRequestSchema = z.object({ actionId:z.literal(COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN), context:z.object({fleetUnit:readOnlyEvidenceContext}).strict() }).strict();
 
+const visitStatisticsRequestSchema = z.object({actionId:z.literal(COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN),context:z.object({visitStatistics:readOnlyEvidenceContext}).strict()}).strict();
+const visitRecordRequestSchema = z.object({actionId:z.literal(COPILOT_ACTION_IDS.VISIT_RECORD_EXPLAIN),context:z.object({visitRecord:readOnlyEvidenceContext}).strict()}).strict();
+
 export const copilotRequestSchema = z.discriminatedUnion('actionId', [
   dashboardRequestSchema,
   organizationRequestSchema,
@@ -162,6 +167,8 @@ export const copilotRequestSchema = z.discriminatedUnion('actionId', [
   fleetStatisticsRequestSchema,
   fleetReadinessRequestSchema,
   fleetUnitRequestSchema,
+  visitStatisticsRequestSchema,
+  visitRecordRequestSchema,
 ]);
 
 export const copilotProposalSchema = z.object({
@@ -180,6 +187,8 @@ export const copilotProposalSchema = z.object({
     COPILOT_ACTION_IDS.FLEET_STATISTICS_EXPLAIN,
     COPILOT_ACTION_IDS.FLEET_READINESS_EXPLAIN,
     COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN,
+    COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.VISIT_RECORD_EXPLAIN,
   ]),
   kind: z.enum(['explanation', 'guidance']),
   availability: z.enum(['available', 'unavailable']),
