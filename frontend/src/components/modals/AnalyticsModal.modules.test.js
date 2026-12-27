@@ -22,10 +22,12 @@ describe('AnalyticsModal module boundary', () => {
     const source = read(facade);
 
     expect(AnalyticsModal).toEqual(expect.any(Function));
-    expect(source).toContain("export const AnalyticsModal = ({ open, onClose, analytics, type = 'news' }) =>");
+    expect(source).toContain("export const AnalyticsModal = ({ open, onClose, analytics, type = 'news', contextAction }) =>");
     expect(source).toContain('useAnalyticsModalController({ onClose, type })');
     expect(source).toContain('if (!analytics) return null;');
     expect(source).toContain('<AnalyticsModalView');
+    expect(source).toContain('contextAction={contextAction}');
+    expect(read('src/components/modals/analytics/AnalyticsModalView.jsx')).toContain('{contextAction}');
   });
 
   it('keeps the facade and every extracted production owner below the pack ceiling', () => {

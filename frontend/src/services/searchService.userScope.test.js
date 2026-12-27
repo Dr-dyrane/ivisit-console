@@ -25,3 +25,8 @@ test('exact record lookup rejects invalid ids, non-management, and cross-org row
   expect(q.eq).toHaveBeenCalledWith('id',id);expect(applyAuthFilter).toHaveBeenCalledWith(q,actor,{userIdField:'id',orgIdField:'organization_id'});
   supabase.from.mockReturnValueOnce(chain(record));expect(await getUserDirectoryRecord(id)).toEqual(record);
 });
+
+test('user projection failures are propagated for searchAll category error reporting',async()=>{
+  const q=chain([]); const failure=new Error('scope query failed');q.limit.mockResolvedValue({data:null,error:failure});supabase.from.mockReturnValueOnce(q);
+  await expect(searchService.searchUsers('demo',5,actor)).rejects.toThrow('scope query failed');
+});

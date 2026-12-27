@@ -217,7 +217,7 @@ export const searchService = {
       .select('id, username, full_name, avatar_url, image_uri, role, provider_type, bvn_verified, created_at, organization_id');
     request=applyAuthFilter(request,profile,{userIdField:'id',orgIdField:'organization_id'});
     const {data,error}=await request.or(`username.ilike.%${search}%,email.ilike.%${search}%,full_name.ilike.%${search}%`).limit(limit);
-    if(error)throw error;
+    if (error) throw error;
     return (data||[]).filter(u=>profile.role==='admin'||u.organization_id===profile.organization_id).map(u=>({
       id:u.id,title:u.full_name||u.username||'Unnamed user',subtitle:u.role?String(u.provider_type||u.role).replace(/_/g,' '):null,
       avatar:u.avatar_url||u.image_uri,type:'user',user:u,path:`/users?id=${u.id}`,

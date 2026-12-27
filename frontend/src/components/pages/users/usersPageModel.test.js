@@ -1,5 +1,6 @@
-import { getUserRowContext, Ambulance, Stethoscope, UserRound } from 'lucide-react';
+import { Ambulance, Stethoscope, UserRound } from 'lucide-react';
 import {
+  getUserRowContext,
   formatLastSignIn,
   formatPayoutMethod,
   getFleetAssignmentMeta,
