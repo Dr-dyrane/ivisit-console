@@ -8,10 +8,15 @@ export const fixturePersona = () => {
   const role=document.cookie.match(/(?:^|;\s*)ivisit-native-fixture=([a-z_]+)(?:;|$)/)?.[1];
   return ['admin','org_admin','org_unlinked','org_empty','onboarding_fresh','dispatcher','doctor','driver','paramedic','ambulance','ambulance_service','pharmacy','clinic','sponsor','viewer','patient'].includes(role)?role:null;
 };
+export function readNativeDomainFixtureCount() {
+  if (!fixturePersona()) return undefined;
+  const count=document.cookie.match(/(?:^|;\s*)ivisit-native-domain-count=(0|1|12)(?:;|$)/)?.[1];
+  return count===undefined?undefined:Number(count);
+}
 export function attachFixtureStore(store, persona, invalidate) {
   if(!fixturePersona()) return store;
   const original=store.fetchLocal;
-  const supportNewsCount=supportNewsFixtureCount(window.__ivisitFixtureSupportNewsCount);
+  const supportNewsCount=supportNewsFixtureCount(window.__ivisitFixtureSupportNewsCount ?? readNativeDomainFixtureCount());
   const evidenceEnabled=/(?:^|;\s*)ivisit-native-evidence=1(?:;|$)/.test(document.cookie)||new URLSearchParams(window.location.search).get('fixtureEvidence')==='1';
   if(evidenceEnabled)store.fixtureSignEvidence=(path,expiresIn)=>Promise.resolve(signNativeEvidence(store.profile,path,expiresIn));
   let delayed=window.__ivisitDelayedRequest||null, started=false, withheld=0, release;
