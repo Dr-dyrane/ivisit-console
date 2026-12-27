@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, useRef, useState } from 'react';
+import React, { useMemo, useEffect, useRef } from 'react';
 import {
     Users,
     Stethoscope,
@@ -7,14 +7,8 @@ import {
     ShieldCheck,
     UserRound,
     User,
-    Eye,
-    Edit,
     Trash2,
-    Mail,
-    Phone,
-    Building,
-    Hash,
-    RefreshCw
+    RefreshCw, Plus, X, Check
 } from 'lucide-react';
 // LIST-type page, DIRECTORY expression (MOBILE_DESIGN_SYSTEM §5) — rebuilt to canon
 // 2026-07-10 following the desktop admission (Users Phase B/C). Off the billboard +
@@ -28,14 +22,14 @@ import {
 // Users surfaces).
 import { SearchRow, useSkeletonWarmup, UpdatingPillRow, MobileHeading, OverviewGroup, MobileListRow, SkeletonGroupPanel } from './canon';
 import { MobileKPIStrip } from './MobileKPIStrip';
-import { MobileDetailSheet } from './MobileDetailSheet';
+import { Button } from '../ui/button';
+import { getUserInitials } from '../pages/users/usersPageModel';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
 import { MobileListEnd, MobileListEmpty, MobileListLoadMore, MobileListLoadingMore } from './MobileListStates';
 import { useStableList } from './useStableList';
 import { useLoadMoreControl } from './useLoadMoreControl';
-import { statusPill } from '../../constants/vitalTracks';
 import { formatRelativeTime } from '../../utils/activityUtils';
 import { resolveAdaptiveGroups } from '../../utils/adaptiveGrouping';
 
@@ -119,6 +113,8 @@ export const MobileUsers = ({
     users,
     loading,
     statistics,
+    exactCount,
+    onInvite,
     statisticsError = null,
     filters,
     setFilters,
@@ -144,7 +140,6 @@ export const MobileUsers = ({
     canDelete = false
 }) => {
     const observerTarget = useRef(null);
-    const [activeUser, setActiveUser] = useState(null);
     const canManage = Boolean(isAdmin || isOrgAdmin);
     const refetching = isFetching || false;
 
@@ -207,7 +202,7 @@ export const MobileUsers = ({
     // the desktop KPI axis. No loaded-row "visible/source-pending" hedge: the projection is
     // proved, so the strip shows real totals while the active chip narrows the list.
     const statisticsUnavailable = Boolean(statisticsError || errorMessage);
-    const userKPIs = statisticsUnavailable ? [] : [
+    const userKPIs = statisticsUnavailable || !statistics ? [] : [
         { id: 'all', label: 'All', value: metricValue(statistics?.total, sourceUsers.length), color: 'hsl(var(--muted-foreground))' },
         { id: 'provider', label: 'Providers', value: metricValue(statistics?.provider, 0), color: 'hsl(38 92% 50%)' },
         { id: 'org_admin', label: 'Org admins', value: metricValue(statistics?.org_admin, 0), color: 'hsl(199 89% 48%)' },
@@ -215,13 +210,8 @@ export const MobileUsers = ({
     ];
 
     // Count integrity (§5): the heading tracks the ACTIVE KPI scope, never the raw total.
-    const kpiToKey = { all: 'total', provider: 'provider', org_admin: 'org_admin', patient: 'patient' };
     const activeKpi = filters?.kpiFilter || 'all';
-    const scopeCount = statisticsUnavailable
-        ? null
-        : activeKpi === 'all'
-        ? metricValue(statistics?.total, sourceUsers.length)
-        : metricValue(statistics?.[kpiToKey[activeKpi]], 0);
+    const scopeCount = !errorMessage && Number.isFinite(exactCount) ? exactCount : null;
 
     const hasFilter = hasActiveUserFilters(filters);
 
@@ -248,15 +238,15 @@ export const MobileUsers = ({
             <MobileListRow
                 item={user}
                 dataAttr="data-mobile-user-row"
-                onOpen={setActiveUser}
+                onOpen={onView}
                 ariaLabel={`${user.full_name || user.username || 'Unknown user'}, ${personaLabel(role, providerType)}`}
                 orbClass={personaOrbClass(role, providerType)}
-                icon={personaIcon(role, providerType)}
+                avatarUrl={(user.avatar_url||user.image_uri||undefined)} avatarInitials={getUserInitials(user.full_name||user.username)}
                 title={user.full_name || user.username || 'Unknown User'}
-                meta={`${personaLabel(role, providerType)} · ${user.organization_name || 'Independent'}`}
-                time={formatRelativeTime(user.created_at)}
-                markerChip={verified ? 'KYC' : null}
-                pill={statusPill(verified ? 'verified' : 'pending')}
+                meta={[personaLabel(role, providerType),user.organization_name].filter(Boolean).join(' · ')}
+                trailing={user.created_at ? <span className="text-xs font-normal text-muted-foreground">{formatRelativeTime(user.created_at)}</span>:null}
+                compactTrailing showStatusRail={false}
+                orbMarker={{status:verified?'verified':'unverified',label:verified?'Verified':'Unverified',className:verified?'bg-emerald-500/15 text-emerald-700 dark:text-emerald-200':'bg-muted text-muted-foreground',icon:verified?<Check size={11}/>:<X size={11}/>}}
                 selectable={selectionActive}
                 selected={selectedIdSet.has(user.id)}
                 selectionMode={selectionMode}
@@ -324,6 +314,7 @@ export const MobileUsers = ({
                             search={filters?.search || ''}
                             onSearchCommit={(value) => setFilters(prev => ({ ...prev, search: value }))}
                             entityLabel="users"
+                            scopeControl={onInvite?<Button variant="navbar" size="icon" aria-label="Invite user" title="Invite user" onClick={onInvite}><Plus className="h-4 w-4"/></Button>:null}
                             onOpenFilters={onOpenFilters}
                             filterSheetOpen={filterSheetOpen}
                             hasFilter={hasFilter}
@@ -381,7 +372,7 @@ export const MobileUsers = ({
                             ) : (
                                 <div className="space-y-[18px]">
                                     {userGroups.map((group) => (
-                                        <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted={false} hairlineInset={62} isPinned={user=>user.id===activeUser?.id||selectedIdSet.has(user.id)} render={user=>(renderUserRow(user))}/>
+                                        <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted={false} hairlineInset={62} isPinned={user=>selectedIdSet.has(user.id)} render={user=>(renderUserRow(user))}/>
                                     ))}
                                 </div>
                             )}
@@ -417,52 +408,6 @@ export const MobileUsers = ({
 
                 {/* Tap-opened record detail bottom sheet. Users is a directory (no lifecycle),
                     so NO VitalTrack; role is the eyebrow facet, verification the pill. */}
-                {activeUser && (() => {
-                    const user = activeUser;
-                    const role = user.role || 'patient';
-                    const providerType = user.providerType || user.provider_type;
-                    const verified = Boolean(user.bvn_verified);
-                    const idValue = user.display_id || `#${String(user.id || '').slice(0, 12).toUpperCase()}`;
-
-                    return (
-                        <MobileDetailSheet
-                            isOpen={!!activeUser}
-                            onClose={() => setActiveUser(null)}
-                            icon={personaIcon(role, providerType)}
-                            iconTone={role === 'provider'
-                                ? (isResponder(providerType) ? 'hsl(189 94% 43%)' : 'hsl(38 92% 50%)')
-                                : (role === 'admin' || role === 'org_admin') ? 'hsl(199 89% 48%)' : 'hsl(var(--muted-foreground))'}
-                            eyebrow={personaLabel(role, providerType)}
-                            title={user.full_name || user.username || 'Unknown User'}
-                            statusPill={statusPill(verified ? 'verified' : 'pending')}
-                            islands={[
-                                user.email && { icon: Mail, label: 'Email', value: user.email, href: `mailto:${user.email}` },
-                                user.phone && { icon: Phone, label: 'Phone', value: user.phone },
-                                { icon: Building, label: 'Organization', value: user.organization_name || 'Independent' },
-                                { icon: Shield, label: 'Role', value: roleLabel(role) },
-                                role === 'provider' && providerType && { icon: personaIcon(role, providerType), label: 'Type', value: roleLabel(providerType) },
-                                { icon: verified ? ShieldCheck : Shield, label: 'KYC', value: verified ? 'Verified' : 'Pending' },
-                                { icon: Hash, label: 'ID', value: idValue },
-                            ]}
-                            primary={{ label: 'Details', icon: Eye, onClick: () => { setActiveUser(null); onView(user); } }}
-                            secondary={(isAdmin || isOrgAdmin) ? { icon: Edit, onClick: () => { setActiveUser(null); onEdit(user); }, 'aria-label': `Edit ${user.full_name || user.username || 'user'}` } : undefined}
-                        >
-                            {/* Delete stays a demoted, gated, fail-closed destructive control
-                                (canDelete && isAdmin only; the page hard-passes canDelete={false},
-                                so it never renders — identity authority is unproved). */}
-                            {canDelete && isAdmin && (
-                                <button
-                                    type="button"
-                                    onClick={() => onDelete(user)}
-                                    className="flex w-full items-center justify-center gap-2 rounded-button py-2.5 text-xs font-semibold text-destructive/70 transition-colors hover:bg-destructive/10 hover:text-destructive active:scale-[0.96]"
-                                >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                    Delete user
-                                </button>
-                            )}
-                        </MobileDetailSheet>
-                    );
-                })()}
             </MobilePageShell>
         </PullToRefresh>
     );

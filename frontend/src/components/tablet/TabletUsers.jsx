@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
+import { Check, X, Plus } from 'lucide-react';
+import { Button } from '../ui/button';
+import { formatRelativeTime } from '../../utils/activityUtils';
 import {
-  formatJoinedDate,
   getProviderTypeIcon,
   getUserInitials,
   getUsersKpiCount,
@@ -16,6 +18,7 @@ import { TabletPaginationFooter } from './TabletCollectionControls';
 export const TabletUsers = ({
   users = [],
   statistics,
+  onInvite,
   statisticsError,
   loading = false,
   isFetching = false,
@@ -42,13 +45,10 @@ export const TabletUsers = ({
   pagination,
   detail,
 }) => {
-  const kpis = useMemo(() => USERS_KPI_OPTIONS.map((option) => {
+  const kpis = useMemo(() => !statistics || statisticsError ? [] : USERS_KPI_OPTIONS.map((option) => {
     const exactCount = getUsersKpiCount(option.id, statistics);
-    const visibleCount = option.id === 'all'
-      ? users.length
-      : users.filter((user) => user.role === option.id).length;
-    return { ...option, value: exactCount ?? visibleCount };
-  }), [statistics, users]);
+    return { ...option, value: exactCount };
+  }), [statistics, statisticsError]);
 
   const records = useMemo(() => users.map((user) => {
     const projection = getUsersProjection(user);
@@ -58,24 +58,29 @@ export const TabletUsers = ({
       id: user.id,
       source: user,
       title: projection.name,
-      subtitle: projection.email || projection.phone || 'No contact on file',
-      meta: `${projection.verified ? 'Verified' : 'Unverified'} | ${projection.organization}`,
-      trailing: formatJoinedDate(projection.joined),
-      statusLabel: projection.roleMeta.label,
-      statusClass: projection.roleMeta.tone,
+      subtitle: [projection.roleMeta.label, user.organization_name].filter(Boolean).join(' · '),
+      trailing: projection.joined ? formatRelativeTime(projection.joined) : null,
+      trailingPrimary: false,
+      statusLabel: projection.verified ? 'Verified' : 'Unverified',
+      statusMarker: projection.verified ? Check : X,
+      statusClass: projection.verified ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-200' : 'bg-muted text-muted-foreground',
+      avatarUrl: (user.avatar_url||user.image_uri||undefined), avatarInitials: getUserInitials(projection.name),
       icon: TypeIcon,
       initials: getUserInitials(projection.name),
       iconClass: projection.roleMeta.tone,
     };
   }), [users]);
 
-  const totalCount = Number(pagination?.totalCount);
+  const totalCount = pagination?.totalCount;
   const hasFilter = hasActiveUserFilters(filters);
 
   return (
     <TabletCollectionPage
       detail={detail}
       records={records}
+      canvas
+      compactIdentity
+      scopeControl={onInvite?<Button variant="navbar" size="icon" aria-label="Invite user" title="Invite user" onClick={onInvite}><Plus className="h-4 w-4"/></Button>:null}
       kpis={kpis}
       activeKpi={kpiFilter}
       onKpiChange={setKpiFilter}
@@ -108,7 +113,7 @@ export const TabletUsers = ({
       emptyBody={hasFilter
         ? 'Change the current filters or search again.'
         : 'Users in this scope will appear here.'}
-      countLabel={`${Number.isFinite(totalCount) ? totalCount : users.length} users`}
+      countLabel={Number.isFinite(totalCount) ? `${totalCount} users` : "Users"}
       toolbarSlot={statisticsError ? (
         <p className="truncate text-xs font-medium text-amber-700 dark:text-amber-200">
           User totals are unavailable. Visible records remain available.

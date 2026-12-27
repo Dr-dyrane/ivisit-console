@@ -48,7 +48,6 @@ export const UsersPage = () => {
     onConfirm: () => {},
     variant: 'default',
   });
-
   const pagination = usePagination(20);
   const {
     resetPagination: resetUsersPagination,
@@ -65,7 +64,6 @@ export const UsersPage = () => {
       setFilters((previous) => ({ ...previous, kpiFilter: 'provider' }));
     }
   }, [location.search]);
-
   const queryFilter = useMemo(() => {
     const roleFilter = resolveUsersRoleFilter(filters);
     return {
@@ -89,7 +87,6 @@ export const UsersPage = () => {
     sortConfig.key,
     sortConfig.direction,
   ]);
-
   const {
     users,
     count,
@@ -110,7 +107,6 @@ export const UsersPage = () => {
       ? 'User totals are unavailable. Retry to refresh them.'
       : null
   );
-
   const { focusedRecord: focusedUser, setFocused, isFocused } = useFocusedRecord('users', userRows);
   const {
     selectedIds,
@@ -134,7 +130,6 @@ export const UsersPage = () => {
     resetUsersPagination();
     clearSelection();
   }, [filters, sortConfig, resetUsersPagination, clearSelection]);
-
   const lastInsertToastAtRef = useRef(0);
   useEffect(() => {
     let active = true;
@@ -158,20 +153,17 @@ export const UsersPage = () => {
       supabase.removeChannel(channel);
     };
   }, [fetchUsers]);
-
   const handleSaveUser = useCallback(async (formData) => {
-    if (modalMode !== 'edit' || !selectedUser?.id) {
+    if (!canManage || !['view','edit'].includes(modalMode) || !selectedUser?.id) {
       throw new Error('Direct user creation is unavailable. Use Invite user.');
     }
     await updateProfile(selectedUser.id, formData);
     fetchUsers();
-  }, [modalMode, selectedUser, fetchUsers]);
-
+  }, [modalMode, selectedUser, fetchUsers, canManage]);
   const handleDeleteUnavailable = useCallback(() => {
     toast.info(USER_DELETE_UNAVAILABLE_MESSAGE);
     return false;
   }, []);
-
   const handleInvite = useCallback(() => {
     if (!canManage) return false;
     setSelectedUser(null);
@@ -181,24 +173,20 @@ export const UsersPage = () => {
   const handleCreate = handleInvite;
   const confirmDelete = useCallback(() => handleDeleteUnavailable(), [handleDeleteUnavailable]);
   const handleBulkDelete = useCallback(() => handleDeleteUnavailable(), [handleDeleteUnavailable]);
-
   const handleView = useCallback((user) => {
     if (user?.id && !isFocused(user.id)) setFocused(user.id);
     setSelectedUser(user);
     setModalMode('view');
   }, [isFocused, setFocused]);
-
   const handleEdit = useCallback((user) => {
     if (!canManage) return;
     setSelectedUser(user);
     setModalMode('edit');
   }, [canManage]);
-
   const handleModalClose = useCallback(() => {
     setSelectedUser(null);
     setModalMode(null);
   }, []);
-
   const handleViewAnalytics = useCallback(() => {
     if (!derivedStats) {
       toast.error(statisticsError || loadError || 'User totals are still loading.');
@@ -207,18 +195,15 @@ export const UsersPage = () => {
     setAnalyticsModalOpen(true);
     return true;
   }, [derivedStats, loadError, statisticsError]);
-
   const handleSort = useCallback((key) => {
     setSortConfig((current) => ({
       key,
       direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc',
     }));
   }, []);
-
   const setKpiFilter = useCallback((id) => {
     setFilters((previous) => ({ ...previous, kpiFilter: id || 'all' }));
   }, []);
-
   const setSearchFilter = useCallback((search) => {
     setFilters((previous) => ({ ...previous, search }));
   }, []);
@@ -230,21 +215,21 @@ export const UsersPage = () => {
 
   useEffect(() => {
     const handleOpenModal = () => handleCreate();
+    const handleOpenUserRecord = event => { const match=userRows.find(row=>row.id===event.detail?.id); if(match)handleView(match); };
     const handleOpenInviteModal = () => handleInvite();
     const handleOpenFilters = () => setFilterSheetOpen(true);
     const handleOpenUserAnalytics = () => handleViewAnalytics();
-    window.addEventListener('openUserModal', handleOpenModal);
+    window.addEventListener('openUserModal', handleOpenModal); window.addEventListener('openUserRecord',handleOpenUserRecord);
     window.addEventListener('openInviteUserModal', handleOpenInviteModal);
     window.addEventListener('openFilters', handleOpenFilters);
     window.addEventListener('openUserAnalytics', handleOpenUserAnalytics);
     return () => {
-      window.removeEventListener('openUserModal', handleOpenModal);
+      window.removeEventListener('openUserModal', handleOpenModal); window.removeEventListener('openUserRecord',handleOpenUserRecord);
       window.removeEventListener('openInviteUserModal', handleOpenInviteModal);
       window.removeEventListener('openFilters', handleOpenFilters);
       window.removeEventListener('openUserAnalytics', handleOpenUserAnalytics);
     };
-  }, [handleCreate, handleInvite, handleViewAnalytics]);
-
+  }, [handleCreate, handleInvite, handleViewAnalytics, handleView, userRows]);
   const filterButtonComponent = useMemo(() => (
     <Button
       variant="ghost"
@@ -256,10 +241,9 @@ export const UsersPage = () => {
       aria-expanded={filterSheetOpen}
     >
       <Filter className="h-4 w-4" />
-      {hasFilter && <span className="absolute right-2 top-2 h-2 w-2 rounded-pill bg-sky-500" />}
+      {hasFilter && <span className="absolute right-2 top-2 h-2 w-2 rounded-pill bg-destructive" />}
     </Button>
   ), [filterSheetOpen, hasFilter]);
-
   const headerActions = useMemo(() => (
     canManage ? (
       <Button variant="navbar"
@@ -277,7 +261,6 @@ export const UsersPage = () => {
   usePageHeader('Users', headerActions, null, filterButtonComponent);
   usePageFooter(null, 'status', false);
   usePageShell({ bleed: true, hideFab: true });
-
   const usersRouteContext = useMemo(() => ({
     stats: derivedStats,
     statsError: statisticsError || loadError,
@@ -288,7 +271,6 @@ export const UsersPage = () => {
     loading: loading || Boolean(statisticsError || loadError),
     canManage,
   }), [canManage, count, derivedStats, focusedUser, loadError, loading, statisticsError, userRows]);
-
   const publishUsersRouteContext = useCallback(() => {
     if (typeof window === 'undefined') return;
     window.dispatchEvent(new CustomEvent('usersRouteContextUpdated', { detail: usersRouteContext }));
@@ -300,7 +282,6 @@ export const UsersPage = () => {
     window.addEventListener('requestUsersRouteContext', publishUsersRouteContext);
     return () => window.removeEventListener('requestUsersRouteContext', publishUsersRouteContext);
   }, [publishUsersRouteContext]);
-
   const dialogs = (
     <UsersPageDialogs
       isMobile={isMobile}
@@ -321,7 +302,6 @@ export const UsersPage = () => {
       setConfirmationModal={setConfirmationModal}
     />
   );
-
   const bulkActions = selectable ? (
     <UsersBulkActionBar
       selectedIds={selectedIds}
@@ -338,6 +318,8 @@ export const UsersPage = () => {
           users={userRows}
           loading={loading}
           statistics={derivedStats}
+          exactCount={count}
+          onInvite={canManage ? handleInvite : null}
           statisticsError={statisticsError}
           filters={filters}
           setFilters={setFilters}
@@ -373,7 +355,7 @@ export const UsersPage = () => {
       <div className="min-h-screen text-foreground">
         <SEOHead title="Users" description="Manage user profiles, roles, and verifications." />
         <TabletUsers
-          users={userRows} statistics={derivedStats} statisticsError={statisticsError}
+          users={userRows} statistics={derivedStats} statisticsError={statisticsError} onInvite={canManage ? handleInvite : null}
           loading={loading} isFetching={isFetching} errorMessage={loadError}
           filters={filters} kpiFilter={activeUsersFilter} setKpiFilter={setKpiFilter}
           focusedUser={focusedUser} onFocus={setFocused} onView={handleView}
@@ -414,6 +396,7 @@ export const UsersPage = () => {
         isFetching={isFetching}
         loadError={loadError}
         canManage={canManage}
+        onInvite={canManage ? handleInvite : null}
         focusedUser={focusedUser}
         setFocused={setFocused}
         filters={filters}

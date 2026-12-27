@@ -85,7 +85,8 @@ describe('Users Page 14 identity contract', () => {
     expect(mobile).toContain('<SearchRow');
     expect(mobile).toContain('<OverviewGroup');
     expect(mobile).toContain('<MobileListRow');
-    expect(mobile).toContain('<MobileDetailSheet');
+    expect(mobile).toContain('onOpen={onView}');
+    expect(read('src/components/modals/UserModal.jsx')).toContain('<MobileDetailSheet');
     expect(mobile).toContain('const selectionActive = selectionEnabled && canManage && Boolean(onSelect);');
     expect(mobile).toContain('onLongPress={(it) => onSelect?.(it.id, true)}');
     expect(mobile).toContain('<MobileSelectionBar');
@@ -141,10 +142,10 @@ describe('Users Page 14 identity contract', () => {
 
     expect(userModal).toContain("getOrganizationOptions({ limit: 200 })");
     expect(userModal).not.toContain('getHospitals');
-    expect(userModal).toContain('disabled={isView || isEdit}');
-    expect(userModal).toContain('else delete payload.email;');
-    expect(userModal).toContain("else payload.provider_type = '';");
-    expect(userModal).toContain('if (!isAdmin()) delete payload.bvn_verified;');
+    expect(userModal).toContain('canEditUserField');
+    expect(userModal).not.toContain("email: normalizedEmail");
+    expect(userModal).toContain("payload.provider_type=value==='provider'?nextType:''");
+    expect(read('src/components/pages/users/usersPageModel.js')).toContain("field==='bvn_verified' || field==='organization_id'");
     expect(profiles).toContain("const requestedEmail = String(input.email || '').trim().toLowerCase();");
     expect(profiles).toContain("throw new Error('Email changes use account security.');");
     expect(profiles).toContain("value === null && ADMIN_RPC_EMPTY_CLEAR_FIELDS.has(field) ? '' : value");
@@ -211,7 +212,7 @@ describe('Users Page 14 identity contract', () => {
     // The context panel dead-end is closed: the published route context feeds
     // the existing last_sign_in_at renderer from the same enriched rows.
     expect(page).toContain('recent: userRows.slice(0, 5)');
-    expect(panel).toContain('const signIn = formatSignIn(user?.last_sign_in_at);');
+    expect(panel).toContain('formatLastSignIn(user.last_sign_in_at)');
   });
 
   it('surfaces the onboarding_status vocabulary as pill and read filter without coercion', () => {
@@ -303,6 +304,6 @@ describe('Users Page 14 identity contract', () => {
     expect(page).toContain('canDelete={false}');
     expect(mobile).toContain('disabled');
     expect(mobile).toContain('User deletion is locked until identity authority is verified');
-    expect(mobile).toContain('canDelete && isAdmin');
+    expect(mobile).not.toContain('onClick={() => onDelete(user)}');
   });
 });

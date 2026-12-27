@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
+import { Avatar, AvatarImage, AvatarFallback } from '../../ui/avatar';
 import {
-  Edit,
+  Edit, Plus,
   Eye,
   RefreshCw,
   Shield,
@@ -78,6 +79,7 @@ export const UsersDesktopWorkspace = ({
   isFetching,
   loadError,
   canManage,
+  onInvite,
   focusedUser,
   setFocused,
   filters,
@@ -177,6 +179,7 @@ export const UsersDesktopWorkspace = ({
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
+            preFilterSlot={onInvite?<Button variant="navbar" size="icon" aria-label="Invite user" title="Invite user" onClick={onInvite}><Plus className="h-4 w-4"/></Button>:null}
           />
         )}
       >
@@ -302,13 +305,11 @@ const UserRow = ({
       )}
 
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-muted/40 text-sm font-semibold text-foreground">
-          {getUserInitials(projection.name)}
-        </span>
+        <Avatar className="h-11 w-11 shrink-0 text-sm"><AvatarImage src={(user.avatar_url||user.image_uri||undefined)}/><AvatarFallback>{getUserInitials(projection.name)}</AvatarFallback></Avatar>
         <div className="min-w-0">
           <div className="truncate text-[15px] font-semibold text-foreground" title={projection.name}>{projection.name}</div>
           <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="truncate" title={projection.email || projection.phone}>{projection.email || projection.phone || 'No contact'}</span>
+            <span className="truncate" title={projection.email || projection.phone}>{projection.email || projection.phone}</span>
             {isProvider && projection.providerType && (
               <span className="inline-flex shrink-0 items-center gap-1 text-[11px] capitalize text-muted-foreground/80">
                 <TypeIcon className="h-3 w-3" />
@@ -338,7 +339,7 @@ const UserRow = ({
       </div>
 
       <div className="min-w-0 truncate text-sm text-muted-foreground" title={projection.organization}>{projection.organization}</div>
-      <div className="text-sm font-medium text-muted-foreground">{formatJoinedDate(projection.joined)}</div>
+      <div className="text-xs font-normal text-muted-foreground">{formatJoinedDate(projection.joined)}</div>
 
       <div className="flex items-center justify-end gap-1.5">
         <Button

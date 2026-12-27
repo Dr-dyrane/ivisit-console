@@ -1,4 +1,5 @@
 import React from 'react';
+import { Avatar, AvatarImage, AvatarFallback } from '../../ui/avatar';
 import {
   Ambulance,
   Building2,
@@ -127,9 +128,7 @@ export const UsersDetailRail = ({ user, loading, hasFilter, canManage, onView, o
         </div>
 
         <div className="flex items-center gap-4">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-pill bg-muted/40 text-lg font-semibold text-foreground">
-            {getUserInitials(projection.name)}
-          </span>
+          <Avatar className="h-14 w-14 shrink-0 text-lg"><AvatarImage src={(user.avatar_url||user.image_uri||undefined)}/><AvatarFallback>{getUserInitials(projection.name)}</AvatarFallback></Avatar>
           <div className="min-w-0">
             <h3 className="truncate text-lg font-semibold" title={projection.name}>{projection.name}</h3>
             <p className="mt-1 truncate text-sm text-muted-foreground" title={projection.email}>{projection.email || 'No email on file'}</p>

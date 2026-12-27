@@ -151,11 +151,13 @@ export const USERS_FILTER_SCHEMA = [
     type: 'multiselect',
     label: 'Role',
     options: [
-      { value: 'admin', label: 'Admin' },
-      { value: 'org_admin', label: 'Org admin' },
-      { value: 'provider', label: 'Provider' },
-      { value: 'patient', label: 'Patient' },
-      { value: 'sponsor', label: 'Sponsor' },
+      { value: 'admin', label: 'Admin', icon: Shield, tone: 'invitation' },
+      { value: 'org_admin', label: 'Org admin', icon: Shield, tone: 'primary' },
+      { value: 'provider', label: 'Provider', icon: Stethoscope, tone: 'warning' },
+      { value: 'patient', label: 'Patient', icon: UserRound, tone: 'muted' },
+      { value: 'sponsor', label: 'Sponsor', icon: Shield, tone: 'success' },
+      { value: 'dispatcher', label: 'Dispatcher', icon: Ambulance, tone: 'active' },
+      { value: 'viewer', label: 'Viewer', icon: UserRound, tone: 'muted' },
     ],
   },
   {
@@ -164,8 +166,8 @@ export const USERS_FILTER_SCHEMA = [
     label: 'Verification',
     options: [
       { value: 'all', label: 'All' },
-      { value: 'verified', label: 'Verified only' },
-      { value: 'unverified', label: 'Unverified only' },
+      { value: 'verified', label: 'Verified only', tone: 'success' },
+      { value: 'unverified', label: 'Unverified only', tone: 'muted' },
     ],
   },
   {
@@ -185,8 +187,13 @@ export const USERS_FILTER_SCHEMA = [
     label: 'Provider type',
     dependsOn: { key: 'role', value: 'provider' },
     options: [
-      { value: 'doctor', label: 'Doctor' },
-      { value: 'driver', label: 'Driver' },
+      { value: 'doctor', label: 'Doctor', icon: Stethoscope, tone: 'primary' },
+      { value: 'driver', label: 'Driver', icon: Ambulance, tone: 'active' },
+      { value: 'paramedic', label: 'Paramedic', icon: Ambulance, tone: 'active' },
+      { value: 'ambulance_service', label: 'Ambulance service', icon: Ambulance, tone: 'active' },
+      { value: 'clinic', label: 'Clinic', icon: Stethoscope, tone: 'primary' },
+      { value: 'hospital', label: 'Hospital', icon: Stethoscope, tone: 'primary' },
+      { value: 'pharmacy', label: 'Pharmacy', icon: Stethoscope, tone: 'primary' },
     ],
   },
   { key: 'created_at', type: 'date', label: 'Joined date', placeholder: 'Select dates' },
@@ -336,3 +343,13 @@ export const getUsersSignal = ({ stats, kpiFilter, loadError, statisticsError, h
       : `${option.label} for this scope will appear here.`,
   };
 };
+
+const elevated = ['admin','org_admin','sponsor'];
+const USER_EDIT_FIELDS = new Set(['full_name','username','phone','date_of_birth','address','gender','role','organization_id','provider_type','bvn_verified']);
+export function canEditUserField({admin,orgAdmin,orgId,actorId,target,field}) {
+  if (!target?.id || (!admin && !(orgAdmin && orgId && target.organization_id===orgId && !elevated.includes(target.role)))) return false;
+  if (!USER_EDIT_FIELDS.has(field)) return false;
+  if (field==='bvn_verified' || field==='organization_id') return Boolean(admin);
+  if (['role','provider_type'].includes(field) && actorId===target.id && !admin) return false;
+  return true;
+}
