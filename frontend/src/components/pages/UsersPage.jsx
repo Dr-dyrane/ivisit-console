@@ -152,13 +152,13 @@ export const UsersPage = () => {
       supabase.removeChannel(channel);
     };
   }, [fetchUsers]);
+  const saveScopedUser = useCallback(async (id,formData) => {if(!canManage||!id)throw new Error('User update unavailable.');await updateProfile(id,formData);fetchUsers();},[canManage,fetchUsers]);
   const handleSaveUser = useCallback(async (formData) => {
     if (!canManage || !['view','edit'].includes(modalMode) || !selectedUser?.id) {
       throw new Error('Direct user creation is unavailable. Use Invite user.');
     }
-    await updateProfile(selectedUser.id, formData);
-    fetchUsers();
-  }, [modalMode, selectedUser, fetchUsers, canManage]);
+    await saveScopedUser(selectedUser.id, formData);
+  }, [modalMode, selectedUser, saveScopedUser, canManage]);
   const handleDeleteUnavailable = useCallback(() => {
     toast.info(USER_DELETE_UNAVAILABLE_MESSAGE);
     return false;
@@ -390,8 +390,7 @@ export const UsersPage = () => {
               loading={loading}
               hasFilter={hasFilter}
               canManage={canManage}
-              onView={handleView}
-              onEdit={handleEdit}
+              onSave={saveScopedUser}
               embedded
             />
           )}
@@ -436,6 +435,7 @@ export const UsersPage = () => {
         onSelectAll={handleSelectAll}
         onView={handleView}
         onEdit={handleEdit}
+        onSaveRecord={saveScopedUser}
         moduleRailItems={visibleModuleRail}
         routingPath={routingPath}
         onRailNavigate={handleRailNavigate}

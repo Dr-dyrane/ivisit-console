@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Building2, Calendar, Check, Clock, Hash, Mail, MapPin, Phone, Shield, UserRound, Users } from 'lucide-react';
+import { Ambulance, Building2, Calendar, Check, Clock, CreditCard, Hash, Mail, MapPin, Phone, Shield, UserRound, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
 import { getOrganizationOptions } from '../../services/organizationsService';
@@ -10,7 +10,7 @@ import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
 import { ProfileIdentityHero } from '../ui/ProfileIdentityHero';
 import { Input } from '../ui/input';
 import { WorkflowHeading, WorkflowGroup, WorkflowRow, WorkflowField, WorkflowPrimary, workflowFieldControlClass } from './hospital/HospitalWorkflowLayout';
-import { getRoleMeta, getOnboardingStatusMeta, formatLastSignIn, formatJoinedDate, getUserInitials, canEditUserField } from '../pages/users/usersPageModel';
+import { getRoleMeta, formatJoinedDate, getUserInitials, canEditUserField, getUsersProjection } from '../pages/users/usersPageModel';
 
 const orgRoles = ['provider','viewer','dispatcher'];
 const allRoles = [...orgRoles,'patient','sponsor','org_admin','admin'];
@@ -21,7 +21,7 @@ const fields = {
 };
 
 
-export const UserModal = ({isOpen,onClose,user,mode,onSave}) => {
+export const UserRecordWorkflow = ({isOpen=true,onClose,user,mode,onSave,embedded=false}) => {
   const auth=useAuth();
   const admin=auth.isAdmin(),orgAdmin=auth.isOrgAdmin();
   const [record,setRecord]=useState(user||{}),[group,setGroup]=useState(null),[editing,setEditing]=useState(null),[draft,setDraft]=useState(''),[nextType,setNextType]=useState(''),[nextOrg,setNextOrg]=useState(''),[organizations,setOrganizations]=useState([]),[saving,setSaving]=useState(false),[orgError,setOrgError]=useState(false);
@@ -31,6 +31,7 @@ export const UserModal = ({isOpen,onClose,user,mode,onSave}) => {
   const edit=field=>{if(!editable(field))return;setDraft(field==='bvn_verified'?String(Boolean(record[field])):(record[field]??''));setNextType(record.provider_type||'');setNextOrg(record.organization_id||'');setEditing(field);};
   const name=record.full_name||record.username||'Unnamed user';
   const role=record.role||record.profile_role||'unknown';
+  const projection=getUsersProjection(record);
   const orgName=record.organization_name||organizations.find(o=>o.id===record.organization_id)?.name;
   const row=(field,detail)=>{const [fieldLabel,Icon]=fields[field];return <WorkflowRow key={field} icon={Icon} label={fieldLabel} detail={detail??record[field]??'Not set'} valueOnRight {...(editable(field)?{onClick:()=>edit(field)}:{})}/>;};
   const roleChange=editing==='role';
@@ -63,10 +64,15 @@ export const UserModal = ({isOpen,onClose,user,mode,onSave}) => {
       <WorkflowPrimary type="submit" disabled={saving||needOrg&&!nextOrg||needProvider&&!nextType}>{saving?'Saving…':<><Check className="h-4 w-4"/> Save changes</>}</WorkflowPrimary>
     </>:!group?<>
       <ProfileIdentityHero centered name={name} avatar={(record.avatar_url||record.image_uri||undefined)} initials={getUserInitials(name)} eyebrow={getRoleMeta(role).label} statusPill={status}/>
+      {projection.onboardingMeta&&<div className="text-center text-xs font-normal text-muted-foreground">{projection.onboardingMeta.label}</div>}
+      {projection.fleetAssignment&&<div className="text-center text-xs font-normal text-muted-foreground">{projection.fleetAssignment.label}</div>}
       <WorkflowGroup iconRows>{row('full_name',name)}{row('role',getRoleMeta(role).label)}{role==='provider'&&row('provider_type',label(record.provider_type)||'Not set')}{(record.organization_id||role==='provider'||role==='org_admin')&&row('organization_id',orgName||'Organization name unavailable')}</WorkflowGroup>
       <WorkflowGroup iconRows family="action"><WorkflowRow icon={Mail} label="Contact and identity" onClick={()=>setGroup('contact')}/><WorkflowRow icon={Shield} label="Role and access" onClick={()=>setGroup('access')}/><WorkflowRow icon={Clock} label="Activity" onClick={()=>setGroup('activity')}/></WorkflowGroup>
-      <CopilotActionButton label="Explain user access" request={createUsersRecordRequest({role,verified:record.bvn_verified,onboarding:record.onboarding_status,canEdit:editable('full_name')})} onBeforeOpen={()=>onClose(false)}/>
-    </>:group==='contact'?<WorkflowGroup iconRows>{row('username',record.username||record.profile_username||'Not set')}<WorkflowRow icon={Mail} label="Email" detail={record.email||'Not set'} valueOnRight/>{row('phone',record.phone||'Not set')}{row('date_of_birth',record.date_of_birth||'Not set')}<WorkflowRow icon={Hash} label="Account ID" detail={record.display_id||record.id} copyValue={record.id} valueOnRight/></WorkflowGroup>:group==='access'?<WorkflowGroup iconRows>{row('bvn_verified',status.label)}{row('role',getRoleMeta(role).label)}{role==='provider'&&row('provider_type',label(record.provider_type)||'Not set')}{(record.organization_id||role==='provider'||role==='org_admin')&&row('organization_id',orgName||'Organization name unavailable')}</WorkflowGroup>:<WorkflowGroup iconRows><WorkflowRow icon={Calendar} label="Joined" detail={record.created_at?formatJoinedDate(record.created_at):'Not set'} valueOnRight metaValue/>{formatLastSignIn(record.last_sign_in_at)&&<WorkflowRow icon={Clock} label="Last sign-in" detail={formatLastSignIn(record.last_sign_in_at)} valueOnRight metaValue/>}{getOnboardingStatusMeta(record.onboarding_status)&&<WorkflowRow icon={Check} label="Onboarding" detail={getOnboardingStatusMeta(record.onboarding_status).label} valueOnRight/>}</WorkflowGroup>}
+      <CopilotActionButton label="Explain user access" request={createUsersRecordRequest({role,verified:record.bvn_verified,onboarding:record.onboarding_status,canEdit:editable('full_name')})} onBeforeOpen={()=>onClose?.(false)}/>
+    </>:group==='contact'?<WorkflowGroup iconRows>{row('username',record.username||record.profile_username||'Not set')}<WorkflowRow icon={Mail} label="Email" detail={record.email||'Not set'} valueOnRight/>{row('phone',record.phone||'Not set')}{row('date_of_birth',record.date_of_birth||'Not set')}{row('address',record.address||'Not set')}{row('gender',record.gender||'Not set')}<WorkflowRow icon={Hash} label="Account ID" detail={record.display_id||record.id} copyValue={record.id} valueOnRight/></WorkflowGroup>:group==='access'?<WorkflowGroup iconRows>{row('bvn_verified',status.label)}{row('role',getRoleMeta(role).label)}{role==='provider'&&row('provider_type',label(record.provider_type)||'Not set')}{(record.organization_id||role==='provider'||role==='org_admin')&&row('organization_id',orgName||'Organization name unavailable')}{projection.payoutMethod&&<WorkflowRow icon={CreditCard} label="Payout method" detail={projection.payoutMethod} valueOnRight/>}{projection.fleetAssignment&&<WorkflowRow icon={Ambulance} label="Fleet assignment" detail={projection.fleetAssignment.label} valueOnRight/>}</WorkflowGroup>:<WorkflowGroup iconRows><WorkflowRow icon={Calendar} label="Joined" detail={record.created_at?formatJoinedDate(record.created_at):'Not set'} valueOnRight metaValue/>{projection.lastSignIn&&<WorkflowRow icon={Clock} label="Last sign-in" detail={projection.lastSignIn} valueOnRight metaValue/>}{projection.onboardingMeta&&<WorkflowRow icon={Check} label="Onboarding" detail={projection.onboardingMeta.label} valueOnRight/>}</WorkflowGroup>}
   </form>;
+  if(embedded)return workflow;
   return <MobileDetailSheet isOpen={isOpen} onClose={()=>onClose(false)} title="User details" workflowActive workflowCloseDisabled={saving} onWorkflowClose={()=>onClose(false)} workflow={workflow}/>;
 };
+
+export const UserModal = props => <UserRecordWorkflow {...props}/>;

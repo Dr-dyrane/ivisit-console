@@ -16,6 +16,7 @@ describe('Users Page 14 identity contract', () => {
     read('src/components/pages/users/usersPageModel.js'),
     read('src/components/pages/users/UsersDesktopWorkspace.jsx'),
     read('src/components/pages/users/UsersDetailRail.jsx'),
+    read('src/components/modals/UserModal.jsx'),
     read('src/components/pages/users/UsersPageOverlays.jsx'),
   ].join('\n');
 
@@ -23,7 +24,7 @@ describe('Users Page 14 identity contract', () => {
     const entry = read('src/components/pages/UsersPage.jsx');
     const model = read('src/components/pages/users/usersPageModel.js');
     const workspace = read('src/components/pages/users/UsersDesktopWorkspace.jsx');
-    const detailRail = read('src/components/pages/users/UsersDetailRail.jsx');
+    const detailRail = read('src/components/pages/users/UsersDetailRail.jsx') + read('src/components/modals/UserModal.jsx');
 
     expect(entry.split(/\r?\n/).length).toBeLessThanOrEqual(450);
     expect(workspace.split(/\r?\n/).length).toBeLessThanOrEqual(400);
@@ -33,6 +34,9 @@ describe('Users Page 14 identity contract', () => {
     expect(model).not.toContain("from 'react'");
     expect(model).not.toContain('useProfilesQuery');
     expect(detailRail).not.toContain('useProfilesQuery');
+    expect(detailRail).toContain('<UserRecordWorkflow key={user.id}');
+    expect(workspace).toContain('onSave={onSaveRecord}');
+    expect(entry).toContain('onSave={saveScopedUser}');
   });
 
   it('keeps the admitted registry role-gated and hardgate-covered', () => {
@@ -193,7 +197,7 @@ describe('Users Page 14 identity contract', () => {
 
   it('surfaces sign-in recency through the existing admin-gated read, honest-absent otherwise', () => {
     const readSource = read('src/services/profiles/usersPageRead.js');
-    const detailRail = read('src/components/pages/users/UsersDetailRail.jsx');
+    const detailRail = read('src/components/pages/users/UsersDetailRail.jsx') + read('src/components/modals/UserModal.jsx');
     const page = read('src/components/pages/UsersPage.jsx');
     const panel = read('src/components/context/UsersPanel.jsx');
 
@@ -207,8 +211,8 @@ describe('Users Page 14 identity contract', () => {
     expect(readSource).toContain('enriched = await attachLastSignIn(enriched, user);');
 
     // The rail renders the projected relative time only when it resolved.
-    expect(detailRail).toContain('{projection.lastSignIn && (');
-    expect(detailRail).toContain('<DetailLine icon={LogIn} label="Last sign-in" value={projection.lastSignIn} />');
+    expect(detailRail).toContain('{projection.lastSignIn&&');
+    expect(detailRail).toContain('label="Last sign-in" detail={projection.lastSignIn}');
 
     // The context panel dead-end is closed: the published route context feeds
     // the existing last_sign_in_at renderer from the same enriched rows.
@@ -219,7 +223,7 @@ describe('Users Page 14 identity contract', () => {
 
   it('surfaces the onboarding_status vocabulary as pill and read filter without coercion', () => {
     const model = read('src/components/pages/users/usersPageModel.js');
-    const detailRail = read('src/components/pages/users/UsersDetailRail.jsx');
+    const detailRail = read('src/components/pages/users/UsersDetailRail.jsx') + read('src/components/modals/UserModal.jsx');
     const page = read('src/components/pages/UsersPage.jsx');
     const readSource = read('src/services/profiles/usersPageRead.js');
 
@@ -233,9 +237,9 @@ describe('Users Page 14 identity contract', () => {
     expect(model).toContain("|| (filters.onboarding_status && filters.onboarding_status !== 'all')");
 
     // Pill binding reaches the rail render and stays absent on null.
-    expect(detailRail).toContain('{projection.onboardingMeta && (');
-    expect(detailRail).toContain('label={projection.onboardingMeta.label}');
-    expect(detailRail).toContain('className={projection.onboardingMeta.tone}');
+    expect(detailRail).toContain('{projection.onboardingMeta&&');
+    expect(detailRail).toContain('detail={projection.onboardingMeta.label}');
+    expect(detailRail).toContain('text-xs font-normal text-muted-foreground');
 
     // The sheet filter reaches the server read, read-only.
     expect(page).toContain('onboarding_status: filters.onboarding_status,');
@@ -245,7 +249,7 @@ describe('Users Page 14 identity contract', () => {
 
   it('surfaces provider payout readiness presence-only, never a raw Stripe identifier', () => {
     const model = read('src/components/pages/users/usersPageModel.js');
-    const detailRail = read('src/components/pages/users/UsersDetailRail.jsx');
+    const detailRail = read('src/components/pages/users/UsersDetailRail.jsx') + read('src/components/modals/UserModal.jsx');
 
     // ADOPT-45: the rail binds profiles.payout_method_brand/_last4 (the
     // verification ADOPT-40 idiom) -- presence-only display tokens, provider
@@ -254,8 +258,8 @@ describe('Users Page 14 identity contract', () => {
     expect(model).toContain("typeof user?.payout_method_last4 === 'string'");
     expect(model).toContain("payoutMethod: user?.role === 'provider' ? formatPayoutMethod(user) : null,");
     expect(model).toContain("return parts.length > 0 ? parts.join(' ') : null;");
-    expect(detailRail).toContain('{projection.payoutMethod && (');
-    expect(detailRail).toContain('<DetailLine icon={CreditCard} label="Payout method" value={projection.payoutMethod} />');
+    expect(detailRail).toContain('{projection.payoutMethod&&');
+    expect(detailRail).toContain('label="Payout method" detail={projection.payoutMethod}');
 
     // The same profiles row carries raw Stripe identifiers; none of them may
     // reach any users surface.
@@ -267,7 +271,7 @@ describe('Users Page 14 identity contract', () => {
 
   it('renders the driver fleet assignment presence-only with non-fatal label resolution', () => {
     const model = read('src/components/pages/users/usersPageModel.js');
-    const detailRail = read('src/components/pages/users/UsersDetailRail.jsx');
+    const detailRail = read('src/components/pages/users/UsersDetailRail.jsx') + read('src/components/modals/UserModal.jsx');
     const readSource = read('src/services/profiles/usersPageRead.js');
 
     // ADOPT-46: the chip exists only for driver-type profiles with a non-null
@@ -276,9 +280,9 @@ describe('Users Page 14 identity contract', () => {
     expect(model).toContain('if (!isFleetProviderType(user?.provider_type)) return null;');
     expect(model).toContain('label: label ? `Assigned ${label}` : \'Fleet assigned\',');
     expect(model).toContain('fleetAssignment: getFleetAssignmentMeta(user),');
-    expect(detailRail).toContain('{projection.fleetAssignment && (');
-    expect(detailRail).toContain('label={projection.fleetAssignment.label}');
-    expect(detailRail).toContain('className={projection.fleetAssignment.tone}');
+    expect(detailRail).toContain('{projection.fleetAssignment&&');
+    expect(detailRail).toContain('detail={projection.fleetAssignment.label}');
+    expect(detailRail).toContain('text-xs font-normal text-muted-foreground');
 
     // ONE read-only batched ambulances lookup on the landed page window,
     // UUID-shaped ids only, non-fatal on refusal (support donor pattern).

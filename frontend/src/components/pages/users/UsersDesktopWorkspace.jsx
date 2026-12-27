@@ -102,6 +102,7 @@ export const UsersDesktopWorkspace = ({
   onSelectAll,
   onView,
   onEdit,
+  onSaveRecord,
   moduleRailItems,
   routingPath,
   onRailNavigate,
@@ -133,8 +134,7 @@ export const UsersDesktopWorkspace = ({
           loading={loading}
           hasFilter={hasFilter}
           canManage={canManage}
-          onView={onView}
-          onEdit={onEdit}
+          onSave={onSaveRecord}
         />
       )}
     >

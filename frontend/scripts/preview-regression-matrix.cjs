@@ -19,6 +19,7 @@ const MATRIX=Object.freeze([
   {name:"onboarding-adversarial-evidence-and-consent",file:"fixture-onboarding-adversarial.cjs",markers:[[/synthetic journey complete; no provisioning; restart works/g,6]]},
   {name:"post-onboarding-setup",file:"fixture-workspace-setup.cjs",markers:[[/PASS setup \d{3,4} (?:light|dark)/g,10],[/PASS account route, guide handoff and Settings reopen/g,1]]},
   {name:"onboarding-principal-and-draft-boundaries",file:"fixture-onboarding-boundaries.cjs",markers:[[/foreign receipt rejected; no replayed writes/g,1],[/malformed high cursor rewinds; consent\/documents discarded/g,1],[/denied fresh registration path/g,4]]},
+  {name:"users-organizations-responsive-canon",file:"fixture-users-organizations.cjs",markers:[[/^PASS (?:users|organizations) \d{3,4} (?:light|dark)$/gm,20]]},
   {name:"staff-create-and-inline-edit",file:"fixture-staff-write.cjs",markers:[[/staff create edit same-record receipt PASS/g,4]]},
   {name:"staff-paging-scope-and-empty-recovery",file:"fixture-staff-paging.cjs",markers:[[/staff compact paging disclosure refresh and scope PASS/g,2],[/staff desktop paging sorting empty recovery PASS/g,1],[/staff directory access denied PASS/g,1]]},
   {name:"visit-compact-and-desktop-paging",file:"fixture-visit-paging.cjs",markers:[[/visits compact paging disclosure and scope PASS/g,2],[/visits desktop exact pagination PASS/g,1]]},
