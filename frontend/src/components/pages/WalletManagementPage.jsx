@@ -68,7 +68,7 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin }) => {
         onClose={() => controller.setAnalyticsModalOpen(false)}
         type="payments"
         analytics={controller.loadedAnalytics}
-        blocked={controller.loading || controller.isFetching || controller.readState?.ledger !== "ready" || controller.readState?.payments !== "ready"}
+        blocked={controller.loading || controller.isFetching || (controller.canReadLedger && controller.readState?.ledger !== "ready") || controller.readState?.payments !== "ready"}
       />
 
       <FilterSheet workflowPresentation={true}
@@ -102,6 +102,7 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin }) => {
           ledger={controller.ledger}
           payments={controller.payments}
           activeTab={controller.activeTab}
+          canReadLedger={controller.canReadLedger}
           setActiveTab={controller.setActiveTab}
           search={controller.search}
           onSearchCommit={controller.setSearch}

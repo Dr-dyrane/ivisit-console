@@ -21,7 +21,8 @@ export const useWalletPageController = ({ profile, isAdmin, isOrgAdmin, isMobile
   const [isFetching, setIsFetching] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [selectedPayment, setSelectedPayment] = useState(null);
-  const [activeTab, setActiveTab] = useState(() => (isAdmin ? 'ledger' : 'payments'));
+  const [activeTab, setActiveTabState] = useState(() => (isAdmin ? 'ledger' : 'payments'));
+  const setActiveTab = useCallback(tab => setActiveTabState(tab === 'ledger' && isAdmin ? 'ledger' : 'payments'), [isAdmin]);
   const [analyticsModalOpen, setAnalyticsModalOpen] = useState(false);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -201,6 +202,7 @@ export const useWalletPageController = ({ profile, isAdmin, isOrgAdmin, isMobile
 
   return {
     ...pageData,
+    canReadLedger: isAdmin,
     loading,
     hasLoaded,
     isFetching,

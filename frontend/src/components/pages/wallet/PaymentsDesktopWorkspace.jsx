@@ -112,6 +112,7 @@ export const PaymentsDesktopWorkspace = ({
           toolbar={(
             <PaymentsToolbar
               activeTab={activeTab}
+              canReadLedger={roleKind === 'admin'}
               setActiveTab={workspace.handleTabChange}
               loading={loading}
               isFetching={isFetching}

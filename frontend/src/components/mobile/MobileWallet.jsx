@@ -40,6 +40,7 @@ export const MobileWallet = ({
   ledger = [],
   payments = [],
   activeTab = 'ledger',
+  canReadLedger = false,
   setActiveTab,
   search = '',
   onSearchCommit,
@@ -84,7 +85,7 @@ export const MobileWallet = ({
     onOpenPayment,
   });
 
-  const tabs = (
+  const tabs = canReadLedger ? (
     <div
       className="mb-3 grid grid-cols-2 gap-1 rounded-inner surface-control p-1"
       role="tablist"
@@ -92,7 +93,7 @@ export const MobileWallet = ({
     >
       <WalletActivityTabButtons activeTab={activeTab} setActiveTab={controller.handleTabChange} />
     </div>
-  );
+  ) : null;
 
   const selectionBar = controller.selectionMode ? (
     <div className="mt-3">

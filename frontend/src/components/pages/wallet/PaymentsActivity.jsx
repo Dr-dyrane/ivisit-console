@@ -20,6 +20,7 @@ import {
 
 export const PaymentsToolbar = ({
   activeTab,
+  canReadLedger = false,
   setActiveTab,
   loading,
   isFetching,
@@ -31,7 +32,7 @@ export const PaymentsToolbar = ({
   onOpenFilters,
 }) => (
   <div className="space-y-3">
-    <div
+    {canReadLedger && <div
       className="grid max-w-lg grid-cols-2 gap-1 rounded-inner surface-control p-1"
       role="tablist"
       aria-label="Payment activity source"
@@ -56,7 +57,7 @@ export const PaymentsToolbar = ({
           </button>
         );
       })}
-    </div>
+    </div>}
     <SheetToolbar
       searchValue={search}
       onSearchCommit={onSearchCommit}
