@@ -215,6 +215,7 @@ test('ordinary hosted Demo has scoped and reconcilable wallet analytics without 
  expect(rows.some(r=>r.transaction_type==='debit')).toBe(true);
  expect(rows.reduce((sum,r)=>sum+(r.transaction_type==='credit'?r.amount:-r.amount),0)).toBe(wallet.balance);
  expect(new Set(rows.map(r=>r.created_at.slice(0,10))).size).toBeGreaterThan(1);
+ expect(rows.some(r=>Date.now()-Date.parse(r.created_at)<60_000)).toBe(true);
  const org=createIsolatedDemoStore('org_admin',{scenario,isolatePersonas:true});
  expect((await read(org,'ivisit_main_wallet')).data).toHaveLength(0);
  expect((await read(org,'wallet_ledger')).data).toHaveLength(0);

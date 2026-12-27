@@ -46,7 +46,9 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
     o = n(92),
     l = n(93),
     c = n(197),
-    d = "2026-12-24T13:00:00Z",
+    d = isolatePersonas && fixtureFinancialCount === null
+      ? (scenario.demoClock ||= new Date().toISOString())
+      : "2026-12-24T13:00:00Z",
     u = {
       id: a,
       role: "org_admin",
