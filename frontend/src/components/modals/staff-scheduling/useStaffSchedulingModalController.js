@@ -11,7 +11,6 @@ import { createEditScheduleDraft, createScheduleDraft, getScheduleErrorMessage,
   groupSchedulesByDate } from './schedulePresentation';
 import { useStaffScheduleModalSync } from './useStaffScheduleModalSync';
 const EMPTY_WINDOW = Object.freeze({ from: '', to: '' });
-
 export const useStaffSchedulingModalController = ({
   isOpen,
   hospitalId,
@@ -19,6 +18,7 @@ export const useStaffSchedulingModalController = ({
   scheduleId,
 }) => {
   const linkedHandled = useRef(null);
+  const submissionRef = useRef(false); const [checkingConflicts, setCheckingConflicts] = useState(false);
   const [windowStart, setWindowStart] = useState('');
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedHospitalId, setSelectedHospitalId] = useState(hospitalId || initialDoctor?.hospital_id || '');
@@ -60,7 +60,7 @@ export const useStaffSchedulingModalController = ({
   const timezoneInputValid = isValidIanaTimezone(timezoneInput);
   const writesEnabled = scheduledCareRelease.scheduleWrites;
   const canMutate = readsEnabled && writesEnabled && timezoneConfirmed && !facilitiesQuery.error && !schedulesQuery.error && !rosterQuery.error;
-  const mutationPending = mutations.create.isPending || mutations.update.isPending
+  const mutationPending = checkingConflicts || mutations.create.isPending || mutations.update.isPending
     || mutations.remove.isPending || mutations.confirmTimezone.isPending;
 
   useEffect(() => {
@@ -162,7 +162,7 @@ export const useStaffSchedulingModalController = ({
   }, []);
 
   const submit = useCallback(async () => {
-    if (!canMutate || mutationPending) return;
+    if (!canMutate || mutationPending || submissionRef.current) return;
     const errors = validateScheduleDraft(draft, { min: scheduleWindow.min, max: scheduleWindow.max });
     if (draft.hospital_id !== selectedHospitalId || !staffList.some(staff => staff.doctor_id === draft.doctor_id)) errors.doctor_id = "Choose a clinician at this facility.";
     if (selectedSchedule && selectedSchedule.doctor_id !== draft.doctor_id) errors.doctor_id = "A shift cannot move to another clinician.";
@@ -172,6 +172,7 @@ export const useStaffSchedulingModalController = ({
       return;
     }
 
+    submissionRef.current = true; setCheckingConflicts(true);
     try {
       setNotice(selectedSchedule ? 'Updating shift...' : 'Adding shift...');
       const conflicts = await checkScheduleConflicts(
@@ -199,7 +200,7 @@ export const useStaffSchedulingModalController = ({
       const message = getScheduleErrorMessage(error, 'The schedule could not be updated. Try again.');
       setNotice(message);
       toast.error('Schedule change failed', { description: message });
-    }
+    } finally { submissionRef.current = false; setCheckingConflicts(false); }
   }, [canMutate, draft, mutationPending, mutations.create, mutations.update, scheduleWindow, scheduleWindowReady, schedulesQuery, selectedHospitalId, selectedSchedule, staffList]);
 
   const confirmTimezone = useCallback(async () => {

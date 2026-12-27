@@ -57,7 +57,9 @@ describe('StaffSchedulingModal module boundary', () => {
     expect(overview).toContain('No shifts in this window');
     expect(overview).toContain('Confirm entered timezone');
     expect(overview).toContain('Existing timezone value');
-    expect(form).toContain('onSubmit={(event) => { event.preventDefault(); submit(); }}');
+    expect(form).toContain('if (isReview) confirm(); else proceed();');
+    expect(form).toContain('await submit()');
+    expect(form).toContain('data-shift-workflow-stage={stage}');
   });
 
   it('uses shared modal chrome and leaves hospital-page ownership dormant', () => {
