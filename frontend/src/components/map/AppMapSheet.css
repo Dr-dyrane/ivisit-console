@@ -8,7 +8,7 @@
 .dark :is(.app-map-sheet,.app-map-island-desktop){--map-island-opacity:.5952}
 .app-map-sheet::before,.app-map-island-desktop::before{
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  border-radius:inherit;
+  border-radius:var(--radius-sheet);
   background:hsl(var(--background));
   background-image:var(--canvas-wash-image),var(--canvas-ground-image);
   opacity:var(--map-island-opacity);
