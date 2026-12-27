@@ -2,6 +2,7 @@ import React from 'react';
 import { BadgeCheck, Clock, Crown, Eye, Mail } from 'lucide-react';
 import { resolveVital } from '../../../constants/vitalTracks';
 import { MobileDetailSheet } from '../MobileDetailSheet';
+import { WorkflowGroup, WorkflowRow } from '../../modals/hospital/HospitalWorkflowLayout';
 import {
   dateLabel,
   normalizeSubscriptionStatus,
@@ -26,15 +27,18 @@ export const MobileSubscriptionDetailSheet = ({ activeSubscriber, onClose, onVie
       title={activeSubscriber.email || 'No email'}
       statusPill={vital?.pill}
       vital={vital ? { ...vital, label: 'Subscription status' } : null}
-      islands={[
+      summaryActions={<WorkflowGroup iconRows family="metric">
+        {[
         { icon: Crown, label: 'List type', value: ['free','paid'].includes(activeSubscriber.type) ? planLabel(activeSubscriber.type) : 'Unknown' },
         { icon: Clock, label: 'Subscribed', value: dateLabel(activeSubscriber.subscription_date || activeSubscriber.created_at) },
-      ]}
+      ].map(({icon,label,value})=><WorkflowRow key={label} icon={icon} label={label} detail={value ?? 'Unavailable'} valueOnRight summary/>)}
+        <WorkflowRow label="Details" icon={Eye} onClick={()=>{onClose(); onView?.(activeSubscriber);}} />
+      </WorkflowGroup>}
       secondaryLabel="Subscriber information"
       secondaryIslands={[
         { icon: BadgeCheck, label: 'Status', value: vital?.pill?.label || status },
         { icon: Mail, label: 'Welcome email', value: activeSubscriber.welcome_email_sent === true ? 'Sent' : activeSubscriber.welcome_email_sent === false ? 'Not sent' : 'Unavailable' },
-      ]}
+      ].map(field=>({...field,valueOnRight:true}))}
       primary={{
         label: 'Details',
         icon: Eye,

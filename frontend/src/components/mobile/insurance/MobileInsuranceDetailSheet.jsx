@@ -13,6 +13,7 @@ import {
   User,
 } from 'lucide-react';
 import { MobileDetailSheet } from '../MobileDetailSheet';
+import { WorkflowGroup, WorkflowRow } from '../../modals/hospital/HospitalWorkflowLayout';
 import {
   formatInsuranceCoverage,
   formatInsuranceDate,
@@ -60,7 +61,8 @@ export const MobileInsuranceDetailSheet = ({
       title={activePolicy.policy_holder_name || activePolicy.policy_number || 'Unnamed policy'}
       statusPill={vital?.pill || getMobileInsurancePill(policyStatus)}
       vital={vital ? { ...vital, label: 'Policy status' } : null}
-      islands={[
+      summaryActions={<WorkflowGroup iconRows family="metric">
+        {[
         { icon: Building2, label: 'Provider', value: activePolicy.provider_name },
         { icon: Percent, label: 'Coverage rate', value: formatInsuranceCoverage(activePolicy) },
         {
@@ -68,14 +70,16 @@ export const MobileInsuranceDetailSheet = ({
           label: 'Verification',
           value: activePolicy.verified ? 'Verified' : 'Not verified',
         },
-      ]}
+      ].map(({icon,label,value})=><WorkflowRow key={label} icon={icon} label={label} detail={value ?? 'Unavailable'} valueOnRight summary/>)}
+        <WorkflowRow label="Details" icon={Eye} onClick={()=>{setActivePolicy(null); onView?.(activePolicy);}} />
+      </WorkflowGroup>}
       secondaryLabel="Policy information"
       secondaryIslands={[
         { icon: User, label: 'Holder', value: activePolicy.policy_holder_name },
         { icon: Hash, label: 'Policy number', value: activePolicy.policy_number },
         { icon: Tag, label: 'Plan type', value: planType },
         { icon: Calendar, label: 'Expires', value: formatInsuranceDate(activePolicy.end_date, null) },
-      ]}
+      ].map(field=>({...field,valueOnRight:true}))}
       primary={{
         label: 'Details',
         icon: Eye,
