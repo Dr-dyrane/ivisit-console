@@ -15,19 +15,17 @@ import {
   XCircle,
 } from 'lucide-react';
 import { resolveVital } from '../../constants/vitalTracks';
+import { FinanceAction as Action } from './FinanceAction';
+import { GroupPanel } from '../mobile/canon/GroupedList';
 
 const POLICY_CHANGE_UNAVAILABLE_MESSAGE = 'Adding policies is not available yet.';
 const POLICY_EXPORT_UNAVAILABLE_MESSAGE = 'Downloadable insurance reports are not available yet.';
 
-const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
+const number = (value) => value != null && value !== '' && Number.isFinite(Number(value)) ? Number(value) : 'Unavailable';
 const date = (value) => value && !Number.isNaN(new Date(value).getTime())
   ? new Date(value).toLocaleDateString()
   : 'No date';
-const money = (value) => new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0,
-}).format(number(value));
+const money = value => number(value) === 'Unavailable' ? 'Amount unavailable' : Number(value).toLocaleString() + ' · currency unavailable';
 const normalizedStatus = (value) => String(value || '').trim().toLowerCase() || 'unknown';
 const policyPill = (status) => resolveVital('insurance', normalizedStatus(status))?.pill || {
   label: 'Unknown',
@@ -61,20 +59,6 @@ const Metric = ({ icon: Icon, label, value, tone }) => (
       </div>
     </div>
   </div>
-);
-
-const Action = ({ icon: Icon, label, onClick, unavailable = false, reason = '' }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    aria-disabled={unavailable}
-    data-state={unavailable ? 'unavailable' : 'available'}
-    title={reason || undefined}
-    className="flex min-h-[72px] flex-col items-center justify-center gap-2 rounded-inner bg-background/45 p-3 text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground active:scale-[0.97] dark:bg-white/[0.04]"
-  >
-    <Icon className="h-4 w-4" />
-    <span className="text-xs font-medium">{label}</span>
-  </button>
 );
 
 export const InsurancePanel = ({ insuranceContext = null }) => {
@@ -150,13 +134,12 @@ export const InsurancePanel = ({ insuranceContext = null }) => {
       })()}
 
       <section>
-        <h3 className="mb-3 text-sm font-semibold text-foreground">Actions</h3>
-        <div className="grid grid-cols-2 gap-2">
+        <GroupPanel label="Actions" frosted={false}>
           <Action icon={BarChart3} label="View stats" onClick={() => { setActionNotice('Opening policy stats...'); window.dispatchEvent(new CustomEvent('openInsuranceAnalytics')); }} />
           <Action icon={Filter} label="Filter" onClick={() => { setActionNotice('Opening policy filters...'); window.dispatchEvent(new CustomEvent('openInsuranceFilters')); }} />
-          <Action icon={Plus} label="Add" unavailable reason={POLICY_CHANGE_UNAVAILABLE_MESSAGE} onClick={() => setActionNotice(POLICY_CHANGE_UNAVAILABLE_MESSAGE)} />
-          <Action icon={Download} label="Export" unavailable reason={POLICY_EXPORT_UNAVAILABLE_MESSAGE} onClick={() => setActionNotice(POLICY_EXPORT_UNAVAILABLE_MESSAGE)} />
-        </div>
+          <Action icon={Plus} label="Add" unavailable reason={POLICY_CHANGE_UNAVAILABLE_MESSAGE} />
+          <Action icon={Download} label="Export" unavailable reason={POLICY_EXPORT_UNAVAILABLE_MESSAGE} />
+        </GroupPanel>
         <p role="status" aria-live="polite" className="mt-2 px-1 text-xs text-muted-foreground">{actionNotice}</p>
         <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-muted-foreground">
           <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0" />

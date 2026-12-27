@@ -537,7 +537,7 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(oldPanel).toContain('{subscriber.email}');
 
     expect(panel).not.toContain("new CustomEvent('openEmailActionsModal')");
-    expect(panel).toContain("new CustomEvent('openSubscriptionModal')");
+    expect(panel).not.toContain("new CustomEvent('openSubscriptionModal')");
     expect(panel).toContain("new CustomEvent('openAnalyticsModal')");
     expect(panel).toContain('Subscriber overview');
     expect(panel).toContain('Current subscriber');
@@ -727,7 +727,7 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(panel).not.toContain('Premium');
     expect(panel).toContain('subscriptionsContext = null');
     expect(panel).toContain('label="Email" unavailable');
-    expect(panel).toContain("data-state={unavailable ? 'unavailable' : 'available'}");
+    expect(read('src/components/context/FinanceAction.jsx')).toContain("data-state={unavailable ? 'unavailable' : 'available'}");
     expect(page).not.toContain("window.addEventListener('openEmailActionsModal'");
     expect(page).not.toContain('await createSubscriber');
     expect(page).not.toContain('await updateSubscriber');

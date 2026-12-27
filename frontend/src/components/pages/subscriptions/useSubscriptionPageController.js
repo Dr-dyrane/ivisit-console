@@ -167,8 +167,10 @@ export const useSubscriptionPageController = () => {
     const handleOpenAnalytics = () => {
       setAnalyticsModalOpen(true);
     };
+    const handleOpenFilters = () => setFilterSheetOpen(true);
     window.addEventListener('openAnalyticsModal', handleOpenAnalytics);
-    return () => window.removeEventListener('openAnalyticsModal', handleOpenAnalytics);
+    window.addEventListener('openSubscriberFilters', handleOpenFilters);
+    return () => { window.removeEventListener('openAnalyticsModal', handleOpenAnalytics); window.removeEventListener('openSubscriberFilters', handleOpenFilters); };
   }, []);
 
   const desktopSubscribers = useMemo(

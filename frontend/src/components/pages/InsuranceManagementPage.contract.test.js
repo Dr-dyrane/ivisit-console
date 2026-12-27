@@ -79,8 +79,8 @@ describe('Insurance revamp preservation and authority contract', () => {
     expect(page).toContain('Policy changes are unavailable');
     expect(mobile).toContain('Policy changes are unavailable');
     expect(page).not.toMatch(/onBulk|handleBulk|bulkUpdate|bulkDelete/);
-    expect(panel).toContain('aria-disabled={unavailable}');
-    expect(panel).toContain("data-state={unavailable ? 'unavailable' : 'available'}");
+    expect(read('../context/FinanceAction.jsx')).toContain('aria-disabled={unavailable}');
+    expect(read('../context/FinanceAction.jsx')).toContain("data-state={unavailable ? 'unavailable' : 'available'}");
     expect(panel).toContain('Adding policies is not available yet.');
     expect(panel).toContain('Downloadable insurance reports are not available yet.');
     expect(panel).toContain('role="status"');

@@ -5,12 +5,15 @@ import {
     BarChart3,
     CreditCard,
     Download,
+    Filter,
     History,
     AlertCircle,
     Plus,
     LockKeyhole,
 } from 'lucide-react';
 import { StatusPill } from '../console/primitives';
+import { FinanceAction as Action } from './FinanceAction';
+import { GroupPanel } from '../mobile/canon/GroupedList';
 
 export const WalletPanel = ({ walletContext }) => {
     const {
@@ -149,24 +152,11 @@ export const WalletPanel = ({ walletContext }) => {
             </div>
 
             <div className="space-y-2">
-                <h3 className="ml-1 text-sm font-semibold text-muted-foreground">Panel actions</h3>
-                <div className="grid grid-cols-2 gap-2">
-                <button
-                    onClick={handleStats}
-                    className="flex h-14 items-center justify-center gap-2 rounded-inner bg-muted/28 text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground active:scale-[0.96] active:bg-foreground/15"
-                >
-                    <BarChart3 className="h-5 w-5 transition-transform" />
-                    <span className="text-sm font-semibold">Stats</span>
-                </button>
-                <button
-                    onClick={handleExport}
-                    disabled={!ledger.length}
-                    className="flex h-14 items-center justify-center gap-2 rounded-inner bg-muted/28 text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground active:scale-[0.96] active:bg-foreground/15"
-                >
-                    <Download className="h-5 w-5 transition-transform" />
-                    <span className="text-sm font-semibold">Export shown</span>
-                </button>
-                </div>
+                <GroupPanel label="Panel actions" frosted={false}>
+                  <Action icon={BarChart3} label="Stats" onClick={handleStats}/>
+                  <Action icon={Filter} label="Filters" onClick={() => window.dispatchEvent(new CustomEvent('openWalletFilters'))}/>
+                  <Action icon={Download} label="Export shown" unavailable={!ledger.length} reason={!ledger.length ? 'No loaded transactions' : undefined} onClick={handleExport}/>
+                </GroupPanel>
                 <p role="status" aria-live="polite" className="min-h-5 px-1 text-xs font-medium text-muted-foreground">
                     {panelStatus || 'Payment history is available here. Money and card changes are unavailable.'}
                 </p>
@@ -174,39 +164,11 @@ export const WalletPanel = ({ walletContext }) => {
 
             {canManage && (
                 <div className="space-y-2">
-                    <h3 className="ml-1 text-sm font-semibold text-muted-foreground">Wallet actions</h3>
-                    <div className="grid grid-cols-3 gap-2">
-                        <button
-                            type="button"
-                            disabled
-                            aria-describedby="wallet-action-authority"
-                            title="Add funds is not available for this account."
-                            className="flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-inner bg-muted/20 px-2 text-muted-foreground opacity-55"
-                        >
-                            <Plus className="h-4 w-4" />
-                            <span className="text-center text-xs font-semibold leading-tight">Add funds</span>
-                        </button>
-                        <button
-                            type="button"
-                            disabled
-                            aria-describedby="wallet-action-authority"
-                            title="Withdrawals are not available for this account."
-                            className="flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-inner bg-muted/20 px-2 text-muted-foreground opacity-55"
-                        >
-                            <ArrowUpRight className="h-4 w-4" />
-                            <span className="text-center text-xs font-semibold leading-tight">Withdraw</span>
-                        </button>
-                        <button
-                            type="button"
-                            disabled
-                            aria-describedby="wallet-action-authority"
-                            title="Card changes are not available for this account."
-                            className="flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-inner bg-muted/20 px-2 text-muted-foreground opacity-55"
-                        >
-                            <CreditCard className="h-4 w-4" />
-                            <span className="text-center text-xs font-semibold leading-tight">Payment cards</span>
-                        </button>
-                    </div>
+                    <GroupPanel label="Wallet actions" frosted={false}>
+                      <Action icon={Plus} label="Add funds" unavailable reason="Not available for this account"/>
+                      <Action icon={ArrowUpRight} label="Withdraw" unavailable reason="Not available for this account"/>
+                      <Action icon={CreditCard} label="Payment cards" unavailable reason="Not available for this account"/>
+                    </GroupPanel>
                     <p id="wallet-action-authority" className="flex items-start gap-2 px-1 text-xs leading-5 text-muted-foreground">
                         <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                         These actions are not available for this account.

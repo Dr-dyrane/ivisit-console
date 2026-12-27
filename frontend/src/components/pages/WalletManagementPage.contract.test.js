@@ -232,10 +232,11 @@ describe('WalletManagementPage Payments contract', () => {
     expect(walletPanel).toContain("new CustomEvent('exportLedger')");
     expect(walletPanel).toContain('Payment history is available here. Money and card changes are unavailable.');
     expect(walletPanel).toContain('These actions are not available for this account.');
-    expect(walletPanel).toContain('<span className="text-center text-xs font-semibold leading-tight">Add funds</span>');
-    expect(walletPanel).toContain('<span className="text-center text-xs font-semibold leading-tight">Withdraw</span>');
-    expect(walletPanel).toContain('<span className="text-center text-xs font-semibold leading-tight">Payment cards</span>');
-    expect(walletPanel.match(/disabled/g)?.length).toBeGreaterThanOrEqual(4);
+    expect(walletPanel).toContain('label="Add funds" unavailable');
+    expect(walletPanel).toContain('label="Withdraw" unavailable');
+    expect(walletPanel).toContain('label="Payment cards" unavailable');
+    expect(walletPanel.match(/unavailable(?:=| reason)/g)?.length).toBeGreaterThanOrEqual(4);
+    expect(fs.readFileSync('src/components/context/FinanceAction.jsx', 'utf8')).toContain('disabled={unavailable}');
     expect(walletPanel).not.toContain('handleTopUp');
     expect(walletPanel).not.toContain('handleWithdraw');
     expect(walletPanel).not.toContain('handleCards');

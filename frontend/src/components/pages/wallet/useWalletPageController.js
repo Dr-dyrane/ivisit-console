@@ -114,10 +114,13 @@ export const useWalletPageController = ({ profile, isAdmin, isOrgAdmin, isMobile
     const handleExportEvent = () => handleExport();
     const handlePaymentsDataChanged = () => fetchData();
     const handleOpenAnalytics = () => setAnalyticsModalOpen(true);
+    const handleOpenFilters = () => setFilterSheetOpen(true);
+    window.addEventListener('openWalletFilters', handleOpenFilters);
     window.addEventListener('exportLedger', handleExportEvent);
     window.addEventListener('paymentsDataChanged', handlePaymentsDataChanged);
     window.addEventListener('openWalletAnalytics', handleOpenAnalytics);
     return () => {
+      window.removeEventListener('openWalletFilters', handleOpenFilters);
       window.removeEventListener('exportLedger', handleExportEvent);
       window.removeEventListener('paymentsDataChanged', handlePaymentsDataChanged);
       window.removeEventListener('openWalletAnalytics', handleOpenAnalytics);
