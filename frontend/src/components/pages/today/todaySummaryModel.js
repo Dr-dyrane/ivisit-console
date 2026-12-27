@@ -67,7 +67,7 @@ export function buildToday({
     };
   }
 
-  if ((roleKind === 'admin' || roleKind === 'org_admin') && approvalCount > 0) {
+  if (roleKind === 'admin' && approvalCount > 0) {
     const canClearApprovals = roleKind === 'admin';
     return {
       headline: `${approvalCount} pending ${pluralize(approvalCount, 'approval')}`,

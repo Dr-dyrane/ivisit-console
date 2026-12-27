@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { TodayGuideEntry } from '../../features/walkthrough/WalkthroughProvider';
 import { RefreshCw } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNavigation } from '../../contexts/NavigationContext';
@@ -85,7 +86,7 @@ export const TodayHome = ({ role }) => {
 
   const todayDomainErrors = {
     admin: ['emergency', 'verification', 'doctors', 'users'],
-    org_admin: ['emergency', 'verification', 'doctors', 'users'],
+    org_admin: ['emergency', 'doctors', 'users'],
     dispatcher: ['emergency'],
     provider: ['emergency', 'visits'],
     driver: ['emergency'],
@@ -116,7 +117,7 @@ export const TodayHome = ({ role }) => {
     roleKind === 'driver' ? emergencyStats?.mine : emergencyStats?.active,
     live,
   ) ?? 0;
-  const approvalCount = countOrNull(verificationData?.pending, live) ?? 0;
+  const approvalCount = roleKind === 'admin' ? countOrNull(verificationData?.pending, live) : null;
   const visitCount = countOrNull(visitsStats?.today, live) ?? 0;
   const providerCount = resolveTodayProviderCount({ doctorsStats, userData, live });
 
@@ -295,7 +296,7 @@ export const TodayHome = ({ role }) => {
   // Only the desktop container and the available-width layout differ.
   const adaptiveView = !isPhone;
   return (
-    <OrganizationSetupCard profile={profile} live={live} staffCount={live&&providerCount>0?providerCount:null} onAction={handleAction}>
+    <><OrganizationSetupCard profile={profile} live={live} staffCount={live&&providerCount>0?providerCount:null} onAction={handleAction}>
       {setupContent=>{
         const props = {
           adaptiveTablet: adaptiveView,
@@ -307,7 +308,7 @@ export const TodayHome = ({ role }) => {
           ? <MobileToday {...props} />
           : <TodayDesktopView {...props}/>;
       }}
-    </OrganizationSetupCard>
+    </OrganizationSetupCard><TodayGuideEntry /></>
   );
 };
 

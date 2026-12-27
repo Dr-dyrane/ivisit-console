@@ -64,14 +64,14 @@ export function buildActionRows({
     id: 'approvals',
     label: 'Review pending approvals',
     trailingValue: approvalCount == null ? undefined : String(approvalCount),
-    meta: approvalCount > 0 ? `${approvalCount} waiting` : 'Nothing waiting',
+    meta: approvalCount > 0 ? `${approvalCount} waiting` : approvalCount == null ? 'Count unavailable' : 'Nothing waiting',
     detail: approvalCount > 0
       ? 'Open Approvals and clear the oldest waiting record first.'
-      : 'No approval work is waiting right now.',
+      : approvalCount == null ? 'Open approvals to check the available records.' : 'No approval work is waiting right now.',
     actionLabel: 'Open approvals',
     path: '/verification',
     done: approvalCount === 0,
-    tone: approvalCount > 0 ? 'warning' : 'success',
+    tone: approvalCount == null ? 'muted' : approvalCount > 0 ? 'warning' : 'success',
   };
 
   const staffRow = {
@@ -157,7 +157,7 @@ export function buildActionRows({
   }
 
   if (roleKind === 'org_admin') {
-    return [approvalsRow, requestsRow, staffRow, {
+    return [{id:'facility-review',label:'Review facilities',meta:'Facility directory',detail:'Review your organization facilities. Platform-level person approval is unavailable.',actionLabel:'Open hospitals',path:'/hospitals',tone:'muted'}, requestsRow, staffRow, {
       id: 'payments',
       label: 'Check payments',
       meta: 'Wallet and pricing',

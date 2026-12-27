@@ -1,3 +1,4 @@
+import { SettingsGuideEntry } from '../../../features/walkthrough/WalkthroughProvider';
 import React, { useId, useState } from 'react';
 import { CreditCard, HelpCircle, KeyRound, LogOut, Mail, Moon, Navigation, Shield, Smartphone, Stethoscope, Sun, UserRound } from 'lucide-react';
 import { RowGroupDivider, GROUP_PANEL_FLAT } from '../canon/GroupedList';
@@ -71,6 +72,7 @@ export const SettingsGroupedContent = ({
       <SettingsActionRow {...SETTINGS_ACTIONS.support} value={canOpenSupport ? undefined : 'Unavailable'} valuePrimary={false} disabled={!canOpenSupport} onClick={onOpenSupport}/>
     </SettingsDisclosure>
     {resetAdaptiveNavigation && <SettingsDisclosure title="Navigation" icon={Navigation}><SettingsNavigationSection embedded /></SettingsDisclosure>}
+    <SettingsGuideEntry />
     <SettingsSection label="Session">
       <SettingsDemoSection embedded />
       <SettingsActionRow icon={LogOut} title={isSigningOut ? 'Signing out' : 'Sign out'} onClick={onSignOut} pending={isSigningOut}

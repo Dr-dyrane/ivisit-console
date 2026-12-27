@@ -52,7 +52,7 @@ export function buildGlanceItems({
     }
     return [
       { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone },
-      { label: 'Approvals', value: approvalCount > 0 ? `${approvalCount} waiting` : 'Clear', path: '/verification', tone: approvalCount > 0 ? 'warning' : 'success' },
+      { label: 'Facilities', value: 'Review', path: '/hospitals', tone: 'muted' },
       { label: 'Staff', value: providerCount > 0 ? `${providerCount} ${pluralize(providerCount, 'record')}` : 'Check staff', path: '/doctors', tone: providerCount > 0 ? 'primary' : 'muted' },
     ];
   }
