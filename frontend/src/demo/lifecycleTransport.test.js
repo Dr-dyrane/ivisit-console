@@ -111,6 +111,10 @@ test('fresh onboarding persona is canonical pending patient and cannot provision
  const fresh=createIsolatedDemoStore('onboarding_fresh',{scenario,isolatePersonas:true});
  expect(fresh.profile).toMatchObject({role:'patient',onboarding_status:'pending',organization_id:null,hospital_ids:[]});
  expect(fresh.user).toMatchObject({id:fresh.profile.id,email:'fresh-onboarding@example.invalid'});
+ const lookup=await fresh.fetchLocal('https://console-demo.invalid/functions/v1/search-onboarding-facilities',{method:'POST',body:JSON.stringify({query:'Synthetic'})});
+ expect(lookup.status).toBe(200);
+ expect((await lookup.json()).data.map(r=>[r.name,r.claimable])).toEqual([['Synthetic Review Hospital',true],['Synthetic Managed Hospital',false]]);
+
  expect((await rpc(fresh,'provision_console_organization',{p_payload:{organizationName:'Never created'}})).status).not.toBe(200);
  expect((await fresh.fetchLocal('https://console-demo.invalid/storage/v1/object/documents/onboarding/demo.pdf',{method:'POST',body:'synthetic'})).status).not.toBe(200);
  expect((await fresh.fetchLocal(base+'profiles?id=eq.'+fresh.profile.id,{method:'PATCH',body:JSON.stringify({role:'org_admin'})})).status).not.toBe(200);

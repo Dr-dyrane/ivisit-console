@@ -202,7 +202,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
 
   useEffect(() => {
     try {
-      const persisted = { ...formData, adminPassword: '', documents: [] };
+      const persisted = { ...formData, adminPassword: '', documents: [], termsAccepted: false };
       sessionStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({
         ownerId: user?.id || null,
         step: currentStep, card: cardIndex,

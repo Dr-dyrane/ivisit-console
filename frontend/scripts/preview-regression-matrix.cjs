@@ -8,6 +8,8 @@ const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const MATRIX=Object.freeze([
   {name:"canonical-rendered-reference-shell",file:"reference-shell.cjs",markers:[[/REFERENCE PASS (?:hospitals|requests|pricing|ambulance|staff|approvals|visits) \d{3,4}-(?:light|dark)/g,70],[/REFERENCE RESULT 10 matrices; 0 failures/g,1]]},
   {name:"progressive-resumable-onboarding",file:"fixture-fresh-onboarding.cjs",markers:[[/signed-in pending patient; organization -> essentials -> review; state retained; local document validation; no submission/g,12]]},
+  {name:"onboarding-existing-facility-claim",file:"fixture-onboarding-claim.cjs",markers:[[/claim fixture PASS; managed listing denied; selected claim resumes; legal name and evidence still required; no submission/g,6]]},
+  {name:"staff-visit-search-copilot-and-navigation",file:"fixture-staff-visit-relations.cjs",markers:[[/exact Search record to Copilot PASS/g,8],[/scoped exact Visit navigation count PASS/g,4]]},
   {name:'shared-pointer-section-and-crud-value-parity',file:'fixture-v265-shared-interaction.cjs',markers:[[/shared interaction and value rail PASS/g,2],[/responsive CRUD value geometry PASS/g,3]]},
   {name:'pricing-fleet-canonical-directory',file:'fixture-v267-pricing-fleet-responsive.cjs',markers:[[/canonical responsive directory, collapse and exact reopen PASS/g,8]]},
   {name:'hospital-camera-breakpoints',file:'fixture-v207-camera.cjs',env:{FINAL:'1'},markers:[[/^\d{3,4} \d{3,4} \{/gm,12]]},

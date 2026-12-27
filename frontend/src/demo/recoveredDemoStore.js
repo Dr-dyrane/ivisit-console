@@ -1282,6 +1282,19 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
         n = new URL(t.url),
         i = t.method;
       if (!active() || "console-demo.invalid" !== n.hostname) return A(null);
+      // Read-only synthetic lookup for the existing-organization journey.
+      // These are fixture-only candidates, not real listings or a live receiver.
+      if (role === 'onboarding_fresh' && i === 'POST' &&
+        n.pathname === '/functions/v1/search-onboarding-facilities') {
+        let body;
+        try { body = await t.json(); } catch { return A(null, 'Invalid synthetic lookup'); }
+        const query=String(body?.query||'').trim().toLowerCase().slice(0,80);
+        const candidates=[
+          {id:'00000000-1111-4000-8000-000000007001',name:'Synthetic Review Hospital',address:'42 Fixture Avenue, Lagos',provider_type:'hospital',claimable:true,ownership_state:'unowned'},
+          {id:'00000000-1111-4000-8000-000000007002',name:'Synthetic Managed Hospital',address:'84 Fixture Avenue, Lagos',provider_type:'hospital',claimable:false,ownership_state:'owned'},
+        ];
+        return j(n,200,{data:query.length<3?[]:candidates.filter(candidate=>(candidate.name+' '+candidate.address).toLowerCase().includes(query))});
+      }
       // Review wizard draft interaction only. No account, storage or
       // provisioning writes are implemented for this synthetic persona.
       if (role === "onboarding_fresh" && !["GET", "HEAD"].includes(i)
