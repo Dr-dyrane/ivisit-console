@@ -74,10 +74,10 @@ export const InsuranceRecordWorkflow = ({policy, onClose}) => {
   const status = policyVital?.pill?.label || formatText(policy?.status || 'unknown', 'Unknown');
   const verification=policy.verified===true?'Verified':policy.verified===false?'Not verified':'Unknown';
   const tone=({active:'success',pending:'active',expired:'warning'})[String(policy.status).toLowerCase()] || 'muted';
-  const heading=step ? ({member:'Member and provider',coverage:'Coverage',activity:'Review state',billing:'Billing outcomes',card:'Insurance card'})[step] : 'Policy details';
+  const heading=step ? ({details:'View details',member:'Member and provider',coverage:'Coverage',activity:'Review state',billing:'Billing outcomes',card:'Insurance card'})[step] : 'Policy details';
   const plan=formatText(policy.policy_type || policy.coverage_type || policy.plan_type);
   return <div className="space-y-4 pb-5 min-w-0" data-insurance-workflow-stage={step || 'summary'}>
-    <WorkflowSheetHeader title={heading} onBack={step ? ()=>setStep(null) : undefined}/>
+    <WorkflowSheetHeader title={heading} onBack={step ? ()=>setStep(step==='details'?null:'details') : undefined}/>
     {!step && <>
       <FinanceRecordOverview icon={Shield} name={formatRaw(policy.policy_holder_name,'Unnamed holder')} context={formatRaw(policy.provider_name,'Unknown provider')}
         tone={tone} state={{label:status,className:policyVital?.pill?.className}}
@@ -88,6 +88,12 @@ export const InsuranceRecordWorkflow = ({policy, onClose}) => {
         <WorkflowRow icon={Percent} label="Coverage percentage" detail={formatInsuranceCoverage(policy) || 'Not recorded'} valueOnRight/>
         <WorkflowRow icon={Calendar} label="Expires" detail={formatDate(policy.end_date)} valueOnRight/>
       </WorkflowGroup>
+      <WorkflowGroup family="action" iconRows>
+        <WorkflowRow icon={FileText} label="View details" onClick={()=>setStep('details')}/>
+      </WorkflowGroup>
+      <CopilotActionButton compact label="Explain this policy" request={createInsuranceRecordRequest({policy})} onBeforeOpen={onClose}/>
+    </>}
+    {step==='details' && <>
       <WorkflowGroup iconRows family="action">
         <WorkflowRow icon={Building} label="Member and provider" onClick={()=>setStep('member')}/>
         <WorkflowRow icon={Shield} label="Coverage" onClick={()=>setStep('coverage')}/>
@@ -95,7 +101,6 @@ export const InsuranceRecordWorkflow = ({policy, onClose}) => {
         <WorkflowRow icon={ReceiptText} label="Billing outcomes" onClick={()=>setStep('billing')}/>
         <WorkflowRow icon={FileImage} label="Insurance card" onClick={()=>setStep('card')}/>
       </WorkflowGroup>
-      <CopilotActionButton compact label="Explain this policy" request={createInsuranceRecordRequest({policy})} onBeforeOpen={onClose}/>
       <p className="px-2 text-xs text-muted-foreground">Policy changes are not available here.</p>
     </>}
     {step==='member' && <WorkflowGroup family="metric" iconRows>

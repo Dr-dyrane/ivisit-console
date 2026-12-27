@@ -131,7 +131,7 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     expect(page).toContain('<MobileKPIStrip');
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('<DetailRailShell');
-    expect(page).toContain('<RailInsetHero');
+    expect(page).toContain('<HealthNewsRecordWorkflow');
     expect(page).toContain('<SortableColumnHeader');
     expect(page).not.toContain('<BulkActionBar');
     expect(page).not.toContain('<ConfirmationModal');
@@ -366,9 +366,9 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     // Projection truth: the normalized row keeps the trimmed image_url column.
     expect(normalization).toContain("image_url: typeof row.image_url === 'string' ? row.image_url.trim() : row.image_url || null,");
 
-    // Rail binding: the focused row's image_url reaches a conditional <img> src.
-    expect(page).toContain('{news.image_url && (');
-    expect(page).toContain('src={news.image_url}');
+    // Both rail and modal share the same deliberate details step.
+    expect(page).toContain('<HealthNewsRecordWorkflow key={news.id} news={news}');
+    expect(modal).toContain("step==='details'");
 
     // Read-only modal binding: the same column reaches the read view's <img> src.
     expect(modal).toContain("imageUrl=String(news?.image_url||'').trim()");
@@ -376,9 +376,7 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     expect(modal).toContain('src={imageUrl}');
 
     // Honest null: broken or missing image is a clean omit, never a broken-image glyph.
-    [page, modal].forEach((source) => {
-      expect(source).toContain("onError={(event) => { event.currentTarget.style.display = 'none'; }}");
-    });
+    expect(modal).toContain("onError={(event) => { event.currentTarget.style.display = 'none'; }}");
   });
 
   it('surfaces the literal source URL in the rail with the CopyChip idiom (ADOPT-49)', () => {
@@ -388,11 +386,12 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     // Projection truth: only an http(s) URL survives normalization as `url`.
     expect(normalization).toContain("url: allowed ? parsed.toString() : ''");
     // Literal URL + copy affordance, gated on validity.
-    expect(rail).toContain('news.source_url_valid && news.url');
-    expect(rail).toContain('<span className="truncate" title={news.url}>{news.url}</span>');
-    expect(rail).toContain('<CopyChip value={news.url} label="Copy source URL" />');
+    const modal = modalSource();
+    expect(rail).toContain('<HealthNewsRecordWorkflow');
+    expect(modal).toContain('news?.source_url_valid === false');
+    expect(modal).toContain(`detail={url||'No valid link'} copyValue={url} copyLabel="Copy source URL"`);
     // Honest null: invalid or absent URL never renders a fabricated link.
-    expect(rail).toContain("'No valid link'");
+    expect(modal).toContain("'No valid link'");
   });
 
   it('shows the published (created_at) date in the read-only details modal (ADOPT-50)', () => {

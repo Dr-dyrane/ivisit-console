@@ -1,7 +1,7 @@
 import {CopilotActionButton} from '../../features/copilot';
 import {createSubscriberRecordRequest} from '../../features/copilot/finalDomainRequests';
 import React,{useState} from 'react';
-import { Calendar, Clock, CheckCircle2, Mail, MailX, Crown } from 'lucide-react';
+import { Calendar, Clock, CheckCircle2, Mail, MailX, Crown, FileText } from 'lucide-react';
 import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
 import { WorkflowGroup, WorkflowRow } from './hospital/HospitalWorkflowLayout';
@@ -21,25 +21,24 @@ export const SubscriberRecordWorkflow = ({subscriber,onClose}) => {
   const subscribed=getSubscriptionDateEvidenceLabel(subscriber);
   const unsubscribed=getUnsubscribedEvidenceLabel(subscriber);
   return <div className="min-w-0 space-y-4 pb-5" data-subscriber-workflow-stage={step || 'summary'}>
-    <WorkflowSheetHeader title={step==='activity'?'Activity':'Subscriber details'} onBack={step?()=>setStep(null):undefined}/>
+    <WorkflowSheetHeader title={step==='activity'?'View details':'Subscriber details'} onBack={step?()=>setStep(null):undefined}/>
     {!step && <>
-      <FinanceRecordOverview icon={identity.category.icon} name={subscriber.email || 'Unknown subscriber'} tone={identity.category.tone} state={{label:status,className:getSubscriberStatusTone(subscriber.status)}}/>
+      <FinanceRecordOverview icon={identity.category.icon} name={subscriber.email || 'Unknown subscriber'} context={plan} tone={identity.category.tone} state={{label:status,className:getSubscriberStatusTone(subscriber.status)}}/>
       <WorkflowGroup family="metric" iconRows>
-        <WorkflowRow icon={Crown} label="List type" detail={plan} valueOnRight/>
         <WorkflowRow icon={Calendar} label="Joined" detail={getJoinedDateLabel(subscriber)} valueOnRight/>
       </WorkflowGroup>
       <WorkflowGroup family="action" iconRows>
-        <WorkflowRow icon={Clock} label="Activity" onClick={()=>setStep('activity')}/>
+        <WorkflowRow icon={FileText} label="View details" onClick={()=>setStep('activity')}/>
       </WorkflowGroup>
       <CopilotActionButton compact label="Explain this subscriber" request={createSubscriberRecordRequest({subscriber})} onBeforeOpen={onClose}/>
-      <p className="px-2 text-xs text-muted-foreground">Subscriber and email changes are not available from this page.</p>
     </>}
-    {step==='activity' && <WorkflowGroup family="metric" iconRows>
+    {step==='activity' && <><WorkflowGroup family="metric" iconRows>
+      <WorkflowRow icon={identity.category.icon} tone={identity.category.tone} label="List type" detail={plan} valueOnRight/>
       <WorkflowRow icon={Calendar} label="Joined" detail={getJoinedDateLabel(subscriber)} valueOnRight/>
       {subscribed && <WorkflowRow icon={Calendar} label="Subscribed" detail={subscribed} valueOnRight/>}
       <WorkflowRow icon={CheckCircle2} label="Welcome email" detail={getWelcomeEmailEvidenceLabel(subscriber)} valueOnRight/>
       {unsubscribed && <WorkflowRow icon={MailX} label="Unsubscribed" detail={unsubscribed} valueOnRight/>}
-    </WorkflowGroup>}
+    </WorkflowGroup><p className="px-2 text-xs text-muted-foreground">Subscriber and email changes are not available from this page.</p></>}
   </div>;
 };
 

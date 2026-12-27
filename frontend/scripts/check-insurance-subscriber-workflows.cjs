@@ -17,10 +17,10 @@ async function run(browser,width,theme,role,name){
  let initial=await stage().innerText();assert(!/\bSave\b|Welcome email|Policy number|Group number/.test(initial),'details leaked into summary');
  assert(!await stage().locator('input,textarea,[data-canon-hairline]').count(),'edit or hairline present');
  await p.screenshot({path:path.join(out,[name,width,theme,'summary'].join('-')+'.png')});
- const drill=insurance?'Member and provider':'Activity';await stage().getByRole('button',{name:drill,exact:true}).click();await p.waitForTimeout(200);assert(await stage().getAttribute(attr)===(insurance?'member':'activity'),'drill not opened');
+ await stage().getByRole('button',{name:'View details',exact:true}).click();if(insurance)await stage().getByRole('button',{name:'Member and provider',exact:true}).click();await p.waitForTimeout(200);assert(await stage().getAttribute(attr)===(insurance?'member':'activity'),'drill not opened');
  let detail=await stage().innerText();assert(detail.includes(insurance?'Policy number':'Welcome email'),'evidence missing');
  await p.screenshot({path:path.join(out,[name,width,theme,'detail'].join('-')+'.png')});
- await p.locator('[aria-label="Back to previous step"]:visible').last().click();assert(await stage().getAttribute(attr)==='summary','Back failed');
+ await p.locator('[aria-label="Back to previous step"]:visible').last().click();assert(await stage().getAttribute(attr)===(insurance?'details':'summary'),'Back failed');
  if(insurance){await stage().getByRole('button',{name:'Billing outcomes',exact:true}).click();await p.waitForTimeout(500);assert(await stage().getAttribute(attr)==='billing','billing failed');await p.screenshot({path:path.join(out,[name,width,theme,'billing'].join('-')+'.png')});}
  return {pass:true,initial,detail,errors,overflow:await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)};
  }catch(e){return {pass:false,error:e.message,errors,route:p.url(),body:(await p.locator('body').innerText().catch(()=>'' )).slice(0,700)}}finally{await context.close()}

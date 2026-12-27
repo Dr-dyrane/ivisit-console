@@ -25,8 +25,10 @@ describe('Role-scoped progressive records',()=>{
  it('reads insurance summary first and queries exact-policy billing only after deliberate opening',async()=>{
    show(<InsuranceModal isOpen canRead mode="view" policy={policy} onClose={jest.fn()}/>);
    expect(host.textContent).toContain('Synthetic Provider');expect(host.textContent).toContain('0%');expect(host.textContent).not.toContain('PRIVATE123');expect(getInsuranceBillingOutcomes).not.toHaveBeenCalled();
-   await click('Member and provider');expect(host.textContent).toContain('PRIVATE123');await click('Back');
-   await click('Billing outcomes');expect(getInsuranceBillingOutcomes).toHaveBeenCalledWith(expect.objectContaining({policyId:'policy-1',limit:5}));await click('Back');
+   expect(button('Member and provider')).toBeUndefined();
+   expect(button('Billing outcomes')).toBeUndefined();
+   await click('View details');await click('Member and provider');expect(host.textContent).toContain('PRIVATE123');await click('Back');
+   await click('Billing outcomes');expect(getInsuranceBillingOutcomes).toHaveBeenCalledWith(expect.objectContaining({policyId:'policy-1',limit:5}));await click('Back');await click('Back');
    expect(host.querySelector('input')).toBeNull();expect(button('Save')).toBeUndefined();
    show(<InsuranceModal isOpen canRead mode="view" policy={{...policy,id:'policy-2',policy_holder_name:'Other member'}} onClose={jest.fn()}/>);
    expect(host.textContent).toContain('Other member');expect(host.querySelector('[data-insurance-workflow-stage]').dataset.insuranceWorkflowStage).toBe('summary');
@@ -41,7 +43,7 @@ describe('Role-scoped progressive records',()=>{
    show(<SubscriptionModal isOpen canRead mode="view" subscriber={{...subscriber,status:null,type:null}}/>);
    expect(host.textContent).toContain('Unknown');expect(host.textContent).not.toContain('Free');expect(host.textContent).not.toContain('Pending');
    show(<SubscriptionModal isOpen canRead mode="view" subscriber={subscriber}/>);
-   expect(host.textContent).not.toContain('Welcome email');await click('Activity');expect(host.textContent).toContain('Welcome email');expect(host.textContent).toContain('Unsubscribed');await click('Back');
+   expect(host.textContent).not.toContain('Welcome email');await click('View details');expect(host.textContent).toContain('Welcome email');expect(host.textContent).toContain('Unsubscribed');await click('Back');
    expect(host.querySelector('input')).toBeNull();expect(button('Save')).toBeUndefined();expect(button('Send welcome')).toBeUndefined();
  });
 });
