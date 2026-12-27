@@ -4,7 +4,7 @@ import { formatNotificationTime, notificationDate } from './notification-center/
 export { formatNotificationTime } from './notification-center/notificationPresentation';
 import { X } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { resolveNotificationDestination, filterHospitalNotificationDestination, filterPaymentNotificationDestination } from './notificationRoutes';
+import { resolveNotificationDestination, filterNotificationDestination } from './notificationRoutes';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   Ambulance,
@@ -89,7 +89,7 @@ export const NotificationCard = ({
   const displayTime = notificationDate(notification);
   const relativeTime = formatNotificationTime(displayTime, now);
   const { profile } = useAuth();
-  const destination = filterPaymentNotificationDestination(filterHospitalNotificationDestination(resolveNotificationDestination(notification), profile), profile);
+  const destination = filterNotificationDestination(resolveNotificationDestination(notification), profile);
   const canActivate = isUnread || Boolean(destination);
 
 

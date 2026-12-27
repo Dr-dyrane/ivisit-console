@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { refreshNotificationRelationships } from './notificationDomainRefresh';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import {
@@ -15,7 +17,10 @@ import {
 } from './notificationData';
 
 export const useNotificationCenterController = () => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const queryClient = useQueryClient();
+  const profileRef = useRef(profile);
+  profileRef.current = profile;
   const { usesCompactNavigation } = useNavigation();
   const navigate = useNavigate();
   const [notificationRows, setNotifications] = useState([]);
@@ -112,9 +117,11 @@ export const useNotificationCenterController = () => {
     const principal = principalRef.current;
     let active = true;
     let reconcileTimer = null;
+    const refreshedEvents = new Set();
     const unsubscribe = subscribeToNotifications(user.id, (payload) => {
       if (!active || principal !== principalRef.current) return;
       if (payload?.eventType !== 'DELETE' && payload?.new?.user_id !== user.id) return;
+      refreshNotificationRelationships(payload, user.id, profileRef.current, refreshedEvents, queryClient);
       invalidateNotificationsForUser(user.id);
       // Ignore a read started before this realtime event. Reconcile once
       // after the burst to refill the bounded inbox and authoritative order.
@@ -134,7 +141,7 @@ export const useNotificationCenterController = () => {
       clearTimeout(reconcileTimer);
       unsubscribe();
     };
-  }, [fetchNotifications, user?.id]);
+  }, [fetchNotifications, user?.id, queryClient]);
 
   useEffect(() => {
     const handleNotificationsChanged = () => {

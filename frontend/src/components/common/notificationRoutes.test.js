@@ -1,4 +1,4 @@
-import { resolveNotificationDestination, filterHospitalNotificationDestination, filterPaymentNotificationDestination } from './notificationRoutes';
+import { resolveNotificationDestination, filterHospitalNotificationDestination, filterPaymentNotificationDestination, filterNotificationDestination } from './notificationRoutes';
 
 describe('notification route resolution', () => {
   it.each([
@@ -102,4 +102,67 @@ describe('canonical payment receipt notification', () => {
       expect(filterPaymentNotificationDestination(destination,denied)).toBeNull();
     }
   });
+});
+
+
+describe('notification Open affordance matches the real navigation persona', () => {
+  const org = {role:'org_admin', organization_id:'org-1', organization_scope:{state:'ready', organizationId:'org-1', facilityIds:['facility-1']}};
+  const dispatcher = {...org, role:'dispatcher'};
+  const doctor = {role:'provider', provider_type:'doctor'};
+  const driver = {role:'provider', provider_type:'driver'};
+  const patients = [{role:'patient'}, {role:'viewer'}, {role:'sponsor'}, null];
+  it.each(['/ambulances?id=fleet-1','/doctors?id=staff-1','/hospitals?id=facility-1','/wallet?tab=payments&id=payment-1&receipt=1'])('shows %s only to management with ready scope', destination=>{
+    expect(filterNotificationDestination(destination,{role:'admin'})).toBe(destination);
+    expect(filterNotificationDestination(destination,org)).toBe(destination);
+    for(const denied of [...patients,dispatcher,doctor,driver,{...org,organization_scope:{state:'missing_org'}}]) {
+      expect(filterNotificationDestination(destination,denied)).toBeNull();
+    }
+  });
+  it('distinguishes provider and dispatcher operations from forbidden Visits',()=>{
+    const request='/emergencies?id=request-1', visit='/visits?id=visit-1';
+    for(const allowed of [doctor,driver,dispatcher,org,{role:'admin'}]) expect(filterNotificationDestination(request,allowed)).toBe(request);
+    for(const denied of [...patients,{...dispatcher,organization_scope:null}]) expect(filterNotificationDestination(request,denied)).toBeNull();
+    for(const allowed of [doctor,org,{role:'admin'}]) expect(filterNotificationDestination(visit,allowed)).toBe(visit);
+    for(const denied of [...patients,driver,dispatcher]) expect(filterNotificationDestination(visit,denied)).toBeNull();
+  });
+});
+
+describe('canonical keyed event identity',()=>{
+  const requestId='11111111-1111-4111-8111-111111111111';
+  const paymentId='22222222-2222-4222-8222-222222222222';
+  const event={type:'emergency', action_type:'approve_cash_payment', target_id:requestId,
+    event_key:`emergency_request:${requestId}:payment:${paymentId}:cash_approval_required`,
+    action_data:{id:requestId,requestId,paymentId},metadata:{requestId,paymentId}};
+  it('never uses the accompanying payment or assignment ID as a request ID',()=>{
+    expect(resolveNotificationDestination(event)).toBe(`/emergencies?id=${requestId}`);
+    for(const invalid of [{...event,target_id:paymentId},{...event,target_id:null},{...event, action_data:{requestId:paymentId}},
+      {...event,metadata:{requestId:paymentId}}, {...event,event_key:`emergency_request:${paymentId}:created`},
+      {...event,event_key:'emergency_request:invalid:created'},{...event,event_key:`emergency_request:${requestId}:other`},
+      {...event,event_key:`emergency_request:${requestId}:created`},{...event,action_type:'unknown'},{...event,type:'hospital'}]) {
+      expect(resolveNotificationDestination(invalid)).toBeNull();
+    }
+  });
+  it('requires the payment event key and metadata to agree with the exact receipt',()=>{
+    const payment={type:'payment',action_type:'view_payment',target_id:paymentId,event_key:`payment:${paymentId}:status:completed`,action_data:{id:paymentId,paymentId,requestId},metadata:{paymentId,requestId}};
+    expect(resolveNotificationDestination(payment)).toBe(`/wallet?tab=payments&id=${paymentId}&receipt=1`);
+    expect(resolveNotificationDestination({...payment,event_key:`payment:${requestId}:status:completed`})).toBeNull();
+    expect(resolveNotificationDestination({...payment,metadata:{paymentId:requestId}})).toBeNull();
+    expect(resolveNotificationDestination({...payment,event_key:`payment:${paymentId}:status:pending`})).toBeNull();
+  });
+});
+
+
+test('canonical booked or transitioned scheduled visit opens exact scheduled-only record; consult reads do not open history',()=>{
+  const visitId='11111111-1111-4111-8111-111111111111', eventId='22222222-2222-4222-8222-222222222222';
+  const event={type:'visit',action_type:'view_scheduled_visit',target_id:visitId,event_key:`scheduled_visit:${visitId}:booked:clinician`,action_data:{id:visitId,visitId},metadata:{visitId}};
+  const expected=`/visits?id=${visitId}&source=scheduled`;
+  expect(resolveNotificationDestination(event)).toBe(expected);
+  expect(resolveNotificationDestination({...event,event_key:`scheduled_visit:${visitId}:transition:${eventId}:reassigned`,metadata:{visitId,transitionEventId:eventId}})).toBe(expected);
+  expect(resolveNotificationDestination({...event,event_key:`scheduled_visit:${eventId}:booked:clinician`})).toBeNull();
+  expect(resolveNotificationDestination({...event,action_data:{id:eventId}})).toBeNull();
+  expect(resolveNotificationDestination({...event,action_type:'open_async_consult',event_key:`async_consult_message:${eventId}:received`,action_data:{id:visitId,visitId,messageId:eventId}})).toBe(expected);
+  expect(resolveNotificationDestination({...event,action_type:'open_async_consult',event_key:`async_consult_message:${eventId}:received`,action_data:{id:visitId,visitId,messageId:visitId}})).toBeNull();
+  expect(filterNotificationDestination(expected,{role:'provider',provider_type:'doctor'})).toBe(expected);
+  expect(filterNotificationDestination(expected,{role:'provider',provider_type:'driver'})).toBeNull();
+  expect(resolveNotificationDestination({type:'system',action_type:'view_driver_assignment',event_key:`ambulance_staffing:${eventId}:assigned`,target_id:visitId})).toBeNull();
 });

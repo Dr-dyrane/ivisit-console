@@ -193,6 +193,7 @@ test('opt-in notification receipt fixture keeps recipient and financial scope se
  const own=rows.find(r=>r.title==='Synthetic receipt ready');
  const outside=rows.find(r=>r.title==='Historical out-of-scope receipt');
  expect(own).toBeTruthy();expect(outside).toBeTruthy();expect(rows.every(r=>r.user_id===store.user.id)).toBe(true);
+ expect(own.event_key).toBe(`payment:${own.target_id}:status:completed`);
  expect(rows.some(r=>r.title==='Foreign recipient fixture')).toBe(false);
  const payments=(await read(store,'payments')).data;
  expect(payments.find(row=>row.id===own.target_id)).toMatchObject({user_id:store.user.id,status:'completed'});

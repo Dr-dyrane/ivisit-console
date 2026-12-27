@@ -4,9 +4,13 @@ import { useNotificationCenterController } from './useNotificationCenterControll
 import { getUnreadNotificationCount, markNotificationAsRead, subscribeToNotifications } from '../../../services/notificationService';
 import { readNotificationsForUser, invalidateNotificationsForUser } from './notificationData';
 let mockUser={id:'a'};
+let mockProfile=null;
+const mockInvalidateQueries=jest.fn();
+const mockQueryClient={invalidateQueries:mockInvalidateQueries};
+jest.mock('@tanstack/react-query',()=>({useQueryClient:()=>mockQueryClient}));
 const mockNavigate=jest.fn();
 jest.mock('react-router-dom',()=>({useNavigate:()=>mockNavigate}));
-jest.mock('../../../contexts/AuthContext',()=>({useAuth:()=>({user:mockUser})}));
+jest.mock('../../../contexts/AuthContext',()=>({useAuth:()=>({user:mockUser,profile:mockProfile})}));
 jest.mock('../../../contexts/NavigationContext',()=>({useNavigation:()=>({usesCompactNavigation:true})}));
 jest.mock('../../../services/notificationService',()=>({
  getUnreadNotificationCount:jest.fn(),markNotificationAsRead:jest.fn(),dismissNotifications:jest.fn(),subscribeToNotifications:jest.fn(),
@@ -24,6 +28,7 @@ beforeEach(()=>{
  jest.useFakeTimers();
  jest.clearAllMocks();
  mockUser={id:'a'};
+ mockProfile=null;
  renders=[];callbacks={};
  host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);
  getUnreadNotificationCount.mockResolvedValue(0);
@@ -72,4 +77,35 @@ test('confirmed mark read reconciles cache, and count distinguishes bounded list
  await act(async()=>controller.handleMarkRead('a-one'));
  expect(markNotificationAsRead).toHaveBeenCalledWith('a-one','a');
  expect(controller.loadedUnreadCount).toBe(0);expect(controller.unreadCount).toBe(41);
+});
+
+
+test('canonical trusted events refresh existing relationships exactly once without creating a notification',async()=>{
+ const requestId='11111111-1111-4111-8111-111111111111';
+ const paymentId='22222222-2222-4222-8222-222222222222';
+ mockProfile={id:'a',role:'admin'};
+ const paymentRefresh=jest.fn();window.addEventListener('paymentsDataChanged',paymentRefresh);
+ try {
+  await render();
+  const request={...row('a','request-notification'),type:'emergency',action_type:'approve_cash_payment',target_id:requestId,event_key:`emergency_request:${requestId}:payment:${paymentId}:cash_approval_required`,action_data:{id:requestId,requestId,paymentId}};
+  const payment={...row('a','payment-notification'),type:'payment',action_type:'view_payment',target_id:paymentId,event_key:`payment:${paymentId}:status:completed`,action_data:{id:paymentId,paymentId,requestId}};
+  act(()=>callbacks.a({eventType:'INSERT',new:{...request,user_id:'foreign'}}));
+  act(()=>callbacks.a({eventType:'INSERT',new:{...request,target_id:paymentId}}));
+  act(()=>callbacks.a({eventType:'UPDATE',new:request}));
+  expect(mockInvalidateQueries).not.toHaveBeenCalled();expect(paymentRefresh).not.toHaveBeenCalled();
+  act(()=>callbacks.a({eventType:'INSERT',new:request}));
+  act(()=>callbacks.a({eventType:'INSERT',new:request}));
+  expect(mockInvalidateQueries).toHaveBeenCalledTimes(1);expect(mockInvalidateQueries).toHaveBeenCalledWith({queryKey:['emergency']});
+  expect(paymentRefresh).toHaveBeenCalledTimes(1);
+  act(()=>callbacks.a({eventType:'INSERT',new:payment}));
+  expect(paymentRefresh).toHaveBeenCalledTimes(2);
+  expect(mockInvalidateQueries).toHaveBeenCalledTimes(1);
+  const visit={...row('a','visit-notification'),type:'visit',action_type:'view_scheduled_visit',target_id:requestId,event_key:`scheduled_visit:${requestId}:booked:clinician`,action_data:{id:requestId,visitId:requestId}};
+  act(()=>callbacks.a({eventType:'INSERT',new:visit}));
+  expect(mockInvalidateQueries).toHaveBeenCalledTimes(2);
+  expect(mockInvalidateQueries).toHaveBeenLastCalledWith({queryKey:['visits','navigation-count']});
+  mockProfile={id:'a',role:'viewer'};await render();
+  act(()=>callbacks.a({eventType:'INSERT',new:{...payment,event_key:`payment:${paymentId}:status:refunded`}}));
+  expect(paymentRefresh).toHaveBeenCalledTimes(2);
+ }finally{window.removeEventListener('paymentsDataChanged',paymentRefresh);}
 });
