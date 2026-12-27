@@ -1,5 +1,8 @@
+import { emergencyStatusIdentity } from '../../../constants/vitalTracks';
+import { requestStatusMarker } from '../../../constants/recordIdentity';
 import { buildEmergencyRenderProjection } from '../../../utils/emergencyRequestMapper';
 import {
+  REQUEST_FILTER_SCHEMA,
   buildRequestsServiceFilter,
   getDefaultRequestKpi,
   getRequestKpiCount,
@@ -16,6 +19,15 @@ import {
 } from '../../mobile/requests/mobileEmergencyModel';
 
 describe('Requests page model', () => {
+  it('uses the same lifecycle marker and color in status filters', () => {
+    const options=REQUEST_FILTER_SCHEMA.find(field=>field.key==='status').options;
+    expect(options.map(o=>o.value)).toEqual(['pending_approval','in_progress','accepted','arrived','completed','cancelled','payment_declined']);
+    for (const o of options) {
+      expect(o.icon).toBe(requestStatusMarker(o.value));
+      expect(o.color).toBe(emergencyStatusIdentity(o.value).color);
+      expect(o.tone).toBe({pending_approval:'danger',in_progress:'warning',accepted:'active',arrived:'primary',completed:'success',cancelled:'muted',payment_declined:'danger'}[o.value]);
+    }
+  });
   it('projects filter UI state into the emergency service contract', () => {
     const filters = {
       search: 'REQ-104',

@@ -1,4 +1,7 @@
+import { hospitalStatusIcon } from './hospitalPresentation';
+import { hospitalStatusIdentity } from '../../../constants/hospitalStatusIdentity';
 import {
+  HOSPITAL_FILTER_SCHEMA,
   buildHospitalQueryFilter,
   canActorEditHospital,
   buildHospitalPanelContext,
@@ -13,6 +16,15 @@ import {
 } from './hospitalPageModel';
 
 describe('hospital page model characterization', () => {
+  it('inherits the canonical availability icons and semantic color in filter rows', () => {
+    const options=HOSPITAL_FILTER_SCHEMA.find(field=>field.key==='status').options;
+    expect(options.map(o=>o.value)).toEqual(['available','busy','full']);
+    for (const o of options) {
+      expect(o.icon).toBe(hospitalStatusIcon[o.value]);
+      expect(o.color).toBe(hospitalStatusIdentity(o.value).accent);
+      expect(o.tone).toBe({available:'success',busy:'warning',full:'danger'}[o.value]);
+    }
+  });
   it('grows compact prefix but preserves desktop page windows', () => {
     expect(buildHospitalQueryFilter({compact:true,currentPage:1,offset:0})).toMatchObject({limit:20,offset:0});
     expect(buildHospitalQueryFilter({compact:true,currentPage:2,offset:20})).toMatchObject({limit:40,offset:0});
