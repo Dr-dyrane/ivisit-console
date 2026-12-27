@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '../../../lib/supabase';
 import { buildStaffPanelContext } from './staffPageModel';
+import { getDoctor } from '../../../services/doctorsService';
 
 export const useDoctorsRouteBridge = ({
   staffRows,
@@ -13,6 +14,7 @@ export const useDoctorsRouteBridge = ({
   fetchDoctors,
   handleView,
   locationSearch,
+  actorScopeKey,
   handleCreate,
   handleOpenFilters,
   handleOpenAnalytics,
@@ -43,14 +45,24 @@ export const useDoctorsRouteBridge = ({
     };
   }, [fetchDoctors]);
 
-  const openedDeepLink = useRef(null);
+  // Search can return a record outside the currently rendered page. Resolve the
+  // exact link through the existing scoped receiver, not an unscoped fallback.
+  const viewRef = useRef(handleView);
+  viewRef.current = handleView;
   useEffect(() => {
     const id = new URLSearchParams(locationSearch).get('id');
-    if (!id) {openedDeepLink.current=null;return;}
-    if (openedDeepLink.current === id || loading) return;
-    const doctor = staffRows.find(row=>row.id===id);
-    if (doctor) {openedDeepLink.current=id;handleView(doctor);}
-  }, [staffRows, locationSearch, loading, handleView]);
+    if (!id || !canManageStaff) return undefined;
+    const controller = new AbortController();
+    let active = true;
+    getDoctor(id, {directoryScope:true, abortSignal:controller.signal})
+      .then(doctor => {
+        if (!active) return;
+        if (doctor) viewRef.current(doctor);
+        else toast.error('Staff record is unavailable.');
+      })
+      .catch(() => { if (active) toast.error('Staff record is unavailable.'); });
+    return () => { active = false; controller.abort(); };
+  }, [locationSearch, actorScopeKey, canManageStaff]);
 
   useEffect(() => {
     const openVisible = event => {

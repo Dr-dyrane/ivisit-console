@@ -284,19 +284,32 @@ export async function getDoctors(filter = {}) {
 /**
  * Get single doctor by ID
  */
-export async function getDoctor(doctorId) {
+export async function getDoctor(doctorId, { directoryScope = false, abortSignal } = {}) {
   try {
-    const { data, error } = await supabase
-      .from(TABLE_NAME)
-      .select('*, hospitals(name)')
-      .eq('id', doctorId)
-      .single();
-
+    throwIfQueryAborted(abortSignal);
+    let actor = null;
+    if (directoryScope) {
+      actor = await getCurrentUser();
+      throwIfQueryAborted(abortSignal);
+      // Exact directory links must never broaden an unresolved organization scope.
+      if (!['admin', 'org_admin'].includes(actor?.role)) throw createDoctorScopeError('Staff record is unavailable.');
+      if (actor.role === 'org_admin' && (!actor.organization_id || !actor.hospital_ids?.length)) {
+        throw createDoctorScopeError('Staff record is unavailable.');
+      }
+    }
+    let query = supabase.from(TABLE_NAME).select('*, hospitals(name)').eq('id', doctorId);
+    if (directoryScope) query = applyAuthFilter(query, actor, { userIdField:'profile_id', orgIdField:'hospital_id' });
+    query = applyQueryAbortSignal(query, abortSignal);
+    const { data, error } = await query.single();
+    throwIfQueryAborted(abortSignal);
     if (error && error.code !== 'PGRST116') throw error;
-
+    // Defense in depth: never hand a mismatched row to the directory modal.
+    if (directoryScope && data && (data.id !== doctorId || (actor.role === 'org_admin' && !actor.hospital_ids.includes(data.hospital_id)))) {
+      throw createDoctorScopeError('Staff record is unavailable.');
+    }
     return data || null;
   } catch (error) {
-    console.error(`Error fetching doctor ${doctorId}:`, error);
+    if (!directoryScope) console.error('Error fetching doctor:', error);
     throw error;
   }
 }

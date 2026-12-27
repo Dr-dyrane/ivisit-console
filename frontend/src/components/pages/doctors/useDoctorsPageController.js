@@ -22,7 +22,7 @@ import {
 import { useDoctorsRouteBridge } from './useDoctorsRouteBridge';
 
 export const useDoctorsPageController = () => {
-  const { isAdmin, isOrgAdmin } = useAuth();
+  const { isAdmin, isOrgAdmin, profile } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const { isMobile } = useNavigation();
@@ -226,6 +226,7 @@ export const useDoctorsPageController = () => {
     fetchDoctors,
     handleView,
     locationSearch:location.search,
+    actorScopeKey: [profile?.id, profile?.role, profile?.organization_id].join(':'),
     handleCreate,
     handleOpenFilters,
     handleOpenAnalytics,

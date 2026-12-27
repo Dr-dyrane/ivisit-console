@@ -4,17 +4,18 @@ import {
   createDoctor,
   deleteDoctor,
   filterDoctorFacilityOptions,
+  getDoctor,
   updateDoctor,
 } from './doctorsService';
 import { supabase } from '../lib/supabase';
-import { getCurrentUser } from './authService';
+import { applyAuthFilter, getCurrentUser } from './authService';
 
 jest.mock('../lib/supabase', () => ({
   supabase: { from: jest.fn() },
 }));
 jest.mock('./authService', () => ({
   getCurrentUser: jest.fn(),
-  applyAuthFilter: (query) => query,
+  applyAuthFilter: jest.fn(query => query),
 }));
 
 const ORG_ID = '11111111-1111-4111-8111-111111111111';
@@ -114,6 +115,35 @@ describe('doctor facility write scope authority', () => {
     await expect(deleteDoctor('doctor-1')).rejects.toMatchObject({
       code: 'DOCTOR_RETIREMENT_UNAVAILABLE',
     });
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+});
+
+describe('exact Staff search deep link authority', () => {
+  beforeEach(() => jest.clearAllMocks());
+  it.each([{role:'viewer'}, {role:'provider'}, {role:'org_admin',organization_id:ORG_ID}, {role:'org_admin',organization_id:ORG_ID,hospital_ids:[]}])('denies unresolved or unauthorized directory read before querying', async actor => {
+    getCurrentUser.mockResolvedValue(actor);
+    await expect(getDoctor('doctor-1',{directoryScope:true})).rejects.toMatchObject({code:'DOCTOR_SCOPE_DENIED'});
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+  it('returns an exact authorized row independently of directory pagination', async () => {
+    const row={id:'doctor-1',hospital_id:FACILITY_ID};
+    getCurrentUser.mockResolvedValue(orgAdmin);
+    const query={select:jest.fn().mockReturnThis(),eq:jest.fn().mockReturnThis(),single:jest.fn().mockResolvedValue({data:row})};
+    supabase.from.mockReturnValue(query);
+    await expect(getDoctor('doctor-1',{directoryScope:true})).resolves.toEqual(row);
+    expect(query.eq).toHaveBeenCalledWith('id','doctor-1');
+    expect(applyAuthFilter).toHaveBeenCalledWith(query,orgAdmin,{userIdField:'profile_id',orgIdField:'hospital_id'});
+  });
+  it.each([{id:'doctor-1',hospital_id:OTHER_FACILITY_ID},{id:'another-doctor',hospital_id:FACILITY_ID}])('rejects a mismatched result even if the receiver returns it', async row => {
+    getCurrentUser.mockResolvedValue(orgAdmin);
+    supabase.from.mockReturnValue({select:jest.fn().mockReturnThis(),eq:jest.fn().mockReturnThis(),single:jest.fn().mockResolvedValue({data:row})});
+    await expect(getDoctor('doctor-1',{directoryScope:true})).rejects.toMatchObject({code:'DOCTOR_SCOPE_DENIED'});
+  });
+  it('does not query if the navigation request was aborted', async () => {
+    const controller=new AbortController();
+    controller.abort();
+    await expect(getDoctor('doctor-1',{directoryScope:true,abortSignal:controller.signal})).rejects.toMatchObject({name:'AbortError'});
     expect(supabase.from).not.toHaveBeenCalled();
   });
 });
