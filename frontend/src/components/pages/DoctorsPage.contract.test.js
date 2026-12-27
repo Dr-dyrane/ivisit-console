@@ -323,16 +323,18 @@ describe('DoctorsPage Staff contract', () => {
     const panel = panelSource();
 
     expect(panel).toContain('export const DoctorsPanel = ({ staffContext }) =>');
-    expect(panel).toContain("const [panelNotice, setPanelNotice] = React.useState('Staff actions ready.');");
-    expect(panel).toContain('Staff overview');
-    expect(panel).toContain('Current route scope');
-    expect(panel).toContain('Panel actions');
-    expect(panel).toContain('Current list');
+    expect(panel).toContain('label="Staff actions"');
+    expect(panel).toContain('label="Recent staff"');
+    expect(panel).toContain('context.canManage === true');
+    expect(panel).toContain('context.canManageSchedules === true');
+    expect(panel).toContain('<MobileStaffRow');
+    expect(panel).toContain('openVisibleStaffRecord');
+    expect(panel).toContain('afterPanelClose');
     expect(panel).toContain('No staff in the current view.');
     expect(panel).toContain('role="status"');
     expect(panel).toContain('aria-live="polite"');
-    expect(panel).toContain('title="View staff statistics"');
-    expect(panel).toContain('title="Filter staff"');
+    expect(panel).toContain('label="Statistics"');
+    expect(panel).toContain('label="Filters"');
     expect(panel).not.toContain('doctorsData');
     expect(panel).not.toContain('Active Faculty');
     expect(panel).not.toContain('Recent Roster');

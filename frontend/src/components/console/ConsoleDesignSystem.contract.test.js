@@ -406,6 +406,7 @@ describe('Console design system contract', () => {
       { prop: 'hospitalContext', state: 'hospitalsRouteContext' },
       { prop: 'ambulanceContext', state: 'ambulancesRouteContext' },
       { prop: 'staffContext', state: 'doctorsRouteContext' },
+      { prop: 'verificationContext', state: 'verificationRouteContext' },
       { prop: 'usersContext', state: 'usersRouteContext' },
       { prop: 'supportContext', state: 'supportTicketsRouteContext' },
       { prop: 'healthNewsContext', state: 'healthNewsRouteContext' },

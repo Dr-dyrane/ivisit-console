@@ -489,7 +489,7 @@ describe('Today/Requests revamp gate contract', () => {
     expect(gate).toContain('Approvals right-panel hardgate cleanup on 2026-07-06');
     expect(gate).toContain('`VerificationPanel.jsx` is now in the default UI hardgate');
     expect(gate).toContain('Export is unavailable until approval report authority is proved.');
-    expect(panel).toContain('Panel actions');
+    expect(panel).toContain('Approval actions');
     expect(panel).toContain('data-state="unavailable"');
     expect(panel).toContain('aria-live="polite"');
   });

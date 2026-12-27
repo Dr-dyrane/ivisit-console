@@ -34,7 +34,7 @@ export const CanonicalDirectoryLayout = ({ name, records = [], focused, onFocus,
     setDetailCollapsed(false);
     requestAnimationFrame(() => {
       const row = [...(primaryRef.current?.querySelectorAll('[data-interactive-row]') || [])]
-        .find(node => node.dataset.mobilePricingRow === lastRowRef.current || node.dataset.mobileAmbulanceRow === lastRowRef.current);
+        .find(node => node.dataset.mobilePricingRow === lastRowRef.current || node.dataset.mobileAmbulanceRow === lastRowRef.current || node.dataset.mobileDoctorRow === lastRowRef.current || node.dataset.mobileApprovalRow === lastRowRef.current || node.dataset.mobileVisitRow === lastRowRef.current);
       (row || primaryRef.current)?.focus();
     });
   };
