@@ -4,6 +4,7 @@ import { supabaseMapService } from '../services/supabaseMapService';
 import { toast } from 'sonner';
 import { useAuth } from './AuthContext';
 import { getOperationalReadScope } from '../utils/operationalReadScope';
+import { subscribeDemoStateChanged } from '../demo/demoStateChange';
 
 const MapContext = createContext();
 const isMapPath = (pathname = '') => pathname === '/map' || pathname.startsWith('/map/');
@@ -137,6 +138,7 @@ const MapScopeProvider = ({ children }) => {
     subscriptions.push(supabaseMapService.subscribeToEmergencies(scheduleScopedRefresh));
     subscriptions.push(supabaseMapService.subscribeToAmbulances(scheduleScopedRefresh));
     subscriptions.push(supabaseMapService.subscribeToHospitals(scheduleScopedRefresh));
+    subscriptions.push(subscribeDemoStateChanged(scheduleScopedRefresh));
 
     return () => {
       mounted = false;

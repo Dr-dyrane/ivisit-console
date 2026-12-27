@@ -9,6 +9,7 @@ import {clearCurrentUserCache,primeCurrentUserCache} from '../services/authServi
 import {createIsolatedDemoStore} from './recoveredDemoStore';
 import {fixturePersona,attachFixtureStore,readNativeDomainFixtureCount} from './nativeFixtureBridge';
 import {beginDemoModeTransition} from './demoTransition';
+import {notifyDemoStateChanged} from './demoStateChange';
 import './recoveredDemoControls.css';
 
 const ROLES=['admin','org_admin','dispatcher','doctor','driver','paramedic','ambulance','ambulance_service','pharmacy','clinic','sponsor','viewer','patient'];
@@ -16,8 +17,9 @@ const LABELS={admin:'Platform admin',org_admin:'Organization admin',dispatcher:'
 const STEPS={accept:'Responder accepts',arrive:'Responder arrives',acknowledge:'Patient confirms arrival',complete:'Responder completes ride'};
 const roleName=role=>LABELS[role]||role.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
 const unavailable=async()=>{throw new Error('Account changes are unavailable in isolated demo mode.');};
+const invalidateDemoState=()=>{void queryClient.invalidateQueries();notifyDemoStateChanged();};
 const resetStore=(role,scenario)=>{
-  const store=attachFixtureStore(createIsolatedDemoStore(role,{scenario,isolatePersonas:!fixturePersona(),populateReviewVisits:!fixturePersona()||Boolean(window.__ivisitFixtureMixedVisits),fixtureClaimCorrection:Boolean(fixturePersona()&&window.__ivisitFixtureClaimCorrection),fixtureOwnRequest:Boolean(fixturePersona()&&window.__ivisitFixtureOwnRequest),fixtureHospitalPaging:Boolean(fixturePersona()&&window.__ivisitFixtureHospitalPaging),fixtureStaffPaging:Boolean(fixturePersona()&&window.__ivisitFixtureStaffPaging),fixtureScheduledVisits:Boolean(fixturePersona()&&window.__ivisitFixtureScheduledVisits),fixtureVisitPaging:Boolean(fixturePersona()&&window.__ivisitFixtureVisitPaging),fixtureNotificationReceipt:Boolean(fixturePersona()&&window.__ivisitFixtureNotificationReceipt),fixtureFinancialCount:fixturePersona()?(window.__ivisitFixtureFinancialCount ?? readNativeDomainFixtureCount()):null}),role,()=>queryClient.invalidateQueries());
+  const store=attachFixtureStore(createIsolatedDemoStore(role,{scenario,isolatePersonas:!fixturePersona(),populateReviewVisits:!fixturePersona()||Boolean(window.__ivisitFixtureMixedVisits),fixtureClaimCorrection:Boolean(fixturePersona()&&window.__ivisitFixtureClaimCorrection),fixtureOwnRequest:Boolean(fixturePersona()&&window.__ivisitFixtureOwnRequest),fixtureHospitalPaging:Boolean(fixturePersona()&&window.__ivisitFixtureHospitalPaging),fixtureStaffPaging:Boolean(fixturePersona()&&window.__ivisitFixtureStaffPaging),fixtureScheduledVisits:Boolean(fixturePersona()&&window.__ivisitFixtureScheduledVisits),fixtureVisitPaging:Boolean(fixturePersona()&&window.__ivisitFixtureVisitPaging),fixtureNotificationReceipt:Boolean(fixturePersona()&&window.__ivisitFixtureNotificationReceipt),fixtureFinancialCount:fixturePersona()?(window.__ivisitFixtureFinancialCount ?? readNativeDomainFixtureCount()):null}),role,invalidateDemoState);
   installPreviewDemoStore(store);clearPrincipalScopedQueryCache();clearCurrentUserCache();primeCurrentUserCache(store.user,store.profile);
   return store;
 };
@@ -47,7 +49,7 @@ export function PreviewDemoProvider({children}){
     if(token&&(current.store!==token.store||current.pathname!=='/emergencies')){stop();return;}
     stop();
     if(current.store.advance(event.id,event.stage)){
-      queryClient.invalidateQueries();
+      invalidateDemoState();
       setEvents(current.store.events());
       setOpen(false);
     }

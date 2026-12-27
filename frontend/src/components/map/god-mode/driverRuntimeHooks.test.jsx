@@ -1,6 +1,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useDriverDispatchFeed } from './useDriverDispatchFeed';
+import { notifyDemoStateChanged } from '../../../demo/demoStateChange';
 import {
   getLocationErrorCopy,
   useDriverLocationTracking,
@@ -277,6 +278,13 @@ describe('driver runtime hooks', () => {
       await flushPromises();
     });
     expect(mockGetDispatchFeed).toHaveBeenCalledTimes(3);
+  });
+
+  it('refreshes immediately after an isolated Demo lifecycle change', async () => {
+    await act(async () => { root.render(<FeedHarness />); await flushPromises(); });
+    expect(mockGetDispatchFeed).toHaveBeenCalledTimes(1);
+    await act(async () => { notifyDemoStateChanged(); await flushPromises(); });
+    expect(mockGetDispatchFeed).toHaveBeenCalledTimes(2);
   });
 
   it('preserves an explicit expired offer after the canonical feed removes it', async () => {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { driverManagementService } from '../../../services/driverManagementService';
 import { selectCurrentDriverAssignment } from './driverAssignmentModel';
+import { subscribeDemoStateChanged } from '../../../demo/demoStateChange';
 
 const DRIVER_FEED_REFRESH_MS = 15000;
 const EXPIRED_ASSIGNMENT_DISPLAY_MS = 30000;
@@ -55,6 +56,7 @@ export function useDriverDispatchFeed({ enabled, responderId }) {
       responderId,
       () => void refresh({ silent: true }),
     );
+    const unsubscribeDemo = subscribeDemoStateChanged(() => void refresh({ silent: true }));
     const intervalId = window.setInterval(
       () => void refresh({ silent: true }),
       DRIVER_FEED_REFRESH_MS,
@@ -80,6 +82,7 @@ export function useDriverDispatchFeed({ enabled, responderId }) {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('focus', refreshWhenPageActive);
       unsubscribe();
+      unsubscribeDemo();
     };
   }, [enabled, refresh, responderId]);
 

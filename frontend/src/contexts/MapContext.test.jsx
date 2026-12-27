@@ -2,6 +2,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MapProvider, useMapContext } from './MapContext';
 import { buildRoutePreview, getRequestTracking, projectRequestUnit } from '../components/map/mapViewModel';
+import { notifyDemoStateChanged } from '../demo/demoStateChange';
 
 const mockFetchInitialMapData = jest.fn();
 const mockSubscribeToEmergencies = jest.fn(() => jest.fn());
@@ -196,6 +197,25 @@ describe('MapContext selected marker', () => {
       await act(async () => { root.render(<MapProvider><Probe /></MapProvider>); });
       expect(latest.mapData.emergencyRequests).toEqual([]);
       expect(latest.mapData.selectedMarker).toBeNull();
+    } finally { jest.useRealTimers(); }
+  });
+
+  it('refreshes the selected map record when isolated Demo advances without Realtime', async () => {
+    jest.useFakeTimers();
+    const opening = { id: 'request', service_type: 'ambulance', status: 'arrived' };
+    mockFetchInitialMapData.mockResolvedValueOnce(mapPayload([opening]));
+    try {
+      await act(async () => { root.render(<MapProvider><Probe /></MapProvider>); });
+      act(() => latest.setSelectedMarker({ type: 'emergency', data: opening }));
+      const completed = { ...opening, status: 'completed' };
+      mockFetchInitialMapData.mockResolvedValueOnce(mapPayload([completed]));
+      await act(async () => { notifyDemoStateChanged(); jest.advanceTimersByTime(251); });
+      expect(latest.mapData.selectedMarker.data).toBe(completed);
+      const before = mockFetchInitialMapData.mock.calls.length;
+      act(() => root.unmount());
+      await act(async () => { notifyDemoStateChanged(); jest.advanceTimersByTime(251); });
+      expect(mockFetchInitialMapData.mock.calls.length).toBe(before);
+      root = createRoot(container);
     } finally { jest.useRealTimers(); }
   });
 
