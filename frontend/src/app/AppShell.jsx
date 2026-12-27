@@ -10,7 +10,6 @@ import { SmartFooter } from '../components/navigation/SmartFooter';
 import { SmartHeader } from '../components/navigation/SmartHeader';
 import { useLayout } from '../contexts/LayoutContext';
 import { useNavigation } from '../contexts/NavigationContext';
-import { PhoneNotificationProvider } from '../components/common/notification-center/PhoneNotificationContext';
 import { normalizeShellPath, shouldHideShellChrome } from './shellVisibility';
 import {useShellKeyboardViewport} from './useShellKeyboardViewport';
 import './mobileShell.css';
@@ -28,7 +27,7 @@ export const AppShell = ({ children, routeLocation }) => {
   const standaloneMap=normalizeShellPath(location.pathname)==='/map';
   useShellKeyboardViewport(compactChrome&&!standaloneMap,location.pathname);
 
-  if(standaloneMap) return <PhoneNotificationProvider><StandaloneMapScreen inactive={Boolean(routeLocation)}>{children}</StandaloneMapScreen></PhoneNotificationProvider>;
+  if(standaloneMap) return <StandaloneMapScreen inactive={Boolean(routeLocation)}>{children}</StandaloneMapScreen>;
 
   const shell = (
     <div data-shared-canvas={!hideNav?true:undefined} data-app-shell={compactChrome?'compact':'standard'} data-tablet-shell={isTablet?(usesCompactNavigation?'dock':'rail'):undefined} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">
@@ -83,5 +82,5 @@ export const AppShell = ({ children, routeLocation }) => {
       <ConsoleStartupOverlay disabled={hideNav} />
     </div>
   );
-  return !hideNav?<PhoneNotificationProvider>{shell}</PhoneNotificationProvider>:shell;
+  return shell;
 };
