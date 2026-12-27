@@ -1,6 +1,6 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {motion,useReducedMotion} from 'framer-motion';
-import {BadgeCheck, Ban, Bed, Building2, CheckCircle, Clock, CreditCard, ChevronRight, FileText, Hash, Mail, MapPin, Phone, Shield, User, ListChecks} from 'lucide-react';
+import {BadgeCheck, Ban, Bed, Building2, CheckCircle, Clock, CreditCard, FileText, Hash, Mail, MapPin, Phone, Shield, User, ListChecks} from 'lucide-react';
 import {MobileDetailSheet} from '../mobile/MobileDetailSheet';
 import {WorkflowSheetHeader} from '../mobile/canon/WorkflowSheetNavigation';
 import {WorkflowActions, WorkflowGroup, WorkflowRow, WorkflowPrimary} from './hospital/HospitalWorkflowLayout';
@@ -16,7 +16,6 @@ import {toast} from 'sonner';
 const humanize = val=>val==null||val===''?'Not provided':String(val).replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
 const Fact=({label,value,...props})=><WorkflowRow label={label} detail={value==null||value===''?'Not provided':value} valueOnRight {...props}/>;
 const Section=({label,children,family='record'})=><section className="space-y-2"><p className="px-2 text-xs font-medium text-muted-foreground">{label}</p><WorkflowGroup family={family}>{children}</WorkflowGroup></section>;
-const NextStepCaret=()=> <ChevronRight data-approval-next-step-caret className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true"/>;
 const docReviewable=doc=>['pending','changes_requested'].includes(doc.review_status);
 const hasBadge=item=>item?.verified===true&&item?.verification_status==='verified';
 
@@ -77,7 +76,7 @@ export function ApprovalReviewWorkflow({provider,isFacility,onClose,onVerify,onR
      {isFacility&&g.onboardingOrganization&&<WorkflowRow icon={Shield} label="Organization review" trailingValue={humanize(g.onboardingOrganization.verification_status)} onClick={()=>go('organization')}/>}
    </Section>
    {canDecide&&<Section label="Actions" family="action">
-     {isFacility?<><WorkflowRow icon={BadgeCheck} tone="success" label="Approve facility" trailingValue={<NextStepCaret/>} disabled={!g.canApproveFacility} onClick={()=>chooseFacility(true)} detail={!g.canApproveFacility?'Review the evidence, ownership and organization first.':null}/><WorkflowRow icon={Ban} tone="danger" label="Reject facility" trailingValue={<NextStepCaret/>} onClick={()=>chooseFacility(false)}/></>:<WorkflowRow icon={CheckCircle} tone="success" label="Approve provider" trailingValue={<NextStepCaret/>} onClick={()=>choose({label:'Approve provider',detail:'Confirm provider identity verification.',result:'Provider approved',run:()=>onVerify(provider.id,true)})}/>}
+     {isFacility?<><WorkflowRow icon={BadgeCheck} tone="success" label="Approve facility" disabled={!g.canApproveFacility} onClick={()=>chooseFacility(true)} detail={!g.canApproveFacility?'Review the evidence, ownership and organization first.':null}/><WorkflowRow icon={Ban} tone="danger" label="Reject facility" onClick={()=>chooseFacility(false)}/></>:<WorkflowRow icon={CheckCircle} tone="success" label="Approve provider" onClick={()=>choose({label:'Approve provider',detail:'Confirm provider identity verification.',result:'Provider approved',run:()=>onVerify(provider.id,true)})}/>}
    </Section>}
    <CopilotActionButton label="Explain review status" request={createApprovalRecordRequest({queueType,status,canApprove:Boolean(onVerify)})} onBeforeOpen={close}/>
  </>;
