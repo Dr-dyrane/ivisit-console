@@ -1,6 +1,6 @@
 import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
-import { Shield, Check, Clock, AlertTriangle } from 'lucide-react';
+import { Shield, Check, X } from 'lucide-react';
 import {
   formatInsuranceCoverage,
   formatInsurancePlanType,
@@ -54,15 +54,18 @@ export const TabletInsurance = ({
     const status = getInsurancePolicyPill(policy.status);
     const plan = formatInsurancePlanType(policy);
     const coverage = formatInsuranceCoverage(policy);
+    const verification = policy.verified === true ? 'Verified' : policy.verified === false ? 'Not verified' : null;
+    const title=policy.policy_holder_name || policy.policy_number || policy.provider_name || 'Unnamed policy';
     return {
       id: policy.id,
       source: policy,
-      title: policy.policy_holder_name || policy.policy_number || 'Unnamed policy',
-      subtitle: policy.provider_name || plan || null,
-      trailing: coverage || (policy.verified === true ? 'Verified' : null),
-      statusMarker: ({active:Check,pending:Clock,expired:AlertTriangle})[policy.status] || Shield,
-      statusLabel: status.label,
-      statusClass: status.className,
+      title,
+      subtitle: policy.provider_name !== title ? policy.provider_name || plan || null : plan || null,
+      trailing: coverage,
+      statusMarker: verification ? (policy.verified ? Check : X) : null,
+      statusLabel: [status.label,verification].filter(Boolean).join(', '),
+      lifecycleStatus: status.label,
+      statusClass: policy.verified ? 'text-emerald-700 dark:text-emerald-200 bg-inherit' : 'text-muted-foreground bg-inherit',
       icon: Shield,
       iconClass: status.className,
     };
@@ -88,7 +91,7 @@ export const TabletInsurance = ({
       compactIdentity
       entityLabel="policies"
       statsLabel="Policy statistics"
-      groupRecords={{ getDate: record => record.source.created_at, getStatus: record => record.statusLabel }}
+      groupRecords={{ getDate: record => record.source.created_at, getStatus: record => record.lifecycleStatus }}
       detail={detail}
       records={records}
       kpis={kpis}

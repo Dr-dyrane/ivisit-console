@@ -1,9 +1,10 @@
-import { getWalletAmountTone } from '../../pages/wallet/walletPresentation';
+import { getWalletAmountTone, getPaymentOrbTone, getPaymentMarkerTone } from '../../pages/wallet/walletPresentation';
 import React from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
   CreditCard,
+  Check, Clock, X, CircleHelp, RotateCcw,
   History,
   LockKeyhole,
   ShieldCheck,
@@ -11,7 +12,6 @@ import {
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import {
   getPaymentDescription,
-  isCompletedPayment,
   normalizedValue,
 } from '../../pages/wallet/walletPageModel';
 import { MobileListRow, SearchRow, UpdatingPillRow } from '../canon';
@@ -40,7 +40,7 @@ export const WalletActivityTabButtons = ({ activeTab, setActiveTab }) => (
           onClick={() => setActiveTab(tab.id)}
           aria-selected={selected}
           className={`h-9 rounded-button text-xs font-semibold transition-all active:scale-[0.96] ${selected
-            ? 'bg-background text-foreground shadow-sm'
+            ? 'bg-[var(--ds-surface-3)] text-foreground'
             : 'text-muted-foreground'
           }`}
         >
@@ -53,7 +53,7 @@ export const WalletActivityTabButtons = ({ activeTab, setActiveTab }) => (
 
 export const WalletActivityTabs = ({ activeTab, setActiveTab }) => (
   <div
-    className="mb-3 grid grid-cols-2 gap-1 rounded-inner bg-muted/20 p-1"
+    className="mb-3 grid grid-cols-2 gap-1 rounded-inner surface-control p-1"
     role="tablist"
     aria-label="Payment activity source"
   >
@@ -86,7 +86,7 @@ export const MobileWalletActivityRow = ({
 }) => {
   const isLedger = activeTab === 'ledger';
   const paymentStatus = normalizedValue(item.status);
-  const isCredit = isLedger ? normalizedValue(item.transaction_type) === 'credit' : isCompletedPayment(item);
+  const isCredit = isLedger && normalizedValue(item.transaction_type) === 'credit';
   const amount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
   const rowCurrency = isLedger ? wallet?.currency : item.currency;
   const ledgerType = normalizedValue(item.transaction_type);
@@ -95,17 +95,10 @@ export const MobileWalletActivityRow = ({
     ? direction + formatCurrency(direction ? Math.abs(amount) : amount, rowCurrency)
     : 'Unavailable';
   const timestamp = item.created_at && Number.isFinite(Date.parse(item.created_at)) ? formatRelativeTime(item.created_at) : null;
-  const orbClass = isLedger
-    ? isCredit
-      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-200'
-      : 'bg-foreground/[0.07] text-muted-foreground dark:bg-white/[0.08]'
-    : isCredit
-      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-200'
-      : ['failed', 'declined'].includes(paymentStatus)
-        ? 'bg-destructive/10 text-destructive'
-        : paymentStatus === 'refunded'
-          ? 'bg-sky-500/12 text-sky-700 dark:text-sky-200'
-          : 'bg-amber-500/12 text-amber-700 dark:text-amber-200';
+  const orbClass = getPaymentOrbTone({isPayment:!isLedger,status:paymentStatus,isCredit});
+  const PaymentMarker = ({completed:Check,pending:Clock,failed:X,declined:X,refunded:RotateCcw})[paymentStatus] || CircleHelp;
+  const LedgerIcon = ledgerType === 'credit' ? ArrowDownLeft : ledgerType === 'debit' ? ArrowUpRight : History;
+  const statusLabel = paymentStatus ? paymentStatus.replace(/_/g, ' ') : 'Status unavailable';
 
   return (
     <MobileListRow
@@ -118,9 +111,10 @@ export const MobileWalletActivityRow = ({
       showStatusRail={false}
       fadeOverflow
       orbClass={orbClass}
-      icon={isLedger ? (isCredit ? ArrowDownLeft : ArrowUpRight) : CreditCard}
+      icon={isLedger ? LedgerIcon : CreditCard}
+      orbMarker={!isLedger ? {status:paymentStatus||'unknown',label:statusLabel,icon:<PaymentMarker size={11} strokeWidth={2.7}/>,className:`bg-inherit ${getPaymentMarkerTone(paymentStatus)}`} : null}
       title={isLedger ? (item.description || 'Transaction') : getPaymentDescription(item)}
-      meta={[!isLedger && !isCompletedPayment(item) ? (paymentStatus || 'Status unavailable').replace(/_/g, ' ') : null, timestamp].filter(Boolean).join(' · ') || null}
+      meta={timestamp}
       trailing={<RowTrailingValue primary={signedAmount !== 'Unavailable'}><span className={signedAmount === 'Unavailable' ? undefined : getWalletAmountTone({isLedger,transactionType:ledgerType,amount})}>{signedAmount}</span></RowTrailingValue>}
       selectable
       selected={selected}

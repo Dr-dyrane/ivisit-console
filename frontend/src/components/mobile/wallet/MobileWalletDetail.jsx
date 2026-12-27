@@ -38,10 +38,10 @@ export const getMobileWalletDetailProps = ({
   const { item, kind } = activeEntry;
   const isLedger = kind === 'ledger';
   const paymentStatus = normalizedValue(item.status);
-  const isCredit = isLedger ? normalizedValue(item.transaction_type) === 'credit' : isCompletedPayment(item);
+  const isCredit = isLedger && normalizedValue(item.transaction_type) === 'credit';
   const iconTone = isLedger
     ? (isCredit ? readyColor : neutralColor)
-    : isCredit
+    : paymentStatus === 'completed'
       ? readyColor
       : ['failed', 'declined'].includes(paymentStatus)
         ? dangerColor
@@ -56,7 +56,7 @@ export const getMobileWalletDetailProps = ({
   const methodLabel = formatServiceTypeLabel(item.payment_method) || 'Unavailable';
   const facilityName = item.emergency_requests?.hospitals?.name || 'Hospital unavailable';
   const referenceValue = item.reference_id || item.external_reference || null;
-  const RowIcon = isLedger ? (isCredit ? ArrowDownLeft : ArrowUpRight) : CreditCard;
+  const RowIcon = isLedger ? (isCredit ? ArrowDownLeft : normalizedValue(item.transaction_type)==='debit' ? ArrowUpRight : Wallet) : CreditCard;
   const pill = isLedger ? statusPill(item.transaction_type) : statusPill(item.status);
 
   return {

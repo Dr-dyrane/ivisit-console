@@ -13,7 +13,7 @@ export const getPaymentStatusTone = ({ isPayment, status, isCredit }) => {
   if (status === 'completed') return paymentToneClass.success;
   if (status === 'failed' || status === 'declined') return paymentToneClass.danger;
   if (status === 'refunded') return paymentToneClass.info;
-  return paymentToneClass.warning;
+  return status === 'pending' ? paymentToneClass.warning : paymentToneClass.muted;
 };
 
 export const getPaymentOrbTone = ({ isPayment, status, isCredit }) => {
@@ -22,10 +22,8 @@ export const getPaymentOrbTone = ({ isPayment, status, isCredit }) => {
       ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-100'
       : 'bg-foreground/[0.055] text-muted-foreground';
   }
-  if (status === 'completed') return 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-100';
-  if (status === 'failed' || status === 'declined') return 'bg-destructive/10 text-destructive';
-  if (status === 'refunded') return 'bg-sky-500/12 text-sky-700 dark:text-sky-100';
-  return 'bg-amber-500/12 text-amber-700 dark:text-amber-100';
+  // A patient payment is an operational record, not an account credit.
+  return 'bg-foreground/[0.055] text-muted-foreground';
 };
 
 // Only an actual positive ledger credit is a green incoming amount; payment
@@ -34,3 +32,13 @@ export const getWalletAmountTone = ({ isLedger, transactionType, amount }) =>
   isLedger && String(transactionType || '').toLowerCase() === 'credit' && Number.isFinite(amount) && amount > 0
     ? 'font-semibold text-emerald-700 dark:text-emerald-200'
     : 'font-semibold text-foreground';
+
+// Compact marker deliberately has no raised tile/shadow. Status never implies
+// direction; the outer payment identity stays neutral.
+export const getPaymentMarkerTone = status => ({
+  completed:'text-emerald-700 dark:text-emerald-200',
+  pending:'text-amber-700 dark:text-amber-200',
+  failed:'text-destructive',
+  declined:'text-destructive',
+  refunded:'text-sky-700 dark:text-sky-200',
+})[status] || 'text-muted-foreground';

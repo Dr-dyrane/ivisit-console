@@ -6,6 +6,7 @@ import {
   CreditCard,
   Check,
   Clock,
+  CircleHelp, RotateCcw,
   X,
   Eye,
   EyeOff,
@@ -24,7 +25,7 @@ import {
 import {
   getPaymentOrbTone,
   getWalletAmountTone,
-  getPaymentStatusTone,
+  getPaymentMarkerTone,
 } from '../pages/wallet/walletPresentation';
 import { formatRelativeTime } from '../../utils/activityUtils';
 import { TABLET_FOCUS_RING, TabletCollectionPage } from './TabletCollectionPage';
@@ -73,7 +74,7 @@ const TabletWalletMetrics = ({ totals, formatCurrency }) => {
 };
 
 const TabletWalletTabs = ({ activeTab, onChange }) => (
-  <div className="grid grid-cols-2 gap-1 rounded-inner bg-muted/20 p-1" role="tablist" aria-label="Payment activity source">
+  <div className="grid grid-cols-2 gap-1 rounded-inner surface-control p-1" role="tablist" aria-label="Payment activity source">
     {[
       { id: 'ledger', label: 'Transactions' },
       { id: 'payments', label: 'Patient payments' },
@@ -85,7 +86,7 @@ const TabletWalletTabs = ({ activeTab, onChange }) => (
         onClick={() => onChange(tab.id)}
         aria-selected={activeTab === tab.id}
         className={`h-11 rounded-button text-xs font-semibold transition-all active:scale-[0.97] ${TABLET_FOCUS_RING} ${activeTab === tab.id
-          ? 'bg-card text-foreground shadow-e1'
+          ? 'bg-[var(--ds-surface-3)] text-foreground'
           : 'text-muted-foreground hover:text-foreground'
         }`}
       >
@@ -125,7 +126,7 @@ export const TabletWallet = ({ controller }) => {
     const isPayment = controller.activeTab === 'payments';
     const status = String(item.status || '').toLowerCase();
     const transactionType = String(item.transaction_type || '').toLowerCase();
-    const isCredit = isPayment ? status === 'completed' : transactionType === 'credit';
+    const isCredit = !isPayment && transactionType === 'credit';
     const numericAmount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
     const currency = isPayment ? item.currency : controller.wallet?.currency;
     const sign = numericAmount !== 0 && !isPayment && ['credit','debit'].includes(transactionType) ? (isCredit ? '+' : '-') : '';
@@ -142,12 +143,12 @@ export const TabletWallet = ({ controller }) => {
       subtitle: date && Number.isFinite(Date.parse(date)) ? formatRelativeTime(date) : null,
       trailing: amount === "Unavailable" ? amount : <span className={getWalletAmountTone({isLedger:!isPayment,transactionType,amount:numericAmount})}>{amount}</span>,
       trailingPrimary: amount !== 'Unavailable',
-      statusMarker: isPayment ? (status === 'completed' ? Check : ['failed','declined'].includes(status) ? X : Clock) : (isCredit ? ArrowDownLeft : ArrowUpRight),
+      statusMarker: isPayment ? (({completed:Check,pending:Clock,failed:X,declined:X,refunded:RotateCcw})[status]||CircleHelp) : null,
       statusLabel: isPayment
         ? titleCase(status || 'unknown')
         : titleCase(transactionType || 'transaction'),
-      statusClass: getPaymentStatusTone({ isPayment, status, isCredit }),
-      icon: isPayment ? CreditCard : History,
+      statusClass: `bg-inherit ${getPaymentMarkerTone(status)}`,
+      icon: isPayment ? CreditCard : transactionType === 'credit' ? ArrowDownLeft : transactionType === 'debit' ? ArrowUpRight : History,
       iconClass: getPaymentOrbTone({ isPayment, status, isCredit }),
     };
   });

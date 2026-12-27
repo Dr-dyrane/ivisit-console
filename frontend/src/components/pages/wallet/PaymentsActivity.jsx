@@ -32,7 +32,7 @@ export const PaymentsToolbar = ({
 }) => (
   <div className="space-y-3">
     <div
-      className="grid max-w-lg grid-cols-2 gap-1 rounded-inner bg-muted/30 p-1"
+      className="grid max-w-lg grid-cols-2 gap-1 rounded-inner surface-control p-1"
       role="tablist"
       aria-label="Payment activity source"
     >
@@ -48,7 +48,7 @@ export const PaymentsToolbar = ({
             type="button"
             role="tab"
             onClick={() => setActiveTab(item.id)}
-            className={`flex min-h-10 flex-1 items-center justify-center gap-2 rounded-button px-3 text-sm font-semibold transition-all active:scale-[0.98] ${active ? 'bg-background text-foreground shadow-sm dark:bg-white/[0.10]' : 'text-muted-foreground hover:text-foreground'}`}
+            className={`flex min-h-10 flex-1 items-center justify-center gap-2 rounded-button px-3 text-sm font-semibold transition-all active:scale-[0.98] ${active ? 'bg-[var(--ds-surface-3)] text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             aria-selected={active}
           >
             <Icon className="h-4 w-4" />
@@ -107,14 +107,14 @@ export const PaymentRow = ({
   const isPayment = activeTab === 'payments';
   const paymentStatus = String(item.status || '').toLowerCase();
   const transactionType = String(item.transaction_type || '').toLowerCase();
-  const isCredit = isPayment ? paymentStatus === 'completed' : transactionType === 'credit';
-  const Icon = isPayment ? CreditCard : isCredit ? ArrowDownLeft : ArrowUpRight;
+  const isCredit = !isPayment && transactionType === 'credit';
+  const Icon = isPayment ? CreditCard : isCredit ? ArrowDownLeft : transactionType === 'debit' ? ArrowUpRight : History;
   const amountPrefix = Number(item.amount) !== 0 && !isPayment && ['credit','debit'].includes(transactionType) ? (isCredit ? '+' : '-') : '';
   const currency = isPayment ? item.currency : walletCurrency;
   const amount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
   const amountLabel = Number.isFinite(amount) && /^[A-Z]{3}$/i.test(currency || '')
     ? amountPrefix + formatCurrency(amountPrefix ? Math.abs(amount) : amount, currency) : 'Unavailable';
-  const label = isPayment ? formatPaymentMethod(item) : titleCase(item.transaction_type || 'transaction');
+  const label = isPayment ? titleCase(paymentStatus || 'unknown') : titleCase(item.transaction_type || 'transaction');
   const description = isPayment ? formatPaymentDescription(item) : item.description || 'Transaction';
   const subline = isPayment
     ? item.emergency_requests?.hospitals?.name || `ID: ${item.id?.slice(0, 8) || 'payment'}`
@@ -153,6 +153,7 @@ export const PaymentRow = ({
 
       <div className="min-w-0">
         <StatusPill label={label} className={statusTone} />
+        {isPayment && <p className="mt-1 text-xs text-muted-foreground">{formatPaymentMethod(item)}</p>}
       </div>
 
       <div className="truncate text-sm font-medium text-muted-foreground">

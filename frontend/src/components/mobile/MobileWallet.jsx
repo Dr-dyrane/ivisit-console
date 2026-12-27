@@ -86,7 +86,7 @@ export const MobileWallet = ({
 
   const tabs = (
     <div
-      className="mb-3 grid grid-cols-2 gap-1 rounded-inner bg-muted/20 p-1"
+      className="mb-3 grid grid-cols-2 gap-1 rounded-inner surface-control p-1"
       role="tablist"
       aria-label="Payment activity source"
     >

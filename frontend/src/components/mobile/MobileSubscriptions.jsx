@@ -1,6 +1,6 @@
 import React from 'react';
 import { SignalEyebrow } from '../console/SignalPanel';
-import { AlertTriangle, Crown, Mail, MailX, Users } from 'lucide-react';
+import { AlertTriangle, Check, Clock, Mail, MailX, Users } from 'lucide-react';
 // LIST-type page, DIRECTORY expression. Subscriber writes and email commands remain fail-closed;
 // visible selection changes local state only and its bulk command stays disabled.
 // grammar:loadmore-append=page-owns-settled-page-accumulator
@@ -71,12 +71,12 @@ export const MobileSubscriptions = ({
 
   const renderSubscriberRow = (subscriber) => {
     const status = normalizeSubscriptionStatus(subscriber);
-    const paid = subscriber.type === 'paid';
     const vital = resolveVital('subscription', status);
     const welcomed = controller.welcomeEmailDistributes && subscriber.welcome_email_sent === true;
     const tier = ['free', 'paid'].includes(subscriber.type) ? planLabel(subscriber.type) : null;
     const date = subscriber.subscription_date || subscriber.created_at;
     const timestamp = date && Number.isFinite(Date.parse(date)) ? formatRelativeTime(date) : null;
+    const Marker = status === 'active' ? Check : status === 'pending' ? Clock : MailX;
 
     return (
       <MobileListRow
@@ -89,9 +89,10 @@ export const MobileSubscriptions = ({
         showStatusRail={false}
         fadeOverflow
         orbClass={subscriptionOrbClass(status)}
-        icon={paid ? Crown : Mail}
+        icon={Mail}
+        orbMarker={{status,label:vital?.pill?.label||status,icon:<Marker size={11} strokeWidth={2.7}/>}}
         title={subscriber.email || 'No email'}
-        meta={[status !== 'active' ? (vital?.pill?.label || status) : null, timestamp].filter(Boolean).join(' · ') || null}
+        meta={timestamp}
         trailing={<RowTrailingValue primary>{tier}</RowTrailingValue>}
         selectable={controller.selectionActive}
         selected={controller.selectedIdSet.has(subscriber.id)}

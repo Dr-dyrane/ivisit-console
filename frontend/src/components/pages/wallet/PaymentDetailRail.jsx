@@ -52,7 +52,7 @@ export const PaymentDetailRail = ({
   const isPayment = entryKind === 'payments';
   const paymentStatus = String(entry?.status || '').toLowerCase();
   const transactionType = String(entry?.transaction_type || '').toLowerCase();
-  const isCredit = isPayment ? paymentStatus === 'completed' : transactionType === 'credit';
+  const isCredit = !isPayment && transactionType === 'credit';
   const statusLabel = entry
     ? isPayment ? titleCase(entry.status || 'unknown') : titleCase(entry.transaction_type || 'transaction')
     : 'No selection';

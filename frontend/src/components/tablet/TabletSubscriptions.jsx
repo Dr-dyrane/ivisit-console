@@ -1,6 +1,6 @@
 import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
-import { AlertTriangle, Check, Clock, Crown, Mail, MailX, UserPlus, Users } from 'lucide-react';
+import { AlertTriangle, Check, Clock, Mail, MailX, UserPlus, Users } from 'lucide-react';
 import {
   getSubscriberStatusTone,
   hasActiveSubscriberFilters,
@@ -99,17 +99,17 @@ export const TabletSubscriptions = ({
 
   const records = useMemo(() => subscribers.map((subscriber) => {
     const status = String(subscriber.status || 'pending').toLowerCase();
-    const paid = subscriber.type === 'paid';
+    const date = subscriber.subscription_date || subscriber.created_at;
     return {
       id: subscriber.id,
       source: subscriber,
       title: subscriber.email || 'Unknown subscriber',
-      subtitle: subscriber.subscription_date || subscriber.created_at ? formatRelativeTime(subscriber.subscription_date || subscriber.created_at) : null,
+      subtitle: date && Number.isFinite(Date.parse(date)) ? formatRelativeTime(date) : null,
       trailing: ['free','paid'].includes(subscriber.type) ? titleCase(subscriber.type) : null,
       statusMarker: status === 'active' ? Check : status === 'pending' ? Clock : MailX,
       statusLabel: titleCase(status),
       statusClass: getSubscriberStatusTone(status),
-      icon: paid ? Crown : Mail,
+      icon: Mail,
       iconClass: getSubscriberStatusTone(status),
     };
   }), [subscribers]);
