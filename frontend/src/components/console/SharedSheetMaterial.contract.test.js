@@ -20,7 +20,10 @@ it('keeps picker record groups distinct from editable field groups', () => {
   expect(source('pages/hospitals/HospitalCreateSheet.jsx')).toContain('<WorkflowGroup family="record" iconRows>{search.rows.map');
   expect(source('pages/hospitals/HospitalLocationEditor.jsx')).toContain('<WorkflowGroup family="record" iconRows>{results.map');
   expect(source('pages/ambulances/HospitalFleetWorkspace.jsx')).toContain('<WorkflowGroup family="record" iconRows>{units.map');
-  expect(source('pages/hospitals/HospitalRetirementLiveReview.jsx')).toContain('<WorkflowGroup family="record">{queue.items.map');
+  const retirement = source('pages/hospitals/HospitalRetirementLiveReview.jsx');
+  expect(retirement).toContain('<OverviewGroup label="Retirement requests"');
+  expect(retirement).toContain('<MobileListRow');
+  expect(retirement).not.toContain('<WorkflowGroup family="record">{queue.items.map');
 });
 
 it('routes prominent headings through one shared display token regardless of signal layout', () => {
