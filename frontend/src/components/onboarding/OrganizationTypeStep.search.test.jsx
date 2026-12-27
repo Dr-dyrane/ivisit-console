@@ -70,35 +70,3 @@ it('does not search during typing, ignores an obsolete result, and clears the lo
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
   }
 });
-
-it('allows explicit claim review from a new-name match but never selects a managed listing', async () => {
-  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-  const host = document.createElement('div');
-  document.body.appendChild(host);
-  const root = createRoot(host);
-  const editable = { id: 'claimable-id', name: 'Eligible Hospital', address: 'Test address', provider_type: 'hospital', claimable: true };
-  const managed = { id: 'managed-id', name: 'Managed Hospital', address: 'Other address', provider_type: 'hospital', claimable: false, ownership_state: 'owned' };
-  mockSearch.mockReset().mockResolvedValue([editable, managed]);
-  try {
-    await act(async () => root.render(<Harness/>));
-    await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Register new').click());
-    const input = host.querySelector('input');
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'Eligible Hospital');
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await act(async () => host.querySelector('[aria-label="Check organization name"]').click());
-    expect(mockContext.formData.existingFacilityId).toBeNull();
-    const resultButtons = [...host.querySelectorAll('button')];
-    expect(resultButtons.find(button => button.textContent.includes('Managed Hospital')).disabled).toBe(true);
-    await act(async () => resultButtons.find(button => button.textContent.includes('Eligible Hospital')).click());
-    expect(mockContext.formData.organizationMode).toBe('existing');
-    expect(mockContext.formData.existingFacilityId).toBe('claimable-id');
-    expect(mockContext.formData.existingFacilityAddress).toBe('Test address');
-    expect(host.textContent).toContain('Selection does not transfer or verify this facility.');
-  } finally {
-    await act(async () => root.unmount());
-    host.remove();
-    delete globalThis.IS_REACT_ACT_ENVIRONMENT;
-  }
-});

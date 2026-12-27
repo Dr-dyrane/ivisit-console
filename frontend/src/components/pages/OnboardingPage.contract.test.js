@@ -38,13 +38,11 @@ describe('Onboarding Page 21 receiver contract', () => {
     const context = read('src/contexts/OnboardingContext.jsx');
     const wizard = read('src/components/onboarding/OnboardingWizard.jsx');
 
-    expect(page).toContain("<OnboardingProvider key={user?.id || 'anonymous'} correctionMode={correctionRequested}>");
+    expect(page).toContain('<OnboardingProvider correctionMode={correctionRequested}>');
     expect(page).toContain('<OnboardingWizard authPending={authLoading} />');
     expect(page).toContain('authLoading && !refreshingCurrentProfile');
-    expect(wizard).toContain('if (authPending || !enabled) return;');
-    expect(wizard).toContain('disabled={authPending || !enabled || isSubmitting}');
-    expect(wizard).toContain('cards[cardIndex].ready && (!finalCard || isCurrentStepValid)');
-    expect(wizard).toContain('if (!finalCard) return setCardIndex(cardIndex+1);');
+    expect(wizard).toContain('if (authPending) return;');
+    expect(wizard).toContain('disabled={authPending || !isCurrentStepValid || isSubmitting}');
     expect(page).toContain("profile?.onboarding_status === 'complete'");
     expect(read('src/contexts/auth/useAuthCapabilities.js')).toContain(
       "profile?.organization_scope?.verificationStatus === 'changes_requested'",
@@ -54,7 +52,7 @@ describe('Onboarding Page 21 receiver contract', () => {
     expect(context).toContain("{ id: 'essentials', title: 'Essentials'");
     expect(context).toContain("{ id: 'review', title: 'Review'");
     expect(context).toContain('if (currentStep === 0) setCurrentStep(1);');
-    expect(context).toContain("const persisted = { ...formData, adminPassword: '', documents: [], termsAccepted: false };");
+    expect(context).toContain("const persisted = { ...formData, adminPassword: '', documents: [] };");
     expect(context).not.toContain('skipOnboarding');
     expect(wizard).not.toContain('InitialSetupStep');
     expect(wizard).not.toContain('Skip');
@@ -106,10 +104,10 @@ describe('Onboarding Page 21 receiver contract', () => {
     expect(page).toContain('aria-busy={leaving}');
     expect(page).toContain('<ThemeToggle size="xs" />');
     expect(wizard).toContain('aria-busy={isSubmitting}');
-    expect(wizard).toContain("data-state={isSubmitting ? 'pending' : !enabled ? 'unavailable' : 'ready'}");
-    expect(wizard).toContain("isSubmit ? 'Submitting' : 'Please wait'");
+    expect(wizard).toContain("data-state={isSubmitting ? 'pending' : 'ready'}");
+    expect(wizard).toContain("isLastStep ? 'Submitting' : 'Please wait'");
 
-    for (const token of ['rounded-inner', 'rounded-button', 'rounded-pill']) {
+    for (const token of ['rounded-icon', 'rounded-inner', 'rounded-button', 'rounded-pill']) {
       expect(`${page}\n${wizard}`).toContain(token);
     }
     expect(page).not.toContain('usePageHeader');

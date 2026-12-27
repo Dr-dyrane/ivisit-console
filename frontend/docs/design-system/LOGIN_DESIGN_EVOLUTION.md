@@ -240,9 +240,3 @@ The login page has been **completely redesigned** to a **terminal/hacker-style i
 - **Responsiveness**: Mobile-first ✅
 
 **The login page now provides a professional, secure, and visually impressive entry point to the iVisit platform!**
-
-### December 26 authentication entry parity (24A/25A)
-
-The founder's original ledger p.125–126 requires actual account/role resolution, no bypass, wrong-password, expired-invite, recovery and MFA guards. p.127–128 is separate optional first-use guidance: authenticated account only, progress only, exit anytime; no fake operations. No walkthrough is admitted by this auth presentation patch.
-
-Donor comparison: the existing `.console-display-heading`, shared surface-card and surface-control material and workflow-primary treatment from current Hospital/Request CRUD are reused in a focused public workspace; not an authenticated shell. Login presents one sign-in heading, visible field labels, touch-accessible password disclosure, concise generic recovery feedback and a single primary action. Set Password retains recovery status, retry and return-to-sign-in while matching the same treatment. Preserve email normalization, MFA challenge and assurance gating, existing OAuth and link receivers, recovery-link session check and timeout, explicit verified password update and redirect. No schema, scope, permissions or authentication authority are changed. Public entry behavior must be independently verified without credentials or live endpoints; an authenticated synthetic Demo is not evidence of sign-in.

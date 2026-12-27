@@ -41,12 +41,12 @@ const getRecoverySession = async () => {
 };
 
 const RecoveryHeader = ({ title, description, icon: Icon, tone = 'muted' }) => (
-  <div className="text-left">
-    <span className={`flex h-12 w-12 items-center justify-center rounded-icon ${tone === 'success' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200' : tone === 'danger' ? 'bg-destructive/10 text-destructive' : 'surface-card text-muted-foreground'}`}>
+  <div className="text-center">
+    <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-icon ${tone === 'success' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200' : tone === 'danger' ? 'bg-destructive/10 text-destructive' : 'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.07]'}`}>
       <Icon className="h-6 w-6" aria-hidden="true" />
     </span>
-    <h1 className="mt-5 console-display-heading break-words">{title}</h1>
-    <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">{description}</p>
+    <h1 className="mt-5 text-2xl font-semibold">{title}</h1>
+    <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">{description}</p>
   </div>
 );
 
@@ -178,18 +178,18 @@ export const SetPasswordPage = () => {
       </header>
 
       <main className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-5xl items-start justify-center px-5 pb-10 pt-8 sm:items-center sm:px-8 sm:py-12">
-        <section data-auth-workspace className="w-full max-w-[480px] min-w-0" aria-live="polite">
+        <section className="w-full max-w-[440px]" aria-live="polite">
           {recoveryStatus === 'checking' && (
-            <div role="status" className="text-left">
-              <span className="flex h-12 w-12 items-center justify-center rounded-icon surface-card text-muted-foreground">
-                <Loader2 className="h-6 w-6 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            <div role="status" className="text-center">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.07]">
+                <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
               </span>
-              <h1 className="mt-5 console-display-heading break-words">Checking your link</h1>
-              <p className="mt-2 text-sm text-muted-foreground">Verifying this password link.</p>
+              <h1 className="mt-5 text-2xl font-semibold">Checking your link</h1>
+              <p className="mt-2 text-sm text-muted-foreground">This should only take a moment.</p>
               <div className="mt-8 space-y-3" aria-hidden="true">
-                <span className="block h-14 animate-pulse motion-reduce:animate-none rounded-inner surface-card" />
-                <span className="block h-14 animate-pulse motion-reduce:animate-none rounded-inner surface-card" />
-                <span className="block h-12 animate-pulse motion-reduce:animate-none rounded-button bg-foreground/[0.07] dark:bg-white/[0.07]" />
+                <span className="block h-14 animate-pulse rounded-inner bg-foreground/[0.045] dark:bg-white/[0.055]" />
+                <span className="block h-14 animate-pulse rounded-inner bg-foreground/[0.035] dark:bg-white/[0.045]" />
+                <span className="block h-12 animate-pulse rounded-button bg-foreground/[0.07] dark:bg-white/[0.07]" />
               </div>
             </div>
           )}
@@ -203,7 +203,7 @@ export const SetPasswordPage = () => {
                 tone="danger"
               />
               <div className="mt-8 space-y-3">
-                <Link to="/login" className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-medium text-background workflow-primary-falloff hover:bg-foreground/90">
+                <Link to="/login" className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background shadow-e2 hover:bg-foreground/90">
                   Return to sign in <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <button type="button" onClick={verifyRecoverySession} className="flex h-11 w-full items-center justify-center gap-2 rounded-button text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground">
@@ -222,22 +222,22 @@ export const SetPasswordPage = () => {
               <RecoveryHeader title="Set your password" description="Use at least 8 characters, then enter it again to confirm." icon={ShieldCheck} />
               <form onSubmit={handleSetPassword} className="mt-8 space-y-4">
                 <div>
-                  <label htmlFor="new-password" className="mb-1.5 block text-xs font-medium text-muted-foreground">New password</label>
-                  <div className="relative rounded-inner surface-card focus-within:bg-foreground/15">
+                  <label htmlFor="new-password" className="sr-only">New password</label>
+                  <div className="relative rounded-inner bg-foreground/[0.045] focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
                     <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                    <input id="new-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => { setPassword(event.target.value); setFormError(''); }} placeholder="New password" autoComplete="new-password" className="h-14 w-full bg-transparent pl-12 pr-12 text-base placeholder:text-muted-foreground/60" aria-invalid={Boolean(formError)} disabled={loading} required />
-                    <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide new password' : 'Show new password'} className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-button text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground">
+                    <input id="new-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => { setPassword(event.target.value); setFormError(''); }} placeholder="New password" autoComplete="new-password" className="h-14 w-full bg-transparent pl-12 pr-12 text-base placeholder:text-muted-foreground/60" aria-invalid={Boolean(formError)} required />
+                    <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide new password' : 'Show new password'} className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-button text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground">
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="confirm-password" className="mb-1.5 block text-xs font-medium text-muted-foreground">Confirm password</label>
-                  <div className="relative rounded-inner surface-card focus-within:bg-foreground/15">
+                  <label htmlFor="confirm-password" className="sr-only">Confirm password</label>
+                  <div className="relative rounded-inner bg-foreground/[0.045] focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
                     <CheckCircle2 className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                    <input id="confirm-password" type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword} onChange={(event) => { setConfirmPassword(event.target.value); setFormError(''); }} placeholder="Confirm password" autoComplete="new-password" className="h-14 w-full bg-transparent pl-12 pr-12 text-base placeholder:text-muted-foreground/60" aria-invalid={Boolean(formError)} disabled={loading} required />
-                    <button type="button" onClick={() => setShowConfirmPassword((visible) => !visible)} aria-label={showConfirmPassword ? 'Hide confirmed password' : 'Show confirmed password'} className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-button text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground">
+                    <input id="confirm-password" type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword} onChange={(event) => { setConfirmPassword(event.target.value); setFormError(''); }} placeholder="Confirm password" autoComplete="new-password" className="h-14 w-full bg-transparent pl-12 pr-12 text-base placeholder:text-muted-foreground/60" aria-invalid={Boolean(formError)} required />
+                    <button type="button" onClick={() => setShowConfirmPassword((visible) => !visible)} aria-label={showConfirmPassword ? 'Hide confirmed password' : 'Show confirmed password'} className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-button text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground">
                       {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
@@ -249,8 +249,8 @@ export const SetPasswordPage = () => {
                   </p>
                 )}
 
-                <button type="submit" disabled={loading} aria-busy={loading} data-state={loading ? 'pending' : 'ready'} className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-medium text-background workflow-primary-falloff transition-colors hover:bg-foreground/90 disabled:opacity-55">
-                  {loading ? <><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Saving…</> : <>Set password <ArrowRight className="h-4 w-4" aria-hidden="true" /></>}
+                <button type="submit" disabled={loading} aria-busy={loading} data-state={loading ? 'pending' : 'ready'} className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background shadow-e2 transition-[background,transform] hover:bg-foreground/90 active:scale-[0.99] disabled:opacity-55">
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <>Set password <ArrowRight className="h-4 w-4" aria-hidden="true" /></>}
                 </button>
               </form>
             </div>

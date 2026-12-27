@@ -8,7 +8,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Field = ({ id, icon: Icon, label, ...inputProps }) => (
   <label htmlFor={id} className="block">
-    <span className="mb-2 block text-sm font-medium text-muted-foreground">{label}</span>
+    <span className="sr-only">{label}</span>
     <span className="relative block rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
       <Icon className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
       <input id={id} className="h-14 w-full bg-transparent pl-12 pr-4 text-base placeholder:text-muted-foreground/60" {...inputProps} />
@@ -16,7 +16,7 @@ const Field = ({ id, icon: Icon, label, ...inputProps }) => (
   </label>
 );
 
-export const OrganizationDetailsStep = ({ card = null }) => {
+export const OrganizationDetailsStep = () => {
   const { formData, updateFormData, setStepValid } = useOnboarding();
 
   const isValid = (
@@ -33,7 +33,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
 
   return (
     <div className="space-y-4">
-      {(!card || card === 'registration') && formData.organizationMode === 'existing' && (
+      {formData.organizationMode === 'existing' && (
         <>
           <div className="rounded-inner bg-sky-500/10 px-4 py-3">
             <p className="text-[11px] font-semibold uppercase text-sky-800 dark:text-sky-200">Facility claim</p>
@@ -53,7 +53,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
         </>
       )}
 
-      {(!card || card === "registration") && <Field
+      <Field
         id="registration-number"
         icon={Hash}
         label="Registration number"
@@ -62,9 +62,8 @@ export const OrganizationDetailsStep = ({ card = null }) => {
         onChange={(event) => updateFormData({ registrationNumber: event.target.value })}
         placeholder="Registration number (optional)"
         autoComplete="off"
-      />}
+      />
 
-      {(!card || card === "contact") && <>
       <Field
         id="organization-email"
         icon={Mail}
@@ -86,9 +85,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
         placeholder="Phone (optional)"
         autoComplete="tel"
       />
-      </>}
 
-      {(!card || card === "location") && <>
       <Field
         id="organization-address"
         icon={Building2}
@@ -122,11 +119,10 @@ export const OrganizationDetailsStep = ({ card = null }) => {
           autoComplete="address-level1"
         />
       </div>
-      </>}
 
-      {(!card || card === "registration") && formData.organizationMode === 'existing' && (
+      {formData.organizationMode === 'existing' && (
         <label htmlFor="facility-claim-note" className="block">
-          <span className="mb-2 block text-sm font-medium text-muted-foreground">Ownership context (optional)</span>
+          <span className="sr-only">Ownership context</span>
           <textarea
             id="facility-claim-note"
             value={formData.claimNote}

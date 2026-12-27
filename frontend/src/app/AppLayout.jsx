@@ -1,5 +1,4 @@
 import React from 'react';
-import { WalkthroughProvider } from '../features/walkthrough/WalkthroughProvider';
 import { LayoutProvider } from '../contexts/LayoutContext';
 import { MapProvider } from '../contexts/MapContext';
 import { NavigationProvider } from '../contexts/NavigationContext';
@@ -15,11 +14,9 @@ export const AppLayout = ({ children }) => (
         <NavigationCountBootstrap />
         <LayoutProvider>
           <ConsoleCopilotProvider>
-            <WalkthroughProvider>
             <AppShell>
               {children}
             </AppShell>
-            </WalkthroughProvider>
           </ConsoleCopilotProvider>
         </LayoutProvider>
       </NavigationProvider>

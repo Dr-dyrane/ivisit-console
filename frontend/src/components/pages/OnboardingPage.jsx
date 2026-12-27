@@ -10,7 +10,7 @@ import { OnboardingWizard } from '../onboarding/OnboardingWizard';
 import ThemeToggle from '../ui/theme-toggle';
 
 const OnboardingLoadingState = () => (
-  <div className="min-h-[100dvh] bg-background console-entry-canvas text-foreground">
+  <div className="min-h-[100dvh] bg-background text-foreground">
     <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-5 sm:px-8">
       <span className="h-8 w-28 animate-pulse rounded-button bg-foreground/[0.055] dark:bg-white/[0.07]" />
       <span className="h-9 w-9 animate-pulse rounded-button bg-foreground/[0.055] dark:bg-white/[0.07]" />
@@ -35,10 +35,8 @@ export const OnboardingPage = () => {
   const navigate = useNavigate();
   const { user, profile, loading: authLoading, signOut } = useAuth();
   const [leaving, setLeaving] = useState(false);
-  const [signOutError, setSignOutError] = useState(false);
   const correctionRequested =
-    profile?.role === 'org_admin' && Boolean(profile?.organization_id)
-    && profile?.organization_scope?.verificationStatus === 'changes_requested';
+    profile?.organization_scope?.verificationStatus === 'changes_requested';
 
   useEffect(() => {
     if (
@@ -54,15 +52,8 @@ export const OnboardingPage = () => {
   const handleSignOut = async () => {
     if (leaving) return;
     setLeaving(true);
-    setSignOutError(false);
-    try {
-      await signOut();
-      navigate('/login', { replace: true });
-    } catch {
-      setSignOutError(true);
-    } finally {
-      setLeaving(false);
-    }
+    await signOut();
+    navigate('/login', { replace: true });
   };
 
   // A background assurance refresh for the already-loaded principal must not
@@ -80,7 +71,7 @@ export const OnboardingPage = () => {
         <meta name="description" content="Register a healthcare organization for iVisit Console" />
       </Helmet>
 
-      <div className="min-h-[100dvh] overflow-y-auto bg-background console-entry-canvas text-foreground">
+      <div className="min-h-[100dvh] overflow-y-auto bg-background text-foreground">
         <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link to="/login" className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
             <ArrowLeft className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
@@ -109,8 +100,7 @@ export const OnboardingPage = () => {
         </header>
 
         <main className="mx-auto w-full max-w-5xl px-5 pb-14 pt-6 sm:px-8 sm:pt-10">
-          {signOutError && <p role="alert" className="mb-4 text-sm text-destructive">Could not sign out. Try again.</p>}
-          <OnboardingProvider key={user?.id || 'anonymous'} correctionMode={correctionRequested}>
+          <OnboardingProvider correctionMode={correctionRequested}>
             <OnboardingWizard authPending={authLoading} />
           </OnboardingProvider>
         </main>

@@ -48,7 +48,7 @@ export const AdminAccountStep = () => {
   return (
     <div className="space-y-4">
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-muted-foreground">Full name</span>
+        <span className="sr-only">Full name</span>
         <span className="relative block rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
           <UserRound className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
@@ -65,7 +65,7 @@ export const AdminAccountStep = () => {
       </label>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-muted-foreground">Work email</span>
+        <span className="sr-only">Work email</span>
         <span className="relative block rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
           <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
@@ -81,7 +81,7 @@ export const AdminAccountStep = () => {
       </label>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-muted-foreground">Password</span>
+        <span className="sr-only">Password</span>
         <span className="relative block rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
           <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
