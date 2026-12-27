@@ -429,8 +429,8 @@ describe('GodModeMap Live Map contract', () => {
     expect(mobile).toContain('space-y-3 rounded-inner bg-muted/20 p-4');
     expect(mobile).toContain('rounded-button px-3 py-2 text-left');
     expect(layers).toContain('rounded-pill bg-card/68 p-1 shadow-e3');
-    expect(fallback).toContain('rounded-card bg-background/72');
-    expect(fallback).toContain('rounded-pill shadow-e2');
+    expect(fallback).toContain('rounded-button bg-background/85');
+    expect(fallback).toContain('rounded-pill px-2 shadow-e2');
     expect(panel).toContain('gap-2 rounded-button bg-background/45');
     expect(panel).toContain('rounded-card bg-card/60 p-3');
     expect(marker).toContain('rounded-inner bg-background p-4 shadow-e1');
