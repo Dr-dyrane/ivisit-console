@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase';
 import { applyAmbulancePageAuth } from './ambulances/scope';
 import { applyAmbulancePageFilters, applyAmbulancePageSort } from './ambulances/filters';
 import { isValidUUID } from '../lib/utils';
+import { applyAuthFilter } from './authService';
 import { searchEmergencyRequestRows } from './emergency/listQueries';
 
 const SEARCH_HISTORY_TABLE = 'search_history';
@@ -59,7 +60,7 @@ export const searchService = {
 
     try {
       const projections = await Promise.allSettled([
-        this.searchDoctors(searchTerm, limit),
+        this.searchDoctors(searchTerm, limit, profile),
         this.searchHospitals(searchTerm, limit, profile),
         this.searchAmbulances(searchTerm, limit, profile),
         this.searchVisits(searchTerm, limit),
@@ -68,7 +69,7 @@ export const searchService = {
       ]);
 
       const categories = [
-        { category: 'Doctors', path: '/doctors', icon: 'Stethoscope', color: '#8B5CF6' },
+        { category: 'Staff', path: '/doctors', icon: 'Stethoscope', color: '#8B5CF6' },
         { category: 'Hospitals', path: '/hospitals', icon: 'Building2', color: '#3B82F6' },
         { category: 'Ambulances', path: '/ambulances', icon: 'Ambulance', color: '#EF4444' },
         { category: 'Visits', path: '/visits', icon: 'Calendar', color: '#10B981' },
@@ -99,40 +100,30 @@ export const searchService = {
     }
   },
 
-  async searchDoctors(query, limit) {
-    const { data, error } = await supabase
-      .from('doctors')
-      .select(`
-        id,
-        name,
-        specialization,
-        department,
-        rating,
-        image,
-        hospitals:hospital_id (
-          name
-        )
-      `)
-      .or(`name.ilike.%${query}%,specialization.ilike.%${query}%,department.ilike.%${query}%`)
+  async searchDoctors(query, limit, profile) {
+    // Staff is a console management directory, not the patient-facing provider
+    // directory. Require resolved hospital scope before any organization query.
+    if (profile?.role !== 'admin' && profile?.role !== 'org_admin') return [];
+    if (profile.role === 'org_admin' && (!isValidUUID(profile.organization_id)
+      || !Array.isArray(profile.hospital_ids) || !profile.hospital_ids.length
+      || profile.hospital_ids.some(id=>!isValidUUID(id)))) return [];
+    const term = String(query || '').trim().replace(/[%_,()]/g,' ').replace(/\s+/g,' ');
+    if (!term) return [];
+    let projection = supabase.from('doctors')
+      .select('id,name,specialization,status,is_available,hospital_id,created_at,updated_at');
+    projection = applyAuthFilter(projection, profile, {userIdField:'profile_id',orgIdField:'hospital_id'});
+    const { data, error } = await projection
+      .or(`name.ilike.%${term}%,specialization.ilike.%${term}%,department.ilike.%${term}%`)
       .limit(limit);
-
     if (error) throw error;
-
-    return (data || []).map((doctor) => {
-      const hospitalName = Array.isArray(doctor.hospitals)
-        ? doctor.hospitals[0]?.name
-        : doctor.hospitals?.name;
-
-      return {
-        id: doctor.id,
-        title: doctor.name || 'Unknown Doctor',
-        subtitle: `${doctor.specialization || doctor.department || 'General'} - ${hospitalName || 'Independent'}`,
-        avatar: doctor.image,
-        rating: doctor.rating,
-        type: 'doctor',
-        path: `/doctors?id=${doctor.id}`,
-      };
-    });
+    return (data || []).map(doctor=>({
+      id:doctor.id,
+      title:doctor.name || 'Unknown staff',
+      subtitle:doctor.specialization || '',
+      doctor:{...doctor,status:doctor.status||'unknown'},
+      type:'doctor',
+      path:`/doctors?id=${doctor.id}`,
+    }));
   },
 
   async searchHospitals(query, limit, profile) {

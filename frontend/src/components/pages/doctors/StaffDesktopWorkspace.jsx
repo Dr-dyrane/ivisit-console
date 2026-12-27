@@ -44,6 +44,8 @@ import {
   StatusPill,
 } from '../../console/primitives';
 import { Button } from '../../ui/button';
+import { TableTimestamp } from '../../console/TableTimestamp';
+import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
 import {
   formatJoinedDate,
@@ -273,7 +275,7 @@ const StaffRow = ({
   const StatusIcon = projection.statusMeta.icon;
 
   return (
-    <ListRowShell
+    <ListRowShell grouped minHeight="min-h-[72px]"
       id={doctor.id}
       dataAttrName="data-staff-row"
       gridCols={selectable ? STAFF_GRID_COLS_SELECT : STAFF_GRID_COLS}
@@ -299,8 +301,8 @@ const StaffRow = ({
           {getInitials(projection.name)}
         </span>
         <div className="min-w-0">
-          <div className="truncate text-sm font-semibold text-foreground" title={projection.name}>{projection.name}</div>
-          <div className="mt-1 truncate text-xs text-muted-foreground" title={projection.email || projection.phone}>{projection.email || projection.phone || 'No contact'}</div>
+          <FadingText className="block text-sm font-semibold text-foreground" title={projection.name}>{projection.name}</FadingText>
+          <FadingText className="block text-xs text-muted-foreground" title={projection.email || projection.phone}>{projection.email || projection.phone || 'No contact'}</FadingText>
         </div>
       </div>
 
@@ -326,7 +328,7 @@ const StaffRow = ({
         )}
       </div>
       <div className="min-w-0 truncate text-sm text-muted-foreground" title={projection.facility}>{projection.facility}</div>
-      <div className="text-xs font-normal tabular-nums text-muted-foreground">{formatJoinedDate(projection.joined)}</div>
+      <TableTimestamp value={projection.joined} prefix="staff"/>
 
       <div className="flex items-center justify-end gap-1.5">
         <Button variant="ghost" size="icon" onClick={(event)=>{event.stopPropagation();onFocus();}} className="h-8 w-8 rounded-button p-0 text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95" aria-label={`View ${projection.name}`}><ChevronRight className="h-4 w-4" aria-hidden="true"/></Button>
