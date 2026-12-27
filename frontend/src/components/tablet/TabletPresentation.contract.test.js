@@ -44,6 +44,8 @@ describe('dedicated tablet presentation ownership', () => {
         .replace("import { MobileKPIStrip } from '../mobile/MobileKPIStrip';", '')
         .replace("import { GROUP_PANEL_FLAT } from '../mobile/canon/GroupedList';", '')
         .replace("import { GROUP_PANEL_FLAT, GroupedList } from '../mobile/canon/GroupedList';", '')
+        // SearchRow is a shared control, not a phone page/layout.
+        .replace("import { SearchRow } from '../mobile/canon/SearchRow';", '')
         .replace("import { visitWhen } from '../mobile/visits/mobileVisitsModel';", '')
         .replace("import { MOBILE_REQUEST_KPIS } from '../mobile/requests/mobileEmergencyModel';", '')
         .replace(/<MobileKPIStrip\b/g, '<SharedKpiStrip');

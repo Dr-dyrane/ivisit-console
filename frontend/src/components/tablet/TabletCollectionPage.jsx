@@ -513,7 +513,7 @@ export const TabletCollectionPage = ({
           scopeControl={<>
             {!scopeControlBelow && scopeControl}
             {onRefresh && <button type="button" aria-label={isFetching?'Refreshing':'Refresh'} disabled={isFetching} onClick={onRefresh}
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-button surface-control text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground disabled:opacity-40 dark:bg-white/[0.06] ${TABLET_FOCUS_RING}`}>
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-button surface-control text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground disabled:opacity-40 dark:bg-white/[0.06] ${TABLET_FOCUS_RING}`}>
               <RefreshCw size={18} className={isFetching?'animate-spin':''}/>
             </button>}
           </>}

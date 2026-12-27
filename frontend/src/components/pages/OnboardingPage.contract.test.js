@@ -54,7 +54,7 @@ describe('Onboarding Page 21 receiver contract', () => {
     expect(context).toContain("{ id: 'essentials', title: 'Essentials'");
     expect(context).toContain("{ id: 'review', title: 'Review'");
     expect(context).toContain('if (currentStep === 0) setCurrentStep(1);');
-    expect(context).toContain("const persisted = { ...formData, adminPassword: '', documents: [] };");
+    expect(context).toContain("const persisted = { ...formData, adminPassword: '', documents: [], termsAccepted: false };");
     expect(context).not.toContain('skipOnboarding');
     expect(wizard).not.toContain('InitialSetupStep');
     expect(wizard).not.toContain('Skip');
