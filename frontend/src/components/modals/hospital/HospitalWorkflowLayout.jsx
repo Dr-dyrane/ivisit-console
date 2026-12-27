@@ -88,7 +88,15 @@ export const WorkflowBack = ({ children = 'Back', ...props }) => (
   <Button type="button" data-visual-role="workflow-back" variant="ghost" {...props} className="h-auto min-h-11 w-full whitespace-normal rounded-button font-normal text-foreground">{children}</Button>
 );
 
-export const WorkflowProgress = ({ step, total, label }) => (
+export const WorkflowProgress = ({ step, total, label, variant = 'bar' }) => variant==='donut' ? (
+  <div role="progressbar" aria-label={label || `Step ${step} of ${total}`} aria-valuemin={0} aria-valuemax={Math.max(1,total)} aria-valuenow={Math.min(Math.max(0,step),Math.max(1,total))} data-workflow-progress="donut" className="flex items-center gap-3">
+    <svg viewBox="0 0 36 36" className="h-10 w-10 shrink-0 text-foreground" aria-hidden="true">
+      <circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" strokeOpacity=".12" strokeWidth="3.5"/>
+      <circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" pathLength="100" strokeDasharray={`${Math.max(0,Math.min(100,step/Math.max(1,total)*100))} 100`} transform="rotate(-90 18 18)"/>
+    </svg>
+    <span className="text-xs font-medium text-muted-foreground">{label || `Step ${step} of ${total}`}</span>
+  </div>
+) : (
   <div aria-label={label || `Step ${step} of ${total}`}>
     <p className="mb-1.5 text-xs font-medium text-muted-foreground">{label || `Step ${step} of ${total}`}</p>
     <div className="h-1 rounded-pill bg-muted" aria-hidden="true"><div className="h-1 rounded-pill bg-foreground" style={{width:`${step/total*100}%`}}/></div>

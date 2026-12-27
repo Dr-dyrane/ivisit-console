@@ -35,12 +35,15 @@ async function createPage(b,width,height,theme,role){
    const sheet=setup(p);
    await sheet.locator('[data-setup-input]').waitFor();
    assert.equal(await sheet.locator('[data-setup-input]').count(),1);
+   assert.equal(await sheet.locator('[data-workflow-progress=donut]').count(),1);
    assert.equal(await sheet.getByRole('region',{name:'Your facility'}).count(),0);
    assert.equal(await sheet.getByRole('region',{name:'Your account'}).count(),0);
    await p.screenshot({path:path.join(out,w+'-'+theme+'-first.png')});
    await sheet.getByRole('textbox',{name:'Phone number',exact:true}).fill('+1 555 010 0123');
    await p.getByRole('button',{name:'Apply sample & continue'}).click();
-   await p.waitForFunction(()=>document.querySelector('[data-setup-input]')?.getAttribute('type')!=='tel'||document.querySelector('[data-organization-setup-next]')?.innerText.includes('Your facility'));
+   await p.waitForFunction(()=>!document.querySelector('[data-setup-input]')||document.querySelector('[data-organization-setup-next]')?.innerText.includes('Your facility'));
+   const facilityPhone=sheet.getByRole('textbox',{name:'Facility phone number'});
+   if(await facilityPhone.count()){await facilityPhone.fill('+1 555 010 0456');await p.getByRole('button',{name:'Apply sample & continue'}).click();await facilityPhone.waitFor({state:'detached'});}
    await p.getByRole('button',{name:'View setup checklist'}).click();
    await sheet.getByRole('region',{name:'Your facility'}).waitFor();
    await sheet.getByRole('region',{name:'Your account'}).waitFor();

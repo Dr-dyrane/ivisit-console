@@ -131,7 +131,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
   {open&&<MobileDetailSheet isOpen onClose={close} title="Get started" focusedMaterial workflowActive workflowCloseDisabled={busy} onWorkflowClose={close} workflow={<>
    <WorkflowSheetHeader title={showChecklist?'Setup checklist':'Get started'} onBack={showChecklist?()=>{setSelected(null);setShowChecklist(false);}:undefined} backDisabled={busy}/>
    <div className="space-y-4 pb-5" data-organization-setup-sheet>
-    <div className="px-2"><WorkflowProgress step={model.completed} total={model.total||1} label={model.completed+' of '+model.total+' complete'}/></div>
+    <div className="px-2"><WorkflowProgress variant="donut" step={model.completed} total={model.total||1} label={model.completed+' of '+model.total+' complete'}/></div>
     {showChecklist?<>
       {model.groups.map(group=><OverviewGroup key={group.id} label={group.label} items={group.items} count={group.items.every(item=>item.state==='optional')?'Optional':group.items.filter(item=>item.state==='complete').length+'/'+group.items.filter(item=>item.state!=='optional').length} render={row}/>)}
       <WorkflowActions><WorkflowBack onClick={()=>{setSelected(null);setShowChecklist(false);}}>Back to setup</WorkflowBack></WorkflowActions>
