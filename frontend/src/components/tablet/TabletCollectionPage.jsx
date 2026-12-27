@@ -610,6 +610,7 @@ export const TabletCollectionPage = ({
                   items={records}
                   getDate={groupRecords.getDate}
                   getStatus={groupRecords.getStatus}
+                  resolveGroups={groupRecords.resolveGroups}
                   upcomingFirst={groupRecords.upcomingFirst}
                   frosted={false}
                   isPinned={record => record.id === focusedId || selectedSet.has(record.id)}

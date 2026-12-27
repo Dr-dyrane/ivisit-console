@@ -57,6 +57,7 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin }) => {
     <>
       <PaymentReceiptDialog
         payment={controller.selectedPayment}
+        organizationScoped={orgAdmin}
         onClose={() => controller.setSelectedPayment(null)}
         formatCurrency={controller.formatCurrency}
         formatPaymentMethod={controller.formatPaymentMethod}

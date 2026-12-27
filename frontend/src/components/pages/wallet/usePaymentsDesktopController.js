@@ -1,3 +1,4 @@
+import { groupOrganizationPaymentActivity } from './organizationPaymentActivity';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useListKeyboardNav } from '../../../hooks/useListKeyboardNav';
@@ -23,18 +24,19 @@ export const usePaymentsDesktopController = ({
   const normalizedSearch = String(search || '').trim().toLowerCase();
   const filtersActive = hasWalletFilters(filters);
   const isNarrowed = Boolean(normalizedSearch) || filtersActive;
-  const activeItems = useMemo(() => selectWalletActivity({
-    items: rawItems,
-    activeTab,
-    filters,
-    search: normalizedSearch,
-    sortDirection: sortConfig.direction,
-  }), [activeTab, filters, normalizedSearch, rawItems, sortConfig.direction]);
+  const activeItems = useMemo(() => {
+    const filtered = selectWalletActivity({
+      items: rawItems, activeTab, filters, search: normalizedSearch,
+      sortDirection: sortConfig.direction,
+    });
+    return filtered.some(item => item.activity_type)
+      ? groupOrganizationPaymentActivity(filtered).flatMap(group=>group.items) : filtered;
+  }, [activeTab, filters, normalizedSearch, rawItems, sortConfig.direction]);
   const focusedEntry = activeItems.find((item) => item.id === focusedId) || null;
   const activeReadState = readState?.[activeTab] || 'unavailable';
   const activeUnavailable = !['ready', 'stale'].includes(activeReadState);
   const failedEmpty = activeReadState === 'failed' && Boolean(loadError) && rawItems.length === 0;
-  const itemNoun = activeTab === 'ledger' ? 'transactions' : 'patient payments';
+  const itemNoun = activeTab === 'ledger' ? 'transactions' : rawItems.some(item=>item.activity_type) ? 'payment activity entries' : 'patient payments';
   const pagination = useMemo(() => ({
     currentPage: 1,
     totalPages: 1,

@@ -625,7 +625,7 @@ describe('WalletManagementPage Payments contract', () => {
     const page = pageSource();
     const mobile = mobileSource();
 
-    expect(page).toContain('formatCurrency(sign ? Math.abs(numericAmount) : numericAmount, currency)');
+    expect(page).toContain('formatCurrency(sign ? Math.abs(amount) : amount, currency)');
     expect(page).toContain('MobileDetailSheet');
     expect(page).toContain('<MobileDetailSheet');
     expect(page).toContain('summaryWorkflow: true');
@@ -633,14 +633,14 @@ describe('WalletManagementPage Payments contract', () => {
     expect(page).not.toContain('<DialogContent');
     expect(page).not.toContain('<DialogTitle');
     expect(page).not.toContain('<DialogDescription');
-    expect(page).toContain('const currency = isLedger ? wallet?.currency : item?.currency');
-    expect(page).toContain('numericAmount != null && currencyKnown(currency)');
+    expect(page).toContain('const currency = isLedger ? walletCurrency : item?.currency');
+    expect(page).toContain("Number.isFinite(amount) && /^[A-Z]{3}$/i.test(currency || '')");
     expect(page).toContain("timeLabel: !isLedger && status === 'completed' ? 'Processed' : 'Recorded'");
     expect(page).toContain('item?.processed_at || item?.updated_at || item?.created_at');
     expect(page).toContain("p.fee ?? 'Not recorded'");
     expect(page).not.toContain('<span>Included</span>');
     expect(page).not.toContain('<span>Subtotal</span>');
-    expect(mobile).toContain('const rowCurrency = isLedger ? wallet?.currency : item.currency;');
+    expect(mobile).toContain('getWalletActivityPresentation({item,isLedger,walletCurrency:wallet?.currency,formatCurrency})');
     expect(mobile).not.toContain("label: 'Paid'");
   });
 

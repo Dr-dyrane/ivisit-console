@@ -1,3 +1,4 @@
+import { projectOrganizationPaymentActivity } from './organizationPaymentActivity';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { buildLoadedLedgerCsv, getWalletPageData } from '../../../services/walletService';
@@ -184,7 +185,7 @@ export const useWalletPageController = ({ profile, isAdmin, isOrgAdmin, isMobile
   }, [activeTab, isFetching, loading, mobileLoadingMore, pageData.hasMore]);
 
   const activeFilters = filtersByTab[activeTab];
-  const filterSchema = useMemo(() => getWalletFilterSchema(activeTab), [activeTab]);
+  const filterSchema = useMemo(() => getWalletFilterSchema(activeTab, isOrgAdmin), [activeTab, isOrgAdmin]);
   const applyFilters = useCallback((nextFilters) => {
     setFiltersByTab((current) => ({ ...current, [activeTab]: nextFilters }));
   }, [activeTab]);
@@ -200,8 +201,12 @@ export const useWalletPageController = ({ profile, isAdmin, isOrgAdmin, isMobile
     payments: pageData.payments,
   }), [pageData.ledger, pageData.payments]);
 
+  const activityPayments = useMemo(() => isOrgAdmin
+    ? projectOrganizationPaymentActivity(pageData.payments)
+    : pageData.payments, [isOrgAdmin, pageData.payments]);
   return {
     ...pageData,
+    payments: activityPayments,
     canReadLedger: isAdmin,
     loading,
     hasLoaded,

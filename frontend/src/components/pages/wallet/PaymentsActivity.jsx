@@ -1,19 +1,17 @@
-import { getWalletAmountTone } from './walletPresentation';
+import { getWalletActivityPresentation } from './walletPresentation';
+import { FadingText } from '../../ui/FadingText';
+import { TableTimestamp } from '../../console/TableTimestamp';
 import React from 'react';
 import {
-  ArrowDownLeft,
   ArrowRight,
-  ArrowUpRight,
-  CreditCard,
   History,
   ShieldCheck,
 } from 'lucide-react';
 import { Checkbox } from '../../ui/checkbox';
 import { ListRowShell, SheetToolbar, SortableColumnHeader } from '../../console/ActivitySheet';
 import { StatusPill } from '../../console/primitives';
-import { formatDate, formatTime, hasWalletFilters, titleCase } from './walletPageModel';
+import { hasWalletFilters, titleCase } from './walletPageModel';
 import {
-  getPaymentOrbTone,
   getPaymentStatusTone,
   PAYMENT_GRID_COLS_SELECT,
 } from './walletPresentation';
@@ -86,7 +84,7 @@ export const PaymentsListHeader = ({ sortConfig, onSort, allSelected, someSelect
     <span>Status</span>
     <span>Facility</span>
     <SortableColumnHeader label="Time" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />
-    <span className="text-right">Amount</span>
+    <span className="min-w-0 text-right">Amount</span>
     <span className="justify-self-end text-right">Action</span>
   </div>
 );
@@ -107,26 +105,20 @@ export const PaymentRow = ({
 }) => {
   const isPayment = activeTab === 'payments';
   const paymentStatus = String(item.status || '').toLowerCase();
-  const transactionType = String(item.transaction_type || '').toLowerCase();
-  const isCredit = !isPayment && transactionType === 'credit';
-  const Icon = isPayment ? CreditCard : isCredit ? ArrowDownLeft : transactionType === 'debit' ? ArrowUpRight : History;
-  const amountPrefix = Number(item.amount) !== 0 && !isPayment && ['credit','debit'].includes(transactionType) ? (isCredit ? '+' : '-') : '';
-  const currency = isPayment ? item.currency : walletCurrency;
-  const amount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
-  const amountLabel = Number.isFinite(amount) && /^[A-Z]{3}$/i.test(currency || '')
-    ? amountPrefix + formatCurrency(amountPrefix ? Math.abs(amount) : amount, currency) : 'Unavailable';
+  const presentation = getWalletActivityPresentation({item,isLedger:!isPayment,walletCurrency,formatCurrency});
+  const {isCredit,icon:Icon,label:amountLabel,orbClass:tone,amountTone} = presentation;
   const label = isPayment ? titleCase(paymentStatus || 'unknown') : titleCase(item.transaction_type || 'transaction');
   const description = isPayment ? formatPaymentDescription(item) : item.description || 'Transaction';
   const subline = isPayment
-    ? item.emergency_requests?.hospitals?.name || `ID: ${item.id?.slice(0, 8) || 'payment'}`
+    ? item.emergency_requests?.hospitals?.name || `ID: ${(item.source_payment_id || item.id)?.slice(0, 8) || 'payment'}`
     : `Ref: ${item.reference_id?.slice(0, 8) || 'N/A'}`;
-  const tone = getPaymentOrbTone({ isPayment, status: paymentStatus, isCredit });
   const statusTone = getPaymentStatusTone({ isPayment, status: paymentStatus, isCredit });
 
   return (
     <ListRowShell
       id={item.id}
       dataAttrName="data-payment-row"
+      ariaLabel={`${description}, ${amountLabel}, ${label}`}
       gridCols={PAYMENT_GRID_COLS_SELECT}
       selected={selected}
       onFocus={onFocus}
@@ -147,8 +139,8 @@ export const PaymentRow = ({
           <Icon className="h-5 w-5" />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[15px] font-semibold text-foreground">{description}</span>
-          <span className="mt-1 block truncate text-xs text-muted-foreground">{subline}</span>
+          <FadingText title={description} className="block text-[15px] font-semibold text-foreground">{description}</FadingText>
+          <FadingText title={subline} className="mt-1 block text-xs text-muted-foreground">{subline}</FadingText>
         </span>
       </div>
 
@@ -157,22 +149,21 @@ export const PaymentRow = ({
         {isPayment && <p className="mt-1 text-xs text-muted-foreground">{formatPaymentMethod(item)}</p>}
       </div>
 
-      <div className="truncate text-sm font-medium text-muted-foreground">
+      <div title={item.emergency_requests?.hospitals?.name} className="min-w-0 truncate text-xs font-medium text-muted-foreground">
         {isPayment ? item.emergency_requests?.hospitals?.name || 'Facility unavailable' : 'Account wallet'}
       </div>
 
-      <div className="text-sm font-medium text-muted-foreground">{formatDate(item.created_at)}</div>
+      <TableTimestamp value={item.created_at} prefix="payment"/>
 
-      <div className="text-right">
-        <div className={`text-base ${amountLabel === "Unavailable" ? "text-muted-foreground" : getWalletAmountTone({isLedger:!isPayment,transactionType,amount})}`}>
+      <div className="min-w-0 text-right">
+        <div className={`text-sm tabular-nums break-words ${amountLabel === "Unavailable" ? "text-muted-foreground" : amountTone}`}>
           {amountLabel}
         </div>
-        <div className="mt-1 text-[11px] font-medium text-muted-foreground">{formatTime(item.created_at)}</div>
       </div>
 
-      <span className="justify-self-end inline-flex h-9 items-center gap-1 rounded-pill bg-background/45 px-3 text-xs font-semibold text-muted-foreground shadow-sm transition-all group-hover:bg-foreground group-hover:text-background">
+      <span className="min-w-0 justify-self-end inline-flex h-9 items-center gap-1 rounded-pill bg-background/45 px-1.5 text-[11px] font-semibold text-muted-foreground shadow-sm transition-all group-hover:bg-foreground group-hover:text-background">
         {isPayment ? 'Receipt' : 'Details'}
-        {isPayment && <ArrowRight className="h-3.5 w-3.5" />}
+        {isPayment && <ArrowRight className="h-3.5 w-3.5 shrink-0" />}
       </span>
     </ListRowShell>
   );

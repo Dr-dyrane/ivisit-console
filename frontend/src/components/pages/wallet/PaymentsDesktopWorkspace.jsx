@@ -1,3 +1,4 @@
+import { getOrganizationPaymentGroup } from './organizationPaymentActivity';
 import React, { useMemo } from 'react';
 import { AlertCircle, History, LockKeyhole, ShieldCheck, Wallet } from 'lucide-react';
 import { getConsoleModuleRailItems } from '../../../config/consoleModuleRail';
@@ -49,7 +50,7 @@ export const PaymentsDesktopWorkspace = ({
 }) => {
   const { routingPath, handleRailNavigate } = useWayfindingNav();
   const moduleRailItems = useMemo(() => getConsoleModuleRailItems(roleKind), [roleKind]);
-  const signalProjection = getPaymentSignal({ loadError, hasLoaded, wallet, ledger, payments });
+  const signalProjection = getPaymentSignal({ loadError, hasLoaded, wallet, ledger, payments: payments.filter(item=>!item.source_payment_id) });
   const signal = {
     ...signalProjection,
     icon: paymentSignalIcons[signalProjection.kind],
@@ -170,7 +171,11 @@ export const PaymentsDesktopWorkspace = ({
                       : 'No records are available in this tab for the current account.'}
                   />
                 )}
-                {workspace.activeItems.map((item) => (
+                {workspace.activeItems.map((item,index) => (
+                  <React.Fragment key={item.id}>
+                  {item.activity_type && getOrganizationPaymentGroup(item) !== getOrganizationPaymentGroup(workspace.activeItems[index-1]) && (
+                    <h3 className="px-4 pt-3 pb-2 text-sm font-semibold text-foreground">{getOrganizationPaymentGroup(item)}</h3>
+                  )}
                   <PaymentRow
                     key={item.id}
                     item={item}
@@ -186,6 +191,7 @@ export const PaymentsDesktopWorkspace = ({
                     formatPaymentMethod={formatPaymentMethod}
                     formatPaymentDescription={formatPaymentDescription}
                   />
+                  </React.Fragment>
                 ))}
               </>
             )}

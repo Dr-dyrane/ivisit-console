@@ -29,7 +29,8 @@ describe('wallet record first paint and disclosure',()=>{
     const p=walletRecordProjection({item:payment,kind:'payments',formatCurrency});
     const {container}=render(<WalletRecordOverview projection={p}/>);
     expect(host.textContent).toContain('EUR 25.00');
-    expect(host.textContent).toContain('Test Facility');
+    expect(host.textContent).not.toContain('Test Facility');
+    expect(host.textContent).toContain('Method');
     expect(host.textContent).not.toContain('sensitive-uuid');
     expect(host.textContent).not.toContain('jane@example.test');
     expect(Array.from(host.querySelectorAll('button')).filter(b=>/save|delete|refund/i.test(b.textContent))).toHaveLength(0);
@@ -41,6 +42,7 @@ describe('wallet record first paint and disclosure',()=>{
     expect(host.textContent).toContain('Jane Doe');
     expect(host.textContent).toContain('jane@example.test');
     expect(host.textContent).toContain('123 Test Street');
+    expect(host.textContent).toContain('Test Facility');
     expect(host.textContent).toContain('EUR 0.00');
     expect(host.textContent).toContain('sensitive-uuid');
   });

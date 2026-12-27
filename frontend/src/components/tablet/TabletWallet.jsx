@@ -3,7 +3,6 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  CreditCard,
   Check,
   Clock,
   CircleHelp, RotateCcw,
@@ -23,10 +22,10 @@ import {
   titleCase,
 } from '../pages/wallet/walletPageModel';
 import {
-  getPaymentOrbTone,
-  getWalletAmountTone,
+  getWalletActivityPresentation,
   getPaymentMarkerTone,
 } from '../pages/wallet/walletPresentation';
+import { groupOrganizationPaymentActivity } from '../pages/wallet/organizationPaymentActivity';
 import { formatRelativeTime } from '../../utils/activityUtils';
 import { TABLET_FOCUS_RING, TabletCollectionPage } from './TabletCollectionPage';
 
@@ -126,13 +125,8 @@ export const TabletWallet = ({ controller }) => {
     const isPayment = controller.activeTab === 'payments';
     const status = String(item.status || '').toLowerCase();
     const transactionType = String(item.transaction_type || '').toLowerCase();
-    const isCredit = !isPayment && transactionType === 'credit';
-    const numericAmount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
-    const currency = isPayment ? item.currency : controller.wallet?.currency;
-    const sign = numericAmount !== 0 && !isPayment && ['credit','debit'].includes(transactionType) ? (isCredit ? '+' : '-') : '';
-    const amount = Number.isFinite(numericAmount) && /^[A-Z]{3}$/i.test(currency||'')
-      ? sign + controller.formatCurrency(sign ? Math.abs(numericAmount) : numericAmount, currency)
-      : 'Unavailable';
+    const presentation = getWalletActivityPresentation({item,isLedger:!isPayment,walletCurrency:controller.wallet?.currency,formatCurrency:controller.formatCurrency});
+    const amount = presentation.label;
     const date = item.processed_at || item.updated_at || item.created_at;
     return {
       id: item.id,
@@ -141,15 +135,15 @@ export const TabletWallet = ({ controller }) => {
         ? controller.formatPaymentDescription(item)
         : item.description || 'Transaction',
       subtitle: date && Number.isFinite(Date.parse(date)) ? formatRelativeTime(date) : null,
-      trailing: amount === "Unavailable" ? amount : <span className={getWalletAmountTone({isLedger:!isPayment,transactionType,amount:numericAmount})}>{amount}</span>,
+      trailing: amount === "Unavailable" ? amount : <span className={presentation.amountTone}>{amount}</span>,
       trailingPrimary: amount !== 'Unavailable',
       statusMarker: isPayment ? (({completed:Check,pending:Clock,failed:X,declined:X,refunded:RotateCcw})[status]||CircleHelp) : null,
       statusLabel: isPayment
         ? titleCase(status || 'unknown')
         : titleCase(transactionType || 'transaction'),
       statusClass: `bg-inherit ${getPaymentMarkerTone(status)}`,
-      icon: isPayment ? CreditCard : transactionType === 'credit' ? ArrowDownLeft : transactionType === 'debit' ? ArrowUpRight : History,
-      iconClass: getPaymentOrbTone({ isPayment, status, isCredit }),
+      icon: presentation.icon,
+      iconClass: presentation.orbClass,
     };
   });
 
@@ -195,7 +189,7 @@ export const TabletWallet = ({ controller }) => {
         compactIdentity
       entityLabel="payments"
       statsLabel="Payment statistics"
-      groupRecords={{ getDate: record => record.source.created_at }}
+      groupRecords={{ getDate: record => record.source.created_at, ...(!controller.canReadLedger ? {resolveGroups: records => groupOrganizationPaymentActivity(records, record => record.source)} : {}) }}
       records={records}
         loading={controller.loading && !controller.hasLoaded}
         isFetching={controller.isFetching || controller.loadingMore}

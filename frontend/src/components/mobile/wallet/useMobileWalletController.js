@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRowSelection } from '../../../hooks/useRowSelection';
+import { groupOrganizationPaymentActivity } from '../../pages/wallet/organizationPaymentActivity';
 import { groupByMonth } from '../../../utils/groupByMonth';
 import {
   formatCompactCurrency,
@@ -12,6 +13,7 @@ const readyColor = 'hsl(160 84% 39%)';
 const neutralColor = 'hsl(215 16% 47%)';
 
 const buildMonthGroups = (items) => {
+  if (items.some(item => item.activity_type)) return groupOrganizationPaymentActivity(items);
   const groups = [];
   let current = null;
   groupByMonth(items, (entry) => entry?.created_at).forEach(({ item, header }) => {

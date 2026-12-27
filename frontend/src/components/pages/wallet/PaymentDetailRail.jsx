@@ -16,7 +16,7 @@ export const PaymentDetailRail = ({
       </div> : p ? (
         <div className="space-y-3" data-wallet-record-rail>
           <div className="flex items-center gap-3">
-            <span className="identity-orb flex h-12 w-12 shrink-0 items-center justify-center rounded-pill bg-foreground/[0.055] text-muted-foreground"><p.icon size={20} aria-hidden="true"/></span>
+            <span className={`identity-orb flex h-12 w-12 shrink-0 items-center justify-center rounded-pill ${p.orbClass}`}><p.icon size={20} aria-hidden="true"/></span>
             <div className="min-w-0">
               <h2 className="text-lg font-semibold tracking-tight break-words">{p.title}</h2>
               <StatusPill label={p.statusLabel} className={p.tone}/>
@@ -25,8 +25,8 @@ export const PaymentDetailRail = ({
           <WalletRecordOverview projection={p}/>
           <InfoDisclosure key={entry.id} label={p.isLedger ? 'Details' : 'Receipt'} icon={FileText} groupedContent lazy>
             <WalletRecordEvidence projection={p}/>
+            <WalletRecordCopilot item={entry} kind={entryKind}/>
           </InfoDisclosure>
-          <WalletRecordCopilot item={entry} kind={entryKind}/>
         </div>
       ) : <div className="flex min-h-[180px] flex-col items-center justify-center rounded-card surface-card p-6 text-center">
         <Info className="mb-3 h-8 w-8 text-muted-foreground"/>

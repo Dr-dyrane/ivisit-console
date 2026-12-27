@@ -7,6 +7,7 @@ export const createWalletFilters = () => ({
   payments: {
     status: 'all',
     paymentMethod: 'all',
+    activityDirection: 'all',
     dateRange: { start: '', end: '' },
   },
 });
@@ -132,6 +133,7 @@ export const formatServiceTypeLabel = (serviceType) => {
 export const getPaymentMethod = (payment) => payment?.payment_method || 'unknown';
 
 export const getPaymentDescription = (payment) => {
+  if (payment?.activity_type === 'fee') return 'iVisit platform fee';
   const serviceLabel = formatServiceTypeLabel(payment?.emergency_requests?.service_type);
   if (serviceLabel) return `${serviceLabel} service`;
   if (payment?.display_id) return `Payment ${payment.display_id}`;
@@ -219,12 +221,15 @@ export const matchesWalletActivity = ({ item, activeTab, filters = {}, normalize
 
   const status = normalizedValue(item.status);
   const paymentMethod = normalizedValue(item.payment_method);
+  if (filters.activityDirection && filters.activityDirection !== 'all' && item.activity_type !== filters.activityDirection) return false;
   if (filters.status && filters.status !== 'all' && status !== filters.status) return false;
   if (filters.paymentMethod && filters.paymentMethod !== 'all' && paymentMethod !== filters.paymentMethod) return false;
   if (!normalizedSearch) return true;
   return [
     item.id,
     item.display_id,
+    item.activity_type === 'fee' ? 'iVisit platform fee' : '',
+    item.source_payment_id,
     item.emergency_request_id,
     item.payment_method,
     item.status,
@@ -258,11 +263,14 @@ export const matchesMobileWalletActivity = ({ item, activeTab, filters = {}, nor
 
   const status = normalizedValue(item.status);
   const paymentMethod = normalizedValue(item.payment_method);
+  if (filters.activityDirection && filters.activityDirection !== 'all' && item.activity_type !== filters.activityDirection) return false;
   if (filters.status && filters.status !== 'all' && status !== filters.status) return false;
   if (filters.paymentMethod && filters.paymentMethod !== 'all' && paymentMethod !== filters.paymentMethod) return false;
   if (!normalizedSearch) return true;
   return [
     item.display_id,
+    item.activity_type === 'fee' ? 'iVisit platform fee' : '',
+    item.source_payment_id,
     item.payment_method,
     item.status,
     item.amount,
@@ -389,7 +397,7 @@ export const getPaymentSignal = ({ loadError, hasLoaded, wallet, ledger = [], pa
   };
 };
 
-export const getWalletFilterSchema = (activeTab) => {
+export const getWalletFilterSchema = (activeTab, organizationScoped = false) => {
   const dateFilter = {
     key: 'dateRange',
     type: 'date',
@@ -414,6 +422,15 @@ export const getWalletFilterSchema = (activeTab) => {
   }
 
   return [
+    ...(organizationScoped ? [{
+      key: 'activityDirection', type: 'select', label: 'Direction', identity: 'category',
+      options: [
+        {label:'All activity',value:'all'},
+        {label:'Patient receipts',value:'receipt',icon:ArrowDownLeft,tone:'success'},
+        {label:'iVisit fees',value:'fee',icon:ArrowUpRight,tone:'muted'},
+        {label:'Other payments',value:'other',icon:Wallet,tone:'muted'},
+      ],
+    }] : []),
     {
       key: 'status',
       type: 'select',

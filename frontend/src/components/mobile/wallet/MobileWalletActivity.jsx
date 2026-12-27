@@ -1,9 +1,6 @@
-import { getWalletAmountTone, getPaymentOrbTone, getPaymentMarkerTone } from '../../pages/wallet/walletPresentation';
+import { getWalletActivityPresentation, getPaymentMarkerTone } from '../../pages/wallet/walletPresentation';
 import React from 'react';
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  CreditCard,
   Check, Clock, X, CircleHelp, RotateCcw,
   History,
   LockKeyhole,
@@ -85,19 +82,11 @@ export const MobileWalletActivityRow = ({
   onOpen,
 }) => {
   const isLedger = activeTab === 'ledger';
-  const paymentStatus = normalizedValue(item.status);
-  const isCredit = isLedger && normalizedValue(item.transaction_type) === 'credit';
-  const amount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
-  const rowCurrency = isLedger ? wallet?.currency : item.currency;
+  const presentation = getWalletActivityPresentation({item,isLedger,walletCurrency:wallet?.currency,formatCurrency});
+  const {status:paymentStatus,label:signedAmount,orbClass,icon:Icon,amountTone} = presentation;
   const ledgerType = normalizedValue(item.transaction_type);
-  const direction = amount !== 0 && isLedger && ['credit', 'debit'].includes(ledgerType) ? (isCredit ? '+' : '-') : '';
-  const signedAmount = Number.isFinite(amount) && /^[A-Z]{3}$/i.test(rowCurrency || '')
-    ? direction + formatCurrency(direction ? Math.abs(amount) : amount, rowCurrency)
-    : 'Unavailable';
   const timestamp = item.created_at && Number.isFinite(Date.parse(item.created_at)) ? formatRelativeTime(item.created_at) : null;
-  const orbClass = getPaymentOrbTone({isPayment:!isLedger,status:paymentStatus,isCredit});
   const PaymentMarker = ({completed:Check,pending:Clock,failed:X,declined:X,refunded:RotateCcw})[paymentStatus] || CircleHelp;
-  const LedgerIcon = ledgerType === 'credit' ? ArrowDownLeft : ledgerType === 'debit' ? ArrowUpRight : History;
   const statusLabel = paymentStatus ? paymentStatus.replace(/_/g, ' ') : 'Status unavailable';
 
   return (
@@ -105,17 +94,17 @@ export const MobileWalletActivityRow = ({
       item={item}
       dataAttr="data-mobile-payment-row"
       onOpen={onOpen}
-      ariaLabel={[isLedger ? 'Transaction' : 'Patient payment', signedAmount, isLedger ? ledgerType : paymentStatus, timestamp].filter(Boolean).join(', ')}
+      ariaLabel={[isLedger ? 'Transaction' : 'Patient payment', signedAmount, isLedger ? ledgerType : presentation.direction || paymentStatus, paymentStatus, timestamp].filter(Boolean).join(', ')}
       roomy
       titleClassName="!text-sm"
       showStatusRail={false}
       fadeOverflow
       orbClass={orbClass}
-      icon={isLedger ? LedgerIcon : CreditCard}
+      icon={Icon}
       orbMarker={!isLedger ? {status:paymentStatus||'unknown',label:statusLabel,icon:<PaymentMarker size={11} strokeWidth={2.7}/>,className:`bg-inherit ${getPaymentMarkerTone(paymentStatus)}`} : null}
       title={isLedger ? (item.description || 'Transaction') : getPaymentDescription(item)}
       meta={timestamp}
-      trailing={<RowTrailingValue primary={signedAmount !== 'Unavailable'}><span className={signedAmount === 'Unavailable' ? undefined : getWalletAmountTone({isLedger,transactionType:ledgerType,amount})}>{signedAmount}</span></RowTrailingValue>}
+      trailing={<RowTrailingValue primary={signedAmount !== 'Unavailable'}><span className={signedAmount === 'Unavailable' ? undefined : amountTone}>{signedAmount}</span></RowTrailingValue>}
       selectable
       selected={selected}
       selectionMode={selectionMode}
