@@ -39,7 +39,8 @@ async function gotoRole(p,role,route='/'){
 }
 async function start(p){
  const e=entry(p);
- if(!(await e.isVisible()))await p.locator('[data-today-recommendation-toggle]').click();
+ await e.waitFor({state:"attached"});
+ if(!(await e.isVisible())||await e.evaluate(el=>Boolean(el.closest('[inert]'))))await p.locator('[data-today-recommendation-toggle]').click();
  await e.scrollIntoViewIfNeeded();await e.click();
  await setup(p).getByRole('button',{name:/^Workspace guide/}).click();
  await guide(p).waitFor();
@@ -78,6 +79,7 @@ async function matrix(b){
   try{
    await gotoRole(p,'admin');
    assert.equal(await guide(p).count(),0,'guide is optional, not forced');
+   await entry(p).waitFor({state:'attached'});
    assert.equal(await entry(p).count(),1,'one unified invitation');
    await start(p);await checkSheet(p,title,w,h,theme,tag+'-entry');
    await guide(p).getByRole('button',{name:'Next',exact:true}).click();
