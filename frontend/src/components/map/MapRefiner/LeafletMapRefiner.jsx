@@ -7,6 +7,12 @@ import {prefersReducedMapMotion} from './appMapCamera';
 export const LeafletMapRefiner=({focusLocation,radiusKm=MAP_VIEW_RADIUS_KM,selection,routes,points})=>{
  const map=useMap();
  useEffect(()=>createProviderLabelLayout(map.getContainer(),schedule=>{map.on('moveend zoomend',schedule);return ()=>map.off('moveend zoomend',schedule);}),[map]);
+ useEffect(()=>{
+  let frame=0;
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>map.invalidateSize({pan:false,debounceMoveend:true}));}):null;
+  observer?.observe(map.getContainer());
+  return()=>{cancelAnimationFrame(frame);observer?.disconnect();};
+ },[map]);
  useAppCameraIntent({
   element:map.getContainer(),focusLocation,radiusKm,selection,routes,points,
   fit:(bounds,padding)=>{

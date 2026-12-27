@@ -8,7 +8,7 @@ export function AppMapSheet({children, title, initial = 'half', detail = false, 
   const [detent, setDetent] = useState(initial);
   const sheet = useRef(null);
   useLayoutEffect(() => {
-    // Detent changes update framing, never resize the underlying map.
+    // Detent changes notify the viewport and camera after the snap.
     const timer=setTimeout(()=>window.dispatchEvent(new Event('app-map-sheet-settled')),300);
     return ()=>clearTimeout(timer);
   },[detent]);
@@ -18,7 +18,7 @@ export function AppMapSheet({children, title, initial = 'half', detail = false, 
   const states = detail ? ['half','expanded'] : ['collapsed','half','expanded'];
   const shift = direction => setDetent(current => states[Math.max(0,Math.min(states.length-1,states.indexOf(current)+direction))]);
   const handlePointerDown = event => {
-    start.current = {y:event.clientY,x:event.clientX,at:performance.now(),height:sheet.current?.clientHeight||360}; dragged.current = false;
+    start.current = {y:event.clientY,x:event.clientX,at:performance.now(),height:sheet.current ? sheet.current.clientHeight-(parseFloat(getComputedStyle(sheet.current).paddingBottom)||0) : 360}; dragged.current = false;
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
   const handlePointerMove=event=>{

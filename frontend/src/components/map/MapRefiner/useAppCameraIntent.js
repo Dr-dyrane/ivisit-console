@@ -4,6 +4,7 @@ import {cameraSelectionKey,getCameraBounds,getMapFramePadding,MAP_FRAME_OVERLAYS
 export function useAppCameraIntent({element,focusLocation,radiusKm,selection,routes,points,fit,pan,subscribeManual,cancelMotion}) {
   const latest=useRef(null), manual=useRef(false), current=useRef(null), framed=useRef(false), paddingRef=useRef(null);
   latest.current={element,focusLocation,radiusKm,selection,routes,points,fit,pan,cancelMotion};
+  const frameSignature=(el,padding)=>{const r=el.getBoundingClientRect();return JSON.stringify([padding,Math.round(r.width),Math.round(r.height)]);};
   const key=cameraSelectionKey(selection,routes||[]);
   const stableLat=key==='overview'?focusLocation?.lat:null, stableLng=key==='overview'?focusLocation?.lng:null;
   const selectedLat=selection?.data?.lat,selectedLng=selection?.data?.lng;
@@ -17,13 +18,13 @@ export function useAppCameraIntent({element,focusLocation,radiusKm,selection,rou
       const center=override||v.focusLocation;
       const bounds=getCameraBounds({center,radiusKm:v.radiusKm,selection:override?null:v.selection,routes:override?[]:(v.routes||[]),points:override?[]:(v.points||[])});
       const padding=getMapFramePadding(v.element);
-      paddingRef.current=JSON.stringify(padding);framed.current=true;
+      paddingRef.current=frameSignature(v.element,padding);framed.current=true;
       v.fit(bounds,padding);
     };
     manual.current=false;current.current=key;framed.current=false;paddingRef.current=null;
     const timer=setTimeout(()=>apply(),80);
     const unsubscribe=subscribeManual?.(()=>{manual.current=true;clearTimeout(timer);latest.current.cancelMotion?.();});
-    const settled=()=>{if(!manual.current && framed.current && paddingRef.current!==JSON.stringify(getMapFramePadding(element)))apply();};
+    const settled=()=>{if(!manual.current && framed.current && paddingRef.current!==frameSignature(element,getMapFramePadding(element)))apply();};
     const root=element.closest('.app-map-mobile, .app-map-desktop');
     let layoutTimer;
     const schedule=()=>{clearTimeout(layoutTimer);layoutTimer=setTimeout(settled,320);};

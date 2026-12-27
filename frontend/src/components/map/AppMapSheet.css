@@ -43,8 +43,7 @@
 
 @media(prefers-reduced-motion:reduce){.app-map-sheet{transition:none}}
 
-/* Map canvas never resizes with sheet detents: the provider's attribution
-   remains visible in the narrow strip below the floating island. */
+/* The sheet drag remains direct; viewport layout follows the visible edge. */
 .app-map-sheet[data-dragging=true]{transition:none}
 .app-map-sheet-scroll{touch-action:pan-y}
 .app-map-sheet-scroll > *{min-width:0}
@@ -58,40 +57,27 @@
 .app-map-back{position:absolute;z-index:500;top:calc(env(safe-area-inset-top,0px) + 16px);left:calc(env(safe-area-inset-left,0px) + 16px);height:44px;width:44px;border-radius:var(--radius-pill);display:grid;place-items:center;transition:opacity 120ms}
 .app-map-back:active{opacity:.8}
 .standalone-map .app-map-mobile{position:absolute}
-/* Compact standalone Map is a bottom surface, not a floating island.
-   Credits remain in the provider's own transparent 24px footer rail; the
-   glass and interactive rows stop above it, and the safe area belongs to
-   the canvas. No provider logo, copyright or reporting link is obscured. */
+/* Compact standalone Map is a true bottom surface. Resize the provider's
+   viewport to the leading sheet edge: its native logo and legal links stay
+   above the sheet, not behind glass and not in a bottom gutter.
+   The sheet's material covers the entire sheet including the safe area. */
 .standalone-map .app-map-mobile{
-  --map-legal-rail:24px;
-  --map-sheet-footer:calc(var(--map-legal-rail) + var(--total-bottom-clearance));
-}
-.standalone-map .app-map-mobile:not(:has([data-google-basemap],[data-geographic-basemap=ready])){
-  --map-legal-rail:0px;
+  --map-sheet-footer:var(--total-bottom-clearance);
+  background-image:var(--canvas-wash-image),var(--canvas-ground-image);
 }
 .standalone-map .app-map-mobile .app-map-sheet{
   inset-inline:0;bottom:0;width:100%;max-width:none;margin:0;
   box-sizing:content-box;padding-bottom:var(--map-sheet-footer);
   border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;
-  pointer-events:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;
-  background-image:var(--canvas-wash-image),var(--canvas-ground-image);
-  background-size:100% var(--total-bottom-clearance);
-  background-position:bottom; background-repeat:no-repeat;
+  box-shadow:none;
 }
-.standalone-map .app-map-mobile .app-map-sheet::before,
-.standalone-map .app-map-mobile .app-map-sheet::after{
-  bottom:var(--map-sheet-footer);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;
+.standalone-map .app-map-mobile .app-map-sheet::before{
+  bottom:0;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;
 }
-.standalone-map .app-map-mobile .app-map-sheet::after{
-  content:"";position:absolute;inset-inline:0;top:0;z-index:-2;pointer-events:none;
-  backdrop-filter:blur(var(--map-island-blur)) saturate(1.08);
-  -webkit-backdrop-filter:blur(var(--map-island-blur)) saturate(1.08);
-}
-.standalone-map .app-map-mobile .app-map-sheet > *{pointer-events:auto}
 .standalone-map .app-map-mobile .app-map-sheet-scroll{
   padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));
 }
-.standalone-map .app-map-mobile .app-map-canvas{bottom:var(--total-bottom-clearance)!important}
+.standalone-map .app-map-mobile .app-map-canvas{bottom:var(--map-visible-inset,var(--total-bottom-clearance))!important}
 .standalone-map .app-map-canvas{bottom:0!important}
 .standalone-map .app-map-desktop{height:100dvh;min-height:0}
 .standalone-map .app-map-desktop .app-map-island-desktop{top:76px}
@@ -157,7 +143,7 @@
   max-height:min(70dvh,560px,calc(100dvh - var(--total-bottom-clearance) - 178px));
 }
 
-/* Content-box detents reserve the credit rail and preserve the camera window. */
+/* Content-box detents reserve the safe area and preserve the camera window. */
 .standalone-map .app-map-mobile .app-map-sheet,
 .standalone-map .app-map-mobile .app-map-sheet[data-detent=half]{
   max-height:min(86dvh,calc(100dvh - var(--map-sheet-footer) - 178px));
