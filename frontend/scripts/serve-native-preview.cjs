@@ -26,7 +26,7 @@ http.createServer((req,res)=>{
   res.setHeader('Cache-Control','no-store');
   if(req.method==='GET'&&url.pathname.startsWith('/__demo/evidence/')){
     const name=url.pathname.split('/').pop(),role=req.headers.cookie?.match(/(?:^|;\s*)ivisit-native-fixture=([a-z_]+)(?:;|$)/)?.[1];
-    const evidence=sampleEvidence[name];
+    const evidence=Object.hasOwn(sampleEvidence,name)?sampleEvidence[name]:null;
     if(!evidence||!(role==='admin'||role==='org_admin'&&name!=='operating-licence.pdf')){res.writeHead(403);return res.end('Synthetic evidence access denied');}
     res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':'inline; filename="'+name+'"','X-Content-Type-Options':'nosniff'});return res.end(samplePdf(evidence));
   }
