@@ -86,3 +86,11 @@ describe('staff scheduling presentation model', () => {
     expect(formatTimezoneConfirmationTime('invalid')).toBe('Confirmation recorded');
   });
 });
+
+it('uses shared facility date bounds and quarter-hour validation without changing entered times', () => {
+  const { validateScheduleDraft } = require('../../../services/staff-scheduling/projection');
+  const draft = {doctor_id:'doctor', date:'2026-07-15', start_time:'09:07', end_time:'17:00', shift_type:'day'};
+  expect(validateScheduleDraft(draft, {min:'2026-07-14',max:'2027-07-14'})).toMatchObject({start_time:'Use 15-minute intervals.'});
+  expect(validateScheduleDraft({...draft,date:'2027-07-15',start_time:'09:15'}, {min:'2026-07-14',max:'2027-07-14'})).toHaveProperty('date');
+  expect(validateScheduleDraft({...draft,date:'2026-02-31'})).toHaveProperty('date');
+});

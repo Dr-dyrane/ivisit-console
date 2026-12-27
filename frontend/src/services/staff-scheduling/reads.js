@@ -78,7 +78,16 @@ export async function getStaffScheduleById(scheduleId) {
     if (!isValidUUID(scheduleId)) return null;
     const detailWindow = getScheduleDetailWindow();
     const result = await getStaffSchedules(detailWindow);
-    return result.schedules.find((schedule) => schedule.id === scheduleId) || null;
+    let found = result.schedules.find((schedule) => schedule.id === scheduleId);
+    let from = addScheduleDateDays(detailWindow.date_to, 1);
+    const end = addScheduleDateDays(getFacilityDateKey('UTC'), 366);
+    while (!found && from <= end) {
+      const to = [addScheduleDateDays(from, MAX_SCHEDULE_DAYS - 1), end].sort()[0];
+      const next = await getStaffSchedules({ date_from: from, date_to: to });
+      found = next.schedules.find((schedule) => schedule.id === scheduleId);
+      from = addScheduleDateDays(to, 1);
+    }
+    return found || null;
   } catch (error) {
     if (error?.name === 'ScheduleContractError') throw error;
     throw classifyScheduleError(error);

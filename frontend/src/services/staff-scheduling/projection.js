@@ -121,12 +121,16 @@ export const isScheduleTimezoneConfirmed = (value) => Boolean(
   && value?.timezone_confirmation_source
 );
 
-export const validateScheduleDraft = (draft = {}) => {
+export const validateScheduleDraft = (draft = {}, {min, max} = {}) => {
   const errors = {};
   if (!asText(draft.doctor_id)) errors.doctor_id = 'Choose a clinician.';
-  if (!DATE_PATTERN.test(String(draft.date || ''))) errors.date = 'Choose a valid date.';
+  if (!isValidDateKey(draft.date)) errors.date = 'Choose a valid date.';
+  else if ((min && draft.date < min) || (max && draft.date > max)) errors.date = 'Choose a date within the next 365 facility-local days.';
   if (!TIME_PATTERN.test(String(draft.start_time || ''))) errors.start_time = 'Choose a valid start time.';
   if (!TIME_PATTERN.test(String(draft.end_time || ''))) errors.end_time = 'Choose a valid end time.';
+  for (const key of ['start_time','end_time']) {
+    if (!errors[key] && (Number(draft[key].slice(3,5)) % 15 || Number(draft[key].slice(6) || 0))) errors[key] = 'Use 15-minute intervals.';
+  }
   if (draft.start_time && draft.end_time && draft.end_time <= draft.start_time) {
     errors.end_time = 'End time must be after start time.';
   }

@@ -65,9 +65,9 @@ describe('StaffSchedulingModal module boundary', () => {
     const view = read(path.join(modulesDirectory, 'StaffSchedulingModalView.jsx'));
     const hospitalsPage = read('src/components/pages/HospitalsPage.jsx');
 
-    expect(view).toContain("import { ModalShell } from '../../ui/ModalShell'");
-    expect(view).toContain('<ModalShell');
-    expect(view).toContain('managed');
+    expect(view).toContain("import { MobileDetailSheet } from '../../mobile/MobileDetailSheet'");
+    expect(view).toContain('<MobileDetailSheet');
+    expect(view).toContain('workflowActive');
     expect(view).not.toContain('fixed inset-0');
     expect(controller).not.toContain("document.getElementById('dynamic-bottom-bar')");
     expect(hospitalsPage).not.toContain('StaffSchedulingModal');

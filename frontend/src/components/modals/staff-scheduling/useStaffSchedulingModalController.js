@@ -1,16 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { scheduledCareRelease } from '../../../config/scheduledCareRelease';
 import { useConsoleDoctorSchedulesQuery, useScheduleDetailQuery,
   useScheduleFacilitiesQuery, useScheduleRosterQuery } from '../../../hooks/staff-scheduling/useConsoleDoctorSchedulesQuery';
 import { useConsoleDoctorScheduleMutations } from '../../../hooks/staff-scheduling/useConsoleDoctorScheduleMutations';
 import { checkScheduleConflicts } from '../../../services/staffSchedulingService';
-import { getFacilityScheduleWindow, isValidIanaTimezone,
+import { addScheduleDateDays, getFacilityScheduleWindow, isValidIanaTimezone,
   isScheduleTimezoneConfirmed, validateScheduleDraft } from '../../../services/staff-scheduling/projection';
 import { createEditScheduleDraft, createScheduleDraft, getScheduleErrorMessage,
   groupSchedulesByDate } from './schedulePresentation';
 import { useStaffScheduleModalSync } from './useStaffScheduleModalSync';
-
 const EMPTY_WINDOW = Object.freeze({ from: '', to: '' });
 
 export const useStaffSchedulingModalController = ({
@@ -19,6 +18,8 @@ export const useStaffSchedulingModalController = ({
   initialDoctor,
   scheduleId,
 }) => {
+  const linkedHandled = useRef(null);
+  const [windowStart, setWindowStart] = useState('');
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedHospitalId, setSelectedHospitalId] = useState(hospitalId || initialDoctor?.hospital_id || '');
   const [selectedSchedule, setSelectedSchedule] = useState(null);
@@ -38,8 +39,11 @@ export const useStaffSchedulingModalController = ({
   const selectedFacility = facilities.find((facility) => facility.id === selectedHospitalId) || null;
   const scheduleWindow = useMemo(() => {
     if (!openedAt || !isValidIanaTimezone(selectedFacility?.timezone)) return EMPTY_WINDOW;
-    return getFacilityScheduleWindow(selectedFacility.timezone, { instant: openedAt });
-  }, [openedAt, selectedFacility?.timezone]);
+    const base = getFacilityScheduleWindow(selectedFacility.timezone, { instant: openedAt });
+    const max = addScheduleDateDays(base.from, 365);
+    const from = windowStart >= base.from && windowStart <= max ? windowStart : base.from;
+    return { from, to: [addScheduleDateDays(from, 13), max].sort()[0], min: base.from, max };
+  }, [openedAt, selectedFacility?.timezone, windowStart]);
   const scheduleWindowReady = Boolean(scheduleWindow.from && scheduleWindow.to);
   const schedulesQuery = useConsoleDoctorSchedulesQuery({
     hospitalId: selectedHospitalId, dateFrom: scheduleWindow.from, dateTo: scheduleWindow.to,
@@ -49,13 +53,13 @@ export const useStaffSchedulingModalController = ({
   const detailQuery = useScheduleDetailQuery(scheduleId, readsEnabled && Boolean(scheduleId));
   const mutations = useConsoleDoctorScheduleMutations();
 
-  const schedules = useMemo(() => schedulesQuery.data?.schedules || [], [schedulesQuery.data]);
+  const schedules = useMemo(() => (schedulesQuery.data?.schedules || []).filter(row => row.hospital_id === selectedHospitalId && (!scheduleWindow.from || row.date >= scheduleWindow.from && row.date <= scheduleWindow.to)), [schedulesQuery.data, selectedHospitalId, scheduleWindow]);
   const staffList = useMemo(() => rosterQuery.data || [], [rosterQuery.data]);
   const refetchSchedules = schedulesQuery.refetch;
   const timezoneConfirmed = isScheduleTimezoneConfirmed(selectedFacility);
   const timezoneInputValid = isValidIanaTimezone(timezoneInput);
   const writesEnabled = scheduledCareRelease.scheduleWrites;
-  const canMutate = writesEnabled && timezoneConfirmed;
+  const canMutate = readsEnabled && writesEnabled && timezoneConfirmed && !facilitiesQuery.error && !schedulesQuery.error && !rosterQuery.error;
   const mutationPending = mutations.create.isPending || mutations.update.isPending
     || mutations.remove.isPending || mutations.confirmTimezone.isPending;
 
@@ -76,15 +80,19 @@ export const useStaffSchedulingModalController = ({
   }, [selectedHospitalId]);
 
   useEffect(() => {
-    if (!isOpen || !readsEnabled || !scheduleId) return;
+    if (!isOpen) { linkedHandled.current = null; return; }
+    if (!readsEnabled || !scheduleId || linkedHandled.current === scheduleId) return;
 
     if (detailQuery.data) {
       const schedule = detailQuery.data;
       const facility = facilities.find((item) => item.id === schedule.hospital_id);
+      if (!facility) return;
+      linkedHandled.current = scheduleId;
+      setWindowStart(schedule.date);
       setSelectedHospitalId(schedule.hospital_id);
       setSelectedSchedule(schedule);
       setDraft(createEditScheduleDraft(schedule, { timezone: schedule.scheduled_timezone || facility?.timezone }));
-      setActiveTab(writesEnabled && isScheduleTimezoneConfirmed(facility) ? 'edit' : 'overview');
+      setActiveTab('overview');
       setNotice('Opened linked shift.');
       return;
     }
@@ -109,6 +117,7 @@ export const useStaffSchedulingModalController = ({
   const changeFacility = useCallback((nextHospitalId) => {
     const nextFacility = facilities.find((facility) => facility.id === nextHospitalId);
     setSelectedHospitalId(nextHospitalId);
+    setWindowStart('');
     setSelectedSchedule(null);
     setDeleteCandidate(null);
     setActiveTab('overview');
@@ -140,12 +149,12 @@ export const useStaffSchedulingModalController = ({
   }, [canMutate, initialDoctor, selectedFacility?.timezone, selectedHospitalId, writesEnabled]);
 
   const openEdit = useCallback((schedule) => {
-    if (!canMutate) return;
+    if (!canMutate || schedule.hospital_id !== selectedHospitalId) return;
     setSelectedSchedule(schedule);
     setFormErrors({});
     setDraft(createEditScheduleDraft(schedule, { timezone: schedule.scheduled_timezone || selectedFacility?.timezone }));
     setActiveTab('edit');
-  }, [canMutate, selectedFacility?.timezone]);
+  }, [canMutate, selectedFacility?.timezone, selectedHospitalId]);
 
   const cancelForm = useCallback(() => {
     setActiveTab('overview'); setSelectedSchedule(null);
@@ -154,7 +163,9 @@ export const useStaffSchedulingModalController = ({
 
   const submit = useCallback(async () => {
     if (!canMutate || mutationPending) return;
-    const errors = validateScheduleDraft(draft);
+    const errors = validateScheduleDraft(draft, { min: scheduleWindow.min, max: scheduleWindow.max });
+    if (draft.hospital_id !== selectedHospitalId || !staffList.some(staff => staff.doctor_id === draft.doctor_id)) errors.doctor_id = "Choose a clinician at this facility.";
+    if (selectedSchedule && selectedSchedule.doctor_id !== draft.doctor_id) errors.doctor_id = "A shift cannot move to another clinician.";
     setFormErrors(errors);
     if (Object.keys(errors).length) {
       setNotice(Object.values(errors)[0]);
@@ -178,7 +189,8 @@ export const useStaffSchedulingModalController = ({
       } else {
         await mutations.create.mutateAsync(draft);
       }
-      if (scheduleWindowReady) await schedulesQuery.refetch();
+      if (draft.date < scheduleWindow.from || draft.date > scheduleWindow.to) setWindowStart(draft.date);
+      else if (scheduleWindowReady) await schedulesQuery.refetch();
       setActiveTab('overview');
       setSelectedSchedule(null);
       setNotice(selectedSchedule ? 'Shift updated.' : 'Shift added.');
@@ -188,7 +200,7 @@ export const useStaffSchedulingModalController = ({
       setNotice(message);
       toast.error('Schedule change failed', { description: message });
     }
-  }, [canMutate, draft, mutationPending, mutations.create, mutations.update, scheduleWindowReady, schedulesQuery, selectedHospitalId, selectedSchedule]);
+  }, [canMutate, draft, mutationPending, mutations.create, mutations.update, scheduleWindow, scheduleWindowReady, schedulesQuery, selectedHospitalId, selectedSchedule, staffList]);
 
   const confirmTimezone = useCallback(async () => {
     const requestedTimezone = timezoneInput.trim();
@@ -235,7 +247,6 @@ export const useStaffSchedulingModalController = ({
       toast.error('Shift could not be removed', { description: message });
     }
   }, [canMutate, deleteCandidate, mutationPending, mutations.remove, schedulesQuery]);
-
   const queryError = facilitiesQuery.error || schedulesQuery.error || rosterQuery.error || detailQuery.error;
   const detailError = getScheduleErrorMessage(detailQuery.error, 'The linked shift could not be loaded.');
   const detailLoading = Boolean(scheduleId && !detailQuery.data)
@@ -281,6 +292,7 @@ export const useStaffSchedulingModalController = ({
     timezoneInputError,
     timezoneInputValid,
     window: scheduleWindow,
+    changeWindow: setWindowStart,
     writesEnabled,
   };
 };

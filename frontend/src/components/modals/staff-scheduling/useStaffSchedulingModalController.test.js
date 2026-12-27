@@ -272,7 +272,7 @@ describe('useStaffSchedulingModalController', () => {
     expect(subscribeToScheduleUpdates).not.toHaveBeenCalled();
   });
 
-  it('opens RPC-owned deep-link detail in edit mode when confirmation is available', async () => {
+  it('opens RPC-owned deep-link detail in read mode until explicitly edited', async () => {
     const schedule = {
       id: SCHEDULE_ID,
       doctor_id: DOCTOR_ID,
@@ -297,7 +297,7 @@ describe('useStaffSchedulingModalController', () => {
     await renderHarness({ scheduleId: SCHEDULE_ID });
 
     expect(latest.selectedSchedule).toEqual(schedule);
-    expect(latest.activeTab).toBe('edit');
+    expect(latest.activeTab).toBe('overview');
     expect(latest.notice).toBe('Opened linked shift.');
     expect(latest.notice).not.toContain(SCHEDULE_ID);
   });

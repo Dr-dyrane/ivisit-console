@@ -2,29 +2,28 @@ import React from 'react';
 import {
   CalendarDays,
   Check,
-  Edit,
+  Clock,
   Loader2,
   Plus,
   RefreshCw,
-  Trash2,
 } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
+import { WorkflowGroup, WorkflowRow } from '../hospital/HospitalWorkflowLayout';
 import { Shimmer } from '../../console/primitives';
 import {
   formatScheduleDate,
   formatScheduleTime,
   formatTimezoneConfirmationTime,
-  getShiftTypeColor,
   getStaffDisplayName,
-  getStaffInitials,
 } from './schedulePresentation';
 
 export const StaffScheduleOverview = ({ controller }) => {
   const {
     canMutate,
     changeFacility,
+    changeWindow,
     changeTimezoneInput,
     confirmDelete,
     confirmTimezone,
@@ -50,17 +49,17 @@ export const StaffScheduleOverview = ({ controller }) => {
 
   return (
     <div className="space-y-4 px-4 pb-5 md:px-6">
-      <div className="flex flex-col gap-3 bg-muted/18 p-4 sm:flex-row sm:items-end">
+      <div className="flex flex-col gap-3 surface-card rounded-card p-4 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1 space-y-2">
           <label className="text-xs font-semibold text-muted-foreground" htmlFor="schedule-facility">Facility</label>
           <Select value={selectedHospitalId} onValueChange={changeFacility} disabled={initialLoading || mutationPending}>
-            <SelectTrigger id="schedule-facility" className="h-11 rounded-button bg-background/60"><SelectValue placeholder="Choose a facility" /></SelectTrigger>
+            <SelectTrigger id="schedule-facility" className="h-11 rounded-button surface-card"><SelectValue placeholder="Choose a facility" /></SelectTrigger>
             <SelectContent>
               {facilities.map((facility) => <SelectItem key={facility.id} value={facility.id}>{facility.name}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
-        <Button variant="ghost" size="icon" onClick={refetch} disabled={refreshing} className="h-11 w-11 rounded-button bg-background/55" aria-label="Refresh schedule" title="Refresh schedule">
+        <Button variant="ghost" size="icon" onClick={refetch} disabled={refreshing} className="h-11 w-11 rounded-button surface-card" aria-label="Refresh schedule" title="Refresh schedule">
           <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
         </Button>
       </div>
@@ -129,7 +128,7 @@ export const StaffScheduleOverview = ({ controller }) => {
 
       <div className="flex items-center justify-between gap-3 px-1">
         <div>
-          <p className="text-sm font-semibold">14-day schedule</p>
+          <p className="text-sm font-semibold">Schedule</p>
           <p className="text-xs text-muted-foreground">{window.from} through {window.to}</p>
         </div>
         <Button onClick={() => openAdd()} disabled={!canMutate || mutationPending} title={!writesEnabled ? 'Schedule changes are not available right now' : !timezoneConfirmed ? 'Confirm the facility timezone before adding a shift' : 'Add shift'} className="rounded-button bg-foreground text-background">
@@ -137,12 +136,13 @@ export const StaffScheduleOverview = ({ controller }) => {
         </Button>
       </div>
 
+      {window.min && <label className="flex items-center gap-2 text-xs text-muted-foreground">From <Input aria-label="Schedule start date" type="date" min={window.min} max={window.max} value={window.from} onChange={event=>changeWindow(event.target.value)} className="surface-card min-w-0 flex-1" /></label>}
       {initialLoading ? (
         <div className="space-y-2" data-testid="schedule-skeleton">
           {[0, 1, 2, 3].map((item) => <Shimmer key={item} className="h-[72px] w-full rounded-inner" />)}
         </div>
       ) : groupedSchedules.length === 0 ? (
-        <div className="flex min-h-52 flex-col items-center justify-center bg-muted/18 px-6 text-center">
+        <div className="flex min-h-52 flex-col items-center justify-center surface-card rounded-card px-6 text-center">
           <CalendarDays className="h-9 w-9 text-muted-foreground/60" />
           <p className="mt-3 text-sm font-semibold">No shifts in this window</p>
           <p className="mt-1 text-xs text-muted-foreground">Shifts will appear here once they are added.</p>
@@ -154,25 +154,14 @@ export const StaffScheduleOverview = ({ controller }) => {
               <h3 id={`schedule-date-${group.date}`} className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
                 {formatScheduleDate(group.date, selectedFacility?.timezone)}
               </h3>
-              <div className="bg-muted/16">
-                {group.rows.map((schedule) => (
-                  <div key={schedule.id} className="flex min-h-[68px] items-center gap-3 px-3 py-2.5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-cyan-500/10 text-xs font-semibold text-cyan-800 dark:text-cyan-100">{getStaffInitials(schedule)}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{getStaffDisplayName(schedule)}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">{formatScheduleTime(schedule.start_time)}-{formatScheduleTime(schedule.end_time)} {selectedFacility?.timezone || ''}</p>
-                    </div>
-                    <span className={`hidden rounded-pill px-2 py-1 text-[11px] font-semibold capitalize sm:inline-flex ${getShiftTypeColor(schedule.shift_type)}`}>{schedule.shift_type}</span>
-                    <span className={`hidden rounded-pill px-2 py-1 text-[11px] font-semibold sm:inline-flex ${schedule.is_available ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-100' : 'bg-muted/40 text-muted-foreground'}`}>{schedule.is_available ? 'Bookable' : 'Unavailable'}</span>
-                    {canMutate && (
-                      <div className="flex shrink-0 gap-1">
-                        <Button variant="ghost" size="icon" onClick={() => openEdit(schedule)} disabled={mutationPending} className="h-8 w-8 rounded-pill" aria-label={`Edit ${getStaffDisplayName(schedule)} shift`} title="Edit shift"><Edit className="h-4 w-4" /></Button>
-                        <Button variant="ghost" size="icon" onClick={() => setDeleteCandidate(schedule)} disabled={mutationPending} className="h-8 w-8 rounded-pill text-destructive" aria-label={`Remove ${getStaffDisplayName(schedule)} shift`} title="Remove shift"><Trash2 className="h-4 w-4" /></Button>
-                      </div>
-                    )}
-                  </div>
+              <WorkflowGroup family="record" iconRows>
+                {group.rows.map(schedule => (
+                  <WorkflowRow key={schedule.id} icon={Clock} label={getStaffDisplayName(schedule)}
+                    detail={`${formatScheduleTime(schedule.start_time)}–${formatScheduleTime(schedule.end_time)} · ${schedule.shift_type}`}
+                    trailingValue={schedule.is_available ? 'Bookable' : 'Unavailable'}
+                    onClick={canMutate ? () => openEdit(schedule) : undefined} disabled={mutationPending}/>
                 ))}
-              </div>
+              </WorkflowGroup>
             </section>
           ))}
         </div>

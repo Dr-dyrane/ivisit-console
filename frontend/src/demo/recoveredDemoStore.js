@@ -1,3 +1,4 @@
+import {handleDemoStaffSchedule,schedulingCommands} from './staffSchedulingFixture';
 import {retireDemoAmbulance} from './ambulanceRetirementFixture';
 import {handleDemoRetirement,retirementCommands} from './retirementFixture';
 import {handleDemoPriceRemoval,resolveDemoFacilityQuote} from './pricingRemovalFixture';
@@ -728,6 +729,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
     e.completed_at = g(), B(e);
   }
   async function H(e, t, n) {
+    if(schedulingCommands.includes(e)){try{return j(n,200,handleDemoStaffSchedule(e,t,u,_));}catch(error){return A(n,error.message);}}
     // Demo mirrors just the admitted Approvals operation, not the generic
     // profile editor. Platform authorization and exact identity are required.
     if (e === "update_profile_by_admin" && Object.hasOwn(t?.profile_data || {}, "bvn_verified")) {

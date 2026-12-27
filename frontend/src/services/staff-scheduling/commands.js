@@ -30,7 +30,9 @@ const upsertSchedule = async (scheduleData, scheduleId = null) => {
     if (scheduleId) args.p_schedule_id = scheduleId;
     const { data, error } = await supabase.rpc('upsert_doctor_schedule', args);
     if (error) throw error;
-    return unwrapScheduleMutationRow(data);
+    const row = unwrapScheduleMutationRow(data);
+    if (!(row?.id || row?.schedule_id) || row.doctor_id !== scheduleData.doctor_id || (scheduleId && (row.id || row.schedule_id) !== scheduleId)) throw new Error("Schedule change could not be verified.");
+    return row;
   } catch (error) {
     if (error?.code === 'invalid_schedule_draft') throw error;
     throw classifyScheduleError(error);
@@ -51,6 +53,7 @@ export async function deleteStaffSchedule(scheduleId) {
       p_schedule_id: scheduleId,
     });
     if (error) throw error;
+    if (data !== true) throw new Error("Schedule removal could not be verified.");
     return data;
   } catch (error) {
     throw classifyScheduleError(error);
