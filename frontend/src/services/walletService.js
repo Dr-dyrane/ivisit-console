@@ -6,6 +6,7 @@ export {
     getWalletContextData,
     getWalletPageData,
     getWalletPayments,
+    getWalletPaymentById,
 } from './wallet/pageData';
 export {
     getFinanceAnalytics,

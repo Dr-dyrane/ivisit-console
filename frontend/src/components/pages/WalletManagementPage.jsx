@@ -11,11 +11,12 @@ import { PaymentReceiptDialog } from './wallet/PaymentReceiptDialog';
 import { PaymentsDesktopWorkspace } from './wallet/PaymentsDesktopWorkspace';
 import { createWalletFilters } from './wallet/walletPageModel';
 import { useWalletPageController } from './wallet/useWalletPageController';
+import { useWalletReceiptHandoff } from './wallet/useWalletReceiptHandoff';
 
 // Compatibility contract: the desktop workspace owns useRowSelection(activeItems)
 // and BulkActionBar while this route remains the public WalletManagementPage export.
 export const WalletManagementPage = () => {
-  const { profile, isAdmin, isOrgAdmin } = useAuth();
+  const { user, profile, isAdmin, isOrgAdmin } = useAuth();
   const { isPhone, isTablet, isMobile } = useNavigation();
   const admin = isAdmin();
   const orgAdmin = isOrgAdmin();
@@ -24,6 +25,13 @@ export const WalletManagementPage = () => {
     isAdmin: admin,
     isOrgAdmin: orgAdmin,
     isMobile,
+  });
+
+  useWalletReceiptHandoff({
+    actorId: user?.id,
+    allowed: admin || orgAdmin,
+    setActiveTab: controller.setActiveTab,
+    setSelectedPayment: controller.setSelectedPayment,
   });
 
   const headerActions = useMemo(() => (

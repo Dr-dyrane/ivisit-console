@@ -68,8 +68,8 @@ export const usePaymentsDesktopController = ({
 
   useEffect(() => {
     const requestedId = searchParams.get('id');
-    if (requestedId && activeItems.some((item) => item.id === requestedId)) {
-      setFocusedIdState(requestedId);
+    if (requestedId) {
+      setFocusedIdState(activeItems.some((item) => item.id === requestedId) ? requestedId : null);
       return;
     }
     setFocusedIdState((current) => (
@@ -81,6 +81,7 @@ export const usePaymentsDesktopController = ({
     setFocusedIdState(id);
     const nextParams = new URLSearchParams(searchParams);
     nextParams.set('tab', activeTab);
+    nextParams.delete('receipt');
     if (id) nextParams.set('id', id);
     else nextParams.delete('id');
     setSearchParams(nextParams, { replace: true });
@@ -92,6 +93,7 @@ export const usePaymentsDesktopController = ({
     setFocusedIdState(null);
     const nextParams = new URLSearchParams(searchParams);
     nextParams.set('tab', tab);
+    nextParams.delete('receipt');
     nextParams.delete('id');
     setSearchParams(nextParams, { replace: true });
   }, [clearSelection, searchParams, setActiveTab, setSearchParams]);

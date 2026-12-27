@@ -1,6 +1,7 @@
 import { supabase } from '../../lib/supabase';
 import { isValidUUID } from '../../lib/utils';
 import { withRetry } from '../supabaseHelpers';
+import { getCurrentUser } from '../authService';
 import { getWalletLedgerMetrics, getWalletLedgerPreview } from './ledger';
 import { runWalletRead } from './query';
 import { applyQueryAbortSignal, throwIfQueryAborted } from '../queryAbort';
@@ -65,11 +66,7 @@ export const getWalletNavigationCount = async (user, signal) => {
     return Number(count);
 };
 
-const getWalletPaymentsPreview = async ({ organizationId = null, isOrgAdmin = false, limit = 50 } = {}) => {
-    if (isOrgAdmin && !isValidUUID(organizationId)) return { rows: [], totalCount: null };
-    let query = supabase
-        .from('payments')
-        .select(`
+const WALLET_PAYMENT_PROJECTION = `
             *,
             profiles!payments_user_id_fkey (
                 first_name,
@@ -86,7 +83,13 @@ const getWalletPaymentsPreview = async ({ organizationId = null, isOrgAdmin = fa
                     address
                 )
             )
-        `, { count: 'exact' });
+        `;
+
+const getWalletPaymentsPreview = async ({ organizationId = null, isOrgAdmin = false, limit = 50 } = {}) => {
+    if (isOrgAdmin && !isValidUUID(organizationId)) return { rows: [], totalCount: null };
+    let query = supabase
+        .from('payments')
+        .select(WALLET_PAYMENT_PROJECTION, { count: 'exact' });
 
     query = applyWalletPaymentScope(query, organizationId, isOrgAdmin);
 
@@ -100,6 +103,22 @@ const getWalletPaymentsPreview = async ({ organizationId = null, isOrgAdmin = fa
             ? Number(count)
             : null,
     };
+};
+
+// A notification is a navigation hint, not authorization. Resolve the exact
+// ID using the same projection, current authenticated actor and existing RLS.
+export const getWalletPaymentById = async (paymentId, expectedActorId) => {
+    if (!isValidUUID(paymentId) || !expectedActorId) return null;
+    const actor = await getCurrentUser({ quiet: true });
+    if (!actor || actor.id !== expectedActorId || !['admin', 'org_admin'].includes(actor.role)) return null;
+    const isOrgAdmin = actor.role === 'org_admin';
+    if (isOrgAdmin && !isValidUUID(actor.organization_id)) return null;
+    const { data } = await runWalletRead(() => applyWalletPaymentScope(
+        supabase.from('payments').select(WALLET_PAYMENT_PROJECTION),
+        actor.organization_id, isOrgAdmin
+    ).eq('id', paymentId).maybeSingle());
+    if (data?.id !== paymentId || (isOrgAdmin && data.organization_id !== actor.organization_id)) return null;
+    return normalizeWalletPayment(data);
 };
 
 export const getWalletPayments = async ({ organizationId = null, isOrgAdmin = false, limit = 50 } = {}) => {
