@@ -16,6 +16,8 @@ jest.mock('./authService', () => ({
 const queryStates = [];
 let rowProjectionError = null;
 let statsProjectionError = null;
+let fixtureRows = null;
+let serverCap = Infinity;
 
 const filtersFor = (state, column) => state.filters.filter((filter) => filter.args[0] === column);
 const hasFilter = (state, method, column, value) => state.filters.some((filter) => (
@@ -53,7 +55,7 @@ function makeBuilder(table) {
       ? { data: null, count: null, error: state.options?.head ? statsProjectionError : rowProjectionError }
       : state.options?.head
         ? { data: null, count: 1, error: null }
-        : { data: [{ id: 'subscriber-1', email: 'user@example.com' }], count: 1, error: null },
+        : fixtureRows ? {data:fixtureRows.slice(state.range[0], Math.min(state.range[1]+1,state.range[0]+serverCap)),count:fixtureRows.length,error:null} : { data: [{ id: 'subscriber-1', email: 'user@example.com' }], count: 1, error: null },
   ).then(onFulfilled, onRejected);
   return builder;
 }
@@ -64,6 +66,7 @@ describe('subscription page projection integrity', () => {
     queryStates.length = 0;
     rowProjectionError = null;
     statsProjectionError = null;
+    fixtureRows = null; serverCap = Infinity;
     getCurrentUser.mockResolvedValue({ id: 'admin-1', role: 'admin' });
     supabase.from.mockImplementation((table) => makeBuilder(table));
   });
@@ -145,10 +148,25 @@ describe('subscription page projection integrity', () => {
     });
   });
 
-  it('reads later mobile windows as fixed offset pages', async () => {
+  it('reads desktop windows as fixed offset pages', async () => {
     await getSubscriptionsPage({ limit: 20, offset: 100, quiet: true });
 
     const rowsState = queryStates.find((state) => state.select === '*' && !state.options?.head);
     expect(rowsState?.range).toEqual([100, 119]);
+  });
+  it('replaces compact prefixes after removal and follows actual server chunk caps', async () => {
+    fixtureRows = Array.from({length:45},(_,i)=>({id:'s'+i}));
+    serverCap=17;
+    for (const [limit,size] of [[20,20],[40,40],[60,45]]) {
+      const result = await getSubscriptionsPage({limit,offset:0,compact:true,quiet:true});
+      expect(result.count).toBe(45);
+      expect(result.data).toHaveLength(size);
+      expect(new Set(result.data.map(r=>r.id)).size).toBe(size);
+    }
+    fixtureRows = fixtureRows.slice(5);
+    const refreshed = await getSubscriptionsPage({limit:60,offset:0,compact:true,quiet:true});
+    expect(refreshed.data).toHaveLength(40);
+    expect(refreshed.count).toBe(40);
+    expect(refreshed.data.map(r=>r.id)).not.toContain('s0');
   });
 });

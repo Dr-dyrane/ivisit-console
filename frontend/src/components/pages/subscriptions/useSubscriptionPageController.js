@@ -1,6 +1,6 @@
 import { resolveScopedRecordHandoff } from '../../../utils/scopedRecordHandoff';
 import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { getConsoleModuleRailItems } from '../../../config/consoleModuleRail';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -39,7 +39,7 @@ const createConfirmationState = () => ({
 });
 
 export const useSubscriptionPageController = () => {
-  const { isAdmin, isOrgAdmin, isProvider, isDriver } = useAuth();
+  const { profile, isAdmin, isOrgAdmin, isProvider, isDriver } = useAuth();
   const { isMobile } = useNavigation();
   const { routingPath, handleRailNavigate } = useWayfindingNav();
 
@@ -57,19 +57,28 @@ export const useSubscriptionPageController = () => {
   const [confirmationModal, setConfirmationModal] = useState(createConfirmationState);
   const [filters, setFilters] = useState(createSubscriptionFilters);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
-  const [mobileSubscriberFeed, setMobileSubscriberFeed] = useState([]);
-  const mobileSubscriberPagesRef = useRef(new Map());
 
   const pagination = usePagination(SUBSCRIPTION_PAGE_SIZE);
   const { resetPagination, setTotalCount } = pagination;
-  const subscriptionQueryFilter = useMemo(() => buildSubscriptionQueryFilter({
+  const actorScope = JSON.stringify([profile?.id || null, profile?.organization_id || null, admin, orgAdmin, provider, driver]);
+  const pagingScope = JSON.stringify([actorScope, isMobile]);
+  const [previousPagingScope, setPreviousPagingScope] = useState(pagingScope);
+  if (previousPagingScope !== pagingScope) {
+    setPreviousPagingScope(pagingScope);
+    resetPagination();
+    setSelectedSubscriber(null);
+    setModalMode(null);
+    setFilterSheetOpen(false);
+    setAnalyticsModalOpen(false);
+  }
+  const subscriptionQueryFilter = useMemo(() => ({ ...buildSubscriptionQueryFilter({
     filters,
     pagination: {
       currentPage: pagination.currentPage,
       itemsPerPage: pagination.itemsPerPage,
     },
-    sortConfig,
-  }), [filters, pagination.currentPage, pagination.itemsPerPage, sortConfig]);
+    sortConfig, compact: isMobile,
+  }), compact: isMobile, actorScope }), [filters, pagination.currentPage, pagination.itemsPerPage, sortConfig, isMobile, actorScope]);
 
   const {
     subscribers,
@@ -93,47 +102,6 @@ export const useSubscriptionPageController = () => {
   useEffect(() => {
     resetPagination();
   }, [filters, resetPagination, sortConfig.direction, sortConfig.key]);
-
-  const mobileQueryScope = useMemo(() => JSON.stringify({
-    filters,
-    sortKey: sortConfig.key,
-    sortDirection: sortConfig.direction,
-  }), [filters, sortConfig.direction, sortConfig.key]);
-
-  useEffect(() => {
-    mobileSubscriberPagesRef.current = new Map();
-    setMobileSubscriberFeed([]);
-  }, [isMobile, mobileQueryScope]);
-
-  useEffect(() => {
-    if (!isMobile || isPlaceholderData || loading || error || subscriptionDenied) return;
-
-    const pageRows = Array.isArray(subscribers) ? subscribers : [];
-    const pages = pagination.currentPage === 1
-      ? new Map()
-      : new Map(mobileSubscriberPagesRef.current);
-    pages.set(pagination.currentPage, pageRows);
-    mobileSubscriberPagesRef.current = pages;
-
-    const seen = new Set();
-    const appendedRows = [...pages.entries()]
-      .sort(([pageA], [pageB]) => pageA - pageB)
-      .flatMap(([, rows]) => rows)
-      .filter((subscriber) => {
-        if (!subscriber?.id || seen.has(subscriber.id)) return false;
-        seen.add(subscriber.id);
-        return true;
-      });
-    setMobileSubscriberFeed(appendedRows);
-  }, [
-    error,
-    isMobile,
-    isPlaceholderData,
-    loading,
-    pagination.currentPage,
-    subscribers,
-    subscriptionDenied,
-  ]);
 
   useEffect(() => {
     if (!canManageSubscribers) return undefined;
@@ -180,7 +148,7 @@ export const useSubscriptionPageController = () => {
     () => (Array.isArray(subscribers) ? subscribers : []),
     [subscribers]
   );
-  const mobileVisibleSubscribers = useMemo(() => mobileSubscriberFeed, [mobileSubscriberFeed]);
+  const mobileVisibleSubscribers = desktopSubscribers;
   const visibleSubscriberRows = isMobile ? mobileVisibleSubscribers : desktopSubscribers;
   const subscriptionStatsUnavailable = Boolean(
     !subscriptionDenied

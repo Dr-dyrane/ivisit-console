@@ -61,10 +61,10 @@ export const buildVisibleSubscriptionStats = (rows = [], reason = 'stats_query_f
   };
 };
 
-export const buildSubscriptionQueryFilter = ({ filters, pagination, sortConfig }) => ({
+export const buildSubscriptionQueryFilter = ({ filters, pagination, sortConfig, compact = false }) => ({
   ...filters,
-  limit: pagination.itemsPerPage,
-  offset: (pagination.currentPage - 1) * pagination.itemsPerPage,
+  limit: compact ? pagination.currentPage * pagination.itemsPerPage : pagination.itemsPerPage,
+  offset: compact ? 0 : (pagination.currentPage - 1) * pagination.itemsPerPage,
   sortKey: sortConfig.key,
   sortDirection: sortConfig.direction,
   quiet: true,

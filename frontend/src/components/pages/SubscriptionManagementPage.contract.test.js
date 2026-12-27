@@ -56,7 +56,7 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(service).toContain('exactSubscriberCount(statusStatsFilter');
     expect(service).toContain('exactSubscriberCount(typeStatsFilter');
     expect(queryHook).toContain("queryKey: ['subscriptions', filter]");
-    expect(queryHook).toContain('placeholderData: (previous) => previous');
+    expect(queryHook).toContain('canReuseSubscriberPrefix(oldQuery?.queryKey?.[1], filter)');
     expect(queryHook).toContain('isPlaceholderData: query.isPlaceholderData');
     expect(queryHook).toContain("invalidateQueries({ queryKey: ['subscriptions'] })");
     expect(queryHook).toContain('return useCallback(');
@@ -121,17 +121,16 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(mobile).not.toContain('sendBulkEmail');
   });
 
-  it('uses fixed offset pages and appends only settled mobile results', () => {
+  it('uses fixed desktop offsets and a replaceable scoped compact prefix', () => {
     const page = readSubscriptionPageEstate();
     const mobile = readMobileSubscriptionEstate();
-
-    expect(page).toContain('limit: pagination.itemsPerPage');
-    expect(page).toContain('offset: (pagination.currentPage - 1) * pagination.itemsPerPage');
-    expect(page).not.toContain('pagination.currentPage * pagination.itemsPerPage');
-    expect(page).toContain('mobileSubscriberPagesRef');
-    expect(page).toContain('if (!isMobile || isPlaceholderData || loading || error || subscriptionDenied) return;');
-    expect(page).toContain('pages.set(pagination.currentPage, pageRows)');
-    expect(page).toContain('seen.has(subscriber.id)');
+    const service = readSubscriptionServiceEstate();
+    expect(page).toContain('compact ? pagination.currentPage * pagination.itemsPerPage : pagination.itemsPerPage');
+    expect(page).toContain('compact ? 0 : (pagination.currentPage - 1) * pagination.itemsPerPage');
+    expect(page).not.toContain('mobileSubscriberPagesRef');
+    expect(page).toContain('const mobileVisibleSubscribers = desktopSubscribers');
+    expect(service).toContain('while (data.length < target)');
+    expect(service).toContain('seen.has(row.id)');
     expect(mobile).toContain('loading: loading || refetching');
   });
 

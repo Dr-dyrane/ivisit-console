@@ -56,6 +56,12 @@ describe('subscriptionPageModel', () => {
     });
   });
 
+  it('uses full loaded prefix in compact mode and retains desktop paging', () => {
+    const args = { filters: {}, pagination: { currentPage: 3, itemsPerPage: 20 }, sortConfig: { key:'created_at',direction:'desc' } };
+    expect(buildSubscriptionQueryFilter({...args,compact:true})).toMatchObject({limit:60,offset:0});
+    expect(buildSubscriptionQueryFilter(args)).toMatchObject({limit:20,offset:40});
+  });
+
   it('publishes status and type analytics as distinct axes', () => {
     const analytics = buildSubscriptionAnalytics({
       displayStats: {

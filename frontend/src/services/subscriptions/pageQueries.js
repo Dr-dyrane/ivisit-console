@@ -26,7 +26,8 @@ export const exactSubscriberCount = async (filter, applyBucket = (query) => quer
 };
 
 export async function getSubscriptionsPage(filter = {}) {
-  const limit = Math.min(Math.max(Number(filter.limit) || 20, 1), 100);
+  const requestedLimit = Math.max(Number(filter.limit) || 20, 1);
+  const limit = Math.min(requestedLimit, 100);
   const offset = Math.max(Number(filter.offset) || 0, 0);
   const sortKey = ['created_at', 'subscription_date'].includes(filter.sortKey)
     ? filter.sortKey
@@ -51,12 +52,16 @@ export async function getSubscriptionsPage(filter = {}) {
       };
     }
 
-    let rowsQuery = supabase.from(TABLE_NAME).select('*', { count: 'exact' });
-    rowsQuery = applySubscriberBaseFilters(rowsQuery, filter);
-    rowsQuery = applySubscriberKpiFilter(rowsQuery, filter.kpiFilter);
-    rowsQuery = rowsQuery
-      .order(sortKey, { ascending, nullsFirst: false })
-      .range(offset, offset + limit - 1);
+    const readWindow = (start, length) => {
+      let rowsQuery = supabase.from(TABLE_NAME).select('*', { count: 'exact' });
+      rowsQuery = applySubscriberBaseFilters(rowsQuery, filter);
+      rowsQuery = applySubscriberKpiFilter(rowsQuery, filter.kpiFilter);
+      return rowsQuery
+        .order(sortKey, { ascending, nullsFirst: false })
+        .order('id', { ascending: true })
+        .range(start, start + length - 1);
+    };
+    const rowsQuery = readWindow(offset, limit);
 
     // KPI counts navigate independent status and type dimensions while retaining
     // the shared search, date, and welcome-email scope.
@@ -106,9 +111,26 @@ export async function getSubscriptionsPage(filter = {}) {
       throw new Error('Subscriber page count is unavailable.');
     }
 
+    const data = [...(rowsResult.data || [])];
+    const count = Number(rowsResult.count);
+    // Compact views refresh the whole loaded prefix. Respect the existing
+    // bounded API window; continue at the actual offset if a server cap applies.
+    if (filter.compact) {
+      const target = Math.min(requestedLimit, Math.max(0, count - offset));
+      const seen = new Set(data.map(row => row.id));
+      while (data.length < target) {
+        if (filter.abortSignal?.aborted) throw new Error('Subscriber read cancelled');
+        const next = await readWindow(offset + data.length, Math.min(100, target - data.length));
+        if (next.error || Number(next.count) !== count || !next.data?.length || next.data.some(row => seen.has(row.id))) {
+          throw new Error('Subscriber list changed while loading. Try again.');
+        }
+        next.data.forEach(row => seen.add(row.id));
+        data.push(...next.data);
+      }
+    }
     return {
-      data: rowsResult.data || [],
-      count: Number(rowsResult.count),
+      data,
+      count,
       denied: false,
       failed: false,
       reason: null,

@@ -1,16 +1,24 @@
 import { useCallback } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { hashKey, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getSubscriptionsPage,
   SUBSCRIPTION_PROJECTION_ERROR_MESSAGE,
 } from '../services/subscriptionService';
 
+export function canReuseSubscriberPrefix(previous, next) {
+  if (!previous?.compact || !next?.compact || previous.offset !== 0 || next.offset !== 0) return false;
+  const { limit: before, ...oldScope } = previous;
+  const { limit: after, ...newScope } = next;
+  return after > before && hashKey([oldScope]) === hashKey([newScope]);
+}
+
 export function useSubscriptionsQuery(filter = {}) {
   const query = useQuery({
     queryKey: ['subscriptions', filter],
-    queryFn: () => getSubscriptionsPage(filter),
+    queryFn: ({ signal }) => getSubscriptionsPage({ ...filter, abortSignal: signal }),
     staleTime: 30_000,
-    placeholderData: (previous) => previous,
+    gcTime: 0,
+    placeholderData: (previous, oldQuery) => canReuseSubscriberPrefix(oldQuery?.queryKey?.[1], filter) ? previous : undefined,
   });
 
   const projection = query.data;
