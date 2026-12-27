@@ -26,21 +26,22 @@ describe('VisitSourceToggle', () => {
     act(() => {
       root.render(<VisitSourceToggle viewMode={viewMode} onChange={onChange} />);
     });
-    return { button: container.querySelector('button'), onChange };
+    return { history: container.querySelector('[aria-label="Show visit history"]'), scheduled: container.querySelector('[aria-label="Show scheduled visits"]'), onChange };
   };
 
   it('enters scheduled visits from the history lane', () => {
-    const { button, onChange } = renderToggle('all');
-    expect(button.getAttribute('aria-pressed')).toBe('false');
-    act(() => button.click());
+    const { history, scheduled, onChange } = renderToggle('all');
+    expect(history.getAttribute('aria-pressed')).toBe('true');
+    expect(scheduled.getAttribute('aria-pressed')).toBe('false');
+    act(() => scheduled.click());
     expect(onChange).toHaveBeenCalledWith('scheduled');
   });
 
   it('returns to visit history from the scheduled lane', () => {
-    const { button, onChange } = renderToggle('scheduled');
-    expect(button.getAttribute('aria-pressed')).toBe('true');
-    expect(button.getAttribute('data-state')).toBe('active');
-    act(() => button.click());
+    const { history, scheduled, onChange } = renderToggle('scheduled');
+    expect(scheduled.getAttribute('aria-pressed')).toBe('true');
+    expect(scheduled.getAttribute('data-state')).toBe('active');
+    act(() => history.click());
     expect(onChange).toHaveBeenCalledWith('all');
   });
 });
