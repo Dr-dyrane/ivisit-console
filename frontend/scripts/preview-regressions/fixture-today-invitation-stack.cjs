@@ -31,7 +31,10 @@ fs.mkdirSync(out,{recursive:true});
      assert.ok(hit.width>=44&&hit.height>=44,label);
    }
    assert.equal(await stack.getByText('Not now',{exact:true}).count(),0);
-   assert.ok(second.y+second.height>first.y+first.height+60,'rear guide action must remain exposed');
+   assert.equal(await guide.locator('[data-today-guide-subtitle]').isVisible(),false,'tucked card must not render a second full row');
+   const materials=await p.evaluate(()=>{const f=document.querySelector('[data-get-started-invitation]'),r=document.querySelector('[data-today-guide-face]');const probe=document.createElement('div');document.body.append(probe);probe.style.background='var(--ds-surface-2)';const front=getComputedStyle(probe).backgroundColor;probe.style.background='var(--ds-surface-1)';const rear=getComputedStyle(probe).backgroundColor;probe.remove();return {front, rear, actualFront:getComputedStyle(f).backgroundColor,actualRear:getComputedStyle(r).backgroundColor};});
+   assert.equal(materials.actualFront,materials.front,JSON.stringify(materials));assert.equal(materials.actualRear,materials.rear,JSON.stringify(materials));
+   assert.ok(second.y+second.height>first.y+first.height+48,'rear guide action must remain exposed');
    await stack.scrollIntoViewIfNeeded();
    await p.screenshot({path:path.join(out,width+'-'+theme+'-stack.png')});
    await guide.getByRole('button',{name:/Explore your workspace|Resume workspace guide/}).click();

@@ -1325,11 +1325,11 @@ html, body { font-family: var(--ds-font-sans); }
 [data-today-invitation-deck] {
   position: relative;
   isolation: isolate;
-  --today-deck-peek: 76px;
+  --today-deck-peek: 58px;
   --today-deck-inset: 12px;
 }
 @media (max-width: 359px) {
-  [data-today-invitation-deck] { --today-deck-peek: 88px; --today-deck-inset: 9px; }
+  [data-today-invitation-deck] { --today-deck-peek: 62px; --today-deck-inset: 9px; }
 }
 :where([data-mobile-page-content]) [data-today-invitation-deck] :is([data-get-started-invitation], [data-today-guide-face]) {
   background: var(--ds-surface-2);
@@ -1355,13 +1355,17 @@ html, body { font-family: var(--ds-font-sans); }
   position: absolute;
   inset: auto 0 0;
   height: var(--today-deck-peek);
+  min-height: 0;
+  padding-block: 5px;
 }
+[data-today-invitation-deck]:has([data-get-started-invitation]) [data-today-guide-subtitle] { display: none; }
 [data-today-invitation-deck]:has([data-get-started-invitation]) [data-today-guide-close] {
   top: auto;
-  bottom: calc(var(--today-deck-peek) - 44px);
+  bottom: calc((var(--today-deck-peek) - 44px) / 2);
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :where([data-mobile-page-content]) [data-today-invitation-deck] :is([data-get-started-invitation], [data-today-guide-face]) {
+  :where([data-mobile-page-content]) [data-today-invitation-deck] :is([data-get-started-invitation], [data-today-guide-face]),
+  [data-today-invitation-deck]:has([data-get-started-invitation]) [data-today-guide-face] {
     background: hsl(var(--card)); backdrop-filter: none; -webkit-backdrop-filter: none;
   }
 }

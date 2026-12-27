@@ -105,7 +105,7 @@ export function TodayGuideEntry() {
       <TapButton onClick={invitation.dismiss} aria-label="Dismiss workspace guide" data-today-guide-close className="absolute z-10 left-0 top-0 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground hover:text-foreground"><X className="h-4 w-4" aria-hidden="true"/></TapButton>
       <TapButton onClick={guide.begin} aria-label={label} data-today-guide-action className="flex min-h-[72px] w-full items-center gap-3 rounded-card pl-11 pr-3 py-3 text-left hover:bg-foreground/[0.045]">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb bg-sky-500/10 text-sky-700 dark:text-sky-300"><Compass className="h-5 w-5" aria-hidden="true"/></span>
-        <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">Workspace guide</span><span className="mt-1 block text-xs text-muted-foreground">{label}</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">Workspace guide</span><span data-today-guide-subtitle className="mt-1 block text-xs text-muted-foreground">{label}</span></span>
         <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true"/>
       </TapButton>
     </div>
