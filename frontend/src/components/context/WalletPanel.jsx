@@ -11,6 +11,7 @@ import {
     Plus,
     LockKeyhole,
 } from 'lucide-react';
+import { getWalletAmountTone } from '../pages/wallet/walletPresentation';
 import { StatusPill } from '../console/primitives';
 import { FinanceAction as Action } from './FinanceAction';
 import { GroupPanel } from '../mobile/canon/GroupedList';
@@ -102,7 +103,7 @@ export const WalletPanel = ({ walletContext }) => {
             : 'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]';
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-5 px-1">
             {/* No entrance motion (MOTION canon section 3): panel data is simply present. */}
             {loadError && (
                 <div className="flex items-start gap-3 rounded-card bg-destructive/10 p-4" role="alert">
@@ -115,6 +116,17 @@ export const WalletPanel = ({ walletContext }) => {
                     </div>
                 </div>
             )}
+            <div className="space-y-2">
+                <GroupPanel label="Payment actions" frosted={false}>
+                  <Action icon={BarChart3} label="Stats" onClick={handleStats}/>
+                  <Action icon={Filter} label="Filters" onClick={() => window.dispatchEvent(new CustomEvent('openWalletFilters'))}/>
+                  <Action icon={Download} label="Export shown" chevron={false} unavailable={!ledger.length} reason={!ledger.length ? 'No loaded transactions' : undefined} onClick={handleExport}/>
+                </GroupPanel>
+                <p role="status" aria-live="polite" className="min-h-5 px-1 text-xs font-medium text-muted-foreground">
+                    {panelStatus || 'Payment history is available here. Money and card changes are unavailable.'}
+                </p>
+            </div>
+
             <div className="space-y-3">
                 <h3 className="ml-1 text-sm font-semibold text-muted-foreground">Payments overview</h3>
                 <div className="relative overflow-hidden rounded-card surface-card p-5 shadow-[0_4px_12px_rgb(0_0_0/0.07)]">
@@ -149,17 +161,6 @@ export const WalletPanel = ({ walletContext }) => {
                     </div>
                 </div>
                 <p className="px-1 text-[11px] font-medium text-muted-foreground">{ledgerScopeLabel}</p>
-            </div>
-
-            <div className="space-y-2">
-                <GroupPanel label="Panel actions" frosted={false}>
-                  <Action icon={BarChart3} label="Stats" onClick={handleStats}/>
-                  <Action icon={Filter} label="Filters" onClick={() => window.dispatchEvent(new CustomEvent('openWalletFilters'))}/>
-                  <Action icon={Download} label="Export shown" unavailable={!ledger.length} reason={!ledger.length ? 'No loaded transactions' : undefined} onClick={handleExport}/>
-                </GroupPanel>
-                <p role="status" aria-live="polite" className="min-h-5 px-1 text-xs font-medium text-muted-foreground">
-                    {panelStatus || 'Payment history is available here. Money and card changes are unavailable.'}
-                </p>
             </div>
 
             {canManage && (
@@ -208,6 +209,11 @@ export const WalletPanel = ({ walletContext }) => {
                         const isCredit = isPatientPayment
                             ? String(item.status || '').toLowerCase() === 'completed'
                             : String(item.transaction_type || '').toLowerCase() === 'credit';
+                        const ledgerType=String(item.transaction_type || '').toLowerCase();
+                        const amount=item.amount == null || item.amount === '' ? NaN : Number(item.amount);
+                        const currency=isPatientPayment ? item.currency : wallet?.currency;
+                        const direction=!isPatientPayment && amount!==0 && ['credit','debit'].includes(ledgerType) ? isCredit?'+':'-' : '';
+                        const signedAmount=Number.isFinite(amount) && /^[A-Z]{3}$/i.test(currency || '') ? direction+formatCurrency(direction ? Math.abs(amount):amount,currency) : 'Unavailable';
                         const description = isPatientPayment
                             ? item.display_id || 'Patient payment'
                             : item.description || 'Transaction';
@@ -225,8 +231,8 @@ export const WalletPanel = ({ walletContext }) => {
                                     </p>
                                 </div>
                             </div>
-                            <span className={`text-xs font-semibold ${isCredit ? 'text-emerald-700 dark:text-emerald-100' : ''}`}>
-                                {!isPatientPayment && (isCredit ? '+' : '-')} {formatCurrency(Math.abs(item.amount), isPatientPayment ? item.currency : wallet?.currency)}
+                            <span className={`text-sm tabular-nums ${signedAmount==='Unavailable'?'text-muted-foreground':getWalletAmountTone({isLedger:!isPatientPayment,transactionType:ledgerType,amount})}`}>
+                                {signedAmount}
                             </span>
                         </div>
                     );

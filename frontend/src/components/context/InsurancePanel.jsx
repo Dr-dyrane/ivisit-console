@@ -88,13 +88,27 @@ export const InsurancePanel = ({ insuranceContext = null }) => {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 px-1">
       {policyError && (
         <div className="flex items-start gap-2 rounded-inner bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{policyError}</span>
         </div>
       )}
+
+      <section>
+        <GroupPanel label="Policy actions" frosted={false}>
+          <Action icon={BarChart3} label="Stats" onClick={() => { setActionNotice('Opening policy stats...'); window.dispatchEvent(new CustomEvent('openInsuranceAnalytics')); }} />
+          <Action icon={Filter} label="Filters" onClick={() => { setActionNotice('Opening policy filters...'); window.dispatchEvent(new CustomEvent('openInsuranceFilters')); }} />
+          <Action icon={Plus} label="Add" unavailable reason={POLICY_CHANGE_UNAVAILABLE_MESSAGE} />
+          <Action icon={Download} label="Export" unavailable reason={POLICY_EXPORT_UNAVAILABLE_MESSAGE} />
+        </GroupPanel>
+        <p role="status" aria-live="polite" className="mt-2 px-1 text-xs text-muted-foreground">{actionNotice}</p>
+        <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-muted-foreground">
+          <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          You can view policy and billing details here. Adding policies and exporting reports are not available yet.
+        </p>
+      </section>
 
       <section>
         <div className="mb-3 flex items-center justify-between">
@@ -121,31 +135,11 @@ export const InsurancePanel = ({ insuranceContext = null }) => {
               </div>
               <span className={`rounded-pill px-2.5 py-1 text-xs font-semibold ${pill.className}`}>{pill.label}</span>
             </div>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('openFocusedInsuranceRecord', { detail: { id: focused.id } }))}
-              className="mt-4 flex h-10 w-full items-center justify-center rounded-button bg-foreground text-sm font-semibold text-background transition-all hover:bg-foreground/90 active:scale-[0.98]"
-            >
-              <Eye className="mr-2 h-4 w-4" />
-              Open details
-            </button>
+            <Action icon={Eye} label="Open details" unavailable={!focused.id || policyUnavailable}
+              onClick={() => window.dispatchEvent(new CustomEvent('openFocusedInsuranceRecord', { detail: { id: focused.id } }))} />
           </section>
         );
       })()}
-
-      <section>
-        <GroupPanel label="Actions" frosted={false}>
-          <Action icon={BarChart3} label="View stats" onClick={() => { setActionNotice('Opening policy stats...'); window.dispatchEvent(new CustomEvent('openInsuranceAnalytics')); }} />
-          <Action icon={Filter} label="Filter" onClick={() => { setActionNotice('Opening policy filters...'); window.dispatchEvent(new CustomEvent('openInsuranceFilters')); }} />
-          <Action icon={Plus} label="Add" unavailable reason={POLICY_CHANGE_UNAVAILABLE_MESSAGE} />
-          <Action icon={Download} label="Export" unavailable reason={POLICY_EXPORT_UNAVAILABLE_MESSAGE} />
-        </GroupPanel>
-        <p role="status" aria-live="polite" className="mt-2 px-1 text-xs text-muted-foreground">{actionNotice}</p>
-        <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-muted-foreground">
-          <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          You can view policy and billing details here. Adding policies and exporting reports are not available yet.
-        </p>
-      </section>
 
       <section>
         <div className="mb-3 flex items-center justify-between">

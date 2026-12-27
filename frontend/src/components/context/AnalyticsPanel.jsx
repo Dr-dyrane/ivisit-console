@@ -1,10 +1,12 @@
 import React from 'react';
-import { Activity, CheckCircle2, Clock3, FileText, Hospital } from 'lucide-react';
+import { Activity, BarChart3, CheckCircle2, Clock3, FileText, Hospital } from 'lucide-react';
 import {
   formatAnalyticsWindow,
   formatMetricNumber,
   formatResponseMinutes,
 } from '../analytics/AnalyticsSummaryPrimitives';
+import { FinanceAction as Action } from './FinanceAction';
+import { GroupPanel } from '../mobile/canon/GroupedList';
 import { selectContextMetrics } from '../console/MetricStrip';
 
 const SOURCE_UNAVAILABLE = 'Unavailable';
@@ -102,7 +104,11 @@ export const AnalyticsPanel = ({ analyticsContext = null }) => {
     : requestReady ? 'No requests' : SOURCE_UNAVAILABLE;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 px-1">
+      <GroupPanel label="Analytics actions" frosted={false}>
+        <Action icon={BarChart3} label="Stats" unavailable={!requestReady} reason={!requestReady ? 'Request statistics unavailable' : undefined} onClick={() => window.dispatchEvent(new CustomEvent('openAnalyticsModal'))} />
+        <Action icon={FileText} label="Download report" unavailable reason="Report downloads are not available yet."/>
+      </GroupPanel>
       {(analyticsContext?.error || analyticsContext?.sourceIssueSummary) && (
         <div
           role="status"

@@ -275,7 +275,9 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(panel).not.toContain('supabase');
     expect(panel).not.toContain('analyticsService');
     expect(panel).not.toContain("new CustomEvent('exportAnalytics')");
-    expect(panel).not.toContain("new CustomEvent('openAnalyticsModal')");
+    expect(panel).toContain("new CustomEvent('openAnalyticsModal')");
+    expect(panel).toContain('label="Stats" unavailable={!requestReady}');
+    expect(panel).toContain('label="Download report" unavailable');
 
     [page, desktop, panel].forEach((source) => {
       expect(source).not.toContain('Measured route projection');

@@ -488,8 +488,9 @@ describe('GodModeMap Live Map contract', () => {
     expect(panel).toContain("error = null");
     expect(panel).toContain('aria-label="Loading live map context"');
     expect(panel).toContain('role="alert"');
-    expect(panel).toContain('aria-busy={loading');
-    expect(panel).toContain('aria-pressed={activeFilter === filter.key}');
+    expect(panel).toContain('busy={loading}');
+    expect(panel).toContain('selected={activeFilter === filter.key}');
+    expect(panel).toContain('handoff={false} chevron={false}');
     expect(panel).toContain('Fleet loaded');
     expect(panel).toContain('Hospitals loaded');
     expect(panel).toContain("requestWindowBounded ? 'Latest 100' : 'Loaded records'");

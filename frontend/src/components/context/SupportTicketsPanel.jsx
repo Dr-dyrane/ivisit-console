@@ -1,12 +1,12 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { FinanceAction as Action } from './FinanceAction';
+import { GroupPanel, MetricRow } from '../mobile/canon/GroupedList';
 import {
   BarChart3,
   CheckCircle,
   ChevronDown,
   Filter,
   Headphones,
-  Loader2,
   MessageSquare,
   Plus
 } from 'lucide-react';
@@ -43,7 +43,7 @@ const statusTone = {
   },
 };
 
-const getStatusTone = (status) => statusTone[status] || statusTone.open;
+const getStatusTone = (status) => statusTone[status] || {...statusTone.closed,label: status ? titleCase(status) : 'Unknown'};
 
 const getTicketTitle = (ticket) => (
   ticket?.subject ||
@@ -64,7 +64,7 @@ export const SupportTicketsPanel = ({ supportContext }) => {
   const total = toCount(stats.total ?? context.count, recent.length);
   const active = toCount(stats.active ?? stats.inProgress ?? stats.in_progress, 0);
   const resolved = toCount(stats.resolved, 0);
-  const loading = Boolean(context.loading);
+  const loading = Boolean(context.loading) || !supportContext;
   // Fail-CLOSED default (consistent with EmergencyPanel/WalletPanel): before the page's
   // route-context event fires, context = {} and the create control stays DISABLED until the
   // page proves authority (SupportTicketsPage publishes canCreate). Never fail-open.
@@ -103,122 +103,18 @@ export const SupportTicketsPanel = ({ supportContext }) => {
   };
 
   return (
-    <div className="space-y-3">
-      <motion.section
-        initial={{ opacity: 0, scale: 0.97 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.22 }}
-        className="space-y-3"
-        aria-label="Support overview"
-      >
-        <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-          Support overview
-        </p>
-
-        <div className="rounded-card bg-sky-500/10 p-4 text-sky-900 shadow-[0_4px_12px_rgb(0_0_0/0.07)] transition-[background,box-shadow,transform] duration-200 hover:-translate-y-0.5 dark:text-sky-100">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-700/75 dark:text-sky-100/70">
-                Current route scope
-              </p>
-              <p className="mt-2 text-3xl font-semibold tracking-normal text-foreground">
-                {loading ? '...' : total}
-              </p>
-              <p className="mt-1 text-xs font-medium text-muted-foreground">
-                {total === 1 ? 'Request in this view' : 'Requests in this view'}
-              </p>
-            </div>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-icon surface-card text-sky-700 dark:text-sky-200">
-              {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Headphones className="h-5 w-5" />}
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-inner bg-cyan-500/10 p-3 text-cyan-800 shadow-[0_4px_12px_rgb(0_0_0/0.07)] dark:text-cyan-200">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-icon surface-card">
-                <MessageSquare className="h-4 w-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-lg font-semibold tracking-normal text-foreground">
-                  {loading ? '...' : active}
-                </span>
-                <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  Active
-                </span>
-              </span>
-            </div>
-          </div>
-
-          <div className="rounded-inner bg-emerald-500/10 p-3 text-emerald-800 shadow-[0_4px_12px_rgb(0_0_0/0.07)] dark:text-emerald-200">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-icon surface-card">
-                <CheckCircle className="h-4 w-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-lg font-semibold tracking-normal text-foreground">
-                  {loading ? '...' : resolved}
-                </span>
-                <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  Resolved
-                </span>
-              </span>
-            </div>
-          </div>
-        </div>
-      </motion.section>
-
-      <section className="space-y-2" aria-label="Panel actions">
-        <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-          Panel actions
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          <motion.button
-            type="button"
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={handleCreateTicket}
-            disabled={!canCreate}
-            className="group flex min-h-[68px] items-center justify-center gap-3 rounded-inner bg-sky-500/10 px-3 text-sky-700 shadow-[0_4px_12px_rgb(0_0_0/0.07)] transition-[background,box-shadow,transform] duration-200 hover:bg-sky-500/15 disabled:cursor-not-allowed disabled:opacity-55 dark:text-sky-200"
-            title="New ticket"
-            aria-disabled={!canCreate}
-          >
-            <Plus className="h-5 w-5 transition-transform duration-200 group-hover:rotate-90" />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em]">New</span>
-          </motion.button>
-
-          <motion.button
-            type="button"
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={handleOpenFilters}
-            className="group flex min-h-[68px] items-center justify-center gap-3 rounded-inner bg-muted/34 px-3 text-muted-foreground shadow-[0_4px_12px_rgb(0_0_0/0.07)] transition-[background,box-shadow,transform] duration-200 hover:bg-muted/44 hover:text-foreground"
-            title="Filter support"
-          >
-            <Filter className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em]">Filter</span>
-          </motion.button>
-
-          <motion.button
-            type="button"
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={handleOpenAnalytics}
-            className="group flex min-h-[68px] items-center justify-center gap-3 rounded-inner bg-cyan-500/10 px-3 text-cyan-700 shadow-[0_4px_12px_rgb(0_0_0/0.07)] transition-[background,box-shadow,transform] duration-200 hover:bg-cyan-500/15 dark:text-cyan-200"
-            title={canViewStats ? 'View support statistics' : 'Support statistics unavailable'}
-            aria-disabled={!canViewStats}
-            data-state={canViewStats ? 'available' : 'unavailable'}
-          >
-            <BarChart3 className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em]">Stats</span>
-          </motion.button>
-
-        </div>
-        <p className="px-1 text-xs font-medium text-muted-foreground" role="status" aria-live="polite">
-          {panelNotice}
-        </p>
-      </section>
+    <div className="space-y-5 px-1">
+      <GroupPanel label="Panel actions" frosted={false}>
+        <Action icon={Plus} label="New ticket" tone="success" unavailable={!canCreate} reason={!canCreate ? 'New tickets are unavailable for this role.' : undefined} onClick={handleCreateTicket} />
+        <Action icon={Filter} label="Filters" unavailable={!supportContext} onClick={handleOpenFilters} />
+        <Action icon={BarChart3} label="Stats" unavailable={!canViewStats} reason={!canViewStats ? 'Support statistics are unavailable for this role.' : undefined} onClick={handleOpenAnalytics} />
+      </GroupPanel>
+      {panelNotice !== 'Support actions ready.' && <p className="px-1 text-xs text-muted-foreground" role="status" aria-live="polite">{panelNotice}</p>}
+      <GroupPanel label="Support overview" frosted={false} family="metric">
+        <MetricRow icon={Headphones} tone="primary" label="Current route scope" value={loading ? 'Loading' : total} />
+        <MetricRow icon={MessageSquare} tone="active" label="Active" value={loading ? 'Loading' : active}/>
+        <MetricRow icon={CheckCircle} tone="success" label="Resolved" value={loading ? 'Loading' : resolved}/>
+      </GroupPanel>
 
       <section className="space-y-2" aria-label="Current list">
         <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
@@ -230,11 +126,8 @@ export const SupportTicketsPanel = ({ supportContext }) => {
             const tone = getStatusTone(ticket?.status);
 
             return (
-              <motion.div
+              <div
                 key={ticket?.id || index}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.03 }}
                 className="group rounded-inner bg-background/46 p-3 shadow-[0_4px_12px_rgb(0_0_0/0.07)] transition-[background,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-muted/36"
               >
                 <div className="flex items-center justify-between gap-3">
@@ -255,7 +148,7 @@ export const SupportTicketsPanel = ({ supportContext }) => {
                     {tone.label}
                   </span>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
 

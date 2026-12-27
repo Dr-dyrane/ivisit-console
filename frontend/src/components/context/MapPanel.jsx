@@ -13,6 +13,8 @@ import {
 import { MapRecordLink } from '../map/MapRecordLink';
 import { getMobileMapKpis } from '../mobile/mobile-map/mobileMapPresentation';
 import { getRequestActivityTimestamp } from '../../utils/requestDisplay';
+import { FinanceAction as Action } from './FinanceAction';
+import { GroupPanel } from '../mobile/canon/GroupedList';
 import { useMapContext } from '../../contexts/MapContext';
 
 const CLOSED_STATUSES = new Set(['completed', 'cancelled', 'canceled', 'closed']);
@@ -95,7 +97,7 @@ export const MapPanel = () => {
 
   if (loading && !emergencyRequests.length && !ambulances.length && !hospitals.length) {
     return (
-      <div className="space-y-5 py-2" aria-label="Loading live map context">
+      <div className="space-y-5 px-1" aria-label="Loading live map context">
         <div className="h-5 w-28 animate-pulse rounded-pill bg-muted/35" />
         <div className="grid grid-cols-2 gap-2">
           {[0, 1, 2].map((item) => <div key={item} className="h-[74px] animate-pulse rounded-inner bg-muted/35" />)}
@@ -151,7 +153,7 @@ export const MapPanel = () => {
   }
 
   return (
-    <div className="space-y-5 py-2">
+    <div className="space-y-5 px-1">
       {error && (
         <div role="alert" className="rounded-inner bg-destructive/10 p-3 text-sm text-destructive">
           <p className="font-semibold">Live map data did not load.</p>
@@ -160,6 +162,18 @@ export const MapPanel = () => {
           </button>
         </div>
       )}
+
+      <GroupPanel label="Map actions" frosted={false}>
+        <Action icon={LocateFixed} label="Recenter" tone="primary" handoff={false} chevron={false} onClick={handleRecenter}/>
+        <Action icon={RefreshCw} label={loading ? 'Refreshing' : 'Refresh'} busy={loading} tone="success" handoff={false} chevron={false} unavailable={loading} onClick={handleRefresh}/>
+      </GroupPanel>
+      <p role="status" aria-live="polite" className="px-1 text-xs text-muted-foreground">{panelNotice}</p>
+
+      <GroupPanel label="Request filters" frosted={false}>
+        {filters.map(({ icon: Icon, ...filter }) => (
+          <Action key={filter.key} icon={Icon} label={filter.label} meta={filter.count} selected={activeFilter === filter.key} tone={filter.key === 'all' ? 'muted' : filter.key === 'ambulance' ? 'active' : 'primary'} handoff={false} chevron={false} onClick={() => handleFilter(filter)} />
+        ))}
+      </GroupPanel>
 
       <section>
         <div className="mb-3 flex items-center justify-between">
@@ -172,31 +186,6 @@ export const MapPanel = () => {
           <Metric icon={AlertTriangle} label="Active loaded" value={sourceState.emergencies?.ready === false ? 'N/A' : activeRequests.length} tone="bg-rose-500/10 text-rose-700 dark:text-rose-200" />
           <Metric icon={Ambulance} label="Fleet loaded" value={sourceState.ambulances?.ready === false ? 'N/A' : ambulances.length} tone="bg-emerald-500/10 text-emerald-700 dark:text-emerald-200" />
           <Metric icon={Hospital} label="Hospitals loaded" value={sourceState.hospitals?.ready === false ? 'N/A' : hospitals.length} tone="bg-sky-500/10 text-sky-700 dark:text-sky-200" />
-        </div>
-      </section>
-
-      <section>
-        <h3 className="mb-3 text-sm font-semibold">Map actions</h3>
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={handleRecenter} className="flex min-h-[72px] flex-col items-center justify-center gap-2 rounded-button bg-background/45 p-3 text-sm font-medium transition-colors hover:bg-foreground/10 active:scale-[0.98] dark:bg-white/[0.04]">
-            <LocateFixed className="h-4 w-4 text-sky-700 dark:text-sky-200" /> Recenter
-          </button>
-          <button type="button" onClick={handleRefresh} aria-busy={loading ? 'true' : undefined} disabled={loading} data-state={loading ? 'pending' : 'ready'} className="flex min-h-[72px] flex-col items-center justify-center gap-2 rounded-button bg-background/45 p-3 text-sm font-medium transition-colors hover:bg-foreground/10 active:scale-[0.98] disabled:opacity-60 dark:bg-white/[0.04]">
-            <RefreshCw className={`h-4 w-4 text-emerald-700 dark:text-emerald-200 ${loading ? 'animate-spin' : ''}`} /> {loading ? 'Refreshing' : 'Refresh'}
-          </button>
-        </div>
-        <p role="status" aria-live="polite" className="mt-2 px-1 text-xs text-muted-foreground">{panelNotice}</p>
-      </section>
-
-      <section>
-        <h3 className="mb-3 text-sm font-semibold">Request filters</h3>
-        <div className="grid grid-cols-2 gap-2">
-          {filters.map(({ icon: Icon, ...filter }) => (
-            <button key={filter.key} type="button" onClick={() => handleFilter(filter)} aria-pressed={activeFilter === filter.key} className={`flex min-h-[64px] items-center gap-3 rounded-button p-3 text-left transition-colors active:scale-[0.98] ${activeFilter === filter.key ? 'bg-sky-500/12 text-sky-800 dark:text-sky-100' : 'bg-background/45 hover:bg-foreground/10 dark:bg-white/[0.04]'}`}>
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="min-w-0"><span className="block truncate text-xs font-medium">{filter.label}</span><span className="mt-1 block text-sm font-semibold">{filter.count}</span></span>
-            </button>
-          ))}
         </div>
       </section>
 
