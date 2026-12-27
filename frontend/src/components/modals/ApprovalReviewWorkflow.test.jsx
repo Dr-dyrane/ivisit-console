@@ -20,8 +20,8 @@ describe('Progressive approval workflow',()=>{
  it('keeps detailed information behind a deliberate step and awards a seal only after confirmed approval',async()=>{
    const onVerify=jest.fn().mockResolvedValue(true);open({onVerify});
    expect(host.textContent).not.toContain('Private address');
-   await click('Facility information');expect(host.textContent).toContain('Private address');
-   await click('Back');await click('Approve facility');
+   await click('View details');await click('Facility information');expect(host.textContent).toContain('Private address');
+   await click('Back');await click('Back');await click('Approve facility');
    expect(onVerify).not.toHaveBeenCalled();expect(host.querySelector('[aria-label="Verified facility"]')).toBeNull();
    await click('Confirm approval');expect(onVerify).toHaveBeenCalledWith('facility-1',true);
    expect(host.querySelector('[data-approval-confirmed="facility-seal"]')).not.toBeNull();

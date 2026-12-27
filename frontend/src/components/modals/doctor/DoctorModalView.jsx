@@ -67,8 +67,8 @@ export const DoctorModalView = ({
     if(isCreate&&createStep<3){event.preventDefault();if(createStep===1?canAdvance:validExperience)setCreateStep(step=>step+1);return;}
     return handleSubmit(event);
   };
-  const heading=isCreate?['Add staff','Additional details','Review new staff'][createStep-1]:isView?({contact:'Contact and identity',professional:'Professional details',activity:'Activity'}[detailGroup]||'Staff details'):`Edit ${({name:'name',specialization:'specialty',email:'email',phone:'phone',license_number:'license',experience:'experience',about:'notes'})[editingField]||'staff'}`;
-  const back=isCreate?(createStep>1?()=>setCreateStep(step=>step-1):undefined):!isView?()=>setEditingField(null):detailGroup?()=>setDetailGroup(null):undefined;
+  const heading=isCreate?['Add staff','Additional details','Review new staff'][createStep-1]:isView?({contact:'Contact and identity',professional:'Professional details',activity:'Activity',details:'View details'}[detailGroup]||'Staff details'):`Edit ${({name:'name',specialization:'specialty',email:'email',phone:'phone',license_number:'license',experience:'experience',about:'notes'})[editingField]||'staff'}`;
+  const back=isCreate?(createStep>1?()=>setCreateStep(step=>step-1):undefined):!isView?()=>setEditingField(null):detailGroup?()=>setDetailGroup(detailGroup==='details'?null:'details'):undefined;
   const projection = doctor ? getStaffProjection(doctor) : null;
   const workflow = <form onSubmit={submit} className="min-w-0 space-y-3" data-staff-workflow-stage={isCreate?'create-'+createStep:isView?detailGroup||'summary':'edit'}>
       <WorkflowHeading title={heading} onBack={back} backDisabled={saving}/>
@@ -76,6 +76,15 @@ export const DoctorModalView = ({
       {isView ? <>
         {!detailGroup&&<>
         <ProfileIdentityHero centered name={formData.name || 'Staff member'} avatar={projection?.avatar} initials={getInitials(formData.name)} eyebrow={formData.specialization || undefined} statusPill={status}/>
+        <WorkflowGroup iconRows family="record">
+          <WorkflowRow icon={Building2} label="Facility" detail={facilityName} valueOnRight/>
+        </WorkflowGroup>
+        <WorkflowGroup iconRows family="navigation"><WorkflowRow icon={FileText} label="View details" onClick={()=>setDetailGroup('details')}/></WorkflowGroup>
+        {onSchedule && <WorkflowGroup family="field"><WorkflowRow icon={CalendarClock} label="Schedule" onClick={()=>{closeModal(false);onSchedule(doctor);}}/></WorkflowGroup>}
+        <CopilotActionButton label="Explain staff status" request={createStaffRecordRequest({status:status.label,canManage:canManageStaff&&!facilityOutOfScope,canSchedule:!!onSchedule})} onBeforeOpen={embedded?undefined:()=>closeModal(false)}/>
+        {!canManageStaff&&<p className="text-xs text-muted-foreground px-2">This role can view staff but cannot change records.</p>}
+        </>}
+        {detailGroup==='details'&&<>
         <WorkflowGroup iconRows family="field">
           <WorkflowRow icon={UserRound} label="Full name" detail={formData.name||'Not set'} valueOnRight {...fieldProps('name')}/>
           <WorkflowRow {...staffSpecialtyIdentity(formData.specialization)} label="Specialty" detail={formData.specialization||'Not set'} valueOnRight {...fieldProps('specialization')}/>
@@ -86,9 +95,6 @@ export const DoctorModalView = ({
           <WorkflowRow icon={Award} label="Professional details" onClick={()=>setDetailGroup('professional')}/>
           <WorkflowRow icon={Clock} label="Activity" onClick={()=>setDetailGroup('activity')}/>
         </WorkflowGroup>
-        <CopilotActionButton label="Explain staff status" request={createStaffRecordRequest({status:status.label,canManage:canManageStaff&&!facilityOutOfScope,canSchedule:!!onSchedule})} onBeforeOpen={embedded?undefined:()=>closeModal(false)}/>
-        {onSchedule && <WorkflowGroup family="field"><WorkflowRow icon={CalendarClock} label="Schedule" onClick={()=>{closeModal(false);onSchedule(doctor);}}/></WorkflowGroup>}
-        {!canManageStaff&&<p className="text-xs text-muted-foreground px-2">This role can view staff but cannot change records.</p>}
         </>}
         {detailGroup==='contact'&&<>
           {isProfileLinked&&<p className="px-2 text-xs text-muted-foreground">Synced from the linked account. Name, email and phone are read-only here.</p>}

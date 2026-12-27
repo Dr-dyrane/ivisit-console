@@ -44,15 +44,15 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
   const facts=getAmbulanceRailModel({...record,...(projection?.profile_id===record.profile_id&&record.profile_id?{driver_name:projection.driver_name,driver_phone:projection.driver_phone}: {})});
   const copilotRequest=createFleetUnitRequest({name:fleetUnitLabel(record),capability:fleetCapability(record),status:fleetReportedStatus(record),readiness,staffed:Boolean(record.profile_id),currentRun:Boolean(record.current_call),station:unit.station?.name||(!record.hospital_id?'Organization fleet':name)});
   if(directContext){
-    const onSectionBack=()=>onSectionChange?.('overview');
-    const heading=section==='vehicle'?'Vehicle details':section==='record'?'Record and telemetry':fleetUnitLabel(record);
+    const onSectionBack=()=>onSectionChange?.(section==='details'?'overview':'details');
+    const heading=section==='details'?'View details':section==='vehicle'?'Vehicle details':section==='record'?'Record and telemetry':fleetUnitLabel(record);
     return <div data-fleet-unit-section={section} className="mx-auto max-w-xl space-y-3">
       <WorkflowHeading title={heading} onBack={section!=='overview'?onSectionBack:standalone?undefined:unit.reset}/>
       {unit.error&&<div role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">{unit.error}</div>}
       {staffNotice&&<ConfirmedActionCard title="Saved" detail={staffNotice.label+' · '+staffNotice.detail}/>}
       {!staffNotice&&notice&&<ConfirmedActionCard title="Saved" detail={notice.label+' · '+(notice.detail||notice.registration)}/>}
       {section==='overview'&&<>
-        <div className="flex flex-col items-center gap-2 pb-2" data-fleet-summary-avatar>
+        <div className="flex items-center gap-3 px-2" data-fleet-summary-avatar>
           <AmbulanceAvatar size="h-16 w-16" iconSize="h-12 w-12" status={facts.status} type={record.type??null}/>
           <p className="text-sm text-muted-foreground">{fleetCapability(record)}</p>
         </div>
@@ -61,17 +61,24 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
           <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" trailingValue={<ReadinessVerdict state={readiness}/>} onClick={!editing&&!record.retired_at?ops?.startReadiness:undefined}/>
           <WorkflowRow {...fleetIdentity.run} label="Current run" valueOnRight metaValue={!record.current_call} detail={runLoading?'Checking…':fleetRun(record)} disabled={runLoading} onClick={!editing&&record.current_call?onOpenRun:undefined}/>
           <WorkflowRow {...fleetIdentity.responder} label="Responder" valueOnRight detail={record.profile_id?facts.driver.label:ops?.canStaff?"Not assigned":"Not available for assignment"} onClick={!editing&&ops?.canStaff?ops.startStaff:undefined}/>
-          <WorkflowRow {...fleetIdentity.facility} label="Station" valueOnRight detail={unit.station?.name||(!record.hospital_id?'Organization fleet':name)} onClick={!editing?onTransfer:undefined} disclosure={{actionLabel:'Change station'}}/>
+
         </WorkflowGroup>
         {runError&&<p role="alert" className="px-2 py-2 text-xs text-muted-foreground">{runError}</p>}
+        <WorkflowGroup family="navigation" iconRows><WorkflowRow {...facilityIdentity.id} label="View details" onClick={!editing?()=>onSectionChange?.('details'):undefined}/></WorkflowGroup>
+        {!editing&&<CopilotActionButton compact label="Explain this unit" request={copilotRequest}/>}
+        {!sheet&&!editing&&<WorkflowActions><WorkflowBack onClick={unit.reset}>All ambulances</WorkflowBack></WorkflowActions>}
+      </>}
+      {section==='details'&&<>
+        <WorkflowGroup iconRows family="navigation">
+          <WorkflowRow {...fleetIdentity.facility} label="Station" valueOnRight detail={unit.station?.name||(!record.hospital_id?'Organization fleet':name)} onClick={!editing?onTransfer:undefined} disclosure={{actionLabel:'Change station'}}/>
+        </WorkflowGroup>
         <WorkflowGroup family="navigation" iconRows>
           <WorkflowRow {...fleetIdentity.vehicle} label="Vehicle details" detail={fleetRegistration(record)} valueOnRight onClick={!editing?()=>onSectionChange?.('vehicle'):undefined}/>
           <WorkflowRow {...facilityIdentity.price_range} label="Service pricing" detail={!record.hospital_id?"No assigned station":!ambulanceServicePriceRule(record.type)?"Care level not reported":!onPricing?"Unavailable":undefined} valueOnRight onClick={!editing&&!record.retired_at?onPricing:undefined}/>
           <WorkflowRow {...facilityIdentity.id} label="Record and telemetry" onClick={!editing?()=>onSectionChange?.('record'):undefined}/>
         </WorkflowGroup>
         {!editing&&onRetirement&&canRequestFleetRetirement(record,unit.actor,unit.station)&&<WorkflowGroup iconRows family="navigation"><WorkflowRow icon={Trash2} tone="danger" label="Retire ambulance" onClick={onRetirement}/></WorkflowGroup>}
-        {!editing&&<CopilotActionButton compact label="Explain this unit" request={copilotRequest}/>}
-        {!sheet&&!editing&&<WorkflowActions><WorkflowBack onClick={unit.reset}>All ambulances</WorkflowBack></WorkflowActions>}
+
       </>}
       {section==='vehicle'&&<WorkflowGroup iconRows>
         {FLEET_METADATA_FIELDS.map(item=><WorkflowRow key={item.key} {...fleetIdentity[item.key]} label={item.label} valueOnRight metaValue={!metadataDraft(record,item.key)} detail={item.key==='crew'?(crewToText(record.crew)||fleetCrew(record)):metadataDisplay(record,item.key)} disclosure={{description:item.key==='crew'?'Crew notes do not assign or qualify a responder.':null,actionLabel:`Edit ${item.label.toLowerCase()}`}} onClick={!editing&&canEditMetadata(record,item.key)?()=>unit.goEdit(item.key):undefined}/>)}

@@ -34,6 +34,7 @@ export function VisitRecordSheet({visit,onClose,roleKind,profileId,actionsEnable
  const onBack=()=>setStage('summary');
  const close=()=>{if(!pending)(embedded?(navigation?.onClose||navigation?.onCollapse):onClose)?.();};
  const facts=[
+ ['Care type',row.serviceType,Stethoscope],
  ['Reference',visit.display_id||visit.id,Hash],['Patient contact',getVisitPatientContact(visit),Phone],
  ['Specialty',meta.specialty,GraduationCap],['Responder contact',meta.contact,Phone],
  ['Clinical window',window,CalendarClock],['Last updated',getVisitRecordUpdatedRelative(visit),Clock],
@@ -43,19 +44,18 @@ export function VisitRecordSheet({visit,onClose,roleKind,profileId,actionsEnable
  statusPill={{label:row.statusLabel,className:visitStatusPillClass[row.statusKey==='no_show'?'cancelled':row.statusKey]}}
  summaryWorkflow workflowActive={stage!=='summary'} workflowCloseDisabled={pending} onWorkflowClose={close} workflow={
  stage==='manage'?<><WorkflowSheetHeader title="Manage appointment" onBack={pending?undefined:onBack}/><ScheduledVisitActionBody visit={visit} roleKind={roleKind} profileId={profileId} actionsEnabled={actionsEnabled} onChanged={changed} onPendingChange={setPending}/></>:
- stage==='details'?<><WorkflowSheetHeader title="Record information" onBack={onBack}/><WorkflowGroup iconRows>{facts.map(([label,value,icon])=><WorkflowRow key={label} label={label} detail={String(value)} icon={icon} summary valueOnRight copyValue={label==='Reference'?String(value):undefined}/>)}</WorkflowGroup></>:null}>
+ stage==='details'?<><WorkflowSheetHeader title="View details" onBack={onBack}/><WorkflowGroup iconRows>{facts.map(([label,value,icon])=><WorkflowRow key={label} label={label} detail={String(value)} icon={icon} summary valueOnRight copyValue={label==='Reference'?String(value):undefined}/>)}</WorkflowGroup></>:null}>
  <div className="space-y-3 pb-4" data-visit-record-summary>
  {receipt&&<p role="status" className="flex items-center gap-2 rounded-inner bg-emerald-500/10 p-3 text-sm"><CheckCircle size={16}/>{receipt}</p>}
  <WorkflowGroup iconRows family="record">
  <WorkflowRow label="Facility" detail={row.primary} icon={Hospital} summary valueOnRight/>
  <WorkflowRow label={row.careTeam.detailLabel} detail={row.careTeam.name} icon={row.careTeam.kind==='responder'?Siren:Stethoscope} summary valueOnRight/>
  <WorkflowRow label={scheduled?'Appointment':'Visit time'} detail={stamp} icon={CalendarClock} summary valueOnRight/>
- <WorkflowRow label="Care type" detail={row.serviceType} icon={Stethoscope} summary valueOnRight/>
  </WorkflowGroup>
  <WorkflowGroup iconRows family="navigation">
- {capabilities.length>0&&<WorkflowRow label="Manage appointment" icon={CalendarClock} tone="primary" onClick={()=>setStage('manage')}/>}
  {visit.request_id&&<WorkflowRow label="Linked request" icon={Siren} onClick={()=>onOpenRequest?.(visit.request_id)}/>}
- <WorkflowRow label="Record information" icon={Info} onClick={()=>setStage('details')}/>
+ <WorkflowRow label="View details" icon={Info} onClick={()=>setStage('details')}/>
+ {capabilities.length>0&&<WorkflowRow label="Manage appointment" icon={CalendarClock} tone="primary" onClick={()=>setStage('manage')}/>}
  </WorkflowGroup>
  <CopilotActionButton label="Explain visit lifecycle" request={createVisitRecordRequest({source:visit.sourceKind,status:row.statusLabel,careMode:scheduled?row.serviceType:'History',capabilities})} onBeforeOpen={embedded?undefined:onClose}/>
  </div>

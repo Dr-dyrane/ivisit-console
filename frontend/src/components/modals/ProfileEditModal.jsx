@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ModalShell } from '../ui/ModalShell';
 import { WorkflowGroup, WorkflowRow, WorkflowInput, WorkflowPrimary, WorkflowBack } from './hospital/HospitalWorkflowLayout';
 import { WorkflowSheetHeader, WorkflowSheetNavigationProvider } from '../mobile/canon/WorkflowSheetNavigation';
-import { User, Smartphone, Camera, Loader2, Mail, Calendar } from 'lucide-react';
+import { User, Smartphone, Camera, Loader2, Mail, Calendar, Info } from 'lucide-react';
 import { toast } from 'sonner';
 import { handleApiError } from '../../utils/errorHandler';
 import { useAuth } from '../../contexts/AuthContext';
@@ -28,6 +28,7 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
     const { user, profile, updateProfile, uploadAvatar, discardAvatarUpload, isIsolatedDemo } = useAuth();
     const [loading, setLoading] = useState(false);
     const [step, setStep] = useState(null);
+    const [details,setDetails]=useState(false);
     const [draft, setDraft] = useState('');
     const [baseline, setBaseline] = useState('');
     const [error, setError] = useState('');
@@ -64,7 +65,7 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
     }, []);
 
     useEffect(() => {
-        setStep(null); setDraft(''); setBaseline(''); setError(''); setDiscardIntent(null); returnField.current=null;
+        setDetails(false); setStep(null); setDraft(''); setBaseline(''); setError(''); setDiscardIntent(null); returnField.current=null;
         clearAvatarDraft(); clearSample();
     }, [isOpen, principal, clearAvatarDraft, clearSample]);
     useEffect(() => () => {
@@ -92,6 +93,7 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
         if (pending.current) return;
         if (discardIntent) { setDiscardIntent(null); return; }
         if (dirty) { setDiscardIntent('back'); return; }
+        if (!step && details) {setDetails(false);return;}
         returnToSummary();
     };
     const handleClose = () => {
@@ -166,17 +168,17 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
         } finally { pending.current=false; setLoading(false); }
     };
 
-    const title = discardIntent ? 'Discard changes?' : PROFILE_FIELD_LABELS[step] || 'Edit profile';
+    const title = discardIntent ? 'Discard changes?' : PROFILE_FIELD_LABELS[step] || (details?'View details':'Edit profile');
     const photo = avatarPreviewUrl || persistedAvatarUrl || (isIsolatedDemo ? null : getAvatarUrl(profile, user));
     const fallback = getAvatarFallback(profile,user);
     return <WorkflowSheetNavigationProvider onClose={handleClose} closeLabel="Close profile editor" closeDisabled={loading}>
         <ModalShell isOpen={isOpen} onClose={handleClose} ariaLabel={title} size="md" className="max-w-xl" workflowSheet hideClose
-            headerSlot={<div className="px-4 pt-2 md:px-6"><WorkflowSheetHeader title={title} onBack={step ? back : undefined} backDisabled={loading}/></div>}
+            headerSlot={<div className="px-4 pt-2 md:px-6"><WorkflowSheetHeader title={title} onBack={step||details ? back : undefined} backDisabled={loading}/></div>}
             footer={discardIntent ? <div className="space-y-2"><WorkflowPrimary onClick={()=>setDiscardIntent(null)}>Keep editing</WorkflowPrimary><WorkflowBack onClick={discard}>Discard changes</WorkflowBack></div> : step && <WorkflowPrimary type="submit" form="profile-edit-form" disabled={loading || !dirty} aria-busy={loading || undefined} data-state={loading ? 'pending' : 'ready'}>{loading ? 'Saving…' : isIsolatedDemo ? 'Apply sample change' : step === 'photo' ? 'Save photo' : 'Save changes'}</WorkflowPrimary>}>
             <form data-settings-crud-surface id="profile-edit-form" onSubmit={handleSubmit} className="space-y-4 px-4 py-2 md:px-6">
                 {discardIntent && <p role="status" className="text-sm text-muted-foreground">Your unsaved changes will be lost.</p>}
                 <div hidden={Boolean(discardIntent)} className="space-y-4">
-                {!step && <>
+                {!step && !details && <>
                     <div className="flex flex-col items-center gap-3 py-2">
                         <div className="relative h-28 w-28">
                             <ProfilePhoto src={photo} fallback={fallback}/>
@@ -187,6 +189,10 @@ export const ProfileEditModal = ({ isOpen, onClose }) => {
                     <WorkflowGroup iconRows>
                         <WorkflowRow icon={User} label="First name" detail={values.first_name || 'Not set'} valueOnRight metaValue={!values.first_name} onClick={() => openField('first_name')} disabled={loading}/>
                         <WorkflowRow icon={User} label="Last name" detail={values.last_name || 'Not set'} valueOnRight metaValue={!values.last_name} onClick={() => openField('last_name')} disabled={loading}/>
+                    </WorkflowGroup>
+                    <WorkflowGroup iconRows family="navigation"><WorkflowRow icon={Info} label="View details" onClick={()=>setDetails(true)}/></WorkflowGroup>
+                </>}
+                {!step && details && <><WorkflowGroup iconRows>
                         <WorkflowRow icon={Mail} label="Email" detail={profile?.email || user?.email || 'Not linked'} valueOnRight metaValue={!profile?.email&&!user?.email}/>
                         <WorkflowRow icon={Calendar} label="Member since" detail={profile?.created_at ? new Date(profile.created_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}) : 'Not available'} valueOnRight metaValue={!profile?.created_at}/>
                     </WorkflowGroup>

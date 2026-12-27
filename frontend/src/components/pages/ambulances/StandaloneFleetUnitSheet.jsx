@@ -66,7 +66,7 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
     if(transfer)setTransfer(false);
     else if(ops.panelOpen)ops.back();
     else if(unit.editing)unit.back();
-    else if(section!=='overview'){setPriceEditing(false);setSection('overview');}
+    else if(section!=='overview'){setPriceEditing(false);setSection(section==='details'?'overview':'details');}
     else if(embedded){if(parentSheet?.onClose)parentSheet.onClose();else parentSheet?.onCollapse?.();}
     else close();
   };
@@ -77,8 +77,8 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
   const name=unit.station?.name||ambulance.hospital_name||ambulance.hospital?.name||ambulance.hospitals?.name||(stationId?'Station':'Organization fleet');
   const priceRule=ambulanceServicePriceRule(unit.record?.type);
   const canOpenPrice=unit.station?.id===stationId&&Boolean(stationId&&unit.station?.organization_id&&priceRule);
-  const closePricing=()=>{if(!priceSaving){setPriceEditing(false);setSection('overview');}};
-  const content=section==='retirement'?<FleetRetirementPanel unit={unit} onBack={()=>{setSection('overview');void unit.open(ambulance);}} onBusyChange={setRetirementBusy} onRetired={refreshFleet}/>:section==='pricing'&&canOpenPrice
+  const closePricing=()=>{if(!priceSaving){setPriceEditing(false);setSection('details');}};
+  const content=section==='retirement'?<FleetRetirementPanel unit={unit} onBack={()=>{setSection('details');void unit.open(ambulance);}} onBusyChange={setRetirementBusy} onRetired={refreshFleet}/>:section==='pricing'&&canOpenPrice
     ? <HospitalPricingSection key={stationId+':'+priceRule.type} hospitalId={stationId} scopeRule={priceRule} onBack={closePricing} startOpen workspace embedded onSavingChange={setPriceSaving} onEditingChange={setPriceEditing}/>
     : transfer
     ? <FleetStationTransfer record={unit.record} queryFilter={queryFilter} onDone={transferDone} onBack={()=>setTransfer(false)} onBusyChange={setTransferBusy}/>
