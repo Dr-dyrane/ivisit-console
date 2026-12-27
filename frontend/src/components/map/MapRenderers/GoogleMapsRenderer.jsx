@@ -133,7 +133,7 @@ export const GoogleMapsRenderer = ({
         />
       </Map>
     </APIProvider>
-    {hasPreview && <div className="absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">Direct connection · not a driving route</div>}
+    {hasPreview && <div className="absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">Dashed line · direct connection</div>}
     </div>
   );
 };

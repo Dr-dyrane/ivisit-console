@@ -17,3 +17,14 @@ describe('provider cartography', () => {
     expect(APP_MAP_STYLES[theme]).not.toEqual(styles);
   });
 });
+
+test.each(['light', 'dark'])('provider %s suppresses decorative map noise while keeping medical and street labels', theme => {
+  const styles = PROVIDER_MAP_STYLES[theme];
+  const last = (feature, element) => styles.filter(rule => rule.featureType === feature && rule.elementType === element).at(-1)?.stylers.at(-1)?.visibility;
+  expect(last('poi','labels')).toBe('off');
+  expect(last('poi.medical','labels.text')).toBe('on');
+  expect(last('road.local','geometry.stroke')).toBe('off');
+  expect(last('administrative','geometry.stroke')).toBe('off');
+  expect(last('road','labels.icon')).toBe('off');
+  expect(styles.find(rule=>rule.featureType==='road'&&rule.elementType==='labels.text.fill')).toBeTruthy();
+});

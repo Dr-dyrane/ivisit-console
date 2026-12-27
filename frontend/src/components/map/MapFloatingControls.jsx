@@ -13,9 +13,12 @@ export function MapFloatingControls({onRefresh,onLocate,refreshing=false,locatin
     const update=()=>{
       const bounds=host.getBoundingClientRect();
       const sheets=[...host.querySelectorAll('[data-app-map-sheet]')].filter(sheet=>sheet.getBoundingClientRect().height>0);
-      const sheet=sheets.sort((a,b)=>b.getBoundingClientRect().height-a.getBoundingClientRect().height)[0];
+      const sheet=sheets.find(node=>node.classList.contains('app-map-sheet-detail'))
+        ||sheets.find(node=>node.classList.contains('driver-map-sheet'))
+        ||sheets[0];
       const mobile=host.classList.contains('app-map-mobile');
-      const bottom=sheet ? Math.max(18,bounds.bottom-sheet.getBoundingClientRect().top+12):24;
+      // Use layout coordinates, not an animated transform during map return.
+      const bottom=sheet ? Math.max(18,sheet.offsetHeight+(parseFloat(getComputedStyle(sheet).bottom)||0)+12):24;
       const room=bounds.height-bottom;
       controls.style.bottom=`${mobile?bottom:Math.min(bottom,bounds.height-100)}px`;
       controls.inert=mobile&&room<112;

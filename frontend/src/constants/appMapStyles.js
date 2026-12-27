@@ -224,28 +224,45 @@ export const PROVIDER_MAP_PALETTE = {
   // Console canvas tokens: pearl/blush light, AMOLED black and 224° navy dark.
   // Cartographic road hierarchy remains independently legible on both.
   light: {
-    base: '#eef0f5', land: '#eef0f5', landcover: '#e9edea',
-    building: '#e5e5ed', buildingStroke: '#dadce5',
-    poi: '#f1edf1', poiLabel: '#626c7b',
-    roadLocal: '#ffffff', roadArterial: '#fdfdff', roadHighway: '#f8f5f8',
-    roadStroke: '#d5d9e4', roadLabel: '#535e70',
+    base: '#edf0f4', land: '#edf0f4', landcover: '#e7ebe8',
+    building: '#e8e9ee', buildingStroke: '#e3e5eb',
+    poi: '#eeedf0', poiLabel: '#6a7180',
+    roadLocal: '#f9fafc', roadArterial: '#ffffff', roadHighway: '#ffffff',
+    roadStroke: '#d9dce4', roadLabel: '#535e70',
     label: '#5b6576', labelStroke: '#f8fafc',
-    water: '#cadbe9', waterLabel: '#536d83', park: '#d9e5de',
+    water: '#d2deea', waterLabel: '#536d83', park: '#dce6df',
     medicalFill: '#f2e7ed', medicalLabel: '#79505e',
   },
   dark: {
-    base: '#0b0f1a', land: '#0d1120', landcover: '#101924',
-    building: '#151b2b', buildingStroke: '#1f293c',
-    poi: '#111727', poiLabel: '#93a1b8',
-    roadLocal: '#273248', roadArterial: '#34435c', roadHighway: '#44516b',
-    roadStroke: '#1e283a', roadLabel: '#b0bed2',
+    base: '#0b0f1a', land: '#0b0f19', landcover: '#111821',
+    building: '#111722', buildingStroke: '#191f2c',
+    poi: '#111722', poiLabel: '#93a1b8',
+    roadLocal: '#232c3b', roadArterial: '#343e50', roadHighway: '#48546a',
+    roadStroke: '#181f2e', roadLabel: '#a7b2c4',
     label: '#a3afc2', labelStroke: '#0b0f1a',
-    water: '#0c2035', waterLabel: '#90adca', park: '#142527',
+    water: '#0b1a2a', waterLabel: '#90adca', park: '#122025',
     medicalFill: '#241825', medicalLabel: '#d6a3ae',
   },
 };
 
+// Ride-oriented cartography: eliminate ornamental cadastral and transit detail,
+// preserve street/area names and route context. No tint over markers or route.
+const buildProviderMapStyle = theme => [
+  ...buildMapStyle(theme),
+  { featureType: "administrative.land_parcel", elementType: "labels", stylers: [{ visibility: "off" }] },
+  { featureType: "administrative", elementType: "geometry.stroke", stylers: [{ visibility: "off" }] },
+  { featureType: "landscape.man_made", elementType: "geometry.stroke", stylers: [{ visibility: "off" }] },
+  { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] },
+  { featureType: "poi.medical", elementType: "labels.text", stylers: [{ visibility: "on" }] },
+  { featureType: "poi.park", elementType: "labels.text", stylers: [{ visibility: "simplified" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+  { featureType: "road.local", elementType: "geometry.stroke", stylers: [{ visibility: "off" }] },
+  { featureType: "road.arterial", elementType: "geometry.stroke", stylers: [{ visibility: "off" }] },
+  { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ visibility: "off" }] },
+  { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+];
+
 export const PROVIDER_MAP_STYLES = {
-  light: buildMapStyle(PROVIDER_MAP_PALETTE.light),
-  dark: buildMapStyle(PROVIDER_MAP_PALETTE.dark),
+  light: buildProviderMapStyle(PROVIDER_MAP_PALETTE.light),
+  dark: buildProviderMapStyle(PROVIDER_MAP_PALETTE.dark),
 };
