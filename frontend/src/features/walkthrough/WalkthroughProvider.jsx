@@ -25,23 +25,38 @@ function ScopedWalkthrough({scope,profile,children,location,navigate}) {
   const at=Math.min(state.at,Math.max(0,steps.length-1));
   const step=steps[at];
   const previousPath=React.useRef(location.pathname);
+  const returnFocus=React.useRef(null);
   useEffect(()=>{writeGuide(scope,state);},[scope,state]);
   useEffect(()=>{
     if(previousPath.current!==location.pathname){setOpen(false);previousPath.current=location.pathname;}
   },[location.pathname]);
   const pause=()=>{setOpen(false);setState(old=>({...old,status:'paused'}));};
   const finish=()=>{setOpen(false);setState(old=>({...old,status:'done'}));};
-  const begin=()=>{setState(old=>old.status==='done'?{...blankGuide(),quiet:old.quiet}:old);setOpen(true);};
+  const begin=(event)=>{returnFocus.current=event?.currentTarget instanceof HTMLElement?event.currentTarget:document.activeElement;setState(old=>old.status==='done'?{...blankGuide(),quiet:old.quiet}:old);setOpen(true);};
   const advance=()=>at===steps.length-1?finish():setState(old=>({...old,at:at+1,status:'paused'}));
   const visit=()=>{
     if(!step)return;
     if(at===steps.length-1)finish();else {setState(old=>({...old,at:at+1,status:'paused'}));setOpen(false);}
+    returnFocus.current=null;
     navigate(step.path);
+  };
+  const restoreFocus=event=>{
+    event.preventDefault();
+    const target=returnFocus.current;
+    returnFocus.current=null;
+    if(!target)return; // route navigation owns destination focus
+    if(target.isConnected){target.focus({preventScroll:true});return;}
+    // The Today invitation may disappear after completion or opting out.
+    const main=document.getElementById('main-content');
+    if(main){
+      if(!main.hasAttribute('tabindex'))main.setAttribute('tabindex','-1');
+      main.focus({preventScroll:true});
+    }
   };
   return <GuideContext.Provider value={scope&&steps.length?{state,begin}:null}>
     {children}
     {scope&&step&&<Dialog open={open} onOpenChange={value=>value?setOpen(true):pause()}>
-      <DialogContent className={MOBILE_FOCUSED_SHEET_MATERIAL+' motion-reduce:animate-none gap-5'} data-testid="workspace-guide">
+      <DialogContent className={MOBILE_FOCUSED_SHEET_MATERIAL+' motion-reduce:animate-none gap-5'} data-testid="workspace-guide" onCloseAutoFocus={restoreFocus}>
         <div className="flex items-center gap-3 pt-3">
           <Compass className="h-8 w-8 text-primary" aria-hidden="true"/>
           <span className="text-xs font-medium text-muted-foreground">Workspace guide ┬╖ {at+1} of {steps.length}</span>
