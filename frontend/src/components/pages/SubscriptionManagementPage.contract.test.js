@@ -486,7 +486,8 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(mobile).toContain('isOpen={!!activeSubscriber}');
     expect(mobile).toContain('onClose={() => controller.setActiveSubscriber(null)}');
     expect(mobile).toContain("vital={vital ? { ...vital, label: 'Subscription status' } : null}");
-    expect(mobile).toContain('islands={[');
+    expect(mobile).toContain('summaryActions={<><WorkflowGroup iconRows family="metric">');
+    expect(mobile).toContain('valueOnRight summary');
     expect(mobile).toContain("planLabel(activeSubscriber.type) : 'Unknown'");
 
     // The inline-expand mechanism is fully removed (no dropdown state or reveal props).
