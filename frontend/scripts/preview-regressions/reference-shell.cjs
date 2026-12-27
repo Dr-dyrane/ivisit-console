@@ -14,7 +14,7 @@ const routes={
   ambulance:['/ambulances','[data-mobile-ambulance-row],[data-ambulance-row]'],
   staff:['/doctors','[data-mobile-doctor-row],[data-staff-row]'],
   approvals:['/verification','[data-mobile-approval-row],[data-approval-row]'],
-  visits:['/visits','[data-mobile-visit-row],[data-visit-row]'],
+  visits:['/visits','[data-mobile-visit-row],[data-visit-row],[data-tablet-record-row]'],
 };
 const donorNames=['hospitals','requests','pricing','ambulance'];
 const outfile=process.env.FIXTURE_OUT||process.env.REFERENCE_OUT;
@@ -34,7 +34,7 @@ function measure(selector){
  const vis=e=>e&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0&&getComputedStyle(e).visibility!=='hidden';
  const q=(s,r=document)=>Array.from(r.querySelectorAll(s)).find(vis);
  const dimensions=e=>{if(!vis(e))return null;let s=getComputedStyle(e),b=e.getBoundingClientRect();return {x:Math.round(b.x),w:Math.round(b.width),h:Math.round(b.height),font:s.fontSize,weight:s.fontWeight,line:s.lineHeight,radius:s.borderRadius,fg:s.color,bg:s.backgroundColor,blur:s.backdropFilter,padding:[s.paddingTop,s.paddingRight,s.paddingBottom,s.paddingLeft],gap:s.columnGap};};
- const row=q(selector), compact=row?.hasAttribute('data-canon-tap'),group=row?.closest('[data-row-family], [data-overview-group]'),rail=q('[data-kpi-scroll-rail]');
+ const row=q(selector), compact=row?.hasAttribute('data-canon-tap')||row?.hasAttribute('data-tablet-record-row'),group=row?.closest('[data-row-family], [data-overview-group]'),rail=q('[data-kpi-scroll-rail]');
  const search=q('input[data-search-editor], input[type=search], input[placeholder*="Search"]');
  const title=q('.text-identity, .fading-text',row)||q('p',row);
  const orb=q('.identity-orb',row);

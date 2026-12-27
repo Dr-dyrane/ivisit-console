@@ -237,12 +237,13 @@ const TabletRecordRow = ({
   const Icon = record.icon;
   const Marker = record.statusMarker;
   const statusClass = record.statusClass || defaultStatusClass;
+  const canonicalCompact = compact && compactIdentity;
 
   return (
     <div
       data-tablet-record-row={record.id}
       data-state={focused ? 'focused' : 'idle'}
-      className={`group flex ${compact ? (compactIdentity ? "min-h-[65px] rounded-inner" : "min-h-[60px] rounded-inner") : "min-h-[72px]"} items-center gap-3 px-3 py-2.5 transition-colors ${focused
+      className={`group flex ${compact ? (compactIdentity ? "min-h-[65px] rounded-inner" : "min-h-[60px] rounded-inner") : "min-h-[72px]"} items-center ${canonicalCompact ? "gap-2 px-1 py-3" : "gap-3 px-3 py-2.5"} transition-colors ${focused
         ? 'bg-foreground/[0.055] dark:bg-white/[0.06]'
         : 'hover:bg-foreground/[0.035] dark:hover:bg-white/[0.04]'
       }`}
@@ -260,16 +261,16 @@ const TabletRecordRow = ({
         data-tablet-row-trigger
         onClick={() => onFocus?.(record.id)}
         onDoubleClick={() => onOpen?.(record.source)}
-        className={`flex min-w-0 flex-1 items-center gap-3 rounded-inner text-left ${TABLET_FOCUS_RING}`}
+        className={`flex min-w-0 flex-1 items-center ${canonicalCompact ? "gap-2" : "gap-3"} rounded-inner text-left ${TABLET_FOCUS_RING}`}
         aria-label={`Focus ${record.title}${compactIdentity && record.statusLabel ? `, ${record.statusLabel}` : ""}`}
       >
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${compactIdentity ? "rounded-pill relative" : "rounded-icon"} ${record.iconClass || 'bg-muted/38 text-muted-foreground'}`}>
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${compactIdentity ? "rounded-pill relative identity-orb" : "rounded-icon"} ${record.iconClass || 'bg-muted/38 text-muted-foreground'}`}>
           {Icon ? <Icon className="h-[18px] w-[18px]" /> : <span className="text-xs font-semibold">{record.initials}</span>}
-          {compactIdentity && Marker && <span data-tablet-orb-status title={record.statusLabel} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker ${statusClass}`}><Marker size={11}/></span>}
+          {compactIdentity && Marker && <span data-tablet-orb-status data-orb-status={record.statusLabel} title={record.statusLabel} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker ${statusClass}`}><Marker size={11}/></span>}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-semibold text-foreground">{record.title}</span>
-          {record.subtitle && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{record.subtitle}</span>}
+          <span className={canonicalCompact ? "block truncate text-identity leading-5 font-medium text-foreground" : "block truncate text-[14px] font-semibold text-foreground"}>{record.title}</span>
+          {record.subtitle && <span data-clc-subtext={canonicalCompact || undefined} className={canonicalCompact ? "mt-1 block truncate text-xs leading-[17px] text-muted-foreground" : "mt-0.5 block truncate text-xs text-muted-foreground"}>{record.subtitle}</span>}
           {record.meta && <span className="mt-1 block truncate text-[11px] text-muted-foreground/80">{record.meta}</span>}
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1.5">
