@@ -62,6 +62,10 @@ export const getMapMarkerHtml = (type, data, getStatusColor, selected = false) =
         html = artwork(Number.isFinite(heading) ? `ambulance-sprites/ambulance_${String(bucket).padStart(2, '0')}.png` : 'ambulance.png', getAppMarkerSize(type));
     } else if (type === "hospital") {
         html = artwork(selected ? 'selected_hospital.png' : 'hospital.png', getAppMarkerSize(type, selected));
+        if (Number.isSafeInteger(data?.networkAttention) && data.networkAttention > 0) {
+            const count = data.networkAttention;
+            html = `<div style="position:relative">${html}<span style="position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 4px;border-radius:999px;background:#b42345;color:#fff;font:700 11px system-ui;border:0;box-shadow:0 2px 7px #0004;backdrop-filter:blur(4px)">${count}${data.networkExact?'':'+'}</span></div>`;
+        }
     }
 
 	return html;

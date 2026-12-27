@@ -1,3 +1,4 @@
+import { NetworkMapSheet } from '../map/god-mode/NetworkMapSheet';
 import React from 'react';
 import { MobileMapCanvas } from './mobile-map/MobileMapCanvas';
 import { MobileMapChrome } from './mobile-map/MobileMapChrome';
@@ -5,10 +6,8 @@ import { MobileMapDetailSheet } from './mobile-map/MobileMapDetailSheet';
 import { MobileDriverAssignmentSheet } from './mobile-map/MobileDriverAssignmentSheet';
 import { useMobileMapController } from './mobile-map/useMobileMapController';
 export const MobileMap = ({
-  mapData,
-  toggleLayer,
-  setFilter,
-  setSelectedMarker,
+  mapData, network, networkUnits, toggleLayer,
+  setFilter, setSelectedMarker,
   refresh,
   userLocation,
   focusLocation,
@@ -86,7 +85,7 @@ export const MobileMap = ({
         mapData={mapData}
         mapLens={mapLens}
         toggleLayer={toggleLayer}
-        driverMode={isDriverMode}
+        driverMode={isDriverMode || Boolean(network)}
         records={privateLocationView ? [] : [
           ...(showLayers.emergencies ? filteredRequests.map(data=>({type:'emergency',data})) : []),
           ...(showLayers.hospitals ? processedHospitals.map(data=>({type:'hospital',data})) : []),
@@ -94,6 +93,7 @@ export const MobileMap = ({
         ]}
         onSelectRecord={setSelectedMarker}
       />
+      {network && <NetworkMapSheet network={network} units={networkUnits} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/>}
       {isDriverMode ? (
         <MobileDriverAssignmentSheet
           assignedAmbulance={assignedAmbulance}
@@ -110,7 +110,7 @@ export const MobileMap = ({
         />
       ) : (
         <MobileMapDetailSheet
-          controller={controller}
+          controller={network && selectedMarker?.type==='hospital' ? {...controller,selectedMarker:null} : controller}
           setSelectedMarker={setSelectedMarker}
         />
       )}

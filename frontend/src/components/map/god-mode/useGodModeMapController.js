@@ -28,6 +28,7 @@ import {
 } from './mapPresentation';
 import { useDriverLocationTracking } from './useDriverLocationTracking';
 import { useDriverDispatchFeed } from './useDriverDispatchFeed';
+import { buildNetworkMapModel, projectNetworkMarkers } from './networkMapModel';
 
 const isDriverProvider = (profile) => profile?.role === 'provider'
   && ['driver', 'paramedic', 'ambulance', 'ambulance_service'].includes(profile?.provider_type);
@@ -129,14 +130,14 @@ export function useGodModeMapController() {
   const driverLocationRecorded = Boolean(driverTracking.telemetryState?.last_known);
 
   const focus = useMemo(() => getMapFocus({
-    userLocation: demo ? null : userLocation,
+    userLocation: demo || roleKind === 'admin' ? null : userLocation,
     assignedEmergency: driverMapEmergency,
-    selectedMarker,
-    emergencies: serviceFilteredRequests,
+    selectedMarker: selectedMarker ? {...selectedMarker,data:resolveMapEntityLocation(selectedMarker.data)||selectedMarker.data} : null,
+    emergencies: roleKind === 'admin' ? [] : serviceFilteredRequests,
     hospitals: mappedHospitals,
     ambulances: mappedAmbulances,
   }), [
-    demo,
+    demo, roleKind,
     driverMapEmergency,
     mappedAmbulances,
     mappedHospitals,
@@ -179,6 +180,14 @@ export function useGodModeMapController() {
     hospitals: mappedHospitals,
     color: routePrimaryColor,
   }), [mappedAmbulances, mappedHospitals, routeEmergency, routePrimaryColor]);
+  const network = useMemo(() => roleKind === 'admin' ? buildNetworkMapModel({
+    hospitals, emergencies: emergencyRequests, sourceState: mapData.sourceState,
+  }) : null, [roleKind, hospitals, emergencyRequests, mapData.sourceState]);
+  const networkMarkers = useMemo(() => network ? projectNetworkMarkers({
+    hospitals: processedHospitals, requests: filteredRequests, ambulances: processedAmbulances,
+    selectedMarker, network,
+  }) : null, [network, processedHospitals, filteredRequests, processedAmbulances, selectedMarker]);
+  const networkLayers = network ? {hospitals:true, emergencies:selectedMarker?.type==='emergency', ambulances:['emergency','ambulance'].includes(selectedMarker?.type)} : null;
   const hasMapPoints = allMarkers.length > 0;
 
   const handleDriverAssignmentAction = useCallback(async (action, reason = null) => {
@@ -328,7 +337,8 @@ export function useGodModeMapController() {
 
   return {
     activeRoutes,
-    allMarkers,
+    allMarkers: networkMarkers ? [...networkMarkers.hospitals,...networkMarkers.requests,...networkMarkers.ambulances] : allMarkers,
+    network, networkUnits: ambulances,
     assignedAmbulance,
     driverAction,
     driverAssignment,
@@ -338,7 +348,7 @@ export function useGodModeMapController() {
     driverLocationRecorded,
     driverTracking,
     error,
-    filteredRequests,
+    filteredRequests: networkMarkers?.requests || filteredRequests,
     focus,
     focusLocation,
     getPriorityColor,
@@ -353,7 +363,7 @@ export function useGodModeMapController() {
     isSwitchingMap,
     loading,
     locationStatus,
-    mapData,
+    mapData: network ? {...mapData, showLayers:networkLayers} : mapData,
     mapLens,
     mapProvider: privateLocationView ? 'private' : mapProvider,
     demo,
@@ -362,8 +372,8 @@ export function useGodModeMapController() {
     mapStyles,
     moduleRailItems,
     notificationPermission,
-    processedAmbulances,
-    processedHospitals,
+    processedAmbulances: networkMarkers?.ambulances || processedAmbulances,
+    processedHospitals: networkMarkers?.hospitals || processedHospitals,
     refresh,
     routePrimaryColor,
     routingPath,
@@ -372,7 +382,7 @@ export function useGodModeMapController() {
     setIsSwitchingMap,
     setMapProvider,
     setSelectedMarker,
-    showLayers,
+    showLayers: networkLayers || showLayers,
     switchToBackupMap,
     theme,
     toggleLayer,

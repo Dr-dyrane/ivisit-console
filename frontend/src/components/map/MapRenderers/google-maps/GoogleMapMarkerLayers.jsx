@@ -55,7 +55,7 @@ export function HospitalMarkerLayer({canUseAdvancedMarkers,hospitals,selectedMar
   ) : (
     <GoogleMapsOverlayMarker key={`hospital-${hospital.id}`} ariaLabel={markerLabel('hospital', hospital)} position={getPosition(hospital)}
       onClick={()=>setSelectedMarker({type:'hospital',data:hospital})} anchor="bottom" zIndex={selectedMarker?.type==='hospital'&&selectedMarker?.data?.id===hospital.id?300:1}
-      renderNode={()=>createNode('hospital',hospital,selectedMarker?.type==='hospital'&&selectedMarker?.data?.id===hospital.id)} renderKey={`${hospital.id}:${selectedMarker?.type==='hospital'&&selectedMarker?.data?.id===hospital.id}`}/>
+      renderNode={()=>createNode('hospital',hospital,selectedMarker?.type==='hospital'&&selectedMarker?.data?.id===hospital.id)} renderKey={`${hospital.id}:${hospital.networkAttention}:${hospital.networkExact}:${selectedMarker?.type==='hospital'&&selectedMarker?.data?.id===hospital.id}`}/>
   ));
 }
 

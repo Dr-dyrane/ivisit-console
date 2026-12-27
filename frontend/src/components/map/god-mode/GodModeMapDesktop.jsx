@@ -1,3 +1,4 @@
+import { NetworkMapSheet } from './NetworkMapSheet';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, Navigation, RefreshCw } from 'lucide-react';
@@ -17,6 +18,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
   const {
     activeRoutes,
     allMarkers,
+    network, networkUnits,
     assignedAmbulance,
     driverAction,
     driverAssignment,
@@ -124,7 +126,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
               onAssignmentAction={handleDriverAssignmentAction}
               hospitals={driverHospitals}
             />
-          ) : !selectedMarker && (
+          ) : network ? <NetworkMapSheet network={network} units={networkUnits} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/> : !selectedMarker && (
             <MapViewportSummary
               lens={mapLens}
               locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
@@ -148,7 +150,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
               <RefreshCw size={20} className={`${loading ? 'animate-spin' : ''} text-foreground/70`} />
             </motion.button>
 
-            {!isDriverMode && (
+            {!isDriverMode && !network && (
               <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />
             )}
 
@@ -169,7 +171,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
         </div>
 
         <MarkerDetailPanel
-          selectedMarker={selectedMarker}
+          selectedMarker={network && selectedMarker?.type==='hospital' ? null : selectedMarker}
           setSelectedMarker={setSelectedMarker}
           onRefresh={refresh}
         />

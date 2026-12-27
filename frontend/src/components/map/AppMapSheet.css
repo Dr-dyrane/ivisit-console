@@ -44,3 +44,10 @@
 .standalone-map .app-map-desktop .app-map-island-desktop{top:76px}
 .standalone-map [data-tablet-page-shell]{height:100dvh;min-height:0}
 .standalone-map .app-map-controls{top:calc(env(safe-area-inset-top,0px) + 16px)!important}
+
+/* Founder network prototype: map remains the canvas, compact left island on
+   larger viewports; mobile is the same floating bottom island. */
+.network-map-sheet[data-detent=half]{height:auto;min-height:190px;max-height:min(58dvh,460px)}
+@media(min-width:768px){
+  .network-map-sheet{inset-inline:14px auto;bottom:14px;width:min(380px,calc(100% - 28px));margin:0}
+}

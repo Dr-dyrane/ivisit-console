@@ -1,3 +1,4 @@
+import { NetworkMapSheet } from '../map/god-mode/NetworkMapSheet';
 import React from 'react';
 import { AlertTriangle, Navigation, RefreshCw } from 'lucide-react';
 import {
@@ -32,6 +33,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
   const {
     activeRoutes,
     allMarkers,
+    network, networkUnits,
     assignedAmbulance,
     driverAction,
     driverAssignment,
@@ -139,7 +141,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
             onAssignmentAction={handleDriverAssignmentAction}
             hospitals={driverHospitals}
           />
-        ) : !selectedMarker && (
+        ) : network ? <NetworkMapSheet network={network} units={networkUnits} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/> : !selectedMarker && (
           <MapViewportSummary
             lens={mapLens}
             locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
@@ -152,14 +154,14 @@ export const TabletMap = ({ controller, fallbackMap }) => {
           <TabletMapButton label={loading ? 'Refreshing map' : 'Refresh map'} busy={loading} onClick={refresh}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </TabletMapButton>
-          {!isDriverMode && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
+          {!isDriverMode && !network && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
           <TabletMapButton label={privateLocationView ? 'Return to Demo operations' : 'My location'} busy={locationStatus === 'locating'} onClick={handleRouteRecenter}>
             <Navigation className="h-4 w-4" />
           </TabletMapButton>
         </div>
 
         <MarkerDetailPanel
-          selectedMarker={selectedMarker}
+          selectedMarker={network && selectedMarker?.type==='hospital' ? null : selectedMarker}
           setSelectedMarker={setSelectedMarker}
           onRefresh={refresh}
         />

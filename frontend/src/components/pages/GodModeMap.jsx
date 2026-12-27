@@ -14,6 +14,7 @@ const GodModeMapContent = () => {
   const {
     activeRoutes,
     allMarkers,
+    network, networkUnits,
     assignedAmbulance,
     driverAction,
     driverAssignment,
@@ -63,7 +64,6 @@ const GodModeMapContent = () => {
       {privateLocationView ? 'Demo operations' : 'My location'}
     </Button>
   )), [handleRouteRecenter, isTablet, locationStatus, privateLocationView, usesCompactNavigation]);
-
   usePageHeader('Live Map', headerActions);
   usePageFooter(null, 'status', false);
   usePageShell({ bleed: true, hideFab: true });
@@ -83,10 +83,10 @@ const GodModeMapContent = () => {
       setSelectedMarker={setSelectedMarker}
     />
   );
-
   if (isPhone) {
     return (
       <MobileMap
+        network={network} networkUnits={networkUnits}
         mapData={mapData}
         toggleLayer={toggleLayer}
         setFilter={setFilter}

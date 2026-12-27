@@ -172,7 +172,7 @@ export const MobileMapChrome = ({
         >
           {privateLocationView ? <Navigation size={20} /> : <LocateFixed size={20} />}
         </motion.button>
-        <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />
+        {!driverMode && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
       </div>}
     </>
   );
