@@ -12,13 +12,17 @@ import { formatRelativeTime } from '../../utils/activityUtils';
 const subscriptionKpiOptions = [
   {
     id: 'all',
+    color: 'hsl(var(--muted-foreground))',
     label: 'Subscribers',
     icon: Users,
     countKey: 'total',
     activeClass: 'bg-sky-500/10 text-sky-700 shadow-e2 dark:text-sky-200',
   },
+  { id: 'active', label: 'Active', icon: Check, countKey: 'active', color: 'hsl(162 94% 24%)', activeClass: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200' },
+  { id: 'unsubscribed', label: 'Unsubscribed', icon: MailX, countKey: 'unsubscribed', color: 'hsl(215 16% 47%)', activeClass: 'bg-muted/20 text-muted-foreground' },
   {
     id: 'pending',
+    color: 'hsl(192 91% 36%)',
     label: 'Pending',
     icon: Clock,
     countKey: 'pending',
@@ -26,6 +30,7 @@ const subscriptionKpiOptions = [
   },
   {
     id: 'new',
+    color: 'hsl(162 94% 24%)',
     label: 'New',
     icon: UserPlus,
     countKey: 'newUsers',

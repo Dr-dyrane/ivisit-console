@@ -17,6 +17,7 @@ import {
 export const INSURANCE_STATE_OPTIONS = [
   {
     id: 'all',
+    color: 'hsl(var(--muted-foreground))',
     label: 'Policies',
     icon: Shield,
     countKey: 'total',
@@ -25,6 +26,7 @@ export const INSURANCE_STATE_OPTIONS = [
   },
   {
     id: 'active',
+    color: 'hsl(162 94% 24%)',
     label: 'Active',
     icon: CheckCircle,
     countKey: 'active',
@@ -33,6 +35,7 @@ export const INSURANCE_STATE_OPTIONS = [
   },
   {
     id: 'pending',
+    color: 'hsl(192 91% 36%)',
     label: 'Pending',
     icon: Clock,
     countKey: 'pending',
@@ -41,6 +44,7 @@ export const INSURANCE_STATE_OPTIONS = [
   },
   {
     id: 'expired',
+    color: 'hsl(26 90% 37%)',
     label: 'Expired',
     icon: AlertTriangle,
     countKey: 'expired',
@@ -53,6 +57,7 @@ export const INSURANCE_STATE_OPTIONS = [
     // expiring-soon has no filter-sheet fallback, while verification stays
     // reachable through the Verification filter.
     id: 'expiringSoon',
+    color: 'hsl(26 90% 37%)',
     label: 'Expiring soon',
     icon: CalendarClock,
     countKey: 'expiringSoon',
@@ -61,6 +66,7 @@ export const INSURANCE_STATE_OPTIONS = [
   },
   {
     id: 'unverified',
+    color: 'hsl(215 16% 47%)',
     label: 'Unverified',
     icon: Eye,
     countKey: 'unverified',

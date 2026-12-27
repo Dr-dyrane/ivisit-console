@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { AlertTriangle, Calendar, Clock, Crown, Eye, Info, Mail, MailX, UserPlus, Users } from 'lucide-react';
+import { AlertTriangle, Calendar, Check, Clock, Crown, Eye, Info, Mail, MailX, UserPlus, Users } from 'lucide-react';
 import { WorkspaceStage, DetailRailShell, RailInsetHero } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
 import { KpiStrip } from '../../console/KpiStrip';
@@ -19,13 +19,15 @@ import {
 
 const OPTIONS = [
   { id: 'all', label: 'Subscribers', icon: Users, countKey: 'total', colorClass: 'text-sky-700 dark:text-sky-200', activeClass: 'bg-sky-500/10 text-sky-700 shadow-e2 dark:text-sky-200' },
+  { id: 'active', label: 'Active', icon: Check, countKey: 'active', colorClass: 'text-emerald-700 dark:text-emerald-200', activeClass: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200' },
+  { id: 'unsubscribed', label: 'Unsubscribed', icon: MailX, countKey: 'unsubscribed', colorClass: 'text-muted-foreground', activeClass: 'bg-muted/20 text-muted-foreground' },
   { id: 'pending', label: 'Pending', icon: Clock, countKey: 'pending', colorClass: 'text-cyan-700 dark:text-cyan-200', activeClass: 'bg-cyan-500/10 text-cyan-700 shadow-e2 dark:text-cyan-200' },
   { id: 'new', label: 'New subscribers', icon: UserPlus, countKey: 'newUsers', colorClass: 'text-emerald-700 dark:text-emerald-200', activeClass: 'bg-emerald-500/10 text-emerald-700 shadow-e2 dark:text-emerald-200' },
 ];
 const GRID = 'grid-cols-[minmax(220px,1.8fr)_minmax(105px,auto)_minmax(100px,auto)_minmax(110px,auto)_96px]';
 const GRID_SELECT = 'grid-cols-[28px_minmax(220px,1.8fr)_minmax(105px,auto)_minmax(100px,auto)_minmax(110px,auto)_96px]';
 const TONES = { primary: 'bg-sky-500/10 text-sky-700 shadow-e2 dark:text-sky-200', clear: 'bg-emerald-500/10 text-emerald-700 shadow-e2 dark:text-emerald-200', warning: 'bg-amber-500/10 text-amber-700 shadow-e2 dark:text-amber-200', danger: 'bg-destructive/12 text-destructive shadow-e2', muted: 'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]' };
-const count = (stats, id) => Number(stats?.[OPTIONS.find((option) => option.id === id)?.countKey || 'total'] || 0);
+const count = (stats, id) => { const value=stats?.[OPTIONS.find((option) => option.id === id)?.countKey || 'total']; return value == null ? null : Number(value); };
 
 export const SubscriptionsDesktopWorkspace = ({ rows, stats, denied, loading, isFetching, error, filters, setFilters, filterSheetOpen, openFilters, retry, clearFilters, pagination, sortConfig, onSort, focusedSubscriber, setFocused, onView, selectable = false, selectedIds = [], allSelected = false, someSelected = false, onToggleSelect, onSelectClick, onSelectAll, moduleRailItems, routingPath, onRailNavigate }) => {
   const listRef = useRef(null);
@@ -35,9 +37,8 @@ export const SubscriptionsDesktopWorkspace = ({ rows, stats, denied, loading, is
   const option = OPTIONS.find((item) => item.id === active) || OPTIONS[0];
   const activeCount = count(stats, active);
   const hasFilter = Boolean(filters.search || active !== 'all' || filters.status?.length || filters.type?.length || filters.welcomeEmailSent || (filters.dateRange && filters.dateRange !== 'all'));
-  const signalHeadline = activeCount
-    ? `${activeCount} ${active === 'pending' ? 'pending ' : active === 'new' ? 'new ' : ''}subscriber${activeCount === 1 ? '' : 's'}`
-    : active === 'pending' ? 'No pending subscribers' : active === 'new' ? 'No new subscribers' : 'No subscribers';
+  const descriptor=active === 'all' ? '' : `${active} `;
+  const signalHeadline = activeCount == null ? 'Subscriber count unavailable' : activeCount ? `${activeCount} ${descriptor}subscriber${activeCount === 1 ? '' : 's'}` : `No ${descriptor}subscribers`;
   const signal = denied ? { icon: Users, tone: 'muted', label: 'Access unavailable', headline: 'Subscriber access is unavailable', subhead: 'This account does not have access to subscriber records.' } : failedEmpty ? { icon: AlertTriangle, tone: 'danger', label: 'Load failed', headline: 'Subscribers did not load', subhead: 'Try again to view subscribers.' } : { icon: option.icon, tone: activeCount ? (active === 'new' ? 'clear' : 'primary') : 'muted', label: option.label, headline: signalHeadline, subhead: 'View subscriber status, plan type, and welcome email details. Subscriber and email changes are currently unavailable.' };
   useScrollResetOnPage(listRef, pagination.currentPage);
   const onKeyDown = useListKeyboardNav({ items: rows, focusedItem: focusedSubscriber, setFocusedId: setFocused, onOpen: onView, scrollRef: listRef, rowAttr: 'data-subscription-row' });

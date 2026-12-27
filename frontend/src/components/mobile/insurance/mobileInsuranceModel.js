@@ -74,6 +74,12 @@ export const buildMobileInsuranceKpis = (stats, loadedCount) => [
     color: 'hsl(26 90% 37%)',
   },
   {
+    id: 'expiringSoon',
+    label: 'Expiring soon',
+    value: exactKpiValue(stats?.expiringSoon),
+    color: 'hsl(26 90% 37%)',
+  },
+  {
     id: 'unverified',
     label: 'Unverified',
     value: exactKpiValue(stats?.unverified),

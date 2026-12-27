@@ -76,6 +76,12 @@ export const buildMobileSubscriptionKpis = (stats, fallbackTotal = 0) => [
     color: 'hsl(192 91% 36%)',
   },
   {
+    id: 'new',
+    label: 'New',
+    value: metricValue(stats?.newUsers, null),
+    color: 'hsl(162 94% 24%)',
+  },
+  {
     id: 'unsubscribed',
     label: 'Unsubscribed',
     value: metricValue(stats?.unsubscribed, null),
@@ -89,6 +95,7 @@ export const getMobileSubscriptionScopeCount = ({ stats, activeKpi, fallbackTota
     active: 'active',
     pending: 'pending',
     unsubscribed: 'unsubscribed',
+    new: 'newUsers',
   };
 
   if (activeKpi === 'all' || !kpiToKey[activeKpi]) {
