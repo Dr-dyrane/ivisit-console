@@ -236,7 +236,8 @@ describe('GodModeMap Live Map contract', () => {
     expect(googleRenderer).toContain('getRouteStrokeOptions');
     expect(googleRenderer).toContain("path: 'M 0,-1 0,1'");
     expect(leafletRenderer).toContain('dashArray: route.dashed ? "12, 12" : undefined');
-    expect(fallback).toContain('route previews');
+    expect(fallback).toContain('Straight-line preview');
+    expect(fallback).toContain('projectVisibleRouteSegments(activeRoutes, bounds)');
     expect(mapGuideSource()).toContain('Draw route context only for the selected active emergency');
   });
 
@@ -427,7 +428,8 @@ describe('GodModeMap Live Map contract', () => {
 
     expect(mobile).toContain('rounded-sheet');
     expect(mobile).toContain('<MapRecordIdentity marker={selectedMarker}');
-    expect(marker).toContain('<MapRecordOverview marker={selectedMarker}');
+    expect(marker).toContain('<MapRecordDisclosure key=');
+    expect(overviewSource()).toContain('<MapRecordOverview marker={marker} compact={!expanded}');
     expect(overviewSource()).toContain('family="metric" frosted={false}');
     expect(overviewSource()).toContain('AvatarFallback');
     expect(mobile).toContain('rounded-button px-3 py-2 text-left');

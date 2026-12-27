@@ -1,4 +1,4 @@
-import { groupFallbackMarkers, projectFallbackMarker } from './mapFallbackModel';
+import { groupFallbackMarkers, projectFallbackMarker, projectVisibleRouteSegments } from './mapFallbackModel';
 
 const bounds = { minLat: 0, maxLat: 1, minLng: 0, maxLng: 1 };
 test('groups overlapping points without jittering their real coordinate projection', () => {
@@ -28,4 +28,13 @@ test('a bridging marker merges previously separate nearby groups', () => {
     { id: 'a', point: { x: 0.1, y: 0.5 }, members: [a,b,c] },
   ]);
   expect(projectFallbackMarker(a, { minLat: .5, maxLat: .5, minLng: .1, maxLng: .1 })).toEqual({x: .5,y: .5});
+});
+
+test('limited-map connections require actual finite in-bounds endpoints and never invent a road route', () => {
+  const routes = [
+    {id:'visible',positions:[[.2,.3],[.8,.9]],dashed:true},
+    {id:'outside',positions:[[.2,.3],[.8,1.9]]},
+    {id:'missing',positions:[[null,.3],[.8,.9]]},
+  ];
+  expect(projectVisibleRouteSegments(routes,bounds)).toEqual([{id:'visible',points:[{x:.3,y:.8},{x:.9,y:1-.8}],dashed:true}]);
 });

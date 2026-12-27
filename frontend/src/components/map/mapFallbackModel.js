@@ -30,3 +30,15 @@ export const groupFallbackMarkers = (markers, bounds, width, height) => {
   }
   return groups;
 };
+
+// A straight connection of two recorded endpoints is a preview, not a road
+// route. Do not clamp an out-of-bounds endpoint into a false plotted position.
+export function projectVisibleRouteSegments(routes, bounds) {
+  return (routes || []).flatMap(route => {
+    if (route.positions?.length !== 2) return [];
+    const endpoints = route.positions.map(position => ({ lat: position?.[0], lng: position?.[1] }));
+    if (endpoints.some(({lat,lng}) => !Number.isFinite(lat) || !Number.isFinite(lng)
+      || lat < bounds.minLat || lat > bounds.maxLat || lng < bounds.minLng || lng > bounds.maxLng)) return [];
+    return [{ id: route.id, points: endpoints.map(point => projectFallbackMarker(point, bounds)), dashed: route.dashed }];
+  });
+}

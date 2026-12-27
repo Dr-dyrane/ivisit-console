@@ -1,6 +1,6 @@
 import React, {act} from 'react';
 import {createRoot} from 'react-dom/client';
-import {MapRecordIdentity, MapRecordOverview} from './MapRecordOverview';
+import {MapRecordIdentity, MapRecordOverview, MapRecordDisclosure} from './MapRecordOverview';
 
 jest.mock('../ui/LocationCell',()=>({LocationCell:({location,pickupLocation})=><span>{location || pickupLocation}</span>}));
 const render = (marker,check) => {
@@ -26,4 +26,22 @@ test('zero beds is a real fact; missing fleet count remains unavailable',()=>{
     expect(host.textContent).toContain('FleetNot recorded');
     expect(host.querySelector('button,input,[data-canon-hairline]')).toBeNull();
   });
+});
+
+test('first-paint disclosure keeps secondary patient and responder facts behind a deliberate action', () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+  try {
+    act(()=>root.render(<MapRecordDisclosure marker={{type:'emergency',data:{id:'record',priority:'high',patient_location:'Patient address',responder_location:'Responder address'}}}/>));
+    expect(host.textContent).toContain('High');
+    expect(host.textContent).not.toContain('Patient address');
+    expect(host.textContent).not.toContain('Responder address');
+    const toggle=host.querySelector('button');expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    act(()=>toggle.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(host.textContent).toContain('Patient address');
+    expect(host.textContent).toContain('Responder address');
+    act(()=>toggle.click());
+    expect(host.textContent).not.toContain('Responder address');
+  } finally { act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT; }
 });

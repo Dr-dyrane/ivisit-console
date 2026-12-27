@@ -42,9 +42,9 @@ export const MapViewportSummary = ({
   }
 
   const metrics = [
-    { label: 'Requests shown', value: lens.requests },
-    { label: 'Hospitals shown', value: lens.hospitals },
-    { label: 'Units shown', value: lens.ambulances },
+    { label: 'Requests', accessibilityLabel: 'Requests shown', value: lens.requests, tone: 'bg-destructive' },
+    { label: 'Hospitals', accessibilityLabel: 'Hospitals shown', value: lens.hospitals, tone: 'bg-emerald-500' },
+    { label: 'Units', accessibilityLabel: 'Units shown', value: lens.ambulances, tone: 'bg-sky-500' },
   ];
 
   return (
@@ -53,18 +53,18 @@ export const MapViewportSummary = ({
         <LocationIcon className="h-3.5 w-3.5" />
         {label}
       </div>
-      <h2 className={`${COMPACT_DISPLAY_HEADLINE} mb-3`}>Map activity</h2>
+      <h2 className={`${COMPACT_DISPLAY_HEADLINE} mb-3`}>Operations</h2>
       <div className="grid grid-cols-3 gap-2">
         {metrics.map((metric) => (
-          <div key={metric.label} className="min-w-0 rounded-inner bg-foreground/[0.045] p-2">
-            <div className="text-[11px] leading-tight text-muted-foreground">{metric.label}</div>
+          <div key={metric.label} aria-label={metric.accessibilityLabel} className="min-w-0 rounded-inner bg-foreground/[0.045] p-2">
+            <div className="flex items-center gap-1.5 text-[11px] leading-tight text-muted-foreground"><span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-pill ${metric.tone}`}/>{metric.label}</div>
             <div className="mt-1 text-sm font-semibold">{metric.value}</div>
           </div>
         ))}
       </div>
       <CopilotActionButton compact label="Explain map area" request={createMapStatisticsRequest({lens,routeCount,unavailable:locationStatus==='locating'})}/>
       {routeCount > 0 && (
-        <div className="mt-2 text-[10px] font-medium text-muted-foreground">Route preview for the selected request</div>
+        <div className="mt-2 text-[10px] font-medium text-muted-foreground">Selected route preview</div>
       )}
     </section>
   );

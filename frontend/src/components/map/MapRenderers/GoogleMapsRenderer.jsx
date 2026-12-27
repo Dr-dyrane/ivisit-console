@@ -1,5 +1,6 @@
 import React from 'react';
 import { APIProvider, Map } from '@vis.gl/react-google-maps';
+import { MapPerspectiveControl } from './google-maps/MapPerspectiveControl';
 import { GoogleMapsMapRefiner } from '../MapRefiner/GoogleMapsRefiner';
 import { GoogleMapsSmartRoute } from '../MapRefiner/GoogleMapsSmartRoute';
 import {
@@ -54,14 +55,16 @@ export const GoogleMapsRenderer = ({
         defaultZoom={12}
         className="w-full h-full"
         gestureHandling="greedy"
+        renderingType={useCloudMapStyling ? "VECTOR" : "RASTER"}
         options={{
           disableDefaultUI: true,
           ...(useCloudMapStyling ? {} : { styles: mapStyles }),
           backgroundColor: theme === 'dark' ? '#0a0a0a' : '#f8f8f8',
           tilt: 0,
-          renderingType: 'RASTER',
+
         }}
       >
+        {useCloudMapStyling && <MapPerspectiveControl />}
         <GoogleMapsMapRefiner
           focusLocation={focusLocation || LAGOS_CENTER}
           radiusKm={viewRadiusKm}

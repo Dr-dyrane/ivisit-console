@@ -1,5 +1,5 @@
-import React from 'react';
-import { Ambulance, Bed, Clock3, Hospital, MapPin, Phone, ShieldAlert, Truck } from 'lucide-react';
+import React, { useState } from 'react';
+import { Ambulance, Bed, Clock3, ChevronDown, Hospital, MapPin, Phone, ShieldAlert, Truck } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { GroupPanel, MetricRow, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { LocationCell } from '../ui/LocationCell';
@@ -27,26 +27,39 @@ export function MapRecordIdentity({ marker, children }) {
   </header>;
 }
 
-export function MapRecordOverview({ marker }) {
+export function MapRecordOverview({ marker, compact = false }) {
   const data = marker.data;
   const patient = marker.type === 'emergency' ? getStandardizedPatient(data) : null;
   return <section data-map-record-overview className="space-y-4">
     {marker.type === 'emergency' && <GroupPanel label="Request details" family="metric" frosted={false}>
-      {data.priority && <MetricRow label="Priority" value={statusLabel(data.priority)} icon={ShieldAlert} tone={data.priority==='critical'?'danger':data.priority==='high'?'warning':'muted'}/>}
-      {data.created_at && <MetricRow label="Requested" value={formatRequestTime(data.created_at)} icon={Clock3}/>}
-      {visibleContact(patient?.phone) && <MetricRow label="Phone" value={patient.phone} icon={Phone}/>}
-      {(data.patient_location || data.pickup_location) && <MetricRow label="Patient location" value={<LocationCell location={data.patient_location} pickupLocation={data.pickup_location}/>} icon={MapPin} stacked/>}
-      {data.responder_location && <MetricRow label="Responder location" value={<LocationCell location={data.responder_location}/>} icon={MapPin} stacked/>}
-      {!data.patient_location && !data.pickup_location && !data.responder_location && <MetricRow label="Location" value={data.address || data.hospital_name || "Not recorded"} icon={MapPin}/>}
+      {(compact || data.priority) && <MetricRow label="Priority" value={statusLabel(data.priority, 'Not recorded')} icon={ShieldAlert} tone={data.priority==='critical'?'danger':data.priority==='high'?'warning':'muted'}/>}
+      {!compact && data.created_at && <MetricRow label="Requested" value={formatRequestTime(data.created_at)} icon={Clock3}/>}
+      {!compact && visibleContact(patient?.phone) && <MetricRow label="Phone" value={patient.phone} icon={Phone}/>}
+      {!compact && (data.patient_location || data.pickup_location) && <MetricRow label="Patient location" value={<LocationCell location={data.patient_location} pickupLocation={data.pickup_location}/>} icon={MapPin} stacked/>}
+      {!compact && data.responder_location && <MetricRow label="Responder location" value={<LocationCell location={data.responder_location}/>} icon={MapPin} stacked/>}
+      {!compact && !data.patient_location && !data.pickup_location && !data.responder_location && <MetricRow label="Location" value={data.address || data.hospital_name || "Not recorded"} icon={MapPin}/>}
     </GroupPanel>}
     {marker.type === 'ambulance' && <GroupPanel label="Vehicle" family="metric" frosted={false}>
       <MetricRow label="Type" value={data.type || 'Not recorded'} icon={Ambulance} tone="primary"/>
-      <MetricRow label="Vehicle number" value={data.vehicle_number || 'Not recorded'} icon={Truck}/>
+      {!compact && <MetricRow label="Vehicle number" value={data.vehicle_number || 'Not recorded'} icon={Truck}/>}
     </GroupPanel>}
     {marker.type === 'hospital' && <GroupPanel label="Facility" family="metric" frosted={false}>
       <MetricRow label="Available beds" value={data.available_beds ?? 'Not recorded'} icon={Bed} tone="primary"/>
-      <MetricRow label="Fleet" value={data.ambulances_count ?? 'Not recorded'} icon={Ambulance}/>
-      {data.address && <MetricRow label="Address" value={data.address} icon={MapPin} stacked/>}
+      {!compact && <MetricRow label="Fleet" value={data.ambulances_count ?? 'Not recorded'} icon={Ambulance}/>}
+      {!compact && data.address && <MetricRow label="Address" value={data.address} icon={MapPin} stacked/>}
     </GroupPanel>}
   </section>;
+}
+
+// The decision layer is intentionally short. A disclosure reveals secondary
+// recorded fields in the same surface; no hidden next-step action or fake edit.
+export function MapRecordDisclosure({ marker }) {
+  const [expanded, setExpanded] = useState(false);
+  return <div data-map-record-disclosure className="space-y-2">
+    <MapRecordOverview marker={marker} compact={!expanded}/>
+    <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}
+      className="flex min-h-11 w-full items-center justify-between rounded-button surface-control px-3 text-sm font-semibold">
+      {expanded ? 'Hide details' : 'View details'}<ChevronDown aria-hidden="true" className={`h-4 w-4 text-muted-foreground transition-transform ${expanded ? 'rotate-180' : ''}`} />
+    </button>
+  </div>;
 }

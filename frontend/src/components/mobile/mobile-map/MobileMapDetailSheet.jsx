@@ -1,5 +1,5 @@
 import { MapRecordLink } from '../../map/MapRecordLink';
-import { MapRecordIdentity, MapRecordOverview } from '../../map/MapRecordOverview';
+import { MapRecordIdentity, MapRecordDisclosure } from '../../map/MapRecordOverview';
 import {CopilotActionButton} from '../../../features/copilot';
 import {createMapRecordRequest} from '../../../features/copilot/finalDomainRequests';
 import React from 'react';
@@ -39,7 +39,7 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
           className="fixed left-3 right-3 z-40 mx-auto max-w-2xl"
           style={{ bottom: 'calc(env(safe-area-inset-bottom) + 5rem)' }}
         >
-          <div className={`relative max-h-[44dvh] overflow-y-auto rounded-sheet p-0 overscroll-contain ${FOCUSED_SHEET_MATERIAL}`}>
+          <div className={`relative max-h-[70dvh] overflow-y-auto rounded-sheet p-0 overscroll-contain ${FOCUSED_SHEET_MATERIAL}`}>
             <div className="w-12 h-1.5 bg-foreground/20 rounded-pill mx-auto my-3" />
 
             <button
@@ -51,14 +51,14 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
             </button>
 
             <div className="px-4 pb-4">
-              <div className="mb-4 pr-10"><MapRecordIdentity marker={selectedMarker}/></div>
-              <div className="space-y-4">
+              <div className="mb-3 pr-10"><MapRecordIdentity marker={selectedMarker}/></div>
+              <div className="space-y-2">
                 {selectedMarker.type === 'emergency' && (canManageRequests && emergencyActionState?.canDispatch || canCompleteFromMap) && (
                   <>
-                    <div className="flex gap-3 pt-2">
+                    <div className="flex gap-2">
                       {canManageRequests && emergencyActionState?.canDispatch && (
                         <Button
-                          className="h-14 flex-1 rounded-button bg-emerald-500/15 font-semibold text-emerald-700 dark:text-emerald-200"
+                          className="h-12 flex-1 rounded-button bg-emerald-500/15 font-semibold text-emerald-700 dark:text-emerald-200"
                           disabled={commandBusy}
                           aria-busy={mapCommand === "send"}
                           onClick={handleDispatch}
@@ -71,7 +71,7 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
                       )}
                       {canCompleteFromMap && (
                         <Button
-                          className="h-14 flex-1 rounded-button bg-sky-500/15 font-semibold text-sky-700 dark:text-sky-200"
+                          className="h-12 flex-1 rounded-button bg-sky-500/15 font-semibold text-sky-700 dark:text-sky-200"
                           disabled={commandBusy}
                           aria-busy={mapCommand === "close"}
                           data-confirming={confirmClose ? "true" : "false"}
@@ -92,7 +92,7 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
                 )}
 
                 <MapRecordLink marker={selectedMarker}/>
-                <MapRecordOverview marker={selectedMarker}/>
+                <MapRecordDisclosure key={`${selectedMarker.type}:${selectedMarker.data.id}`} marker={selectedMarker}/>
                 <CopilotActionButton compact label="Explain this record" request={createMapRecordRequest({marker:selectedMarker})} onBeforeOpen={()=>setSelectedMarker(null)}/>
               </div>
             </div>

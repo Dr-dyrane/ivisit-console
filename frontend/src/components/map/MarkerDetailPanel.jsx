@@ -9,7 +9,7 @@ import { dispatchEmergency, completeEmergency } from '../../services/emergencyRe
 import { getEmergencyActionState } from '../../utils/emergencyActions';
 import { toast } from 'sonner';
 import { MapRecordLink } from './MapRecordLink';
-import { MapRecordIdentity, MapRecordOverview } from './MapRecordOverview';
+import { MapRecordIdentity, MapRecordDisclosure } from './MapRecordOverview';
 import { FOCUSED_SHEET_MATERIAL } from '../mobile/canon/constants';
 
 export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, onRefresh }) => {
@@ -125,7 +125,7 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, onRefresh
                                 </div>
                         )}
                         <MapRecordLink marker={selectedMarker}/>
-                        <MapRecordOverview marker={selectedMarker}/>
+                        <MapRecordDisclosure key={`${selectedMarker.type}:${selectedMarker.data.id}`} marker={selectedMarker}/>
                         {selectedMarker.type === "hospital" && selectedMarker.data.phone && (
                             <Button asChild variant="ghost" className="w-full rounded-button surface-control font-semibold" size="sm">
                                 <a href={`tel:${selectedMarker.data.phone}`}><Phone className="mr-2 h-4 w-4"/>Call facility</a>

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Ambulance, Hospital, LocateFixed, MapPin, Layers, X } from 'lucide-react';
 import { getRadiusBounds, isWithinMapRadius, MAP_VIEW_RADIUS_KM } from './mapViewModel';
-import { groupFallbackMarkers } from './mapFallbackModel';
+import { groupFallbackMarkers, projectVisibleRouteSegments } from './mapFallbackModel';
+import { MapSpatialScene, MapSpatialLens } from './MapSpatialScene';
 
 const LAGOS_CENTER = { lat: 6.5244, lng: 3.3792 };
 
@@ -13,12 +14,12 @@ const MARKER_META = {
 	},
 	ambulance: {
 		Icon: Ambulance,
-		tone: 'bg-success text-white',
+		tone: 'bg-info text-white',
 		label: 'Unit',
 	},
 	hospital: {
 		Icon: Hospital,
-		tone: 'bg-info text-white',
+		tone: 'bg-success text-white',
 		label: 'Hospital',
 	},
 	user: {
@@ -154,6 +155,7 @@ export const MapFallback = ({
 	}, [focusLocation, viewRadiusKm, visibleMarkers]);
 	const selectedId = selectedMarker?.data?.id ? `${selectedMarker.type}-${selectedMarker.data.id}` : null;
 	const groups = useMemo(() => groupFallbackMarkers(visibleMarkers, bounds, plotSize.width, plotSize.height), [visibleMarkers, bounds, plotSize]);
+	const routeSegments = useMemo(() => projectVisibleRouteSegments(activeRoutes, bounds), [activeRoutes, bounds]);
 	const displayedGroup = groups.find(group => group.id === openedGroup && group.members.length > 1);
 	const selectPoint = (marker) => {
 		setOpenedGroup(null);
@@ -162,20 +164,12 @@ export const MapFallback = ({
 
 	return (
 		<div className="relative h-full w-full overflow-hidden bg-background" data-map-fallback="route-owned">
-			<div
-				className="absolute inset-0 opacity-30"
-				style={{
-					backgroundImage:
-						'linear-gradient(to right, hsl(var(--muted-foreground) / 0.12) 0.0625rem, transparent 0.0625rem), linear-gradient(to bottom, hsl(var(--muted-foreground) / 0.12) 0.0625rem, transparent 0.0625rem)',
-					backgroundSize: '12% 12%',
-				}}
-			/>
-			<div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-background/70 to-transparent" />
-			<div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-background/70 to-transparent" />
-
-			{/* Safe plot area is inset below the map's existing viewport/KPI chrome.
-			    The fallback never renders duplicate top cards or positional jitter. */}
-			<div ref={plottingArea} className="absolute inset-x-14 bottom-48 top-56 xl:inset-x-20 xl:bottom-28 xl:top-44">
+			<MapSpatialScene />
+            <div ref={plottingArea} className="absolute map-spatial-plot">
+                {focusLocation && <MapSpatialLens radiusKm={viewRadiusKm} />}
+                {routeSegments.length > 0 && <svg className="absolute inset-0 h-full w-full pointer-events-none text-primary" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  {routeSegments.map(segment => <line key={segment.id} x1={segment.points[0].x*100} y1={segment.points[0].y*100} x2={segment.points[1].x*100} y2={segment.points[1].y*100} stroke="currentColor" opacity=".8" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeDasharray={segment.dashed ? "6 5" : undefined} />)}
+                </svg>}
 			{groups.map(group => {
 				const marker = group.members[0];
 				const clustered = group.members.length > 1;
@@ -195,17 +189,18 @@ export const MapFallback = ({
 						className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
 						style={position}
 						aria-label={clustered ? `${group.members.length} nearby points` : `${meta.label}: ${getMarkerName(marker)}`}>
-						<span className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-pill px-2 shadow-e2 ${clustered ? 'bg-foreground text-background' : meta.tone} ${isSelected ? 'shadow-e3 opacity-100' : 'opacity-90'}`}>
+						<span className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-pill px-2 shadow-e2 map-spatial-pin ${clustered ? 'bg-foreground text-background' : meta.tone} ${isSelected ? 'shadow-e3 opacity-100' : 'opacity-90'}`}>
 							<Icon className="h-5 w-5" aria-hidden="true" />{clustered && <span className="text-xs font-semibold tabular-nums">{group.members.length}</span>}
 						</span>
-						<span className="max-w-[6.5rem] truncate rounded-pill bg-background/80 px-2 py-1 text-[10px] font-semibold text-foreground shadow-e2 backdrop-blur-md">{clustered ? 'Nearby points' : getMarkerName(marker)}</span>
+						<span className="max-w-[6.5rem] truncate rounded-pill chrome-glass px-2 py-1 text-[10px] font-semibold text-foreground shadow-e2">{clustered ? 'Nearby points' : getMarkerName(marker)}</span>
+                        {clustered && <span className="flex items-center gap-1 rounded-pill chrome-glass px-2 py-1" aria-hidden="true">{Object.entries(MARKER_META).filter(([kind]) => group.members.some(member => member.type === kind)).map(([kind, details]) => <span key={kind} className={`${details.tone} h-2 w-2 rounded-pill`} />)}</span>}
 					</MarkerElement>
 				);
 			})}
 			</div>
 
-			<div className="absolute bottom-[calc(env(safe-area-inset-bottom)+6.25rem)] left-4 z-20 max-w-[calc(100%_-_5.5rem)] xl:bottom-6 xl:left-6">
-				{displayedGroup && <section aria-label="Nearby map points" className="mb-2 max-h-[35dvh] w-64 max-w-full overflow-y-auto rounded-card bg-card p-3 shadow-e3">
+			<div className="absolute bottom-[calc(env(safe-area-inset-bottom)+6.25rem)] left-4 z-20 max-w-[calc(100%_-_5.5rem)] md:bottom-6 md:left-6">
+				{displayedGroup && <section aria-label="Nearby map points" className="mb-2 max-h-[35dvh] w-64 max-w-full overflow-y-auto rounded-card chrome-glass p-3 shadow-e3">
 					<div className="flex items-center justify-between gap-2 px-1"><h2 className="text-sm font-semibold">{displayedGroup.members.length} nearby points</h2><button type="button" aria-label="Close nearby points" onClick={() => setOpenedGroup(null)} className="flex h-11 w-11 items-center justify-center rounded-button"><X className="h-4 w-4" /></button></div>
 					{displayedGroup.members.map(marker => {
 						const meta = MARKER_META[marker.type];
@@ -215,7 +210,7 @@ export const MapFallback = ({
 					})}
 				</section>}
 				<div className="flex items-center gap-2 rounded-button bg-background/85 px-3 py-2 shadow-e2 backdrop-blur-xl" role="status">
-					<MapPin className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span className="text-xs font-medium text-foreground">Limited map · {visibleMarkers.length} points{activeRoutes.length ? ` · ${activeRoutes.length} route previews` : ''}</span><span className="sr-only">{visibleMarkers.length ? 'Select a point' : 'No map points in this area'}</span>
+					<MapPin className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span className="text-xs font-medium text-foreground">Limited map · {visibleMarkers.length} points{routeSegments.length ? ' · Straight-line preview' : ''}</span><span className="sr-only">{visibleMarkers.length ? 'Select a point' : 'No map points in this area'}</span>
 				</div>
 			</div>
 		</div>
