@@ -6,6 +6,8 @@ const crypto=require('node:crypto');
 const {spawnSync}=require('node:child_process');
 const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const MATRIX=Object.freeze([
+  {name:"canonical-rendered-reference-shell",file:"reference-shell.cjs",markers:[[/REFERENCE PASS (?:hospitals|requests|pricing|ambulance|staff|approvals|visits) \d{3,4}-(?:light|dark)/g,70],[/REFERENCE RESULT 10 matrices; 0 failures/g,1]]},
+  {name:"progressive-resumable-onboarding",file:"fixture-fresh-onboarding.cjs",markers:[[/signed-in pending patient; organization -> essentials -> review; state retained; local document validation; no submission/g,12]]},
   {name:'shared-pointer-section-and-crud-value-parity',file:'fixture-v265-shared-interaction.cjs',markers:[[/shared interaction and value rail PASS/g,2],[/responsive CRUD value geometry PASS/g,3]]},
   {name:'pricing-fleet-canonical-directory',file:'fixture-v267-pricing-fleet-responsive.cjs',markers:[[/canonical responsive directory, collapse and exact reopen PASS/g,8]]},
   {name:'hospital-camera-breakpoints',file:'fixture-v207-camera.cjs',env:{FINAL:'1'},markers:[[/^\d{3,4} \d{3,4} \{/gm,12]]},
@@ -55,7 +57,7 @@ function runMatrix({fixtureDir,evidenceDir,origin,buildDigest,env=process.env}){
   must(/^[a-f0-9]{64}$/.test(buildDigest),'Build digest required for regression matrix');
   const base={...env};
   // An earlier forensic subset run must never silently reduce promotion coverage.
-  for(const key of Object.keys(base))if(key.startsWith('FIXTURE_')||['BASELINE','FINAL','FLOWS_ONCE','LAYOUT_ONLY','ONLY_THEME','ONLY_WIDTH','SKIP_KNOWN_EMPTY_DEFECT','EXPECT_RAIL_PARITY','LOCAL_ROUTE_ORIGIN'].includes(key))delete base[key];
+  for(const key of Object.keys(base))if((key.startsWith('FIXTURE_')||key.startsWith('REFERENCE_'))||['BASELINE','FINAL','FLOWS_ONCE','LAYOUT_ONLY','ONLY_THEME','ONLY_WIDTH','SKIP_KNOWN_EMPTY_DEFECT','EXPECT_RAIL_PARITY','LOCAL_ROUTE_ORIGIN'].includes(key))delete base[key];
   const report={schema:1,digest:buildDigest,cases:[]};
   fs.mkdirSync(evidenceDir,{recursive:true});
   const partialFile=path.join(evidenceDir,'browser-regression-matrix.partial.json');
