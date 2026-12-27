@@ -40,7 +40,7 @@ const stamp=validateBuild(root);fs.mkdirSync(out,{recursive:true});
    }
    await p.goto(origin+'/analytics');await p.waitForFunction(role=>window.__ivisitNativeFixture?.identity?.persona===role,role);await p.waitForTimeout(600);result.analyticsPath=new URL(p.url()).pathname;
    if(result.analyticsPath==='/analytics'){
-    let btn=p.getByRole('button',{name:/^(Statistics|Overview|Analytics stats|Open analytics)$/i}).filter({visible:true}).first();
+    let btn=p.getByRole('button',{name:/^(Statistics|Overview|Analytics stats|Open analytics|View analytics statistics)$/i}).filter({visible:true}).first();
     if(!await btn.count()){await p.getByRole('button',{name:'Open quick actions panel'}).click();btn=p.getByRole('button',{name:/Stats|Statistics/i}).filter({visible:true}).last();}
     await btn.click();const sheet=p.locator('[data-analytics-statistics]:visible');await sheet.waitFor();result.analytics=await sheet.evaluate(e=>({text:e.innerText,hairlines:e.querySelectorAll('[data-canon-hairline]').length,inputs:e.querySelectorAll('input,textarea,select').length,save:[...e.querySelectorAll('button')].some(b=>b.textContent==='Save'),overflow:document.documentElement.scrollWidth>innerWidth+1}));
     assert.equal(result.analytics.hairlines,0);assert.equal(result.analytics.inputs,0);assert.equal(result.analytics.save,false);assert.equal(result.analytics.overflow,false);
