@@ -90,6 +90,7 @@ export const StaffDesktopWorkspace = ({
   onEdit,
   onSchedule,
   scheduleEnabled,
+  recordWorkflow,
   onCreate, onOpenStats, analyticsOpen, exactCount,
   moduleRailItems,
   routingPath,
@@ -116,7 +117,7 @@ export const StaffDesktopWorkspace = ({
       activePath="/doctors"
       routingPath={routingPath}
       onRailNavigate={onRailNavigate}
-      rail={(
+      rail={recordWorkflow || (
         <StaffDetailRail
           staff={focusedStaff}
           loading={loading}
@@ -275,7 +276,7 @@ const StaffRow = ({
       gridCols={selectable ? STAFF_GRID_COLS_SELECT : STAFF_GRID_COLS}
       selected={selected}
       onFocus={onFocus}
-      onOpen={() => onView(doctor)}
+      onOpen={onFocus}
     >
       {selectable && (
         <Checkbox
@@ -325,7 +326,7 @@ const StaffRow = ({
       <div className="text-xs font-normal tabular-nums text-muted-foreground">{formatJoinedDate(projection.joined)}</div>
 
       <div className="flex items-center justify-end gap-1.5">
-        <Button variant="ghost" size="icon" onClick={(event)=>{event.stopPropagation();onView(doctor);}} className="h-8 w-8 rounded-button p-0 text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95" aria-label={`View ${projection.name}`}><ChevronRight className="h-4 w-4" aria-hidden="true"/></Button>
+        <Button variant="ghost" size="icon" onClick={(event)=>{event.stopPropagation();onFocus();}} className="h-8 w-8 rounded-button p-0 text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95" aria-label={`View ${projection.name}`}><ChevronRight className="h-4 w-4" aria-hidden="true"/></Button>
       </div>
     </ListRowShell>
   );

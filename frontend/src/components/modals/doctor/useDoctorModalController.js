@@ -19,7 +19,7 @@ import {
   normalizeForm,
 } from './doctorModalModel';
 
-export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFilter, onSchedule }) => {
+export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFilter, onSchedule, embedded=false }) => {
   const [editingField,setEditingField] = useState(null);
   useEffect(()=>setEditingField(null),[doctor?.id,isOpen]);
   const resolvedMode = doctor ? (editingField ? 'edit' : 'view') : 'create';
@@ -188,7 +188,8 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
         toast.success('Staff changes saved.');
       }
 
-      closeModal(true);
+      if (embedded) setEditingField(null);
+      else closeModal(true);
     } catch (error) {
       handleApiError(error, isCreate ? 'create' : 'update');
     } finally {
@@ -199,7 +200,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
   return {
     actorScope,
     canManageStaff,
-    closeModal, editingField, setEditingField, doctor, onSchedule,
+    closeModal, editingField, setEditingField, doctor, onSchedule, embedded,
     facilities,
     facilityError,
     facilitiesPartial,

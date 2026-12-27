@@ -48,15 +48,12 @@ export const DoctorModalView = ({
   status,
   subtitle,
   title,
-  updateField, editingField, setEditingField, doctor, onSchedule,
+  updateField, editingField, setEditingField, doctor, onSchedule, embedded,
 }) => {
   const editable = (name) => canManageStaff && !facilityOutOfScope && !(isProfileLinked && ['name','email','phone'].includes(name));
   const fieldProps = (name) => editable(name) ? {onClick:()=>setEditingField(name)} : {};
   const show = (name) => isCreate || editingField===name;
-  return (
-  <MobileDetailSheet isOpen={isOpen} onClose={()=>closeModal(false)} title={isCreate?'Add staff':title}
-      workflowActive workflowCloseDisabled={saving} onWorkflowClose={()=>closeModal(false)}
-      workflow={<form onSubmit={handleSubmit} className="min-w-0 space-y-3">
+  const workflow = <form onSubmit={handleSubmit} className="min-w-0 space-y-3">
       <WorkflowHeading title={isCreate?'Add staff':isView?'Staff details':`Edit ${({name:'name',specialization:'specialty',email:'email',phone:'phone',license_number:'license',experience:'experience',about:'notes'})[editingField]||'staff'}`} onBack={!isCreate&&!isView?()=>setEditingField(null):undefined} backDisabled={saving}/>
       {isView ? <>
         <div className="surface-card rounded-card p-4 flex items-center gap-3">
@@ -253,8 +250,9 @@ export const DoctorModalView = ({
       {!isView && <WorkflowPrimary type="submit" disabled={saving||!canManageStaff||facilityOutOfScope}>
           {saving?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:null}{saving?'Saving':isCreate?'Add staff':'Save changes'}
         </WorkflowPrimary>}
-      </form>}/>
-  );
+      </form>;
+  if (embedded) return workflow;
+  return <MobileDetailSheet isOpen={isOpen} onClose={()=>closeModal(false)} title={isCreate?'Add staff':title} workflowActive workflowCloseDisabled={saving} onWorkflowClose={()=>closeModal(false)} workflow={workflow}/>;
 };
 
 // Filter only the already-authorized facility options; selection preserves the

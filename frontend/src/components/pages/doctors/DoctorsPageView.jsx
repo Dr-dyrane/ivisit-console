@@ -116,7 +116,7 @@ export const DoctorsPageView = ({ controller }) => {
         <SEOHead title="Staff" description="Review and update staff directory records." />
 
         <CanonicalDirectoryLayout name="Staff" records={data.staffRows} focused={state.focusedStaff} onFocus={actions.setFocused} renderDirectory={directory}
-          renderDetail={(staff, layout)=><StaffDetailRail staff={staff} loading={data.loading} hasFilter={state.hasFilter} canManage={role.canManageStaff} onView={actions.handleView} onEdit={actions.handleEdit} onSchedule={actions.handleSchedule} scheduleEnabled={role.canManageSchedules} {...layout}/>}/>
+          renderDetail={(staff, layout)=>staff?<DoctorModal key={staff.id} doctor={staff} isOpen embedded listFilter={queryFilter} onSchedule={role.canManageSchedules ? actions.handleSchedule : undefined}/>:<StaffDetailRail staff={staff} loading={data.loading} hasFilter={state.hasFilter} canManage={role.canManageStaff} onView={actions.handleView} onEdit={actions.handleEdit} onSchedule={actions.handleSchedule} scheduleEnabled={role.canManageSchedules} {...layout}/>}/>
 
 
         {state.modalMode && (
@@ -200,6 +200,7 @@ export const DoctorsPageView = ({ controller }) => {
         onSchedule={actions.handleSchedule}
         scheduleEnabled={role.canManageSchedules}
         onCreate={actions.handleCreate}
+        recordWorkflow={state.focusedStaff?<DoctorModal key={state.focusedStaff.id} doctor={state.focusedStaff} isOpen embedded listFilter={queryFilter} onSchedule={role.canManageSchedules ? actions.handleSchedule : undefined}/>:null}
         exactCount={data.count}
         onOpenStats={actions.handleOpenAnalytics}
         analyticsOpen={state.analyticsModalOpen}
