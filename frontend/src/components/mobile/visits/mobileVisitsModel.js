@@ -1,4 +1,5 @@
 import { resolveVital } from '../../../constants/vitalTracks';
+import { visitOccursToday } from '../../../services/visits/pageProjection';
 import { getVisitStatusKey } from '../../../utils/visitRowProjection';
 
 export const countNumber = (value, fallback = 0) => {
@@ -12,6 +13,7 @@ const visitStateAccent = (statusKey) => (
 
 export const mobileVisitStates = [
   { id: 'all', label: 'All', countKey: 'total', color: 'hsl(var(--muted-foreground))' },
+  { id: 'today', label: 'Today', countKey: 'today', color: 'hsl(var(--muted-foreground))' },
   { id: 'scheduled', label: 'Scheduled', countKey: 'scheduled', color: visitStateAccent('scheduled') },
   { id: 'in_progress', label: 'Active', countKey: 'inProgress', color: visitStateAccent('in_progress') },
   { id: 'completed', label: 'Done', countKey: 'completed', color: visitStateAccent('completed') },
@@ -21,6 +23,7 @@ export const mobileVisitStates = [
 export const getMobileVisitStateCount = ({ item, statistics, visits }) => {
   const fallback = item.id === 'all'
     ? visits.length
+    : item.id === 'today' ? visits.filter(visit => visit.sourceKind === 'scheduled_visit' ? String(visit.scheduled_start_at || '').startsWith(new Date().toISOString().slice(0,10)) : visitOccursToday(visit)).length
     : visits.filter((visit) => getVisitStatusKey(visit?.status) === item.id).length;
 
   return countNumber(statistics?.[item.countKey], fallback);
@@ -35,5 +38,19 @@ export const hasMobileVisitFilters = (filters = {}) => Boolean(
 );
 
 export const visitWhen = (visit) => (
+  (visit?.sourceKind === 'scheduled_visit' && getVisitStatusKey(visit?.status) === 'scheduled' && visit?.scheduled_start_at) ||
   visit?.lifecycle_updated_at || visit?.updated_at || visit?.scheduled_start_at || visit?.date || visit?.scheduled_at || visit?.created_at
 );
+
+
+export const getCompactVisitHeading = ({viewMode, activeKpi, count, loading, failed}) => {
+  const appointment = viewMode === 'scheduled';
+  const noun = appointment ? 'appointment' : 'visit';
+  const title = appointment ? 'Appointments' : 'Visits';
+  const plural = count === 1 ? noun : noun+'s';
+  if (loading) return {title,noun,summary:null};
+  if (failed) return {title,noun,summary:null};
+  const qualifier = {scheduled:'scheduled',in_progress:'active',completed:'completed',cancelled:appointment?'cancelled or missed':'cancelled'}[activeKpi];
+  const summary = activeKpi === 'today' ? `${count} ${plural} today` : `${count} ${qualifier ? qualifier+' ' : ''}${plural}`;
+  return {title,noun,summary};
+};

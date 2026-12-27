@@ -1,3 +1,4 @@
+import {GENERIC_VISIT_SOURCE_FILTER} from '../services/visits/pageProjection';
 import {createDemoScheduledVisits,canReadDemoScheduledVisit,transitionDemoScheduledVisit} from './scheduledVisitFixture';
 import {handleDemoStaffSchedule,schedulingCommands} from './staffSchedulingFixture';
 import {retireDemoAmbulance} from './ambulanceRetirementFixture';
@@ -604,6 +605,10 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
       let n = [...e];
       for (const [r, a] of t) {
         if ("or" === r) {
+          if (a === GENERIC_VISIT_SOURCE_FILTER || a === "(" + GENERIC_VISIT_SOURCE_FILTER + ")") {
+            n = n.filter(row => row.request_id != null || row.care_mode == null || !["in_person", "telemedicine_async"].includes(row.care_mode));
+            continue;
+          }
           if ("total_beds.gt.0,available_beds.gt.0,ambulances_count.gt.0" === a.replace(/^\(|\)$/g, "")) {
             n = n.filter(e => [e.total_beds, e.available_beds, e.ambulances_count].some(e => Number(e) > 0));
             continue;

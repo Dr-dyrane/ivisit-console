@@ -1,6 +1,7 @@
 import {Request,Response,Headers} from "whatwg-fetch";
 import {randomUUID} from "crypto";
 import {createIsolatedDemoStore} from './recoveredDemoStore';
+import {GENERIC_VISIT_SOURCE_FILTER} from '../services/visits/pageProjection';
 import {canPreviewHospitalCreate} from '../components/pages/hospitals/hospitalCreateModel';
 const base='https://console-demo.invalid/rest/v1/';
 const rpc=async(store,action,args)=>{const res=await store.fetchLocal(base+'rpc/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});return {status:res.status,data:await res.json()};};
@@ -91,6 +92,10 @@ test('synthetic staff roster has confirmed facility time and remains scoped', as
 test('opt-in scheduled fixture has scoped reads and canonical simple lifecycle receiver; default unchanged',async()=>{
  const admin=createIsolatedDemoStore('admin',{fixtureScheduledVisits:true,scenario:{},isolatePersonas:true});
  const list=await read(admin,'visits');expect(list.data).toHaveLength(10);
+ const history=await admin.fetchLocal(base+'visits?select=*&or='+encodeURIComponent('('+GENERIC_VISIT_SOURCE_FILTER+')'));
+ expect(await history.json()).toEqual([]);
+ const appointmentPage=await admin.fetchLocal(base+'visits?select=*&request_id=is.null&care_mode=in.(in_person,telemedicine_async)&scheduled_start_at=not.is.null');
+ expect(await appointmentPage.json()).toHaveLength(10);
  const chosen=list.data.find(v=>v.display_id==='APT-DEMO-1');
  expect((await rpc(admin,'transition_scheduled_visit',{p_visit_id:chosen.id,p_action:'start'})).data.visit.status).toBe('in_progress');
  const orgEmpty=createIsolatedDemoStore('org_empty',{fixtureScheduledVisits:true,scenario:{},isolatePersonas:true});

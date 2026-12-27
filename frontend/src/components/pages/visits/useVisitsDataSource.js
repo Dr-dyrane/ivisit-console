@@ -7,6 +7,7 @@ import { handleApiError } from '../../../utils/errorHandler';
 import { getDefaultVisitKpi } from './visitPageModel';
 
 const VISIT_REALTIME_REFRESH_DEBOUNCE_MS = 250;
+const EMPTY_VISITS = Object.freeze([]);
 
 export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig, viewMode = 'all' }) => {
   const [visits, setVisits] = useState([]);
@@ -14,6 +15,7 @@ export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig
   const [isFetching, setIsFetching] = useState(false);
   const [visitPageStats, setVisitPageStats] = useState(null);
   const [visitPageError, setVisitPageError] = useState(null);
+  const [errorSource, setErrorSource] = useState(null);
   const [visitPageSnapshot, setVisitPageSnapshot] = useState(null);
   const [focusedVisitId, setFocusedVisitId] = useState(null);
   const isMountedRef = useRef(false);
@@ -21,9 +23,12 @@ export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig
   const fetchAbortControllerRef = useRef(null);
   const hasLoadedRef = useRef(false);
   const { paginationRange, setTotalCount } = pagination;
+  const sourceLoaded = visitPageSnapshot?.viewMode === viewMode;
+  const scopedError = errorSource === viewMode ? visitPageError : null;
+  const sourcePending = !sourceLoaded && !scopedError;
   const selectedKpiFilter = React.useMemo(
-    () => kpiFilter || getDefaultVisitKpi(visitPageStats),
-    [kpiFilter, visitPageStats],
+    () => kpiFilter || getDefaultVisitKpi(sourceLoaded ? visitPageStats : null),
+    [kpiFilter, visitPageStats, sourceLoaded],
   );
   const queryScopeKey = React.useMemo(() => getVisitQueryScopeKey({
     filters,
@@ -82,12 +87,14 @@ export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig
         scopeKey: queryScopeKey,
         start: paginationRange.start,
         totalCount,
+        viewMode,
       });
       setVisitPageError(null);
     } catch (error) {
       if (isQueryAbortError(error)) return;
       if (!isMountedRef.current || fetchRequestRef.current !== requestId) return;
 
+      setErrorSource(viewMode);
       setVisitPageError(viewMode === 'scheduled'
         ? 'Scheduled visits could not load. Try again.'
         : 'Visits could not load. Try again.');
@@ -160,15 +167,15 @@ export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig
 
   return {
     fetchVisits,
-    focusedVisit,
-    focusedVisitId,
-    isFetching,
-    loading,
+    focusedVisit: sourceLoaded ? focusedVisit : null,
+    focusedVisitId: sourceLoaded ? focusedVisitId : null,
+    isFetching: isFetching || sourcePending,
+    loading: loading || sourcePending,
     selectedKpiFilter,
     setFocusedVisitId,
-    visitPageError,
-    visitPageSnapshot,
-    visitPageStats,
-    visits,
+    visitPageError: scopedError,
+    visitPageSnapshot: sourceLoaded ? visitPageSnapshot : null,
+    visitPageStats: sourceLoaded ? visitPageStats : null,
+    visits: sourceLoaded ? visits : EMPTY_VISITS,
   };
 };

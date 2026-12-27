@@ -79,3 +79,8 @@ describe('visit page projection models', () => {
     expect(getMobileVisitStateCount({ item: active, statistics: null, visits })).toBe(1);
   });
 });
+
+test('scheduled desktop signal distinguishes appointments and missed outcomes',()=>{
+ expect(getVisitSignal({stats:{scheduled:7},visits:[],kpiFilter:'scheduled',viewMode:'scheduled'}).headline).toBe('7 scheduled appointments');
+ expect(getVisitSignal({stats:{cancelled:2},visits:[],kpiFilter:'cancelled',viewMode:'scheduled'})).toMatchObject({label:'Cancelled or missed',headline:'2 cancelled or missed appointments'});
+});

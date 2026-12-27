@@ -339,7 +339,7 @@ describe('VisitsPage admission contract', () => {
     // Signal + KPI strip come from the console design system (S1.2 max-3 smart
     // context, toggle-to-All, widths and tile spec locked in the DS contract).
     // The page owns only the DOMAIN: signal copy, state options, pins, importance.
-    expect(page).toContain('const getVisitSignal = ({ stats, visits, kpiFilter, loadError }) => {');
+    expect(page).toContain('const getVisitSignal = ({ stats, visits, kpiFilter, loadError, viewMode');
     expect(page).toContain("from '../../console/SignalPanel'");
     expect(page).toContain("from '../../console/KpiStrip'");
     expect(page).toContain('<SignalPanel compact prominent signal={signal} loading={loading} toneClassMap={visitToneClass}>');

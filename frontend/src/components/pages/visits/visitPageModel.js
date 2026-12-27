@@ -152,7 +152,10 @@ export const VISIT_STAGE_FILL = {
   completed: 'bg-emerald-500',
 };
 
-export const getVisitSignal = ({ stats, visits, kpiFilter, loadError }) => {
+export const getVisitSignal = ({ stats, visits, kpiFilter, loadError, viewMode = "all" }) => {
+  const appointment = viewMode === "scheduled";
+  const noun = appointment ? "appointment" : "visit";
+  const plural = noun+"s";
   const activeId = kpiFilter || 'all';
   const option = visitStateOptions.find((item) => item.id === activeId) || visitStateOptions[0];
   const count = getVisitStateCount({ id: option.id, stats, visits });
@@ -162,7 +165,7 @@ export const getVisitSignal = ({ stats, visits, kpiFilter, loadError }) => {
       icon: AlertCircle,
       tone: 'danger',
       label: 'Load failed',
-      headline: 'Visits did not load',
+      headline: appointment ? 'Appointments did not load' : 'Visits did not load',
       subhead: 'Retry to load the schedule.',
     };
   }
@@ -172,7 +175,7 @@ export const getVisitSignal = ({ stats, visits, kpiFilter, loadError }) => {
       icon: CalendarDays,
       tone: 'primary',
       label: 'Today',
-      headline: count > 0 ? `${count} visit${count === 1 ? '' : 's'} today` : 'No visits today',
+      headline: count > 0 ? `${count} ${noun}${count === 1 ? '' : 's'} today` : `No ${plural} today`,
       subhead: count > 0 ? 'Pick one record, then review its details.' : "Today's visits will appear here.",
     };
   }
@@ -182,7 +185,7 @@ export const getVisitSignal = ({ stats, visits, kpiFilter, loadError }) => {
       icon: Clock,
       tone: 'info',
       label: 'Scheduled',
-      headline: count > 0 ? `${count} scheduled visit${count === 1 ? '' : 's'}` : 'No scheduled visits',
+      headline: count > 0 ? `${count} scheduled ${noun}${count === 1 ? '' : 's'}` : `No scheduled ${plural}`,
       subhead: count > 0 ? 'Open the next visit to review its details.' : 'New scheduled visits will appear here.',
     };
   }
@@ -192,7 +195,7 @@ export const getVisitSignal = ({ stats, visits, kpiFilter, loadError }) => {
       icon: PlayCircle,
       tone: 'warning',
       label: 'Active',
-      headline: count > 0 ? `${count} active visit${count === 1 ? '' : 's'}` : 'No active visits',
+      headline: count > 0 ? `${count} active ${noun}${count === 1 ? '' : 's'}` : `No active ${plural}`,
       subhead: count > 0 ? 'Check the focused record before acting.' : 'Active visits will appear here.',
     };
   }
@@ -202,7 +205,7 @@ export const getVisitSignal = ({ stats, visits, kpiFilter, loadError }) => {
       icon: CheckCircle,
       tone: 'clear',
       label: 'Done',
-      headline: count > 0 ? `${count} completed visit${count === 1 ? '' : 's'}` : 'No completed visits',
+      headline: count > 0 ? `${count} completed ${noun}${count === 1 ? '' : 's'}` : `No completed ${plural}`,
       subhead: count > 0 ? 'Use completed visits as read-only care history.' : 'Completed visits will appear here.',
     };
   }
@@ -211,8 +214,8 @@ export const getVisitSignal = ({ stats, visits, kpiFilter, loadError }) => {
     return {
       icon: AlertCircle,
       tone: 'muted',
-      label: 'Cancelled',
-      headline: count > 0 ? `${count} cancelled visit${count === 1 ? '' : 's'}` : 'No cancelled visits',
+      label: appointment ? 'Cancelled or missed' : 'Cancelled',
+      headline: count > 0 ? `${count} ${appointment?'cancelled or missed':'cancelled'} ${noun}${count === 1 ? '' : 's'}` : `No ${appointment?'cancelled or missed':'cancelled'} ${plural}`,
       subhead: count > 0 ? 'Review these records without changing outcomes.' : 'Cancelled visits will appear here.',
     };
   }
@@ -220,8 +223,8 @@ export const getVisitSignal = ({ stats, visits, kpiFilter, loadError }) => {
   return {
     icon: Calendar,
     tone: 'primary',
-    label: 'Visits',
-    headline: count > 0 ? `${count} visit record${count === 1 ? '' : 's'}` : 'No visit records',
+    label: appointment ? 'Appointments' : 'Visits',
+    headline: appointment ? (count > 0 ? `${count} ${noun}${count === 1 ? '' : 's'}` : 'No appointments') : (count > 0 ? `${count} visit record${count === 1 ? '' : 's'}` : 'No visit records'),
     subhead: count > 0 ? 'Pick one record, then review its details.' : 'No visit records are available in this scope.',
   };
 };

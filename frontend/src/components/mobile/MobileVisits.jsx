@@ -43,6 +43,7 @@ import { resolveVital } from '../../constants/vitalTracks';
 import {
     countNumber,
     getMobileVisitStateCount,
+    getCompactVisitHeading,
     hasMobileVisitFilters,
     mobileVisitStates,
     visitWhen,
@@ -145,10 +146,10 @@ export const MobileVisits = ({
 
     const kpis = useMemo(() => mobileVisitStates.map((item) => ({
         id: item.id,
-        label: item.label,
+        label: viewMode === "scheduled" && item.id === "cancelled" ? "Cancelled or missed" : item.label,
         value: getMobileVisitStateCount({ item, statistics, visits: visitRows }),
         color: item.color,
-    })), [statistics, visitRows]);
+    })), [statistics, visitRows, viewMode]);
     const effectiveActiveKpi = activeKpi || 'all';
 
     const totalCount = countNumber(statistics?.total, visitRows.length);
@@ -187,8 +188,7 @@ export const MobileVisits = ({
                         Only DATA regions load; they scaffold with skeletons and replace
                         in place, so nothing sweeps in top-to-bottom. */}
                     <MobileHeading
-                        title={viewMode === 'scheduled' ? 'Appointments' : 'Visit history'}
-                        noun="visit"
+                        {...getCompactVisitHeading({viewMode, activeKpi:effectiveActiveKpi, count:visibleCount, loading:showSkeleton, failed:Boolean(errorMessage)&&displayVisits.length===0})}
                         count={visibleCount}
                         showSkeleton={showSkeleton}
                         failedEmpty={Boolean(errorMessage) && displayVisits.length === 0}

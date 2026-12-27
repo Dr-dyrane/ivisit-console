@@ -124,7 +124,7 @@ export const VisitsDesktopWorkspace = ({
   allSelected = false,
   someSelected = false,
 }) => {
-  const signal = getVisitSignal({ stats, visits, kpiFilter, loadError });
+  const signal = getVisitSignal({ stats, visits, kpiFilter, loadError, viewMode });
   const hasFilter = hasActiveVisitFilters(filters);
   const failedEmpty = Boolean(loadError) && visits.length === 0;
   const listScrollRef = useRef(null);
@@ -160,7 +160,7 @@ export const VisitsDesktopWorkspace = ({
     >
       <SignalPanel compact prominent signal={signal} loading={loading} toneClassMap={visitToneClass}>
         <KpiStrip
-          options={visitStateOptions}
+          options={viewMode === "scheduled" ? visitStateOptions.map(option => option.id === "cancelled" ? {...option,label:"Cancelled or missed"} : option) : visitStateOptions}
           getCount={(id) => getVisitStateCount({ id, stats, visits })}
           kpiFilter={kpiFilter}
           setKpiFilter={setKpiFilter}

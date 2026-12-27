@@ -51,8 +51,9 @@ export const TabletVisits = ({
 }) => {
   const kpis = useMemo(() => visitStateOptions.map((option) => ({
     ...option,
+    label: viewMode === "scheduled" && option.id === "cancelled" ? "Cancelled or missed" : option.label,
     value: getVisitStateCount({ id: option.id, stats: statistics, visits }),
-  })), [statistics, visits]);
+  })), [statistics, visits, viewMode]);
 
   const records = useMemo(() => visits.map((visit) => {
     const row = visitRowProjection(visit);
@@ -117,7 +118,7 @@ export const TabletVisits = ({
       someSelected={someSelected}
       emptyTitle={activeKpi === 'scheduled' ? 'No scheduled visits' : 'No visits found'}
       emptyBody="Visits in this scope will appear here."
-      countLabel={`${count ?? visits.length} visits`}
+      countLabel={`${count ?? visits.length} ${viewMode === "scheduled" ? "appointments" : "visits"}`}
       footer={footer}
     />
   );

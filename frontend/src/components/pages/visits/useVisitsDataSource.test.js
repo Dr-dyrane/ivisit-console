@@ -37,9 +37,10 @@ describe('useVisitsDataSource realtime projection refresh', () => {
   const sortConfig = { key: 'status', direction: 'desc' };
   const paginationRange = { start: 0, end: 19 };
 
-  const Harness = () => {
+  const Harness = ({viewMode='all'}) => {
     latest = useVisitsDataSource({
       filters,
+      viewMode,
       kpiFilter: 'all',
       pagination: {
         currentPage: 1,
@@ -85,6 +86,24 @@ describe('useVisitsDataSource realtime projection refresh', () => {
     jest.useRealTimers();
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
     jest.clearAllMocks();
+  });
+
+  it('does not paint previous-lane visits, KPI counts or focus while changing source', async () => {
+    await act(async () => { root.render(<Harness />); await flushPromises(); });
+    expect(latest.visits).toHaveLength(2);
+    expect(latest.visitPageStats.total).toBe(2);
+    let complete;
+    getScheduledVisitsPageData.mockReturnValueOnce(new Promise(resolve=>{complete=resolve;}));
+    await act(async () => { root.render(<Harness viewMode="scheduled"/>); await flushPromises(); });
+    expect(latest.visits).toEqual([]);
+    expect(latest.focusedVisit).toBeNull();
+    expect(latest.visitPageStats).toBeNull();
+    expect(latest.visitPageSnapshot).toBeNull();
+    expect(latest.loading).toBe(true);
+    await act(async () => { complete({visits:[{id:'appointment-1',sourceKind:'scheduled_visit'}],stats:{total:1},count:1}); await flushPromises(); });
+    expect(latest.visits.map(v=>v.id)).toEqual(['appointment-1']);
+    expect(latest.visitPageStats.total).toBe(1);
+    expect(latest.loading).toBe(false);
   });
 
   it('debounces authorized Visit and emergency updates into a full page refetch', async () => {
