@@ -16,7 +16,12 @@ const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),asser
   await p.getByRole('button',{name:'Hospital',exact:true}).click();
   await next.click();await heading('Find your organization').waitFor();
   await p.getByRole('button',{name:'Register new',exact:true}).click();
-  await p.locator('#organization-name').fill('Synthetic Review Hospital');
+  await p.locator('#organization-name').fill('Synthetic Managed Hospital');
+  await p.getByRole('button',{name:'Check organization name'}).click();
+  await p.getByText('Hospital already claimed.',{exact:true}).waitFor();assert.equal(await next.isEnabled(),false);
+  await p.locator('#organization-name').fill('Synthetic New Hospital');
+  await p.getByRole('button',{name:'Check organization name'}).click();
+  await p.getByText('No exact listing found. Continue.',{exact:true}).waitFor();
   await next.click();
   await heading('How can we reach your organization?').waitFor();
   await p.locator('#organization-address').waitFor({state:'hidden'});
@@ -29,7 +34,7 @@ const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),asser
   await p.locator('#organization-state').fill('Lagos');
   await next.click();await heading('Registration details').waitFor();
   await next.click();await heading('Review your registration').waitFor();
-  await p.getByText('Synthetic Review Hospital - hospital',{exact:true}).waitFor();
+  await p.getByText('Synthetic New Hospital',{exact:true}).waitFor();
   await p.getByRole('button',{name:'Back',exact:true}).click();
   await heading('Registration details').waitFor();
   await p.getByRole('button',{name:'Back',exact:true}).click();
