@@ -241,10 +241,10 @@ const TwoFactorAuthSection = ({onLock}) => {
 };
 
 const EMPTY_PASSWORDS = {password: '', confirmPassword: ''};
-const PasswordField = ({id, label, value, onChange, disabled, error, visible, onToggle, revealLabel}) => (
+const PasswordField = ({id, label, value, onChange, disabled, error, visible, onToggle, revealLabel, focusOnEntry=false}) => (
     <WorkflowField label={label} htmlFor={id}>
         <div className="relative">
-            <Input id={id} autoComplete="new-password" type={visible ? 'text' : 'password'} value={value} onChange={onChange}
+            <Input id={id} autoFocus={focusOnEntry&&!disabled} autoComplete="new-password" type={visible ? 'text' : 'password'} value={value} onChange={onChange}
                 disabled={disabled} aria-invalid={Boolean(error)} aria-describedby={error ? id + '-error' : undefined}
                 className={workflowFieldControlClass + ' pr-14'} placeholder="********"/>
             <button type="button" onClick={onToggle} disabled={disabled}
@@ -347,7 +347,7 @@ export const SecurityModal = ({isOpen, onClose}) => {
                         <Button variant="destructive" className="min-h-11 rounded-button ml-2" onClick={discard}>Discard</Button>
                     </div>}
                     {step === 'password' && !demo && !discardIntent && <form onSubmit={handleSubmit} className="space-y-4">
-                        <PasswordField id="new-password" label="New password" revealLabel="new password" value={passwords.password} disabled={loading} error={errors.password}
+                        <PasswordField focusOnEntry id="new-password" label="New password" revealLabel="new password" value={passwords.password} disabled={loading} error={errors.password}
                             visible={showNewPass} onToggle={() => setShowNewPass(v => !v)} onChange={e => {setPasswords(p => ({...p, password:e.target.value}));setErrors({});}}/>
                         <PasswordField id="confirm-password" label="Confirm password" revealLabel="confirmation password" value={passwords.confirmPassword} disabled={loading} error={errors.confirmPassword}
                             visible={showConfirmPass} onToggle={() => setShowConfirmPass(v => !v)} onChange={e => {setPasswords(p => ({...p, confirmPassword:e.target.value}));setErrors({});}}/>

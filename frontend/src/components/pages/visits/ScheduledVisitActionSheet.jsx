@@ -75,6 +75,7 @@ export const ScheduledVisitActionBody = ({
                 <label htmlFor="scheduled-visit-new-time" className="text-xs font-semibold text-muted-foreground">New facility-local start</label>
                 <Input
                   id="scheduled-visit-new-time"
+                  autoFocus
                   type="datetime-local"
                   step="900"
                   value={actions.localStart}

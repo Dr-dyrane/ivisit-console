@@ -44,7 +44,7 @@ export function HospitalCreateSheet({profile,onClose,onComplete,onOpenExisting})
  const workflow=<div className="mx-auto max-w-xl space-y-4" data-hospital-create-workflow data-create-step={step}>
    {step!=='location'&&<WorkflowHeading title={titles[step]} onBack={step==='search'||step==='done'||uncertain?undefined:back} backDisabled={busy}/>}
    {step==='search'&&<>
-     <WorkflowInput label="Search hospitals" id="create-search" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Name or address" />
+     <WorkflowInput focusOnEntry label="Search hospitals" id="create-search" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Name or address" />
      {search.status==='loading'&&<p role="status" className="text-sm text-muted-foreground">Searching hospitals...</p>}
      {search.status==='error'&&<p role="alert" className="text-sm text-muted-foreground">Search could not load. Change your search to try again.</p>}
      {search.status==='ready'&&<>
@@ -54,7 +54,7 @@ export function HospitalCreateSheet({profile,onClose,onComplete,onOpenExisting})
      </>}
    </>}
    {step==='identity'&&<>
-     <WorkflowInput label="Legal hospital name" id="create-name" value={name} onChange={e=>setName(e.target.value)}/>
+     <WorkflowInput focusOnEntry label="Legal hospital name" id="create-name" value={name} onChange={e=>setName(e.target.value)}/>
      {demoPreviewEnabled?<><WorkflowInput label="Address" id="create-address" value={address} onChange={e=>{setAddress(e.target.value);setPoint(false);}}/>
      <div className="grid grid-cols-2 gap-3"><WorkflowInput label="Latitude" id="create-latitude" inputMode="decimal" value={lat} onChange={e=>{setLat(e.target.value);setPoint(false);}}/><WorkflowInput label="Longitude" id="create-longitude" inputMode="decimal" value={lon} onChange={e=>{setLon(e.target.value);setPoint(false);}}/></div>
      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={point} onChange={e=>setPoint(e.target.checked)}/>I confirm the location coordinates for this demo.</label>

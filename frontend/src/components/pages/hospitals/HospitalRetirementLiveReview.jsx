@@ -83,7 +83,7 @@ function LiveRequestFlow({principal,hospital,onClose}){
     queue.status!=='ready'?<QueueStatus queue={queue}/>:
     <><p className="text-sm text-muted-foreground">{hospitalRetirementFinalEnabled? "Submit a request for review. The facility stays open until a platform administrator approves retirement." : "Submit a request for review. The facility stays open; approval is not yet available."}</p>
       {review?<><WorkflowGroup><WorkflowRow label="Reason" detail={review.reason}/></WorkflowGroup><WorkflowPrimary disabled={busy} onClick={submit}>{busy?'Submitting…':'Submit request'}</WorkflowPrimary>{!busy&&!error&&<WorkflowBack onClick={()=>setReview(null)}/>}</>:
-      <><WorkflowTextarea id="retirement-reason" label="Reason" value={reason} maxLength={500} onChange={e=>setReason(e.target.value)}/><WorkflowPrimary disabled={!reason.trim()} onClick={chooseReview}>Review request</WorkflowPrimary></>}
+      <><WorkflowTextarea focusOnEntry id="retirement-reason" label="Reason" value={reason} maxLength={500} onChange={e=>setReason(e.target.value)}/><WorkflowPrimary disabled={!reason.trim()} onClick={chooseReview}>Review request</WorkflowPrimary></>}
       {error&&<><p role="alert" className="text-sm text-muted-foreground">{error}</p>{review&&<WorkflowBack onClick={queue.refresh}>Refresh requests</WorkflowBack>}</>}
     </>}
   </div>;
@@ -122,7 +122,7 @@ function LiveApprovals({principal}){
             <WorkflowPrimary disabled={busy||Boolean(error)||!canApprove||!reason.trim()||queue.status!=='ready'} onClick={()=>resolve(true)}>{busy?'Submitting…':'Confirm retirement'}</WorkflowPrimary>
             {!busy&&<WorkflowBack onClick={()=>setConfirming(false)}/>}</>:
           <><p className="text-sm text-muted-foreground">{canApprove?'The facility remains unchanged until retirement is confirmed.':hospitalRetirementFinalEnabled&&principal.role==='org_admin'?'Only a platform administrator can approve retirement. The facility remains unchanged.':'Retirement approval is unavailable. The facility remains unchanged.'}</p>
-          <WorkflowTextarea id="retirement-resolution-reason" label="Reason" value={reason} maxLength={500} disabled={busy} onChange={e=>setReason(e.target.value)}/>
+          <WorkflowTextarea focusOnEntry id="retirement-resolution-reason" label="Reason" value={reason} maxLength={500} disabled={busy} onChange={e=>setReason(e.target.value)}/>
           {canApprove&&<WorkflowPrimary disabled={busy||Boolean(error)||!reason.trim()||queue.status!=='ready'} onClick={()=>setConfirming(true)}>Approve retirement</WorkflowPrimary>}
           {canApprove?<WorkflowBack disabled={busy||Boolean(error)||!reason.trim()||queue.status!=='ready'} onClick={()=>resolve(false)}>Decline request</WorkflowBack>:
           <WorkflowPrimary disabled={busy||Boolean(error)||!reason.trim()||queue.status!=='ready'||!currentRow} onClick={()=>resolve(false)}>{busy?'Submitting…':principal.role==='admin'?'Decline request':'Withdraw request'}</WorkflowPrimary>}</>}

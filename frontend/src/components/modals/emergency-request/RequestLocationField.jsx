@@ -92,7 +92,7 @@ export function PickupSearch({ onPick, coordinates, revision }) {
   return (
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground">Search uses Google Maps. Enter an address only, not names or clinical information.</p>
-      <Input aria-label="Search pickup address" placeholder="Search street or place" value={query}
+      <Input autoFocus aria-label="Search pickup address" placeholder="Search street or place" value={query}
         className={requestFieldClassName}
         onChange={(event) => {
           generation.current += 1;
