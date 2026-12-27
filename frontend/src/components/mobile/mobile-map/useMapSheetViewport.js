@@ -4,7 +4,7 @@ import {useLayoutEffect} from 'react';
 export function useMapSheetViewport(hostRef){
   useLayoutEffect(()=>{
     const host=hostRef.current;
-    if(!host?.closest('.standalone-map'))return;
+    if(!host?.closest('.standalone-map')||host.closest('.standalone-map[data-map-sheet-edge=top]'))return;
     let frame=0;
     const observed=new Set();
     const update=()=>{

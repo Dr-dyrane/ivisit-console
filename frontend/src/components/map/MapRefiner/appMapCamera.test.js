@@ -45,3 +45,13 @@ test('edge-to-edge sheet uses host bottom while the provider credits sit above t
  const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>true},getBoundingClientRect:()=>host,querySelectorAll:()=>[node]})};
  expect(getMapFramePadding(element).bottom).toBe(346);
 });
+
+test('top sheet reserves the resting lower edge while preserving native map footer',()=>{
+ const node=document.createElement('section');
+ node.style.top='0px';
+ Object.defineProperty(node,'offsetHeight',{value:330});
+ node.getBoundingClientRect=()=>({top:-150,bottom:180,left:0,right:390,width:390,height:330});
+ const box={top:0,bottom:844,left:0,right:390,width:390,height:844};
+ const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>true},closest:()=>({}),getBoundingClientRect:()=>box,querySelectorAll:()=>[node]})};
+ expect(getMapFramePadding(element)).toEqual({top:350,bottom:78,left:24,right:24});
+});

@@ -17,6 +17,12 @@ export function MapFloatingControls({onRefresh,onLocate,refreshing=false,locatin
         ||sheets.find(node=>node.classList.contains('driver-map-sheet'))
         ||sheets[0];
       const mobile=host.classList.contains('app-map-mobile');
+      const topDocked=mobile&&host.closest('.standalone-map[data-map-sheet-edge=top]');
+      if(topDocked){
+        controls.style.bottom='calc(env(safe-area-inset-bottom, 0px) + 68px)';
+        controls.style.visibility='visible';controls.inert=false;
+        return;
+      }
       // Use layout coordinates, not an animated transform during map return.
       const legalClearance=mobile&&host.closest('.standalone-map')?32:12;
       const bottom=sheet ? Math.max(18,sheet.offsetHeight+(parseFloat(getComputedStyle(sheet).bottom)||0)+legalClearance):24;

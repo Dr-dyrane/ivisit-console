@@ -171,3 +171,38 @@
 .standalone-map .app-map-mobile .driver-map-sheet[data-detent=half]{
   max-height:min(70dvh,560px,calc(100dvh - var(--map-sheet-footer) - 178px));
 }
+
+/* Top-docked compact Map: a real glass overlay over full provider tiles.
+   Header chrome stays on the glass, while native legal attribution stays at
+   the unobstructed map bottom. Lower corners articulate the sheet edge. */
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile{
+  --map-top-header:calc(env(safe-area-inset-top,0px) + 72px);
+  background-image:var(--canvas-wash-image),var(--canvas-ground-image);
+  background-size:auto;
+}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-canvas{bottom:0!important}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet{
+  top:0;bottom:auto;padding-top:var(--map-top-header);padding-bottom:0;
+  border-radius:0 0 var(--radius-sheet) var(--radius-sheet);
+  max-height:min(86dvh,calc(100dvh - var(--map-top-header) - var(--total-bottom-clearance) - 178px));
+  box-shadow:var(--chrome-float);
+}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet[data-detent=half]{
+  max-height:min(58dvh,460px,calc(100dvh - var(--map-top-header) - var(--total-bottom-clearance) - 178px));
+}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet[data-detent=expanded]{
+  max-height:calc(100dvh - var(--map-top-header) - var(--total-bottom-clearance) - 148px);
+}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet::before{
+  border-radius:0 0 var(--radius-sheet) var(--radius-sheet);
+  background-image:var(--canvas-wash-image),var(--canvas-ground-image);
+}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet-handle{order:2}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet-scroll{padding-bottom:4px}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet-detail button[aria-label="Close details"]{
+  top:calc(var(--map-top-header) - 4px);
+}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile:has([data-app-map-sheet][data-detent=expanded]) .app-map-controls{visibility:visible;pointer-events:auto}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet::before{background-image:none}
+}

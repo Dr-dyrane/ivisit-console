@@ -32,9 +32,9 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker, closeSelec
     <AnimatePresence>
       {selectedMarker && (
         <motion.div
-          initial={{ y: '100%' }}
-          animate={{ y: 0 }}
-          exit={{ y: '100%' }}
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
           transition={mobileMotion.spring}
           className="absolute inset-0 z-[90] pointer-events-none"
         >
