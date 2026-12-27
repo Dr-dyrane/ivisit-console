@@ -221,12 +221,14 @@ async function getOrganizationPayoutBuckets(quiet) {
     const demoIdSet = new Set(demoIds);
     const operationalIds = organizationIds.filter((id) => !demoIdSet.has(id));
     const walletRows = walletsResult.data || [];
-    const organizationCount = Number.isFinite(organizationsResult.count)
-        ? organizationsResult.count
-        : organizationIds.length;
-    const walletCount = Number.isFinite(walletsResult.count) ? walletsResult.count : walletRows.length;
+    const organizationCount = organizationsResult.count;
+    const walletCount = walletsResult.count;
+    if (!Number.isSafeInteger(organizationCount) || organizationCount < 0 ||
+        !Number.isSafeInteger(walletCount) || walletCount < 0) {
+        throw new Error('Organization payout projection count unavailable');
+    }
 
-    if (organizationCount > organizationIds.length || walletCount > walletRows.length) {
+    if (organizationCount !== organizationIds.length || walletCount !== walletRows.length) {
         throw new Error(
             `Organization payout projection is larger than the client resolver limit (${ORG_PAYOUT_RESOLUTION_ROW_LIMIT}); backend organization payout projection required.`
         );
@@ -236,8 +238,8 @@ async function getOrganizationPayoutBuckets(quiet) {
     const walletMetaById = new Map();
     walletRows.forEach((wallet) => {
         if (!wallet?.organization_id) return;
-        const balance = Number(wallet.balance);
-        balanceById.set(wallet.organization_id, Number.isFinite(balance) ? balance : 0);
+        const balance = wallet.balance == null || wallet.balance === '' ? null : Number(wallet.balance);
+        balanceById.set(wallet.organization_id, Number.isFinite(balance) ? balance : null);
         // ADOPT-27: the wallet join used to drop everything but balance. Keep the
         // wallet row's currency and freshness so the page renders the row's own
         // currency (honest null when absent) and when the balance last moved.
@@ -316,13 +318,9 @@ async function getOrganizationPageStats(filter, quiet, payoutBuckets) {
 export async function getOrganizationsPage(filter = {}) {
     try {
         const user = await getCurrentUser();
-        // RBAC: Patients should not be calling organizations (Console only). No self-scope
-        // column exists on `organizations`, so there is no applyAuthFilter org-scope here --
-        // the /organizations route is admin-only (ProtectedRoute minRole="admin"), so the
-        // ROUTE GATE is the scope. (Gap noted; a scope is NOT invented at the service layer.)
-        if (user?.role === 'patient') {
-            return { data: [], count: 0, stats: { total: 0, funded: 0, payoutGap: 0 } };
-        }
+        // The registry is platform-admin-only. Do not let an unresolved or
+        // another scoped actor turn this global read into an apparent empty registry.
+        if (user?.role !== 'admin') throw new Error('Organization registry unavailable');
 
         const payoutBuckets = await getOrganizationPayoutBuckets(filter.quiet);
         const listBucket = filter.kpiFilter === 'funded'
@@ -354,13 +352,14 @@ export async function getOrganizationsPage(filter = {}) {
             const walletMeta = payoutBuckets.walletMetaById.get(org.id);
             return withOrganizationProvenance({
                 ...org,
-                wallet_balance: payoutBuckets.balanceById.get(org.id) || 0,
+                wallet_balance: payoutBuckets.balanceById.get(org.id) ?? null,
                 wallet_currency: walletMeta?.currency ?? null,
                 wallet_updated_at: walletMeta?.updated_at ?? null,
             });
         });
         const stats = await getOrganizationPageStats(filter, filter.quiet, payoutBuckets);
-        return { data: rows, count: count || 0, stats };
+        if (!Number.isSafeInteger(count) || count < 0) throw new Error('Organization count unavailable');
+        return { data: rows, count, stats };
     } catch (error) {
         if (!filter?.quiet) {
             console.error('Error fetching organizations page:', error);

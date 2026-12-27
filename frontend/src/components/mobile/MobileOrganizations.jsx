@@ -29,7 +29,6 @@ export const MobileOrganizations = ({
   statistics = null,
   filters = {},
   setFilters,
-  onView,
   onRefresh,
   loading = false,
   isFetching = false,
@@ -80,7 +79,6 @@ export const MobileOrganizations = ({
     handleSelectAll,
     clearSelection,
     organizationGroups,
-    handleCopyOrganizationId,
   } = controller;
 
   return (
@@ -95,6 +93,8 @@ export const MobileOrganizations = ({
             title="Organizations"
             noun="organization"
             count={scopeCount}
+            prominent
+            summary={scopeCount == null && !showTopSectionLoading && !errorMessage ? 'Count unavailable' : null}
             showSkeleton={showTopSectionLoading}
             failedEmpty={Boolean(errorMessage) && displayOrganizations.length === 0}
           />
@@ -169,7 +169,7 @@ export const MobileOrganizations = ({
               ) : (
                 <div className="space-y-[18px]">
                   {organizationGroups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={organization=>organization.id===activeOrganization?.id||selectedIdSet.has(organization.id)} render={organization=>(<MobileOrganizationRow
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted isPinned={organization=>organization.id===activeOrganization?.id||selectedIdSet.has(organization.id)} render={organization=>(<MobileOrganizationRow
                             organization={organization}
                             selectionEnabled={selectionEnabled}
                             selectedIdSet={selectedIdSet}
@@ -225,10 +225,9 @@ export const MobileOrganizations = ({
         </div>
 
         <MobileOrganizationDetailSheet
+          key={activeOrganization?.id}
           organization={activeOrganization}
           onClose={() => setActiveOrganization(null)}
-          onView={onView}
-          onCopyId={handleCopyOrganizationId}
         />
       </MobilePageShell>
     </PullToRefresh>

@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getOrganizationGroup } from '../../pages/organizations/organizationPageModel';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRowSelection } from '../../../hooks/useRowSelection';
-import { useFeedback } from '../../../hooks/useFeedback';
-import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 import { useStableList } from '../useStableList';
 import { useLoadMoreControl } from '../useLoadMoreControl';
@@ -10,7 +9,6 @@ import {
   getMobileOrganizationScopeCount,
   getOrganizationReadinessLabel,
   hasActiveMobileOrganizationFilters,
-  isFundedOrganization,
 } from './mobileOrganizationsModel';
 
 export const useMobileOrganizationsController = ({
@@ -28,7 +26,6 @@ export const useMobileOrganizationsController = ({
 }) => {
   const observerTarget = useRef(null);
   const [activeOrganization, setActiveOrganization] = useState(null);
-  const { triggerFromEvent } = useFeedback();
   const sourceOrganizations = useMemo(
     () => (Array.isArray(organizations) ? organizations : []),
     [organizations]
@@ -124,36 +121,15 @@ export const useMobileOrganizationsController = ({
     if (!selectionEnabled) clearSelection();
   }, [clearSelection, selectionEnabled]);
 
-  const { groups: organizationGroups } = useMemo(() => resolveAdaptiveGroups(
-    displayOrganizations,
-    [
-      {
-        key: 'payout-readiness',
-        assign: (organization) => (
-          isFundedOrganization(organization) ? 'funded' : 'payout_gap'
-        ),
-        labelFor: getOrganizationReadinessLabel,
-        order: (keys) => keys.slice().sort((a, b) => (
-          a === 'funded' ? -1 : b === 'funded' ? 1 : 0
-        )),
-      },
-      {
-        type: 'coarse-recency',
-        key: 'added',
-        getDate: (organization) => organization.created_at || organization.updated_at,
-      },
-    ]
-  ), [displayOrganizations]);
-
-  const handleCopyOrganizationId = useCallback((event, organizationId) => {
-    navigator.clipboard?.writeText(String(organizationId))?.catch(() => {});
-    triggerFromEvent(event, {
-      variant: FEEDBACK_TYPES.SUCCESS,
-      color: 'hsl(var(--spark))',
-      haptic: true,
-      sound: true,
-    });
-  }, [triggerFromEvent]);
+  const organizationGroups = useMemo(() => {
+    const demos=displayOrganizations.filter(item=>getOrganizationGroup(item)==='demo');
+    const operational=displayOrganizations.filter(item=>getOrganizationGroup(item)!=='demo');
+    const {groups}=resolveAdaptiveGroups(operational,[
+      {key:'payout-readiness',assign:getOrganizationGroup,labelFor:getOrganizationReadinessLabel,order:keys=>keys.slice().sort((a,b)=>a==='funded'?-1:b==='funded'?1:0)},
+      {type:'coarse-recency',key:'added',getDate:organization=>organization.created_at||organization.updated_at},
+    ]);
+    return demos.length?[...groups,{key:'demo',label:'Demo coverage',items:demos}]:groups;
+  },[displayOrganizations]);
 
   return {
     observerTarget,
@@ -177,6 +153,5 @@ export const useMobileOrganizationsController = ({
     handleSelectAll,
     clearSelection,
     organizationGroups,
-    handleCopyOrganizationId,
   };
 };

@@ -1,4 +1,4 @@
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle, Building2, Hospital, Ambulance, Stethoscope } from 'lucide-react';
 import {
   getApprovalIcon,
   getApprovalLabel,
@@ -25,6 +25,11 @@ export const ORGANIZATION_FILTER_SCHEMA = Object.freeze([
     label: 'Search',
     placeholder: 'Search registry by name, email or Stripe ID',
   },
+  {key:'kpiFilter',type:'select',label:'Payout position',options:[
+    {value:'all',label:'Registry',tone:'primary',color:'hsl(204 94% 38%)'},
+    {value:'funded',label:'Funded',tone:'success',color:'hsl(162 94% 24%)'},
+    {value:'payout_gap',label:'Payout gap',tone:'warning',color:'hsl(38 92% 50%)'},
+  ]},
 ]);
 
 const ORGANIZATION_COUNT_KEYS = Object.freeze({
@@ -47,19 +52,22 @@ export const hasActiveOrganizationFilters = (filters = {}, kpiFilter = 'all') =>
   filters.search || (kpiFilter && kpiFilter !== 'all')
 );
 
-export const getOrganizationStateCount = ({ id, stats, organizations }) => {
-  const rows = Array.isArray(organizations) ? organizations : [];
+export const getOrganizationStateCount = ({ id, stats }) => {
   const stateId = ORGANIZATION_COUNT_KEYS[id] ? id : 'all';
-  const fallback = stateId === 'all'
-    ? rows.length
-    : stateId === 'funded'
-      ? rows.filter(isOrganizationFunded).length
-      : rows.filter((organization) => (
-          !isDemoOrganization(organization) && !isOrganizationFunded(organization)
-        )).length;
-
-  return normalizeOrganizationCount(stats?.[ORGANIZATION_COUNT_KEYS[stateId]], fallback);
+  const count = stats?.[ORGANIZATION_COUNT_KEYS[stateId]];
+  return Number.isSafeInteger(count) && count >= 0 ? count : null;
 };
+
+export const getOrganizationIdentity = (organization) => {
+  const type = String(organization?.organization_type || '').toLowerCase();
+  if (type === 'hospital') return { icon: Hospital, tone: 'primary' };
+  if (type === 'clinic') return { icon: Stethoscope, tone: 'active' };
+  if (type === 'ambulance_service') return { icon: Ambulance, tone: 'active' };
+  return { icon: Building2, tone: 'muted' };
+};
+
+export const getOrganizationGroup = (organization) =>
+  isDemoOrganization(organization) ? 'demo' : isOrganizationFunded(organization) ? 'funded' : 'payout_gap';
 
 export const buildOrganizationQueryFilter = ({
   filters,
@@ -92,7 +100,7 @@ export const buildOrganizationsPanelContext = ({
     stats: stats || {},
     recent: rows.slice(0, 4),
     focused: focusedOrganization,
-    count: totalCount || rows.length,
+    count: totalCount ?? null,
     loading,
     errorMessage,
     currentState,
@@ -101,12 +109,12 @@ export const buildOrganizationsPanelContext = ({
 };
 
 export const buildOrganizationAnalytics = (stats) => ({
-  total: stats?.total || 0,
-  funded: stats?.funded || 0,
-  payoutGap: stats?.payoutGap || 0,
+  total: stats?.total ?? null,
+  funded: stats?.funded ?? null,
+  payoutGap: stats?.payoutGap ?? null,
   byCategory: {
-    funded: stats?.funded || 0,
-    payoutGap: stats?.payoutGap || 0,
+    funded: stats?.funded ?? null,
+    payoutGap: stats?.payoutGap ?? null,
   },
 });
 
@@ -126,15 +134,15 @@ export const formatOrganizationType = (value) => {
 };
 
 // ADOPT-27: the read now carries organization_wallets.currency for each row, so the
-// amount renders in the row's own currency code. When the wallet row (or its currency)
-// is absent the legacy presentation is kept unchanged -- nothing false is added.
+// amount renders in the row's own currency code. Missing balances are unavailable;
+// missing currency is explicitly unknown, not presumed USD.
 export const formatOrganizationWallet = (value, currency) => {
   if (value == null || value === '') return 'Not available';
   const numeric = Number(value);
   if (!Number.isFinite(numeric)) return 'Not available';
   const code = typeof currency === 'string' ? currency.trim().toUpperCase() : '';
   if (code) return `${code} ${numeric.toLocaleString()}`;
-  return `$${numeric.toLocaleString()}`;
+  return `${numeric.toLocaleString()} (currency unknown)`;
 };
 
 export const formatOrganizationWalletForRow = (organization) => (

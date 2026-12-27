@@ -79,7 +79,7 @@ describe('Console design system contract', () => {
     // read-only surface (View opens it in view mode) that carries the submit spinner
     // (animate-spin). arrival-toast is a recorded exclusion (read-only registry, no bulk write
     // target); selection is present (admin-gated) with a fail-closed bulk delete.
-    { name: 'organizations', page: 'src/components/pages/OrganizationsPage.jsx', ownedDir: 'src/components/pages/organizations', modal: 'src/components/modals/OrganizationModal.jsx', selectionRequired: true, exclusions: ['arrival-toast'] },
+    { name: 'organizations', page: 'src/components/pages/OrganizationsPage.jsx', ownedDir: 'src/components/pages/organizations', modal: 'src/components/modals/OrganizationModal.jsx', selectionRequired: true, exclusions: ['arrival-toast','submit-spinner'] },
     // Insurance keeps route/data ownership and desktop composition in separate files.
     // `estate` declares both so every shared mechanism law inspects the effective surface.
     { name: 'insurance', page: 'src/components/pages/InsuranceManagementPage.jsx', ownedDir: 'src/components/pages/insurance', modal: 'src/components/modals/InsuranceModal.jsx', selectionRequired: true, exclusions: ['arrival-toast', 'deep-link', 'submit-spinner'] },

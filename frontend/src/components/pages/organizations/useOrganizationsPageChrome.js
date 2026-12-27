@@ -19,7 +19,7 @@ export const useOrganizationsPageChrome = (controller) => {
       aria-expanded={filterSheetOpen}
     >
       <Filter className="h-4 w-4" />
-      {hasFilter && <span className="absolute right-2 top-2 h-2 w-2 rounded-pill bg-sky-500" />}
+      {hasFilter && <span className="absolute right-2 top-2 h-2 w-2 rounded-pill bg-destructive" />}
     </Button>
   ), [filterSheetOpen, handleOpenFilters, hasFilter]);
 

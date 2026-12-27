@@ -186,8 +186,8 @@ describe('Organizations Page 15 revamp contract', () => {
     expect(mobile).toContain('if (!isPlaceholderData)');
     expect(mobile).toContain('if (page === 1) reset();');
     expect(mobile).toContain('Bulk organization changes are not available');
-    expect(mobile).toContain("label: 'Organization ID'");
-    expect(mobile).toContain('navigator.clipboard?.writeText');
+    expect(read('src/components/pages/organizations/OrganizationFacts.jsx')).toContain('label="Organization ID"');
+    expect(read('src/components/pages/organizations/OrganizationFacts.jsx')).toContain('copyValue={copy?detail:undefined}');
 
     expect(contextPanel).toContain('<OrganizationsPanel orgContext={organizationsRouteContext} />');
     expect(panel).toContain('export const OrganizationsPanel = ({ orgContext }) =>');
@@ -202,10 +202,9 @@ describe('Organizations Page 15 revamp contract', () => {
     expect(mobileGrammar).toContain("'MobileOrganizations.jsx': { tier: 'list', selection: 'required' }");
     expect(mobileGrammar).not.toContain("'/organizations': 'Page 15 gate-blocked");
 
-    expect(modal).toContain('const ReadOnlyField');
-    expect(modal).toContain('Registry identity and payout-readiness evidence');
-    expect(modal).not.toContain('disabled={isView}');
-    expect(modal).toContain('animate-spin');
+    expect(modal).toContain("mode==='view'");
+    expect(modal).toContain('<MobileOrganizationDetailSheet');
+    expect(modal).not.toMatch(/<form|Save changes|Create organization/);
     expect(modal).not.toContain('saveOrganization');
     expect(modal).not.toContain('deleteOrganization');
 
@@ -221,11 +220,11 @@ describe('Organizations Page 15 revamp contract', () => {
   // (types/database.ts); the old row.type / row.org_type reads were dead and rendered a
   // fabricated 'Not set' on every row. Honest null: absent value reads Unknown.
   it('binds the rail Type line to the real organization_type column with honest nulls', () => {
-    const rail = read('src/components/pages/organizations/OrganizationDetailRail.jsx');
+    const rail = read('src/components/pages/organizations/OrganizationFacts.jsx');
     const model = read('src/components/pages/organizations/organizationPageModel.js');
 
     expect(rail).toContain('const typeValue = formatOrganizationType(organization.organization_type);');
-    expect(rail).toContain('<DetailLine icon={Globe} label="Type" value={typeValue} />');
+    expect(rail).toContain('label="Type" detail={formatOrganizationType(organization.organization_type)}');
     expect(rail).not.toContain('organization.org_type');
     expect(rail).not.toMatch(/organization\.type\b/);
 
@@ -239,7 +238,7 @@ describe('Organizations Page 15 revamp contract', () => {
   // row and rail status bind to it via the shared approvals vocabulary and drop the
   // degenerate is_active pill. Honest null renders Unknown.
   it('binds the desktop row and rail status to the live verification_status gate', () => {
-    const rail = read('src/components/pages/organizations/OrganizationDetailRail.jsx');
+    const rail = read('src/components/pages/organizations/OrganizationFacts.jsx');
     const workspace = read('src/components/pages/organizations/OrganizationsDesktopWorkspace.jsx');
     const model = read('src/components/pages/organizations/organizationPageModel.js');
 
@@ -248,12 +247,11 @@ describe('Organizations Page 15 revamp contract', () => {
     expect(model).toContain("label: 'Unknown',");
 
     expect(rail).toContain('const verificationMeta = getOrganizationVerificationMeta(organization);');
-    expect(rail).toContain('{verificationMeta.label}');
-    expect(rail).toContain('<DetailLine icon={ShieldCheck} label="Verification" value={verificationMeta.label} />');
+    expect(rail).toContain('detail={verificationMeta.label}');
+    expect(rail).toContain('label="Verification" detail={verification.label}');
     expect(rail).toContain('formatOrganizationDate(organization.verified_at)');
-    expect(rail).toContain('{organization.rejection_reason && (');
-    expect(rail).toContain('<DetailLine icon={AlertCircle} label="Rejection reason" value={organization.rejection_reason} />');
-    expect(rail).not.toContain('organization.is_active');
+    expect(rail).toContain('label="Review note" detail={value(organization.rejection_reason)}');
+    expect(rail).toContain('label="Registry status"');
 
     expect(workspace).toContain('const verificationMeta = getOrganizationVerificationMeta(organization);');
     expect(workspace).toContain('<StatusPill label={verificationMeta.label} className={verificationMeta.tone} compact />');
@@ -267,7 +265,7 @@ describe('Organizations Page 15 revamp contract', () => {
   // freshness only when a wallet row exists.
   it('carries wallet currency and freshness from the read through to the rendered rail and row', () => {
     const service = read('src/services/organizationsService.js');
-    const rail = read('src/components/pages/organizations/OrganizationDetailRail.jsx');
+    const rail = read('src/components/pages/organizations/OrganizationFacts.jsx');
     const workspace = read('src/components/pages/organizations/OrganizationsDesktopWorkspace.jsx');
 
     expect(service).toContain(".select('organization_id, balance, currency, updated_at', { count: 'exact' })");
@@ -275,8 +273,8 @@ describe('Organizations Page 15 revamp contract', () => {
     expect(service).toContain('wallet_updated_at: walletMeta?.updated_at ?? null,');
 
     expect(rail).toContain('const walletValue = formatOrganizationWalletForRow(organization);');
-    expect(rail).toContain('{organization.wallet_updated_at && (');
-    expect(rail).toContain('<DetailLine icon={History} label="Wallet updated" value={formatOrganizationDate(organization.wallet_updated_at)} />');
+    expect(rail).toContain('label="Wallet updated" detail={organization.wallet_updated_at?formatOrganizationDate(organization.wallet_updated_at):null}');
+    expect(service).toContain('wallet_balance: payoutBuckets.balanceById.get(org.id) ?? null');
     expect(workspace).toContain('formatOrganizationWalletForRow(organization)');
   });
 
@@ -291,17 +289,12 @@ describe('Organizations Page 15 revamp contract', () => {
     const workspace = read('src/components/pages/organizations/OrganizationsDesktopWorkspace.jsx');
     const rail = read('src/components/pages/organizations/OrganizationDetailRail.jsx');
 
-    expect(modal).toContain("import { CopyChip } from '../console/primitives';");
-    expect(modal).toContain('{value && copyLabel ? <CopyChip value={value} label={copyLabel} /> : null}');
-    expect(modal).toContain('copyLabel="Copy contact phone"');
-    expect(modal).toContain('copyLabel="Copy Stripe account ID"');
-    expect(modal).toContain('const contactPhone = toDisplayText(organization?.contact_phone);');
-    expect(modal).toContain('const stripeAccountId = toDisplayText(organization?.stripe_account_id);');
-    expect(modal).toContain('value={contactPhone}');
-    expect(modal).toContain('value={stripeAccountId}');
-    expect(modal).toContain('fallback="Not connected"');
-    expect(modal).not.toContain("formData.stripe_account_id ? 'Connected'");
-
+    const facts=read('src/components/pages/organizations/OrganizationFacts.jsx');
+    expect(modal).toContain('<MobileOrganizationDetailSheet');
+    expect(facts).toContain('copyValue={copy?detail:undefined}');
+    expect(facts).toContain('privateFields && <Fact label="Contact phone"');
+    expect(facts).toContain('privateFields && <Fact label="Stripe account ID"');
+    expect(facts).toContain("organization.stripe_account_id?'Connected account':'Not connected'");
     expect(workspace).not.toContain('stripe_account_id');
     expect(rail).not.toContain('stripe_account_id');
     expect(workspace).not.toContain('contact_phone');
@@ -313,21 +306,11 @@ describe('Organizations Page 15 revamp contract', () => {
   // identity section renders them hide-when-null -- no placeholder rows for
   // absent values, and empty/whitespace-only strings count as absent.
   it('surfaces registry identity columns in the modal hide-when-null', () => {
-    const modal = read('src/components/modals/OrganizationModal.jsx');
-
-    expect(modal).toContain('const toDisplayText = (value) => {');
-    expect(modal).toContain('return text.length > 0 ? text : null;');
-    expect(modal).toContain('if (!text) return null;');
-    expect(modal).toContain('const registrationNumber = toDisplayText(organization?.registration_number);');
-    expect(modal).toContain('const stateValue = toDisplayText(organization?.state);');
-    expect(modal).toContain('const feeTierLabel = formatTierLabel(organization?.fee_tier);');
-    expect(modal).toContain('{registrationNumber && (');
-    expect(modal).toContain('{stateValue && (');
-    expect(modal).toContain('{feeTierLabel && (');
-    expect(modal).toContain('value={registrationNumber}');
-    expect(modal).toContain('value={stateValue}');
-    expect(modal).toContain('value={feeTierLabel}');
-    expect(modal).toContain('label="Registration number"');
-    expect(modal).toContain('label="Fee tier"');
+    const facts = read('src/components/pages/organizations/OrganizationFacts.jsx');
+    expect(facts).toContain("String(input).trim() === '' ? null");
+    expect(facts).toContain("detail == null || detail === '' ? null");
+    expect(facts).toContain('label="Registration number" detail={value(organization.registration_number)}');
+    expect(facts).toContain('label="State" detail={value(organization.state)}');
+    expect(facts).toContain('label="Fee tier" detail={value(organization.fee_tier)');
   });
 });

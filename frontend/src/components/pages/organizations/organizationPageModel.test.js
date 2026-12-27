@@ -6,6 +6,7 @@ import {
   formatOrganizationWallet,
   formatOrganizationWalletForRow,
   getOrganizationProvenanceMeta,
+  getOrganizationGroup,
   getOrganizationStateCount,
   getOrganizationVerificationMeta,
   hasActiveOrganizationFilters,
@@ -32,7 +33,7 @@ describe('organization page model characterization', () => {
     });
   });
 
-  it('prefers exact aggregate counts and falls back only to the current row window', () => {
+  it('prefers exact aggregate counts and withholds unavailable counts instead of using loaded rows', () => {
     const rows = [
       { id: 'org-1', wallet_balance: 25 },
       { id: 'org-2', wallet_balance: 0 },
@@ -44,9 +45,9 @@ describe('organization page model characterization', () => {
       stats: { funded: 12 },
       organizations: rows,
     })).toBe(12);
-    expect(getOrganizationStateCount({ id: 'funded', stats: null, organizations: rows })).toBe(1);
-    expect(getOrganizationStateCount({ id: 'payout_gap', stats: null, organizations: rows })).toBe(2);
-    expect(getOrganizationStateCount({ id: 'all', stats: null, organizations: rows })).toBe(3);
+    expect(getOrganizationStateCount({ id: 'funded', stats: null, organizations: rows })).toBeNull();
+    expect(getOrganizationStateCount({ id: 'payout_gap', stats: null, organizations: rows })).toBeNull();
+    expect(getOrganizationStateCount({ id: 'all', stats: null, organizations: rows })).toBeNull();
   });
 
   it('keeps wallet evidence read-only and does not substitute facility identity', () => {
@@ -57,7 +58,7 @@ describe('organization page model characterization', () => {
     };
 
     expect(isOrganizationFunded(organization)).toBe(true);
-    expect(formatOrganizationWallet(organization.wallet_balance)).toBe('$10');
+    expect(formatOrganizationWallet(organization.wallet_balance)).toBe('10 (currency unknown)');
     expect(formatOrganizationWallet(undefined)).toBe('Not available');
     expect(organization.id).toBe('organization-uuid');
     expect(organization.id).not.toBe(organization.hospital_id);
@@ -72,6 +73,9 @@ describe('organization page model characterization', () => {
     };
 
     expect(isOrganizationFunded(demoOrganization)).toBe(false);
+    expect(getOrganizationGroup(demoOrganization)).toBe('demo');
+    expect(getOrganizationGroup({wallet_balance:0})).toBe('payout_gap');
+    expect(getOrganizationGroup({wallet_balance:20})).toBe('funded');
     expect(formatOrganizationWalletForRow(demoOrganization)).toBe('Simulated');
     expect(getOrganizationProvenanceMeta(demoOrganization)).toMatchObject({
       demo: true,
@@ -81,7 +85,7 @@ describe('organization page model characterization', () => {
       id: 'payout_gap',
       stats: null,
       organizations: [demoOrganization],
-    })).toBe(0);
+    })).toBeNull();
   });
 
   it('publishes the route-owned panel window without granting organization commands', () => {
@@ -145,9 +149,9 @@ describe('organization page model characterization', () => {
   it('renders the wallet amount in the row currency and keeps the legacy fallback honest', () => {
     expect(formatOrganizationWallet(1500, 'NGN')).toBe('NGN 1,500');
     expect(formatOrganizationWallet('10', 'usd')).toBe('USD 10');
-    expect(formatOrganizationWallet('10', null)).toBe('$10');
-    expect(formatOrganizationWallet('10', '   ')).toBe('$10');
-    expect(formatOrganizationWallet(10)).toBe('$10');
+    expect(formatOrganizationWallet('10', null)).toBe('10 (currency unknown)');
+    expect(formatOrganizationWallet('10', '   ')).toBe('10 (currency unknown)');
+    expect(formatOrganizationWallet(10)).toBe('10 (currency unknown)');
     expect(formatOrganizationWallet(null, 'NGN')).toBe('Not available');
     expect(formatOrganizationWallet('not-a-number', 'NGN')).toBe('Not available');
   });

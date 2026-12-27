@@ -167,8 +167,8 @@ describe('Console Copilot independent harness', () => {
     [
       '../../components/tablet/TabletToday.jsx',
       '../../components/mobile/requests/MobileEmergencyDetailSheet.jsx',
-      '../../components/mobile/organizations/MobileOrganizationDetailSheet.jsx',
-      '../../components/pages/organizations/OrganizationDetailRail.jsx',
+      '../../components/pages/organizations/OrganizationFacts.jsx',
+      '../../components/pages/organizations/OrganizationStatisticsSheet.jsx',
     ].forEach((relativePath) => {
       const source = fs.readFileSync(path.resolve(COPILOT_ROOT, relativePath), 'utf8');
       expect(source).toContain('<CopilotActionButton');
@@ -196,7 +196,8 @@ describe('Console Copilot independent harness', () => {
       path.resolve(COPILOT_ROOT, '../../components/mobile/organizations/MobileOrganizationDetailSheet.jsx'),
       'utf8',
     );
-    expect(mobileOrganization).toContain('onBeforeOpen={onClose}');
+    expect(mobileOrganization).toContain('onBeforeCopilot={onClose}');
+    expect(mobileOrganization).toContain('<OrganizationOverview');
   });
 
   it('uses the AI mark, concise product copy, and complete interaction contrast states', () => {

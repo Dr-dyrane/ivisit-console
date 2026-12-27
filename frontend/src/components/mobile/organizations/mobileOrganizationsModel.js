@@ -1,3 +1,4 @@
+import { formatOrganizationWallet, formatOrganizationWalletForRow, getOrganizationStateCount, getOrganizationVerificationMeta } from '../../pages/organizations/organizationPageModel';
 import { isDemoOrganization } from '../../../utils/demoProvenance';
 
 export const metricValue = (value, fallback = 0) => {
@@ -10,17 +11,8 @@ export const isFundedOrganization = (organization) => (
   && Number(organization?.wallet_balance || 0) > 0
 );
 
-export const formatMobileOrganizationWallet = (value) => {
-  const numeric = Number(value);
-  if (!Number.isFinite(numeric)) return 'Not available';
-  return `$${numeric.toLocaleString()}`;
-};
-
-export const formatMobileOrganizationWalletForRow = (organization) => (
-  isDemoOrganization(organization)
-    ? 'Simulated'
-    : formatMobileOrganizationWallet(organization?.wallet_balance)
-);
+export const formatMobileOrganizationWallet = formatOrganizationWallet;
+export const formatMobileOrganizationWalletForRow = formatOrganizationWalletForRow;
 
 export const formatMobileOrganizationDate = (value) => {
   if (!value) return 'Not available';
@@ -38,21 +30,12 @@ export const getMobileOrganizationPill = (organization) => {
     };
   }
 
-  return organization?.is_active
-    ? {
-      label: 'Active',
-      className: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',
-      dataStatus: 'active',
-    }
-    : {
-      label: 'Inactive',
-      className: 'bg-muted/40 text-muted-foreground',
-      dataStatus: 'inactive',
-    };
+  const verification = getOrganizationVerificationMeta(organization);
+  return { label: verification.label, className: verification.tone, dataStatus: verification.key };
 };
 
 export const getOrganizationReadinessLabel = (key) => (
-  key === 'funded' ? 'Funded' : 'Payout gap'
+  key === 'demo' ? 'Demo coverage' : key === 'funded' ? 'Funded' : 'Payout gap'
 );
 
 export const hasActiveMobileOrganizationFilters = (filters = {}) => Boolean(
@@ -63,19 +46,19 @@ export const buildMobileOrganizationKpis = (statistics, sourceOrganizations) => 
   {
     id: 'all',
     label: 'Registry',
-    value: metricValue(statistics?.total, sourceOrganizations.length),
+    value: getOrganizationStateCount({id:'all',stats:statistics}),
     color: 'hsl(var(--muted-foreground))',
   },
   {
     id: 'funded',
     label: 'Funded',
-    value: metricValue(statistics?.funded, 0),
+    value: getOrganizationStateCount({id:'funded',stats:statistics}),
     color: 'hsl(162 94% 24%)',
   },
   {
     id: 'payout_gap',
     label: 'Payout gap',
-    value: metricValue(statistics?.payoutGap, 0),
+    value: getOrganizationStateCount({id:'payout_gap',stats:statistics}),
     color: 'hsl(38 92% 50%)',
   },
 ];
@@ -85,7 +68,7 @@ export const getMobileOrganizationScopeCount = ({
   statistics,
   sourceOrganizations,
 }) => {
-  if (activeKpi === 'funded') return metricValue(statistics?.funded, 0);
-  if (activeKpi === 'payout_gap') return metricValue(statistics?.payoutGap, 0);
-  return metricValue(statistics?.total, sourceOrganizations.length);
+  if (activeKpi === 'funded') return getOrganizationStateCount({id:'funded',stats:statistics});
+  if (activeKpi === 'payout_gap') return getOrganizationStateCount({id:'payout_gap',stats:statistics});
+  return getOrganizationStateCount({id:'all',stats:statistics});
 };

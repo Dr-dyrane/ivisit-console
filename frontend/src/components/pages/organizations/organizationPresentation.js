@@ -18,8 +18,8 @@ export const organizationToneClass = {
   muted: 'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]',
 };
 
-export const ORGANIZATION_GRID_COLS = 'grid-cols-[minmax(200px,1.9fr)_minmax(96px,auto)_minmax(120px,auto)_minmax(112px,auto)_96px]';
-export const ORGANIZATION_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(200px,1.9fr)_minmax(96px,auto)_minmax(120px,auto)_minmax(112px,auto)_96px]';
+export const ORGANIZATION_GRID_COLS = 'grid-cols-[minmax(170px,1.9fr)_minmax(74px,auto)_minmax(96px,auto)_minmax(100px,auto)_minmax(90px,auto)_44px]';
+export const ORGANIZATION_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(170px,1.9fr)_minmax(74px,auto)_minmax(96px,auto)_minmax(100px,auto)_minmax(90px,auto)_44px]';
 
 export const getOrganizationSignal = ({ stats, organizations, kpiFilter, loadError, hasAny }) => {
   if (loadError && !hasAny) {
@@ -35,6 +35,8 @@ export const getOrganizationSignal = ({ stats, organizations, kpiFilter, loadErr
   const option = ORGANIZATION_KPI_OPTIONS.find((item) => item.id === kpiFilter)
     || ORGANIZATION_KPI_OPTIONS[0];
   const count = getOrganizationStateCount({ id: option.id, stats, organizations });
+
+  if(count===null) return {icon:option.icon,tone:'muted',label:option.label,headline:'Organization count unavailable',subhead:'Refresh to verify registry totals.'};
 
   if (option.id === 'funded') {
     return {
@@ -58,7 +60,7 @@ export const getOrganizationSignal = ({ stats, organizations, kpiFilter, loadErr
       headline: count > 0 ? `${count} in payout gap` : 'No payout gap',
       subhead: count > 0
         ? 'Payout gap counts zero-balance or wallet-less organizations. Review readiness; do not change it here.'
-        : 'Every organization currently carries a funded wallet.',
+        : 'No operational organization is in this payout group.',
     };
   }
 

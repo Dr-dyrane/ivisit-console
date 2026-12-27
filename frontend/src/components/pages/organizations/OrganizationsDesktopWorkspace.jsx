@@ -1,8 +1,10 @@
 import React, { useRef } from 'react';
-import { Building2, Eye } from 'lucide-react';
+import { Building2, ChevronRight } from 'lucide-react';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
+import { TableTimestamp } from '../../console/TableTimestamp';
+import { ROW_IDENTITY_TONES } from '../../mobile/canon/GroupedList';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
 import { KpiStrip } from '../../console/KpiStrip';
@@ -19,7 +21,8 @@ import {
   StatusPill,
 } from '../../console/primitives';
 import {
-  formatOrganizationDate,
+  getOrganizationIdentity,
+  formatOrganizationType,
   formatOrganizationWalletForRow,
   getOrganizationProvenanceMeta,
   getOrganizationStateCount,
@@ -55,6 +58,7 @@ const OrganizationsListHeader = ({
       />
     )}
     <span>Name</span>
+    <span>Type</span>
     <span>Verification</span>
     <span>Wallet</span>
     <SortableColumnHeader
@@ -83,6 +87,8 @@ const OrganizationRow = ({
   const verificationMeta = getOrganizationVerificationMeta(organization);
   const provenanceMeta = getOrganizationProvenanceMeta(organization);
   const name = organization.name || 'Unnamed organization';
+  const identity = getOrganizationIdentity(organization);
+  const Icon=identity.icon;
 
   return (
     <ListRowShell
@@ -107,8 +113,8 @@ const OrganizationRow = ({
       )}
 
       <div className="flex min-w-0 items-center gap-3">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-icon ${verificationMeta.tone}`}>
-          <Building2 className="h-4 w-4" />
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[identity.tone]}`}>
+          <Icon className="h-4 w-4" />
         </span>
         <div className="min-w-0">
           <div className="truncate text-[15px] font-semibold text-foreground" title={name}>
@@ -121,15 +127,10 @@ const OrganizationRow = ({
               compact
             />
           )}
-          <div
-            className="mt-1 truncate text-xs text-muted-foreground"
-            title={organization.contact_email || undefined}
-          >
-            {organization.contact_email || 'No contact email'}
-          </div>
         </div>
       </div>
 
+      <span className="min-w-0 truncate text-xs text-muted-foreground">{formatOrganizationType(organization.organization_type)}</span>
       <div className="min-w-0">
         <StatusPill label={verificationMeta.label} className={verificationMeta.tone} compact />
       </div>
@@ -138,9 +139,7 @@ const OrganizationRow = ({
         {formatOrganizationWalletForRow(organization)}
       </div>
 
-      <div className="text-sm font-medium text-muted-foreground">
-        {formatOrganizationDate(organization.created_at)}
-      </div>
+      <TableTimestamp value={organization.created_at} prefix="organization"/>
 
       <div className="flex items-center justify-end">
         <Button
@@ -154,7 +153,7 @@ const OrganizationRow = ({
           className="h-8 w-8 rounded-pill bg-background/45 text-muted-foreground transition-all hover:bg-foreground hover:text-background active:scale-95"
           aria-label={`View ${name}`}
         >
-          <Eye className="h-4 w-4" />
+          <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
     </ListRowShell>
@@ -231,10 +230,10 @@ export const OrganizationsDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={organizationToneClass}>
+      <SignalPanel prominent signal={signal} loading={loading} toneClassMap={organizationToneClass}>
         <KpiStrip
           options={ORGANIZATION_KPI_OPTIONS}
-          getCount={(id) => getOrganizationStateCount({ id, stats, organizations: items })}
+          getCount={(id) => getOrganizationStateCount({ id, stats }) ?? '—'}
           kpiFilter={kpiFilter}
           setKpiFilter={setKpiFilter}
           loading={loading}
@@ -274,7 +273,7 @@ export const OrganizationsDesktopWorkspace = ({
           onKeyDown={handleListKeyDown}
           aria-label="Organizations list"
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card bg-background/30 p-3 no-scrollbar dark:bg-black/[0.08]"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card surface-group p-3 no-scrollbar"
           data-testid="organizations-list"
         >
           <OrganizationsListHeader

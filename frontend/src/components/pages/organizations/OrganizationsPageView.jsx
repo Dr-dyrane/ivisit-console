@@ -3,7 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { SEOHead } from '../../common/SEOHead';
 import { FilterSheet } from '../../common/FilterSheet';
 import { BulkActionBar } from '../../common/BulkActionBar';
-import { AnalyticsModal } from '../../modals/AnalyticsModal';
+import { OrganizationStatisticsSheet } from './OrganizationStatisticsSheet';
 import { OrganizationModal } from '../../modals/OrganizationModal';
 import { Button } from '../../ui/button';
 import { MobileOrganizations } from '../../mobile/MobileOrganizations';
@@ -28,9 +28,9 @@ const OrganizationCommandNotice = ({ message, mobile = false }) => {
 };
 
 const OrganizationsPageOverlays = ({ controller, mobile }) => {
-  const { selectedOrg, modalMode, filterSheetOpen, filters, analyticsModalOpen } = controller.state;
+  const { selectedOrg, modalMode, filterSheetOpen, mobileFilters, analyticsModalOpen } = controller.state;
   const { setFilterSheetOpen, setAnalyticsModalOpen } = controller.setters;
-  const { handleModalClose, handleSave, handleApplyFilters } = controller.actions;
+  const { handleModalClose, handleSave, handleMobileFiltersChange } = controller.actions;
 
   return (
     <>
@@ -48,17 +48,16 @@ const OrganizationsPageOverlays = ({ controller, mobile }) => {
         isOpen={filterSheetOpen}
         onOpenChange={setFilterSheetOpen}
         filterSchema={controller.filterSchema}
-        onApply={handleApplyFilters}
-        initialValues={filters}
+        onApply={handleMobileFiltersChange}
+        initialValues={mobileFilters}
+        workflowPresentation={true}
         isMobile={mobile}
       />
 
-      <AnalyticsModal
-        open={analyticsModalOpen}
-        onClose={() => setAnalyticsModalOpen(false)}
-        type="generic"
-        analytics={controller.analytics}
-      />
+      <OrganizationStatisticsSheet open={analyticsModalOpen} onClose={()=>setAnalyticsModalOpen(false)}
+        stats={controller.data.orgStats} loading={controller.data.loading||controller.data.isFetching}
+        error={controller.data.organizationError}/>
+
     </>
   );
 };

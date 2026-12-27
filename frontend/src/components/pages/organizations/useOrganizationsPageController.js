@@ -78,7 +78,7 @@ export const useOrganizationsPageController = () => {
   const {
     organizations,
     count,
-    stats: orgStats,
+    stats: queriedStats,
     loading,
     isFetching,
     isPlaceholderData,
@@ -86,6 +86,7 @@ export const useOrganizationsPageController = () => {
     refetch,
   } = useOrganizationsQuery(queryFilter);
 
+  const orgStats = isPlaceholderData || queryError ? null : queriedStats;
   usePublishNavigationCount('/organizations', queryError ? null : orgStats?.total,
     !loading && !isFetching && !isPlaceholderData && !hasActiveOrganizationFilters(filters,kpiFilter) && canManageOrganizations);
   const organizationError = queryError ? 'Organizations could not load. Try again.' : null;
@@ -138,6 +139,9 @@ export const useOrganizationsPageController = () => {
         if (active && isMountedRef.current) {
           queryClient.invalidateQueries({ queryKey: ['organizations'] });
         }
+      })
+      .on('postgres_changes', {event:'*',schema:'public',table:'organization_wallets'},()=>{
+        if(active && isMountedRef.current) queryClient.invalidateQueries({queryKey:['organizations']});
       })
       .subscribe();
 

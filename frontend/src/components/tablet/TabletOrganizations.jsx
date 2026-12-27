@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
-import { Building2 } from 'lucide-react';
+import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import {
   getOrganizationStateCount,
-  getOrganizationStatusMeta,
+  getOrganizationVerificationMeta,
+  getOrganizationIdentity,
+  formatOrganizationType,
   hasActiveOrganizationFilters,
   formatOrganizationWalletForRow,
   getOrganizationProvenanceMeta,
@@ -28,19 +30,20 @@ export const TabletOrganizations = ({
     value: getOrganizationStateCount({ id: option.id, stats, organizations }),
   })), [organizations, stats]);
   const records = useMemo(() => organizations.map((organization) => {
-    const status = getOrganizationStatusMeta(Boolean(organization.is_active));
+    const status = getOrganizationVerificationMeta(organization);
+    const identity = getOrganizationIdentity(organization);
     const provenance = getOrganizationProvenanceMeta(organization);
     return {
       id: organization.id,
       source: organization,
       title: organization.name || 'Unnamed organization',
-      subtitle: organization.email || organization.contact_email || 'No contact email',
+      subtitle: formatOrganizationType(organization.organization_type) === 'Unknown' ? null : formatOrganizationType(organization.organization_type),
       meta: formatOrganizationWalletForRow(organization),
       trailing: formatTabletDateTime(organization.created_at),
       statusLabel: provenance.demo ? provenance.shortLabel : status.label,
       statusClass: provenance.demo ? provenance.tone : status.tone,
-      icon: Building2,
-      iconClass: provenance.demo ? provenance.tone : status.tone,
+      icon: identity.icon,
+      iconClass: ROW_IDENTITY_TONES[identity.tone],
     };
   }), [organizations]);
 
@@ -61,7 +64,7 @@ export const TabletOrganizations = ({
       onSelectClick={onSelectClick}
       onSelectAll={onSelectAll} allSelected={allSelected} someSelected={someSelected}
       emptyTitle="No organizations found" emptyBody="Organizations in this scope will appear here."
-      countLabel={`${stats?.total ?? organizations.length} organizations`}
+      countLabel={getOrganizationStateCount({id:kpiFilter,stats}) == null ? 'Count unavailable' : `${getOrganizationStateCount({id:kpiFilter,stats})} organizations`}
       scrollResetKey={pagination?.currentPage}
       footer={pagination?.totalPages > 1
         ? <TabletPaginationFooter pagination={pagination} loading={loading || isFetching} />

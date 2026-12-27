@@ -14,7 +14,7 @@ describe('mobile organizations model characterization', () => {
     { id: 'org-2', wallet_balance: 0, is_active: false },
   ];
 
-  it('uses server totals for KPI scope while retaining row-window fallback', () => {
+  it('uses server totals for KPI scope while withholding unavailable counts', () => {
     const statistics = { total: 86, funded: 6, payoutGap: 80 };
     expect(buildMobileOrganizationKpis(statistics, rows).map(({ id, value }) => ({ id, value }))).toEqual([
       { id: 'all', value: 86 },
@@ -30,14 +30,14 @@ describe('mobile organizations model characterization', () => {
       activeKpi: 'all',
       statistics: null,
       sourceOrganizations: rows,
-    })).toBe(2);
+    })).toBeNull();
   });
 
   it('keeps payout readiness separate from active status', () => {
     expect(isFundedOrganization(rows[0])).toBe(true);
     expect(isFundedOrganization(rows[1])).toBe(false);
-    expect(getMobileOrganizationPill(rows[0])).toMatchObject({ label: 'Active', dataStatus: 'active' });
-    expect(getMobileOrganizationPill(rows[1])).toMatchObject({ label: 'Inactive', dataStatus: 'inactive' });
+    expect(getMobileOrganizationPill(rows[0])).toMatchObject({ label: 'Unknown', dataStatus: 'unknown' });
+    expect(getMobileOrganizationPill(rows[1])).toMatchObject({ label: 'Unknown', dataStatus: 'unknown' });
   });
 
   it('keeps demo coverage visible without presenting synthetic finance', () => {
@@ -57,7 +57,8 @@ describe('mobile organizations model characterization', () => {
   });
 
   it('preserves mobile wallet formatting and filter semantics', () => {
-    expect(formatMobileOrganizationWallet(null)).toBe('$0');
+    expect(formatMobileOrganizationWallet(null)).toBe('Not available');
+    expect(formatMobileOrganizationWallet(0,'NGN')).toBe('NGN 0');
     expect(formatMobileOrganizationWallet('bad')).toBe('Not available');
     expect(hasActiveMobileOrganizationFilters({ search: '', kpiFilter: 'all' })).toBe(false);
     expect(hasActiveMobileOrganizationFilters({ search: '', kpiFilter: 'payout_gap' })).toBe(true);

@@ -154,11 +154,11 @@ export const useContextAction = (openModal) => {
         };
     } else if (currentPath.includes('/organizations')) {
         return {
-            icon: Plus,
-            label: 'Add organization',
+            icon: BarChart3,
+            label: 'Organization stats',
             color: 'primary',
             action: () => {
-                window.dispatchEvent(new CustomEvent('openOrganizationModal'));
+                window.dispatchEvent(new CustomEvent('openAnalyticsModal'));
             }
         };
     } else {
