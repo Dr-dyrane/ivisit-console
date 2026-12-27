@@ -265,11 +265,11 @@ const TabletRecordRow = ({
         onClick={() => onFocus?.(record.id)}
         onDoubleClick={() => onOpen?.(record.source)}
         className={`flex min-w-0 flex-1 items-center ${canonicalCompact ? "gap-2" : "gap-3"} rounded-inner text-left ${TABLET_FOCUS_RING}`}
-        aria-label={`Focus ${record.title}${compactIdentity && record.statusLabel ? `, ${record.statusLabel}` : ""}`}
+        aria-label={`Focus ${record.title}${compactIdentity && record.statusLabel ? `, ${record.statusLabel}` : ""}${compactIdentity && record.markerLabel && record.markerLabel !== record.statusLabel ? `, ${record.markerLabel}` : ""}`}
       >
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${compactIdentity ? "rounded-pill relative identity-orb" : "rounded-icon"} ${record.iconClass || 'bg-muted/38 text-muted-foreground'}`}>
           {record.avatarUrl || record.avatarInitials ? <Avatar className="h-full w-full text-sm" aria-hidden="true">{record.avatarUrl&&<AvatarImage src={record.avatarUrl}/>}<AvatarFallback>{record.avatarInitials||"U"}</AvatarFallback></Avatar> : Icon ? <Icon className="h-[18px] w-[18px]" /> : <span className="text-xs font-semibold">{record.initials}</span>}
-          {compactIdentity && Marker && <span data-tablet-orb-status data-orb-status={record.statusLabel} title={record.statusLabel} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker ${statusClass}`}><Marker size={11}/></span>}
+          {compactIdentity && Marker && <span data-tablet-orb-status data-orb-status={record.markerKey || record.statusLabel} title={record.markerLabel || record.statusLabel} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker ${statusClass}`}><Marker size={11}/></span>}
         </span>
         <span className="min-w-0 flex-1">
           <FadingText className={canonicalCompact ? "block text-identity leading-5 font-medium text-foreground" : "block text-[14px] font-semibold text-foreground"} title={record.title}>{record.title}</FadingText>

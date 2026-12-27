@@ -99,7 +99,7 @@ export const SupportTicketModal=({isOpen=true,ticket,mode,onClose,onSave,priorit
             <div className="flex items-center gap-3">
               <span className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[identity.category.tone]}`}>
                 <CategoryIcon className="h-6 w-6" aria-hidden="true"/>
-                <span data-orb-status={identity.status} title={identity.status} className={`identity-orb-marker absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[identity.statusTone]}`}><Marker size={11} strokeWidth={2.7}/></span>
+                <span data-orb-status={identity.markerKey} title={identity.markerLabel} aria-label={identity.markerLabel} role="img" className={`identity-orb-marker absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[identity.markerTone]}`}><Marker size={11} strokeWidth={2.7}/></span>
               </span>
               <div className="min-w-0"><h3 className="text-lg font-semibold break-words">{record?.subject||'Untitled request'}</h3><p className="text-xs text-muted-foreground">{identity.status}</p></div>
             </div>

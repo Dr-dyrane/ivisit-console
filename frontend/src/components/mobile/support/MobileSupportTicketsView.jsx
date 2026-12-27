@@ -44,11 +44,10 @@ export const MobileSupportTicketRow = ({ ticket, onOpen }) => {
       ariaLabel={[ticket.subject || 'Support request', categoryLabel(ticket.category), identity.status, identity.elevatedPriority].filter(Boolean).join(', ')}
       orbClass={ROW_IDENTITY_TONES[identity.category.tone]}
       icon={identity.category.icon}
-      orbMarker={{status: ticket.status || 'unknown', label: identity.status, className: ROW_IDENTITY_TONES[identity.statusTone], icon: <Marker size={11} strokeWidth={2.7}/>}}
+      orbMarker={{status: identity.markerKey, label: identity.markerLabel, className: ROW_IDENTITY_TONES[identity.markerTone], icon: <Marker size={11} strokeWidth={2.7}/>}}
       title={ticket.subject || `Ticket ${String(ticket.id || '').slice(0, 8)}`}
       roomy fadeOverflow titleClassName="!text-sm"
-      meta={identity.elevatedPriority ? age : undefined}
-      trailing={<RowTrailingValue primary={Boolean(identity.elevatedPriority)} label={identity.elevatedPriority ? 'Priority' : 'Ticket age'}>{identity.elevatedPriority || age}</RowTrailingValue>}
+      trailing={<RowTrailingValue label="Ticket age">{age}</RowTrailingValue>}
       showStatusRail={false}
     />
   );

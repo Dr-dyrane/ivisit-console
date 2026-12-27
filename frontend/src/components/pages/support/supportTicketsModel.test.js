@@ -263,6 +263,15 @@ test('support compact identity keeps category, lifecycle and exceptional priorit
   expect(urgent.category).toBe(SUPPORT_CATEGORY_IDENTITY.billing);
   expect(urgent.elevatedPriority).toBe('Urgent');
   expect(urgent.statusTone).toBe('warning');
+  expect(urgent.markerTone).toBe('danger');
+  expect(urgent.markerLabel).toBe('Urgent');
+  const high=getSupportCompactIdentity({status:'open',priority:'high'});
+  const open=getSupportCompactIdentity({status:'open',priority:'normal'});
+  const active=getSupportCompactIdentity({status:'in_progress',priority:'normal'});
+  expect(high.markerTone).toBe('warning');
+  expect(active.markerTone).toBe('active');
+  expect(new Set([urgent.marker,high.marker,open.marker,active.marker]).size).toBe(4);
+  expect(getSupportCompactIdentity({status:'resolved',priority:'urgent'}).markerTone).toBe('success');
   expect(normal.category).toBe(SUPPORT_CATEGORY_IDENTITY.account);
   expect(normal.marker).not.toBe(urgent.marker);
   expect(normal.elevatedPriority).toBeNull();

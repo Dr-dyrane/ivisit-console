@@ -1,5 +1,5 @@
 import {
-  AlertCircle, Clock, Minus, CircleHelp,
+  AlertCircle, CircleDot, ArrowUp, Minus, CircleHelp,
   CheckCircle,
   Flag,
   Headphones,
@@ -112,17 +112,22 @@ export const SUPPORT_CATEGORY_IDENTITY = {
   feature_request:{icon:Lightbulb,tone:'warning'}, bug_report:{icon:Bug,tone:'danger'},
   medical:{icon:Stethoscope,tone:'active'},
 };
-const SUPPORT_STATUS_MARKERS = {open:AlertCircle, in_progress:Clock, resolved:CheckCircle, closed:Minus};
+const SUPPORT_STATUS_MARKERS = {open:CircleDot, in_progress:Headphones, resolved:CheckCircle, closed:Minus};
+const SUPPORT_PRIORITY_MARKERS = {high:ArrowUp, urgent:Flag};
 export const getSupportCompactIdentity = (ticket = {}) => {
   const category = String(ticket.category || '').toLowerCase();
   const status = String(ticket.status || '').toLowerCase();
   const priority = String(ticket.priority || '').toLowerCase();
+  const elevated = ['open', 'in_progress'].includes(status) && Boolean(SUPPORT_PRIORITY_MARKERS[priority]);
   return {
     category: SUPPORT_CATEGORY_IDENTITY[category] || SUPPORT_CATEGORY_IDENTITY.general,
-    marker: SUPPORT_STATUS_MARKERS[status] || CircleHelp,
+    marker: elevated ? SUPPORT_PRIORITY_MARKERS[priority] : (SUPPORT_STATUS_MARKERS[status] || CircleHelp),
+    markerTone: elevated ? SUPPORT_PRIORITY_TONES[priority] : (SUPPORT_STATUS_TONES[status] || 'muted'),
+    markerLabel: elevated ? PRIORITY_LABELS[priority] : (STATUS_LABELS[status] || 'Unknown status'),
+    markerKey: elevated ? priority : status || 'unknown',
     status: STATUS_LABELS[status] || 'Unknown status',
     statusTone: SUPPORT_STATUS_TONES[status] || 'muted',
-    elevatedPriority: ['high', 'urgent'].includes(priority) ? PRIORITY_LABELS[priority] : null,
+    elevatedPriority: elevated ? PRIORITY_LABELS[priority] : null,
   };
 };
 export const SUPPORT_KPI_COLORS = {all:'hsl(var(--muted-foreground))',urgent:'hsl(var(--destructive))',open:'#d97706',in_progress:'#0891b2',resolved:'#059669'};
