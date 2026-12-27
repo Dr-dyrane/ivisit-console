@@ -91,15 +91,14 @@ export const SupportTicketsPage = () => {
 
   const headerActions = useMemo(() => (
     canCreate ? (
-      <Button variant="navbar"
+      <Button variant="ghost" size="icon" aria-label="New ticket" title="New ticket" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95"
         type="button"
         onClick={handleCreate}
         data-state={activeActionFeedback === 'create' ? 'opening' : 'idle'}
         aria-busy={activeActionFeedback === 'create'}
         
       >
-        <Plus className="mr-2 h-4 w-4" />
-        New ticket
+        <Plus className="h-5 w-5" />
       </Button>
     ) : null
   ), [activeActionFeedback, canCreate, handleCreate]);
@@ -126,7 +125,7 @@ export const SupportTicketsPage = () => {
 
   usePageHeader(
     isProviderOnly ? 'My support' : 'Support',
-    headerActions,
+    null,
     null,
     filterButtonComponent
   );
@@ -200,6 +199,7 @@ export const SupportTicketsPage = () => {
       <div>
         <SEOHead title="Support" description="Track support requests and issue follow-up." />
         <TabletSupport
+          createAction={headerActions}
           tickets={ticketRows}
           stats={supportStats}
           loading={loading}

@@ -31,6 +31,7 @@ export const TabletSupport = ({
   onRefresh,
   onRetry,
   onSearchCommit,
+  createAction,
   onOpenFilters,
   onViewAnalytics,
   filterSheetOpen = false,
@@ -59,7 +60,7 @@ export const TabletSupport = ({
       title: ticket.subject || 'Untitled request',
       subtitle: ticket.message || ticket.category || 'No message was added',
       meta: `${priority.label} priority`,
-      trailing: formatSupportDate(ticket.created_at),
+      trailing: formatSupportDate(ticket.updated_at || ticket.created_at),
       statusLabel: status.label,
       statusClass: status.tone,
       icon: Headphones,
@@ -87,6 +88,7 @@ export const TabletSupport = ({
       searchValue={filters.search || ''}
       onSearchCommit={onSearchCommit}
       searchPlaceholder="Search requests, messages, or category..."
+      scopeControl={createAction}
       onOpenFilters={onOpenFilters}
       filtersActive={hasFilter}
       filterSheetOpen={filterSheetOpen}

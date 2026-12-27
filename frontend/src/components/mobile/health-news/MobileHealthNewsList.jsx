@@ -1,7 +1,7 @@
 import React from 'react';
 import { FileCheck, Newspaper } from 'lucide-react';
-import { resolveVital } from '../../../constants/vitalTracks';
 import { formatRelativeTime } from '../../../utils/activityUtils';
+import { RowTrailingValue } from '../canon/GroupedList';
 import {
   OverviewGroup,
   MobileHeading,
@@ -26,7 +26,6 @@ import {
 const MobileHealthNewsRow = ({ article, onOpen }) => {
   const published = isArticlePublished(article);
   const category = article.category || 'general';
-  const vital = resolveVital('healthNews', published ? 'published' : 'draft');
 
   return (
     <MobileListRow
@@ -37,9 +36,10 @@ const MobileHealthNewsRow = ({ article, onOpen }) => {
       orbClass={healthNewsOrbClass(published)}
       icon={published ? FileCheck : Newspaper}
       title={article.title || 'Untitled article'}
-      meta={`${categoryLabel(category)} \u00b7 ${article.source || 'Unknown source'}`}
-      time={formatRelativeTime(article.created_at)}
-      pill={vital?.pill}
+      roomy fadeOverflow titleClassName="!text-sm"
+      meta={article.source || undefined}
+      trailing={<RowTrailingValue label="Article age">{formatRelativeTime(article.created_at)}</RowTrailingValue>}
+      showStatusRail={false}
     />
   );
 };

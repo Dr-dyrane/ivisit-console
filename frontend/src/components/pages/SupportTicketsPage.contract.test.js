@@ -238,22 +238,25 @@ describe('SupportTicketsPage canonical source contract', () => {
       className: [
         'mt-1 truncate text-[11px] font-medium text-muted-foreground',
         'text-[11px] font-medium text-muted-foreground/70',
+        'h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95',
+        'h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95',
       ],
       'data-testid': [],
-      'aria-label': [],
+      'aria-label': ['New ticket', 'New ticket'],
     };
 
     // Approved global navbar treatment replaces the old private inverted fill.
     const LEGACY_NAVBAR_FILL = 'h-9 rounded-pill bg-foreground px-4 text-[12px] font-semibold text-background shadow-e2-strong transition-all hover:scale-[1.02] hover:bg-foreground/90 active:scale-95';
-    expect(currentPage).toMatch(/<Button variant="navbar"[\s\S]*?onClick=\{handleCreate\}[\s\S]*?New ticket/);
+    expect(currentPage).toMatch(/<Button variant="ghost" size="icon" aria-label="New ticket"[\s\S]*?onClick=\{handleCreate\}/);
     const sharedButton = fs.readFileSync('src/components/ui/button.jsx', 'utf8');
     expect(sharedButton).toContain('navbar: "h-9 rounded-pill surface-control');
     ['className', 'data-testid', 'aria-label'].forEach((attribute) => {
       expect(literalAttributeValues(currentPage, attribute))
         .toEqual([
           ...literalAttributeValues(oldPage, attribute).filter(value => attribute !== 'className' || value !== LEGACY_NAVBAR_FILL),
+          ...(attribute === 'className' ? ['h-5 w-5', 'h-5 w-5'] : []),
           ...DESKTOP_ADOPTION_ADDITIONS[attribute],
-        ].sort());
+        ].sort().filter((value,index,array) => attribute !== 'className' || value !== 'mr-2 h-4 w-4' || index !== array.indexOf(value)));
       expect(literalAttributeValues(currentMobile, attribute))
         .toEqual(literalAttributeValues(oldMobile, attribute).map(value =>
           attribute === 'className' && value === 'pointer-events-none absolute inset-0 overflow-hidden bg-background'
@@ -452,7 +455,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     );
     const bulkDelete = commands.slice(
       commands.indexOf('const handleBulkDelete = useCallback'),
-      commands.indexOf('const canAssign = isProvider()')
+      commands.indexOf('const canAssign = canManageSupport')
     );
 
     expect(page).toContain('const [confirmedDeletedTicketIds, setConfirmedDeletedTicketIds] = useState([]);');

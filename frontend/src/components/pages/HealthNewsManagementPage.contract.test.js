@@ -232,7 +232,7 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     const gate = gateSource();
 
     expect(page).toContain('getNewsSignal');
-    expect(page).toContain('NEWS_KPI_OPTIONS');
+    expect(page).toContain('NEWS_FEED_KPI_OPTIONS');
     // Bespoke look-alikes deleted -> shared DS grammar (SheetToolbar/KpiStrip/ListRowShell/
     // LoadErrorState replace the state-strip, sheet-toolbar, grid-card, and error-banner).
     expect(page).not.toContain('HealthNewsStateStrip');
@@ -478,7 +478,7 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     expect(mobile).not.toContain('let result = Array.isArray(articles)');
     expect(mobile).not.toContain('result.filter');
     expect(mobile).toContain("delta: 'Current'");
-    expect(mobile).toContain("delta: 'Locked'");
+    expect(mobile).not.toContain("delta: 'Locked'");
     expect(mobile).not.toContain('chartData');
     expect(mobile).not.toContain('LIVE');
     expect(mobile).not.toContain('Live status');

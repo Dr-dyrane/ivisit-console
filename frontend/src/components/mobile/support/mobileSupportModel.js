@@ -169,7 +169,7 @@ export const getMobileSupportFilterSignature = (filters = {}) => JSON.stringify(
 export const buildMobileSupportKpis = (stats, sourceTickets) => [
   { id: 'all', label: 'All', value: metricValue(stats?.total, sourceTickets.length), color: 'hsl(var(--muted-foreground))' },
   { id: 'open', label: 'Open', value: metricValue(stats?.open, 0), color: 'hsl(200 98% 39%)' },
-  { id: 'in_progress', label: 'Active', value: metricValue(stats?.active, 0), color: 'hsl(26 90% 37%)' },
+  { id: 'in_progress', label: 'In progress', value: metricValue(stats?.inProgress, 0), color: 'hsl(26 90% 37%)' },
   { id: 'resolved', label: 'Resolved', value: metricValue(stats?.resolved, 0), color: 'hsl(162 94% 24%)' },
 ];
 

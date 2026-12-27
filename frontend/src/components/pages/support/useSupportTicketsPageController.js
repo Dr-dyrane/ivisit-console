@@ -31,7 +31,7 @@ export const useSupportTicketsPageController = ({
   const { isMobile } = useNavigation();
   const isProviderOnly = !isAdmin() && !isOrgAdmin() && isProvider();
   const canCreate = isAdmin() || isOrgAdmin() || isProvider();
-  const canManageSupport = isAdmin() || isOrgAdmin();
+  const canManageSupport = isAdmin();
   const queryClient = useQueryClient();
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [filters, setFilters] = useState({
@@ -267,7 +267,6 @@ export const useSupportTicketsPageController = ({
     clearSelection,
     handleToggleSelect,
     isFocused,
-    isProvider,
     markActionFeedback,
     profile,
     queryFilter,

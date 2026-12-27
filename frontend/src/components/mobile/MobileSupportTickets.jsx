@@ -108,7 +108,6 @@ export const MobileSupportTickets = ({
         <div className="relative z-10 space-y-3">
           <MobileHeading
             title="Support"
-            trailing={createAction}
             noun="request"
             count={scopeCount}
             showSkeleton={showTopSectionLoading}
@@ -124,6 +123,7 @@ export const MobileSupportTickets = ({
 
           <section className="px-4">
             <SearchRow
+              scopeControl={createAction}
               placeholder="Search support"
               search={filters?.search || ''}
               onSearchCommit={(value) => setFilters((prev) => ({ ...prev, search: value }))}

@@ -20,7 +20,6 @@ export const useSupportTicketCommands = ({
   clearSelection,
   handleToggleSelect,
   isFocused,
-  isProvider,
   markActionFeedback,
   profile,
   queryFilter,
@@ -60,8 +59,8 @@ export const useSupportTicketCommands = ({
   }, [markActionFeedback, setFocused, isFocused]);
 
   const canEditTicket = useCallback((ticket) => (
-    canManageSupport || (isProvider() && ticket?.user_id === profile?.id)
-  ), [canManageSupport, isProvider, profile?.id]);
+    canManageSupport || (canCreate && Boolean(profile?.id) && ticket?.user_id === profile.id)
+  ), [canManageSupport, canCreate, profile?.id]);
 
   const handleEdit = useCallback((ticket) => {
     if (!canEditTicket(ticket)) {
@@ -107,13 +106,15 @@ export const useSupportTicketCommands = ({
 
   const handleSave = useCallback(async (...args) => {
     if (args.length === 1) {
+      if (!canCreate) throw new Error("Support request access is unavailable");
       setCreateConvergenceNotice(null);
       await createTicketMutation.mutateAsync(args[0]);
     } else {
+      if (selectedTicket?.id !== args[0] || !canEditTicket(selectedTicket)) throw new Error("This request is read only here");
       await updateTicketMutation.mutateAsync({ id: args[0], ...args[1] });
     }
     return true;
-  }, [createTicketMutation, updateTicketMutation]);
+  }, [canCreate, canEditTicket, selectedTicket, createTicketMutation, updateTicketMutation]);
 
   const closeConfirmation = useCallback(() => {
     if (deletePendingRef.current) return;
@@ -195,10 +196,10 @@ export const useSupportTicketCommands = ({
     });
   }, [canManageSupport, clearSelection, closeConfirmation, deleteTicketMutation, handleToggleSelect, recordConfirmedTicketDeletion, selectedIds]);
 
-  const canAssign = isProvider();
+  const canAssign = canManageSupport;
   const handleAssign = useCallback(async (ticket) => {
     if (assignPendingRef.current) return;
-    if (!ticket?.id || !profile?.id) {
+    if (!canAssign || !ticket?.id || !profile?.id) {
       toast.info('Assignment is unavailable for this request');
       return;
     }
@@ -218,7 +219,7 @@ export const useSupportTicketCommands = ({
       assignPendingRef.current = false;
       setAssignPending(false);
     }
-  }, [assignTicketMutation, markActionFeedback, profile?.id]);
+  }, [assignTicketMutation, canAssign, markActionFeedback, profile?.id]);
 
   const clearCreateConvergenceNotice = useCallback(() => {
     setCreateConvergenceNotice(null);

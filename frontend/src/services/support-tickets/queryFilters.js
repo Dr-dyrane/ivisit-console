@@ -1,15 +1,13 @@
-import { applyAuthFilter } from '../authService';
 import {
   normalizeSupportTicketFilterList,
   sanitizeSupportTicketSearchTerm,
 } from './normalization';
 
 export function applySupportTicketScope(query, user) {
-  return applyAuthFilter(query, user, {
-    userIdField: 'user_id',
-    orgIdField: 'organization_id',
-    resourceType: 'support',
-  });
+  // Existing support RLS grants platform admins or the ticket's creator.
+  // Organization membership alone never grants access to a different person's ticket.
+  if (user?.role === 'admin') return query;
+  return query.eq('user_id', user?.id || '00000000-0000-0000-0000-000000000000');
 }
 
 export function applySupportTicketFilters(query, filter = {}) {

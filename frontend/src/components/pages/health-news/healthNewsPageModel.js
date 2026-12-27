@@ -51,6 +51,8 @@ export const NEWS_KPI_OPTIONS = [
   { id: 'draft', label: 'Drafts', icon: File, countKey: 'draft', colorClass: 'text-muted-foreground', activeClass: 'bg-foreground/[0.06] text-foreground shadow-e2 dark:bg-white/[0.06]' },
 ];
 
+export const NEWS_FEED_KPI_OPTIONS = NEWS_KPI_OPTIONS.filter(({ id }) => !['draft', 'published'].includes(id));
+
 export const NEWS_KPI_IMPORTANCE = {
   all: 0,
   medical: 1,
@@ -78,15 +80,6 @@ export const HEALTH_NEWS_FILTER_SCHEMA = [
     type: 'text',
     label: 'Search',
     placeholder: 'Search health news',
-  },
-  {
-    key: 'published',
-    type: 'select',
-    label: 'Published Status',
-    options: [
-      { value: true, label: 'Published' },
-      { value: false, label: 'Draft' },
-    ],
   },
   {
     key: 'category',

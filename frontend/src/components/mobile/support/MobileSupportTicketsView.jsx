@@ -13,6 +13,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { MobileListRow } from '../canon';
+import { RowTrailingValue } from '../canon/GroupedList';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import {
   CopilotActionButton,
@@ -67,10 +68,10 @@ export const MobileSupportTicketRow = ({ ticket, onOpen }) => {
       orbClass={orbClassFor(status)}
       icon={statusIcon(status)}
       title={ticket.subject || `Ticket ${String(ticket.id || '').slice(0, 8)}`}
-      meta={`${priorityLabel(priority)} priority - ${categoryLabel(ticket.category)}`}
-      time={formatRelativeTime(ticket.created_at)}
-      markerChip={urgent ? priorityLabel(priority) : null}
-      pill={vital?.pill}
+      roomy fadeOverflow titleClassName="!text-sm"
+      meta={formatRelativeTime(ticket.updated_at || ticket.created_at)}
+      trailing={<RowTrailingValue label={urgent ? 'Priority' : 'Category'}>{urgent ? priorityLabel(priority) : categoryLabel(ticket.category)}</RowTrailingValue>}
+      showStatusRail={false}
     />
   );
 };

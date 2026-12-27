@@ -53,7 +53,7 @@ export const SUPPORT_KPI_OPTIONS = [
   { id: 'all', label: 'All', icon: Ticket, countKey: 'total', colorClass: 'text-foreground', activeClass: 'bg-foreground/[0.06] text-foreground shadow-e2 dark:bg-white/[0.06]' },
   { id: 'urgent', label: 'Urgent', icon: Flag, countKey: 'urgent', colorClass: 'text-destructive', activeClass: 'bg-destructive/12 text-destructive shadow-e2' },
   { id: 'open', label: 'Open', icon: AlertCircle, countKey: 'open', colorClass: 'text-amber-700 dark:text-amber-200', activeClass: 'bg-amber-500/10 text-amber-700 shadow-e2 dark:text-amber-200' },
-  { id: 'in_progress', label: 'Active', icon: Headphones, countKey: 'active', colorClass: 'text-cyan-700 dark:text-cyan-200', activeClass: 'bg-cyan-500/10 text-cyan-700 shadow-e2 dark:text-cyan-200' },
+  { id: 'in_progress', label: 'In progress', icon: Headphones, countKey: 'inProgress', colorClass: 'text-cyan-700 dark:text-cyan-200', activeClass: 'bg-cyan-500/10 text-cyan-700 shadow-e2 dark:text-cyan-200' },
   { id: 'resolved', label: 'Resolved', icon: CheckCircle, countKey: 'resolved', colorClass: 'text-emerald-700 dark:text-emerald-200', activeClass: 'bg-emerald-500/10 text-emerald-700 shadow-e2 dark:text-emerald-200' },
 ];
 
@@ -233,7 +233,7 @@ export const getSupportStateCount = ({ id, stats, tickets }) => {
   } else if (id === 'urgent') {
     fallback = rows.filter((ticket) => ticket.priority === 'urgent').length;
   } else {
-    fallback = rows.filter((ticket) => ticket.status === id || (id === 'in_progress' && ticket.status === 'open')).length;
+    fallback = rows.filter((ticket) => ticket.status === id).length;
   }
 
   return normalizeSupportCount(stats?.[option.countKey], fallback);

@@ -1,4 +1,6 @@
 import React from 'react';
+import { Button } from '../../ui/button';
+import { Plus } from 'lucide-react';
 import { ActivitySheet, SheetToolbar } from '../../console/ActivitySheet';
 import { KpiStrip } from '../../console/KpiStrip';
 import { SignalPanel } from '../../console/SignalPanel';
@@ -120,6 +122,7 @@ export const SupportDesktopWorkspace = ({
             onRefresh={onRetry}
             refreshing={isFetching}
             refreshNoun="support"
+            preFilterSlot={canCreate ? <Button variant="ghost" size="icon" aria-label="New ticket" title="New ticket" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95" onClick={onCreate}><Plus className="h-5 w-5"/></Button> : undefined}
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}

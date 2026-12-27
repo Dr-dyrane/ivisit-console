@@ -139,19 +139,7 @@ describe('support ticket service behavior boundary', () => {
     });
 
     expect(getCurrentUser).toHaveBeenCalledTimes(1);
-    expect(applyAuthFilter).toHaveBeenCalledTimes(8);
-    applyAuthFilter.mock.calls.forEach(([, user, options]) => {
-      expect(user).toEqual({
-        id: USER_UUID,
-        organization_id: ORG_UUID,
-        role: 'org_admin',
-      });
-      expect(options).toEqual({
-        userIdField: 'user_id',
-        orgIdField: 'organization_id',
-        resourceType: 'support',
-      });
-    });
+    builders.forEach(builder => expect(builder.eq).toHaveBeenCalledWith('user_id', USER_UUID));
 
     builders.slice(0, 7).forEach((builder) => {
       expect(builder.select).toHaveBeenCalledWith('id', { count: 'exact', head: true });
@@ -360,15 +348,7 @@ describe('support ticket service behavior boundary', () => {
       status: ['open', 'resolved'],
     })).resolves.toBe(rows);
 
-    expect(applyAuthFilter).toHaveBeenCalledWith(
-      builders[0],
-      expect.objectContaining({ id: USER_UUID, organization_id: ORG_UUID }),
-      {
-        userIdField: 'user_id',
-        orgIdField: 'organization_id',
-        resourceType: 'support',
-      }
-    );
+    expect(builders[0].eq).toHaveBeenCalledWith('user_id', USER_UUID);
     expect(builders[0].in).toHaveBeenCalledWith('status', ['open', 'resolved']);
     expect(builders[0].eq).toHaveBeenCalledWith('priority', 'high');
     expect(builders[0].in).toHaveBeenCalledWith('category', ['billing', 'technical']);
@@ -547,15 +527,7 @@ describe('support ticket service behavior boundary', () => {
     expect(builders[1].select).toHaveBeenCalledWith(
       'status, priority, category, created_at, updated_at'
     );
-    expect(applyAuthFilter).toHaveBeenCalledWith(
-      builders[1],
-      expect.objectContaining({ id: USER_UUID, organization_id: ORG_UUID }),
-      {
-        userIdField: 'user_id',
-        orgIdField: 'organization_id',
-        resourceType: 'support',
-      }
-    );
+    expect(builders[1].eq).toHaveBeenCalledWith('user_id', USER_UUID);
   });
 
   it('subscribes to the support table and removes the exact created channel on cleanup', () => {

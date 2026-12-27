@@ -29,7 +29,7 @@ import {
   getStatusMeta,
   NEWS_GRID_COLS,
   NEWS_KPI_IMPORTANCE,
-  NEWS_KPI_OPTIONS,
+  NEWS_FEED_KPI_OPTIONS,
   newsToneClass,
   PINNED_NEWS_KPI_IDS,
 } from './healthNewsPageModel';
@@ -95,7 +95,7 @@ export const HealthNewsDesktopWorkspace = ({
     >
       <SignalPanel signal={signal} loading={loading} toneClassMap={newsToneClass}>
         <KpiStrip
-          options={NEWS_KPI_OPTIONS}
+          options={NEWS_FEED_KPI_OPTIONS}
           getCount={(id) => getStateCount({ id, stats, news: items })}
           kpiFilter={kpiFilter}
           setKpiFilter={setKpiFilter}

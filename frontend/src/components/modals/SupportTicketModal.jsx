@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Save, Headphones, MessageSquare, Tag, Clock } from 'lucide-react';
+import { Save, Headphones, MessageSquare, Tag } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -41,8 +41,13 @@ export const SupportTicketModal = ({
   const isCreate = mode === 'create';
   const [formData, setFormData] = useState(DEFAULT_FORM);
   const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState(0);
+  const guided = isCreate || (isEdit && step >= 0);
+  const stepLabels = ["Subject", "Message", "Category", "Priority"];
+  const hasStepValue = step === 0 ? Boolean(formData.subject.trim()) : step === 1 ? Boolean(formData.message.trim()) : true;
 
   useEffect(() => {
+    setStep(isEdit ? -1 : 0);
     if (ticket) {
       setFormData({
         subject: ticket.subject || '',
@@ -56,7 +61,7 @@ export const SupportTicketModal = ({
     if (isCreate) {
       setFormData(DEFAULT_FORM);
     }
-  }, [ticket, isCreate]);
+  }, [ticket, isCreate, isEdit]);
 
   const title = isCreate ? 'New support request' : isEdit ? 'Edit support request' : 'Support request';
   const statusLabel = STATUS_LABELS[ticket?.status] || STATUS_LABELS.open;
@@ -76,6 +81,11 @@ export const SupportTicketModal = ({
     event.preventDefault();
     if (isView || loading) return;
 
+    if (isCreate && step < 3) {
+      if (hasStepValue) setStep((current) => current + 1);
+      return;
+    }
+    if (!formData.subject.trim() || !formData.message.trim()) return;
     setLoading(true);
     try {
       const payload = {
@@ -89,7 +99,9 @@ export const SupportTicketModal = ({
         await onSave(payload);
         toast.success('Support request created');
       } else {
-        await onSave(ticket.id, payload);
+        const key = ["subject", "message", "category", "priority"][step];
+        if (!key) return;
+        await onSave(ticket.id, { [key]: payload[key] });
         toast.success('Support request updated');
       }
 
@@ -107,7 +119,7 @@ export const SupportTicketModal = ({
       onClose={close}
       size="lg"
       title={title}
-      subtitle={isCreate ? 'Send one clear request to the support queue.' : statusLabel}
+      subtitle={isCreate ? `Step ${step + 1} of 4 · ${stepLabels[step]}` : guided ? stepLabels[step] : statusLabel}
       icon={<Headphones className="h-5 w-5 text-primary" />}
       badge={(
         <div className="hidden rounded-pill bg-muted/45 px-3 py-1 text-xs font-medium text-muted-foreground sm:block">
@@ -118,7 +130,19 @@ export const SupportTicketModal = ({
     >
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
         <div className="flex-1 space-y-4 overflow-y-auto px-4 pb-4 md:px-6">
-          <section className="rounded-card bg-muted/24 p-4 shadow-[0_16px_42px_rgb(0_0_0/0.08)] md:p-5">
+          {(isView || (isEdit && step === -1)) && (
+            <section className="rounded-card bg-muted/24 p-4 space-y-4 md:p-5">
+              <h3 className="text-base font-semibold break-words">{formData.subject}</h3>
+              <p className="text-sm whitespace-pre-wrap break-words">{formData.message}</p>
+              {isEdit && <div className="grid gap-2 grid-cols-2">{stepLabels.map((label,index) => <Button type="button" variant="ghost" key={label} onClick={() => setStep(index)}>Edit {label.toLowerCase()}</Button>)}</div>}
+              <dl className="space-y-3 text-sm">
+                <div className="flex items-center justify-between gap-4"><dt className="text-muted-foreground">Category</dt><dd className="capitalize text-right">{formData.category.replace(/_/g, " ")}</dd></div>
+                <div className="flex items-center justify-between gap-4"><dt className="text-muted-foreground">Priority</dt><dd>{priorityLabel}</dd></div>
+                <div className="flex items-center justify-between gap-4"><dt className="text-muted-foreground">Status</dt><dd>{statusLabel}</dd></div>
+              </dl>
+            </section>
+          )}
+          {guided && step < 2 && <section className="rounded-card bg-muted/24 p-4 shadow-[0_16px_42px_rgb(0_0_0/0.08)] md:p-5">
             <div className="mb-4 flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-icon bg-primary/10 text-primary">
                 <MessageSquare className="h-4 w-4" />
@@ -130,7 +154,7 @@ export const SupportTicketModal = ({
             </div>
 
             <div className="space-y-4">
-              <div className="space-y-2">
+              {step === 0 && <div className="space-y-2">
                 <Label htmlFor="support-subject" className="text-xs font-medium text-muted-foreground">Subject</Label>
                 <Input
                   id="support-subject"
@@ -141,10 +165,11 @@ export const SupportTicketModal = ({
                   className={fieldClassName}
                   placeholder="Brief description"
                   required
+                  autoFocus
                 />
-              </div>
+              </div>}
 
-              <div className="space-y-2">
+              {step === 1 && <div className="space-y-2">
                 <Label htmlFor="support-message" className="text-xs font-medium text-muted-foreground">Message</Label>
                 <Textarea
                   id="support-message"
@@ -155,12 +180,13 @@ export const SupportTicketModal = ({
                   className={areaClassName}
                   placeholder="What happened, and what should support check first?"
                   required
+                  autoFocus
                 />
-              </div>
+              </div>}
             </div>
-          </section>
+          </section>}
 
-          <section className="rounded-card bg-muted/24 p-4 shadow-[0_16px_42px_rgb(0_0_0/0.08)] md:p-5">
+          {guided && step >= 2 && <section className="rounded-card bg-muted/24 p-4 shadow-[0_16px_42px_rgb(0_0_0/0.08)] md:p-5">
             <div className="mb-4 flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-icon bg-sky-500/10 text-sky-700 dark:text-sky-200">
                 <Tag className="h-4 w-4" />
@@ -171,8 +197,8 @@ export const SupportTicketModal = ({
               </div>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2">
+            <div className="space-y-4">
+              {step === 2 && <div className="space-y-2">
                 <Label htmlFor="support-category" className="text-xs font-medium text-muted-foreground">Category</Label>
                 <Select
                   value={formData.category}
@@ -192,9 +218,9 @@ export const SupportTicketModal = ({
                     })}
                   </SelectContent>
                 </Select>
-              </div>
+              </div>}
 
-              <div className="space-y-2">
+              {step === 3 && <div className="space-y-2">
                 <Label htmlFor="support-priority" className="text-xs font-medium text-muted-foreground">Priority</Label>
                 <Select
                   value={formData.priority}
@@ -210,51 +236,35 @@ export const SupportTicketModal = ({
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </div>}
             </div>
-          </section>
+          </section>}
 
-          {!isCreate && (
-            <section className="rounded-card bg-muted/24 p-4 shadow-[0_16px_42px_rgb(0_0_0/0.08)] md:p-5">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-icon bg-emerald-500/10 text-emerald-700 dark:text-emerald-200">
-                  <Clock className="h-4 w-4" />
-                </span>
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">Workflow status</h3>
-                  <p className="text-xs text-muted-foreground">
-                    {statusLabel}. Assignment and status changes are not available here.
-                  </p>
-                </div>
-              </div>
-            </section>
-          )}
+
         </div>
 
         <div className="flex shrink-0 flex-col gap-3 bg-background/95 px-4 py-4 md:flex-row md:items-center md:justify-between md:px-6">
-          <p className="text-xs text-muted-foreground">
-            Use the available actions to update this request.
-          </p>
+          {guided && <p className="text-xs text-muted-foreground">{stepLabels[step]}</p>}
           <div className="flex gap-2">
             <Button
               type="button"
               variant="ghost"
-              onClick={close}
+              onClick={isEdit && step >= 0 ? () => setStep(-1) : guided && step > 0 ? () => setStep((current) => current - 1) : close}
               disabled={loading}
               className="h-10 rounded-button bg-muted/45 px-4 text-sm font-medium hover:bg-muted/65"
             >
-              {isView ? 'Close' : 'Cancel'}
+              {!guided ? 'Close' : isEdit || step > 0 ? 'Back' : 'Cancel'}
             </Button>
-            {!isView && (
+            {guided && (
               <Button
                 type="submit"
-                disabled={loading}
+                disabled={loading || !hasStepValue}
                 className="h-10 rounded-button px-4 text-sm font-semibold shadow-[0_14px_34px_hsl(var(--primary)/0.22)]"
               >
                 {loading ? 'Saving...' : (
                   <span className="inline-flex items-center gap-2">
                     <Save className="h-4 w-4" />
-                    {isCreate ? 'Create request' : 'Save changes'}
+                    {isCreate ? step < 3 ? 'Continue' : 'Create request' : 'Save changes'}
                   </span>
                 )}
               </Button>

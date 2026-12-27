@@ -17,7 +17,7 @@ describe('mobileHealthNewsModel', () => {
     expect(isArticlePublished({})).toBe(false);
   });
 
-  it('keeps KPI counts server-owned and the draft axis locked', () => {
+  it('keeps KPI counts server-owned without duplicating the published axis or exposing drafts', () => {
     const kpis = buildMobileHealthNewsKpis({
       stats: { total: 8, published: 8, medical: 2, recent: 1, draft: 0 },
       articleCount: 3,
@@ -25,10 +25,8 @@ describe('mobileHealthNewsModel', () => {
 
     expect(kpis.map(({ id, value, delta }) => ({ id, value, delta }))).toEqual([
       { id: 'all', value: 8, delta: 'Current' },
-      { id: 'published', value: 8, delta: 'Current' },
       { id: 'medical', value: 2, delta: 'Current' },
       { id: 'recent', value: 1, delta: 'Current' },
-      { id: 'draft', value: 0, delta: 'Locked' },
     ]);
   });
 

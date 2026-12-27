@@ -46,10 +46,8 @@ export const hasActiveNewsFilters = (filters = {}) => Boolean(
 
 export const buildMobileHealthNewsKpis = ({ stats, articleCount }) => [
   { id: 'all', label: 'Articles', value: metricValue(stats?.total, articleCount), color: 'hsl(var(--muted-foreground))', delta: 'Current', direction: 'flat' },
-  { id: 'published', label: 'Published', value: metricValue(stats?.published, 0), color: 'hsl(162 94% 24%)', delta: 'Current', direction: 'flat' },
   { id: 'medical', label: 'Medical', value: metricValue(stats?.medical, 0), color: 'hsl(192 91% 36%)', delta: 'Current', direction: 'flat' },
   { id: 'recent', label: 'Recent', value: metricValue(stats?.recent, 0), color: 'hsl(200 98% 39%)', delta: 'Current', direction: 'flat' },
-  { id: 'draft', label: 'Drafts', value: metricValue(stats?.draft, 0), color: 'hsl(26 90% 37%)', delta: 'Locked', direction: 'flat' },
 ];
 
 export const getMobileHealthNewsScopeCount = ({ filters, stats, articleCount }) => {

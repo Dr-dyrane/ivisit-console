@@ -236,8 +236,8 @@ describe('Support page projection model', () => {
 
   it('preserves KPI fallbacks, active-filter truth, and the cold-load error signal', () => {
     const tickets = [{ status: 'open' }, { status: 'in_progress' }, { status: 'closed' }];
-    expect(getSupportStateCount({ id: 'in_progress', stats: {}, tickets })).toBe(2);
-    expect(getSupportStateCount({ id: 'in_progress', stats: { active: 7 }, tickets })).toBe(7);
+    expect(getSupportStateCount({ id: 'in_progress', stats: {}, tickets })).toBe(1);
+    expect(getSupportStateCount({ id: 'in_progress', stats: { inProgress: 7 }, tickets })).toBe(7);
     expect(hasActiveSupportFilters({ search: '', status: [], priority: [], category: [] }, 'all')).toBe(false);
     expect(hasActiveSupportFilters({ search: 'help' }, 'all')).toBe(true);
     expect(getSupportSignal({

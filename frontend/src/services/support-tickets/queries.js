@@ -1,6 +1,7 @@
 import { supabase } from '../../lib/supabase';
 import { isValidUUID } from '../../lib/utils';
-import { applyAuthFilter, getCurrentUser } from '../authService';
+import { getCurrentUser } from '../authService';
+import { applySupportTicketScope } from './queryFilters';
 import { withRetry } from '../supabaseHelpers';
 import { TABLE_NAME } from './constants';
 
@@ -11,11 +12,7 @@ export async function getSupportTickets(filter = {}) {
     const { data, error } = await withRetry(async () => {
       let query = supabase.from(TABLE_NAME).select('*');
 
-      query = applyAuthFilter(query, user, {
-        userIdField: 'user_id',
-        orgIdField: 'organization_id',
-        resourceType: 'support',
-      });
+      query = applySupportTicketScope(query, user);
 
       if (filter.status) {
         if (Array.isArray(filter.status) && filter.status.length > 0) {

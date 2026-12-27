@@ -8,7 +8,7 @@ import {
   getStatusMeta,
   hasAppliedFilters,
   NEWS_KPI_IMPORTANCE,
-  NEWS_KPI_OPTIONS,
+  NEWS_FEED_KPI_OPTIONS,
   PINNED_NEWS_KPI_IDS,
 } from '../pages/health-news/healthNewsPageModel';
 import { TabletCollectionPage } from './TabletCollectionPage';
@@ -42,7 +42,7 @@ export const TabletHealthNews = ({
       : stats
   ), [articles, stats, statsUnavailable]);
 
-  const kpis = useMemo(() => NEWS_KPI_OPTIONS.map((option) => ({
+  const kpis = useMemo(() => NEWS_FEED_KPI_OPTIONS.map((option) => ({
     ...option,
     value: getStateCount({ id: option.id, stats: visibleStats, news: articles }),
   })), [articles, visibleStats]);
