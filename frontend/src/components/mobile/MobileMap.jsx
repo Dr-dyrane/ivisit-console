@@ -111,8 +111,7 @@ export const MobileMap = ({
       ) : (
         <MobileMapDetailSheet
           controller={network && selectedMarker?.type==='hospital' ? {...controller,selectedMarker:null} : controller}
-          setSelectedMarker={setSelectedMarker}
-          closeSelectedMarker={closeSelectedMarker}
+          setSelectedMarker={setSelectedMarker} closeSelectedMarker={closeSelectedMarker}
         />
       )}
     </div>

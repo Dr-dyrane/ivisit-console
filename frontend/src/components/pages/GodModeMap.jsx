@@ -12,8 +12,7 @@ import { Button } from '../ui/button';
 const GodModeMapContent = () => {
   const controller = useGodModeMapController();
   const {
-    activeRoutes,
-    closeSelectedMarker,
+    activeRoutes, closeSelectedMarker,
     allMarkers,
     network, networkUnits,
     assignedAmbulance,
@@ -91,8 +90,7 @@ const GodModeMapContent = () => {
         mapData={mapData}
         toggleLayer={toggleLayer}
         setFilter={setFilter}
-        setSelectedMarker={setSelectedMarker}
-        closeSelectedMarker={closeSelectedMarker}
+        setSelectedMarker={setSelectedMarker} closeSelectedMarker={closeSelectedMarker}
         refresh={refresh}
         userLocation={userLocation}
         focusLocation={focusLocation}

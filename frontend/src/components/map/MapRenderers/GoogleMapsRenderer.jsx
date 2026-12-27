@@ -61,10 +61,8 @@ export const GoogleMapsRenderer = ({
       </div>
     );
   }
-
   const useCloudMapStyling = Boolean(GOOGLE_MAP_ID);
   const canUseAdvancedMarkers = useCloudMapStyling;
-
   return (
     <div className="relative h-full w-full" data-google-basemap={tilesReady ? 'ready' : 'loading'}>
     <APIProvider apiKey={GOOGLE_MAPS_API_KEY} libraries={canUseAdvancedMarkers ? ['marker'] : []} onError={fail}>
@@ -89,7 +87,6 @@ export const GoogleMapsRenderer = ({
           selection={selectedMarker?.type==="ambulance"?{...selectedMarker,data:ambulances?.find(unit=>unit.id===selectedMarker.data?.id)||selectedMarker.data}:selectedMarker} routes={activeRoutes} points={[...(showLayers.emergencies?filteredRequests||[]:[]),...(showLayers.ambulances?ambulances||[]:[]),...(showLayers.hospitals?hospitals||[]:[])]}
           styles={useCloudMapStyling ? null : mapStyles}
         />
-
         {activeRoutes.map((route) => (
           <GoogleMapsSmartRoute
             key={route.id}
@@ -102,7 +99,6 @@ export const GoogleMapsRenderer = ({
             })}
           />
         ))}
-
         {showLayers.emergencies && (
           <EmergencyMarkerLayer
             canUseAdvancedMarkers={canUseAdvancedMarkers}
@@ -112,7 +108,6 @@ export const GoogleMapsRenderer = ({
             setSelectedMarker={setSelectedMarker}
           />
         )}
-
         {showLayers.ambulances && (
           <AmbulanceMarkerLayer
             ambulances={ambulances}

@@ -1,4 +1,4 @@
-import { buildNetworkMapModel, projectNetworkMarkers } from './networkMapModel';
+import { buildNetworkMapModel, projectNetworkMarkers, projectScopedNetwork } from './networkMapModel';
 const hospitals=[{id:'a'},{id:'b'}];
 const emergencies=[
  {id:'r1',hospital_id:'a',status:'pending_approval',ambulance_id:'u1'},
@@ -40,4 +40,18 @@ test.each(['admin','org_admin','dispatcher','provider','viewer','sponsor'])('sam
  expect(model.role).toBe(role);
  expect(model.facilities.map(f=>f.hospital.id)).toEqual(['a']);
  expect(model.attention.map(r=>r.id)).toEqual(['r1']);
+});
+
+test('moving request-owned telemetry stays visible outside the browse lens with only its exact assigned unit',()=>{
+ const request={id:'r',hospital_id:'a',ambulance_id:'u',responder_id:'p',status:'accepted',service_type:'ambulance',
+  responder_location:{coordinates:[3.5,6.6]},responder_heading:90};
+ const network=buildNetworkMapModel({hospitals,emergencies:[request],sourceState});
+ const projection=projectScopedNetwork({network,selectedMarker:{type:'emergency',data:request},
+  ambulances:[{id:'u',profile_id:'p'},{id:'other',profile_id:'p',lat:1,lng:2}],
+  mappedHospitals:hospitals,mappedAmbulances:[],processedEmergencies:[request],processedHospitals:[],filteredRequests:[],processedAmbulances:[]});
+ expect(projection.ambulances).toMatchObject([{id:'u',lng:3.5,lat:6.6,heading:90}]);
+ expect(projection.requests).toEqual([request]);
+ const moved={...request,responder_location:{coordinates:[3.51,6.61]}};
+ expect(projectNetworkMarkers({network,hospitals,requests:[moved],ambulances:projection.ambulances,selectedMarker:{type:'emergency',data:moved}}).ambulances)
+  .toMatchObject([{id:'u',lng:3.51,lat:6.61}]);
 });

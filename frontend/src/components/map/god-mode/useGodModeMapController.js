@@ -16,9 +16,6 @@ import {
   getMapFocus,
   getMapLensSummary,
   resolveMapEntityLocation,
-  matchesAssignedUnit,
-  projectRequestUnit,
-  toMapPoint,
 } from '../mapViewModel';
 import { operatorLocationCopy, useOperatorLocation } from '../useOperatorLocation';
 import { demoPreviewEnabled } from '../../../lib/supabase';
@@ -31,7 +28,7 @@ import {
 } from './mapPresentation';
 import { useDriverLocationTracking } from './useDriverLocationTracking';
 import { useDriverDispatchFeed } from './useDriverDispatchFeed';
-import { buildNetworkMapModel, projectNetworkMarkers } from './networkMapModel';
+import { buildNetworkMapModel, projectScopedNetwork } from './networkMapModel';
 
 const isDriverProvider = (profile) => profile?.role === 'provider'
   && ['driver', 'paramedic', 'ambulance', 'ambulance_service'].includes(profile?.provider_type);
@@ -121,10 +118,12 @@ export function useGodModeMapController() {
       [ambulance?.profile_id, ambulance?.driver_id].includes(user.id)
     )) || null;
   }, [ambulances, driverAssignment?.ambulance_id, isDriverMode, user?.id]);
-  const driverMapEmergency = useMemo(
-    () => resolveMapEntityLocation(driverAssignment) || driverAssignment,
-    [driverAssignment],
-  );
+  const driverMapEmergency = useMemo(() => {
+    if (!driverAssignment || driverAssignment.assignment_status==='expired') return null;
+    const record=emergencyRequests.find(request=>request.id===driverAssignment.request_id);
+    const value={...driverAssignment,...record,service_type:'ambulance',patient_acknowledged_arrival_at:record?.patient_acknowledged_arrival_at||driverAssignment.patient_acknowledged_arrival_at};
+    return resolveMapEntityLocation(value)||value;
+  }, [driverAssignment, emergencyRequests]);
   const driverTracking = useDriverLocationTracking({
     assignment: driverAssignment,
     ambulance: assignedAmbulance,
@@ -186,20 +185,8 @@ export function useGodModeMapController() {
   const network = useMemo(() => !isDriverMode ? buildNetworkMapModel({
     hospitals, emergencies: emergencyRequests, sourceState: mapData.sourceState, role: roleKind,
   }) : null, [roleKind, isDriverMode, hospitals, emergencyRequests, mapData.sourceState]);
-  const networkMarkers = useMemo(() => {
-    if (!network) return null;
-    const selectedRequest=selectedMarker?.type==='emergency'?selectedMarker.data:null;
-    const selectedUnit=selectedMarker?.type==='ambulance'?selectedMarker.data:null;
-    // A deliberately selected authorized record remains visible outside the browse radius.
-    const units=selectedRequest ? ambulances.filter(unit=>matchesAssignedUnit(selectedRequest,unit))
-      .map(unit=>projectRequestUnit(selectedRequest,resolveMapEntityLocation(unit)||unit)).filter(toMapPoint)
-      : selectedUnit?mappedAmbulances:processedAmbulances;
-    return projectNetworkMarkers({
-      hospitals:selectedMarker?mappedHospitals:processedHospitals,
-      requests:selectedRequest?processedEmergencies:filteredRequests,
-      ambulances:units, selectedMarker, network,
-    });
-  }, [network, processedHospitals, filteredRequests, processedAmbulances, selectedMarker, ambulances, mappedAmbulances, mappedHospitals, processedEmergencies]);
+  const networkMarkers=useMemo(()=>projectScopedNetwork({network,selectedMarker,ambulances,mappedAmbulances,mappedHospitals,processedEmergencies,processedHospitals,filteredRequests,processedAmbulances}),
+    [network,selectedMarker,ambulances,mappedAmbulances,mappedHospitals,processedEmergencies,processedHospitals,filteredRequests,processedAmbulances]);
   const networkLayers = network ? {hospitals:true, emergencies:selectedMarker?.type==='emergency', ambulances:['emergency','ambulance'].includes(selectedMarker?.type)} : null;
   const hasMapPoints = allMarkers.length > 0;
 

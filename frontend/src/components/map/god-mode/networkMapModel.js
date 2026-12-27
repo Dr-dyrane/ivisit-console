@@ -1,4 +1,4 @@
-import { matchesAssignedUnit, projectRequestUnit } from '../mapViewModel';
+import { matchesAssignedUnit, projectRequestUnit, resolveMapEntityLocation, toMapPoint } from '../mapViewModel';
 import { canonicalizeEmergencyStatus, isActiveEmergencyStatus } from '../../../utils/emergencyStatus';
 
 // The Requests directory calls pending_approval "Needs attention". Do not
@@ -39,4 +39,16 @@ export function projectNetworkMarkers({ hospitals = [], requests = [], ambulance
     ambulances: selected ? ambulances.filter(a => matchesAssignedUnit(selected,a)).map(a => projectRequestUnit(selected,a)) :
       selectedUnit ? ambulances.filter(a => a.id === selectedUnit.id) : [],
   };
+}
+
+// Deliberately selected authorized records are not constrained to the browse radius.
+export function projectScopedNetwork({network,selectedMarker,ambulances,mappedAmbulances,mappedHospitals,processedEmergencies,processedHospitals,filteredRequests,processedAmbulances}) {
+  if (!network) return null;
+  const request=selectedMarker?.type==='emergency'?selectedMarker.data:null;
+  const unit=selectedMarker?.type==='ambulance'?selectedMarker.data:null;
+  const units=request ? ambulances.filter(a=>matchesAssignedUnit(request,a))
+    .map(a=>projectRequestUnit(request,resolveMapEntityLocation(a)||a)).filter(toMapPoint)
+    : unit?mappedAmbulances:processedAmbulances;
+  return projectNetworkMarkers({hospitals:selectedMarker?mappedHospitals:processedHospitals,
+    requests:request?processedEmergencies:filteredRequests,ambulances:units,selectedMarker,network});
 }
