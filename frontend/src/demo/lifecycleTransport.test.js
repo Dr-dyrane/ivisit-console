@@ -98,3 +98,18 @@ test('opt-in scheduled fixture has scoped reads and canonical simple lifecycle r
  const baseline=createIsolatedDemoStore('admin',{scenario:{},isolatePersonas:true});
  expect((await read(baseline,'visits')).data).toEqual([]);
 });
+
+
+test('fresh onboarding persona is canonical pending patient and cannot provision or upload', async () => {
+ const scenario={};
+ const fresh=createIsolatedDemoStore('onboarding_fresh',{scenario,isolatePersonas:true});
+ expect(fresh.profile).toMatchObject({role:'patient',onboarding_status:'pending',organization_id:null,hospital_ids:[]});
+ expect(fresh.user).toMatchObject({id:fresh.profile.id,email:'fresh-onboarding@example.invalid'});
+ expect((await rpc(fresh,'provision_console_organization',{p_payload:{organizationName:'Never created'}})).status).not.toBe(200);
+ expect((await fresh.fetchLocal('https://console-demo.invalid/storage/v1/object/documents/onboarding/demo.pdf',{method:'POST',body:'synthetic'})).status).not.toBe(200);
+ expect((await fresh.fetchLocal(base+'profiles?id=eq.'+fresh.profile.id,{method:'PATCH',body:JSON.stringify({role:'org_admin'})})).status).not.toBe(200);
+ const unlinked=createIsolatedDemoStore('org_unlinked',{scenario,isolatePersonas:true});
+ expect(unlinked.profile).toMatchObject({role:'org_admin',onboarding_status:'complete',organization_id:null});
+ expect(unlinked.user.id).not.toBe(fresh.user.id);
+ expect((await read(unlinked,'organizations')).data.some(item=>item.name==='Never created')).toBe(false);
+});

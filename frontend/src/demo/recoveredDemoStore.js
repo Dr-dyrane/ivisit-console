@@ -38,7 +38,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
   const active = () => scenario.owner === owner;
   const t = window.location.origin,
     n = e => "00000000-1111-4000-8000-" + String(e).padStart(12, "0"),
-    a = isolatePersonas ? n(({admin:1,org_admin:2001,org_unlinked:2002,org_empty:2003,dispatcher:2004,doctor:2005,driver:52,paramedic:2006,ambulance:2007,ambulance_service:2008,pharmacy:2009,clinic:2010,sponsor:2011,viewer:2012,patient:70})[role]) : n(1),
+    a = role === "onboarding_fresh" ? n(2013) : isolatePersonas ? n(({admin:1,org_admin:2001,org_unlinked:2002,org_empty:2003,dispatcher:2004,doctor:2005,driver:52,paramedic:2006,ambulance:2007,ambulance_service:2008,pharmacy:2009,clinic:2010,sponsor:2011,viewer:2012,patient:70})[role]) : n(1),
     i = n(2),
     s = n(3),
     o = n(92),
@@ -68,6 +68,17 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
       org_admin: {
         role: "org_admin",
         organization_id: i
+      },
+      // Canonical public signup identity: patient/pending, no organization.
+      // Only the synthetic loopback fixture cookie can select this persona.
+      onboarding_fresh: {
+        role: "patient",
+        organization_id: null,
+        onboarding_status: "pending",
+        full_name: "Fresh Demo Applicant",
+        first_name: "Fresh",
+        last_name: "Applicant",
+        email: "fresh-onboarding@example.invalid"
       },
       org_unlinked: {
         role: "org_admin",
@@ -1220,6 +1231,10 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
   }
   if (!Object.hasOwn(p, role)) throw new Error("Unsupported demo role");
   Object.assign(u, h, p[role]);
+  if (role === "onboarding_fresh") {
+    v.email = u.email;
+    v.user_metadata = { full_name: u.full_name };
+  }
   if(u.role==="provider"&&u.provider_type==="driver")u.onboarding_status="complete";
   _ = scenario.tables || x();
   scenario.tables = _;
@@ -1262,6 +1277,12 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
         n = new URL(t.url),
         i = t.method;
       if (!active() || "console-demo.invalid" !== n.hostname) return A(null);
+      // Review wizard draft interaction only. No account, storage or
+      // provisioning writes are implemented for this synthetic persona.
+      if (role === "onboarding_fresh" && !["GET", "HEAD"].includes(i)
+        && !(i === "POST" && /^\/rest\/v1\/rpc\/(get_|resolve_)/.test(n.pathname))) {
+        return A(null, "Fresh onboarding fixture is read-only; submission is not verified.");
+      }
       tickDemoFleetTelemetry(_, {"00000000-1111-4000-8000-000000000041":"00000000-1111-4000-8000-000000000051","00000000-1111-4000-8000-000000000042":"00000000-1111-4000-8000-000000000052"});
       if ("/functions/v1/hospital-media-upload" === n.pathname && "POST" === i) {
         let e;

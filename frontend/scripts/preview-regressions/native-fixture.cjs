@@ -19,8 +19,9 @@ async function setFixtureRole(page,origin,persona){
     }
     const expected=page.__ivisitExpectedPersona;
     assert.equal(identity.persona,expected);
-    assert.equal(identity.role,providers.has(expected)?'provider':expected.startsWith('org_')?'org_admin':expected);
+    assert.equal(identity.role,providers.has(expected)?'provider':expected.startsWith('org_')?'org_admin':expected==='onboarding_fresh'?'patient':expected);
     if(providers.has(expected))assert.equal(identity.providerType,expected);
+    if(expected==='onboarding_fresh'){assert.equal(identity.organizationId,null);assert.equal(identity.facilityIds.length,0);}
     if(expected==='org_unlinked')assert.equal(identity.organizationId,null);
     if(expected==='org_empty'){assert.ok(identity.organizationId);assert.equal(identity.facilityIds.length,0);}
     return result;

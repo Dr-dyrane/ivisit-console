@@ -5,7 +5,7 @@ const {validateBuild}=require('./preview-artifact-gate.cjs');
 const root=path.resolve(process.argv[2]||'');
 const stamp=validateBuild(root);
 if(stamp.origin!=='http://127.0.0.1:4568')throw Error('Exact local fixture origin required');
-const roles=new Set(['admin','org_admin','org_unlinked','org_empty','dispatcher','doctor','driver','paramedic','ambulance','ambulance_service','pharmacy','clinic','sponsor','viewer','patient']);
+const roles=new Set(['admin','org_admin','org_unlinked','org_empty','onboarding_fresh','dispatcher','doctor','driver','paramedic','ambulance','ambulance_service','pharmacy','clinic','sponsor','viewer','patient']);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.mp4':'video/mp4','.woff2':'font/woff2','.ico':'image/x-icon'};
 http.createServer((req,res)=>{
   const url=new URL(req.url,stamp.origin);

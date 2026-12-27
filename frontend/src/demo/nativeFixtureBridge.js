@@ -4,7 +4,7 @@ import { demoPreviewEnabled } from '../lib/supabase';
 export const fixturePersona = () => {
   if(!demoPreviewEnabled || window.location.origin!=='http://127.0.0.1:4568') return null;
   const role=document.cookie.match(/(?:^|;\s*)ivisit-native-fixture=([a-z_]+)(?:;|$)/)?.[1];
-  return ['admin','org_admin','org_unlinked','org_empty','dispatcher','doctor','driver','paramedic','ambulance','ambulance_service','pharmacy','clinic','sponsor','viewer','patient'].includes(role)?role:null;
+  return ['admin','org_admin','org_unlinked','org_empty','onboarding_fresh','dispatcher','doctor','driver','paramedic','ambulance','ambulance_service','pharmacy','clinic','sponsor','viewer','patient'].includes(role)?role:null;
 };
 export function attachFixtureStore(store, persona, invalidate) {
   if(!fixturePersona()) return store;
