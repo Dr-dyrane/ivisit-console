@@ -250,7 +250,6 @@ describe('dedicated tablet presentation ownership', () => {
   // currentPage * itemsPerPage at offset 0 on compact surfaces) until the
   // 2026-07-11 adversarial review caught it.
   const WINDOWED_PAGES = [
-    './TabletVisits.jsx',
     './TabletHospitals.jsx',
     './TabletOrganizations.jsx',
     './TabletUsers.jsx',
@@ -268,6 +267,7 @@ describe('dedicated tablet presentation ownership', () => {
     ['./TabletPricing.jsx', '../pages/pricing/pricingPageModel.js', 'currentPage * itemsPerPage'],
     ['./TabletSubscriptions.jsx', '../pages/subscriptions/useSubscriptionPageController.js', 'mobileVisibleSubscribers'],
     ['./TabletWallet.jsx', '../pages/wallet/useWalletPageController.js', 'setMobileLimit'],
+    ['./TabletVisits.jsx', '../pages/visits/useVisitsDataSource.js', 'compact ? { start: 0, end: paginationRange.end }'],
     ['./TabletStaff.jsx', '../pages/doctors/staffPageModel.js', 'currentPage * itemsPerPage'],
     ['./TabletAmbulances.jsx', '../pages/ambulances/ambulancePageModel.js', 'currentPage * itemsPerPage'],
   ];
