@@ -8,21 +8,21 @@ import { Sheet, SheetContent, SheetOverlay } from '../../ui/sheet';
 import { FOCUSED_SHEET_MATERIAL } from '../../mobile/canon/constants';
 import { MarkAllReadButton, NotificationListState } from './NotificationContent';
 
-const NotificationPanelHeader = ({ compact = false, unreadCount }) => (
+const NotificationPanelHeader = ({ compact = false, unreadCount, unreadCountExact }) => (
   <div>
     <h3 className={`${compact ? 'text-base' : 'text-lg'} font-bold tracking-tight text-foreground`}>
       Notifications
     </h3>
     {unreadCount > 0 && (
       <p className={`mt-0.5 ${compact ? 'text-xs' : 'text-sm'} text-muted-foreground`}>
-        {unreadCount} new
+        {unreadCount}{unreadCountExact ? "" : "+"} new
       </p>
     )}
   </div>
 );
 
 const MobileNotificationSheet = ({ controller }) => {
-  const { isOpen, setIsOpen, unreadCount } = controller;
+  const { isOpen, setIsOpen, unreadCount, unreadCountExact } = controller;
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -32,7 +32,7 @@ const MobileNotificationSheet = ({ controller }) => {
         className="flex flex-col w-[88%] max-w-[385px] px-2 pt-4 pb-0 bg-card/90 dark:bg-card/85 backdrop-blur-2xl backdrop-saturate-150 rounded-l-sheet overflow-hidden shadow-[0_12px_32px_rgb(0_0_0/0.10)]"
       >
         <div className="shrink-0 px-1 pb-3">
-          <NotificationPanelHeader unreadCount={unreadCount} />
+          <NotificationPanelHeader unreadCount={unreadCount} unreadCountExact={unreadCountExact} />
         </div>
 
         <div className="flex-1 overflow-y-auto px-1 pb-3 no-scrollbar">
@@ -50,7 +50,7 @@ const MobileNotificationSheet = ({ controller }) => {
 };
 
 const DesktopNotificationDropdown = ({ controller }) => {
-  const { isOpen, setIsOpen, unreadCount } = controller;
+  const { isOpen, setIsOpen, unreadCount, unreadCountExact } = controller;
 
   return (
     <AnimatePresence>
@@ -71,7 +71,7 @@ const DesktopNotificationDropdown = ({ controller }) => {
           >
             <div className={`flex flex-col overflow-hidden rounded-card ${FOCUSED_SHEET_MATERIAL}`}>
               <div className="flex items-center justify-between px-3 pt-4 pb-3">
-                <NotificationPanelHeader compact unreadCount={unreadCount} />
+                <NotificationPanelHeader compact unreadCount={unreadCount} unreadCountExact={unreadCountExact} />
                 <Button
                   variant="ghost"
                   size="icon"

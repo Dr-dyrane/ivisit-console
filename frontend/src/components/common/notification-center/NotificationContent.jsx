@@ -149,9 +149,13 @@ export const MarkAllReadButton = ({ controller }) => {
     markingAll,
     notifications,
     unreadCount,
+    unreadCountExact,
+    loadedUnreadCount = unreadCount,
   } = controller;
 
   if (notifications.length === 0) return null;
+
+  const limited = !unreadCountExact || unreadCount > loadedUnreadCount;
 
   return (
     <Button
@@ -159,12 +163,12 @@ export const MarkAllReadButton = ({ controller }) => {
       size="sm"
       className="w-full rounded-button text-xs font-semibold text-muted-foreground hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06] hover:text-foreground"
       onClick={handleMarkAllRead}
-      disabled={markingAll || unreadCount === 0}
+      disabled={markingAll || loadedUnreadCount === 0}
       aria-busy={markingAll}
       data-state={markingAll ? 'pending' : 'ready'}
     >
       {markingAll && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
-      {markingAll ? 'Marking as read...' : unreadCount === 0 ? 'All caught up' : 'Mark all as read'}
+      {markingAll ? 'Marking as read...' : loadedUnreadCount === 0 ? (limited ? 'Shown notifications read' : 'All caught up') : (limited ? 'Mark shown as read' : 'Mark all as read')}
     </Button>
   );
 };

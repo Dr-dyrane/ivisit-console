@@ -20,7 +20,7 @@ describe('NotificationCenter quiet startup contract', () => {
     expect(centerSource).toContain('inFlightUserIdRef.current === user.id || lastFetchedUserIdRef.current === user.id');
     expect(centerSource).toContain("getNotifications(userId, 30, null, { quiet: true })");
     expect(centerSource).toContain('readNotificationsForUser(user.id, options)');
-    expect(centerSource).toContain('if (fetchSeq !== fetchSeqRef.current) return;');
+    expect(centerSource).toContain('if (fetchSeq !== fetchSeqRef.current || principal !== principalRef.current) return;');
     expect(centerSource).toContain('fetchNotifications({ force: true })');
     expect(centerSource).toContain('notification refresh should not break the shell');
     expect(centerSource).toContain("setLoadError('Notifications could not be refreshed. Try again.')");
@@ -45,7 +45,7 @@ describe('NotificationCenter quiet startup contract', () => {
     expect(centerSource).toContain('className="absolute top-full right-0 mt-2 w-96 max-h-[600px] z-50 backdrop-blur-sm"');
     expect(centerSource).toContain("subscribeToNotifications(user.id, (payload) =>");
     expect(centerSource).toContain('invalidateNotificationsForUser(user.id)');
-    expect(centerSource).toContain('reduceNotificationRealtimeEvent(previous, payload)');
+    expect(centerSource).toContain('reduceNotificationRealtimeEvent(previous, payload, user.id)');
     expect(serviceSource).toContain("event: '*'");
     expect(centerSource).toContain("window.addEventListener('notifications:changed', handleNotificationsChanged)");
     expect(centerSource).toContain("aria-label={isOpen ? 'Close notifications' : 'Open notifications'}");
@@ -61,7 +61,7 @@ describe('NotificationCenter quiet startup contract', () => {
     expect(centerSource).toContain('setMarkingAll(false)');
     expect(centerSource).toContain("setMutationError('Some notifications could not be marked as read. Try again.')");
     expect(centerSource).toContain("data-state={markingAll ? 'pending' : 'ready'}");
-    expect(centerSource).toContain("markingAll ? 'Marking as read...' : unreadCount === 0 ? 'All caught up' : 'Mark all as read'");
+    expect(centerSource).toContain("markingAll ? 'Marking as read...' : loadedUnreadCount === 0 ? (limited ? 'Shown notifications read' : 'All caught up') : (limited ? 'Mark shown as read' : 'Mark all as read')");
     expect(centerSource).toContain('onClick={handleMarkAllRead}');
     expect(centerSource).toContain('const handleDismiss = useCallback(async (notificationIds) =>');
     expect(centerSource).toContain('const cleared = await dismissNotifications(ids, user.id);');

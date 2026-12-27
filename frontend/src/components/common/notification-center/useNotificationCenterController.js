@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import {
   dismissNotifications,
+  getUnreadNotificationCount,
   markNotificationAsRead,
   subscribeToNotifications,
 } from '../../../services/notificationService';
@@ -17,9 +18,10 @@ export const useNotificationCenterController = () => {
   const { user } = useAuth();
   const { usesCompactNavigation } = useNavigation();
   const navigate = useNavigate();
-  const [notifications, setNotifications] = useState([]);
+  const [notificationRows, setNotifications] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [unreadReceipt, setUnreadReceipt] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [mutationError, setMutationError] = useState(null);
   const [markingAll, setMarkingAll] = useState(false);
@@ -27,10 +29,25 @@ export const useNotificationCenterController = () => {
   const inFlightUserIdRef = useRef(null);
   const lastFetchedUserIdRef = useRef(null);
 
-  const unreadCount = notifications.filter((notification) => !notification.read).length;
+  // A recipient switch must hide the prior inbox during the very first
+  // render, not just after effects run. Epoch guards also reject A -> B -> A
+  // completions from a previous authenticated principal.
+  const recipientId = user?.id || null;
+  const principalRef = useRef({ id: recipientId, epoch: 0 });
+  if (principalRef.current.id !== recipientId) {
+    principalRef.current = { id: recipientId, epoch: principalRef.current.epoch + 1 };
+  }
+  const notifications = useMemo(() => notificationRows.filter((row) =>
+    recipientId && row.user_id === recipientId && !row.dismissed_at
+  ), [notificationRows, recipientId]);
+
+  const loadedUnreadCount = notifications.filter((notification) => !notification.read).length;
+  const exactUnread = unreadReceipt?.recipientId === recipientId ? unreadReceipt.count : null;
+  const unreadCountExact = Number.isInteger(exactUnread) && exactUnread >= loadedUnreadCount;
+  const unreadCount = unreadCountExact ? exactUnread : loadedUnreadCount;
 
   const fetchNotifications = useCallback(async (options = {}) => {
-    if (!user?.id) return;
+    if (!user?.id || principalRef.current.id !== user.id) return;
     if (
       !options.force
       && (inFlightUserIdRef.current === user.id || lastFetchedUserIdRef.current === user.id)
@@ -38,6 +55,7 @@ export const useNotificationCenterController = () => {
       return;
     }
 
+    const principal = principalRef.current;
     const fetchSeq = fetchSeqRef.current + 1;
     fetchSeqRef.current = fetchSeq;
     inFlightUserIdRef.current = user.id;
@@ -46,36 +64,77 @@ export const useNotificationCenterController = () => {
     setLoading(true);
 
     try {
-      const data = await readNotificationsForUser(user.id, options);
-      if (fetchSeq !== fetchSeqRef.current) return;
+      const [data, count] = await Promise.all([
+        readNotificationsForUser(user.id, options),
+        getUnreadNotificationCount(user.id).catch(() => null),
+      ]);
+      if (fetchSeq !== fetchSeqRef.current || principal !== principalRef.current) return;
 
       setNotifications(data);
+      setUnreadReceipt({ recipientId: user.id, count });
       lastFetchedUserIdRef.current = user.id;
     } catch {
-      if (fetchSeq !== fetchSeqRef.current) return;
+      if (fetchSeq !== fetchSeqRef.current || principal !== principalRef.current) return;
 
       // Keep the existing list; notification refresh should not break the shell.
+      setUnreadReceipt(null);
       setLoadError('Notifications could not be refreshed. Try again.');
     } finally {
-      if (inFlightUserIdRef.current === user.id) inFlightUserIdRef.current = null;
-      if (fetchSeq === fetchSeqRef.current) setLoading(false);
+      if (fetchSeq === fetchSeqRef.current && principal === principalRef.current) {
+        if (inFlightUserIdRef.current === user.id) inFlightUserIdRef.current = null;
+        setLoading(false);
+      }
     }
   }, [user?.id]);
 
   useEffect(() => {
+    fetchSeqRef.current += 1;
+    inFlightUserIdRef.current = null;
+    lastFetchedUserIdRef.current = null;
+    setNotifications([]);
+    setUnreadReceipt(null);
+    setLoadError(null);
+    setMutationError(null);
+    setMarkingAll(false);
+    setLoading(false);
+    setIsOpen(false);
+    if (!recipientId) return undefined;
+    invalidateNotificationsForUser(recipientId);
     fetchNotifications();
-  }, [fetchNotifications]);
+    return () => {
+      fetchSeqRef.current += 1;
+      invalidateNotificationsForUser(recipientId);
+    };
+  }, [fetchNotifications, recipientId]);
 
   useEffect(() => {
     if (!user?.id) return undefined;
+    const principal = principalRef.current;
+    let active = true;
+    let reconcileTimer = null;
     const unsubscribe = subscribeToNotifications(user.id, (payload) => {
+      if (!active || principal !== principalRef.current) return;
+      if (payload?.eventType !== 'DELETE' && payload?.new?.user_id !== user.id) return;
       invalidateNotificationsForUser(user.id);
+      // Ignore a read started before this realtime event. Reconcile once
+      // after the burst to refill the bounded inbox and authoritative order.
+      fetchSeqRef.current += 1;
+      inFlightUserIdRef.current = null;
       setLoadError(null);
-      setNotifications((previous) => reduceNotificationRealtimeEvent(previous, payload));
+      setUnreadReceipt(null);
+      setNotifications((previous) => reduceNotificationRealtimeEvent(previous, payload, user.id));
+      clearTimeout(reconcileTimer);
+      reconcileTimer = setTimeout(() => {
+        if (active && principal === principalRef.current) fetchNotifications({ force: true });
+      }, 100);
     });
 
-    return () => unsubscribe();
-  }, [user?.id]);
+    return () => {
+      active = false;
+      clearTimeout(reconcileTimer);
+      unsubscribe();
+    };
+  }, [fetchNotifications, user?.id]);
 
   useEffect(() => {
     const handleNotificationsChanged = () => {
@@ -86,29 +145,37 @@ export const useNotificationCenterController = () => {
   }, [fetchNotifications]);
 
   const handleDismiss = useCallback(async (notificationIds) => {
-    if (!user?.id) return;
+    if (!user?.id || principalRef.current.id !== user.id) return;
     const ids = [...new Set(
       (Array.isArray(notificationIds) ? notificationIds : [notificationIds])
-        .filter(Boolean)
+        .filter((id) => notifications.some((row) => row.id === id))
     )];
     if (ids.length === 0) return;
 
+    const principal = principalRef.current;
     const idSet = new Set(ids);
     setMutationError(null);
+    setUnreadReceipt(null);
     setNotifications((previous) => previous.filter(
       (notification) => !idSet.has(notification.id)
     ));
 
     const cleared = await dismissNotifications(ids, user.id);
-    if (cleared) return;
+    invalidateNotificationsForUser(user.id);
+    if (principal !== principalRef.current) return;
+    if (cleared) {
+      fetchNotifications({ force: true });
+      return;
+    }
 
     setMutationError('Notifications could not be cleared. Try again.');
     fetchNotifications({ force: true });
-  }, [fetchNotifications, user?.id]);
+  }, [fetchNotifications, notifications, user?.id]);
 
   const markNotificationsReadOptimistically = useCallback(async (notificationIds) => {
-    const ids = [...new Set(notificationIds)].filter(Boolean);
-    if (ids.length === 0) return { failedIds: [] };
+    const principal = principalRef.current;
+    const ids = [...new Set(notificationIds)].filter((id) => notifications.some((row) => row.id === id));
+    if (!recipientId || principal.id !== recipientId || ids.length === 0) return { failedIds: [] };
 
     const idSet = new Set(ids);
     const previousReadById = new Map(
@@ -117,6 +184,7 @@ export const useNotificationCenterController = () => {
         .map((notification) => [notification.id, Boolean(notification.read)])
     );
 
+    setUnreadReceipt(null);
     setNotifications((previous) => previous.map((notification) => (
       idSet.has(notification.id) ? { ...notification, read: true } : notification
     )));
@@ -124,15 +192,20 @@ export const useNotificationCenterController = () => {
     const results = await Promise.all(
       ids.map(async (id) => {
         try {
-          return { id, ok: await markNotificationAsRead(id) };
+          return { id, ok: await markNotificationAsRead(id, recipientId) };
         } catch {
           return { id, ok: false };
         }
       })
     );
 
+    invalidateNotificationsForUser(recipientId);
+    if (principal !== principalRef.current) return { failedIds: [] };
     const failedIds = results.filter(result => !result.ok).map(result => result.id);
-    if (failedIds.length === 0) return { failedIds };
+    if (failedIds.length === 0) {
+      fetchNotifications({ force: true });
+      return { failedIds };
+    }
 
     const failedIdSet = new Set(failedIds);
     setNotifications((previous) => previous.map((notification) => {
@@ -142,12 +215,15 @@ export const useNotificationCenterController = () => {
       return { ...notification, read: previousReadById.get(notification.id) };
     }));
 
+    fetchNotifications({ force: true });
     return { failedIds };
-  }, [notifications]);
+  }, [fetchNotifications, notifications, recipientId]);
 
   const handleMarkRead = useCallback(async (notificationId) => {
+    const principal = principalRef.current;
     setMutationError(null);
     const { failedIds } = await markNotificationsReadOptimistically([notificationId]);
+    if (principal !== principalRef.current) return;
     if (failedIds.length > 0) {
       setMutationError('This notification could not be marked as read. Try again.');
     }
@@ -155,6 +231,7 @@ export const useNotificationCenterController = () => {
 
   const handleMarkAllRead = useCallback(async () => {
     if (markingAll) return;
+    const principal = principalRef.current;
 
     const unreadIds = notifications
       .filter((notification) => !notification.read)
@@ -165,11 +242,11 @@ export const useNotificationCenterController = () => {
     setMarkingAll(true);
     try {
       const { failedIds } = await markNotificationsReadOptimistically(unreadIds);
-      if (failedIds.length > 0) {
+      if (principal === principalRef.current && failedIds.length > 0) {
         setMutationError('Some notifications could not be marked as read. Try again.');
       }
     } finally {
-      setMarkingAll(false);
+      if (principal === principalRef.current) setMarkingAll(false);
     }
   }, [markNotificationsReadOptimistically, markingAll, notifications]);
 
@@ -205,5 +282,7 @@ export const useNotificationCenterController = () => {
     setIsOpen,
     toggleNotifications,
     unreadCount,
+    unreadCountExact,
+    loadedUnreadCount,
   };
 };

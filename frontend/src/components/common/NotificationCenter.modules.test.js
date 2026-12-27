@@ -30,7 +30,7 @@ describe('NotificationCenter module ownership', () => {
     expect(facadeSource).toContain('<NotificationCenterView controller={controller} />');
     expect(facadeSource).not.toContain('services/');
     expect(controllerSource).toContain('subscribeToNotifications(user.id');
-    expect(controllerSource).toContain('markNotificationAsRead(id)');
+    expect(controllerSource).toContain('markNotificationAsRead(id, recipientId)');
     expect(viewSource).toContain('<MobileNotificationSheet controller={controller} />');
     expect(viewSource).toContain('<DesktopNotificationDropdown controller={controller} />');
     expect(viewSource).not.toContain('services/');

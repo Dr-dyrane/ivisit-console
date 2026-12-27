@@ -7,13 +7,16 @@ export function invalidateNotificationsForUser(userId) {
   if (userId) notificationCacheByUserId.delete(userId);
 }
 
-export function reduceNotificationRealtimeEvent(notifications, payload) {
+export function reduceNotificationRealtimeEvent(notifications, payload, recipientUserId = null) {
   const previous = Array.isArray(notifications) ? notifications : [];
   const eventType = String(payload?.eventType || '').toUpperCase();
   const next = payload?.new || null;
   const id = next?.id || payload?.old?.id || null;
 
   if (!id) return previous;
+  // Realtime filters are not a substitute for recipient isolation. DELETE
+  // often exposes only the row ID; removing an existing row is safe.
+  if (recipientUserId && eventType !== 'DELETE' && next?.user_id !== recipientUserId) return previous;
   if (eventType === 'DELETE' || next?.dismissed_at) {
     return previous.filter((notification) => notification.id !== id);
   }
@@ -44,7 +47,7 @@ export async function readNotificationsForUser(userId, options = {}) {
 
   const promise = getNotifications(userId, 30, null, { quiet: true })
     .then((data) => {
-      notificationCacheByUserId.set(userId, {
+      if (notificationCacheByUserId.get(userId)?.promise === promise) notificationCacheByUserId.set(userId, {
         data,
         expiresAt: Date.now() + NOTIFICATION_CACHE_MS,
         promise: null,

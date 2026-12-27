@@ -4,7 +4,7 @@ import { formatNotificationTime, notificationDate } from './notification-center/
 export { formatNotificationTime } from './notification-center/notificationPresentation';
 import { X } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { resolveNotificationDestination, filterHospitalNotificationDestination } from './notificationRoutes';
+import { resolveNotificationDestination, filterHospitalNotificationDestination, filterPaymentNotificationDestination } from './notificationRoutes';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   Ambulance,
@@ -22,6 +22,13 @@ import {
   Eye,
   EyeOff,
   Bell,
+  CreditCard,
+  Banknote,
+  Car,
+  MapPin,
+  BedDouble,
+  RefreshCw,
+  MessageCircle,
 } from 'lucide-react';
 
 const IconMap = {
@@ -39,6 +46,19 @@ const IconMap = {
   Newspaper,
   Eye,
   EyeOff,
+  // Canonical App RPCs use native icon names. Keep their event identity
+  // instead of showing a generic bell for every backend-created event.
+  'cash-outline': Banknote,
+  'card-outline': CreditCard,
+  'car-outline': Car,
+  'alert-circle-outline': AlertTriangle,
+  'refresh-outline': RefreshCw,
+  'location-outline': MapPin,
+  'checkmark-circle-outline': CheckCircle,
+  'close-circle-outline': XCircle,
+  'bed-outline': BedDouble,
+  'calendar-outline': Calendar,
+  'chatbubble-outline': MessageCircle,
 };
 
 // Tone map — literal palette only. The semantic tokens (primary/secondary/
@@ -64,12 +84,12 @@ export const NotificationCard = ({
 }) => {
   const messageId = useId();
   const IconComponent = IconMap[notification.icon] || Bell;
-  const tone = signalConfig[notification.color] || neutralTone;
+  const tone = signalConfig[notification.color === 'danger' ? 'destructive' : notification.color] || neutralTone;
   const isUnread = !notification.read;
   const displayTime = notificationDate(notification);
   const relativeTime = formatNotificationTime(displayTime, now);
   const { profile } = useAuth();
-  const destination = filterHospitalNotificationDestination(resolveNotificationDestination(notification), profile);
+  const destination = filterPaymentNotificationDestination(filterHospitalNotificationDestination(resolveNotificationDestination(notification), profile), profile);
   const canActivate = isUnread || Boolean(destination);
 
 

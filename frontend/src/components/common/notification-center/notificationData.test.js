@@ -1,5 +1,8 @@
+import { getNotifications } from '../../../services/notificationService';
+jest.mock('../../../services/notificationService',()=>({getNotifications:jest.fn()}));
 import {
   invalidateNotificationsForUser,
+  readNotificationsForUser,
   notificationCacheByUserId,
   reduceNotificationRealtimeEvent,
 } from './notificationData';
@@ -44,4 +47,23 @@ describe('notification realtime projection', () => {
     expect(notificationCacheByUserId.has('user-1')).toBe(false);
     expect(notificationCacheByUserId.has('user-2')).toBe(true);
   });
+});
+
+test('does not project a realtime payload for a different recipient',()=>{
+ const previous=[{id:'mine',user_id:'user-1',read:false}];
+ expect(reduceNotificationRealtimeEvent(previous,{eventType:'INSERT',new:{id:'foreign',user_id:'user-2'}},'user-1')).toEqual(previous);
+ expect(reduceNotificationRealtimeEvent(previous,{eventType:'UPDATE',new:{id:'mine',user_id:'user-2',read:true}},'user-1')).toEqual(previous);
+ expect(reduceNotificationRealtimeEvent(previous,{eventType:'DELETE',old:{id:'mine'}},'user-1')).toEqual([]);
+});
+
+test('an invalidated read cannot repopulate cache or replace a newer read',async()=>{
+ notificationCacheByUserId.clear();
+ let oldResolve;
+ getNotifications.mockReset().mockImplementationOnce(()=>new Promise(resolve=>{oldResolve=resolve;})).mockResolvedValueOnce([{id:'fresh'}]);
+ const old=readNotificationsForUser('user-1');
+ invalidateNotificationsForUser('user-1');
+ await readNotificationsForUser('user-1',{force:true});
+ oldResolve([{id:'stale'}]);
+ await old;
+ expect(notificationCacheByUserId.get('user-1').data).toEqual([{id:'fresh'}]);
 });

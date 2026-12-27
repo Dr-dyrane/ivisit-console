@@ -97,17 +97,27 @@ export const subscribeToNotifications = (userId, callback) => {
   return () => supabase.removeChannel(channel);
 };
 
-export const markNotificationAsRead = async (notificationId) => {
+export const markNotificationAsRead = async (notificationId, userId) => {
   try {
-    if (!isValidUUID(notificationId)) return false;
+    if (!isValidUUID(notificationId) || !isValidUUID(userId)) return false;
 
     const { error } = await supabase
       .from('notifications')
       .update({ read: true })
-      .eq('id', notificationId);
+      .eq('id', notificationId)
+      .eq('user_id', userId)
+      .is('dismissed_at', null);
 
     if (error) throw error;
-    return true;
+    // PostgREST may return no error for a policy-filtered zero-row update.
+    // Confirm the recipient's exact row rather than claiming success.
+    const { data, error: readError } = await supabase
+      .from('notifications')
+      .select('id, user_id, read')
+      .eq('id', notificationId)
+      .eq('user_id', userId);
+    if (readError) throw readError;
+    return Boolean(data?.some((row) => row.id === notificationId && row.user_id === userId && row.read === true));
   } catch (error) {
     console.error('Error marking notification as read:', error);
     return false;
@@ -131,7 +141,14 @@ export const dismissNotifications = async (notificationIds, userId) => {
       .is('dismissed_at', null);
 
     if (error) throw error;
-    return true;
+    const { data, error: readError } = await supabase
+      .from('notifications')
+      .select('id, user_id, dismissed_at')
+      .eq('user_id', userId)
+      .in('id', ids);
+    if (readError) throw readError;
+    const received = new Set((data || []).filter((row) => row.user_id === userId && row.dismissed_at).map((row) => row.id));
+    return ids.every((id) => received.has(id));
   } catch (error) {
     console.error('Error clearing notifications:', error);
     return false;
@@ -171,4 +188,18 @@ export const getNotifications = async (userId, limit = 50, read = null, options 
     }
     throw error;
   }
+};
+
+// The 30-row inbox is a display window, not the recipient's unread total.
+// Keep the badge truthful even when older unread events are not loaded.
+export const getUnreadNotificationCount = async (userId) => {
+  if (!isValidUUID(userId)) return null;
+  const { count, error } = await supabase
+    .from('notifications')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .eq('read', false)
+    .is('dismissed_at', null);
+  if (error || !Number.isInteger(count) || count < 0) return null;
+  return count;
 };
