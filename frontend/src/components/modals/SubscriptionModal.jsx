@@ -1,64 +1,54 @@
 import {CopilotActionButton} from '../../features/copilot';
 import {createSubscriberRecordRequest} from '../../features/copilot/finalDomainRequests';
-import React from 'react';
-import { AlertTriangle, Calendar, CheckCircle2, Crown, Mail } from 'lucide-react';
-
+import React,{useState} from 'react';
+import { Calendar, Clock, CheckCircle2, Mail, MailX, Crown } from 'lucide-react';
 import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
-import { GroupPanel, MetricRow } from '../mobile/canon/GroupedList';
+import { WorkflowGroup, WorkflowRow } from './hospital/HospitalWorkflowLayout';
+import { FinanceRecordOverview } from './FinanceRecordOverview';
+import { getSubscriberStatusTone, getJoinedDateLabel, getWelcomeEmailEvidenceLabel, getSubscriptionDateEvidenceLabel, getUnsubscribedEvidenceLabel } from '../pages/subscriptions/subscriptionPageModel';
 
-const formatDate = (value) => {
-  if (!value) return 'Not set';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 'Not set' : date.toLocaleDateString();
-};
-
-const formatText = (value, fallback = 'Not set') => {
+const formatText = (value, fallback = 'Unknown') => {
   const text = String(value || '').trim();
   return text ? text.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()) : fallback;
 };
 
-const Detail = props => <MetricRow {...props}/>;
+export const SubscriberRecordWorkflow = ({subscriber,onClose}) => {
+  const [step,setStep]=useState(null);
+  const status=formatText(subscriber.status);
+  const plan=formatText(subscriber.type);
+  const tone=subscriber.status==='active'?'success':subscriber.status==='pending'?'active':'muted';
+  const subscribed=getSubscriptionDateEvidenceLabel(subscriber);
+  const unsubscribed=getUnsubscribedEvidenceLabel(subscriber);
+  return <div className="min-w-0 space-y-4 pb-5" data-subscriber-workflow-stage={step || 'summary'}>
+    <WorkflowSheetHeader title={step==='activity'?'Activity':'Subscriber details'} onBack={step?()=>setStep(null):undefined}/>
+    {!step && <>
+      <FinanceRecordOverview icon={Mail} name={subscriber.email || 'Unknown subscriber'} tone={tone} state={{label:status,className:getSubscriberStatusTone(subscriber.status)}}/>
+      <WorkflowGroup family="metric" iconRows>
+        <WorkflowRow icon={Crown} label="List type" detail={plan} valueOnRight/>
+        <WorkflowRow icon={Calendar} label="Joined" detail={getJoinedDateLabel(subscriber)} valueOnRight/>
+      </WorkflowGroup>
+      <WorkflowGroup family="action" iconRows>
+        <WorkflowRow icon={Clock} label="Activity" onClick={()=>setStep('activity')}/>
+      </WorkflowGroup>
+      <CopilotActionButton compact label="Explain this subscriber" request={createSubscriberRecordRequest({subscriber})} onBeforeOpen={onClose}/>
+      <p className="px-2 text-xs text-muted-foreground">Subscriber and email changes are not available from this page.</p>
+    </>}
+    {step==='activity' && <WorkflowGroup family="metric" iconRows>
+      <WorkflowRow icon={Calendar} label="Joined" detail={getJoinedDateLabel(subscriber)} valueOnRight/>
+      {subscribed && <WorkflowRow icon={Calendar} label="Subscribed" detail={subscribed} valueOnRight/>}
+      <WorkflowRow icon={CheckCircle2} label="Welcome email" detail={getWelcomeEmailEvidenceLabel(subscriber)} valueOnRight/>
+      {unsubscribed && <WorkflowRow icon={MailX} label="Unsubscribed" detail={unsubscribed} valueOnRight/>}
+    </WorkflowGroup>}
+  </div>;
+};
 
-export const SubscriptionModal = ({ isOpen, onClose, subscriber, mode }) => {
-  const viewMode = mode === 'view' && Boolean(subscriber);
-  const status = formatText(subscriber?.status, 'Pending');
-  const statusBadge = viewMode ? (
-    <span className="rounded-pill bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-700 dark:text-cyan-200">
-      {status}
-    </span>
-  ) : null;
-
-  return (
-    <MobileDetailSheet isOpen={isOpen} onClose={onClose} title={viewMode ? 'Subscriber details' : 'Subscriber changes unavailable'} workflowActive onWorkflowClose={onClose}
-      workflow={<><WorkflowSheetHeader title={viewMode ? 'Subscriber details' : 'Subscriber changes unavailable'} subtitle={viewMode ? subscriber.email || 'Subscriber record' : undefined}/>
-      <div className="space-y-5 pb-5">
-        {statusBadge}
-      {viewMode && <CopilotActionButton compact label="Explain this subscriber" request={createSubscriberRecordRequest({subscriber})} onBeforeOpen={onClose}/>}
-        {viewMode ? (
-          <>
-            <section className="rounded-card bg-muted/20 p-4">
-              <p className="text-xs font-medium text-muted-foreground">Email</p>
-              <p className="mt-2 break-words text-base font-semibold text-foreground">{subscriber.email || 'Not set'}</p>
-            </section>
-            <GroupPanel family="metric" label="Subscriber information" count={null}>
-              <Detail icon={Crown} label="Plan" value={formatText(subscriber.type, 'Free')} />
-              <Detail icon={CheckCircle2} label="Status" value={status} />
-              <Detail icon={Calendar} label="Joined" value={formatDate(subscriber.subscription_date || subscriber.created_at)} />
-              <Detail icon={Mail} label="Welcome email" value={subscriber.welcome_email_sent ? 'Sent' : 'Pending'} />
-            </GroupPanel>
-            <p className="rounded-inner bg-muted/25 px-4 py-3 text-sm text-muted-foreground">
-              Subscriber and email changes are not available from this page.
-            </p>
-          </>
-        ) : (
-          <div className="rounded-card bg-amber-500/10 p-5 text-sm text-amber-900 dark:text-amber-200">
-            Review subscriber details from the list. Adding subscribers and sending emails are not available here.
-          </div>
-        )}
-      </div>
-      </>}/>
-  );
+export const SubscriptionModal = ({isOpen,onClose,subscriber,mode,canRead=false}) => {
+  const viewMode = canRead && mode === 'view' && Boolean(subscriber?.id);
+  const title=viewMode?'Subscriber details':'Subscriber changes unavailable';
+  return <MobileDetailSheet isOpen={isOpen} onClose={onClose} title={title} workflowActive onWorkflowClose={onClose}
+    workflow={viewMode && isOpen?<SubscriberRecordWorkflow key={subscriber.id} subscriber={subscriber} onClose={onClose}/>:
+      <><WorkflowSheetHeader title={title}/><p className="px-2 text-sm text-muted-foreground">Adding subscribers and sending emails are not available here.</p></>}/>;
 };
 
 export default SubscriptionModal;

@@ -6,6 +6,8 @@ import React, { useEffect, useState } from 'react';
 import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
 import { GroupPanel, MetricRow } from '../mobile/canon/GroupedList';
+import { WorkflowGroup, WorkflowRow } from './hospital/HospitalWorkflowLayout';
+import { FinanceRecordOverview } from './FinanceRecordOverview';
 import {
   AlertTriangle,
   Building,
@@ -16,6 +18,7 @@ import {
   FileText,
   ReceiptText,
   Shield,
+  Check, X, Percent,
 } from 'lucide-react';
 import {
   EMPTY_INSURANCE_BILLING_REFERENCES,
@@ -24,7 +27,7 @@ import {
 } from '../../services/insuranceService';
 import { resolveVital } from '../../constants/vitalTracks';
 import { CopyChip } from '../console/primitives';
-import { formatInsuranceLinkedPayment } from '../pages/insurance/insurancePageModel';
+import { formatInsuranceLinkedPayment, formatInsuranceCoverage, formatInsuranceDate } from '../pages/insurance/insurancePageModel';
 
 const formatText = (value, fallback = 'Not set') => {
   const text = String(value || '').trim();
@@ -37,12 +40,7 @@ const formatRaw = (value, fallback = 'Not set') => {
   return text || fallback;
 };
 
-const formatDate = (value) => {
-  if (!value) return 'Not set';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Not set';
-  return date.toLocaleDateString();
-};
+const formatDate = formatInsuranceDate;
 
 const formatMoney = (value) => {
   if (value === null || value === undefined || String(value).trim() === '') return 'Not set';
@@ -61,40 +59,79 @@ const shortenUuid = (value) => {
   return text.length > 12 ? `${text.slice(0, 8)}...` : text;
 };
 
-export const InsuranceModal = ({
-  isOpen,
-  policy,
-  mode,
-  onClose,
-}) => {
-  const [billingOutcomes, setBillingOutcomes] = useState([]);
-  const [billingReferences, setBillingReferences] = useState(
-    EMPTY_INSURANCE_BILLING_REFERENCES
-  );
-  const [billingLoading, setBillingLoading] = useState(false);
-  const [billingError, setBillingError] = useState(null);
-  const isBlockedCommand = mode === 'create' || mode === 'edit';
-  const title = isBlockedCommand ? 'Policy changes unavailable' : 'Policy details';
-  const subtitle = isBlockedCommand
-    ? 'Policy changes are not available from this page.'
-    : formatRaw(policy?.provider_name, 'Review policy record.');
+export const InsuranceModal = ({isOpen, policy, mode, onClose, canRead = false}) => {
+  const viewMode = canRead && mode === 'view' && Boolean(policy?.id);
+  const title = viewMode ? 'Policy details' : 'Policy changes unavailable';
+  return <MobileDetailSheet isOpen={isOpen} onClose={() => onClose(false)} title={title}
+    workflowActive onWorkflowClose={() => onClose(false)}
+    workflow={viewMode && isOpen ? <InsuranceRecordWorkflow key={policy.id} policy={policy} onClose={onClose}/> :
+      <><WorkflowSheetHeader title={title}/><Notice icon={AlertTriangle} tone="warning" title="Unavailable" text="Policy changes are not available here. Open an authorized policy from the list to review its record."/></>}/>;
+};
+
+export const InsuranceRecordWorkflow = ({policy, onClose}) => {
+  const [step,setStep] = useState(null);
   const policyVital = resolveVital('insurance', policy?.status || 'unknown');
   const status = policyVital?.pill?.label || formatText(policy?.status || 'unknown', 'Unknown');
-  const statusBadge = policy ? (
-    <span className="inline-flex items-center gap-2">
-      <span className={`inline-flex items-center rounded-pill px-3 py-1 text-xs font-semibold ${policyVital?.pill?.className || 'bg-muted/30 text-muted-foreground'}`}>
-        {status}
-      </span>
-      {policy.is_default === true && (
-        <span className="inline-flex items-center rounded-pill bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-700 dark:text-sky-200">
-          Default policy
-        </span>
-      )}
-    </span>
-  ) : null;
+  const verification=policy.verified===true?'Verified':policy.verified===false?'Not verified':'Unknown';
+  const tone=({active:'success',pending:'active',expired:'warning'})[String(policy.status).toLowerCase()] || 'muted';
+  const heading=step ? ({member:'Member and provider',coverage:'Coverage',activity:'Review state',billing:'Billing outcomes',card:'Insurance card'})[step] : 'Policy details';
+  const plan=formatText(policy.policy_type || policy.coverage_type || policy.plan_type);
+  return <div className="space-y-4 pb-5 min-w-0" data-insurance-workflow-stage={step || 'summary'}>
+    <WorkflowSheetHeader title={heading} onBack={step ? ()=>setStep(null) : undefined}/>
+    {!step && <>
+      <FinanceRecordOverview icon={Shield} name={formatRaw(policy.policy_holder_name,'Unnamed holder')} context={formatRaw(policy.provider_name,'Unknown provider')}
+        tone={tone} state={{label:status,className:policyVital?.pill?.className}}
+        marker={policy.verified==null?null:{label:verification,icon:policy.verified?<Check size={15}/>:<X size={15}/>,className:policy.verified?'text-emerald-700 dark:text-emerald-200':'text-muted-foreground'}}>
+        {policy.is_default === true && <span className="rounded-pill bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-700 dark:text-sky-200">Default policy</span>}
+      </FinanceRecordOverview>
+      <WorkflowGroup iconRows family="metric">
+        <WorkflowRow icon={Percent} label="Coverage percentage" detail={formatInsuranceCoverage(policy) || 'Not recorded'} valueOnRight/>
+        <WorkflowRow icon={Calendar} label="Expires" detail={formatDate(policy.end_date)} valueOnRight/>
+      </WorkflowGroup>
+      <WorkflowGroup iconRows family="action">
+        <WorkflowRow icon={Building} label="Member and provider" onClick={()=>setStep('member')}/>
+        <WorkflowRow icon={Shield} label="Coverage" onClick={()=>setStep('coverage')}/>
+        <WorkflowRow icon={CheckCircle} label="Review state" onClick={()=>setStep('activity')}/>
+        <WorkflowRow icon={ReceiptText} label="Billing outcomes" onClick={()=>setStep('billing')}/>
+        <WorkflowRow icon={FileImage} label="Insurance card" onClick={()=>setStep('card')}/>
+      </WorkflowGroup>
+      <CopilotActionButton compact label="Explain this policy" request={createInsuranceRecordRequest({policy})} onBeforeOpen={onClose}/>
+      <p className="px-2 text-xs text-muted-foreground">Policy changes are not available here.</p>
+    </>}
+    {step==='member' && <WorkflowGroup family="metric" iconRows>
+      <WorkflowRow label="Policy holder" detail={formatRaw(policy.policy_holder_name)} valueOnRight/>
+      <WorkflowRow label="Provider" detail={formatRaw(policy.provider_name)} valueOnRight/>
+      <WorkflowRow label="Policy number" detail={formatRaw(policy.policy_number)} valueOnRight/>
+      <WorkflowRow label="Group number" detail={formatRaw(policy.group_number)} valueOnRight/>
+    </WorkflowGroup>}
+    {step==='coverage' && <WorkflowGroup family="metric">
+      <Field label="Plan type" value={plan}/>
+      <Field label="Coverage percentage" value={formatInsuranceCoverage(policy) || 'Not recorded'}/>
+      <Field label="Start date" value={formatDate(policy.start_date)}/>
+      <Field label="End date" value={formatDate(policy.end_date)}/>
+      <Field label="Linked payment" value={formatInsuranceLinkedPayment(policy.linked_payment_method)}/>
+    </WorkflowGroup>}
+    {step==='activity' && <WorkflowGroup family="metric">
+      <Field label="Status" value={status}/>
+      <Field label="Verification" value={verification}/>
+      <Field label="Created" value={formatDate(policy.created_at)}/>
+      <Field label="Updated" value={formatDate(policy.updated_at)}/>
+    </WorkflowGroup>}
+    {step==='billing' && <InsuranceBillingDetails key={policy.id} policy={policy}/>}
+    {step==='card' && <WorkflowGroup family="metric">
+      <CardImage label="Front" src={policy.front_image_url}/>
+      <CardImage label="Back" src={policy.back_image_url}/>
+    </WorkflowGroup>}
+  </div>;
+};
 
+const InsuranceBillingDetails = ({policy}) => {
+  const [billingOutcomes, setBillingOutcomes] = useState([]);
+  const [billingReferences, setBillingReferences] = useState(EMPTY_INSURANCE_BILLING_REFERENCES);
+  const [billingLoading, setBillingLoading] = useState(true);
+  const [billingError, setBillingError] = useState(null);
   useEffect(() => {
-    if (!isOpen || !policy?.id) {
+    if (!policy?.id) {
       setBillingOutcomes([]);
       setBillingReferences(EMPTY_INSURANCE_BILLING_REFERENCES);
       setBillingError(null);
@@ -149,73 +186,9 @@ export const InsuranceModal = ({
     return () => {
       isActive = false;
     };
-  }, [isOpen, policy?.id]);
+  }, [policy?.id]);
 
-  return (
-    <MobileDetailSheet isOpen={isOpen} onClose={() => onClose(false)} title={title} workflowActive onWorkflowClose={() => onClose(false)}
-      workflow={<><WorkflowSheetHeader title={title} subtitle={subtitle}/>
-        <div className="space-y-5 pb-5">
-          {statusBadge}
-      {!isBlockedCommand && policy && <CopilotActionButton compact label="Explain this policy" request={createInsuranceRecordRequest({policy})} onBeforeOpen={onClose}/>}
-          <Notice
-            icon={isBlockedCommand ? AlertTriangle : FileText}
-            tone={isBlockedCommand ? 'warning' : 'muted'}
-            title={isBlockedCommand ? 'Changes unavailable' : 'Policy record'}
-            text={
-              isBlockedCommand
-                ? 'Policy changes, verification, deletion, and card uploads are not available here.'
-                : 'Review the policy details and billing outcomes recorded for this account.'
-            }
-          />
-
-          {policy ? (
-            <>
-              <Section icon={<Building />} title="Member and provider">
-                <Field label="Policy holder" value={formatRaw(policy.policy_holder_name)} />
-                <Field label="Provider" value={formatRaw(policy.provider_name)} />
-                <Field label="Policy number" value={formatRaw(policy.policy_number)} mono />
-                <Field label="Group number" value={formatRaw(policy.group_number)} mono />
-              </Section>
-
-              <Section icon={<Calendar />} title="Coverage">
-                <Field label="Plan type" value={formatText(policy.policy_type || policy.coverage_type || policy.plan_type)} />
-                <Field label="Coverage percentage" value={formatPercentage(policy.coverage_percentage)} />
-                <Field label="Start date" value={formatDate(policy.start_date)} />
-                <Field label="End date" value={formatDate(policy.end_date)} />
-                <Field label="Linked payment" value={formatInsuranceLinkedPayment(policy.linked_payment_method)} />
-              </Section>
-
-              <Section icon={<CheckCircle />} title="Review state">
-                <Field label="Status" value={status} />
-                <Field label="Verified" value={policy.verified ? 'Verified' : 'Not verified'} />
-                <Field label="Created" value={formatDate(policy.created_at)} />
-                <Field label="Updated" value={formatDate(policy.updated_at)} />
-              </Section>
-
-              <BillingOutcomeSection
-                outcomes={billingOutcomes}
-                references={billingReferences}
-                loading={billingLoading}
-                error={billingError}
-              />
-
-              <Section icon={<FileImage />} title="Insurance card">
-                <CardImage label="Front" src={policy.front_image_url} />
-                <CardImage label="Back" src={policy.back_image_url} />
-              </Section>
-            </>
-          ) : (
-            <div className="rounded-card bg-muted/25 p-6 text-center">
-              <Shield className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-              <h3 className="text-base font-semibold">No policy selected</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Open a policy from the list to review its details.
-              </p>
-            </div>
-          )}
-        </div>
-      </>}/>
-  );
+  return <BillingOutcomeSection outcomes={billingOutcomes} references={billingReferences} loading={billingLoading} error={billingError}/>;
 };
 
 const Section = ({ title, children }) => (
@@ -244,7 +217,7 @@ const BillingOutcomeSection = ({ outcomes, references, loading, error }) => (
       )}
 
       {!loading && !error && outcomes.map((outcome) => (
-        <div key={outcome.id} className="rounded-inner bg-background/45 p-3">
+        <div key={outcome.id} className="rounded-inner surface-group p-3">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="truncate text-sm font-semibold text-foreground">
@@ -325,7 +298,7 @@ const ReferenceField = ({ label, id, resolvedLabel, missingText, copyLabel, mono
   if (resolvedLabel) return <Field label={label} value={resolvedLabel} mono={mono} />;
 
   return (
-    <div className="rounded-inner bg-background/45 p-3">
+    <div className="rounded-inner surface-group p-3">
       <div className="text-xs font-semibold text-muted-foreground">
         {label}
       </div>
@@ -343,14 +316,14 @@ const CardImage = ({ label, src }) => {
   const hasImageReference = Boolean(String(src || '').trim());
 
   return (
-    <div className="rounded-inner bg-background/45 p-3">
+    <div className="rounded-inner surface-group p-3">
       <div className="mb-2 flex items-center justify-between">
         <div className="text-xs font-semibold text-muted-foreground">
           {label}
         </div>
         <CreditCard className="h-4 w-4 text-muted-foreground" />
       </div>
-      <div className="flex aspect-video flex-col items-center justify-center rounded-inner bg-muted/30 px-4 text-center">
+      <div className="flex min-h-24 flex-col items-center justify-center rounded-inner px-4 text-center">
         <FileImage className="mb-2 h-6 w-6 text-muted-foreground" />
         <p className="text-xs font-semibold text-foreground">
           {hasImageReference ? 'Image reference on file' : 'No card image'}

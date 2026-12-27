@@ -224,7 +224,9 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(model).toContain('formatSubscriberEventDate(subscriber?.welcome_email_sent_at)');
     expect(model).toContain("return subscriber?.welcome_email_sent === true ? 'Sent' : 'Not sent';");
     expect(desktop).toContain('{`Welcome ${getWelcomeEmailEvidenceLabel(subscriber).toLowerCase()}`}');
-    expect(desktop).toContain('label="Welcome email" value={getWelcomeEmailEvidenceLabel(subscriber)}');
+    const workflow = read('src/components/modals/SubscriptionModal.jsx');
+    expect(desktop).toContain('<SubscriberRecordWorkflow key={subscriber.id} subscriber={subscriber}');
+    expect(workflow).toContain('label="Welcome email" detail={getWelcomeEmailEvidenceLabel(subscriber)}');
     expect(desktop).not.toContain("'Welcome sent' : 'Welcome pending'");
     expect(desktop).not.toContain("welcome_email_sent ? 'Sent' : 'Pending'");
 
@@ -232,7 +234,8 @@ describe('Subscriptions Page 17 intake contract', () => {
     // only; a terminal row missing the timestamp reports Unknown, never a made-up date.
     expect(model).toContain("if (String(subscriber?.status || '').toLowerCase() !== 'unsubscribed') return null;");
     expect(model).toContain("return formatSubscriberEventDate(subscriber?.unsubscribed_at) || 'Unknown';");
-    expect(desktop).toContain('{getUnsubscribedEvidenceLabel(subscriber) && <DetailLine icon={MailX} label="Unsubscribed" value={getUnsubscribedEvidenceLabel(subscriber)} />}');
+    expect(workflow).toContain('const unsubscribed=getUnsubscribedEvidenceLabel(subscriber);');
+    expect(workflow).toContain('{unsubscribed && <WorkflowRow icon={MailX} label="Unsubscribed" detail={unsubscribed} valueOnRight/>}');
 
     // Evidence dates go through the date-only-safe formatter (local-noon anchor) so a
     // date-only value cannot shift a calendar day in negative UTC offsets.
@@ -267,7 +270,9 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(desktop).toContain('{getJoinedDateLabel(subscriber)}');
     expect(model).toContain("formatSubscriberEventDate(subscriber?.created_at) || 'Unknown'");
     expect(desktop).not.toContain('subscriber.subscription_date || subscriber.created_at');
-    expect(desktop).toContain('label="Subscribed" value={getSubscriptionDateEvidenceLabel(subscriber)}');
+    const workflow = read('src/components/modals/SubscriptionModal.jsx');
+    expect(workflow).toContain('const subscribed=getSubscriptionDateEvidenceLabel(subscriber);');
+    expect(workflow).toContain('label="Subscribed" detail={subscribed} valueOnRight');
     expect(model).toContain('formatSubscriberEventDate(subscriber?.subscription_date)');
     // Every subscriber date render reuses the local-noon anchored formatter; the naive
     // new Date(...).toLocaleDateString() helpers are gone from workspace and panel.

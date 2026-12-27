@@ -226,10 +226,12 @@ export const useSubscriptionPageController = () => {
   }, [subscriptionsRouteContext]);
 
   const handleView = useCallback((subscriber) => {
-    if (subscriber?.id != null && !isFocused(subscriber.id)) setFocused(subscriber.id);
-    setSelectedSubscriber(subscriber);
+    const record=resolveScopedRecordHandoff(subscriber,visibleSubscriberRows,canManageSubscribers && !loading && !subscriptionIsFetching && !isPlaceholderData && !subscriptionDenied && !error);
+    if(!record) return;
+    if(!isFocused(record.id)) setFocused(record.id);
+    setSelectedSubscriber(record);
     setModalMode('view');
-  }, [isFocused, setFocused]);
+  }, [isFocused, setFocused, visibleSubscriberRows, canManageSubscribers, loading, subscriptionIsFetching, isPlaceholderData, subscriptionDenied, error]);
 
   const handleViewAnalytics = useCallback(() => {
     setAnalyticsModalOpen(true);

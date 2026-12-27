@@ -14,6 +14,7 @@ import { useFocusedRecord } from '../../contexts/FocusedRecordContext';
 import { useNavigation } from '../../contexts/NavigationContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePagination } from '../../hooks/usePagination';
+import { resolveScopedRecordHandoff } from '../../utils/scopedRecordHandoff';
 import { useRowSelection } from '../../hooks/useRowSelection';
 import { getConsoleModuleRailItems } from '../../config/consoleModuleRail';
 import { useWayfindingNav } from '../console/WorkspaceStage';
@@ -32,6 +33,14 @@ import {
 } from './insurance/insurancePageModel';
 
 export const InsuranceManagementPage = () => {
+  const { profile, isAdmin } = useAuth();
+  // Scope changes remount the entire read workflow and cancel outstanding reads.
+  // Never reuse a previous principal's selected policy or pending billing reply.
+  const scope = JSON.stringify([profile?.id || null, profile?.organization_id || null, isAdmin()]);
+  return <ScopedInsurancePage key={scope}/>;
+};
+
+const ScopedInsurancePage = () => {
   const { isAdmin, isOrgAdmin, isProvider, isDriver } = useAuth();
   const { isPhone, isTablet, isMobile } = useNavigation();
   const [selectedPolicy, setSelectedPolicy] = useState(null);
@@ -95,7 +104,7 @@ export const InsuranceManagementPage = () => {
     'insurance',
     paginatedPolicies
   );
-  const focusedPolicy = focusedRecord;
+  const focusedPolicy = canSelectPolicies ? focusedRecord : null;
   const hasDesktopRows = paginatedPolicies.length > 0;
   const hasMobileRows = mobileVisiblePolicies.length > 0;
 
@@ -142,10 +151,12 @@ export const InsuranceManagementPage = () => {
   }), [data.insuranceStats, visibleAnalyticsPolicies]);
 
   const handleView = useCallback((policy) => {
-    if (policy?.id != null && !isFocused(policy.id)) setFocused(policy.id);
-    setSelectedPolicy(policy);
+    const record = resolveScopedRecordHandoff(policy, visiblePolicyRows, canSelectPolicies && !data.loading && !data.error);
+    if (!record) return;
+    if (!isFocused(record.id)) setFocused(record.id);
+    setSelectedPolicy(record);
     setModalMode('view');
-  }, [isFocused, setFocused]);
+  }, [isFocused, setFocused, visiblePolicyRows, canSelectPolicies, data.loading, data.error]);
 
   const handleViewAnalytics = useCallback(() => {
     setAnalyticsModalOpen(true);
@@ -239,7 +250,7 @@ export const InsuranceManagementPage = () => {
       setFilterSheetOpen={setFilterSheetOpen}
       analyticsModalOpen={analyticsModalOpen}
       setAnalyticsModalOpen={setAnalyticsModalOpen}
-      selectedPolicy={selectedPolicy}
+      selectedPolicy={canSelectPolicies && !data.error ? visiblePolicyRows.find(row=>row.id===selectedPolicy?.id) : null}
       modalMode={modalMode}
       setModalMode={setModalMode}
       analytics={visibleInsuranceAnalytics}

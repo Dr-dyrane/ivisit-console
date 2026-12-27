@@ -134,7 +134,8 @@ export const formatInsuranceLinkedPayment = (linkedPayment) => {
 
 export const formatInsuranceDate = (value, fallback = 'Not set') => {
   if (!value) return fallback;
-  const parsed = new Date(value);
+  const raw = String(value).trim();
+  const parsed = new Date(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T12:00:00` : raw);
   return Number.isNaN(parsed.getTime()) ? fallback : parsed.toLocaleDateString();
 };
 

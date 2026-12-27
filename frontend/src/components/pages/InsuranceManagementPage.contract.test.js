@@ -329,8 +329,8 @@ describe('Insurance revamp preservation and authority contract', () => {
     expect(page).toContain('const raw = policy?.coverage_percentage;');
     expect(modal).toContain('label="Coverage percentage"');
     expect(modal).not.toContain('label="Coverage amount"');
-    expect(desktop).toContain('label="Coverage rate"');
-    expect(desktop).toContain('formatInsuranceCoverage(policy)');
+    expect(desktop).toContain('<InsuranceRecordWorkflow key={policy.id} policy={policy}');
+    expect(modal).toContain('formatInsuranceCoverage(policy)');
   });
 
   it('resolves billing reference UUIDs read-only after the billing window lands', () => {
@@ -369,7 +369,7 @@ describe('Insurance revamp preservation and authority contract', () => {
     // ADOPT-54: strict-true gate so a null is_default never fabricates a badge.
     expect(modal).toContain('policy.is_default === true');
     expect(modal).toContain('Default policy');
-    expect(desktop).toContain('policy.is_default === true');
+    expect(desktop).toContain('<InsuranceRecordWorkflow key={policy.id} policy={policy}');
     // Dual shape stays guarded at the projection boundary and rendered by ONE
     // shared formatter (donor: ivisit-app renderLinkedPaymentSummary).
     expect(service).toContain('parseLinkedPaymentSnapshot(details.linked_payment_method_snapshot)');

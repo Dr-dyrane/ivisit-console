@@ -38,6 +38,9 @@ export const SubscriptionManagementPageView = ({ controller, isPhone, isTablet, 
     wayfinding,
   } = controller;
 
+  const canReadSubscriber=role.canManageSubscribers && !data.subscriptionDenied && !data.error;
+  const currentSubscriber=canReadSubscriber ? data.visibleSubscriberRows.find(row=>row.id===state.selectedSubscriber?.id) : null;
+
   if (isPhone) {
     return (
       <div className="min-h-screen">
@@ -71,11 +74,11 @@ export const SubscriptionManagementPageView = ({ controller, isPhone, isTablet, 
         />
 
         <SubscriptionModal
-          isOpen={!!state.modalMode}
+          isOpen={!!state.modalMode && Boolean(currentSubscriber)}
+          canRead={canReadSubscriber}
           onClose={() => setters.setModalMode(null)}
-          subscriber={state.selectedSubscriber}
+          subscriber={currentSubscriber}
           mode={state.modalMode}
-          onSave={actions.handleSave}
         />
 
         <AnalyticsModal
@@ -177,11 +180,11 @@ export const SubscriptionManagementPageView = ({ controller, isPhone, isTablet, 
         )}
 
         <SubscriptionModal
-          isOpen={!!state.modalMode}
+          isOpen={!!state.modalMode && Boolean(currentSubscriber)}
+          canRead={canReadSubscriber}
           onClose={() => setters.setModalMode(null)}
-          subscriber={state.selectedSubscriber}
+          subscriber={currentSubscriber}
           mode={state.modalMode}
-          onSave={actions.handleSave}
         />
 
         <AnalyticsModal
@@ -265,9 +268,10 @@ export const SubscriptionManagementPageView = ({ controller, isPhone, isTablet, 
         </BulkActionBar>
       )}
       <SubscriptionModal
-        isOpen={!!state.modalMode}
+        isOpen={!!state.modalMode && Boolean(currentSubscriber)}
+          canRead={canReadSubscriber}
         onClose={() => setters.setModalMode(null)}
-        subscriber={state.selectedSubscriber}
+        subscriber={currentSubscriber}
         mode={state.modalMode}
         onSave={actions.handleSave}
       />

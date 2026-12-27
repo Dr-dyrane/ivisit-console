@@ -152,7 +152,7 @@ export const getSubscriberStatusTone = (status) => {
   if (status === 'active') {
     return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200';
   }
-  if (['unsubscribed', 'bounced', 'inactive'].includes(status)) {
+  if (status !== 'pending') {
     return 'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]';
   }
   return 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200';

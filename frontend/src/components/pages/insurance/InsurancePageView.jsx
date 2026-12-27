@@ -15,6 +15,7 @@ import {
 const InsuranceOverlays = ({
   isMobile,
   selectedPolicy,
+  canRead,
   modalMode,
   setModalMode,
   analyticsModalOpen,
@@ -28,7 +29,8 @@ const InsuranceOverlays = ({
 }) => (
   <>
     <InsuranceModal
-      isOpen={!!modalMode}
+      isOpen={!!modalMode && canRead && Boolean(selectedPolicy)}
+      canRead={canRead}
       onClose={() => setModalMode(null)}
       policy={selectedPolicy}
       mode={modalMode}
@@ -87,6 +89,7 @@ export const InsurancePageView = ({
     <InsuranceOverlays
       isMobile={isMobile}
       selectedPolicy={selectedPolicy}
+      canRead={selection.canSelectPolicies && !data.error}
       modalMode={modalMode}
       setModalMode={setModalMode}
       analyticsModalOpen={analyticsModalOpen}
