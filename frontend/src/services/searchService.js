@@ -112,7 +112,7 @@ export const searchService = {
     const term = String(query || '').trim().replace(/[%_,()]/g,' ').replace(/\s+/g,' ');
     if (!term) return [];
     let projection = supabase.from('doctors')
-      .select('id,name,specialization,status,is_available,hospital_id,created_at,updated_at');
+      .select('id,name,specialization,status,is_available,hospital_id,created_at,updated_at,image,current_patients');
     projection = applyAuthFilter(projection, profile, {userIdField:'profile_id',orgIdField:'hospital_id'});
     const { data, error } = await projection
       .or(`name.ilike.%${term}%,specialization.ilike.%${term}%,department.ilike.%${term}%`)
@@ -133,7 +133,7 @@ export const searchService = {
     // Console management search must match the Hospitals directory's scope.
     if (profile?.role !== 'admin' && (profile?.role !== 'org_admin' || !profile.organization_id)) return [];
     let projection = supabase.from('hospitals')
-      .select('id, name, type, address, rating, status, verified');
+      .select('id, name, type, address, rating, status, verified, available_beds, retired_at');
     if (profile.role === 'org_admin') projection = projection.eq('organization_id', profile.organization_id);
     const { data, error } = await projection
       .or(`name.ilike.%${query}%,type.ilike.%${query}%,address.ilike.%${query}%`)
@@ -144,9 +144,9 @@ export const searchService = {
     return (data || []).map(h => ({
       id: h.id,
       title: h.name || 'Unknown Hospital',
-      subtitle: `${h.type || 'Unknown Type'} • ${h.address || 'Unknown Address'}`,
+      subtitle: [h.type,h.address].filter(Boolean).join(' • ') || null,
       rating: h.rating,
-      hospital: {id:h.id,name:h.name,address:h.address,status:h.status || 'unknown',verified:h.verified === true},
+      hospital: {id:h.id,name:h.name,address:h.address,status:h.status || 'unknown',verified:h.verified === true,available_beds:h.available_beds ?? null,retired_at:h.retired_at ?? null},
       type: 'hospital',
       path: `/hospitals?id=${h.id}`
     }));

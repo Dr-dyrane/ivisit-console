@@ -13,6 +13,14 @@ describe('Hospital management search scope',()=>{
     expect(await searchService.searchHospitals('facility',50,{role:'admin'})).toHaveLength(1);
     expect(projection.eq).not.toHaveBeenCalled();
   });
+  it('preserves reported zero, unknown capacity, and retirement identity',async()=>{
+    projection.limit.mockResolvedValue({data:[{id:'a',available_beds:0},{id:'b',retired_at:'2026-12-26'}],error:null});
+    const [a,b]=await searchService.searchHospitals('facility',50,{role:'admin'});
+    expect(a.hospital.available_beds).toBe(0);
+    expect(b.hospital.available_beds).toBeNull();
+    expect(b.hospital.retired_at).toBe('2026-12-26');
+    expect(projection.select.mock.calls[0][0]).toContain('available_beds');
+  });
   it('matches the organization directory before limit and results',async()=>{
     expect(await searchService.searchHospitals('facility',50,{role:'org_admin',organization_id:'org'})).toHaveLength(1);
     expect(projection.eq).toHaveBeenCalledWith('organization_id','org');
