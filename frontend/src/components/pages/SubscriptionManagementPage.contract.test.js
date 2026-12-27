@@ -545,7 +545,8 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(panel).toContain('Recent subscribers');
     expect(panel).toContain('subscriber.email');
     expect(panel).toContain('subscriptionsContext');
-    expect(panel).toContain('rounded-card');
+    expect(panel).toContain('<GroupPanel label="Current subscriber" frosted={false}>');
+    expect(panel).not.toContain('rounded-card');
     expect(panel).not.toContain('rounded-modal');
     expect(panel).toContain('rounded-inner');
     expect(panel).toContain('rounded-icon');
