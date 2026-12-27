@@ -118,7 +118,7 @@ describe('map view model', () => {
     expect(getRequestTracking(request,Date.parse('2026-12-27T19:02:01Z')).state).toBe('lost');
     expect(getRequestTracking({...request,status:'completed'},Date.parse('2026-12-27T19:00:10Z')).state).toBe('last_known');
     expect(buildRoutePreview({emergency:request,ambulances:[{id:'a',lat:8,lng:9}]})).toMatchObject([{kind:'pickup',state:'pickup_complete',routable:false},{kind:'destination',positions:[[3,4],[5,6]]}]);
-    expect(buildRoutePreview({emergency:{...request,service_type:'bed'}})).toMatchObject([{kind:'destination',routable:false}]);
+    expect(buildRoutePreview({emergency:{...request,service_type:'bed'}})).toMatchObject([{kind:'destination',routable:true}]);
   });
 
   it('returns a stable radius box for both map providers', () => {
@@ -132,8 +132,8 @@ describe('map view model', () => {
 
 it.each(['pending_approval','accepted','in_progress','arrived','completed','cancelled','payment_declined'])('keeps the known patient/facility connection in %s',status=>{
  const result=buildRoutePreview({emergency:{id:'r',service_type:'bed',status,lat:1,lng:2,hospital_id:'h'},hospitals:[{id:'h',lat:2,lng:3}],color:'#86100e'});
- expect(result).toMatchObject([{kind:'destination',positions:[[1,2],[2,3]],routable:false}]);
+ expect(result).toMatchObject([{kind:'destination',positions:[[1,2],[2,3]],routable:!['completed','cancelled','payment_declined'].includes(status)}]);
 });
 it('links the selected unit to its recorded station, never a nearby unrelated station',()=>{
- expect(buildRoutePreview({selectedUnit:{id:'u',hospital_id:'h',lat:1,lng:2},hospitals:[{id:'wrong',lat:3,lng:4},{id:'h',lat:2,lng:3}]})).toMatchObject([{kind:'station',routable:false,positions:[[1,2],[2,3]]}]);
+ expect(buildRoutePreview({selectedUnit:{id:'u',hospital_id:'h',lat:1,lng:2},hospitals:[{id:'wrong',lat:3,lng:4},{id:'h',lat:2,lng:3}]})).toMatchObject([{kind:'station',routable:true,positions:[[1,2],[2,3]]}]);
 });

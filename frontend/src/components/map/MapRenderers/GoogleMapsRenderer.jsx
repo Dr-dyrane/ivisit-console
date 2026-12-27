@@ -39,7 +39,9 @@ export const GoogleMapsRenderer = ({
   const [tilesReady, setTilesReady] = useState(false);
   const [routeStates,setRouteStates]=useState({});
   const reportRouteState=useCallback((id,state)=>setRouteStates(previous=>previous[id]===state?previous:{...previous,[id]:state}),[]);
-  const hasPreview=activeRoutes.some(route=>!route.routable || routeStates[route.id]!=='road');
+  const hasPreview=activeRoutes.some(route=>!route.routable || !['road','stale-road'].includes(routeStates[route.id]));
+  const hasStaleRoad=activeRoutes.some(route=>route.routable&&routeStates[route.id]==='stale-road');
+  const hasPlannedRoad=activeRoutes.some(route=>route.routable&&route.state!=='active'&&routeStates[route.id]==='road');
   const failed = useRef(false);
   const unavailableRef = useRef(onUnavailable);
   unavailableRef.current = onUnavailable;
@@ -94,7 +96,7 @@ export const GoogleMapsRenderer = ({
             start={{ lat: route.positions[0][0], lng: route.positions[0][1] }}
             end={{ lat: route.positions[1][0], lng: route.positions[1][1] }}
             routable={route.routable}
-            previewOptions={getRouteStrokeOptions({...route,color:route.color || routePrimaryColor,dashed:true})}
+            previewOptions={getRouteStrokeOptions({...route,color:route.color || routePrimaryColor,dashed:true,weight:2,dashGap:24,opacity:.62})}
             options={getRouteStrokeOptions({
               ...route, color: route.color || routePrimaryColor,
             })}
@@ -133,7 +135,7 @@ export const GoogleMapsRenderer = ({
         />
       </Map>
     </APIProvider>
-    {hasPreview && <div className="absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">Dashed line · direct connection</div>}
+    {(hasPreview||hasStaleRoad||hasPlannedRoad) && <div className="absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">{hasPreview?'Dotted line · direct connection':hasStaleRoad?'Last calculated route · updating':'Road estimate · planned connection'}</div>}
     </div>
   );
 };

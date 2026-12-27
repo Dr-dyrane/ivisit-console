@@ -1,13 +1,22 @@
-/* iVisit App map island: 8pt outer inset, 44pt continuous radius, 42x5 handle.
-   CSS blur approximates the App's iOS BlurView 44/52 and preserves shared
-   console theme semantics for all nested controls. */
+/* Map-only liquid glass: the street grid remains visible beneath the island.
+   Use the existing theme chrome tint, not the stronger opaque sheet material. */
+.app-map-sheet,.app-map-island-desktop {
+  --map-island-glass:color-mix(in srgb,var(--chrome-glass) 96%,transparent);
+  --map-island-blur:4px;
+}
+@media(prefers-reduced-transparency:reduce){
+  .app-map-sheet,.app-map-island-desktop{
+    --map-island-glass:hsl(var(--background));
+    --map-island-blur:0px;
+  }
+}
 .app-map-sheet {
   position:absolute; inset-inline:8px; bottom:calc(var(--total-bottom-clearance) + 22px);
   z-index:80; margin-inline:auto; max-width:42rem; display:flex;flex-direction:column;
   height:clamp(340px,50dvh,460px); max-height:calc(100dvh - var(--total-bottom-clearance) - 100px);
   border-radius:var(--radius-sheet); overflow:hidden; isolation:isolate;
-  background:var(--chrome-glass-strong); backdrop-filter:blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
-  -webkit-backdrop-filter:blur(var(--chrome-blur)) saturate(var(--chrome-saturate)); box-shadow:var(--chrome-float);
+  background:var(--map-island-glass); backdrop-filter:blur(var(--map-island-blur)) saturate(1.08);
+  -webkit-backdrop-filter:blur(var(--map-island-blur)) saturate(1.08); box-shadow:var(--chrome-float);
   transition:height 280ms cubic-bezier(.21,.47,.32,.98);
 }
 
@@ -20,7 +29,7 @@
 .app-map-sheet-collapsed{height:40px;flex:none;font-size:14px;font-weight:600;text-align:center}
 .app-map-sheet-detail{z-index:90}
 .app-map-sheet-detail[data-detent=half]{height:auto;max-height:min(58dvh,460px)}
-.app-map-island-desktop{border-radius:var(--radius-sheet)!important;background:var(--chrome-glass-strong)!important;backdrop-filter:blur(var(--chrome-blur)) saturate(var(--chrome-saturate));-webkit-backdrop-filter:blur(var(--chrome-blur)) saturate(var(--chrome-saturate));box-shadow:var(--chrome-float)}
+.app-map-island-desktop{border-radius:var(--radius-sheet)!important;background:var(--map-island-glass)!important;backdrop-filter:blur(var(--map-island-blur)) saturate(1.08)!important;-webkit-backdrop-filter:blur(var(--map-island-blur)) saturate(1.08)!important;box-shadow:var(--chrome-float)}
 
 @media(prefers-reduced-motion:reduce){.app-map-sheet{transition:none}}
 

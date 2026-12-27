@@ -155,7 +155,8 @@ export const projectRequestUnit = (request, unit) => {
 };
 
 // The line represents an explicitly recorded relationship, not proof of travel.
-// Only an actionable ambulance leg is eligible for road routing.
+// Current, explicitly linked points may show a route estimate; historical
+// and completed pickup legs are not reconstructed as actual travel.
 export const getConnectionStyle = (state, color) => {
   switch (state) {
     case 'completed': return {color:'#15803d', dashed:true, opacity:.66, weight:3, dashGap:12};
@@ -180,7 +181,7 @@ export const buildRoutePreview = ({
   if (!emergency && selectedUnit?.id && selectedUnit.hospital_id) {
     const from = toMapPoint(selectedUnit);
     const to = toMapPoint(hospitals.find(h => h.id === selectedUnit.hospital_id));
-    return from && to ? [makeConnection(`station-${selectedUnit.id}`,'station',from,to,'station',color)] : [];
+    return from && to ? [makeConnection(`station-${selectedUnit.id}`,'station',from,to,'station',color,true)] : [];
   }
   const status = canonicalizeEmergencyStatus(emergency?.status);
   const terminal = isTerminalEmergencyStatus(status);
@@ -201,12 +202,12 @@ export const buildRoutePreview = ({
   const ambulanceService = emergency.service_type === 'ambulance';
   if (ambulanceService && ambulancePoint) {
     const state = terminal ? status : transporting ? 'pickup_complete' : status === 'arrived' ? 'arrived' : active ? 'active' : 'pending';
-    routes.push(makeConnection(`route-amb-${id}`,'pickup',ambulancePoint,patient,state,color,!terminal && !transporting && active));
+    routes.push(makeConnection(`route-amb-${id}`,'pickup',ambulancePoint,patient,state,color,!terminal && !transporting && status !== 'arrived'));
   }
   const origin = ambulanceService && transporting && ambulancePoint ? ambulancePoint : patient;
   if (hospitalPoint) {
     const state = terminal ? status : ambulanceService && transporting ? 'active' : status === 'arrived' ? 'arrived' : 'pending';
-    routes.push(makeConnection(`route-hosp-${id}`,'destination',origin,hospitalPoint,state,color,!terminal && ambulanceService && transporting));
+    routes.push(makeConnection(`route-hosp-${id}`,'destination',origin,hospitalPoint,state,color,!terminal));
   }
   return routes;
 };

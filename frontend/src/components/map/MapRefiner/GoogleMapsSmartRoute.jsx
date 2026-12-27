@@ -13,6 +13,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
 	const routesLibPromiseRef = useRef(null);
 	const requestSeqRef = useRef(0);
     const fallbackRef=useRef(true);
+    const roadRef=useRef(null);
     const previewRef=useRef(previewOptions);
     previewRef.current=previewOptions;
     const directOptions=()=>previewRef.current || getRouteStrokeOptions({color:optionsRef.current.strokeColor,dashed:true});
@@ -22,6 +23,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
     onStateRef.current=onRouteState;
     const [routedEndpoints,setRoutedEndpoints]=useState(null);
     const latestEndpoints=useRef(null);
+    const sameDestination=(a,b)=>Boolean(a&&b&&a.endLat===b.endLat&&a.endLng===b.endLng);
 
 	const endpoints = useMemo(() => {
 		if (!start || !end) return null;
@@ -49,7 +51,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
       return ()=>clearInterval(interval);
     },[map,routable]);
     useEffect(()=>{
-      if(routable && !routedEndpoints && endpoints) setRoutedEndpoints(endpoints);
+      if(routable && endpoints && !sameDestination(routedEndpoints,endpoints)) setRoutedEndpoints(endpoints);
     },[endpoints,routedEndpoints,routable]);
 
 	useEffect(() => {
@@ -63,7 +65,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
 			polylineRef.current.setMap(map);
 		}
 
-		return () => { polylineRef.current?.setMap(null); polylineRef.current=null; };
+		return () => { polylineRef.current?.setMap(null); polylineRef.current=null; roadRef.current=null; };
 	}, [map]);
 
 	useEffect(() => {
@@ -75,7 +77,12 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
   // Paint the current direct connection immediately, including before the route
   // provider responds, and for historical/administrative relationships.
   useEffect(() => {
-    if (!map || !polylineRef.current || !endpoints) return;
+    if (!map || !polylineRef.current) return;
+    if(!endpoints){roadRef.current=null;polylineRef.current.setOptions({path:[]});return;}
+    // Preserve the last provider geometry during the same leg's GPS refresh.
+    // Do not let routine telemetry paint a straight line over a good road path.
+    if(routable && sameDestination(roadRef.current,endpoints)) return;
+    roadRef.current=null;
     fallbackRef.current=true;
     polylineRef.current.setOptions({icons:[], ...directOptions(), path:[
       {lat:endpoints.startLat,lng:endpoints.startLng},
@@ -97,13 +104,21 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
 
 		const getRoutesLib = async () => {
 			if (!routesLibPromiseRef.current) {
-				routesLibPromiseRef.current = window.google.maps.importLibrary('routes');
+				routesLibPromiseRef.current = window.google.maps.importLibrary('routes').catch(error=>{routesLibPromiseRef.current=null;throw error;});
 			}
 			return routesLibPromiseRef.current;
 		};
 
 		const updatePolyline = (path, isFallback = false) => {
-			if (!polylineRef.current || latestEndpoints.current !== endpoints && (latestEndpoints.current?.startLat !== endpoints.startLat || latestEndpoints.current?.startLng !== endpoints.startLng || latestEndpoints.current?.endLat !== endpoints.endLat || latestEndpoints.current?.endLng !== endpoints.endLng)) return;
+			if (!polylineRef.current || !sameDestination(latestEndpoints.current,endpoints)) return;
+            // A moving start may change before the provider responds. Accept
+            // this request's geometry for this destination, then refresh it on
+            // the existing throttled cadence; stale requests are sequence-gated.
+            if(isFallback && sameDestination(roadRef.current,endpoints)){
+              onStateRef.current?.('stale-road');
+              return;
+            }
+            roadRef.current=isFallback?null:endpoints;
             fallbackRef.current=isFallback;
             onStateRef.current?.(isFallback?"preview":"road");
 			polylineRef.current.setOptions({
