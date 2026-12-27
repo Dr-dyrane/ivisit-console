@@ -1,5 +1,5 @@
-import React from 'react';
-import {render,screen,fireEvent} from '@testing-library/react';
+import React, {act} from 'react';
+import {createRoot} from 'react-dom/client';
 import {MemoryRouter,Routes,Route,useNavigate} from 'react-router-dom';
 import {RouteBackHistoryProvider} from '../../app/RouteBackHistory';
 import {PageBackControl} from './PageBackControl';
@@ -12,19 +12,26 @@ function Map(){return <><h1>Live Map</h1><PageBackControl className="app-map-bac
 const App=({path})=><MemoryRouter initialEntries={[path]}><RouteBackHistoryProvider><Routes>
  <Route path="/" element={<h1>Home</h1>}/><Route path="/emergencies" element={<Requests/>}/><Route path="/map" element={<Map/>}/>
 </Routes></RouteBackHistoryProvider></MemoryRouter>;
+let container,root;
+beforeAll(()=>{globalThis.IS_REACT_ACT_ENVIRONMENT=true;});
+beforeEach(()=>{container=document.createElement('div');document.body.appendChild(container);root=createRoot(container);});
+afterEach(()=>{act(()=>root.unmount());container.remove();});
+const render=element=>act(()=>root.render(element));
+const click=element=>act(()=>element.click());
+const backButton=()=>container.querySelector('button[aria-label="Go back"]');
 test('map back uses the actual previous route and shared caret with destination label',()=>{
  render(<App path="/emergencies"/>);
- fireEvent.click(screen.getByText('Open map'));
- const back=screen.getByRole('button',{name:'Go back'});
+ click(container.querySelector('button'));
+ const back=backButton();
  expect(back.textContent).toBe('Requests');
  expect(back.className).not.toContain('chrome-glass');
- fireEvent.click(back);
- expect(screen.getByRole('heading',{name:'Requests'})).toBeTruthy();
+ click(back);
+ expect(container.querySelector('h1').textContent).toBe('Requests');
 });
 test('direct map entry returns safely home',()=>{
  render(<App path="/map"/>);
- const back=screen.getByRole('button',{name:'Go back'});
+ const back=backButton();
  expect(back.textContent).toBe('Home');
- fireEvent.click(back);
- expect(screen.getByRole('heading',{name:'Home'})).toBeTruthy();
+ click(back);
+ expect(container.querySelector('h1').textContent).toBe('Home');
 });
