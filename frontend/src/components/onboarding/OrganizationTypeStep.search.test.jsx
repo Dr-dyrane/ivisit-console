@@ -96,6 +96,14 @@ it('allows explicit claim review from a new-name match but never selects a manag
     expect(mockContext.formData.existingFacilityId).toBe('claimable-id');
     expect(mockContext.formData.existingFacilityAddress).toBe('Test address');
     expect(host.textContent).toContain('Selection does not transfer or verify this facility.');
+    await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Already listed').click());
+    expect(mockContext.formData.existingFacilityId).toBe('claimable-id');
+    await act(async () => host.querySelector('button[aria-label="Hospital"]').click());
+    expect(mockContext.formData.existingFacilityId).toBe('claimable-id');
+    await act(async () => host.querySelector('button[aria-label="Clinic"]').click());
+    expect(mockContext.formData.organizationType).toBe('clinic');
+    expect(mockContext.formData.existingFacilityId).toBeNull();
+    expect(mockContext.formData.organizationMode).toBe('new');
   } finally {
     await act(async () => root.unmount());
     host.remove();

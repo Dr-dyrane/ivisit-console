@@ -15,17 +15,18 @@ const OnboardingLoadingState = () => (
       <span className="h-8 w-28 animate-pulse rounded-button bg-foreground/[0.055] dark:bg-white/[0.07]" />
       <span className="h-9 w-9 animate-pulse rounded-button bg-foreground/[0.055] dark:bg-white/[0.07]" />
     </header>
-    <main className="mx-auto grid w-full max-w-5xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[260px_minmax(0,560px)] lg:justify-center">
-      <div className="hidden space-y-3 lg:block">
-        {[0, 1, 2, 3].map((item) => <span key={item} className="block h-14 animate-pulse rounded-inner bg-foreground/[0.035] dark:bg-white/[0.05]" />)}
-      </div>
-      <div role="status" aria-label="Preparing registration" className="space-y-4">
-        <span className="block h-4 w-24 animate-pulse rounded-pill bg-foreground/[0.055]" />
-        <span className="block h-9 w-4/5 animate-pulse rounded-inner bg-foreground/[0.055]" />
-        <span className="block h-12 w-full animate-pulse rounded-inner bg-foreground/[0.035]" />
-        <span className="mt-8 block h-14 w-full animate-pulse rounded-inner bg-foreground/[0.045]" />
-        <span className="block h-14 w-full animate-pulse rounded-inner bg-foreground/[0.045]" />
-        <span className="block h-12 w-full animate-pulse rounded-button bg-foreground/[0.07]" />
+    <main className="mx-auto w-full max-w-5xl px-5 pb-14 pt-6 sm:px-8 sm:pt-10">
+      <div role="status" aria-label="Preparing registration" className="mx-auto w-full max-w-[560px]">
+        <div className="mb-6 space-y-3">
+          <span className="block h-4 w-32 animate-pulse rounded-pill bg-foreground/[0.055]" />
+          <span className="block h-1 w-full animate-pulse rounded-pill bg-foreground/[0.055]" />
+        </div>
+        <div className="surface-group rounded-card space-y-4 p-5 sm:p-7">
+          <span className="block h-9 w-4/5 animate-pulse rounded-inner bg-foreground/[0.055]" />
+          <span className="block h-4 w-2/3 animate-pulse rounded-inner bg-foreground/[0.045]" />
+          {[0, 1, 2].map(item => <span key={item} className="block h-16 w-full animate-pulse rounded-inner bg-foreground/[0.045]" />)}
+          <span className="ml-auto block h-12 w-36 animate-pulse rounded-button bg-foreground/[0.07]" />
+        </div>
       </div>
     </main>
   </div>
@@ -94,13 +95,13 @@ export const OnboardingPage = () => {
                 disabled={leaving}
                 aria-busy={leaving}
                 aria-label="Sign out"
-                className="flex h-9 min-w-9 items-center justify-center gap-2 rounded-button px-2 text-xs font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground disabled:opacity-45"
+                className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-button px-2 text-xs font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground disabled:opacity-45"
               >
                 {leaving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <LogOut className="h-4 w-4" aria-hidden="true" />}
                 <span className="hidden max-w-36 truncate sm:block">{user.email}</span>
               </button>
             ) : (
-              <Link to="/login" className="flex h-9 items-center justify-center rounded-button px-3 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground">
+              <Link to="/login" className="flex h-11 items-center justify-center rounded-button px-3 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground">
                 Sign in
               </Link>
             )}

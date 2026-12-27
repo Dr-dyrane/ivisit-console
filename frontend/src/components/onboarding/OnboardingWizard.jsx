@@ -115,7 +115,10 @@ export const OnboardingWizard = ({ authPending = false }) => {
   const card=cards[activeIndex];
   const headingRef = useRef(null);
   const activeKey=currentStep+':'+card.id;
-  const journeyProgress=Math.round(((currentStep+activeIndex/cards.length)/steps.length)*100);
+  const journeySteps = correctionMode ? steps.slice(3) : steps;
+  const totalCards = journeySteps.reduce((count, step) => count + onboardingCards(step.id, formData, correctionMode).length, 0);
+  const completedCards = journeySteps.slice(0, correctionMode ? 0 : currentStep).reduce((count, step) => count + onboardingCards(step.id, formData, correctionMode).length, 0) + activeIndex;
+  const journeyProgress = Math.round((completedCards / Math.max(1, totalCards)) * 100);
   const lastStep = useRef(activeKey);
   const reduced = useReducedMotion();
   useEffect(() => {
@@ -150,8 +153,8 @@ export const OnboardingWizard = ({ authPending = false }) => {
       <section className="min-w-0" aria-labelledby="onboarding-step-title">
         <div className="mb-6">
           <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Step {currentStep + 1} of {steps.length} · {currentStepConfig.title}</span>
-            {cards.length>1 && <span>{activeIndex+1} of {cards.length}</span>}
+            <span>{currentStepConfig.title}</span>
+            <span>Step {completedCards + 1} of {totalCards}</span>
           </div>
           <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress} className="mt-3 h-1 overflow-hidden rounded-pill bg-foreground/[0.07]">
             <motion.div className="h-full rounded-pill bg-foreground" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
@@ -159,8 +162,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
         </div>
         <div data-onboarding-card={card.id} className="surface-group rounded-card p-5 sm:p-7">
           <header className="mb-6">
-            <p className="text-xs font-medium text-muted-foreground">{currentStepConfig.title}</p>
-            <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title" className="mt-2 console-display-heading text-foreground [overflow-wrap:anywhere]">{card.title}</h1>
+            <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title" className="console-display-heading text-foreground [overflow-wrap:anywhere]">{card.title}</h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{card.detail}</p>
           </header>
         {flowError && (
@@ -173,7 +175,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
         <StepContent card={card} />
         <Navigation authPending={authPending} cards={cards} cardIndex={activeIndex} />
         </div>
-        {user && !correctionMode && <p className="mt-4 text-center text-xs text-muted-foreground" role="status">{resumeSaved ? 'Progress is saved on this device while you stay signed in. Passwords and documents are not saved.' : 'You can return to this registration while this session is open.'}</p>}
+        {user && !correctionMode && <p className="mt-4 text-center text-xs text-muted-foreground" role="status">{resumeSaved ? 'Progress saved. Return on this device while signed in. Documents must be reattached.' : 'You can return to this registration while this session is open.'}</p>}
       </section>
     </div>
   );

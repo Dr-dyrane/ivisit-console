@@ -42,6 +42,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
           </div>
           <Field
             id="organization-legal-name"
+            autoFocus
             icon={Building2}
             label="Organization legal name"
             type="text"
@@ -67,6 +68,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
       {(!card || card === "contact") && <>
       <Field
         id="organization-email"
+        autoFocus
         icon={Mail}
         label="Organization email"
         type="email"
@@ -91,6 +93,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
       {(!card || card === "location") && <>
       <Field
         id="organization-address"
+        autoFocus
         icon={Building2}
         label="Street address"
         type="text"

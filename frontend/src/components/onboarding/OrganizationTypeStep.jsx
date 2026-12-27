@@ -1,14 +1,16 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Ambulance, Building2, ExternalLink, Hospital, Loader2, Search, Stethoscope } from 'lucide-react';
+import { Ambulance, Building2, Check, ExternalLink, Hospital, Loader2, Search, Stethoscope } from 'lucide-react';
 import { onboardingService } from '../../services/onboardingService';
 import { useOnboarding } from '../../contexts/OnboardingContext';
+import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { navigationIdentity } from '../../config/navigationIdentity';
 
 const ORGANIZATION_TYPES = [
-  { value: 'hospital', label: 'Hospital', icon: Hospital },
-  { value: 'clinic', label: 'Clinic', icon: Stethoscope },
-  { value: 'ambulance_service', label: 'Ambulance', icon: Ambulance },
+  { value: 'hospital', label: 'Hospital', icon: Hospital, path: '/hospitals', detail: 'Hospital or inpatient care' },
+  { value: 'clinic', label: 'Clinic', icon: Stethoscope, path: '/doctors', detail: 'Outpatient or specialist care' },
+  { value: 'ambulance_service', label: 'Ambulance', icon: Ambulance, path: '/ambulances', detail: 'Emergency medical transport' },
 ];
 
 export const OrganizationTypeStep = ({ card = null }) => {
@@ -69,30 +71,37 @@ export const OrganizationTypeStep = ({ card = null }) => {
 
   return (
     <div className="space-y-6">
-      {(!card || card === "type") && <div className="grid grid-cols-3 gap-2 rounded-inner bg-foreground/[0.045] p-1 dark:bg-white/[0.06]" aria-label="Organization type">
-        {ORGANIZATION_TYPES.map(({ value, label, icon: Icon }) => {
+      {(!card || card === "type") && <div className="space-y-1" role="group" aria-label="Organization type">
+        {ORGANIZATION_TYPES.map(({ value, label, icon: Icon, path, detail }) => {
           const selected = formData.organizationType === value;
           return (
             <button
               key={value}
               type="button"
               aria-pressed={selected}
-              onClick={() => updateFormData({
+              onClick={() => {
+                if (selected) return;
+                updateFormData({
                 organizationType: value,
-                ...(value === 'ambulance_service'
+                ...(value === 'ambulance_service' || formData.organizationMode === 'existing'
                   ? {
                     organizationMode: 'new',
                     facilitySearch: '',
                     existingFacilityId: null,
                     existingFacilityName: '',
                     existingFacilityAddress: '',
+                    claimNote: '',
+                    ...(formData.organizationMode === 'existing' ? { organizationName: '' } : {}),
                   }
                   : {}),
-              })}
-              className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-button px-2 py-2 text-xs font-semibold transition-[background,color,box-shadow,transform] active:scale-[0.98] ${selected ? 'bg-background text-foreground shadow-e1' : 'text-muted-foreground hover:text-foreground'}`}
+              }); }}
+              aria-label={label}
+              aria-describedby={`organization-type-${value}-detail`}
+              className={`flex min-h-16 w-full min-w-0 items-center gap-3 rounded-inner px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selected ? 'bg-foreground/[0.075]' : 'bg-foreground/[0.025] hover:bg-foreground/[0.055]'}`}
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span className="w-full truncate">{label}</span>
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-icon ${ROW_IDENTITY_TONES[navigationIdentity(path).tone]}`}><Icon className="h-5 w-5" aria-hidden="true" /></span>
+              <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">{label}</span><span id={`organization-type-${value}-detail`} className="block text-xs leading-5 text-muted-foreground">{detail}</span></span>
+              <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-pill ${selected ? 'bg-foreground text-background' : 'bg-foreground/[0.06]'}`}>{selected && <Check className="h-3.5 w-3.5" />}</span>
             </button>
           );
         })}
@@ -109,15 +118,15 @@ export const OrganizationTypeStep = ({ card = null }) => {
             type="button"
             aria-pressed={formData.organizationMode === option.value}
             disabled={option.value === 'existing' && formData.organizationType === 'ambulance_service'}
-            onClick={() => updateFormData({
+            onClick={() => { if (formData.organizationMode === option.value) return; updateFormData({
               organizationMode: option.value,
               facilitySearch: '',
               existingFacilityId: null,
               existingFacilityName: '',
               existingFacilityAddress: '',
               ...(option.value === 'new' ? { claimNote: '' } : {}),
-            })}
-            className={`h-10 flex-1 rounded-button px-3 text-sm font-semibold transition-[background,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-40 ${formData.organizationMode === option.value ? 'bg-background text-foreground shadow-e1' : 'text-muted-foreground hover:text-foreground'}`}
+            }); }}
+            className={`min-h-11 flex-1 rounded-button px-3 text-sm font-semibold transition-[background,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-40 ${formData.organizationMode === option.value ? 'bg-background text-foreground shadow-e1' : 'text-muted-foreground hover:text-foreground'}`}
           >
             {option.label}
           </button>
