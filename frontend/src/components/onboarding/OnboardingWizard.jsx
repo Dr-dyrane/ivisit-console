@@ -90,7 +90,7 @@ const Navigation = ({ authPending, cards, cardIndex }) => {
         {isSubmitting ? (
           <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {isSubmit ? 'Submitting' : 'Please wait'}</>
         ) : (
-          <>{isSubmit ? 'Submit registration' : 'Continue'} <ArrowRight className="h-4 w-4" aria-hidden="true" /></>
+          <>{isSubmit ? (correctionMode ? 'Submit changes' : 'Submit registration') : 'Continue'} <ArrowRight className="h-4 w-4" aria-hidden="true" /></>
         )}
       </button>
     </div>
@@ -173,7 +173,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
         <StepContent card={card} />
         <Navigation authPending={authPending} cards={cards} cardIndex={activeIndex} />
         </div>
-        {user && !correctionMode && <p className="mt-4 text-center text-xs text-muted-foreground" role="status">{resumeSaved ? 'Progress saved on this device. You can return later. Passwords and documents are not saved.' : 'You can return to this registration while this session is open.'}</p>}
+        {user && !correctionMode && <p className="mt-4 text-center text-xs text-muted-foreground" role="status">{resumeSaved ? 'Progress is saved on this device while you stay signed in. Passwords and documents are not saved.' : 'You can return to this registration while this session is open.'}</p>}
       </section>
     </div>
   );

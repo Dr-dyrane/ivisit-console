@@ -41,8 +41,12 @@ const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),asser
   await next.click();await heading('Review your registration').waitFor();
   await next.click();await heading('Add verification documents').waitFor();
   assert.equal(await next.isEnabled(),false,'missing evidence blocks next card');
+  const minTouch=async(locator)=>{const box=await locator.boundingBox();assert.ok(box&&box.height>=44&&box.width>=44,'evidence action touch target must be at least 44x44')};
+  await minTouch(p.getByRole('button',{name:'Add file',exact:true}));
   await p.locator('input[type=file]').setInputFiles({name:'synthetic-review.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n% local review only\n%%EOF')});
   await p.getByText('synthetic-review.pdf',{exact:true}).waitFor();
+  await minTouch(p.getByRole('button',{name:'Remove synthetic-review.pdf'}));
+  await minTouch(p.getByLabel('Document type'));
   assert.ok(await p.getByText('synthetic-review.pdf',{exact:true}).evaluate(e=>e.getBoundingClientRect().width>=45),'filename is legible');
   assert.equal(await p.evaluate(()=>localStorage.getItem('ivisit_onboarding_resume_v1')),null,'Demo must not write live durable resume storage');
   await next.click();await heading('Ready to submit?').waitFor();

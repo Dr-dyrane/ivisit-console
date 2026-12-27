@@ -95,7 +95,7 @@ export const VerificationStep = ({ card = null }) => {
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={formData.documents.length >= ONBOARDING_DOCUMENT_RULES.maxDocuments}
-            className="flex h-10 items-center justify-center gap-2 rounded-button bg-foreground/[0.055] px-3 text-sm font-semibold hover:bg-foreground/[0.09] disabled:opacity-45"
+            className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-button bg-foreground/[0.055] px-3 text-sm font-semibold hover:bg-foreground/[0.09] disabled:opacity-45"
           >
             {formData.documents.length ? <Plus className="h-4 w-4" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />}
             Add file
@@ -113,7 +113,7 @@ export const VerificationStep = ({ card = null }) => {
         {formData.documents.length > 0 && (
           <div className="mt-3 space-y-2">
             {formData.documents.map(({ file, documentType }, index) => (
-              <div key={`${file.name}-${file.lastModified}-${index}`} className="grid grid-cols-[36px_minmax(0,1fr)_36px] items-center gap-x-3 gap-y-2 rounded-inner bg-foreground/[0.035] p-3 dark:bg-white/[0.05] sm:grid-cols-[36px_minmax(0,1fr)_auto_36px]">
+              <div key={`${file.name}-${file.lastModified}-${index}`} className="grid grid-cols-[36px_minmax(0,1fr)_44px] items-center gap-x-3 gap-y-2 rounded-inner bg-foreground/[0.035] p-3 dark:bg-white/[0.05] sm:grid-cols-[36px_minmax(0,1fr)_auto_44px]">
                 <span className="flex h-9 w-9 flex-none items-center justify-center rounded-icon bg-background text-muted-foreground shadow-e1">
                   <FileText className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -126,14 +126,14 @@ export const VerificationStep = ({ card = null }) => {
                   id={`document-type-${index}`}
                   value={documentType}
                   onChange={(event) => updateDocumentType(index, event.target.value)}
-                  className="col-start-2 row-start-2 h-9 w-full min-w-0 rounded-button bg-background px-2 text-xs font-semibold shadow-e1 sm:col-start-3 sm:row-start-1 sm:w-auto"
+                  className="col-start-2 row-start-2 h-11 w-full min-w-0 rounded-button bg-background px-2 text-xs font-semibold shadow-e1 sm:col-start-3 sm:row-start-1 sm:w-auto"
                 >
                   <option value="registration">Registration</option>
                   <option value="license">License</option>
                   <option value="identity">Identity</option>
                   <option value="other">Other</option>
                 </select>
-                <button type="button" onClick={() => removeDocument(index)} aria-label={`Remove ${file.name}`} className="col-start-3 row-start-1 flex h-9 w-9 flex-none items-center justify-center rounded-button text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:col-start-4">
+                <button type="button" onClick={() => removeDocument(index)} aria-label={`Remove ${file.name}`} className="col-start-3 row-start-1 flex h-11 w-11 flex-none items-center justify-center rounded-button text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:col-start-4">
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>

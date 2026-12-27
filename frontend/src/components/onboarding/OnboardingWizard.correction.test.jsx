@@ -53,7 +53,7 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     await render();
     expect(host.textContent).toContain('Registration unavailable');
     expect(host.textContent).not.toContain('Stale local name');
-    expect(button('Submit registration')).toBeUndefined();
+    expect(button('Submit changes')).toBeUndefined();
     await click('Retry');
     expect(mockDraft).toHaveBeenCalledTimes(2);
     expect(activeCard()).toBe('summary');
@@ -70,9 +70,9 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     await click('Continue');
     expect(activeCard()).toBe('consent');
     expect(host.querySelector('input[type=checkbox]').checked).toBe(false);
-    expect(button('Submit registration').disabled).toBe(true);
+    expect(button('Submit changes').disabled).toBe(true);
     await act(async () => host.querySelector('input[type=checkbox]').click());
-    expect(button('Submit registration').disabled).toBe(false);
+    expect(button('Submit changes').disabled).toBe(false);
     // Do not call even the mocked submission: prove preflight only.
     const persisted = JSON.parse(sessionStorage.getItem(ONBOARDING_STORAGE_KEY));
     expect(persisted.data.documents).toEqual([]);
