@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, ChartNoAxesCombined, FileCheck, Shield } from 'lucide-react';
+import { Building2, ChartNoAxesCombined, ChevronRight, FileCheck, Shield } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
 import { buildMobileVerificationSummary } from '../../mobile/verification/mobileVerificationModel';
@@ -112,7 +112,7 @@ const ApprovalRow = ({
   const MetaIcon = projection.isProvider ? getProviderTypeIcon(projection.meta) : Building2;
 
   return (
-    <ListRowShell
+    <ListRowShell grouped
       id={item.id}
       dataAttrName="data-approval-row"
       gridCols={selectable ? APPROVAL_GRID_COLS_SELECT : APPROVAL_GRID_COLS}
@@ -147,8 +147,8 @@ const ApprovalRow = ({
           </span>
         )}
         <div className="min-w-0">
-          <div className="truncate text-[15px] font-semibold text-foreground" title={projection.primary}>{projection.primary}</div>
-          {projection.listSecondary && <div className="mt-1 truncate text-xs text-muted-foreground" title={projection.listSecondary}>{projection.listSecondary}</div>}
+          <div className="truncate text-sm font-semibold text-foreground" title={projection.primary}>{projection.primary}</div>
+          {projection.listSecondary && <div className="truncate text-xs text-muted-foreground" title={projection.listSecondary}>{projection.listSecondary}</div>}
         </div>
       </div>
 
@@ -172,9 +172,10 @@ const ApprovalRow = ({
           event.stopPropagation();
           onOpen(item);
         }}
-        className="justify-self-end rounded-pill bg-background/45 px-3 text-xs font-semibold transition-all duration-200 hover:bg-foreground hover:text-background active:scale-95"
+        className="justify-self-end h-8 w-8 rounded-pill p-0 text-muted-foreground transition-all duration-200 hover:bg-foreground/10 hover:text-foreground active:scale-95"
+        aria-label={`Review application for ${projection.primary}`}
       >
-        Review
+        <ChevronRight className="h-4 w-4" aria-hidden="true"/>
       </Button>
     </ListRowShell>
   );
