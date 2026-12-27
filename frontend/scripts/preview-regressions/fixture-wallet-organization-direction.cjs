@@ -25,9 +25,12 @@ const trigger='[data-request-details-trigger] button:visible, [data-wallet-recor
    assert.equal(await p.getByRole('tab',{name:/Transactions|Transaction History/i}).count(),0,'Organization ledger leaked');
    assert.ok(await p.getByText('Credits · Patient receipts',{exact:true}).count(),'No receipt group');
    assert.ok(await p.getByText('Debits · iVisit fees',{exact:true}).count(),'No fee group');
-   const all=await p.locator(selectors).evaluateAll(els=>els.map(e=>({text:e.innerText,bounds:{x:e.getBoundingClientRect().x,right:e.getBoundingClientRect().right},amount:[...e.querySelectorAll('*')].filter(n=>n.childElementCount===0&&/^[+-]\s*\$?\s*[\d.]/.test(n.textContent.trim())).map(n=>({text:n.textContent.trim(),color:getComputedStyle(n).color,weight:getComputedStyle(n).fontWeight}))})));
+   const all=await p.locator(selectors).evaluateAll(els=>els.map(e=>({text:e.innerText,bounds:{x:e.getBoundingClientRect().x,right:e.getBoundingClientRect().right},amount:[...e.querySelectorAll('*')].filter(n=>n.childElementCount===0&&/^[+-]\s*\$?\s*[\d.]/.test(n.textContent.trim())).map(n=>({text:n.textContent.trim(),color:getComputedStyle(n).color,weight:getComputedStyle(n).fontWeight})),icons:[...e.querySelectorAll('svg')].map(n=>n.getAttribute('class')||'')})));
    assert.ok(all.some(r=>r.amount.some(a=>a.text.startsWith('+')&&Number(a.weight)>=600)),'No signed bold receipt');
    assert.ok(all.some(r=>r.amount.some(a=>a.text.startsWith('-')&&Number(a.weight)>=600)),'No signed bold fee');
+   const credit=all.find(r=>r.amount.some(a=>a.text.startsWith('+'))),debit=all.find(r=>r.amount.some(a=>a.text.startsWith('-')));
+   assert.notEqual(credit.amount.find(a=>a.text.startsWith('+')).color,debit.amount.find(a=>a.text.startsWith('-')).color,'Direction color identity is identical');
+   assert.ok(credit.icons.some(c=>c.includes('arrow-down-left'))&&debit.icons.some(c=>c.includes('arrow-up-right')),'Direction glyphs missing');
    assert.ok(all.every(r=>r.bounds.right<=width+1),'Horizontal row clipping');
    for(const direction of ['receipt','fee']){
     const row=direction==='fee'?p.locator(selectors).filter({hasText:'iVisit platform fee'}).first():p.locator(selectors).filter({hasText:/\+\s*\$/}).first();
