@@ -1,6 +1,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MapProvider, useMapContext } from './MapContext';
+import { buildRoutePreview, getRequestTracking, projectRequestUnit } from '../components/map/mapViewModel';
 
 const mockFetchInitialMapData = jest.fn();
 const mockSubscribeToEmergencies = jest.fn(() => jest.fn());
@@ -141,6 +142,61 @@ describe('MapContext selected marker', () => {
     act(()=>latest.setSelectedMarker(null));
     act(()=>latest.closeSelectedMarker());
     expect(latest.mapData.selectedMarker).toBeNull();
+  });
+
+  it('replays request-owned telemetry through subscription refresh, arrival and scope revocation', async () => {
+    jest.useFakeTimers();
+    const start = Date.parse('2026-12-27T19:00:00Z');
+    jest.setSystemTime(start + 1000);
+    const unit = { id: 'assigned-unit', lat: 1, lng: 2, current_call: 'request' };
+    const unrelated = { id: 'unrelated-unit', lat: 6, lng: 7, current_call: 'other' };
+    const facility = { id: 'facility', lat: 3, lng: 4 };
+    const request = {
+      id: 'request', hospital_id: facility.id, ambulance_id: unit.id,
+      status: 'accepted', service_type: 'ambulance', lat: 2, lng: 3,
+      responder_location: { coordinates: [2.1, 1.1] },
+      responder_location_received_at: new Date(start).toISOString(),
+      responder_telemetry_lease_expires_at: new Date(start + 45000).toISOString(),
+    };
+    const payload = (row) => ({ ...mapPayload(row ? [row] : []), ambulances: [unit, unrelated], hospitals: [facility] });
+    let backendRow = request;
+    mockFetchInitialMapData.mockImplementation(async () => payload(backendRow));
+    const emit = async () => {
+      const onChange = mockSubscribeToEmergencies.mock.calls.at(-1)[0];
+      await act(async () => { onChange('UPDATE', backendRow, {}); jest.advanceTimersByTime(251); });
+    };
+    try {
+      await act(async () => { root.render(<MapProvider><Probe /></MapProvider>); });
+      act(() => latest.setSelectedMarker({ type: 'emergency', data: request }));
+      const selected = () => latest.mapData.selectedMarker?.data;
+      expect(getRequestTracking(selected()).state).toBe('live');
+      expect(projectRequestUnit(selected(), unrelated)).toBe(unrelated);
+      backendRow = { ...request, responder_location: { coordinates: [2.2, 1.2] }, responder_heading: 90 };
+      await emit();
+      expect(projectRequestUnit(selected(), unit)).toMatchObject({ lat: 1.2, lng: 2.2, heading: 90 });
+      expect(buildRoutePreview({ emergency: selected(), ambulances: [unit, unrelated], hospitals: [facility] })[0].positions)
+        .toEqual([[1.2, 2.2], [2, 3]]);
+      jest.setSystemTime(start + 46000);
+      expect(getRequestTracking(selected()).state).toBe('delayed');
+      jest.setSystemTime(start + 121000);
+      expect(getRequestTracking(selected()).state).toBe('lost');
+      backendRow = { ...backendRow, status: 'arrived', patient_acknowledged_arrival_at: new Date().toISOString(),
+        responder_location_received_at: new Date().toISOString(), responder_telemetry_lease_expires_at: new Date(Date.now()+45000).toISOString() };
+      await emit();
+      expect(getRequestTracking(selected()).state).toBe('live');
+      expect(buildRoutePreview({ emergency: selected(), ambulances: [unit, unrelated], hospitals: [facility] }))
+        .toMatchObject([{ kind: 'destination', positions: [[1.2, 2.2], [3, 4]] }]);
+      backendRow = { ...backendRow, status: 'completed' };
+      await emit();
+      expect(getRequestTracking(selected()).state).toBe('last_known');
+      expect(buildRoutePreview({ emergency: selected(), ambulances: [unit], hospitals: [facility] })).toEqual([]);
+      // New scope must not retain any selected or previously loaded request.
+      backendRow = null;
+      mockActorId = 'foreign-actor';
+      await act(async () => { root.render(<MapProvider><Probe /></MapProvider>); });
+      expect(latest.mapData.emergencyRequests).toEqual([]);
+      expect(latest.mapData.selectedMarker).toBeNull();
+    } finally { jest.useRealTimers(); }
   });
 
 });
