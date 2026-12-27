@@ -467,7 +467,7 @@ describe('Subscriptions Page 17 intake contract', () => {
     // The canonical list now carries only grounded status/type evidence. The status KPI really
     // scopes the rows and the adaptive grouping falls back to coarse recency when one status
     // dominates; there is no billboard-era loaded/shown metric furniture left to preserve.
-    expect(mobile).toContain('<MobileDetailSheet');
+    expect(mobile).toContain('<SubscriptionModal isOpen canRead={canRead} mode="view"');
     expect(mobile).toContain("import { resolveVital } from '../../constants/vitalTracks';");
     expect(mobile).toContain('resolveAdaptiveGroups');
     expect(mobile).not.toContain("import { groupByMonth } from '../../utils/groupByMonth';");
@@ -476,7 +476,7 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(mobile).toContain("const kpiEmptyCause = activeKpi !== 'all'");
     expect(mobile).toContain("type: 'coarse-recency'");
     expect(mobile).toContain("const vital = resolveVital('subscription', status);");
-    expect(mobile).toContain('statusPill={vital?.pill}');
+    expect(mobile).toContain('<SubscriptionModal isOpen canRead={canRead}');
     expect(mobile).toContain("trailing={<RowTrailingValue primary>{tier}</RowTrailingValue>}");
     expect(mobile).toContain("showStatusRail={false}");
 

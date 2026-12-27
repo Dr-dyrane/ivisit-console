@@ -240,7 +240,7 @@ describe('Insurance revamp preservation and authority contract', () => {
     expect(mobile).toContain('disabled');
     expect(page).toContain('selectionEnabled={selection.canSelectPolicies}');
     expect(page).toContain('selectedIds={selection.selectedIds}');
-    expect(mobile).toContain('<MobileDetailSheet');
+    expect(mobile).toContain('<InsuranceModal isOpen canRead={!denied} mode="view"');
     expect(mobile).toContain('<SkeletonGroupList groups={2} rowsPerGroup={[3, 2]}');
     expect(mobile).toContain('label="Policies did not load"');
     expect(mobile).toContain("const kpiEmptyCause = activeKpi !== 'all'");
