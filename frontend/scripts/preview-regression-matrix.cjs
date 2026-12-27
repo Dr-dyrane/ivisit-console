@@ -12,6 +12,8 @@ const MATRIX=Object.freeze([
   {name:"directory-filter-quick-action-and-disclosure",file:"fixture-directory-filter-disclosure.cjs",markers:[[/DIRECTORY FILTER PASS /g,30],[/DIRECTORY FILTER RESULT 30 0/g,1]]},
   {name:"operational-filter-semantic-identity",file:"fixture-operational-filter-identity.cjs",markers:[[/OPERATIONAL FILTER IDENTITY PASS /g,40],[/OPERATIONAL FILTER IDENTITY RESULT 40 0/g,1]]},
   {name:"pricing-crud-semantic-identity",file:"fixture-pricing-detail-identity.cjs",markers:[[/PRICING DETAIL IDENTITY PASS /g,10],[/PRICING DETAIL IDENTITY RESULT 10 0/g,1]]},
+  {name:"hospital-create-entry-focus",file:"fixture-hospital-create-focus.cjs",markers:[[/HOSPITAL FOCUS PASS /g,10],[/HOSPITAL FOCUS RESULT 10 0/g,1]]},
+  {name:"pricing-create-entry-focus",file:"fixture-pricing-create-focus.cjs",markers:[[/PRICING FOCUS PASS /g,10],[/PRICING FOCUS RESULT 10 0/g,1]]},
   {name:"progressive-resumable-onboarding",file:"fixture-fresh-onboarding.cjs",markers:[[/signed-in pending patient; organization -> essentials -> review; state retained; local document validation; no submission/g,12]]},
   {name:"onboarding-existing-facility-claim",file:"fixture-onboarding-claim.cjs",markers:[[/claim fixture PASS; managed listing denied; selected claim resumes; legal name and evidence still required; no submission/g,6]]},
   {name:"staff-create-and-inline-edit",file:"fixture-staff-write.cjs",markers:[[/staff create edit same-record receipt PASS/g,4]]},
