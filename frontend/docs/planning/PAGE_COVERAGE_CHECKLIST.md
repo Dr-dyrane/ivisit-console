@@ -38,6 +38,9 @@ Before changing a route, inspect its current source, prior accepted screenshots/
 
 A route is review-complete only after all relevant cells are PASS or reasoned N/A, all required viewports/roles are covered, and the combined exact-artifact retention receipt passes. The register is not a replacement for the existing [release-mode synthetic gate](../../scripts/README.md#local-synthetic-preview-promotion-gate-no-production-deployment). Production promotion remains separate.
 
+### Canonical reference shell (founder decision, 2026-12-26)
+The frozen approved Hospital and Requests renders are the reference, not an instruction to refactor working routes into a new framework. Before handing off or shipping a new page, compare the actual candidate with the donor reference at the same width/theme, checking header hierarchy, KPI strip, search/Add/filter, grouped CLC, disclosure, tables, secondary/CRUD sheets, quick actions and navigation relationships. Reuse shared primitives. Record any deliberate domain exception and its reason; unexplained visual mismatch blocks admission. Capture screenshots and computed measurements, and verify allowed actions, role and feature preservation independently. A page-load screenshot or green functional test alone is insufficient.
+
 ### Three independent admission gates (mandatory before declaring a page ready)
 
 Owner direction, 2026-12-26: no unreviewed pre-revamp feature drop, no page-only acceptance, no cosmetic pass from a green suite. The columns below are **independent** of routine regression results. They stay OPEN until evidence is complete, and BLOCKED whenever a discovered old behavior or relationship has not been deliberately resolved. Do not wait for the founder to discover a missing feature in the preview.
