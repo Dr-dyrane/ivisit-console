@@ -59,7 +59,7 @@ function applyEmergencyKpiFilter(query, kpiFilter) {
   return query;
 }
 
-function applyEmergencyRequestScope(query, user) {
+export function applyEmergencyRequestScope(query, user) {
   const organizationId = user?.organization_id;
   const hasResolvedHospitalScope = Array.isArray(user?.hospital_ids);
 

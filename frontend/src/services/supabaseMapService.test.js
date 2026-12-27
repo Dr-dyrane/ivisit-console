@@ -57,6 +57,7 @@ describe('map emergency organization scope', () => {
 
     const emergencyBuilders = buildersByTable.get('emergency_requests');
     expect(emergencyBuilders).toHaveLength(4);
+    expect(emergencyBuilders[0].order).toHaveBeenCalledWith('updated_at', { ascending: false, nullsFirst: false });
     emergencyBuilders.forEach((builder) => {
       expect(builder.or).toHaveBeenCalledWith(
         `hospital_id.in.(${HOSPITAL_ID}),${DISPATCH_SCOPE}`

@@ -10,6 +10,9 @@ import {
   Radio,
   RefreshCw,
 } from 'lucide-react';
+import { MapRecordLink } from '../map/MapRecordLink';
+import { getMobileMapKpis } from '../mobile/mobile-map/mobileMapPresentation';
+import { getRequestActivityTimestamp } from '../../utils/requestDisplay';
 import { useMapContext } from '../../contexts/MapContext';
 
 const CLOSED_STATUSES = new Set(['completed', 'cancelled', 'canceled', 'closed']);
@@ -19,10 +22,7 @@ const markerTitle = (marker) => marker?.data?.name
   || marker?.data?.display_id
   || (marker?.data?.id ? `#${String(marker.data.id).slice(0, 6)}` : 'Map record');
 
-const markerLocation = (marker) => marker?.data?.location
-  || marker?.data?.address
-  || marker?.data?.hospital_name
-  || 'Location label unavailable';
+const markerLocation = (marker) => [marker?.data?.address, marker?.data?.location, marker?.data?.hospital_name].find(value => typeof value === 'string' && value.trim()) || 'Location label unavailable';
 
 const formatTime = (value) => {
   if (!value) return 'Time unavailable';
@@ -70,12 +70,12 @@ export const MapPanel = () => {
     (request) => !CLOSED_STATUSES.has(String(request.status || '').toLowerCase())
   ), [emergencyRequests]);
 
-  const filters = useMemo(() => [
-    { key: 'all', label: 'All', icon: Radio, count: emergencyRequests.length },
-    { key: 'ambulance', label: 'Ambulance', icon: Ambulance, count: emergencyRequests.filter((request) => request.service_type === 'ambulance').length },
-    { key: 'bed', label: 'Bed', icon: Hospital, count: emergencyRequests.filter((request) => request.service_type === 'bed').length },
-    { key: 'critical_care', label: 'Critical care', icon: AlertTriangle, count: emergencyRequests.filter((request) => request.service_type === 'critical_care').length },
-  ], [emergencyRequests]);
+  const filters = useMemo(() => {
+    const icons = { all: Radio, ambulance: Ambulance, bed: Hospital };
+    return getMobileMapKpis(mapData).map(item => ({
+      key: item.id, label: item.label, icon: icons[item.id], count: item.value,
+    }));
+  }, [mapData]);
 
   const handleFilter = (filter) => {
     setFilter(filter.key);
@@ -89,8 +89,8 @@ export const MapPanel = () => {
 
   const handleRefresh = async () => {
     setPanelNotice('Refreshing live map data.');
-    await refresh();
-    setPanelNotice('Live map refresh finished.');
+    const ready = await refresh();
+    setPanelNotice(ready ? 'Live map refresh finished.' : 'Live map refresh incomplete.');
   };
 
   if (loading && !emergencyRequests.length && !ambulances.length && !hospitals.length) {
@@ -145,6 +145,7 @@ export const MapPanel = () => {
             </div>
           </dl>
         </section>
+        <MapRecordLink marker={selectedMarker} />
       </div>
     );
   }
@@ -164,13 +165,13 @@ export const MapPanel = () => {
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-semibold">Live status</h3>
           <span className="rounded-pill bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-200">
-            {requestWindowBounded ? 'Latest 100' : 'Current view'}
+            {requestWindowBounded ? 'Latest 100' : 'Loaded records'}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <Metric icon={AlertTriangle} label="Active shown" value={activeRequests.length} tone="bg-rose-500/10 text-rose-700 dark:text-rose-200" />
-          <Metric icon={Ambulance} label="Fleet shown" value={ambulances.length} tone="bg-emerald-500/10 text-emerald-700 dark:text-emerald-200" />
-          <Metric icon={Hospital} label="Hospitals shown" value={hospitals.length} tone="bg-sky-500/10 text-sky-700 dark:text-sky-200" />
+          <Metric icon={AlertTriangle} label="Active loaded" value={sourceState.emergencies?.ready === false ? 'N/A' : activeRequests.length} tone="bg-rose-500/10 text-rose-700 dark:text-rose-200" />
+          <Metric icon={Ambulance} label="Fleet loaded" value={sourceState.ambulances?.ready === false ? 'N/A' : ambulances.length} tone="bg-emerald-500/10 text-emerald-700 dark:text-emerald-200" />
+          <Metric icon={Hospital} label="Hospitals loaded" value={sourceState.hospitals?.ready === false ? 'N/A' : hospitals.length} tone="bg-sky-500/10 text-sky-700 dark:text-sky-200" />
         </div>
       </section>
 
@@ -202,15 +203,15 @@ export const MapPanel = () => {
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-semibold">Live feed</h3>
-          <span className="text-xs text-muted-foreground">Showing {Math.min(visibleRequests.length, 5)} of {visibleRequests.length}</span>
+          <span className="text-xs text-muted-foreground">Showing {Math.min(visibleRequests.length, 5)} of {visibleRequests.length} loaded</span>
         </div>
         <div className="space-y-2">
           {!visibleRequests.length ? (
-            <div className="rounded-inner bg-background/45 px-4 py-8 text-center text-sm text-muted-foreground dark:bg-white/[0.04]">No requests in this filter.</div>
+            <div className="rounded-inner bg-background/45 px-4 py-8 text-center text-sm text-muted-foreground dark:bg-white/[0.04]">{sourceState.emergencies?.ready === false ? 'Request data unavailable.' : 'No loaded requests in this filter.'}</div>
           ) : visibleRequests.slice(0, 5).map((request) => (
             <button key={request.id} type="button" onClick={() => setSelectedMarker({ type: 'emergency', data: request })} className="flex w-full items-center gap-3 rounded-card bg-card/60 p-3 text-left transition-colors hover:bg-card/80 active:scale-[0.99] dark:bg-card/50">
               <span className={`h-2.5 w-2.5 shrink-0 rounded-pill ${request.priority === 'critical' ? 'bg-destructive' : 'bg-sky-500'}`} />
-              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{request.display_id || request.service_type || `#${String(request.id).slice(0, 6)}`}</span><span className="mt-1 flex items-center gap-1 text-xs capitalize text-muted-foreground"><Clock className="h-3 w-3" />{String(request.status || 'Status pending').replace('_', ' ')} - {formatTime(request.created_at)}</span></span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{request.display_id || request.service_type || `#${String(request.id).slice(0, 6)}`}</span><span className="mt-1 flex items-center gap-1 text-xs capitalize text-muted-foreground"><Clock className="h-3 w-3" />{String(request.status || 'Status pending').replace('_', ' ')} - {formatTime(getRequestActivityTimestamp(request))}</span></span>
             </button>
           ))}
         </div>

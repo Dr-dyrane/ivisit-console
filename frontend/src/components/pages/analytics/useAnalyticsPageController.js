@@ -204,6 +204,7 @@ export const useAnalyticsPageController = () => {
 
   useEffect(() => {
     fetchAnalytics();
+    return () => { analyticsRequestIdRef.current += 1; };
   }, [fetchAnalytics]);
 
   const handleExport = useCallback(() => {

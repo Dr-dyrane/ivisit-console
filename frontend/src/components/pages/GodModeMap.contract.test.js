@@ -490,9 +490,9 @@ describe('GodModeMap Live Map contract', () => {
     expect(panel).toContain('role="alert"');
     expect(panel).toContain('aria-busy={loading');
     expect(panel).toContain('aria-pressed={activeFilter === filter.key}');
-    expect(panel).toContain('Fleet shown');
-    expect(panel).toContain('Hospitals shown');
-    expect(panel).toContain("requestWindowBounded ? 'Latest 100' : 'Current view'");
+    expect(panel).toContain('Fleet loaded');
+    expect(panel).toContain('Hospitals loaded');
+    expect(panel).toContain("requestWindowBounded ? 'Latest 100' : 'Loaded records'");
     expect(panel).not.toContain('Route-owned');
     expect(panel).not.toContain('Closed requests');
     expect(panel).not.toContain('handleExportMapData');

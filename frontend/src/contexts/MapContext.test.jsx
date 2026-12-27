@@ -7,6 +7,9 @@ const mockSubscribeToEmergencies = jest.fn(() => jest.fn());
 const mockSubscribeToAmbulances = jest.fn(() => jest.fn());
 const mockSubscribeToHospitals = jest.fn(() => jest.fn());
 
+let mockActorId = 'actor';
+jest.mock('./AuthContext', () => ({ useAuth: () => ({ user: { id: mockActorId }, profile: { role: 'admin' } }) }));
+
 jest.mock('react-router-dom', () => ({
   useLocation: () => ({ pathname: '/map' }),
 }));
@@ -48,6 +51,7 @@ describe('MapContext selected marker', () => {
   };
 
   beforeEach(() => {
+    mockActorId = 'actor';
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -59,6 +63,29 @@ describe('MapContext selected marker', () => {
     container.remove();
     jest.clearAllMocks();
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+  });
+
+  it('discards older responses when overlapping refreshes resolve out of order', async () => {
+    mockFetchInitialMapData.mockResolvedValueOnce(mapPayload([]));
+    await act(async () => { root.render(<MapProvider><Probe /></MapProvider>); });
+    let resolveOlder;
+    mockFetchInitialMapData.mockImplementationOnce(() => new Promise(resolve => { resolveOlder = resolve; }));
+    act(() => { latest.refresh(); });
+    mockFetchInitialMapData.mockResolvedValueOnce(mapPayload([{ id: 'current' }]));
+    await act(async () => { await latest.refresh(); });
+    await act(async () => { resolveOlder(mapPayload([{ id: 'outdated' }])); });
+    expect(latest.mapData.emergencyRequests).toEqual([{ id: 'current' }]);
+  });
+
+  it('does not display earlier actor data after scope changes', async () => {
+    mockFetchInitialMapData.mockResolvedValueOnce(mapPayload([{ id: 'actor-private' }]));
+    await act(async () => { root.render(<MapProvider><Probe /></MapProvider>); });
+    expect(latest.mapData.emergencyRequests).toHaveLength(1);
+    mockActorId = 'new-actor';
+    mockFetchInitialMapData.mockImplementationOnce(() => new Promise(() => {}));
+    await act(async () => { root.render(<MapProvider><Probe /></MapProvider>); });
+    expect(latest.mapData.emergencyRequests).toEqual([]);
+    expect(latest.mapData.loading).toBe(true);
   });
 
   it('retains marker identity and resolves its record from each refreshed map collection', async () => {

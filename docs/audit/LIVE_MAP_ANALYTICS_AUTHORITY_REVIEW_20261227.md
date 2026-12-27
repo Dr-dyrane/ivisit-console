@@ -1,0 +1,20 @@
+# Live Map and Analytics — first-pass verification (2026-12-27)
+
+Base: `c68340fe`, detached worktree; no production changes, migrations, new receivers, or changes to approved domain UIs. Acceptance reference Hospitals/Requests: responsive shared material, honest status/counts, explicit authorization and exact record handoff, no cosmetic rearchitecture. Live Map is immersive map/detail, Analytics a dashboard/report, not compact-list directories.
+
+## Inventory and decision tree
+
+21 journey families: **13 map** (scoped entry; geolocation allow/deny/recenter; filter/layers; request selection; vehicle selection/readiness; facility selection; route preview versus telemetry; bed accept/close; ambulance offer; driver accept/decline/expiry; telemetry freshness/permission; arrival→patient acknowledgement→completion; partial/error/fallback); **8 analytics** (scope; period selection; measured KPIs/response/trends; details; network capacity; admin subscriptions; admin finance; export/error/completeness).
+
+15 relational edges: `ambulances`→hospital, organization, driver; `emergency_requests`→patient, hospital, dispatch organization, ambulance, responder; responder assignment→request, vehicle, responder, organization; staffing→vehicle, responder, organization. Finance derives from existing transactions/ledger, subscriptions from subscriber records, not invented counters. Cross-page surfaces to verify include Hospitals, Requests, Ambulances, Staff, Visits, Today, analytics context/detail, Search, Copilot, Notifications, menu, dock, and Quick Actions.
+
+Relevant App source checked by parent at `079c6ceb`: `services/emergencyRequestsService.js` maps responder location, heading, accuracy and invokes `patient_acknowledge_responder_arrival`; `utils/emergencyRealtimeProjection.js` retains accepted-responder location only; `utils/emergencyContextHelpers.js` freshness/lease states; `hooks/emergency/useActiveTripQuery.js` guards incomplete realtime identity; `hooks/map/shell/useMapFocusedState.js` selects actual responder coordinates; `hooks/notifications/notificationDestination.js` maps acknowledgement to Confirm arrival; `docs/architecture/location/LOCATION_ADDRESS_MANAGEMENT_ARCHITECTURE.md` separates responder telemetry from patient saved addresses. Analytics usage is indirect; no invented patient-facing dashboard.
+
+## Before/after
+
+- Map: refresh generations invalidate out-of-order and abandoned route responses. Actor/role/organization/facility scope changes synchronously reset projection. Failed refresh no longer reports success; unknown source counts remain unavailable instead of fabricated zero. Request feed sorts updated activity then creation/id; same request subtype set, and standard mobile KPI calculation shared by desktop context panel. Direct org fleet ownership with legacy null-owner hospital fallback mirrors existing directory rules. Exact record links use existing route permissions and encoded real IDs; map selection resolves against current data (not stale marker payload).
+- Analytics: exact operator scope from Requests (facility OR dispatch organization), exact nonprovider fleet scope from Ambulances, deterministic period sample order, and actor/range invalidation. Existing count projections and complete hospital capacity pagination preserved. Existing export gating remains: no authoritative all-source export contract proven; do not imply a file exists or export partial data as complete.
+
+## Test and release gate
+
+47 focused tests / 8 suites passed, including newly added overlapping refresh, scope change, canonical operator request/fleet filters, and map activity ordering. Browser-level role matrix, cross-page deep-link/return, actual provider telemetry age, privacy denied states, and hosted release verification remain necessary. Synthetic build started separately; do not replace current Mac preview or promote anything based on this first pass. No live patient records used for tests. Backend actions unchanged and require existing receiver authority; UI must not simulate arrival, completion, or payment.

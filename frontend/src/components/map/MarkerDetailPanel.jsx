@@ -8,8 +8,8 @@ import { getEmergencyActionState } from '../../utils/emergencyActions';
 import { toast } from 'sonner';
 // PULLBACK NOTE: Added imports for patient data standardization and location display
 // NEW: import { getStandardizedPatient } from '../../utils/patientUtils";
-// NEW: import { LocationCell } from '../ui/LocationCell';
 import { getStandardizedPatient } from '../../utils/patientUtils';
+import { MapRecordLink } from './MapRecordLink';
 import { LocationCell } from '../ui/LocationCell';
 
 const statusLabel = (value, fallback = '') => {
@@ -286,6 +286,7 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, onRefresh
 								)}
 							</div>
 						)}
+						<MapRecordLink marker={selectedMarker} />
 					</div>
 				</div>
 			</motion.div>

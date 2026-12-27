@@ -73,7 +73,7 @@ function makeBuilder(table) {
     state.options = options || null;
     return builder;
   };
-  ['eq', 'in', 'gte'].forEach((method) => {
+  ['eq', 'in', 'gte', 'or', 'is'].forEach((method) => {
     builder[method] = (...args) => {
       state.filters.push({ method, args });
       return builder;
@@ -137,6 +137,17 @@ describe('analytics intake projection integrity', () => {
       complete: true,
     });
     expect(projection.sourceIssues).not.toContainEqual(expect.objectContaining({ source: 'hospitals' }));
+  });
+
+  it('uses canonical facility OR dispatch ownership for organization request analytics', async () => {
+    const organizationId = '11111111-1111-4111-8111-111111111111';
+    const hospitalId = '22222222-2222-4222-8222-222222222222';
+    getCurrentUser.mockResolvedValue({ id: 'org-admin', role: 'org_admin', organization_id: organizationId, hospital_ids: [hospitalId] });
+    await getAnalyticsIntakePage({ timeRange: '7d' });
+    const request = queryStates.find(state => state.table === 'emergency_requests');
+    const ambulance = queryStates.find(state => state.table === 'ambulances');
+    expect(request.filters).toContainEqual({ method: 'or', args: [`hospital_id.in.(${hospitalId}),dispatch_organization_id.eq.${organizationId}`] });
+    expect(ambulance.filters).toContainEqual({ method: 'or', args: [`organization_id.eq.${organizationId},and(organization_id.is.null,hospital_id.in.(${hospitalId}))`] });
   });
 
   it('uses a provider organization link when hospital ids are not populated', async () => {

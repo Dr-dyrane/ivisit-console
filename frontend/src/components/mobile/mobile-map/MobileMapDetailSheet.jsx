@@ -1,3 +1,4 @@
+import { MapRecordLink } from '../../map/MapRecordLink';
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -192,6 +193,7 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
                     </div>
                   </>
                 )}
+                <MapRecordLink marker={selectedMarker} />
               </div>
             </div>
           </div>

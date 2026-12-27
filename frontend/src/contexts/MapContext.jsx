@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { supabaseMapService } from '../services/supabaseMapService';
 import { toast } from 'sonner';
+import { useAuth } from './AuthContext';
+import { getOperationalReadScope } from '../utils/operationalReadScope';
 
 const MapContext = createContext();
 const isMapPath = (pathname = '') => pathname === '/map' || pathname.startsWith('/map/');
@@ -35,6 +37,13 @@ export const useMapContext = () => {
 };
 
 export const MapProvider = ({ children }) => {
+  const { user, profile } = useAuth();
+  const scope = getOperationalReadScope(user, profile);
+  return <MapScopeProvider key={scope}>{children}</MapScopeProvider>;
+};
+
+const MapScopeProvider = ({ children }) => {
+  const requestGeneration = React.useRef(0);
   const location = useLocation();
   const mapRouteActive = isMapPath(location.pathname);
   const [hasAttemptedRouteLoad, setHasAttemptedRouteLoad] = useState(false);
@@ -58,6 +67,8 @@ export const MapProvider = ({ children }) => {
   });
 
   const initializeMapData = React.useCallback(async ({ shouldCommit = () => true, showLoading = true } = {}) => {
+    const generation = ++requestGeneration.current;
+    const isLatest = () => shouldCommit() && requestGeneration.current === generation;
     try {
       if (showLoading) setMapData(prev => ({ ...prev, loading: true }));
       const { emergencies, ambulances, hospitals, sourceState } = await supabaseMapService.fetchInitialMapData({ quiet: true });
@@ -65,7 +76,7 @@ export const MapProvider = ({ children }) => {
         .filter(([, state]) => !state?.ready)
         .map(([source]) => source);
 
-      if (shouldCommit()) {
+      if (isLatest()) {
         setHasAttemptedRouteLoad(true);
         setMapData(prev => ({
           ...prev,
@@ -78,13 +89,18 @@ export const MapProvider = ({ children }) => {
             ? new Error('Some live map data did not load.')
             : null,
         }));
+        return failedSources.length === 0;
       }
+      return false;
     } catch (error) {
       console.error("Failed to initialize map data:", error);
-      if (shouldCommit()) {
+      if (isLatest()) {
         setHasAttemptedRouteLoad(true);
-        setMapData(prev => ({ ...prev, loading: false, error }));
+        setMapData(prev => ({ ...prev, loading: false, error,
+          sourceState: Object.fromEntries(Object.entries(prev.sourceState || {}).map(([key, value]) => [key, { ...value, ready: false }])),
+        }));
       }
+      return false;
     }
   }, []);
 
@@ -103,6 +119,7 @@ export const MapProvider = ({ children }) => {
       ));
       return () => {
         mounted = false;
+        requestGeneration.current += 1;
       };
     }
 
@@ -122,6 +139,7 @@ export const MapProvider = ({ children }) => {
 
     return () => {
       mounted = false;
+        requestGeneration.current += 1;
       if (refreshTimer) window.clearTimeout(refreshTimer);
       subscriptions.forEach(unsub => {
         if (typeof unsub === 'function') unsub();
@@ -136,7 +154,7 @@ export const MapProvider = ({ children }) => {
           ? { ...prev, loading: false, error: null }
           : prev
       ));
-      return Promise.resolve();
+      return Promise.resolve(false);
     }
 
     return initializeMapData();

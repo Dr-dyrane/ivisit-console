@@ -2,6 +2,7 @@ import {activeFleetOnly} from './fleetRetirementService';
 import { supabase } from '../lib/supabase';
 import { getCurrentUser, applyAuthFilter } from './authService';
 import { isValidUUID } from '../lib/utils';
+import { applyAmbulanceOrgAdminScope } from './ambulances/scope';
 
 const MAP_REQUEST_LIMIT = 100;
 const MAP_ENTITY_LIMIT = 1000;
@@ -59,11 +60,7 @@ const applyAmbulanceScope = (query, user) => {
     && isValidUUID(organizationId)
     && hasResolvedHospitalScope
   ) {
-    const hospitalIds = user.hospital_ids.filter(isValidUUID);
-    if (hospitalIds.length === 0) return query.eq('organization_id', organizationId);
-    return query.or(
-      `hospital_id.in.(${hospitalIds.join(',')}),organization_id.eq.${organizationId}`
-    );
+    return applyAmbulanceOrgAdminScope(query, user);
   }
 
   return applyAuthFilter(query, user, AMBULANCE_AUTH_SCOPE);
@@ -91,7 +88,9 @@ export const supabaseMapService = {
       let emergenciesQuery = supabase
         .from('emergency_requests')
         .select('*', { count: 'exact' })
+        .order('updated_at', { ascending: false, nullsFirst: false })
         .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
         .limit(MAP_REQUEST_LIMIT);
 
       emergenciesQuery = applyEmergencyRequestScope(emergenciesQuery, user);

@@ -1,6 +1,8 @@
 import {activeFleetOnly} from '../fleetRetirementService';
 import { supabase } from '../../lib/supabase';
 import { applyAuthFilter, getCurrentUser } from '../authService';
+import { applyEmergencyRequestScope } from '../emergency/listQueries';
+import { applyAmbulancePageAuth } from '../ambulances/scope';
 import { getFinanceAnalytics } from '../walletService';
 import { getSubscriptionAnalytics } from '../subscriptionService';
 import { getAnalyticsHospitalCapacitySource } from './hospitalCapacityProjection';
@@ -19,10 +21,7 @@ const EMPTY_SCOPE_UUID = '00000000-0000-0000-0000-000000000000';
 
 const applyAmbulanceScope = (query, user) => {
   if (user?.role !== 'provider') {
-    return applyAuthFilter(query, user, {
-      orgIdField: 'organization_id',
-      resourceType: 'ambulances',
-    });
+    return applyAmbulancePageAuth(query, user);
   }
 
   const providerHospitalIds = Array.isArray(user?.hospital_ids)
@@ -61,16 +60,13 @@ export const getAnalyticsIntakePage = async ({
   let requestsQuery = supabase
     .from('emergency_requests')
     .select('*', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: true })
     .limit(ANALYTICS_REQUEST_SAMPLE_LIMIT);
   let usersQuery = supabase.from('profiles').select('id', { count: 'exact', head: true });
   let ambulancesQuery = supabase.from('ambulances').select('id', { count: 'exact', head: true });
 
-  requestsQuery = applyAuthFilter(requestsQuery, user, {
-    userIdField: 'user_id',
-    orgIdField: 'hospital_id',
-    providerIdField: 'responder_id',
-    resourceType: 'emergency',
-  });
+  requestsQuery = applyEmergencyRequestScope(requestsQuery, user);
 
   const selectedWindowDays = ANALYTICS_WINDOW_DAYS[timeRange];
   if (selectedWindowDays) {
