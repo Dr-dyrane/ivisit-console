@@ -1,6 +1,7 @@
 // Only the stamped synthetic loopback fixture server sets this cookie. Never
 // active in production or other local review previews.
 import { demoPreviewEnabled } from '../lib/supabase';
+import { readNativeEvidence,signNativeEvidence } from './nativeEvidenceFixture';
 export const fixturePersona = () => {
   if(!demoPreviewEnabled || window.location.origin!=='http://127.0.0.1:4568') return null;
   const role=document.cookie.match(/(?:^|;\s*)ivisit-native-fixture=([a-z_]+)(?:;|$)/)?.[1];
@@ -9,6 +10,8 @@ export const fixturePersona = () => {
 export function attachFixtureStore(store, persona, invalidate) {
   if(!fixturePersona()) return store;
   const original=store.fetchLocal;
+  const evidenceEnabled=/(?:^|;\s*)ivisit-native-evidence=1(?:;|$)/.test(document.cookie)||new URLSearchParams(window.location.search).get('fixtureEvidence')==='1';
+  if(evidenceEnabled)store.fixtureSignEvidence=(path,expiresIn)=>Promise.resolve(signNativeEvidence(store.profile,path,expiresIn));
   let delayed=window.__ivisitDelayedRequest||null, started=false, withheld=0, release;
   const hold=new Promise(resolve=>{release=resolve;});
   const calls=[], hospitalReads=[], staffReads=[];
@@ -20,6 +23,7 @@ export function attachFixtureStore(store, persona, invalidate) {
   };
   store.fetchLocal=async(input,init)=>{
     const request=new Request(input,init),url=new URL(request.url);
+    if(evidenceEnabled&&request.method==='GET'&&url.hostname==='console-demo.invalid'&&url.pathname==='/rest/v1/organization_verification_documents')return readNativeEvidence(store.profile,request);
     const isRequestRead=request.method==='GET'&&url.pathname==='/rest/v1/emergency_requests';
     if(delayed&&isRequestRead&&url.searchParams.get('display_id')==='eq.'+delayed.ref){started=true;await hold;}
     let result=await original(request);

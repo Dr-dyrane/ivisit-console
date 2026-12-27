@@ -37,6 +37,8 @@ export function installPreviewDemoStore(store) {
   };
   isolatedClient=new Proxy(client,{get(target,key){
     if(key==='auth')return auth;
+    // Only the stamped loopback fixture supplies this synthetic document signer.
+    if(key==='storage'&&localReviewEnabled&&store.fixtureSignEvidence)return {from:bucket=>bucket==='documents'?{createSignedUrl:store.fixtureSignEvidence}:target.storage.from(bucket)};
     if(key==='channel')return ()=>channel;
     if(['removeChannel','removeAllChannels'].includes(key))return ()=>Promise.resolve('ok');
     const value=target[key];return typeof value==='function'?value.bind(target):value;
