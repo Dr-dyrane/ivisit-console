@@ -3,6 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import {
 	MapContainer,
 	TileLayer,
+    AttributionControl,
 	Marker,
 	Polyline as LeafletPolylineComponent,
 } from 'react-leaflet';
@@ -33,11 +34,14 @@ const LeafletBasemap = ({center,zoom,emergencies,ambulances,hospitals,routes,use
     const [hasTiles, setHasTiles] = useState(false);
     const [tileError, setTileError] = useState(false);
     return (<div className="relative isolate h-full w-full" data-geographic-basemap={hasTiles ? 'ready' : 'unavailable'}>
+        <style>{'.ivisit-demo-dark-tiles { filter: invert(0.92) hue-rotate(180deg) brightness(0.82) saturate(0.75) }'}</style>
         {!hasTiles && <div className="absolute inset-0 z-[2]">{fallback}</div>}
         <div className="absolute inset-0 z-[1]" style={{visibility: hasTiles ? 'visible' : 'hidden'}} aria-hidden={!hasTiles}>
 
 		<MapContainer
 			zoomControl={false}
+            attributionControl={false}
+            zoomSnap={0.25}
 			center={center}
 			zoom={zoom}
 			style={{
@@ -48,16 +52,14 @@ const LeafletBasemap = ({center,zoom,emergencies,ambulances,hospitals,routes,use
 		>
 			<TileLayer
                 eventHandlers={{ tileload: () => setHasTiles(true), tileerror: () => setTileError(true) }}
-                keepBuffer={2}
-				url={
-					theme === "dark"
-						? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-						: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-				}
-				attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                keepBuffer={0}
+				url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                className={theme === 'dark' ? 'ivisit-demo-dark-tiles' : ''}
+				attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 			/>
 
-			<LeafletMapRefiner
+			<AttributionControl position="bottomleft" prefix={false} />
+            <LeafletMapRefiner
 				focusLocation={focusLocation || center}
 				radiusKm={viewRadiusKm}
 			/>

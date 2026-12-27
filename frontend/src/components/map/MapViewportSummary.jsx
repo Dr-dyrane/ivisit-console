@@ -23,7 +23,7 @@ export const MapViewportSummary = ({
   privateLocationView = false,
 }) => {
   const label = demo ? `Demo area · ${lens.radiusKm} km` : getLensLabel(locationStatus, focusSource, lens.radiusKm);
-  const locationLabel = privateLocationView ? 'Your location · private · center to return'
+  const locationLabel = privateLocationView ? 'Your location · private on this device'
     : demo || ['denied', 'timeout', 'unavailable'].includes(locationStatus) ? operatorLocationCopy[locationStatus] : null;
   const LocationIcon = focusSource === 'user' ? LocateFixed : MapPin;
 

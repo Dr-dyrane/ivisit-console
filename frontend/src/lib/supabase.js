@@ -10,7 +10,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 // Immutable per-document mode. A hard reload switches between clients; there
 // is never a live authenticated client in a synthetic document.
-const localReviewEnabled = process.env.REACT_APP_IVISIT_SYNTHETIC_DEMO === 'true' &&
+export const localReviewEnabled = process.env.REACT_APP_IVISIT_SYNTHETIC_DEMO === 'true' &&
   supabaseAnonKey === 'demo' && /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(supabaseUrl) &&
   typeof window !== 'undefined' && ['127.0.0.1','localhost'].includes(window.location.hostname);
 export const hostedDemoEnabled = !localReviewEnabled && typeof window !== 'undefined' &&

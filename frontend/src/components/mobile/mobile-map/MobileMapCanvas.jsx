@@ -68,12 +68,12 @@ export const MobileMapCanvas = ({
           onError={() => {
             if (!isSwitchingMap) {
               setIsSwitchingMap(true);
-              setMapProvider('leaflet');
+              setMapProvider('limited');
               setTimeout(() => setIsSwitchingMap(false), 2000);
             }
           }}
         >
-          {mapProvider === 'private' ? fallbackMap : mapProvider === 'google' ? (
+          {['private', 'limited'].includes(mapProvider) ? fallbackMap : mapProvider === 'google' ? (
             <GoogleMapsRenderer
               theme={theme}
               mapStyles={mapStyles}

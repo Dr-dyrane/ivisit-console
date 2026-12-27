@@ -66,7 +66,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
             </div>
           )}
 
-          {mapProvider === 'private' ? fallbackMap : mapProvider === 'google' ? (
+          {['private', 'limited'].includes(mapProvider) ? fallbackMap : mapProvider === 'google' ? (
             <MapErrorBoundary fallback={fallbackMap} onError={() => switchToBackupMap()}>
               <GoogleMapsRenderer
                 theme={theme}

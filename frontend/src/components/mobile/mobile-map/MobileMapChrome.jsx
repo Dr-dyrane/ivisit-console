@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Loader2, RefreshCw, LocateFixed, Navigation } from 'lucide-react';
 import {
   MapLayerControls,
   MapLoadingState,
@@ -148,6 +148,16 @@ export const MobileMapChrome = ({
           />
         </motion.button>
 
+        <motion.button
+          whileTap={mobileMotion.press.control}
+          onClick={() => window.dispatchEvent(new Event('mapRecenterRequested'))}
+          disabled={locationStatus === 'locating'}
+          aria-busy={locationStatus === 'locating'}
+          aria-label={privateLocationView ? 'Return to Demo operations' : 'My location'}
+          className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button chrome-glass disabled:opacity-60"
+        >
+          {privateLocationView ? <Navigation size={20} /> : <LocateFixed size={20} />}
+        </motion.button>
         <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />
       </div>
     </>

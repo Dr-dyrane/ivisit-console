@@ -18,7 +18,7 @@ import {
   resolveMapEntityLocation,
 } from '../mapViewModel';
 import { operatorLocationCopy, useOperatorLocation } from '../useOperatorLocation';
-import { demoPreviewEnabled } from '../../../lib/supabase';
+import { demoPreviewEnabled, localReviewEnabled } from '../../../lib/supabase';
 import { GOOGLE_MAPS_API_KEY } from '../MapRenderers/google-maps/presentation';
 import {
   DRIVER_STATUS_COPY,
@@ -63,7 +63,7 @@ export function useGodModeMapController() {
   ));
   const previousAssignmentIdRef = useRef(null);
   const assignmentStateReadyRef = useRef(false);
-  const [mapProvider, setMapProvider] = useState(() => !demo && GOOGLE_MAPS_API_KEY ? 'google' : 'leaflet');
+  const [mapProvider, setMapProvider] = useState(() => localReviewEnabled ? 'leaflet' : GOOGLE_MAPS_API_KEY ? 'google' : 'limited');
   const [privateLocationView, setPrivateLocationView] = useState(false);
   const [isSwitchingMap, setIsSwitchingMap] = useState(false);
   const {
@@ -276,9 +276,9 @@ export function useGodModeMapController() {
   const switchToBackupMap = useCallback((toastOptions) => {
     if (isSwitchingMap) return;
     setIsSwitchingMap(true);
-    toast.info('Switching to backup map...', toastOptions);
+    toast.info('Geographic map unavailable. Using limited view.', toastOptions);
     setTimeout(() => {
-      setMapProvider('leaflet');
+      setMapProvider('limited');
       setIsSwitchingMap(false);
     }, 2000);
   }, [isSwitchingMap]);
