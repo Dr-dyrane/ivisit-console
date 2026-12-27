@@ -353,3 +353,14 @@ export function canEditUserField({admin,orgAdmin,orgId,actorId,target,field}) {
   if (['role','provider_type'].includes(field) && actorId===target.id && !admin) return false;
   return true;
 }
+
+// In role-grouped directories the heading already says what the record is.
+// Search, Quick Actions, and flat tablet rows keep their useful access context.
+export function getUserRowContext(user,groupFactor,groupKey) {
+  const role=user?.role;
+  const providerType=role==='provider'&&user?.provider_type?titleCase(user.provider_type):null;
+  const roleIsHeading=groupFactor==='role' && Boolean(role) && groupKey===role;
+  const identity=providerType || (!roleIsHeading&&role?getRoleMeta(role).label:null);
+  const organization=typeof user?.organization_name==='string'?user.organization_name.trim():'';
+  return [identity,organization].filter(Boolean).join(' · ') || null;
+}

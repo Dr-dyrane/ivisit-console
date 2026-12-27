@@ -1,4 +1,4 @@
-import { Ambulance, Stethoscope, UserRound } from 'lucide-react';
+import { getUserRowContext, Ambulance, Stethoscope, UserRound } from 'lucide-react';
 import {
   formatLastSignIn,
   formatPayoutMethod,
@@ -226,4 +226,13 @@ describe('usersPageModel', () => {
     expect(getUserInitials('Prince')).toBe('P');
     expect(getUserInitials('')).toBe('U');
   });
+});
+
+test('CLC subtext only adds context not already expressed by its heading',()=>{
+  expect(getUserRowContext({role:'patient'},'role','patient')).toBeNull();
+  expect(getUserRowContext({role:'patient',organization_name:'Facility'},'role','patient')).toBe('Facility');
+  expect(getUserRowContext({role:'provider',provider_type:'doctor'},'role','provider')).toBe('Doctor');
+  expect(getUserRowContext({role:'patient'},'joined','recent')).toBe('Patient');
+  expect(getUserRowContext({role:'patient'})).toBe('Patient');
+  expect(getUserRowContext({})).toBeNull();
 });

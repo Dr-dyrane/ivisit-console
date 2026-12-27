@@ -225,12 +225,12 @@ export const MobileUsers = ({
     // Adaptive, DATA-DRIVEN grouping: ROLE is the directory's mental axis, but on a
     // provider-heavy tenant one role can exceed the scorer's 85% share cap, so it falls to
     // coarse join-recency (always buckets). Decided per-render from the actual rows.
-    const { groups: userGroups } = useMemo(() => resolveAdaptiveGroups(displayUsers, [
-        { key: 'role', assign: (u) => u.role || 'patient', labelFor: (k) => roleLabel(k), orphanLabel: 'Other' },
+    const { groups: userGroups, factorKey: groupFactor } = useMemo(() => resolveAdaptiveGroups(displayUsers, [
+        { key: 'role', assign: (u) => u.role || null, labelFor: (k) => roleLabel(k), orphanLabel: 'Other' },
         { type: 'coarse-recency', key: 'joined', getDate: (u) => u.created_at },
     ]), [displayUsers]);
 
-    const renderUserRow = (user) => <MobileUserRow user={user} onOpen={onView}
+    const renderUserRow = (user,groupKey) => <MobileUserRow user={user} onOpen={onView} groupFactor={groupFactor} groupKey={groupKey}
         selectable={selectionActive} selected={selectedIdSet.has(user.id)} selectionMode={selectionMode}
         onToggleSelect={(it) => onSelect?.(it.id, !selectedIdSet.has(it.id))}
         onLongPress={(it) => onSelect?.(it.id, true)}/>;
@@ -351,7 +351,7 @@ export const MobileUsers = ({
                             ) : (
                                 <div className="space-y-[18px]">
                                     {userGroups.map((group) => (
-                                        <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted={false} hairlineInset={62} isPinned={user=>selectedIdSet.has(user.id)} render={user=>(renderUserRow(user))}/>
+                                        <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted={false} isPinned={user=>selectedIdSet.has(user.id)} render={user=>renderUserRow(user,group.key)}/>
                                     ))}
                                 </div>
                             )}
