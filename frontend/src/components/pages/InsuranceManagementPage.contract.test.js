@@ -325,7 +325,7 @@ describe('Insurance revamp preservation and authority contract', () => {
   it('renders canonical coverage percentage without relabelling it as currency', () => {
     expect(service).toContain('coverage_amount: details.coverage_amount ?? record.coverage_amount ?? null');
     expect(service).toContain('coverage_percentage:');
-    expect(mobile).toContain("label: 'Coverage rate'");
+    expect(mobile).toContain('<InsuranceModal isOpen canRead={!denied} mode="view" policy={activePolicy}');
     expect(page).toContain('const raw = policy?.coverage_percentage;');
     expect(modal).toContain('label="Coverage percentage"');
     expect(modal).not.toContain('label="Coverage amount"');

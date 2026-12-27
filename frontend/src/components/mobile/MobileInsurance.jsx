@@ -270,9 +270,8 @@ export const MobileInsurance = ({
 
         <MobileInsuranceDetailSheet
           denied={denied}
-          activePolicy={controller.activePolicy}
+          activePolicy={policies.find(policy=>policy.id===controller.activePolicy?.id)}
           setActivePolicy={controller.setActivePolicy}
-          onView={onView}
         />
       </MobilePageShell>
     </PullToRefresh>

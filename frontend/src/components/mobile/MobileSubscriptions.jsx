@@ -36,6 +36,7 @@ export const MobileSubscriptions = ({
   onView,
   onRefresh,
   canManage = false,
+  canRead = false,
   loading = false,
   isFetching = false,
   errorMessage = null,
@@ -272,9 +273,9 @@ export const MobileSubscriptions = ({
         </div>
 
         <MobileSubscriptionDetailSheet
-          activeSubscriber={controller.activeSubscriber}
+          activeSubscriber={subscribers.find(subscriber=>subscriber.id===controller.activeSubscriber?.id)}
+          canRead={canRead}
           onClose={() => controller.setActiveSubscriber(null)}
-          onView={onView}
         />
       </MobilePageShell>
     </PullToRefresh>

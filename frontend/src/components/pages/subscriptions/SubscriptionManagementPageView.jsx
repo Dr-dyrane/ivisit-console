@@ -56,6 +56,7 @@ export const SubscriptionManagementPageView = ({ controller, isPhone, isTablet, 
           onDelete={null}
           onRefresh={data.fetchSubscribers}
           canManage={role.canManageSubscribers}
+          canRead={canReadSubscriber}
           loading={data.loading || (data.subscriptionIsFetching && data.mobileVisibleSubscribers.length === 0)}
           isFetching={data.subscriptionIsFetching}
           errorMessage={data.error ? String(data.error?.message || data.error) : null}

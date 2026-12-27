@@ -486,13 +486,9 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(mobile).toContain('onOpen={handleOpenSubscriber}');
     expect(mobile).toContain('controller.setActiveSubscriber(subscriber);');
     expect(mobile).not.toContain('onFocusSubscriber');
-    expect(mobile).toContain('<MobileDetailSheet');
-    expect(mobile).toContain('isOpen={!!activeSubscriber}');
+    expect(mobile).toContain('<SubscriptionModal isOpen canRead={canRead} mode="view" subscriber={activeSubscriber}');
     expect(mobile).toContain('onClose={() => controller.setActiveSubscriber(null)}');
-    expect(mobile).toContain("vital={vital ? { ...vital, label: 'Subscription status' } : null}");
-    expect(mobile).toContain('summaryActions={<><WorkflowGroup iconRows family="metric">');
-    expect(mobile).toContain('valueOnRight summary');
-    expect(mobile).toContain("planLabel(activeSubscriber.type) : 'Unknown'");
+    expect(mobile).toContain('activeSubscriber={subscribers.find(subscriber=>subscriber.id===controller.activeSubscriber?.id)}');
 
     // The inline-expand mechanism is fully removed (no dropdown state or reveal props).
     expect(mobile).not.toContain('expandedContent');
@@ -505,8 +501,7 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(mobile).not.toContain('label={formatLabel(sub.status)}');
 
     // Read-only lock (S7): a single Details CTA on the sheet, no live edit/delete handler.
-    expect(mobile).toContain("label: 'Details'");
-    expect(mobile).toContain('onView?.(activeSubscriber)');
+    expect(mobile).toContain('if (!canRead || !activeSubscriber) return null;');
     expect(mobile).not.toContain('onClick={() => onEdit(sub)}');
     expect(mobile).not.toContain('onClick={() => onDelete(sub)}');
 
