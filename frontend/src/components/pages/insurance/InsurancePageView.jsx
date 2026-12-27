@@ -20,6 +20,7 @@ const InsuranceOverlays = ({
   analyticsModalOpen,
   setAnalyticsModalOpen,
   analytics,
+  statsBlocked,
   filterSheetOpen,
   setFilterSheetOpen,
   filters,
@@ -37,6 +38,7 @@ const InsuranceOverlays = ({
       onClose={() => setAnalyticsModalOpen(false)}
       type="insurance"
       analytics={analytics}
+      blocked={statsBlocked}
     />
     <FilterSheet workflowPresentation={true}
       isOpen={filterSheetOpen}
@@ -90,6 +92,7 @@ export const InsurancePageView = ({
       analyticsModalOpen={analyticsModalOpen}
       setAnalyticsModalOpen={setAnalyticsModalOpen}
       analytics={analytics}
+      statsBlocked={data.loading || data.insurancePage.denied || Boolean(data.error)}
       filterSheetOpen={filterSheetOpen}
       setFilterSheetOpen={setFilterSheetOpen}
       filters={filters}

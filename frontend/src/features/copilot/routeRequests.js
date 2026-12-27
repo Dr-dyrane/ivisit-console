@@ -293,33 +293,32 @@ export const createQuickSearchAskRequest = ({ query, resultGroups = [] } = {}) =
 };
 
 export const createHealthNewsGuidanceRequest = ({ article, relatedEntries = [] } = {}) => {
-  const title = safeText(article?.title, 'Health update');
-  const category = safeText(article?.category, 'General');
-  const source = safeText(article?.source_host || article?.source, 'Unknown source');
+  const category = String(article?.category || '').trim().toLowerCase();
+  const source = article?.source_host || article?.source;
   const validSourceUrl = Boolean(article?.source_url_valid && article?.url);
   const related = (Array.isArray(relatedEntries) ? relatedEntries : [])
     .filter((entry) => entry?.id && entry.id !== article?.id)
-    .filter((entry) => String(entry?.category || '').trim().toLowerCase() === category.toLowerCase())
+    .filter((entry) => category && String(entry?.category || '').trim().toLowerCase() === category)
     .slice(0, 3);
 
   return {
     actionId: COPILOT_ACTION_IDS.HEALTH_NEWS_GUIDANCE,
     context: {
       healthNews: {
-        heading: title,
+        heading: 'Article metadata',
         evidence: [
           evidenceItem('Publication', article?.published === true ? 'Published' : article?.published === false ? 'Not published' : 'Unknown', article?.published === true ? 'ready' : article?.published === false ? 'attention' : 'neutral'),
-          evidenceItem('Source', source),
+          evidenceItem('Source', source ? 'Recorded' : 'Not recorded'),
           evidenceItem(
             'Source link check',
             validSourceUrl ? 'Valid http(s) link' : 'No valid source link',
             validSourceUrl ? 'ready' : 'blocked',
             validSourceUrl ? 'The URL format is valid; publisher authority still needs review.' : 'No source-quality conclusion can be made without a valid link.',
           ),
-          evidenceItem('Category', category),
+          evidenceItem('Category', category ? 'Recorded' : 'Not recorded'),
           evidenceItem(
             'Related entries in this list',
-            related.length ? related.map((entry) => safeText(entry.title, 'Untitled article')).join(' · ') : 'No related entries in the current list',
+            `${related.length} matching entr${related.length===1?'y':'ies'}`,
             'neutral',
             'Related entries use only the currently visible list and matching category.',
           ),

@@ -1,3 +1,5 @@
+import {CopilotActionButton} from '../../../features/copilot';
+import {createInsuranceRecordRequest} from '../../../features/copilot/finalDomainRequests';
 import React from 'react';
 import {
   AlertTriangle,
@@ -73,6 +75,7 @@ export const MobileInsuranceDetailSheet = ({
       ].map(({icon,label,value})=><WorkflowRow key={label} icon={icon} label={label} detail={value ?? 'Unavailable'} valueOnRight summary/>)}
       </WorkflowGroup>
         <WorkflowRow label="Details" icon={Eye} onClick={()=>{setActivePolicy(null); onView?.(activePolicy);}} />
+      <CopilotActionButton compact label="Explain this policy" request={createInsuranceRecordRequest({policy:activePolicy})} onBeforeOpen={()=>setActivePolicy(null)}/>
       </>}
       secondaryLabel="Policy information"
       secondaryIslands={[

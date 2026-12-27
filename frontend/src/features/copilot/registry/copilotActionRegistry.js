@@ -1,6 +1,17 @@
 import { COPILOT_ACTION_IDS } from '../model/copilotContracts';
 
 export const COPILOT_ACTION_REGISTRY = Object.freeze({
+  [COPILOT_ACTION_IDS.MAP_STATISTICS_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.MAP_STATISTICS_EXPLAIN,title:'Explain map area',contextKey:'mapStatistics',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.MAP_RECORD_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.MAP_RECORD_EXPLAIN,title:'Explain map record',contextKey:'mapRecord',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.ANALYTICS_STATISTICS_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.ANALYTICS_STATISTICS_EXPLAIN,title:'Explain statistics',contextKey:'analyticsStatistics',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.WALLET_STATISTICS_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.WALLET_STATISTICS_EXPLAIN,title:'Explain payment statistics',contextKey:'walletStatistics',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.WALLET_RECORD_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.WALLET_RECORD_EXPLAIN,title:'Explain payment record',contextKey:'walletRecord',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.INSURANCE_STATISTICS_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.INSURANCE_STATISTICS_EXPLAIN,title:'Explain policy statistics',contextKey:'insuranceStatistics',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.INSURANCE_RECORD_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.INSURANCE_RECORD_EXPLAIN,title:'Explain policy record',contextKey:'insuranceRecord',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.SUBSCRIBER_STATISTICS_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.SUBSCRIBER_STATISTICS_EXPLAIN,title:'Explain subscriber statistics',contextKey:'subscriberStatistics',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.SUBSCRIBER_RECORD_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.SUBSCRIBER_RECORD_EXPLAIN,title:'Explain subscriber record',contextKey:'subscriberRecord',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.SUPPORT_STATISTICS_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.SUPPORT_STATISTICS_EXPLAIN,title:'Explain support statistics',contextKey:'supportStatistics',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.HEALTH_NEWS_STATISTICS_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.HEALTH_NEWS_STATISTICS_EXPLAIN,title:'Explain news statistics',contextKey:'healthNewsStatistics',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
   [COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN]: Object.freeze({
     id: COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN,
     title: 'Explain this dashboard',

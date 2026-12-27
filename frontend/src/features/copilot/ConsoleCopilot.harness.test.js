@@ -48,6 +48,17 @@ describe('Console Copilot independent harness', () => {
 
   it('keeps the action allowlist exact and rejects arbitrary table, RPC, and SQL input', () => {
     const expectedActionIds = [
+      'map.statistics.explain',
+      'map.record.explain',
+      'analytics.statistics.explain',
+      'wallet.statistics.explain',
+      'wallet.record.explain',
+      'insurance.statistics.explain',
+      'insurance.record.explain',
+      'subscribers.statistics.explain',
+      'subscribers.record.explain',
+      'support.statistics.explain',
+      'health_news.statistics.explain',
       'dashboard.explain',
       'organization.explain_readiness',
       'emergency.explain_next_action',

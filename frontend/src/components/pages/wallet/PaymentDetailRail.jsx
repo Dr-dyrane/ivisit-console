@@ -1,3 +1,5 @@
+import {CopilotActionButton} from '../../../features/copilot';
+import {createWalletRecordRequest} from '../../../features/copilot/finalDomainRequests';
 import React from 'react';
 import {
   ArrowRight,
@@ -99,6 +101,7 @@ export const PaymentDetailRail = ({
           <p className="mt-2 truncate text-sm font-medium text-muted-foreground">{description}</p>
         </div>
       </RailInsetHero>
+      <CopilotActionButton compact label="Explain this record" request={createWalletRecordRequest({record:entry,kind:entryKind})} />
 
       {entry ? (
         <div className="space-y-3">

@@ -5,6 +5,8 @@ import { useLayout } from '../../contexts/LayoutContext';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { ConsoleCopilotOrchestrator } from './components/ConsoleCopilotOrchestrator';
 import { useConsoleCopilotController } from './hooks/useConsoleCopilotController';
+import { canReachRoute } from '../../config/mobileRouteActions';
+import { canOpenFinalDomainRequest } from './finalDomainRequests';
 import { executeCopilotCommand } from './services/consoleCopilotExecutionService';
 
 const UNAVAILABLE_COPILOT = Object.freeze({
@@ -29,7 +31,7 @@ const ConsoleCopilotContext = createContext(UNAVAILABLE_COPILOT);
 
 export const ConsoleCopilotProvider = ({ children }) => {
   const navigate = useNavigate();
-  const {profile,orgId}=useAuth();
+  const {profile,orgId,can}=useAuth();
   const principalKey=JSON.stringify([profile?.id,profile?.role,profile?.organization_id||orgId,[...(profile?.hospital_ids||[])].sort(),[...(profile?.organization_scope?.facilityIds||[])].sort()]);
   const runCommand = useCallback(async (command, metadata) => {
     const receipt = await executeCopilotCommand(command, {
@@ -60,9 +62,10 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const location = useLocation();
 
   const openCopilot = useCallback((request) => {
+    if (!canOpenFinalDomainRequest({request,pathname:location.pathname,profile,canReach:(p,path)=>canReachRoute(p,path,can)})) return null;
     closeContextPanel();
     return open(request);
-  }, [closeContextPanel, open]);
+  }, [closeContextPanel, open, location.pathname, profile, can]);
 
   useEffect(() => {
     if (isContextPanelOpen && isOpen) close();

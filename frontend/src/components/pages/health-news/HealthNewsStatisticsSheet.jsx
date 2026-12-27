@@ -1,4 +1,6 @@
 import React from 'react';
+import {CopilotActionButton} from '../../../features/copilot';
+import {createNewsStatisticsRequest} from '../../../features/copilot/finalDomainRequests';
 import { Clock, Eye, Globe, Newspaper, Tag } from 'lucide-react';
 import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../../mobile/canon/WorkflowSheetNavigation';
@@ -17,7 +19,8 @@ export const HealthNewsStatisticsSheet = ({open,onClose,analytics={},statsUnavai
         <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-foreground">{value('total')??'—'}</p>
         {(loading||error||statsUnavailable)&&<p className="text-xs text-muted-foreground">{loading?'Updating statistics…':error?'Statistics unavailable. Refresh to try again.':'Counts are from loaded rows only.'}</p>}
       </div>
-      <GroupPanel label="Feed" family="metric">
+      <CopilotActionButton label="Explain these numbers" request={createNewsStatisticsRequest({analytics,statsUnavailable,loading,error})} onBeforeOpen={onClose}/>
+        <GroupPanel label="Feed" family="metric">
         <MetricRow label="Published" value={value('published')} icon={Eye} tone="success"/>
         <MetricRow label="Recent" value={value('recent')} icon={Clock} tone="warning"/>
       </GroupPanel>

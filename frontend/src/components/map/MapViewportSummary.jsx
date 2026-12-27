@@ -1,4 +1,6 @@
 import React from 'react';
+import {CopilotActionButton} from '../../features/copilot';
+import {createMapStatisticsRequest} from '../../features/copilot/finalDomainRequests';
 import { LocateFixed, MapPin } from 'lucide-react';
 import { COMPACT_DISPLAY_HEADLINE } from '../console/SignalPanel';
 import { SHEET_MATERIAL } from '../mobile/canon/constants';
@@ -22,7 +24,7 @@ export const MapViewportSummary = ({
 
   if (compact) {
     return (
-      <div className="grid min-h-9 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 px-2 pt-2 text-[11px] font-medium text-muted-foreground" aria-label="Map area summary">
+      <div className="grid min-h-9 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-1 px-2 pt-2 text-[11px] font-medium text-muted-foreground" aria-label="Map area summary">
         <div className="flex min-w-0 items-center gap-2">
           <LocationIcon className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{label}</span>
@@ -31,8 +33,9 @@ export const MapViewportSummary = ({
           <span>{typeof lens.requests === 'number' ? `${lens.requests} requests` : `Requests: ${lens.requests}`}</span>
           <span>{typeof lens.hospitals === 'number' ? `${lens.hospitals} hospitals` : `Hospitals: ${lens.hospitals}`}</span>
         </div>
+        <CopilotActionButton iconOnly label="Explain map area" request={createMapStatisticsRequest({lens,routeCount,unavailable:locationStatus==='locating'})}/>
         {routeCount > 0 && (
-          <span className="col-span-2 text-right text-foreground/75">Route preview</span>
+          <span className="col-span-3 text-right text-foreground/75">Route preview</span>
         )}
       </div>
     );
@@ -59,6 +62,7 @@ export const MapViewportSummary = ({
           </div>
         ))}
       </div>
+      <CopilotActionButton compact label="Explain map area" request={createMapStatisticsRequest({lens,routeCount,unavailable:locationStatus==='locating'})}/>
       {routeCount > 0 && (
         <div className="mt-2 text-[10px] font-medium text-muted-foreground">Route preview for the selected request</div>
       )}

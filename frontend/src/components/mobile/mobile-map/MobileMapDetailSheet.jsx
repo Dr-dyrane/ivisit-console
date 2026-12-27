@@ -1,4 +1,6 @@
 import { MapRecordLink } from '../../map/MapRecordLink';
+import {CopilotActionButton} from '../../../features/copilot';
+import {createMapRecordRequest} from '../../../features/copilot/finalDomainRequests';
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -87,6 +89,7 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
 
               <div className="space-y-3">
                 <MapRecordLink marker={selectedMarker} />
+      <CopilotActionButton compact label="Explain this record" request={createMapRecordRequest({marker:selectedMarker})} onBeforeOpen={()=>setSelectedMarker(null)}/>
                 {selectedMarker.type === 'emergency' && (
                   <>
                     <div className="flex items-center gap-2">

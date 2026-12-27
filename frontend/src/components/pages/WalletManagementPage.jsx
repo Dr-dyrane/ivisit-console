@@ -59,6 +59,7 @@ export const WalletManagementPage = () => {
         onClose={() => controller.setAnalyticsModalOpen(false)}
         type="payments"
         analytics={controller.loadedAnalytics}
+        blocked={controller.loading || controller.isFetching || controller.readState?.ledger !== "ready" || controller.readState?.payments !== "ready"}
       />
 
       <FilterSheet workflowPresentation={true}

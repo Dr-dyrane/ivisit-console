@@ -1,4 +1,6 @@
 import React from 'react';
+import {CopilotActionButton} from '../../features/copilot';
+import {createFinanceStatisticsRequest} from '../../features/copilot/finalDomainRequests';
 import { BadgeCheck, Circle, Clock, CreditCard, Mail, Shield, Users, Wallet } from 'lucide-react';
 import { MobileDetailSheet } from './MobileDetailSheet';
 import { WorkflowSheetHeader } from './canon/WorkflowSheetNavigation';
@@ -9,7 +11,7 @@ const group = (label, pairs) => ({label, pairs});
 const distribution = (label, values, icon) => group(label, Object.entries(values || {}).map(([key,value]) => [labelize(key),value,icon]));
 const finite = value => value != null && Number.isFinite(Number(value)) ? Number(value) : null;
 
-export const FinanceStatisticsSheet = ({open,onClose,type,analytics={}}) => {
+export const FinanceStatisticsSheet = ({open,onClose,type,analytics={},blocked=false}) => {
   if (!open) return null;
   const a = analytics || {};
   const insurance = type === 'insurance';
@@ -38,6 +40,7 @@ export const FinanceStatisticsSheet = ({open,onClose,type,analytics={}}) => {
           <p className="text-xs font-medium text-muted-foreground">{insurance ? 'Matching policies' : subscription ? scope : 'Records currently shown'}</p>
           <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-foreground">{finite(a.total) ?? '—'}</p>
         </div>
+        <CopilotActionButton label="Explain these numbers" request={createFinanceStatisticsRequest({type,analytics,blocked})} onBeforeOpen={onClose}/>
         {groups.filter(({pairs})=>pairs.length).map(({label,pairs})=><GroupPanel key={label} label={label} count={null} family="metric">
           {pairs.map(([label,value,icon,tone])=><MetricRow key={label} {...{label,value:finite(value),icon,tone}}/>)}
         </GroupPanel>)}

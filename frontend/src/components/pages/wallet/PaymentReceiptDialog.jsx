@@ -1,3 +1,5 @@
+import {CopilotActionButton} from '../../../features/copilot';
+import {createWalletRecordRequest} from '../../../features/copilot/finalDomainRequests';
 import React from 'react';
 import { Building, Clock, CreditCard, ShieldCheck, Wallet } from 'lucide-react';
 import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
@@ -48,6 +50,7 @@ export const PaymentReceiptDialog = ({
       workflow={<><WorkflowSheetHeader title="Payment details" subtitle={`Receipt ${receiptLabel}`}/>
       <div className="space-y-5 pb-5">
           {payment && <StatusPill label={paymentStatusLabel} className={statusClass} />}
+      {payment && <CopilotActionButton compact label="Explain this payment" request={createWalletRecordRequest({record:payment})} onBeforeOpen={onClose}/>}
           <section className="rounded-card bg-foreground/[0.05] p-5 dark:bg-white/[0.07]">
             <p className="text-sm font-medium text-muted-foreground">Payment amount</p>
             <p className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">

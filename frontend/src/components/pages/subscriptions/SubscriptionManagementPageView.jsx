@@ -83,6 +83,7 @@ export const SubscriptionManagementPageView = ({ controller, isPhone, isTablet, 
           onClose={() => setters.setAnalyticsModalOpen(false)}
           type="subscription"
           analytics={data.subscriptionAnalytics}
+          blocked={data.loading || data.subscriptionIsFetching || data.subscriptionDenied || Boolean(data.error)}
         />
 
         <FilterSheet workflowPresentation={true}
@@ -188,6 +189,7 @@ export const SubscriptionManagementPageView = ({ controller, isPhone, isTablet, 
           onClose={() => setters.setAnalyticsModalOpen(false)}
           type="subscription"
           analytics={data.subscriptionAnalytics}
+          blocked={data.loading || data.subscriptionIsFetching || data.subscriptionDenied || Boolean(data.error)}
         />
 
         <FilterSheet workflowPresentation={true}
@@ -274,6 +276,7 @@ export const SubscriptionManagementPageView = ({ controller, isPhone, isTablet, 
         onClose={() => setters.setAnalyticsModalOpen(false)}
         type="subscription"
         analytics={data.subscriptionAnalytics}
+          blocked={data.loading || data.subscriptionIsFetching || data.subscriptionDenied || Boolean(data.error)}
       />
       <FilterSheet workflowPresentation={true}
         isOpen={state.filterSheetOpen}

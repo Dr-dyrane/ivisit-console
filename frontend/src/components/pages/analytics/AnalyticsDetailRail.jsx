@@ -1,3 +1,5 @@
+import {CopilotActionButton} from '../../../features/copilot';
+import {createAnalyticsStatisticsRequest} from '../../../features/copilot/finalDomainRequests';
 import React from 'react';
 import { FileText, Loader2 } from 'lucide-react';
 import { formatMetricNumber } from '../../analytics/AnalyticsSummaryPrimitives';
@@ -51,6 +53,7 @@ export const AnalyticsDetailRail = ({
           {isFetching && <Loader2 className="mt-1 h-4 w-4 shrink-0 animate-spin text-muted-foreground" aria-label="Refreshing statistics" />}
         </div>
       </RailInsetHero>
+      <CopilotActionButton compact label="Explain these numbers" request={createAnalyticsStatisticsRequest({stats,requestSample,sourceReadiness,isFetching})} />
 
       <section>
         <h3 className="mb-3 px-1 text-sm font-semibold text-foreground">At a glance</h3>

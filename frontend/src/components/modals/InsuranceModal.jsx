@@ -1,5 +1,7 @@
 "use client";
 
+import {CopilotActionButton} from '../../features/copilot';
+import {createInsuranceRecordRequest} from '../../features/copilot/finalDomainRequests';
 import React, { useEffect, useState } from 'react';
 import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
@@ -154,6 +156,7 @@ export const InsuranceModal = ({
       workflow={<><WorkflowSheetHeader title={title} subtitle={subtitle}/>
         <div className="space-y-5 pb-5">
           {statusBadge}
+      {!isBlockedCommand && policy && <CopilotActionButton compact label="Explain this policy" request={createInsuranceRecordRequest({policy})} onBeforeOpen={onClose}/>}
           <Notice
             icon={isBlockedCommand ? AlertTriangle : FileText}
             tone={isBlockedCommand ? 'warning' : 'muted'}

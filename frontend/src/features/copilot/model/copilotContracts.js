@@ -1,6 +1,17 @@
 import { z } from 'zod';
 
 export const COPILOT_ACTION_IDS = Object.freeze({
+  MAP_STATISTICS_EXPLAIN: 'map.statistics.explain',
+  MAP_RECORD_EXPLAIN: 'map.record.explain',
+  ANALYTICS_STATISTICS_EXPLAIN: 'analytics.statistics.explain',
+  WALLET_STATISTICS_EXPLAIN: 'wallet.statistics.explain',
+  WALLET_RECORD_EXPLAIN: 'wallet.record.explain',
+  INSURANCE_STATISTICS_EXPLAIN: 'insurance.statistics.explain',
+  INSURANCE_RECORD_EXPLAIN: 'insurance.record.explain',
+  SUBSCRIBER_STATISTICS_EXPLAIN: 'subscribers.statistics.explain',
+  SUBSCRIBER_RECORD_EXPLAIN: 'subscribers.record.explain',
+  SUPPORT_STATISTICS_EXPLAIN: 'support.statistics.explain',
+  HEALTH_NEWS_STATISTICS_EXPLAIN: 'health_news.statistics.explain',
   DASHBOARD_EXPLAIN: 'dashboard.explain',
   ORGANIZATION_EXPLAIN_READINESS: 'organization.explain_readiness',
   EMERGENCY_EXPLAIN_NEXT_ACTION: 'emergency.explain_next_action',
@@ -169,6 +180,17 @@ const usersStatisticsRequestSchema=z.object({actionId:z.literal(COPILOT_ACTION_I
 const usersRecordRequestSchema=z.object({actionId:z.literal(COPILOT_ACTION_IDS.USERS_RECORD_EXPLAIN),context:z.object({usersRecord:readOnlyEvidenceContext}).strict()}).strict();
 
 export const copilotRequestSchema = z.discriminatedUnion('actionId', [
+  z.object({ actionId: z.literal(COPILOT_ACTION_IDS.MAP_STATISTICS_EXPLAIN), context: z.object({mapStatistics:readOnlyEvidenceContext}).strict() }).strict(),
+  z.object({ actionId: z.literal(COPILOT_ACTION_IDS.MAP_RECORD_EXPLAIN), context: z.object({mapRecord:readOnlyEvidenceContext}).strict() }).strict(),
+  z.object({ actionId: z.literal(COPILOT_ACTION_IDS.ANALYTICS_STATISTICS_EXPLAIN), context: z.object({analyticsStatistics:readOnlyEvidenceContext}).strict() }).strict(),
+  z.object({ actionId: z.literal(COPILOT_ACTION_IDS.WALLET_STATISTICS_EXPLAIN), context: z.object({walletStatistics:readOnlyEvidenceContext}).strict() }).strict(),
+  z.object({ actionId: z.literal(COPILOT_ACTION_IDS.WALLET_RECORD_EXPLAIN), context: z.object({walletRecord:readOnlyEvidenceContext}).strict() }).strict(),
+  z.object({ actionId: z.literal(COPILOT_ACTION_IDS.INSURANCE_STATISTICS_EXPLAIN), context: z.object({insuranceStatistics:readOnlyEvidenceContext}).strict() }).strict(),
+  z.object({ actionId: z.literal(COPILOT_ACTION_IDS.INSURANCE_RECORD_EXPLAIN), context: z.object({insuranceRecord:readOnlyEvidenceContext}).strict() }).strict(),
+  z.object({ actionId: z.literal(COPILOT_ACTION_IDS.SUBSCRIBER_STATISTICS_EXPLAIN), context: z.object({subscriberStatistics:readOnlyEvidenceContext}).strict() }).strict(),
+  z.object({ actionId: z.literal(COPILOT_ACTION_IDS.SUBSCRIBER_RECORD_EXPLAIN), context: z.object({subscriberRecord:readOnlyEvidenceContext}).strict() }).strict(),
+  z.object({ actionId: z.literal(COPILOT_ACTION_IDS.SUPPORT_STATISTICS_EXPLAIN), context: z.object({supportStatistics:readOnlyEvidenceContext}).strict() }).strict(),
+  z.object({ actionId: z.literal(COPILOT_ACTION_IDS.HEALTH_NEWS_STATISTICS_EXPLAIN), context: z.object({healthNewsStatistics:readOnlyEvidenceContext}).strict() }).strict(),
   dashboardRequestSchema,
   organizationRequestSchema,
   emergencyRequestSchema,
@@ -195,6 +217,17 @@ export const copilotProposalSchema = z.object({
   version: z.literal(2),
   proposalOnly: z.boolean(),
   actionId: z.enum([
+    COPILOT_ACTION_IDS.MAP_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.MAP_RECORD_EXPLAIN,
+    COPILOT_ACTION_IDS.ANALYTICS_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.WALLET_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.WALLET_RECORD_EXPLAIN,
+    COPILOT_ACTION_IDS.INSURANCE_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.INSURANCE_RECORD_EXPLAIN,
+    COPILOT_ACTION_IDS.SUBSCRIBER_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.SUBSCRIBER_RECORD_EXPLAIN,
+    COPILOT_ACTION_IDS.SUPPORT_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.HEALTH_NEWS_STATISTICS_EXPLAIN,
     COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN,
     COPILOT_ACTION_IDS.ORGANIZATION_EXPLAIN_READINESS,
     COPILOT_ACTION_IDS.EMERGENCY_EXPLAIN_NEXT_ACTION,

@@ -6,6 +6,17 @@ import {
 import { getCopilotAction } from '../registry/copilotActionRegistry';
 
 const COPY = Object.freeze({
+  [COPILOT_ACTION_IDS.MAP_STATISTICS_EXPLAIN]: {title:'Map area',empty:'Current evidence is unavailable.',guardrail:'Only the current visible map lens is represented. Reported availability is not a dispatch instruction.'},
+  [COPILOT_ACTION_IDS.MAP_RECORD_EXPLAIN]: {title:'Map record',empty:'Current evidence is unavailable.',guardrail:'Map status is a read-only snapshot, not dispatch eligibility or confirmation.'},
+  [COPILOT_ACTION_IDS.ANALYTICS_STATISTICS_EXPLAIN]: {title:'Statistics',empty:'Current evidence is unavailable.',guardrail:'Counts reflect only ready sources in the reported window; unavailable values are not zero.'},
+  [COPILOT_ACTION_IDS.WALLET_STATISTICS_EXPLAIN]: {title:'Payment statistics',empty:'Current evidence is unavailable.',guardrail:'Loaded records are not network totals. Payment and transaction activity remain distinct.'},
+  [COPILOT_ACTION_IDS.WALLET_RECORD_EXPLAIN]: {title:'Payment record',empty:'Current evidence is unavailable.',guardrail:'This is a read-only recorded status, not approval, settlement, payout or refund authority.'},
+  [COPILOT_ACTION_IDS.INSURANCE_STATISTICS_EXPLAIN]: {title:'Policy statistics',empty:'Current evidence is unavailable.',guardrail:'Coverage and verification describe separate facts. No policy or billing changes are authorized here.'},
+  [COPILOT_ACTION_IDS.INSURANCE_RECORD_EXPLAIN]: {title:'Policy record',empty:'Current evidence is unavailable.',guardrail:'A recorded active or verified policy does not guarantee payment or coverage for a request.'},
+  [COPILOT_ACTION_IDS.SUBSCRIBER_STATISTICS_EXPLAIN]: {title:'Subscriber statistics',empty:'Current evidence is unavailable.',guardrail:'List type is not paid entitlement or marketing consent. Counts reflect the reported scope.'},
+  [COPILOT_ACTION_IDS.SUBSCRIBER_RECORD_EXPLAIN]: {title:'Subscriber record',empty:'Current evidence is unavailable.',guardrail:'List type and welcome evidence do not prove paid entitlement or consent to send email.'},
+  [COPILOT_ACTION_IDS.SUPPORT_STATISTICS_EXPLAIN]: {title:'Support statistics',empty:'Current evidence is unavailable.',guardrail:'Counts reflect the authorized support queue; private message text is not included.'},
+  [COPILOT_ACTION_IDS.HEALTH_NEWS_STATISTICS_EXPLAIN]: {title:'News statistics',empty:'Current evidence is unavailable.',guardrail:'Publication counts do not validate medical content or editorial authority.'},
   [COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN]: {
     title: 'Dashboard overview',
     empty: 'No dashboard details are available yet.',

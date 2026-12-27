@@ -1,3 +1,5 @@
+import {CopilotActionButton} from '../../../features/copilot';
+import {createInsuranceRecordRequest} from '../../../features/copilot/finalDomainRequests';
 import React from 'react';
 import { Clock, Eye, Info, Percent, Shield } from 'lucide-react';
 import { DetailRailShell, RailInsetHero } from '../../console/WorkspaceStage';
@@ -91,6 +93,7 @@ export const InsuranceDetailRail = ({ policy, denied, loading, hasFilter, onView
           {policy.provider_name || 'Unknown provider'}
         </p>
       </RailInsetHero>
+      <CopilotActionButton compact label="Explain this policy" request={createInsuranceRecordRequest({policy})} />
 
       <div className="space-y-2">
         <DetailLine

@@ -1,3 +1,5 @@
+import {CopilotActionButton} from '../../features/copilot';
+import {createMapRecordRequest} from '../../features/copilot/finalDomainRequests';
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../ui/button';
@@ -84,6 +86,7 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, onRefresh
 							</button>
 						</header>
 						<MapRecordLink marker={selectedMarker} />
+      <CopilotActionButton compact label="Explain this record" request={createMapRecordRequest({marker:selectedMarker})} onBeforeOpen={()=>setSelectedMarker(null)}/>
 
 						{selectedMarker.type === "emergency" && (
 							<div className="space-y-4">

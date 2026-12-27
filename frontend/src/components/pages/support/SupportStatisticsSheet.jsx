@@ -1,4 +1,6 @@
 import React from 'react';
+import {CopilotActionButton} from '../../../features/copilot';
+import {createSupportStatisticsRequest} from '../../../features/copilot/finalDomainRequests';
 import { AlertCircle, CheckCircle, Clock, Flag, Headphones, Ticket, Tag } from 'lucide-react';
 import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../../mobile/canon/WorkflowSheetNavigation';
@@ -19,7 +21,8 @@ export const SupportStatisticsSheet = ({open,onClose,analytics={},stats,loading=
         <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-foreground">{value('total')??'—'}</p>
         {!exact&&<p className="text-xs text-muted-foreground">{loading?'Updating statistics…':'Statistics unavailable. Refresh to try again.'}</p>}
       </div>
-      <GroupPanel label="Status" family="metric">
+      <CopilotActionButton label="Explain these numbers" request={createSupportStatisticsRequest({stats,loading,error})} onBeforeOpen={onClose}/>
+        <GroupPanel label="Status" family="metric">
         <MetricRow label="Open" value={value('open')} icon={AlertCircle} tone="warning"/>
         <MetricRow label="In progress" value={value('inProgress')} icon={Headphones} tone="active"/>
         <MetricRow label="Resolved" value={value('resolved')} icon={CheckCircle} tone="success"/>

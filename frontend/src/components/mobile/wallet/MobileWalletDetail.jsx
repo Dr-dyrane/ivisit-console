@@ -1,3 +1,5 @@
+import {CopilotActionButton} from '../../../features/copilot';
+import {createWalletRecordRequest} from '../../../features/copilot/finalDomainRequests';
 import React from 'react';
 import {
   ArrowDownLeft,
@@ -90,6 +92,7 @@ export const getMobileWalletDetailProps = ({
     ]).filter(Boolean).map(({icon,label,value})=><WorkflowRow key={label} icon={icon} label={label} detail={value ?? 'Unavailable'} valueOnRight summary/>)}
     </WorkflowGroup>
       {!isLedger && onOpenPayment && <WorkflowRow label="Details" icon={Eye} onClick={()=>{setActiveEntry(null);onOpenPayment(item);}}/>}
+      <CopilotActionButton compact label="Explain this record" request={createWalletRecordRequest({record:item,kind})} onBeforeOpen={()=>setActiveEntry(null)}/>
     </>,
     primary: !isLedger && onOpenPayment ? {
       label: 'Details',

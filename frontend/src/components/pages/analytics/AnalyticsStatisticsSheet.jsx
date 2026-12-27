@@ -1,4 +1,6 @@
 import React from 'react';
+import {CopilotActionButton} from '../../../features/copilot';
+import {createAnalyticsStatisticsRequest} from '../../../features/copilot/finalDomainRequests';
 import { Activity, CheckCircle2, Clock3, FileText, Hospital } from 'lucide-react';
 import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../../mobile/canon/WorkflowSheetNavigation';
@@ -46,6 +48,7 @@ export const AnalyticsStatisticsSheet = ({open,onClose,stats,requestSample,sourc
           {isFetching&&<p className="mt-1 text-xs text-muted-foreground">Updating statistics…</p>}
           {!sourceReady&&<p className="mt-1 text-xs text-muted-foreground">Request data unavailable. Refresh statistics to try again.</p>}
         </div>
+        <CopilotActionButton label="Explain these numbers" request={createAnalyticsStatisticsRequest({stats,requestSample,sourceReadiness,isFetching})} onBeforeOpen={onClose}/>
         <MetricGroup label="Request activity" rows={[
           {label:'Completed',value:count('completedEmergencies'),icon:CheckCircle2,tone:'success'},
           {label:'Timed requests',value:count('responseSampleSize'),icon:Clock3,tone:'primary'},

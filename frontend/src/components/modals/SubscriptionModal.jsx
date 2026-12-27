@@ -1,3 +1,5 @@
+import {CopilotActionButton} from '../../features/copilot';
+import {createSubscriberRecordRequest} from '../../features/copilot/finalDomainRequests';
 import React from 'react';
 import { AlertTriangle, Calendar, CheckCircle2, Crown, Mail } from 'lucide-react';
 
@@ -32,6 +34,7 @@ export const SubscriptionModal = ({ isOpen, onClose, subscriber, mode }) => {
       workflow={<><WorkflowSheetHeader title={viewMode ? 'Subscriber details' : 'Subscriber changes unavailable'} subtitle={viewMode ? subscriber.email || 'Subscriber record' : undefined}/>
       <div className="space-y-5 pb-5">
         {statusBadge}
+      {viewMode && <CopilotActionButton compact label="Explain this subscriber" request={createSubscriberRecordRequest({subscriber})} onBeforeOpen={onClose}/>}
         {viewMode ? (
           <>
             <section className="rounded-card bg-muted/20 p-4">

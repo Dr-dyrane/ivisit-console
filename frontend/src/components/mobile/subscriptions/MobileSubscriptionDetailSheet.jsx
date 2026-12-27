@@ -1,3 +1,5 @@
+import {CopilotActionButton} from '../../../features/copilot';
+import {createSubscriberRecordRequest} from '../../../features/copilot/finalDomainRequests';
 import React from 'react';
 import { BadgeCheck, Clock, Crown, Eye, Mail } from 'lucide-react';
 import { resolveVital } from '../../../constants/vitalTracks';
@@ -34,6 +36,7 @@ export const MobileSubscriptionDetailSheet = ({ activeSubscriber, onClose, onVie
       ].map(({icon,label,value})=><WorkflowRow key={label} icon={icon} label={label} detail={value ?? 'Unavailable'} valueOnRight summary/>)}
       </WorkflowGroup>
         <WorkflowRow label="Details" icon={Eye} onClick={()=>{onClose(); onView?.(activeSubscriber);}} />
+      <CopilotActionButton compact label="Explain this subscriber" request={createSubscriberRecordRequest({subscriber:activeSubscriber})} onBeforeOpen={onClose}/>
       </>}
       secondaryLabel="Subscriber information"
       secondaryIslands={[
