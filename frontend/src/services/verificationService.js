@@ -150,6 +150,8 @@ export async function verifyProvider(providerId, approved) {
       throw new AuthorizationError('Admin access required for provider verification', 'verification', 'verifyProvider');
     }
 
+    if (approved !== true) throw new Error('Provider approval only');
+
     // Get provider info for audit
     const { data: provider, error: fetchError } = await supabase
       .from(TABLE_NAME)

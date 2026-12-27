@@ -728,6 +728,17 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
     e.completed_at = g(), B(e);
   }
   async function H(e, t, n) {
+    // Demo mirrors just the admitted Approvals operation, not the generic
+    // profile editor. Platform authorization and exact identity are required.
+    if (e === "update_profile_by_admin" && Object.hasOwn(t?.profile_data || {}, "bvn_verified")) {
+      const target = _.profiles.find(profile => profile.id === t.target_user_id);
+      if (u.role !== "admin" || !target || target.role !== "provider" ||
+          Object.keys(t.profile_data).length !== 1 || t.profile_data.bvn_verified !== true) return A(n, "Platform provider approval is required.");
+      target.bvn_verified = true;
+      target.updated_at = g();
+      return j(n, 200, { success: true, id: target.id, role: target.role, organizationId: target.organization_id });
+    }
+
     if (e === "retire_ambulance") {
       try { return j(n,200,retireDemoAmbulance(t,u,_)); }
       catch(error) { return j(n,400,{code:error.code||'42501',message:error.message}); }

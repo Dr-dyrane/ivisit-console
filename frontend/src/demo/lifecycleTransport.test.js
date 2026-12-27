@@ -52,3 +52,21 @@ test('fleet readiness, staffing and dispatch use the same synthetic receiver sta
  expect(actual).toMatchObject({profile_id:driver.responder_id,status:'offline'});
  expect((await rpc(store,'get_ambulance_dispatch_readiness',{p_ambulance_id:offline.id,p_request_id:null})).data).toMatchObject({ready:false,status_ready:false,staffed:true,responder_eligible:true,located:false,telemetry_fresh:false});
 });
+
+test('provider approval native receiver changes only the exact provider and denies org/admin non-provider actions', async () => {
+ const scenario={};
+ const platform=createIsolatedDemoStore('admin',{scenario,isolatePersonas:true});
+ const candidates=(await read(platform,'profiles')).data.filter(p=>p.role==='provider'&&p.bvn_verified===false);
+ expect(candidates.length).toBeGreaterThan(1);
+ const [target, unrelated] = candidates;
+ const args={target_user_id:target.id,profile_data:{bvn_verified:true}};
+ expect((await rpc(platform,'update_profile_by_admin',args)).data).toMatchObject({success:true,id:target.id});
+ expect((await read(platform,'profiles')).data.find(p=>p.id===target.id).bvn_verified).toBe(true);
+ expect((await read(platform,'profiles')).data.find(p=>p.id===unrelated.id).bvn_verified).toBe(false);
+ expect((await rpc(platform,'update_profile_by_admin',{...args,profile_data:{bvn_verified:false}})).status).not.toBe(200);
+ expect((await rpc(platform,'update_profile_by_admin',{...args,target_user_id:platform.user.id})).status).not.toBe(200);
+ const org=createIsolatedDemoStore('org_admin',{scenario,isolatePersonas:true});
+ expect((await rpc(org,'update_profile_by_admin',{...args,target_user_id:unrelated.id})).status).not.toBe(200);
+ const review=createIsolatedDemoStore('admin',{scenario,isolatePersonas:true});
+ expect((await read(review,'profiles')).data.find(p=>p.id===unrelated.id).bvn_verified).toBe(false);
+});
