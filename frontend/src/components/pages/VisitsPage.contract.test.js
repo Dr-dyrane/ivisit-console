@@ -60,6 +60,13 @@ describe('VisitsPage admission contract', () => {
     maxBuffer: 1024 * 1024,
   });
 
+  it('opts only the scheduled appointment lane into nearest-upcoming-first compact groups', () => {
+    const tablet = fs.readFileSync('src/components/tablet/TabletVisits.jsx', 'utf8');
+    expect(mobileSource()).toContain('upcomingFirst={viewMode === "scheduled"}');
+    expect(tablet).toContain('upcomingFirst: viewMode === "scheduled"');
+    expect(pageSource()).toContain("{ key: 'scheduled_start_at', direction: 'asc' }");
+  });
+
   it('keeps Visits provider-accessible while excluding sponsor routes', () => {
     expect(getRouteProtection('/visits')).toEqual({
       minRole: 'provider',

@@ -111,9 +111,10 @@ const resolveRecencyKey = (date, status, now, hasStatus) => {
  * @param {(item:any) => (string|number|Date|null|undefined)} getDate  extracts the date-ish field
  * @param {((item:any) => (string|null|undefined))} [getStatus]  extracts a status; omit to skip 'active_now'
  * @param {Date} [now]  reference instant (defaults to a fresh Date at call time)
+ * @param {{ upcomingFirst?: boolean }} options opt-in nearest-first ordering only in upcoming bucket
  * @returns {Array<{ key:string, label:string, items:any[] }>} ordered, non-empty buckets
  */
-export function groupByRecency(items, getDate, getStatus, now = new Date()) {
+export function groupByRecency(items, getDate, getStatus, now = new Date(), { upcomingFirst = false } = {}) {
   const list = Array.isArray(items) ? items : [];
   const hasStatus = typeof getStatus === 'function';
   const referenceNow = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
@@ -143,7 +144,7 @@ export function groupByRecency(items, getDate, getStatus, now = new Date()) {
     label: RECENCY_GROUP_LABELS[key],
     items: buckets
       .get(key)
-      .sort((a, b) => b.ts - a.ts)
+      .sort((a, b) => key === "upcoming" && upcomingFirst ? a.ts - b.ts : b.ts - a.ts)
       .map((entry) => entry.item),
   })).filter((group) => group.items.length > 0);
 }

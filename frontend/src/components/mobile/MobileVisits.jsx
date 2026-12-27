@@ -266,6 +266,7 @@ export const MobileVisits = ({
                                 items={displayVisits}
                                 frosted={false}
                                 isPinned={visit=>selectedIdSet.has(visit.id)}
+                                upcomingFirst={viewMode === "scheduled"}
                                 getDate={visitWhen}
                                 getStatus={(visit) => getVisitStatusKey(visit?.status)}
                                 renderRow={(visit) => (

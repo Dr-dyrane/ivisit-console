@@ -241,6 +241,20 @@ describe('TabletCollectionPage behavior', () => {
     expect(toggle()).not.toBeNull();
   });
 
+  it('tablet appointment groups keep the earliest four upcoming records first, including disclosure', () => {
+    const records=[6,2,5,1,4,3].map(offset=>({id:'slot'+offset,title:'Slot '+offset,source:{id:'slot'+offset},date:new Date(Date.now()+offset*86400000)}));
+    const props={records,groupRecords:{getDate:record=>record.date,upcomingFirst:true}};
+    render(props);
+    const ids=()=>Array.from(container.querySelectorAll('[data-tablet-record-row]')).map(row=>row.getAttribute('data-tablet-record-row'));
+    expect(ids()).toEqual(['slot1','slot2','slot3','slot4']);
+    const toggle=container.querySelector('[aria-label="Show 2 more: Upcoming"]');
+    expect(toggle).not.toBeNull();
+    act(()=>toggle.click());
+    expect(ids()).toEqual(['slot1','slot2','slot3','slot4','slot5','slot6']);
+    render({...props,groupRecords:{getDate:record=>record.date}});
+    expect(ids()).toEqual(['slot6','slot5','slot4','slot3','slot2','slot1']);
+  });
+
   it('debounces search commits by 300ms and commits the clear-x immediately', () => {
     jest.useFakeTimers();
     const onSearchCommit = jest.fn();

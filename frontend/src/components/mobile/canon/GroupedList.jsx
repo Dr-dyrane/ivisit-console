@@ -144,9 +144,9 @@ export const MetricRow = ({label,value,hint,icon:Icon,tone='muted',status,trend,
 
 // Recency-bucketed list: buckets from groupByRecency (active_now..older, newest
 // first, empty buckets dropped); rows render via the page's renderRow.
-export const GroupedList = ({ items, getDate, getStatus, renderRow, frosted = true, hairlineInset = 62, groupLabel, isPinned }) => (
+export const GroupedList = ({ items, getDate, getStatus, renderRow, frosted = true, hairlineInset = 62, groupLabel, isPinned, upcomingFirst = false }) => (
   <div className="space-y-[18px]">
-    {groupByRecency(items, getDate, getStatus).map(({ key, label, items: groupItems }) => (
+    {groupByRecency(items, getDate, getStatus, undefined, { upcomingFirst }).map(({ key, label, items: groupItems }) => (
       <OverviewGroup key={key} label={groupLabel?.(key,label) || label} count={groupItems.length} items={groupItems} render={renderRow} frosted={frosted} hairlineInset={hairlineInset} isPinned={isPinned}/>
     ))}
   </div>

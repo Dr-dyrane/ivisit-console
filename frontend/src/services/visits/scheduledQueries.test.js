@@ -75,6 +75,8 @@ describe('scheduled visit query contract', () => {
 
     expect(SCHEDULED_VISIT_PAGE_SIZE).toBe(20);
     expect(page.range).toHaveBeenCalledWith(0, 19);
+    expect(page.order).toHaveBeenCalledWith('scheduled_start_at', {ascending:true,nullsFirst:false});
+    expect(page.order).toHaveBeenCalledWith('id', {ascending:true});
     expect(page.is).toHaveBeenCalledWith('request_id', null);
     expect(page.in).toHaveBeenCalledWith('care_mode', ['in_person', 'telemedicine_async']);
     expect(page.not).toHaveBeenCalledWith('scheduled_start_at', 'is', null);

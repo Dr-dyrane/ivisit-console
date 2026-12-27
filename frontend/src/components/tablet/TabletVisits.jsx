@@ -80,7 +80,7 @@ export const TabletVisits = ({
     <TabletCollectionPage canvas
       detail={detail}
       records={records}
-      groupRecords={{ getDate: record => visitWhen(record.source), getStatus: record => getVisitStatusKey(record.source.status) }}
+      groupRecords={{ getDate: record => visitWhen(record.source), getStatus: record => getVisitStatusKey(record.source.status), upcomingFirst: viewMode === "scheduled" }}
       kpis={kpis}
       activeKpi={activeKpi}
       onKpiChange={onKpiChange}

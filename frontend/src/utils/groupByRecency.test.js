@@ -122,3 +122,18 @@ describe('groupByRecency', () => {
     expect(items).toEqual(copy);
   });
 });
+
+
+test('nearest appointment opt-in changes only the upcoming bucket', () => {
+  const items = [
+    {id:'late',d:new Date(2026,6,25),s:'scheduled'},
+    {id:'near',d:new Date(2026,6,23),s:'scheduled'},
+    {id:'active-old',d:new Date(2026,6,22,8),s:'in_progress'},
+    {id:'active-new',d:new Date(2026,6,22,9),s:'in_progress'},
+    {id:'history-old',d:new Date(2026,6,22,5),s:'completed'},
+    {id:'history-new',d:new Date(2026,6,22,6),s:'completed'},
+  ];
+  const order=groups=>groups.map(group=>group.items.map(item=>item.id));
+  expect(order(groupByRecency(items,getDate,getStatus,now))).toEqual([['active-new','active-old'],['late','near'],['history-new','history-old']]);
+  expect(order(groupByRecency(items,getDate,getStatus,now,{upcomingFirst:true}))).toEqual([['active-new','active-old'],['near','late'],['history-new','history-old']]);
+});
