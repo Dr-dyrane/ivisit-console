@@ -60,7 +60,7 @@ describe('MobileVerification Approvals mobile contract', () => {
     // Facilities keep the REAL reject (verification_status has a rejected state).
     expect(source).toContain('onVerifyOrganization(item.id, false)');
     // 'Rejected' status filter is FACILITY-ONLY (queue-gated, never a dead 0-chip).
-    expect(source).toContain("id: 'rejected', label: 'Rejected'");
+    expect(source).toContain("id: 'rejected', icon:getApprovalIcon('rejected'), label: 'Rejected'");
     expect(source).toContain("...(queueType === 'providers'");
   });
 
