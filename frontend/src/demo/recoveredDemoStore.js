@@ -1262,7 +1262,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
     const otherRecipientPayment = _.payments.find(row => row !== own && row !== foreign && row.status === 'completed');
     const event = (id, recipient, payment, title, offset) => ({
       id:n(id), user_id:recipient, type:'payment', title, message:'Recorded payment receipt',
-      icon:'CreditCard', color:'success', action_type:'view_payment', target_id:payment.id,
+      icon:'card-outline', color:'success', action_type:'view_payment', target_id:payment.id,
       action_data:{paymentId:payment.id, id:payment.id, requestId:payment.emergency_request_id},
       read:false, dismissed_at:null, created_at:new Date(Date.now()-offset*60000).toISOString(),
       updated_at:new Date(Date.now()-offset*60000).toISOString()
