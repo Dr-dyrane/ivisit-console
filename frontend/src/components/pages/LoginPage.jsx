@@ -1,6 +1,6 @@
 import React from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ShieldCheck } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Mail, Lock, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import ThemeToggle from '../ui/theme-toggle';
 import {
@@ -18,6 +18,8 @@ const stepMotion = {
 
 export const LoginPage = () => {
   const controller = useLoginController();
+  const reduceMotion = useReducedMotion();
+  const Identity = controller.activeStep === 'email' ? Mail : controller.activeStep === 'password' ? Lock : ShieldCheck;
 
   return (
     <div className="min-h-[100dvh] overflow-y-auto bg-background text-foreground">
@@ -29,39 +31,26 @@ export const LoginPage = () => {
         <ThemeToggle size="xs" />
       </header>
 
-      <main className="mx-auto grid min-h-[calc(100dvh-4rem)] w-full max-w-6xl lg:grid-cols-[minmax(0,0.9fr)_minmax(390px,0.7fr)]">
-        <section className="hidden items-center px-12 lg:flex" aria-label="iVisit Console">
-          <div className="max-w-md">
-            <span className="mb-6 flex h-12 w-12 items-center justify-center rounded-icon bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.07]">
-              <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <h1 className="text-5xl font-semibold leading-tight">Care team console</h1>
-            <p className="mt-4 max-w-sm text-lg leading-relaxed text-muted-foreground">
-              Sign in to manage requests, facilities, staff, and care operations.
-            </p>
-          </div>
-        </section>
-
-        <section className="flex items-start justify-center px-5 pb-10 pt-8 sm:items-center sm:px-8 sm:py-12">
-          <div className="w-full max-w-[420px]">
-            <div className="mb-8 lg:hidden">
-              <p className="text-sm font-semibold text-muted-foreground">Care team access</p>
-            </div>
-
-            <div className="mb-7">
-              <h2 className="text-2xl font-semibold">{controller.stepTitle}</h2>
-              <p className="mt-2 break-words text-sm text-muted-foreground">{controller.stepDescription}</p>
+      <main className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-5xl items-start justify-center px-5 pb-10 pt-8 sm:items-center sm:px-8 sm:py-12">
+        <section data-auth-workspace className="w-full max-w-[480px] min-w-0">
+            <div className="mb-7 space-y-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-icon surface-card text-muted-foreground">
+                <Identity className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <p className="text-meta">Care team access</p>
+              <h1 className="console-display-heading break-words">{controller.stepTitle}</h1>
+              <p className="break-words text-sm text-muted-foreground">{controller.stepDescription}</p>
             </div>
 
             <AnimatePresence mode="wait" custom={controller.direction} initial={false}>
               <motion.div
                 key={controller.activeStep}
                 custom={controller.direction}
-                variants={stepMotion}
-                initial="enter"
+                variants={reduceMotion ? undefined : stepMotion}
+                initial={reduceMotion ? false : "enter"}
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: reduceMotion ? 0 : 0.16, ease: [0.16, 1, 0.3, 1] }}
               >
                 {controller.activeStep === 'email' && (
                   <EmailLoginStep
@@ -109,7 +98,6 @@ export const LoginPage = () => {
                 )}
               </motion.div>
             </AnimatePresence>
-          </div>
         </section>
       </main>
     </div>

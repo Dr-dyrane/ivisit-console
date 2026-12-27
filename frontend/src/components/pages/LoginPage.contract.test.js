@@ -104,7 +104,9 @@ describe('Login Page 19 admission contract', () => {
       expect(page).toContain(token);
     }
     expect(page).toContain('overflow-y-auto');
-    expect(page).toContain('Care team console');
+    expect(page).toContain('console-display-heading');
+    expect(page).toContain('surface-card');
+    expect(page).not.toContain('active:scale');
     expect(page).toContain('Care team access');
     expect(page).not.toContain('overflow-hidden');
     expect(page).not.toContain('Email first');

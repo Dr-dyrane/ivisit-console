@@ -116,7 +116,7 @@ export function useLoginController() {
       });
       if (resetError) throw resetError;
       setSetupLinkSent(true);
-      toast.success('Password setup link sent');
+      toast.success('Check your email');
     } catch {
       setError('We could not send the link. Try again.');
     } finally {
@@ -250,7 +250,7 @@ export function useLoginController() {
       });
       if (resetError) throw resetError;
       setSetupLinkSent(true);
-      toast.success('Password reset link sent');
+      toast.success('Check your email');
     } catch {
       setError('We could not send the link. Try again.');
     } finally {
