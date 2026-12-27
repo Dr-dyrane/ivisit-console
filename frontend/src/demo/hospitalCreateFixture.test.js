@@ -57,3 +57,20 @@ test('same-org card uses compact Added visually while retaining explicit accessi
  expect(hospitalCandidateMeta('claim')).toEqual({label:'Claim',ariaLabel:'Claim'});
  expect(hospitalCandidateMeta('unavailable')).toEqual({label:'Unavailable',ariaLabel:'Unavailable'});
 });
+test('pending or changes-requested additional claim appends exact evidence without overwriting prior evidence',()=>{
+ const store=data();const candidate=search(store,'Riverside')[0];
+ const cmd={...register,p_existing_facility_id:candidate.id};
+ const initial=submit(store,cmd);
+ const claim=store.organization_facility_claims[0], prior=store.organization_verification_documents[0];
+ Object.assign(claim,{status:'changes_requested',review_note:'Current licence'});
+ const original={...prior};
+ const correction={...cmd,p_documents:[{...doc,documentType:'license',storagePath:'onboarding/actor/licence.pdf'}]};
+ expect(submit(store,correction)).toMatchObject({claimStatus:'pending',claimId:initial.claimId});
+ expect(store.organization_facility_claims).toHaveLength(1);
+ expect(store.organization_verification_documents[0]).toEqual(original);
+ expect(store.organization_verification_documents[1]).toMatchObject({document_type:'license',facility_claim_id:initial.claimId,review_status:'pending'});
+ expect(claim.review_note).toBeNull();
+ expect(store.hospitals.find(h=>h.id===candidate.id)).toMatchObject({organization_id:null,verified:false,status:'offline'});
+ expect(submit(store,correction).claimId).toBe(initial.claimId);
+ expect(store.organization_verification_documents).toHaveLength(2);
+});

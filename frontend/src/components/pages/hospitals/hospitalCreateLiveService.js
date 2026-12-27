@@ -1,4 +1,5 @@
 import { validEvidence,validCoordinates,buildHospitalCreateCommand } from './hospitalCreateModel';
+import {enrichClaimCandidates,ensureCurrentAdditionalClaim,isExactClaimReceipt,confirmClaimEvidence,evidenceKinds} from './additionalClaimCorrection';
 
 // Disabled unless an explicitly verified backend release enables this build flag.
 // Never fall back to first-org search, direct table inserts or Demo success.
@@ -26,22 +27,23 @@ export function createHospitalLiveAdapter(client,enabled=liveHospitalCreateEnabl
    const q=String(query||'').trim();if(q.length<2||q.length>80)throw Error('Enter 2 to 80 characters.');
    const {data,error}=await client.rpc('search_additional_hospital_candidates',{p_organization_id:profile.organization_id,p_query:q});
    if(error||!Array.isArray(data)||data.some(r=>!r.id||!['existing','claim','unavailable'].includes(r.action)))throw Error('Hospital search is unavailable.');
-   return data.map(({id,name,address,verified,action})=>({id,name,address,verified:verified===true,action}));
+   return enrichClaimCandidates(client,profile.organization_id,data.map(({id,name,address,verified,action})=>({id,name,address,verified:verified===true,action})));
   },
-  async submit(profile,{candidate,name,address,lat,lon,file}){
+  async submit(profile,{candidate,name,address,lat,lon,file,documentType='registration'}){
    await assertActor(profile);
-   if(!validEvidence(file))throw Error('Select a valid document.');
+   if(!validEvidence(file)||!Object.hasOwn(evidenceKinds,documentType))throw Error('Select a valid document.');
    if(!candidate&&(!name?.trim()||!address?.trim()||!validCoordinates(lat,lon)))throw Error('Confirm the hospital location.');
    // Revalidate the server scope before uploading; no first-org/direct-write fallback.
    const {error:scopeError}=await client.rpc('search_additional_hospital_candidates',{p_organization_id:profile.organization_id,p_query:''});
    if(scopeError)throw Error('Hospital creation is not available.');
    if(candidate&&candidate.action!=='claim')throw Error('Search for that hospital again.');
+   if(candidate)await ensureCurrentAdditionalClaim(client,profile.organization_id,candidate);
    const storagePath='onboarding/'+profile.id+'/'+uuid()+'.'+extension[file.type];
    const bucket=client.storage.from('documents');
    const {error:uploadError}=await bucket.upload(storagePath,file,{cacheControl:'3600',upsert:false});
    if(uploadError)throw Error('Document upload could not be confirmed. No registration was requested.');
    const command=buildHospitalCreateCommand({orgId:profile.organization_id,candidate,name,address,lat,lon,
-    documents:[{storagePath,documentType:'registration',originalName:file.name,mimeType:file.type,sizeBytes:file.size}]});
+    documents:[{storagePath,documentType,originalName:file.name,mimeType:file.type,sizeBytes:file.size}]});
    let response;try{response=await client.rpc('request_additional_hospital',command);}catch{throw uncertain();}
    const {data,error}=response;
    // A timed-out response could have committed. Do not delete its object or blindly resubmit.
@@ -58,6 +60,8 @@ export function createHospitalLiveAdapter(client,enabled=liveHospitalCreateEnabl
     const {error:cleanup}=await bucket.remove([storagePath]);
     if(cleanup)throw Error('Hospital already exists; document cleanup needs support.');
    }
+   if(!isExactClaimReceipt(data,candidate))throw uncertain();
+   await confirmClaimEvidence(client,profile.organization_id,profile.id,candidate,storagePath);
    return data;
   }
  };

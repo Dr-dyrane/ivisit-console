@@ -5,7 +5,7 @@ import {retireDemoAmbulance} from './ambulanceRetirementFixture';
 import {handleDemoRetirement,retirementCommands} from './retirementFixture';
 import {handleDemoPriceRemoval,resolveDemoFacilityQuote} from './pricingRemovalFixture';
 import {createDemoRequestIntent} from './requestCreateFixture';
-import {handleDemoHospitalCreate,handleDemoFacilityReview,hasAcceptedFacilityEvidence} from './hospitalCreateFixture';
+import {CLAIM_FIXTURE,handleDemoHospitalCreate,handleDemoFacilityReview,hasAcceptedFacilityEvidence} from './hospitalCreateFixture';
 import {sortRequestsByActivity} from '../utils/requestDisplay';
 import {evaluateDemoFleetReadiness,tickDemoFleetTelemetry} from './fleetReadinessFixture';
 // Recovered from the user-owned, SHA-256 verified V260 build (webpack module 47012).
@@ -33,7 +33,7 @@ const w = (e, t, n, r) => e.some(e => {
   var i;
   return !a || !r.includes(a) || a === n;
 });
-export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtureHospitalPaging = false, fixtureStaffPaging = false, fixtureScheduledVisits = false, fixtureVisitPaging = false, populateReviewVisits = false, scenario = {}, isolatePersonas = false } = {}) {
+export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, fixtureOwnRequest = false, fixtureHospitalPaging = false, fixtureStaffPaging = false, fixtureScheduledVisits = false, fixtureVisitPaging = false, populateReviewVisits = false, scenario = {}, isolatePersonas = false } = {}) {
   const scheduledDemoEnabled = fixtureScheduledVisits || populateReviewVisits;
   const owner = {};
   scenario.owner = owner;
@@ -1259,6 +1259,13 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
     scenario.reviewVisitsSeeded = true;
   }
   // Opt-in synthetic browser data only. Ordinary Demo and production unchanged.
+  if (fixtureClaimCorrection && u.role==='org_admin' && !scenario.claimCorrectionSeeded) {
+    const claim={id:n(8000),organization_id:u.organization_id,facility_id:CLAIM_FIXTURE.id,submitted_by:u.id,status:'changes_requested',additional_facility_claim:true,review_note:'Please attach the current operating licence.',updated_at:d};
+    _.hospitals.push({...CLAIM_FIXTURE});
+    _.organization_facility_claims=[...(_.organization_facility_claims||[]),claim];
+    _.organization_verification_documents=[...(_.organization_verification_documents||[]),{id:n(8001),organization_id:u.organization_id,facility_id:CLAIM_FIXTURE.id,facility_claim_id:claim.id,uploaded_by:u.id,document_type:'registration',storage_path:'onboarding/'+u.id+'/previous.pdf',original_name:'previous.pdf',mime_type:'application/pdf',size_bytes:30,review_status:'changes_requested'}];
+    scenario.claimCorrectionSeeded=true;
+  }
   if (fixtureHospitalPaging && !scenario.hospitalPagingSeeded) {
     const template = _.hospitals[0];
     _.hospitals.push(...Array.from({length: 45 - _.hospitals.length}, (_, index) => ({
