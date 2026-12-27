@@ -35,3 +35,25 @@ test('real Radix Escape restores the renamed Today trigger and direct skip resto
   expect(document.activeElement).toBe(settings);
  }finally{await act(async()=>root.unmount());container.remove();sessionStorage.clear();delete global.IS_REACT_ACT_ENVIRONMENT;}
 });
+
+test('explicit later hides Today for 24 hours, leaves Settings resume, and a route handoff advances only after arrival',async()=>{
+ global.IS_REACT_ACT_ENVIRONMENT=true;
+ sessionStorage.clear();
+ const container=document.createElement('div');document.body.append(container);
+ const root=createRoot(container);
+ try{
+  await act(async()=>root.render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><WalkthroughProvider><main id="main-content"><TodayGuideEntry/><SettingsGuideEntry/></main></WalkthroughProvider></MemoryRouter>));
+  const button=(text,within=document)=>[...within.querySelectorAll('button')].find(el=>el.textContent===text);
+  let opener=container.querySelector('[aria-label="Explore your workspace"]');
+  await act(async()=>{opener.click();await tick();});
+  await act(async()=>button('Next',document.querySelector('[role=dialog]')).click());
+  await act(async()=>{button('Skip for now',document.querySelector('[role=dialog]')).click();await tick();});
+  expect(container.querySelector('[data-today-guide-entry]')).toBeNull();
+  await act(async()=>{button('Resume workspace guide',container).click();await tick();});
+  expect(document.querySelector('[role=dialog] h2').textContent).toBe('Hospital directory');
+  await act(async()=>{document.querySelector('[aria-label="Open workspace: Hospital directory"]').click();await tick();});
+  expect(document.querySelector('[role=dialog]')).toBeNull();
+  await act(async()=>{button('Resume workspace guide',container).click();await tick();});
+  expect(document.querySelector('[role=dialog] h2').textContent).toBe('Requests');
+ }finally{await act(async()=>root.unmount());container.remove();sessionStorage.clear();delete global.IS_REACT_ACT_ENVIRONMENT;}
+});

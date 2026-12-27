@@ -199,6 +199,10 @@ export const onboardingService = {
       throw createOnboardingError('CORRECTION_LOAD_FAILED');
     }
     const { organization } = correction;
+    // The existing provisioning receiver allows correction only from the founder.
+    if (projection?.profile?.role !== 'org_admin' || !projection?.profile?.id || organization?.created_by !== projection.profile.id) {
+      throw createOnboardingError('CORRECTION_NOT_OWNER', 'Only the organization administrator who submitted the registration can send requested changes.');
+    }
     // The canonical provisioning receiver chooses the owned facility first,
     // otherwise its first ownership claim. A historical claim must not
     // override an already-owned facility on resubmission.

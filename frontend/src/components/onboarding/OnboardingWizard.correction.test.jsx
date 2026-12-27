@@ -61,9 +61,14 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     expect(host.textContent).toContain('Provide a current operating license.');
     expect(button('Back').disabled).toBe(true);
     await click('Continue');
+    expect(activeCard()).toBe('evidence-intro');
+    await click('Continue');
     expect(activeCard()).toBe('evidence');
     expect(button('Continue').disabled).toBe(true);
     expect(host.textContent).not.toContain('stale.pdf');
+    expect(button('Add file').disabled).toBe(true);
+    await click('License');
+    expect(button('Add file').disabled).toBe(false);
     const input = host.querySelector('input[type=file]');
     Object.defineProperty(input, 'files', { value: [new File(['valid'], 'fresh.pdf', { type: 'application/pdf' })] });
     await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
@@ -83,6 +88,8 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     await render();
     expect(activeCard()).toBe('summary');
     expect(host.textContent).toContain('Canonical Facility');
+    await click('Continue');
+    expect(activeCard()).toBe('evidence-intro');
     await click('Continue');
     expect(activeCard()).toBe('evidence');
     expect(button('Continue').disabled).toBe(true);

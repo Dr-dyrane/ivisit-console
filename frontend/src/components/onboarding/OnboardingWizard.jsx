@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2 } from 'lucide-react';
 import { useOnboarding } from '../../contexts/OnboardingContext';
@@ -103,12 +103,14 @@ const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards,
 export const OnboardingWizard = ({ authPending = false }) => {
   const {
     correctionMode,
+    demo,
     currentStep,
     currentStepConfig,
     formData, cardIndex, setCardIndex, resumeSaved, user,
     flowError, submissionUncertain,
     isPreparingCorrection,
     correctionLoadFailed,
+    correctionAccessDenied,
     retryCorrection,
     steps, demoCompleted, restartDemo, goNext, reviewEdit, finishReviewEdit, isSubmitting, isCurrentStepValid,
   } = useOnboarding();
@@ -117,6 +119,10 @@ export const OnboardingWizard = ({ authPending = false }) => {
   const activeIndex=Math.min(Math.max(0,cardIndex),cards.length-1);
   const card=cards[activeIndex];
   const headingRef = useRef(null);
+  const [paused,setPaused] = useState(false);
+  const pauseHeadingRef = useRef(null);
+  const hadPaused=useRef(false);
+  useEffect(()=>{if(paused){hadPaused.current=true;pauseHeadingRef.current?.focus();}else if(hadPaused.current){headingRef.current?.focus({preventScroll:true});hadPaused.current=false;}},[paused]);
   const activeKey=currentStep+':'+card.id;
   const journeySteps = correctionMode ? steps.slice(3) : steps;
   const totalCards = journeySteps.reduce((count, step) => count + onboardingCards(step.id, formData, correctionMode).length, 0);
@@ -133,7 +139,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
   useEffect(()=>{if(activeIndex!==cardIndex)setCardIndex(activeIndex);},[activeIndex,cardIndex,setCardIndex]);
 
   if (demoCompleted) return (
-    <section className="mx-auto w-full max-w-[560px] surface-group rounded-card p-6 text-center sm:p-8" role="status">
+    <section className="mx-auto w-full max-w-[560px] surface-group rounded-card p-4 text-center sm:p-8" role="status">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-emerald-500/10 text-emerald-700 dark:text-emerald-200"><CheckCircle2 className="h-7 w-7" aria-hidden="true" /></span>
       <p className="mt-5 text-xs font-semibold text-muted-foreground">Demo complete</p>
       <h1 className="mt-2 console-display-heading text-foreground">Registration submitted</h1>
@@ -143,10 +149,10 @@ export const OnboardingWizard = ({ authPending = false }) => {
   );
 
   if (correctionLoadFailed) return (
-    <div className="mx-auto max-w-[560px] space-y-4 surface-card rounded-card p-5" role="alert">
+    <div className="mx-auto max-w-[560px] space-y-4 surface-card rounded-card p-4 sm:p-5" role="alert">
       <h1 className="console-display-heading text-foreground">Registration unavailable</h1>
-      <p className="text-sm text-muted-foreground">Your existing registration could not be loaded. Retry before sending changes.</p>
-      <button type="button" onClick={retryCorrection} className="h-12 w-full rounded-button bg-foreground text-sm font-semibold text-background">Retry</button>
+      <p className="text-sm text-muted-foreground">{correctionAccessDenied ? 'Only the administrator who submitted the organization registration can send requested changes.' : 'Your existing registration could not be loaded. Retry before sending changes.'}</p>
+      {correctionAccessDenied ? <a href="/" className="flex h-12 w-full items-center justify-center rounded-button bg-foreground text-sm font-semibold text-background">Return to Console</a> : <button type="button" onClick={retryCorrection} className="h-12 w-full rounded-button bg-foreground text-sm font-semibold text-background">Retry</button>}
     </div>
   );
 
@@ -160,12 +166,22 @@ export const OnboardingWizard = ({ authPending = false }) => {
     );
   }
 
+  if(paused) return (
+    <section className="mx-auto w-full max-w-[560px] surface-group rounded-card p-4 text-center sm:p-7">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-foreground/[0.06]"><Check className="h-6 w-6" aria-hidden="true" /></span>
+      <h1 ref={pauseHeadingRef} tabIndex={-1} className="mt-5 console-display-heading">Continue when you're ready</h1>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">{demo ? 'This is practice. Resume here in this tab.' : 'Your registration details are saved on this device while signed in. You can close this tab and return to registration later.'}</p>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">Files are not saved after closing or reloading. You must attach at least one document before submitting.</p>
+      <button type="button" onClick={()=>setPaused(false)} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background">Resume registration <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+    </section>
+  );
+
   return (
     <div className="mx-auto w-full max-w-[560px]">
       <section className="min-w-0" aria-labelledby="onboarding-step-title">
         <Navigation authPending={authPending} cards={cards} cardIndex={activeIndex} completedCards={completedCards} totalCards={totalCards} journeyProgress={journeyProgress} />
-        <div data-onboarding-card={card.id} className="surface-group rounded-card p-5 sm:p-7">
-          <header className="mb-6">
+        <div data-onboarding-card={card.id} className={`surface-group rounded-card p-4 sm:p-7 ${card.centered ? "min-h-[min(440px,58dvh)] flex flex-col justify-center" : ""}`}>
+          <header className={card.centered ? "mb-5 text-center" : "mb-6"}>
             <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title" className="console-display-heading text-foreground [overflow-wrap:anywhere]">{card.title}</h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{card.detail}</p>
           </header>
@@ -184,6 +200,9 @@ export const OnboardingWizard = ({ authPending = false }) => {
         }} />}
 
         </div>
+        {(card.id === 'evidence-intro' || card.id === 'evidence') && !correctionMode && (demo || (user && resumeSaved)) && !isSubmitting && !submissionUncertain && (
+          <button type="button" onClick={()=>setPaused(true)} className="mx-auto mt-2 flex h-11 items-center justify-center gap-2 rounded-button px-4 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground">Upload later</button>
+        )}
         {user && !correctionMode && <p className="mt-4 text-center text-xs text-muted-foreground" role="status">{resumeSaved ? 'Progress saved. Return on this device while signed in. Documents must be reattached.' : 'You can return to this registration while this session is open.'}</p>}
       </section>
     </div>

@@ -4,16 +4,10 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion, useReducedMotion } from 'framer-motion';
-import { AlertCircle, ArrowRight, Building2, Check, CheckCircle2, Clock, FileCheck2, WalletCards } from 'lucide-react';
+import { AlertCircle, ArrowRight, Building2, CheckCircle2, Clock, FileCheck2, WalletCards } from 'lucide-react';
 import { WorkflowGroup, WorkflowRow } from '../modals/hospital/HospitalWorkflowLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import ThemeToggle from '../ui/theme-toggle';
-
-const setupItems = {
-  hospital: ['Bed capacity and availability', 'Service pricing', 'Ambulance fleet (if operated)'],
-  clinic: ['Specialties and hours', 'Care team', 'Services'],
-  ambulance_service: ['Fleet and coverage', 'Response team', 'Operating hours'],
-};
 
 export const OnboardingSuccessPage = () => {
   const location = useLocation();
@@ -30,18 +24,17 @@ export const OnboardingSuccessPage = () => {
     && organization?.id
     && organization?.walletState === 'ready'
   );
-  const nextItems = setupItems[organization?.type] || setupItems.hospital;
 
   return (
     <>
       <Helmet><title>Registration Submitted | iVisit Console</title></Helmet>
       <div className="min-h-[100dvh] bg-background console-entry-canvas text-foreground">
-        <header className="mx-auto flex h-16 w-full max-w-4xl items-center justify-between px-5 sm:px-8">
+        <header className="mx-auto flex h-16 w-full max-w-4xl items-center justify-between px-3 sm:px-8">
           <span className="text-sm font-semibold">iVisit Console</span>
           <ThemeToggle size="xs" />
         </header>
 
-        <main className="mx-auto flex w-full max-w-4xl justify-center px-5 pb-14 pt-8 sm:px-8 sm:pt-14">
+        <main className="mx-auto flex w-full max-w-4xl justify-center px-3 pb-14 pt-8 sm:px-8 sm:pt-14">
           <motion.section
             initial={reduced ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -94,10 +87,8 @@ export const OnboardingSuccessPage = () => {
                 </div>
 
                 <section className="mt-8" aria-labelledby="next-setup-title">
-                  <h2 id="next-setup-title" className="text-sm font-semibold">Complete in Console</h2>
-                  <div className="mt-3">
-                    <WorkflowGroup>{nextItems.map((item) => <WorkflowRow key={item} label={item} summary/>)}</WorkflowGroup>
-                  </div>
+                  <h2 id="next-setup-title" className="text-base font-semibold">Complete in Console</h2>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">Open Today to find the next setup steps available to your account. The guide will help you explore your workspace while verification is reviewed.</p>
                 </section>
 
                 <div className="mt-8 space-y-2">

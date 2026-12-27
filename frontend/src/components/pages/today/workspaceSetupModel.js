@@ -1,7 +1,7 @@
 // Progress is guidance, not readiness or permission. Count only applicable
 // steps and never infer a completed task from visiting a page.
 const saved = value => typeof value === 'string' && Boolean(value.trim());
-export function buildWorkspaceSetup({profile, hospitalItems=[], facilityExpected=false, facilityUnavailable=false, guideState, canOpenSettings}) {
+export function buildWorkspaceSetup({profile, hospitalItems=[], facilityExpected=false, facilityUnavailable=false, organizationReview=null, guideState, canOpenSettings}) {
   const groups=[];
   if(canOpenSettings){
     const named=(saved(profile?.first_name)&&saved(profile?.last_name))||(!saved(profile?.first_name)&&!saved(profile?.last_name)&&saved(profile?.full_name));
@@ -14,6 +14,7 @@ export function buildWorkspaceSetup({profile, hospitalItems=[], facilityExpected
   if(facilityExpected)groups.push({id:'facility',label:'Your facility',items:hospitalItems.length?hospitalItems:[
     {id:'facility-check',label:'Facility setup',state:'unknown',detail:facilityUnavailable?'Unable to check saved details':'Checking saved details'},
   ]});
+  if(organizationReview)groups.push({id:'registration',label:'Your registration',items:[organizationReview]});
   if(guideState)groups.push({id:'guide',label:'Explore iVisit',items:[
     {id:'guide',label:'Workspace guide',detail:guideState.status==='done'?'Tour completed':guideState.status==='paused'?'Continue your tour':'Learn your workspace',state:guideState.status==='done'?'complete':guideState.quiet?'optional':'todo'},
   ]});
@@ -43,4 +44,18 @@ export function isGuidedSetupValueValid(field,value){
   if(!clean||clean.length>100)return false;
   if(field?.key==='phone')return /^\+?[\d\s().-]+$/.test(clean)&&clean.replace(/\D/g,'').length>=7&&clean.replace(/\D/g,'').length<=15;
   return true;
+}
+
+// A row may be reviewable without being the next incomplete requirement.
+// Pending and blocked evidence never offer a continuation action.
+export function resolveSetupAction(item,{destination,canRetry=false}={}){
+  if(!item)return null;
+  if(item.id==='guide')return 'guide';
+  if(item.state==='pending'||item.state==='blocked')return null;
+  if(item.state==='unknown')return item.id==='facility-check'&&canRetry?'retry':null;
+  if(!destination)return null;
+  if(item.state==='todo')return 'continue';
+  if(item.state==='optional')return 'review';
+  if(item.state==='complete'&&['account-profile','account-contact'].includes(item.id))return 'review';
+  return null;
 }

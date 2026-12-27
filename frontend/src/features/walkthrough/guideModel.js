@@ -1,18 +1,19 @@
 import { getAccessibleNav } from '../../config/navigation';
+import { getProtectedRoutesForRole } from '../../config/routes';
 
 export function guideScope(auth, demo) {
   const {user,profile,assuranceState,loading}=auth;
-  if(loading || !user?.id || user.id!==profile?.id || assuranceState?.status!=='satisfied' || !profile.role) return null;
+  if(loading || !user?.id || user.id!==profile?.id || assuranceState?.status!=='satisfied' || !profile.role || profile.is_active===false) return null;
   return JSON.stringify([(demo||auth.isIsolatedDemo===true)?'demo':'live',user.id,profile.role,profile.provider_type||'',profile.organization_id||'']);
 }
 const step = (path,title,detail) => ({path,title,detail});
 const common = [
-  step('/','Your Today workspace','See what needs attention and open the relevant work. Empty or unavailable data is not a completed task.'),
-  step('/settings','Your account','Review your role, account details, security and preferences. Your assigned access controls which workspaces you can open.'),
+  step('/','Your Today workspace','Start here. See what needs attention and open the work that matters to you.'),
+  step('/settings','Your account','Manage your profile, security and preferences here. Your role determines which workspaces you can open.'),
 ];
 const admin = [
-  step('/hospitals','Hospital directory','Find facilities and inspect their reported capacity. Availability is not a guarantee of dispatch readiness.'),
-  step('/emergencies','Requests','Review current requests and their latest activity. Opening the workspace never accepts or dispatches a request.'),
+  step('/hospitals','Hospital directory','Find facilities in your scope and review their reported capacity.'),
+  step('/emergencies','Requests','See recent activity, review a request and find the next permitted action.'),
 ];
 const byRole={
   admin:[...admin,step('/verification','Approvals','Review the records assigned to your platform approval authority.')],
@@ -26,10 +27,12 @@ export function guideSteps(profile) {
   const nav=getAccessibleNav(profile);
   const allowed=new Set([...nav.main,...['ops','mgmt','finance','user'].flatMap(key=>nav[key]?.items||[])].map(item=>item.path));
   const role=profile?.role;
-  const extras=role==='org_admin'&&!profile.organization_id?[]:byRole[role]||[];
+  const organizationReady=Boolean(profile?.organization_id)&&(!profile.organization_scope||profile.organization_scope.state==='ready'&&profile.organization_scope.organizationId===profile.organization_id);
+  const extras=role==='org_admin'&&!organizationReady?[]:byRole[role]||[];
   const roleSteps=role==='provider'&&['driver','paramedic','ambulance','ambulance_service'].includes(profile.provider_type)
     ? byRole.dispatcher : extras;
-  return [common[0],...roleSteps,common[1]].filter(item=>allowed.has(item.path));
+  const protectedRoutes=new Set(getProtectedRoutesForRole(role));
+  return [common[0],...roleSteps,common[1]].filter(item=>allowed.has(item.path)&&protectedRoutes.has(item.path));
 }
 const storage = scope=>JSON.parse(scope)[0]==='demo'?window.sessionStorage:window.localStorage;
 const key=scope=>'ivisit:guide:v1:'+scope;

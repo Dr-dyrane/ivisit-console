@@ -11,7 +11,7 @@ import {TapButton} from '../../components/mobile/canon/Tap';
 import {WorkflowTapButton} from '../../components/mobile/canon/WorkflowTapButton';
 import {SettingsActionRow,SettingsSection} from '../../components/mobile/settings/MobileSettingsPrimitives';
 import {guideScope,guideSteps,readGuide,writeGuide,blankGuide} from './guideModel';
-import {useTodayInvitation} from './todayInvitation';
+import {useTodayInvitation,deferTodayInvitation} from './todayInvitation';
 
 const GuideContext=createContext(null);
 export const useWorkspaceGuide=()=>useContext(GuideContext);
@@ -34,19 +34,30 @@ function ScopedWalkthrough({scope,profile,children,location,navigate,demo}) {
   const StepIcon=step?navigationIdentity(step.path).icon:Compass;
   const canVisit=Boolean(step&&location.pathname!==step.path);
   const previousPath=React.useRef(location.pathname);
+  const pendingVisit=React.useRef(null);
   const returnFocus=React.useRef(null);
   useEffect(()=>{writeGuide(scope,state);},[scope,state]);
   useEffect(()=>{
-    if(previousPath.current!==location.pathname){setOpen(false);previousPath.current=location.pathname;}
-  },[location.pathname]);
+    if(previousPath.current!==location.pathname){
+      setOpen(false);
+      previousPath.current=location.pathname;
+      const visit=pendingVisit.current;
+      pendingVisit.current=null;
+      if(visit?.scope===scope&&visit.path===location.pathname&&steps[visit.at]?.path===visit.path){
+        setSaved(old=>({scope,state:{...(old.scope===scope?old.state:readGuide(scope)),at:visit.at===steps.length-1?visit.at:visit.at+1,status:visit.at===steps.length-1?'done':'paused'}}));
+      }
+    }
+  },[location.pathname,scope,steps]);
   const pause=()=>{setOpen(false);setState(old=>({...old,status:'paused'}));};
+  const defer=()=>{deferTodayInvitation(scope,'guide');pause();};
   const finish=()=>{setOpen(false);setState(old=>({...old,status:'done'}));};
   const begin=(event)=>{returnFocus.current=event?.currentTarget instanceof HTMLElement?event.currentTarget:document.activeElement;setState(old=>old.status==='done'?{...blankGuide(),quiet:old.quiet}:old);setOpen(true);};
   const advance=()=>at===steps.length-1?finish():setState(old=>({...old,at:at+1,status:'paused'}));
   const visit=()=>{
-    if(!step)return;
-    if(at===steps.length-1)finish();else {setState(old=>({...old,at:at+1,status:'paused'}));setOpen(false);}
+    if(!step||!canVisit)return;
+    pendingVisit.current={scope,path:step.path,at};
     returnFocus.current=null;
+    // Finish or advance only after the authorized destination actually opens.
     navigate(step.path);
   };
   const restoreFocus=event=>{
@@ -74,14 +85,14 @@ function ScopedWalkthrough({scope,profile,children,location,navigate,demo}) {
           <div role="progressbar" aria-label="Workspace guide progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={at+1}
             className="flex gap-1">{steps.map((item,i)=><span key={item.path} aria-hidden="true" className={'h-1 flex-1 rounded-pill '+(i<=at?'bg-foreground':'bg-foreground/[0.08]')}/>)}</div>
         </header>
-        <div className="min-w-0 space-y-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-icon identity-orb bg-foreground/[0.055] text-foreground dark:bg-white/[0.07]"><StepIcon className="h-6 w-6" aria-hidden="true"/></span>
+        <div className="min-w-0 space-y-3 py-3 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-icon identity-orb bg-foreground/[0.055] text-foreground dark:bg-white/[0.07]"><StepIcon className="h-6 w-6" aria-hidden="true"/></span>
           <DialogTitle className={COMPACT_DISPLAY_HEADLINE+' leading-tight'} aria-live="polite">{step.title}</DialogTitle>
-          <DialogDescription className="text-sm leading-6 text-muted-foreground">{step.detail}</DialogDescription>
+          <DialogDescription className="mx-auto max-w-[32ch] text-sm leading-6 text-muted-foreground">{step.detail}</DialogDescription>
           {demo&&<p className="text-xs text-muted-foreground">Demo · Sample data</p>}
         </div>
         <div className="space-y-3">
-          {canVisit&&<WorkflowTapButton variant="outline" onClick={visit} className="flex h-12 w-full justify-between font-semibold">Open workspace <ArrowRight aria-hidden="true"/></WorkflowTapButton>}
+          {canVisit&&<WorkflowTapButton variant="outline" aria-label={'Open workspace: '+step.title} onClick={visit} className="flex h-12 w-full justify-between font-semibold">Open workspace <ArrowRight aria-hidden="true"/></WorkflowTapButton>}
           <div className="flex items-center gap-2">
             {at>0&&<WorkflowTapButton variant="ghost" onClick={()=>setState(old=>({...old,at:at-1}))} className="h-12 shrink-0 px-3 text-muted-foreground"><ChevronLeft aria-hidden="true"/> Back</WorkflowTapButton>}
             <WorkflowTapButton variant="default" onClick={advance} className="h-12 min-w-0 flex-1 font-semibold">{at===steps.length-1?'Done':'Next'}{at<steps.length-1&&<ArrowRight aria-hidden="true"/>}</WorkflowTapButton>
@@ -89,7 +100,7 @@ function ScopedWalkthrough({scope,profile,children,location,navigate,demo}) {
         </div>
         <div className="space-y-2">
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-muted-foreground"><input type="checkbox" className="h-4 w-4 shrink-0 accent-foreground" checked={state.quiet} onChange={e=>setState(old=>({...old,quiet:e.target.checked}))}/> Don't remind me again</label>
-          <TapButton className="min-h-11 w-full rounded-button text-sm font-medium text-muted-foreground hover:bg-foreground/[0.045] hover:text-foreground" onClick={pause}>Skip for now</TapButton>
+          <TapButton className="min-h-11 w-full rounded-button text-sm font-medium text-muted-foreground hover:bg-foreground/[0.045] hover:text-foreground" onClick={defer}>Skip for now</TapButton>
         </div>
       </DialogContent>
     </Dialog>}

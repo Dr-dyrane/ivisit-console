@@ -27,3 +27,18 @@ test('guidance asks only the next missing identity input, and a half name is unf
  expect(isGuidedSetupValueValid({key:'phone'},'+1 (555) 010-0123')).toBe(true);
  expect(isGuidedSetupValueValid({key:'phone'},'abc')).toBe(false);
 });
+
+test('pending, blocked and unsupported steps have no continuation; saved profile remains reviewable',()=>{
+ const {resolveSetupAction}=require('./workspaceSetupModel');
+ for(const state of ['pending','blocked','unknown','complete']){
+  expect(resolveSetupAction({id:'verify',state},{destination:'/onboarding'})).toBeNull();
+ }
+ expect(resolveSetupAction({id:'verify',state:'todo'},{destination:'/onboarding'})).toBe('continue');
+ expect(resolveSetupAction({id:'verify',state:'todo'},{})).toBeNull();
+ expect(resolveSetupAction({id:'facility-check',state:'unknown'},{canRetry:true})).toBe('retry');
+ expect(resolveSetupAction({id:'account-profile',state:'complete'},{destination:'/settings?setup=profile'})).toBe('review');
+ expect(resolveSetupAction({id:'guide',state:'complete'})).toBe('guide');
+ const registration=buildWorkspaceSetup({profile,canOpenSettings:true,organizationReview:{id:'verify',state:'pending'},guideState});
+ expect(registration.groups.map(group=>group.id)).toEqual(['account','registration','guide']);
+ expect(registration).toMatchObject({completed:2,total:3,done:false});
+});

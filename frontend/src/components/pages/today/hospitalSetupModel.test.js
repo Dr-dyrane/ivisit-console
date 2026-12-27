@@ -64,3 +64,17 @@ test('initial capacity guidance never makes a blocked backend command appear ava
  expect(buildHospitalSetup({scope:pending,hospital:manual}).items.find(i=>i.id==='availability')).toMatchObject({state:'blocked',section:null});
  expect(buildHospitalSetup({scope:pending,hospital:manual,initialInventoryEnabled:true}).items.find(i=>i.id==='beds')).toMatchObject({state:'todo',detail:'Record total and available beds'});
 });
+
+test('registration review requires creator proof and a retired facility has no setup tasks',()=>{
+ const {getSetupOrganizationScope,buildRegistrationReview}=require('./hospitalSetupModel');
+ const claimProfile={...profile,organization_scope:{...profile.organization_scope,facilityIds:[],primaryFacilityId:null,verificationStatus:'changes_requested'}};
+ const registration=getSetupOrganizationScope(claimProfile);
+ expect(getSetupScope(claimProfile)).toBeNull();
+ expect(registration).toEqual({organizationId:'org',verification:'changes_requested'});
+ expect(buildRegistrationReview({scope:registration,actorId:'founder'})).toMatchObject({state:'unknown'});
+ expect(buildRegistrationReview({scope:registration,actorId:'founder',organization:{id:'another',created_by:'founder'}})).toMatchObject({state:'unknown'});
+ expect(buildRegistrationReview({scope:registration,actorId:'other',organization:{id:'org',created_by:'founder'}})).toMatchObject({state:'blocked'});
+ expect(buildRegistrationReview({scope:registration,actorId:'founder',organization:{id:'org',created_by:'founder'}})).toMatchObject({state:'todo'});
+ expect(buildRegistrationReview({scope:{...registration,verification:'pending'}})).toMatchObject({state:'pending'});
+ expect(buildHospitalSetup({scope,hospital:{...hospital,retired_at:'2026-12-27'}})).toBeNull();
+});

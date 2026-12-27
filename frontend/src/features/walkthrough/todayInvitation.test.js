@@ -37,3 +37,14 @@ test('legacy preview dismissal recovers after the first Today window',()=>{
  expect(invitationVisible(readInvitation(scope,'setup'),'setup',now+TODAY_WINDOW)).toBe(true);
  sessionStorage.clear();
 });
+
+test('explicit guide deferral shares the 24-hour snooze without changing setup',()=>{
+ const {deferTodayInvitation}=require('./todayInvitation');
+ const scope=JSON.stringify(['demo','defer','org_admin']),now=1000000;
+ writeInvitation(scope,'setup',{firstSeen:now});
+ deferTodayInvitation(scope,'guide',now);
+ expect(readInvitation(scope,'guide')).toMatchObject({firstSeen:now,snoozedUntil:now+TODAY_WINDOW});
+ expect(readInvitation(scope,'setup')).toEqual({firstSeen:now});
+ expect(invitationVisible(readInvitation(scope,'guide'),'guide',now+TODAY_WINDOW)).toBe(true);
+ sessionStorage.clear();
+});

@@ -230,10 +230,12 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   }, [demo, user, correctionMode, setCardIndex]);
   const [isPreparingCorrection, setIsPreparingCorrection] = useState(correctionMode);
   const [correctionLoadFailed, setCorrectionLoadFailed] = useState(false);
+  const [correctionAccessDenied, setCorrectionAccessDenied] = useState(false);
   const [correctionAttempt, setCorrectionAttempt] = useState(0);
   const retryCorrection = useCallback(() => {
     correctionLoadedRef.current = false;
     setCorrectionLoadFailed(false);
+    setCorrectionAccessDenied(false);
     setIsPreparingCorrection(true);
     setCorrectionAttempt(attempt => attempt + 1);
   }, []);
@@ -265,7 +267,8 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
         setCardIndex(0);
         setCurrentStep(3);
       })
-      .catch(() => {
+      .catch(error => {
+        setCorrectionAccessDenied(error?.code==='CORRECTION_NOT_OWNER');
         setCorrectionLoadFailed(true);
       })
       .finally(() => {
@@ -452,6 +455,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     flowError,
     correctionMode,
     correctionLoadFailed,
+    correctionAccessDenied,
     retryCorrection,
     isPreparingCorrection,
     isFirstStep,
@@ -473,6 +477,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     confirmationRequired,
     correctionMode,
     correctionLoadFailed,
+    correctionAccessDenied,
     retryCorrection,
     createAdminAccount,
     currentStep,

@@ -27,3 +27,9 @@ test('scoped persistence, quiet preference and isolation',()=>{
  localStorage.clear();
  sessionStorage.clear();
 });
+
+test('inactive identities and unproved organization scope do not offer operational guide steps',()=>{
+ expect(guideScope({...auth,profile:{...auth.profile,is_active:false}},false)).toBeNull();
+ expect(guideSteps({role:'org_admin',organization_id:'org',organization_scope:{state:'missing_org',organizationId:'org'}}).map(s=>s.path)).toEqual(['/','/settings']);
+ expect(guideSteps({role:'org_admin',organization_id:'org',organization_scope:{state:'ready',organizationId:'another'}}).map(s=>s.path)).toEqual(['/','/settings']);
+});

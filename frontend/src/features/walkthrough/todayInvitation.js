@@ -34,14 +34,31 @@ export function readInvitation(scope,kind){
   return record;
  }catch{return null;}
 }
+const INVITATION_CHANGE='ivisit-today-invitation-change';
 export function writeInvitation(scope,kind,record){
- if(scope)try{storage(scope).setItem(key(scope,kind),JSON.stringify(record));}catch{}
+ if(scope){
+  try{storage(scope).setItem(key(scope,kind),JSON.stringify(record));}catch{}
+  // The guide sheet and Today deck may be mounted together. A same-tab
+  // explicit defer must hide that invitation immediately without remounting.
+  window.dispatchEvent(new CustomEvent(INVITATION_CHANGE,{detail:{scope,kind,record}}));
+ }
+}
+export function deferTodayInvitation(scope,kind,now=Date.now()){
+ if(scope)writeInvitation(scope,kind,snoozeTodayInvitation(readInvitation(scope,kind),now));
 }
 export function useTodayInvitation(scope,kind,eligible,requirements=null){
  const [saved,setSaved]=useState(()=>({scope,record:readInvitation(scope,kind)}));
  const record=saved.scope===scope?saved.record:readInvitation(scope,kind);
  const [now,setNow]=useState(Date.now);
  const requirementsKey=requirements?JSON.stringify(requirements):null;
+ useEffect(()=>{
+  const sync=event=>{
+   const update=event.detail;
+   if(update?.scope===scope&&update.kind===kind){setSaved({scope,record:update.record});setNow(Date.now());}
+  };
+  window.addEventListener(INVITATION_CHANGE,sync);
+  return()=>window.removeEventListener(INVITATION_CHANGE,sync);
+ },[scope,kind]);
  const update=next=>{writeInvitation(scope,kind,next);setSaved({scope,record:next});setNow(Date.now());};
  useEffect(()=>{
   if(!scope)return;

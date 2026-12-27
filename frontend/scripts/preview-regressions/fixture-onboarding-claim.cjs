@@ -24,6 +24,10 @@ const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),asser
   await heading('Where is your organization?').waitFor();await p.locator('#organization-address').fill('42 Fixture Avenue');await p.locator('#organization-city').fill('Lagos');await p.locator('#organization-state').fill('Lagos');await next.click();
   await heading('Confirm the legal name').waitFor();assert.equal(await next.isEnabled(),false);await p.locator('#organization-legal-name').fill('Synthetic Review Hospital Limited');await next.click();
   await heading('Review your registration').waitFor();await p.getByText(/Synthetic Review Hospital Limited/).waitFor();await p.getByRole('button',{name:/Contact.*claim@example.invalid/}).click();await heading('How can we reach your organization?').waitFor();await p.locator('#organization-email').fill('updated@example.invalid');await p.getByRole('button',{name:'Done',exact:true}).click();await heading('Review your registration').waitFor();await p.getByText('updated@example.invalid',{exact:true}).waitFor();await p.screenshot({path:path.join(process.env.FIXTURE_OUT,width+'-'+theme+'-claim-review.png')});
+  await next.click();await heading('Show your connection to this facility').waitFor();
+  await next.click();await heading('Add verification documents').waitFor();
+  await p.getByText('Evidence that you are authorized to claim this facility.',{exact:true}).waitFor();
+  assert.equal(await next.isEnabled(),false);
   assert.ok(!(await calls(p)).some(c=>c.command==='provision_console_organization'));assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   console.log(width,theme,'claim fixture PASS; managed listing denied; selected claim resumes; legal name and evidence still required; no submission');
   await p.close();

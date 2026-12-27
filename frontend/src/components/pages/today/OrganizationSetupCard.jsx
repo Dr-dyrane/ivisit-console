@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useLocation,useNavigate} from 'react-router-dom';
 import {ChevronRight,CircleCheck,ClipboardList,Users,BadgeCheck,UserRound,Smartphone,Shield,Compass,RefreshCw,X} from 'lucide-react';
+import {getOrganization} from '../../../services/organizationsService';
 import {getHospital,updateHospital} from '../../../services/hospitalsService';
 import {isBedCategoryInventoryEnabled} from '../../../services/hospitals/recoveredBedInventory';
 import {loadFacilityPricing} from '../../../services/pricing/facilityPricing';
@@ -15,8 +16,8 @@ import {WorkflowRow,WorkflowProgress,WorkflowInput,WorkflowPrimary,WorkflowBack,
 import {bedIdentity,facilityIdentity,fleetIdentity} from '../../../constants/recordIdentity';
 import {useWorkspaceGuide} from '../../../features/walkthrough/WalkthroughProvider';
 import {useTodayInvitation} from '../../../features/walkthrough/todayInvitation';
-import {getSetupScope,buildHospitalSetup} from './hospitalSetupModel';
-import {buildWorkspaceSetup,getGuidedSetupField,isGuidedSetupValueValid} from './workspaceSetupModel';
+import {getSetupOrganizationScope,getSetupScope,buildHospitalSetup,buildRegistrationReview} from './hospitalSetupModel';
+import {buildWorkspaceSetup,getGuidedSetupField,isGuidedSetupValueValid,resolveSetupAction} from './workspaceSetupModel';
 
 import {useAuth} from '../../../contexts/AuthContext';
 import {getProfile} from '../../../services/profiles/profileReads';
@@ -36,7 +37,7 @@ const destination=(item,scope,profile)=>{
   if(item.path&&allowed(profile,item.path.split('?')[0]))return item.path;
   if(scope&&item.section&&allowed(profile,'/hospitals'))return '/hospitals?id='+encodeURIComponent(scope.hospitalId)+'&setup='+item.section;
   if(item.id==='team'&&allowed(profile,'/doctors'))return '/doctors';
-  if(item.id==='verify'&&item.state==='todo'&&scope?.verification==='changes_requested')return '/onboarding';
+  if(item.id==='verify'&&item.state==='todo')return '/onboarding';
   return null;
 };
 const demoDraftKey=(guideScope,facilityId)=>'ivisit:setup-demo:v1:'+JSON.stringify([guideScope,facilityId||'']);
@@ -69,6 +70,9 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  useEffect(()=>{if(requested)openGuide();},[requested]);
  useEffect(()=>{if(startGuide&&!open){setStartGuide(false);guide.begin({currentTarget:cardRef.current});}},[startGuide,open,guide]);
  const close=()=>{if(saving.current)return;setOpen(false);setShowChecklist(false);setSelected(null);setDraft('');setError('');if(requested){const params=new URLSearchParams(location.search);params.delete('setup');routerNavigate({pathname:location.pathname,search:params.toString()},{replace:true});}};
+ const organizationScope=getSetupOrganizationScope(profile);
+ const correction=useQuery({queryKey:['organizations','registration-owner',profile.id,organizationScope?.organizationId],
+   queryFn:()=>getOrganization(organizationScope.organizationId),enabled:organizationScope?.verification==='changes_requested',staleTime:0});
  const key=['hospitals','setup',profile.id,scope?.organizationId,scope?.hospitalId];
  const hospital=useQuery({queryKey:[...key,'facility'],queryFn:({signal})=>getHospital(scope.hospitalId,{organizationId:scope.organizationId,abortSignal:signal}),enabled:Boolean(scope),staleTime:0});
  const exact=Boolean(scope&&hospital.data?.id===scope.hospitalId&&hospital.data?.organization_id===scope.organizationId);
@@ -76,15 +80,20 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  const effectiveProfile=demo?{...profile,...sampleProfile}:profile;
  const effectiveHospital=exact?(demo?{...hospital.data,...sampleFacility}:hospital.data):null;
  const editableFacility=effectiveHospital&&canActorEditHospital({orgAdmin:profile.role==='org_admin',orgId:scope.organizationId},effectiveHospital);
- const facility=exact&&!hospital.isError?buildHospitalSetup({scope,hospital:effectiveHospital,pricing:pricing.isError?null:pricing.data,staffCount:live?staffCount:null,initialInventoryEnabled:isBedCategoryInventoryEnabled()}):null;
- const model=buildWorkspaceSetup({profile:effectiveProfile,hospitalItems:facility?.items,facilityExpected:Boolean(scope),facilityUnavailable:hospital.isError||Boolean(scope&&!hospital.isFetching&&!exact),guideState:guide.state,canOpenSettings:allowed(profile,'/settings')});
- const syncing=Boolean(scope&&(hospital.isFetching||pricing.isFetching));
- const canAct=item=>item.id==='guide'||(item.id==='facility-check'&&hospital.isError)||Boolean(destination(item,scope,profile));
+ const organization=correction.isError||correction.isFetching?null:correction.data;
+ const facility=exact&&!hospital.isError?buildHospitalSetup({scope,hospital:effectiveHospital,pricing:pricing.isError?null:pricing.data,staffCount:live?staffCount:null,initialInventoryEnabled:isBedCategoryInventoryEnabled(),organization,actorId:profile.id}):null;
+ const facilityExpected=Boolean(scope&&!effectiveHospital?.retired_at);
+ const organizationReview=!facility&&organizationScope&&(organizationScope.verification||!facilityExpected)?buildRegistrationReview({scope:organizationScope,organization,actorId:profile.id}):null;
+ const model=buildWorkspaceSetup({profile:effectiveProfile,hospitalItems:facility?.items,facilityExpected,facilityUnavailable:hospital.isError||Boolean(scope&&!hospital.isFetching&&!exact),organizationReview,guideState:guide.state,canOpenSettings:allowed(profile,'/settings')});
+ const syncing=Boolean(scope&&(hospital.isFetching||pricing.isFetching))||correction.isFetching;
+ const getAction=item=>resolveSetupAction(item,{destination:destination(item,editableFacility?scope:null,profile),canRetry:hospital.isError});
+ const canAct=item=>Boolean(getAction(item));
+ const canContinue=item=>getAction(item)==='continue'||getAction(item)==='retry';
  const items=model.groups.flatMap(group=>group.items);
- const next=['todo','unknown'].flatMap(state=>items.filter(item=>item.id!=='guide'&&item.state===state)).find(canAct);
- const requirements=Object.fromEntries(model.groups.filter(group=>group.id!=='guide').flatMap(group=>group.items.filter(item=>['complete','optional','pending','todo'].includes(item.state)&& (item.state!=='todo'||canAct(item))).map(item=>[(group.id==='facility'?scope?.hospitalId+':':'account:')+item.id,item.state])));
- const invitation=useTodayInvitation(guide.scope,'setup',Boolean(!model.done&&next),requirements);
- const step=items.find(item=>item.id===selected&&item.state!=='complete')||next;
+ const next=['todo','unknown'].flatMap(state=>items.filter(item=>item.id!=='guide'&&item.state===state)).find(canContinue);
+ const requirements=Object.fromEntries(model.groups.filter(group=>group.id!=='guide').flatMap(group=>group.items.filter(item=>['complete','optional','pending','todo'].includes(item.state)&& (item.state!=='todo'||canContinue(item))).map(item=>[(group.id==='facility'?scope?.hospitalId+':':group.id==='registration'?organizationScope?.organizationId+':':'account:')+item.id,item.state])));
+ const invitation=useTodayInvitation(guide.scope,'setup',Boolean(!model.done&&next&&getAction(next)==='continue'),requirements);
+ const step=items.find(item=>item.id===selected&&canContinue(item))||next;
  const field=getGuidedSetupField(step,effectiveProfile,editableFacility?effectiveHospital:null);
  const fieldKey=field?field.entity+':'+field.key:'';
  useEffect(()=>{setDraft(field?.value||'');setError('');},[open,fieldKey,field?.value]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -121,9 +130,10 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
    finally{saving.current=false;setBusy(false);}
  };
  const activate=item=>{
+   if(!canAct(item))return;
    if(item.id==='guide'){close();setStartGuide(true);return;}
    if(item.id==='facility-check'){hospital.refetch();return;}
-   const path=destination(item,scope,profile);if(path){close();onAction?.(path);}
+   const path=destination(item,editableFacility?scope:null,profile);if(path){close();onAction?.(path);}
  };
  const card=!invitation.visible?null:<div className="relative z-10 rounded-card surface-stack-face surface-page-elevation" data-get-started-invitation>
    <TapButton onClick={invitation.dismiss} aria-label="Dismiss get started" data-invitation-close className="absolute right-0 top-0 z-10 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground hover:text-foreground"><X className="h-4 w-4" aria-hidden="true"/></TapButton>
@@ -151,15 +161,15 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
         <div className="px-2 space-y-1">
           <span className="text-xs font-medium text-muted-foreground">{model.groups.find(group=>group.items.includes(step))?.label}</span>
           <h3 className="text-xl font-semibold text-foreground">{field?(field.key==='phone'?'Add a contact number':field.entity==='facility'?'Name your facility':'Tell us your name'):step.detail}</h3>
-          <p className="text-sm text-muted-foreground">{field?(demo?'Use sample details. Changes are temporary.':'Save this detail to continue.'):'Complete this step in its existing workspace.'}</p>
+          <p className="text-sm text-muted-foreground">{field?(demo?'Use sample details. Changes are temporary.':'Save this detail to continue.'):step.id==='verify'?'Return to your registration to add the requested evidence.':step.id==='location'?'Check your address and map location.':step.id==='beds'?'Record capacity in your facility.':step.id==='pricing'?'Review rates for your facility services.':step.id==='fleet'?'Manage vehicles in your facility.':step.id==='team'?'Review your organization’s staff.':'Check your saved details.'}</p>
         </div>
         {field?<form id="guided-setup-field" onSubmit={save} className="space-y-3">
           <WorkflowInput key={fieldKey} data-setup-input label={field.label} type={field.key==='phone'?'tel':'text'} value={draft} onChange={event=>{setDraft(event.target.value);setError('');}} disabled={busy} maxLength={100} focusOnEntry autoComplete={field.entity==='account'?(field.key==='phone'?'tel':field.key==='first_name'?'given-name':'family-name'):'off'}/>
           {error&&<p role="alert" className="px-2 text-sm text-destructive">{error}</p>}
         </form>:null}
-      </section>:<div className="flex items-start gap-2 px-2 text-sm text-muted-foreground" role="status"><CircleCheck className="h-5 w-5 shrink-0 text-primary"/>{model.done?'Setup complete':syncing?'Checking saved details…':'No action needed right now. Check setup progress anytime.'}</div>}
+      </section>:<div className="flex items-start gap-2 px-2 text-sm text-muted-foreground" role="status"><CircleCheck className="h-5 w-5 shrink-0 text-primary"/>{model.done?'Setup complete':syncing?'Checking saved details…':items.some(item=>item.id==='verify'&&item.state==='pending')?'Your registration is awaiting review. No action is needed right now.':items.some(item=>item.id==='verify'&&item.state==='blocked')?'The registration owner needs to respond to requested changes.':'No action needed right now. Check setup progress anytime.'}</div>}
       <WorkflowActions>
-        {field?<WorkflowPrimary type="submit" form="guided-setup-field" disabled={busy||!isGuidedSetupValueValid(field,draft)} aria-busy={busy||undefined}>{busy?'Saving…':demo?'Apply sample & continue':'Save & continue'}</WorkflowPrimary>:step?<WorkflowPrimary onClick={()=>activate(step)}>{step.id==='guide'?'Start walkthrough':step.id==='facility-check'?'Check again':'Continue'}</WorkflowPrimary>:null}
+        {field?<WorkflowPrimary type="submit" form="guided-setup-field" disabled={busy||!isGuidedSetupValueValid(field,draft)} aria-busy={busy||undefined}>{busy?'Saving…':demo?'Apply sample & continue':'Save & continue'}</WorkflowPrimary>:step?<WorkflowPrimary onClick={()=>activate(step)}>{step.id==='guide'?'Start walkthrough':step.id==='facility-check'?'Check again':step.id==='verify'?'Submit requested changes':step.id==='location'?'Confirm location':step.id==='beds'?'Set up beds':step.id==='pricing'?'Review rates':step.id==='fleet'?'Open fleet':step.id==='team'?'Open staff':'Continue'}</WorkflowPrimary>:null}
         <WorkflowBack disabled={busy} onClick={()=>{setShowChecklist(true);setSelected(null);}}>View setup checklist</WorkflowBack>
         <WorkflowBack disabled={busy} onClick={()=>{invitation.snooze();close();}}>Continue later</WorkflowBack>
       </WorkflowActions>

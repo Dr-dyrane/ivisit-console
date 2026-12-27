@@ -1,11 +1,12 @@
-import { evidenceValid } from './onboardingEvidence';
+import { evidenceValid, evidenceGuidance } from './onboardingEvidence';
 // Presentation-only substeps. The four registration stages and the canonical
 // submit/provisioning receivers stay unchanged; no card confers authority.
 const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const filled=(value,length=1)=>typeof value==='string'&&value.trim().length>=length;
 export function onboardingCards(stage,data,correction=false) {
   const existing=data.organizationMode==='existing';
-  const card=(id,title,detail,ready=true)=>({id,title,detail,ready});
+  const card=(id,title,detail,ready=true,centered=false)=>({id,title,detail,ready,centered});
+  const guidance=evidenceGuidance(data,correction);
   switch(stage){
     case 'account': return [card('account','Create your administrator account','Use your work email or continue with Google.')];
     case 'organization': return [
@@ -19,7 +20,8 @@ export function onboardingCards(stage,data,correction=false) {
     ];
     case 'review': return [
       card('summary',correction?'Review the requested changes':'Review your registration','Check that the organization details are correct.'),
-      card('evidence','Add verification documents','Registration, license or identity document.',evidenceValid(data.documents)),
+      card('evidence-intro',guidance.title,guidance.detail,true,true),
+      card('evidence','Add verification documents','Choose the document type, then attach a file.',evidenceValid(data.documents)),
       card('consent',correction?'Submit requested changes':'Ready to submit?','Confirm your details and accept the terms.'),
     ];
     default:return [];

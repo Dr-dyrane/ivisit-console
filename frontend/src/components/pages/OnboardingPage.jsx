@@ -11,17 +11,17 @@ import ThemeToggle from '../ui/theme-toggle';
 
 const OnboardingLoadingState = () => (
   <div className="min-h-[100dvh] bg-background console-entry-canvas text-foreground">
-    <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-5 sm:px-8">
+    <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-3 sm:px-8">
       <span className="h-8 w-28 animate-pulse rounded-button bg-foreground/[0.055] dark:bg-white/[0.07]" />
       <span className="h-9 w-9 animate-pulse rounded-button bg-foreground/[0.055] dark:bg-white/[0.07]" />
     </header>
-    <main className="mx-auto w-full max-w-5xl px-5 pb-14 pt-6 sm:px-8 sm:pt-10">
+    <main className="mx-auto w-full max-w-5xl px-3 pb-14 pt-6 sm:px-8 sm:pt-10">
       <div role="status" aria-label="Preparing registration" className="mx-auto w-full max-w-[560px]">
         <div className="mb-6 space-y-3">
           <span className="block h-4 w-32 animate-pulse rounded-pill bg-foreground/[0.055]" />
           <span className="block h-1 w-full animate-pulse rounded-pill bg-foreground/[0.055]" />
         </div>
-        <div className="surface-group rounded-card space-y-4 p-5 sm:p-7">
+        <div className="surface-group rounded-card space-y-4 p-4 sm:p-7">
           <span className="block h-9 w-4/5 animate-pulse rounded-inner bg-foreground/[0.055]" />
           <span className="block h-4 w-2/3 animate-pulse rounded-inner bg-foreground/[0.045]" />
           {[0, 1, 2].map(item => <span key={item} className="block h-16 w-full animate-pulse rounded-inner bg-foreground/[0.045]" />)}
@@ -90,7 +90,7 @@ export const OnboardingPage = () => {
       </Helmet>
 
       <div className="min-h-[100dvh] overflow-y-auto bg-background console-entry-canvas text-foreground">
-        <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
+        <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-3 sm:px-8">
           {user ? <span className="truncate text-sm font-semibold">iVisit Console</span> : <Link to="/login" className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
             <ArrowLeft className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
             <span className="truncate">iVisit Console</span>
@@ -117,9 +117,9 @@ export const OnboardingPage = () => {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl px-5 pb-14 pt-6 sm:px-8 sm:pt-10">
+        <main className="mx-auto w-full max-w-5xl px-3 pb-14 pt-6 sm:px-8 sm:pt-10">
           {signOutError && <p role="alert" className="mb-4 text-sm text-destructive">Could not sign out. Try again.</p>}
-          {!registrationEligible ? <section className="mx-auto max-w-[560px] surface-group rounded-card p-5 sm:p-7 text-center">
+          {!registrationEligible ? <section className="mx-auto max-w-[560px] surface-group rounded-card p-4 sm:p-7 text-center">
             <h1 className="console-display-heading text-foreground">Registration unavailable</h1>
             <p className="mt-3 text-sm text-muted-foreground">{profile?.id===user?.id ? 'This account is not eligible to register a new organization.' : 'Your account details are not available. Sign in again or try refreshing.'}</p>
             <Link to="/" className="mt-5 flex h-12 items-center justify-center rounded-button bg-foreground text-sm font-semibold text-background">Return to Console</Link>

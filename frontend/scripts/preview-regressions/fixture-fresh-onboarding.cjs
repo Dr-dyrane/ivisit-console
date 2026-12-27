@@ -57,14 +57,34 @@ const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),asser
   assert.equal(await p.locator('#organization-address').inputValue(),'12 Synthetic Street','same signed-in draft resumes at exact card');
   await next.click();await heading('Registration details').waitFor();
   await next.click();await heading('Review your registration').waitFor();
+  await next.click();await p.locator('[data-onboarding-card=evidence-intro]').waitFor();
+  await p.getByRole('button',{name:'Upload later'}).click();await heading("Continue when you're ready").waitFor();
+  await p.getByRole('button',{name:'Resume registration'}).click();await p.locator('[data-onboarding-card=evidence-intro]').waitFor();
   await next.click();await heading('Add verification documents').waitFor();
   assert.equal(await next.isEnabled(),false,'missing evidence blocks next card');
   const minTouch=async(locator)=>{const box=await locator.boundingBox();assert.ok(box&&box.height>=44&&box.width>=44,'evidence action touch target must be at least 44x44')};
   await minTouch(p.getByRole('button',{name:'Add file',exact:true}));
+  assert.equal(await p.getByRole('button',{name:'Add file',exact:true}).isEnabled(),false);
+  await p.getByRole('button',{name:'License',exact:true}).click();
   await p.locator('input[type=file]').setInputFiles({name:'synthetic-review.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n% local review only\n%%EOF')});
   await p.getByText('synthetic-review.pdf',{exact:true}).waitFor();
   await minTouch(p.getByRole('button',{name:'Remove synthetic-review.pdf'}));
   await minTouch(p.getByLabel('Document type'));
+  await p.getByRole('button',{name:'Add another document'}).click();
+  await p.getByRole('button',{name:'Registration',exact:true}).click();
+  await p.locator('input[type=file]').setInputFiles([
+   {name:'registration-extra.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n% fixture\n%%EOF')},
+   {name:'registration-third.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n% fixture\n%%EOF')},
+   {name:'registration-over-limit.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n% fixture\n%%EOF')}
+  ]);
+  await p.getByText('registration-extra.pdf',{exact:true}).waitFor();
+  await p.getByText('registration-third.pdf',{exact:true}).waitFor();
+  await p.getByText('3/3',{exact:true}).waitFor();
+  assert.equal(await p.getByText('registration-over-limit.pdf',{exact:true}).count(),0);
+  await p.getByRole('button',{name:'Remove registration-extra.pdf'}).click();
+  await p.getByRole('button',{name:'Remove registration-third.pdf'}).click();
+  await p.getByText('1/3',{exact:true}).waitFor();
+
   assert.ok(await p.getByText('synthetic-review.pdf',{exact:true}).evaluate(e=>e.getBoundingClientRect().width>=45),'filename is legible');
   assert.equal(await p.evaluate(()=>localStorage.getItem('ivisit_onboarding_resume_v1')),null,'Demo must not write live durable resume storage');
   await next.click();await heading('Ready to submit?').waitFor();

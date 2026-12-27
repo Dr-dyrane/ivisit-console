@@ -27,7 +27,7 @@ export async function getOnboardingCorrectionDraft(organizationId) {
         await Promise.all([
             supabase
                 .from('organizations')
-                .select('id,name,organization_type,registration_number,contact_email,contact_phone,address,city,state,rejection_reason')
+                .select('id,name,organization_type,registration_number,contact_email,contact_phone,address,city,state,rejection_reason,created_by')
                 .eq('id', organizationId)
                 .single(),
             supabase

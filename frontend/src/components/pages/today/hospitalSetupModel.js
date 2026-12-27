@@ -1,19 +1,40 @@
 // Setup guidance is never an operational-readiness or booking authorization.
 // Each completed item is derived from a persisted, scoped record/read.
-export const getSetupScope = profile => {
+export const getSetupOrganizationScope = profile => {
   const scope=profile?.organization_scope;
   if(profile?.role!=='org_admin'||scope?.state!=='ready'||!scope.organizationId||profile.organization_id!==scope.organizationId)return null;
+  return {organizationId:scope.organizationId,verification:scope.verificationStatus};
+};
+export const getSetupScope = profile => {
+  const organization=getSetupOrganizationScope(profile);
+  if(!organization)return null;
+  const scope=profile.organization_scope;
   const ids=Array.isArray(scope.facilityIds)?scope.facilityIds.filter(Boolean):[];
   const id=scope.primaryFacilityId;
   if(!id||!ids.includes(id))return null;
-  return {organizationId:scope.organizationId,hospitalId:id,verification:scope.verificationStatus};
+  return {...organization,hospitalId:id};
 };
 const text = x => typeof x==='string'&&Boolean(x.trim());
 const number = x => (typeof x==='number'||(typeof x==='string'&&Boolean(x.trim())))&&Number.isFinite(Number(x));
 const validCoordinates=h=>number(h.latitude)&&number(h.longitude)&&Math.abs(Number(h.latitude))<=90&&Math.abs(Number(h.longitude))<=180;
 const item=(id,label,state,detail,section)=>({id,label,state,detail,section});
-export function buildHospitalSetup({scope,hospital,pricing,staffCount=null,initialInventoryEnabled=false}){
-  if(!scope||hospital?.id!==scope.hospitalId||hospital?.organization_id!==scope.organizationId)return null;
+// A request for changes is actionable only for the original organization
+// registrant: the provisioning receiver enforces created_by = actor.
+export function buildRegistrationReview({scope, organization, actorId, hospital}){
+  if(!scope)return null;
+  const status=scope.verification;
+  if(status==='changes_requested'){
+    if(!actorId||organization?.id!==scope.organizationId||!organization.created_by)return item('verify','Verification','unknown','Registration owner not confirmed',null);
+    const eligible=organization.created_by===actorId;
+    return item('verify','Verification',eligible?'todo':'blocked',eligible?'Submit requested changes':'Registration owner must submit changes',null);
+  }
+  const facilityVerified=hospital&&(hospital.verification_status==='verified'||(hospital.verification_status==null&&hospital.verified===true));
+  const verified=status==='verified'&&(!hospital||facilityVerified);
+  const pending=status==='pending'||hospital?.verification_status==='pending';
+  return item('verify','Verification',verified?'complete':pending?'pending':'unknown',verified?(hospital?'Organization and facility verified':'Organization verified'):pending?'Awaiting review':'Review status unavailable',null);
+}
+export function buildHospitalSetup({scope,hospital,pricing,staffCount=null,initialInventoryEnabled=false,organization,actorId}){
+  if(!scope||hospital?.id!==scope.hospitalId||hospital?.organization_id!==scope.organizationId||hospital.retired_at)return null;
   const services=Array.isArray(hospital.service_types)?hospital.service_types.filter(text):[];
   const isHospital=hospital.provider_type==='hospital';
   const bedService=isHospital||services.some(s=>s.toLowerCase()==='bed');
@@ -47,9 +68,7 @@ export function buildHospitalSetup({scope,hospital,pricing,staffCount=null,initi
   items.push(item('pricing','Service pricing',rates===null?'unknown':coverage?'complete':'todo',rates===null?'Check rates':coverage?'Rates available for listed services':missingRooms.length?'Review missing bed rates':'Review missing service rates','pricing'));
   const staffKnown=number(staffCount)&&Number(staffCount)>=0;
   items.push(item('team','Organization care team',staffKnown?(Number(staffCount)>0?'complete':'todo'):'unknown',staffKnown?(Number(staffCount)>0?'Staff records available':'Review staff setup'):'Check team',null));
-  const verified=scope.verification==='verified'&&(hospital.verification_status==='verified'||(hospital.verification_status==null&&hospital.verified===true));
-  const verifyState=verified?'complete':scope.verification==='changes_requested'?'todo':scope.verification==='pending'||hospital.verification_status==='pending'?'pending':'unknown';
-  items.push(item('verify','Verification',verifyState,verified?'Organization and facility verified':verifyState==='pending'?'Awaiting review':verifyState==='todo'?'Changes requested':'Check verification',null));
+  items.push(buildRegistrationReview({scope,organization,actorId,hospital}));
   const completed=items.filter(i=>i.state==='complete').length;
   return {name:hospital.name,items,completed,total:items.filter(i=>i.state!=='optional').length,hospitalId:hospital.id};
 }
