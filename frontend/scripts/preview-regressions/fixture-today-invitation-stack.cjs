@@ -10,7 +10,7 @@ fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const b=await chromium.launch({executablePath:await runtime.executablePath(),args:runtime.args,headless:true});
  try {
- for(const [width,height] of [[320,844],[700,900],[1194,834],[1280,800],[1536,960]])for(const theme of ['light','dark']){
+ for(const [width,height] of (process.env.FIXTURE_DESKTOP_ONLY==='1'?[[1280,800],[1536,960]]:[[320,844],[700,900],[1194,834],[1280,800],[1536,960]]))for(const theme of ['light','dark']){
   const p=await b.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce',hasTouch:width<1280});
   try{
    await p.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
@@ -31,7 +31,7 @@ fs.mkdirSync(out,{recursive:true});
    const hit=await close.boundingBox();
    assert.ok(hit.width>=44&&hit.height>=44&&Math.abs(hit.x+hit.width-first.x-first.width)<2&&Math.abs(hit.y-first.y)<2,'top right hit target');
    if(width<1280)assert.equal(await close.evaluate(el=>getComputedStyle(el).opacity),'1');
-   else {await p.mouse.move(0,0);await p.locator('h1').focus();await p.waitForTimeout(200);assert.equal(await close.evaluate(el=>getComputedStyle(el).opacity),'0');await close.focus();await p.waitForTimeout(200);assert.equal(await close.evaluate(el=>getComputedStyle(el).opacity),'1');await close.blur();}
+   else {await p.mouse.move(0,0);await p.evaluate(()=>document.activeElement?.blur());await p.waitForTimeout(200);assert.equal(await close.evaluate(el=>getComputedStyle(el).opacity),'0');await close.focus();await p.waitForTimeout(200);assert.equal(await close.evaluate(el=>getComputedStyle(el).opacity),'1');await close.blur();}
    assert.equal(await stack.getByText('Not now',{exact:true}).count(),0);
    assert.equal(await stack.getByText('Workspace guide',{exact:true}).count(),0,'rear title must not be visible');
    const materials=await p.evaluate(()=>{const f=document.querySelector('[data-get-started-invitation]'),r=document.querySelector('[data-today-invitation-back]');const resolve=token=>{const probe=document.createElement('div');probe.style.cssText='transition:none;background:var('+token+')';document.body.append(probe);const result=getComputedStyle(probe).backgroundColor;probe.remove();return result;};return {front:resolve('--ds-surface-2'),rear:resolve('--ds-surface-1'),actualFront:getComputedStyle(f).backgroundColor,actualRear:getComputedStyle(r).backgroundColor};});
