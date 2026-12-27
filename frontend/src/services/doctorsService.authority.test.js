@@ -120,7 +120,7 @@ describe('doctor facility write scope authority', () => {
 });
 
 describe('exact Staff search deep link authority', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => { jest.clearAllMocks(); applyAuthFilter.mockImplementation(query => query); });
   it.each([{role:'viewer'}, {role:'provider'}, {role:'org_admin',organization_id:ORG_ID}, {role:'org_admin',organization_id:ORG_ID,hospital_ids:[]}])('denies unresolved or unauthorized directory read before querying', async actor => {
     getCurrentUser.mockResolvedValue(actor);
     await expect(getDoctor('doctor-1',{directoryScope:true})).rejects.toMatchObject({code:'DOCTOR_SCOPE_DENIED'});
