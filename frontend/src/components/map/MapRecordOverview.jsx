@@ -41,7 +41,7 @@ export function MapRecordOverview({ marker, compact = false }) {
   const tracking = getRequestTracking(data,now);
   return <section data-map-record-overview className="space-y-4">
     {marker.type === 'emergency' && <GroupPanel label="Request details" family="metric" frosted={false}>
-      {data.service_type === 'ambulance' && (data.ambulance_id || data.responder_id) && <MetricRow label="Tracking" value={tracking.label} icon={MapPin} tone={tracking.state==='live'?'success':'muted'}/>}
+      {data.service_type === 'ambulance' && (data.ambulance_id || data.responder_id) && <MetricRow label="Tracking" value={tracking.label} icon={MapPin} tone={tracking.state==='live'?'success':tracking.state==='delayed'?'warning':'muted'}/>}
       {(compact || data.priority) && <MetricRow label="Priority" value={statusLabel(data.priority, 'Not recorded')} icon={ShieldAlert} tone={data.priority==='critical'?'danger':data.priority==='high'?'warning':'muted'}/>}
       {!compact && data.created_at && <MetricRow label="Requested" value={formatRequestTime(data.created_at)} icon={Clock3}/>}
       {!compact && visibleContact(patient?.phone) && <MetricRow label="Phone" value={patient.phone} icon={Phone}/>}

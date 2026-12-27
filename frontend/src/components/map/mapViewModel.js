@@ -137,8 +137,14 @@ export const getRequestTracking = (request, now = Date.now()) => {
   const received = Date.parse(request?.responder_location_received_at);
   const lease = Date.parse(request?.responder_telemetry_lease_expires_at);
   if (!point) return {point:null, state:'missing', label:'No signal'};
-  const current = Number.isFinite(received) && received <= now && Number.isFinite(lease) && lease > now;
-  return {point, state:current?'live':'last_known', label:current?'Live signal':'Last known'};
+  // App-owned selector contract (stores/emergencyTripSelectors.js): 30s
+  // fallback freshness, 120s loss; explicit lease takes precedence.
+  const active = ['accepted','in_progress','arrived'].includes(String(request?.status||'').toLowerCase());
+  if (!active || !Number.isFinite(received) || received > now) return {point,state:'last_known',label:'Last known'};
+  const age=now-received;
+  if (age > 120000) return {point,state:'lost',label:'Signal lost'};
+  if (Number.isFinite(lease)?lease<=now:age>30000) return {point,state:'delayed',label:'Signal delayed'};
+  return {point,state:'live',label:'Live signal'};
 };
 
 // Project request-owned telemetry only onto its exact authorized assigned unit.

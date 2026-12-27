@@ -114,7 +114,9 @@ describe('map view model', () => {
       responder_telemetry_lease_expires_at:'2026-12-27T19:00:45Z',patient_acknowledged_arrival_at:'2026-12-27T19:00:01Z',
       destination_location:{coordinates:[6,5]}};
     expect(getRequestTracking(request,Date.parse('2026-12-27T19:00:10Z')).state).toBe('live');
-    expect(getRequestTracking(request,Date.parse('2026-12-27T19:00:45Z')).state).toBe('last_known');
+    expect(getRequestTracking(request,Date.parse('2026-12-27T19:00:45Z')).state).toBe('delayed');
+    expect(getRequestTracking(request,Date.parse('2026-12-27T19:02:01Z')).state).toBe('lost');
+    expect(getRequestTracking({...request,status:'completed'},Date.parse('2026-12-27T19:00:10Z')).state).toBe('last_known');
     expect(buildRoutePreview({emergency:request,ambulances:[{id:'a',lat:8,lng:9}]})).toMatchObject([{kind:'destination',positions:[[3,4],[5,6]]}]);
     expect(buildRoutePreview({emergency:{...request,service_type:'bed'}})).toEqual([]);
   });
