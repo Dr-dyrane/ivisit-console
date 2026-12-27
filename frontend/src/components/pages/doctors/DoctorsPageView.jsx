@@ -78,7 +78,7 @@ export const DoctorsPageView = ({ controller }) => {
           />
         )}
 
-        <FilterSheet
+        <FilterSheet workflowPresentation
           isOpen={state.filterSheetOpen}
           onOpenChange={setters.setFilterSheetOpen}
           filterSchema={filterSchema}
@@ -130,7 +130,7 @@ export const DoctorsPageView = ({ controller }) => {
           />
         )}
 
-        <FilterSheet
+        <FilterSheet workflowPresentation
           isOpen={state.filterSheetOpen}
           onOpenChange={setters.setFilterSheetOpen}
           filterSchema={filterSchema}
@@ -225,7 +225,7 @@ export const DoctorsPageView = ({ controller }) => {
         />
       )}
 
-      <FilterSheet
+      <FilterSheet workflowPresentation
         isOpen={state.filterSheetOpen}
         onOpenChange={setters.setFilterSheetOpen}
         filterSchema={filterSchema}

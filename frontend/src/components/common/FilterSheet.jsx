@@ -130,9 +130,8 @@ export const FilterSheet = ({
       }
     }
 
-    // Named option identities opt into the same grouped workflow controls
-    // as existing multi-select filters; default select callers are unchanged.
-    if (canonicalPhone && type==='select' && (options||[]).some(option=>option.icon)) return (
+    // All canonical single-select filters use the same accessible workflow rows.
+    if (canonicalPhone && type==='select') return (
       <div role="radiogroup" aria-label={label}>
         <GroupPanel label={label} frosted={false} family="filter">
           {(options||[]).map(option=>{
@@ -143,7 +142,7 @@ export const FilterSheet = ({
                 onClick={()=>handleFilterChange(key,option.value)}
                 className="w-full flex items-center gap-3 min-h-[48px] px-2 py-2.5 rounded-inner text-left enabled:hover:bg-foreground/[0.05]">
                 <span className={`flex h-9 w-9 rounded-pill shrink-0 items-center justify-center ${ROW_IDENTITY_TONES[option.tone]||ROW_IDENTITY_TONES.muted}`} data-filter-identity={option.value}>
-                  {Icon ? <Icon className="h-4 w-4" aria-hidden="true"/> : <span className="h-2.5 w-2.5 rounded-pill" style={{backgroundColor:option.color}} aria-hidden="true"/>}
+                  {Icon ? <Icon className="h-4 w-4" aria-hidden="true"/> : <span className="h-2.5 w-2.5 rounded-pill" style={{backgroundColor:option.color || 'hsl(var(--muted-foreground))'}} aria-hidden="true"/>}
                 </span>
                 <span className="flex-1 text-sm font-medium text-foreground">{option.label}</span>
                 <span className={`h-5 w-5 rounded-pill flex justify-center items-center ${selected?'bg-foreground text-background':'bg-foreground/[0.10]'}`} aria-hidden="true">{selected&&<Check size={13}/>}</span>
@@ -153,14 +152,16 @@ export const FilterSheet = ({
         </GroupPanel>
       </div>
     );
-    if (canonicalPhone && type==='multiselect') return (
+    if (canonicalPhone && type==='multiselect') {
+      const selectedValues=Array.isArray(currentValue)?currentValue:currentValue==null||currentValue===''?[]:[currentValue];
+      return (
       <GroupPanel label={label} frosted={false} family="filter">
         {(options||[]).map(option=>{
-          const selected=(currentValue||[]).includes(option.value);
+          const selected=selectedValues.includes(option.value);
           const tone=option.color || 'hsl(var(--muted-foreground))';
           const Icon=option.icon;
           return <Fragment key={option.value}>
-            <TapCard role="checkbox" aria-checked={selected} aria-label={option.label} onClick={()=>handleFilterChange(key,selected?(currentValue||[]).filter(v=>v!==option.value):[...(currentValue||[]),option.value])}
+            <TapCard role="checkbox" aria-checked={selected} aria-label={option.label} onClick={()=>handleFilterChange(key,selected?selectedValues.filter(v=>v!==option.value):[...selectedValues,option.value])}
               className="w-full flex items-center gap-3 min-h-[48px] px-2 py-2.5 rounded-inner text-left enabled:hover:bg-foreground/[0.05]">
               <span className={`flex h-9 w-9 rounded-pill shrink-0 items-center justify-center ${Icon ? ROW_IDENTITY_TONES[option.tone]||ROW_IDENTITY_TONES.muted : "bg-foreground/[0.06]"}`}>{Icon ? <Icon className="h-4 w-4" data-filter-identity={option.value} aria-hidden="true"/> : <span className="h-2.5 w-2.5 rounded-pill" style={{backgroundColor:tone}} data-filter-dot={option.value} aria-hidden="true"/>}</span>
               <span className="flex-1 text-sm font-medium text-foreground">{option.label}</span>
@@ -169,7 +170,8 @@ export const FilterSheet = ({
           </Fragment>;
         })}
       </GroupPanel>
-    );
+      );
+    }
     if (canonicalPhone && type==='date') return (
       <GroupPanel label={label==='Registered On'?'Registered on':label} frosted={false}>
         <div className="px-2 py-2.5 space-y-2">
@@ -273,6 +275,7 @@ export const FilterSheet = ({
             <div className="rounded-inner bg-foreground/[0.05] px-3 py-1.5 dark:bg-white/[0.07]">
               {(options || []).map((option) => {
                 const isSelected = currentValue === option.value;
+                const Icon = option.icon;
                 return (
                   <Fragment key={option.value}>
                     <div className={`flex items-center gap-3 rounded-inner px-2 py-2.5 transition-colors cursor-pointer ${isSelected ? 'bg-foreground/[0.06] text-foreground' : ''}`}>

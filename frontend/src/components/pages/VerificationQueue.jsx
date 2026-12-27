@@ -471,7 +471,7 @@ const ScopedVerificationQueue = () => {
         onReviewOrganization={canApprove ? handleReviewOnboardingOrganization : null}
       />
 
-      <FilterSheet
+      <FilterSheet workflowPresentation
         isOpen={filterSheetOpen}
         onOpenChange={setFilterSheetOpen}
         initialValues={filters}

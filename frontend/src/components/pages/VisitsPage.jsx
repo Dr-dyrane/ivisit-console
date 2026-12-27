@@ -581,7 +581,7 @@ export const VisitsPage = () => {
           initialValues={filters}
           viewToggle={null}
           isMobile={true}
-          canonicalPhone
+          workflowPresentation
         />
 
         {statisticsSheet}
@@ -661,7 +661,7 @@ export const VisitsPage = () => {
         initialValues={filters}
         viewToggle={null}
         isMobile={isMobile}
-        canonicalPhone
+        workflowPresentation
       />
 
       
