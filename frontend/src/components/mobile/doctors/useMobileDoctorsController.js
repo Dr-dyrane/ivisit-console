@@ -14,6 +14,7 @@ export const useMobileDoctorsController = ({
   doctors,
   loading,
   statistics,
+  exactCount,
   filters,
   isAdmin,
   isOrgAdmin,
@@ -55,7 +56,7 @@ export const useMobileDoctorsController = ({
   );
   const doctorKPIs = useMemo(() => buildMobileDoctorKpis(totals), [totals]);
   const activeKpi = filters?.kpiFilter || 'all';
-  const scopeCount = getMobileDoctorScopeCount({ totals, activeKpi });
+  const scopeCount = Number.isSafeInteger(exactCount) && exactCount >= 0 ? exactCount : getMobileDoctorScopeCount({ totals, activeKpi });
   const hasFilter = hasActiveDoctorFilters(filters);
 
   const canSelect = selectionEnabled && canManage && Boolean(onSelect);

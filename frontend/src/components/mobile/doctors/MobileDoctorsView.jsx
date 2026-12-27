@@ -22,6 +22,8 @@ import {
   SkeletonGroupPanel,
   UpdatingPillRow,
 } from '../canon';
+import { SignalEyebrow } from '../../console/SignalPanel';
+import { getStaffSignal, staffToneClass } from '../../pages/doctors/staffPageModel';
 import { Button } from '../../ui/button';
 import { MobileKPIStrip } from '../MobileKPIStrip';
 import { MobileDetailSheet } from '../MobileDetailSheet';
@@ -83,6 +85,8 @@ export const MobileDoctorsView = ({
   onSelect,
   onSelectAll,
   controller,
+  statistics,
+  activeRecordId,
 }) => {
   const {
     observerTarget,
@@ -110,38 +114,10 @@ export const MobileDoctorsView = ({
     && displayDoctors.length === 0
     && scopeCount > 0
   );
+  const signal = getStaffSignal({stats:{...statistics,total:scopeCount,[activeKpi]:scopeCount},kpiFilter:activeKpi,loadError:errorMessage,hasAny:displayDoctors.length>0});
   const showDirectoryLoading = showTopSectionLoading || awaitingKnownRows;
 
-  const renderDoctorRow = (doctor) => {
-    const status = getStatus(doctor);
-    const specialty = doctor.specialization;
-    const rawTime = doctor.updated_at || doctor.created_at;
-    const stamp = rawTime && !Number.isNaN(new Date(rawTime).getTime()) ? formatRelativeTime(rawTime) : null;
-    const StatusMarker = ({available:Check,on_call:Phone,busy:Clock,off_duty:Minus,unavailable:Minus,invited:Clock})[status] || CircleHelp;
-    const statusLabel = getDoctorStatusPill(doctor).label;
-
-    return (
-      <MobileListRow
-        item={doctor}
-        dataAttr="data-mobile-doctor-row"
-        onOpen={setActiveDoctor}
-        ariaLabel={[doctor.name || 'Unknown staff',statusLabel,specialty,stamp].filter(Boolean).join(', ')}
-        orbClass={orbClassFor(status)}
-        icon={Stethoscope}
-        title={doctor.name || 'Unknown staff'}
-        meta={[specialty,stamp].filter(Boolean).join(' · ')}
-        fadeOverflow
-        roomy
-        showStatusRail={false}
-        orbMarker={{status,label:statusLabel,icon:<StatusMarker size={11} strokeWidth={2.7}/>}}
-        selectable={canSelect}
-        selected={selectedIdSet.has(doctor.id)}
-        selectionMode={selectionMode}
-        onToggleSelect={(it) => onSelect?.(it.id, !selectedIdSet.has(it.id))}
-        onLongPress={(it) => onSelect?.(it.id, true)}
-      />
-    );
-  };
+  const renderDoctorRow = doctor => <MobileStaffRow {...{doctor,activeRecordId,canSelect,selectedIdSet,selectionMode,onSelect}} onOpen={onView || setActiveDoctor}/>;
 
   return (
     <PullToRefresh onRefresh={onRefresh}>
@@ -150,9 +126,11 @@ export const MobileDoctorsView = ({
         contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
       >
         <MobileDoctorsAtlasLayer />
-        <div className="relative z-10 space-y-3">
+        <div data-canonical-content-frame className="relative z-10 space-y-4">
           <MobileHeading
-            title="Staff"
+            title={signal.headline}
+            prominent hideSummary
+            leading={<SignalEyebrow quiet label={signal.label} icon={signal.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${staffToneClass[signal.tone]||staffToneClass.muted}`}/>}
             noun="member"
             count={scopeCount}
             showSkeleton={showTopSectionLoading}
@@ -161,12 +139,13 @@ export const MobileDoctorsView = ({
 
           <MobileKPIStrip
             loading={showTopSectionLoading}
+            wrap={false}
             kpis={doctorKPIs}
             activeKpi={activeKpi}
             onKpiClick={(id) => setFilters?.((previous) => ({ ...previous, kpiFilter: id }))}
           />
 
-          <section className="px-4">
+          <section data-mobile-canvas-gutter className="px-4">
             <SearchRow
               placeholder="Search staff..."
               search={filters?.search || ''}
@@ -216,7 +195,7 @@ export const MobileDoctorsView = ({
               ) : (
                 <div className="space-y-[18px]">
                   {doctorGroups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={doctor=>doctor.id===activeDoctor?.id||selectedIdSet.has(doctor.id)} render={doctor=>(renderDoctorRow(doctor))}/>
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={doctor=>doctor.id===activeRecordId||doctor.id===activeDoctor?.id||selectedIdSet.has(doctor.id)} render={doctor=>(renderDoctorRow(doctor))}/>
                   ))}
                 </div>
               )}
@@ -246,7 +225,7 @@ export const MobileDoctorsView = ({
                         ? 'Try clearing filters to see the full directory.'
                         : 'Staff will appear here once added.'}
                   onRecover={!errorMessage && (filters?.search || hasFilter)
-                    ? () => setFilters?.((previous) => ({ ...previous, search: '', kpiFilter: 'all' }))
+                    ? () => setFilters?.((previous) => ({ ...previous, search: '', kpiFilter: 'all', status: [], specialization: [], created_at: null }))
                     : undefined}
                   recoverLabel={!errorMessage && filters?.search
                     ? 'Clear Search'
@@ -275,6 +254,38 @@ export const MobileDoctorsView = ({
     </PullToRefresh>
   );
 };
+
+export const MobileStaffRow = ({doctor,onOpen,activeRecordId,canSelect=false,selectedIdSet=new Set(),selectionMode=false,onSelect}) => {
+    const status = getStatus(doctor);
+    const specialty = doctor.specialization;
+    const rawTime = doctor.updated_at || doctor.created_at;
+    const stamp = rawTime && !Number.isNaN(new Date(rawTime).getTime()) ? formatRelativeTime(rawTime) : null;
+    const StatusMarker = ({available:Check,on_call:Phone,busy:Clock,off_duty:Minus,unavailable:Minus,invited:Clock})[status] || CircleHelp;
+    const statusLabel = getDoctorStatusPill(doctor).label;
+
+    return (
+      <MobileListRow
+        item={doctor}
+        dataAttr="data-mobile-doctor-row"
+        onOpen={onOpen}
+        current={doctor.id===activeRecordId}
+        ariaLabel={[doctor.name || 'Unknown staff',statusLabel,specialty,stamp].filter(Boolean).join(', ')}
+        orbClass={orbClassFor(status)}
+        icon={Stethoscope}
+        title={doctor.name || 'Unknown staff'}
+        meta={[specialty,stamp].filter(Boolean).join(' · ')}
+        fadeOverflow
+        roomy
+        showStatusRail={false}
+        orbMarker={{status,label:statusLabel,icon:<StatusMarker size={11} strokeWidth={2.7}/>}}
+        selectable={canSelect}
+        selected={selectedIdSet.has(doctor.id)}
+        selectionMode={selectionMode}
+        onToggleSelect={(it) => onSelect?.(it.id, !selectedIdSet.has(it.id))}
+        onLongPress={(it) => onSelect?.(it.id, true)}
+      />
+    );
+  };
 
 const MobileDoctorDetailSheet = ({
   doctor,

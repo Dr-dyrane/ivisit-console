@@ -4,12 +4,13 @@ import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 const ALPHA_ORDER = ['A-F', 'G-L', 'M-R', 'S-Z', '#'];
 
 export const metricValue = (value, fallback = 0) => {
+  if(value === null) return null;
   const numericValue = Number(value);
   return Number.isFinite(numericValue) ? numericValue : fallback;
 };
 
 export const getStatus = (doctor) => {
-  const status = String(doctor?.status || 'available').toLowerCase();
+  const status = String(doctor?.status || 'unknown').toLowerCase();
   return status === 'available' && doctor?.is_available === false ? 'unavailable' : status;
 };
 
@@ -50,6 +51,8 @@ export const orbClassFor = (status) => (
 export const hasActiveDoctorFilters = (filters = {}) => Boolean(
   filters?.search
   || (filters?.kpiFilter && filters.kpiFilter !== 'all')
+  || filters?.status?.length
+  || filters?.specialization?.length
   || filters?.created_at?.start
   || filters?.created_at?.end
 );
@@ -64,6 +67,7 @@ export const buildMobileDoctorTotals = ({ statistics, sourceDoctors }) => ({
     statistics?.onCall,
     sourceDoctors.filter((doctor) => getStatus(doctor) === 'on_call').length
   ),
+  offDuty: metricValue(statistics?.off_duty, sourceDoctors.filter((doctor) => getStatus(doctor) === 'off_duty').length),
   busy: metricValue(
     statistics?.busy,
     sourceDoctors.filter((doctor) => getStatus(doctor) === 'busy').length
@@ -75,10 +79,11 @@ export const buildMobileDoctorKpis = (totals) => [
   { id: 'available', label: 'Available', value: totals.available, color: 'hsl(160 84% 39%)' },
   { id: 'on_call', label: 'On call', value: totals.onCall, color: 'hsl(199 89% 48%)' },
   { id: 'busy', label: 'Busy', value: totals.busy, color: 'hsl(38 92% 50%)' },
+  { id: 'off_duty', label: 'Away', value: totals.offDuty, color: 'hsl(var(--muted-foreground))' },
 ];
 
 export const getMobileDoctorScopeCount = ({ totals, activeKpi }) => {
-  const kpiToTotal = { all: 'all', available: 'available', on_call: 'onCall', busy: 'busy' };
+  const kpiToTotal = { all: 'all', available: 'available', on_call: 'onCall', busy: 'busy', off_duty: 'offDuty' };
   return totals[kpiToTotal[activeKpi] || 'all'] ?? totals.all;
 };
 

@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import {
-  CalendarClock,
+  CalendarClock, ChartNoAxesCombined,
   ChevronRight,
   Clock,
   Edit,
@@ -24,7 +24,9 @@ import {
   WorkspaceStage,
 } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
-import { KpiStrip } from '../../console/KpiStrip';
+import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
+import { buildMobileDoctorKpis,buildMobileDoctorTotals } from '../../mobile/doctors/mobileDoctorsModel';
+import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
 import {
   ActivitySheet,
   ListRowShell,
@@ -88,7 +90,7 @@ export const StaffDesktopWorkspace = ({
   onEdit,
   onSchedule,
   scheduleEnabled,
-  onCreate,
+  onCreate, onOpenStats, analyticsOpen, exactCount,
   moduleRailItems,
   routingPath,
   onRailNavigate,
@@ -96,7 +98,7 @@ export const StaffDesktopWorkspace = ({
   const listScrollRef = useRef(null);
   const failedEmpty = Boolean(loadError) && items.length === 0;
   const hasAny = items.length > 0;
-  const signal = getStaffSignal({ stats, kpiFilter, loadError, hasAny });
+  const signal = getStaffSignal({ stats:{...stats,total:exactCount ?? stats.total,[kpiFilter]:exactCount ?? stats[kpiFilter]}, kpiFilter, loadError, hasAny });
 
   useScrollResetOnPage(listScrollRef, pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
@@ -127,29 +129,18 @@ export const StaffDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={staffToneClass}>
-        <KpiStrip
-          options={STAFF_KPI_OPTIONS}
-          getCount={(id) => getStaffKpiCount(id, stats)}
-          kpiFilter={kpiFilter}
-          setKpiFilter={setKpiFilter}
-          loading={loading}
-          isFetching={isFetching}
-          pinnedIds={PINNED_STAFF_KPI_IDS}
-          importance={STAFF_KPI_IMPORTANCE}
-          defaultId="all"
-          dataAttr="data-staff-state"
-        />
+      <SignalPanel signal={signal} loading={loading} toneClassMap={staffToneClass} compact prominent>
+        <MobileKPIStrip kpis={buildMobileDoctorKpis(buildMobileDoctorTotals({statistics:stats,sourceDoctors:items}))} activeKpi={kpiFilter} onKpiClick={setKpiFilter} loading={loading} animateOnMount={false} wrap={false} dataAttr="data-staff-state" />
       </SignalPanel>
 
-      <ActivitySheet
+      <ActivitySheet canvas hideCountWhenSinglePage
         loading={loading}
         isFetching={isFetching}
         failedEmpty={failedEmpty}
         pagination={pagination}
         itemNoun="staff"
         toolbar={(
-          <SheetToolbar
+          <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
             searchPlaceholder="Search staff by name, facility, or specialization..."
@@ -157,6 +148,8 @@ export const StaffDesktopWorkspace = ({
             onRefresh={onRetry}
             refreshing={isFetching}
             refreshNoun="staff"
+            preFilterSlot={canManage && onCreate ? <Button variant="ghost" size="icon" aria-label="Add staff" title="Add staff" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground" onClick={onCreate}><Plus className="h-5 w-5"/></Button>:null}
+            primarySlot={canManage && onOpenStats ? <Button variant="ghost" onClick={onOpenStats} aria-label="Staff stats" aria-haspopup="dialog" aria-expanded={analyticsOpen} className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>:null}
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
@@ -170,8 +163,9 @@ export const StaffDesktopWorkspace = ({
           onKeyDown={handleListKeyDown}
           aria-label="Staff list"
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card bg-background/30 p-3 no-scrollbar dark:bg-black/[0.08]"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
         >
+          <div data-desktop-staff-group className={GROUP_PANEL_FLAT}>
           <StaffListHeader
             selectable={selectable}
             allSelected={allSelected}
@@ -215,7 +209,8 @@ export const StaffDesktopWorkspace = ({
             </EmptyState>
           )}
 
-          {!loading && items.length > 0 && items.map((doctor) => (
+          {!loading && items.length > 0 && items.map((doctor,index) => (
+            <React.Fragment key={doctor.id}>{index>0&&<Hairline inset={0}/>}
             <StaffRow
               key={doctor.id}
               doctor={doctor}
@@ -229,7 +224,9 @@ export const StaffDesktopWorkspace = ({
               onToggleSelect={onToggleSelect}
               onSelectClick={onSelectClick}
             />
+            </React.Fragment>
           ))}
+          </div>
         </div>
       </ActivitySheet>
     </WorkspaceStage>
@@ -294,11 +291,11 @@ const StaffRow = ({
       )}
 
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-sky-500/10 text-sm font-semibold text-sky-700 dark:text-sky-200">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb bg-sky-500/10 text-sm font-semibold text-sky-700 dark:text-sky-200">
           {getInitials(projection.name)}
         </span>
         <div className="min-w-0">
-          <div className="truncate text-[15px] font-semibold text-foreground" title={projection.name}>{projection.name}</div>
+          <div className="truncate text-sm font-semibold text-foreground" title={projection.name}>{projection.name}</div>
           <div className="mt-1 truncate text-xs text-muted-foreground" title={projection.email || projection.phone}>{projection.email || projection.phone || 'No contact'}</div>
         </div>
       </div>
@@ -325,29 +322,10 @@ const StaffRow = ({
         )}
       </div>
       <div className="min-w-0 truncate text-sm text-muted-foreground" title={projection.facility}>{projection.facility}</div>
-      <div className="text-sm font-medium text-muted-foreground">{formatJoinedDate(projection.joined)}</div>
+      <div className="text-xs font-normal tabular-nums text-muted-foreground">{formatJoinedDate(projection.joined)}</div>
 
       <div className="flex items-center justify-end gap-1.5">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={(event) => { event.stopPropagation(); onView(doctor); }}
-          className="h-8 w-8 rounded-pill bg-background/45 text-muted-foreground transition-all hover:bg-foreground hover:text-background active:scale-95"
-          aria-label={`View ${projection.name}`}
-        >
-          <Eye className="h-4 w-4" />
-        </Button>
-        {canManage && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={(event) => { event.stopPropagation(); onEdit(doctor); }}
-            className="h-8 w-8 rounded-pill bg-background/45 text-muted-foreground transition-all hover:bg-foreground hover:text-background active:scale-95"
-            aria-label={`Edit ${projection.name}`}
-          >
-            <Edit className="h-4 w-4" />
-          </Button>
-        )}
+        <Button variant="ghost" size="icon" onClick={(event)=>{event.stopPropagation();onView(doctor);}} className="h-8 w-8 rounded-button p-0 text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95" aria-label={`View ${projection.name}`}><ChevronRight className="h-4 w-4" aria-hidden="true"/></Button>
       </div>
     </ListRowShell>
   );

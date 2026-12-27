@@ -5,7 +5,7 @@ import { BulkActionBar } from '../../common/BulkActionBar';
 import { FilterSheet } from '../../common/FilterSheet';
 import { SEOHead } from '../../common/SEOHead';
 import { MobileDoctors } from '../../mobile/MobileDoctors';
-import { TabletStaff } from '../../tablet/TabletStaff';
+import { CanonicalDirectoryLayout } from '../../tablet/CanonicalDirectoryLayout';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import StaffSchedulingModal from '../../modals/StaffSchedulingModal';
 import { StaffDesktopWorkspace, StaffDetailRail } from './StaffDesktopWorkspace';
@@ -26,18 +26,16 @@ export const DoctorsPageView = ({ controller }) => {
     wayfinding,
   } = controller;
 
-  if (isPhone) {
-    return (
-      <div className="min-h-screen">
-        <SEOHead title="Staff" description="Review and update staff directory records." />
-
+  const directory = (selectRecord, activeRecordId) => (
         <MobileDoctors
           doctors={data.staffRows}
           loading={data.loading}
           statistics={data.derivedStats}
           filters={state.filters}
           setFilters={setters.setFilters}
-          onView={actions.handleView}
+          onView={selectRecord}
+          activeRecordId={activeRecordId}
+          exactCount={data.count}
           onEdit={actions.handleEdit}
           onCreate={actions.handleCreate}
           onRefresh={data.fetchDoctors}
@@ -60,6 +58,14 @@ export const DoctorsPageView = ({ controller }) => {
           hasMore={pagination.hasNextPage}
           onLoadMore={pagination.nextPage}
         />
+  );
+
+  if (isPhone) {
+    return (
+      <div className="min-h-screen">
+        <SEOHead title="Staff" description="Review and update staff directory records." />
+
+        {directory(actions.handleView)}
 
         {state.modalMode && (
           <DoctorModal
@@ -68,6 +74,7 @@ export const DoctorsPageView = ({ controller }) => {
             doctor={state.selectedDoctor}
             mode={state.modalMode}
             listFilter={queryFilter}
+            onSchedule={role.canManageSchedules ? actions.handleSchedule : undefined}
           />
         )}
 
@@ -108,46 +115,9 @@ export const DoctorsPageView = ({ controller }) => {
       <div className="min-h-screen">
         <SEOHead title="Staff" description="Review and update staff directory records." />
 
-        <TabletStaff
-          staff={data.staffRows}
-          loading={data.loading}
-          isFetching={data.isFetching}
-          stats={{ ...data.derivedStats, total: data.count }}
-          filters={state.filters}
-          setFilters={setters.setFilters}
-          kpiFilter={state.activeStaffFilter}
-          setKpiFilter={actions.setKpiFilter}
-          focusedStaff={state.focusedStaff}
-          onFocus={actions.setFocused}
-          onView={actions.handleView}
-          onRefresh={data.fetchDoctors}
-          onRetry={data.fetchDoctors}
-          loadError={data.loadError}
-          onOpenFilters={actions.handleOpenFilters}
-          filterSheetOpen={state.filterSheetOpen}
-          onViewAnalytics={actions.handleOpenAnalytics}
-          selectable={selection.selectable}
-          selectedIds={selection.selectedIds}
-          onToggleSelect={selection.handleToggleSelect}
-          onSelectClick={selection.handleSelectClick}
-          onSelectAll={selection.handleSelectAll}
-          allSelected={selection.allSelected}
-          someSelected={selection.someSelected}
-          pagination={pagination}
-          detail={(
-            <StaffDetailRail
-              staff={state.focusedStaff}
-              loading={data.loading}
-              hasFilter={state.hasFilter}
-              canManage={role.canManageStaff}
-              onView={actions.handleView}
-              onEdit={actions.handleEdit}
-              onSchedule={actions.handleSchedule}
-              scheduleEnabled={role.canManageSchedules}
-              embedded
-            />
-          )}
-        />
+        <CanonicalDirectoryLayout name="Staff" records={data.staffRows} focused={state.focusedStaff} onFocus={actions.setFocused} renderDirectory={directory}
+          renderDetail={(staff, layout)=><StaffDetailRail staff={staff} loading={data.loading} hasFilter={state.hasFilter} canManage={role.canManageStaff} onView={actions.handleView} onEdit={actions.handleEdit} onSchedule={actions.handleSchedule} scheduleEnabled={role.canManageSchedules} {...layout}/>}/>
+
 
         {state.modalMode && (
           <DoctorModal
@@ -156,6 +126,7 @@ export const DoctorsPageView = ({ controller }) => {
             doctor={state.selectedDoctor}
             mode={state.modalMode}
             listFilter={queryFilter}
+            onSchedule={role.canManageSchedules ? actions.handleSchedule : undefined}
           />
         )}
 
@@ -229,6 +200,9 @@ export const DoctorsPageView = ({ controller }) => {
         onSchedule={actions.handleSchedule}
         scheduleEnabled={role.canManageSchedules}
         onCreate={actions.handleCreate}
+        exactCount={data.count}
+        onOpenStats={actions.handleOpenAnalytics}
+        analyticsOpen={state.analyticsModalOpen}
         moduleRailItems={wayfinding.visibleModuleRail}
         routingPath={wayfinding.routingPath}
         onRailNavigate={wayfinding.handleRailNavigate}
@@ -245,6 +219,7 @@ export const DoctorsPageView = ({ controller }) => {
           doctor={state.selectedDoctor}
           mode={state.modalMode}
           listFilter={queryFilter}
+            onSchedule={role.canManageSchedules ? actions.handleSchedule : undefined}
         />
       )}
 

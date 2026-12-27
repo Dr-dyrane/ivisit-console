@@ -28,8 +28,8 @@ describe('mobile staff model characterization', () => {
       sourceDoctors,
     });
 
-    expect(totals).toEqual({ all: 322, available: 321, onCall: 0, busy: 1 });
-    expect(buildMobileDoctorKpis(totals).map((item) => item.value)).toEqual([322, 321, 0, 1]);
+    expect(totals).toEqual({ all: 322, available: 321, onCall: 0, busy: 1, offDuty: 0 });
+    expect(buildMobileDoctorKpis(totals).map((item) => item.value)).toEqual([322, 321, 0, 1, 0]);
     expect(getMobileDoctorScopeCount({ totals, activeKpi: 'busy' })).toBe(1);
   });
 

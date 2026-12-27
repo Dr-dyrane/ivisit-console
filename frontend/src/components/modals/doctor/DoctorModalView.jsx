@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Award,
+  Award, CalendarClock,
   Check,
   ChevronDown,
   Banknote,
@@ -19,7 +19,8 @@ import {
 
 import { Button } from '../../ui/button';
 import { Label } from '../../ui/label';
-import { ModalShell } from '../../ui/ModalShell';
+import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
+import { WorkflowHeading, WorkflowGroup, WorkflowRow, WorkflowPrimary } from '../hospital/HospitalWorkflowLayout';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../../ui/command';
 import { getInitials } from './doctorModalModel';
@@ -47,79 +48,50 @@ export const DoctorModalView = ({
   status,
   subtitle,
   title,
-  updateField,
-}) => (
-  <ModalShell
-    isOpen={isOpen}
-    onClose={() => closeModal(false)}
-    title={title}
-    subtitle={subtitle}
-    icon={<Stethoscope className="h-5 w-5 text-sky-600 dark:text-sky-200" />}
-    badge={(
-      <span className={`rounded-pill px-3 py-1 text-[11px] font-semibold ${status.className}`}>
-        {status.label}
-      </span>
-    )}
-    size="lg"
-    managed
-    className="bg-background shadow-[0_28px_90px_rgb(0_0_0/0.24)] backdrop-blur-2xl dark:bg-background"
-  >
-    <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex-1 overflow-y-auto p-4 pt-1 md:p-6 md:pt-2">
-        <div className="grid gap-3 md:grid-cols-[220px_minmax(0,1fr)]">
-          <section className="rounded-card bg-muted/22 p-4 shadow-[0_18px_54px_rgb(0_0_0/0.10)] md:p-5">
-            <div className="flex items-center gap-3">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-pill bg-sky-500/14 text-lg font-semibold text-sky-700 dark:bg-sky-300/18 dark:text-sky-100">
-                {getInitials(formData.name)}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold text-foreground">
-                  {formData.name || 'New staff'}
-                </span>
-                <span className="mt-1 block truncate text-xs text-muted-foreground">
-                  {formData.specialization || 'Specialty not set'}
-                </span>
-              </span>
-            </div>
-
-            <div className="mt-5 space-y-2">
-              <SummaryItem icon={Building2} label="Facility" value={facilityName} />
-              <SummaryItem icon={IdCard} label="License" value={formData.license_number || 'Not set'} />
-              <SummaryItem icon={Clock} label="Experience" value={formData.experience ? `${formData.experience} years` : 'Not set'} />
-            </div>
-
-            {!canManageStaff && !isView && (
-              <div className="mt-4 rounded-inner bg-muted/30 p-3 text-xs font-medium text-muted-foreground">
-                This role can view staff but cannot change records.
-              </div>
-            )}
-          </section>
-
-          <section className="rounded-card bg-background/58 p-4 shadow-[0_18px_54px_rgb(0_0_0/0.10)] dark:bg-white/[0.045] md:p-5">
-            {isView ? (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <ReadOnlyItem icon={UserRound} label="Name" value={formData.name} />
-                <ReadOnlyItem icon={Award} label="Specialty" value={formData.specialization} />
-                <ReadOnlyItem icon={Mail} label="Email" value={formData.email} />
-                <ReadOnlyItem icon={Phone} label="Phone" value={formData.phone} />
-                <ReadOnlyItem icon={Building2} label="Facility" value={facilityName} />
-                <ReadOnlyItem icon={CheckCircle2} label="Status" value={status.label} />
-                <ReadOnlyItem icon={IdCard} label="License" value={formData.license_number} />
-                <ReadOnlyItem icon={Layers} label="Department" value={formData.department} />
-                <ReadOnlyItem icon={Banknote} label="Consultation fee" value={formData.consultation_fee} />
-                <ReadOnlyItem icon={FileText} label="Notes" value={formData.about} wide />
-              </div>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
+  updateField, editingField, setEditingField, doctor, onSchedule,
+}) => {
+  const editable = (name) => canManageStaff && !facilityOutOfScope && !(isProfileLinked && ['name','email','phone'].includes(name));
+  const fieldProps = (name) => editable(name) ? {onClick:()=>setEditingField(name)} : {};
+  const show = (name) => isCreate || editingField===name;
+  return (
+  <MobileDetailSheet isOpen={isOpen} onClose={()=>closeModal(false)} title={isCreate?'Add staff':title}
+      workflowActive workflowCloseDisabled={saving} onWorkflowClose={()=>closeModal(false)}
+      workflow={<form onSubmit={handleSubmit} className="min-w-0 space-y-3">
+      <WorkflowHeading title={isCreate?'Add staff':isView?'Staff details':`Edit ${({name:'name',specialization:'specialty',email:'email',phone:'phone',license_number:'license',experience:'experience',about:'notes'})[editingField]||'staff'}`} onBack={!isCreate&&!isView?()=>setEditingField(null):undefined} backDisabled={saving}/>
+      {isView ? <>
+        <div className="surface-card rounded-card p-4 flex items-center gap-3">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-pill identity-orb bg-sky-500/12 text-sky-700 dark:text-sky-200"><Stethoscope className="h-7 w-7"/></span>
+          <div className="min-w-0"><h3 className="text-lg font-semibold text-foreground break-words">{formData.name || 'Staff member'}</h3><p className="text-xs text-muted-foreground">{subtitle}</p><span className={`mt-2 inline-flex rounded-pill px-2 py-1 text-xs font-medium ${status.className}`}>{status.label}</span></div>
+        </div>
+        <WorkflowGroup iconRows family="field">
+          <WorkflowRow icon={UserRound} label="Full name" detail={formData.name||'Not set'} valueOnRight {...fieldProps('name')}/>
+          <WorkflowRow icon={Award} label="Specialty" detail={formData.specialization||'Not set'} valueOnRight {...fieldProps('specialization')}/>
+          <WorkflowRow icon={Building2} label="Facility" detail={facilityName} valueOnRight/>
+          <WorkflowRow icon={CheckCircle2} label="Status" detail={status.label} valueOnRight/>
+        </WorkflowGroup>
+        <WorkflowGroup iconRows family="field">
+          <WorkflowRow icon={Mail} label="Email" detail={formData.email||'Not set'} valueOnRight {...fieldProps('email')}/>
+          <WorkflowRow icon={Phone} label="Phone" detail={formData.phone||'Not set'} valueOnRight {...fieldProps('phone')}/>
+          <WorkflowRow icon={IdCard} label="License" detail={formData.license_number||'Not set'} valueOnRight {...fieldProps('license_number')}/>
+          <WorkflowRow icon={Clock} label="Experience" detail={formData.experience!==''?`${formData.experience} years`:'Not set'} valueOnRight {...fieldProps('experience')}/>
+          <WorkflowRow icon={Layers} label="Department" detail={formData.department||'Not set'} valueOnRight/>
+          <WorkflowRow icon={Banknote} label="Consultation fee" detail={formData.consultation_fee||'Not set'} valueOnRight/>
+          <WorkflowRow icon={FileText} label="Notes" detail={formData.about||'Not set'} {...fieldProps('about')}/>
+          {doctor?.id&&<WorkflowRow icon={IdCard} label="Staff ID" detail={doctor.id} copyValue={doctor.id}/>}
+        </WorkflowGroup>
+        {onSchedule && <WorkflowGroup family="action"><WorkflowRow icon={CalendarClock} label="Schedule" directAction onClick={()=>{closeModal(false);onSchedule(doctor);}}/></WorkflowGroup>}
+        {!canManageStaff&&<p className="text-xs text-muted-foreground px-2">This role can view staff but cannot change records.</p>}
+      </>      : (
+              <div className="surface-card rounded-card p-4 grid gap-4">
                 {isProfileLinked ? (
-                  <ReadOnlyItem
+                  <ReadOnlyItem visible={isCreate}
                     icon={UserRound}
                     label="Full name"
                     value={formData.name}
                     hint="Synced from the linked account"
                   />
                 ) : (
-                  <Field label="Full name" htmlFor="doctor-full-name">
+                  <Field visible={show('name')} label="Full name" htmlFor="doctor-full-name">
                     <input
                       id="doctor-full-name"
                       value={formData.name}
@@ -131,7 +103,7 @@ export const DoctorModalView = ({
                   </Field>
                 )}
 
-                <Field label="Specialty" htmlFor="doctor-specialty">
+                <Field visible={show('specialization')} label="Specialty" htmlFor="doctor-specialty">
                   <input
                     id="doctor-specialty"
                     value={formData.specialization}
@@ -143,14 +115,14 @@ export const DoctorModalView = ({
                 </Field>
 
                 {isProfileLinked ? (
-                  <ReadOnlyItem
+                  <ReadOnlyItem visible={isCreate}
                     icon={Mail}
                     label="Email"
                     value={formData.email}
                     hint="Synced from the linked account"
                   />
                 ) : (
-                  <Field label="Email" htmlFor="doctor-email">
+                  <Field visible={show('email')} label="Email" htmlFor="doctor-email">
                     <input
                       id="doctor-email"
                       type="email"
@@ -164,14 +136,14 @@ export const DoctorModalView = ({
                 )}
 
                 {isProfileLinked ? (
-                  <ReadOnlyItem
+                  <ReadOnlyItem visible={isCreate}
                     icon={Phone}
                     label="Phone"
                     value={formData.phone}
                     hint="Synced from the linked account"
                   />
                 ) : (
-                  <Field label="Phone" htmlFor="doctor-phone">
+                  <Field visible={show('phone')} label="Phone" htmlFor="doctor-phone">
                     <input
                       id="doctor-phone"
                       type="tel"
@@ -184,7 +156,7 @@ export const DoctorModalView = ({
                 )}
 
                 {isCreate ? (
-                <Field label="Facility" htmlFor="doctor-facility">
+                <Field visible={show('hospital_id')} label="Facility" htmlFor="doctor-facility">
                   <StaffFacilityPicker
                     value={selectedFacilityIsInScope ? formData.hospital_id : ''}
                     choices={[
@@ -211,10 +183,10 @@ export const DoctorModalView = ({
                   )}
                 </Field>
                 ) : (
-                  <ReadOnlyItem icon={Building2} label="Facility" value={facilityName} hint="Reassignment requires a separate authorized workflow" />
+                  <ReadOnlyItem visible={isCreate} icon={Building2} label="Facility" value={facilityName} hint="Reassignment requires a separate authorized workflow" />
                 )}
 
-                <ReadOnlyItem
+                <ReadOnlyItem visible={isCreate}
                   icon={CheckCircle2}
                   label="Status"
                   value={status.label}
@@ -223,7 +195,7 @@ export const DoctorModalView = ({
                     : 'Managed by the authorized availability workflow'}
                 />
 
-                <Field label="License" htmlFor="doctor-license">
+                <Field visible={show('license_number')} label="License" htmlFor="doctor-license">
                   <input
                     id="doctor-license"
                     value={formData.license_number}
@@ -233,7 +205,7 @@ export const DoctorModalView = ({
                   />
                 </Field>
 
-                <Field label="Experience" htmlFor="doctor-experience">
+                <Field visible={show('experience')} label="Experience" htmlFor="doctor-experience">
                   <input
                     id="doctor-experience"
                     type="number"
@@ -251,7 +223,7 @@ export const DoctorModalView = ({
                 {/* Display-only (ADOPT-43): department is service-writable but has
                     no console input; buildStaffPayload omits it entirely, so saves
                     never touch the stored value. */}
-                <ReadOnlyItem
+                <ReadOnlyItem visible={isCreate}
                   icon={Layers}
                   label="Department"
                   value={formData.department}
@@ -260,14 +232,14 @@ export const DoctorModalView = ({
 
                 {/* Display-only: the stored fee round-trips through the payload
                     unchanged; an editable input here would be a new write surface. */}
-                <ReadOnlyItem
+                <ReadOnlyItem visible={isCreate}
                   icon={Banknote}
                   label="Consultation fee"
                   value={formData.consultation_fee}
                   hint="Read-only in this form"
                 />
 
-                <Field label="Notes" htmlFor="doctor-notes" wide>
+                <Field visible={show('about')} label="Notes" htmlFor="doctor-notes" wide>
                   <textarea
                     id="doctor-notes"
                     value={formData.about}
@@ -277,36 +249,13 @@ export const DoctorModalView = ({
                   />
                 </Field>
               </div>
-            )}
-          </section>
-        </div>
-      </div>
-
-      <div className="flex shrink-0 items-center justify-end gap-3 bg-background/62 p-4 shadow-[0_-18px_54px_rgb(0_0_0/0.08)] backdrop-blur-xl md:p-5">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => closeModal(false)}
-          disabled={saving}
-          className="h-11 rounded-button px-6 font-semibold transition-transform active:scale-[0.98]"
-        >
-          {isView ? 'Close' : 'Cancel'}
-        </Button>
-
-        {!isView && (
-          <Button
-            type="submit"
-            disabled={saving || !canManageStaff || facilityOutOfScope}
-            className="h-11 rounded-button bg-sky-600 px-7 font-semibold text-white shadow-[0_16px_36px_rgb(14_165_233/0.28)] transition-transform hover:bg-sky-500 active:scale-[0.98] disabled:opacity-60"
-          >
-            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            {saving ? 'Saving' : isCreate ? 'Add staff' : 'Save changes'}
-          </Button>
-        )}
-      </div>
-    </form>
-  </ModalShell>
-);
+      )}
+      {!isView && <WorkflowPrimary type="submit" disabled={saving||!canManageStaff||facilityOutOfScope}>
+          {saving?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:null}{saving?'Saving':isCreate?'Add staff':'Save changes'}
+        </WorkflowPrimary>}
+      </form>}/>
+  );
+};
 
 // Filter only the already-authorized facility options; selection preserves the
 // UUID used by the existing write receiver, never the typed search string.
@@ -360,14 +309,14 @@ export const StaffFacilityPicker = ({ value, choices, loading, disabled, onChang
   );
 };
 
-const Field = ({ label, htmlFor, children, wide = false }) => (
+const Field = ({ visible=true, label, htmlFor, children, wide = false }) => visible ? (
   <div className={`space-y-2 ${wide ? 'sm:col-span-2' : ''}`}>
     <Label htmlFor={htmlFor} className="ml-1 text-[11px] font-semibold text-muted-foreground">
       {label}
     </Label>
     {children}
   </div>
-);
+):null;
 
 const SummaryItem = ({ icon: Icon, label, value }) => (
   <div className="flex items-center gap-3 rounded-inner bg-background/48 p-3 dark:bg-white/[0.045]">
@@ -385,7 +334,7 @@ const SummaryItem = ({ icon: Icon, label, value }) => (
   </div>
 );
 
-const ReadOnlyItem = ({ icon: Icon, label, value, hint, wide = false }) => (
+const ReadOnlyItem = ({ visible=true, icon: Icon, label, value, hint, wide = false }) => visible ? (
   <div className={`rounded-inner bg-muted/22 p-4 shadow-[0_12px_34px_rgb(0_0_0/0.07)] ${wide ? 'sm:col-span-2' : ''}`}>
     <div className="flex items-center gap-2 text-muted-foreground">
       <Icon className="h-4 w-4" />
@@ -402,6 +351,6 @@ const ReadOnlyItem = ({ icon: Icon, label, value, hint, wide = false }) => (
       </p>
     )}
   </div>
-);
+):null;
 
 export default DoctorModalView;

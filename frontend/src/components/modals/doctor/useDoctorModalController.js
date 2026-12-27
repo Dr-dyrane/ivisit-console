@@ -19,8 +19,10 @@ import {
   normalizeForm,
 } from './doctorModalModel';
 
-export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFilter }) => {
-  const resolvedMode = mode || (doctor ? 'view' : 'create');
+export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFilter, onSchedule }) => {
+  const [editingField,setEditingField] = useState(null);
+  useEffect(()=>setEditingField(null),[doctor?.id,isOpen]);
+  const resolvedMode = doctor ? (editingField ? 'edit' : 'view') : 'create';
   const isView = resolvedMode === 'view';
   const isEdit = resolvedMode === 'edit';
   const isCreate = resolvedMode === 'create';
@@ -197,7 +199,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
   return {
     actorScope,
     canManageStaff,
-    closeModal,
+    closeModal, editingField, setEditingField, doctor, onSchedule,
     facilities,
     facilityError,
     facilitiesPartial,

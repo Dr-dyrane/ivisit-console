@@ -121,8 +121,8 @@ export const STAFF_FILTER_SCHEMA = [
 ];
 
 export const getStaffKpiCount = (id, stats = {}) => {
-  if (id === 'all') return stats.total || 0;
-  return stats[id] || 0;
+  if (id === 'all') return stats.total ?? null;
+  return stats[id] ?? null;
 };
 
 export const formatJoinedDate = (value) => {
@@ -213,7 +213,7 @@ export const getStaffSignal = ({ stats, kpiFilter, loadError, hasAny }) => {
       icon: Users,
       tone: 'muted',
       label: 'Staff',
-      headline: count > 0 ? `${count} staff member${count === 1 ? '' : 's'}` : 'No staff yet',
+      headline: count == null ? 'Staff directory' : count > 0 ? `${count} staff member${count === 1 ? '' : 's'}` : 'No staff yet',
       subhead: count > 0 ? 'Review the directory and keep facility assignments current.' : 'Staff you add will appear here.',
     };
   }
@@ -224,7 +224,7 @@ export const getStaffSignal = ({ stats, kpiFilter, loadError, hasAny }) => {
     icon: option.icon,
     tone: toneById[option.id] || 'muted',
     label: option.label,
-    headline: count > 0 ? `${count} ${noun} staff member${count === 1 ? '' : 's'}` : `No ${noun} staff`,
+    headline: count == null ? `${option.label} staff` : count > 0 ? `${count} ${noun} staff member${count === 1 ? '' : 's'}` : `No ${noun} staff`,
     subhead: count > 0 ? 'Confirm availability before assigning care.' : `${option.label} staff will appear here.`,
   };
 };
@@ -294,13 +294,17 @@ export const buildStaffQueryFilter = ({
 
 export const buildStaffStats = ({ staffStats, count }) => {
   const stats = staffStats || {};
+  const numeric = value => value != null && String(value).trim() !== '' && Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+  const exactCounts = stats.exactCounts === true;
   return {
-    total: Number(stats.total) || count,
-    available: Number(stats.available) || 0,
-    on_call: Number(stats.on_call) || 0,
-    onCall: Number(stats.onCall ?? stats.on_call) || 0,
-    busy: Number(stats.busy) || 0,
-    off_duty: Number(stats.off_duty) || 0,
+    total: numeric(stats.total),
+    available: numeric(stats.available),
+    on_call: numeric(stats.on_call),
+    onCall: numeric(stats.onCall ?? stats.on_call),
+    busy: numeric(stats.busy),
+    off_duty: numeric(stats.off_duty),
+    exactCounts,
+    filteredCount: numeric(count),
   };
 };
 

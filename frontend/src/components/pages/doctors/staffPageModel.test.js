@@ -101,6 +101,7 @@ describe('staff page model characterization', () => {
         on_call: '1',
         busy: '0',
         off_duty: '0',
+        exactCounts: true,
       },
       count: 20,
     })).toEqual({
@@ -110,6 +111,8 @@ describe('staff page model characterization', () => {
       onCall: 1,
       busy: 0,
       off_duty: 0,
+      exactCounts: true,
+      filteredCount: 20,
     });
   });
 
