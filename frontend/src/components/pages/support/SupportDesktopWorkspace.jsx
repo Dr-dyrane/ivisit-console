@@ -2,7 +2,8 @@ import React from 'react';
 import { Button } from '../../ui/button';
 import { Plus } from 'lucide-react';
 import { ActivitySheet, SheetToolbar } from '../../console/ActivitySheet';
-import { KpiStrip } from '../../console/KpiStrip';
+import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
+import { ChartNoAxesCombined } from 'lucide-react';
 import { SignalPanel } from '../../console/SignalPanel';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SupportDetailRail } from './SupportDetailRail';
@@ -11,6 +12,7 @@ import {
   PINNED_SUPPORT_KPI_IDS,
   SUPPORT_KPI_IMPORTANCE,
   SUPPORT_KPI_OPTIONS,
+  SUPPORT_KPI_COLORS,
   SUPPORT_TONE_CLASS,
   getSupportSignal,
   getSupportStateCount,
@@ -39,6 +41,7 @@ export const SupportDesktopWorkspace = ({
   hasFilter,
   filterSheetOpen,
   openFilters,
+  openStats,
   onRetry,
   onClearFilters,
   pagination,
@@ -92,29 +95,18 @@ export const SupportDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={SUPPORT_TONE_CLASS}>
-        <KpiStrip
-          options={SUPPORT_KPI_OPTIONS}
-          getCount={(id) => getSupportStateCount({ id, stats, tickets: items })}
-          kpiFilter={kpiFilter}
-          setKpiFilter={setKpiFilter}
-          loading={loading}
-          isFetching={isFetching}
-          pinnedIds={PINNED_SUPPORT_KPI_IDS}
-          importance={SUPPORT_KPI_IMPORTANCE}
-          defaultId="all"
-          dataAttr="data-support-state"
-        />
+      <SignalPanel signal={signal} loading={loading} toneClassMap={SUPPORT_TONE_CLASS} compact prominent>
+        <MobileKPIStrip kpis={SUPPORT_KPI_OPTIONS.map(option=>({...option,color:SUPPORT_KPI_COLORS[option.id],value:getSupportStateCount({id:option.id,stats,tickets:items})}))} activeKpi={kpiFilter||"all"} onKpiClick={setKpiFilter} loading={loading} animateOnMount={false} wrap={false}/>
       </SignalPanel>
 
-      <ActivitySheet
+      <ActivitySheet canvas hideCountWhenSinglePage
         loading={loading}
         isFetching={isFetching}
         failedEmpty={failedEmpty}
         pagination={pagination}
         itemNoun="requests"
         toolbar={(
-          <SheetToolbar
+          <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
             searchPlaceholder="Search support by subject or message..."
@@ -126,6 +118,7 @@ export const SupportDesktopWorkspace = ({
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
+            primarySlot={openStats ? <Button variant="ghost" onClick={openStats} aria-label="Support stats" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button> : null}
           />
         )}
       >

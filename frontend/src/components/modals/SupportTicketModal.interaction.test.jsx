@@ -2,8 +2,8 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SupportTicketModal } from './SupportTicketModal';
 
-jest.mock('../ui/ModalShell', () => ({
-  ModalShell: ({ children, title, subtitle }) => <div role="dialog"><h1>{title}</h1><p>{subtitle}</p>{children}</div>,
+jest.mock('../mobile/MobileDetailSheet', () => ({
+  MobileDetailSheet: ({ workflow }) => <div role="dialog">{workflow}</div>,
 }));
 jest.mock('sonner', () => ({ toast: { success: jest.fn() } }));
 jest.mock('../../utils/errorHandler', () => ({ handleApiError: jest.fn() }));
@@ -29,7 +29,7 @@ describe('Support ticket progressive workflow — synthetic DOM', () => {
     await click('Edit subject');
     expect(host.querySelector('#support-subject')).not.toBeNull();
     expect(host.querySelector('#support-message')).toBeNull();
-    await click('Back');
+    await act(async()=>host.querySelector('[data-sheet-back]').click());
     await click('Edit message');
     expect(host.querySelector('#support-message')).not.toBeNull();
     expect(host.querySelector('#support-subject')).toBeNull();

@@ -237,13 +237,15 @@ describe('SupportTicketsPage canonical source contract', () => {
     // and the deliberate move of the full message to the Details sheet.
     const DESKTOP_ADOPTION_ADDITIONS = {
       className: [
+        'h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium',
+        'h-4 w-4',
         'mt-1 truncate text-[11px] font-medium text-muted-foreground',
         'text-[11px] font-medium text-muted-foreground/70',
         'h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95',
         'h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95',
       ],
       'data-testid': [],
-      'aria-label': ['New ticket', 'New ticket'],
+      'aria-label': ['New ticket', 'New ticket', 'Support stats'],
     };
 
     // Approved global navbar treatment replaces the old private inverted fill.
@@ -254,7 +256,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     ['className', 'data-testid', 'aria-label'].forEach((attribute) => {
       expect(literalAttributeValues(currentPage, attribute))
         .toEqual([
-          ...literalAttributeValues(oldPage, attribute).filter(value => attribute !== 'className' || value !== LEGACY_NAVBAR_FILL),
+          ...literalAttributeValues(oldPage, attribute).filter(value => attribute !== 'className' || (value !== LEGACY_NAVBAR_FILL && value !== 'mt-1 text-sm leading-6 text-muted-foreground')),
           ...(attribute === 'className' ? ['h-5 w-5', 'h-5 w-5'] : []),
           ...DESKTOP_ADOPTION_ADDITIONS[attribute],
         ].sort().filter((value,index,array) => attribute !== 'className' || value !== 'mr-2 h-4 w-4' || index !== array.indexOf(value)));
@@ -332,7 +334,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     // PaginationControls now lives INSIDE the ActivitySheet DS component, not the page.
     expect(page).toContain('<WorkspaceStage');
     expect(page).toContain('<SignalPanel');
-    expect(page).toContain('<KpiStrip');
+    expect(page).toContain('<MobileKPIStrip');
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('<SortableColumnHeader');
     expect(page).toContain('<DetailRailShell');
@@ -428,7 +430,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(page).toContain('handleDelete');
     expect(page).toContain('handleAssign');
     expect(page).toContain('handleBulkDelete');
-    expect(modal).toContain('ModalShell');
+    expect(modal).toContain('MobileDetailSheet');
     expect(modal).not.toContain('className="fixed inset-0');
     expect(modal).not.toContain('name="status"');
     expect(modal).not.toContain('assigned_to');
@@ -450,7 +452,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(page).toContain('disabled={assignPending}');
     expect(page).toContain('disabled={deletePending}');
     expect(saveHandler).not.toContain('handleApiError');
-    expect(modal).toContain("handleApiError(error, isCreate ? 'create' : 'update')");
+    expect(modal).toContain("handleApiError(error,isCreate?'create':'update')");
   });
 
   it('tombstones only receiver-confirmed deletes across every mobile page and Support cache', () => {

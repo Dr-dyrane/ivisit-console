@@ -149,6 +149,7 @@ export const SupportTicketsPage = () => {
       analyticsModalOpen={analyticsModalOpen}
       setAnalyticsModalOpen={setAnalyticsModalOpen}
       analytics={analytics}
+      stats={supportStats} statsLoading={loading||isFetching} statsError={Boolean(supportError)}
       confirmationModal={confirmationModal}
       onCloseConfirmation={closeConfirmation}
       deletePending={deletePending}
@@ -288,6 +289,7 @@ export const SupportTicketsPage = () => {
         hasFilter={hasFilter}
         filterSheetOpen={filterSheetOpen}
         openFilters={handleOpenFilters}
+        openStats={canManageSupport ? handleOpenAnalytics : null}
         onRetry={fetchSupportTickets}
         onClearFilters={handleClearFilters}
         pagination={pagination}

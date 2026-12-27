@@ -144,7 +144,7 @@ export const SupportDetailRail = ({
 
         <div className="min-w-0">
           <h3 className="truncate text-lg font-semibold" title={ticket.subject || 'Untitled request'}>{ticket.subject || 'Untitled request'}</h3>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">{ticket.message || 'No message was added.'}</p>
+
         </div>
       </RailInsetHero>
 

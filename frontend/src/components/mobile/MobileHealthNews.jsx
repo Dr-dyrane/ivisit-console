@@ -46,6 +46,7 @@ export const MobileHealthNews = ({
         <MobileHealthNewsAtlasLayer />
         <MobileHealthNewsList activeArticle={controller.activeArticle}
           activeKpi={controller.activeKpi}
+          stats={stats}
           analyticsOpen={analyticsOpen}
           armed={controller.armed}
           articleGroups={controller.articleGroups}

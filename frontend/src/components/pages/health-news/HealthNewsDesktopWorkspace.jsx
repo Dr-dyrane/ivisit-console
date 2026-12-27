@@ -10,7 +10,8 @@ import {
   SheetToolbar,
   SortableColumnHeader,
 } from '../../console/ActivitySheet';
-import { KpiStrip } from '../../console/KpiStrip';
+import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
+import { ChartNoAxesCombined } from 'lucide-react';
 import {
   EmptyState,
   LoadErrorState,
@@ -30,6 +31,7 @@ import {
   NEWS_GRID_COLS,
   NEWS_KPI_IMPORTANCE,
   NEWS_FEED_KPI_OPTIONS,
+  NEWS_KPI_COLORS,
   newsToneClass,
   PINNED_NEWS_KPI_IDS,
 } from './healthNewsPageModel';
@@ -50,6 +52,7 @@ export const HealthNewsDesktopWorkspace = ({
   hasFilter,
   filterSheetOpen,
   openFilters,
+  openStats,
   onRetry,
   onClearFilters,
   pagination,
@@ -93,30 +96,19 @@ export const HealthNewsDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={newsToneClass}>
-        <KpiStrip
-          options={NEWS_FEED_KPI_OPTIONS}
-          getCount={(id) => getStateCount({ id, stats, news: items })}
-          kpiFilter={kpiFilter}
-          setKpiFilter={setKpiFilter}
-          loading={loading}
-          isFetching={isFetching}
-          pinnedIds={PINNED_NEWS_KPI_IDS}
-          importance={NEWS_KPI_IMPORTANCE}
-          defaultId="all"
-          dataAttr="data-health-news-state"
-        />
+      <SignalPanel signal={signal} loading={loading} toneClassMap={newsToneClass} compact prominent>
+        <MobileKPIStrip kpis={NEWS_FEED_KPI_OPTIONS.map(option=>({...option,color:NEWS_KPI_COLORS[option.id],value:getStateCount({id:option.id,stats,news:items})}))} activeKpi={kpiFilter||"all"} onKpiClick={setKpiFilter} loading={loading} animateOnMount={false} wrap={false}/>
         {statsUnavailable && <HealthNewsProjectionStatsNotice className="mt-3" />}
       </SignalPanel>
 
-      <ActivitySheet
+      <ActivitySheet canvas hideCountWhenSinglePage
         loading={loading}
         isFetching={isFetching}
         failedEmpty={failedEmpty}
         pagination={pagination}
         itemNoun="articles"
         toolbar={(
-          <SheetToolbar
+          <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
             searchPlaceholder="Search health news by title, source, or category..."
@@ -127,6 +119,7 @@ export const HealthNewsDesktopWorkspace = ({
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
+            primarySlot={openStats ? <Button variant="ghost" onClick={openStats} aria-label="News stats" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button> : null}
           />
         )}
       >

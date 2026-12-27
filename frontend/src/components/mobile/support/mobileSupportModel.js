@@ -1,3 +1,4 @@
+import {SUPPORT_KPI_COLORS} from '../../pages/support/supportTicketsModel';
 import { categoryLabel } from '../../../utils/recordCategoryLabels';
 import { resolveVital } from '../../../constants/vitalTracks';
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
@@ -165,14 +166,15 @@ export const getMobileSupportFilterSignature = (filters = {}) => JSON.stringify(
 });
 
 export const buildMobileSupportKpis = (stats, sourceTickets) => [
-  { id: 'all', label: 'All', value: metricValue(stats?.total, sourceTickets.length), color: 'hsl(var(--muted-foreground))' },
-  { id: 'open', label: 'Open', value: metricValue(stats?.open, 0), color: 'hsl(200 98% 39%)' },
-  { id: 'in_progress', label: 'In progress', value: metricValue(stats?.inProgress, 0), color: 'hsl(26 90% 37%)' },
-  { id: 'resolved', label: 'Resolved', value: metricValue(stats?.resolved, 0), color: 'hsl(162 94% 24%)' },
+  { id: 'all', label: 'All', value: metricValue(stats?.total, sourceTickets.length), color: SUPPORT_KPI_COLORS.all },
+  { id: 'urgent', label: 'Urgent', value: metricValue(stats?.urgent, 0), color: SUPPORT_KPI_COLORS.urgent },
+  { id: 'open', label: 'Open', value: metricValue(stats?.open, 0), color: SUPPORT_KPI_COLORS.open },
+  { id: 'in_progress', label: 'In progress', value: metricValue(stats?.inProgress, 0), color: SUPPORT_KPI_COLORS.in_progress },
+  { id: 'resolved', label: 'Resolved', value: metricValue(stats?.resolved, 0), color: SUPPORT_KPI_COLORS.resolved },
 ];
 
 export const getMobileSupportScopeCount = (stats, sourceTickets, activeKpi) => {
-  const kpiToKey = { all: 'total', open: 'open', in_progress: 'inProgress', resolved: 'resolved' };
+  const kpiToKey = { all: 'total', urgent: 'urgent', open: 'open', in_progress: 'inProgress', resolved: 'resolved' };
   return activeKpi === 'all'
     ? metricValue(stats?.total, sourceTickets.length)
     : metricValue(stats?.[kpiToKey[activeKpi]], 0);

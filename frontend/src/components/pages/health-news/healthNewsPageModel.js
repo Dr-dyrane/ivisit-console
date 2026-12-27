@@ -5,6 +5,7 @@ import {
   File,
   Newspaper,
   Tag,
+  Stethoscope, FlaskConical, HeartPulse, Siren, Shield,
 } from 'lucide-react';
 
 export const HEALTH_NEWS_CATEGORIES = [
@@ -74,6 +75,12 @@ export const newsToneClass = {
 
 export const NEWS_GRID_COLS = 'grid-cols-[minmax(200px,1.9fr)_minmax(120px,1fr)_minmax(96px,auto)_minmax(96px,auto)_minmax(112px,auto)_96px]';
 
+export const NEWS_KPI_COLORS = {all:'hsl(var(--muted-foreground))',medical:'#0891b2',recent:'#d97706'};
+export const NEWS_CATEGORY_IDENTITY = {
+  general:{icon:Newspaper,tone:'muted'}, medical:{icon:Stethoscope,tone:'active'},
+  research:{icon:FlaskConical,tone:'primary'}, wellness:{icon:HeartPulse,tone:'success'},
+  emergency:{icon:Siren,tone:'danger'}, policy:{icon:Shield,tone:'primary'},
+};
 export const HEALTH_NEWS_FILTER_SCHEMA = [
   {
     key: 'search',
@@ -88,6 +95,7 @@ export const HEALTH_NEWS_FILTER_SCHEMA = [
     options: HEALTH_NEWS_CATEGORIES.map((category) => ({
       value: category,
       label: category.charAt(0).toUpperCase() + category.slice(1),
+      ...NEWS_CATEGORY_IDENTITY[category],
     })),
   },
   {

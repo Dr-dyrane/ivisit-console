@@ -3,7 +3,7 @@ import { useNavigation } from '../../../contexts/NavigationContext';
 import { SEOHead } from '../../common/SEOHead';
 import { FilterSheet } from '../../common/FilterSheet';
 import { MobileHealthNews } from '../../mobile/MobileHealthNews';
-import { AnalyticsModal } from '../../modals/AnalyticsModal';
+import { HealthNewsStatisticsSheet } from './HealthNewsStatisticsSheet';
 import { HealthNewsModal } from '../../modals/HealthNewsModal';
 import { TabletHealthNews } from '../../tablet/TabletHealthNews';
 import { HealthNewsDesktopWorkspace } from './HealthNewsDesktopWorkspace';
@@ -25,15 +25,17 @@ const HealthNewsPageDialogs = ({ controller }) => (
       isOpen={controller.filterSheetOpen}
       onOpenChange={controller.setFilterSheetOpen}
       filterSchema={HEALTH_NEWS_FILTER_SCHEMA}
+      workflowPresentation
+      resetValues={controller.filters?.search ? {search:controller.filters.search} : {}}
       onApply={controller.handleApplyFilters}
       initialValues={controller.filters}
       isMobile={controller.isMobile}
     />
 
-    <AnalyticsModal
+    <HealthNewsStatisticsSheet
       open={controller.analyticsModalOpen}
       onClose={() => controller.setAnalyticsModalOpen(false)}
-      type="news"
+      statsUnavailable={controller.statsUnavailable} loading={controller.loading||controller.isFetching} error={Boolean(controller.healthNewsError)}
       analytics={controller.newsAnalytics}
     />
   </>
@@ -132,6 +134,7 @@ export const HealthNewsPageView = ({ controller }) => {
         hasFilter={controller.hasFilter}
         filterSheetOpen={controller.filterSheetOpen}
         openFilters={controller.handleOpenFilters}
+      openStats={controller.handleOpenAnalytics}
         onRetry={controller.fetchHealthNews}
         onClearFilters={controller.handleClearFilters}
         pagination={controller.pagination}

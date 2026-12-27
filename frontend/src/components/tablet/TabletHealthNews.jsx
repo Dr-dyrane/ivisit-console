@@ -1,8 +1,11 @@
+import { MobileHeading } from '../mobile/canon';
+import { SignalEyebrow } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
 import { FileCheck } from 'lucide-react';
 import { HealthNewsProjectionStatsNotice } from '../pages/health-news/HealthNewsProjectionStatsNotice';
 import {
   buildVisibleHealthNewsStats,
+  getNewsSignal, NEWS_KPI_COLORS, newsToneClass,
   getStateCount,
   getStatusMeta,
   hasAppliedFilters,
@@ -45,6 +48,7 @@ export const TabletHealthNews = ({
 
   const kpis = useMemo(() => NEWS_FEED_KPI_OPTIONS.map((option) => ({
     ...option,
+    color: NEWS_KPI_COLORS[option.id],
     value: getStateCount({ id: option.id, stats: visibleStats, news: articles }),
   })), [articles, visibleStats]);
 
@@ -68,11 +72,13 @@ export const TabletHealthNews = ({
     };
   }), [articles]);
 
+  const lead=getNewsSignal({stats:visibleStats, news:articles,kpiFilter,loadError:errorMessage,hasAny:articles.length>0});
   const totalCount = Number(pagination?.totalCount);
 
   return (
     <TabletCollectionPage
-      compactIdentity
+      compactIdentity canvas kpiWrap={false}
+      headingSlot={<MobileHeading title={loading?"Loading…":lead.headline} prominent hideSummary leading={<SignalEyebrow quiet label={lead.label} icon={lead.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${newsToneClass[lead.tone]}`}/>}/>}
       entityLabel="articles"
       statsLabel="News statistics"
       groupRecords={{ getDate: record => record.source.created_at, getStatus: record => record.groupLabel }}

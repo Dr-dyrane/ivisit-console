@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnalyticsModal } from '../../modals/AnalyticsModal';
+import { SupportStatisticsSheet } from './SupportStatisticsSheet';
 import { ConfirmationModal } from '../../modals/ConfirmationModal';
 import { SupportTicketModal } from '../../modals/SupportTicketModal';
 import { FilterSheet } from '../../common/FilterSheet';
@@ -18,6 +18,9 @@ export const SupportPageModals = ({
   analyticsModalOpen,
   setAnalyticsModalOpen,
   analytics,
+  stats,
+  statsLoading,
+  statsError,
   confirmationModal,
   onCloseConfirmation,
   deletePending,
@@ -38,15 +41,17 @@ export const SupportPageModals = ({
       isOpen={filterSheetOpen}
       onOpenChange={setFilterSheetOpen}
       filterSchema={filterSchema}
+      workflowPresentation
+      resetValues={filters?.search ? {search:filters.search} : {}}
       onApply={onApplyFilters}
       initialValues={filters}
       isMobile={isMobile}
     />
-    <AnalyticsModal
+    <SupportStatisticsSheet
       open={analyticsModalOpen}
       onClose={() => setAnalyticsModalOpen(false)}
       analytics={analytics}
-      type="support"
+      stats={stats} loading={statsLoading} error={statsError}
     />
     <ConfirmationModal
       isOpen={confirmationModal?.isOpen || false}

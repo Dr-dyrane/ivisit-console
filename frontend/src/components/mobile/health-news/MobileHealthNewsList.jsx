@@ -1,5 +1,7 @@
 import React from 'react';
 import { FileCheck, Newspaper } from 'lucide-react';
+import { SignalEyebrow } from '../../console/SignalPanel';
+import { getNewsSignal, newsToneClass } from '../../pages/health-news/healthNewsPageModel';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import { RowTrailingValue } from '../canon/GroupedList';
 import {
@@ -47,6 +49,7 @@ const MobileHealthNewsRow = ({ article, onOpen }) => {
 export const MobileHealthNewsList = ({
   activeKpi,
   activeArticle,
+  stats,
   analyticsOpen,
   armed,
   articleGroups,
@@ -69,10 +72,14 @@ export const MobileHealthNewsList = ({
   setActiveArticle,
   setFilters,
   showTopSectionLoading,
-}) => (
+}) => {
+  const lead=getNewsSignal({stats, news:displayArticles,kpiFilter:activeKpi,loadError:errorMessage,hasAny:displayArticles.length>0});
+  return (
   <div className="relative z-10 space-y-3">
     <MobileHeading
-      title="Health News"
+      title={showTopSectionLoading ? "Loading health news…" : lead.headline}
+      prominent hideSummary
+      leading={<SignalEyebrow quiet label={lead.label} icon={lead.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${newsToneClass[lead.tone]}`}/>}
       noun="article"
       count={scopeCount}
       showSkeleton={showTopSectionLoading}
@@ -180,3 +187,4 @@ export const MobileHealthNewsList = ({
     </section>
   </div>
 );
+};

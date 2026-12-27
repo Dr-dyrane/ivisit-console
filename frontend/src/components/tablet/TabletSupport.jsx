@@ -1,8 +1,11 @@
+import { MobileHeading } from '../mobile/canon';
+import { SignalEyebrow } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
 import { Headphones, Trash2, CheckCircle } from 'lucide-react';
 import { BulkActionBar } from '../common/BulkActionBar';
 import {
   getSupportPriorityMeta,
+  getSupportSignal, SUPPORT_KPI_COLORS, SUPPORT_TONE_CLASS,
   getSupportStateCount,
   getSupportStatusMeta,
   hasActiveSupportFilters,
@@ -48,6 +51,7 @@ export const TabletSupport = ({
 }) => {
   const kpis = useMemo(() => SUPPORT_KPI_OPTIONS.map((option) => ({
     ...option,
+    color: SUPPORT_KPI_COLORS[option.id],
     value: getSupportStateCount({ id: option.id, stats, tickets }),
   })), [stats, tickets]);
 
@@ -68,12 +72,14 @@ export const TabletSupport = ({
     };
   }), [tickets]);
 
+  const lead=getSupportSignal({stats:stats, tickets:tickets,kpiFilter,loadError:errorMessage,hasAny:tickets.length>0});
   const totalCount = Number(pagination?.totalCount);
   const hasFilter = hasActiveSupportFilters(filters, kpiFilter);
 
   return (
     <TabletCollectionPage
-      compactIdentity
+      compactIdentity canvas kpiWrap={false}
+      headingSlot={<MobileHeading title={loading?"Loading…":lead.headline} prominent hideSummary leading={<SignalEyebrow quiet label={lead.label} icon={lead.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${SUPPORT_TONE_CLASS[lead.tone]}`}/>}/>}
       entityLabel="requests"
       statsLabel="Support statistics"
       groupRecords={{ getDate: record => record.source.updated_at || record.source.created_at, getStatus: record => record.statusLabel }}

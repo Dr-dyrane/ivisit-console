@@ -1,3 +1,4 @@
+import {NEWS_KPI_COLORS} from '../../pages/health-news/healthNewsPageModel';
 import { categoryLabel } from '../../../utils/recordCategoryLabels';
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 
@@ -43,9 +44,9 @@ export const hasActiveNewsFilters = (filters = {}) => Boolean(
 );
 
 export const buildMobileHealthNewsKpis = ({ stats, articleCount }) => [
-  { id: 'all', label: 'Articles', value: metricValue(stats?.total, articleCount), color: 'hsl(var(--muted-foreground))', delta: 'Current', direction: 'flat' },
-  { id: 'medical', label: 'Medical', value: metricValue(stats?.medical, 0), color: 'hsl(192 91% 36%)', delta: 'Current', direction: 'flat' },
-  { id: 'recent', label: 'Recent', value: metricValue(stats?.recent, 0), color: 'hsl(200 98% 39%)', delta: 'Current', direction: 'flat' },
+  { id: 'all', label: 'Articles', value: metricValue(stats?.total, articleCount), color: NEWS_KPI_COLORS.all, delta: 'Current', direction: 'flat' },
+  { id: 'medical', label: 'Medical', value: metricValue(stats?.medical, 0), color: NEWS_KPI_COLORS.medical, delta: 'Current', direction: 'flat' },
+  { id: 'recent', label: 'Recent', value: metricValue(stats?.recent, 0), color: NEWS_KPI_COLORS.recent, delta: 'Current', direction: 'flat' },
 ];
 
 export const getMobileHealthNewsScopeCount = ({ filters, stats, articleCount }) => {

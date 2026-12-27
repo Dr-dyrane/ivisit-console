@@ -128,7 +128,7 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     // look-alikes are replaced by the shared console workspace grammar.
     expect(page).toContain('<WorkspaceStage');
     expect(page).toContain('<SignalPanel');
-    expect(page).toContain('<KpiStrip');
+    expect(page).toContain('<MobileKPIStrip');
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('<DetailRailShell');
     expect(page).toContain('<RailInsetHero');
@@ -197,9 +197,9 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     expect(service).toContain('return []; // Return empty array on error instead of throwing');
     expect(service).toContain('return []; // Return empty array on error');
 
-    expect(modal).toContain('ModalShell');
-    expect(modal).toContain('size="lg"');
-    expect(modal).toContain('managed');
+    expect(modal).toContain('MobileDetailSheet');
+    expect(modal).toContain('WorkflowSheetHeader');
+    expect(modal).toContain('workflowActive');
     expect(modal).not.toContain('<form');
     expect(modal).not.toContain('onSubmit');
     expect(modal).not.toContain('onSave');
@@ -252,8 +252,8 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     expect(mobile).toContain('mobile-health-news-activity-sheet');
     expect(mobile).toContain('mobile-health-news-search');
     expect(mobile).toContain('mobile-health-news-error-state');
-    expect(modal).toContain('HealthNewsReadView');
-    expect(modal).toContain('Published feed record');
+    expect(modal).toContain('data-news-read');
+    expect(modal).toContain('Source note');
     expect(filterSheet).toContain('role="dialog"');
     expect(filterSheet).toContain('aria-modal="true"');
     expect(filterSheet).toContain("data-testid={usesSheetPresentation ? 'mobile-filter-sheet' : 'filter-sheet'}");
@@ -371,8 +371,8 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     expect(page).toContain('src={news.image_url}');
 
     // Read-only modal binding: the same column reaches the read view's <img> src.
-    expect(modal).toContain("const imageUrl = String(news?.image_url || '').trim();");
-    expect(modal).toContain('{imageUrl && (');
+    expect(modal).toContain("imageUrl=String(news?.image_url||'').trim()");
+    expect(modal).toContain('{imageUrl&&');
     expect(modal).toContain('src={imageUrl}');
 
     // Honest null: broken or missing image is a clean omit, never a broken-image glyph.
@@ -400,11 +400,11 @@ describe('HealthNewsManagementPage intake audit contract', () => {
 
     // health_news has no published_at column; created_at is the projection's
     // publish date and reaches the read view.
-    expect(modal).toContain('const publishedOn = formatNewsDate(news?.created_at);');
-    expect(modal).toContain('Published ${publishedOn}');
+    expect(modal).toContain('const publishedOn=formatNewsDate(news?.created_at);');
+    expect(modal).toContain( 'label="Published"');
     // Honest null: a missing or invalid date says so instead of inventing one.
-    expect(modal).toContain('if (Number.isNaN(date.getTime())) return null;');
-    expect(modal).toContain('Publish date unknown');
+    expect(modal).toContain('Number.isNaN(date.getTime()) ? null');
+    expect(modal).toContain("publishedOn||'Unknown'");
   });
 
   it('wires the whole-table analytics read into the analytics modal, fail-safe (ADOPT-62)', () => {

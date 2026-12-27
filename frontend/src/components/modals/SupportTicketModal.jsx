@@ -1,277 +1,96 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Save, Headphones, MessageSquare, Tag } from 'lucide-react';
+import React,{useEffect,useMemo,useState} from 'react';
+import { AlertCircle, Flag, Headphones, MessageSquare, Tag, Ticket } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Label } from '../ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Textarea } from '../ui/textarea';
-import { ModalShell } from '../ui/ModalShell';
 import { handleApiError } from '../../utils/errorHandler';
+import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
+import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
+import {
+ WorkflowActions,WorkflowGroup,WorkflowRow,WorkflowPrimary,WorkflowProgress,
+ WorkflowInput,WorkflowTextarea,
+} from './hospital/HospitalWorkflowLayout';
+import { TapCard } from '../mobile/canon/Tap';
+import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { SUPPORT_CATEGORY_IDENTITY,SUPPORT_PRIORITY_TONES,SUPPORT_STATUS_TONES } from '../pages/support/supportTicketsModel';
 
-const DEFAULT_FORM = {
-  subject: '',
-  message: '',
-  category: 'general',
-  priority: 'normal',
-};
+const DEFAULT_FORM={subject:'',message:'',category:'general',priority:'normal'};
+const fields=['subject','message','category','priority'];
+const labels=['Subject','Message','Category','Priority'];
+const statusLabels={open:'Open',in_progress:'In progress',resolved:'Resolved',closed:'Closed'};
+const titleCase=value=>String(value||'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+const optionValue=option=>typeof option==='string'?option:option.value;
+const optionLabel=option=>typeof option==='string'?titleCase(option):option.label;
+const SelectOptions=({options,value,onChange,identity,disabled})=><WorkflowGroup family="filter">
+  <div role="radiogroup" className="space-y-1">
+    {options.map(option=>{
+      const id=optionValue(option), selected=value===id, meta=identity(id), Icon=meta.icon;
+      return <TapCard key={id} role="radio" aria-label={optionLabel(option)} aria-checked={selected} disabled={disabled}
+        onClick={()=>onChange(id)} className="flex min-h-[48px] w-full items-center gap-3 rounded-inner px-2 py-2 text-left hover:bg-foreground/[0.05]">
+        {Icon?<span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[meta.tone]}`}><Icon className="h-4 w-4"/></span>:<span className={`flex h-9 w-9 items-center justify-center ${ROW_IDENTITY_TONES[meta.tone].split(' ').filter(c=>c.includes('text-')).join(' ')}`}><span className="h-2.5 w-2.5 rounded-pill bg-current"/></span>}
+        <span className="flex-1 text-sm font-medium">{optionLabel(option)}</span>
+        <span className={`h-5 w-5 rounded-pill flex items-center justify-center ${selected?'bg-foreground text-background':'bg-foreground/[0.10]'}`} aria-hidden>{selected?'✓':''}</span>
+      </TapCard>;
+    })}
+  </div>
+</WorkflowGroup>;
 
-const STATUS_LABELS = {
-  open: 'Open',
-  in_progress: 'In progress',
-  resolved: 'Resolved',
-  closed: 'Closed',
-};
-
-const fieldClassName = 'h-11 rounded-button bg-muted/35 px-3 text-sm shadow-inner transition-[background,box-shadow] focus-visible:bg-muted/45 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.16)]';
-const areaClassName = 'min-h-[128px] resize-none rounded-button bg-muted/35 px-3 py-3 text-sm shadow-inner transition-[background,box-shadow] focus-visible:bg-muted/45 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.16)]';
-const selectTriggerClassName = 'h-11 rounded-button bg-muted/35 px-3 text-sm shadow-inner transition-[background,box-shadow] focus-visible:bg-muted/45 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.16)]';
-
-export const SupportTicketModal = ({
-  isOpen = true,
-  ticket,
-  mode,
-  onClose,
-  onSave,
-  priorities = [],
-  categories = [],
-}) => {
-  const isView = mode === 'view';
-  const isEdit = mode === 'edit';
-  const isCreate = mode === 'create';
-  const [formData, setFormData] = useState(DEFAULT_FORM);
-  const [loading, setLoading] = useState(false);
-  const [step, setStep] = useState(0);
-  const guided = isCreate || (isEdit && step >= 0);
-  const stepLabels = ["Subject", "Message", "Category", "Priority"];
-  const hasStepValue = step === 0 ? Boolean(formData.subject.trim()) : step === 1 ? Boolean(formData.message.trim()) : true;
-
-  useEffect(() => {
-    setStep(isEdit ? -1 : 0);
-    if (ticket) {
-      setFormData({
-        subject: ticket.subject || '',
-        message: ticket.message || '',
-        category: ticket.category || 'general',
-        priority: ticket.priority || 'normal',
-      });
-      return;
-    }
-
-    if (isCreate) {
-      setFormData(DEFAULT_FORM);
-    }
-  }, [ticket, isCreate, isEdit]);
-
-  const title = isCreate ? 'New support request' : isEdit ? 'Edit support request' : 'Support request';
-  const statusLabel = STATUS_LABELS[ticket?.status] || STATUS_LABELS.open;
-  const priorityLabel = useMemo(() => (
-    priorities.find((priority) => priority.value === formData.priority)?.label || formData.priority || 'Normal'
-  ), [formData.priority, priorities]);
-
-  const close = () => {
-    if (!loading) onClose?.();
-  };
-
-  const handleChange = (key, value) => {
-    setFormData((current) => ({ ...current, [key]: value }));
-  };
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (isView || loading) return;
-
-    if (isCreate && step < 3) {
-      if (hasStepValue) setStep((current) => current + 1);
-      return;
-    }
-    if (!formData.subject.trim() || !formData.message.trim()) return;
+export const SupportTicketModal=({isOpen=true,ticket,mode,onClose,onSave,priorities=[],categories=[]})=>{
+  const isCreate=mode==='create',isEdit=mode==='edit',isView=mode==='view';
+  const [formData,setFormData]=useState(DEFAULT_FORM);
+  const [step,setStep]=useState(isEdit?-1:0);
+  const [loading,setLoading]=useState(false);
+  useEffect(()=>{
+    setStep(isEdit?-1:0);
+    if(ticket)setFormData({subject:ticket.subject||'',message:ticket.message||'',category:ticket.category||'general',priority:ticket.priority||'normal'});
+    else if(isCreate)setFormData(DEFAULT_FORM);
+  },[ticket,isCreate,isEdit]);
+  const guided=isCreate||(isEdit&&step>=0);
+  const statusLabel=statusLabels[ticket?.status]||statusLabels.open;
+  const priorityLabel=useMemo(()=>priorities.find(p=>optionValue(p)===formData.priority)?.label||titleCase(formData.priority),[priorities,formData.priority]);
+  const hasStepValue=step===0?Boolean(formData.subject.trim()):step===1?Boolean(formData.message.trim()):true;
+  const close=()=>{if(!loading)onClose?.()};
+  const change=(key,value)=>setFormData(prev=>({...prev,[key]:value}));
+  const back=()=>{if(loading)return; if(isEdit){if(ticket)change(fields[step],ticket[fields[step]]||DEFAULT_FORM[fields[step]]);setStep(-1);return;} if(step>0)setStep(prev=>prev-1);};
+  const submit=async event=>{
+    event?.preventDefault();
+    if(isView||loading||!guided)return;
+    if(isCreate&&step<3){if(hasStepValue)setStep(prev=>prev+1);return;}
+    if(!formData.subject.trim()||!formData.message.trim())return;
     setLoading(true);
     try {
-      const payload = {
-        subject: formData.subject,
-        message: formData.message,
-        category: formData.category,
-        priority: formData.priority,
-      };
-
-      if (isCreate) {
-        await onSave(payload);
-        toast.success('Support request created');
-      } else {
-        const key = ["subject", "message", "category", "priority"][step];
-        if (!key) return;
-        await onSave(ticket.id, { [key]: payload[key] });
-        toast.success('Support request updated');
-      }
-
+      if(isCreate){await onSave(formData);toast.success('Support request created');}
+      else {const key=fields[step];if(!key)return;await onSave(ticket.id,{[key]:formData[key]});toast.success('Support request updated');}
       onClose?.();
-    } catch (error) {
-      handleApiError(error, isCreate ? 'create' : 'update');
-    } finally {
-      setLoading(false);
-    }
+    }catch(error){handleApiError(error,isCreate?'create':'update');}
+    finally{setLoading(false);}
   };
-
-  return (
-    <ModalShell
-      isOpen={Boolean(mode) && isOpen}
-      onClose={close}
-      size="lg"
-      title={title}
-      subtitle={isCreate ? `Step ${step + 1} of 4 · ${stepLabels[step]}` : guided ? stepLabels[step] : statusLabel}
-      icon={<Headphones className="h-5 w-5 text-primary" />}
-      badge={(
-        <div className="hidden rounded-pill bg-muted/45 px-3 py-1 text-xs font-medium text-muted-foreground sm:block">
-          {priorityLabel}
-        </div>
-      )}
-      managed
-    >
-      <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-        <div className="flex-1 space-y-4 overflow-y-auto px-4 pb-4 md:px-6">
-          {(isView || (isEdit && step === -1)) && (
-            <section className="rounded-card bg-muted/24 p-4 space-y-4 md:p-5">
-              <h3 className="text-base font-semibold break-words">{formData.subject}</h3>
-              <p className="text-sm whitespace-pre-wrap break-words">{formData.message}</p>
-              {isEdit && <div className="grid gap-2 grid-cols-2">{stepLabels.map((label,index) => <Button type="button" variant="ghost" key={label} onClick={() => setStep(index)}>Edit {label.toLowerCase()}</Button>)}</div>}
-              <dl className="space-y-3 text-sm">
-                <div className="flex items-center justify-between gap-4"><dt className="text-muted-foreground">Category</dt><dd className="capitalize text-right">{formData.category.replace(/_/g, " ")}</dd></div>
-                <div className="flex items-center justify-between gap-4"><dt className="text-muted-foreground">Priority</dt><dd>{priorityLabel}</dd></div>
-                <div className="flex items-center justify-between gap-4"><dt className="text-muted-foreground">Status</dt><dd>{statusLabel}</dd></div>
-              </dl>
-            </section>
-          )}
-          {guided && step < 2 && <section className="rounded-card bg-muted/24 p-4 shadow-[0_16px_42px_rgb(0_0_0/0.08)] md:p-5">
-            <div className="mb-4 flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-icon bg-primary/10 text-primary">
-                <MessageSquare className="h-4 w-4" />
-              </span>
-              <div>
-                <h3 className="text-sm font-semibold text-foreground">Request details</h3>
-                <p className="text-xs text-muted-foreground">Keep it short and specific.</p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {step === 0 && <div className="space-y-2">
-                <Label htmlFor="support-subject" className="text-xs font-medium text-muted-foreground">Subject</Label>
-                <Input
-                  id="support-subject"
-                  name="subject"
-                  value={formData.subject}
-                  onChange={(event) => handleChange('subject', event.target.value)}
-                  disabled={isView || loading}
-                  className={fieldClassName}
-                  placeholder="Brief description"
-                  required
-                  autoFocus
-                />
-              </div>}
-
-              {step === 1 && <div className="space-y-2">
-                <Label htmlFor="support-message" className="text-xs font-medium text-muted-foreground">Message</Label>
-                <Textarea
-                  id="support-message"
-                  name="message"
-                  value={formData.message}
-                  onChange={(event) => handleChange('message', event.target.value)}
-                  disabled={isView || loading}
-                  className={areaClassName}
-                  placeholder="What happened, and what should support check first?"
-                  required
-                  autoFocus
-                />
-              </div>}
-            </div>
-          </section>}
-
-          {guided && step >= 2 && <section className="rounded-card bg-muted/24 p-4 shadow-[0_16px_42px_rgb(0_0_0/0.08)] md:p-5">
-            <div className="mb-4 flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-icon bg-sky-500/10 text-sky-700 dark:text-sky-200">
-                <Tag className="h-4 w-4" />
-              </span>
-              <div>
-                <h3 className="text-sm font-semibold text-foreground">Classification</h3>
-                <p className="text-xs text-muted-foreground">Support can refine this after review.</p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {step === 2 && <div className="space-y-2">
-                <Label htmlFor="support-category" className="text-xs font-medium text-muted-foreground">Category</Label>
-                <Select
-                  value={formData.category}
-                  onValueChange={(value) => handleChange('category', value)}
-                  disabled={isView || loading}
-                >
-                  <SelectTrigger id="support-category" className={selectTriggerClassName}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-inner bg-background/95 shadow-xl backdrop-blur-xl">
-                    {(categories || []).map((category) => {
-                      const value = typeof category === 'string' ? category : category.value;
-                      const label = typeof category === 'string'
-                        ? category.charAt(0).toUpperCase() + category.slice(1).replace('_', ' ')
-                        : category.label;
-                      return <SelectItem key={value} value={value}>{label}</SelectItem>;
-                    })}
-                  </SelectContent>
-                </Select>
-              </div>}
-
-              {step === 3 && <div className="space-y-2">
-                <Label htmlFor="support-priority" className="text-xs font-medium text-muted-foreground">Priority</Label>
-                <Select
-                  value={formData.priority}
-                  onValueChange={(value) => handleChange('priority', value)}
-                  disabled={isView || loading}
-                >
-                  <SelectTrigger id="support-priority" className={selectTriggerClassName}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-inner bg-background/95 shadow-xl backdrop-blur-xl">
-                    {(priorities || []).map((priority) => (
-                      <SelectItem key={priority.value} value={priority.value}>{priority.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>}
-            </div>
-          </section>}
-
-
-        </div>
-
-        <div className="flex shrink-0 flex-col gap-3 bg-background/95 px-4 py-4 md:flex-row md:items-center md:justify-between md:px-6">
-          {guided && <p className="text-xs text-muted-foreground">{stepLabels[step]}</p>}
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={isEdit && step >= 0 ? () => setStep(-1) : guided && step > 0 ? () => setStep((current) => current - 1) : close}
-              disabled={loading}
-              className="h-10 rounded-button bg-muted/45 px-4 text-sm font-medium hover:bg-muted/65"
-            >
-              {!guided ? 'Close' : isEdit || step > 0 ? 'Back' : 'Cancel'}
-            </Button>
-            {guided && (
-              <Button
-                type="submit"
-                disabled={loading || !hasStepValue}
-                className="h-10 rounded-button px-4 text-sm font-semibold shadow-[0_14px_34px_hsl(var(--primary)/0.22)]"
-              >
-                {loading ? 'Saving...' : (
-                  <span className="inline-flex items-center gap-2">
-                    <Save className="h-4 w-4" />
-                    {isCreate ? step < 3 ? 'Continue' : 'Create request' : 'Save changes'}
-                  </span>
-                )}
-              </Button>
-            )}
-          </div>
-        </div>
+  const header=isCreate?'New support request':guided?('Edit '+labels[step].toLowerCase()):'Support request';
+  return <MobileDetailSheet isOpen={Boolean(mode)&&isOpen} onClose={close} title={header} workflowActive onWorkflowClose={close}
+    workflowCloseDisabled={loading} workflow={<>
+      <WorkflowSheetHeader title={header} onBack={guided&&(isEdit||step>0)?back:undefined} backDisabled={loading}/>
+      <form onSubmit={submit} className="space-y-4 pb-5" data-support-crud={mode}>
+        {!guided&&<>
+          <section className="surface-card rounded-card p-4 space-y-2">
+            <div className="flex items-center gap-3"><span className={`rounded-pill flex h-11 w-11 items-center justify-center ${ROW_IDENTITY_TONES[SUPPORT_STATUS_TONES[ticket?.status]||'muted']}`}><Headphones className="h-5 w-5"/></span><span className="text-xs font-medium text-muted-foreground">{statusLabel}</span></div>
+            <h3 className="text-xl font-semibold break-words">{formData.subject}</h3>
+            <p className="text-sm leading-6 whitespace-pre-wrap break-words text-muted-foreground">{formData.message}</p>
+          </section>
+          <WorkflowGroup iconRows family="record">
+            <WorkflowRow icon={Tag} tone={SUPPORT_CATEGORY_IDENTITY[formData.category]?.tone} label="Category" trailingValue={titleCase(formData.category)}/>
+            <WorkflowRow icon={Flag} tone={SUPPORT_PRIORITY_TONES[formData.priority]} label="Priority" trailingValue={priorityLabel}/>
+            <WorkflowRow icon={AlertCircle} tone={SUPPORT_STATUS_TONES[ticket?.status]} label="Status" trailingValue={statusLabel}/>
+          </WorkflowGroup>
+          {isEdit&&<WorkflowGroup iconRows family="action">
+            {fields.map((key,index)=><WorkflowRow key={key} icon={[Ticket,MessageSquare,Tag,Flag][index]} label={`Edit ${labels[index].toLowerCase()}`} onClick={()=>setStep(index)}/>)}
+          </WorkflowGroup>}
+        </>}
+        {guided&&<>
+          {isCreate&&<WorkflowProgress step={step+1} total={4} variant="donut"/>}
+          {step===0&&<WorkflowInput id="support-subject" label="Subject" value={formData.subject} onChange={e=>change('subject',e.target.value)} disabled={loading} placeholder="Brief description" required focusOnEntry/>}
+          {step===1&&<WorkflowTextarea id="support-message" label="Message" value={formData.message} onChange={e=>change('message',e.target.value)} disabled={loading} placeholder="What happened?" required focusOnEntry/>}
+          {step===2&&<SelectOptions options={categories} value={formData.category} onChange={v=>change('category',v)} identity={id=>SUPPORT_CATEGORY_IDENTITY[id]||{icon:Tag,tone:'muted'}} disabled={loading}/>}
+          {step===3&&<SelectOptions options={priorities} value={formData.priority} onChange={v=>change('priority',v)} identity={id=>({tone:SUPPORT_PRIORITY_TONES[id]||'muted'})} disabled={loading}/>}
+          <WorkflowActions><WorkflowPrimary type="button" onClick={submit} disabled={loading||!hasStepValue}>{loading?'Saving…':isCreate?(step<3?'Continue':'Create request'):'Save changes'}</WorkflowPrimary></WorkflowActions>
+        </>}
       </form>
-    </ModalShell>
-  );
+    </>}/>;
 };

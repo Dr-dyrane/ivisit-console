@@ -4,6 +4,7 @@ import {
   Flag,
   Headphones,
   Ticket,
+  Wrench, Wallet, User, Lightbulb, Bug, Stethoscope,
 } from 'lucide-react';
 import {
   SUPPORT_TICKET_CATEGORIES,
@@ -103,6 +104,16 @@ export const EMPTY_SUPPORT_FILTERS = Object.freeze({
   kpiFilter: 'all',
 });
 
+export const SUPPORT_STATUS_TONES = {open:'warning', in_progress:'active', resolved:'success', closed:'muted'};
+export const SUPPORT_PRIORITY_TONES = {low:'primary', normal:'muted', high:'warning', urgent:'danger'};
+export const SUPPORT_CATEGORY_IDENTITY = {
+  general:{icon:Ticket,tone:'muted'}, technical:{icon:Wrench,tone:'primary'},
+  billing:{icon:Wallet,tone:'success'}, account:{icon:User,tone:'primary'},
+  feature_request:{icon:Lightbulb,tone:'warning'}, bug_report:{icon:Bug,tone:'danger'},
+  medical:{icon:Stethoscope,tone:'active'},
+};
+export const SUPPORT_KPI_COLORS = {all:'hsl(var(--muted-foreground))',urgent:'hsl(var(--destructive))',open:'#d97706',in_progress:'#0891b2',resolved:'#059669'};
+
 export const SUPPORT_FILTER_SCHEMA = [
   {
     key: 'search',
@@ -114,7 +125,7 @@ export const SUPPORT_FILTER_SCHEMA = [
     key: 'status',
     type: 'multiselect',
     label: 'Status',
-    options: SUPPORT_STATUSES,
+    options: SUPPORT_STATUSES.map(option => ({...option,tone:SUPPORT_STATUS_TONES[option.value]})),
   },
   {
     key: 'priority',
@@ -123,6 +134,7 @@ export const SUPPORT_FILTER_SCHEMA = [
     options: SUPPORT_PRIORITIES.map((priority) => ({
       value: priority.value,
       label: priority.label,
+      tone: SUPPORT_PRIORITY_TONES[priority.value],
     })),
   },
   {
@@ -132,6 +144,7 @@ export const SUPPORT_FILTER_SCHEMA = [
     options: SUPPORT_CATEGORIES.map((category) => ({
       value: category,
       label: titleCase(category),
+      ...SUPPORT_CATEGORY_IDENTITY[category],
     })),
   },
   // Read-only assignment scope (schema adoption ADOPT-24): 'me' maps to an
