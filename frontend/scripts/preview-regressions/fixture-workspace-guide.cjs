@@ -133,7 +133,7 @@ async function rolesAndIsolation(b){
    console.log('PASS role',role,steps.map(([h])=>h).join(' -> '));
   }
   await gotoRole(p,'admin');
-  
+
   const admin=(await state(p)).find(x=>x.scope[2]==='admin');
   assert(admin&&admin.state.status==='done','admin completion isolated from other roles');
   const canary=JSON.stringify({at:99,status:'paused',quiet:true});
