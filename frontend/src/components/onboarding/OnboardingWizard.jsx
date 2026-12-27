@@ -44,7 +44,7 @@ const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards,
     setCardIndex, formData, steps, confirmationRequired,
     isCurrentStepValid,
     isLastStep,
-    isSubmitting,
+    isSubmitting, submissionUncertain,
     goPrev,
     createAdminAccount,
     submitOnboarding,
@@ -59,14 +59,14 @@ const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards,
   const enabled = cards[cardIndex].ready && (!finalCard || isCurrentStepValid);
   const isSubmit = isLastStep && finalCard;
   const handleBack = () => {
-    if (!canGoBack || isSubmitting) return;
+    if (!canGoBack || isSubmitting || submissionUncertain) return;
     if(cardIndex>0){setCardIndex(cardIndex-1);return;}
     goPrev();
-    setCardIndex(Math.max(0,onboardingCards(steps[currentStep-1]?.id,formData,correctionMode).length-1));
+    setCardIndex(Math.max(0,onboardingCards(steps[currentStep-1]?.id,formData,correctionMode).length-1),-1);
   };
 
   const handleContinue = () => {
-    if (authPending || !enabled) return;
+    if (authPending || !enabled || isSubmitting || submissionUncertain) return;
     if (!finalCard) return setCardIndex(cardIndex+1);
     if (currentStepConfig.id === 'account') return createAdminAccount();
     if (isLastStep) return submitOnboarding();
@@ -77,7 +77,7 @@ const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards,
   const actionLabel = isSubmit ? (correctionMode ? 'Submit changes' : 'Submit registration') : 'Continue';
   return (
     <nav aria-label="Registration navigation" className="mb-6 grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-3" data-onboarding-navigation>
-      <button type="button" onClick={handleBack} disabled={!canGoBack || isSubmitting} aria-label="Back" title="Back"
+      <button type="button" onClick={handleBack} disabled={!canGoBack || isSubmitting || submissionUncertain} aria-label="Back" title="Back"
         className="flex h-11 w-11 items-center justify-center rounded-pill surface-card text-foreground hover:bg-foreground/[0.08] disabled:opacity-30">
         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       </button>
@@ -89,7 +89,7 @@ const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards,
           <motion.div className="h-full rounded-pill bg-foreground" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
         </div>
       </div>
-      <button type="button" onClick={handleContinue} disabled={authPending || !enabled || isSubmitting}
+      <button type="button" onClick={handleContinue} disabled={authPending || !enabled || isSubmitting || submissionUncertain}
         aria-label={isSubmitting ? (isSubmit ? 'Submitting' : 'Please wait') : actionLabel} title={actionLabel} aria-busy={isSubmitting}
         data-state={isSubmitting ? 'pending' : !enabled ? 'unavailable' : 'ready'}
         className="flex h-11 w-11 items-center justify-center rounded-pill bg-foreground text-background hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-35">
@@ -105,7 +105,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
     currentStep,
     currentStepConfig,
     formData, cardIndex, setCardIndex, resumeSaved, user,
-    flowError,
+    flowError, submissionUncertain,
     isPreparingCorrection,
     correctionLoadFailed,
     retryCorrection,
@@ -175,7 +175,8 @@ export const OnboardingWizard = ({ authPending = false }) => {
           </div>
         )}
 
-        <StepContent card={card} />
+        {submissionUncertain && <a href="/" className="mb-4 flex h-11 items-center justify-center rounded-button surface-card text-sm font-semibold">Check registration status</a>}
+        {!submissionUncertain && <StepContent card={card} />}
 
         </div>
         {user && !correctionMode && <p className="mt-4 text-center text-xs text-muted-foreground" role="status">{resumeSaved ? 'Progress saved. Return on this device while signed in. Documents must be reattached.' : 'You can return to this registration while this session is open.'}</p>}

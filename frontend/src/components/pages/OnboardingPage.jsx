@@ -34,7 +34,7 @@ const OnboardingLoadingState = () => (
 
 export const OnboardingPage = () => {
   const navigate = useNavigate();
-  const { user, profile, loading: authLoading, signOut } = useAuth();
+  const { user, profile, loading: authLoading, signOut, isIsolatedDemo } = useAuth();
   const [leaving, setLeaving] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
   const correctionRequested =
@@ -51,6 +51,14 @@ export const OnboardingPage = () => {
       navigate('/', { replace: true });
     }
   }, [authLoading, correctionRequested, navigate, profile?.onboarding_status, user]);
+
+  // Match the canonical receiver's fresh account eligibility. Complete
+  // accounts already redirect above; other scoped roles should never see a
+  // misleading registration form. An unavailable profile must not confer access.
+  const registrationEligible = !user || (profile?.id === user.id && (
+    correctionRequested || (!profile.organization_id && ['patient','viewer'].includes(profile.role)
+      && ['pending','skipped'].includes(profile.onboarding_status))
+  ));
 
   const handleSignOut = async () => {
     if (leaving) return;
@@ -111,9 +119,13 @@ export const OnboardingPage = () => {
 
         <main className="mx-auto w-full max-w-5xl px-5 pb-14 pt-6 sm:px-8 sm:pt-10">
           {signOutError && <p role="alert" className="mb-4 text-sm text-destructive">Could not sign out. Try again.</p>}
-          <OnboardingProvider key={user?.id || 'anonymous'} correctionMode={correctionRequested}>
+          {!registrationEligible ? <section className="mx-auto max-w-[560px] surface-group rounded-card p-5 sm:p-7 text-center">
+            <h1 className="console-display-heading text-foreground">Registration unavailable</h1>
+            <p className="mt-3 text-sm text-muted-foreground">{profile?.id===user?.id ? 'This account is not eligible to register a new organization.' : 'Your account details are not available. Sign in again or try refreshing.'}</p>
+            <Link to="/" className="mt-5 flex h-12 items-center justify-center rounded-button bg-foreground text-sm font-semibold text-background">Return to Console</Link>
+          </section> : <OnboardingProvider key={(user?.id || 'anonymous') + ':' + Boolean(isIsolatedDemo)} correctionMode={correctionRequested}>
             <OnboardingWizard authPending={authLoading} />
-          </OnboardingProvider>
+          </OnboardingProvider>}
         </main>
       </div>
     </>

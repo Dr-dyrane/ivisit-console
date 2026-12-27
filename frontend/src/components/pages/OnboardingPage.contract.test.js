@@ -38,11 +38,11 @@ describe('Onboarding Page 21 receiver contract', () => {
     const context = read('src/contexts/OnboardingContext.jsx');
     const wizard = read('src/components/onboarding/OnboardingWizard.jsx');
 
-    expect(page).toContain("<OnboardingProvider key={user?.id || 'anonymous'} correctionMode={correctionRequested}>");
+    expect(page).toContain("<OnboardingProvider key={(user?.id || 'anonymous') + ':' + Boolean(isIsolatedDemo)} correctionMode={correctionRequested}>");
     expect(page).toContain('<OnboardingWizard authPending={authLoading} />');
     expect(page).toContain('authLoading && !refreshingCurrentProfile');
-    expect(wizard).toContain('if (authPending || !enabled) return;');
-    expect(wizard).toContain('disabled={authPending || !enabled || isSubmitting}');
+    expect(wizard).toContain('if (authPending || !enabled || isSubmitting || submissionUncertain) return;');
+    expect(wizard).toContain('disabled={authPending || !enabled || isSubmitting || submissionUncertain}');
     expect(wizard).toContain('cards[cardIndex].ready && (!finalCard || isCurrentStepValid)');
     expect(wizard).toContain('if (!finalCard) return setCardIndex(cardIndex+1);');
     expect(page).toContain("profile?.onboarding_status === 'complete'");

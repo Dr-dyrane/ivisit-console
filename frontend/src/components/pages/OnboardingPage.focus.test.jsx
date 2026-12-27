@@ -22,7 +22,7 @@ it('keeps the actual input and selection during same-principal assurance refresh
   document.body.appendChild(host);
   const root = createRoot(host);
   const user = { id: 'fixture-user', email: 'fixture@example.invalid' };
-  mockAuth = { user, profile: { id: user.id, onboarding_status: 'pending' }, loading: false };
+  mockAuth = { user, profile: { id: user.id, role:'patient', organization_id:null, onboarding_status: 'pending' }, loading: false };
   const render = () => root.render(<MemoryRouter><HelmetProvider><OnboardingPage /></HelmetProvider></MemoryRouter>);
   try {
     await act(async () => render());

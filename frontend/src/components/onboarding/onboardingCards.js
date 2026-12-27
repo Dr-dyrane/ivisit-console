@@ -1,3 +1,4 @@
+import { evidenceValid } from './onboardingEvidence';
 // Presentation-only substeps. The four registration stages and the canonical
 // submit/provisioning receivers stay unchanged; no card confers authority.
 const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -18,7 +19,7 @@ export function onboardingCards(stage,data,correction=false) {
     ];
     case 'review': return [
       card('summary',correction?'Review the requested changes':'Review your registration','Check that the organization details are correct.'),
-      card('evidence','Add verification documents','Add at least one registration, license or identity document.',data.documents.length>0),
+      card('evidence','Add verification documents','Add at least one registration, license or identity document.',evidenceValid(data.documents)),
       card('consent',correction?'Submit requested changes':'Ready to submit?','Confirm your details and accept the terms.'),
     ];
     default:return [];

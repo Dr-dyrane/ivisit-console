@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { evidenceFileError } from '../components/onboarding/onboardingEvidence';
 import { getOnboardingCorrectionDraft } from './orgVerificationService';
 
 const DOCUMENT_BUCKET = 'documents';
@@ -11,6 +12,12 @@ const ALLOWED_DOCUMENT_TYPES = new Map([
 ]);
 
 const ERROR_COPY = {
+  CLAIM_NOTE_INVALID: 'Keep ownership context within 1,000 characters.',
+  REGISTRATION_NUMBER_INVALID: 'Use a registration number of 80 characters or fewer.',
+  PHONE_INVALID: 'Use a phone number of 40 characters or fewer.',
+  LATITUDE_INVALID: 'Choose a valid location.',
+  LONGITUDE_INVALID: 'Choose a valid location.',
+  PROVISIONING_UNCERTAIN: 'We could not confirm whether registration completed. Check your registration status before trying again; your evidence has been retained.',
   ACCOUNT_ALREADY_SCOPED: 'This account already belongs to an organization.',
   CONTACT_EMAIL_INVALID: 'Enter a valid organization email.',
   CORRECTION_LOAD_FAILED: 'We could not load the requested changes. Try again.',
@@ -43,11 +50,6 @@ const createOnboardingError = (code, fallback) => {
   return error;
 };
 
-const getErrorCode = (error) => {
-  const message = String(error?.message || '');
-  return Object.keys(ERROR_COPY).find((code) => message.includes(code)) || error?.code || 'ONBOARDING_FAILED';
-};
-
 const loadIdentityProjection = async () => {
   const { data, error } = await supabase.rpc('get_console_identity_projection');
   if (error) throw createOnboardingError('IDENTITY_REFRESH_FAILED', 'We could not refresh your access yet.');
@@ -66,7 +68,7 @@ const validateDocuments = (documents = []) => {
   }
 
   documents.forEach(({ file }) => {
-    if (!file || !ALLOWED_DOCUMENT_TYPES.has(file.type) || file.size < 1 || file.size > MAX_DOCUMENT_SIZE) {
+    if (evidenceFileError(file)) {
       throw createOnboardingError('DOCUMENT_FILE_INVALID');
     }
   });
@@ -226,6 +228,8 @@ export const onboardingService = {
       throw createOnboardingError('AUTH_REQUIRED', 'Sign in again to finish registration.');
     }
 
+    if (!formData.termsAccepted) throw createOnboardingError('TERMS_REQUIRED');
+    if (!formData.documents?.length) throw createOnboardingError('DOCUMENTS_INVALID','Add verification evidence first.');
     const uploadedDocuments = await uploadDocuments(formData.documents || [], session.user.id);
 
     const payload = {
@@ -249,19 +253,32 @@ export const onboardingService = {
       documents: uploadedDocuments,
     };
 
-    const { data, error } = await supabase.rpc('provision_console_organization', {
-      p_payload: payload,
-    });
-
-    if (error) {
-      await removeUploadedDocuments(uploadedDocuments.map((item) => item.storagePath));
-      const code = getErrorCode(error);
-      throw createOnboardingError(code);
+    // Never let an auth change during an upload submit another account's evidence.
+    const {data: current, error: currentError} = await supabase.auth.getSession();
+    if (currentError || current?.session?.user?.id !== session.user.id) {
+      throw createOnboardingError('PROVISIONING_UNCERTAIN');
     }
-
-    if (!data?.success || data?.provisioningVerified !== true || !data?.organization?.id) {
-      await removeUploadedDocuments(uploadedDocuments.map((item) => item.storagePath));
-      throw createOnboardingError('PROVISIONING_UNVERIFIED', 'Registration finished without a complete access record. Contact support.');
+    let response;
+    try {
+      response = await supabase.rpc('provision_console_organization', {p_payload:payload});
+    } catch {
+      throw createOnboardingError('PROVISIONING_UNCERTAIN');
+    }
+    const {data,error} = response || {};
+    if (error) {
+      // Only a known canonical RPC rejection establishes transaction rollback.
+      // A timeout or lost response can follow a committed write: never delete
+      // potentially referenced evidence, and do not automatically retry.
+      const code = String(error.message || '').trim();
+      if (Object.hasOwn(ERROR_COPY,code) && code !== 'PROVISIONING_UNCERTAIN') {
+        await removeUploadedDocuments(uploadedDocuments.map(item=>item.storagePath));
+        throw createOnboardingError(code);
+      }
+      throw createOnboardingError('PROVISIONING_UNCERTAIN');
+    }
+    if (!data?.success || data?.provisioningVerified !== true || !data?.organization?.id
+      || data.authUserId !== session.user.id || data.organization.walletState !== 'ready') {
+      throw createOnboardingError('PROVISIONING_UNCERTAIN');
     }
 
     return data;

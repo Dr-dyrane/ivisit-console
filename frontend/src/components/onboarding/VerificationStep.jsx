@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Building2, FileText, Mail, MapPin, Plus, Trash2, Upload } from 'lucide-react';
-import { ONBOARDING_DOCUMENT_RULES } from '../../services/onboardingService';
+import { DOCUMENT_RULES as ONBOARDING_DOCUMENT_RULES, evidenceValid, evidenceFileError, evidenceKey } from './onboardingEvidence';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 
 const formatSize = (bytes) => `${Math.max(bytes / (1024 * 1024), 0.01).toFixed(1)} MB`;
@@ -11,6 +11,9 @@ const SUMMARY_ROWS = [
   { key: 'organization', icon: Building2, label: 'Organization' },
   { key: 'email', icon: Mail, label: 'Contact' },
   { key: 'address', icon: MapPin, label: 'Address' },
+  { key: 'phone', icon: Mail, label: 'Phone' },
+  { key: 'registration', icon: FileText, label: 'Registration number' },
+  { key: 'claim', icon: Building2, label: 'Facility ownership claim' },
 ];
 
 export const VerificationStep = ({ card = null }) => {
@@ -18,11 +21,7 @@ export const VerificationStep = ({ card = null }) => {
   const inputRef = useRef(null);
   const [documentError, setDocumentError] = useState('');
 
-  const documentsValid = formData.documents.length > 0 && formData.documents.every(({ file }) => (
-    ONBOARDING_DOCUMENT_RULES.acceptedTypes.includes(file?.type)
-    && file.size > 0
-    && file.size <= ONBOARDING_DOCUMENT_RULES.maxDocumentSize
-  ));
+  const documentsValid = evidenceValid(formData.documents);
   const isValid = formData.termsAccepted && documentsValid;
 
   useEffect(() => {
@@ -32,6 +31,8 @@ export const VerificationStep = ({ card = null }) => {
   const summaryValues = {
     organization: `${formData.organizationName} - ${String(formData.organizationType || '').replace('_', ' ')}`,
     email: formData.contactEmail,
+    phone: formData.phone, registration: formData.registrationNumber,
+    claim: formData.organizationMode==='existing' ? [formData.existingFacilityName || 'Selected listing',formData.existingFacilityAddress,formData.claimNote].filter(Boolean).join(' · ') : '',
     address: [formData.address, formData.city, formData.state].filter(Boolean).join(', '),
   };
 
@@ -41,19 +42,16 @@ export const VerificationStep = ({ card = null }) => {
     if (!selected.length) return;
 
     const next = [...formData.documents];
+    const errors = new Set();
     for (const file of selected) {
-      if (next.length >= ONBOARDING_DOCUMENT_RULES.maxDocuments) {
-        setDocumentError(`Choose no more than ${ONBOARDING_DOCUMENT_RULES.maxDocuments} documents.`);
-        break;
-      }
-      if (!ONBOARDING_DOCUMENT_RULES.acceptedTypes.includes(file.type) || file.size > ONBOARDING_DOCUMENT_RULES.maxDocumentSize) {
-        setDocumentError('Use PDF, JPG, or PNG files up to 10 MB each.');
-        continue;
-      }
-      next.push({ file, documentType: next.length === 0 ? 'registration' : 'license' });
-      setDocumentError('');
+      const error=evidenceFileError(file);
+      if(error){errors.add(error);continue;}
+      if(next.some(item=>evidenceKey(item.file)===evidenceKey(file))){errors.add('That file is already selected.');continue;}
+      if(next.length>=ONBOARDING_DOCUMENT_RULES.maxDocuments){errors.add('Choose no more than 3 documents.');continue;}
+      next.push({file,documentType:next.length===0?'registration':'license'});
     }
-    updateFormData({ documents: next });
+    setDocumentError([...errors].join(' '));
+    if(next.length!==formData.documents.length) updateFormData({documents:next});
   };
 
   const updateDocumentType = (index, documentType) => {
@@ -72,12 +70,12 @@ export const VerificationStep = ({ card = null }) => {
   return (
     <div className="space-y-6">
       {(!card || card === "summary") && <div className="space-y-2">
-        {SUMMARY_ROWS.map(({ key, icon: Icon, label }) => (
+        {SUMMARY_ROWS.filter(({key})=>Boolean(summaryValues[key])).map(({ key, icon: Icon, label }) => (
           <div key={key} className="flex items-start gap-3 rounded-inner bg-foreground/[0.035] px-4 py-3 dark:bg-white/[0.05]">
             <Icon className="mt-0.5 h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase text-muted-foreground">{label}</p>
-              <p className="mt-0.5 break-words text-sm font-medium capitalize">{summaryValues[key]}</p>
+              <p className="mt-0.5 break-words text-sm font-medium">{summaryValues[key]}</p>
             </div>
           </div>
         ))}

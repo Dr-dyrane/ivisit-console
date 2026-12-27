@@ -81,3 +81,28 @@ describe('onboarding document cleanup', () => {
     });
   });
 });
+
+it('retains uploaded evidence when the provisioning response is ambiguous',async()=>{
+  // use isolated mocks for a network error after an unknown commit outcome
+  const bucket={upload:jest.fn().mockResolvedValue({error:null}),remove:jest.fn()};
+  supabase.storage.from.mockReturnValue(bucket);
+  supabase.auth.getSession.mockResolvedValue({data:{session:{user:{id:'user-1',email:'admin@example.com'}}}});
+  supabase.rpc.mockResolvedValue({error:{message:'Failed to fetch'}});
+  await expect(onboardingService.submitOnboarding(makeFormData())).rejects.toMatchObject({code:'PROVISIONING_UNCERTAIN'});
+  expect(bucket.remove).not.toHaveBeenCalled();
+  supabase.rpc.mockResolvedValue({data:{success:true,provisioningVerified:true,authUserId:'somebody-else',organization:{id:'org',walletState:'ready'}}});
+  await expect(onboardingService.submitOnboarding(makeFormData())).rejects.toMatchObject({code:'PROVISIONING_UNCERTAIN'});
+  expect(bucket.remove).not.toHaveBeenCalled();
+  supabase.rpc.mockResolvedValue({data:{success:true,provisioningVerified:true,authUserId:'user-1',organization:{id:'org',walletState:'ready'}}});
+  await expect(onboardingService.submitOnboarding(makeFormData())).resolves.toMatchObject({authUserId:'user-1'});
+});
+
+it('refuses to provision if identity changed while uploading',async()=>{
+  const bucket={upload:jest.fn().mockResolvedValue({error:null}),remove:jest.fn()};
+  supabase.storage.from.mockReturnValue(bucket);
+  supabase.auth.getSession.mockResolvedValueOnce({data:{session:{user:{id:'user-1'}}}}).mockResolvedValueOnce({data:{session:{user:{id:'user-2'}}}});
+  supabase.rpc.mockClear();
+  await expect(onboardingService.submitOnboarding(makeFormData())).rejects.toMatchObject({code:'PROVISIONING_UNCERTAIN'});
+  expect(supabase.rpc).not.toHaveBeenCalled();
+  expect(bucket.remove).not.toHaveBeenCalled();
+});

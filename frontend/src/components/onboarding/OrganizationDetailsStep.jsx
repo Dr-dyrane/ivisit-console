@@ -41,7 +41,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
             <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{formData.existingFacilityAddress}</p>
           </div>
           <Field
-            id="organization-legal-name"
+            id="organization-legal-name" maxLength={160}
             autoFocus
             icon={Building2}
             label="Organization legal name"
@@ -55,7 +55,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
       )}
 
       {(!card || card === "registration") && <Field
-        id="registration-number"
+        id="registration-number" maxLength={80}
         icon={Hash}
         label="Registration number"
         type="text"
@@ -67,7 +67,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
 
       {(!card || card === "contact") && <>
       <Field
-        id="organization-email"
+        id="organization-email" maxLength={254}
         autoFocus
         icon={Mail}
         label="Organization email"
@@ -79,7 +79,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
       />
 
       <Field
-        id="organization-phone"
+        id="organization-phone" maxLength={40}
         icon={Phone}
         label="Organization phone"
         type="tel"
@@ -92,7 +92,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
 
       {(!card || card === "location") && <>
       <Field
-        id="organization-address"
+        id="organization-address" maxLength={240}
         autoFocus
         icon={Building2}
         label="Street address"
@@ -105,7 +105,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field
-          id="organization-city"
+          id="organization-city" maxLength={80}
           icon={MapPin}
           label="City"
           type="text"
@@ -115,7 +115,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
           autoComplete="address-level2"
         />
         <Field
-          id="organization-state"
+          id="organization-state" maxLength={80}
           icon={MapPin}
           label="State"
           type="text"

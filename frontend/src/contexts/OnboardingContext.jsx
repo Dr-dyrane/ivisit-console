@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { onboardingService } from '../services/onboardingService';
 import { useAuth } from './AuthContext';
+import { onboardingCards } from '../components/onboarding/onboardingCards';
 import { demoPreviewEnabled } from '../lib/supabase';
 import {
   clearOnboardingDraftStorage,
@@ -53,7 +54,8 @@ export const useOnboarding = () => {
 
 const parseStoredDraft = (stored) => {
   if (!stored) return { ownerId: null, data: null, legacy: false };
-  const parsed = JSON.parse(stored);
+  let parsed;
+  try { parsed = JSON.parse(stored); } catch { return { ownerId: null, data: null, legacy: true }; }
   if (parsed?.data && typeof parsed.data === 'object') {
     return {
       ownerId: typeof parsed.ownerId === 'string' ? parsed.ownerId : null,
@@ -77,8 +79,16 @@ export const resolveStoredOnboardingDraft = (stored, user = null) => {
     };
   }
 
+  const safe = Object.fromEntries(Object.entries(INITIAL_FORM_DATA).filter(([key, value]) =>
+    typeof value === 'string' && !['adminPassword','organizationMode','organizationType'].includes(key) && typeof data?.[key] === 'string'
+  ).map(([key]) => [key,data[key]]));
+  const organizationType = ['hospital','clinic','ambulance_service'].includes(data?.organizationType) ? data.organizationType : '';
+  const existing = data?.organizationMode === 'existing' && ['hospital','clinic'].includes(organizationType);
   return data
-    ? { ...INITIAL_FORM_DATA, ...data, adminPassword: '', documents: [], termsAccepted: false }
+    ? { ...INITIAL_FORM_DATA, adminEmail: userEmail, contactEmail: userEmail, ...safe, organizationType,
+        organizationMode: existing ? 'existing' : 'new',
+        existingFacilityId: existing && typeof data.existingFacilityId === 'string' ? data.existingFacilityId : null,
+        ...(existing ? {} : { existingFacilityName:'', existingFacilityAddress:'', claimNote:'', facilitySearch:'' }) }
     : {
       ...INITIAL_FORM_DATA,
       adminEmail: userEmail,
@@ -86,18 +96,50 @@ export const resolveStoredOnboardingDraft = (stored, user = null) => {
     };
 };
 
-const readStoredData = (user) => {
+
+// A changed registration target cannot inherit evidence or a previous consent.
+// Contact information belongs to the operator and remains reusable.
+export function mergeOnboardingUpdates(current, updates) {
+  const changed = key => Object.prototype.hasOwnProperty.call(updates,key) && updates[key] !== current[key];
+  const targetChanged = ['organizationType','organizationMode','existingFacilityId'].some(changed);
+  const nameChanged = changed('organizationName') && String(current.organizationName).trim() !== String(updates.organizationName).trim();
+  const reset = targetChanged && (current.organizationType || current.existingFacilityId)
+    ? { organizationName:'', address:'', city:'', state:'', registrationNumber:'', claimNote:'', location:null, documents:[] }
+    : nameChanged && current.documents.length ? { documents:[] } : {};
+  const next = {...current,...reset,...updates};
+  if (Object.keys(updates).some(key=>key !== 'termsAccepted' && changed(key))) next.termsAccepted = false;
+  return next;
+}
+
+export function safeOnboardingCursor(data, requestedStep, requestedCard, signedIn) {
+  if (!signedIn) return {step:0,card:0};
+  const step = Math.min(3,Math.max(1,Number.isInteger(requestedStep)?requestedStep:1));
+  for (let index=1; index<=step; index++) {
+    const cards=onboardingCards(ONBOARDING_STEPS[index].id,data);
+    const card=index===step ? Math.min(cards.length-1,Math.max(0,Number.isInteger(requestedCard)?requestedCard:0)) : cards.length-1;
+    if (index===3) return {step:3,card:0};
+    const incomplete=cards.findIndex((item,i)=>i<=card&&!item.ready);
+    if(incomplete>=0) return {step:index,card:incomplete};
+    if(index===step)return {step,card};
+  }
+  return {step:1,card:0};
+}
+
+const readStoredData = (user,demo) => {
   try {
     const stored = sessionStorage.getItem(ONBOARDING_STORAGE_KEY);
+    if (Boolean(JSON.parse(stored || 'null')?.demo) !== demo) return resolveStoredOnboardingDraft(null,user);
     return resolveStoredOnboardingDraft(stored, user);
   } catch {
     return resolveStoredOnboardingDraft(null, user);
   }
 };
 
-const readStoredStep = (user) => {
+const readStoredStep = (user,demo) => {
   try {
-    const { ownerId, legacy } = parseStoredDraft(sessionStorage.getItem(ONBOARDING_STORAGE_KEY));
+    const raw=sessionStorage.getItem(ONBOARDING_STORAGE_KEY);
+    if(Boolean(JSON.parse(raw || 'null')?.demo)!==demo)return user?1:0;
+    const { ownerId, legacy } = parseStoredDraft(raw);
     const userId = user?.id || null;
     if (legacy || (userId && ownerId !== userId) || (!userId && ownerId)) {
       return userId ? 1 : 0;
@@ -117,19 +159,23 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const submittingRef = useRef(false);
   const correctionLoadedRef = useRef(false);
 
-  const [currentStep, setCurrentStep] = useState(() => resume.current?.step ?? readStoredStep(user));
-  const [cardIndex, setCardIndexState] = useState(() => {
-    const step = resume.current?.step ?? readStoredStep(user);
-    // Evidence files are memory-only; never resume directly at Consent.
-    if (step === 3) return 0;
-    if(resume.current) return resume.current.card;
-    try {
-      const stored=JSON.parse(sessionStorage.getItem(ONBOARDING_STORAGE_KEY));
-      if(stored?.ownerId===(user?.id||null) && stored.step===step && Number.isInteger(stored.card) && stored.card>=0)return stored.card;
-    } catch {}
-    return 0;
-  });
-  const [formData, setFormData] = useState(() => resume.current ? resolveStoredOnboardingDraft(JSON.stringify(resume.current), user) : readStoredData(user));
+  const initial = useRef(null);
+  if (!initial.current) {
+    const saved = resume.current;
+    const data = saved ? resolveStoredOnboardingDraft(JSON.stringify(saved),user) : readStoredData(user,demo);
+    const step = saved?.step ?? readStoredStep(user,demo);
+    let card = saved?.card ?? 0;
+    if (!saved) {
+      try {
+        const stored=JSON.parse(sessionStorage.getItem(ONBOARDING_STORAGE_KEY));
+        if(stored?.ownerId===(user?.id||null) && Boolean(stored.demo)===demo && stored.step===step) card=stored.card;
+      } catch {}
+    }
+    initial.current = {data,...safeOnboardingCursor(data,step,card,Boolean(user))};
+  }
+  const [currentStep, setCurrentStep] = useState(initial.current.step);
+  const [cardIndex, setCardIndexState] = useState(initial.current.card);
+  const [formData, setFormData] = useState(initial.current.data);
   const [resumeSaved,setResumeSaved] = useState(false);
   const [stepValidity, setStepValidity] = useState({
     account: Boolean(user),
@@ -142,21 +188,26 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const [confirmationRequired, setConfirmationRequired] = useState(false);
   const [flowError, setFlowError] = useState('');
   const [demoCompleted, setDemoCompleted] = useState(false);
-  const setCardIndex = useCallback((index) => {
+  const [submissionUncertain, setSubmissionUncertain] = useState(false);
+  const mounted = useRef(true);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
+  const setCardIndex = useCallback((index, motionDirection) => {
     setFlowError('');
+    setDirection(motionDirection ?? (index < cardIndex ? -1 : 1));
     setCardIndexState(index);
-  }, []);
+  }, [cardIndex]);
 
   const restartDemo = useCallback(() => {
     if (!demo) return;
     setDemoCompleted(false);
     setFlowError('');
+    if (correctionMode) { setFormData(current=>({...current,documents:[],termsAccepted:false})); setCardIndex(0); return; }
     setFormData({...INITIAL_FORM_DATA, adminEmail: user?.email || '', contactEmail: user?.email || ''});
     setStepValidity({account: Boolean(user), organization: false, essentials: false, review: false});
     setDirection(-1);
     setCurrentStep(user ? 1 : 0);
     setCardIndex(0);
-  }, [demo, user]);
+  }, [demo, user, correctionMode, setCardIndex]);
   const [isPreparingCorrection, setIsPreparingCorrection] = useState(correctionMode);
   const [correctionLoadFailed, setCorrectionLoadFailed] = useState(false);
   const [correctionAttempt, setCorrectionAttempt] = useState(0);
@@ -220,14 +271,14 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     try {
       const persisted = { ...formData, adminPassword: '', documents: [], termsAccepted: false };
       sessionStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({
-        ownerId: user?.id || null,
+        ownerId: user?.id || null, demo,
         step: currentStep, card: cardIndex,
         data: persisted,
       }));
     } catch {
       // Registration remains usable when browser storage is unavailable.
     }
-  }, [formData, user?.id, currentStep, cardIndex]);
+  }, [formData, user?.id, currentStep, cardIndex, demo]);
 
   useEffect(() => {
     try {
@@ -249,7 +300,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
 
   const updateFormData = useCallback((updates) => {
     setFlowError('');
-    setFormData((current) => ({ ...current, ...updates }));
+    setFormData((current) => mergeOnboardingUpdates(current,updates));
   }, []);
 
   const setStepValid = useCallback((stepId, valid) => {
@@ -260,8 +311,8 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     if (currentStep >= ONBOARDING_STEPS.length - 1) return;
     setFlowError('');
     setDirection(1);
-    setCardIndex(0);
-    setCurrentStep((step) => step + 1);
+    setCardIndexState(0);
+    setCurrentStep(currentStep + 1);
   }, [currentStep]);
 
   const goPrev = useCallback(() => {
@@ -269,15 +320,15 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     if (currentStep <= minimumStep) return;
     setFlowError('');
     setDirection(-1);
-    setCardIndex(0);
-    setCurrentStep((step) => step - 1);
+    setCardIndexState(0);
+    setCurrentStep(currentStep - 1);
   }, [correctionMode, currentStep, user]);
 
   const goToStep = useCallback((stepIndex) => {
     const minimumStep = correctionMode ? 3 : user ? 1 : 0;
     if (stepIndex < minimumStep || stepIndex >= currentStep) return;
     setDirection(-1);
-    setCardIndex(0);
+    setCardIndexState(0);
     setCurrentStep(stepIndex);
   }, [correctionMode, currentStep, user]);
 
@@ -325,10 +376,10 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   }, [beginSubmitting, endSubmitting]);
 
   const submitOnboarding = useCallback(async () => {
-    if (correctionMode && (isPreparingCorrection || correctionLoadFailed)) return null;
+    if (submissionUncertain || !stepValidity.review || (correctionMode && (isPreparingCorrection || correctionLoadFailed))) return null;
     if (!beginSubmitting()) return null;
     try {
-      if (demo && !correctionMode) {
+      if (demo) {
         // Practice completion only: do not call storage, provisioning, refresh
         // identity, or manufacture a live provisioning receipt.
         if (!formData.termsAccepted || !stepValidity.review) return null;
@@ -336,6 +387,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
         return null;
       }
       const result = await onboardingService.submitOnboarding(formData);
+      if (!mounted.current) return null;
       try {
         clearOnboardingDraftStorage();
       } catch {
@@ -346,12 +398,13 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
       void refreshProfile();
       return result;
     } catch (error) {
+      if (error.code === 'PROVISIONING_UNCERTAIN' || error.code === 'DOCUMENT_CLEANUP_FAILED') setSubmissionUncertain(true);
       setFlowError(error.message);
       return null;
     } finally {
       endSubmitting();
     }
-  }, [beginSubmitting, correctionMode, correctionLoadFailed, endSubmitting, formData, isPreparingCorrection, navigate, refreshProfile, demo, stepValidity.review]);
+  }, [submissionUncertain, beginSubmitting, correctionMode, correctionLoadFailed, endSubmitting, formData, isPreparingCorrection, navigate, refreshProfile, demo, stepValidity.review]);
 
   const contextValue = useMemo(() => ({
     currentStep,
@@ -360,7 +413,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     currentStepConfig,
     formData,
     stepValidity,
-    isSubmitting,
+    isSubmitting, submissionUncertain,
     direction,
     confirmationRequired,
     flowError,
@@ -402,7 +455,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     isCurrentStepValid,
     isFirstStep,
     isLastStep,
-    isSubmitting,
+    isSubmitting, submissionUncertain,
     isPreparingCorrection,
     profile,
     progressPercent,

@@ -146,6 +146,7 @@ export const OrganizationTypeStep = ({ card = null }) => {
           <input
             id="organization-name"
             autoFocus
+            maxLength={isExistingMode?80:160}
             type="text"
             value={isExistingMode ? formData.facilitySearch : formData.organizationName}
             onChange={(event) => {
@@ -232,6 +233,7 @@ export const OrganizationTypeStep = ({ card = null }) => {
           <p className="font-semibold">
             {formData.existingFacilityId ? 'Ownership review selected' : 'Existing access needs review'}
           </p>
+          {formData.existingFacilityId && <p className="mt-1 font-medium">{formData.existingFacilityName} · {formData.existingFacilityAddress}</p>}
           <p className="mt-1 leading-5 opacity-80">
             {formData.existingFacilityId
               ? 'Continue with your organization details and evidence. Selection does not transfer or verify this facility.'

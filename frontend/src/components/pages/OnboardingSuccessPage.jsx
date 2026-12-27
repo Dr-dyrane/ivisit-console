@@ -6,6 +6,7 @@ import { Helmet } from 'react-helmet-async';
 import { motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, ArrowRight, Building2, Check, CheckCircle2, Clock, FileCheck2, WalletCards } from 'lucide-react';
 import { WorkflowGroup, WorkflowRow } from '../modals/hospital/HospitalWorkflowLayout';
+import { useAuth } from '../../contexts/AuthContext';
 import ThemeToggle from '../ui/theme-toggle';
 
 const setupItems = {
@@ -18,11 +19,13 @@ export const OnboardingSuccessPage = () => {
   const location = useLocation();
   const reduced = useReducedMotion();
   const result = location.state?.result;
+  const {user,profile,loading} = useAuth();
   const organization = result?.organization;
   const facility = result?.facility;
   const claim = result?.claim;
   const hasSubmissionResult = Boolean(
-    result?.success
+    !loading && user?.id && result?.authUserId === user.id
+    && result?.success
     && result?.provisioningVerified === true
     && organization?.id
     && organization?.walletState === 'ready'
@@ -55,9 +58,9 @@ export const OnboardingSuccessPage = () => {
                   No verified provisioning result was found for this page.
                 </p>
                 <div className="mt-8 space-y-2">
-                  <Link to="/onboarding" className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background shadow-e2 hover:bg-foreground/90">
+                  {user?.id && profile?.id===user.id && profile?.onboarding_status==='complete' ? <a href="/" className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background">Open Console <ArrowRight className="h-4 w-4" aria-hidden="true" /></a> : <Link to="/onboarding" className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background shadow-e2 hover:bg-foreground/90">
                     Return to registration <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+                  </Link>}
                   <a href="mailto:support@ivisit.ng" className="flex h-11 w-full items-center justify-center rounded-button text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground">
                     Contact support
                   </a>

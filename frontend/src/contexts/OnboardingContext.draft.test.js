@@ -1,4 +1,4 @@
-import { resolveStoredOnboardingDraft } from './OnboardingContext';
+import { resolveStoredOnboardingDraft, safeOnboardingCursor, mergeOnboardingUpdates } from './OnboardingContext';
 
 describe('onboarding draft ownership', () => {
   const currentUser = {
@@ -71,5 +71,24 @@ describe('onboarding draft ownership', () => {
       contactEmail: currentUser.email,
       organizationName: '',
     });
+  });
+});
+
+describe('onboarding edge cases', () => {
+  const user={id:'same-user',email:'operator@example.invalid'};
+  const draft=(data)=>resolveStoredOnboardingDraft(JSON.stringify({ownerId:user.id,data}),user);
+  it('does not restore credentials, evidence, invalid enums or null strings',()=>{
+    expect(draft({organizationName:null,organizationType:'admin',organizationMode:'existing',existingFacilityId:'x',documents:[{}],termsAccepted:true,adminPassword:'secret'})).toMatchObject({organizationName:'',organizationType:'',organizationMode:'new',existingFacilityId:null,documents:[],termsAccepted:false,adminPassword:''});
+  });
+  it('rewinds a corrupt cursor instead of skipping missing required fields',()=>{
+    expect(safeOnboardingCursor(draft({organizationType:'hospital'}),3,999,true)).toEqual({step:1,card:1});
+    expect(safeOnboardingCursor(draft({organizationType:'hospital',organizationName:'Hospital'}),3,2,true)).toEqual({step:2,card:1});
+    expect(safeOnboardingCursor(draft({organizationType:'hospital',organizationName:'Hospital',address:'123 Test Street',city:'Lagos',state:'Lagos'}),3,2,true)).toEqual({step:3,card:0});
+  });
+  it('releases prior facility evidence and consent when changing selection, but keeps operator contact',()=>{
+    const current={...draft({organizationType:'hospital',organizationMode:'existing',existingFacilityId:'old',organizationName:'Old',registrationNumber:'old-number',claimNote:'old claim',address:'Old Street'}),documents:[{file:{name:'old.pdf'}}],termsAccepted:true};
+    expect(mergeOnboardingUpdates(current,{existingFacilityId:'new',existingFacilityName:'New'})).toMatchObject({existingFacilityId:'new',organizationName:'',registrationNumber:'',claimNote:'',address:'',documents:[],termsAccepted:false,contactEmail:user.email});
+    expect(mergeOnboardingUpdates(current,{contactEmail:'changed@example.invalid'})).toMatchObject({documents:current.documents,termsAccepted:false});
+    expect(mergeOnboardingUpdates(current,{existingFacilityId:'old'}).termsAccepted).toBe(true);
   });
 });
