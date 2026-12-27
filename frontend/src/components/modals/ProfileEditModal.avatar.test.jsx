@@ -272,6 +272,7 @@ describe('ProfileEditModal avatar persistence', () => {
     expect(Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('First name')).textContent).toContain('Sample');
   });
   it('preserves a same-principal draft but refuses an externally changed field', async () => {
+    await click(Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('View details')));
     await click(Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Username')));
     const input=document.getElementById('profile-username');
     await act(async()=>{

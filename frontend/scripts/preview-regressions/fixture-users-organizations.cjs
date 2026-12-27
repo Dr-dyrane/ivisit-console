@@ -22,11 +22,12 @@ async function openRecord(page,domain){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'page overflow');
   await p.screenshot({path:path.join(out,`${domain}-${width}-${theme}-directory.png`)});
   await openRecord(p,domain);
-  if(domain==='users') {await p.getByText('Contact and identity',{exact:true}).filter({visible:true}).last().waitFor({timeout:15000});assert.equal(await p.getByRole('button',{name:'Save changes',exact:true}).filter({visible:true}).count(),0);}
+  if(domain==='users') {await p.getByText('View details',{exact:true}).filter({visible:true}).last().waitFor({timeout:15000});assert.equal(await p.getByRole('button',{name:'Save changes',exact:true}).filter({visible:true}).count(),0);}
   else {await p.locator('[data-organization-first-paint]:visible').last().waitFor({timeout:15000});assert.equal(await p.getByRole('button',{name:'Save changes',exact:true}).filter({visible:true}).count(),0);}
   await p.screenshot({path:path.join(out,`${domain}-${width}-${theme}-detail.png`)});
   if(domain==='users'){
     const current=p.locator('[data-user-workflow-stage]:visible').last();
+    await current.getByRole('button',{name:'View details',exact:true}).click();
     await current.getByRole('button',{name:'Contact and identity'}).click();
     await current.getByText('Email',{exact:true}).waitFor();
     await p.getByRole('button',{name:'Back to previous step'}).filter({visible:true}).last().click();
