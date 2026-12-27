@@ -147,7 +147,7 @@ and is copied by the human from the Supabase dashboard.
 
 **The only Supabase secret that DOES live in the env files** is the
 **service-role key**:
-- console `.env` / `.env.local` → `REACT_APP_SUPABASE_SERVICE_ROLE_KEY` (+ `REACT_APP_SUPABASE_URL`, `REACT_APP_SUPABASE_ANON_KEY`)
+- console `.env` / `.env.local` → `SUPABASE_SERVICE_ROLE_KEY` (+ `REACT_APP_SUPABASE_URL`, `REACT_APP_SUPABASE_ANON_KEY`)
 - app `.env` → `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_PUBLIC_SUPABASE_SERVICE_ROLE_KEY`, `EXPO_PUBLIC_SUPABASE_URL`
 
 That key only powers `@supabase/supabase-js` REST/RPC calls — e.g. the console's

@@ -34,7 +34,7 @@ async function main(argv = process.argv.slice(2)) {
   const anonKey = process.env.REACT_APP_SUPABASE_ANON_KEY;
   const serviceRoleKey = (
     process.env.SUPABASE_SERVICE_ROLE_KEY
-    || process.env.REACT_APP_SUPABASE_SERVICE_ROLE_KEY
+    || process.env.SUPABASE_SERVICE_ROLE_KEY
   );
   if (!supabaseUrl || !anonKey || !serviceRoleKey) {
     throw new Error('Missing Console Supabase test environment');
