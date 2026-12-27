@@ -29,7 +29,8 @@ const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),asser
   await p.locator('#organization-state').fill('Lagos');
   await next.click();await heading('Registration details').waitFor();
   await next.click();await heading('Review your registration').waitFor();
-  await p.getByText('Synthetic Review Hospital - '+(width===390?'clinic':width===820?'ambulance service':'hospital'),{exact:true}).waitFor();
+  await p.getByText('Synthetic Review Hospital',{exact:true}).waitFor();
+  await p.getByRole('button',{name:new RegExp('Type.*'+(width===390?'Clinic':width===820?'Ambulance':'Hospital'))}).waitFor();
   await p.getByRole('button',{name:'Back',exact:true}).click();
   await heading('Registration details').waitFor();
   await p.getByRole('button',{name:'Back',exact:true}).click();

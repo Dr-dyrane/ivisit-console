@@ -43,7 +43,7 @@ fs.mkdirSync(out,{recursive:true});
    await swap.click();await guide.waitFor();
    await guide.getByRole('button',{name:/Explore your workspace|Resume workspace guide/}).click();
    await p.getByTestId('workspace-guide').waitFor();
-   await p.getByRole('button',{name:'Skip for now',exact:true}).click();
+   await p.keyboard.press('Escape'); // Pause without the explicit 24-hour Skip action.
    await p.getByTestId('workspace-guide').waitFor({state:'hidden'});
    await swap.click();await setup.waitFor();
    await stack.getByRole('button',{name:'Dismiss get started'}).click();

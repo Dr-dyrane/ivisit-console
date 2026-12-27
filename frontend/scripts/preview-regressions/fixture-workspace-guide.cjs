@@ -39,6 +39,9 @@ async function gotoRole(p,role,route='/'){
 }
 async function start(p){
  const e=entry(p);
+ const swap=p.locator('[data-today-invitation-switch]');
+ await e.or(swap).first().waitFor({state:"visible"});
+ if(!await e.isVisible())await swap.click();
  await e.waitFor({state:"visible"});
  assert.equal(await e.evaluate(el=>Boolean(el.closest('#today-recommendation-details'))),false,'guide belongs outside Today expansion');
  await e.getByRole('button',{name:/Explore your workspace|Resume workspace guide/}).click();
@@ -78,9 +81,7 @@ async function matrix(b){
   try{
    await gotoRole(p,'admin');
    assert.equal(await guide(p).count(),0,'guide is optional, not forced');
-   await entry(p).waitFor({state:'attached'});
-   assert.equal(await entry(p).count(),1,'one independent guide invitation');
-   await start(p);await checkSheet(p,title,w,h,theme,tag+'-entry');
+   await start(p);assert.equal(await entry(p).count(),1,'one independent guide invitation');await checkSheet(p,title,w,h,theme,tag+'-entry');
    await guide(p).getByRole('button',{name:'Next',exact:true}).click();
    await checkSheet(p,'Hospital directory',w,h,theme,tag+'-next');
    await p.keyboard.press('Escape');await guide(p).waitFor({state:'hidden'});
