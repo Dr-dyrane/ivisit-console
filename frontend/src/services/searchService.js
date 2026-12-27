@@ -183,10 +183,13 @@ export const searchService = {
     const rows = await searchVisitRows(query, limit);
     return rows.map(v => ({
       id: v.id,
-      title: v.hospital_name || v.display_id || 'Visit record',
-      subtitle: [v.doctor_name, v.sourceKind === 'scheduled_visit'
+      title: v.display_id || v.hospital_name || 'Visit record',
+      subtitle: [v.display_id ? v.hospital_name : null, v.doctor_name, v.sourceKind === 'scheduled_visit'
         ? formatVisitInFacilityTimezone(v)
         : v.date ? new Date(v.date).toLocaleDateString() : null].filter(Boolean).join(' • '),
+      // A locator, never the clinical detail payload. Distinguish sources without
+      // assigning a fabricated lifecycle status or exposing a patient identity.
+      sourceKind: v.sourceKind,
       type: 'visit',
       path: `/visits?id=${encodeURIComponent(v.id)}${v.sourceKind === 'scheduled_visit' ? '&source=scheduled' : ''}`
     }));

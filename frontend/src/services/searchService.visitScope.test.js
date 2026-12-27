@@ -17,8 +17,8 @@ describe('Visit search matches source-aware canonical directory scope',()=>{
  beforeEach(()=>{jest.clearAllMocks();applyAuthFilter.mockImplementation(query=>query);scheduledCareRelease.scheduledVisitReads=true;});
  it('queries both approved lanes without projecting patient fields, using scheduled-only deep link',async()=>{
    getCurrentUser.mockResolvedValue({role:'org_admin',id:'actor',organization_id:'org',hospital_ids:['hospital']});
-   const history=chain([{id:'history',hospital_name:'Facility',doctor_name:'Clinician',date:'2026-01-01'}]);
-   const scheduled=chain([{id:'appointment',hospital_name:'Facility',doctor_name:'Clinician',scheduled_start_at:'2026-01-01T12:00:00Z',scheduled_timezone:'UTC'}]);
+   const history=chain([{id:'history',display_id:'VIS-1',hospital_name:'Facility',doctor_name:'Clinician',date:'2026-01-01'}]);
+   const scheduled=chain([{id:'appointment',display_id:'APT-1',hospital_name:'Facility',doctor_name:'Clinician',scheduled_start_at:'2026-01-01T12:00:00Z',scheduled_timezone:'UTC'}]);
    supabase.from.mockReturnValueOnce(history).mockReturnValueOnce(scheduled);
    const result=await searchService.searchVisits('Facility',8);
    expect(applyAuthFilter).toHaveBeenCalledWith(history,expect.objectContaining({role:'org_admin'}),expect.objectContaining({resourceType:'visit',orgIdField:'hospital_id',providerIdField:'doctor_name'}));
@@ -29,6 +29,10 @@ describe('Visit search matches source-aware canonical directory scope',()=>{
    expect(scheduled.in).toHaveBeenCalledWith('care_mode',['in_person','telemedicine_async']);
    for(const q of [history,scheduled])expect(q.select.mock.calls[0][0]).not.toMatch(/patient|profiles|phone|email|payment|notes|user_id/);
    expect(result.map(r=>r.path)).toEqual(['/visits?id=history','/visits?id=appointment&source=scheduled']);
+   expect(result.map(r=>r.title)).toEqual(['VIS-1','APT-1']);
+   expect(result.map(r=>r.sourceKind)).toEqual(['visit_history','scheduled_visit']);
+   expect(result.every(r=>r.subtitle.includes('Facility'))).toBe(true);
+   expect(result.every(r=>!('patient' in r)&&!('visit' in r))).toBe(true);
  });
  it.each([null,{role:'viewer'},{role:'patient'},{role:'provider',provider_type:'driver'},{role:'org_admin',organization_id:'org',hospital_ids:[]}])('denies unentitled actor %p before a visit query',async actor=>{
    getCurrentUser.mockResolvedValue(actor);

@@ -27,6 +27,23 @@ const applyVisitPageAuth = (query, user) => applyAuthFilter(query, user, {
   resourceType: 'visit',
 });
 
+// Count only the same history lane used by the directory, without patient joins.
+export async function getVisitHistoryExactCount(user, abortSignal) {
+  throwIfQueryAborted(abortSignal);
+  if (!user || !['admin','org_admin','provider'].includes(user.role) ||
+      (user.role === 'org_admin' && (!user.organization_id || !Array.isArray(user.hospital_ids))) ||
+      (user.role === 'provider' && ['driver','paramedic','ambulance','ambulance_service'].includes(user.provider_type))) {
+    throw new Error('Visit count scope unavailable');
+  }
+  let query = supabase.from(TABLE_NAME).select('id', {count:'exact',head:true});
+  query = applyGenericVisitSourceScope(applyVisitPageAuth(query,user));
+  const {count,error} = await applyQueryAbortSignal(query,abortSignal);
+  throwIfQueryAborted(abortSignal);
+  if (error) throw error;
+  if (!Number.isSafeInteger(count) || count < 0) throw new Error('Visit history count unavailable');
+  return count;
+}
+
 async function getVisitResolutionRows({ filters = {}, user, abortSignal }) {
   let resolutionQuery = supabase
     .from(TABLE_NAME)

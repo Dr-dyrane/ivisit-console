@@ -6,6 +6,9 @@ import { getHospitalExactCount } from './hospitals/pageQueries';
 import { getEmergencyPageExactCount } from './emergency/listQueries';
 import { getAmbulanceExactCount } from './ambulances/pageQueries';
 import { getDoctorExactCount } from './doctorsService';
+import { getVisitHistoryExactCount } from './visits/pageQueries';
+import { getScheduledVisitExactCount } from './visits/scheduledQueries';
+import { scheduledCareRelease } from '../config/scheduledCareRelease';
 import { getUserExactCount } from './profiles/usersPageRead';
 import { getSupportTicketExactCount } from './support-tickets/pageQueries';
 import { getOrganizationNavigationCount } from './organizationsService';
@@ -24,6 +27,12 @@ export const NAVIGATION_COUNT_ROUTES = Object.freeze({
     getEmergencyPageExactCount({}, user, signal) },
   '/ambulances': { key: 'ambulances', roles: management, read: getAmbulanceExactCount },
   '/doctors': { key: 'doctors', roles: management, read: (user, signal) => getDoctorExactCount({}, user, true, signal) },
+  '/visits': { key:'visits',roles:['admin','org_admin','provider'], read: async (user,signal) => {
+    const counts = await Promise.all([getVisitHistoryExactCount(user,signal),
+      ...(scheduledCareRelease.scheduledVisitReads ? [getScheduledVisitExactCount(user,signal)] : [])]);
+    if (counts.some(count=>exactRowCount(count)===null)) throw new Error('Visit count unavailable');
+    return counts.reduce((total,count)=>total+count,0);
+  }},
   '/users': { key: 'profiles', roles: management, read: user => getUserExactCount({}, user, {}) },
   '/organizations': { key: 'organizations', roles: adminOnly, read: getOrganizationNavigationCount },
   '/support-tickets': { key: 'support', roles: operator, read: (user, signal) => getSupportTicketExactCount({}, true, user, signal) },
@@ -41,9 +50,10 @@ export const NAVIGATION_COUNT_ROUTES = Object.freeze({
 
 export function getNavigationCountRoutes(scope, allowedPaths = []) {
   if (!scope) return [];
-  const [,id,role,,organization] = JSON.parse(scope);
+  const [,id,role,providerType,organization] = JSON.parse(scope);
   if (!id || (['org_admin','dispatcher'].includes(role) && !organization)) return [];
-  return allowedPaths.filter(path => NAVIGATION_COUNT_ROUTES[path]?.roles.includes(role));
+  return allowedPaths.filter(path => NAVIGATION_COUNT_ROUTES[path]?.roles.includes(role) &&
+    !(path === '/visits' && role === 'provider' && ['driver','paramedic','ambulance','ambulance_service'].includes(providerType)));
 }
 
 export async function readScopedNavigationCount(path, scope, signal) {

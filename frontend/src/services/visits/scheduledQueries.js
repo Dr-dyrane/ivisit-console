@@ -73,8 +73,8 @@ export const sanitizeScheduledVisitSearch = (value) => String(value || '')
   .trim()
   .slice(0, 80);
 
-const resolveScheduledVisitScope = async () => {
-  const actor = await getCurrentUser();
+const resolveScheduledVisitScope = async (authoritativeActor) => {
+  const actor = authoritativeActor || await getCurrentUser();
   if (!actor || !['admin', 'org_admin', 'provider'].includes(actor.role)) {
     throw new Error('Scheduled visits are unavailable for this role.');
   }
@@ -174,6 +174,24 @@ const countScheduledRows = async ({ scope, filters, status, kpi = 'all', abortSi
   if (error) throw error;
   return count || 0;
 };
+
+// Strict unfiltered exact count for navigation. Reuse the page's disjoint
+// scheduled lane and its resolved clinician identity; missing is not zero.
+export async function getScheduledVisitExactCount(actor, abortSignal) {
+  throwIfQueryAborted(abortSignal);
+  if (!actor || (actor.role === 'org_admin' && (!actor.organization_id || !Array.isArray(actor.hospital_ids))) ||
+      (actor.role === 'provider' && ['driver','paramedic','ambulance','ambulance_service'].includes(actor.provider_type))) {
+    throw new Error('Scheduled visit count scope unavailable');
+  }
+  const scope = await resolveScheduledVisitScope(actor);
+  throwIfQueryAborted(abortSignal);
+  const query = applySourceScope(supabase.from('visits').select('id',{count:'exact',head:true}),scope);
+  const {count,error} = await applyQueryAbortSignal(query,abortSignal);
+  throwIfQueryAborted(abortSignal);
+  if (error) throw error;
+  if (!Number.isSafeInteger(count) || count < 0) throw new Error('Scheduled visit count unavailable');
+  return count;
+}
 
 export async function getScheduledVisitsPageData({
   filters = {},

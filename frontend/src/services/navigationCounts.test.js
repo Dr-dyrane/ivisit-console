@@ -1,5 +1,11 @@
 import { getNavigationCountRoutes, readScopedNavigationCount } from './navigationCounts';
 import { getCurrentUser } from './authService';
+import { getVisitHistoryExactCount } from './visits/pageQueries';
+import { getScheduledVisitExactCount } from './visits/scheduledQueries';
+import { scheduledCareRelease } from '../config/scheduledCareRelease';
+jest.mock('./visits/pageQueries',()=>({getVisitHistoryExactCount:jest.fn()}));
+jest.mock('./visits/scheduledQueries',()=>({getScheduledVisitExactCount:jest.fn()}));
+jest.mock('../config/scheduledCareRelease',()=>({scheduledCareRelease:{scheduledVisitReads:false}}));
 import { getHospitalExactCount } from './hospitals/pageQueries';
 import { getEmergencyPageExactCount } from './emergency/listQueries';
 import { getPricingFamilyExactCount,loadOrganizationHospitals } from './pricing/projectionQueries';
@@ -49,4 +55,19 @@ test('unavailable count is never zero; cancellation and role changes cannot publ
  const ctl=new AbortController();ctl.abort();
  await expect(readScopedNavigationCount('/emergencies',scope(),ctl.signal)).rejects.toBeDefined();
  expect(getEmergencyPageExactCount).toHaveBeenCalledTimes(1);
+});
+
+test('Visits count uses only admitted disjoint sources and hides an unavailable lane',async()=>{
+  getCurrentUser.mockResolvedValue(actor('org_admin','org'));
+  getVisitHistoryExactCount.mockResolvedValue(3);
+  getScheduledVisitExactCount.mockResolvedValue(4);
+  scheduledCareRelease.scheduledVisitReads=false;
+  await expect(readScopedNavigationCount('/visits',scope('org_admin','org'))).resolves.toBe(3);
+  expect(getScheduledVisitExactCount).not.toHaveBeenCalled();
+  scheduledCareRelease.scheduledVisitReads=true;
+  await expect(readScopedNavigationCount('/visits',scope('org_admin','org'))).resolves.toBe(7);
+  expect(getScheduledVisitExactCount).toHaveBeenCalledWith(actor('org_admin','org'),undefined);
+  getScheduledVisitExactCount.mockResolvedValue(null);
+  await expect(readScopedNavigationCount('/visits',scope('org_admin','org'))).rejects.toThrow('Visit count unavailable');
+  expect(getNavigationCountRoutes(JSON.stringify(['live','actor','provider','driver','org']),['/visits'])).toEqual([]);
 });
