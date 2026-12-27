@@ -232,8 +232,10 @@ const TabletRecordRow = ({
   onToggleSelect,
   onSelectClick,
   compact = false,
+  compactIdentity = false,
 }) => {
   const Icon = record.icon;
+  const Marker = record.statusMarker;
   const statusClass = record.statusClass || defaultStatusClass;
 
   return (
@@ -259,10 +261,11 @@ const TabletRecordRow = ({
         onClick={() => onFocus?.(record.id)}
         onDoubleClick={() => onOpen?.(record.source)}
         className={`flex min-w-0 flex-1 items-center gap-3 rounded-inner text-left ${TABLET_FOCUS_RING}`}
-        aria-label={`Focus ${record.title}`}
+        aria-label={`Focus ${record.title}${compactIdentity && record.statusLabel ? `, ${record.statusLabel}` : ""}`}
       >
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-icon ${record.iconClass || 'bg-muted/38 text-muted-foreground'}`}>
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${compactIdentity ? "rounded-pill relative" : "rounded-icon"} ${record.iconClass || 'bg-muted/38 text-muted-foreground'}`}>
           {Icon ? <Icon className="h-[18px] w-[18px]" /> : <span className="text-xs font-semibold">{record.initials}</span>}
+          {compactIdentity && Marker && <span data-tablet-orb-status title={record.statusLabel} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker ${statusClass}`}><Marker size={11}/></span>}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-semibold text-foreground">{record.title}</span>
@@ -271,7 +274,7 @@ const TabletRecordRow = ({
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1.5">
           {record.trailing && <span className="text-[11px] font-medium tabular-nums text-muted-foreground">{record.trailing}</span>}
-          {record.statusLabel && (
+          {record.statusLabel && !compactIdentity && (
             <span className={compact ? "text-sm font-semibold tabular-nums text-foreground" : `rounded-pill px-2.5 py-1 text-[10px] font-semibold ${statusClass}`}>{record.statusLabel}</span>
           )}
         </span>
@@ -341,7 +344,11 @@ export const TabletCollectionPage = ({
   countLabel,
   scrollResetKey,
   footer = null,
+  headingSlot = null,
   toolbarSlot = null,
+  kpiWrap = true,
+  compactIdentity = false,
+  scopeControlBelow = false,
   scopeControl = null,
   canvas = false,
   groupRecords = null,
@@ -466,6 +473,7 @@ export const TabletCollectionPage = ({
     onToggleSelect={onToggleSelect}
     onSelectClick={onSelectClick}
     compact={Boolean(groupRecords)}
+    compactIdentity={compactIdentity}
   />;
 
   return (
@@ -477,7 +485,8 @@ export const TabletCollectionPage = ({
       className={canvas ? "tablet-request-canvas" : ""}
     >
       <div className="flex h-full min-h-0 flex-col gap-3">
-        {kpis.length > 0 && (canvas ? <MobileKPIStrip kpis={kpis} activeKpi={activeKpi} onKpiClick={onKpiChange} loading={loading} animateOnMount={false} wrap /> : (
+        {headingSlot}
+        {kpis.length > 0 && (canvas ? <MobileKPIStrip kpis={kpis} activeKpi={activeKpi} onKpiClick={onKpiChange} loading={loading} animateOnMount={false} wrap={kpiWrap} /> : (
           <TabletKpiStrip
             options={kpis}
             activeId={activeKpi}
@@ -498,8 +507,9 @@ export const TabletCollectionPage = ({
           onOpenAnalytics={onOpenAnalytics}
           onRefresh={onRefresh}
           refreshing={isFetching}
-          scopeControl={scopeControl}
+          scopeControl={scopeControlBelow ? null : scopeControl}
         />
+        {scopeControlBelow && scopeControl && <div className="flex items-center">{scopeControl}</div>}
         <span className="sr-only" role="status" aria-live="polite">{refreshOutcome}</span>
         <div className={`flex min-h-0 flex-1 flex-col overflow-hidden ${canvas ? "" : "rounded-card bg-card/68 shadow-e2 backdrop-blur-xl"}`}>
           <div className="flex h-11 shrink-0 items-center justify-between gap-3 px-3 text-[11px] font-medium text-muted-foreground">

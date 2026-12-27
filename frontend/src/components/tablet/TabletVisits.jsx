@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
-import { CalendarClock, Stethoscope } from 'lucide-react';
+import { CalendarClock, Stethoscope, Siren, Clock, Play, Check, CircleX } from 'lucide-react';
 import {
   PINNED_VISIT_STATE_IDS,
   VISIT_KPI_IMPORTANCE,
   getVisitAvatarClass,
+  getVisitSignal,
+  visitToneClass,
   getVisitStateCount,
   hasActiveVisitFilters,
   visitStateOptions,
@@ -13,6 +15,8 @@ import { visitRowProjection, getVisitStatusKey } from '../../utils/visitRowProje
 import { formatRequestDayTime } from '../../utils/requestDisplay';
 import { formatVisitInFacilityTimezone } from '../../services/visits/normalization';
 import { visitWhen } from '../mobile/visits/mobileVisitsModel';
+import { resolveVital } from '../../constants/vitalTracks';
+import { SignalPanel } from '../console/SignalPanel';
 import { TabletCollectionPage } from './TabletCollectionPage';
 import { TabletPaginationFooter } from './TabletCollectionControls';
 import { VisitSourceToggle } from '../pages/visits/VisitSourceToggle';
@@ -53,6 +57,7 @@ export const TabletVisits = ({
     ...option,
     label: viewMode === "scheduled" && option.id === "cancelled" ? "Cancelled or missed" : option.label,
     value: getVisitStateCount({ id: option.id, stats: statistics, visits }),
+    color: resolveVital('visit', option.id)?.accent || 'hsl(var(--muted-foreground))',
   })), [statistics, visits, viewMode]);
 
   const records = useMemo(() => visits.map((visit) => {
@@ -65,8 +70,9 @@ export const TabletVisits = ({
       meta: undefined,
       trailing: undefined,
       statusLabel: row.statusLabel,
+      statusMarker: {scheduled:Clock,in_progress:Play,completed:Check,cancelled:CircleX,no_show:CircleX}[row.statusKey] || Clock,
       statusClass: visitStatusPillClass[row.statusKey === "no_show" ? "cancelled" : row.statusKey],
-      icon: visit.sourceKind === 'scheduled_visit' ? CalendarClock : Stethoscope,
+      icon: visit.sourceKind === 'scheduled_visit' ? CalendarClock : row.careTeam.kind === 'responder' ? Siren : Stethoscope,
       iconClass: getVisitAvatarClass(visit),
     };
   }), [visits]);
@@ -76,8 +82,11 @@ export const TabletVisits = ({
     ? <TabletPaginationFooter pagination={pagination} loading={loading || isFetching} />
     : null;
 
+  const signal = getVisitSignal({stats:statistics,visits,kpiFilter:activeKpi,loadError:errorMessage,viewMode,scopedCount:count});
   return (
     <TabletCollectionPage canvas
+      headingSlot={<SignalPanel compact prominent signal={{...signal,subhead:null}} loading={loading} toneClassMap={visitToneClass}/>}
+      kpiWrap={false} compactIdentity scopeControlBelow
       detail={detail}
       records={records}
       groupRecords={{ getDate: record => visitWhen(record.source), getStatus: record => getVisitStatusKey(record.source.status), upcomingFirst: viewMode === "scheduled" }}
