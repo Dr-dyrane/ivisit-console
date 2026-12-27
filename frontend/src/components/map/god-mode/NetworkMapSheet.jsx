@@ -20,7 +20,7 @@ export function NetworkMapSheet({ network, selectedMarker, select, units = [], p
   if (privateLocationView || (selectedMarker && !facility)) return null;
   const go = next => { setExpanded(false); setStage(next); };
   const back = () => facility ? select(null) : go(['beds','rides','fleet','facilities'].includes(stage) ? 'browse' : 'network');
-  const title = facility?.hospital.name || {network:'Network',need:'Needs attention',browse:'Browse services',facilities:'Facilities',beds:'Bed requests',rides:'Ambulance calls',fleet:'Ambulances'}[stage];
+  const title = facility?.hospital.name || {network:network.role==='admin'?'Network':network.role==='dispatcher'?'Dispatch':network.role==='org_admin'?'Operations':'Care network',need:'Needs attention',browse:'Browse services',facilities:'Facilities',beds:'Bed requests',rides:'Ambulance calls',fleet:'Ambulances'}[stage];
   const records = facility ? facility.requests.map(data=>({type:'emergency',data})) :
     stage === 'need' ? network.attention.map(data=>({type:'emergency',data})) :
     stage === 'facilities' ? network.facilities.map(f=>({type:'hospital',data:f.hospital})) :

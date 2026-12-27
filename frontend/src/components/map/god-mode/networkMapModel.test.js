@@ -35,3 +35,9 @@ test('platform network initially shows facilities only, with scoped drill down',
  expect(detail.ambulances.map(r=>r.id)).toEqual(['u1']);
  expect(detail.hospitals.map(r=>r.id)).toEqual(['a']);
 });
+test.each(['admin','org_admin','dispatcher','provider','viewer','sponsor'])('same network surface accepts scoped records for %s without inventing records',role=>{
+ const model=buildNetworkMapModel({hospitals:[hospitals[0]],emergencies:[emergencies[0]],sourceState,role});
+ expect(model.role).toBe(role);
+ expect(model.facilities.map(f=>f.hospital.id)).toEqual(['a']);
+ expect(model.attention.map(r=>r.id)).toEqual(['r1']);
+});

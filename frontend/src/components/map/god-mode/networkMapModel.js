@@ -5,7 +5,7 @@ import { canonicalizeEmergencyStatus, isActiveEmergencyStatus } from '../../../u
 export const needsNetworkAttention = request =>
   canonicalizeEmergencyStatus(request?.status) === 'pending_approval';
 
-export function buildNetworkMapModel({ hospitals = [], emergencies = [], sourceState = {} } = {}) {
+export function buildNetworkMapModel({ hospitals = [], emergencies = [], sourceState = {}, role = 'admin' } = {}) {
   const active = emergencies.filter(r => isActiveEmergencyStatus(r.status));
   const attention = active.filter(needsNetworkAttention);
   const requestsReady = sourceState.emergencies?.ready === true;
@@ -20,7 +20,7 @@ export function buildNetworkMapModel({ hospitals = [], emergencies = [], sourceS
       attention: requestsReady ? requests.filter(needsNetworkAttention).length : null,
     };
   });
-  return {active, attention, facilities, exact, requestsReady, hospitalsReady,
+  return {active, attention, facilities, exact, requestsReady, hospitalsReady, role,
     unassigned: attention.filter(r => !facilities.some(f => f.hospital.id === r.hospital_id)),
   };
 }

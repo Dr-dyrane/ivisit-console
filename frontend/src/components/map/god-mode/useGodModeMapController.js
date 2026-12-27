@@ -130,14 +130,14 @@ export function useGodModeMapController() {
   const driverLocationRecorded = Boolean(driverTracking.telemetryState?.last_known);
 
   const focus = useMemo(() => getMapFocus({
-    userLocation: demo || roleKind === 'admin' ? null : userLocation,
+    userLocation: demo || !isDriverMode ? null : userLocation,
     assignedEmergency: driverMapEmergency,
     selectedMarker: selectedMarker ? {...selectedMarker,data:resolveMapEntityLocation(selectedMarker.data)||selectedMarker.data} : null,
-    emergencies: roleKind === 'admin' ? [] : serviceFilteredRequests,
+    emergencies: isDriverMode ? serviceFilteredRequests : [],
     hospitals: mappedHospitals,
     ambulances: mappedAmbulances,
   }), [
-    demo, roleKind,
+    demo, isDriverMode,
     driverMapEmergency,
     mappedAmbulances,
     mappedHospitals,
@@ -180,9 +180,9 @@ export function useGodModeMapController() {
     hospitals: mappedHospitals,
     color: routePrimaryColor,
   }), [mappedAmbulances, mappedHospitals, routeEmergency, routePrimaryColor]);
-  const network = useMemo(() => roleKind === 'admin' ? buildNetworkMapModel({
-    hospitals, emergencies: emergencyRequests, sourceState: mapData.sourceState,
-  }) : null, [roleKind, hospitals, emergencyRequests, mapData.sourceState]);
+  const network = useMemo(() => !isDriverMode ? buildNetworkMapModel({
+    hospitals, emergencies: emergencyRequests, sourceState: mapData.sourceState, role: roleKind,
+  }) : null, [roleKind, isDriverMode, hospitals, emergencyRequests, mapData.sourceState]);
   const networkMarkers = useMemo(() => network ? projectNetworkMarkers({
     hospitals: processedHospitals, requests: filteredRequests, ambulances: processedAmbulances,
     selectedMarker, network,

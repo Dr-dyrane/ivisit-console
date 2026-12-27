@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../../ui/button';
+import { AppMapSheet } from '../../map/AppMapSheet';
 import {
   buildDriverDirectionsUrl,
   formatLocationSharedAt,
@@ -154,17 +155,8 @@ export function MobileDriverAssignmentSheet({
   );
 
   return (
-    <section
-      className="fixed left-3 right-3 z-[110] mx-auto max-w-xl"
-      style={{
-        bottom: 'var(--total-bottom-clearance)',
-        maxHeight: 'calc(100dvh - var(--total-bottom-clearance) - 4.5rem)',
-      }}
-      aria-label="Driver assignment"
-    >
-      <div className="chrome-glass-strong max-h-full overflow-y-auto rounded-sheet shadow-e4 no-scrollbar">
-        <div className="mx-auto mt-2.5 h-1 w-10 rounded-pill bg-foreground/20" />
-
+    <AppMapSheet title="Driver assignment" className="network-map-sheet driver-map-sheet rounded-sheet">
+      <div>
         {driverFeedLoading && !driverAssignment ? (
           <div className="space-y-3 px-5 pb-5 pt-4" aria-label="Loading driver assignments">
             <div className="h-5 w-40 animate-pulse rounded-button bg-muted/55" />
@@ -218,6 +210,6 @@ export function MobileDriverAssignmentSheet({
           <div className="px-5 pb-5 pt-4"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-icon bg-amber-500/12 text-amber-700 dark:text-amber-200"><AlertTriangle className="h-5 w-5" /></div><div className="min-w-0 flex-1"><h2 className="text-base font-semibold">Unit link required</h2><p className="text-xs text-muted-foreground">Ask your organization admin to staff this account on an ambulance.</p></div>{alertButton}</div></div>
         )}
       </div>
-    </section>
+    </AppMapSheet>
   );
 }

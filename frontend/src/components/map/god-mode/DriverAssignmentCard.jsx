@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../../ui/button';
+import { AppMapSheet } from '../AppMapSheet';
 import { formatEmergencyLocation } from '../../../utils/locationUtils';
 import {
   buildDriverDirectionsUrl,
@@ -126,7 +127,7 @@ export function DriverAssignmentCard({
   );
 
   return (
-    <section className="absolute left-24 top-6 z-[120] w-[21rem] overflow-hidden rounded-card bg-card/72 p-4 shadow-e3 backdrop-blur-2xl" aria-label="Driver assignment">
+    <AppMapSheet title="Driver assignment" className="network-map-sheet driver-map-sheet rounded-sheet">
       <div className="mb-3 flex items-center justify-between">
         <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-destructive">
           <Radio className="h-3.5 w-3.5" />
@@ -199,6 +200,6 @@ export function DriverAssignmentCard({
       ) : (
         <div className="rounded-inner bg-amber-500/10 px-4 py-5 text-center"><AlertTriangle className="mx-auto h-5 w-5 text-amber-700 dark:text-amber-200" /><p className="mt-2 text-sm font-semibold">Unit link required</p><p className="mt-1 text-xs text-muted-foreground">Ask your organization admin to staff this account on an ambulance.</p></div>
       )}
-    </section>
+    </AppMapSheet>
   );
 }

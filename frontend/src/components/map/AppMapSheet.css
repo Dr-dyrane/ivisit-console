@@ -51,3 +51,5 @@
 @media(min-width:768px){
   .network-map-sheet{inset-inline:14px auto;bottom:14px;width:min(380px,calc(100% - 28px));margin:0}
 }
+.driver-map-sheet{z-index:110}
+.driver-map-sheet[data-detent=half]{max-height:min(70dvh,560px)}
