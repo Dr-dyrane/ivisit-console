@@ -27,3 +27,7 @@ test('exact receipt and persisted evidence required before success',async()=>{
  await expect(confirmClaimEvidence(query([evidence]),'org','actor',selected,'new')).resolves.toBeUndefined();
  await expect(confirmClaimEvidence(query([{...evidence,uploaded_by:'other'}]),'org','actor',selected,'new')).rejects.toMatchObject({code:'SUBMISSION_UNCERTAIN'});
 });
+test('transport failure during evidence readback is uncertain, never retryable',async()=>{
+ const client={from:()=>{throw Error('transport failed');}};
+ await expect(confirmClaimEvidence(client,'org','actor',{...candidate,additionalClaim:claim},'new')).rejects.toMatchObject({code:'SUBMISSION_UNCERTAIN'});
+});

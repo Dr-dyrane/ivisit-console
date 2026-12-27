@@ -32,10 +32,11 @@ export const isExactClaimReceipt = (data, candidate) => !candidate?.additionalCl
  Boolean(data?.outcome==='claim_review'&&data.facilityId===candidate.id&&data.claimId===candidate.additionalClaim.id&&data.claimStatus==='pending');
 export async function confirmClaimEvidence(client,orgId,actorId,candidate,storagePath) {
  if(!candidate?.additionalClaim)return;
- const {data,error}=await client.from('organization_verification_documents')
+ let response;try{response=await client.from('organization_verification_documents')
    .select('id,organization_id,facility_id,facility_claim_id,uploaded_by,storage_path')
    .eq('organization_id',orgId).eq('facility_id',candidate.id)
-   .eq('facility_claim_id',candidate.additionalClaim.id).eq('storage_path',storagePath);
+   .eq('facility_claim_id',candidate.additionalClaim.id).eq('storage_path',storagePath);}catch{response={error:true};}
+ const {data,error}=response||{error:true};
  if(error||!Array.isArray(data)||data.length!==1||!data[0].id||data[0].organization_id!==orgId||
   data[0].facility_id!==candidate.id||data[0].facility_claim_id!==candidate.additionalClaim.id||
   data[0].uploaded_by!==actorId||data[0].storage_path!==storagePath)

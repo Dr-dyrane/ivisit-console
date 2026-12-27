@@ -11,7 +11,7 @@ export const canLiveHospitalCreate = (enabled, profile) => Boolean(enabled && pr
  && profile.organization_scope?.verificationStatus === 'verified');
 
 const extension = {'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png'};
-const uncertain=()=>Object.assign(Error('Submission could not be confirmed. Check Approvals before trying again.'),{code:'SUBMISSION_UNCERTAIN'});
+const uncertain=()=>Object.assign(Error('Submission could not be confirmed. Check the hospital claim before trying again.'),{code:'SUBMISSION_UNCERTAIN'});
 const outcomes = new Set(['existing','claim_review','verification_pending']);
 const confirmedFailure = /FACILITY_(?:CREATION_FORBIDDEN|UNAVAILABLE|SELECTION_REQUIRED|MANUAL_REVIEW_REQUIRED|IDENTITY_AMBIGUOUS)|APPROVED_HOSPITAL_ORGANIZATION_REQUIRED|DOCUMENT[A-Z_]+/;
 
@@ -42,6 +42,17 @@ export function createHospitalLiveAdapter(client,enabled=liveHospitalCreateEnabl
    const bucket=client.storage.from('documents');
    const {error:uploadError}=await bucket.upload(storagePath,file,{cacheControl:'3600',upsert:false});
    if(uploadError)throw Error('Document upload could not be confirmed. No registration was requested.');
+   // Recheck correction state after upload too; the storage upload may have
+   // taken time. No command was attempted, so this unsubmitted object is safe
+   // to clean up using the existing storage policy.
+   if(candidate?.additionalClaim){
+    try{await assertActor(profile);await ensureCurrentAdditionalClaim(client,profile.organization_id,candidate);}
+    catch(e){
+     const {error:cleanup}=await bucket.remove([storagePath]);
+     if(cleanup)throw Error('Claim changed; unsubmitted document cleanup needs support.');
+     throw e;
+    }
+   }
    const command=buildHospitalCreateCommand({orgId:profile.organization_id,candidate,name,address,lat,lon,
     documents:[{storagePath,documentType,originalName:file.name,mimeType:file.type,sizeBytes:file.size}]});
    let response;try{response=await client.rpc('request_additional_hospital',command);}catch{throw uncertain();}
