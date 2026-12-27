@@ -118,7 +118,7 @@ export const MobileMapChrome = ({
         <p className="sr-only" role="status" aria-live="polite">{mapNotice}</p>
       )}
 
-      <div
+      {!selectedMarker && <div
         className="absolute right-4 z-[100] flex flex-col items-end gap-3 transition-[bottom] duration-200"
         style={{
           bottom: driverMode
@@ -159,7 +159,7 @@ export const MobileMapChrome = ({
           {privateLocationView ? <Navigation size={20} /> : <LocateFixed size={20} />}
         </motion.button>
         <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />
-      </div>
+      </div>}
     </>
   );
 };
