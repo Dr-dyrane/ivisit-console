@@ -219,7 +219,7 @@ describe('subscriptionPageModel', () => {
       'dateRange',
     ]);
     expect(getSubscriberStatusTone('active')).toContain('emerald');
-    expect(getSubscriberStatusTone('bounced')).toContain('muted-foreground');
-    expect(getSubscriberStatusTone('pending')).toContain('cyan');
+    expect(getSubscriberStatusTone('bounced')).toContain('destructive');
+    expect(getSubscriberStatusTone('pending')).toContain('amber');
   });
 });

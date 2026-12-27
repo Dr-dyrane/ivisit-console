@@ -13,16 +13,16 @@ import {
 describe('mobileSubscriptionModel', () => {
   it('normalizes lifecycle labels without treating type as status', () => {
     expect(normalizeSubscriptionStatus({ status: 'ACTIVE', type: 'free' })).toBe('active');
-    expect(normalizeSubscriptionStatus({ type: 'paid' })).toBe('pending');
+    expect(normalizeSubscriptionStatus({ type: 'paid' })).toBe('unknown');
     expect(planLabel('priority_paid')).toBe('Priority paid');
     expect(dateLabel('not-a-date')).toBe('Date unknown');
   });
 
   it('keeps orb tones aligned with active, pending, and terminal rows', () => {
     expect(subscriptionOrbClass('active')).toContain('emerald');
-    expect(subscriptionOrbClass('pending')).toContain('cyan');
+    expect(subscriptionOrbClass('pending')).toContain('amber');
     expect(subscriptionOrbClass('unsubscribed')).toContain('muted-foreground');
-    expect(subscriptionOrbClass('bounced')).toContain('muted-foreground');
+    expect(subscriptionOrbClass('bounced')).toContain('destructive');
   });
 
   it('derives KPI values and heading counts from the same active scope', () => {

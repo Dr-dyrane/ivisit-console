@@ -2,9 +2,10 @@ import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
 import { AlertTriangle, Check, Clock, Mail, MailX, UserPlus, Users } from 'lucide-react';
 import {
-  getSubscriberStatusTone,
+  getSubscriberIdentity,
   hasActiveSubscriberFilters,
 } from '../pages/subscriptions/subscriptionPageModel';
+import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { TABLET_FOCUS_RING, TabletCollectionPage } from './TabletCollectionPage';
 import { titleCase } from './tabletFormatters';
 import { formatRelativeTime } from '../../utils/activityUtils';
@@ -22,11 +23,11 @@ const subscriptionKpiOptions = [
   { id: 'unsubscribed', label: 'Unsubscribed', icon: MailX, countKey: 'unsubscribed', color: 'hsl(215 16% 47%)', activeClass: 'bg-muted/20 text-muted-foreground' },
   {
     id: 'pending',
-    color: 'hsl(192 91% 36%)',
+    color: 'hsl(32 95% 44%)',
     label: 'Pending',
     icon: Clock,
     countKey: 'pending',
-    activeClass: 'bg-cyan-500/10 text-cyan-700 shadow-e2 dark:text-cyan-200',
+    activeClass: 'bg-amber-500/10 text-amber-700 shadow-e2 dark:text-amber-200',
   },
   {
     id: 'new',
@@ -98,7 +99,7 @@ export const TabletSubscriptions = ({
   })), [stats]);
 
   const records = useMemo(() => subscribers.map((subscriber) => {
-    const status = String(subscriber.status || 'pending').toLowerCase();
+    const identity=getSubscriberIdentity(subscriber);
     const date = subscriber.subscription_date || subscriber.created_at;
     return {
       id: subscriber.id,
@@ -106,11 +107,12 @@ export const TabletSubscriptions = ({
       title: subscriber.email || 'Unknown subscriber',
       subtitle: date && Number.isFinite(Date.parse(date)) ? formatRelativeTime(date) : null,
       trailing: ['free','paid'].includes(subscriber.type) ? titleCase(subscriber.type) : null,
-      statusMarker: status === 'active' ? Check : status === 'pending' ? Clock : MailX,
-      statusLabel: titleCase(status),
-      statusClass: getSubscriberStatusTone(status),
-      icon: Mail,
-      iconClass: getSubscriberStatusTone(status),
+      statusMarker: identity.marker.icon,
+      statusLabel: identity.marker.label,
+      markerKey: identity.status,
+      statusClass: ROW_IDENTITY_TONES[identity.marker.tone],
+      icon: identity.category.icon,
+      iconClass: ROW_IDENTITY_TONES[identity.category.tone],
     };
   }), [subscribers]);
 

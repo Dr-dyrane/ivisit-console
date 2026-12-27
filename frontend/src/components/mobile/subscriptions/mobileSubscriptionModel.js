@@ -1,3 +1,4 @@
+import { getSubscriberStatusTone } from '../../pages/subscriptions/subscriptionPageModel';
 import { resolveVital } from '../../../constants/vitalTracks';
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 
@@ -27,18 +28,10 @@ export const TERMINAL_SUBSCRIPTION_STATUSES = new Set([
 ]);
 
 export const normalizeSubscriptionStatus = (subscriber) => (
-  String(subscriber?.status || 'pending').toLowerCase()
+  String(subscriber?.status || 'unknown').toLowerCase()
 );
 
-export const subscriptionOrbClass = (status) => {
-  if (status === 'active') {
-    return 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300';
-  }
-  if (TERMINAL_SUBSCRIPTION_STATUSES.has(status)) {
-    return 'bg-muted/40 text-muted-foreground';
-  }
-  return 'bg-cyan-500/12 text-cyan-700 dark:text-cyan-300';
-};
+export const subscriptionOrbClass = getSubscriberStatusTone;
 
 const STATUS_ORDER = ['pending', 'active', 'unsubscribed', 'bounced'];
 
@@ -73,7 +66,7 @@ export const buildMobileSubscriptionKpis = (stats, fallbackTotal = 0) => [
     id: 'pending',
     label: 'Pending',
     value: metricValue(stats?.pending, null),
-    color: 'hsl(192 91% 36%)',
+    color: 'hsl(32 95% 44%)',
   },
   {
     id: 'new',

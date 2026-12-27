@@ -6,7 +6,7 @@ import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
 import { WorkflowGroup, WorkflowRow } from './hospital/HospitalWorkflowLayout';
 import { FinanceRecordOverview } from './FinanceRecordOverview';
-import { getSubscriberStatusTone, getJoinedDateLabel, getWelcomeEmailEvidenceLabel, getSubscriptionDateEvidenceLabel, getUnsubscribedEvidenceLabel } from '../pages/subscriptions/subscriptionPageModel';
+import { getSubscriberIdentity, getSubscriberStatusTone, getJoinedDateLabel, getWelcomeEmailEvidenceLabel, getSubscriptionDateEvidenceLabel, getUnsubscribedEvidenceLabel } from '../pages/subscriptions/subscriptionPageModel';
 
 const formatText = (value, fallback = 'Unknown') => {
   const text = String(value || '').trim();
@@ -17,13 +17,13 @@ export const SubscriberRecordWorkflow = ({subscriber,onClose}) => {
   const [step,setStep]=useState(null);
   const status=formatText(subscriber.status);
   const plan=formatText(subscriber.type);
-  const tone=subscriber.status==='active'?'success':subscriber.status==='pending'?'active':'muted';
+  const identity=getSubscriberIdentity(subscriber);
   const subscribed=getSubscriptionDateEvidenceLabel(subscriber);
   const unsubscribed=getUnsubscribedEvidenceLabel(subscriber);
   return <div className="min-w-0 space-y-4 pb-5" data-subscriber-workflow-stage={step || 'summary'}>
     <WorkflowSheetHeader title={step==='activity'?'Activity':'Subscriber details'} onBack={step?()=>setStep(null):undefined}/>
     {!step && <>
-      <FinanceRecordOverview icon={Mail} name={subscriber.email || 'Unknown subscriber'} tone={tone} state={{label:status,className:getSubscriberStatusTone(subscriber.status)}}/>
+      <FinanceRecordOverview icon={identity.category.icon} name={subscriber.email || 'Unknown subscriber'} tone={identity.category.tone} state={{label:status,className:getSubscriberStatusTone(subscriber.status)}}/>
       <WorkflowGroup family="metric" iconRows>
         <WorkflowRow icon={Crown} label="List type" detail={plan} valueOnRight/>
         <WorkflowRow icon={Calendar} label="Joined" detail={getJoinedDateLabel(subscriber)} valueOnRight/>

@@ -1,12 +1,13 @@
 import React from 'react';
 import { SignalEyebrow } from '../console/SignalPanel';
-import { AlertTriangle, Check, Clock, Mail, MailX, Users } from 'lucide-react';
+import { AlertTriangle, Users } from 'lucide-react';
 // LIST-type page, DIRECTORY expression. Subscriber writes and email commands remain fail-closed;
 // visible selection changes local state only and its bulk command stays disabled.
 // grammar:loadmore-append=page-owns-settled-page-accumulator
 import { SearchRow, useSkeletonWarmup, UpdatingPillRow, MobileHeading, OverviewGroup, MobileListRow, SkeletonGroupList } from './canon';
 import { MobileKPIStrip } from './MobileKPIStrip';
-import { RowTrailingValue } from './canon/GroupedList';
+import { getSubscriberIdentity } from '../pages/subscriptions/subscriptionPageModel';
+import { RowTrailingValue, ROW_IDENTITY_TONES } from './canon/GroupedList';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
@@ -23,7 +24,6 @@ import { MobileSubscriptionsAtlasLayer } from './subscriptions/MobileSubscriptio
 import {
   normalizeSubscriptionStatus,
   planLabel,
-  subscriptionOrbClass,
 } from './subscriptions/mobileSubscriptionModel';
 import { useMobileSubscriptionsController } from './subscriptions/useMobileSubscriptionsController';
 
@@ -77,7 +77,8 @@ export const MobileSubscriptions = ({
     const tier = ['free', 'paid'].includes(subscriber.type) ? planLabel(subscriber.type) : null;
     const date = subscriber.subscription_date || subscriber.created_at;
     const timestamp = date && Number.isFinite(Date.parse(date)) ? formatRelativeTime(date) : null;
-    const Marker = status === 'active' ? Check : status === 'pending' ? Clock : MailX;
+    const identity=getSubscriberIdentity(subscriber);
+    const Marker=identity.marker.icon;
 
     return (
       <MobileListRow
@@ -89,9 +90,9 @@ export const MobileSubscriptions = ({
         titleClassName="!text-sm"
         showStatusRail={false}
         fadeOverflow
-        orbClass={subscriptionOrbClass(status)}
-        icon={Mail}
-        orbMarker={{status,label:vital?.pill?.label||status,icon:<Marker size={11} strokeWidth={2.7}/>}}
+        orbClass={ROW_IDENTITY_TONES[identity.category.tone]}
+        icon={identity.category.icon}
+        orbMarker={{status,label:identity.marker.label,className:ROW_IDENTITY_TONES[identity.marker.tone],icon:<Marker size={11} strokeWidth={2.7}/>}}
         title={subscriber.email || 'No email'}
         meta={timestamp}
         trailing={<RowTrailingValue primary>{tier}</RowTrailingValue>}

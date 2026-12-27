@@ -1,4 +1,4 @@
-import { Crown, Mail } from 'lucide-react';
+import { Crown, Mail, Check, Clock, MailX, CircleHelp, AlertTriangle } from 'lucide-react';
 export const SUBSCRIPTION_COMMAND_UNAVAILABLE_MESSAGE = 'Subscriber and email changes are not available yet.';
 
 export const SUBSCRIPTION_PAGE_SIZE = 20;
@@ -148,15 +148,26 @@ export const buildSubscriptionsRouteContext = ({
   };
 };
 
-export const getSubscriberStatusTone = (status) => {
-  if (status === 'active') {
-    return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200';
-  }
-  if (status !== 'pending') {
-    return 'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]';
-  }
-  return 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200';
+export const SUBSCRIBER_STATUS_IDENTITY = {
+  active:{icon:Check,tone:'success',label:'Active'},
+  pending:{icon:Clock,tone:'warning',label:'Pending'},
+  unsubscribed:{icon:MailX,tone:'muted',label:'Unsubscribed'},
+  bounced:{icon:AlertTriangle,tone:'danger',label:'Bounced'},
+  inactive:{icon:MailX,tone:'muted',label:'Inactive'},
+  cancelled:{icon:MailX,tone:'muted',label:'Cancelled'},
+  expired:{icon:Clock,tone:'muted',label:'Expired'},
 };
+export const SUBSCRIBER_TYPE_IDENTITY = {free:{icon:Mail,tone:'primary'},paid:{icon:Crown,tone:'success'}};
+export const getSubscriberIdentity = (subscriber={}) => {
+  const status=String(subscriber.status || '').trim().toLowerCase() || 'unknown';
+  return {status, marker:SUBSCRIBER_STATUS_IDENTITY[status] || {icon:CircleHelp,tone:'muted',label:'Unknown status'}, category:SUBSCRIBER_TYPE_IDENTITY[subscriber.type] || {icon:Mail,tone:'muted'}};
+};
+export const getSubscriberStatusTone = status => ({
+  success:'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',
+  warning:'bg-amber-500/10 text-amber-700 dark:text-amber-200',
+  danger:'bg-destructive/14 text-destructive',
+  muted:'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]',
+})[getSubscriberIdentity({status}).marker.tone];
 
 // Date-only values parse as UTC midnight and shift a calendar day in negative
 // offsets; anchor them to local noon so the stored day always renders.

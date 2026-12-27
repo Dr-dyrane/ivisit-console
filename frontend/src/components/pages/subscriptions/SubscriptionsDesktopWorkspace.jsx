@@ -20,7 +20,7 @@ const OPTIONS = [
   { id: 'all', label: 'Subscribers', icon: Users, countKey: 'total', colorClass: 'text-sky-700 dark:text-sky-200', activeClass: 'bg-sky-500/10 text-sky-700 shadow-e2 dark:text-sky-200' },
   { id: 'active', label: 'Active', icon: Check, countKey: 'active', colorClass: 'text-emerald-700 dark:text-emerald-200', activeClass: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200' },
   { id: 'unsubscribed', label: 'Unsubscribed', icon: MailX, countKey: 'unsubscribed', colorClass: 'text-muted-foreground', activeClass: 'bg-muted/20 text-muted-foreground' },
-  { id: 'pending', label: 'Pending', icon: Clock, countKey: 'pending', colorClass: 'text-cyan-700 dark:text-cyan-200', activeClass: 'bg-cyan-500/10 text-cyan-700 shadow-e2 dark:text-cyan-200' },
+  { id: 'pending', label: 'Pending', icon: Clock, countKey: 'pending', colorClass: 'text-amber-700 dark:text-amber-200', activeClass: 'bg-amber-500/10 text-amber-700 shadow-e2 dark:text-amber-200' },
   { id: 'new', label: 'New subscribers', icon: UserPlus, countKey: 'newUsers', colorClass: 'text-emerald-700 dark:text-emerald-200', activeClass: 'bg-emerald-500/10 text-emerald-700 shadow-e2 dark:text-emerald-200' },
 ];
 const GRID = 'grid-cols-[minmax(220px,1.8fr)_minmax(105px,auto)_minmax(100px,auto)_minmax(110px,auto)_96px]';
