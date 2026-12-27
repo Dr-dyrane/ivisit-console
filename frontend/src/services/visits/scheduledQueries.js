@@ -235,3 +235,17 @@ export async function getScheduledVisitById(visitId, { abortSignal } = {}) {
   if (error) throw error;
   return data ? normalizeVisitForUI(data) : null;
 }
+
+// Search locator uses the exact scheduled read scope and predicates, but a
+// narrow projection without patient/doctor joins or clinical/financial data.
+export async function searchScheduledVisitRows(search, limit) {
+  const term = sanitizeScheduledVisitSearch(search);
+  if (term.length < 2) return [];
+  const scope = await resolveScheduledVisitScope();
+  let query = supabase.from('visits').select('id,display_id,hospital_name,doctor_name,care_mode,scheduled_start_at,scheduled_timezone,status');
+  query = applySourceScope(query, scope);
+  query = applyScheduledFilters(query,{search:term},'all');
+  const {data,error} = await applyScheduledOrder(query,{key:'scheduled_start_at',direction:'asc'}).limit(limit);
+  if(error) throw error;
+  return (data||[]).map(row=>({...row,sourceKind:'scheduled_visit'}));
+}

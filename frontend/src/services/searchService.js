@@ -4,6 +4,8 @@ import { applyAmbulancePageFilters, applyAmbulancePageSort } from './ambulances/
 import { isValidUUID } from '../lib/utils';
 import { applyAuthFilter } from './authService';
 import { searchEmergencyRequestRows } from './emergency/listQueries';
+import { searchVisitRows } from './visits/searchQueries';
+import { formatVisitInFacilityTimezone } from './visits/normalization';
 
 const SEARCH_HISTORY_TABLE = 'search_history';
 const SEARCH_EVENTS_TABLE = 'search_events';
@@ -178,20 +180,15 @@ export const searchService = {
   },
 
   async searchVisits(query, limit) {
-    const { data, error } = await supabase
-      .from('visits')
-      .select('id, hospital, doctor, specialty, date, status')
-      .or(`hospital.ilike.%${query}%,doctor.ilike.%${query}%,specialty.ilike.%${query}%`)
-      .limit(limit);
-
-    if (error) throw error;
-
-    return (data || []).map(v => ({
+    const rows = await searchVisitRows(query, limit);
+    return rows.map(v => ({
       id: v.id,
-      title: v.hospital || 'Unknown Hospital',
-      subtitle: `${v.doctor || 'Unknown Doctor'} • ${v.date ? new Date(v.date).toLocaleDateString() : 'Unknown Date'}`,
+      title: v.hospital_name || v.display_id || 'Visit record',
+      subtitle: [v.doctor_name, v.sourceKind === 'scheduled_visit'
+        ? formatVisitInFacilityTimezone(v)
+        : v.date ? new Date(v.date).toLocaleDateString() : null].filter(Boolean).join(' • '),
       type: 'visit',
-      path: `/visits?id=${v.id}`
+      path: `/visits?id=${encodeURIComponent(v.id)}${v.sourceKind === 'scheduled_visit' ? '&source=scheduled' : ''}`
     }));
   },
 
