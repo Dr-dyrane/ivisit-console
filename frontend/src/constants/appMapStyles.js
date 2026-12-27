@@ -215,3 +215,35 @@ const buildMapStyle = (theme) => [
 ];
 
 export const APP_MAP_STYLES = {light: buildMapStyle(MAP_THEME.light), dark: buildMapStyle(MAP_THEME.dark)};
+
+// Provider Map art direction, derived from the approved geographically grounded
+// design workspace. Keep the native patient palette available independently.
+// Street hierarchy and geographic labels are retained; operational markers own
+// the high-salience clinical information rather than the basemap.
+export const PROVIDER_MAP_PALETTE = {
+  light: {
+    base: '#e9e9e3', land: '#e9e9e3', landcover: '#e9e9e3',
+    building: '#deded8', buildingStroke: '#deded8',
+    poi: '#e9e9e3', poiLabel: '#626b73',
+    roadLocal: '#fffffe', roadArterial: '#fffefa', roadHighway: '#fffefa',
+    roadStroke: '#d7d7d0', roadLabel: '#626b73',
+    label: '#626b73', labelStroke: '#fffffe',
+    water: '#aad9ec', waterLabel: '#526b79', park: '#c3dfbb',
+    medicalFill: '#e9e9e3', medicalLabel: '#626b73',
+  },
+  dark: {
+    base: '#1f2935', land: '#1f2935', landcover: '#1f2935',
+    building: '#293645', buildingStroke: '#293645',
+    poi: '#1f2935', poiLabel: '#bac7d8',
+    roadLocal: '#415064', roadArterial: '#56667b', roadHighway: '#56667b',
+    roadStroke: '#324152', roadLabel: '#bac7d8',
+    label: '#bac7d8', labelStroke: '#1f2935',
+    water: '#224964', waterLabel: '#a6c9ea', park: '#213f39',
+    medicalFill: '#1f2935', medicalLabel: '#bac7d8',
+  },
+};
+
+export const PROVIDER_MAP_STYLES = {
+  light: buildMapStyle(PROVIDER_MAP_PALETTE.light),
+  dark: buildMapStyle(PROVIDER_MAP_PALETTE.dark),
+};

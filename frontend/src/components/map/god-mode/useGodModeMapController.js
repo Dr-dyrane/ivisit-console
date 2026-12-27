@@ -8,7 +8,7 @@ import { getConsoleModuleRailItems } from '../../../config/consoleModuleRail';
 import { useWayfindingNav } from '../../console/WorkspaceStage';
 import { driverManagementService } from '../../../services/driverManagementService';
 import { handleApiError } from '../../../utils/errorHandler';
-import { APP_MAP_STYLES as MAP_STYLES } from '../../../constants/appMapStyles';
+import { PROVIDER_MAP_STYLES as MAP_STYLES } from '../../../constants/appMapStyles';
 import {
   MAP_VIEW_RADIUS_KM,
   buildRoutePreview,
