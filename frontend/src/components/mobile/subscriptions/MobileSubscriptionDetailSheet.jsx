@@ -27,13 +27,14 @@ export const MobileSubscriptionDetailSheet = ({ activeSubscriber, onClose, onVie
       title={activeSubscriber.email || 'No email'}
       statusPill={vital?.pill}
       vital={vital ? { ...vital, label: 'Subscription status' } : null}
-      summaryActions={<WorkflowGroup iconRows family="metric">
+      summaryActions={<><WorkflowGroup iconRows family="metric">
         {[
         { icon: Crown, label: 'List type', value: ['free','paid'].includes(activeSubscriber.type) ? planLabel(activeSubscriber.type) : 'Unknown' },
         { icon: Clock, label: 'Subscribed', value: dateLabel(activeSubscriber.subscription_date || activeSubscriber.created_at) },
       ].map(({icon,label,value})=><WorkflowRow key={label} icon={icon} label={label} detail={value ?? 'Unavailable'} valueOnRight summary/>)}
+      </WorkflowGroup>
         <WorkflowRow label="Details" icon={Eye} onClick={()=>{onClose(); onView?.(activeSubscriber);}} />
-      </WorkflowGroup>}
+      </>}
       secondaryLabel="Subscriber information"
       secondaryIslands={[
         { icon: BadgeCheck, label: 'Status', value: vital?.pill?.label || status },

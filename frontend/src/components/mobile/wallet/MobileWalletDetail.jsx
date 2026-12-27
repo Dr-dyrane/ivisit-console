@@ -68,7 +68,7 @@ export const getMobileWalletDetailProps = ({
     eyebrow: isLedger ? typeLabel : 'Patient payment',
     title: isLedger ? signedAmount : getPaymentDescription(item),
     statusPill: pill,
-    summaryActions: <WorkflowGroup iconRows family="metric">
+    summaryActions: <><WorkflowGroup iconRows family="metric">
       {(isLedger ? [
       { icon: isCredit ? ArrowDownLeft : ArrowUpRight, label: 'Type', value: typeLabel },
       { icon: Wallet, label: 'Amount', value: signedAmount },
@@ -88,8 +88,9 @@ export const getMobileWalletDetailProps = ({
         ),
       },
     ]).filter(Boolean).map(({icon,label,value})=><WorkflowRow key={label} icon={icon} label={label} detail={value ?? 'Unavailable'} valueOnRight summary/>)}
+    </WorkflowGroup>
       {!isLedger && onOpenPayment && <WorkflowRow label="Details" icon={Eye} onClick={()=>{setActiveEntry(null);onOpenPayment(item);}}/>}
-    </WorkflowGroup>,
+    </>,
     primary: !isLedger && onOpenPayment ? {
       label: 'Details',
       icon: Eye,

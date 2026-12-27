@@ -61,7 +61,7 @@ export const MobileInsuranceDetailSheet = ({
       title={activePolicy.policy_holder_name || activePolicy.policy_number || 'Unnamed policy'}
       statusPill={vital?.pill || getMobileInsurancePill(policyStatus)}
       vital={vital ? { ...vital, label: 'Policy status' } : null}
-      summaryActions={<WorkflowGroup iconRows family="metric">
+      summaryActions={<><WorkflowGroup iconRows family="metric">
         {[
         { icon: Building2, label: 'Provider', value: activePolicy.provider_name },
         { icon: Percent, label: 'Coverage rate', value: formatInsuranceCoverage(activePolicy) },
@@ -71,8 +71,9 @@ export const MobileInsuranceDetailSheet = ({
           value: activePolicy.verified ? 'Verified' : 'Not verified',
         },
       ].map(({icon,label,value})=><WorkflowRow key={label} icon={icon} label={label} detail={value ?? 'Unavailable'} valueOnRight summary/>)}
+      </WorkflowGroup>
         <WorkflowRow label="Details" icon={Eye} onClick={()=>{setActivePolicy(null); onView?.(activePolicy);}} />
-      </WorkflowGroup>}
+      </>}
       secondaryLabel="Policy information"
       secondaryIslands={[
         { icon: User, label: 'Holder', value: activePolicy.policy_holder_name },
