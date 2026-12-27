@@ -1294,6 +1294,32 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
     }
     scenario.notificationReceiptSeeded=true;
   }
+  // Hosted Demo is a separate local scenario, not a live ledger. The ordinary
+  // Demo path must have the same read contracts as the loopback QA fixture,
+  // including real wallet IDs/currency and signed, dated synthetic entries.
+  if (isolatePersonas && fixtureFinancialCount === null && !scenario.financeSeeded) {
+    const platformId = n(4500);
+    const organizationId = n(4501);
+    const entries = Array.from({length: 12}, (_, index) => {
+      const debit = index % 4 === 3;
+      return {
+        id: n(4600 + index), wallet_id: platformId,
+        amount: debit ? 4 : 8 + index * 2,
+        transaction_type: debit ? 'debit' : 'credit',
+        description: debit ? 'Demo platform adjustment' : 'Demo service fee',
+        created_at: new Date(Date.parse(d) - index * 86400000 / 2).toISOString(),
+      };
+    });
+    const organizationEntries = [
+      {id:n(4700),wallet_id:organizationId,amount:9.5,transaction_type:'credit',description:'Demo card payment settlement',created_at:d},
+      {id:n(4701),wallet_id:organizationId,amount:0.5,transaction_type:'debit',description:'Demo cash service fee',created_at:d},
+    ];
+    const balance = rows => rows.reduce((total,row) => total + (row.transaction_type === 'credit' ? row.amount : -row.amount),0);
+    _.ivisit_main_wallet = [{id:platformId,balance:balance(entries),currency:'USD',last_updated:d}];
+    _.organization_wallets = [{id:organizationId,organization_id:i,balance:balance(organizationEntries),currency:'USD',last_updated:d}];
+    _.wallet_ledger = [...entries,...organizationEntries];
+    scenario.financeSeeded = true;
+  }
   // Explicit loopback review scenario only, no production, live or ordinary Demo mutation.
   if ([0,1,12].includes(fixtureFinancialCount) && !scenario.financeSeeded) {
     const count = fixtureFinancialCount;
@@ -1546,7 +1572,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
         }
         // The opt-in pagination fixture mirrors ordered PostgREST reads before
         // offset/limit slicing. Stable ID tie-breaker comes from the real query.
-        if (((fixtureHospitalPaging && e === 'hospitals') || (fixtureStaffPaging && e === 'doctors') || (scheduledDemoEnabled && e === 'visits') || ([0,1,12].includes(fixtureFinancialCount) && ['insurance_policies','subscribers','wallet_ledger'].includes(e))) && n.searchParams.has('order')) {
+        if (((fixtureHospitalPaging && e === 'hospitals') || (fixtureStaffPaging && e === 'doctors') || (scheduledDemoEnabled && e === 'visits') || (scenario.financeSeeded && e === 'wallet_ledger') || ([0,1,12].includes(fixtureFinancialCount) && ['insurance_policies','subscribers'].includes(e))) && n.searchParams.has('order')) {
           const sort = n.searchParams.get('order').split(',').map(part=>part.split('.'));
           r.sort((left,right)=>{
             for (const [key,direction] of sort) {

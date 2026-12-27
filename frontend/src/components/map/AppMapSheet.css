@@ -54,8 +54,7 @@
 /* Full-screen map route, based on MapScreen + 44pt MapTopLeftControl.
    The map (including credits) extends to the viewport, not the old dock. */
 .standalone-map{--total-bottom-clearance:env(safe-area-inset-bottom,0px)}
-.app-map-back{position:absolute;z-index:500;top:calc(env(safe-area-inset-top,0px) + 16px);left:calc(env(safe-area-inset-left,0px) + 16px);height:44px;width:44px;border-radius:var(--radius-pill);display:grid;place-items:center;transition:opacity 120ms}
-.app-map-back:active{opacity:.8}
+.app-map-back{position:absolute;z-index:500;top:calc(env(safe-area-inset-top,0px) + 16px);left:calc(env(safe-area-inset-left,0px) + 16px);height:44px;max-width:min(140px,calc(100vw - 100px))}
 .standalone-map .app-map-mobile{position:absolute}
 /* Compact standalone Map is a true bottom surface. Resize the provider's
    viewport to the leading sheet edge: its native logo and legal links stay

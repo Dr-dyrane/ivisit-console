@@ -27,6 +27,7 @@ describe('SmartHeader shell chrome contract', () => {
   it('keeps shared header actions stateful, quiet, and in the active hardgate', () => {
     const header = source();
     const hardgate = hardgateSource();
+    const back = fs.readFileSync("src/components/navigation/PageBackControl.jsx", "utf8");
 
     expect(header).toContain('const HeaderDivider = () => (');
     expect((header.match(/<HeaderDivider \/>/g) || []).length).toBe(1);
@@ -44,11 +45,11 @@ describe('SmartHeader shell chrome contract', () => {
     expect(header).toContain('<TooltipProvider delayDuration={300}>');
     expect(header).toContain('<TooltipContent side="bottom">');
     expect(header).toContain('{isContextPanelOpen ? "Close quick actions panel" : "Quick Actions"}');
-    expect(header).toContain("if (pathname.startsWith('/emergencies')) return 'Requests';");
-    expect(header).toContain("if (pathname.startsWith('/doctors')) return 'Staff';");
-    expect(header).toContain("if (pathname.startsWith('/verification')) return 'Approvals';");
-    expect(header).not.toContain("if (pathname.startsWith('/verification')) return 'Verification';");
-    expect(header).toContain("if (pathname.startsWith('/wallet')) return 'Payments';");
+    expect(back).toContain("if (pathname.startsWith('/emergencies')) return 'Requests';");
+    expect(back).toContain("if (pathname.startsWith('/doctors')) return 'Staff';");
+    expect(back).toContain("if (pathname.startsWith('/verification')) return 'Approvals';");
+    expect(back).not.toContain("if (pathname.startsWith('/verification')) return 'Verification';");
+    expect(back).toContain("if (pathname.startsWith('/wallet')) return 'Payments';");
     expect(header).not.toContain('w-px');
     expect(header).not.toContain('h-px');
     expect(header).not.toContain('border-0');
@@ -76,13 +77,18 @@ test('account orb keeps shared avatar fallbacks and theme-paired lens material',
 
 test('all responsive headers reuse one leading labelled back control', () => {
  const header = fs.readFileSync('src/components/navigation/SmartHeader.jsx','utf8');
- expect(header.match(/aria-label="Go back"/g)).toHaveLength(1);
+ const back=fs.readFileSync("src/components/navigation/PageBackControl.jsx","utf8");
+ const map=fs.readFileSync("src/app/StandaloneMapScreen.jsx","utf8");
+ expect(back.match(/aria-label="Go back"/g)).toHaveLength(1);
+ expect(header).toContain("<PageBackControl");
+ expect(map).toContain("<PageBackControl");
+ expect(map).not.toContain("app-map-back chrome-glass");
  expect(header).toContain('{isHome ? accountButton : backButton}');
  expect(header).toContain('{backButton}');
  expect(header).toContain('data-desktop-back-slot className="absolute left-4 top-2.5 flex max-w-[112px] items-center"');
  expect(header).toContain('!isHome && <div aria-hidden="true" className="w-11 shrink-0" />');
- expect(header).toContain("<span className=\"truncate\">{fleetParentPath ? 'Hospitals' : getRouteLabel(previousPath)}</span>");
- expect(header).toContain("previousPath ? navigate(-1) : navigate('/')");
- expect(header).toContain("useRouteBackHistory()");
+ expect(back).toContain('<span className="truncate">{label}</span>');
+ expect(back).toContain("previousPath ? navigate(-1) : navigate('/')");
+ expect(back).toContain("useRouteBackHistory()");
  expect(header).not.toContain("isDesktop?'right-3':'left-3'");
 });

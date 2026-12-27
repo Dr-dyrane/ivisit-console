@@ -202,3 +202,21 @@ test('opt-in notification receipt fixture keeps recipient and financial scope se
  expect(request.ok).toBe(true);expect((await read(store,'notifications')).data.find(r=>r.id===own.id).read).toBe(true);
  const normal=createIsolatedDemoStore('org_admin',{scenario:{},isolatePersonas:true});expect((await read(normal,'notifications')).data).toHaveLength(7);
 });
+
+test('ordinary hosted Demo has scoped and reconcilable wallet analytics without a QA fixture',async()=>{
+ const scenario={};
+ const admin=createIsolatedDemoStore('admin',{scenario,isolatePersonas:true});
+ const [wallet]=(await read(admin,'ivisit_main_wallet')).data;
+ expect(wallet).toMatchObject({currency:'USD'});
+ const response=await admin.fetchLocal(base+'wallet_ledger?wallet_id=eq.'+wallet.id+'&order=created_at.asc');
+ const rows=await response.json();
+ expect(rows).toHaveLength(12);
+ expect(rows.some(r=>r.transaction_type==='credit')).toBe(true);
+ expect(rows.some(r=>r.transaction_type==='debit')).toBe(true);
+ expect(rows.reduce((sum,r)=>sum+(r.transaction_type==='credit'?r.amount:-r.amount),0)).toBe(wallet.balance);
+ expect(new Set(rows.map(r=>r.created_at.slice(0,10))).size).toBeGreaterThan(1);
+ const org=createIsolatedDemoStore('org_admin',{scenario,isolatePersonas:true});
+ expect((await read(org,'ivisit_main_wallet')).data).toHaveLength(0);
+ expect((await read(org,'wallet_ledger')).data).toHaveLength(0);
+ expect((await read(org,'organization_wallets')).data).toHaveLength(1);
+});
