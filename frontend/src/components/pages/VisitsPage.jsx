@@ -13,10 +13,11 @@ import { useWayfindingNav } from '../console/WorkspaceStage';
 import { useRowSelection } from '../../hooks/useRowSelection';
 import { BulkActionBar } from '../common/BulkActionBar';
 import { getConsoleModuleRailItems } from '../../config/consoleModuleRail';
+import { visitSourceMode } from '../../services/visits/combinedPage';
 import { scheduledCareRelease } from '../../config/scheduledCareRelease';
 import {
   AlertCircle,
-  Calendar,
+  Calendar, Clock,
   Filter,
   LoaderCircle,
   ShieldAlert,
@@ -93,8 +94,9 @@ export const VisitsPage = () => {
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [analyticsModalOpen, setAnalyticsModalOpen] = useState(false);
   const [filters, setFilters] = useState({});
-  const [viewMode, setViewMode] = useState('all');
-  const [kpiFilter, setKpiFilter] = useState(null);
+  const canReadAppointments = scheduledCareRelease.scheduledVisitReads && (isAdmin || isOrgAdmin || (isProvider && !isDriver));
+  const viewMode = visitSourceMode(filters, canReadAppointments);
+  const [kpiFilter, setKpiFilter] = useState('all');
   const [sortConfig, setSortConfig] = useState({ key: 'updated_at', direction: 'desc' });
 
   const [deepLinkState, setDeepLinkState] = useState({ status: 'idle', visitId: null });
@@ -164,10 +166,9 @@ export const VisitsPage = () => {
         return;
       }
       const lane=visitData.sourceKind==='scheduled_visit'?'scheduled':'all';
-      setViewMode(lane);
-      setFilters({});
+      setFilters(canReadAppointments?{record_source:[lane==='scheduled'?'scheduled':'history']}:{});
       setKpiFilter('all');
-      setSortConfig(lane==='scheduled'?{key:'scheduled_start_at',direction:'asc'}:{key:'updated_at',direction:'desc'});
+      setSortConfig(lane==='scheduled'?{ key: 'scheduled_start_at', direction: 'asc' }:{key:'updated_at',direction:'desc'});
       setSelectedVisit(visitData);
       setFocusedVisitId(visitData.id || null);
       setModalMode('view');
@@ -235,18 +236,6 @@ export const VisitsPage = () => {
     () => getConsoleModuleRailItems(roleKind),
     [roleKind]
   );
-
-  const changeViewMode = useCallback((nextMode) => {
-    if (nextMode === 'scheduled' && !scheduledCareRelease.scheduledVisitReads) return;
-    setViewMode(nextMode);
-    setKpiFilter('all');
-    setFilters({});
-    setSortConfig(nextMode === 'scheduled'
-      ? { key: 'scheduled_start_at', direction: 'asc' }
-      : { key: 'updated_at', direction: 'desc' });
-    resetPagination();
-    clearSelection();
-  }, [clearSelection, resetPagination]);
 
   useEffect(() => {
     return () => {
@@ -393,27 +382,22 @@ export const VisitsPage = () => {
         return {value,label:value==='cancelled'&&viewMode==='scheduled'?'Cancelled or missed':identity.label,icon:identity.icon,tone:identity.identityTone};
       })
     },
-    {
-      key: viewMode === 'scheduled' ? 'care_mode' : 'visit_type',
-      type: 'multiselect',
-      label: 'Visit Type',
-      options: viewMode === 'scheduled' ? [
-        { value: 'in_person', label: 'In person' },
-        { value: 'telemedicine_async', label: 'Async consult' },
-      ] : [
-        { value: 'Regular Checkup', label: 'Regular Checkup' },
-        { value: 'Consultation', label: 'Consultation' },
-        { value: 'Follow-up', label: 'Follow-up' },
-        { value: 'Emergency', label: 'Emergency' },
-        { value: 'Telehealth', label: 'Telehealth' },
-        { value: 'Bed Booking', label: 'Bed Booking' },
-        { value: 'Ambulance Ride', label: 'Ambulance Ride' }
-      ]
-    },
+    ...(canReadAppointments ? [{
+      key:'record_source',type:'multiselect',label:'Record category',
+      options:[{value:'history',label:'Visit history',icon:Clock,tone:'muted'},{value:'scheduled',label:'Appointments',icon:Calendar,tone:'primary'}],
+    }] : []),
+    ...(viewMode !== 'scheduled' ? [{
+      key:'visit_type',type:'multiselect',label:'Visit type',
+      options:['Regular Checkup','Consultation','Follow-up','Emergency','Telehealth','Bed Booking','Ambulance Ride'].map(value=>({value,label:value})),
+    }] : []),
+    ...(viewMode !== 'all' ? [{
+      key:'care_mode',type:'multiselect',label:'Appointment care type',
+      options:[{value:'in_person',label:'In person'},{value:'telemedicine_async',label:'Async consult'}],
+    }] : []),
     {
       key: 'date',
       type: 'date',
-      label: viewMode === 'scheduled' ? 'Appointment date (UTC)' : 'Visit date',
+      label: viewMode === 'scheduled' ? 'Appointment date (UTC)' : 'Visit date (UTC)',
       placeholder: 'Select dates',
       shortcuts: [
         { label: 'Today', value: 'today' },
@@ -421,7 +405,7 @@ export const VisitsPage = () => {
         { label: 'This Month', value: 'month' }
       ]
     }
-  ], [viewMode]);
+  ], [viewMode,canReadAppointments]);
 
   // Header actions mirror the donor (Requests): the primary command is the dark
   // fg-on-bg pill in the top header, next to the header filter trigger. NOTE: the
@@ -495,7 +479,6 @@ export const VisitsPage = () => {
           roleKind={roleKind}
           profileId={profile?.id}
           viewMode={viewMode}
-          onViewModeChange={changeViewMode}
           scheduledViewEnabled={scheduledCareRelease.scheduledVisitReads}
           onRefresh={fetchVisits}
           errorMessage={visitPageError}
@@ -526,7 +509,6 @@ export const VisitsPage = () => {
           activeKpi={selectedKpiFilter}
           onKpiChange={setKpiFilter}
           viewMode={viewMode}
-          onViewModeChange={changeViewMode}
           scheduledViewEnabled={scheduledCareRelease.scheduledVisitReads}
           onView={handleView}
           focusedVisit={focusedVisit}
@@ -575,7 +557,7 @@ export const VisitsPage = () => {
           isOpen={filterSheetOpen}
           onOpenChange={setFilterSheetOpen}
           filterSchema={filterSchema}
-          onApply={setFilters}
+          onApply={next=>{setFilters(next);setKpiFilter('all');setSortConfig(visitSourceMode(next,canReadAppointments)==='scheduled'?{ key: 'scheduled_start_at', direction: 'asc' }:{key:'updated_at',direction:'desc'});}}
           initialValues={filters}
           resetValues={filters.search?{search:filters.search}:{}}
           resetLabel="Clear"
@@ -618,7 +600,6 @@ export const VisitsPage = () => {
         roleKind={roleKind}
         profileId={profile?.id}
         viewMode={viewMode}
-        onViewModeChange={changeViewMode}
         scheduledViewEnabled={scheduledCareRelease.scheduledVisitReads}
         onCreate={handleCreate}
         pagination={pagination}
@@ -658,7 +639,7 @@ export const VisitsPage = () => {
         isOpen={filterSheetOpen}
         onOpenChange={setFilterSheetOpen}
         filterSchema={filterSchema}
-        onApply={setFilters}
+        onApply={next=>{setFilters(next);setKpiFilter('all');setSortConfig(visitSourceMode(next,canReadAppointments)==='scheduled'?{ key: 'scheduled_start_at', direction: 'asc' }:{key:'updated_at',direction:'desc'});}}
         initialValues={filters}
           resetValues={filters.search?{search:filters.search}:{}}
           resetLabel="Clear"

@@ -100,10 +100,6 @@ async function assertExactStaticServer(){
     try{
      await p.goto(origin+route);
      await p.waitForFunction(()=>window.__ivisitNativeFixture?.identity?.persona==='admin');
-     if(name==='visits'){
-       const toggle=p.getByRole('button',{name:'Show scheduled visits',exact:true}).or(p.getByRole('button',{name:'Appointments',exact:true})).first();
-       await toggle.waitFor({timeout:15000});await toggle.click();
-     }
      await p.locator(selector.split(',').map(sel=>sel+':visible').join(',')).first().waitFor({timeout:15000});
      await p.waitForTimeout(400);
      const record=await p.evaluate(measure,selector);matrix[key][name]=record;

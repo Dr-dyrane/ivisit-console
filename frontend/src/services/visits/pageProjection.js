@@ -1,3 +1,4 @@
+import { compareVisitActivity } from './combinedPage';
 import {
   canonicalizeVisitStatus,
   countVisitsByResolvedStatus,
@@ -223,7 +224,6 @@ export function getVisitPageStatsFromRows(visits = []) {
   };
 }
 
-// Only timestamp fields may use Date.parse; arbitrary labels compare as text.
 const VISIT_DATE_SORT_KEYS = new Set(['date', 'visit_date', 'created_at', 'updated_at']);
 
 const mapVisitSortKey = (key) => {
@@ -283,6 +283,7 @@ export const sortVisitsForPage = (
   sortConfig = { key: 'status', direction: 'desc' }
 ) => {
   const rawKey = sortConfig.key || 'date';
+  if(rawKey==='updated_at')return [...(visits||[])].sort((a,b)=>compareVisitActivity(a,b,sortConfig.direction));
   const sortKey = mapVisitSortKey(rawKey);
   const direction = sortConfig.direction === 'asc' ? 1 : -1;
   const compareOptions = {

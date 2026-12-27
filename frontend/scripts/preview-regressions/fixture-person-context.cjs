@@ -17,7 +17,7 @@ try{for(const width of [390,820,1024,1280,1536])for(const theme of ['light','dar
  total++;
  try{
   await p.goto(origin+'/'+route);await p.waitForFunction(()=>window.__ivisitNativeFixture?.identity?.persona==='admin');
-  if(route==='visits')await p.getByRole('button',{name:'Show scheduled visits',exact:true}).or(p.getByRole('button',{name:'Appointments',exact:true})).first().click();
+
   const row=p.locator(selector.split(',').map(s=>s+':visible').join(',')).first();await row.waitFor();
   if(route==='doctors'){
    const avatar=row.locator('[data-profile-orb]');await avatar.waitFor();

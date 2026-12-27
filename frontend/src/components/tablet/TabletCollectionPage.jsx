@@ -1,3 +1,4 @@
+import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
@@ -265,7 +266,7 @@ const TabletRecordRow = ({
         aria-label={`Focus ${record.title}${compactIdentity && record.statusLabel ? `, ${record.statusLabel}` : ""}`}
       >
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${compactIdentity ? "rounded-pill relative identity-orb" : "rounded-icon"} ${record.iconClass || 'bg-muted/38 text-muted-foreground'}`}>
-          {Icon ? <Icon className="h-[18px] w-[18px]" /> : <span className="text-xs font-semibold">{record.initials}</span>}
+          {record.avatarUrl || record.avatarInitials ? <Avatar className="h-full w-full text-sm" aria-hidden="true">{record.avatarUrl&&<AvatarImage src={record.avatarUrl}/>}<AvatarFallback>{record.avatarInitials||"U"}</AvatarFallback></Avatar> : Icon ? <Icon className="h-[18px] w-[18px]" /> : <span className="text-xs font-semibold">{record.initials}</span>}
           {compactIdentity && Marker && <span data-tablet-orb-status data-orb-status={record.statusLabel} title={record.statusLabel} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker ${statusClass}`}><Marker size={11}/></span>}
         </span>
         <span className="min-w-0 flex-1">

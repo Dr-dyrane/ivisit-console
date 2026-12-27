@@ -157,7 +157,7 @@ const applyScheduledFilters = (query, filters = {}, kpiFilter = 'all') => {
 };
 
 const applyScheduledOrder = (query, sortConfig = {}) => {
-  const allowed = new Set(['scheduled_start_at', 'status', 'care_mode', 'hospital_name', 'doctor_name', 'type']);
+  const allowed = new Set(['scheduled_start_at', 'updated_at', 'status', 'care_mode', 'hospital_name', 'doctor_name', 'type']);
   const key = allowed.has(sortConfig.key) ? sortConfig.key : 'scheduled_start_at';
   const ascending = sortConfig.direction !== 'desc';
   return query.order(key, { ascending, nullsFirst: false }).order('id', { ascending: true });

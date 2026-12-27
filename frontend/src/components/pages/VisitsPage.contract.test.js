@@ -60,10 +60,10 @@ describe('VisitsPage admission contract', () => {
     maxBuffer: 1024 * 1024,
   });
 
-  it('opts only the scheduled appointment lane into nearest-upcoming-first compact groups', () => {
+  it('opts scheduled and combined appointment lanes into nearest-upcoming-first compact groups', () => {
     const tablet = fs.readFileSync('src/components/tablet/TabletVisits.jsx', 'utf8');
-    expect(mobileSource()).toContain('upcomingFirst={viewMode === "scheduled"}');
-    expect(tablet).toContain('upcomingFirst: viewMode === "scheduled"');
+    expect(mobileSource()).toContain('upcomingFirst={viewMode !== "all"}');
+    expect(tablet).toContain('upcomingFirst: viewMode !== "all"');
     expect(pageSource()).toContain("{ key: 'scheduled_start_at', direction: 'asc' }");
   });
 
@@ -180,8 +180,8 @@ describe('VisitsPage admission contract', () => {
     expect(mobile).toContain("const effectiveActiveKpi = activeKpi || 'all'");
     expect(mobile).toContain('onKpiClick={handleKpiChange}');
     expect(mobile).toContain('const handleKpiChange = (nextKpi) => onKpiChange?.(nextKpi)');
-    expect(mobile).toContain('<VisitSourceToggle');
-    expect(mobile).toContain('{scheduledViewEnabled && <div');
+    expect(mobile).not.toContain('<VisitSourceToggle');
+    expect(pageSource()).toContain("key:'record_source'");
     expect(mobile).not.toContain('scopeControl={scheduledViewEnabled');
     expect(mobile).not.toContain('aria-label="Visit source view"');
     expect(mobile).toContain('selectionEnabled = false');
@@ -299,7 +299,7 @@ describe('VisitsPage admission contract', () => {
     expect(page).not.toContain('sortKey="status"');
     expect(page).not.toContain('sortKey="type"');
     expect(page).not.toContain('sortKey="hospital_id"');
-    expect(page).toContain("const [viewMode, setViewMode] = useState('all')");
+    expect(page).toContain("const viewMode = visitSourceMode(filters, canReadAppointments)");
     expect(page).not.toContain('useViewMode');
 
     expect(gate).toContain('Visual implementation start proof, 2026-06-29');

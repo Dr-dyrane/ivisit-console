@@ -2,6 +2,7 @@ import React from 'react';
 import { CalendarClock, Siren, Stethoscope } from 'lucide-react';
 import { getVisitStateIdentity,visitStatusPillClass } from '../../pages/visits/visitPageModel';
 import { formatRequestDayTime } from '../../../utils/requestDisplay';
+import { getPatientInitials } from '../../../utils/patientUtils';
 import { visitRowProjection } from '../../../utils/visitRowProjection';
 import { MobileListRow, RowTrailingValue } from '../canon/GroupedList';
 import { visitWhen } from './mobileVisitsModel';
@@ -49,6 +50,8 @@ export const MobileVisitRow = ({
       ariaLabel={`Open ${row.patientName}, ${row.statusLabel}`}
       orbClass={orbClass}
       icon={TypeIcon}
+      avatarUrl={row.patientAvatar}
+      avatarInitials={getPatientInitials(row.patientName)}
       title={row.patientName}
       meta={row.careTeam.kind === 'responder' ? `Driver: ${row.careTeam.name} · ${formatRequestDayTime(visitWhen(visit))}` : scheduled ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit))}
       fadeOverflow

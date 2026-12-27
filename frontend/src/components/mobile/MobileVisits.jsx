@@ -45,7 +45,6 @@ import {
 import { MobileVisitErrorBanner, MobileVisitRow } from './visits/MobileVisitRows';
 import { SignalEyebrow } from '../console/SignalPanel';
 import { getVisitSignal, visitStateOptions, visitToneClass } from '../pages/visits/visitPageModel';
-import { VisitSourceToggle } from '../pages/visits/VisitSourceToggle';
 
 /**
  * MobileVisits — the Visits mobile surface on the MobileEmergency list grammar:
@@ -205,9 +204,6 @@ export const MobileVisits = ({
                             statsLabel="Open visit statistics"
                         />
 
-                        {scheduledViewEnabled && <div className="mt-3 flex items-center justify-start">
-                            <VisitSourceToggle viewMode={viewMode} onChange={onViewModeChange} surface="mobile"/>
-                        </div>}
                         {/* Background-refetch feedback: placeholder data stays on screen while
                             refetching (KPI switch, search, filter, pull-to-refresh, load-more),
                             so `loading` stays false — `isFetching` is the only signal. Hidden
@@ -250,7 +246,7 @@ export const MobileVisits = ({
                                 items={displayVisits}
                                 frosted={false}
                                 isPinned={visit=>selectedIdSet.has(visit.id)}
-                                upcomingFirst={viewMode === "scheduled"}
+                                upcomingFirst={viewMode !== "all"}
                                 getDate={visitWhen}
                                 getStatus={(visit) => getVisitStatusKey(visit?.status)}
                                 renderRow={(visit) => (

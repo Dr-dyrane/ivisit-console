@@ -24,7 +24,7 @@ try{
   const choose=()=>sheet.getByRole(t.role,{name:t.filter,exact:true});
   try{
    await p.goto(origin+'/'+t.route);await p.waitForFunction(()=>window.__ivisitNativeFixture?.identity?.persona==='admin');
-   if(t.route==='visits')await p.getByRole('button',{name:'Show scheduled visits',exact:true}).or(p.getByRole('button',{name:'Appointments',exact:true})).first().click();
+
    await rows.first().waitFor();
    // Capture actual pre-filter records. All is initially selected for Staff and
    // Visits; Approvals defaults to Pending, so clear to establish a baseline.

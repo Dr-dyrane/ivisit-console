@@ -29,7 +29,6 @@ import { SignalPanel } from '../../console/SignalPanel';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
 import { mobileVisitStates } from '../../mobile/visits/mobileVisitsModel';
-import { VisitSourceToggle } from './VisitSourceToggle';
 import {
   ActivitySheet,
   ListRowShell,
@@ -202,7 +201,6 @@ export const VisitsDesktopWorkspace = ({
             filtersActive={hasFilter}
             primarySlot={<Button variant="ghost" onClick={onViewAnalytics} aria-label="Visit statistics" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><BarChart3 size={16}/> Stats</Button>}
           />
-          {scheduledViewEnabled && <div className="mt-3"><VisitSourceToggle viewMode={viewMode} onChange={onViewModeChange} surface="tablet"/></div>}
           </>
         )}
         errorBanner={loadError && !failedEmpty ? (
@@ -389,7 +387,7 @@ const VisitRow = ({
       <span className="truncate text-sm text-muted-foreground">{facilityName}</span>
       <span className="truncate text-sm text-muted-foreground">{getVisitDoctorLabel(visit)}</span>
       <span className="text-sm tabular-nums text-muted-foreground">
-        {viewMode === 'scheduled' || visit.sourceKind === 'scheduled_visit'
+        {viewMode === 'scheduled'
           ? formatVisitInFacilityTimezone(visit)
           : <TableTimestamp value={visit.updated_at || visit.date || visit.created_at} prefix="visit"/>}
       </span>

@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  CalendarClock,
+  CalendarClock, ChevronLeft,
   CheckCircle,
   CircleSlash,
   Clock3,
@@ -51,7 +51,7 @@ export const ScheduledVisitActionBody = ({
 
   return (
       <div className="space-y-4 px-4 pb-5 md:px-6">
-        <WorkflowGroup iconRows>
+        {!selected && <WorkflowGroup iconRows family="navigation">
           {actions.capabilities.map((action) => {
             const Icon = ACTION_ICON[action.id] || CalendarClock;
             const active = actions.selectedAction === action.id;
@@ -59,7 +59,7 @@ export const ScheduledVisitActionBody = ({
               <WorkflowRow key={action.id} label={action.label} detail={action.reason || (active?'Selected':undefined)} icon={Icon} tone={action.tone==='destructive'?'danger':action.tone==='warning'?'warning':'primary'} disabled={!action.enabled||Boolean(actions.pendingAction)} onClick={()=>actions.chooseAction(action)}/>
             );
           })}
-        </WorkflowGroup>
+        </WorkflowGroup>}
 
         {actions.capabilities.length === 0 && (
           <div className="bg-muted/28 px-4 py-5 text-center text-sm text-muted-foreground">
@@ -69,6 +69,7 @@ export const ScheduledVisitActionBody = ({
 
         {selected && (
           <div className="space-y-3 surface-group rounded-inner p-3">
+            <button type="button" onClick={actions.clearAction} disabled={Boolean(actions.pendingAction)} className="flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground"><ChevronLeft className="h-4 w-4"/> Appointment actions</button>
             <p className="text-sm font-semibold">Confirm {selected.label.toLowerCase()}</p>
             {actions.selectedAction === 'reschedule' && (
               <div className="space-y-2">
@@ -90,6 +91,7 @@ export const ScheduledVisitActionBody = ({
               <label htmlFor="scheduled-visit-reason" className="text-xs font-semibold text-muted-foreground">Reason (optional)</label>
               <textarea
                 id="scheduled-visit-reason"
+                autoFocus={actions.selectedAction!=='reschedule'}
                 value={actions.reason}
                 onChange={(event) => actions.setReason(event.target.value.slice(0, 500))}
                 disabled={Boolean(actions.pendingAction)}

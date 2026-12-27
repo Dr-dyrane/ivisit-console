@@ -32,6 +32,7 @@ export const getMobileVisitStateCount = ({ item, statistics, visits }) => {
 
 export const hasMobileVisitFilters = (filters = {}) => Boolean(
   filters?.search
+  || Boolean(filters?.record_source?.length)
   || (filters?.status && filters.status.length > 0)
   || (filters?.visit_type && filters.visit_type.length > 0)
   || (filters?.care_mode && filters.care_mode.length > 0)

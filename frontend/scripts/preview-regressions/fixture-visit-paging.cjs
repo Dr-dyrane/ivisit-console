@@ -27,7 +27,7 @@ async function settle(p,key,want){
    await p.waitForFunction(()=>Boolean(window.__ivisitNativeFixture?.readVisits));
    const rows=(await p.evaluate(()=>window.__ivisitNativeFixture.readVisits())).sort((a,b)=>a.scheduled_start_at.localeCompare(b.scheduled_start_at)||a.id.localeCompare(b.id));
    assert.equal(rows.length,45);
-   await p.getByRole('button',{name:'Show scheduled visits',exact:true}).or(p.getByRole('button',{name:'Appointments',exact:true})).first().click();
+   await p.getByRole('button',{name:/^Filter(?:s|\s.*)?$/i}).and(p.locator(':visible')).first().click(); await p.getByRole('checkbox',{name:'Appointments',exact:true}).click();await p.getByRole('button',{name:'Apply',exact:true}).and(p.locator(':visible')).click();
    const all=p.getByRole('button',{name:/^All(?:\b|$)/}).first();if(await all.count())await all.click();
    const key=attr(width),pick=(start,end)=>rows.slice(start,end).map(r=>r.id);
    await settle(p,key,pick(0,20));

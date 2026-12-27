@@ -4,6 +4,7 @@ import { isQueryAbortError } from '../../../services/queryAbort';
 import { getVisitQueryScopeKey } from '../../../services/visits/pageProjection';
 import { getScheduledVisitsPageData, getVisitsPageData } from '../../../services/visitsService';
 import { handleApiError } from '../../../utils/errorHandler';
+import { readCombinedVisitPage } from '../../../services/visits/combinedPage';
 import { getDefaultVisitKpi } from './visitPageModel';
 
 const VISIT_REALTIME_REFRESH_DEBOUNCE_MS = 250;
@@ -28,8 +29,8 @@ export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig
   const scopedError = errorSource === viewMode ? visitPageError : null;
   const sourcePending = !sourceLoaded && !scopedError;
   const selectedKpiFilter = React.useMemo(
-    () => kpiFilter || getDefaultVisitKpi(sourceLoaded ? visitPageStats : null),
-    [kpiFilter, visitPageStats, sourceLoaded],
+    () => kpiFilter || (viewMode==='combined'?'all':getDefaultVisitKpi(sourceLoaded ? visitPageStats : null)),
+    [kpiFilter, visitPageStats, sourceLoaded, viewMode],
   );
   const queryScopeKey = React.useMemo(() => getVisitQueryScopeKey({
     filters,
@@ -66,7 +67,7 @@ export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig
         setVisitPageError(null);
       }
 
-      const pageData = await (viewMode === 'scheduled' ? getScheduledVisitsPageData : getVisitsPageData)({
+      const readOptions = {
         filters,
         kpiFilter: selectedKpiFilter,
         range,
@@ -74,7 +75,8 @@ export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig
         sortConfig,
         quiet: true,
         abortSignal: requestController.signal,
-      });
+      };
+      const pageData = viewMode==='combined' ? await readCombinedVisitPage({readHistory:getVisitsPageData,readAppointments:getScheduledVisitsPageData,options:readOptions,compact}) : await (viewMode === 'scheduled' ? getScheduledVisitsPageData : getVisitsPageData)(readOptions);
 
       if (!isMountedRef.current || fetchRequestRef.current !== requestId) return;
 

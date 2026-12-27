@@ -1,3 +1,4 @@
+import { getPatientInitials } from '../../utils/patientUtils';
 import React, { useMemo } from 'react';
 import { CalendarClock, Stethoscope, Siren } from 'lucide-react';
 import {
@@ -20,7 +21,6 @@ import { resolveVital } from '../../constants/vitalTracks';
 import { SignalPanel } from '../console/SignalPanel';
 import { CanonicalDirectoryLayout } from './CanonicalDirectoryLayout';
 import { TabletCollectionPage, TABLET_FOCUS_RING } from './TabletCollectionPage';
-import { VisitSourceToggle } from '../pages/visits/VisitSourceToggle';
 
 export const TabletVisits = ({
   visits = [],
@@ -68,6 +68,8 @@ export const TabletVisits = ({
       id: visit.id,
       source: visit,
       title: row.patientName,
+      avatarUrl:row.patientAvatar,
+      avatarInitials:getPatientInitials(row.patientName),
       subtitle: row.careTeam.kind === 'responder' ? `Driver: ${row.careTeam.name} · ${formatRequestDayTime(visitWhen(visit))}` : visit.sourceKind === 'scheduled_visit' ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit)),
       meta: undefined,
       trailing: visit.sourceKind === "scheduled_visit" ? visit.careModeLabel : undefined,
@@ -95,7 +97,7 @@ export const TabletVisits = ({
       headingSlot={<SignalPanel compact prominent signal={{...signal,subhead:null}} loading={loading} toneClassMap={visitToneClass}/>}
       kpiWrap={false} compactIdentity scopeControlBelow
       records={records}
-      groupRecords={{ getDate: record => visitWhen(record.source), getStatus: record => getVisitStatusKey(record.source.status), upcomingFirst: viewMode === "scheduled" }}
+      groupRecords={{ getDate: record => visitWhen(record.source), getStatus: record => getVisitStatusKey(record.source.status), upcomingFirst: viewMode !== "all" }}
       kpis={kpis}
       activeKpi={activeKpi}
       onKpiChange={onKpiChange}
@@ -113,13 +115,6 @@ export const TabletVisits = ({
       filtersActive={hasActiveVisitFilters(filters)}
       filterSheetOpen={filterSheetOpen}
       onOpenAnalytics={onViewAnalytics}
-      scopeControl={scheduledViewEnabled ? (
-        <VisitSourceToggle
-          viewMode={viewMode}
-          onChange={onViewModeChange}
-          surface="tablet"
-        />
-      ) : null}
       focusedId={activeRecordId}
       onFocus={id=>selectRecord(visits.find(visit=>visit.id===id))}
       onOpen={selectRecord}

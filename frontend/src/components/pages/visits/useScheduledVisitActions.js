@@ -85,6 +85,11 @@ export const useScheduledVisitActions = ({
     setError(null);
   };
 
+  const clearAction = () => {
+    if (pendingAction || inFlight.current) return;
+    setSelectedAction(null); setError(null); setReason(''); setLocalStart('');
+  };
+
   const submit = async () => {
     if (!selectedAction || pendingAction || inFlight.current) return;
     const capability = getScheduledVisitActionCapabilities({visit,roleKind,profileId,actionsEnabled}).find(action=>action.id===selectedAction);
@@ -116,6 +121,7 @@ export const useScheduledVisitActions = ({
   return {
     capabilities,
     chooseAction,
+    clearAction,
     error,
     localStart,
     pendingAction,
