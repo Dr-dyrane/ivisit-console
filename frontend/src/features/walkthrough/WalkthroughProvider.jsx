@@ -70,4 +70,3 @@ export function SettingsGuideEntry() {
   if(!guide)return null;
   return <SettingsSection label="Workspace guide"><SettingsActionRow icon={Compass} title={guide.state.status==='done'?'Restart workspace guide':guide.state.status==='paused'?'Resume workspace guide':'Workspace guide'} onClick={guide.begin}/></SettingsSection>;
 }
-

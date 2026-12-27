@@ -117,7 +117,7 @@ export const TodayHome = ({ role }) => {
     roleKind === 'driver' ? emergencyStats?.mine : emergencyStats?.active,
     live,
   ) ?? 0;
-  const approvalCount = roleKind === 'admin' ? countOrNull(verificationData?.pending, live) : null;
+  const approvalCount = roleKind === 'admin' && verificationData?.pending != null ? countOrNull(verificationData.pending, live) : null;
   const visitCount = countOrNull(visitsStats?.today, live) ?? 0;
   const providerCount = resolveTodayProviderCount({ doctorsStats, userData, live });
 

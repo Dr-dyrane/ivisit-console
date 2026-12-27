@@ -302,8 +302,8 @@ describe('TodayHome role contract', () => {
       emergencyStats: { active: 0 },
       verificationData: { pending: 12 },
     });
-    expect(orgAdminHtml).toContain('12 pending approvals');
-    expect(orgAdminHtml).toContain('Review approvals');
+    expect(orgAdminHtml).not.toContain('12 pending approvals');
+    expect(orgAdminHtml).toContain('Review facilities');
     expect(orgAdminHtml).toContain('Check payments');
 
     const providerHtml = renderTodayRole('provider');
@@ -410,7 +410,7 @@ describe('TodayHome role contract', () => {
     expect(adminHtml).not.toContain('No staff count yet');
   });
 
-  it('keeps org admin approval work visible without inventing write authority', () => {
+  it('keeps org admin facility work visible without inventing person approval authority', () => {
     const today = buildToday({
       roleKind: 'org_admin',
       ...liveCounts,
@@ -425,15 +425,15 @@ describe('TodayHome role contract', () => {
     });
     const rows = rowsFor('org_admin', { emergencyCount: 0, approvalCount: 12 });
 
-    expect(today.sheetTitle).toBe('Pending approvals');
-    expect(today.path).toBe('/verification');
+    expect(today.sheetTitle).not.toBe('Pending approvals');
+    expect(today.path).not.toBe('/verification');
     expect(glanceItems.map((item) => [item.label, item.path])).toEqual([
       ['Requests', '/emergencies'],
-      ['Approvals', '/verification'],
+      ['Facilities', '/hospitals'],
       ['Staff', '/doctors'],
     ]);
     expect(rows.map((row) => row.path)).toEqual([
-      '/verification',
+      '/hospitals',
       '/emergencies',
       '/doctors',
       '/wallet',

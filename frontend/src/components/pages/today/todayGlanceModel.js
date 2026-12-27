@@ -37,7 +37,7 @@ export function buildGlanceItems({
   if (roleKind === 'admin') {
     return [
       { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone },
-      { label: 'Approvals', value: approvalCount > 0 ? `${approvalCount} waiting` : 'Clear', path: '/verification', tone: approvalCount > 0 ? 'warning' : 'success' },
+      { label: 'Approvals', value: approvalCount > 0 ? `${approvalCount} waiting` : approvalCount == null ? 'Unavailable' : 'Clear', path: '/verification', tone: approvalCount == null ? 'muted' : approvalCount > 0 ? 'warning' : 'success' },
       { label: 'Staff', value: providerCount > 0 ? `${providerCount} ${pluralize(providerCount, 'record')}` : 'Check staff', path: '/doctors', tone: providerCount > 0 ? 'primary' : 'muted' },
     ];
   }

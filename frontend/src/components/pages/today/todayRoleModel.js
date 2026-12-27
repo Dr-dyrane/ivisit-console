@@ -15,8 +15,8 @@ export const ROLE_COPY = {
   },
   org_admin: {
     label: 'Hospital admin',
-    primaryAction: 'Review approvals',
-    path: '/verification',
+    primaryAction: 'Review facilities',
+    path: '/hospitals',
     icon: ShieldCheck,
   },
   dispatcher: {
