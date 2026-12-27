@@ -10,11 +10,12 @@ const formatSize = (bytes) => `${Math.max(bytes / (1024 * 1024), 0.01).toFixed(1
 
 const SUMMARY_ROWS = [
   { key: 'organization', icon: Building2, label: 'Organization' },
+  { key: 'type', icon: Building2, label: 'Type' },
   { key: 'email', icon: Mail, label: 'Contact' },
   { key: 'address', icon: MapPin, label: 'Address' },
   { key: 'phone', icon: Phone, label: 'Phone' },
   { key: 'registration', icon: FileText, label: 'Registration number' },
-  { key: 'claim', icon: Building2, label: 'Facility ownership claim' },
+  { key: 'claim', icon: Building2, label: 'Facility claim' },
 ];
 
 export const VerificationStep = ({ card = null }) => {
@@ -30,7 +31,8 @@ export const VerificationStep = ({ card = null }) => {
   }, [isValid, setStepValid]);
 
   const summaryValues = {
-    organization: `${formData.organizationName} - ${String(formData.organizationType || '').replace('_', ' ')}`,
+    organization: formData.organizationName,
+    type: ({hospital:'Hospital',clinic:'Clinic',ambulance_service:'Ambulance'})[formData.organizationType] || '',
     email: formData.contactEmail,
     phone: formData.phone, registration: formData.registrationNumber,
     claim: formData.organizationMode==='existing' ? [formData.existingFacilityName || 'Selected listing',formData.existingFacilityAddress,formData.claimNote].filter(Boolean).join(' · ') : '',
@@ -78,9 +80,9 @@ export const VerificationStep = ({ card = null }) => {
         </div>}
         <WorkflowGroup family="action" iconRows>
           {SUMMARY_ROWS.filter(({key})=>Boolean(summaryValues[key])).map(({ key, icon: Icon, label }) => {
-            const target = key==='claim' ? [1,1] : key==='organization' ? (formData.organizationMode==='existing'?[2,2]:[1,1]) : key==='address' ? [2,1] : key==='registration' ? [2,2] : [2,0];
+            const target = key==='type' ? [1,0] : key==='claim' ? [1,1] : key==='organization' ? (formData.organizationMode==='existing'?[2,2]:[1,1]) : key==='address' ? [2,1] : key==='registration' ? [2,2] : [2,0];
             return <WorkflowRow key={key} icon={Icon} label={label} detail={summaryValues[key]}
-              valueOnRight onClick={correctionMode?undefined:()=>{goToStep(target[0],target[1],true);}}/>;
+              tone={key==='organization'||key==='claim'?'primary':undefined} onClick={correctionMode?undefined:()=>{goToStep(target[0],target[1],true);}}/>;
           })}
         </WorkflowGroup>
       </div>}
