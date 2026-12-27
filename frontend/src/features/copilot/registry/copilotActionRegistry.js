@@ -78,6 +78,10 @@ export const COPILOT_ACTION_REGISTRY = Object.freeze({
   }),
   [COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN,title:'Explain these numbers',contextKey:'visitStatistics',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
   [COPILOT_ACTION_IDS.VISIT_RECORD_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.VISIT_RECORD_EXPLAIN,title:'Explain visit lifecycle',contextKey:'visitRecord',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.STAFF_STATISTICS_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.STAFF_STATISTICS_EXPLAIN,title:'Explain these numbers',contextKey:'staffStatistics',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.STAFF_RECORD_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.STAFF_RECORD_EXPLAIN,title:'Explain staff status',contextKey:'staffRecord',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.APPROVAL_STATISTICS_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.APPROVAL_STATISTICS_EXPLAIN,title:'Explain these numbers',contextKey:'approvalStatistics',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
+  [COPILOT_ACTION_IDS.APPROVAL_RECORD_EXPLAIN]: Object.freeze({id:COPILOT_ACTION_IDS.APPROVAL_RECORD_EXPLAIN,title:'Explain review status',contextKey:'approvalRecord',kind:'explanation',mode:'capability-ladder',authority:'scoped-read-projection'}),
 });
 
 export const getCopilotAction = (actionId) => COPILOT_ACTION_REGISTRY[actionId] || null;

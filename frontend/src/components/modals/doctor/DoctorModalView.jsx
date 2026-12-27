@@ -17,6 +17,8 @@ import {
   UserRound,
 } from 'lucide-react';
 
+import { CopilotActionButton } from '../../../features/copilot';
+import { createStaffRecordRequest } from '../../../features/copilot/staffApprovalEvidence';
 import { Button } from '../../ui/button';
 import { Label } from '../../ui/label';
 import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
@@ -83,6 +85,7 @@ export const DoctorModalView = ({
           {projection.caseload&&<WorkflowRow icon={UserRound} label="Caseload" detail={projection.caseload} valueOnRight/>}
           {projection.ratingChip&&<WorkflowRow icon={Award} label="Rating" detail={projection.ratingChip} valueOnRight/>}
         </WorkflowGroup>}
+        <CopilotActionButton label="Explain staff status" request={createStaffRecordRequest({status:status.label,canManage:canManageStaff&&!facilityOutOfScope,canSchedule:!!onSchedule})} onBeforeOpen={embedded?undefined:()=>closeModal(false)}/>
         {onSchedule && <WorkflowGroup family="action"><WorkflowRow icon={CalendarClock} label="Schedule" directAction onClick={()=>{closeModal(false);onSchedule(doctor);}}/></WorkflowGroup>}
         {!canManageStaff&&<p className="text-xs text-muted-foreground px-2">This role can view staff but cannot change records.</p>}
       </>      : (

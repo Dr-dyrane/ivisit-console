@@ -1,0 +1,6 @@
+import {createStaffStatisticsRequest,createStaffRecordRequest,createApprovalStatisticsRequest,createApprovalRecordRequest} from './staffApprovalEvidence';
+import {createLocalCopilotProposal} from './services/consoleCopilotProposalService';
+import {validateCopilotRequest} from './model/copilotContracts';
+const requests=[createStaffStatisticsRequest({stats:{total:0,available:null}}),createStaffRecordRequest({status:'Available',canManage:false,name:'PRIVATE'}),createApprovalStatisticsRequest({stats:{total:4,rejected:0},queueType:'providers'}),createApprovalRecordRequest({queueType:'organizations',status:'Pending',canApprove:false,email:'PRIVATE'})];
+test.each(requests)('validates local evidence only and no authority escalation %#',request=>{expect(JSON.stringify(request)).not.toContain('PRIVATE');expect(createLocalCopilotProposal(request)).toMatchObject({proposalOnly:true, suggestedActions:[]});const context=Object.values(request.context)[0];expect(()=>validateCopilotRequest({...request,context:{[Object.keys(request.context)[0]]:{...context,suggestedActions:[]}}})).toThrow();});
+test('unknown counts never become zero; rejected provider count not fabricated',()=>{expect(JSON.stringify(requests[0])).toContain('Not reported');expect(JSON.stringify(requests[2])).not.toContain('Rejected');});

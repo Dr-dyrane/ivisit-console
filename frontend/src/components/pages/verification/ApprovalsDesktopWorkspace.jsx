@@ -112,7 +112,7 @@ const ApprovalRow = ({
   const MetaIcon = projection.isProvider ? getProviderTypeIcon(projection.meta) : Building2;
 
   return (
-    <ListRowShell grouped
+    <ListRowShell grouped minHeight="min-h-[72px]"
       id={item.id}
       dataAttrName="data-approval-row"
       gridCols={selectable ? APPROVAL_GRID_COLS_SELECT : APPROVAL_GRID_COLS}

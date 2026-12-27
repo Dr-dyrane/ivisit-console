@@ -113,7 +113,7 @@ test('desktop Hospital stage fits the usable viewport and constrains detail scro
  const stage=read('src/components/console/WorkspaceStage.jsx');
  expect(stage).toContain('data-workspace-stage={activePath === "/hospitals"');
  expect(css).toContain('--hospital-stage-height: calc(100dvh - 5rem');
- expect(css).toContain(':is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"],[data-workspace-stage="pricing"],[data-workspace-stage="ambulances"]) [data-console-surface="rail"]');
+ expect(css).toContain(':is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"],[data-workspace-stage="pricing"],[data-workspace-stage="ambulances"],[data-workspace-stage="staff"],[data-workspace-stage="visits"],[data-workspace-stage="approvals"]) [data-console-surface="rail"]');
  expect(css).toContain('[data-detail-rail-body]:has([data-desktop-hospital-workflow])');
 });
 
@@ -159,5 +159,5 @@ test('hospital, requests, pricing and ambulances share the compact lane gutter a
  for (const file of ['src/components/mobile/MobileHospitals.jsx','src/components/mobile/requests/MobileEmergencyList.jsx','src/components/pages/hospitals/HospitalsDesktopWorkspace.jsx','src/components/pages/requests/RequestsDesktopWorkspace.jsx','src/components/mobile/MobilePricing.jsx','src/components/pages/pricing/PricingDesktopWorkspace.jsx','src/components/mobile/MobileAmbulances.jsx','src/components/pages/ambulances/AmbulancesDesktopWorkspace.jsx']) {
    expect(read(file)).toContain('wrap={false}');
  }
- expect(css).toContain(':is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"],[data-workspace-stage="pricing"],[data-workspace-stage="ambulances"]) [data-signal-panel="compact"],\n:is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"],[data-workspace-stage="pricing"],[data-workspace-stage="ambulances"]) [data-kpi-strip] {\n  padding-inline: 0;');
+ expect(css).toContain(':is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"],[data-workspace-stage="pricing"],[data-workspace-stage="ambulances"],[data-workspace-stage="staff"],[data-workspace-stage="visits"],[data-workspace-stage="approvals"]) [data-signal-panel="compact"],\n:is([data-workspace-stage="hospitals"],[data-workspace-stage="requests"],[data-workspace-stage="pricing"],[data-workspace-stage="ambulances"],[data-workspace-stage="staff"],[data-workspace-stage="visits"],[data-workspace-stage="approvals"]) [data-kpi-strip] {\n  padding-inline: 0;');
 });

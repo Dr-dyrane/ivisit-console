@@ -2,6 +2,8 @@ import React from 'react';
 import { CheckCircle, Clock, XCircle } from 'lucide-react';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { WorkflowSheetHeader } from '../canon/WorkflowSheetNavigation';
+import { CopilotActionButton } from '../../../features/copilot';
+import { createApprovalStatisticsRequest } from '../../../features/copilot/staffApprovalEvidence';
 import { GroupPanel, MetricRow } from '../canon/GroupedList';
 
 export const ApprovalStatisticsSheet = ({ open, onClose, queueType, stats, loading, error }) => {
@@ -20,6 +22,7 @@ export const ApprovalStatisticsSheet = ({ open, onClose, queueType, stats, loadi
           <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-foreground">{valid(stats?.total) ?? '—'}</p>
           {(loading || error) && <p role="status" className="mt-1 text-xs text-muted-foreground">{loading ? 'Updating statistics…' : 'Statistics unavailable. Refresh the queue to try again.'}</p>}
         </div>
+        <CopilotActionButton label="Explain these numbers" request={createApprovalStatisticsRequest({stats,queueType,unavailable:!!(loading||error)})} onBeforeOpen={onClose}/>
         <GroupPanel label="Status" count={null} family="metric">{rows.map(row => <MetricRow key={row.label} {...row}/>)}</GroupPanel>
       </div></>}/>
   );

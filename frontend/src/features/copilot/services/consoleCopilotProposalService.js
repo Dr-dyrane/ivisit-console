@@ -48,6 +48,10 @@ const COPY = Object.freeze({
   [COPILOT_ACTION_IDS.FLEET_READINESS_EXPLAIN]: {title:'Dispatch readiness',empty:'Current readiness could not be confirmed.',guardrail:'This snapshot is read-only. The dispatch workflow rechecks readiness for the actual request.'},
   [COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN]: {title:'Visit statistics',empty:'Visit statistics are unavailable.',guardrail:'Counts reflect only the current authorized visit source, date range and filters.'},
   [COPILOT_ACTION_IDS.VISIT_RECORD_EXPLAIN]: {title:'Visit lifecycle',empty:'Visit details are unavailable.',guardrail:'Only the existing authorized workflow can change a visit. Historical emergency visits are read-only.'},
+  [COPILOT_ACTION_IDS.STAFF_STATISTICS_EXPLAIN]: {title:'Staff statistics',empty:'Staff counts are unavailable.',guardrail:'Counts reflect only the current authorized staff scope. Missing counts are not zero.'},
+  [COPILOT_ACTION_IDS.STAFF_RECORD_EXPLAIN]: {title:'Staff status',empty:'Staff status is unavailable.',guardrail:'Only existing authorized staff and scheduling workflows can change records.'},
+  [COPILOT_ACTION_IDS.APPROVAL_STATISTICS_EXPLAIN]: {title:'Approval statistics',empty:'Approval counts are unavailable.',guardrail:'Counts reflect the selected review queue; provider and facility approval states are distinct.'},
+  [COPILOT_ACTION_IDS.APPROVAL_RECORD_EXPLAIN]: {title:'Review status',empty:'Review status is unavailable.',guardrail:'Copilot cannot approve, reject, or review private evidence on your behalf.'},
 });
 
 const getEvidenceContext = (request, action) => request.context[action.contextKey];
@@ -120,7 +124,15 @@ export const createLocalCopilotProposal = (request) => {
     kind: suggestedActions.length > 0 ? 'guidance' : 'explanation',
     availability: evidence.length > 0 ? 'available' : 'unavailable',
     title: context.heading || copy.title,
-    summary: evidence.length && action.id===COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN
+    summary: evidence.length && action.id===COPILOT_ACTION_IDS.STAFF_STATISTICS_EXPLAIN
+      ? 'Review the reported availability in scope. A status count is not proof of a staffed schedule.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.STAFF_RECORD_EXPLAIN
+      ? 'Review the reported staff status and use only the active record or scheduling actions for your role.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.APPROVAL_STATISTICS_EXPLAIN
+      ? 'Compare the status counts in the selected queue. Provider verification and facility approval are different processes.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.APPROVAL_RECORD_EXPLAIN
+      ? 'Review the recorded status and required evidence. Only an authorized reviewer can make an approval decision.'
+      : evidence.length && action.id===COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN
       ? 'Review the selected visit source and its status counts. Appointments and emergency history are distinct; unavailable counts are not zero.'
       : evidence.length && action.id===COPILOT_ACTION_IDS.VISIT_RECORD_EXPLAIN
       ? evidence.find(item=>item.label==='Available actions')?.value==='Read only'

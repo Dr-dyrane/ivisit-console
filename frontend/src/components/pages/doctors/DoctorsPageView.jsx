@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnalyticsModal } from '../../modals/AnalyticsModal';
+import { StaffStatisticsSheet } from './StaffStatisticsSheet';
 import { DoctorModal } from '../../modals/DoctorModal';
 import { BulkActionBar } from '../../common/BulkActionBar';
 import { FilterSheet } from '../../common/FilterSheet';
@@ -88,11 +88,11 @@ export const DoctorsPageView = ({ controller }) => {
           isMobile
         />
 
-        <AnalyticsModal
+        <StaffStatisticsSheet
           open={state.analyticsModalOpen}
           onClose={() => setters.setAnalyticsModalOpen(false)}
-          analytics={data.derivedStats}
-          type="doctor"
+          stats={data.derivedStats}
+          loading={data.loading || data.isFetching} error={data.loadError}
         />
 
         <BulkActionBar selectedCount={selection.selectedIds.length} onClear={selection.clearSelection} />
@@ -140,11 +140,11 @@ export const DoctorsPageView = ({ controller }) => {
           isMobile
         />
 
-        <AnalyticsModal
+        <StaffStatisticsSheet
           open={state.analyticsModalOpen}
           onClose={() => setters.setAnalyticsModalOpen(false)}
-          analytics={data.derivedStats}
-          type="doctor"
+          stats={data.derivedStats}
+          loading={data.loading || data.isFetching} error={data.loadError}
         />
 
         {selection.selectable && (
@@ -234,11 +234,11 @@ export const DoctorsPageView = ({ controller }) => {
         isMobile={isMobile}
       />
 
-      <AnalyticsModal
+      <StaffStatisticsSheet
         open={state.analyticsModalOpen}
         onClose={() => setters.setAnalyticsModalOpen(false)}
-        analytics={data.derivedStats}
-        type="doctor"
+        stats={data.derivedStats}
+        loading={data.loading || data.isFetching} error={data.loadError}
       />
 
       {state.scheduleModalOpen && (

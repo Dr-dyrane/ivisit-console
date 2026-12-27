@@ -9,10 +9,10 @@ const routePresentations = [
   ['../pages/analytics/AnalyticsPageView.jsx', 'TabletAnalytics'],
   ['../pages/hospitals/HospitalsPageView.jsx', 'MobileHospitals'],
   ['../pages/ambulances/AmbulancesPageView.jsx', 'CanonicalDirectoryLayout'],
-  ['../pages/doctors/DoctorsPageView.jsx', 'TabletStaff'],
+  ['../pages/doctors/DoctorsPageView.jsx', 'CanonicalDirectoryLayout'],
   ['../pages/VisitsPage.jsx', 'TabletVisits'],
   ['../pages/EmergencyRequestsPage.jsx', 'MobileEmergency'],
-  ['../pages/VerificationQueue.jsx', 'TabletApprovals'],
+  ['../pages/VerificationQueue.jsx', 'CanonicalDirectoryLayout'],
   ['../pages/UsersPage.jsx', 'TabletUsers'],
   ['../pages/organizations/OrganizationsPageView.jsx', 'TabletOrganizations'],
   ['../pages/settings/SettingsPageView.jsx', 'TabletSettings'],
@@ -424,7 +424,7 @@ describe('dedicated tablet presentation ownership', () => {
     const source = read(railPath);
 
     expect(source).toContain('embedded = false');
-    expect(source).toContain('<DetailRailShell embedded={embedded}>');
+    expect(source).toMatch(/<DetailRailShell embedded=\{embedded\}(?: canvas=\{canvas\})?>/);
   });
 
   it('adapts the canonical Today and Hospital surfaces rather than duplicating them', () => {

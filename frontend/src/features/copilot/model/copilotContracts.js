@@ -15,6 +15,10 @@ export const COPILOT_ACTION_IDS = Object.freeze({
   FLEET_UNIT_EXPLAIN: 'fleet.explain_unit',
   VISIT_STATISTICS_EXPLAIN: 'visit.statistics.explain',
   VISIT_RECORD_EXPLAIN: 'visit.record.explain',
+  STAFF_STATISTICS_EXPLAIN: 'staff.statistics.explain',
+  STAFF_RECORD_EXPLAIN: 'staff.record.explain',
+  APPROVAL_STATISTICS_EXPLAIN: 'approval.statistics.explain',
+  APPROVAL_RECORD_EXPLAIN: 'approval.record.explain',
 });
 
 export const COPILOT_COMMAND_IDS = Object.freeze({
@@ -154,6 +158,11 @@ const fleetUnitRequestSchema = z.object({ actionId:z.literal(COPILOT_ACTION_IDS.
 const visitStatisticsRequestSchema = z.object({actionId:z.literal(COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN),context:z.object({visitStatistics:readOnlyEvidenceContext}).strict()}).strict();
 const visitRecordRequestSchema = z.object({actionId:z.literal(COPILOT_ACTION_IDS.VISIT_RECORD_EXPLAIN),context:z.object({visitRecord:readOnlyEvidenceContext}).strict()}).strict();
 
+const staffStatisticsRequestSchema = z.object({actionId:z.literal(COPILOT_ACTION_IDS.STAFF_STATISTICS_EXPLAIN),context:z.object({staffStatistics:readOnlyEvidenceContext}).strict()}).strict();
+const staffRecordRequestSchema = z.object({actionId:z.literal(COPILOT_ACTION_IDS.STAFF_RECORD_EXPLAIN),context:z.object({staffRecord:readOnlyEvidenceContext}).strict()}).strict();
+const approvalStatisticsRequestSchema = z.object({actionId:z.literal(COPILOT_ACTION_IDS.APPROVAL_STATISTICS_EXPLAIN),context:z.object({approvalStatistics:readOnlyEvidenceContext}).strict()}).strict();
+const approvalRecordRequestSchema = z.object({actionId:z.literal(COPILOT_ACTION_IDS.APPROVAL_RECORD_EXPLAIN),context:z.object({approvalRecord:readOnlyEvidenceContext}).strict()}).strict();
+
 export const copilotRequestSchema = z.discriminatedUnion('actionId', [
   dashboardRequestSchema,
   organizationRequestSchema,
@@ -169,6 +178,10 @@ export const copilotRequestSchema = z.discriminatedUnion('actionId', [
   fleetUnitRequestSchema,
   visitStatisticsRequestSchema,
   visitRecordRequestSchema,
+  staffStatisticsRequestSchema,
+  staffRecordRequestSchema,
+  approvalStatisticsRequestSchema,
+  approvalRecordRequestSchema,
 ]);
 
 export const copilotProposalSchema = z.object({
@@ -189,6 +202,10 @@ export const copilotProposalSchema = z.object({
     COPILOT_ACTION_IDS.FLEET_UNIT_EXPLAIN,
     COPILOT_ACTION_IDS.VISIT_STATISTICS_EXPLAIN,
     COPILOT_ACTION_IDS.VISIT_RECORD_EXPLAIN,
+    COPILOT_ACTION_IDS.STAFF_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.STAFF_RECORD_EXPLAIN,
+    COPILOT_ACTION_IDS.APPROVAL_STATISTICS_EXPLAIN,
+    COPILOT_ACTION_IDS.APPROVAL_RECORD_EXPLAIN,
   ]),
   kind: z.enum(['explanation', 'guidance']),
   availability: z.enum(['available', 'unavailable']),

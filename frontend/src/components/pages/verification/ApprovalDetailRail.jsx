@@ -1,3 +1,5 @@
+import { CopilotActionButton } from '../../../features/copilot';
+import { createApprovalRecordRequest } from '../../../features/copilot/staffApprovalEvidence';
 import React from 'react';
 import {
   BadgeCheck,
@@ -132,6 +134,8 @@ export const ApprovalDetailRail = ({
 
   return (
     <DetailRailShell embedded={embedded} canvas={canvas}>
+      <CopilotActionButton label="Explain review status" request={createApprovalRecordRequest({queueType,status:statusLabel,canApprove})}/>
+
       {canvas && <WorkflowSheetHeader title="Application details"/>}
       <RailInsetHero>
         <div className="mb-4 flex items-start justify-between gap-4">

@@ -15,6 +15,8 @@ import {
   Stethoscope,
   Tag,
 } from 'lucide-react';
+import { CopilotActionButton } from '../../../features/copilot';
+import { createApprovalRecordRequest } from '../../../features/copilot/staffApprovalEvidence';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { resolveVital } from '../../../constants/vitalTracks';
 import { formatRelativeTime } from '../../../utils/activityUtils';
@@ -163,6 +165,7 @@ export const MobileVerificationDetailSheet = ({
       primary={primary}
       secondary={secondary}
     >
+      <CopilotActionButton label="Explain review status" request={createApprovalRecordRequest({queueType,status:vital.pill.label,canApprove})} onBeforeOpen={()=>setActiveItem(null)}/>
       {needsManagedEvidence && canApprove && (
         <p className="text-sm text-muted-foreground">
           Accept the facility evidence before approval.
