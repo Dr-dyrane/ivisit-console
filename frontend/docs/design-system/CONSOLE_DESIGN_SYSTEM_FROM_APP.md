@@ -5,6 +5,8 @@ source: extracted from ivisit-app map/sheet UI (2026-06-18)
 ---
 
 # iVisit Console Design System
+
+> **Current founder decision (2026-12-26):** Patient-facing `ivisit-app` UX is a required design-context source alongside the shared schema, Console donor, Git and decision history. Record the actual App revision/path, identity, terminology, consumed data, state/authority and patient consequence or evidence-backed N/A. Adapt for the operator, not patient-only permissions. The [current row and CRUD canon](ROW_SEMANTICS_CANON.md) supersedes older decorative hairline, timestamp and caret recipes: first paint is a grouped read overview; no CLC/overview hairlines; real right-side value/count or quiet metadata, no filler; only purposeful editable-field separators. Preserve actual person avatar/initials and independent status marker.
 ### Extracted from ivisit-app — Map & Sheet UI
 
 > The console should feel like the app — calm, trustworthy, and obvious. Not a generic SaaS dashboard. Not a spreadsheet with cards on top. A tool that makes healthcare operations feel guided and simple.

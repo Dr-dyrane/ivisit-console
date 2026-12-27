@@ -1,5 +1,7 @@
 # Canon Component Specs — verbatim extraction source-of-record
 
+> **Current founder decision (2026-12-26):** Patient-facing `ivisit-app` UX is a required design-context source alongside the shared schema, Console donor, Git and decision history. Record the actual App revision/path, identity, terminology, consumed data, state/authority and patient consequence or evidence-backed N/A. Adapt for the operator, not patient-only permissions. The [current row and CRUD canon](ROW_SEMANTICS_CANON.md) supersedes older decorative hairline, timestamp and caret recipes: first paint is a grouped read overview; no CLC/overview hairlines; real right-side value/count or quiet metadata, no filler; only purposeful editable-field separators. Preserve actual person avatar/initials and independent status marker.
+
 > **Purpose.** The extraction source for the upcoming canon component library. Every spec below is
 > mined VERBATIM from the gold-standard surfaces — the recipes the user has had to re-teach
 > repeatedly. Each spec carries (a) the exact class strings/values, (b) `file:line` in current

@@ -7,6 +7,8 @@ source: deep audit — 4 parallel agents, 17 pages, 50+ components, full role jo
 
 # Console UX Revamp Plan
 
+> **Current founder decision (2026-12-26):** Patient-facing `ivisit-app` UX is a required design-context source alongside the shared schema, Console donor, Git and decision history. Record the actual App revision/path, identity, terminology, consumed data, state/authority and patient consequence or evidence-backed N/A. Adapt for the operator, not patient-only permissions. The [current row and CRUD canon](../design-system/ROW_SEMANTICS_CANON.md) supersedes older decorative hairline, timestamp and caret recipes: first paint is a grouped read overview; no CLC/overview hairlines; real right-side value/count or quiet metadata, no filler; only purposeful editable-field separators. Preserve actual person avatar/initials and independent status marker.
+
 > Synthesised from four simultaneous deep-audit investigations: page-by-page UX, role journey mapping, architectural state, and component/interaction consistency. This is the deterministic revamp plan.
 
 ---

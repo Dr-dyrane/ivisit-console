@@ -50,6 +50,9 @@ For Console/App alignment work, start with:
 - The relevant pass subplan in `frontend/docs/implementation/console-service-alignment/passes/**`
 - The relevant contract chart in `frontend/docs/implementation/console-service-alignment/contracts/**`
 
+## Patient-App UX Design Context
+Before any Console domain design decision, read current `ivisit-app` patient-side consumption and actual journey alongside schema, existing Console decision ledgers, Git history and approved reference shell. Record App commit/source route or component, labels/identity, values, lifecycle/permissions and patient consequence, or evidence-backed N/A; unavailable proof stays open. Do not copy patient-only authority or change the patient app. Follow `frontend/docs/design-system/ROW_SEMANTICS_CANON.md` for current first-paint, grouped-card, value/meta and person-avatar rules; older decorative divider recipes are historical.
+
 ## Audit Before Implementation
 
 Console alignment is pass-based, not a whole-repo service rewrite. Keep the Stage 6 pass order, but close end-to-end proof inside the active pass before code changes.

@@ -1,5 +1,7 @@
 # iVisit Console — Mobile Design System (canonical)
 
+> **Current founder decision (2026-12-26):** Patient-facing `ivisit-app` UX is a required design-context source alongside the shared schema, Console donor, Git and decision history. Record the actual App revision/path, identity, terminology, consumed data, state/authority and patient consequence or evidence-backed N/A. Adapt for the operator, not patient-only permissions. The [current row and CRUD canon](ROW_SEMANTICS_CANON.md) supersedes older decorative hairline, timestamp and caret recipes: first paint is a grouped read overview; no CLC/overview hairlines; real right-side value/count or quiet metadata, no filler; only purposeful editable-field separators. Preserve actual person avatar/initials and independent status marker.
+
 > The single, comprehensive spec for the console's **mobile** UI/UX. One voice, built
 > mobile-first, converged on **ivisit-app** (the native source of truth) and held to
 > **Apple HIG**. This doc is both the **reference** (what every mobile surface must be)

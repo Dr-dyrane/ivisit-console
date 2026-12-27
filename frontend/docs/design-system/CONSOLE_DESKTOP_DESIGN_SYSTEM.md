@@ -1,5 +1,7 @@
 # Console Desktop Design System (v1.0 — 2026-07-09)
 
+> **Current founder decision (2026-12-26):** Patient-facing `ivisit-app` UX is a required design-context source alongside the shared schema, Console donor, Git and decision history. Record the actual App revision/path, identity, terminology, consumed data, state/authority and patient consequence or evidence-backed N/A. Adapt for the operator, not patient-only permissions. The [current row and CRUD canon](ROW_SEMANTICS_CANON.md) supersedes older decorative hairline, timestamp and caret recipes: first paint is a grouped read overview; no CLC/overview hairlines; real right-side value/count or quiet metadata, no filler; only purposeful editable-field separators. Preserve actual person avatar/initials and independent status marker.
+
 > The desktop workspace grammar as **reusable components + tokens**, extracted verbatim from the
 > Requests gold standard. Docs alone failed as canon (pages drifted on the width rule and the
 > neutral-shadow law); the canon now lives in CODE and is enforced by

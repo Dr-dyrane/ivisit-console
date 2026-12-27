@@ -1,4 +1,6 @@
 # Management Page & Context Panel Standards
+
+> **Current founder decision (2026-12-26):** Patient-facing `ivisit-app` UX is a required design-context source alongside the shared schema, Console donor, Git and decision history. Record the actual App revision/path, identity, terminology, consumed data, state/authority and patient consequence or evidence-backed N/A. Adapt for the operator, not patient-only permissions. The [current row and CRUD canon](../design-system/ROW_SEMANTICS_CANON.md) supersedes older decorative hairline, timestamp and caret recipes: first paint is a grouped read overview; no CLC/overview hairlines; real right-side value/count or quiet metadata, no filler; only purposeful editable-field separators. Preserve actual person avatar/initials and independent status marker.
 **Version 2.1** — supersedes v1.0 (the pre-revamp standard). v2.1 folds in the
 Requests-proven behavioral canon: refetch feedback (§1.6), the KPI side-effect
 matrix (§1.7), text/empty/error canon (§1.8), mutation safety (§3.1),
