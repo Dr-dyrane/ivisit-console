@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   CalendarClock, ChartNoAxesCombined,
   ChevronRight,
@@ -26,6 +26,7 @@ import {
 import { SignalPanel } from '../../console/SignalPanel';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { buildMobileDoctorKpis,buildMobileDoctorTotals } from '../../mobile/doctors/mobileDoctorsModel';
+import { WorkflowSheetNavigationProvider } from '../../mobile/canon/WorkflowSheetNavigation';
 import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
 import {
   ActivitySheet,
@@ -97,6 +98,8 @@ export const StaffDesktopWorkspace = ({
   onRailNavigate,
 }) => {
   const listScrollRef = useRef(null);
+  const [collapsed,setCollapsed] = useState(false);
+  const focus = id => {setCollapsed(false); setFocused(id);};
   const failedEmpty = Boolean(loadError) && items.length === 0;
   const hasAny = items.length > 0;
   const signal = getStaffSignal({ stats:{...stats,total:exactCount ?? stats.total,[kpiFilter]:exactCount ?? stats[kpiFilter]}, kpiFilter, loadError, hasAny });
@@ -105,8 +108,8 @@ export const StaffDesktopWorkspace = ({
   const handleListKeyDown = useListKeyboardNav({
     items,
     focusedItem: focusedStaff,
-    setFocusedId: setFocused,
-    onOpen: onView,
+    setFocusedId: focus,
+    onOpen: row => focus(row.id),
     scrollRef: listScrollRef,
     rowAttr: 'data-staff-row',
   });
@@ -117,7 +120,7 @@ export const StaffDesktopWorkspace = ({
       activePath="/doctors"
       routingPath={routingPath}
       onRailNavigate={onRailNavigate}
-      rail={recordWorkflow || (
+      rail={collapsed?null:recordWorkflow ? <DetailRailShell canvas workflow><WorkflowSheetNavigationProvider onCollapse={()=>setCollapsed(true)} collapseLabel="Collapse staff details">{recordWorkflow}</WorkflowSheetNavigationProvider></DetailRailShell> : (
         <StaffDetailRail
           staff={focusedStaff}
           loading={loading}
@@ -216,7 +219,7 @@ export const StaffDesktopWorkspace = ({
               key={doctor.id}
               doctor={doctor}
               selected={focusedStaff?.id === doctor.id}
-              onFocus={() => setFocused(doctor.id)}
+              onFocus={() => focus(doctor.id)}
               onView={onView}
               onEdit={onEdit}
               canManage={canManage}

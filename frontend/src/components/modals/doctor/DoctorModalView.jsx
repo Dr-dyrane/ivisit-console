@@ -20,12 +20,12 @@ import {
 import { Button } from '../../ui/button';
 import { Label } from '../../ui/label';
 import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
-import { WorkflowHeading, WorkflowGroup, WorkflowRow, WorkflowPrimary } from '../hospital/HospitalWorkflowLayout';
+import { WorkflowHeading, WorkflowGroup, WorkflowRow, WorkflowPrimary, workflowFieldControlClass } from '../hospital/HospitalWorkflowLayout';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../../ui/command';
-import { getInitials } from './doctorModalModel';
+import { getStaffProjection,formatJoinedDate } from '../../pages/doctors/staffPageModel';
 
-const fieldClassName = 'h-11 w-full rounded-inner bg-background/[0.72] px-4 text-sm font-medium text-foreground shadow-[inset_0_1px_0_hsl(var(--foreground)/0.04),0_12px_28px_rgb(0_0_0/0.06)] transition-[background,box-shadow,transform] placeholder:text-muted-foreground/60 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus:bg-background/[0.84] focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.16),0_18px_38px_rgb(0_0_0/0.10)] dark:bg-white/[0.07] dark:focus:bg-white/[0.09]';
+const fieldClassName = workflowFieldControlClass;
 
 export const DoctorModalView = ({
   canManageStaff,
@@ -53,6 +53,7 @@ export const DoctorModalView = ({
   const editable = (name) => canManageStaff && !facilityOutOfScope && !(isProfileLinked && ['name','email','phone'].includes(name));
   const fieldProps = (name) => editable(name) ? {onClick:()=>setEditingField(name)} : {};
   const show = (name) => isCreate || editingField===name;
+  const projection = doctor ? getStaffProjection(doctor) : null;
   const workflow = <form onSubmit={handleSubmit} className="min-w-0 space-y-3">
       <WorkflowHeading title={isCreate?'Add staff':isView?'Staff details':`Edit ${({name:'name',specialization:'specialty',email:'email',phone:'phone',license_number:'license',experience:'experience',about:'notes'})[editingField]||'staff'}`} onBack={!isCreate&&!isView?()=>setEditingField(null):undefined} backDisabled={saving}/>
       {isView ? <>
@@ -76,6 +77,12 @@ export const DoctorModalView = ({
           <WorkflowRow icon={FileText} label="Notes" detail={formData.about||'Not set'} {...fieldProps('about')}/>
           {doctor?.id&&<WorkflowRow icon={IdCard} label="Staff ID" detail={doctor.id} copyValue={doctor.id}/>}
         </WorkflowGroup>
+        {projection && <WorkflowGroup iconRows family="field">
+          <WorkflowRow icon={Clock} label="Joined" detail={formatJoinedDate(projection.joined)} valueOnRight metaValue/>
+          {projection.updatedAgo&&<WorkflowRow icon={Clock} label="Updated" detail={projection.updatedAgo} valueOnRight metaValue/>}
+          {projection.caseload&&<WorkflowRow icon={UserRound} label="Caseload" detail={projection.caseload} valueOnRight/>}
+          {projection.ratingChip&&<WorkflowRow icon={Award} label="Rating" detail={projection.ratingChip} valueOnRight/>}
+        </WorkflowGroup>}
         {onSchedule && <WorkflowGroup family="action"><WorkflowRow icon={CalendarClock} label="Schedule" directAction onClick={()=>{closeModal(false);onSchedule(doctor);}}/></WorkflowGroup>}
         {!canManageStaff&&<p className="text-xs text-muted-foreground px-2">This role can view staff but cannot change records.</p>}
       </>      : (
