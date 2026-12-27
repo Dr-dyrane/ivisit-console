@@ -16,7 +16,8 @@ export const getMapFramePadding = (element) => {
       // layout, not the temporary transformed position.
       if(compact&&node.nodeType===1&&node.offsetHeight){
         const inset=parseFloat(getComputedStyle(node).bottom)||0;
-        return {left:rect.left,right:rect.right,width:rect.width,height:node.offsetHeight,top:box.bottom-inset-node.offsetHeight,bottom:box.bottom-inset};
+        const hostBottom=root.getBoundingClientRect().bottom;
+        return {left:rect.left,right:rect.right,width:rect.width,height:node.offsetHeight,top:hostBottom-inset-node.offsetHeight,bottom:hostBottom-inset};
       }
       return rect;
     })

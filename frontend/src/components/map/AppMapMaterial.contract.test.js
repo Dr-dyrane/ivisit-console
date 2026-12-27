@@ -14,8 +14,13 @@ test('Map sheet composites shared canvas at the approved material opacity withou
   expect(css).toMatch(/prefers-reduced-transparency:reduce[\s\S]*?--map-island-opacity:1;[\s\S]*?--map-island-blur:0px/);
 });
 
-test('standalone compact sheets sit close to the map edge without changing desktop islands', () => {
-  expect(css).toMatch(/\.standalone-map \.app-map-mobile \.app-map-sheet\s*\{\s*bottom:max\(20px,calc\(var\(--total-bottom-clearance\) - 14px\)\)/);
-  expect(css).toContain('.app-map-sheet-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1;padding:0 16px 16px');
+test('compact standalone bottom surface bleeds to the edges without touching desktop islands or map credits', () => {
+  expect(css).toMatch(/\.standalone-map \.app-map-mobile \.app-map-sheet\s*\{\s*inset-inline:0;bottom:0;width:100%;max-width:none;margin:0/);
+  expect(css).toContain('border-radius:var(--radius-sheet) var(--radius-sheet) 0 0');
+  expect(css).toContain('padding-bottom:var(--map-sheet-footer)');
+  expect(css).toContain('bottom:var(--map-sheet-footer);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0');
+  expect(css).toContain('--map-legal-rail:24px');
+  expect(css).toContain('pointer-events:none;backdrop-filter:none');
+  expect(css).toContain('.standalone-map .app-map-mobile .app-map-sheet > *{pointer-events:auto}');
   expect(css).toContain('.network-map-sheet{inset-inline:14px auto;bottom:14px');
 });

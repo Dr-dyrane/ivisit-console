@@ -31,6 +31,17 @@ test('camera anticipates the resting sheet rather than the sliding entrance',()=
  Object.defineProperty(node,'offsetHeight',{value:350});
  node.getBoundingClientRect=()=>({top:750,bottom:1100,left:8,right:382,width:374,height:350});
  const box={top:0,bottom:844,left:0,right:390,width:390,height:844};
- const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>true},querySelectorAll:()=>[node]})};
+ const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>true},getBoundingClientRect:()=>box,querySelectorAll:()=>[node]})};
  expect(getMapFramePadding(element).bottom).toBe(392);
+});
+
+test('edge-to-edge sheet uses host bottom while the provider credits sit above the safe area',()=>{
+ const node=document.createElement('section');
+ node.style.bottom='0px';
+ Object.defineProperty(node,'offsetHeight',{value:360});
+ node.getBoundingClientRect=()=>({top:484,bottom:844,left:0,right:390,width:390,height:360});
+ const box={top:0,bottom:810,left:0,right:390,width:390,height:810};
+ const host={...box,bottom:844,height:844};
+ const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>true},getBoundingClientRect:()=>host,querySelectorAll:()=>[node]})};
+ expect(getMapFramePadding(element).bottom).toBe(346);
 });
