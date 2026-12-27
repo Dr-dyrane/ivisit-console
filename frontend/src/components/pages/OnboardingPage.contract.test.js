@@ -85,9 +85,10 @@ describe('Onboarding Page 21 receiver contract', () => {
 
     expect(organizationStep).toContain('Boolean(formData.existingFacilityId)');
     expect(organizationStep).toContain('facility.claimable === true');
-    expect(organizationStep).toContain('Selection does not transfer or verify this facility.');
-    expect(organizationStep).toContain('Existing access needs review');
-    expect(organizationStep).toContain('Managed facilities require an invitation');
+    expect(organizationStep).toContain('exact.filter(facility => facility.claimable !== true)');
+    expect(organizationStep).toContain('already claimed.');
+    expect(organizationStep).toContain('disabled={readOnly || selected}');
+    expect(organizationStep).toContain('!blockedName');
 
     const facilitySearchEdge = read('supabase/functions/search-onboarding-facilities/index.ts');
     expect(facilitySearchEdge).toContain("action: 'directory_search'");
@@ -106,7 +107,7 @@ describe('Onboarding Page 21 receiver contract', () => {
     expect(page).toContain('aria-busy={leaving}');
     expect(page).toContain('<ThemeToggle size="xs" />');
     expect(wizard).toContain('aria-busy={isSubmitting}');
-    expect(wizard).toContain("data-state={isSubmitting ? 'pending' : !enabled ? 'unavailable' : 'ready'}");
+    expect(wizard).toContain("data-state={isSubmitting ? 'pending' : authPending || !enabled || submissionUncertain ? 'unavailable' : 'ready'}");
     expect(wizard).toContain("isSubmit ? 'Submitting' : 'Please wait'");
     expect(wizard).toContain('data-onboarding-navigation');
     expect(wizard).toContain('aria-label="Back"');
