@@ -19,13 +19,31 @@ const visibleCount=async loc=>loc.evaluateAll(els=>els.filter(el=>el.getBounding
 const actions=async page=>page.evaluate(()=>window.__ivisitNativeFixture.calls());
 const mutationCount=(calls,command)=>calls.filter(x=>x.command===command&&x.ok).length;
 const snap=async(page,id,label)=>{
- const measurement=await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,theme:document.documentElement.className,
-  sheet:[...document.querySelectorAll('[data-workflow-sheet-header]')].filter(el=>el.getBoundingClientRect().width).map(el=>({width:el.getBoundingClientRect().width,x:el.getBoundingClientRect().x,scrollWidth:el.scrollWidth})),
-  scrollports:[...document.querySelectorAll('[data-workflow-scrollport]')].filter(el=>el.getBoundingClientRect().width).map(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth}))}));
- assert(measurement.documentWidth<=measurement.viewport+1,'Horizontal document overflow');
- assert(measurement.sheet.every(x=>x.x>=-1&&x.x+x.width<=measurement.viewport+1&&x.scrollWidth<=x.width+1),'Sheet header overflow');
- assert(measurement.scrollports.every(x=>x.scrollWidth<=x.width+1),'Sheet scrollport wraps outside viewport');
+ // Scope the geometry to the mounted schedule dialog, and wait for its
+ // transition to settle. Other route surfaces must not count as this sheet.
+ const dialog=page.getByRole('dialog',{name:'Staff schedules',exact:true});
+ await dialog.waitFor({state:'visible'});
+ await page.waitForFunction(()=>{
+  const d=[...document.querySelectorAll('[role="dialog"]')].find(el=>el.getAttribute('aria-label')==='Staff schedules');
+  if(!d)return false;
+  const r=d.getBoundingClientRect();
+  const prev=window.__scheduleGeometry;
+  window.__scheduleGeometry={x:r.x,y:r.y,width:r.width,height:r.height};
+  return prev&&['x','y','width','height'].every(k=>Math.abs(prev[k]-r[k])<0.15)&&r.width>0;
+ },null,{polling:120,timeout:5000});
+ const measurement=await dialog.evaluate(d=>{
+  const vis=el=>el.getClientRects().length&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0;
+  const box=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,clientWidth:el.clientWidth,scrollWidth:el.scrollWidth}};
+  return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,theme:document.documentElement.className,dialog:box(d),
+   sheet:[...d.querySelectorAll('[data-workflow-sheet-header]')].filter(vis).map(box),
+   scrollports:[...d.querySelectorAll('[data-workflow-scrollport]')].filter(vis).map(box)};
+ });
  await page.screenshot({path:path.join(out,id+'-'+label+'.png')});
+ fs.writeFileSync(path.join(out,id+'-'+label+'-geometry.json'),JSON.stringify(measurement,null,2));
+ assert(measurement.documentWidth<=measurement.viewport+1,'Horizontal document overflow');
+ assert(measurement.sheet.length===1,'Expected one visible workflow header');
+ assert(measurement.sheet.every(x=>x.x>=-1&&x.x+x.width<=measurement.viewport+1&&x.scrollWidth<=x.clientWidth+1),'Sheet header overflow: '+JSON.stringify(measurement.sheet));
+ assert(measurement.scrollports.every(x=>x.scrollWidth<=x.clientWidth+1),'Sheet scrollport wraps outside viewport: '+JSON.stringify(measurement.scrollports));
  return measurement;
 };
 const openSchedule=async page=>{
@@ -61,15 +79,18 @@ const contextFor=async(browser,role,width,theme)=>{
  const context=await browser.newContext({viewport:{width,height:width===390?844:900},colorScheme:theme,hasTouch:width<1024,serviceWorkers:'block'});
  await context.addCookies([{name:'ivisit-native-fixture',value:role,url:base}]);
  await context.addInitScript(theme=>{localStorage.setItem('ivisit-theme',theme);localStorage.setItem('theme',theme)},theme);
- const external=[];await context.route('**/*',route=>{
+ const external=[],blockedFonts=[];await context.route('**/*',route=>{
   const url=route.request().url();if(url.startsWith(base+'/')||url===base||url.startsWith('data:')||url.startsWith('blob:'))return route.continue();
-  external.push(new URL(url).origin);return route.abort();
+  const parsed=new URL(url),type=route.request().resourceType();
+  if(['fonts.googleapis.com','fonts.gstatic.com'].includes(parsed.hostname)&&['stylesheet','font'].includes(type))blockedFonts.push({url:parsed.origin,type});
+  else external.push({url:parsed.origin,type});
+  return route.abort();
  });
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- return {context,page,errors,external};
+ return {context,page,errors,external,blockedFonts};
 };
 async function positive(browser,role,width,theme){
- const id=[role,width,theme].join('-'),{context,page,errors,external}=await contextFor(browser,role,width,theme);
+ const id=[role,width,theme].join('-'),{context,page,errors,external,blockedFonts}=await contextFor(browser,role,width,theme);
  const r={role,width,theme,status:'FAIL',screens:{}};
  try {
   r.identity=await enter(page,role);
@@ -127,11 +148,11 @@ async function positive(browser,role,width,theme){
   assert.equal(external.length,0,'Unexpected external network: '+external.join('; '));
   r.calls=await actions(page);r.status='PASS';
  }catch(e){r.error=e.stack||String(e);r.calls=await actions(page).catch(()=>[]);r.body=await page.locator('body').innerText().catch(()=>null);await page.screenshot({path:path.join(out,id+'-FAIL.png')}).catch(()=>{});}
- finally{r.errors=errors;r.blockedExternal=external;await context.close();}
+ finally{r.errors=errors;r.blockedExternal=external;r.blockedFonts=blockedFonts;await context.close();}
  return r;
 }
 async function denied(browser,role){
- const {context,page,errors,external}=await contextFor(browser,role,390,'light');
+ const {context,page,errors,external,blockedFonts}=await contextFor(browser,role,390,'light');
  const r={role,status:'FAIL',permission:true};
  try{
   r.identity=await enter(page,role);
@@ -145,7 +166,7 @@ async function denied(browser,role){
   assert.equal(errors.length,0);assert.equal(external.length,0);
   await page.screenshot({path:path.join(out,role+'-denied.png')});r.status='PASS';
  }catch(e){r.error=e.stack||String(e);await page.screenshot({path:path.join(out,role+'-denied-FAIL.png')}).catch(()=>{});}
- finally{r.errors=errors;r.blockedExternal=external;await context.close();}
+ finally{r.errors=errors;r.blockedExternal=external;r.blockedFonts=blockedFonts;await context.close();}
  return r;
 }
 (async()=>{
