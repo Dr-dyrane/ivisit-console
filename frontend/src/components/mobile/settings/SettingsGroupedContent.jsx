@@ -1,6 +1,6 @@
-import { SettingsGuideEntry } from '../../../features/walkthrough/WalkthroughProvider';
+import { SettingsGuideEntry, useWorkspaceGuide } from '../../../features/walkthrough/WalkthroughProvider';
 import React, { useId, useState } from 'react';
-import { CreditCard, HelpCircle, KeyRound, LogOut, Mail, Moon, Navigation, Shield, Smartphone, Stethoscope, Sun, UserRound } from 'lucide-react';
+import { ClipboardList, CreditCard, HelpCircle, KeyRound, LogOut, Mail, Moon, Navigation, Shield, Smartphone, Stethoscope, Sun, UserRound } from 'lucide-react';
 import { RowGroupDivider, GROUP_PANEL_FLAT } from '../canon/GroupedList';
 import { TapCard } from '../canon/Tap';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
@@ -50,6 +50,7 @@ export const SettingsGroupedContent = ({
   onSignOut, isSigningOut, isProvider, hasDoctorProfile, doctorProfileLoading, onOpenDoctor,
 }) => {
   const { resetAdaptiveNavigation } = useNavigation();
+  const guide=useWorkspaceGuide();
   return <div className="space-y-5" data-settings-grouped-content>
     <SettingsDisclosure title="Account" icon={UserRound} toneClass={SETTINGS_ACTIONS.profile.toneClass}>
       <SettingsActionRow {...SETTINGS_ACTIONS.profile} onClick={onEditProfile} />
@@ -72,6 +73,7 @@ export const SettingsGroupedContent = ({
       <SettingsActionRow {...SETTINGS_ACTIONS.support} value={canOpenSupport ? undefined : 'Unavailable'} valuePrimary={false} disabled={!canOpenSupport} onClick={onOpenSupport}/>
     </SettingsDisclosure>
     {resetAdaptiveNavigation && <SettingsDisclosure title="Navigation" icon={Navigation}><SettingsNavigationSection embedded /></SettingsDisclosure>}
+    {guide && <SettingsSection label="Get started"><SettingsActionRow icon={ClipboardList} title="Setup checklist" onClick={guide.openSetup}/></SettingsSection>}
     <SettingsGuideEntry />
     <SettingsSection label="Session">
       <SettingsDemoSection embedded />

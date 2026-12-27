@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TodayGuideEntry } from '../../features/walkthrough/WalkthroughProvider';
 import { RefreshCw } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNavigation } from '../../contexts/NavigationContext';
@@ -296,11 +295,11 @@ export const TodayHome = ({ role }) => {
   // Only the desktop container and the available-width layout differ.
   const adaptiveView = !isPhone;
   return (
-    <OrganizationSetupCard profile={profile} live={live} staffCount={live&&providerCount>0?providerCount:null} onAction={handleAction}>
+    <OrganizationSetupCard profile={profile} live={live} staffCount={live&&(providerCount>0||[doctorsStats?.totalDoctors,doctorsStats?.total,userData?.statistics?.roleDistribution?.provider].some(value=>value!=null&&value!==''&&countOrNull(value,live)===0))?providerCount:null} onAction={handleAction}>
       {setupContent=>{
         const props = {
           adaptiveTablet: adaptiveView,
-          today, glanceItems, quickActions, setupContent, guideEntry:<TodayGuideEntry/>, rows, live,
+          today, glanceItems, quickActions, setupContent, rows, live,
           role: roleCopy, loading: isPhone || isTablet ? hasTodayInitialLoading : isTodayInitialLoading, isFetching,
           routingPath, onAction: handleAction, onRefresh: handleRefresh,
         };

@@ -20,7 +20,7 @@ describe('mobile Today expandable recommendations',()=>{
     await act(async()=>root.render(<MobileToday today={next} setupContent={setup} quickActions={quickActions} rows={rows} live onAction={onAction}/>));
     const toggle=host.querySelector('[data-today-recommendation-toggle]');
     const details=host.querySelector('#today-recommendation-details');
-    expect(toggle.textContent).toContain('Hospital setup');
+    expect(toggle.textContent).toContain('Get started');
     expect(details.hasAttribute('inert')).toBe(true);
     expect(host.querySelectorAll('[data-today-stack-layer]')).toHaveLength(2);
     expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(true);
@@ -51,7 +51,7 @@ describe('mobile Today expandable recommendations',()=>{
     expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(false);
     expect(details.contains(host.querySelector('button[aria-label="Review"]'))).toBe(true);
     expect(host.querySelectorAll('[data-organization-setup-card]')).toHaveLength(1);
-    await act(async()=>host.querySelector('button[aria-label="Defer hospital setup for now"]').click());
+    await act(async()=>host.querySelector('button[aria-label="Defer setup for now"]').click());
     expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(true);
     await act(async()=>host.querySelector('[data-today-recommendation-toggle]').click());
     expect(details.hasAttribute('inert')).toBe(false);

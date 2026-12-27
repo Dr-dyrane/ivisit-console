@@ -328,12 +328,12 @@ export const MobileToday = ({
                                         onClick={() => setRecommendationsExpanded(value => !value)}
                                         className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-pill text-xs font-medium text-muted-foreground hover:text-foreground"
                                     >
-                                        {recommendationsExpanded ? 'Show less' : setupContent && !setupFirst ? 'Hospital setup · More recommendations' : 'More recommendations'}
+                                        {recommendationsExpanded ? 'Show less' : setupContent && !setupFirst ? 'Get started · More recommendations' : 'More recommendations'}
                                         <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${recommendationsExpanded ? 'rotate-180' : ''}`} />
                                     </TapButton>
                                     {setupFirst && !recommendationsExpanded && <TapButton
                                         onClick={()=>setSetupDeferred(true)}
-                                        aria-label="Defer hospital setup for now"
+                                        aria-label="Defer setup for now"
                                         className="min-h-11 shrink-0 rounded-pill px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
                                     >Not now</TapButton>}
                                     </div>

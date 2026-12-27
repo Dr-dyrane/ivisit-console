@@ -13,6 +13,7 @@ import {SettingsActionRow,SettingsSection} from '../../components/mobile/setting
 import {guideScope,guideSteps,readGuide,writeGuide,blankGuide} from './guideModel';
 
 const GuideContext=createContext(null);
+export const useWorkspaceGuide=()=>useContext(GuideContext);
 export function WalkthroughProvider({children}) {
   const auth=useAuth();
   const demo=auth.isIsolatedDemo===true||demoPreviewEnabled;
@@ -60,7 +61,7 @@ function ScopedWalkthrough({scope,profile,children,location,navigate,demo}) {
       main.focus({preventScroll:true});
     }
   };
-  return <GuideContext.Provider value={scope&&steps.length?{state,begin}:null}>
+  return <GuideContext.Provider value={scope&&steps.length?{state,begin,scope,openSetup:()=>navigate('/?setup=1')}:null}>
     {children}
     {scope&&step&&<Dialog open={open} onOpenChange={value=>value?setOpen(true):pause()}>
       <DialogContent className={MOBILE_FOCUSED_SHEET_MATERIAL+' motion-reduce:!animate-none gap-6 sm:max-w-[450px]'} overlayClassName={MOBILE_SHEET_SCRIM+' motion-reduce:!animate-none'} data-testid="workspace-guide" onCloseAutoFocus={restoreFocus}>

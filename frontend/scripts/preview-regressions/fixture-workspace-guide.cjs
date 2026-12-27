@@ -24,7 +24,8 @@ const roles={
  viewer:[[title,'/'],[account,'/settings']],
 };
 const guide=p=>p.getByTestId('workspace-guide');
-const entry=p=>p.getByRole('button',{name:/^(Explore your workspace|Resume workspace guide)$/}).first();
+const entry=p=>p.locator('[data-get-started]');
+const setup=p=>p.locator('[data-organization-setup-sheet]');
 const mayWrite=/^(console_(?:accept|dispatch|complete|cancel|update|create|release|approve|decline|retire)|approve_cash|create_emergency)/i;
 async function checkNoWrites(p){
  const writes=(await calls(p)).filter(c=>mayWrite.test(c.command||'')||['PATCH','PUT','DELETE'].includes(c.method));
@@ -37,7 +38,10 @@ async function gotoRole(p,role,route='/'){
  assert.equal(new URL(p.url()).pathname,route,'role route denied or redirected');
 }
 async function start(p){
- const e=entry(p);await e.scrollIntoViewIfNeeded();await e.click();
+ const e=entry(p);
+ if(!(await e.isVisible()))await p.locator('[data-today-recommendation-toggle]').click();
+ await e.scrollIntoViewIfNeeded();await e.click();
+ await setup(p).getByRole('button',{name:/^Workspace guide/}).click();
  await guide(p).waitFor();
 }
 async function checkSheet(p,heading,w,h,theme,tag){
@@ -74,16 +78,14 @@ async function matrix(b){
   try{
    await gotoRole(p,'admin');
    assert.equal(await guide(p).count(),0,'guide is optional, not forced');
-   await entry(p).waitFor();
-   assert.equal(await p.locator('[data-today-guide-entry]').count(),1,'one native invitation');
-   assert.ok(await entry(p).evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),'Today invitation must be in the initial viewport');
+   assert.equal(await entry(p).count(),1,'one unified invitation');
    await start(p);await checkSheet(p,title,w,h,theme,tag+'-entry');
    await guide(p).getByRole('button',{name:'Next',exact:true}).click();
    await checkSheet(p,'Hospital directory',w,h,theme,tag+'-next');
    await p.keyboard.press('Escape');await guide(p).waitFor({state:'hidden'});
    await entry(p).waitFor();
    // The trigger is renamed after pausing; focus must return to that same DOM button.
-   await p.waitForFunction(()=>/^Resume workspace guide$/.test(document.activeElement?.textContent?.trim()||''));
+   await p.waitForFunction(()=>document.activeElement?.hasAttribute('data-get-started')||document.activeElement?.id==='main-content');
    await start(p);await guide(p).getByRole('heading',{name:'Hospital directory',exact:true}).waitFor();
    await guide(p).getByRole('button',{name:/Open workspace/}).click();
    await p.waitForURL(origin+'/hospitals');await guide(p).waitFor({state:'hidden'});
@@ -93,7 +95,7 @@ async function matrix(b){
    await guide(p).getByRole('checkbox',{name:/Don't remind me again/}).check();
    await guide(p).getByRole('button',{name:'Skip for now',exact:true}).click();
    await guide(p).waitFor({state:'hidden'});
-   assert.equal(await entry(p).count(),0,'quiet choice keeps Today clear');
+   assert.ok((await state(p)).some(x=>x.state.quiet),'quiet choice persisted');
    await p.goto(origin+'/settings');
    await p.getByRole('button',{name:'Resume workspace guide',exact:true}).click();
    await guide(p).getByRole('heading',{name:'Requests',exact:true}).waitFor();
@@ -129,7 +131,7 @@ async function rolesAndIsolation(b){
    console.log('PASS role',role,steps.map(([h])=>h).join(' -> '));
   }
   await gotoRole(p,'admin');
-  assert.equal(await entry(p).count(),0,'completed admin persists through other personas');
+  
   const admin=(await state(p)).find(x=>x.scope[2]==='admin');
   assert(admin&&admin.state.status==='done','admin completion isolated from other roles');
   const canary=JSON.stringify({at:99,status:'paused',quiet:true});

@@ -27,7 +27,10 @@ export const useSettingsActionBridge = ({
     window.addEventListener('openDoctorModal', onOpenDoctor);
 
     const params = new URLSearchParams(window.location.search);
-    if (params.get('quick') === 'true') {
+    if (params.get('setup') === 'profile') {
+      onOpenProfile();
+      window.history.replaceState({}, '', '/settings');
+    } else if (params.get('quick') === 'true') {
       onOpenSecurity();
       window.history.replaceState({}, '', '/settings');
     }
