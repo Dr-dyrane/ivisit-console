@@ -6,6 +6,8 @@ import {
   getSupportOpenAge,
   getSupportRequesterLabel,
   getSupportSignal,
+  getSupportCompactIdentity,
+  SUPPORT_CATEGORY_IDENTITY,
   getSupportStateCount,
   hasActiveSupportFilters,
 } from './supportTicketsModel';
@@ -253,4 +255,16 @@ describe('Support page projection model', () => {
       headline: 'Support did not load',
     });
   });
+});
+
+test('support compact identity keeps category, lifecycle and exceptional priority distinct', () => {
+  const urgent=getSupportCompactIdentity({category:'billing',status:'open',priority:'urgent'});
+  const normal=getSupportCompactIdentity({category:'account',status:'resolved',priority:'normal'});
+  expect(urgent.category).toBe(SUPPORT_CATEGORY_IDENTITY.billing);
+  expect(urgent.elevatedPriority).toBe('Urgent');
+  expect(urgent.statusTone).toBe('warning');
+  expect(normal.category).toBe(SUPPORT_CATEGORY_IDENTITY.account);
+  expect(normal.marker).not.toBe(urgent.marker);
+  expect(normal.elevatedPriority).toBeNull();
+  expect(getSupportCompactIdentity({}).status).toBe('Unknown status');
 });

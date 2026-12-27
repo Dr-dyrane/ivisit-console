@@ -1,9 +1,9 @@
 import React from 'react';
-import { FileCheck, Newspaper } from 'lucide-react';
+import { Newspaper } from 'lucide-react';
 import { SignalEyebrow } from '../../console/SignalPanel';
-import { getNewsSignal, newsToneClass } from '../../pages/health-news/healthNewsPageModel';
+import { getNewsSignal, getNewsCompactIdentity, newsToneClass } from '../../pages/health-news/healthNewsPageModel';
 import { formatRelativeTime } from '../../../utils/activityUtils';
-import { RowTrailingValue } from '../canon/GroupedList';
+import { RowTrailingValue, ROW_IDENTITY_TONES } from '../canon/GroupedList';
 import {
   OverviewGroup,
   MobileHeading,
@@ -21,13 +21,11 @@ import {
 import { MobileKPIStrip } from '../MobileKPIStrip';
 import {
   categoryLabel,
-  healthNewsOrbClass,
-  isArticlePublished,
 } from './mobileHealthNewsModel';
 
 const MobileHealthNewsRow = ({ article, onOpen }) => {
-  const published = isArticlePublished(article);
   const category = article.category || 'general';
+  const identity = getNewsCompactIdentity(category);
 
   return (
     <MobileListRow
@@ -35,11 +33,10 @@ const MobileHealthNewsRow = ({ article, onOpen }) => {
       dataAttr="data-mobile-health-news-row"
       onOpen={onOpen}
       ariaLabel={`${article.title || 'Untitled article'}, ${categoryLabel(category)}`}
-      orbClass={healthNewsOrbClass(published)}
-      icon={published ? FileCheck : Newspaper}
+      orbClass={ROW_IDENTITY_TONES[identity.tone]}
+      icon={identity.icon}
       title={article.title || 'Untitled article'}
       roomy fadeOverflow titleClassName="!text-sm"
-      meta={article.source || undefined}
       trailing={<RowTrailingValue label="Article age">{formatRelativeTime(article.created_at)}</RowTrailingValue>}
       showStatusRail={false}
     />

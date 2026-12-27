@@ -5,6 +5,8 @@ import {
   buildTrendingTopicsTile,
   buildVisibleHealthNewsStats,
   getNewsSignal,
+  getNewsCompactIdentity,
+  NEWS_CATEGORY_IDENTITY,
   hasAppliedFilters,
   isUsableHealthNewsTableAnalytics,
   mergeMobileNewsFeed,
@@ -211,4 +213,11 @@ describe('healthNewsPageModel', () => {
       headline: 'Draft writing is locked',
     });
   });
+});
+
+test('compact feed shares category identity with its filters, not an invented status', () => {
+  expect(getNewsCompactIdentity('medical')).toBe(NEWS_CATEGORY_IDENTITY.medical);
+  expect(getNewsCompactIdentity('MEDICAL')).toBe(NEWS_CATEGORY_IDENTITY.medical);
+  expect(getNewsCompactIdentity('general').icon).not.toBe(getNewsCompactIdentity('medical').icon);
+  expect(getNewsCompactIdentity(null)).toBe(NEWS_CATEGORY_IDENTITY.general);
 });

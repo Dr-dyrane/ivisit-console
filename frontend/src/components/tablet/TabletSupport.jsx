@@ -1,19 +1,18 @@
 import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
-import { Headphones, Trash2, CheckCircle } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
+import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { BulkActionBar } from '../common/BulkActionBar';
 import {
-  getSupportPriorityMeta,
+  getSupportCompactIdentity,
   getSupportSignal, SUPPORT_KPI_COLORS, SUPPORT_TONE_CLASS,
   getSupportStateCount,
-  getSupportStatusMeta,
   hasActiveSupportFilters,
   PINNED_SUPPORT_KPI_IDS,
   SUPPORT_KPI_IMPORTANCE,
   SUPPORT_KPI_OPTIONS,
 } from '../pages/support/supportTicketsModel';
 import { formatRelativeTime } from '../../utils/activityUtils';
-import { categoryLabel } from '../../utils/recordCategoryLabels';
 import { TabletCollectionPage } from './TabletCollectionPage';
 import { Button } from '../ui/button';
 import { TabletPaginationFooter } from './TabletCollectionControls';
@@ -55,19 +54,21 @@ export const TabletSupport = ({
   })), [stats, tickets]);
 
   const records = useMemo(() => tickets.map((ticket) => {
-    const status = getSupportStatusMeta(ticket.status);
-    const priority = getSupportPriorityMeta(ticket.priority);
+    const identity = getSupportCompactIdentity(ticket);
+    const age = formatRelativeTime(ticket.updated_at || ticket.created_at);
 
     return {
       id: ticket.id,
       source: ticket,
       title: ticket.subject || 'Untitled request',
-      subtitle: formatRelativeTime(ticket.updated_at || ticket.created_at),
-      trailing: ['high','urgent'].includes(ticket.priority) ? priority.label : categoryLabel(ticket.category),
-      statusLabel: status.label,
-      statusClass: status.tone,
-      icon: ['resolved','closed'].includes(ticket.status) ? CheckCircle : Headphones,
-      iconClass: status.tone,
+      subtitle: identity.elevatedPriority ? age : undefined,
+      trailing: identity.elevatedPriority || age,
+      trailingPrimary: Boolean(identity.elevatedPriority),
+      statusLabel: identity.status,
+      statusClass: ROW_IDENTITY_TONES[identity.statusTone],
+      statusMarker: identity.marker,
+      icon: identity.category.icon,
+      iconClass: ROW_IDENTITY_TONES[identity.category.tone],
     };
   }), [tickets]);
 

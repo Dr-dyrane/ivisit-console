@@ -81,6 +81,10 @@ export const NEWS_CATEGORY_IDENTITY = {
   research:{icon:FlaskConical,tone:'primary'}, wellness:{icon:HeartPulse,tone:'success'},
   emergency:{icon:Siren,tone:'danger'}, policy:{icon:Shield,tone:'primary'},
 };
+// Feed is published-only: category owns the orb, not an identical publication badge.
+export const getNewsCompactIdentity = (category) =>
+  NEWS_CATEGORY_IDENTITY[String(category || '').toLowerCase()] || NEWS_CATEGORY_IDENTITY.general;
+
 export const HEALTH_NEWS_FILTER_SCHEMA = [
   {
     key: 'search',

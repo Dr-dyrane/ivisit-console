@@ -12,19 +12,19 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { MobileListRow } from '../canon';
-import { RowTrailingValue } from '../canon/GroupedList';
+import { RowTrailingValue, ROW_IDENTITY_TONES } from '../canon/GroupedList';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import {
   CopilotActionButton,
   createSupportTicketGuidanceRequest,
 } from '../../../features/copilot';
 import { resolveVital } from '../../../constants/vitalTracks';
+import { getSupportCompactIdentity } from '../../pages/support/supportTicketsModel';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import {
   categoryLabel,
   isResolved,
   openedLabel,
-  orbClassFor,
   priorityLabel,
   requesterName,
 } from './mobileSupportModel';
@@ -53,23 +53,23 @@ export const MobileSupportAtlasLayer = () => (
 );
 
 export const MobileSupportTicketRow = ({ ticket, onOpen }) => {
-  const status = ticket.status || 'open';
-  const priority = ticket.priority || 'normal';
-  const urgent = priority === 'urgent' || priority === 'high';
-  const vital = resolveVital('support', status);
+  const identity = getSupportCompactIdentity(ticket);
+  const Marker = identity.marker;
+  const age = formatRelativeTime(ticket.updated_at || ticket.created_at);
 
   return (
     <MobileListRow
       item={ticket}
       dataAttr="data-mobile-support-row"
       onOpen={onOpen}
-      ariaLabel={`${ticket.subject || 'Support request'}, ${vital?.pill?.label || status}`}
-      orbClass={orbClassFor(status)}
-      icon={statusIcon(status)}
+      ariaLabel={[ticket.subject || 'Support request', categoryLabel(ticket.category), identity.status, identity.elevatedPriority].filter(Boolean).join(', ')}
+      orbClass={ROW_IDENTITY_TONES[identity.category.tone]}
+      icon={identity.category.icon}
+      orbMarker={{status: ticket.status || 'unknown', label: identity.status, className: ROW_IDENTITY_TONES[identity.statusTone], icon: <Marker size={11} strokeWidth={2.7}/>}}
       title={ticket.subject || `Ticket ${String(ticket.id || '').slice(0, 8)}`}
       roomy fadeOverflow titleClassName="!text-sm"
-      meta={formatRelativeTime(ticket.updated_at || ticket.created_at)}
-      trailing={<RowTrailingValue label={urgent ? 'Priority' : 'Category'}>{urgent ? priorityLabel(priority) : categoryLabel(ticket.category)}</RowTrailingValue>}
+      meta={identity.elevatedPriority ? age : undefined}
+      trailing={<RowTrailingValue primary={Boolean(identity.elevatedPriority)} label={identity.elevatedPriority ? 'Priority' : 'Ticket age'}>{identity.elevatedPriority || age}</RowTrailingValue>}
       showStatusRail={false}
     />
   );

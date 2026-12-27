@@ -1,5 +1,5 @@
 import {
-  AlertCircle,
+  AlertCircle, Clock, Minus, CircleHelp,
   CheckCircle,
   Flag,
   Headphones,
@@ -111,6 +111,19 @@ export const SUPPORT_CATEGORY_IDENTITY = {
   billing:{icon:Wallet,tone:'success'}, account:{icon:User,tone:'primary'},
   feature_request:{icon:Lightbulb,tone:'warning'}, bug_report:{icon:Bug,tone:'danger'},
   medical:{icon:Stethoscope,tone:'active'},
+};
+const SUPPORT_STATUS_MARKERS = {open:AlertCircle, in_progress:Clock, resolved:CheckCircle, closed:Minus};
+export const getSupportCompactIdentity = (ticket = {}) => {
+  const category = String(ticket.category || '').toLowerCase();
+  const status = String(ticket.status || '').toLowerCase();
+  const priority = String(ticket.priority || '').toLowerCase();
+  return {
+    category: SUPPORT_CATEGORY_IDENTITY[category] || SUPPORT_CATEGORY_IDENTITY.general,
+    marker: SUPPORT_STATUS_MARKERS[status] || CircleHelp,
+    status: STATUS_LABELS[status] || 'Unknown status',
+    statusTone: SUPPORT_STATUS_TONES[status] || 'muted',
+    elevatedPriority: ['high', 'urgent'].includes(priority) ? PRIORITY_LABELS[priority] : null,
+  };
 };
 export const SUPPORT_KPI_COLORS = {all:'hsl(var(--muted-foreground))',urgent:'hsl(var(--destructive))',open:'#d97706',in_progress:'#0891b2',resolved:'#059669'};
 

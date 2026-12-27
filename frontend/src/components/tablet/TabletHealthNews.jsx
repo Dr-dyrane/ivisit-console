@@ -1,12 +1,12 @@
 import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
-import { FileCheck } from 'lucide-react';
+import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { HealthNewsProjectionStatsNotice } from '../pages/health-news/HealthNewsProjectionStatsNotice';
 import {
   buildVisibleHealthNewsStats,
   getNewsSignal, NEWS_KPI_COLORS, newsToneClass,
   getStateCount,
-  getStatusMeta,
+  getNewsCompactIdentity,
   hasAppliedFilters,
   NEWS_KPI_IMPORTANCE,
   NEWS_FEED_KPI_OPTIONS,
@@ -52,22 +52,18 @@ export const TabletHealthNews = ({
   })), [articles, visibleStats]);
 
   const records = useMemo(() => articles.map((article) => {
-    const status = getStatusMeta(article.published);
-    const source = article.source_host || article.source || 'Unknown source';
     const category = article.category || 'General';
+    const identity = getNewsCompactIdentity(category);
 
     return {
       id: article.id,
       source: article,
       title: article.title || 'Untitled article',
-      subtitle: source,
       trailing: formatRelativeTime(article.created_at),
       trailingPrimary: false,
       groupLabel: categoryLabel(category),
-      statusLabel: status.label,
-      statusClass: status.tone,
-      icon: FileCheck,
-      iconClass: status.tone,
+      icon: identity.icon,
+      iconClass: ROW_IDENTITY_TONES[identity.tone],
     };
   }), [articles]);
 
