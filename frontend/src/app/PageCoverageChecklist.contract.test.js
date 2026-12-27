@@ -24,6 +24,7 @@ const viewColumns = [
 ];
 const columns = [
   'Route ID', 'Path', ...surfaceColumns, ...viewColumns,
+  'Pre-revamp feature preservation', 'Computed donor parity', 'Cross-page relationships',
   'Regression / retention', 'Evidence',
 ];
 const cells = (line) => line.split('|').slice(1, -1).map((cell) => cell.trim());
@@ -73,5 +74,11 @@ describe('Per-route responsive coverage checklist', () => {
     expect(source).toContain('No inherited PASS');
     expect(source).toContain('exact-artifact retention receipt');
     expect(source).toContain('A missing reachable action is BLOCKED, not N/A');
+    expect(source).toContain('git show f31f29f:<path>');
+    expect(source).toContain('No silent feature drop');
+    expect(source).toContain('Computed donor parity');
+    expect(source).toContain('menu navigation item and badge');
+    expect(source).toContain('Owner direction, 2026-12-26');
+    expect(source).toContain('never label a page ready or complete');
   });
 });
