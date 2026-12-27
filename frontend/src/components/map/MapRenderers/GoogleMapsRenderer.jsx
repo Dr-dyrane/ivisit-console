@@ -37,6 +37,9 @@ export const GoogleMapsRenderer = ({
   onUnavailable,
 }) => {
   const [tilesReady, setTilesReady] = useState(false);
+  const [routeStates,setRouteStates]=useState({});
+  const reportRouteState=useCallback((id,state)=>setRouteStates(previous=>previous[id]===state?previous:{...previous,[id]:state}),[]);
+  const hasPreview=activeRoutes.some(route=>routeStates[route.id]==='preview');
   const failed = useRef(false);
   const unavailableRef = useRef(onUnavailable);
   unavailableRef.current = onUnavailable;
@@ -90,6 +93,7 @@ export const GoogleMapsRenderer = ({
         {activeRoutes.map((route) => (
           <GoogleMapsSmartRoute
             key={route.id}
+            onRouteState={state=>reportRouteState(route.id,state)}
             start={{ lat: route.positions[0][0], lng: route.positions[0][1] }}
             end={{ lat: route.positions[1][0], lng: route.positions[1][1] }}
             options={getRouteStrokeOptions({
@@ -104,6 +108,7 @@ export const GoogleMapsRenderer = ({
             canUseAdvancedMarkers={canUseAdvancedMarkers}
             getPriorityColor={getPriorityColor}
             requests={filteredRequests}
+            selectedMarker={selectedMarker}
             setSelectedMarker={setSelectedMarker}
           />
         )}
@@ -132,6 +137,7 @@ export const GoogleMapsRenderer = ({
         />
       </Map>
     </APIProvider>
+    {hasPreview && <div className="absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">Straight-line preview</div>}
     </div>
   );
 };

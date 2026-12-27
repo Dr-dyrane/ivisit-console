@@ -2,6 +2,9 @@ import {
   DEFAULT_MAP_CENTER,
   MAP_VIEW_RADIUS_KM,
   buildRoutePreview,
+  getRequestTracking,
+  matchesAssignedUnit,
+  toMapPoint,
   distanceKm,
   filterMapEntitiesByRadius,
   getMapFocus,
@@ -58,6 +61,7 @@ describe('map view model', () => {
     const emergency = {
       id: 'request-1',
       status: 'accepted',
+      service_type: 'ambulance',
       lat: 6.5,
       lng: 3.4,
       ambulance_id: 'ambulance-1',
@@ -80,6 +84,7 @@ describe('map view model', () => {
       emergency: {
         id: 'request-2',
         status: 'accepted',
+      service_type: 'ambulance',
         lat: 6.5,
         lng: 3.4,
         destination_location: { coordinates: [3.42, 6.52] },
@@ -93,6 +98,25 @@ describe('map view model', () => {
       kind: 'destination',
       positions: [[6.5, 3.4], [6.52, 3.42]],
     });
+  });
+
+  it('never matches unassigned or conflicting ambulance IDs', () => {
+    expect(matchesAssignedUnit({id:'r'}, {id:'u'})).toBe(false);
+    expect(matchesAssignedUnit({ambulance_id:'a', responder_id:'p'}, {id:'b',profile_id:'p'})).toBe(false);
+    expect(buildRoutePreview({emergency:{id:'r',service_type:'ambulance',lat:1,lng:2},ambulances:[{id:'u',lat:3,lng:4}]})).toEqual([]);
+    expect(toMapPoint({lat:'',lng:2})).toBeNull();
+    expect(toMapPoint({lat:91,lng:2})).toBeNull();
+    expect(toMapPoint({lat:0,lng:0})).toEqual({lat:0,lng:0});
+  });
+  it('uses request telemetry, expires the lease and switches origin after acknowledgment', () => {
+    const request={id:'r',service_type:'ambulance',status:'arrived',lat:1,lng:2,ambulance_id:'a',
+      responder_location:{coordinates:[4,3]},responder_location_received_at:'2026-12-27T19:00:00Z',
+      responder_telemetry_lease_expires_at:'2026-12-27T19:00:45Z',patient_acknowledged_arrival_at:'2026-12-27T19:00:01Z',
+      destination_location:{coordinates:[6,5]}};
+    expect(getRequestTracking(request,Date.parse('2026-12-27T19:00:10Z')).state).toBe('live');
+    expect(getRequestTracking(request,Date.parse('2026-12-27T19:00:45Z')).state).toBe('last_known');
+    expect(buildRoutePreview({emergency:request,ambulances:[{id:'a',lat:8,lng:9}]})).toMatchObject([{kind:'destination',positions:[[3,4],[5,6]]}]);
+    expect(buildRoutePreview({emergency:{...request,service_type:'bed'}})).toEqual([]);
   });
 
   it('returns a stable radius box for both map providers', () => {

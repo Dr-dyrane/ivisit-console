@@ -17,6 +17,7 @@ import { DriverAssignmentCard } from './DriverAssignmentCard';
 export function GodModeMapDesktop({ controller, fallbackMap }) {
   const {
     activeRoutes,
+    closeSelectedMarker,
     allMarkers,
     network, networkUnits,
     assignedAmbulance,
@@ -173,6 +174,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
         <MarkerDetailPanel
           selectedMarker={network && selectedMarker?.type==='hospital' ? null : selectedMarker}
           setSelectedMarker={setSelectedMarker}
+          closeSelectedMarker={closeSelectedMarker}
           onRefresh={refresh}
         />
       </div>

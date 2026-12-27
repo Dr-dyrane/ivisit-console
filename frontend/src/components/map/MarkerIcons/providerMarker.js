@@ -9,7 +9,7 @@ const icons = {
   attention: svg('<path d="M4 18h16M6 18V11a6 6 0 0 1 12 0v7M12 2v2M3 5l2 2m16-2-2 2M4 22h16"/>'),
 };
 const escapeText = value => String(value || '').replace(/[&<>"']/g, letter=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[letter]));
-const tones = {hospital:'#6664cf',ambulance:'#226cd3',bed:'#08a87b',emergency:'#3274b0',attention:'#ca312e'};
+export const PROVIDER_MAP_TONES = {hospital:'#6664cf',ambulance:'#226cd3',bed:'#08a87b',emergency:'#3274b0',attention:'#ca312e'};
 export function getProviderMarkerHtml(type, record = {}, selected = false) {
   if (!['hospital','ambulance','emergency'].includes(type)) return null;
   const identity = type === 'emergency' ? record?.service_type === 'bed' ? 'bed' : record?.status === 'pending_approval' ? 'attention' : 'emergency' : type;
@@ -17,5 +17,5 @@ export function getProviderMarkerHtml(type, record = {}, selected = false) {
   const label = type==='hospital' ? record?.name || record?.hospital_name : type==='ambulance' ? record?.call_sign || record?.vehicle_number : '';
   const heading = record?.heading ?? record?.bearing;
   const vector = type === 'ambulance' && Number.isFinite(heading) ? `<span class="provider-marker-vector" style="transform:rotate(${(heading%360+360)%360}deg)" aria-hidden="true"></span>` : '';
-  return `<span class="provider-map-marker ${type==='emergency'?'provider-marker-person':''} ${selected?'provider-marker-selected':''}" style="--marker-tone:${tones[identity]}"><span class="provider-marker-ball">${icons[identity]}</span>${count?`<span class="provider-marker-count">${count}</span>`:''}${vector}${label?`<span class="provider-marker-label">${escapeText(label)}</span>`:''}</span>`;
+  return `<span class="provider-map-marker ${type==='emergency'?'provider-marker-person':''} ${selected?'provider-marker-selected':''}" style="--marker-tone:${PROVIDER_MAP_TONES[identity]}"><span class="provider-marker-ball">${icons[identity]}</span>${count?`<span class="provider-marker-count">${count}</span>`:''}${vector}${label?`<span class="provider-marker-label">${escapeText(label)}</span>`:''}</span>`;
 }

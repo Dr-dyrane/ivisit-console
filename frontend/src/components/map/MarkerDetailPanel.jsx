@@ -12,7 +12,7 @@ import { MapRecordLink } from './MapRecordLink';
 import { MapRecordIdentity, MapRecordDisclosure } from './MapRecordOverview';
 import { FOCUSED_SHEET_MATERIAL } from '../mobile/canon/constants';
 
-export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, onRefresh }) => {
+export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSelectedMarker, onRefresh }) => {
 	const { canOperateDispatch } = useAuth();
 	const canManageRequests = Boolean(canOperateDispatch?.());
 	const [mapCommand, setMapCommand] = useState(null);
@@ -62,7 +62,7 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, onRefresh
 				<div className={`app-map-island-desktop max-h-[min(83dvh,46rem)] overflow-y-auto p-5 overscroll-contain ${FOCUSED_SHEET_MATERIAL}`}>
 					<div className="space-y-3">
                         <MapRecordIdentity marker={selectedMarker}>
-                            <button type="button" onClick={() => setSelectedMarker(null)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill surface-control text-muted-foreground hover:text-foreground" aria-label="Close details"><X className="h-4 w-4" /></button>
+                            <button type="button" onClick={closeSelectedMarker || (() => setSelectedMarker(null))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill surface-control text-muted-foreground hover:text-foreground" aria-label="Close details"><X className="h-4 w-4" /></button>
                         </MapRecordIdentity>
                         {selectedMarker.type === "emergency" && (canManageRequests && emergencyActionState?.canDispatch || canCompleteFromMap) && (
 								<div className="flex gap-2">

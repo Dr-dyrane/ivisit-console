@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { ArrowLeft, BellRing, Layers3, Hospital, Ambulance, Bed, ChevronRight } from 'lucide-react';
 import { AppMapSheet } from '../AppMapSheet';
 import { MapRecordIdentity } from '../MapRecordOverview';
+import {PROVIDER_MAP_TONES} from '../MarkerIcons/providerMarker';
 import { MapRecordLink } from '../MapRecordLink';
 
 const labelCount = (value, ready, exact) => !ready ? '—' : exact ? String(value) : value ? `${value}+` : '—';
 const row = 'flex min-h-14 w-full items-center gap-3 rounded-card px-3 py-2 text-left hover:bg-foreground/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px]';
-function NetworkAction({ icon: Icon, title, detail, value, onClick }) {
+function NetworkAction({ icon: Icon, title, detail, value, tone, onClick }) {
   return <button type="button" onClick={onClick} className={row}>
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill surface-control"><Icon size={20}/></span>
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill surface-control provider-sheet-identity" style={tone?{'--marker-tone':PROVIDER_MAP_TONES[tone]}:undefined}><Icon size={20} aria-hidden="true"/></span>
     <span className="min-w-0 flex-1"><span className="block font-semibold text-sm">{title}</span>{detail && <span className="block text-xs text-muted-foreground">{detail}</span>}</span>
     {value !== undefined ? <span className="font-semibold tabular-nums">{value}</span> : <ChevronRight size={16} className="text-muted-foreground"/>}
   </button>;
@@ -37,13 +38,13 @@ export function NetworkMapSheet({ network, selectedMarker, select, units = [], p
         </div>
       </header>
       {stage==='network'&&!facility ? <>
-        <NetworkAction icon={BellRing} title="Needs attention" detail="Pending review" value={count(network.attention.length)} onClick={()=>go('need')}/>
+        <NetworkAction icon={BellRing} tone="attention" title="Needs attention" detail="Pending review" value={count(network.attention.length)} onClick={()=>go('need')}/>
         <NetworkAction icon={Layers3} title="Browse services" detail="Facilities, requests and units" onClick={()=>go('browse')}/>
       </> : stage==='browse'&&!facility ? <>
-        <NetworkAction icon={Hospital} title="Facilities" onClick={()=>go('facilities')}/>
-        <NetworkAction icon={Ambulance} title="Ambulance calls" onClick={()=>go('rides')}/>
-        <NetworkAction icon={Bed} title="Bed requests" onClick={()=>go('beds')}/>
-        <NetworkAction icon={Ambulance} title="Ambulances" onClick={()=>go('fleet')}/>
+        <NetworkAction icon={Hospital} tone="hospital" title="Facilities" onClick={()=>go('facilities')}/>
+        <NetworkAction icon={Ambulance} tone="ambulance" title="Ambulance calls" onClick={()=>go('rides')}/>
+        <NetworkAction icon={Bed} tone="bed" title="Bed requests" onClick={()=>go('beds')}/>
+        <NetworkAction icon={Ambulance} tone="ambulance" title="Ambulances" onClick={()=>go('fleet')}/>
       </> : <>
         {facility && <MapRecordLink marker={{type:'hospital',data:facility.hospital}}/>}
         {(expanded||records.length<=5?records:records.slice(0,4)).map(marker=><button type="button" key={`${marker.type}:${marker.data.id}`} className={row} onClick={()=>select(marker)}><div className="min-w-0 flex-1"><MapRecordIdentity marker={marker}/></div>{marker.type==='hospital' && <span className="font-semibold tabular-nums">{count(network.facilities.find(f=>f.hospital.id===marker.data.id)?.attention||0)}</span>}</button>)}

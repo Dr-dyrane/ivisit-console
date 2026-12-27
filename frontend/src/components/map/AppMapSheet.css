@@ -62,15 +62,22 @@
   color:light-dark(color-mix(in srgb,var(--marker-tone) 44%,#020614),color-mix(in srgb,var(--marker-tone) 8%,white));
   backdrop-filter:blur(4px) saturate(1.2);-webkit-backdrop-filter:blur(4px) saturate(1.2);
   box-shadow:inset 0 4px 8px #ffffff32,0 5px 12px color-mix(in srgb,var(--marker-tone) 23%,transparent),0 2px 4px #121a361a;
-  transition:transform 140ms ease}
+  transition:transform 180ms ease,box-shadow 180ms ease}
 .provider-marker-person .provider-marker-ball {border-radius:var(--radius-pill);width:39px;height:39px}
 .provider-marker-selected .provider-marker-ball {transform:scale(1.08);box-shadow:inset 0 5px 9px #ffffff47,0 5px 20px 4px color-mix(in srgb,var(--marker-tone) 37%,transparent)}
+.provider-marker-selected .provider-marker-ball {animation:map-marker-focus 220ms cubic-bezier(.2,.7,.25,1) both}
+@keyframes map-marker-focus {from{transform:scale(1)}to{transform:scale(1.08)}}
 .provider-marker-count {position:absolute;top:-4px;right:-3px;display:grid;place-items:center;min-width:21px;height:21px;padding-inline:4px;border-radius:var(--radius-pill);
   background:color-mix(in srgb,#d94251 58%,transparent);color:light-dark(#500a12,#fff);font-size:12px;font-weight:700;
   backdrop-filter:blur(4px) saturate(1.2);-webkit-backdrop-filter:blur(4px) saturate(1.2);box-shadow:inset 0 3px 6px #ffffff30,0 3px 7px #101c3538}
 .provider-marker-label {position:absolute;top:45px;left:50%;transform:translateX(-50%);max-width:106px;overflow:hidden;white-space:nowrap;text-overflow:clip;
   mask-image:linear-gradient(to right,#000 86%,transparent);background:var(--chrome-glass-strong);color:hsl(var(--foreground));border-radius:var(--radius-pill);font-size:11px;font-weight:600;padding:3px 7px;
-  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:opacity 150ms ease}
+.provider-marker-label[data-label-hidden=true]{opacity:0}
+.provider-marker-selected .provider-marker-label{max-width:156px}
 .provider-marker-vector {position:absolute;inset:-4px;transform-origin:center;}
 .provider-marker-vector::before {content:"";position:absolute;top:-6px;left:calc(50% - 4px);width:8px;height:9px;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--marker-tone)}
-@media(prefers-reduced-motion:reduce){.provider-marker-ball{transition:none}}
+@media(prefers-reduced-motion:reduce){.provider-marker-ball,.provider-marker-label{transition:none;animation:none}}
+
+/* Semantic service color belongs to the glyph, not the whole row. */
+.provider-sheet-identity{color:light-dark(color-mix(in srgb,var(--marker-tone,hsl(var(--foreground))) 82%,#020614),color-mix(in srgb,var(--marker-tone,hsl(var(--foreground))) 70%,white))}

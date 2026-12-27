@@ -232,7 +232,7 @@ describe('GodModeMap Live Map contract', () => {
     expect(viewModel).toContain("kind: 'pickup'");
     expect(viewModel).toContain('dashed: true');
     expect(viewModel).toContain("kind: 'destination'");
-    expect(viewModel).toContain('dashed: false');
+    expect(viewModel).toContain('dashed: !transporting');
     expect(googleRenderer).toContain('getRouteStrokeOptions');
     expect(googleRenderer).toContain("path: 'M 0,-1 0,1'");
     expect(leafletRenderer).toContain('dashArray: "12, 12"');

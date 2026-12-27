@@ -32,6 +32,7 @@ const TabletMapButton = ({ label, busy = false, onClick, children }) => (
 export const TabletMap = ({ controller, fallbackMap }) => {
   const {
     activeRoutes,
+    closeSelectedMarker,
     allMarkers,
     network, networkUnits,
     assignedAmbulance,
@@ -163,6 +164,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
         <MarkerDetailPanel
           selectedMarker={network && selectedMarker?.type==='hospital' ? null : selectedMarker}
           setSelectedMarker={setSelectedMarker}
+          closeSelectedMarker={closeSelectedMarker}
           onRefresh={refresh}
         />
       </section>

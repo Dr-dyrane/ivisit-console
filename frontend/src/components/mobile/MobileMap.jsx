@@ -7,7 +7,7 @@ import { MobileDriverAssignmentSheet } from './mobile-map/MobileDriverAssignment
 import { useMobileMapController } from './mobile-map/useMobileMapController';
 export const MobileMap = ({
   mapData, network, networkUnits, toggleLayer,
-  setFilter, setSelectedMarker,
+  setFilter, setSelectedMarker, closeSelectedMarker,
   refresh,
   userLocation,
   focusLocation,
@@ -112,6 +112,7 @@ export const MobileMap = ({
         <MobileMapDetailSheet
           controller={network && selectedMarker?.type==='hospital' ? {...controller,selectedMarker:null} : controller}
           setSelectedMarker={setSelectedMarker}
+          closeSelectedMarker={closeSelectedMarker}
         />
       )}
     </div>

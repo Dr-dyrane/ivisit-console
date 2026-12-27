@@ -1,3 +1,4 @@
+import {PROVIDER_MAP_TONES} from '../MarkerIcons/providerMarker';
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -171,7 +172,7 @@ export function DriverAssignmentCard({
               <div className="min-w-0"><p className="text-[10px] font-semibold text-muted-foreground">Pickup</p><p className="line-clamp-2 text-xs font-medium">{formatEmergencyLocation(driverAssignment.patient_location)}</p></div>
             </div>
             <div className="flex items-start gap-2">
-              <Hospital className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-300" />
+              <Hospital className="mt-0.5 h-4 w-4 shrink-0 provider-sheet-identity" style={{'--marker-tone':PROVIDER_MAP_TONES.hospital}} />
               <div className="min-w-0"><p className="text-[10px] font-semibold text-muted-foreground">Destination</p><p className="truncate text-xs font-medium">{destination?.label || 'Not assigned'}</p></div>
             </div>
           </div>

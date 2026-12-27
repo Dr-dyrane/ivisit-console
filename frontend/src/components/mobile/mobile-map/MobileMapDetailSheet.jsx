@@ -15,7 +15,7 @@ import mobileMotion from '../mobileMotion';
 import { AppMapSheet } from '../../map/AppMapSheet';
 
 
-export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
+export const MobileMapDetailSheet = ({ controller, setSelectedMarker, closeSelectedMarker }) => {
   const {
     canCompleteFromMap,
     canManageRequests,
@@ -41,7 +41,7 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
           <AppMapSheet key={`${selectedMarker.type}:${selectedMarker.data.id}`} title="Map record" detail className="app-map-sheet-detail pointer-events-auto">
 
             <button
-              onClick={() => setSelectedMarker(null)}
+              onClick={closeSelectedMarker || (() => setSelectedMarker(null))}
               className="absolute right-5 top-4 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground transition-all hover:bg-muted/30 hover:text-foreground active:scale-[0.96]"
               aria-label="Close details"
             >

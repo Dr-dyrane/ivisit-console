@@ -1,3 +1,4 @@
+import { matchesAssignedUnit, projectRequestUnit } from '../mapViewModel';
 import { canonicalizeEmergencyStatus, isActiveEmergencyStatus } from '../../../utils/emergencyStatus';
 
 // The Requests directory calls pending_approval "Needs attention". Do not
@@ -35,8 +36,7 @@ export function projectNetworkMarkers({ hospitals = [], requests = [], ambulance
       ...h, networkAttention: counts.get(h.id) ?? null, networkExact: network.exact,
     })),
     requests: selected ? requests.filter(r => r.id === selected.id) : [],
-    ambulances: selected ? ambulances.filter(a => a.id === selected.ambulance_id ||
-      (selected.responder_id && [a.profile_id, a.driver_id].includes(selected.responder_id))) :
+    ambulances: selected ? ambulances.filter(a => matchesAssignedUnit(selected,a)).map(a => projectRequestUnit(selected,a)) :
       selectedUnit ? ambulances.filter(a => a.id === selectedUnit.id) : [],
   };
 }

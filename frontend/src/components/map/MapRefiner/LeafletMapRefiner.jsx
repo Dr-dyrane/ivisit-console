@@ -1,9 +1,12 @@
+import {useEffect} from 'react';
+import {createProviderLabelLayout} from '../MarkerIcons/providerLabelLayout';
 import {useMap} from 'react-leaflet';
 import {MAP_VIEW_RADIUS_KM} from '../mapViewModel';
 import {useAppCameraIntent} from './useAppCameraIntent';
 import {prefersReducedMapMotion} from './appMapCamera';
 export const LeafletMapRefiner=({focusLocation,radiusKm=MAP_VIEW_RADIUS_KM,selection,routes,points})=>{
  const map=useMap();
+ useEffect(()=>createProviderLabelLayout(map.getContainer(),schedule=>{map.on('moveend zoomend',schedule);return ()=>map.off('moveend zoomend',schedule);}),[map]);
  useAppCameraIntent({
   element:map.getContainer(),focusLocation,radiusKm,selection,routes,points,
   fit:(bounds,padding)=>map.fitBounds([[bounds.south,bounds.west],[bounds.north,bounds.east]],{
@@ -14,7 +17,9 @@ export const LeafletMapRefiner=({focusLocation,radiusKm=MAP_VIEW_RADIUS_KM,selec
   },
   subscribeManual:callback=>{
     const el=map.getContainer();map.on('dragstart',callback);el.addEventListener('wheel',callback,{passive:true});el.addEventListener('touchmove',callback,{passive:true});
-    return ()=>{map.off('dragstart',callback);el.removeEventListener('wheel',callback);el.removeEventListener('touchmove',callback);};
+    const keyboard=e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','+','-','=','PageUp','PageDown'].includes(e.key))callback();};
+    el.addEventListener('keydown',keyboard);el.addEventListener('dblclick',callback,{passive:true});
+    return ()=>{map.off('dragstart',callback);el.removeEventListener('wheel',callback);el.removeEventListener('touchmove',callback);el.removeEventListener('keydown',keyboard);el.removeEventListener('dblclick',callback);};
   }
  });return null;
 };

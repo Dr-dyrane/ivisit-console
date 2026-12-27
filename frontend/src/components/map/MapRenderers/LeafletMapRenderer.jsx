@@ -93,7 +93,7 @@ const LeafletBasemap = ({center,zoom,emergencies,ambulances,hospitals,routes,use
 					<Marker
 						key={`emerg-${req.id}`}
 						position={[req.lat, req.lng]} title={`Request: ${req.display_id || req.id}`} alt={`Request: ${req.display_id || req.id}`}
-						icon={createMarkerIcon("emergency", req, getPriorityColor, getStatusColor)}
+						icon={createMarkerIcon("emergency", req, getPriorityColor, getStatusColor, selectedMarker?.type==="emergency"&&selectedMarker?.data?.id===req.id)}
 						eventHandlers={{ click: () => onMarkerClick("emergency", req) }}
 					/>
 				))}
@@ -103,7 +103,7 @@ const LeafletBasemap = ({center,zoom,emergencies,ambulances,hospitals,routes,use
 					<Marker
 						key={`amb-${amb.id}`}
 						position={[amb.lat, amb.lng]} title={`Unit: ${amb.call_sign || amb.id}`} alt={`Unit: ${amb.call_sign || amb.id}`}
-						zIndexOffset={200} icon={createMarkerIcon("ambulance", amb, getPriorityColor, getStatusColor)}
+						zIndexOffset={200} icon={createMarkerIcon("ambulance", amb, getPriorityColor, getStatusColor, selectedMarker?.type==="ambulance"&&selectedMarker?.data?.id===amb.id)}
 						eventHandlers={{ click: () => onMarkerClick("ambulance", amb) }}
 					/>
 				))}

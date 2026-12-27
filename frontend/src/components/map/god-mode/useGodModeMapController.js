@@ -16,6 +16,9 @@ import {
   getMapFocus,
   getMapLensSummary,
   resolveMapEntityLocation,
+  matchesAssignedUnit,
+  projectRequestUnit,
+  toMapPoint,
 } from '../mapViewModel';
 import { operatorLocationCopy, useOperatorLocation } from '../useOperatorLocation';
 import { demoPreviewEnabled } from '../../../lib/supabase';
@@ -47,7 +50,7 @@ export function useGodModeMapController() {
   const { profile, user, isIsolatedDemo } = useAuth();
   const demo = Boolean(demoPreviewEnabled || isIsolatedDemo);
   const { isMobile } = useBreakpoint();
-  const { mapData, toggleLayer, setFilter, setSelectedMarker, refresh } = useMapContext();
+  const { mapData, toggleLayer, setFilter, setSelectedMarker, closeSelectedMarker, refresh } = useMapContext();
   const {
     emergencyRequests,
     ambulances,
@@ -183,10 +186,20 @@ export function useGodModeMapController() {
   const network = useMemo(() => !isDriverMode ? buildNetworkMapModel({
     hospitals, emergencies: emergencyRequests, sourceState: mapData.sourceState, role: roleKind,
   }) : null, [roleKind, isDriverMode, hospitals, emergencyRequests, mapData.sourceState]);
-  const networkMarkers = useMemo(() => network ? projectNetworkMarkers({
-    hospitals: processedHospitals, requests: filteredRequests, ambulances: processedAmbulances,
-    selectedMarker, network,
-  }) : null, [network, processedHospitals, filteredRequests, processedAmbulances, selectedMarker]);
+  const networkMarkers = useMemo(() => {
+    if (!network) return null;
+    const selectedRequest=selectedMarker?.type==='emergency'?selectedMarker.data:null;
+    const selectedUnit=selectedMarker?.type==='ambulance'?selectedMarker.data:null;
+    // A deliberately selected authorized record remains visible outside the browse radius.
+    const units=selectedRequest ? ambulances.filter(unit=>matchesAssignedUnit(selectedRequest,unit))
+      .map(unit=>projectRequestUnit(selectedRequest,resolveMapEntityLocation(unit)||unit)).filter(toMapPoint)
+      : selectedUnit?mappedAmbulances:processedAmbulances;
+    return projectNetworkMarkers({
+      hospitals:selectedMarker?mappedHospitals:processedHospitals,
+      requests:selectedRequest?processedEmergencies:filteredRequests,
+      ambulances:units, selectedMarker, network,
+    });
+  }, [network, processedHospitals, filteredRequests, processedAmbulances, selectedMarker, ambulances, mappedAmbulances, mappedHospitals, processedEmergencies]);
   const networkLayers = network ? {hospitals:true, emergencies:selectedMarker?.type==='emergency', ambulances:['emergency','ambulance'].includes(selectedMarker?.type)} : null;
   const hasMapPoints = allMarkers.length > 0;
 
@@ -337,6 +350,7 @@ export function useGodModeMapController() {
 
   return {
     activeRoutes,
+    closeSelectedMarker,
     allMarkers: networkMarkers ? [...networkMarkers.hospitals,...networkMarkers.requests,...networkMarkers.ambulances] : allMarkers,
     network, networkUnits: ambulances,
     assignedAmbulance,

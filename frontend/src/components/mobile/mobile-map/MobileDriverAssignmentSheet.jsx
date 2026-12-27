@@ -1,3 +1,4 @@
+import {PROVIDER_MAP_TONES} from '../../map/MarkerIcons/providerMarker';
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -181,7 +182,7 @@ export function MobileDriverAssignmentSheet({
             <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
               <div className="min-w-0 space-y-2 rounded-inner bg-muted/35 p-3">
                 <div className="flex min-w-0 items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-destructive" /><div className="min-w-0"><p className="text-[10px] font-semibold text-muted-foreground">Pickup</p><p className="line-clamp-2 text-xs font-medium">{pickupLabel}</p></div></div>
-                <div className="flex min-w-0 items-start gap-2.5"><Hospital className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-300" /><div className="min-w-0"><p className="text-[10px] font-semibold text-muted-foreground">Destination</p><p className="truncate text-xs font-medium">{destination?.label || 'Not assigned'}</p></div></div>
+                <div className="flex min-w-0 items-start gap-2.5"><Hospital className="mt-0.5 h-4 w-4 shrink-0 provider-sheet-identity" style={{'--marker-tone':PROVIDER_MAP_TONES.hospital}} /><div className="min-w-0"><p className="text-[10px] font-semibold text-muted-foreground">Destination</p><p className="truncate text-xs font-medium">{destination?.label || 'Not assigned'}</p></div></div>
               </div>
               <Button type="button" variant="ghost" onClick={handleNavigate} className="h-11 w-11 rounded-button bg-foreground/[0.07] p-0" aria-label={destination?.kind === 'hospital' ? 'Navigate to hospital' : 'Navigate to pickup'}><Navigation className="h-4 w-4" /></Button>
             </div>

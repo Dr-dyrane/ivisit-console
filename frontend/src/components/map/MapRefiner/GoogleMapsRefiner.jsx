@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useMap as useGoogleMap } from '@vis.gl/react-google-maps';
 import { MAP_VIEW_RADIUS_KM } from '../mapViewModel';
+import {createProviderLabelLayout} from '../MarkerIcons/providerLabelLayout';
 import { useAppCameraIntent } from './useAppCameraIntent';
 
 // Google Maps Polyline Component
@@ -39,6 +40,10 @@ export const GoogleMapsPolyline = ({ path, options }) => {
 export const GoogleMapsMapRefiner = ({focusLocation,radiusKm=MAP_VIEW_RADIUS_KM,styles,selection,routes,points}) => {
  const map=useGoogleMap();
  useEffect(()=>{if(map&&styles)map.setOptions({styles});},[map,styles]);
+ useEffect(()=>{
+  if(!map)return;
+  return createProviderLabelLayout(map.getDiv(),schedule=>{const listeners=[map.addListener('idle',schedule),map.addListener('dragend',schedule),map.addListener('zoom_changed',schedule)];return ()=>listeners.forEach(listener=>listener.remove());});
+ },[map]);
  useAppCameraIntent({
   element:map?.getDiv(),focusLocation,radiusKm,selection,routes,points,
   fit:(bounds,padding)=>map.fitBounds(bounds,padding),
@@ -54,7 +59,9 @@ export const GoogleMapsMapRefiner = ({focusLocation,radiusKm=MAP_VIEW_RADIUS_KM,
   subscribeManual:callback=>{
    const drag=map.addListener('dragstart',callback);
    const elm=map.getDiv();elm.addEventListener('wheel',callback,{passive:true});elm.addEventListener('touchmove',callback,{passive:true});
-   return ()=>{drag.remove();elm.removeEventListener('wheel',callback);elm.removeEventListener('touchmove',callback);};
+   const keyboard=e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','+','-','=','PageUp','PageDown'].includes(e.key))callback();};
+   elm.addEventListener('keydown',keyboard);elm.addEventListener('dblclick',callback,{passive:true});
+   return ()=>{drag.remove();elm.removeEventListener('wheel',callback);elm.removeEventListener('touchmove',callback);elm.removeEventListener('keydown',keyboard);elm.removeEventListener('dblclick',callback);};
   }
  });
  return null;

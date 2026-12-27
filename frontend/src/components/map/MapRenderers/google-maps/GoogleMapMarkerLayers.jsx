@@ -21,16 +21,16 @@ const createNode = (type, record, selected) => {
 };
 const Glyph = ({ type, record, selected }) => <div aria-hidden="true" dangerouslySetInnerHTML={{__html:markerHtml(type,record,selected)}} />;
 
-export function EmergencyMarkerLayer({canUseAdvancedMarkers,requests,setSelectedMarker}) {
+export function EmergencyMarkerLayer({canUseAdvancedMarkers,requests,selectedMarker,setSelectedMarker}) {
   return requests.filter(hasPosition).map(request => canUseAdvancedMarkers ? (
     <AdvancedMarker key={`emergency-${request.id}`} title={markerLabel('emergency', request)} position={getPosition(request)}
       zIndex={80} anchorPoint={AdvancedMarkerAnchorPoint.CENTER} onClick={()=>setSelectedMarker({type:'emergency',data:request})}>
-      <Glyph type="emergency" record={request}/>
+      <Glyph type="emergency" record={request} selected={selectedMarker?.type==='emergency'&&selectedMarker?.data?.id===request.id}/>
     </AdvancedMarker>
   ) : (
     <GoogleMapsOverlayMarker key={`emergency-${request.id}`} ariaLabel={markerLabel('emergency', request)} position={getPosition(request)}
       onClick={()=>setSelectedMarker({type:'emergency',data:request})} anchor="center" zIndex={80}
-      renderNode={()=>createNode('emergency',request)} renderKey={`${request.id}:${request.service_type}:${request.priority}:${request.status}`}/>
+      renderNode={()=>createNode('emergency',request,selectedMarker?.type==='emergency'&&selectedMarker?.data?.id===request.id)} renderKey={`${request.id}:${request.service_type}:${request.priority}:${request.status}:${selectedMarker?.type==='emergency'&&selectedMarker?.data?.id===request.id}`}/>
   ));
 }
 
@@ -38,12 +38,12 @@ export function AmbulanceMarkerLayer({ambulances,canUseAdvancedMarkers,selectedM
   return ambulances.filter(hasPosition).map(ambulance => canUseAdvancedMarkers ? (
     <AdvancedMarker key={`ambulance-${ambulance.id}`} title={markerLabel('ambulance', ambulance)} position={getPosition(ambulance)}
       zIndex={200} anchorPoint={AdvancedMarkerAnchorPoint.CENTER} onClick={()=>setSelectedMarker({type:'ambulance',data:ambulance})}>
-      <Glyph type="ambulance" record={ambulance}/>
+      <Glyph type="ambulance" record={ambulance} selected={selectedMarker?.type==='ambulance'&&selectedMarker?.data?.id===ambulance.id}/>
     </AdvancedMarker>
   ) : (
     <GoogleMapsOverlayMarker key={`ambulance-${ambulance.id}`} ariaLabel={markerLabel('ambulance', ambulance)} position={getPosition(ambulance)}
       onClick={()=>setSelectedMarker({type:'ambulance',data:ambulance})} animatePosition anchor="center" zIndex={200}
-      renderNode={()=>createNode('ambulance',ambulance)} renderKey={`${ambulance.id}:${ambulance.status}:${ambulance.heading ?? ambulance.bearing}:${selectedMarker?.type==='ambulance'&&selectedMarker?.data?.id===ambulance.id}`}/>
+      renderNode={()=>createNode('ambulance',ambulance,selectedMarker?.type==='ambulance'&&selectedMarker?.data?.id===ambulance.id)} renderKey={`${ambulance.id}:${ambulance.status}:${ambulance.heading ?? ambulance.bearing}:${selectedMarker?.type==='ambulance'&&selectedMarker?.data?.id===ambulance.id}`}/>
   ));
 }
 

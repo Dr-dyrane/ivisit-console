@@ -13,6 +13,7 @@ const GodModeMapContent = () => {
   const controller = useGodModeMapController();
   const {
     activeRoutes,
+    closeSelectedMarker,
     allMarkers,
     network, networkUnits,
     assignedAmbulance,
@@ -91,6 +92,7 @@ const GodModeMapContent = () => {
         toggleLayer={toggleLayer}
         setFilter={setFilter}
         setSelectedMarker={setSelectedMarker}
+        closeSelectedMarker={closeSelectedMarker}
         refresh={refresh}
         userLocation={userLocation}
         focusLocation={focusLocation}

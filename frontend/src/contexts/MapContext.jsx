@@ -58,6 +58,7 @@ const MapScopeProvider = ({ children }) => {
     filter: 'all',
     loading: false,
     selectedMarker: null,
+    parentMarker: null,
     error: null,
     sourceState: {
       emergencies: { ready: false, partial: false, limit: 100 },
@@ -113,8 +114,8 @@ const MapScopeProvider = ({ children }) => {
     if (!mapRouteActive) {
       setHasAttemptedRouteLoad(false);
       setMapData(prev => (
-        prev.loading || prev.error
-          ? { ...prev, loading: false, error: null }
+        prev.loading || prev.error || prev.selectedMarker || prev.parentMarker
+          ? { ...prev, loading: false, error: null, selectedMarker:null, parentMarker:null }
           : prev
       ));
       return () => {
@@ -178,9 +179,17 @@ const MapScopeProvider = ({ children }) => {
       showLayers: { ...prev.showLayers, [layer]: !prev.showLayers[layer] }
     })),
     setFilter: (filter) => setMapData(prev => ({ ...prev, filter })),
-    setSelectedMarker: (marker) => setMapData(prev => ({
-      ...prev,
-      selectedMarker: getMarkerIdentity(marker),
+    setSelectedMarker: (marker) => setMapData(prev => {
+      const next=getMarkerIdentity(marker);
+      const record=resolveSelectedMarker(next,prev);
+      const previous=prev.selectedMarker;
+      const parent=previous?.type==='hospital' && record?.type==='emergency'
+        && record.data.hospital_id===previous.id ? previous
+        : next?.id===previous?.id && next?.type===previous?.type ? prev.parentMarker : null;
+      return {...prev,selectedMarker:next,parentMarker:parent};
+    }),
+    closeSelectedMarker: () => setMapData(prev=>({
+      ...prev,selectedMarker:resolveSelectedMarker(prev.parentMarker,prev)?prev.parentMarker:null,parentMarker:null,
     })),
     refresh: refreshMapData,
     recenterMap: () => {

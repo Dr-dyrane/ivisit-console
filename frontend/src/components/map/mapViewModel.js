@@ -6,6 +6,7 @@ export const MAP_VIEW_RADIUS_KM = 5;
 const TERMINAL_REQUEST_STATUSES = new Set(['completed', 'cancelled', 'canceled']);
 
 const asCoordinate = (value) => {
+  if (value == null || typeof value === "boolean" || (typeof value === "string" && !value.trim())) return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
 };
@@ -14,14 +15,14 @@ export const toMapPoint = (value) => {
   if (!value) return null;
   const lat = asCoordinate(value.lat ?? value.latitude);
   const lng = asCoordinate(value.lng ?? value.longitude);
-  if (lat === null || lng === null) return null;
+  if (lat === null || lng === null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
   return { lat, lng };
 };
 
 export const resolveMapEntityLocation = (item) => {
   if (!item) return null;
 
-  for (const field of ['patient_location', 'pickup_location', 'responder_location', 'location']) {
+  for (const field of ['patient_location', 'pickup_location', 'location']) {
     const decoded = decodePostGISGeometry(item[field]);
     const point = toMapPoint(decoded);
     if (point) return { ...item, ...point, isSimulated: false };
@@ -124,6 +125,30 @@ export const getRadiusBounds = (center, radiusKm = MAP_VIEW_RADIUS_KM) => {
   };
 };
 
+// An explicit assigned vehicle wins; a missing ID must never match a missing ID.
+export const matchesAssignedUnit = (request, unit) => Boolean(
+  request && unit && (request.ambulance_id
+    ? unit.id === request.ambulance_id
+    : request.responder_id && [unit.profile_id, unit.driver_id].includes(request.responder_id))
+);
+
+export const getRequestTracking = (request, now = Date.now()) => {
+  const point = toMapPoint(decodePostGISGeometry(request?.responder_location));
+  const received = Date.parse(request?.responder_location_received_at);
+  const lease = Date.parse(request?.responder_telemetry_lease_expires_at);
+  if (!point) return {point:null, state:'missing', label:'No signal'};
+  const current = Number.isFinite(received) && received <= now && Number.isFinite(lease) && lease > now;
+  return {point, state:current?'live':'last_known', label:current?'Live signal':'Last known'};
+};
+
+// Project request-owned telemetry only onto its exact authorized assigned unit.
+export const projectRequestUnit = (request, unit) => {
+  if (!matchesAssignedUnit(request, unit)) return unit;
+  const tracking = getRequestTracking(request);
+  if (!tracking.point) return unit;
+  return {...unit, ...tracking.point, heading:request.responder_heading ?? unit.heading};
+};
+
 export const buildRoutePreview = ({
   emergency,
   ambulances = [],
@@ -131,38 +156,35 @@ export const buildRoutePreview = ({
   color,
 } = {}) => {
   const status = String(emergency?.status || '').toLowerCase();
-  const patient = toMapPoint(emergency);
-  if (!emergency?.id || !patient || TERMINAL_REQUEST_STATUSES.has(status)) return [];
+  const patient = toMapPoint(decodePostGISGeometry(emergency?.patient_location))
+    || toMapPoint(decodePostGISGeometry(emergency?.pickup_location))
+    || toMapPoint(emergency);
+  const id = emergency?.id || emergency?.request_id;
+  if (!id || !patient || emergency?.service_type !== 'ambulance' || TERMINAL_REQUEST_STATUSES.has(status)) return [];
 
   const routes = [];
-  const ambulance = ambulances.find((item) => (
-    item?.id === emergency?.ambulance_id
-    || item?.profile_id === emergency?.responder_id
-    || item?.driver_id === emergency?.responder_id
-  ));
-  const ambulancePoint = toMapPoint(ambulance);
-  if (ambulancePoint) {
+  const ambulance = ambulances.find(item => matchesAssignedUnit(emergency, item));
+  const requestPoint = getRequestTracking(emergency).point;
+  // Don't borrow a vehicle position from another active call.
+  const ambulancePoint = requestPoint || (ambulance && (!ambulance.current_call || ambulance.current_call === id) ? toMapPoint(ambulance) : null);
+  const hospital = emergency.hospital_id ? hospitals.find(item => item?.id === emergency.hospital_id) : null;
+  const hospitalPoint = toMapPoint(decodePostGISGeometry(emergency.destination_location)) || toMapPoint(hospital);
+  const transporting = Boolean(emergency.patient_acknowledged_arrival_at);
+  if (ambulancePoint && !transporting) {
     routes.push({
-      id: `route-amb-${emergency.id}`,
+      id: `route-amb-${id}`,
       positions: [[ambulancePoint.lat, ambulancePoint.lng], [patient.lat, patient.lng]],
-      color,
-      dashed: true,
-      kind: 'pickup',
+      color, dashed: true, kind: 'pickup',
     });
   }
-
-  const hospital = hospitals.find((item) => item?.id === emergency?.hospital_id);
-  const hospitalPoint = toMapPoint(hospital)
-    || toMapPoint(decodePostGISGeometry(emergency?.destination_location));
-  if (hospitalPoint) {
+  // After patient acknowledgment the current responder coordinate starts the destination leg.
+  const origin = transporting ? ambulancePoint : patient;
+  if (origin && hospitalPoint) {
     routes.push({
-      id: `route-hosp-${emergency.id}`,
-      positions: [[patient.lat, patient.lng], [hospitalPoint.lat, hospitalPoint.lng]],
-      color,
-      dashed: false,
-      kind: 'destination',
+      id: `route-hosp-${id}`,
+      positions: [[origin.lat, origin.lng], [hospitalPoint.lat, hospitalPoint.lng]],
+      color, dashed: !transporting, kind: 'destination',
     });
   }
-
   return routes;
 };

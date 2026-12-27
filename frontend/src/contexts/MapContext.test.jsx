@@ -128,4 +128,19 @@ describe('MapContext selected marker', () => {
 
     expect(latest.mapData.selectedMarker).toBeNull();
   });
+  it('returns from a related request to the scoped facility, but explicit reset clears the stack',async()=>{
+    const request={id:'r',hospital_id:'h'};
+    const hospital={id:'h',name:'Facility'};
+    mockFetchInitialMapData.mockResolvedValueOnce({...mapPayload([request]),hospitals:[hospital]});
+    await act(async()=>{root.render(<MapProvider><Probe/></MapProvider>);});
+    act(()=>latest.setSelectedMarker({type:'hospital',data:hospital}));
+    act(()=>latest.setSelectedMarker({type:'emergency',data:request}));
+    act(()=>latest.closeSelectedMarker());
+    expect(latest.mapData.selectedMarker.data).toBe(hospital);
+    act(()=>latest.setSelectedMarker({type:'emergency',data:request}));
+    act(()=>latest.setSelectedMarker(null));
+    act(()=>latest.closeSelectedMarker());
+    expect(latest.mapData.selectedMarker).toBeNull();
+  });
+
 });
