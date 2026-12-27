@@ -11,10 +11,12 @@ import { PageDataProvider } from '../contexts/PageDataContext';
 import { ConsoleCopilotProvider } from '../features/copilot';
 import { AppShell } from './AppShell';
 
+const QuietNotificationScope = ({ children }) => children;
+
 export const AppLayout = ({ children, mapBackground, foreground }) => {
   const location = useLocation();
   // Map and its retained record-drill shell represent one authenticated inbox.
-  const NotificationScope = shouldHideShellChrome(location.pathname) ? React.Fragment : PhoneNotificationProvider;
+  const NotificationScope = shouldHideShellChrome(location.pathname) ? QuietNotificationScope : PhoneNotificationProvider;
   return (
   <MapProvider>
     <PageDataProvider>
