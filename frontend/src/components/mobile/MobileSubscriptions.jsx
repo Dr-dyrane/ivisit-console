@@ -1,6 +1,6 @@
 import React from 'react';
 import { SignalEyebrow } from '../console/SignalPanel';
-import { AlertTriangle, Users } from 'lucide-react';
+import { AlertTriangle, MailX, Users } from 'lucide-react';
 // LIST-type page, DIRECTORY expression. Subscriber writes and email commands remain fail-closed;
 // visible selection changes local state only and its bulk command stays disabled.
 // grammar:loadmore-append=page-owns-settled-page-accumulator
