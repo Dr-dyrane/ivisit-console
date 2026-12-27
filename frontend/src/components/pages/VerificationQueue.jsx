@@ -261,6 +261,8 @@ const ScopedVerificationQueue = () => {
           isOpen={filterSheetOpen}
           onOpenChange={setFilterSheetOpen}
           initialValues={filters}
+          resetValues={{search:filters.search||'',status:'all'}}
+          resetLabel="Clear"
           workflowPresentation
           onApply={handleApplyFilters}
           filterSchema={filterSchema}
@@ -362,6 +364,8 @@ const ScopedVerificationQueue = () => {
           isOpen={filterSheetOpen}
           onOpenChange={setFilterSheetOpen}
           initialValues={filters}
+          resetValues={{search:filters.search||'',status:'all'}}
+          resetLabel="Clear"
           workflowPresentation
           onApply={handleApplyFilters}
           filterSchema={filterSchema}
@@ -475,6 +479,8 @@ const ScopedVerificationQueue = () => {
         isOpen={filterSheetOpen}
         onOpenChange={setFilterSheetOpen}
         initialValues={filters}
+          resetValues={{search:filters.search||'',status:'all'}}
+          resetLabel="Clear"
         onApply={handleApplyFilters}
         filterSchema={filterSchema}
         isMobile={isMobile}

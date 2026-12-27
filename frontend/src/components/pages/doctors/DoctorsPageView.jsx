@@ -84,6 +84,8 @@ export const DoctorsPageView = ({ controller }) => {
           filterSchema={filterSchema}
           onApply={setters.setFilters}
           initialValues={state.filters}
+          resetValues={{kpiFilter:state.filters.kpiFilter||'all',...(state.filters.search?{search:state.filters.search}:{})}}
+          resetLabel="Clear"
           viewToggle={null}
           isMobile
         />
@@ -136,6 +138,8 @@ export const DoctorsPageView = ({ controller }) => {
           filterSchema={filterSchema}
           onApply={setters.setFilters}
           initialValues={state.filters}
+          resetValues={{kpiFilter:state.filters.kpiFilter||'all',...(state.filters.search?{search:state.filters.search}:{})}}
+          resetLabel="Clear"
           viewToggle={null}
           isMobile
         />
@@ -231,6 +235,8 @@ export const DoctorsPageView = ({ controller }) => {
         filterSchema={filterSchema}
         onApply={setters.setFilters}
         initialValues={state.filters}
+          resetValues={{kpiFilter:state.filters.kpiFilter||'all',...(state.filters.search?{search:state.filters.search}:{})}}
+          resetLabel="Clear"
         viewToggle={null}
         isMobile={isMobile}
       />

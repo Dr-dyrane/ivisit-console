@@ -17,6 +17,9 @@ import { scheduledCareRelease } from '../../config/scheduledCareRelease';
 import {
   AlertCircle,
   Calendar,
+  CheckCircle2,
+  Clock,
+  XCircle,
   Filter,
   LoaderCircle,
   ShieldAlert,
@@ -389,10 +392,10 @@ export const VisitsPage = () => {
       type: 'multiselect',
       label: 'Status',
       options: [
-        { value: 'scheduled', label: 'Scheduled' },
-        { value: 'in_progress', label: 'In Progress' },
-        { value: 'completed', label: 'Completed' },
-        { value: 'cancelled', label: viewMode === 'scheduled' ? 'Cancelled or missed' : 'Cancelled' },
+        { value: 'scheduled', label: 'Scheduled', icon: Calendar, tone: 'primary' },
+        { value: 'in_progress', label: 'In Progress', icon: Clock, tone: 'active' },
+        { value: 'completed', label: 'Completed', icon: CheckCircle2, tone: 'success' },
+        { value: 'cancelled', label: viewMode === 'scheduled' ? 'Cancelled or missed' : 'Cancelled', icon: XCircle, tone: 'danger' },
       ]
     },
     {
@@ -579,6 +582,8 @@ export const VisitsPage = () => {
           filterSchema={filterSchema}
           onApply={setFilters}
           initialValues={filters}
+          resetValues={filters.search?{search:filters.search}:{}}
+          resetLabel="Clear"
           viewToggle={null}
           isMobile={true}
           workflowPresentation
@@ -659,6 +664,8 @@ export const VisitsPage = () => {
         filterSchema={filterSchema}
         onApply={setFilters}
         initialValues={filters}
+          resetValues={filters.search?{search:filters.search}:{}}
+          resetLabel="Clear"
         viewToggle={null}
         isMobile={isMobile}
         workflowPresentation

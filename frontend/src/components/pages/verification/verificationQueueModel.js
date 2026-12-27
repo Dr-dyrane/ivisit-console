@@ -1,3 +1,4 @@
+import { Users, Clock, CheckCircle2, XCircle } from 'lucide-react';
 import {
   getApprovalLabel,
   getApprovalStatusKey,
@@ -76,10 +77,10 @@ export const createVerificationFilterSchema = (queueType) => [
     type: 'select',
     label: 'Status',
     options: [
-      { value: 'all', label: 'All Applications' },
-      { value: 'pending', label: 'Pending Review' },
-      { value: 'approved', label: 'Approved' },
-      ...(queueType === 'providers' ? [] : [{ value: 'rejected', label: 'Rejected' }]),
+      { value: 'all', label: 'All Applications', icon: Users, tone: 'muted' },
+      { value: 'pending', label: 'Pending Review', icon: Clock, tone: 'warning' },
+      { value: 'approved', label: 'Approved', icon: CheckCircle2, tone: 'success' },
+      ...(queueType === 'providers' ? [] : [{ value: 'rejected', label: 'Rejected', icon: XCircle, tone: 'danger' }]),
     ],
   },
   {

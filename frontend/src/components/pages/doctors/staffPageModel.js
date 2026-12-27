@@ -86,11 +86,11 @@ export const STAFF_FILTER_SCHEMA = [
     type: 'multiselect',
     label: 'Status',
     options: [
-      { value: 'available', label: 'Available' },
-      { value: 'busy', label: 'Busy' },
-      { value: 'off_duty', label: 'Away' },
-      { value: 'on_call', label: 'On call' },
-      { value: 'invited', label: 'Invited' },
+      { value: 'available', label: 'Available', icon: CheckCircle2, tone: 'success' },
+      { value: 'busy', label: 'Busy', icon: Clock, tone: 'warning' },
+      { value: 'off_duty', label: 'Away', icon: UserRound, tone: 'muted' },
+      { value: 'on_call', label: 'On call', icon: Phone, tone: 'primary' },
+      { value: 'invited', label: 'Invited', icon: Mail, tone: 'muted' },
     ],
   },
   {
