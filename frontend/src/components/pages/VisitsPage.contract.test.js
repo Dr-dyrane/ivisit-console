@@ -374,7 +374,7 @@ describe('VisitsPage admission contract', () => {
     // pagination all come from the console design system (locked in
     // ConsoleDesignSystem.contract.test.js). The page owns the DOMAIN wiring below.
     expect(page).toContain('<ActivitySheet');
-    expect(page).toContain('itemNoun="visits"');
+    expect(page).toContain('itemNoun={viewMode === "scheduled" ? "appointments" : "visits"}');
     expect(page).toContain('<SheetToolbar');
     expect(page).toContain('searchTestId="visits-sheet-search"');
     // Search placeholder names exactly what the service .or() can match.
@@ -972,7 +972,7 @@ describe('VisitsPage admission contract', () => {
     expect(page).toContain('activePath="/visits"');
     expect(page).toContain('moduleRailItems={moduleRailItems}');
     expect(page).toContain('<DetailRailShell embedded={embedded}>');
-    expect(page).toContain('itemNoun="visits"');
+    expect(page).toContain('itemNoun={viewMode === "scheduled" ? "appointments" : "visits"}');
     expect(mobile).toContain('data-testid="mobile-visits-activity-sheet"');
     expect(mobile).toContain('entityLabel="visits"');
     expect(gate).toContain('Responsive and deep-link admission proof, 2026-07-02');
