@@ -1,35 +1,14 @@
 import React from 'react';
 import {
   AlertTriangle,
-  CheckCircle,
-  Clock,
-  Edit,
-  Eye,
-  Headphones,
-  Tag,
-  Trash2,
-  User,
-  UserPlus,
 } from 'lucide-react';
 import { MobileListRow } from '../canon';
 import { RowTrailingValue, ROW_IDENTITY_TONES } from '../canon/GroupedList';
-import { MobileDetailSheet } from '../MobileDetailSheet';
-import {
-  CopilotActionButton,
-  createSupportTicketGuidanceRequest,
-} from '../../../features/copilot';
-import { resolveVital } from '../../../constants/vitalTracks';
 import { getSupportCompactIdentity } from '../../pages/support/supportTicketsModel';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import {
   categoryLabel,
-  isResolved,
-  openedLabel,
-  priorityLabel,
-  requesterName,
 } from './mobileSupportModel';
-
-const statusIcon = (status) => (isResolved(status) ? CheckCircle : Headphones);
 
 export const MobileSupportAtlasLayer = () => (
   <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background console-atlas-ground">
@@ -129,75 +108,3 @@ export const MobileSupportNotices = ({
     )}
   </>
 );
-
-export const MobileSupportTicketDetailSheet = ({
-  activeTicket,
-  canAssign,
-  canManage,
-  editAllowed,
-  onAssign,
-  onDelete,
-  onEdit,
-  onView,
-  setActiveTicket,
-  faqs = [],
-}) => {
-  if (!activeTicket) return null;
-
-  const ticket = activeTicket;
-  const status = ticket.status || 'open';
-  const vital = resolveVital('support', status);
-
-  return (
-    <MobileDetailSheet
-      isOpen={!!activeTicket}
-      onClose={() => setActiveTicket(null)}
-      icon={statusIcon(status)}
-      iconTone={vital?.tone}
-      eyebrow="Support request"
-      title={ticket.subject || `Ticket ${String(ticket.id || '').slice(0, 8)}`}
-      statusPill={vital?.pill}
-      vital={vital ? { ...vital, label: 'Ticket status' } : null}
-      islands={[
-        { icon: User, label: 'Requester', value: requesterName(ticket) },
-        { icon: AlertTriangle, label: 'Priority', value: priorityLabel(ticket.priority) },
-        { icon: Tag, label: 'Category', value: categoryLabel(ticket.category) },
-        { icon: Clock, label: 'Opened', value: openedLabel(ticket) },
-      ]}
-      primary={{ label: 'Details', icon: Eye, onClick: () => { setActiveTicket(null); onView?.(ticket); } }}
-      secondary={editAllowed(ticket) ? { icon: Edit, onClick: () => { setActiveTicket(null); onEdit?.(ticket); }, 'aria-label': `Edit ${ticket.subject || 'support request'}` } : undefined}
-    >
-      <CopilotActionButton
-        label="Review with Copilot"
-        compact
-        request={createSupportTicketGuidanceRequest({ ticket, faqs })}
-        onBeforeOpen={() => setActiveTicket(null)}
-      />
-      {((canAssign && ticket.status === 'open' && !ticket.assigned_to) || canManage) && (
-        <div className="flex gap-2 pt-1">
-          {canAssign && ticket.status === 'open' && !ticket.assigned_to && (
-            <button
-              type="button"
-              onClick={() => { setActiveTicket(null); onAssign?.(ticket); }}
-              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-button bg-foreground/[0.06] text-sm font-semibold text-foreground transition-all active:scale-[0.96] hover:bg-foreground/10 dark:bg-white/[0.08]"
-            >
-              <UserPlus className="h-4 w-4" />
-              Assign to me
-            </button>
-          )}
-          {canManage && (
-            <button
-              type="button"
-              onClick={() => { setActiveTicket(null); onDelete?.(ticket); }}
-              aria-label={`Delete ${ticket.subject || 'support request'}`}
-              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-button bg-destructive/10 text-sm font-semibold text-destructive transition-transform active:scale-[0.96] hover:bg-destructive/20"
-            >
-              <Trash2 className="h-4 w-4" />
-              Delete
-            </button>
-          )}
-        </div>
-      )}
-    </MobileDetailSheet>
-  );
-};

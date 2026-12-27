@@ -194,7 +194,8 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(mobileView).toContain('export const MobileSupportAtlasLayer');
     expect(mobileView).toContain('export const MobileSupportTicketRow');
     expect(mobileView).toContain('export const MobileSupportNotices');
-    expect(mobileView).toContain('export const MobileSupportTicketDetailSheet');
+    expect(mobileView).not.toContain('export const MobileSupportTicketDetailSheet');
+    expect(mobile).toContain('onOpen={onView}');
 
     [
       page,
@@ -264,6 +265,11 @@ describe('SupportTicketsPage canonical source contract', () => {
         'h-3.5 w-3.5',
         'mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground/70',
         'rounded-inner surface-card p-3 text-xs leading-5 text-muted-foreground',
+        // Obsolete duplicate mobile detail/action layout moved to shared CRUD.
+        'flex gap-2 pt-1',
+        'flex h-11 flex-1 items-center justify-center gap-2 rounded-button bg-destructive/10 text-sm font-semibold text-destructive transition-transform active:scale-[0.96] hover:bg-destructive/20',
+        'flex h-11 flex-1 items-center justify-center gap-2 rounded-button bg-foreground/[0.06] text-sm font-semibold text-foreground transition-all active:scale-[0.96] hover:bg-foreground/10 dark:bg-white/[0.08]',
+        'h-4 w-4',
       ];
       expect(literalAttributeValues(currentMobile, attribute))
         .toEqual(literalAttributeValues(oldMobile, attribute)
@@ -433,7 +439,8 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(modal).toContain('MobileDetailSheet');
     expect(modal).not.toContain('className="fixed inset-0');
     expect(modal).not.toContain('name="status"');
-    expect(modal).not.toContain('assigned_to');
+    expect(modal).not.toContain('name="assigned_to"');
+    expect(modal).toContain('canAssign&&onAssign&&!record?.assigned_to');
   });
 
   it('guards destructive and assignment commands while one layer owns save errors', () => {
@@ -652,17 +659,16 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(mobile).toContain('MobileKPIStrip');
     expect(mobile).toContain('onOpenFilters');
     expect(mobile).toContain('onViewAnalytics');
-    expect(mobile).toContain('Details');
-    expect(mobile).toContain('Edit');
-    // Tap opens the canonical detail bottom sheet (MobileDetailSheet) via the canon row's
-    // onOpen, not an inline dropdown accordion -- mirrors the proven MobileUsers pattern.
-    expect(mobile).toContain('<MobileDetailSheet');
-    expect(mobile).toContain('onOpen={setActiveTicket}');
-    expect(mobile).toContain('setActiveTicket(null)');
-    // Working commands preserved: provider self-assign + gated single delete on the sheet.
-    expect(mobile).toContain('onDelete');
-    expect(mobile).toContain('onAssign');
-    expect(mobile).toContain('Trash2');
+    // Directly enter the role-gated shared CRUD sheet from the canonical row.
+    const modal = modalSource();
+    expect(mobile).toContain('onOpen={onView}');
+    expect(mobile).not.toContain('<MobileDetailSheet');
+    expect(modal).toContain('<MobileDetailSheet');
+    expect(modal).toContain('label="Message"');
+    expect(modal).toContain('label="Edit subject"');
+    expect(modal).toContain('canAssign&&onAssign');
+    expect(modal).toContain('canManage&&onDelete');
+    expect(modal).toContain('Trash2');
 
     // By-design drops: no inline accordion, no fake live metrics, no dashboard furniture,
     // no mobile bulk selection, and off the floating MobileMetricRow cards.

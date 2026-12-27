@@ -18,6 +18,7 @@ const HealthNewsPageDialogs = ({ controller }) => (
         isOpen={Boolean(controller.modalMode)}
         onClose={controller.handleModalClose}
         news={controller.selectedNews}
+        relatedEntries={controller.newsRows}
       />
     )}
 

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
   applyOptimisticRemove,
@@ -40,6 +40,13 @@ export const useSupportTicketCommands = ({
   const [createConvergenceNotice, setCreateConvergenceNotice] = useState(null);
   const deletePendingRef = useRef(false);
   const assignPendingRef = useRef(false);
+  const principal = `${profile?.id || ''}:${canCreate}:${canManageSupport}`;
+  useEffect(() => {
+    setModalMode(null);
+    setSelectedTicket(null);
+    setConfirmationModal({ isOpen: false, title: '', description: '', onConfirm: null });
+  }, [principal]);
+
 
   const handleCreate = useCallback(() => {
     if (!canCreate) {
@@ -108,12 +115,14 @@ export const useSupportTicketCommands = ({
     if (args.length === 1) {
       if (!canCreate) throw new Error("Support request access is unavailable");
       setCreateConvergenceNotice(null);
-      await createTicketMutation.mutateAsync(args[0]);
+      return createTicketMutation.mutateAsync(args[0]);
     } else {
       if (selectedTicket?.id !== args[0] || !canEditTicket(selectedTicket)) throw new Error("This request is read only here");
-      await updateTicketMutation.mutateAsync({ id: args[0], ...args[1] });
+      const saved = await updateTicketMutation.mutateAsync({ id: args[0], ...args[1] });
+      if (saved?.id !== args[0]) throw new Error("The saved request could not be confirmed");
+      setSelectedTicket(current => current?.id === saved.id ? { ...current, ...saved } : current);
+      return saved;
     }
-    return true;
   }, [canCreate, canEditTicket, selectedTicket, createTicketMutation, updateTicketMutation]);
 
   const closeConfirmation = useCallback(() => {

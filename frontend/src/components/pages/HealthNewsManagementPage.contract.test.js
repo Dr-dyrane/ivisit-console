@@ -501,7 +501,8 @@ describe('HealthNewsManagementPage intake audit contract', () => {
 
     // Rows now tap-open the canonical detail bottom sheet (MobileDetailSheet),
     // not an inline MobileMetricRow dropdown. Read-only: the sheet's only CTA is Details.
-    expect(mobile).toContain('<MobileDetailSheet');
+    expect(mobile).toContain('<HealthNewsModal');
+    expect(modalSource()).toContain('<MobileDetailSheet');
     expect(mobile).toContain('setActiveArticle');
     expect(mobile).not.toContain('expandedContent');
     expect(mobile).not.toContain('expandedId');

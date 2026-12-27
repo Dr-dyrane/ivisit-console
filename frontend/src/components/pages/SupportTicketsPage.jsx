@@ -138,6 +138,8 @@ export const SupportTicketsPage = () => {
       selectedTicket={selectedTicket}
       setModalMode={setModalMode}
       onSave={handleSave}
+      canEdit={Boolean(selectedTicket&&canEditTicket(selectedTicket))} canManage={canManageSupport} canAssign={canAssign}
+      assignPending={assignPending} onAssign={handleAssign} onDelete={handleDelete} faqs={supportFaqContext.faqs}
       filterSheetOpen={filterSheetOpen}
       setFilterSheetOpen={setFilterSheetOpen}
       filterSchema={SUPPORT_FILTER_SCHEMA}

@@ -22,7 +22,6 @@ import {
 import {
   MobileSupportAtlasLayer,
   MobileSupportNotices,
-  MobileSupportTicketDetailSheet,
   MobileSupportTicketRow,
 } from './support/MobileSupportTicketsView';
 import { useMobileSupportTicketsController } from './support/useMobileSupportTicketsController';
@@ -74,14 +73,12 @@ export const MobileSupportTickets = ({
     activeTicket,
     armed,
     displayTickets,
-    editAllowed,
     hasFilter,
     isBuffering,
     observerTarget,
     refetching,
     requestLoad,
     scopeCount,
-    setActiveTicket,
     ticketGroups,
     ticketKPIs,
   } = useMobileSupportTicketsController({
@@ -157,7 +154,7 @@ export const MobileSupportTickets = ({
               ) : (
                 <div className="space-y-[18px]">
                   {ticketGroups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={ticket=>ticket.id===activeTicket?.id} render={ticket=>(<MobileSupportTicketRow ticket={ticket} onOpen={setActiveTicket} />)}/>
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={ticket=>ticket.id===activeTicket?.id} render={ticket=>(<MobileSupportTicketRow ticket={ticket} onOpen={onView} />)}/>
                   ))}
                 </div>
               )}
@@ -191,18 +188,6 @@ export const MobileSupportTickets = ({
           </section>
         </div>
 
-        <MobileSupportTicketDetailSheet
-          activeTicket={activeTicket}
-          canAssign={canAssign}
-          canManage={canManage}
-          editAllowed={editAllowed}
-          onAssign={onAssign}
-          onDelete={onDelete}
-          onEdit={onEdit}
-          onView={onView}
-          setActiveTicket={setActiveTicket}
-          faqs={faqs}
-        />
       </MobilePageShell>
     </PullToRefresh>
   );

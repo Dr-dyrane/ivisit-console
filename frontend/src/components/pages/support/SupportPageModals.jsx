@@ -10,6 +10,7 @@ export const SupportPageModals = ({
   selectedTicket,
   setModalMode,
   onSave,
+  canEdit, canManage, canAssign, assignPending, onAssign, onDelete, faqs,
   filterSheetOpen,
   setFilterSheetOpen,
   filterSchema,
@@ -33,6 +34,8 @@ export const SupportPageModals = ({
         mode={modalMode}
         onClose={() => setModalMode(null)}
         onSave={onSave}
+        canEdit={canEdit} canManage={canManage} canAssign={canAssign}
+        assignPending={assignPending} deletePending={deletePending} onAssign={onAssign} onDelete={onDelete} faqs={faqs}
         priorities={SUPPORT_PRIORITIES}
         categories={SUPPORT_CATEGORIES}
       />
