@@ -645,6 +645,14 @@ describe('Console design system contract', () => {
         expect(activitySheet()).toMatch(/onClick=\{onOpenFilters\}[\s\S]*?<Filter className="mr-2 h-4 w-4"/);
         continue;
       }
+      if (entry.name === 'verificationQueue') {
+        const mobile = read('src/components/mobile/MobileVerification.jsx');
+        const desktop = read('src/components/pages/verification/ApprovalsDesktopWorkspace.jsx');
+        expect(mobile).toMatch(/<SearchRow[\s\S]*?onOpenFilters=\{onOpenFilters\}/);
+        expect(desktop).toMatch(/<SheetToolbar[\s\S]*?onOpenFilters=\{openFilters\}/);
+        expect(src).toContain('openFilters={() => setFilterSheetOpen(true)}');
+        continue;
+      }
       expect({ page: entry.name, canonFilterIcon: /^Filter(Icon)?$/.test(filterIcon || '') || filterIconExcluded })
         .toEqual({ page: entry.name, canonFilterIcon: true });
     }
