@@ -356,7 +356,7 @@ export const MobileToday = ({
                                     </motion.div>
                                 </section>
     );
-    const invitationContent = <section data-today-invitation-stack data-mobile-canvas-gutter className="isolate px-4 empty:hidden">{setupContent}{guideEntry}</section>;
+    const invitationContent = <section data-today-invitation-stack data-mobile-canvas-gutter className="px-4"><div data-today-invitation-deck>{setupContent}{guideEntry}</div></section>;
     const glanceContent = (
 presentation.glance.length > 0 && <section data-mobile-canvas-gutter className="px-4" data-today-glance>
                                     <div className="grid grid-cols-2 gap-3">

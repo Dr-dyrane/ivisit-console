@@ -45,12 +45,12 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
   canManage = canManage && !retired;
   const sheet=useWorkflowSheetNavigation();
   const {isAdmin,isOrgAdmin} = useAuth();
-  const evidence=useVerificationEvidence({organizationId:isAdmin?.()||isOrgAdmin?.()?hospital.organization_id:null,facilityId:hospital.id});
   const {isPhone,isTablet,isDesktop} = useNavigation();
   const tabletLayout = useTabletLayoutMode();
   const wide = !embedded&&(isDesktop || (isTablet && tabletLayout==='split'));
   const [requestedSection,setSection] = useState(initialSection);
-  const section = retired && !["overview","information","location","system","documents"].includes(requestedSection) ? "overview" : requestedSection;
+  const section = retired && !["overview","information","location","system"].includes(requestedSection) ? "overview" : requestedSection;
+  const evidence=useVerificationEvidence({organizationId:section==='system'&&(isAdmin?.()||isOrgAdmin?.())?hospital.organization_id:null,facilityId:hospital.id});
   const appliedIntent=useRef(intentKey);
   const [saving,setSaving] = useState(false);
   const busyPhoto=useRef(false);
@@ -117,7 +117,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
     else {setBedReturnCategory(null);setBedPriceIntent(null);setSection('overview');}
   };
   const choose = value => {
-    if(saving || (retired && !["overview","information","location","system","documents"].includes(value)))return;
+    if(saving || (retired && !["overview","information","location","system"].includes(value)))return;
     if (['pricing','capacity','fleet','erwait'].includes(value) && !canManage) return;
     setActing(false); if(value==='beds')setBedReturnCategory(null); if(value==='pricing')setBedPriceIntent(null); setSection(value);
   };
@@ -132,7 +132,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
       {section==='overview' && <div className={`mx-auto max-w-xl space-y-3 ${wide ? "rounded-sheet bg-card px-5 py-4 shadow-e1" : ""}`}>
         <WorkflowHeading title={hospital.name || 'Hospital'} background={sheet?<HospitalPatientPhoto hospital={record} background onChangePhoto={canManage&&hospitalPhotoWriteEnabled?changePhoto:undefined} saving={saving} photoConfirmed={photoConfirmed}/>:undefined}/>
         {!sheet&&<HospitalPatientPhoto hospital={record} onChangePhoto={canManage&&hospitalPhotoWriteEnabled?changePhoto:undefined} saving={saving} photoConfirmed={photoConfirmed}/>}
-        <HospitalOverview availability={availability} fleet={formData.ambulances_count} compactFacts={embedded?facts:null} hospital={record} canManage={canManage} onSelect={choose} onFleet={openFleet} documentCount={evidence.rows?evidence.rows.length:evidence.error?'Unavailable':null} hideHeading/>
+        <HospitalOverview availability={availability} fleet={formData.ambulances_count} compactFacts={embedded?facts:null} hospital={record} canManage={canManage} onSelect={choose} onFleet={openFleet} hideHeading/>
         {canManage&&<RetirementRequestRow hospital={record} onOpen={()=>choose('retirement')}/>}
       </div>}
       {section==='photo-review'&&canManage&&photoDraft&&<div className="mx-auto max-w-xl space-y-4">
@@ -165,7 +165,6 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
         <WorkflowGroup family="navigation" iconRows>{formData.address&&<WorkflowRow {...facilityIdentity.address} label="Copy address" copyValue={formData.address} copyLabel="Copy address"/>}<WorkflowRow {...facilityIdentity.maps} label="Open in Maps" detail={formData.address?undefined:'Address not reported'} onClick={formData.address?()=>window.open(mapsHref(record),'_blank','noopener,noreferrer'):undefined}/>{facts.phone&&<WorkflowRow {...facilityIdentity.call} label="Call facility" onClick={retired?undefined:()=>{window.location.href='tel:'+String(facts.phone).replace(/[\s-]/g,'');}}/>}</WorkflowGroup>
       </div>}
       {section==='location-edit'&&canManage&&hospitalLocationWriteEnabled&&<HospitalLocationEditor hospital={record} loadedHospitals={loadedHospitals} onBack={()=>setSection('location')} onSaved={acceptProfile} onSaving={setSaving} onUncertain={onRefresh}/>}
-      {section==='documents' && <div className="mx-auto max-w-xl space-y-4"><WorkflowHeading title="Documents"/><VerificationEvidenceDocuments organizationId={hospital.organization_id} facilityId={hospital.id} model={evidence}/></div>}
       {section==='system' && <div className="mx-auto max-w-xl space-y-4">
         <WorkflowHeading title="Record and verification" subtitle={hospital.name}/>
         <WorkflowGroup iconRows><WorkflowRow {...facilityIdentity.verified} label="Verification" valueOnRight detail={formData.verified?'Verified':metadata.verificationKey==='rejected'?'Rejected':metadata.verificationKey==='suspended'?'Suspended':'Not verified'} disclosure={editDisclosure('verified','verification')} onClick={canManage&&isAdmin?.()&&onEditFacility?()=>onEditFacility('system','verified'):undefined}/>
@@ -177,6 +176,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
           {metadata.demo&&<WorkflowRow {...facilityIdentity.source} label="Demo record" valueOnRight detail="Synthetic"/>}
           <WorkflowRow {...facilityIdentity.recordUpdated} label="Record updated" valueOnRight detail={metadata.recordUpdatedValue}/>
         </WorkflowGroup>
+        <VerificationEvidenceDocuments organizationId={hospital.organization_id} facilityId={hospital.id} model={evidence}/>
       </div>}
     </div>
   </div></WorkflowStepNavigationProvider>;

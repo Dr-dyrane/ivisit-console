@@ -25,12 +25,13 @@ fs.mkdirSync(out,{recursive:true});
    await p.waitForTimeout(450);
    assert.ok(await stack.evaluate(el=>!el.closest('#today-recommendation-details')&&(!document.querySelector('#today-recommendation-details')||Boolean(document.querySelector('#today-recommendation-details').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))));
    const first=await setup.boundingBox(),second=await guide.boundingBox();
-   assert.ok(second.y<first.y+first.height&&second.y>first.y&&second.width<first.width,JSON.stringify({first,second}));
+   assert.ok(second.y<first.y+first.height*0.35&&second.y>first.y&&second.width<first.width,JSON.stringify({first,second}));
    for(const label of ['Dismiss get started','Dismiss workspace guide']){
      const hit=await stack.getByRole('button',{name:label}).boundingBox();
      assert.ok(hit.width>=44&&hit.height>=44,label);
    }
    assert.equal(await stack.getByText('Not now',{exact:true}).count(),0);
+   assert.ok(second.y+second.height>first.y+first.height+60,'rear guide action must remain exposed');
    await stack.scrollIntoViewIfNeeded();
    await p.screenshot({path:path.join(out,width+'-'+theme+'-stack.png')});
    await guide.getByRole('button',{name:/Explore your workspace|Resume workspace guide/}).click();

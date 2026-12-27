@@ -7,7 +7,7 @@ import { CopilotActionButton, createOrganizationReadinessRequest } from '../../.
 import { formatOrganizationDate, formatOrganizationType, formatOrganizationWalletForRow, getOrganizationIdentity, getOrganizationProvenanceMeta, getOrganizationVerificationMeta } from './organizationPageModel';
 
 const value = (input) => input == null || String(input).trim() === '' ? null : String(input);
-export const organizationDetailLabels = { profile: 'Registry profile', verification: 'Verification', documents: 'Documents', finance: 'Financial readiness', history: 'Record information' };
+export const organizationDetailLabels = { profile: 'Registry profile', verification: 'Verification', finance: 'Financial readiness', history: 'Record information' };
 const Fact = ({label, detail, icon, copy=false, ...rest}) => detail == null || detail === '' ? null : <WorkflowRow {...rest} icon={icon} label={label} detail={detail} valueOnRight copyValue={copy?detail:undefined}/>;
 
 export const OrganizationIdentityCard = ({organization}) => {
@@ -29,7 +29,6 @@ export const OrganizationIdentityCard = ({organization}) => {
 };
 
 export const OrganizationOverview = ({ organization, onOpenSection, onBeforeCopilot }) => {
-  const evidence=useVerificationEvidence({organizationId:organization.id});
   const identity = getOrganizationIdentity(organization);
   const typeValue = formatOrganizationType(organization.organization_type);
   const verificationMeta = getOrganizationVerificationMeta(organization);
@@ -41,7 +40,6 @@ export const OrganizationOverview = ({ organization, onOpenSection, onBeforeCopi
     <WorkflowGroup iconRows family="action">
       <WorkflowRow {...identity} label={organizationDetailLabels.profile} detail={null} valueOnRight onClick={()=>onOpenSection('profile')}/>
       <WorkflowRow icon={ShieldCheck} tone={verificationMeta.key==='approved'?'success':verificationMeta.key==='pending'?'warning':'muted'} label={organizationDetailLabels.verification} detail={verificationMeta.label} valueOnRight onClick={()=>onOpenSection('verification')}/>
-      {(evidence.rows||evidence.error)&&<WorkflowRow icon={FileText} label={organizationDetailLabels.documents} detail={evidence.rows?String(evidence.rows.length):'Unavailable'} valueOnRight onClick={()=>onOpenSection('documents')}/>}
       <WorkflowRow icon={Wallet} label={organizationDetailLabels.finance} detail={walletValue} valueOnRight onClick={()=>onOpenSection('finance')}/>
       <WorkflowRow icon={Clock} label={organizationDetailLabels.history} detail={organization.created_at?formatOrganizationDate(organization.created_at):null} valueOnRight onClick={()=>onOpenSection('history')}/>
     </WorkflowGroup>
@@ -51,7 +49,7 @@ export const OrganizationOverview = ({ organization, onOpenSection, onBeforeCopi
 };
 
 export const OrganizationSection = ({ organization, section, privateFields=false }) => {
-  const evidence=useVerificationEvidence({organizationId:section==='documents'?organization.id:null});
+  const evidence=useVerificationEvidence({organizationId:section==='verification'?organization.id:null});
   const verification = getOrganizationVerificationMeta(organization);
   const provenance = getOrganizationProvenanceMeta(organization);
   const identifier = organization.display_id || organization.id;
@@ -66,14 +64,15 @@ export const OrganizationSection = ({ organization, section, privateFields=false
       <Fact label="City" detail={value(organization.city)} icon={MapPin}/>
       <Fact label="State" detail={value(organization.state)} icon={MapPin}/>
     </WorkflowGroup>}
-    {section==='verification' && <WorkflowGroup iconRows family="record">
+    {section==='verification' && <><WorkflowGroup iconRows family="record">
       <Fact label="Verification" detail={verification.label} icon={ShieldCheck}/>
       <Fact label="Registry status" detail={organization.is_active==null?'Unknown':organization.is_active?'Active':'Inactive'} icon={Activity}/>
       <Fact label="Verified" detail={organization.verified_at?formatOrganizationDate(organization.verified_at):null} icon={Clock}/>
       <Fact label="Review note" detail={value(organization.rejection_reason)} icon={FileText}/>
       <Fact label="Data" detail={provenance.label} icon={Layers}/>
-    </WorkflowGroup>}
-    {section==='documents' && <VerificationEvidenceDocuments organizationId={organization.id} model={evidence}/>}
+    </WorkflowGroup>
+    <VerificationEvidenceDocuments organizationId={organization.id} model={evidence}/>
+    </>}
     {section==='finance' && <WorkflowGroup iconRows family="record">
       <Fact label="Wallet" detail={formatOrganizationWalletForRow(organization)} icon={Wallet}/>
       <Fact label="Stripe" detail={organization.stripe_account_id?'Connected account':'Not connected'} icon={CreditCard}/>

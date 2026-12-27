@@ -16,7 +16,8 @@ try{for(const [width,height] of [[390,844],[1536,960]])for(const role of ['admin
   const row=p.locator(width<1280?'[data-mobile-hospital-row]':'[data-hospital-row]').filter({visible:true}).first();
   await row.waitFor();const btn=row.getByRole('button',{name:/^View |^Open /}).first();
   if(await btn.count()&&await btn.isVisible())await btn.click();else await row.click();
-  const documents=p.getByRole('button',{name:/^Documents/}).filter({visible:true}).last();
+  assert.equal(await p.getByRole('button',{name:/^Documents/}).filter({visible:true}).count(),0);
+  const documents=p.getByRole('button',{name:/^Record and verification/}).filter({visible:true}).last();
   await documents.waitFor();await documents.click();
   await p.getByText('No documents yet.',{exact:true}).filter({visible:true}).last().waitFor();
   await p.screenshot({path:path.join(out,width+'-'+role+'.png')});

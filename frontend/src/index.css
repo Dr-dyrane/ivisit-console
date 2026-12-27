@@ -1316,3 +1316,52 @@ html, body { font-family: var(--ds-font-sans); }
     to { box-shadow: 0 0 0 6px hsl(var(--foreground) / 0); }
   }
 }
+
+/* Today invitation deck: one spatial stack, two independent controls. The
+   approved light/dark DS surface levels own the material; no legacy canvas
+   wash, arbitrary colors, or animated page scale. Rear artwork spans behind
+   the foreground card and exposes only its actionable lower band. */
+[data-today-invitation-stack]:not(:has([data-get-started-invitation], [data-today-guide-entry])) { display: none; }
+[data-today-invitation-deck] {
+  position: relative;
+  isolation: isolate;
+  --today-deck-peek: 76px;
+  --today-deck-inset: 12px;
+}
+@media (max-width: 359px) {
+  [data-today-invitation-deck] { --today-deck-peek: 88px; --today-deck-inset: 9px; }
+}
+:where([data-mobile-page-content]) [data-today-invitation-deck] :is([data-get-started-invitation], [data-today-guide-face]) {
+  background: var(--ds-surface-2);
+  border-radius: var(--ds-radius-xl);
+  box-shadow: var(--ds-shadow-card);
+  backdrop-filter: blur(var(--ds-blur-md));
+  -webkit-backdrop-filter: blur(var(--ds-blur-md));
+}
+[data-today-invitation-deck]:has([data-get-started-invitation]):has([data-today-guide-entry]) {
+  padding-bottom: var(--today-deck-peek);
+}
+[data-today-invitation-deck]:has([data-get-started-invitation]) [data-today-guide-entry] {
+  position: absolute;
+  z-index: 0;
+  inset: 14px var(--today-deck-inset) 0;
+}
+[data-today-invitation-deck]:has([data-get-started-invitation]) [data-today-guide-face] {
+  height: 100%;
+  background: var(--ds-surface-1);
+  box-shadow: var(--ds-shadow-card);
+}
+[data-today-invitation-deck]:has([data-get-started-invitation]) [data-today-guide-action] {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--today-deck-peek);
+}
+[data-today-invitation-deck]:has([data-get-started-invitation]) [data-today-guide-close] {
+  top: auto;
+  bottom: calc(var(--today-deck-peek) - 44px);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :where([data-mobile-page-content]) [data-today-invitation-deck] :is([data-get-started-invitation], [data-today-guide-face]) {
+    background: hsl(var(--card)); backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+}

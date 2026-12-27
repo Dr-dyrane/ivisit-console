@@ -34,12 +34,13 @@ export function VerificationEvidenceDocuments({organizationId,facilityId,model})
     }catch{tab.close();toast.error('Document could not be opened.');}
     finally{setOpening(null);}
   };
-  if(model.loading)return <p role="status" className="px-2 py-3 text-sm text-muted-foreground">Loading documents…</p>;
-  if(model.error)return <WorkflowGroup family="action"><WorkflowRow icon={FileText} label="Could not load documents" detail="Retry" onClick={model.retry}/></WorkflowGroup>;
-  if(!model.rows)return <p className="px-2 py-3 text-sm text-muted-foreground">Documents unavailable.</p>;
-  if(!model.rows.length)return <p className="px-2 py-3 text-sm text-muted-foreground">No documents yet.</p>;
-  return <WorkflowGroup family="action" iconRows>{model.rows.map(doc=><WorkflowRow key={doc.id}
+  if(!model.loading&&!model.error&&!model.rows)return null;
+  const heading=<h3 data-section-heading className="px-2">Verification documents</h3>;
+  if(model.loading)return <section className="space-y-2" aria-label="Verification documents">{heading}<p role="status" className="px-2 py-3 text-sm text-muted-foreground">Loading documents…</p></section>;
+  if(model.error)return <section className="space-y-2" aria-label="Verification documents">{heading}<WorkflowGroup family="action"><WorkflowRow icon={FileText} label="Could not load documents" detail="Retry" onClick={model.retry}/></WorkflowGroup></section>;
+  if(!model.rows.length)return <section className="space-y-2" aria-label="Verification documents">{heading}<p className="px-2 py-3 text-sm text-muted-foreground">No documents yet.</p></section>;
+  return <section className="space-y-2" aria-label="Verification documents">{heading}<WorkflowGroup family="action" iconRows>{model.rows.map(doc=><WorkflowRow key={doc.id}
     icon={doc.canOpen?FileText:Lock} label={doc.name||'Verification document'}
     detail={opening===doc.id?'Opening…':doc.status?String(doc.status).replace(/_/g,' '):'Not reviewed'}
-    valueOnRight onClick={doc.canOpen?()=>view(doc):undefined} disabled={Boolean(opening)}/>)}</WorkflowGroup>;
+    valueOnRight onClick={doc.canOpen?()=>view(doc):undefined} disabled={Boolean(opening)}/>)}</WorkflowGroup></section>;
 }
