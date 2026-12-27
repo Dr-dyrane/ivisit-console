@@ -237,7 +237,7 @@ describe('DoctorsPage Staff contract', () => {
     expect(page).toContain("from '../../console/ActivitySheet'");
     expect(page).toContain('<WorkspaceStage');
     expect(page).toContain('<SignalPanel');
-    expect(page).toContain('<KpiStrip');
+    expect(page).toContain('<MobileKPIStrip');
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('usePageShell({ bleed: true, hideFab: true });');
     // Shared MECHANISMS (not reinvented inline): selection prune, keyboard nav, scroll
@@ -363,7 +363,8 @@ describe('DoctorsPage Staff contract', () => {
     // ADOPT-13: consultation_fee reaches the render in view AND edit modes as a
     // read-only item; no editable input exists (that would be a new write surface).
     expect((modal.match(/label="Consultation fee"/g) || []).length).toBe(2);
-    expect((modal.match(/value=\{formData\.consultation_fee\}/g) || []).length).toBe(2);
+    expect(modal).toContain('detail={formData.consultation_fee');
+    expect(modal).toContain('value={formData.consultation_fee}');
     expect(modal).not.toContain("updateField('consultation_fee'");
     expect(modal).not.toContain("onChange={(event) => updateField('consultation_fee'");
   });
@@ -406,7 +407,8 @@ describe('DoctorsPage Staff contract', () => {
     // render in view AND edit modes as a read-only item; no input exists, and
     // the write payload provably omits it in both create and edit shapes.
     expect((modal.match(/label="Department"/g) || []).length).toBe(2);
-    expect((modal.match(/value=\{formData\.department\}/g) || []).length).toBe(2);
+    expect(modal).toContain('detail={formData.department');
+    expect(modal).toContain('value={formData.department}');
     expect(modal).not.toContain("updateField('department'");
     expect(modal).not.toContain('department: cleanText');
     const departmentForm = {
