@@ -2,7 +2,7 @@
 // uses the unobscured area. Selection/route fits are intentional, not rerenders.
 import {getRadiusBounds, toMapPoint} from '../mapViewModel';
 export const MAP_FRAME_EDGE = 24;
-export const MAP_FRAME_OVERLAYS = '[data-app-map-sheet], .app-map-island-desktop';
+export const MAP_FRAME_OVERLAYS = '[data-app-map-sheet], .app-map-island-desktop, [data-map-ride-island]';
 export const getMapFramePadding = (element) => {
   const box = element.getBoundingClientRect();
   const root = element.closest('.app-map-mobile, .app-map-desktop');
@@ -15,7 +15,8 @@ export const getMapFramePadding = (element) => {
       const rect=node.getBoundingClientRect();
       // Bottom islands move during their entrance spring; frame the final
       // layout, not the temporary transformed position.
-      if(compact&&node.nodeType===1&&node.offsetHeight){
+      const bottomIsland=node.hasAttribute?.('data-map-ride-island');
+      if(compact&&node.nodeType===1&&node.offsetHeight&&!bottomIsland){
         if(topDocked){
           const top=root.getBoundingClientRect().top+(parseFloat(getComputedStyle(node).top)||0);
           return {left:rect.left,right:rect.right,width:rect.width,height:node.offsetHeight,top,bottom:top+node.offsetHeight};
@@ -24,17 +25,17 @@ export const getMapFramePadding = (element) => {
         const hostBottom=root.getBoundingClientRect().bottom;
         return {left:rect.left,right:rect.right,width:rect.width,height:node.offsetHeight,top:hostBottom-inset-node.offsetHeight,bottom:hostBottom-inset};
       }
-      return rect;
+      return {...rect, left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height,bottomIsland};
     })
     .filter(rect=>rect.width>0 && rect.height>0 && rect.right>box.left &&
       rect.left<box.right && rect.bottom>box.top && rect.top<box.bottom);
   if(topDocked){
-    const bottom=78,top=Math.max(66,...overlays.map(rect=>rect.bottom-box.top+20));
+    const bottom=Math.max(78,...overlays.filter(rect=>rect.bottomIsland).map(rect=>box.bottom-rect.top+20)),top=Math.max(66,...overlays.filter(rect=>!rect.bottomIsland).map(rect=>rect.bottom-box.top+20));
     return {top:Math.min(top,Math.max(66,box.height-bottom-40)),bottom,left:24,right:24};
   }
   const top = compact ? 66 : 24;
-  const bottom = compact ? Math.max(24,...overlays.map(rect=>box.bottom-rect.top+20)) : 24;
-  const left = !compact ? Math.max(24,...overlays.map(rect=>rect.right-box.left+20)) : 24;
+  const bottom = Math.max(24,...overlays.filter(rect=>compact||rect.bottomIsland).map(rect=>box.bottom-rect.top+20));
+  const left = !compact ? Math.max(24,...overlays.filter(rect=>!rect.bottomIsland).map(rect=>rect.right-box.left+20)) : 24;
   // Preserve an actual usable map region even on the shortest supported phone.
   return {top,bottom:Math.min(Math.max(24,box.height-top-40),bottom),
     left:Math.min(Math.max(24,box.width-64),left),right:24};

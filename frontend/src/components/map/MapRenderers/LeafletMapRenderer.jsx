@@ -119,7 +119,7 @@ const LeafletBasemap = ({center,zoom,emergencies,ambulances,hospitals,routes,use
 				))}
 		</MapContainer>
         </div>
-        {hasTiles && (tileError || routes?.length > 0) && <div className="absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">{tileError ? 'Some map tiles unavailable' : 'Direct connection · not a driving route'}</div>}
+        {hasTiles && (tileError || routes?.length > 0) && <div className="map-fallback-route-status absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">{tileError ? 'Some map tiles unavailable' : 'Direct connection · not a driving route'}</div>}
         </div>
 	);
 };

@@ -7,7 +7,7 @@ import { getRouteStrokeOptions } from '../MapRenderers/google-maps/presentation'
  * Draws road-following routes using the modern Google Routes library.
  * Falls back to a deterministic straight segment if routing is unavailable.
  */
-export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, routable = true, onRouteState, onGeometry }) => {
+export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, routable = true, onRouteState, onGeometry, onMetrics }) => {
 	const map = useGoogleMap();
 	const polylineRef = useRef(null);
 	const routesLibPromiseRef = useRef(null);
@@ -22,6 +22,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
     const onStateRef=useRef(onRouteState);
     onStateRef.current=onRouteState;
     const geometryRef=useRef(onGeometry);geometryRef.current=onGeometry;
+    const metricsRef=useRef(onMetrics);metricsRef.current=onMetrics;
     const [routedEndpoints,setRoutedEndpoints]=useState(null);
     const latestEndpoints=useRef(null);
     const sameDestination=(a,b)=>Boolean(a&&b&&a.endLat===b.endLat&&a.endLng===b.endLng);
@@ -66,7 +67,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
 			polylineRef.current.setMap(map);
 		}
 
-		return () => { polylineRef.current?.setMap(null); polylineRef.current=null; roadRef.current=null; };
+		return () => { polylineRef.current?.setMap(null); polylineRef.current=null; roadRef.current=null; metricsRef.current?.(null); };
 	}, [map]);
 
 	useEffect(() => {
@@ -79,7 +80,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
   // provider responds, and for historical/administrative relationships.
   useEffect(() => {
     if (!map || !polylineRef.current) return;
-    if(!endpoints){roadRef.current=null;polylineRef.current.setOptions({path:[]});return;}
+    if(!endpoints){metricsRef.current?.(null);roadRef.current=null;polylineRef.current.setOptions({path:[]});return;}
     // Preserve the last provider geometry during the same leg's GPS refresh.
     // Do not let routine telemetry paint a straight line over a good road path.
     if(routable && sameDestination(roadRef.current,endpoints)) return;
@@ -91,6 +92,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
     ]});
     onStateRef.current?.('preview');
     geometryRef.current?.(null);
+    metricsRef.current?.(null);
   }, [map, endpoints, routable]);
 
 	useEffect(() => {
@@ -111,15 +113,17 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
 			return routesLibPromiseRef.current;
 		};
 
-		const updatePolyline = (path, isFallback = false) => {
+		const updatePolyline = (path, isFallback = false, metrics=null) => {
 			if (!polylineRef.current || !sameDestination(latestEndpoints.current,endpoints)) return;
             // A moving start may change before the provider responds. Accept
             // this request's geometry for this destination, then refresh it on
             // the existing throttled cadence; stale requests are sequence-gated.
             if(isFallback && sameDestination(roadRef.current,endpoints)){
               onStateRef.current?.('stale-road');
+              metricsRef.current?.(null);
               return;
             }
+            metricsRef.current?.(isFallback?null:metrics);
             roadRef.current=isFallback?null:endpoints;
             fallbackRef.current=isFallback;
             onStateRef.current?.(isFallback?"preview":"road");
@@ -150,7 +154,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
 						'TRAFFIC_AWARE',
 					polylineQuality:
 						routesLib.PolylineQuality?.HIGH_QUALITY ?? 'HIGH_QUALITY',
-					fields: ['path'],
+					fields: ['path','durationMillis','distanceMeters'],
 				};
 
 				const response = await Route.computeRoutes(routeRequest);
@@ -168,7 +172,9 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
 						.filter(Boolean);
 
 					if (normalizedPath.length > 1) {
-						updatePolyline(normalizedPath);
+						const result=response.routes[0];
+                        const number=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0?value:null;
+                        updatePolyline(normalizedPath,false,{durationMillis:number(result.durationMillis),distanceMeters:number(result.distanceMeters),calculatedAt:Date.now(),origin:[endpoints.startLat,endpoints.startLng],destination:[endpoints.endLat,endpoints.endLng]});
 						return;
 					}
 				}

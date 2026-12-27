@@ -28,3 +28,18 @@ test('top-docked sheet expands downward and collapses upward with directional ke
  act(()=>handle.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true})));expect(sheet.dataset.detent).toBe('collapsed');
  act(()=>root.unmount());outer.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;
 });
+
+test('static short contents do not open an empty larger detent',()=>{
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+ const rect=jest.spyOn(HTMLElement.prototype,'getBoundingClientRect').mockImplementation(function(){return {height:this.classList.contains('app-map-sheet-detents')?44:90,width:300,top:0,bottom:90,left:0,right:300};});
+ const client=jest.spyOn(HTMLElement.prototype,'clientHeight','get').mockReturnValue(100);
+ try{
+  act(()=>root.render(<AppMapSheet title="Network"><div>Two short rows</div></AppMapSheet>));
+  const sheet=host.querySelector('[data-app-map-sheet]');
+  expect(sheet.dataset.detent).toBe('half');
+  expect(sheet.querySelector('[aria-label="Show more details"]').disabled).toBe(true);
+  act(()=>sheet.querySelector('.app-map-sheet-handle').click());
+  expect(sheet.dataset.detent).toBe('collapsed');
+ }finally{act(()=>root.unmount());host.remove();rect.mockRestore();client.mockRestore();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});

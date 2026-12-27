@@ -62,7 +62,7 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSele
 				<div className={`app-map-island-desktop relative overflow-hidden ${FOCUSED_SHEET_MATERIAL}`}>
 					<div className="space-y-3 max-h-[min(83dvh,46rem)] overflow-y-auto p-5 overscroll-contain">
                         <MapRecordIdentity marker={selectedMarker}>
-                            <button type="button" onClick={closeSelectedMarker || (() => setSelectedMarker(null))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill surface-control text-muted-foreground hover:text-foreground" aria-label="Close details"><X className="h-4 w-4" /></button>
+                            <button type="button" onClick={closeSelectedMarker || (() => setSelectedMarker(null))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill chrome-glass text-foreground" aria-label="Close details"><X className="h-4 w-4" /></button>
                         </MapRecordIdentity>
                         {selectedMarker.type === "emergency" && (canManageRequests && emergencyActionState?.canDispatch || canCompleteFromMap) && (
 								<div className="flex gap-2">
@@ -125,7 +125,7 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSele
                                 </div>
                         )}
                         <MapRecordLink marker={selectedMarker}/>
-                        <MapRecordDisclosure key={`${selectedMarker.type}:${selectedMarker.data.id}`} marker={selectedMarker}/>
+                        <MapRecordDisclosure key={`${selectedMarker.type}:${selectedMarker.data.id}`} marker={selectedMarker} hideRideTracking/>
                         {selectedMarker.type === "hospital" && selectedMarker.data.phone && (
                             <Button asChild variant="ghost" className="w-full rounded-button surface-control font-semibold" size="sm">
                                 <a href={`tel:${selectedMarker.data.phone}`}><Phone className="mr-2 h-4 w-4"/>Call facility</a>

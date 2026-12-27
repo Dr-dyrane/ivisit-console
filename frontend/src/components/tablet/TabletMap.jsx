@@ -1,3 +1,4 @@
+import {MapRideMetricsIsland} from '../map/MapRideMetrics';
 import { NetworkMapSheet } from '../map/god-mode/NetworkMapSheet';
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
@@ -141,6 +142,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
           {!isDriverMode && !network && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
         </MapFloatingControls>
 
+        <MapRideMetricsIsland/>
         <MarkerDetailPanel
           selectedMarker={network && selectedMarker?.type==='hospital' ? null : selectedMarker}
           setSelectedMarker={setSelectedMarker}

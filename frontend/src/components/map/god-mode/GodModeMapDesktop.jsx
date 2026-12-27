@@ -1,3 +1,4 @@
+import {MapRideMetricsIsland} from '../MapRideMetrics';
 import { NetworkMapSheet } from './NetworkMapSheet';
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
@@ -141,6 +142,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
           </MapFloatingControls>
         </div>
 
+        <MapRideMetricsIsland/>
         <MarkerDetailPanel
           selectedMarker={network && selectedMarker?.type==='hospital' ? null : selectedMarker}
           setSelectedMarker={setSelectedMarker}

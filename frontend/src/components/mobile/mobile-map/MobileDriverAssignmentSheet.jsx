@@ -156,7 +156,7 @@ export function MobileDriverAssignmentSheet({
   );
 
   return (
-    <AppMapSheet title="Driver assignment" className="network-map-sheet driver-map-sheet rounded-sheet">
+    <AppMapSheet title="Driver assignment" className="network-map-sheet driver-map-sheet rounded-sheet" collapsedContent={<div className="map-network-summary"><span className="text-sm font-semibold">{driverAssignment?(isOffer?'New offer':isExpiredOffer?'Offer closed':'Active call'):assignedAmbulance?'Ready for offers':'Driver assignment'}</span>{driverAssignment&&<span className="text-xs text-muted-foreground">#{requestLabel} · {statusLabel(driverAssignment.assignment_status,'Assigned')}</span>}</div>}>
       <div>
         {driverFeedLoading && !driverAssignment ? (
           <div className="space-y-3 pb-2 pt-2" aria-label="Loading driver assignments">

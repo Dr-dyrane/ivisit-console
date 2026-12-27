@@ -199,7 +199,7 @@ export const MapFallback = ({
 			})}
 			</div>
 
-			<div className="absolute bottom-[calc(env(safe-area-inset-bottom)+6.25rem)] left-4 z-20 max-w-[calc(100%_-_5.5rem)] md:bottom-6 md:left-6">
+			<div className="map-fallback-route-status absolute bottom-[calc(env(safe-area-inset-bottom)+6.25rem)] left-4 z-20 max-w-[calc(100%_-_5.5rem)] md:bottom-6 md:left-6">
 				{displayedGroup && <section aria-label="Nearby map points" className="mb-2 max-h-[35dvh] w-64 max-w-full overflow-y-auto rounded-card chrome-glass p-3 shadow-e3">
 					<div className="flex items-center justify-between gap-2 px-1"><h2 className="text-sm font-semibold">{displayedGroup.members.length} nearby points</h2><button type="button" aria-label="Close nearby points" onClick={() => setOpenedGroup(null)} className="flex h-11 w-11 items-center justify-center rounded-button"><X className="h-4 w-4" /></button></div>
 					{displayedGroup.members.map(marker => {

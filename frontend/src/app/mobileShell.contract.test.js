@@ -77,6 +77,9 @@ test('dock palette uses quiet patient-app gray and brand rather than copper or b
  expect(shell).toContain('!hideNav ? "bg-transparent"');
  expect(atlas).not.toContain('backgroundSize:');
  expect(atlas).toContain("background: 'var(--canvas-wash-image)'");
+ expect(atlas).not.toMatch(/todayAtmosphere|today-atmosphere-wash|radial-gradient|linear-gradient/);
+ expect(atlas).not.toMatch(/background:\s*today\s*\?/);
+ expect(require('node:fs').existsSync('src/app/todayAtmosphere.css')).toBe(false);
  const theme=read('src/index.css');
  expect(theme.match(/--canvas-wash-image:/g)).toHaveLength(2);
  expect(theme.match(/--canvas-ground-image:/g)).toHaveLength(2);

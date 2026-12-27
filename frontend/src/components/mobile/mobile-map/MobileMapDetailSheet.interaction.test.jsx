@@ -28,3 +28,21 @@ test('authorized bed closure is state gated and never exposes send',()=>run({can
   expect(close).toBeTruthy();expect(host.textContent).not.toContain('Send unit');
   act(()=>close.click());expect(complete).toHaveBeenCalledTimes(1);expect(dispatch).not.toHaveBeenCalled();
 }));
+
+test('map focus collapses the selected record without closing it; detail unfolds separately',()=>run({},host=>{
+  const sheet=host.querySelector('[data-app-map-sheet]');
+  const press=name=>act(()=>host.querySelector('button[aria-label="'+name+'"]').click());
+  expect(sheet.dataset.detent).toBe('half');
+  press('Show more map');
+  expect(sheet.dataset.detent).toBe('collapsed');
+  expect(host.textContent).toContain('Sample Patient');
+  expect(host.querySelector('.map-record-close').classList.contains('chrome-glass')).toBe(true);
+  expect(host.textContent).not.toContain('View details');
+  press('Show more details');
+  expect(sheet.dataset.detent).toBe('half');
+  act(()=>host.querySelector('.map-record-more').click());
+  expect(sheet.dataset.detent).toBe('expanded');
+  expect(host.textContent).toContain('Sample Patient');
+  press('Show more map');
+  expect(sheet.dataset.detent).toBe('half');
+}));

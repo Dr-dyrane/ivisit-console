@@ -343,7 +343,7 @@ export function useGodModeMapController() {
   }, [error]);
 
   return {
-    activeRoutes,
+    activeRoutes, routeEmergency,
     closeSelectedMarker,
     allMarkers: networkMarkers ? [...networkMarkers.hospitals,...networkMarkers.requests,...networkMarkers.ambulances] : allMarkers,
     network, networkUnits: ambulances, networkVisibility, changeVisibility,

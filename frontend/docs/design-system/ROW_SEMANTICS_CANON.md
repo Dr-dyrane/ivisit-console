@@ -37,6 +37,12 @@ Verify each applicable row family on mobile, small/large tablet, small/large des
 ### Sheet surface parity
 The existing shared resting and focused sheet material constants apply on every breakpoint, including the full desktop modal, list/rail shells and filter presentation. Do not use a separate desktop `bg-card` recipe. Embedded canvas panes remain transparent; internal record groups inherit the shared surface-group token. Keep the approved light/dark canvas and dock unchanged.
 
+### Closed canvas and content illumination (founder 2026-12-27 15:10 PT)
+- The shared light/dark canvas is closed. Never add a page-specific wash, gradient, radial overlay, background tint, or alternate canvas token as a way to give a page atmosphere. Today, Stats, and all authenticated pages use the exact same approved canvas material.
+- Stats feels luminous because actual content produces the color: the chart draws a sky stroke and a translucent fading fill (20% to zero), meaningful data colors and values, with generous unpainted space. Use color to communicate the identity/state of real content, not to decorate the viewport. Do not introduce a new palette or colored surface-shadow system. Keep accessibility and existing content/flow authority.
+- Compare computed ground and wash (not just screenshots) against an unchanged approved page in both themes across five viewport classes; any difference is a release blocker unless the founder expressly reopens the global canvas design. V454/V455 Today wash was rejected and removed at V456, preserving independent Map work.
+- Active Map ride metrics belong in one independent bottom glass island, not within the record sheet. Camera fit accounts for top record and bottom tracking edges, and neither hides provider attribution. Only selected/assigned active rides have the island; scope change, completed record or private location mode removes it. No route estimates without current road data.
+
 ### Shared display heading
 Today, Hospitals, Requests, Pricing and Settings use `.console-display-heading` with existing responsive display size, bold weight, tight tracking and display line-height variables. All SignalPanel layouts use it; a non-compact signal must not silently expose the legacy 60px font. Keep section headings on `SectionHeading`; no page-specific type-scale overrides.
 

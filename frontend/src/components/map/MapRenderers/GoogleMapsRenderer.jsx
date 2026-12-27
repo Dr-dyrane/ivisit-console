@@ -3,6 +3,7 @@ import { APIProvider, Map } from '@vis.gl/react-google-maps';
 import { MapPerspectiveControl } from './google-maps/MapPerspectiveControl';
 import { GoogleMapsMapRefiner } from '../MapRefiner/GoogleMapsRefiner';
 import { GoogleMapsSmartRoute } from '../MapRefiner/GoogleMapsSmartRoute';
+import {useMapRideMetricReporter} from '../MapRideMetrics';
 import {useRoutedCameraGeometry} from '../MapRefiner/useRoutedCameraGeometry';
 import {
   AmbulanceMarkerLayer,
@@ -36,6 +37,7 @@ export const GoogleMapsRenderer = ({
   fallback,
   onUnavailable,
 }) => {
+  const reportMetrics=useMapRideMetricReporter();
   const [tilesReady, setTilesReady] = useState(false);
   const [routeStates,setRouteStates]=useState({});
   const {cameraRoutes,reportGeometry}=useRoutedCameraGeometry(activeRoutes);
@@ -65,10 +67,9 @@ export const GoogleMapsRenderer = ({
     );
   }
   const useCloudMapStyling = Boolean(GOOGLE_MAP_ID);
-  const canUseAdvancedMarkers = useCloudMapStyling;
   return (
     <div className="relative h-full w-full" data-google-basemap={tilesReady ? 'ready' : 'loading'}>
-    <APIProvider apiKey={GOOGLE_MAPS_API_KEY} libraries={canUseAdvancedMarkers ? ['marker'] : []} onError={fail}>
+    <APIProvider apiKey={GOOGLE_MAPS_API_KEY} libraries={useCloudMapStyling ? ['marker'] : []} onError={fail}>
       <Map
         {...(GOOGLE_MAP_ID ? { mapId: GOOGLE_MAP_ID } : {})}
         defaultCenter={focusLocation || LAGOS_CENTER}
@@ -94,6 +95,7 @@ export const GoogleMapsRenderer = ({
             key={route.id}
             onRouteState={state=>reportRouteState(route.id,state)}
             onGeometry={value=>reportGeometry(route.id,value)}
+            onMetrics={value=>reportMetrics?.(route.id,value)}
             start={{ lat: route.positions[0][0], lng: route.positions[0][1] }}
             end={{ lat: route.positions[1][0], lng: route.positions[1][1] }}
             routable={route.routable}
@@ -105,7 +107,7 @@ export const GoogleMapsRenderer = ({
         ))}
         {showLayers.emergencies && (
           <EmergencyMarkerLayer
-            canUseAdvancedMarkers={canUseAdvancedMarkers}
+            canUseAdvancedMarkers={useCloudMapStyling}
             getPriorityColor={getPriorityColor}
             requests={filteredRequests}
             selectedMarker={selectedMarker}
@@ -115,23 +117,23 @@ export const GoogleMapsRenderer = ({
         {showLayers.ambulances && (
           <AmbulanceMarkerLayer
             ambulances={ambulances}
-            canUseAdvancedMarkers={canUseAdvancedMarkers}
+            canUseAdvancedMarkers={useCloudMapStyling}
             selectedMarker={selectedMarker}
             setSelectedMarker={setSelectedMarker}
           />
         )}
         {showLayers.hospitals && (
           <HospitalMarkerLayer
-            canUseAdvancedMarkers={canUseAdvancedMarkers}
+            canUseAdvancedMarkers={useCloudMapStyling}
             hospitals={hospitals}
             selectedMarker={selectedMarker}
             setSelectedMarker={setSelectedMarker}
           />
         )}
-        <UserLocationMarker canUseAdvancedMarkers={canUseAdvancedMarkers} userLocation={userLocation}/>
+        <UserLocationMarker canUseAdvancedMarkers={useCloudMapStyling} userLocation={userLocation}/>
       </Map>
     </APIProvider>
-    {(hasPreview||hasStaleRoad||hasPlannedRoad) && <div className="absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">{hasPreview?'Dotted line · direct connection':hasStaleRoad?'Last calculated route · refresh unavailable':'Road estimate · planned connection'}</div>}
+    {(hasPreview||hasStaleRoad||hasPlannedRoad) && <div className="map-fallback-route-status absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">{hasPreview?'Dotted line · direct connection':hasStaleRoad?'Last calculated route · refresh unavailable':'Road estimate · planned connection'}</div>}
     </div>
   );
 };

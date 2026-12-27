@@ -1,10 +1,11 @@
 import { MapRecordLink } from '../../map/MapRecordLink';
-import { MapRecordIdentity, MapRecordDisclosure } from '../../map/MapRecordOverview';
+import { MapRecordIdentity, MapRecordOverview, MapRecordQuickFacts } from '../../map/MapRecordOverview';
 import {CopilotActionButton} from '../../../features/copilot';
 import {createMapRecordRequest} from '../../../features/copilot/finalDomainRequests';
 import React from 'react';
 import {
   CheckCheck,
+  ChevronDown,
   RefreshCw,
   Send,
   X,
@@ -27,25 +28,21 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker, closeSelec
   } = controller;
 
   if (!selectedMarker) return null;
-  // Keep the glass directly in the map stacking context. A transitioning
-  // opacity/transform ancestor creates an isolated backdrop and sharp tiles.
+  const close=closeSelectedMarker || (() => setSelectedMarker(null));
+  const identity = (showTracking=false) => <MapRecordIdentity marker={selectedMarker} spatial showTracking={showTracking}>
+    <button type="button" onClick={close} className="map-record-close chrome-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-foreground" aria-label="Close details"><X className="h-5 w-5" aria-hidden="true"/></button>
+  </MapRecordIdentity>;
+  // The selected relationship stays active in all three detents. Collapsing
+  // is a camera/viewport decision, unlike closing the selected record.
   return (
-    <AppMapSheet key={`${selectedMarker.type}:${selectedMarker.data.id}`} title="Map record" detail className="app-map-sheet-detail pointer-events-auto">
-
-      <button
-        onClick={closeSelectedMarker || (() => setSelectedMarker(null))}
-        className="absolute right-3 top-4 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground transition-all hover:bg-muted/30 hover:text-foreground active:scale-[0.96]"
-        aria-label="Close details"
-      >
-        <X className="h-4 w-4" />
-      </button>
-
-      <div className="pb-2">
-        <div className="mb-3 pr-10"><MapRecordIdentity marker={selectedMarker}/></div>
-        <div className="space-y-2">
+    <AppMapSheet key={`${selectedMarker.type}:${selectedMarker.data.id}`} title="Map record" detail collapsedContent={identity()} className="app-map-sheet-detail pointer-events-auto">
+      {({detent,setDetent})=><div className="map-record-body">
+        {identity()}
+        {detent!=='expanded'&&<MapRecordQuickFacts marker={selectedMarker} hideRideTracking/>}
+        <div className="map-record-actions">
           {selectedMarker.type === 'emergency' && (canManageRequests && emergencyActionState?.canDispatch || canCompleteFromMap) && (
             <>
-              <div className="flex gap-2">
+              <div data-map-record-command className="flex gap-2">
                 {canManageRequests && emergencyActionState?.canDispatch && (
                   <Button
                     variant="ghost" className="h-12 flex-1 rounded-button map-spatial-cta font-semibold"
@@ -81,11 +78,16 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker, closeSelec
             </>
           )}
 
-          <MapRecordLink marker={selectedMarker}/>
-          <MapRecordDisclosure key={`${selectedMarker.type}:${selectedMarker.data.id}`} marker={selectedMarker}/>
-          <CopilotActionButton compact label="Explain this record" request={createMapRecordRequest({marker:selectedMarker})} onBeforeOpen={()=>setSelectedMarker(null)}/>
+          <div className={detent==='expanded'?'':'map-record-short-actions'}>
+            <MapRecordLink marker={selectedMarker}/>
+            {detent!=='expanded'&&<button type="button" className="map-record-more" onClick={()=>setDetent('expanded')}>View details<ChevronDown size={16} aria-hidden="true"/></button>}
+          </div>
+          {detent==='expanded' && <>
+            <MapRecordOverview marker={selectedMarker} hideRideTracking/>
+            <CopilotActionButton compact label="Explain this record" request={createMapRecordRequest({marker:selectedMarker})} onBeforeOpen={()=>setSelectedMarker(null)}/>
+          </>}
         </div>
-      </div>
+      </div> }
     </AppMapSheet>
   );
 };

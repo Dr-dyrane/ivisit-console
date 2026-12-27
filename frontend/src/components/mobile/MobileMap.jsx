@@ -1,3 +1,4 @@
+import {MapRideMetricsIsland} from '../map/MapRideMetrics';
 import { NetworkMapSheet } from '../map/god-mode/NetworkMapSheet';
 import React, {useRef} from 'react';
 import {useMapSheetViewport} from './mobile-map/useMapSheetViewport';
@@ -54,8 +55,7 @@ export const MobileMap = ({
   return (
     <div ref={hostRef} className="app-map-mobile fixed inset-0 z-[20] bg-background overflow-hidden">
       <MobileMapCanvas
-        activeRoutes={activeRoutes}
-        allMarkers={allMarkers}
+        activeRoutes={activeRoutes} allMarkers={allMarkers}
         fallbackMap={fallbackMap}
         filteredRequests={filteredRequests}
         focusLocation={focusLocation}
@@ -82,8 +82,7 @@ export const MobileMap = ({
         focusSource={focusSource}
         isSwitchingMap={isSwitchingMap}
         locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
-        mapData={mapData}
-        mapLens={mapLens}
+        mapData={mapData} mapLens={mapLens}
         toggleLayer={toggleLayer}
         driverMode={isDriverMode || Boolean(network)}
         records={privateLocationView ? [] : [
@@ -93,6 +92,7 @@ export const MobileMap = ({
         ]}
         onSelectRecord={setSelectedMarker}
       />
+      <MapRideMetricsIsland/>
       {network && <NetworkMapSheet network={network} units={networkUnits} visibility={networkVisibility} changeVisibility={changeVisibility} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/>}
       {isDriverMode ? (
         <MobileDriverAssignmentSheet

@@ -4,13 +4,13 @@ import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/Layou
 import { useNavigation } from '../../contexts/NavigationContext';
 import { MobileMap } from '../mobile/MobileMap';
 import { TabletMap } from '../tablet/TabletMap';
+import {MapRideMetricsProvider} from '../map/MapRideMetrics';
 import { MapFallback } from '../map';
 import { MAP_VIEW_RADIUS_KM } from '../map/mapViewModel';
 import { GodModeMapDesktop } from '../map/god-mode/GodModeMapDesktop';
 import { useGodModeMapController } from '../map/god-mode/useGodModeMapController';
 import { Button } from '../ui/button';
-const GodModeMapContent = () => {
-  const controller = useGodModeMapController();
+const GodModeMapContent = ({controller}) => {
   const {
     activeRoutes, closeSelectedMarker,
     allMarkers,
@@ -128,12 +128,12 @@ const GodModeMapContent = () => {
       />
     );
   }
-
   if (isTablet) {
     return <TabletMap controller={controller} fallbackMap={fallbackMap} />;
   }
-
   return <GodModeMapDesktop controller={controller} fallbackMap={fallbackMap} />;
 };
-
-export const GodModeMap = () => <GodModeMapContent />;
+export const GodModeMap = () => {
+  const controller=useGodModeMapController();
+  return <MapRideMetricsProvider routes={controller.activeRoutes} request={controller.routeEmergency} provider={controller.mapProvider} demo={controller.demo}><GodModeMapContent controller={controller}/></MapRideMetricsProvider>;
+};

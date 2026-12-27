@@ -40,6 +40,18 @@ describe('road geometry continuity',()=>{
    expect(lastPath().at(-1)).toEqual({lat:6.53,lng:3.42});
    expect(compute).toHaveBeenCalledTimes(2);
  });
+ it('reports provider distance and traffic duration through the same route request, clearing on fallback',async()=>{
+   const metrics=jest.fn();
+   compute.mockResolvedValueOnce({routes:[{path:road,durationMillis:360000,distanceMeters:2100}]});
+   const paint=(origin=start)=>root.render(<GoogleMapsSmartRoute start={origin} end={end} options={{strokeOpacity:1}} onMetrics={metrics}/>);
+   await act(async()=>paint());
+   expect(compute.mock.calls[0][0].fields).toEqual(['path','durationMillis','distanceMeters']);
+   expect(metrics).toHaveBeenLastCalledWith(expect.objectContaining({durationMillis:360000,distanceMeters:2100,origin:[6.5,3.4],destination:[6.52,3.42]}));
+   compute.mockResolvedValueOnce({routes:[]});
+   await act(async()=>paint({lat:6.501,lng:3.4}));
+   await act(async()=>jest.advanceTimersByTime(5000));
+   expect(metrics).toHaveBeenLastCalledWith(null);
+ });
  it('keeps historical connections direct and makes no route provider call',async()=>{
    await act(async()=>render(root,report,start,end,false));
    expect(lastPath()).toEqual([start,end]);expect(compute).not.toHaveBeenCalled();

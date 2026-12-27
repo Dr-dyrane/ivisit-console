@@ -10,26 +10,44 @@ import { statusLabel, formatRequestTime } from '../mobile/mobile-map/mobileMapPr
 
 const visibleContact = value => typeof value === 'string' && value.trim() && !['No contact', 'No phone recorded'].includes(value);
 const recordType = { emergency: 'Request', ambulance: 'Ambulance', hospital: 'Hospital' };
+function MapRecordInlineTracking({data}) {
+  const [now,setNow]=useState(Date.now);
+  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
+  const tracking=getRequestTracking(data,now);
+  return <span data-map-inline-tracking={tracking.state}> · {tracking.label}</span>;
+}
 const identityFor = { ambulance: [Ambulance, 'ambulance'], hospital: [Hospital, 'hospital'] };
 
 // Compact map overlays are not independent CRUD receivers. Share the selected
 // record's read overview; exact record links own full edit workflows.
-export function MapRecordIdentity({ marker, children }) {
+export function MapRecordIdentity({ marker, children, spatial = false, showTracking = false }) {
   const data = marker.data;
   const patient = marker.type === 'emergency' ? getStandardizedPatient(data) : null;
   const [Icon, tone] = identityFor[marker.type] || [MapPin, 'muted'];
   const title = patient?.name || data.name || data.call_sign || 'Map record';
-  return <header data-map-record-identity className="flex items-center gap-3">
-    {patient ? <Avatar className="h-12 w-12 shrink-0"><AvatarImage src={patient.avatar || undefined}/><AvatarFallback>{patient.initials}</AvatarFallback></Avatar> :
-      <span data-map-identity-tone={tone} className="provider-sheet-identity surface-control flex h-12 w-12 shrink-0 items-center justify-center rounded-pill" style={PROVIDER_MAP_TONES[tone]?{'--marker-tone':PROVIDER_MAP_TONES[tone]}:undefined}><Icon className="h-5 w-5" aria-hidden="true"/></span>}
+  return <header data-map-record-identity className={`flex items-center gap-3 ${spatial?'map-record-spatial-identity':''}`}>
+    {patient ? <Avatar className={spatial?'h-10 w-10 shrink-0':'h-12 w-12 shrink-0'}><AvatarImage src={patient.avatar || undefined}/><AvatarFallback>{patient.initials}</AvatarFallback></Avatar> :
+      <span data-map-identity-tone={tone} className={`provider-sheet-identity surface-control flex shrink-0 items-center justify-center rounded-pill ${spatial?'h-10 w-10':'h-12 w-12'}`} style={PROVIDER_MAP_TONES[tone]?{'--marker-tone':PROVIDER_MAP_TONES[tone]}:undefined}><Icon className="h-5 w-5" aria-hidden="true"/></span>}
     <div className="min-w-0 flex-1">
-      <h3 className="text-base font-semibold leading-tight [overflow-wrap:anywhere]">{title}</h3>
-      <p className="mt-1 text-xs font-normal text-muted-foreground">{recordType[marker.type] || 'Record'} · {statusLabel(data.status, 'Status not recorded')}</p>
+      <h3 className={spatial?'map-record-title text-sm font-semibold leading-tight':'text-base font-semibold leading-tight [overflow-wrap:anywhere]'}>{title}</h3>
+      <p className={spatial?'mt-0.5 text-xs font-normal text-muted-foreground':'mt-1 text-xs font-normal text-muted-foreground'}>{recordType[marker.type] || 'Record'} · {statusLabel(data.status, 'Status not recorded')}{showTracking&&marker.type==='emergency'&&data.service_type==='ambulance'&&(data.ambulance_id||data.responder_id)&&<MapRecordInlineTracking data={data}/>}</p>
     </div>{children}
   </header>;
 }
 
-export function MapRecordOverview({ marker, compact = false }) {
+// Map-first decision summary: no secondary group or unrecorded filler in the
+// mid detent. Only the actual recent tracking update is advertised as live.
+export function MapRecordQuickFacts({marker,hideRideTracking=false}) {
+  const d=marker.data, [now,setNow]=useState(Date.now);
+  const trackingApplicable=marker.type==='emergency'&&d.service_type==='ambulance'&&Boolean(d.ambulance_id||d.responder_id);
+  useEffect(()=>{if(!trackingApplicable)return;const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[trackingApplicable]);
+  const tracking=getRequestTracking(d,now);
+  const facts=marker.type==='emergency'?[...(trackingApplicable&&!(hideRideTracking&&['accepted','in_progress','arrived'].includes(d.status))?[{label:'Tracking',value:tracking.label,tone:tracking.state==='live'?'live':tracking.state==='delayed'||tracking.state==='lost'?'warning':'quiet'}]:[]),...(d.priority?[{label:'Priority',value:statusLabel(d.priority,'Not recorded'),tone:d.priority==='critical'?'danger':d.priority==='high'?'warning':'quiet'}]:[])]:marker.type==='hospital'?[{label:'Available beds',value:d.available_beds??'Not recorded',tone:'quiet'}]:d.type?[{label:'Type',value:d.type,tone:'quiet'}]:[];
+  if(!facts.length)return null;
+  return <div data-map-quick-facts className="map-record-quick-facts" aria-label="Current record facts">{facts.map(f=><div key={f.label} className="map-record-fact"><span>{f.label}</span><strong data-map-fact-tone={f.tone}>{f.label==='Tracking'&&<i aria-hidden="true"/>}{f.value}</strong></div>)}</div>;
+}
+
+export function MapRecordOverview({ marker, compact = false, hideRideTracking=false }) {
   const data = marker.data;
   const patient = marker.type === 'emergency' ? getStandardizedPatient(data) : null;
   const [now,setNow] = useState(Date.now);
@@ -41,7 +59,7 @@ export function MapRecordOverview({ marker, compact = false }) {
   const tracking = getRequestTracking(data,now);
   return <section data-map-record-overview className="space-y-4">
     {marker.type === 'emergency' && <GroupPanel label="Request details" family="metric" frosted={false}>
-      {data.service_type === 'ambulance' && (data.ambulance_id || data.responder_id) && <MetricRow label="Tracking" value={tracking.label} icon={MapPin} tone={tracking.state==='live'?'success':tracking.state==='delayed'?'warning':'muted'}/>}
+      {data.service_type === 'ambulance' && (data.ambulance_id || data.responder_id) && !(hideRideTracking&&['accepted','in_progress','arrived'].includes(data.status)) && <MetricRow label="Tracking" value={tracking.label} icon={MapPin} tone={tracking.state==='live'?'success':tracking.state==='delayed'?'warning':'muted'}/>}
       {(compact || data.priority) && <MetricRow label="Priority" value={statusLabel(data.priority, 'Not recorded')} icon={ShieldAlert} tone={data.priority==='critical'?'danger':data.priority==='high'?'warning':'muted'}/>}
       {!compact && data.created_at && <MetricRow label="Requested" value={formatRequestTime(data.created_at)} icon={Clock3}/>}
       {!compact && visibleContact(patient?.phone) && <MetricRow label="Phone" value={patient.phone} icon={Phone}/>}
@@ -63,10 +81,10 @@ export function MapRecordOverview({ marker, compact = false }) {
 
 // The decision layer is intentionally short. A disclosure reveals secondary
 // recorded fields in the same surface; no hidden next-step action or fake edit.
-export function MapRecordDisclosure({ marker }) {
+export function MapRecordDisclosure({ marker, hideRideTracking=false }) {
   const [expanded, setExpanded] = useState(false);
   return <div data-map-record-disclosure className="space-y-2">
-    <MapRecordOverview marker={marker} compact={!expanded}/>
+    <MapRecordOverview marker={marker} compact={!expanded} hideRideTracking={hideRideTracking}/>
     <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}
       className="flex min-h-11 w-full items-center justify-between rounded-button surface-control px-3 text-sm font-semibold">
       {expanded ? 'Hide details' : 'View details'}<ChevronDown aria-hidden="true" className={`h-4 w-4 text-muted-foreground transition-transform ${expanded ? 'rotate-180' : ''}`} />

@@ -58,7 +58,7 @@ export function NetworkMapSheet({ network, selectedMarker, select, units = [], p
   const ridesAction=()=>service('rides',Ambulance,'Ambulance calls','ambulance');
   const bedsAction=()=>service('beds',Bed,'Bed requests','bed');
   const fleetAction=()=>service('fleet',Ambulance,'Ambulances','ambulance');
-  return <AppMapSheet title={title} className="network-map-sheet" initial="half">
+  return <AppMapSheet title={title} className="network-map-sheet" initial="half" collapsedContent={<div className="map-network-summary"><span className="text-sm font-semibold">{title}</span>{stage==='network'&&!facility&&<span className="text-xs text-muted-foreground">{count(network.active.length)} active requests</span>}{facility&&<button type="button" onClick={back} aria-label="Back to network" className="chrome-glass h-11 w-11 shrink-0 rounded-pill grid place-items-center"><ArrowLeft size={18}/></button>}</div>}>
     <div data-network-map-sheet className="space-y-2">
       <header className="flex items-center gap-3 pb-2">
         {(stage!=='network'||facility) && <button type="button" aria-label="Back to network" onClick={back} className="surface-control flex h-11 w-11 shrink-0 items-center justify-center rounded-pill"><ArrowLeft size={19}/></button>}

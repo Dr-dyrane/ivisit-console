@@ -55,3 +55,11 @@ test('top sheet reserves the resting lower edge while preserving native map foot
  const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>true},closest:()=>({}),getBoundingClientRect:()=>box,querySelectorAll:()=>[node]})};
  expect(getMapFramePadding(element)).toEqual({top:350,bottom:78,left:24,right:24});
 });
+
+test('top record sheet and bottom tracking island reserve separate camera edges',()=>{
+ const box={top:0,bottom:844,left:0,right:390,width:390,height:844};
+ const top={getBoundingClientRect:()=>({top:0,bottom:210,left:0,right:390,width:390,height:210})};
+ const ride={hasAttribute:k=>k==='data-map-ride-island',getBoundingClientRect:()=>({top:700,bottom:814,left:12,right:378,width:366,height:114})};
+ const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>true},closest:()=>({}),getBoundingClientRect:()=>box,querySelectorAll:()=>[top,ride]})};
+ expect(getMapFramePadding(element)).toEqual({top:230,bottom:164,left:24,right:24});
+});
