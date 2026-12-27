@@ -15,9 +15,10 @@ const selectors={heading:'.console-display-heading',eyebrow:'.signal-eyebrow-qui
 function measure(selectors){
  const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden';};
  const first=s=>[...document.querySelectorAll(s)].find(visible);
- const metric=e=>{if(!e)return null;const s=getComputedStyle(e),r=e.getBoundingClientRect();return {text:e.innerText?.trim()||'',font:s.fontSize,weight:s.fontWeight,line:s.lineHeight,fg:s.color,bg:s.backgroundColor,radius:s.borderRadius,w:Math.round(r.width),h:Math.round(r.height),y:Math.round(r.y),image:s.backgroundImage};};
+ const metric=e=>{if(!e)return null;const s=getComputedStyle(e),r=e.getBoundingClientRect();return {text:e.innerText?.trim()||'',font:s.fontSize,weight:s.fontWeight,line:s.lineHeight,fg:s.color,bg:s.backgroundColor,radius:s.borderRadius,w:Math.round(r.width),h:Math.round(r.height),y:Math.round(r.y),image:s.backgroundImage,blur:s.backdropFilter};};
  const heading=first(selectors.heading), eyebrow=first(selectors.eyebrow), kpi=first(selectors.kpi),search=first(selectors.search);
- return {heading:metric(heading),fallbackHeading:metric(first('h1')),eyebrow:metric(eyebrow),kpi:metric(kpi),search:metric(search),overflow:document.documentElement.scrollWidth>innerWidth+1,buttons:[...document.querySelectorAll('button')].filter(visible).map(b=>b.getAttribute('aria-label')||b.innerText.trim()).filter(Boolean).slice(0,30)};
+ const canvas=first('[data-console-canvas]'),group=first('[data-row-family=record] > .surface-group'),orb=first('[data-row-family=record] .identity-orb');
+ return {heading:metric(heading),fallbackHeading:metric(first('h1')),eyebrow:metric(eyebrow),kpi:metric(kpi),search:metric(search),canvas:metric(canvas),group:metric(group),orb:metric(orb),overflow:document.documentElement.scrollWidth>innerWidth+1,buttons:[...document.querySelectorAll('button')].filter(visible).map(b=>b.getAttribute('aria-label')||b.innerText.trim()).filter(Boolean).slice(0,30)};
 }
 const equal=(a,b,keys)=>a&&b&&keys.every(k=>a[k]===b[k]);
 fs.mkdirSync(out,{recursive:true});
@@ -44,6 +45,9 @@ fs.mkdirSync(out,{recursive:true});
    if(a.heading&&a.eyebrow&&a.eyebrow.text===a.heading.text)reject('duplicate eyebrow and headline');
    if(a.kpi&&!refs.some(x=>equal(x.kpi,a.kpi,['font','weight','radius','h'])))reject('KPI chip treatment differs');
    if(a.search&&!refs.some(x=>equal(x.search,a.search,['font','weight','h','radius','bg'])))reject('search row treatment differs');
+   if(a.canvas&&!refs.some(x=>equal(x.canvas,a.canvas,['bg','image'])))reject('canvas background token differs');
+   if(a.group&&!refs.some(x=>equal(x.group,a.group,['bg','radius'])))reject('record group background/radius differs');
+   if(a.orb&&!refs.some(x=>equal(x.orb,a.orb,['w','h','radius'])))reject('record identity wrapper geometry differs');
   }
   console.log(key,'measured',batch.length,'cumulative mismatches',fail.length);
  }}finally{await browser.close();}
