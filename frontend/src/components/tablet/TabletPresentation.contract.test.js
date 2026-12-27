@@ -43,6 +43,8 @@ describe('dedicated tablet presentation ownership', () => {
       let source = read(`./${fileName}`)
         .replace("import { MobileKPIStrip } from '../mobile/MobileKPIStrip';", '')
         .replace("import { GROUP_PANEL_FLAT } from '../mobile/canon/GroupedList';", '')
+        .replace("import { GROUP_PANEL_FLAT, GroupedList } from '../mobile/canon/GroupedList';", '')
+        .replace("import { visitWhen } from '../mobile/visits/mobileVisitsModel';", '')
         .replace("import { MOBILE_REQUEST_KPIS } from '../mobile/requests/mobileEmergencyModel';", '')
         .replace(/<MobileKPIStrip\b/g, '<SharedKpiStrip');
 

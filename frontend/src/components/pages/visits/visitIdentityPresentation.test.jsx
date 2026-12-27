@@ -30,7 +30,7 @@ jest.mock('../../tablet/TabletCollectionPage', () => {
         'article',
         { key: record.id, 'data-tablet-visit': record.id },
         ReactRuntime.createElement('span', { 'data-tablet-title': true }, record.title),
-        ReactRuntime.createElement('span', { 'data-tablet-meta': true }, record.meta),
+        ReactRuntime.createElement('span', { 'data-tablet-meta': true }, record.subtitle),
       )),
     ),
   };

@@ -217,6 +217,30 @@ describe('TabletCollectionPage behavior', () => {
     expect(container.querySelectorAll('[data-canon-hairline], div[class~="h-px"]')).toHaveLength(0);
   });
 
+  it('groups only the loaded window, counts hidden rows, pins focus/selection and resets disclosure on page change', () => {
+    const records = Array.from({length: 7}, (_, index) => ({
+      id: 'g'+index, title: 'Grouped '+index, source: {id: 'g'+index}, date: '2000-01-01',
+    }));
+    const groupRecords = {getDate: record => record.date};
+    const onFocus = jest.fn();
+    const props = {records, groupRecords, focusedId:'g6', selectedIds:['g5'], selectable:true, onFocus, scrollResetKey:1};
+    render(props);
+    const rows = () => Array.from(container.querySelectorAll('[data-tablet-record-row]')).map(row=>row.getAttribute('data-tablet-record-row'));
+    expect(rows()).toEqual(['g0','g1','g5','g6']);
+    const toggle = () => container.querySelector('[aria-label="Show 3 more: Older"]');
+    expect(toggle()).not.toBeNull();
+    expect(container.querySelector('[data-canon-hairline]')).toBeNull();
+    render({...props,focusedId:'g2'});
+    const trigger = container.querySelector('[data-tablet-record-row="g2"] [data-tablet-row-trigger]');
+    act(() => trigger.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true})));
+    expect(onFocus).toHaveBeenLastCalledWith('g5');
+    act(() => toggle().click());
+    expect(rows()).toHaveLength(7);
+    render({...props,scrollResetKey:2});
+    expect(rows()).toHaveLength(4);
+    expect(toggle()).not.toBeNull();
+  });
+
   it('debounces search commits by 300ms and commits the clear-x immediately', () => {
     jest.useFakeTimers();
     const onSearchCommit = jest.fn();

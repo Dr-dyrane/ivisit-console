@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { MobileKPIStrip } from '../mobile/MobileKPIStrip';
-import { GROUP_PANEL_FLAT } from '../mobile/canon/GroupedList';
+import { GROUP_PANEL_FLAT, GroupedList } from '../mobile/canon/GroupedList';
 import { selectPrimaryKpis } from '../console/KpiStrip';
 import { useSearchDraft } from '../../hooks/useSearchDraft';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../hooks/useListKeyboardNav';
@@ -231,6 +231,7 @@ const TabletRecordRow = ({
   selected,
   onToggleSelect,
   onSelectClick,
+  compact = false,
 }) => {
   const Icon = record.icon;
   const statusClass = record.statusClass || defaultStatusClass;
@@ -239,7 +240,7 @@ const TabletRecordRow = ({
     <div
       data-tablet-record-row={record.id}
       data-state={focused ? 'focused' : 'idle'}
-      className={`group flex min-h-[72px] items-center gap-3 px-3 py-2.5 transition-colors ${focused
+      className={`group flex ${compact ? "min-h-[60px] rounded-inner" : "min-h-[72px]"} items-center gap-3 px-3 py-2.5 transition-colors ${focused
         ? 'bg-foreground/[0.055] dark:bg-white/[0.06]'
         : 'hover:bg-foreground/[0.035] dark:hover:bg-white/[0.04]'
       }`}
@@ -271,11 +272,11 @@ const TabletRecordRow = ({
         <span className="flex shrink-0 flex-col items-end gap-1.5">
           {record.trailing && <span className="text-[11px] font-medium tabular-nums text-muted-foreground">{record.trailing}</span>}
           {record.statusLabel && (
-            <span className={`rounded-pill px-2.5 py-1 text-[10px] font-semibold ${statusClass}`}>{record.statusLabel}</span>
+            <span className={compact ? "text-sm font-semibold tabular-nums text-foreground" : `rounded-pill px-2.5 py-1 text-[10px] font-semibold ${statusClass}`}>{record.statusLabel}</span>
           )}
         </span>
       </button>
-      {onOpen && (
+      {onOpen && !compact && (
         <button
           type="button"
           onClick={() => onOpen(record.source)}
@@ -343,6 +344,7 @@ export const TabletCollectionPage = ({
   toolbarSlot = null,
   scopeControl = null,
   canvas = false,
+  groupRecords = null,
 }) => {
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const visibleSelectedCount = useMemo(
@@ -359,6 +361,11 @@ export const TabletCollectionPage = ({
     () => records.find((record) => record.id === focusedId) || null,
     [records, focusedId],
   );
+  const getNavigableItems = useCallback((items) => {
+    if (!groupRecords) return items;
+    const byId = new Map(items.map(record => [String(record.id), record]));
+    return Array.from(scrollRef.current?.querySelectorAll("[data-tablet-record-row]") || [], node => byId.get(node.getAttribute("data-tablet-record-row"))).filter(Boolean);
+  }, [groupRecords]);
   const handleListKeyDown = useListKeyboardNav({
     items: records,
     focusedItem: focusedRecord,
@@ -367,6 +374,7 @@ export const TabletCollectionPage = ({
     scrollRef,
     rowAttr: 'data-tablet-record-row',
     focusSelector: '[data-tablet-row-trigger]',
+    getNavigableItems: groupRecords ? getNavigableItems : undefined,
   });
   useScrollResetOnPage(scrollRef, scrollResetKey);
 
@@ -448,6 +456,18 @@ export const TabletCollectionPage = ({
     : (filtersActive && onOpenFilters ? { label: 'Adjust filters', onClick: onOpenFilters } : null);
   const resolvedEmptyAction = emptyAction || fallbackEmptyAction;
 
+  const renderRecord = (record) => <TabletRecordRow
+    record={record}
+    focused={focusedId === record.id}
+    onFocus={groupRecords && !detail ? (id) => onOpen?.(records.find(item => item.id === id)?.source) : handleRowActivate}
+    onOpen={onOpen}
+    selectable={selectable}
+    selected={selectedSet.has(record.id)}
+    onToggleSelect={onToggleSelect}
+    onSelectClick={onSelectClick}
+    compact={Boolean(groupRecords)}
+  />;
+
   return (
     <TabletPageShell
       detail={detail}
@@ -527,7 +547,7 @@ export const TabletCollectionPage = ({
             tabIndex={0}
             onKeyDown={handleListKeyDown}
             aria-label={countLabel || 'Records'}
-            className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar ${canvas ? GROUP_PANEL_FLAT : ""} ${TABLET_FOCUS_RING}`}
+            className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar ${canvas && !groupRecords ? GROUP_PANEL_FLAT : ""} ${TABLET_FOCUS_RING}`}
           >
             {loading && records.length === 0 ? (
               <TabletRowsSkeleton />
@@ -556,20 +576,17 @@ export const TabletCollectionPage = ({
                 )}
               </div>
             ) : (
-              records.map((record) => (
-                <React.Fragment key={record.id}>
-                  <TabletRecordRow
-                    record={record}
-                    focused={focusedId === record.id}
-                    onFocus={handleRowActivate}
-                    onOpen={onOpen}
-                    selectable={selectable}
-                    selected={selectedSet.has(record.id)}
-                    onToggleSelect={onToggleSelect}
-                    onSelectClick={onSelectClick}
-                  />
-                </React.Fragment>
-              ))
+              groupRecords ? (
+                <GroupedList
+                  key={scrollResetKey}
+                  items={records}
+                  getDate={groupRecords.getDate}
+                  getStatus={groupRecords.getStatus}
+                  frosted={false}
+                  isPinned={record => record.id === focusedId || selectedSet.has(record.id)}
+                  renderRow={renderRecord}
+                />
+              ) : records.map(record => <React.Fragment key={record.id}>{renderRecord(record)}</React.Fragment>)
             )}
           </div>
           {footer && <div className="shrink-0 px-3 pb-3 pt-2">{footer}</div>}

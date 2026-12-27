@@ -9,7 +9,10 @@ import {
   visitStateOptions,
   visitStatusPillClass,
 } from '../pages/visits/visitPageModel';
-import { visitRowProjection } from '../../utils/visitRowProjection';
+import { visitRowProjection, getVisitStatusKey } from '../../utils/visitRowProjection';
+import { formatRequestDayTime } from '../../utils/requestDisplay';
+import { formatVisitInFacilityTimezone } from '../../services/visits/normalization';
+import { visitWhen } from '../mobile/visits/mobileVisitsModel';
 import { TabletCollectionPage } from './TabletCollectionPage';
 import { TabletPaginationFooter } from './TabletCollectionControls';
 import { VisitSourceToggle } from '../pages/visits/VisitSourceToggle';
@@ -57,11 +60,11 @@ export const TabletVisits = ({
       id: visit.id,
       source: visit,
       title: row.patientName,
-      subtitle: row.primary,
-      meta: row.careTeam.kind === 'responder' ? `Driver: ${row.careTeam.name}` : row.meta,
+      subtitle: row.careTeam.kind === 'responder' ? `Driver: ${row.careTeam.name} · ${formatRequestDayTime(visitWhen(visit))}` : visit.sourceKind === 'scheduled_visit' ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit)),
+      meta: undefined,
       trailing: undefined,
       statusLabel: row.statusLabel,
-      statusClass: visitStatusPillClass[row.statusKey],
+      statusClass: visitStatusPillClass[row.statusKey === "no_show" ? "cancelled" : row.statusKey],
       icon: visit.sourceKind === 'scheduled_visit' ? CalendarClock : Stethoscope,
       iconClass: getVisitAvatarClass(visit),
     };
@@ -76,6 +79,7 @@ export const TabletVisits = ({
     <TabletCollectionPage canvas
       detail={detail}
       records={records}
+      groupRecords={{ getDate: record => visitWhen(record.source), getStatus: record => getVisitStatusKey(record.source.status) }}
       kpis={kpis}
       activeKpi={activeKpi}
       onKpiChange={onKpiChange}
