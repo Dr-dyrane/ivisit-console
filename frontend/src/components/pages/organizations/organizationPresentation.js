@@ -1,5 +1,8 @@
 import { AlertCircle, Building2, Wallet } from 'lucide-react';
+import { ROW_IDENTITY_TONES } from '../../mobile/canon/GroupedList';
 import { getOrganizationStateCount } from './organizationPageModel';
+
+export const getOrganizationIdentityClass = identity => ROW_IDENTITY_TONES[identity.tone] || ROW_IDENTITY_TONES.muted;
 
 export const ORGANIZATION_KPI_OPTIONS = [
   { id: 'all', label: 'Registry', icon: Building2, countKey: 'total', colorClass: 'text-sky-700 dark:text-sky-200', activeClass: 'bg-sky-500/10 text-sky-700 shadow-e2 dark:text-sky-200' },

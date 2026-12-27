@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import {
   getOrganizationStateCount,
   getOrganizationVerificationMeta,
@@ -10,6 +9,7 @@ import {
   getOrganizationProvenanceMeta,
 } from '../pages/organizations/organizationPageModel';
 import {
+  getOrganizationIdentityClass,
   ORGANIZATION_KPI_IMPORTANCE,
   ORGANIZATION_KPI_OPTIONS,
   PINNED_ORGANIZATION_KPI_IDS,
@@ -43,7 +43,7 @@ export const TabletOrganizations = ({
       statusLabel: provenance.demo ? provenance.shortLabel : status.label,
       statusClass: provenance.demo ? provenance.tone : status.tone,
       icon: identity.icon,
-      iconClass: ROW_IDENTITY_TONES[identity.tone],
+      iconClass: getOrganizationIdentityClass(identity),
     };
   }), [organizations]);
 
