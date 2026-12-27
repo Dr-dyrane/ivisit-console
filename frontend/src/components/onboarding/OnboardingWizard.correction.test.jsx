@@ -38,7 +38,7 @@ jest.mock('./OrganizationDetailsStep', () => ({ OrganizationDetailsStep: () => <
 test('correction loads authoritative details, safely retries, requires fresh evidence and consent, and resumes at review', async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   sessionStorage.clear();
-  const draft = { organizationMode: 'existing', organizationType: 'hospital', organizationName: 'Canonical Facility', existingFacilityId: 'facility-1', contactEmail: mockUser.email, address: '1 Sample Road', city: 'Lagos', state: 'Lagos', documents: [{ file: new File(['stale'], 'stale.pdf', { type: 'application/pdf' }) }], termsAccepted: true };
+  const draft = { organizationMode: 'existing', organizationType: 'hospital', organizationName: 'Canonical Facility', correctionReason:'Provide a current operating license.', existingFacilityId: 'facility-1', contactEmail: mockUser.email, address: '1 Sample Road', city: 'Lagos', state: 'Lagos', documents: [{ file: new File(['stale'], 'stale.pdf', { type: 'application/pdf' }) }], termsAccepted: true };
   sessionStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ ownerId: mockUser.id, step: 3, card: 2, data: { organizationName: 'Stale local name', termsAccepted: true } }));
   mockDraft.mockReset().mockRejectedValueOnce(new Error('Offline')).mockResolvedValue(draft);
   mockSubmit.mockClear();
@@ -58,6 +58,7 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     expect(mockDraft).toHaveBeenCalledTimes(2);
     expect(activeCard()).toBe('summary');
     expect(host.textContent).toContain('Canonical Facility');
+    expect(host.textContent).toContain('Provide a current operating license.');
     expect(button('Back').disabled).toBe(true);
     await click('Continue');
     expect(activeCard()).toBe('evidence');

@@ -17,7 +17,7 @@ const SUMMARY_ROWS = [
 ];
 
 export const VerificationStep = ({ card = null }) => {
-  const { formData, updateFormData, setStepValid, demo } = useOnboarding();
+  const { formData, updateFormData, setStepValid, demo, correctionMode } = useOnboarding();
   const inputRef = useRef(null);
   const [documentError, setDocumentError] = useState('');
 
@@ -70,6 +70,11 @@ export const VerificationStep = ({ card = null }) => {
   return (
     <div className="space-y-6">
       {(!card || card === "summary") && <div className="space-y-2">
+        {correctionMode && <div className="rounded-inner bg-amber-500/10 p-4 text-sm text-foreground">
+          <p className="font-semibold">Requested changes</p>
+          <p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{formData.correctionReason || 'Add updated evidence for your existing registration. Contact support if the requested change is unclear.'}</p>
+          <p className="mt-2 text-xs text-muted-foreground">This step resubmits documents. It does not change your organization details.</p>
+        </div>}
         {SUMMARY_ROWS.filter(({key})=>Boolean(summaryValues[key])).map(({ key, icon: Icon, label }) => (
           <div key={key} className="flex items-start gap-3 rounded-inner bg-foreground/[0.035] px-4 py-3 dark:bg-white/[0.05]">
             <Icon className="mt-0.5 h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />

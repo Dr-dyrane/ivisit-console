@@ -198,7 +198,11 @@ export const onboardingService = {
     } catch {
       throw createOnboardingError('CORRECTION_LOAD_FAILED');
     }
-    const { organization, claim } = correction;
+    const { organization } = correction;
+    // The canonical provisioning receiver chooses the owned facility first,
+    // otherwise its first ownership claim. A historical claim must not
+    // override an already-owned facility on resubmission.
+    const claim = projection.organizationScope.primaryFacilityId ? null : correction.claim;
 
     return {
       organizationMode: claim ? 'existing' : 'new',
@@ -209,6 +213,7 @@ export const onboardingService = {
       existingFacilityName: '',
       existingFacilityAddress: '',
       claimNote: claim?.claim_note || '',
+      correctionReason: [organization.rejection_reason,claim?.review_note].filter(Boolean).filter((note,index,all)=>all.indexOf(note)===index).join('\n'),
       registrationNumber: organization.registration_number || '',
       contactEmail: organization.contact_email || projection.profile?.email || '',
       phone: organization.contact_phone || '',

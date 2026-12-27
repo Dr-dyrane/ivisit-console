@@ -27,14 +27,14 @@ export async function getOnboardingCorrectionDraft(organizationId) {
         await Promise.all([
             supabase
                 .from('organizations')
-                .select('id,name,organization_type,registration_number,contact_email,contact_phone,address,city,state')
+                .select('id,name,organization_type,registration_number,contact_email,contact_phone,address,city,state,rejection_reason')
                 .eq('id', organizationId)
                 .single(),
             supabase
                 .from('organization_facility_claims')
-                .select('id,facility_id,status,claim_note,created_at')
+                .select('id,facility_id,status,claim_note,review_note,created_at')
                 .eq('organization_id', organizationId)
-                .order('created_at', { ascending: false })
+                .order('created_at', { ascending: true })
                 .limit(1),
         ]);
     if (organizationError) throw organizationError;

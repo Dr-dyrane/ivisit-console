@@ -270,6 +270,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   useEffect(() => {
     try {
       const persisted = { ...formData, adminPassword: '', documents: [], termsAccepted: false };
+      delete persisted.correctionReason;
       sessionStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({
         ownerId: user?.id || null, demo,
         step: currentStep, card: cardIndex,
@@ -278,7 +279,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     } catch {
       // Registration remains usable when browser storage is unavailable.
     }
-  }, [formData, user?.id, currentStep, cardIndex, demo]);
+  }, [formData, user?.id, currentStep, cardIndex, demo, correctionMode]);
 
   useEffect(() => {
     try {
