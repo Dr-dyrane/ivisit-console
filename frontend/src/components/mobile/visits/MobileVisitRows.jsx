@@ -1,12 +1,10 @@
 import React from 'react';
 import { CalendarClock, Siren, Stethoscope } from 'lucide-react';
 import { getVisitStateIdentity,visitStatusPillClass } from '../../pages/visits/visitPageModel';
-import { formatRequestDayTime } from '../../../utils/requestDisplay';
 import { getPatientInitials } from '../../../utils/patientUtils';
 import { visitRowProjection } from '../../../utils/visitRowProjection';
 import { MobileListRow, RowTrailingValue } from '../canon/GroupedList';
-import { visitWhen } from './mobileVisitsModel';
-import { formatVisitInFacilityTimezone } from '../../../services/visits/normalization';
+import { getCompactVisitFields } from './mobileVisitsModel';
 
 export const MobileVisitErrorBanner = ({ message, onRetry }) => (
   <div
@@ -39,8 +37,7 @@ export const MobileVisitRow = ({
   const orbClass=visitStatusPillClass[row.statusKey==='no_show'?'cancelled':row.statusKey]||'bg-muted/34 text-muted-foreground';
   const isEmergency = String(visit?.visit_type || visit?.type || '').includes('emergency');
   const scheduled = visit?.sourceKind === 'scheduled_visit';
-  const stamp = scheduled ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit));
-  const assignedDriver = row.careTeam.kind==='responder' && row.careTeam.name && row.careTeam.name!=='Unassigned' ? 'Driver: '+row.careTeam.name : null;
+  const {subtitle,trailing,trailingPrimary,stamp,assignedDriver}=getCompactVisitFields(visit,row);
   const Marker = identity.icon;
   const TypeIcon = isEmergency ? Siren : scheduled ? CalendarClock : Stethoscope;
 
@@ -55,13 +52,13 @@ export const MobileVisitRow = ({
       avatarUrl={row.patientAvatar}
       avatarInitials={getPatientInitials(row.patientName)}
       title={row.patientName}
-      meta={scheduled && visit.careModeLabel ? stamp : assignedDriver}
+      meta={subtitle}
       fadeOverflow
       compactTrailing
       showStatusRail={false}
       orbMarker={{status:row.statusKey,label:row.statusLabel,icon:<Marker size={11}/>,className:orbClass}}
-      trailing={scheduled && visit.careModeLabel ? <RowTrailingValue primary>{visit.careModeLabel}</RowTrailingValue> : <RowTrailingValue>{stamp}</RowTrailingValue>}
-      metaTitle={scheduled ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit))}
+      trailing={<RowTrailingValue primary={trailingPrimary}>{trailing}</RowTrailingValue>}
+      metaTitle={subtitle}
 
       selectable={selectable}
       selected={selected}

@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { MobileKPIStrip } from '../mobile/MobileKPIStrip';
-import { GROUP_PANEL_FLAT, GroupedList } from '../mobile/canon/GroupedList';
+import { GROUP_PANEL_FLAT, GroupedList, RowTrailingValue } from '../mobile/canon/GroupedList';
 import { SearchRow } from '../mobile/canon/SearchRow';
 import { selectPrimaryKpis } from '../console/KpiStrip';
 import { useSearchDraft } from '../../hooks/useSearchDraft';
@@ -239,6 +239,7 @@ const TabletRecordRow = ({
   const Marker = record.statusMarker;
   const statusClass = record.statusClass || defaultStatusClass;
   const canonicalCompact = compact && compactIdentity;
+  const hasTrailing=record.trailing!==null&&record.trailing!==undefined&&record.trailing!=='';
 
   return (
     <div
@@ -274,12 +275,12 @@ const TabletRecordRow = ({
           {record.subtitle && <span data-clc-subtext={canonicalCompact || undefined} className={canonicalCompact ? "mt-1 block truncate text-xs leading-[17px] text-muted-foreground" : "mt-0.5 block truncate text-xs text-muted-foreground"}>{record.subtitle}</span>}
           {record.meta && <span className="mt-1 block truncate text-[11px] text-muted-foreground/80">{record.meta}</span>}
         </span>
-        <span className="flex shrink-0 flex-col items-end gap-1.5">
-          {record.trailing && <span className={compactIdentity ? "text-sm font-semibold tabular-nums text-foreground" : "text-[11px] font-medium tabular-nums text-muted-foreground"}>{record.trailing}</span>}
-          {record.statusLabel && !compactIdentity && (
-            <span className={compact ? "text-sm font-semibold tabular-nums text-foreground" : `rounded-pill px-2.5 py-1 text-[10px] font-semibold ${statusClass}`}>{record.statusLabel}</span>
-          )}
-        </span>
+        {compactIdentity ? (hasTrailing&&<RowTrailingValue primary={record.trailingPrimary!==false}>{record.trailing}</RowTrailingValue>) :
+          (hasTrailing||record.statusLabel)&&<span className="flex shrink-0 flex-col items-end gap-1.5">
+            {hasTrailing&&<span className="text-[11px] font-medium tabular-nums text-muted-foreground">{record.trailing}</span>}
+            {record.statusLabel&&<span className={compact ? "text-sm font-semibold tabular-nums text-foreground" : `rounded-pill px-2.5 py-1 text-[10px] font-semibold ${statusClass}`}>{record.statusLabel}</span>}
+          </span>}
+
       </button>
       {onOpen && !compact && (
         <button
@@ -475,7 +476,7 @@ export const TabletCollectionPage = ({
     selected={selectedSet.has(record.id)}
     onToggleSelect={onToggleSelect}
     onSelectClick={onSelectClick}
-    compact={Boolean(groupRecords)}
+    compact={Boolean(groupRecords)||compactIdentity}
     compactIdentity={compactIdentity}
   />;
 

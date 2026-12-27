@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
+import {Shield,ShieldCheck} from 'lucide-react';
 import {
-  formatJoinedDate,
   getProviderTypeIcon,
   getUserInitials,
   getUsersKpiCount,
@@ -58,11 +58,14 @@ export const TabletUsers = ({
       id: user.id,
       source: user,
       title: projection.name,
-      subtitle: projection.email || projection.phone || 'No contact on file',
-      meta: `${projection.verified ? 'Verified' : 'Unverified'} | ${projection.organization}`,
-      trailing: formatJoinedDate(projection.joined),
-      statusLabel: projection.roleMeta.label,
-      statusClass: projection.roleMeta.tone,
+      subtitle: user.organization_name || null,
+      trailing: user.role ? (projection.providerType?String(projection.providerType).replace(/_/g,' '):projection.roleMeta.label) : null,
+      trailingPrimary:true,
+      statusLabel: typeof user.bvn_verified==='boolean' ? (user.bvn_verified?'KYC verified':'KYC pending') : null,
+      statusMarker: typeof user.bvn_verified==='boolean' ? (user.bvn_verified?ShieldCheck:Shield) : null,
+      statusClass: user.bvn_verified?'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200':'bg-muted/40 text-muted-foreground',
+      avatarUrl: user.avatar_url || null,
+      avatarInitials: user.avatar_url ? getUserInitials(projection.name):null,
       icon: TypeIcon,
       initials: getUserInitials(projection.name),
       iconClass: projection.roleMeta.tone,
@@ -73,7 +76,7 @@ export const TabletUsers = ({
   const hasFilter = hasActiveUserFilters(filters);
 
   return (
-    <TabletCollectionPage
+    <TabletCollectionPage compactIdentity
       detail={detail}
       records={records}
       kpis={kpis}

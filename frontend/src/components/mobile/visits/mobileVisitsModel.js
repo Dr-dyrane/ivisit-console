@@ -1,6 +1,8 @@
 import { resolveVital } from '../../../constants/vitalTracks';
 import {getVisitStateIdentity} from '../../pages/visits/visitPageModel';
 import { visitOccursToday } from '../../../services/visits/pageProjection';
+import { formatRequestDayTime } from '../../../utils/requestDisplay';
+import { formatVisitInFacilityTimezone } from '../../../services/visits/normalization';
 import { getVisitStatusKey } from '../../../utils/visitRowProjection';
 
 export const countNumber = (value, fallback = 0) => {
@@ -43,6 +45,15 @@ export const visitWhen = (visit) => (
   (visit?.sourceKind === 'scheduled_visit' && getVisitStatusKey(visit?.status) === 'scheduled' && visit?.scheduled_start_at) ||
   visit?.lifecycle_updated_at || visit?.updated_at || visit?.scheduled_start_at || visit?.date || visit?.scheduled_at || visit?.created_at
 );
+
+// Both mobile and tablet use precisely the same optional scan fields.
+export const getCompactVisitFields = (visit,row) => {
+  const scheduled=visit?.sourceKind==='scheduled_visit';
+  const stamp=scheduled?formatVisitInFacilityTimezone(visit):formatRequestDayTime(visitWhen(visit));
+  const assignedDriver=row.careTeam.kind==='responder'&&row.careTeam.name&&row.careTeam.name!=='Unassigned'?'Driver: '+row.careTeam.name:null;
+  const mode=scheduled&&visit.careModeLabel?visit.careModeLabel:null;
+  return {subtitle:mode?stamp:assignedDriver,trailing:mode||(stamp==='No time'?null:stamp),trailingPrimary:Boolean(mode),stamp,assignedDriver};
+};
 
 
 export const getCompactVisitHeading = ({viewMode, activeKpi, count, loading, failed}) => {

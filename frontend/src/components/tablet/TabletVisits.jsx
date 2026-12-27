@@ -14,9 +14,7 @@ import {
   visitStatusPillClass,
 } from '../pages/visits/visitPageModel';
 import { visitRowProjection, getVisitStatusKey } from '../../utils/visitRowProjection';
-import { formatRequestDayTime } from '../../utils/requestDisplay';
-import { formatVisitInFacilityTimezone } from '../../services/visits/normalization';
-import { visitWhen } from '../mobile/visits/mobileVisitsModel';
+import { visitWhen, getCompactVisitFields } from '../mobile/visits/mobileVisitsModel';
 import { resolveVital } from '../../constants/vitalTracks';
 import { SignalPanel } from '../console/SignalPanel';
 import { CanonicalDirectoryLayout } from './CanonicalDirectoryLayout';
@@ -64,15 +62,16 @@ export const TabletVisits = ({
 
   const records = useMemo(() => visits.map((visit) => {
     const row = visitRowProjection(visit);
+    const fields=getCompactVisitFields(visit,row);
     return {
       id: visit.id,
       source: visit,
       title: row.patientName,
       avatarUrl:row.patientAvatar,
       avatarInitials:getPatientInitials(row.patientName),
-      subtitle: row.careTeam.kind === 'responder' ? `Driver: ${row.careTeam.name} · ${formatRequestDayTime(visitWhen(visit))}` : visit.sourceKind === 'scheduled_visit' ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit)),
-      meta: undefined,
-      trailing: visit.sourceKind === "scheduled_visit" ? visit.careModeLabel : undefined,
+      subtitle: fields.subtitle,
+      trailing: fields.trailing,
+      trailingPrimary:fields.trailingPrimary,
       statusLabel: row.statusLabel,
       statusMarker: getVisitStateIdentity(row.statusKey).icon,
       statusClass: visitStatusPillClass[row.statusKey === "no_show" ? "cancelled" : row.statusKey],
