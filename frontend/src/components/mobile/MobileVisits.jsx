@@ -50,29 +50,6 @@ import {
 import { MobileVisitErrorBanner, MobileVisitRow } from './visits/MobileVisitRows';
 import { VisitSourceToggle } from '../pages/visits/VisitSourceToggle';
 
-// The map-like backdrop stays local to this presentation; visit state projection
-// and row anatomy live in the adjacent mobile Visits modules.
-const MobileVisitsAtlasLayer = () => (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background console-atlas-ground">
-        <div
-            className="absolute inset-0 opacity-[0.28] dark:opacity-[0.22]"
-            style={{
-                backgroundImage:
-                    'linear-gradient(118deg, transparent 0 46%, hsl(var(--foreground) / 0.055) 46% 49%, transparent 49%), linear-gradient(32deg, transparent 0 42%, hsl(var(--foreground) / 0.045) 42% 45%, transparent 45%), linear-gradient(154deg, transparent 0 64%, hsl(var(--primary) / 0.07) 64% 67%, transparent 67%)',
-                backgroundSize: '250px 178px, 330px 236px, 410px 276px',
-                backgroundPosition: '18px 10px, -72px 48px, 16% 38%',
-            }}
-        />
-        <div
-            className="absolute inset-0"
-            style={{
-                background:
-                    'radial-gradient(circle at 20% 32%, hsl(var(--primary) / 0.10), transparent 28%), radial-gradient(circle at 82% 62%, hsl(var(--foreground) / 0.055), transparent 26%), linear-gradient(180deg, hsl(var(--background) / 0.18), hsl(var(--background)) 92%)',
-            }}
-        />
-    </div>
-);
-
 /**
  * MobileVisits — the Visits mobile surface on the MobileEmergency list grammar:
  * flat header + chip strip + flat search row + iOS-Settings recency-grouped frosted
@@ -124,7 +101,7 @@ export const MobileVisits = ({
     // the same disabled bar, never a live mutation. Gated by selectionEnabled (page: isAdmin).
     const selectedIdSet = useMemo(() => new Set(selectedIds || []), [selectedIds]);
     const selectionMode = selectionEnabled && selectedIdSet.size > 0;
-    const [activeVisit, setActiveVisit] = useState(null);
+    
     const { triggerFromEvent } = useFeedback();
     // Forced skeleton on every mount (canon useSkeletonWarmup): guarantees a
     // skeleton-first load on cached bottom-nav navigation, not just on refresh.
@@ -196,7 +173,7 @@ export const MobileVisits = ({
         ? 'No visits are available for your facilities yet.'
         : 'No visits are linked to your name yet.';
     const handleKpiChange = (nextKpi) => onKpiChange?.(nextKpi);
-    const handleOpenVisit = (visit) => setActiveVisit(visit);
+    const handleOpenVisit = (visit) => onView?.(visit);
 
     return (
         <PullToRefresh onRefresh={onRefresh}>
@@ -204,13 +181,13 @@ export const MobileVisits = ({
                 animatePageLoad={false}
                 contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
             >
-                <MobileVisitsAtlasLayer />
+                
                 <div className="relative z-10 space-y-3">
                     {/* Chrome (title + summary) is always present — no entrance motion.
                         Only DATA regions load; they scaffold with skeletons and replace
                         in place, so nothing sweeps in top-to-bottom. */}
                     <MobileHeading
-                        title="Visits"
+                        title={viewMode === 'scheduled' ? 'Appointments' : 'Visit history'}
                         noun="visit"
                         count={visibleCount}
                         showSkeleton={showSkeleton}
@@ -236,7 +213,7 @@ export const MobileVisits = ({
                             entityLabel="visits"
                             onOpenFilters={onOpenFilters}
                             hasFilter={hasFilter}
-                            onOpenStats={(isAdmin || isOrgAdmin) ? onViewAnalytics : null}
+                            onOpenStats={onViewAnalytics}
                             statsLabel="Open visit statistics"
                             scopeControl={scheduledViewEnabled ? (
                                 <VisitSourceToggle
@@ -287,7 +264,8 @@ export const MobileVisits = ({
                         ) : (
                             <GroupedList
                                 items={displayVisits}
-                                isPinned={visit=>visit.id===activeVisit?.id||selectedIdSet.has(visit.id)}
+                                frosted={false}
+                                isPinned={visit=>selectedIdSet.has(visit.id)}
                                 getDate={visitWhen}
                                 getStatus={(visit) => getVisitStatusKey(visit?.status)}
                                 renderRow={(visit) => (
@@ -355,80 +333,6 @@ export const MobileVisits = ({
                     </section>
                 </div>
 
-                {activeVisit && (() => {
-                    const row = visitRowProjection(activeVisit);
-                    const vital = resolveVital('visit', row.statusKey);
-                    const isEmergency = String(activeVisit.visit_type || activeVisit.type || '').includes('emergency');
-                    const ServiceIcon = isEmergency ? Siren : Stethoscope;
-                    // Copyable reference (donor clipboard+haptic pattern): display_id is the
-                    // human label and leads when present; the raw UUID slice only shows when
-                    // no display id exists. Copy writes the display id, else the full UUID.
-                    const referenceValue = activeVisit.display_id
-                        ? String(activeVisit.display_id)
-                        : `#${String(activeVisit.id || '').slice(0, 12) || 'visit'}`;
-                    const referenceCopy = String(activeVisit.display_id || activeVisit.id || '');
-                    const scheduledAt = activeVisit.scheduled_start_at || activeVisit.date || activeVisit.scheduled_at;
-                    const scheduledSource = activeVisit.sourceKind === 'scheduled_visit';
-                    const careTeam = row.careTeam;
-                    const canManage = canManageScheduledVisit?.(activeVisit) === true;
-                    return (
-                        <MobileDetailSheet
-                            isOpen
-                            onClose={() => setActiveVisit(null)}
-                            icon={ServiceIcon}
-                            iconTone={vital?.tone}
-                            eyebrow={row.serviceType}
-                            title={row.patientName}
-                            statusPill={vital?.pill}
-                            vital={vital ? { ...vital, label: 'Visit status' } : null}
-                            islands={[
-                                { icon: careTeam.kind === 'responder' ? Siren : Stethoscope, label: careTeam.detailLabel, value: careTeam.name },
-                                { icon: Hospital, label: 'Facility', value: getFacilityName(activeVisit) },
-                                { icon: scheduledSource ? CalendarClock : MapPin, label: scheduledSource ? 'Care mode' : 'Location', value: scheduledSource ? activeVisit.careModeLabel : activeVisit.room_number ? `Room ${activeVisit.room_number}` : 'No room' },
-                                // Day-aware lifecycle stamps (desktop DetailLine parity):
-                                // date-only labels dropped the clock time these facts hinge on.
-                                scheduledAt && { icon: Calendar, label: 'Scheduled', value: scheduledSource ? formatVisitInFacilityTimezone(activeVisit) : formatRequestDayTime(scheduledAt) },
-                                activeVisit.asyncConsultAvailability && { icon: CalendarClock, label: 'Async consult', value: activeVisit.asyncConsultAvailability },
-                                activeVisit.created_at && { icon: Clock, label: 'Created', value: formatRequestDayTime(activeVisit.created_at) },
-                                referenceCopy && {
-                                    icon: Hash,
-                                    label: 'Reference',
-                                    value: referenceValue,
-                                    onPress: (event) => {
-                                        navigator.clipboard?.writeText(referenceCopy)?.catch(() => {});
-                                        triggerFromEvent(event, { variant: FEEDBACK_TYPES.SUCCESS, color: 'hsl(var(--spark))', haptic: true, sound: true });
-                                    },
-                                },
-                            ]}
-                            primary={canEdit
-                                ? { label: 'Edit visit', icon: Edit, onClick: () => { setActiveVisit(null); onEdit?.(activeVisit); } }
-                                : { label: 'View details', icon: Eye, onClick: () => { setActiveVisit(null); onView?.(activeVisit); } }}
-                            secondary={canEdit
-                                ? { label: 'Details', icon: Eye, onClick: () => { setActiveVisit(null); onView?.(activeVisit); } }
-                                : undefined}
-                            extras={canManage ? [{
-                                label: 'Manage visit',
-                                icon: CalendarClock,
-                                onClick: () => { setActiveVisit(null); onManageScheduledVisit?.(activeVisit); },
-                                tone: 'hsl(190 80% 38%)',
-                            }] : []}
-                        >
-                            {/* Delete stays fail-closed BY DESIGN: the page hardwires
-                                canDelete={false} until a delete receiver/RLS/app consequence is
-                                proved (PAGE_REVAMP_GATE). The branch never renders today; when
-                                authority lands it routes to the page's handler, nothing local. */}
-                            {canDelete && (
-                                <button
-                                    type="button"
-                                    onClick={() => { setActiveVisit(null); onDelete?.(activeVisit); }}
-                                    className="h-12 w-full rounded-button bg-destructive/10 text-sm font-semibold text-destructive transition-all hover:bg-destructive/16 active:scale-[0.96]"
-                                >
-                                    Delete visit
-                                </button>
-                            )}
-                        </MobileDetailSheet>
-                    );
-                })()}
             </MobilePageShell>
         </PullToRefresh>
     );

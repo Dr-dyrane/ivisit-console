@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import {
   Banknote,
+  BarChart3,
   Calendar,
   CalendarClock,
   ChevronRight,
@@ -45,6 +46,8 @@ import {
   TonedAvatar,
 } from '../../console/primitives';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
+import { TableTimestamp } from '../../console/TableTimestamp';
+import { getVisitPresentationStatus } from '../../../utils/visitRowProjection';
 import { formatDayTime } from '../../../utils/dayTime';
 import { formatVisitInFacilityTimezone } from '../../../services/visits/normalization';
 import {
@@ -106,6 +109,7 @@ export const VisitsDesktopWorkspace = ({
   loadError,
   onRetry,
   onRefresh,
+  onViewAnalytics,
   moduleRailItems,
   routingPath,
   onRailNavigate,
@@ -154,7 +158,7 @@ export const VisitsDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={visitToneClass}>
+      <SignalPanel compact prominent signal={signal} loading={loading} toneClassMap={visitToneClass}>
         <KpiStrip
           options={visitStateOptions}
           getCount={(id) => getVisitStateCount({ id, stats, visits })}
@@ -168,14 +172,14 @@ export const VisitsDesktopWorkspace = ({
         />
       </SignalPanel>
 
-      <ActivitySheet
+      <ActivitySheet canvas
         loading={loading}
         isFetching={isFetching}
         failedEmpty={failedEmpty}
         pagination={pagination}
         itemNoun="visits"
         toolbar={(
-          <SheetToolbar
+          <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={(value) => setFilters(prev => ({ ...prev, search: value }))}
             searchPlaceholder={viewMode === 'scheduled'
@@ -189,8 +193,8 @@ export const VisitsDesktopWorkspace = ({
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
             primarySlot={scheduledViewEnabled ? (
-              <VisitLaneToggle viewMode={viewMode} onChange={onViewModeChange} />
-            ) : null}
+              <div className="flex gap-2"><VisitLaneToggle viewMode={viewMode} onChange={onViewModeChange}/><Button variant="ghost" onClick={onViewAnalytics} aria-label="Visit statistics" className="rounded-pill surface-control"><BarChart3 size={16}/> Stats</Button></div>
+            ) : <Button variant="ghost" onClick={onViewAnalytics} aria-label="Visit statistics" className="rounded-pill surface-control"><BarChart3 size={16}/> Stats</Button>}
           />
         )}
         errorBanner={loadError && !failedEmpty ? (
@@ -209,7 +213,7 @@ export const VisitsDesktopWorkspace = ({
           onKeyDown={handleListKeyDown}
           aria-label="Visits list"
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card bg-background/30 p-3 no-scrollbar dark:bg-black/[0.08]"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto no-scrollbar"
         >
           {loading && <SkeletonRows />}
 
@@ -285,9 +289,9 @@ const VISIT_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(130px,1.1fr)_minmax(86px,
 
 const VisitLaneToggle = ({ viewMode, onChange }) => (
   <div className="flex h-12 items-center gap-1 rounded-button bg-muted/30 p-1" role="group" aria-label="Visit source view">
-    <button type="button" onClick={() => onChange('all')} aria-pressed={viewMode === 'all'} className={`h-10 rounded-inner px-3 text-xs font-semibold transition-colors ${viewMode === 'all' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}>All</button>
+    <button type="button" onClick={() => onChange('all')} aria-pressed={viewMode === 'all'} className={`h-10 rounded-inner px-3 text-xs font-semibold transition-colors ${viewMode === 'all' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}>History</button>
     <button type="button" onClick={() => onChange('scheduled')} aria-pressed={viewMode === 'scheduled'} className={`flex h-10 items-center rounded-inner px-3 text-xs font-semibold transition-colors ${viewMode === 'scheduled' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}>
-      <CalendarClock className="mr-1.5 h-3.5 w-3.5" /> Scheduled
+      <CalendarClock className="mr-1.5 h-3.5 w-3.5" /> Appointments
     </button>
   </div>
 );
@@ -316,7 +320,7 @@ const VisitListHeader = ({
     <span>{viewMode === 'scheduled' ? 'Care mode' : 'Type'}</span>
     <span>Facility</span>
     <span>Clinician</span>
-    <SortableColumnHeader label="Time" sortKey={viewMode === 'scheduled' ? 'scheduled_start_at' : 'date'} sortConfig={sortConfig} onSort={onSort} />
+    <SortableColumnHeader label={viewMode === 'scheduled' ? 'Appointment' : 'Updated'} sortKey={viewMode === 'scheduled' ? 'scheduled_start_at' : 'updated_at'} sortConfig={sortConfig} onSort={onSort} />
     <span className="justify-self-end text-right">Action</span>
   </div>
 );
@@ -336,7 +340,7 @@ const VisitRow = ({
   const patientEmail = visit?.patient?.email || null;
   const facilityName = visit?.hospital_name
     || (visit?.hospital_id ? getVisitFacilityLabel(visit) : 'Unknown facility');
-  const statusKey = visit?.status || 'scheduled';
+  const statusKey = getVisitPresentationStatus(visit);
 
   return (
     <ListRowShell
@@ -372,8 +376,8 @@ const VisitRow = ({
       <span>
         <StatusPill
           compact
-          label={visitStatusLabel[statusKey] || statusKey}
-          className={visitStatusPillClass[statusKey] || visitStatusPillClass.scheduled}
+          label={statusKey === 'no_show' ? 'No-show' : visitStatusLabel[statusKey] || statusKey}
+          className={visitStatusPillClass[statusKey === 'no_show' ? 'cancelled' : statusKey] || visitStatusPillClass.scheduled}
         />
       </span>
 
@@ -383,7 +387,7 @@ const VisitRow = ({
       <span className="text-sm tabular-nums text-muted-foreground">
         {viewMode === 'scheduled' || visit.sourceKind === 'scheduled_visit'
           ? formatVisitInFacilityTimezone(visit)
-          : formatDayTime(visit.date || visit.created_at)}
+          : <TableTimestamp value={visit.updated_at || visit.date || visit.created_at} prefix="visit"/>}
       </span>
 
       <Button
@@ -447,9 +451,9 @@ export const VisitsDetailRail = ({
     );
   }
 
-  const statusKey = visit.status || 'scheduled';
+  const statusKey = getVisitPresentationStatus(visit);
   const StatusIcon = visitStatusIcon[statusKey] || Clock;
-  const railCancelled = statusKey === 'cancelled';
+  const railCancelled = ['cancelled','no_show'].includes(statusKey);
   const railStageIndex = Math.max(0, VISIT_STAGE_ORDER.indexOf(statusKey));
   const railStageFill = VISIT_STAGE_FILL[statusKey] || 'bg-foreground/60';
   const displayId = visit.display_id || null;
@@ -495,8 +499,8 @@ export const VisitsDetailRail = ({
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <StatusPill
                 icon={StatusIcon}
-                label={visitStatusLabel[statusKey] || statusKey}
-                className={visitStatusPillClass[statusKey] || visitStatusPillClass.scheduled}
+                label={statusKey === 'no_show' ? 'No-show' : visitStatusLabel[statusKey] || statusKey}
+                className={visitStatusPillClass[statusKey === 'no_show' ? 'cancelled' : statusKey] || visitStatusPillClass.scheduled}
               />
               {lifecycleChip && (
                 <span data-testid="visit-lifecycle-chip">
@@ -606,9 +610,7 @@ export const VisitsDetailRail = ({
             Manage scheduled visit
           </Button>
         )}
-        <p className="px-2 pt-1 text-center text-[11px] leading-relaxed text-muted-foreground">
-          Outcome and delete actions are locked for now.
-        </p>
+        
       </div>
     </DetailRailShell>
   );

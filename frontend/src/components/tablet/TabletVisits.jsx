@@ -57,9 +57,9 @@ export const TabletVisits = ({
       id: visit.id,
       source: visit,
       title: row.patientName,
-      subtitle: `${row.serviceType} - ${row.primary}`,
-      meta: `${row.careTeam.rowLabel}: ${row.careTeam.name} \u00b7 ${row.meta}`,
-      trailing: visit.sourceKind === 'scheduled_visit' ? visit.careModeLabel : undefined,
+      subtitle: row.primary,
+      meta: row.careTeam.kind === 'responder' ? `Driver: ${row.careTeam.name}` : row.meta,
+      trailing: undefined,
       statusLabel: row.statusLabel,
       statusClass: visitStatusPillClass[row.statusKey],
       icon: visit.sourceKind === 'scheduled_visit' ? CalendarClock : Stethoscope,
@@ -73,7 +73,7 @@ export const TabletVisits = ({
     : null;
 
   return (
-    <TabletCollectionPage
+    <TabletCollectionPage canvas
       detail={detail}
       records={records}
       kpis={kpis}
@@ -88,7 +88,7 @@ export const TabletVisits = ({
       onRefresh={onRefresh}
       searchValue={filters.search || ''}
       onSearchCommit={(value) => setFilters?.((current) => ({ ...current, search: value }))}
-      searchPlaceholder="Search patient, facility, clinician..."
+      searchPlaceholder="Search ID, facility, clinician..."
       onOpenFilters={onOpenFilters}
       filtersActive={hasActiveVisitFilters(filters)}
       filterSheetOpen={filterSheetOpen}

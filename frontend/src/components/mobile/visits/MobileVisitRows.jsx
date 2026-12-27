@@ -1,9 +1,9 @@
 import React from 'react';
-import { CalendarClock, Siren, Stethoscope } from 'lucide-react';
+import { CalendarClock, Siren, Stethoscope, CircleX, Check, Clock, Play } from 'lucide-react';
 import { resolveVital } from '../../../constants/vitalTracks';
 import { formatRequestDayTime } from '../../../utils/requestDisplay';
 import { visitRowProjection } from '../../../utils/visitRowProjection';
-import { MobileListRow } from '../canon/GroupedList';
+import { MobileListRow, RowTrailingValue } from '../canon/GroupedList';
 import { visitWhen } from './mobileVisitsModel';
 import { formatVisitInFacilityTimezone } from '../../../services/visits/normalization';
 
@@ -34,11 +34,12 @@ export const MobileVisitRow = ({
   onLongPress,
 }) => {
   const row = visitRowProjection(visit);
-  const vital = resolveVital('visit', row.statusKey);
+  const vital = resolveVital('visit', row.statusKey === 'no_show' ? 'cancelled' : row.statusKey);
   const pill = vital?.pill;
   const orbClass = pill?.className || 'bg-muted/34 text-muted-foreground';
   const isEmergency = String(visit?.visit_type || visit?.type || '').includes('emergency');
   const scheduled = visit?.sourceKind === 'scheduled_visit';
+  const Marker = {scheduled:Clock,in_progress:Play,completed:Check,cancelled:CircleX,no_show:CircleX}[row.statusKey] || Clock;
   const TypeIcon = isEmergency ? Siren : scheduled ? CalendarClock : Stethoscope;
 
   return (
@@ -50,9 +51,13 @@ export const MobileVisitRow = ({
       orbClass={orbClass}
       icon={TypeIcon}
       title={row.patientName}
-      meta={`${scheduled ? visit.careModeLabel : row.serviceType} \u00b7 ${row.primary} \u00b7 ${row.careTeam.rowLabel}: ${row.careTeam.name}`}
-      time={scheduled ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit))}
-      pill={{ className: orbClass, label: pill?.label || row.statusLabel, dataStatus: row.statusKey }}
+      meta={row.careTeam.kind === 'responder' ? `Driver: ${row.careTeam.name} · ${formatRequestDayTime(visitWhen(visit))}` : scheduled ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit))}
+      fadeOverflow
+      showStatusRail={false}
+      orbMarker={{status:row.statusKey,label:row.statusLabel,icon:<Marker size={11}/>,className:orbClass}}
+      trailing={<RowTrailingValue primary>{row.statusLabel}</RowTrailingValue>}
+      metaTitle={scheduled ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit))}
+
       selectable={selectable}
       selected={selected}
       selectionMode={selectionMode}

@@ -10,6 +10,7 @@ import { VisitsDetailRail } from './VisitsDesktopWorkspace';
 jest.mock('../../mobile/canon/GroupedList', () => {
   const ReactRuntime = require('react');
   return {
+    RowTrailingValue: ({children})=>ReactRuntime.createElement('span',null,children),
     MobileListRow: ({ title, meta }) => ReactRuntime.createElement(
       'article',
       { 'data-testid': 'mobile-visit-row' },
@@ -129,11 +130,11 @@ describe('responsive visit identity presentation', () => {
   it('shows doctor and practitioner identity for scheduled and clinical care', () => {
     render(<MobileVisitRow visit={scheduledVisit} onOpen={jest.fn()} />);
     expect(container.querySelector('[data-mobile-title]').textContent).toBe('Bea Patient');
-    expect(container.querySelector('[data-mobile-meta]').textContent).toContain('Doctor: Dr. Priya Shah');
+    expect(container.querySelector('[data-mobile-meta]').textContent).toContain('Jul 16');
 
     render(<TabletVisits visits={[scheduledVisit]} filters={{}} setFilters={jest.fn()} />);
     expect(container.querySelector('[data-tablet-title]').textContent).toBe('Bea Patient');
-    expect(container.querySelector('[data-tablet-meta]').textContent).toContain('Doctor: Dr. Priya Shah');
+    expect(container.querySelector('[data-tablet-meta]').textContent).toContain('Jul 16');
 
     render(
       <VisitsDetailRail
@@ -196,10 +197,9 @@ describe('responsive visit identity presentation', () => {
   });
 
   it('threads the same care-team projection into the mobile detail sheet', () => {
-    const mobile = fs.readFileSync(path.resolve(__dirname, '../../mobile/MobileVisits.jsx'), 'utf8');
+    const mobile = fs.readFileSync(path.resolve(__dirname, './VisitRecordSheet.jsx'), 'utf8');
 
-    expect(mobile).toContain('const careTeam = row.careTeam;');
-    expect(mobile).toContain("label: careTeam.detailLabel, value: careTeam.name");
+    expect(mobile).toContain('label={row.careTeam.detailLabel} detail={row.careTeam.name}');
     expect(mobile).toContain('title={row.patientName}');
   });
 });

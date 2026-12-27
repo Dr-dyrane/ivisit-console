@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   getScheduledVisitById,
   getVisit,
@@ -24,18 +24,19 @@ import {
 } from 'lucide-react';
 import { toast } from "sonner";
 import { useAuth } from '../../contexts/AuthContext';
-import { VisitModal } from '../modals/VisitModal';
+import { VisitRecordSheet } from './visits/VisitRecordSheet';
+import { VisitStatisticsSheet } from './visits/VisitStatisticsSheet';
 import { EmergencyDetailsModal } from '../modals/EmergencyDetailsModal';
 import { FilterSheet } from '../common/FilterSheet';
 import { SEOHead } from '../common/SEOHead';
-import { AnalyticsModal } from '../modals/AnalyticsModal';
+
 import { MobileVisits } from '../mobile/MobileVisits';
 import { TabletVisits } from '../tablet/TabletVisits';
 import { VisitsDesktopWorkspace, VisitsDetailRail } from './visits/VisitsDesktopWorkspace';
 import { hasActiveVisitFilters } from './visits/visitPageModel';
 import { useVisitsDataSource } from './visits/useVisitsDataSource';
 import { useVisitsRouteBridge } from './visits/useVisitsRouteBridge';
-import { ScheduledVisitActionSheet } from './visits/ScheduledVisitActionSheet';
+
 import { canOpenScheduledVisitActions } from './visits/useScheduledVisitActions';
 
 const isVisitAccessDeniedError = (error) => {
@@ -86,6 +87,7 @@ export const VisitsPage = () => {
   const { isAdmin, isOrgAdmin, isProvider, isDriver, profile } = useAuth();
   const { isPhone, isTablet, isMobile } = useNavigation();
   const location = useLocation();
+  const navigate = useNavigate();
   const [selectedVisit, setSelectedVisit] = useState(null);
   const [modalMode, setModalMode] = useState(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
@@ -93,8 +95,8 @@ export const VisitsPage = () => {
   const [filters, setFilters] = useState({});
   const [viewMode, setViewMode] = useState('all');
   const [kpiFilter, setKpiFilter] = useState(null);
-  const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
-  const [actionVisit, setActionVisit] = useState(null);
+  const [sortConfig, setSortConfig] = useState({ key: 'updated_at', direction: 'desc' });
+
   const [deepLinkState, setDeepLinkState] = useState({ status: 'idle', visitId: null });
   const deepLinkRequestRef = useRef(0);
   const { routingPath, handleRailNavigate } = useWayfindingNav();
@@ -162,6 +164,11 @@ export const VisitsPage = () => {
         setDeepLinkState({ status: 'not_found', visitId, scheduledOnly });
         return;
       }
+      const lane=visitData.sourceKind==='scheduled_visit'?'scheduled':'all';
+      setViewMode(lane);
+      setFilters({});
+      setKpiFilter('all');
+      setSortConfig(lane==='scheduled'?{key:'scheduled_start_at',direction:'asc'}:{key:'updated_at',direction:'desc'});
       setSelectedVisit(visitData);
       setFocusedVisitId(visitData.id || null);
       setModalMode('view');
@@ -237,7 +244,7 @@ export const VisitsPage = () => {
     setFilters({});
     setSortConfig(nextMode === 'scheduled'
       ? { key: 'scheduled_start_at', direction: 'asc' }
-      : { key: 'date', direction: 'desc' });
+      : { key: 'updated_at', direction: 'desc' });
     resetPagination();
     clearSelection();
   }, [clearSelection, resetPagination]);
@@ -303,7 +310,8 @@ export const VisitsPage = () => {
     if (!permitted) return;
     markActionFeedback(`manage-${visit.id}`);
     setFocusedVisitId(visit.id);
-    setActionVisit(visit);
+    setSelectedVisit(visit);
+    setModalMode('manage');
   }, [markActionFeedback, profile?.id, roleKind, scheduledActionsEnabled, setFocusedVisitId]);
 
   const canManageScheduledVisit = useCallback((visit) => canOpenScheduledVisitActions({
@@ -317,7 +325,7 @@ export const VisitsPage = () => {
     canCreate: canCreateVisits,
     canEdit: canEditVisits,
     canManageFocused: canManageScheduledVisit(focusedVisit),
-    count: pagination.totalCount || visits.length,
+    count: pagination.totalCount ?? visits.length,
     currentState: selectedKpiFilter,
     errorMessage: visitPageError,
     focusedVisit,
@@ -348,6 +356,25 @@ export const VisitsPage = () => {
     }
   }, [fetchVisits]);
 
+  const handleVisitChanged = useCallback(async (result) => {
+    if (!result?.id) return false;
+    try {
+      const fresh = await getScheduledVisitById(result.id);
+      if (!fresh) throw new Error('Visit unavailable');
+      setSelectedVisit(fresh);
+      await fetchVisits();
+      return true;
+    } catch {
+      // Accepted RPC result is not a failed write. Display server receipt, do not
+      // invite duplicate command or keep obsolete management capabilities.
+      setSelectedVisit(result);
+      await fetchVisits();
+      return false;
+    }
+  }, [fetchVisits]);
+  const openLinkedRequest = useCallback(id=>{handleModalClose(false);navigate('/emergencies?id='+encodeURIComponent(id));},[handleModalClose,navigate]);
+  const recordSheet=modalMode&&selectedVisit?<VisitRecordSheet key={selectedVisit.id} visit={selectedVisit} initialManage={modalMode==='manage'} onClose={handleModalClose} roleKind={roleKind} profileId={profile?.id} actionsEnabled={scheduledActionsEnabled} onChanged={handleVisitChanged} onOpenRequest={openLinkedRequest}/>:null;
+  const statisticsSheet=<VisitStatisticsSheet open={analyticsModalOpen} onClose={()=>setAnalyticsModalOpen(false)} stats={visitPageStats} viewMode={viewMode} loading={loading||isFetching} error={visitPageError}/>;
   const filterSchema = React.useMemo(() => [
     {
       key: 'search',
@@ -365,7 +392,7 @@ export const VisitsPage = () => {
         { value: 'scheduled', label: 'Scheduled' },
         { value: 'in_progress', label: 'In Progress' },
         { value: 'completed', label: 'Completed' },
-        { value: 'cancelled', label: 'Cancelled' },
+        { value: 'cancelled', label: viewMode === 'scheduled' ? 'Cancelled or missed' : 'Cancelled' },
       ]
     },
     {
@@ -388,7 +415,7 @@ export const VisitsPage = () => {
     {
       key: 'date',
       type: 'date',
-      label: 'Date Range',
+      label: viewMode === 'scheduled' ? 'Appointment date (UTC)' : 'Visit date',
       placeholder: 'Select dates',
       shortcuts: [
         { label: 'Today', value: 'today' },
@@ -432,7 +459,7 @@ export const VisitsPage = () => {
     >
       <Filter className="h-4 w-4" />
       {hasActiveVisitFilters(filters) && (
-        <span className="absolute right-2 top-2 h-2 w-2 rounded-pill bg-sky-500" />
+        <span className="absolute right-2 top-2 h-2 w-2 rounded-pill bg-destructive" />
       )}
     </Button>
   ), [filterSheetOpen, filters, handleOpenFilters]);
@@ -456,7 +483,7 @@ export const VisitsPage = () => {
           visits={visits}
           loading={loading}
           isFetching={isFetching}
-          count={pagination.totalCount || visits.length}
+          count={pagination.totalCount ?? visits.length}
           statistics={visitPageStats}
           filters={filters}
           setFilters={setFilters}
@@ -482,7 +509,7 @@ export const VisitsPage = () => {
           viewerIsDoctor={isProvider() && !isDriver()}
           canEdit={canEditVisits}
           canDelete={false}
-          selectionEnabled={isAdmin()}
+          selectionEnabled={false}
           selectedIds={selectedIds}
           onSelect={handleToggleSelect}
           onSelectAll={handleSelectAll}
@@ -495,7 +522,7 @@ export const VisitsPage = () => {
           visits={visits}
           loading={loading}
           isFetching={isFetching}
-          count={pagination.totalCount || visits.length}
+          count={pagination.totalCount ?? visits.length}
           statistics={visitPageStats}
           filters={filters}
           setFilters={setFilters}
@@ -514,7 +541,7 @@ export const VisitsPage = () => {
           onOpenFilters={handleOpenFilters}
           filterSheetOpen={filterSheetOpen}
           pagination={pagination}
-          selectionEnabled={isAdmin()}
+          selectionEnabled={false}
           selectedIds={selectedIds}
           onSelect={handleToggleSelect}
           onSelectClick={handleSelectClick}
@@ -538,14 +565,7 @@ export const VisitsPage = () => {
         )}
 
         {/* Modals & Sheets */}
-        {modalMode && (
-          <VisitModal
-            isOpen={!!modalMode}
-            onClose={handleModalClose}
-            visit={selectedVisit}
-            mode={modalMode}
-          />
-        )}
+        {recordSheet}
 
         <EmergencyDetailsModal
           isOpen={emergencyModal.isOpen}
@@ -561,26 +581,12 @@ export const VisitsPage = () => {
           initialValues={filters}
           viewToggle={null}
           isMobile={true}
+          canonicalPhone
         />
 
-        <AnalyticsModal
-          open={analyticsModalOpen}
-          onClose={() => setAnalyticsModalOpen(false)}
-          analytics={visitPageStats}
-          type="visit"
-        />
+        {statisticsSheet}
 
-        {actionVisit && (
-          <ScheduledVisitActionSheet
-            isOpen
-            onClose={() => setActionVisit(null)}
-            visit={actionVisit}
-            roleKind={roleKind}
-            profileId={profile?.id}
-            actionsEnabled={scheduledActionsEnabled}
-            onChanged={fetchVisits}
-          />
-        )}
+        
       </div>
     );
   }
@@ -620,13 +626,14 @@ export const VisitsPage = () => {
         loadError={visitPageError}
         onRetry={fetchVisits}
         onRefresh={fetchVisits}
+        onViewAnalytics={handleOpenAnalytics}
         moduleRailItems={visibleModuleRail}
         routingPath={routingPath}
         onRailNavigate={handleRailNavigate}
         sortConfig={sortConfig}
         onSort={handleSort}
         activeActionFeedback={activeActionFeedback}
-        selectable={isAdmin()}
+        selectable={false}
         selectedIds={selectedIds}
         onToggleSelect={handleToggleSelect}
         onSelectClick={handleSelectClick}
@@ -635,31 +642,8 @@ export const VisitsPage = () => {
         someSelected={someSelected}
       />
 
-      {isAdmin() && (
-        <BulkActionBar selectedCount={selectedIds.length} onClear={clearSelection}>
-          <Button
-            variant="ghost"
-            size="icon"
-            disabled
-            className="h-10 w-10 rounded-pill bg-destructive/15 text-destructive disabled:opacity-40"
-            title="Bulk visit changes are unavailable"
-            aria-label="Bulk visit changes are unavailable"
-          >
-            <Trash2 className="h-5 w-5" />
-          </Button>
-        </BulkActionBar>
-      )}
 
-      {
-        modalMode && (
-          <VisitModal
-            isOpen={!!modalMode}
-            onClose={handleModalClose}
-            visit={selectedVisit}
-            mode={modalMode}
-          />
-        )
-      }
+      {recordSheet}
 
       <EmergencyDetailsModal
         isOpen={emergencyModal.isOpen}
@@ -667,12 +651,7 @@ export const VisitsPage = () => {
         request={emergencyModal.request}
       />
 
-      <AnalyticsModal
-        open={analyticsModalOpen}
-        onClose={() => setAnalyticsModalOpen(false)}
-        analytics={visitPageStats}
-        type="visit"
-      />
+      {statisticsSheet}
 
       <FilterSheet
         isOpen={filterSheetOpen}
@@ -682,19 +661,10 @@ export const VisitsPage = () => {
         initialValues={filters}
         viewToggle={null}
         isMobile={isMobile}
+        canonicalPhone
       />
 
-      {actionVisit && (
-        <ScheduledVisitActionSheet
-          isOpen
-          onClose={() => setActionVisit(null)}
-          visit={actionVisit}
-          roleKind={roleKind}
-          profileId={profile?.id}
-          actionsEnabled={scheduledActionsEnabled}
-          onChanged={fetchVisits}
-        />
-      )}
+      
     </div >
   );
 };

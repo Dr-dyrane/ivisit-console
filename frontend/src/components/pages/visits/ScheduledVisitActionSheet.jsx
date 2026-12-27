@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ModalShell } from '../../ui/ModalShell';
+import {WorkflowGroup, WorkflowRow} from '../../modals/hospital/HospitalWorkflowLayout';
+import {ROW_IDENTITY_TONES} from '../../mobile/canon/GroupedList';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { formatVisitInFacilityTimezone } from '../../../services/visits/normalization';
@@ -23,14 +25,14 @@ const ACTION_ICON = {
   no_show: Clock3,
 };
 
-export const ScheduledVisitActionSheet = ({
-  isOpen,
+export const ScheduledVisitActionBody = ({
   onClose,
   visit,
   roleKind,
   profileId,
   actionsEnabled,
   onChanged,
+  onPendingChange,
 }) => {
   const actions = useScheduledVisitActions({
     visit,
@@ -40,41 +42,24 @@ export const ScheduledVisitActionSheet = ({
     onSuccess: async (result, action) => {
       await onChanged?.(result);
       toast.success(action === 'no_show' ? 'Visit marked no-show' : `Visit ${action} accepted`);
-      onClose();
+      onClose?.();
     },
   });
+  React.useEffect(()=>{onPendingChange?.(Boolean(actions.pendingAction)); return ()=>onPendingChange?.(false);},[actions.pendingAction,onPendingChange]);
   if (!visit) return null;
   const selected = actions.capabilities.find((action) => action.id === actions.selectedAction);
 
   return (
-    <ModalShell
-      isOpen={isOpen}
-      onClose={actions.pendingAction ? () => {} : onClose}
-      title="Scheduled visit actions"
-      subtitle={`${visit.careModeLabel} - ${formatVisitInFacilityTimezone(visit)}`}
-      icon={<CalendarClock className="h-5 w-5 text-cyan-700 dark:text-cyan-200" />}
-      size="sm"
-    >
       <div className="space-y-4 px-4 pb-5 md:px-6">
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <WorkflowGroup iconRows>
           {actions.capabilities.map((action) => {
             const Icon = ACTION_ICON[action.id] || CalendarClock;
             const active = actions.selectedAction === action.id;
             return (
-              <button
-                key={action.id}
-                type="button"
-                onClick={() => actions.chooseAction(action)}
-                disabled={!action.enabled || Boolean(actions.pendingAction)}
-                title={action.reason || action.label}
-                className={`min-h-12 rounded-button px-3 py-2 text-left text-sm font-semibold transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 ${active ? 'bg-foreground text-background' : action.tone === 'destructive' ? 'bg-destructive/10 text-destructive' : 'bg-muted/28 text-foreground'}`}
-              >
-                <span className="flex items-center gap-2"><Icon className="h-4 w-4" />{action.label}</span>
-                {action.reason && <span className="mt-1 block text-[11px] font-normal opacity-75">{action.reason}</span>}
-              </button>
+              <WorkflowRow key={action.id} label={action.label} detail={action.reason || (active?'Selected':undefined)} icon={Icon} tone={action.tone==='destructive'?'danger':action.tone==='warning'?'warning':'primary'} disabled={!action.enabled||Boolean(actions.pendingAction)} onClick={()=>actions.chooseAction(action)}/>
             );
           })}
-        </div>
+        </WorkflowGroup>
 
         {actions.capabilities.length === 0 && (
           <div className="bg-muted/28 px-4 py-5 text-center text-sm text-muted-foreground">
@@ -83,7 +68,7 @@ export const ScheduledVisitActionSheet = ({
         )}
 
         {selected && (
-          <div className="space-y-3 bg-muted/18 p-4">
+          <div className="space-y-3 surface-group rounded-inner p-3">
             <p className="text-sm font-semibold">Confirm {selected.label.toLowerCase()}</p>
             {actions.selectedAction === 'reschedule' && (
               <div className="space-y-2">
@@ -95,7 +80,7 @@ export const ScheduledVisitActionSheet = ({
                   value={actions.localStart}
                   onChange={(event) => actions.setLocalStart(event.target.value)}
                   disabled={Boolean(actions.pendingAction)}
-                  className="h-11 rounded-button bg-background/70"
+                  className="h-11 rounded-button surface-group"
                 />
                 <p className="text-xs text-muted-foreground">{visit.scheduledTimezone || visit.facility?.timezone || 'Timezone unavailable'}</p>
               </div>
@@ -108,7 +93,7 @@ export const ScheduledVisitActionSheet = ({
                 onChange={(event) => actions.setReason(event.target.value.slice(0, 500))}
                 disabled={Boolean(actions.pendingAction)}
                 rows={3}
-                className="w-full resize-none rounded-button bg-background/70 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-foreground/20"
+                className="w-full resize-none rounded-button surface-group px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-foreground/20"
               />
             </div>
             {actions.error && <p className="bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive" role="alert">{actions.error}</p>}
@@ -127,8 +112,13 @@ export const ScheduledVisitActionSheet = ({
           {actions.pendingAction ? 'Checking this visit change...' : 'Available changes depend on the visit status and scheduled time.'}
         </div>
       </div>
-    </ModalShell>
+
   );
 };
 
+export const ScheduledVisitActionSheet = ({isOpen,onClose,visit,...rest}) => {
+  const [pending,setPending]=React.useState(false);
+  if(!visit)return null;
+  return <ModalShell isOpen={isOpen} onClose={pending?()=>{}:onClose} title="Scheduled visit actions" subtitle={formatVisitInFacilityTimezone(visit)} size="sm"><ScheduledVisitActionBody visit={visit} onClose={onClose} onPendingChange={setPending} {...rest}/></ModalShell>;
+};
 export default ScheduledVisitActionSheet;

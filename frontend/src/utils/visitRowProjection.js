@@ -25,7 +25,10 @@ export const getVisitStatusKey = (status) => {
   return 'scheduled';
 };
 
+export const getVisitPresentationStatus = (visit) => visit?.lifecycle_state === 'no_show' ? 'no_show' : getVisitStatusKey(visit?.status);
+
 export const getStatusLabel = (status) => {
+  if (status === 'no_show') return 'No-show';
   const key = getVisitStatusKey(status);
   if (key === 'completed') return 'Done';
   if (key === 'in_progress') return 'Active';
@@ -131,7 +134,7 @@ export const visitRowProjection = (visit) => {
   const serviceType = formatVisitType(visit);
   const patientName = getVisitPatientLabel(visit);
   const careTeam = getVisitCareTeamDisplay(visit);
-  const statusKey = getVisitStatusKey(visit?.status);
+  const statusKey = getVisitPresentationStatus(visit);
   const when = visit?.sourceKind === 'scheduled_visit'
     ? formatVisitInFacilityTimezone(visit)
     : formatLegacyWhen(visit);
@@ -150,7 +153,7 @@ export const visitRowProjection = (visit) => {
     careTeam,
     serviceType,
     statusKey,
-    statusLabel: getStatusLabel(visit?.status),
+    statusLabel: getStatusLabel(statusKey),
     meta: metaParts.filter(Boolean).join(' \u00b7 '),
   };
 };

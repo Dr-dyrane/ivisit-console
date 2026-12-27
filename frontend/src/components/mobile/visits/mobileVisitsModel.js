@@ -35,5 +35,5 @@ export const hasMobileVisitFilters = (filters = {}) => Boolean(
 );
 
 export const visitWhen = (visit) => (
-  visit?.scheduled_start_at || visit?.date || visit?.scheduled_at || visit?.created_at
+  visit?.lifecycle_updated_at || visit?.updated_at || visit?.scheduled_start_at || visit?.date || visit?.scheduled_at || visit?.created_at
 );

@@ -2,8 +2,8 @@ import React from 'react';
 import { CalendarClock } from 'lucide-react';
 
 const surfaceClass = {
-  mobile: 'h-9 w-9 rounded-button bg-background/60 shadow-sm dark:bg-white/[0.06]',
-  tablet: 'h-11 w-11 rounded-icon bg-card/72 shadow-e1',
+  mobile: 'min-h-10 px-3 rounded-button surface-group',
+  tablet: 'min-h-11 px-3 rounded-button surface-group',
 };
 
 export const VisitSourceToggle = ({ viewMode = 'all', onChange, surface = 'mobile' }) => {
@@ -23,7 +23,8 @@ export const VisitSourceToggle = ({ viewMode = 'all', onChange, surface = 'mobil
         : 'text-muted-foreground hover:bg-foreground/10 hover:text-foreground'
       }`}
     >
-      <CalendarClock className="h-[18px] w-[18px]" aria-hidden="true" />
+      <CalendarClock className="h-[16px] w-[16px] shrink-0" aria-hidden="true" />
+      <span className="ml-1.5 text-xs font-medium">{scheduled ? 'Appointments' : 'History'}</span>
     </button>
   );
 };

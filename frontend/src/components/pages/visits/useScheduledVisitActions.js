@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { transitionScheduledVisit, zonedLocalDateTimeToUtc } from '../../../services/visitsService';
 
 const isAssignedClinician = (visit, profileId) => Boolean(
@@ -74,6 +74,7 @@ export const useScheduledVisitActions = ({
   const [localStart, setLocalStart] = useState('');
   const [pendingAction, setPendingAction] = useState(null);
   const [error, setError] = useState(null);
+  const inFlight = useRef(false);
   const capabilities = useMemo(() => getScheduledVisitActionCapabilities({
     visit, roleKind, profileId, actionsEnabled,
   }), [actionsEnabled, profileId, roleKind, visit]);
@@ -85,10 +86,11 @@ export const useScheduledVisitActions = ({
   };
 
   const submit = async () => {
-    if (!selectedAction || pendingAction) return;
-    const capability = capabilities.find((action) => action.id === selectedAction);
+    if (!selectedAction || pendingAction || inFlight.current) return;
+    const capability = getScheduledVisitActionCapabilities({visit,roleKind,profileId,actionsEnabled}).find(action=>action.id===selectedAction);
     if (!capability?.enabled) return;
     try {
+      inFlight.current=true;
       setPendingAction(selectedAction);
       setError(null);
       const scheduledStartAt = selectedAction === 'reschedule'
@@ -106,6 +108,7 @@ export const useScheduledVisitActions = ({
       setError(actionError.message);
       return null;
     } finally {
+      inFlight.current=false;
       setPendingAction(null);
     }
   };

@@ -56,7 +56,7 @@ describe('scheduled visit query contract', () => {
 
   it('uses exact server paging, source predicates, counts, and allowlisted search fields', async () => {
     const page = createQueryBuilder({ data: [scheduledRow], error: null, count: 1 });
-    const counts = [1, 1, 0, 0, 0, 1].map((count) => createQueryBuilder({ count, error: null }));
+    const counts = [1, 1, 0, 0, 0, 1, 0].map((count) => createQueryBuilder({ count, error: null }));
     supabase.from
       .mockReturnValueOnce(page)
       .mockReturnValueOnce(counts[0])
@@ -64,7 +64,8 @@ describe('scheduled visit query contract', () => {
       .mockReturnValueOnce(counts[2])
       .mockReturnValueOnce(counts[3])
       .mockReturnValueOnce(counts[4])
-      .mockReturnValueOnce(counts[5]);
+      .mockReturnValueOnce(counts[5])
+      .mockReturnValueOnce(counts[6]);
 
     const result = await getScheduledVisitsPageData({
       filters: { search: 'VIS-1024,%', care_mode: ['telemedicine_async'] },
@@ -88,7 +89,7 @@ describe('scheduled visit query contract', () => {
       count: 1,
       countBasis: 'server_exact',
       pageSize: 20,
-      stats: { total: 1, scheduled: 1, inProgress: 0, completed: 0, cancelled: 0, today: 1 },
+      stats: { total: 1, scheduled: 1, inProgress: 0, completed: 0, cancelled: 0, today: 1, noShow: 0 },
     });
     expect(result.visits[0]).toMatchObject({
       id: VISIT_ID,
@@ -105,7 +106,7 @@ describe('scheduled visit query contract', () => {
   // chip number and the filtered page agree.
   it("scopes the Today KPI by scheduled_start_at day bounds, never status='today'", async () => {
     const page = createQueryBuilder({ data: [], error: null, count: 0 });
-    const counts = [0, 0, 0, 0, 0, 0].map((count) => createQueryBuilder({ count, error: null }));
+    const counts = [0, 0, 0, 0, 0, 0, 0].map((count) => createQueryBuilder({ count, error: null }));
     supabase.from
       .mockReturnValueOnce(page)
       .mockReturnValueOnce(counts[0])
@@ -113,21 +114,23 @@ describe('scheduled visit query contract', () => {
       .mockReturnValueOnce(counts[2])
       .mockReturnValueOnce(counts[3])
       .mockReturnValueOnce(counts[4])
-      .mockReturnValueOnce(counts[5]);
+      .mockReturnValueOnce(counts[5])
+      .mockReturnValueOnce(counts[6]);
 
     const todayIso = new Date().toISOString().split('T')[0];
     await getScheduledVisitsPageData({ kpiFilter: 'today' });
 
     expect(page.gte).toHaveBeenCalledWith('scheduled_start_at', `${todayIso}T00:00:00.000Z`);
-    expect(page.lt).toHaveBeenCalledWith('scheduled_start_at', `${todayIso}T23:59:59.999Z`);
+    expect(page.lt).toHaveBeenCalledWith('scheduled_start_at',new Date(Date.parse(todayIso)+86400000).toISOString());
     expect(page.in.mock.calls.filter(([column]) => column === 'status')).toEqual([]);
 
     const todayCount = counts[5];
     expect(todayCount.gte).toHaveBeenCalledWith('scheduled_start_at', `${todayIso}T00:00:00.000Z`);
-    expect(todayCount.lt).toHaveBeenCalledWith('scheduled_start_at', `${todayIso}T23:59:59.999Z`);
+    expect(todayCount.lt).toHaveBeenCalledWith('scheduled_start_at',new Date(Date.parse(todayIso)+86400000).toISOString());
     expect(todayCount.in.mock.calls.filter(([column]) => column === 'status')).toEqual([]);
     // The lifecycle status counts stay status-scoped, untouched by the Today KPI.
     expect(counts[1].in).toHaveBeenCalledWith('status', ['upcoming']);
+    expect(counts[6].eq).toHaveBeenCalledWith('lifecycle_state','no_show');
   });
 
   it('scopes organization detail reads to admitted facility IDs', async () => {

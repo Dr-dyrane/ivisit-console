@@ -105,6 +105,12 @@ const applySourceScope = (query, scope) => {
   return next;
 };
 
+export const nextUtcDate = date => {
+  const next = new Date(date+'T00:00:00.000Z');
+  if (!Number.isFinite(next.getTime())) return null;
+  next.setUTCDate(next.getUTCDate()+1);
+  return next.toISOString();
+};
 const applyScheduledFilters = (query, filters = {}, kpiFilter = 'all') => {
   let next = query;
   const careModes = Array.isArray(filters.care_mode)
@@ -126,14 +132,14 @@ const applyScheduledFilters = (query, filters = {}, kpiFilter = 'all') => {
   if (sourceStatuses.length) next = next.in('status', sourceStatuses);
 
   if (filters.date?.start) next = next.gte('scheduled_start_at', `${filters.date.start}T00:00:00.000Z`);
-  if (filters.date?.end) next = next.lt('scheduled_start_at', `${filters.date.end}T23:59:59.999Z`);
+  if (filters.date?.end && nextUtcDate(filters.date.end)) next = next.lt('scheduled_start_at', nextUtcDate(filters.date.end));
 
   if (kpiFilter === 'today') {
     // Same UTC day-bound convention as the filters.date branch above, applied
     // on top of any user date range rather than replacing it.
     const todayIso = new Date().toISOString().split('T')[0];
     next = next.gte('scheduled_start_at', `${todayIso}T00:00:00.000Z`);
-    next = next.lt('scheduled_start_at', `${todayIso}T23:59:59.999Z`);
+    next = next.lt('scheduled_start_at', nextUtcDate(todayIso));
   }
 
   const search = sanitizeScheduledVisitSearch(filters.search);
@@ -160,7 +166,8 @@ const applyScheduledOrder = (query, sortConfig = {}) => {
 const countScheduledRows = async ({ scope, filters, status, kpi = 'all', abortSignal }) => {
   let query = supabase.from('visits').select('id', { count: 'exact', head: true });
   query = applySourceScope(query, scope);
-  query = applyScheduledFilters(query, { ...filters, status: status ? [status] : undefined }, kpi);
+  query = applyScheduledFilters(query, { ...filters, status: status === 'no_show' ? ['cancelled'] : status ? [status] : undefined }, kpi);
+  if (status === 'no_show') query = query.eq('lifecycle_state','no_show');
   query = applyQueryAbortSignal(query, abortSignal);
   const { count, error } = await query;
   throwIfQueryAborted(abortSignal);
@@ -192,7 +199,7 @@ export async function getScheduledVisitsPageData({
   // ADOPT-65: today is one extra exact-count HEAD read (read path only) so the
   // scheduled lane's Today chip carries the same server-exact truth as the
   // status chips instead of a fabricated client zero.
-  const [page, total, scheduled, inProgress, completed, cancelled, today] = await Promise.all([
+  const [page, total, scheduled, inProgress, completed, cancelled, today, noShow] = await Promise.all([
     pageQuery,
     countScheduledRows({ scope, filters: statsFilters, abortSignal }),
     countScheduledRows({ scope, filters: statsFilters, status: 'scheduled', abortSignal }),
@@ -200,6 +207,7 @@ export async function getScheduledVisitsPageData({
     countScheduledRows({ scope, filters: statsFilters, status: 'completed', abortSignal }),
     countScheduledRows({ scope, filters: statsFilters, status: 'cancelled', abortSignal }),
     countScheduledRows({ scope, filters: statsFilters, kpi: 'today', abortSignal }),
+    countScheduledRows({ scope, filters: statsFilters, status: 'no_show', abortSignal }),
   ]);
   throwIfQueryAborted(abortSignal);
   if (page.error) throw page.error;
@@ -207,7 +215,7 @@ export async function getScheduledVisitsPageData({
   return {
     visits: (page.data || []).map(normalizeVisitForUI),
     count: page.count || 0,
-    stats: { total, scheduled, inProgress, completed, cancelled, today },
+    stats: { total, scheduled, inProgress, completed, cancelled, today, noShow },
     countBasis: 'server_exact',
     pageSize: SCHEDULED_VISIT_PAGE_SIZE,
   };
