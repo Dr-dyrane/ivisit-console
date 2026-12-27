@@ -14,6 +14,7 @@ import {
 import { RequestDetailRail } from './RequestDetailRail';
 import { RequestsDesktopList } from './RequestsDesktopList';
 import { sortRequestsByActivity } from '../../../utils/requestDisplay';
+import {useMapRecordReturn} from '../../../app/mapRecordReturn';
 
 export const RequestsDesktopWorkspace = ({
   requests,
@@ -136,8 +137,10 @@ export const RequestsDesktopWorkspace = ({
     explicitId.current = request.id;
     openRecord(request.id,true);
   };
+  const returnToMap=useMapRecordReturn();
   const closeRecord = () => {
     if (commandBlocked) return;
+    if(returnToMap?.())return;
     setCollapsed(true);
     requestAnimationFrame(()=>{
       const rows = [...document.querySelectorAll('[data-request-row]')];

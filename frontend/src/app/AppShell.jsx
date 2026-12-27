@@ -15,8 +15,9 @@ import { normalizeShellPath, shouldHideShellChrome } from './shellVisibility';
 import {useShellKeyboardViewport} from './useShellKeyboardViewport';
 import './mobileShell.css';
 
-export const AppShell = ({ children }) => {
-  const location = useLocation();
+export const AppShell = ({ children, routeLocation }) => {
+  const actualLocation = useLocation();
+  const location = routeLocation || actualLocation;
   const { isScrolledDown, sidebarWidth, pageShellConfig } = useLayout();
   const { isPhone, isTablet, isMobile, usesCompactNavigation } = useNavigation();
   const hideNav = shouldHideShellChrome(location.pathname);
@@ -27,7 +28,7 @@ export const AppShell = ({ children }) => {
   const standaloneMap=normalizeShellPath(location.pathname)==='/map';
   useShellKeyboardViewport(compactChrome&&!standaloneMap,location.pathname);
 
-  if(standaloneMap) return <PhoneNotificationProvider><StandaloneMapScreen>{children}</StandaloneMapScreen></PhoneNotificationProvider>;
+  if(standaloneMap) return <PhoneNotificationProvider><StandaloneMapScreen inactive={Boolean(routeLocation)}>{children}</StandaloneMapScreen></PhoneNotificationProvider>;
 
   const shell = (
     <div data-shared-canvas={!hideNav?true:undefined} data-app-shell={compactChrome?'compact':'standard'} data-tablet-shell={isTablet?(usesCompactNavigation?'dock':'rail'):undefined} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">

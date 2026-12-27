@@ -16,6 +16,7 @@ import { useScrollEdgeFade } from '../../hooks/useScrollEdgeFade';
 import { groupByRecency } from '../../utils/groupByRecency';
 import { getRequestActivityTimestamp } from '../../utils/requestDisplay';
 import { useMobileEmergencyController } from './requests/useMobileEmergencyController';
+import {useMapRecordReturn} from '../../app/mapRecordReturn';
 
 // Compatibility facade for existing imports. Requests-only state and presentation
 // live under ./requests so this entry retains the public component contract.
@@ -158,8 +159,10 @@ export const MobileEmergency = ({
     const frame=requestAnimationFrame(()=>revealRequestRow(lastVisibleRequest.current,'data-mobile-request-row',directoryScrollRef.current||document));
     return()=>cancelAnimationFrame(frame);
   },[activeId,visibleIndex,activeActivity,showDetail,adaptiveTablet,tabletMode,showSkeleton,loading]);
+  const returnToMap=useMapRecordReturn();
   const dismissTabletDetail = () => {
     if (busy) return;
+    if(returnToMap?.())return;
     if (tabletMode === 'split') setDetailCollapsed(true);
     else {explicitId.current = null;setActiveRequestId(null);}
     requestAnimationFrame(()=>{
@@ -243,7 +246,7 @@ export const MobileEmergency = ({
   const detail = !detailBlocked && (
         <MobileEmergencyDetailSheet
           embedded={adaptiveTablet}
-          onClose={adaptiveTablet ? dismissTabletDetail : undefined}
+          onClose={adaptiveTablet || returnToMap ? dismissTabletDetail : undefined}
           collapse={adaptiveTablet && tabletMode === 'split'}
           collapseAsClose={!usesCompactNavigation}
           controller={controller}

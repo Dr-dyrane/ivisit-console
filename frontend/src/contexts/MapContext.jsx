@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import {getMapRecordReturn} from '../app/mapRecordReturn';
 import { supabaseMapService } from '../services/supabaseMapService';
 import { toast } from 'sonner';
 import { useAuth } from './AuthContext';
@@ -46,7 +47,7 @@ export const MapProvider = ({ children }) => {
 const MapScopeProvider = ({ children }) => {
   const requestGeneration = React.useRef(0);
   const location = useLocation();
-  const mapRouteActive = isMapPath(location.pathname);
+  const mapRouteActive = isMapPath(location.pathname) || Boolean(getMapRecordReturn(location));
   const [hasAttemptedRouteLoad, setHasAttemptedRouteLoad] = useState(false);
   const [mapData, setMapData] = useState({
     emergencyRequests: [],

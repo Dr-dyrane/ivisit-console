@@ -13,9 +13,11 @@ import { WorkflowSheetNavigationProvider } from '../../mobile/canon/WorkflowShee
 import { useNavigation } from '../../../contexts/NavigationContext';
 import { AmbulanceDetailRail } from './AmbulanceDetailRail';
 import { AmbulancesDesktopWorkspace } from './AmbulancesDesktopWorkspace';
+import {useMapRecordReturn} from '../../../app/mapRecordReturn';
 
 export const AmbulancesPageView = ({ controller }) => {
   const { isPhone, isTablet } = useNavigation();
+  const returnToMap=useMapRecordReturn();
   const {
     isMobile,
     role,
@@ -107,7 +109,7 @@ export const AmbulancesPageView = ({ controller }) => {
           focusedAmbulance={state.focusedAmbulance}
           setFocused={focusDesktop}
           recordLocked={Boolean(lockedRecord)} detailCollapsed={desktopCollapsed}
-          recordWorkflow={!desktopCollapsed&&!state.modalMode&&railRecord&&role.canManageFleet?<WorkflowSheetNavigationProvider onCollapse={()=>setDesktopCollapsed(true)} collapseAsClose collapseDisabled={Boolean(lockedRecord)}>{renderCanonical(railRecord,true)}</WorkflowSheetNavigationProvider>:null}
+          recordWorkflow={!desktopCollapsed&&!state.modalMode&&railRecord&&role.canManageFleet?<WorkflowSheetNavigationProvider onCollapse={()=>{if(!returnToMap?.())setDesktopCollapsed(true);}} collapseAsClose collapseDisabled={Boolean(lockedRecord)}>{renderCanonical(railRecord,true)}</WorkflowSheetNavigationProvider>:null}
           isFocused={actions.isFocused}
           setKeyboardFocusedId={id=>{if(!lockedRecord){setDesktopCollapsed(false);actions.setKeyboardFocusedId(id);}}}
           canManageFleet={role.canManageFleet}
@@ -157,11 +159,11 @@ export const AmbulancesPageView = ({ controller }) => {
       )}
 
       {state.modalMode && (state.modalMode !== 'create' && role.canManageFleet && state.selectedAmbulance ? (
-        <StandaloneFleetUnitSheet key={state.selectedAmbulance.id} ambulance={state.selectedAmbulance} latestProjection={data.ambulances.find(row=>row.id===state.selectedAmbulance.id)} onClose={actions.handleModalClose} queryFilter={queryFilter} refreshFleet={data.fetchAmbulances}/>
+        <StandaloneFleetUnitSheet key={state.selectedAmbulance.id} ambulance={state.selectedAmbulance} latestProjection={data.ambulances.find(row=>row.id===state.selectedAmbulance.id)} onClose={returnToMap||actions.handleModalClose} queryFilter={queryFilter} refreshFleet={data.fetchAmbulances}/>
       ) : (
         <AmbulanceModal
           isOpen={!!state.modalMode}
-          onClose={actions.handleModalClose}
+          onClose={returnToMap||actions.handleModalClose}
           ambulance={state.selectedAmbulance}
           mode={state.modalMode}
           listFilter={queryFilter}

@@ -9,6 +9,7 @@ import { AppLayout } from './AppLayout';
 import { APP_ROUTE_METADATA } from './appRouteMetadata';
 import { RouteLoadingState } from './RouteLoadingState';
 import { finishDemoArrival } from '../demo/demoTransition';
+import {getMapRecordReturn} from './mapRecordReturn';
 
 const lazyNamedPage = (load, exportName) => React.lazy(
   () => load().then((module) => ({ default: module[exportName] })),
@@ -65,12 +66,10 @@ const createRouteElement = ({ id, path, public: isPublic, minRole, additionalRol
 
 export function AppRoutes() {
   const location = useLocation();
-
-
-  const content = (
-      <AppLayout>
+  const drill=getMapRecordReturn(location);
+  const routes=(routeLocation)=>(
         <React.Suspense fallback={<RouteLoadingState />}>
-          <Routes>
+          <Routes location={routeLocation}>
             {APP_ROUTE_METADATA.map((route) => (
               <Route
                 key={route.id}
@@ -80,7 +79,7 @@ export function AppRoutes() {
             ))}
           </Routes>
         </React.Suspense>
-      </AppLayout>
   );
+  const content=(<AppLayout mapBackground={drill?.location} foreground={drill?routes(location):null}>{routes(drill?.location||location)}</AppLayout>);
   return demoPreviewEnabled ? <PreviewDemoProvider>{content}</PreviewDemoProvider> : <AuthProvider pathname={location.pathname}>{content}</AuthProvider>;
 }

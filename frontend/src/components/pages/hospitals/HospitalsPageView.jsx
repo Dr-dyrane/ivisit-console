@@ -1,5 +1,6 @@
 import React, {useCallback,useEffect,useRef,useState} from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import {useMapRecordReturn} from '../../../app/mapRecordReturn';
 import { useScrollEdgeFade } from '../../../hooks/useScrollEdgeFade';
 import { DetailRailActionHost } from '../../console/WorkspaceStage';
 import { Trash2 } from 'lucide-react';
@@ -24,6 +25,7 @@ import {OPEN_SCOPED_HOSPITAL_FROM_PANEL,openScopedHospitalFromPanel} from './hos
 export const HospitalsPageView = ({ controller }) => {
   const { isPhone, isTablet, usesCompactNavigation } = useNavigation();
   const location=useLocation(); const navigate=useNavigate();
+  const returnToMap=useMapRecordReturn();
   const compact=isPhone||isTablet;
   const wide=!compact;
   const tabletMode=useTabletLayoutMode();
@@ -67,8 +69,8 @@ export const HospitalsPageView = ({ controller }) => {
     window.addEventListener(OPEN_SCOPED_HOSPITAL_FROM_PANEL,openFromPanel);
     return()=>window.removeEventListener(OPEN_SCOPED_HOSPITAL_FROM_PANEL,openFromPanel);
   },[data.hospitals,data.loading,recordLocked,editingRecord,openRecord]);
-  const closeRecord = () => {if(!recordLocked){setWorkspaceSection('overview');setCompactSelection(null);actions.handleModalClose();}};
-  const closeWorkflow=()=>{if(!dismissLocked){setWorkspaceSection('overview');setCompactSelection(null);actions.handleModalClose();}};
+  const closeRecord = () => {if(!recordLocked){if(returnToMap?.())return;setWorkspaceSection('overview');setCompactSelection(null);actions.handleModalClose();}};
+  const closeWorkflow=()=>{if(!dismissLocked){if(returnToMap?.())return;setWorkspaceSection('overview');setCompactSelection(null);actions.handleModalClose();}};
   const editFacility = (section,field=null) => {if(!recordLocked&&!editingRecord&&record&&role.canEditHospital(record)&&['details','location','system'].includes(section)){
     if(section==='system'&&!role.admin)return;
     if(field&&!isHospitalEditField(section,field,role.admin))return;
@@ -107,7 +109,7 @@ export const HospitalsPageView = ({ controller }) => {
     {editingRecord&&<HospitalModal inlineSheet isOpen hospital={record} mode="edit" initialEditStage={editSection} initialField={editField} onClose={returnFromEdit} onSave={payload=>actions.handleSave(payload,{quietReceipt:Boolean(editField)})}/>}
   </>:null;
   const showTabletDetail=Boolean(recordWorkflow)&&!detailCollapsed;
-  const collapseTabletDetail=()=>{if(!recordLocked&&!dismissLocked&&!editingRecord)setDetailCollapsed(true);};
+  const collapseTabletDetail=()=>{if(!recordLocked&&!dismissLocked&&!editingRecord){if(returnToMap?.())return;setDetailCollapsed(true);}};
   const directory=(
         <MobileHospitals
           hospitals={data.hospitals}
@@ -227,7 +229,7 @@ export const HospitalsPageView = ({ controller }) => {
       {state.modalMode && !recordOpen && !editingRecord && (
         <HospitalModal
           isOpen={!!state.modalMode}
-          onClose={actions.handleModalClose}
+          onClose={returnToMap||actions.handleModalClose}
           hospital={state.selectedHospital}
           mode={state.modalMode}
           onSave={actions.handleSave}
