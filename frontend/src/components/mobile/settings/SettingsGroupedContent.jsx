@@ -62,6 +62,7 @@ export const SettingsGroupedContent = ({
       <SettingsInfoRow icon={CreditCard} title="Billing" value="Plan unavailable" valuePrimary={false} toneClass="bg-muted/40 text-muted-foreground" />
       {(displayId || profile?.id) && <><Divider /><SettingsAccountIdRow displayId={displayId} profileId={profile?.id}/></>}
     </SettingsDisclosure>
+    {guide && <SettingsSection label="Get started"><SettingsActionRow icon={ClipboardList} title="Setup checklist" onClick={guide.openSetup}/><SettingsGuideEntry embedded/></SettingsSection>}
     <SettingsSection label="Preferences"><SettingsThemeRow darkMode={darkMode} onThemeChange={onThemeChange}/></SettingsSection>
     <SettingsDisclosure title="Security and help" icon={Shield} toneClass={SETTINGS_ACTIONS.security.toneClass}>
       <SettingsActionRow {...SETTINGS_ACTIONS.security} onClick={onOpenSecurity}/>
@@ -73,8 +74,6 @@ export const SettingsGroupedContent = ({
       <SettingsActionRow {...SETTINGS_ACTIONS.support} value={canOpenSupport ? undefined : 'Unavailable'} valuePrimary={false} disabled={!canOpenSupport} onClick={onOpenSupport}/>
     </SettingsDisclosure>
     {resetAdaptiveNavigation && <SettingsDisclosure title="Navigation" icon={Navigation}><SettingsNavigationSection embedded /></SettingsDisclosure>}
-    {guide && <SettingsSection label="Get started"><SettingsActionRow icon={ClipboardList} title="Setup checklist" onClick={guide.openSetup}/></SettingsSection>}
-    <SettingsGuideEntry />
     <SettingsSection label="Session">
       <SettingsDemoSection embedded />
       <SettingsActionRow icon={LogOut} title={isSigningOut ? 'Signing out' : 'Sign out'} onClick={onSignOut} pending={isSigningOut}

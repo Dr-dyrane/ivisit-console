@@ -11,6 +11,7 @@ import {TapButton} from '../../components/mobile/canon/Tap';
 import {WorkflowTapButton} from '../../components/mobile/canon/WorkflowTapButton';
 import {SettingsActionRow,SettingsSection} from '../../components/mobile/settings/MobileSettingsPrimitives';
 import {guideScope,guideSteps,readGuide,writeGuide,blankGuide} from './guideModel';
+import {useTodayInvitation} from './todayInvitation';
 
 const GuideContext=createContext(null);
 export const useWorkspaceGuide=()=>useContext(GuideContext);
@@ -96,13 +97,23 @@ function ScopedWalkthrough({scope,profile,children,location,navigate,demo}) {
 }
 export function TodayGuideEntry() {
   const guide=useContext(GuideContext);
-  if(!guide||guide.state.quiet||guide.state.status==='done')return null;
-  return <div data-today-guide-entry data-mobile-canvas-gutter className="px-4"><TapButton onClick={guide.begin} className="flex min-h-11 w-full items-center gap-3 rounded-inner px-2 text-left text-sm font-medium text-muted-foreground hover:bg-foreground/[0.045] hover:text-foreground">
-    <Compass className="h-4 w-4 shrink-0" aria-hidden="true"/><span className="min-w-0 flex-1">{guide.state.status==='paused'?'Resume workspace guide':'Explore your workspace'}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true"/>
-  </TapButton></div>;
+  const invitation=useTodayInvitation(guide?.scope,'guide',Boolean(guide&&!guide.state.quiet&&guide.state.status!=='done'));
+  if(!invitation.visible)return null;
+  const label=guide.state.status==='paused'?'Resume workspace guide':'Explore your workspace';
+  return <section data-today-guide-entry data-mobile-canvas-gutter className="px-4">
+    <div className="surface-card surface-page-elevation rounded-card p-3">
+      <TapButton onClick={guide.begin} aria-label={label} className="flex min-h-14 w-full items-center gap-3 rounded-inner px-2 text-left hover:bg-foreground/[0.045]">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb bg-sky-500/10 text-sky-700 dark:text-sky-300"><Compass className="h-5 w-5" aria-hidden="true"/></span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">Workspace guide</span><span className="mt-1 block text-xs text-muted-foreground">{label}</span></span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true"/>
+      </TapButton>
+      <div className="flex justify-end"><TapButton onClick={invitation.snooze} className="min-h-11 rounded-button px-3 text-xs font-medium text-muted-foreground">Not now</TapButton></div>
+    </div>
+  </section>;
 }
-export function SettingsGuideEntry() {
+export function SettingsGuideEntry({embedded=false}) {
   const guide=useContext(GuideContext);
   if(!guide)return null;
-  return <SettingsSection label="Workspace guide"><SettingsActionRow icon={Compass} title={guide.state.status==='done'?'Restart workspace guide':guide.state.status==='paused'?'Resume workspace guide':'Workspace guide'} onClick={guide.begin}/></SettingsSection>;
+  const entry=<SettingsActionRow icon={Compass} title={guide.state.status==='done'?'Restart workspace guide':guide.state.status==='paused'?'Resume workspace guide':'Workspace guide'} onClick={guide.begin}/>;
+  return embedded?entry:<SettingsSection label="Workspace guide">{entry}</SettingsSection>;
 }

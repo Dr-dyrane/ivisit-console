@@ -51,7 +51,10 @@ async function createPage(b,width,height,theme,role){
    const nextBeforePause=await sheet.locator('[data-organization-setup-next]').innerText();
    await p.getByRole('button',{name:'Continue later'}).click();
    await sheet.waitFor({state:'hidden'});
-   await open(p);
+   assert.equal(await p.locator('[data-get-started]').count(),0);
+   await p.goto(origin+'/settings');
+   await p.getByRole('button',{name:'Setup checklist',exact:true}).click();
+   await sheet.waitFor();
    assert.equal(await sheet.locator('[data-organization-setup-next]').innerText(),nextBeforePause);
    await p.getByRole('button',{name:'View setup checklist'}).click();
    await sheet.getByRole('region',{name:'Your facility'}).waitFor();
@@ -70,7 +73,7 @@ async function createPage(b,width,height,theme,role){
  }
  const p=await createPage(b,390,844,'dark','admin');
  try{
-  await open(p);
+  await p.goto(origin+'/settings');await p.getByRole('button',{name:'Setup checklist',exact:true}).click();await setup(p).waitFor();
   await p.getByRole('button',{name:'View setup checklist'}).click();
   assert.equal(await setup(p).getByRole('region',{name:'Your facility'}).count(),0);
   await setup(p).getByRole('button',{name:/^Workspace guide/}).click();

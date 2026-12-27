@@ -17,9 +17,9 @@ export function buildWorkspaceSetup({profile, hospitalItems=[], facilityExpected
   if(guideState)groups.push({id:'guide',label:'Explore iVisit',items:[
     {id:'guide',label:'Workspace guide',detail:guideState.status==='done'?'Tour completed':guideState.status==='paused'?'Continue your tour':'Learn your workspace',state:guideState.status==='done'?'complete':guideState.quiet?'optional':'todo'},
   ]});
-  const required=groups.flatMap(group=>group.items).filter(item=>item.state!=='optional');
+  const required=groups.filter(group=>group.id!=='guide').flatMap(group=>group.items).filter(item=>item.state!=='optional');
   const completed=required.filter(item=>item.state==='complete').length;
-  return {groups,completed,total:required.length,done:required.length>0&&completed===required.length};
+  return {groups,completed,total:required.length,done:completed===required.length};
 }
 
 // A guided card exposes exactly one missing field. Complex workflows retain

@@ -21,6 +21,7 @@ import {
 } from './today/todayModel';
 import { useTodayRoleKind } from './today/useTodayRoleKind';
 import { OrganizationSetupCard } from './today/OrganizationSetupCard';
+import {TodayGuideEntry} from '../../features/walkthrough/WalkthroughProvider';
 import { getTodayQuickActions } from './today/todayQuickActionsModel';
 
 export {
@@ -296,10 +297,10 @@ export const TodayHome = ({ role }) => {
   const adaptiveView = !isPhone;
   return (
     <OrganizationSetupCard profile={profile} live={live} staffCount={live&&(providerCount>0||[doctorsStats?.totalDoctors,doctorsStats?.total,userData?.statistics?.roleDistribution?.provider].some(value=>value!=null&&value!==''&&countOrNull(value,live)===0))?providerCount:null} onAction={handleAction}>
-      {setupContent=>{
+      {(setupContent,onDeferSetup)=>{
         const props = {
           adaptiveTablet: adaptiveView,
-          today, glanceItems, quickActions, setupContent, rows, live,
+          today, glanceItems, quickActions, setupContent, onDeferSetup, guideEntry:<TodayGuideEntry/>, rows, live,
           role: roleCopy, loading: isPhone || isTablet ? hasTodayInitialLoading : isTodayInitialLoading, isFetching,
           routingPath, onAction: handleAction, onRefresh: handleRefresh,
         };

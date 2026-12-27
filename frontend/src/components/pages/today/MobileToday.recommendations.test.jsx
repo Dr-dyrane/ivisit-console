@@ -57,4 +57,13 @@ describe('mobile Today expandable recommendations',()=>{
     expect(details.hasAttribute('inert')).toBe(false);
     expect(host.querySelectorAll('[data-organization-setup-card]')).toHaveLength(1);
   });
+  it('keeps workspace guide outside operational recommendation disclosure',async()=>{
+    const guide=<div data-today-guide-entry>Workspace guide</div>;
+    await act(async()=>root.render(<MobileToday today={next} setupContent={setup} guideEntry={guide} quickActions={quickActions} rows={rows} live/>));
+    const details=host.querySelector('#today-recommendation-details');
+    expect(details.contains(host.querySelector('[data-today-guide-entry]'))).toBe(false);
+    await act(async()=>host.querySelector('[data-today-recommendation-toggle]').click());
+    expect(details.contains(host.querySelector('[data-today-guide-entry]'))).toBe(false);
+  });
+
 });

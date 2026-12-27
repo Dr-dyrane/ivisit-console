@@ -199,6 +199,7 @@ export const MobileToday = ({
     glanceItems = [],
     quickActions = [],
     setupContent = null,
+    onDeferSetup,
     guideEntry = null,
     rows = [],
     live = false,
@@ -332,7 +333,7 @@ export const MobileToday = ({
                                         <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${recommendationsExpanded ? 'rotate-180' : ''}`} />
                                     </TapButton>
                                     {setupFirst && !recommendationsExpanded && <TapButton
-                                        onClick={()=>setSetupDeferred(true)}
+                                        onClick={()=>{setSetupDeferred(true);onDeferSetup?.();}}
                                         aria-label="Defer setup for now"
                                         className="min-h-11 shrink-0 rounded-pill px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
                                     >Not now</TapButton>}
@@ -395,10 +396,10 @@ presentation.glance.length > 0 && <section data-mobile-canvas-gutter className="
                             <div data-today-split={splitToday?true:undefined} className={adaptiveTablet?"tablet-today-content space-y-8":"space-y-8 md:space-y-6"}>
                                 {splitToday ? <>
                                     <div data-today-left-pane className="tablet-today-pane">
-                                        <div className="tablet-today-pane-content space-y-6">{heroContent}{guideEntry}{glanceContent}</div>
+                                        <div className="tablet-today-pane-content space-y-6">{heroContent}{glanceContent}</div>
                                     </div>
                                     <div data-today-right-pane className="tablet-today-pane">
-                                        <div className="tablet-today-pane-content">{recommendationContent}</div>
+                                        <div className="tablet-today-pane-content space-y-6">{recommendationContent}{guideEntry}</div>
                                     </div>
                                 </> : <>{heroContent}{recommendationContent}{guideEntry}{glanceContent}</>}
                             </div>

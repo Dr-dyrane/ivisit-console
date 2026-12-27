@@ -24,7 +24,7 @@ const roles={
  viewer:[[title,'/'],[account,'/settings']],
 };
 const guide=p=>p.getByTestId('workspace-guide');
-const entry=p=>p.locator('[data-get-started]');
+const entry=p=>p.locator('[data-today-guide-entry]');
 const setup=p=>p.locator('[data-organization-setup-sheet]');
 const mayWrite=/^(console_(?:accept|dispatch|complete|cancel|update|create|release|approve|decline|retire)|approve_cash|create_emergency)/i;
 async function checkNoWrites(p){
@@ -39,11 +39,9 @@ async function gotoRole(p,role,route='/'){
 }
 async function start(p){
  const e=entry(p);
- await e.waitFor({state:"attached"});
- if(!(await e.isVisible())||await e.evaluate(el=>Boolean(el.closest('[inert]'))))await p.locator('[data-today-recommendation-toggle]').click();
- await e.scrollIntoViewIfNeeded();await e.click();
- await p.getByRole('button',{name:'View setup checklist'}).click();
- await setup(p).getByRole('button',{name:/^Workspace guide/}).click();
+ await e.waitFor({state:"visible"});
+ assert.equal(await e.evaluate(el=>Boolean(el.closest('#today-recommendation-details'))),false,'guide belongs outside Today expansion');
+ await e.getByRole('button',{name:/Explore your workspace|Resume workspace guide/}).click();
  await guide(p).waitFor();
 }
 async function checkSheet(p,heading,w,h,theme,tag){
@@ -81,14 +79,14 @@ async function matrix(b){
    await gotoRole(p,'admin');
    assert.equal(await guide(p).count(),0,'guide is optional, not forced');
    await entry(p).waitFor({state:'attached'});
-   assert.equal(await entry(p).count(),1,'one unified invitation');
+   assert.equal(await entry(p).count(),1,'one independent guide invitation');
    await start(p);await checkSheet(p,title,w,h,theme,tag+'-entry');
    await guide(p).getByRole('button',{name:'Next',exact:true}).click();
    await checkSheet(p,'Hospital directory',w,h,theme,tag+'-next');
    await p.keyboard.press('Escape');await guide(p).waitFor({state:'hidden'});
    await entry(p).waitFor();
    // The trigger is renamed after pausing; focus must return to that same DOM button.
-   await p.waitForFunction(()=>document.activeElement?.hasAttribute('data-get-started')||document.activeElement?.id==='main-content');
+   await p.waitForFunction(()=>Boolean(document.activeElement?.closest('[data-today-guide-entry]'))||document.activeElement?.id==='main-content');
    await start(p);await guide(p).getByRole('heading',{name:'Hospital directory',exact:true}).waitFor();
    await guide(p).getByRole('button',{name:/Open workspace/}).click();
    await p.waitForURL(origin+'/hospitals');await guide(p).waitFor({state:'hidden'});

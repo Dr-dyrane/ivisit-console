@@ -14,6 +14,7 @@ import {ROW_IDENTITY_TONES,OverviewGroup} from '../../mobile/canon/GroupedList';
 import {WorkflowRow,WorkflowProgress,WorkflowInput,WorkflowPrimary,WorkflowBack,WorkflowActions} from '../../modals/hospital/HospitalWorkflowLayout';
 import {bedIdentity,facilityIdentity,fleetIdentity} from '../../../constants/recordIdentity';
 import {useWorkspaceGuide} from '../../../features/walkthrough/WalkthroughProvider';
+import {useTodayInvitation} from '../../../features/walkthrough/todayInvitation';
 import {getSetupScope,buildHospitalSetup} from './hospitalSetupModel';
 import {buildWorkspaceSetup,getGuidedSetupField,isGuidedSetupValueValid} from './workspaceSetupModel';
 
@@ -38,6 +39,10 @@ const destination=(item,scope,profile)=>{
   if(item.id==='verify'&&item.state==='todo'&&scope?.verification==='changes_requested')return '/onboarding';
   return null;
 };
+const demoDraftKey=(guideScope,facilityId)=>'ivisit:setup-demo:v1:'+JSON.stringify([guideScope,facilityId||'']);
+const readDemoDraft=(key,kind)=>{
+ try{return JSON.parse(sessionStorage.getItem(key))?.[kind]||{};}catch{return {};}
+};
 const stateLabel={complete:'Saved',todo:'To complete',unknown:'Check needed',pending:'Pending review',optional:'Optional',blocked:'Unavailable'};
 
 function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,children,guide}) {
@@ -47,13 +52,15 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  const [startGuide,setStartGuide]=useState(false);
  const [showChecklist,setShowChecklist]=useState(false);
  const [selected,setSelected]=useState(null);
- const [sampleProfile,setSampleProfile]=useState({});
- const [sampleFacility,setSampleFacility]=useState({});
+ const draftKey=demoDraftKey(guide.scope,scope?.hospitalId);
+ const [sampleProfile,setSampleProfile]=useState(()=>readDemoDraft(draftKey,'profile'));
+ const [sampleFacility,setSampleFacility]=useState(()=>readDemoDraft(draftKey,'facility'));
  const [draft,setDraft]=useState('');
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
  const auth=useAuth(),queryClient=useQueryClient();
  const demo=Boolean(auth.isIsolatedDemo||JSON.parse(guide.scope)[0]==='demo');
+ useEffect(()=>{if(demo)try{sessionStorage.setItem(draftKey,JSON.stringify({profile:sampleProfile,facility:sampleFacility}));}catch{}},[demo,draftKey,sampleProfile,sampleFacility]);
  const saving=useRef(false),actorRef=useRef(guide.scope);
  actorRef.current=guide.scope;
  useEffect(()=>()=>{actorRef.current=null;},[]);
@@ -74,7 +81,8 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  const syncing=Boolean(scope&&(hospital.isFetching||pricing.isFetching));
  const canAct=item=>item.id==='guide'||(item.id==='facility-check'&&hospital.isError)||Boolean(destination(item,scope,profile));
  const items=model.groups.flatMap(group=>group.items);
- const next=['todo','unknown'].flatMap(state=>items.filter(item=>item.state===state)).find(canAct);
+ const next=['todo','unknown'].flatMap(state=>items.filter(item=>item.id!=='guide'&&item.state===state)).find(canAct);
+ const invitation=useTodayInvitation(guide.scope,'setup',Boolean(!model.done&&next));
  const step=items.find(item=>item.id===selected&&item.state!=='complete')||next;
  const field=getGuidedSetupField(step,effectiveProfile,editableFacility?effectiveHospital:null);
  const fieldKey=field?field.entity+':'+field.key:'';
@@ -116,7 +124,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
    if(item.id==='facility-check'){hospital.refetch();return;}
    const path=destination(item,scope,profile);if(path){close();onAction?.(path);}
  };
- const card=model.done&&!syncing?null:<TapButton ref={cardRef} onClick={openGuide} data-organization-setup-card data-get-started className="surface-card flex w-full items-center gap-3 rounded-card p-4 text-left">
+ const card=!invitation.visible?null:<TapButton ref={cardRef} onClick={openGuide} data-organization-setup-card data-get-started className="surface-card flex w-full items-center gap-3 rounded-card p-4 text-left">
    <span className={'flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb '+ROW_IDENTITY_TONES.primary}><ClipboardList className="h-5 w-5" aria-hidden="true"/></span>
    <span className="min-w-0 flex-1 space-y-2"><span className="block text-sm font-medium text-foreground">Get started</span>
     <span className="block text-xs text-muted-foreground">{next ? next.detail : syncing?'Checking saved details':'Review setup progress'}</span>
@@ -127,13 +135,13 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
     trailingValue={item.id==='guide'&&item.state==='complete'?'Done':stateLabel[item.state]} metaValue
     embedded directAction onClick={canAct(item)?()=>{if(getGuidedSetupField(item,effectiveProfile,editableFacility?effectiveHospital:null)){setSelected(item.id);setShowChecklist(false);}else activate(item);}:undefined}/>;
  return <>
-  {children?children(card):card&&<div className="px-4">{card}</div>}
+  {children?children(card,invitation.snooze):card&&<div className="px-4">{card}</div>}
   {open&&<MobileDetailSheet isOpen onClose={close} title="Get started" focusedMaterial workflowActive workflowCloseDisabled={busy} onWorkflowClose={close} workflow={<>
    <WorkflowSheetHeader title={showChecklist?'Setup checklist':'Get started'} onBack={showChecklist?()=>{setSelected(null);setShowChecklist(false);}:undefined} backDisabled={busy}/>
    <div className="space-y-4 pb-5" data-organization-setup-sheet>
     <div className="px-2"><WorkflowProgress variant="donut" step={model.completed} total={model.total||1} label={model.completed+' of '+model.total+' complete'}/></div>
     {showChecklist?<>
-      {model.groups.map(group=><OverviewGroup key={group.id} label={group.label} items={group.items} count={group.items.every(item=>item.state==='optional')?'Optional':group.items.filter(item=>item.state==='complete').length+'/'+group.items.filter(item=>item.state!=='optional').length} render={row}/>)}
+      {model.groups.map(group=><OverviewGroup key={group.id} label={group.label} items={group.items} count={group.id==='guide'||group.items.every(item=>item.state==='optional')?'Optional':group.items.filter(item=>item.state==='complete').length+'/'+group.items.filter(item=>item.state!=='optional').length} render={row}/>)}
       <WorkflowActions><WorkflowBack onClick={()=>{setSelected(null);setShowChecklist(false);}}>Back to setup</WorkflowBack></WorkflowActions>
     </>:<>
       {step?<section data-organization-setup-next aria-label="Next step" className="space-y-4">
@@ -150,7 +158,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
       <WorkflowActions>
         {field?<WorkflowPrimary type="submit" form="guided-setup-field" disabled={busy||!isGuidedSetupValueValid(field,draft)} aria-busy={busy||undefined}>{busy?'Saving…':demo?'Apply sample & continue':'Save & continue'}</WorkflowPrimary>:step?<WorkflowPrimary onClick={()=>activate(step)}>{step.id==='guide'?'Start walkthrough':step.id==='facility-check'?'Check again':'Continue'}</WorkflowPrimary>:null}
         <WorkflowBack disabled={busy} onClick={()=>{setShowChecklist(true);setSelected(null);}}>View setup checklist</WorkflowBack>
-        <WorkflowBack disabled={busy} onClick={close}>Continue later</WorkflowBack>
+        <WorkflowBack disabled={busy} onClick={()=>{invitation.snooze();close();}}>Continue later</WorkflowBack>
       </WorkflowActions>
     </>}
    </div>

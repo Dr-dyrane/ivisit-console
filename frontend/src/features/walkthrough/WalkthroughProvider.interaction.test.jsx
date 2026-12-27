@@ -16,7 +16,7 @@ test('real Radix Escape restores the renamed Today trigger and direct skip resto
  const root=createRoot(container);
  try{
   await act(async()=>root.render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><WalkthroughProvider><main id="main-content"><TodayGuideEntry/><SettingsGuideEntry/></main></WalkthroughProvider></MemoryRouter>));
-  const opener=[...container.querySelectorAll('button')].find(el=>el.textContent==='Explore your workspace');
+  const opener=[...container.querySelectorAll('button')].find(el=>el.getAttribute('aria-label')==='Explore your workspace');
   opener.focus();
   await act(async()=>{opener.click();await tick();});
   const dialog=document.querySelector('[role=dialog]');
@@ -26,7 +26,7 @@ test('real Radix Escape restores the renamed Today trigger and direct skip resto
   await act(async()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await tick();});
   await act(async()=>tick());
   expect(document.querySelector('[role=dialog]')).toBeNull();
-  expect(opener.textContent).toBe('Resume workspace guide');
+  expect(opener.getAttribute('aria-label')).toBe('Resume workspace guide');
   expect(document.activeElement).toBe(opener);
   const settings=[...container.querySelectorAll('button')].find(el=>el!==opener&&el.textContent==='Resume workspace guide');
   await act(async()=>{settings.focus();settings.click();await tick();});
