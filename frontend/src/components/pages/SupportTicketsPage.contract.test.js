@@ -255,12 +255,18 @@ describe('SupportTicketsPage canonical source contract', () => {
     const sharedButton = fs.readFileSync('src/components/ui/button.jsx', 'utf8');
     expect(sharedButton).toContain('navbar: "h-9 rounded-pill surface-control');
     ['className', 'data-testid', 'aria-label'].forEach((attribute) => {
+      // Founder compact-decision correction: retire only the former populated
+      // rail's exact literals. The skeleton, empty state, directory and shell
+      // remain pinned; the replacement is tested as a shared workflow.
+      const oldRail=execFileSync('git',['show','153fde8d:frontend/src/components/pages/support/SupportDetailRail.jsx'],{encoding:'utf8'});
+      const removed=literalAttributeValues(oldRail.slice(0,oldRail.indexOf('export const SupportDetailRail')),attribute)
+        .concat(literalAttributeValues(oldRail.slice(oldRail.indexOf('  const statusMeta =')),attribute));
+      const baseline=literalAttributeValues(oldPage,attribute)
+        .filter(value=>attribute!=='className'||(value!==LEGACY_NAVBAR_FILL&&value!=='mt-1 text-sm leading-6 text-muted-foreground'));
+      const expected=[...baseline,...(attribute==='className'?['h-5 w-5','h-5 w-5']:[]),...DESKTOP_ADOPTION_ADDITIONS[attribute]];
+      removed.forEach(value=>{const index=expected.indexOf(value);if(index>=0)expected.splice(index,1);});
       expect(literalAttributeValues(currentPage, attribute))
-        .toEqual([
-          ...literalAttributeValues(oldPage, attribute).filter(value => attribute !== 'className' || (value !== LEGACY_NAVBAR_FILL && value !== 'mt-1 text-sm leading-6 text-muted-foreground')),
-          ...(attribute === 'className' ? ['h-5 w-5', 'h-5 w-5'] : []),
-          ...DESKTOP_ADOPTION_ADDITIONS[attribute],
-        ].sort().filter((value,index,array) => attribute !== 'className' || value !== 'mr-2 h-4 w-4' || index !== array.indexOf(value)));
+        .toEqual(expected.sort().filter((value,index,array) => attribute !== 'className' || value !== 'mr-2 h-4 w-4' || index !== array.indexOf(value)));
       const progressiveMessageClasses = [
         'h-3.5 w-3.5',
         'mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground/70',
@@ -344,7 +350,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('<SortableColumnHeader');
     expect(page).toContain('<DetailRailShell');
-    expect(page).toContain('<RailInsetHero');
+    expect(page).toContain('<SupportRequestOverview');
     expect(page).toContain('useListKeyboardNav');
     expect(page).toContain('useScrollResetOnPage');
     expect(page).toContain('useRowSelection');
@@ -516,9 +522,10 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(model).toContain("'Unassigned'");
     expect(model).toContain("'Unknown assignee'");
     expect(model).toContain("'Unknown requester'");
-    expect(rail).toContain('value={getSupportRequesterLabel(ticket)}');
-    expect(rail).toContain('value={getSupportAssigneeLabel(ticket)}');
-    expect(rail).toContain("value={ticket.organization_name || 'Unknown organization'}");
+    expect(rail).toContain("onDetails={()=>onView(ticket,'details')}");
+    expect(modalSource()).toContain('trailingValue={getSupportRequesterLabel(record)}');
+    expect(modalSource()).toContain('trailingValue={getSupportAssigneeLabel(record)}');
+    expect(modalSource()).toContain("trailingValue={record.organization_name||'Unknown organization'}");
     expect(list).toContain('getSupportAssigneeLabel(ticket)');
     expect(list).toContain('{assigneeLabel}');
 
@@ -543,11 +550,9 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(model).toContain('export const getSupportOpenAge');
     expect(list).toContain('getSupportOpenAge(ticket)');
     expect(list).toContain('{openAge}');
-    expect(rail).toContain('getSupportOpenAge(ticket)');
-    // The age must actually REACH the rail's Created render, not just be
-    // computed: createdValue appends it and the Created DetailLine binds it.
-    expect(rail).toContain("openAge ? ' \\u00b7 ' + openAge : ''");
-    expect(rail).toContain('value={createdValue}');
+    // Created age is still available after the intentional details disclosure.
+    expect(modalSource()).toContain('getSupportOpenAge(record||{})');
+    expect(modalSource()).toContain('trailingValue={createdValue}');
     expect((list.match(/<SortableColumnHeader/g) || []).length).toBe(1);
   });
 
@@ -667,8 +672,9 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(modal).toContain('label="Message"');
     expect(modal).toContain('label="Edit subject"');
     expect(modal).toContain('canAssign&&onAssign');
-    expect(modal).toContain('canManage&&onDelete');
-    expect(modal).toContain('Trash2');
+    const overview=fs.readFileSync('src/components/pages/support/SupportRequestOverview.jsx','utf8');
+    expect(overview).toContain('canManage&&onDelete');
+    expect(overview).toContain('Trash2');
 
     // By-design drops: no inline accordion, no fake live metrics, no dashboard furniture,
     // no mobile bulk selection, and off the floating MobileMetricRow cards.

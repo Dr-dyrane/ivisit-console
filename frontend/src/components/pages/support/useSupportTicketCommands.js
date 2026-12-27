@@ -58,11 +58,11 @@ export const useSupportTicketCommands = ({
     setModalMode('create');
   }, [canCreate, markActionFeedback]);
 
-  const handleView = useCallback((ticket) => {
+  const handleView = useCallback((ticket, initialView = 'view') => {
     markActionFeedback(`view-${ticket?.id || 'unknown'}`);
     if (ticket?.id && !isFocused(ticket.id)) setFocused(ticket.id);
     setSelectedTicket(ticket);
-    setModalMode('view');
+    setModalMode(initialView==='details'||initialView==='assign'?initialView:'view');
   }, [markActionFeedback, setFocused, isFocused]);
 
   const canEditTicket = useCallback((ticket) => (

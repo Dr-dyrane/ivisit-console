@@ -13,13 +13,15 @@ describe('Support ticket progressive workflow — synthetic DOM', () => {
   let host, root;
   const ticket = { id:'demo-ticket', subject:'Demo request', message:'Synthetic message', category:'general', priority:'normal', status:'open' };
   const render = props => act(() => root.render(<SupportTicketModal onSave={jest.fn()} onClose={jest.fn()} categories={['general']} priorities={[{value:'normal', label:'Normal'}]} {...props}/>));
-  const button = label => [...host.querySelectorAll('button')].find(el=>el.textContent.trim()===label);
+  const button = label => [...host.querySelectorAll('button')].find(el=>el.textContent.trim()===label||el.querySelector('[data-visual-role=workflow-row-label]')?.textContent===label);
   const click = label => act(async () => button(label).click());
   beforeEach(() => { globalThis.IS_REACT_ACT_ENVIRONMENT=true; host=document.createElement('div'); document.body.append(host); root=createRoot(host); });
   afterEach(()=>{ act(()=>root.unmount()); host.remove(); delete globalThis.IS_REACT_ACT_ENVIRONMENT; });
   it('shows overview before progressive read and no editing controls or Save in view mode',async()=>{
     render({mode:'view',ticket});
     expect(host.textContent).not.toContain('Synthetic message');
+    expect(button('Message')).toBeUndefined();
+    await click('View details');
     await click('Message');
     expect(host.textContent).toContain('Synthetic message');
     expect(button('Edit message')).toBeUndefined();
@@ -40,7 +42,7 @@ describe('Support ticket progressive workflow — synthetic DOM', () => {
     expect(host.querySelector('#support-subject')).toBeNull();
     await click('Save changes');
     expect(onSave).toHaveBeenCalledWith('demo-ticket',{message:'Synthetic message'});
-    expect(host.querySelector('[data-support-overview]')).not.toBeNull();
+    expect(host.querySelector('[data-support-step=message]')).not.toBeNull();
     expect(host.querySelector('input,textarea')).toBeNull();
   });
   it('explicit denied edit flag overrides edit mode; no mutation or destructive action',async()=>{
@@ -52,6 +54,31 @@ describe('Support ticket progressive workflow — synthetic DOM', () => {
     await click('Message');
     expect(button('Edit message')).toBeUndefined();
     expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('puts only authorized decisions on the first paint and discloses actual self-assignment before committing',async()=>{
+    const onAssign=jest.fn(),onDelete=jest.fn();
+    render({mode:'view',ticket,canEdit:true,canManage:true,canAssign:true,onAssign,onDelete});
+    expect(host.querySelector('[data-support-overview]')).not.toBeNull();
+    expect(button('Edit subject')).toBeUndefined();
+    expect(button('Assign to me').querySelector('[data-row-chevron]')).not.toBeNull();
+    expect(button('Delete request')).not.toBeUndefined();
+    await click('Assign to me');
+    expect(host.querySelector('[data-support-step=assign]')).not.toBeNull();
+    expect(onAssign).not.toHaveBeenCalled();
+    await (act(async()=>host.querySelector('[data-sheet-back]').click()));
+    await click('View details');
+    expect(button('Assigned to').querySelector('[data-row-chevron]')).not.toBeNull();
+    await click('Assigned to');
+    await click('Assign to me');
+    expect(onAssign).toHaveBeenCalledWith(ticket);
+  });
+  it('never presents assignment as editable without the exact open and unassigned admin contract',async()=>{
+    render({mode:'view',ticket:{...ticket,status:'in_progress',assigned_to:'assigned'},canManage:true,canAssign:true,onAssign:jest.fn()});
+    expect(button('Assign to me')).toBeUndefined();
+    await click('View details');
+    expect(button('Assigned to')).toBeUndefined();
+    expect(host.textContent).toContain('Assigned to');
   });
   it('does not expose classification or submit before required first input',()=>{
     const onSave=jest.fn();

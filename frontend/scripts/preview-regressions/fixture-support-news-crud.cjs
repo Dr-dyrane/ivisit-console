@@ -6,25 +6,46 @@ const root=process.env.PREVIEW_BUILD_DIR,out=process.env.PREVIEW_EVIDENCE_DIR,or
 assert.ok(root&&out&&/^http:\/\/127\.0\.0\.1:\d+$/.test(serve||''),'Set PREVIEW_BUILD_DIR, PREVIEW_EVIDENCE_DIR and PREVIEW_SERVE_URL (loopback only)');
 fs.mkdirSync(out,{recursive:true});
 const jobs=[];
-for(const width of [390,820,1024,1280,1536])for(const theme of ['light','dark'])for(const role of ['admin','org_admin','doctor'])for(const name of role==='doctor'?['support-tickets']:['health-news','support-tickets'])jobs.push({width,theme,role,name});
+for(const width of [320,390,820,1024,1280,1536])for(const theme of ['light','dark'])for(const role of ['admin','org_admin','doctor'])for(const name of role==='doctor'?['support-tickets']:['health-news','support-tickets'])if(width!==320||name==='support-tickets')jobs.push({width,theme,role,name});
 (async()=>{const stamp=validateBuild(root);assert.deepEqual(await(await fetch(serve+'/ivisit-preview-build.json')).json(),stamp);const browser=await chromium.launch({executablePath:await runtime.executablePath(),args:runtime.args,headless:true});const results=[];
 async function run({width,theme,role,name}){
-const c=await browser.newContext({viewport:{width,height:900},colorScheme:theme,reducedMotion:'reduce',serviceWorkers:'block'});const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));const r={width,theme,role,name,failures:[]};let screen=out+'/'+[width,theme,role,name].join('-');
+const c=await browser.newContext({viewport:{width,height:width===320?640:width===390?700:900},colorScheme:theme,reducedMotion:'reduce',serviceWorkers:'block'});const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));const r={width,theme,role,name,failures:[]};let screen=out+'/'+[width,theme,role,name].join('-');
 try{
  await c.addCookies([{name:'ivisit-native-fixture',value:role,url:origin},{name:'ivisit-native-domain-count',value:'12',url:origin}]);await c.addInitScript(t=>{localStorage.setItem('theme',t);localStorage.setItem('ivisit-theme',t)},theme);await c.route('**/*',async route=>{const u=route.request().url();if(new URL(u).origin!==origin)return route.abort();try{return await route.fulfill({response:await route.fetch({url:u.replace(origin,serve),maxRedirects:0,maxRetries:2})});}catch(e){try{await route.abort()}catch{}}});
  await p.goto(origin+'/'+name);await p.waitForFunction(role=>window.__ivisitNativeFixture?.identity?.persona===role,role);
  const selectors=name==='health-news'?['[data-mobile-health-news-row]','[data-tablet-record-row]','[data-health-news-row]']:['[data-mobile-support-row]','[data-tablet-record-row]','[data-support-row]'];
  let row=p.locator(selectors.map(s=>s+':visible').join(',')).first();
  await row.waitFor({timeout:25000});await row.click();let panel=p.locator(name==='health-news'?'[data-news-read]':'[data-support-crud]');
- if(!await panel.isVisible()){await p.getByRole('button',{name:'View details',exact:true}).first().click({timeout:5000});}
+ if(name==='support-tickets'){
+   const overview=p.locator('[data-support-overview]:visible').first();
+   await overview.waitFor({timeout:12000});
+   r.firstPaint=await overview.evaluate(el=>{
+     const box=el.getBoundingClientRect(),port=el.closest('[data-workflow-scrollport],aside[data-console-surface="rail"]');
+     const bounds=port?.getBoundingClientRect();
+     return {text:el.innerText,overflow:el.scrollWidth>el.clientWidth+2,contentBottom:box.bottom,viewportBottom:Math.min(innerHeight,bounds?.bottom??innerHeight),scrollNeeded:port?port.scrollHeight>port.clientHeight+3:false,carets:el.querySelectorAll('[data-row-chevron]').length};
+   });
+   assert.equal(r.firstPaint.overflow,false);
+   assert.equal(r.firstPaint.scrollNeeded,false,JSON.stringify(r.firstPaint));
+   assert.ok(r.firstPaint.contentBottom<=r.firstPaint.viewportBottom+3,JSON.stringify(r.firstPaint));
+   assert.ok(!r.firstPaint.text.includes('Edit subject'));
+   assert.equal(r.firstPaint.text.includes('Delete request'),role==='admin');assert.equal(r.firstPaint.text.includes('Assign to me'),role==='admin');
+   if(role==='admin')assert.ok(await overview.getByRole('button',{name:'Assign to me',exact:true}).locator('[data-row-chevron]').count());
+   await p.screenshot({path:screen+'-first.png'});
+   await overview.getByRole('button',{name:'View details',exact:true}).click();
+ }else if(!await panel.isVisible()){await p.getByRole('button',{name:'View details',exact:true}).first().click({timeout:5000});}
  await panel.waitFor({timeout:10000});
  r.metrics=await panel.evaluate(el=>({text:el.innerText,inputs:el.querySelectorAll('input,textarea').length,hairlines:el.querySelectorAll('[data-canon-hairline]').length,rect:el.getBoundingClientRect().width,overflow:el.scrollWidth>el.clientWidth+2}));
  assert.equal(r.metrics.inputs,0);assert.equal(r.metrics.overflow,false);assert.equal(r.metrics.hairlines,0);assert.ok(!r.metrics.text.includes('Save changes'));
- await p.screenshot({path:screen+'-first.png'});
+ await p.screenshot({path:screen+'-details.png'});
  if(name==='support-tickets'){
   assert.ok(r.metrics.text.includes('Edit subject'));assert.equal(r.metrics.text.includes('Synthetic support message'),false);
-  assert.equal(r.metrics.text.includes('Delete request'),role==='admin');assert.equal(r.metrics.text.includes('Assign to me'),role==='admin');
-  await panel.getByRole('button',{name:'Edit subject'}).click();await p.locator('#support-subject').waitFor();
+  assert.equal(r.metrics.text.includes('Delete request'),false);assert.equal(r.metrics.text.includes('Assign to me'),false);
+  if(role==='admin'){
+    const assigned=panel.getByRole('button',{name:/Assigned to/});assert.ok(await assigned.locator('[data-row-chevron]').count());await assigned.click();
+    await p.locator('[data-support-step="assign"]').waitFor();assert.ok(await p.getByRole('button',{name:'Assign to me',exact:true}).isVisible());
+    await p.locator('[data-sheet-back]').click();await p.locator('[data-support-step="details"]').waitFor();
+  }else assert.equal(await panel.getByRole('button',{name:/Assigned to/}).count(),0);
+  await panel.getByText('Edit subject',{exact:true}).click();await p.locator('#support-subject').waitFor();
   await p.waitForFunction(()=>document.activeElement?.id==='support-subject',null,{timeout:4000});
   assert.equal(await panel.locator('input,textarea').count(),1);
   await p.screenshot({path:screen+'-edit.png'});

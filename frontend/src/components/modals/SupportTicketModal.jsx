@@ -1,5 +1,5 @@
-import React,{useEffect,useMemo,useState} from 'react';
-import { Calendar, Flag, MessageSquare, Tag, Ticket, Trash2, User, UserCheck, UserPlus } from 'lucide-react';
+import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import { Building2, Calendar, Flag, MessageSquare, Tag, Ticket, User, UserCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { handleApiError } from '../../utils/errorHandler';
 import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
@@ -10,8 +10,8 @@ import {
 } from './hospital/HospitalWorkflowLayout';
 import { TapCard } from '../mobile/canon/Tap';
 import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
-import { CopilotActionButton, createSupportTicketGuidanceRequest } from '../../features/copilot';
-import { getSupportCompactIdentity, getSupportRequesterLabel, getSupportAssigneeLabel, formatSupportDate, SUPPORT_CATEGORY_IDENTITY,SUPPORT_PRIORITY_TONES } from '../pages/support/supportTicketsModel';
+import { SupportRequestOverview } from '../pages/support/SupportRequestOverview';
+import { getSupportCompactIdentity, getSupportRequesterLabel, getSupportAssigneeLabel, getSupportOpenAge, formatSupportDate, SUPPORT_CATEGORY_IDENTITY,SUPPORT_PRIORITY_TONES } from '../pages/support/supportTicketsModel';
 
 const DEFAULT_FORM={subject:'',message:'',category:'general',priority:'normal'};
 const fields=['subject','message','category','priority'];
@@ -38,31 +38,40 @@ export const SupportTicketModal=({isOpen=true,ticket,mode,onClose,onSave,priorit
   const formFor=record=>({subject:record?.subject||'',message:record?.message||'',category:record?.category||'general',priority:record?.priority||'normal'});
   const [formData,setFormData]=useState(()=>isCreate?DEFAULT_FORM:formFor(ticket));
   const [step,setStep]=useState(isCreate?0:-1);
-  const [readingMessage,setReadingMessage]=useState(false);
+  const entryView=mode==='details'||mode==='edit'?'details':mode==='assign'?'assign':'overview';
+  const [view,setView]=useState(entryView);
+  const [assignmentReturn,setAssignmentReturn]=useState('overview');
+  const panelRef=useRef(null);
   const [loading,setLoading]=useState(false);
   const [committed,setCommitted]=useState(ticket);
   useEffect(()=>{
     setStep(isCreate?0:-1);
-    setReadingMessage(false);
+    setView(entryView);
+    setAssignmentReturn('overview');
     setCommitted(ticket);
     setFormData(isCreate?DEFAULT_FORM:formFor(ticket));
   // Selecting another exact record must discard the former draft.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[ticket?.id,isCreate,isOpen]);
+  },[ticket?.id,isCreate,isOpen,entryView]);
   useEffect(()=>{if(!isCreate&&!editable)setStep(-1);},[editable,isCreate]);
   const record=committed?.id===ticket?.id?committed:ticket;
   const guided=isCreate||(editable&&step>=0);
   const identity=getSupportCompactIdentity(record||{});
-  const CategoryIcon=identity.category.icon,Marker=identity.marker;
+  const CategoryIcon=identity.category.icon;
+  const openAge=getSupportOpenAge(record||{});
+  const createdValue=`${formatSupportDate(record?.created_at)}${openAge ? ' · ' + openAge : ''}`;
+  const displayId=record?.display_id||(record?.id?`Request ${String(record.id).slice(0,8)}`:null);
+  const canSelfAssign=canAssign&&onAssign&&!record?.assigned_to&&record?.status==='open';
+  useLayoutEffect(()=>{panelRef.current?.closest('[data-workflow-scrollport]')?.scrollTo?.({top:0,behavior:'instant'});},[view,step]);
   const priorityLabel=useMemo(()=>priorities.find(p=>optionValue(p)===formData.priority)?.label||titleCase(formData.priority),[priorities,formData.priority]);
   const hasStepValue=step===0?Boolean(formData.subject.trim()):step===1?Boolean(formData.message.trim()):true;
   const close=()=>{if(!loading)onClose?.()};
   const change=(key,value)=>setFormData(prev=>({...prev,[key]:value}));
-  const openEdit=index=>{if(editable){setReadingMessage(false);setStep(index);}};
+  const openEdit=index=>{if(editable){setStep(index);}};
   const back=()=>{
     if(loading)return;
-    if(readingMessage){setReadingMessage(false);return;}
-    if(!isCreate){setFormData(formFor(record));setStep(-1);return;}
+    if(!isCreate&&guided){setFormData(formFor(record));setStep(-1);return;}
+    if(!isCreate){setView(view==='message'?'details':view==='assign'?assignmentReturn:'overview');return;}
     if(step>0)setStep(prev=>prev-1);
   };
   const submit=async event=>{
@@ -89,41 +98,41 @@ export const SupportTicketModal=({isOpen=true,ticket,mode,onClose,onSave,priorit
     }catch(error){handleApiError(error,isCreate?'create':'update');}
     finally{setLoading(false);}
   };
-  const header=isCreate?'New support request':guided?('Edit '+labels[step].toLowerCase()):readingMessage?'Message':'Support request';
+  const header=isCreate?'New support request':guided?('Edit '+labels[step].toLowerCase()):view==='message'?'Message':view==='details'?'Request details':view==='assign'?'Assign request':'Support request';
   return <MobileDetailSheet isOpen={Boolean(mode)&&isOpen} onClose={close} title={header} workflowActive onWorkflowClose={close}
     workflowCloseDisabled={loading} workflow={<>
-      <WorkflowSheetHeader title={header} onBack={readingMessage||guided&&(!isCreate||step>0)?back:undefined} backDisabled={loading}/>
-      <form onSubmit={submit} className="space-y-3 pb-5" data-support-crud={mode}>
-        {!guided&&!readingMessage&&<>
-          <section className="surface-card rounded-card p-4 space-y-3" data-support-overview>
-            <div className="flex items-center gap-3">
-              <span className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[identity.category.tone]}`}>
-                <CategoryIcon className="h-6 w-6" aria-hidden="true"/>
-                <span data-orb-status={identity.markerKey} title={identity.markerLabel} aria-label={identity.markerLabel} role="img" className={`identity-orb-marker absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[identity.markerTone]}`}><Marker size={11} strokeWidth={2.7}/></span>
-              </span>
-              <div className="min-w-0"><h3 className="text-lg font-semibold break-words">{record?.subject||'Untitled request'}</h3><p className="text-xs text-muted-foreground">{identity.status}</p></div>
-            </div>
-          </section>
+      <WorkflowSheetHeader title={header} onBack={(!isCreate&&(view!=='overview'||guided))||(isCreate&&step>0)?back:undefined} backDisabled={loading}/>
+      <form ref={panelRef} onSubmit={submit} className="space-y-3 pb-5" data-support-crud={mode} data-support-step={guided?'edit':view}>
+        {!guided&&view==='overview'&&<SupportRequestOverview record={record} canAssign={canAssign} canManage={canManage}
+          assignPending={assignPending} deletePending={deletePending} onDetails={()=>setView('details')}
+          onAssign={onAssign?()=>{setAssignmentReturn('overview');setView('assign');}:undefined} onDelete={onDelete?()=>{close();onDelete(record);}:undefined}
+          onBeforeCopilot={close} faqs={faqs}/>}
+        {!guided&&view==='details'&&<>
           <WorkflowGroup iconRows family="action">
-            {editable&&<WorkflowRow icon={Ticket} label="Edit subject" onClick={()=>openEdit(0)}/>}
-            <WorkflowRow icon={MessageSquare} label="Message" onClick={()=>setReadingMessage(true)}/>
-            <WorkflowRow icon={CategoryIcon} tone={identity.category.tone} label={editable?'Edit category':'Category'} trailingValue={titleCase(record?.category||'Unknown')} onClick={editable?()=>openEdit(2):undefined}/>
-            <WorkflowRow icon={Flag} tone={SUPPORT_PRIORITY_TONES[record?.priority]} label={editable?'Edit priority':'Priority'} trailingValue={record?.priority?priorityLabel:'Unknown'} onClick={editable?()=>openEdit(3):undefined}/>
+            {editable?<WorkflowRow icon={Ticket} label="Edit subject" detail={record?.subject} onClick={()=>openEdit(0)}/>:<WorkflowRow icon={Ticket} label="Subject" trailingValue={record?.subject}/>}
+            <WorkflowRow icon={MessageSquare} label="Message" onClick={()=>setView('message')}/>
+            <WorkflowRow icon={CategoryIcon} tone={identity.category.tone} label="Category" trailingValue={titleCase(record?.category||'Unknown')} onClick={editable?()=>openEdit(2):undefined}/>
+            <WorkflowRow icon={Flag} tone={SUPPORT_PRIORITY_TONES[record?.priority]} label="Priority" trailingValue={record?.priority?priorityLabel:'Unknown'} onClick={editable?()=>openEdit(3):undefined}/>
           </WorkflowGroup>
-          <WorkflowGroup iconRows family="record">
+          <WorkflowGroup iconRows family="action">
             <WorkflowRow icon={User} label="Requester" trailingValue={getSupportRequesterLabel(record)}/>
-            <WorkflowRow icon={UserCheck} label="Assigned to" trailingValue={getSupportAssigneeLabel(record)}/>
-            <WorkflowRow icon={Calendar} label="Created" trailingValue={formatSupportDate(record?.created_at)}/>
+            <WorkflowRow icon={UserCheck} label="Assigned to" trailingValue={getSupportAssigneeLabel(record)} onClick={canSelfAssign?()=>{setAssignmentReturn('details');setView('assign');}:undefined} disabled={assignPending}/>
+            {record?.organization_id&&<WorkflowRow icon={Building2} label="Organization" trailingValue={record.organization_name||'Unknown organization'}/>}
+            <WorkflowRow icon={Calendar} label="Created" trailingValue={createdValue}/>
+            <WorkflowRow icon={Calendar} label="Updated" trailingValue={formatSupportDate(record?.updated_at||record?.created_at)}/>
+            {displayId&&<WorkflowRow icon={Ticket} label="Request ID" detail={displayId} copyValue={displayId} copyLabel="Copy ticket ID"/>}
           </WorkflowGroup>
-          <WorkflowGroup iconRows family="action">
-            {canAssign&&onAssign&&!record?.assigned_to&&record?.status==='open'&&<WorkflowRow icon={UserPlus} label="Assign to me" directAction disabled={assignPending} onClick={()=>{close();onAssign(record);}}/>}
-            {canManage&&onDelete&&<WorkflowRow icon={Trash2} tone="danger" label="Delete request" disabled={deletePending} onClick={()=>{close();onDelete(record);}}/>}
-          </WorkflowGroup>
-          {record?.id&&<CopilotActionButton label="Review with Copilot" compact request={createSupportTicketGuidanceRequest({ticket:record,faqs})} onBeforeOpen={close}/>}
         </>}
-        {!guided&&readingMessage&&<>
+        {!guided&&view==='message'&&<>
           <section className="surface-card rounded-card p-4 space-y-3"><p className="text-sm leading-6 whitespace-pre-wrap break-words">{record?.message||'No message provided.'}</p></section>
           {editable&&<WorkflowGroup family="action" iconRows><WorkflowRow icon={MessageSquare} label="Edit message" onClick={()=>openEdit(1)}/></WorkflowGroup>}
+        </>}
+        {!guided&&view==='assign'&&<>
+          <section className="surface-card rounded-card p-4 space-y-3">
+            <h3 className="text-base font-semibold break-words">{record?.subject||'Untitled request'}</h3>
+            <p className="text-sm text-muted-foreground">{canSelfAssign?'Assign this request to yourself. It will move to In progress.':'Assignment is unavailable for this request.'}</p>
+          </section>
+          {canSelfAssign&&<WorkflowActions><WorkflowPrimary disabled={assignPending} onClick={()=>{close();onAssign(record);}}>Assign to me</WorkflowPrimary></WorkflowActions>}
         </>}
         {guided&&<>
           {isCreate&&<WorkflowProgress step={step+1} total={4} variant="donut"/>}
