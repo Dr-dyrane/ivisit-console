@@ -134,3 +134,20 @@ test('actual synthetic persona exposes Add hospital only to an eligible organiza
  for(const role of ['admin','org_unlinked','dispatcher','doctor','viewer']) expect(canPreviewHospitalCreate(true,create(role).profile)).toBe(false);
  expect(canPreviewHospitalCreate(false,create('org_admin').profile)).toBe(false);
 });
+
+
+test('opt-in staff pagination fixture seeds scoped, stable records and permits synthetic removal only',async()=>{
+ const scenario={};
+ const admin=createIsolatedDemoStore('admin',{scenario,fixtureStaffPaging:true});
+ const ordered=async(store,query='')=>(await (await store.fetchLocal(base+'doctors?order=created_at.desc,id.asc'+query)).json());
+ const across=await ordered(admin);expect(across).toHaveLength(45);
+ expect(new Set(across.map(row=>row.id)).size).toBe(45);
+ expect(await ordered(admin,'&offset=20&limit=20')).toEqual(across.slice(20,40));
+ const org=createIsolatedDemoStore('org_admin',{scenario,fixtureStaffPaging:true});
+ const own=await ordered(org);expect(own).toHaveLength(44);
+ const foreign=across.find(row=>row.name==='Paging Staff 43');expect(org.fixtureRemoveStaff(foreign.id)).toBe(false);
+ expect(org.fixtureRemoveStaff(own.find(row=>row.name==='Paging Staff 01').id)).toBe(true);
+ expect(await ordered(org)).toHaveLength(43);
+ const driver=createIsolatedDemoStore('driver',{scenario,fixtureStaffPaging:true});expect(await ordered(driver)).toHaveLength(0);
+ expect(createIsolatedDemoStore('admin').fixtureRemoveStaff).toBeUndefined();
+});

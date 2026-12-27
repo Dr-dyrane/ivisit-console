@@ -1261,7 +1261,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
     // secondary unique order. One record is at another organization.
     _.doctors = _.doctors.map(row => ({...row, created_at:d, updated_at:d, is_available:true,
       hospitals:{name:_.hospitals.find(h=>h.id===row.hospital_id)?.name}}));
-    _.doctors.push(...Array.from({length:43}, (_, index) => {
+    _.doctors.push(...Array.from({length:43}, (unused, index) => {
       const hospitalId=index===42?l:s, timestamp=new Date(Date.parse(d)-Math.floor(index/9)*86400000).toISOString();
       const status=['available','on_call','busy','off_duty'][index%4];
       return { id:n(3000+index), hospital_id:hospitalId, name:'Paging Staff '+String(index+1).padStart(2,'0'),
