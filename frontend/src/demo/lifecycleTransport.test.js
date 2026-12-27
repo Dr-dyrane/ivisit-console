@@ -186,3 +186,18 @@ test.each([0,1,12])('opt-in finance fixture preserves exact counts and role gate
  expect((await read(org,'organization_wallets')).data).toHaveLength(1);
  expect((await read(createIsolatedDemoStore('admin'),'subscribers')).data).toHaveLength(0);
 });
+
+test('opt-in notification receipt fixture keeps recipient and financial scope separate, ordinary Demo unchanged',async()=>{
+ const store=createIsolatedDemoStore('org_admin',{fixtureNotificationReceipt:true,scenario:{},isolatePersonas:true});
+ const rows=(await read(store,'notifications')).data;
+ const own=rows.find(r=>r.title==='Synthetic receipt ready');
+ const outside=rows.find(r=>r.title==='Historical out-of-scope receipt');
+ expect(own).toBeTruthy();expect(outside).toBeTruthy();expect(rows.every(r=>r.user_id===store.user.id)).toBe(true);
+ expect(rows.some(r=>r.title==='Foreign recipient fixture')).toBe(false);
+ const payments=(await read(store,'payments')).data;
+ expect(payments.find(row=>row.id===own.target_id)).toMatchObject({user_id:store.user.id,status:'completed'});
+ expect(payments.some(row=>row.id===outside.target_id)).toBe(false);
+ const request=await store.fetchLocal(base+'notifications?id=eq.'+own.id+'&user_id=eq.'+store.user.id+'&dismissed_at=is.null',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({read:true})});
+ expect(request.ok).toBe(true);expect((await read(store,'notifications')).data.find(r=>r.id===own.id).read).toBe(true);
+ const normal=createIsolatedDemoStore('org_admin',{scenario:{},isolatePersonas:true});expect((await read(normal,'notifications')).data).toHaveLength(7);
+});

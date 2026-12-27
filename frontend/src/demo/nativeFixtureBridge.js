@@ -56,6 +56,9 @@ export function attachFixtureStore(store, persona, invalidate) {
   window.__ivisitNativeFixture=Object.freeze({
     identity:{persona,role:store.profile.role,providerType:store.profile.provider_type||null,organizationId:store.profile.organization_id||null,facilityIds:[...store.profile.hospital_ids]},
     readRequests, calls:()=>calls.slice(),
+    ...(window.__ivisitFixtureNotificationReceipt ? {
+      readNotificationReceipts:async()=>{const response=await original('https://console-demo.invalid/rest/v1/notifications?select=*');if(!response.ok)throw Error('Notification fixture readback failed');return response.json();},
+    }:{}),
     ...(store.fixtureRemoveHospital?{
       hospitalReads:()=>hospitalReads.slice(),
       readHospitals:async()=>{const response=await original('https://console-demo.invalid/rest/v1/hospitals?order=created_at.desc,id.asc');if(!response.ok)throw Error('Hospital fixture readback failed');return response.json();},

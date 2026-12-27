@@ -33,7 +33,7 @@ const w = (e, t, n, r) => e.some(e => {
   var i;
   return !a || !r.includes(a) || a === n;
 });
-export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, fixtureOwnRequest = false, fixtureHospitalPaging = false, fixtureStaffPaging = false, fixtureScheduledVisits = false, fixtureVisitPaging = false, fixtureFinancialCount = null, populateReviewVisits = false, scenario = {}, isolatePersonas = false } = {}) {
+export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, fixtureOwnRequest = false, fixtureHospitalPaging = false, fixtureStaffPaging = false, fixtureScheduledVisits = false, fixtureVisitPaging = false, fixtureFinancialCount = null, fixtureNotificationReceipt = false, populateReviewVisits = false, scenario = {}, isolatePersonas = false } = {}) {
   const scheduledDemoEnabled = fixtureScheduledVisits || populateReviewVisits;
   const owner = {};
   scenario.owner = owner;
@@ -1252,6 +1252,35 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
   if(u.role==="provider"&&u.provider_type==="driver")u.onboarding_status="complete";
   _ = scenario.tables || x();
   scenario.tables = _;
+  // Opt-in loopback notification receipt replay: these are preexisting synthetic
+  // event rows, never a producer or database write. Their owner matches the payment
+  // owner; a historic receipt that moved outside the actor's current scope is rejected
+  // by the independently scoped payment read.
+  if (fixtureNotificationReceipt && !scenario.notificationReceiptSeeded) {
+    const own = _.payments.find(row => row.organization_id === i && row.status === 'completed');
+    const foreign = _.payments.find(row => row.organization_id === o);
+    const otherRecipientPayment = _.payments.find(row => row !== own && row !== foreign && row.status === 'completed');
+    const event = (id, recipient, payment, title, offset) => ({
+      id:n(id), user_id:recipient, type:'payment', title, message:'Recorded payment receipt',
+      icon:'CreditCard', color:'success', action_type:'view_payment', target_id:payment.id,
+      action_data:{paymentId:payment.id, id:payment.id, requestId:payment.emergency_request_id},
+      read:false, dismissed_at:null, created_at:new Date(Date.now()-offset*60000).toISOString(),
+      updated_at:new Date(Date.now()-offset*60000).toISOString()
+    });
+    if (own) {
+      own.user_id=a;
+      _.notifications.unshift(event(9001,a,own,'Synthetic receipt ready',1));
+    }
+    if (otherRecipientPayment) {
+      otherRecipientPayment.user_id=n(70);
+      _.notifications.unshift(event(9002,n(70),otherRecipientPayment,'Foreign recipient fixture',2));
+    }
+    if (foreign) {
+      foreign.user_id=a;
+      _.notifications.unshift(event(9003,a,foreign,'Historical out-of-scope receipt',3));
+    }
+    scenario.notificationReceiptSeeded=true;
+  }
   // Explicit loopback review scenario only, no production, live or ordinary Demo mutation.
   if ([0,1,12].includes(fixtureFinancialCount) && !scenario.financeSeeded) {
     const count = fixtureFinancialCount;
