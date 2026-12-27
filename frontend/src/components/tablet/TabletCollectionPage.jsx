@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { MobileKPIStrip } from '../mobile/MobileKPIStrip';
 import { GROUP_PANEL_FLAT, GroupedList } from '../mobile/canon/GroupedList';
+import { SearchRow } from '../mobile/canon/SearchRow';
 import { selectPrimaryKpis } from '../console/KpiStrip';
 import { useSearchDraft } from '../../hooks/useSearchDraft';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../hooks/useListKeyboardNav';
@@ -498,7 +499,25 @@ export const TabletCollectionPage = ({
           />
         ))}
         {toolbarSlot}
-        <TabletSearchToolbar
+        {canvas && compactIdentity ? <SearchRow
+          search={searchValue}
+          onSearchCommit={onSearchCommit}
+          placeholder={searchPlaceholder}
+          searchAriaLabel="Search"
+          entityLabel="visits"
+          onOpenFilters={onOpenFilters}
+          filterSheetOpen={filterSheetOpen}
+          hasFilter={filtersActive}
+          onOpenStats={onOpenAnalytics}
+          statsLabel="Visit statistics"
+          scopeControl={<>
+            {!scopeControlBelow && scopeControl}
+            {onRefresh && <button type="button" aria-label={isFetching?'Refreshing':'Refresh'} disabled={isFetching} onClick={onRefresh}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-button surface-control text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground disabled:opacity-40 dark:bg-white/[0.06] ${TABLET_FOCUS_RING}`}>
+              <RefreshCw size={18} className={isFetching?'animate-spin':''}/>
+            </button>}
+          </>}
+        /> : <TabletSearchToolbar
           searchValue={searchValue}
           onSearchCommit={onSearchCommit}
           placeholder={searchPlaceholder}
@@ -509,7 +528,7 @@ export const TabletCollectionPage = ({
           onRefresh={onRefresh}
           refreshing={isFetching}
           scopeControl={scopeControlBelow ? null : scopeControl}
-        />
+        />}
         {scopeControlBelow && scopeControl && <div className="flex items-center">{scopeControl}</div>}
         <span className="sr-only" role="status" aria-live="polite">{refreshOutcome}</span>
         <div className={`flex min-h-0 flex-1 flex-col overflow-hidden ${canvas ? "" : "rounded-card bg-card/68 shadow-e2 backdrop-blur-xl"}`}>
