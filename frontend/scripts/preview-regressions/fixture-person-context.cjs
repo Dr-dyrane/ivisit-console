@@ -18,7 +18,13 @@ try{for(const width of [390,820,1024,1280,1536])for(const theme of ['light','dar
  try{
   await p.goto(origin+'/'+route);await p.waitForFunction(()=>window.__ivisitNativeFixture?.identity?.persona==='admin');
   if(route==='visits')await p.getByRole('button',{name:'Show scheduled visits',exact:true}).or(p.getByRole('button',{name:'Appointments',exact:true})).first().click();
-  const row=p.locator(selector.split(',').map(s=>s+':visible').join(',')).first();await row.waitFor();await row.click();await p.waitForTimeout(300);
+  const row=p.locator(selector.split(',').map(s=>s+':visible').join(',')).first();await row.waitFor();
+  if(route==='doctors'){
+   const avatar=row.locator('[data-profile-orb]');await avatar.waitFor();
+   assert.ok(await avatar.locator('img,[class*="header-account-orb-initial"]').count(),'Staff directory must identify the person, not substitute a specialty symbol');
+   if(await row.getAttribute('data-mobile-doctor-row')!==null){assert.equal(await row.locator('[data-orb-status]').count(),1,'Compact Staff status marker remains independent');assert.equal(await row.locator('.identity-orb > svg.lucide-stethoscope').count(),0);}
+  }
+  await row.click();await p.waitForTimeout(300);
   const hero=p.locator('[data-profile-identity]:visible').last();await hero.waitFor();
   assert.ok((await hero.locator('h3').innerText()).trim());const orb=hero.locator('[data-profile-orb]');await orb.waitFor();
   assert.ok(await orb.locator('img,[class*="header-account-orb-initial"]').count());

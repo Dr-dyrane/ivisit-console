@@ -10,6 +10,7 @@ import { ROW_SEMANTICS, metricTrend } from '../../../config/rowSemantics';
 import { groupByRecency } from '../../../utils/groupByRecency';
 import { TapCard, TapButton } from './Tap';
 import { FadingText } from '../../ui/FadingText';
+import { Avatar, AvatarImage, AvatarFallback } from '../../ui/avatar';
 import { SectionHeading } from '../../ui/SectionHeading';
 import { revealDisclosure } from '../../../utils/revealDisclosure';
 import { useFeedback } from '../../../hooks/useFeedback';
@@ -170,6 +171,8 @@ export const MobileListRow = ({
   orbClass,
   icon: Icon,
   iconSize = 20,
+  avatarUrl,
+  avatarInitials,
   title,
   meta,
   metaTitle,
@@ -276,7 +279,7 @@ export const MobileListRow = ({
       aria-label={ariaLabel}
     >
       <span className={`h-10 w-10 shrink-0 rounded-pill flex items-center justify-center relative identity-orb ${orbClass}`}>
-        <Icon size={iconSize} />
+        {avatarUrl || avatarInitials ? <Avatar className="h-full w-full text-sm" aria-hidden="true">{avatarUrl && <AvatarImage src={avatarUrl}/>}<AvatarFallback>{avatarInitials || 'U'}</AvatarFallback></Avatar> : <Icon size={iconSize} />}
         {orbMarker && <span data-orb-status={orbMarker.status} title={orbMarker.label} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker ${orbMarker.className || "bg-inherit"}`}>
           {orbMarker.icon}
         </span>}
