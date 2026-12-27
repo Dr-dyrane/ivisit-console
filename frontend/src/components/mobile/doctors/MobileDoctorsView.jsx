@@ -275,7 +275,6 @@ export const MobileStaffRow = ({doctor,onOpen,activeRecordId,canSelect=false,sel
         title={doctor.name || 'Unknown staff'}
         meta={[specialty,stamp].filter(Boolean).join(' · ')}
         fadeOverflow
-        roomy
         showStatusRail={false}
         orbMarker={{status,label:statusLabel,icon:<StatusMarker size={11} strokeWidth={2.7}/>}}
         selectable={canSelect}
