@@ -247,20 +247,40 @@ export const PROVIDER_MAP_PALETTE = {
 
 // Ride-oriented cartography: eliminate ornamental cadastral and transit detail,
 // preserve street/area names and route context. No tint over markers or route.
-const buildProviderMapStyle = theme => [
-  ...buildMapStyle(theme),
-  { featureType: "administrative.land_parcel", elementType: "labels", stylers: [{ visibility: "off" }] },
-  { featureType: "administrative", elementType: "geometry.stroke", stylers: [{ visibility: "off" }] },
-  { featureType: "landscape.man_made", elementType: "geometry.stroke", stylers: [{ visibility: "off" }] },
-  { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] },
-  { featureType: "poi.medical", elementType: "labels.text", stylers: [{ visibility: "on" }] },
-  { featureType: "poi.park", elementType: "labels.text", stylers: [{ visibility: "simplified" }] },
-  { featureType: "transit", stylers: [{ visibility: "off" }] },
-  { featureType: "road.local", elementType: "geometry.stroke", stylers: [{ visibility: "off" }] },
-  { featureType: "road.arterial", elementType: "geometry.stroke", stylers: [{ visibility: "off" }] },
-  { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ visibility: "off" }] },
-  { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
-];
+const buildProviderMapStyle = theme => {
+  // A small, standalone style payload stays within Google's raster style limit.
+  const color = (featureType, elementType, value) => ({ ...(featureType ? { featureType } : {}), elementType, stylers: [{ color: value }] });
+  const visibility = (featureType, elementType, value) => ({ ...(featureType ? { featureType } : {}), elementType, stylers: [{ visibility: value }] });
+  return [
+    color(null, "geometry", theme.base),
+    color(null, "labels.text.fill", theme.label),
+    color(null, "labels.text.stroke", theme.labelStroke),
+    visibility(null, "labels.icon", "off"),
+    visibility("administrative", "geometry.stroke", "off"),
+    visibility("administrative.land_parcel", "labels", "off"),
+    color("landscape.natural", "geometry", theme.land),
+    color("landscape.natural.landcover", "geometry", theme.landcover),
+    color("landscape.man_made", "geometry.fill", theme.building),
+    visibility("landscape.man_made", "geometry.stroke", "off"),
+    color("poi", "geometry", theme.poi),
+    visibility("poi", "labels", "off"),
+    color("poi.park", "geometry", theme.park),
+    color("poi.medical", "geometry", theme.medicalFill),
+    visibility("poi.medical", "labels.text", "on"),
+    color("poi.medical", "labels.text.fill", theme.medicalLabel),
+    color("road", "labels.text.fill", theme.roadLabel),
+    visibility("road", "labels.icon", "off"),
+    color("road.local", "geometry.fill", theme.roadLocal),
+    visibility("road.local", "geometry.stroke", "off"),
+    color("road.arterial", "geometry.fill", theme.roadArterial),
+    visibility("road.arterial", "geometry.stroke", "off"),
+    color("road.highway", "geometry.fill", theme.roadHighway),
+    visibility("road.highway", "geometry.stroke", "off"),
+    visibility("transit", "all", "off"),
+    color("water", "geometry", theme.water),
+    color("water", "labels.text.fill", theme.waterLabel),
+  ];
+};
 
 export const PROVIDER_MAP_STYLES = {
   light: buildProviderMapStyle(PROVIDER_MAP_PALETTE.light),
