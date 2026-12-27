@@ -181,7 +181,8 @@ describe('VisitsPage admission contract', () => {
     expect(mobile).toContain('onKpiClick={handleKpiChange}');
     expect(mobile).toContain('const handleKpiChange = (nextKpi) => onKpiChange?.(nextKpi)');
     expect(mobile).toContain('<VisitSourceToggle');
-    expect(mobile).toContain('scopeControl={scheduledViewEnabled ? (');
+    expect(mobile).toContain('{scheduledViewEnabled && <div');
+    expect(mobile).not.toContain('scopeControl={scheduledViewEnabled');
     expect(mobile).not.toContain('aria-label="Visit source view"');
     expect(mobile).toContain('selectionEnabled = false');
     expect(mobile).toContain('canDelete = false');
@@ -348,12 +349,12 @@ describe('VisitsPage admission contract', () => {
     // The page owns only the DOMAIN: signal copy, state options, pins, importance.
     expect(page).toContain('const getVisitSignal = ({ stats, visits, kpiFilter, loadError, viewMode');
     expect(page).toContain("from '../../console/SignalPanel'");
-    expect(page).toContain("from '../../console/KpiStrip'");
-    expect(page).toContain('<SignalPanel compact prominent signal={signal} loading={loading} toneClassMap={visitToneClass}>');
-    expect(page).toContain('<KpiStrip');
+    expect(page).toContain("from '../../mobile/MobileKPIStrip'");
+    expect(page).toContain('<SignalPanel compact prominent signal={{...signal,subhead:null}} loading={loading} toneClassMap={visitToneClass}>');
+    expect(page).toContain('<MobileKPIStrip');
+    expect(page).toContain('wrap={false}');
     expect(page).toContain("const PINNED_VISIT_STATE_IDS = ['scheduled', 'in_progress'];");
-    expect(page).toContain('pinnedIds={PINNED_VISIT_STATE_IDS}');
-    expect(page).toContain('importance={VISIT_KPI_IMPORTANCE}');
+    expect(page).toContain('visitStateOptions.map');
     expect(page).toContain('<VisitRecordSheet');
     expect(page).not.toContain('Bento Overview Cards');
     expect(page).not.toContain('Total Visits Card');

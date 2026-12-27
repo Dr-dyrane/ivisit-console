@@ -3,7 +3,7 @@ import { CalendarClock, Siren, Stethoscope, CircleX, Check, Clock, Play } from '
 import { resolveVital } from '../../../constants/vitalTracks';
 import { formatRequestDayTime } from '../../../utils/requestDisplay';
 import { visitRowProjection } from '../../../utils/visitRowProjection';
-import { MobileListRow, RowTrailingValue } from '../canon/GroupedList';
+import { MobileListRow } from '../canon/GroupedList';
 import { visitWhen } from './mobileVisitsModel';
 import { formatVisitInFacilityTimezone } from '../../../services/visits/normalization';
 
@@ -47,7 +47,7 @@ export const MobileVisitRow = ({
       item={visit}
       dataAttr="data-mobile-visit-row"
       onOpen={() => onOpen(visit)}
-      ariaLabel={`Open ${row.patientName}`}
+      ariaLabel={`Open ${row.patientName}, ${row.statusLabel}`}
       orbClass={orbClass}
       icon={TypeIcon}
       title={row.patientName}
@@ -55,7 +55,7 @@ export const MobileVisitRow = ({
       fadeOverflow
       showStatusRail={false}
       orbMarker={{status:row.statusKey,label:row.statusLabel,icon:<Marker size={11}/>,className:orbClass}}
-      trailing={<RowTrailingValue primary>{row.statusLabel}</RowTrailingValue>}
+      trailing={null}
       metaTitle={scheduled ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit))}
 
       selectable={selectable}

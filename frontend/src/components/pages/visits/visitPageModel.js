@@ -152,13 +152,13 @@ export const VISIT_STAGE_FILL = {
   completed: 'bg-emerald-500',
 };
 
-export const getVisitSignal = ({ stats, visits, kpiFilter, loadError, viewMode = "all" }) => {
+export const getVisitSignal = ({ stats, visits, kpiFilter, loadError, viewMode = "all", scopedCount }) => {
   const appointment = viewMode === "scheduled";
   const noun = appointment ? "appointment" : "visit";
   const plural = noun+"s";
   const activeId = kpiFilter || 'all';
   const option = visitStateOptions.find((item) => item.id === activeId) || visitStateOptions[0];
-  const count = getVisitStateCount({ id: option.id, stats, visits });
+  const count = scopedCount ?? getVisitStateCount({ id: option.id, stats, visits });
 
   if (loadError && count === 0 && visits.length === 0) {
     return {

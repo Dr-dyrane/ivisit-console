@@ -43,12 +43,13 @@ import { resolveVital } from '../../constants/vitalTracks';
 import {
     countNumber,
     getMobileVisitStateCount,
-    getCompactVisitHeading,
     hasMobileVisitFilters,
     mobileVisitStates,
     visitWhen,
 } from './visits/mobileVisitsModel';
 import { MobileVisitErrorBanner, MobileVisitRow } from './visits/MobileVisitRows';
+import { SignalEyebrow } from '../console/SignalPanel';
+import { getVisitSignal, visitStateOptions, visitToneClass } from '../pages/visits/visitPageModel';
 import { VisitSourceToggle } from '../pages/visits/VisitSourceToggle';
 
 /**
@@ -149,6 +150,7 @@ export const MobileVisits = ({
         label: viewMode === "scheduled" && item.id === "cancelled" ? "Cancelled or missed" : item.label,
         value: getMobileVisitStateCount({ item, statistics, visits: visitRows }),
         color: item.color,
+        icon: visitStateOptions.find(option => option.id === item.id)?.icon,
     })), [statistics, visitRows, viewMode]);
     const effectiveActiveKpi = activeKpi || 'all';
 
@@ -175,6 +177,7 @@ export const MobileVisits = ({
         : 'No visits are linked to your name yet.';
     const handleKpiChange = (nextKpi) => onKpiChange?.(nextKpi);
     const handleOpenVisit = (visit) => onView?.(visit);
+    const signal = getVisitSignal({ stats: statistics, visits: visitRows, kpiFilter: effectiveActiveKpi, loadError: errorMessage, viewMode, scopedCount: visibleCount });
 
     return (
         <PullToRefresh onRefresh={onRefresh}>
@@ -183,12 +186,15 @@ export const MobileVisits = ({
                 contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
             >
                 
-                <div className="relative z-10 space-y-3">
+                <div data-canonical-content-frame className="relative z-10 space-y-4">
                     {/* Chrome (title + summary) is always present — no entrance motion.
                         Only DATA regions load; they scaffold with skeletons and replace
                         in place, so nothing sweeps in top-to-bottom. */}
                     <MobileHeading
-                        {...getCompactVisitHeading({viewMode, activeKpi:effectiveActiveKpi, count:visibleCount, loading:showSkeleton, failed:Boolean(errorMessage)&&displayVisits.length===0})}
+                        title={showSkeleton ? (viewMode === 'scheduled' ? 'Loading appointments...' : 'Loading visits...') : signal.headline}
+                        noun={viewMode === 'scheduled' ? 'appointment' : 'visit'}
+                        prominent hideSummary
+                        leading={<SignalEyebrow quiet label={signal.label} icon={signal.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${visitToneClass[signal.tone] || visitToneClass.muted}`}/>}
                         count={visibleCount}
                         showSkeleton={showSkeleton}
                         failedEmpty={Boolean(errorMessage) && displayVisits.length === 0}
@@ -199,9 +205,11 @@ export const MobileVisits = ({
                         activeKpi={effectiveActiveKpi || 'all'}
                         onKpiClick={handleKpiChange}
                         loading={showSkeleton}
+                        wrap={false}
+                        animateOnMount={false}
                     />
 
-                    <section className="px-4" data-testid="mobile-visits-activity-sheet">
+                    <section data-mobile-canvas-gutter className="px-4" data-testid="mobile-visits-activity-sheet">
                         {/* Flat search row (canon Apple search bar): no wrapping surface,
                             no drag-handle. The input + filter + stats controls sit directly
                             on the page over the atlas; the grouped list follows below. */}
@@ -215,15 +223,11 @@ export const MobileVisits = ({
                             hasFilter={hasFilter}
                             onOpenStats={onViewAnalytics}
                             statsLabel="Open visit statistics"
-                            scopeControl={scheduledViewEnabled ? (
-                                <VisitSourceToggle
-                                    viewMode={viewMode}
-                                    onChange={onViewModeChange}
-                                    surface="mobile"
-                                />
-                            ) : null}
                         />
 
+                        {scheduledViewEnabled && <div className="mt-3 flex items-center justify-start">
+                            <VisitSourceToggle viewMode={viewMode} onChange={onViewModeChange} surface="mobile"/>
+                        </div>}
                         {/* Background-refetch feedback: placeholder data stays on screen while
                             refetching (KPI switch, search, filter, pull-to-refresh, load-more),
                             so `loading` stays false — `isFetching` is the only signal. Hidden

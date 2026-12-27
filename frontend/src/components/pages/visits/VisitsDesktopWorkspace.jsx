@@ -26,7 +26,10 @@ import {
   WorkspaceStage,
 } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
-import { KpiStrip } from '../../console/KpiStrip';
+import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
+import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
+import { mobileVisitStates } from '../../mobile/visits/mobileVisitsModel';
+import { VisitSourceToggle } from './VisitSourceToggle';
 import {
   ActivitySheet,
   ListRowShell,
@@ -158,17 +161,16 @@ export const VisitsDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel compact prominent signal={signal} loading={loading} toneClassMap={visitToneClass}>
-        <KpiStrip
-          options={viewMode === "scheduled" ? visitStateOptions.map(option => option.id === "cancelled" ? {...option,label:"Cancelled or missed"} : option) : visitStateOptions}
-          getCount={(id) => getVisitStateCount({ id, stats, visits })}
-          kpiFilter={kpiFilter}
-          setKpiFilter={setKpiFilter}
-          loading={loading}
-          isFetching={isFetching}
-          pinnedIds={PINNED_VISIT_STATE_IDS}
-          importance={VISIT_KPI_IMPORTANCE}
-          dataAttr="data-visit-state"
+      <SignalPanel compact prominent signal={{...signal,subhead:null}} loading={loading} toneClassMap={visitToneClass}>
+        <MobileKPIStrip
+          kpis={visitStateOptions.map(option => ({
+            ...option,
+            label: viewMode === "scheduled" && option.id === "cancelled" ? "Cancelled or missed" : option.label,
+            value: getVisitStateCount({ id: option.id, stats, visits }),
+            color: mobileVisitStates.find(item => item.id === option.id)?.color,
+          }))}
+          activeKpi={kpiFilter} onKpiClick={setKpiFilter}
+          loading={loading} animateOnMount={false} wrap={false} dataAttr="data-visit-state"
         />
       </SignalPanel>
 
@@ -179,6 +181,7 @@ export const VisitsDesktopWorkspace = ({
         pagination={pagination}
         itemNoun="visits"
         toolbar={(
+          <>
           <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={(value) => setFilters(prev => ({ ...prev, search: value }))}
@@ -192,10 +195,10 @@ export const VisitsDesktopWorkspace = ({
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
-            primarySlot={scheduledViewEnabled ? (
-              <div className="flex gap-2"><VisitLaneToggle viewMode={viewMode} onChange={onViewModeChange}/><Button variant="ghost" onClick={onViewAnalytics} aria-label="Visit statistics" className="rounded-pill surface-control"><BarChart3 size={16}/> Stats</Button></div>
-            ) : <Button variant="ghost" onClick={onViewAnalytics} aria-label="Visit statistics" className="rounded-pill surface-control"><BarChart3 size={16}/> Stats</Button>}
+            primarySlot={<Button variant="ghost" onClick={onViewAnalytics} aria-label="Visit statistics" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><BarChart3 size={16}/> Stats</Button>}
           />
+          {scheduledViewEnabled && <div className="mt-3"><VisitSourceToggle viewMode={viewMode} onChange={onViewModeChange} surface="tablet"/></div>}
+          </>
         )}
         errorBanner={loadError && !failedEmpty ? (
           <ErrorBanner
@@ -215,6 +218,7 @@ export const VisitsDesktopWorkspace = ({
           style={{ outline: 'none' }}
           className="mt-3 min-h-0 flex-1 overflow-y-auto no-scrollbar"
         >
+          <div data-desktop-visit-group className={GROUP_PANEL_FLAT}>
           {loading && <SkeletonRows />}
 
           {!loading && failedEmpty && (
@@ -262,9 +266,10 @@ export const VisitsDesktopWorkspace = ({
                 </EmptyState>
               )}
 
-              {visits.map((visit) => (
+              {visits.map((visit,index) => (
+                <React.Fragment key={visit.id}>
+                {index>0&&<Hairline inset={0}/>}
                 <VisitRow
-                  key={visit.id}
                   visit={visit}
                   selected={focusedVisit?.id === visit.id}
                   onFocus={() => setFocusedVisitId(visit.id)}
@@ -275,9 +280,11 @@ export const VisitsDesktopWorkspace = ({
                   onSelectClick={onSelectClick}
                   viewMode={viewMode}
                 />
+                </React.Fragment>
               ))}
             </>
           )}
+          </div>
         </div>
       </ActivitySheet>
     </WorkspaceStage>
@@ -286,15 +293,6 @@ export const VisitsDesktopWorkspace = ({
 
 const VISIT_GRID_COLS = 'grid-cols-[minmax(130px,1.1fr)_minmax(86px,auto)_minmax(92px,0.7fr)_minmax(110px,0.9fr)_minmax(105px,0.9fr)_minmax(105px,auto)_72px]';
 const VISIT_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(130px,1.1fr)_minmax(86px,auto)_minmax(92px,0.7fr)_minmax(110px,0.9fr)_minmax(105px,0.9fr)_minmax(105px,auto)_72px]';
-
-const VisitLaneToggle = ({ viewMode, onChange }) => (
-  <div className="flex h-12 items-center gap-1 rounded-button bg-muted/30 p-1" role="group" aria-label="Visit source view">
-    <button type="button" onClick={() => onChange('all')} aria-pressed={viewMode === 'all'} className={`h-10 rounded-inner px-3 text-xs font-semibold transition-colors ${viewMode === 'all' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}>History</button>
-    <button type="button" onClick={() => onChange('scheduled')} aria-pressed={viewMode === 'scheduled'} className={`flex h-10 items-center rounded-inner px-3 text-xs font-semibold transition-colors ${viewMode === 'scheduled' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}>
-      <CalendarClock className="mr-1.5 h-3.5 w-3.5" /> Appointments
-    </button>
-  </div>
-);
 
 const VisitListHeader = ({
   sortConfig,
@@ -344,6 +342,7 @@ const VisitRow = ({
 
   return (
     <ListRowShell
+      grouped minHeight="min-h-[72px]"
       id={visit.id}
       dataAttrName="data-visit-row"
       gridCols={selectable ? VISIT_GRID_COLS_SELECT : VISIT_GRID_COLS}
@@ -397,10 +396,10 @@ const VisitRow = ({
           event.stopPropagation();
           onView(visit);
         }}
-        className="justify-self-end rounded-pill bg-background/45 px-3 text-xs font-semibold transition-all duration-200 hover:bg-foreground hover:text-background active:scale-95"
+        className="h-8 w-8 rounded-button p-0 justify-self-end text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95"
         aria-label={`View visit for ${patientName}`}
       >
-        Details
+        <ChevronRight className="h-4 w-4" aria-hidden="true"/>
       </Button>
     </ListRowShell>
   );
