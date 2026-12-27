@@ -58,6 +58,7 @@ import {
   getVisitCareTeamDisplay,
   getVisitFacilityLabel,
   getVisitPatientLabel,
+  visitRowProjection,
 } from '../../../utils/visitRowProjection';
 import {
   getScheduledClinicalWindow,
@@ -363,7 +364,7 @@ const VisitRow = ({
         />
       )}
       <span className="flex min-w-0 items-center gap-3">
-        <TonedAvatar name={patientName} className={getVisitAvatarClass(visit)} />
+        <TonedAvatar name={patientName} photo={visitRowProjection(visit).patientAvatar} className={getVisitAvatarClass(visit)} />
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold text-foreground">{patientName}</span>
           {patientEmail && (
@@ -530,7 +531,7 @@ export const VisitsDetailRail = ({
         </div>
 
         <div className="flex items-center gap-4">
-          <TonedAvatar name={patientName} className={getVisitAvatarClass(visit)} size="h-14 w-14" textSize="text-lg" />
+          <TonedAvatar name={patientName} photo={visitRowProjection(visit).patientAvatar} className={getVisitAvatarClass(visit)} size="h-14 w-14" textSize="text-lg" />
           <div className="min-w-0">
             <p className="truncate text-lg font-semibold tracking-tight">{patientName}</p>
             <p className="mt-0.5 flex items-center gap-2 truncate text-sm text-muted-foreground">

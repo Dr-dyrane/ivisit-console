@@ -17,9 +17,6 @@ import { scheduledCareRelease } from '../../config/scheduledCareRelease';
 import {
   AlertCircle,
   Calendar,
-  CheckCircle2,
-  Clock,
-  XCircle,
   Filter,
   LoaderCircle,
   ShieldAlert,
@@ -36,7 +33,7 @@ import { SEOHead } from '../common/SEOHead';
 import { MobileVisits } from '../mobile/MobileVisits';
 import { TabletVisits } from '../tablet/TabletVisits';
 import { VisitsDesktopWorkspace, VisitsDetailRail } from './visits/VisitsDesktopWorkspace';
-import { hasActiveVisitFilters } from './visits/visitPageModel';
+import { hasActiveVisitFilters,getVisitStateIdentity } from './visits/visitPageModel';
 import { useVisitsDataSource } from './visits/useVisitsDataSource';
 import { useVisitsRouteBridge } from './visits/useVisitsRouteBridge';
 
@@ -391,12 +388,10 @@ export const VisitsPage = () => {
       key: 'status',
       type: 'multiselect',
       label: 'Status',
-      options: [
-        { value: 'scheduled', label: 'Scheduled', icon: Calendar, tone: 'primary' },
-        { value: 'in_progress', label: 'In Progress', icon: Clock, tone: 'active' },
-        { value: 'completed', label: 'Completed', icon: CheckCircle2, tone: 'success' },
-        { value: 'cancelled', label: viewMode === 'scheduled' ? 'Cancelled or missed' : 'Cancelled', icon: XCircle, tone: 'danger' },
-      ]
+      options: ['scheduled','in_progress','completed','cancelled'].map(value=>{
+        const identity=getVisitStateIdentity(value);
+        return {value,label:value==='cancelled'&&viewMode==='scheduled'?'Cancelled or missed':identity.label,icon:identity.icon,tone:identity.identityTone};
+      })
     },
     {
       key: viewMode === 'scheduled' ? 'care_mode' : 'visit_type',

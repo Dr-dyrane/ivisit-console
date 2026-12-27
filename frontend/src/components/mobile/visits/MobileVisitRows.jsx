@@ -1,6 +1,6 @@
 import React from 'react';
-import { CalendarClock, Siren, Stethoscope, CircleX, Check, Clock, Play } from 'lucide-react';
-import { resolveVital } from '../../../constants/vitalTracks';
+import { CalendarClock, Siren, Stethoscope } from 'lucide-react';
+import { getVisitStateIdentity,visitStatusPillClass } from '../../pages/visits/visitPageModel';
 import { formatRequestDayTime } from '../../../utils/requestDisplay';
 import { visitRowProjection } from '../../../utils/visitRowProjection';
 import { MobileListRow, RowTrailingValue } from '../canon/GroupedList';
@@ -34,12 +34,11 @@ export const MobileVisitRow = ({
   onLongPress,
 }) => {
   const row = visitRowProjection(visit);
-  const vital = resolveVital('visit', row.statusKey === 'no_show' ? 'cancelled' : row.statusKey);
-  const pill = vital?.pill;
-  const orbClass = pill?.className || 'bg-muted/34 text-muted-foreground';
+  const identity=getVisitStateIdentity(row.statusKey);
+  const orbClass=visitStatusPillClass[row.statusKey==='no_show'?'cancelled':row.statusKey]||'bg-muted/34 text-muted-foreground';
   const isEmergency = String(visit?.visit_type || visit?.type || '').includes('emergency');
   const scheduled = visit?.sourceKind === 'scheduled_visit';
-  const Marker = {scheduled:Clock,in_progress:Play,completed:Check,cancelled:CircleX,no_show:CircleX}[row.statusKey] || Clock;
+  const Marker = identity.icon;
   const TypeIcon = isEmergency ? Siren : scheduled ? CalendarClock : Stethoscope;
 
   return (

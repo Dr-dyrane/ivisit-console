@@ -11,3 +11,9 @@ test('visit Copilot only projects bounded, non-identifying evidence and truthful
  expect(createVisitStatisticsRequest({unavailable:true,stats:{total:3}}).context.visitStatistics.evidence).toEqual([]);
  expect(JSON.stringify(createVisitStatisticsRequest({stats:{total:null},viewMode:'scheduled'}))).toContain('Not reported');
 });
+
+test('visit uses scoped patient identity, never a clinician image',()=>{
+ expect(visitRowProjection({identity:{patient:{name:'Demo patient',avatar:'/demo-patient.svg'}},doctor_image:'/wrong.svg'}).patientAvatar).toBe('/demo-patient.svg');
+ expect(visitRowProjection({identity:{patient:{name:'Demo patient',avatar:null}},patient:{avatar_url:'/stale.svg'},doctor_image:'/wrong.svg'}).patientAvatar).toBeNull();
+ expect(visitRowProjection({patient:{full_name:'Demo patient',avatar_url:'/scoped.svg'}}).patientAvatar).toBe('/scoped.svg');
+});

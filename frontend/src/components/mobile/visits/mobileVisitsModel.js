@@ -1,4 +1,5 @@
 import { resolveVital } from '../../../constants/vitalTracks';
+import {getVisitStateIdentity} from '../../pages/visits/visitPageModel';
 import { visitOccursToday } from '../../../services/visits/pageProjection';
 import { getVisitStatusKey } from '../../../utils/visitRowProjection';
 
@@ -18,7 +19,7 @@ export const mobileVisitStates = [
   { id: 'in_progress', label: 'Active', countKey: 'inProgress', color: visitStateAccent('in_progress') },
   { id: 'completed', label: 'Done', countKey: 'completed', color: visitStateAccent('completed') },
   { id: 'cancelled', label: 'Cancelled', countKey: 'cancelled', color: visitStateAccent('cancelled') },
-];
+].map(item=>({...item,icon:getVisitStateIdentity(item.id).icon}));
 
 export const getMobileVisitStateCount = ({ item, statistics, visits }) => {
   const fallback = item.id === 'all'

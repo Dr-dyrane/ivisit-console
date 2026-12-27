@@ -1,3 +1,4 @@
+import {getApprovalIcon} from '../../../constants/verificationStatus';
 import { getProviderPersonaKind } from '../../pages/verification/verificationQueueModel';
 
 export const APPROVE_TONE = 'hsl(162 94% 24%)';
@@ -68,11 +69,11 @@ export const buildMobileVerificationSummary = ({
     scopeCount,
     hasFilter: Boolean(filters?.search || filters?.created_at?.start || filters?.created_at?.end) || activeStatus !== 'all',
     kpis: [
-      { id: 'pending', label: 'Pending', value: activeStats?.pending ?? '—', color: 'hsl(38 92% 36%)' },
-      { id: 'approved', label: 'Approved', value: approved, color: 'hsl(162 94% 24%)' },
+      { id: 'pending', icon:getApprovalIcon('pending'), label: 'Pending', value: activeStats?.pending ?? '—', color: 'hsl(38 92% 36%)' },
+      { id: 'approved', icon:getApprovalIcon('approved'), label: 'Approved', value: approved, color: 'hsl(162 94% 24%)' },
       ...(queueType === 'providers'
         ? []
-        : [{ id: 'rejected', label: 'Rejected', value: activeStats?.rejected ?? '—', color: 'hsl(var(--destructive))' }]),
+        : [{ id: 'rejected', icon:getApprovalIcon('rejected'), label: 'Rejected', value: activeStats?.rejected ?? '—', color: 'hsl(var(--destructive))' }]),
       { id: 'all', label: 'Total', value: total, color: 'hsl(var(--muted-foreground))' },
     ],
   };

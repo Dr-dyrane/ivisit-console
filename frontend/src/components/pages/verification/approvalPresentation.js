@@ -9,6 +9,7 @@ import {
   Stethoscope,
   UserRound,
 } from 'lucide-react';
+import { getApprovalIcon } from '../../../constants/verificationStatus';
 import { getProviderPersonaKind } from './verificationQueueModel';
 
 export const APPROVAL_KPI_OPTIONS = [
@@ -22,21 +23,21 @@ export const APPROVAL_KPI_OPTIONS = [
   {
     id: 'pending',
     label: 'Needs review',
-    icon: Clock,
+    icon: getApprovalIcon('pending'),
     colorClass: 'text-amber-700 dark:text-amber-200',
     activeClass: 'bg-amber-500/10 text-amber-700 shadow-e2 dark:text-amber-200',
   },
   {
     id: 'approved',
     label: 'Approved',
-    icon: CheckCircle,
+    icon: getApprovalIcon('approved'),
     colorClass: 'text-emerald-700 dark:text-emerald-200',
     activeClass: 'bg-emerald-500/10 text-emerald-700 shadow-e2 dark:text-emerald-200',
   },
   {
     id: 'rejected',
     label: 'Rejected',
-    icon: Ban,
+    icon: getApprovalIcon('rejected'),
     colorClass: 'text-destructive',
     activeClass: 'bg-destructive/12 text-destructive shadow-e2',
   },

@@ -13,7 +13,6 @@ import {
   Loader2,
   Mail,
   Phone,
-  Stethoscope,
   UserRound,
 } from 'lucide-react';
 
@@ -26,7 +25,8 @@ import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
 import { WorkflowHeading, WorkflowGroup, WorkflowRow, WorkflowPrimary, WorkflowProgress, WorkflowField, workflowFieldControlClass } from '../hospital/HospitalWorkflowLayout';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../../ui/command';
-import { getStaffProjection,formatJoinedDate } from '../../pages/doctors/staffPageModel';
+import { ProfileIdentityHero } from '../../ui/ProfileIdentityHero';
+import { getStaffProjection,formatJoinedDate,getInitials } from '../../pages/doctors/staffPageModel';
 
 const fieldClassName = workflowFieldControlClass;
 
@@ -73,11 +73,7 @@ export const DoctorModalView = ({
       {isCreate&&<WorkflowProgress step={createStep} total={3}/>}
       {isView ? <>
         {!detailGroup&&<>
-        <div className="surface-card rounded-card p-4 flex items-center gap-3">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-pill identity-orb bg-sky-500/12 text-sky-700 dark:text-sky-200"><Stethoscope className="h-7 w-7"/></span>
-          <div className="min-w-0 flex-1"><h3 className="text-lg font-semibold text-foreground break-words">{formData.name || 'Staff member'}</h3></div>
-          <span className={`shrink-0 inline-flex rounded-pill px-2 py-1 text-xs font-medium ${status.className}`}>{status.label}</span>
-        </div>
+        <ProfileIdentityHero centered name={formData.name || 'Staff member'} avatar={projection?.avatar} initials={getInitials(formData.name)} eyebrow={formData.specialization || undefined} statusPill={status}/>
         <WorkflowGroup iconRows family="field">
           <WorkflowRow icon={UserRound} label="Full name" detail={formData.name||'Not set'} valueOnRight {...fieldProps('name')}/>
           <WorkflowRow icon={Award} label="Specialty" detail={formData.specialization||'Not set'} valueOnRight {...fieldProps('specialization')}/>

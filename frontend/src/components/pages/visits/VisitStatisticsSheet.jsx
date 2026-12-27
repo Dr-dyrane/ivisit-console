@@ -1,16 +1,16 @@
 import React from 'react';
-import {Calendar,CalendarClock,CheckCircle,Clock,LayoutGrid,PlayCircle,XCircle} from 'lucide-react';
+import {Clock} from 'lucide-react';
 import {MobileDetailSheet} from '../../mobile/MobileDetailSheet';
 import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
 import {GroupPanel,MetricRow} from '../../mobile/canon/GroupedList';
 import {CopilotActionButton} from '../../../features/copilot';
 import {createVisitStatisticsRequest} from './visitCopilot';
+import {getVisitStateIdentity} from './visitPageModel';
 
-const rows=[
- ['Scheduled','scheduled',CalendarClock,'primary'],['Active','inProgress',PlayCircle,'warning'],
- ['Completed','completed',CheckCircle,'success'],['Cancelled','cancelled',XCircle,'muted'],
- ['Today','today',Calendar,'primary']
-];
+const rows=['scheduled','in_progress','completed','cancelled','today'].map(key=>{
+ const identity=getVisitStateIdentity(key);
+ return [identity.label,identity.countKey,identity.icon,identity.identityTone];
+});
 const exact=(value)=>value!==null&&value!==undefined&&Number.isSafeInteger(Number(value))&&Number(value)>=0?Number(value):null;
 export function VisitStatisticsSheet({open,onClose,stats,viewMode,loading,error}){
  if(!open)return null;

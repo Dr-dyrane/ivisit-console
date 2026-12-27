@@ -44,6 +44,7 @@ import {
   StatusPill,
 } from '../../console/primitives';
 import { Button } from '../../ui/button';
+import { Avatar, AvatarImage, AvatarFallback } from '../../ui/avatar';
 import { TableTimestamp } from '../../console/TableTimestamp';
 import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
@@ -298,9 +299,7 @@ const StaffRow = ({
       )}
 
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb bg-sky-500/10 text-sm font-semibold text-sky-700 dark:text-sky-200">
-          {getInitials(projection.name)}
-        </span>
+        <Avatar className="h-11 w-11 shrink-0"><AvatarImage src={projection.avatar || undefined}/><AvatarFallback>{getInitials(projection.name)}</AvatarFallback></Avatar>
         <div className="min-w-0">
           <FadingText className="block text-sm font-semibold text-foreground" title={projection.name}>{projection.name}</FadingText>
           <FadingText className="block text-xs text-muted-foreground" title={projection.email || projection.phone}>{projection.email || projection.phone || 'No contact'}</FadingText>
@@ -430,9 +429,7 @@ export const StaffDetailRail = ({
         </div>
 
         <div className="flex items-center gap-4">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-pill bg-sky-500/10 text-lg font-semibold text-sky-700 dark:text-sky-200">
-            {getInitials(projection.name)}
-          </span>
+          <Avatar className="h-14 w-14 shrink-0"><AvatarImage src={projection.avatar || undefined}/><AvatarFallback>{getInitials(projection.name)}</AvatarFallback></Avatar>
           <div className="min-w-0">
             <h3 className="truncate text-lg font-semibold" title={projection.name}>{projection.name}</h3>
             <p className="mt-1 truncate text-sm capitalize text-muted-foreground" title={projection.specialization}>{projection.specialization}</p>

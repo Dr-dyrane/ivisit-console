@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { CopilotActionButton } from '../../../features/copilot';
 import { createApprovalRecordRequest } from '../../../features/copilot/staffApprovalEvidence';
+import { getAvatarFallback } from '../../../lib/avatarUtils';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { resolveVital } from '../../../constants/vitalTracks';
 import { formatRelativeTime } from '../../../utils/activityUtils';
@@ -123,6 +124,10 @@ export const MobileVerificationDetailSheet = ({
       iconTone={isProviders ? providerPersonaTone(item.provider_type) : vital.tone}
       eyebrow={isProviders ? providerPersonaLabel(item.provider_type) : 'Facility'}
       title={title}
+      profileHero={isProviders}
+      profileCentered={isProviders}
+      avatarUrl={isProviders ? item.avatar_url || item.image_uri || undefined : undefined}
+      avatarInitials={isProviders ? getAvatarFallback(item) : undefined}
       statusPill={vital.pill}
       vital={{
         steps: vital.steps,

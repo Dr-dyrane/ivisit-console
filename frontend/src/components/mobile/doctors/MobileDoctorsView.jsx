@@ -21,7 +21,7 @@ import {
 } from '../canon';
 import { SignalEyebrow } from '../../console/SignalPanel';
 import { RowTrailingValue } from '../canon/GroupedList';
-import { getStaffCaseCount, getStaffStatusMeta, getStaffSignal, staffToneClass } from '../../pages/doctors/staffPageModel';
+import { getStaffCaseCount, getStaffProjection, getInitials, getStaffStatusMeta, getStaffSignal, staffToneClass } from '../../pages/doctors/staffPageModel';
 import { Button } from '../../ui/button';
 import { MobileKPIStrip } from '../MobileKPIStrip';
 import { MobileDetailSheet } from '../MobileDetailSheet';
@@ -261,6 +261,7 @@ export const MobileStaffRow = ({doctor,onOpen,activeRecordId,canSelect=false,sel
     const StatusMarker = getStaffStatusMeta(status).icon;
     const statusLabel = getDoctorStatusPill(doctor).label;
     const cases = getStaffCaseCount(doctor);
+    const person=getStaffProjection(doctor);
     const caseLabel=cases==null?null:cases+' case'+(cases===1?'':'s');
 
     return (
@@ -272,6 +273,8 @@ export const MobileStaffRow = ({doctor,onOpen,activeRecordId,canSelect=false,sel
         ariaLabel={[doctor.name || 'Unknown staff',statusLabel,specialty,stamp,caseLabel].filter(Boolean).join(', ')}
         orbClass={orbClassFor(status)}
         icon={Stethoscope}
+        avatarUrl={person.avatar}
+        avatarInitials={getInitials(person.name)}
         title={doctor.name || 'Unknown staff'}
         meta={[specialty,stamp].filter(Boolean).join(' · ')}
         trailing={<RowTrailingValue primary label={caseLabel||undefined}>{caseLabel}</RowTrailingValue>}

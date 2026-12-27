@@ -191,6 +191,7 @@ export const getStaffIdentity = (staff) => ({
 
 export const getStaffProjection = (staff) => ({
   name: staff?.name || 'Unknown staff',
+  avatar: typeof staff?.image==='string' && staff.image.trim() ? staff.image : null,
   specialization: staff?.specialization || 'General',
   facility: staff?.hospitals?.name || staff?.organization?.name || 'No facility',
   contact: staff?.phone || staff?.email || 'No contact',

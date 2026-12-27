@@ -245,3 +245,8 @@ describe('Staff case count and shared identity',()=>{
     }
   });
 });
+
+it('uses only the authorized doctor image with honest absent-photo fallback',()=>{
+ expect(getStaffProjection({name:'Ada',image:'/staff-ada.svg'}).avatar).toBe('/staff-ada.svg');
+ expect(getStaffProjection({name:'Ada',image:'',avatar_url:'/unrelated-profile.svg'}).avatar).toBeNull();
+});

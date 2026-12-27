@@ -1,8 +1,8 @@
 import React from 'react';
-import { Building2, Check, Clock3, X } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import { MobileListRow } from '../canon';
 import { getApprovalProjection } from '../../pages/verification/verificationQueueModel';
-import { getApprovalLabel, getApprovalToneClass } from '../../../constants/verificationStatus';
+import { getApprovalLabel, getApprovalToneClass, getApprovalIcon } from '../../../constants/verificationStatus';
 import { getProviderTypeIcon } from '../../pages/verification/approvalPresentation';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import { providerPersonaLabel, providerPersonaOrb, facilityOrbClass, tokenLabel } from './mobileVerificationModel';
@@ -17,7 +17,7 @@ export const ApprovalCompactRow = ({item, queueType, onOpen, dataAttr='data-mobi
   const facet = isProviders ? providerPersonaLabel(item.provider_type) : tokenLabel(item.type, 'facility');
   const rawTime = projection.applied;
   const stamp = rawTime && !Number.isNaN(new Date(rawTime).getTime()) ? formatRelativeTime(rawTime) : null;
-  const Marker = statusKey === 'pending' ? Clock3 : statusKey === 'rejected' ? X : Check;
+  const Marker = getApprovalIcon(statusKey);
   const label = getApprovalLabel(statusKey);
   return <MobileListRow item={item} dataAttr={dataAttr} onOpen={onOpen} ariaLabel={title+', '+label}
     orbClass={isProviders ? providerPersonaOrb(item.provider_type) : facilityOrbClass(statusKey==='approved'?'verified':statusKey)}

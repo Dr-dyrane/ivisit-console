@@ -75,6 +75,13 @@ export const visitStateOptions = [
   },
 ];
 
+export const visitIdentityTone = {scheduled:'active',in_progress:'warning',completed:'success',cancelled:'muted'};
+export const getVisitStateIdentity = status => {
+  const key=status==='no_show'?'cancelled':status;
+  const option=visitStateOptions.find(item=>item.id===key)||visitStateOptions[0];
+  return {...option,identityTone:visitIdentityTone[key]||'muted'};
+};
+
 export const VISIT_KPI_IMPORTANCE = {
   all: 0,
   today: 1,

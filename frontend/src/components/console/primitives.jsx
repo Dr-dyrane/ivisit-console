@@ -73,9 +73,10 @@ export const getInitials = (name = '') => {
 };
 
 // Entity marker: CIRCLE (rounded-pill), status-toned well, two-letter initials.
-export const TonedAvatar = ({ name, className = '', size = 'h-9 w-9', textSize = 'text-sm' }) => (
-  <span className={`flex ${size} shrink-0 items-center justify-center rounded-pill ${textSize} font-semibold ${className}`}>
+export const TonedAvatar = ({ name, className = '', size = 'h-9 w-9', textSize = 'text-sm', photo }) => (
+  <span className={`relative overflow-hidden flex ${size} shrink-0 items-center justify-center rounded-pill ${textSize} font-semibold ${className}`}>
     {getInitials(name)}
+    {photo&&<img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" onError={event=>{event.currentTarget.style.display='none';}}/>}
   </span>
 );
 

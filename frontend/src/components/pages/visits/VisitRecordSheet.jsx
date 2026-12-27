@@ -3,6 +3,7 @@ import {CalendarClock,Clock,Hospital,Stethoscope,Siren,Hash,Phone,Info,Star,Bank
 import {MobileDetailSheet} from '../../mobile/MobileDetailSheet';
 import {WorkflowGroup,WorkflowRow} from '../../modals/hospital/HospitalWorkflowLayout';
 import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
+import {getPatientInitials} from '../../../utils/patientUtils';
 import {visitRowProjection} from '../../../utils/visitRowProjection';
 import {formatVisitInFacilityTimezone} from '../../../services/visits/normalization';
 import {formatRequestDayTime} from '../../../utils/requestDisplay';
@@ -36,7 +37,7 @@ export function VisitRecordSheet({visit,onClose,roleKind,profileId,actionsEnable
  ['Clinical window',window,CalendarClock],['Last updated',getVisitRecordUpdatedRelative(visit),Clock],
  ['Rating',getVisitRatingEvidence(visit)?.lineValue,Star],['Tip',getVisitTipEvidence(visit)?.lineValue,Banknote]
  ].filter(([,value])=>value!=null&&value!=='');
- return <MobileDetailSheet isOpen onClose={()=>!pending&&onClose()} title={row.patientName} icon={scheduled?CalendarClock:row.careTeam.kind==='responder'?Siren:Stethoscope}
+ return <MobileDetailSheet isOpen onClose={()=>!pending&&onClose()} title={row.patientName} profileHero profileCentered avatarUrl={row.patientAvatar} avatarInitials={getPatientInitials(row.patientName)} icon={scheduled?CalendarClock:row.careTeam.kind==='responder'?Siren:Stethoscope}
  statusPill={{label:row.statusLabel,className:visitStatusPillClass[row.statusKey==='no_show'?'cancelled':row.statusKey]}}
  summaryWorkflow workflowActive={stage!=='summary'} workflowCloseDisabled={pending} onWorkflowClose={()=>!pending&&onClose()} workflow={
  stage==='manage'?<><WorkflowSheetHeader title="Manage appointment" onBack={pending?undefined:onBack}/><ScheduledVisitActionBody visit={visit} roleKind={roleKind} profileId={profileId} actionsEnabled={actionsEnabled} onChanged={changed} onPendingChange={setPending}/></>:

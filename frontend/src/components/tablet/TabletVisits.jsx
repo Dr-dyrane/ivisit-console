@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
-import { CalendarClock, Stethoscope, Siren, Clock, Play, Check, CircleX } from 'lucide-react';
+import { CalendarClock, Stethoscope, Siren } from 'lucide-react';
 import {
   PINNED_VISIT_STATE_IDS,
   VISIT_KPI_IMPORTANCE,
   getVisitAvatarClass,
+  getVisitStateIdentity,
   getVisitSignal,
   visitToneClass,
   getVisitStateCount,
@@ -70,7 +71,7 @@ export const TabletVisits = ({
       meta: undefined,
       trailing: visit.sourceKind === "scheduled_visit" ? visit.careModeLabel : undefined,
       statusLabel: row.statusLabel,
-      statusMarker: {scheduled:Clock,in_progress:Play,completed:Check,cancelled:CircleX,no_show:CircleX}[row.statusKey] || Clock,
+      statusMarker: getVisitStateIdentity(row.statusKey).icon,
       statusClass: visitStatusPillClass[row.statusKey === "no_show" ? "cancelled" : row.statusKey],
       icon: visit.sourceKind === 'scheduled_visit' ? CalendarClock : row.careTeam.kind === 'responder' ? Siren : Stethoscope,
       iconClass: getVisitAvatarClass(visit),

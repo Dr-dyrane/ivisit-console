@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { getStaffCaseload, getStaffLastUpdated, getStaffRating } from './doctors/staffPageModel';
+import { getStaffCaseload, getStaffLastUpdated, getStaffRating, getStaffCaseCount, getStaffStatusMeta } from './doctors/staffPageModel';
 import { buildStaffPayload } from '../modals/doctor/doctorModalModel';
 import { routeOwnsShellAction } from '../../config/routeActionOwnership';
 import { getAccessibleNav } from '../../config/navigation';
@@ -199,7 +199,8 @@ describe('DoctorsPage Staff contract', () => {
     expect(mobile).not.toContain('Trash2');
     expect(page).toContain("staff?.is_available === false ? 'unavailable' : status");
     expect(mobile).toContain("doctor?.is_available === false ? 'unavailable' : status");
-    expect(mobile).toContain("statusPill('off_duty', 'Unavailable for assignment')");
+    expect(mobile).toContain('getStaffStatusMeta(getStatus(doctor))');
+    expect(getStaffStatusMeta('unavailable').label).toBe('Unavailable for assignment');
     expect(mobile).toContain('const awaitingKnownRows = (');
     expect(mobile).toContain('const showDirectoryLoading = showTopSectionLoading || awaitingKnownRows');
 
@@ -349,11 +350,11 @@ describe('DoctorsPage Staff contract', () => {
     const page = pageSource();
     const modal = modalSource();
 
-    // ADOPT-14: the caseload ratio binds from the model into BOTH the row and the
-    // rail, and both renders are gated on the model returning a real ratio.
+    // ADOPT-14: true case count is the directory value; the ratio remains in detail.
     expect(page).toContain('caseload: getStaffCaseload(staff)');
-    expect((page.match(/\{projection\.caseload && \(/g) || []).length).toBe(2);
-    expect(page).toContain('Caseload {projection.caseload}');
+    expect(page).toContain('projection.caseCount!=null');
+    expect(getStaffCaseCount({current_patients:0})).toBe(0);
+    expect(getStaffCaseCount({current_patients:null})).toBeNull();
     expect(page).toContain('label="Caseload" value={projection.caseload}');
     // Hide-when-null: production population is unverified, so a null side of the
     // ratio suppresses the surface instead of fabricating a zero.
@@ -439,8 +440,9 @@ describe('DoctorsPage Staff contract', () => {
     expect(modal).toContain('toast.success(\'Staff member added.\')');
     expect(modal).toContain('toast.success(\'Staff changes saved.\')');
     expect(modal).toContain('status: normalizeStaffDirectoryStatus(doctor?.status)');
-    expect(modal).toContain("label: 'Invited'");
-    expect(modal).toContain("label: 'Unavailable for assignment'");
+    expect(modal).toContain('getDirectoryStatusIdentity');
+    expect(getStaffStatusMeta('invited').label).toBe('Invited');
+    expect(getStaffStatusMeta('unavailable').label).toBe('Unavailable for assignment');
     expect(modal).toContain('const isProfileLinked = Boolean(doctor?.profile_id);');
     expect(modal).toContain('buildStaffPayload(formData, { isCreate, isProfileLinked })');
     expect(modal).toContain('if (isCreate || !isProfileLinked)');

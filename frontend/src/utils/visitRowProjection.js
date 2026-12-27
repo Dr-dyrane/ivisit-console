@@ -150,6 +150,7 @@ export const visitRowProjection = (visit) => {
     caption: serviceType,
     secondary: `${patientName} \u00b7 ${serviceType}`,
     patientName,
+    patientAvatar: visit?.identity?.patient ? visit.identity.patient.avatar || null : visit?.patient?.avatar_url || visit?.patient?.image_uri || null,
     careTeam,
     serviceType,
     statusKey,
