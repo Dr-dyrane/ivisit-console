@@ -7,6 +7,7 @@ import {
   MapViewportSummary,
 } from '../../map';
 import mobileMotion from '../mobileMotion';
+import { KPI_TILE_REST } from '../../console/KpiStrip';
 
 export const MobileMapChrome = ({
   activeRoutes,
@@ -39,10 +40,10 @@ export const MobileMapChrome = ({
     <>
       {showInitialLoading && <MapLoadingState mobile />}
 
-      {!driverMode && (
+      {!driverMode && !selectedMarker && (
         <div className="absolute left-3 right-3 top-[calc(env(safe-area-inset-top)+3.5rem)] z-[80] mx-auto max-w-2xl pointer-events-auto">
           <div className="chrome-glass rounded-card p-2">
-            <div className="flex gap-2 overflow-x-auto no-scrollbar">
+            <div className="grid grid-cols-3 gap-2">
               {mapKPIs.map((item) => {
                 const isActive = (mapData?.filter || 'all') === item.id;
                 return (
@@ -53,9 +54,9 @@ export const MobileMapChrome = ({
                     disabled={isSwitchingMap}
                     aria-pressed={isActive}
                     aria-label={`${item.label} requests, ${item.value}`}
-                    className={`min-h-12 min-w-[5.2rem] rounded-button px-3 py-2 text-left transition-all active:scale-[0.96] disabled:opacity-50 ${isActive ? 'bg-foreground text-background shadow-e2' : 'bg-foreground/[0.05] text-foreground/78'}`}
+                    className={`min-h-12 min-w-0 rounded-button px-3 py-2 text-left transition-all active:scale-[0.96] disabled:opacity-50 ${isActive ? 'bg-foreground/[0.15] text-foreground' : KPI_TILE_REST}`}
                   >
-                    <span className="block text-[11px] font-medium opacity-70">{item.label}</span>
+                    <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground"><span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-pill ${item.id === "ambulance" ? "bg-sky-500" : item.id === "bed" ? "bg-emerald-500" : "bg-muted-foreground"}`} />{item.label}</span>
                     <span className="block text-lg font-semibold leading-none">{item.value}</span>
                   </button>
                 );
@@ -80,7 +81,7 @@ export const MobileMapChrome = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.16 }}
-            className={`pointer-events-auto absolute left-3 right-3 z-[75] mx-auto max-w-2xl ${driverMode ? 'top-[calc(env(safe-area-inset-top)+3.5rem)]' : 'top-[calc(env(safe-area-inset-top)+10.75rem)]'}`}
+            className={`pointer-events-auto absolute left-3 right-3 z-[75] mx-auto max-w-2xl ${driverMode || selectedMarker ? 'top-[calc(env(safe-area-inset-top)+3.5rem)]' : 'top-[calc(env(safe-area-inset-top)+10.75rem)]'}`}
           >
             <div className="chrome-glass flex min-h-12 items-center gap-3 rounded-card px-4 py-3 shadow-e3">
               {!error && showRefreshState && (
@@ -123,11 +124,11 @@ export const MobileMapChrome = ({
           bottom: driverMode
             ? 'auto'
             : selectedMarker
-              ? 'calc(env(safe-area-inset-bottom) + 44dvh + 6.25rem)'
+              ? 'auto'
               : 'calc(env(safe-area-inset-bottom) + 6rem)',
           top: driverMode
             ? `calc(env(safe-area-inset-top) + ${hasStatusBanner ? '7.5rem' : '4rem'})`
-            : 'auto',
+            : selectedMarker ? 'calc(env(safe-area-inset-top) + 4rem)' : 'auto',
         }}
       >
         <motion.button

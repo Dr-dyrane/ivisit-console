@@ -1,5 +1,7 @@
 import React from 'react';
 import { LocateFixed, MapPin } from 'lucide-react';
+import { COMPACT_DISPLAY_HEADLINE } from '../console/SignalPanel';
+import { SHEET_MATERIAL } from '../mobile/canon/constants';
 
 const getLensLabel = (locationStatus, focusSource, radiusKm) => {
   if (locationStatus === 'locating') return 'Finding your area';
@@ -43,15 +45,16 @@ export const MapViewportSummary = ({
   ];
 
   return (
-    <section className="absolute left-6 top-6 z-[120] w-[19rem] rounded-card bg-card/72 p-4 shadow-e3 backdrop-blur-2xl" aria-label="Map area summary">
-      <div className="mb-3 flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+    <section className={`absolute left-4 top-4 z-[120] w-[17rem] rounded-card p-4 ${SHEET_MATERIAL}`} aria-label="Map area summary">
+      <div className="mb-1 flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <LocationIcon className="h-3.5 w-3.5" />
         {label}
       </div>
+      <h2 className={`${COMPACT_DISPLAY_HEADLINE} mb-3`}>Map activity</h2>
       <div className="grid grid-cols-3 gap-2">
         {metrics.map((metric) => (
-          <div key={metric.label} className="rounded-inner bg-muted/40 p-2">
-            <div className="text-[10px] leading-tight text-muted-foreground">{metric.label}</div>
+          <div key={metric.label} className="min-w-0 rounded-inner bg-foreground/[0.045] p-2">
+            <div className="text-[11px] leading-tight text-muted-foreground">{metric.label}</div>
             <div className="mt-1 text-sm font-semibold">{metric.value}</div>
           </div>
         ))}

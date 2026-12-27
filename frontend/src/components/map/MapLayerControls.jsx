@@ -20,7 +20,7 @@ export const MapLayerControls = ({ showLayers, setShowLayers }) => {
 		<div className="flex items-center justify-end">
 			<motion.div
 				initial={false}
-				className="flex flex-row-reverse items-center rounded-pill bg-card/68 p-1 shadow-e3 backdrop-blur-2xl"
+				className="flex flex-row-reverse items-center rounded-pill chrome-glass p-1"
 			>
 				<button
 					type="button"
@@ -51,8 +51,8 @@ export const MapLayerControls = ({ showLayers, setShowLayers }) => {
 										<motion.button
 											key={key}
 											layout
-											initial={{ scale: 0.8, opacity: 0 }}
-											animate={{ scale: 1, opacity: 1 }}
+											initial={{ opacity: 0 }}
+											animate={{ opacity: 1 }}
 											whileTap={{ scale: 0.9 }}
 											onClick={(e) => toggleLayer(key, e)}
 											aria-label={`${isVisible ? 'Hide' : 'Show'} ${config.label.toLowerCase()}`}

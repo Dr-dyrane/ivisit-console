@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { getStandardizedPatient } from '../../utils/patientUtils';
 import { MapRecordLink } from './MapRecordLink';
 import { LocationCell } from '../ui/LocationCell';
+import { FOCUSED_SHEET_MATERIAL } from '../mobile/canon/constants';
 
 const statusLabel = (value, fallback = '') => {
 	const text = String(value || fallback).replace(/[_-]+/g, ' ');
@@ -63,60 +64,26 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, onRefresh
 	return (
 		<AnimatePresence>
 			<motion.div
-				initial={{ opacity: 0, x: 20, scale: 0.95 }}
-				animate={{ opacity: 1, x: 0, scale: 1 }}
-				exit={{ opacity: 0, x: 20, scale: 0.95 }}
-				className="absolute top-4 right-4 z-[400] w-80"
+				initial={{ opacity: 0, x: 8 }}
+				animate={{ opacity: 1, x: 0 }}
+				exit={{ opacity: 0, x: 8 }}
+				className="absolute top-4 right-4 z-[400] w-80 max-w-[calc(100%_-_2rem)]"
 			>
-				<div className="overflow-hidden rounded-card bg-card/68 p-0 shadow-e3 backdrop-blur-2xl">
-					{/* Header Image/Color */}
-					<div
-						className={`h-24 relative ${selectedMarker.type === "emergency"
-							? "bg-destructive/20"
-							: selectedMarker.type === "ambulance"
-								? "bg-emerald-500/20"
-								: "bg-sky-500/20"
-							}`}
-					>
-						<div className="absolute inset-0 flex items-center justify-center">
-							{selectedMarker.type === "emergency" && (
-								<AlertTriangle className="h-10 w-10 text-destructive opacity-50" />
-							)}
-							{selectedMarker.type === "ambulance" && (
-								<Ambulance className="h-10 w-10 text-emerald-600 opacity-50 dark:text-emerald-300" />
-							)}
-							{selectedMarker.type === "hospital" && (
-								<Hospital className="h-10 w-10 text-sky-600 opacity-50 dark:text-sky-300" />
-							)}
-						</div>
-						<Button
-							variant="ghost"
-							size="sm"
-							onClick={() => setSelectedMarker(null)}
-							className="absolute right-2 top-2 h-8 w-8 rounded-button p-0 hover:bg-black/10"
-							aria-label="Close details"
-						>
-							<X className="h-4 w-4" />
-						</Button>
-					</div>
-
-					<div className="p-5 -mt-6 relative z-10">
-						<div className="mb-4 flex items-center justify-between rounded-inner bg-background p-4 shadow-e1">
-							<div>
-								<p className="text-xs font-medium text-muted-foreground">
-									{selectedMarker.type}
-								</p>
-								<h3 className="font-bold text-xl truncate w-48">
-									{/* PULLBACK NOTE: Changed to use patient data first */}
-									{/* OLD: selectedMarker.data.name */}
-									{/* NEW: patientData?.name || selectedMarker.data.name */}
-									{patientData?.name ||
-										selectedMarker.data.name ||
-										selectedMarker.data.call_sign ||
-										`#${selectedMarker.data.id?.slice(-6)}`}
-								</h3>
+				<div className={`max-h-[min(70dvh,36rem)] overflow-y-auto rounded-sheet p-4 overscroll-contain ${FOCUSED_SHEET_MATERIAL}`}>
+					<div className="space-y-3">
+						<header className="flex items-center gap-3">
+							<div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-icon ${selectedMarker.type === 'emergency' ? 'bg-destructive/10 text-destructive' : selectedMarker.type === 'ambulance' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300' : 'bg-sky-500/10 text-sky-600 dark:text-sky-300'}`}>
+								{selectedMarker.type === 'emergency' ? <AlertTriangle /> : selectedMarker.type === 'ambulance' ? <Ambulance /> : <Hospital />}
 							</div>
-						</div>
+							<div className="min-w-0 flex-1">
+								<h3 className="text-base font-semibold [overflow-wrap:anywhere]">{patientData?.name || selectedMarker.data.name || selectedMarker.data.call_sign || (selectedMarker.data.id ? `#${selectedMarker.data.id.slice(-6)}` : 'Map point')}</h3>
+								<p className="text-xs text-muted-foreground">{statusLabel(selectedMarker.type)} - {statusLabel(selectedMarker.data.status, 'Status not recorded')}</p>
+							</div>
+							<button type="button" onClick={() => setSelectedMarker(null)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-foreground/[0.045] text-muted-foreground hover:text-foreground" aria-label="Close details">
+								<X className="h-4 w-4" />
+							</button>
+						</header>
+						<MapRecordLink marker={selectedMarker} />
 
 						{selectedMarker.type === "emergency" && (
 							<div className="space-y-4">
@@ -286,7 +253,6 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, onRefresh
 								)}
 							</div>
 						)}
-						<MapRecordLink marker={selectedMarker} />
 					</div>
 				</div>
 			</motion.div>

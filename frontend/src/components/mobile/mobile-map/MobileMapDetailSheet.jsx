@@ -14,6 +14,7 @@ import {
 import { Button } from '../../ui/button';
 import { LocationCell } from '../../ui/LocationCell';
 import mobileMotion from '../mobileMotion';
+import { FOCUSED_SHEET_MATERIAL } from '../canon/constants';
 import {
   ambulanceStatusTone,
   formatRequestTime,
@@ -45,7 +46,7 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
           className="fixed left-3 right-3 z-40 mx-auto max-w-2xl"
           style={{ bottom: 'calc(env(safe-area-inset-bottom) + 5rem)' }}
         >
-          <div className="chrome-glass relative max-h-[44dvh] overflow-y-auto rounded-sheet p-0 overscroll-contain">
+          <div className={`relative max-h-[44dvh] overflow-y-auto rounded-sheet p-0 overscroll-contain ${FOCUSED_SHEET_MATERIAL}`}>
             <div className="w-12 h-1.5 bg-foreground/20 rounded-pill mx-auto my-3" />
 
             <button
@@ -56,8 +57,8 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
               <X className="h-4 w-4" />
             </button>
 
-            <div className="px-6 pb-8">
-              <header className="flex items-center gap-4 mb-5">
+            <div className="px-4 pb-4">
+              <header className="flex items-center gap-3 mb-3 pr-10">
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-icon shadow-inner ${selectedMarker.type === 'emergency' ? 'bg-destructive/10' : selectedMarker.type === 'ambulance' ? 'bg-emerald-500/10' : 'bg-sky-500/10'}`}
                 >
@@ -73,7 +74,7 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
                   <p className="text-[11px] font-medium text-muted-foreground">
                     {selectedMarker.type} - {statusLabel(selectedMarker.data.status, 'Status not recorded')}
                   </p>
-                  <h3 className="truncate text-lg font-semibold">
+                  <h3 className="text-lg font-semibold [overflow-wrap:anywhere]">
                     {patientData?.name
                       || selectedMarker.data.name
                       || selectedMarker.data.call_sign
@@ -84,7 +85,8 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
                 </div>
               </header>
 
-              <div className="space-y-4">
+              <div className="space-y-3">
+                <MapRecordLink marker={selectedMarker} />
                 {selectedMarker.type === 'emergency' && (
                   <>
                     <div className="flex items-center gap-2">
@@ -193,7 +195,6 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker }) => {
                     </div>
                   </>
                 )}
-                <MapRecordLink marker={selectedMarker} />
               </div>
             </div>
           </div>

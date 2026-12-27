@@ -136,7 +136,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
                 event.stopPropagation();
                 refresh();
               }}
-              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button bg-card/68 shadow-e3 backdrop-blur-2xl transition-all hover:bg-card/80"
+              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button chrome-glass transition-all hover:bg-card/80"
               title="Refresh map"
               aria-label="Refresh map"
               aria-busy={loading}
@@ -155,7 +155,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
                 handleRouteRecenter();
               }}
               aria-busy={locationStatus === 'locating'}
-              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button bg-card/68 shadow-e3 backdrop-blur-2xl transition-all hover:bg-card/80"
+              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button chrome-glass transition-all hover:bg-card/80"
               title="Center map"
               aria-label="Center map"
             >

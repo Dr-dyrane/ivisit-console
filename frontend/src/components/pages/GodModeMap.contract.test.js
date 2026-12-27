@@ -428,12 +428,12 @@ describe('GodModeMap Live Map contract', () => {
     expect(mobile).toContain('items-center justify-center rounded-icon shadow-inner');
     expect(mobile).toContain('space-y-3 rounded-inner bg-muted/20 p-4');
     expect(mobile).toContain('rounded-button px-3 py-2 text-left');
-    expect(layers).toContain('rounded-pill bg-card/68 p-1 shadow-e3');
+    expect(layers).toContain('rounded-pill chrome-glass p-1');
     expect(fallback).toContain('rounded-button bg-background/85');
     expect(fallback).toContain('rounded-pill px-2 shadow-e2');
     expect(panel).toContain('gap-2 rounded-button bg-background/45');
     expect(panel).toContain('rounded-card bg-card/60 p-3');
-    expect(marker).toContain('rounded-inner bg-background p-4 shadow-e1');
+    expect(marker).toContain('FOCUSED_SHEET_MATERIAL');
     expect(marker).toContain('<a href={`tel:${selectedMarker.data.phone}`}>');
     expect(page).not.toContain('simulatedSessionId');
     expect(mobile).not.toContain('simulatedSessionId');
