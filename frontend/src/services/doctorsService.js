@@ -347,12 +347,17 @@ export async function updateDoctor(doctorId, input) {
     const actor = await getCurrentUser();
     assertDoctorWriteScope(input, actor);
     assertDoctorWritableFields(input);
+    if (Object.prototype.hasOwnProperty.call(input || {}, 'hospital_id')) {
+      const error = new Error('Facility reassignment requires a continuity-safe staff workflow.');
+      error.code = 'DOCTOR_REASSIGNMENT_UNAVAILABLE';
+      throw error;
+    }
 
     // Whitelist of writable doctor columns (mirrors ambulancesService.updateAmbulance
     // VALID_COLUMNS) so arbitrary/forged fields (including the `hospitals` join)
     // cannot be written. These service checks complement, but do not replace, RLS.
     const VALID_COLUMNS = [
-      'name', 'specialization', 'hospital_id',
+      'name', 'specialization',
       'image', 'experience', 'about', 'consultation_fee',
       'department', 'license_number', 'phone', 'email',
     ];
@@ -361,12 +366,7 @@ export async function updateDoctor(doctorId, input) {
     const payload = {};
     for (const key of VALID_COLUMNS) {
       if (key in source) {
-        // Sanitize empty strings to null for UUID/FK fields
-        if (key === 'hospital_id') {
-          payload[key] = source[key] === '' ? null : source[key];
-        } else {
-          payload[key] = source[key];
-        }
+        payload[key] = source[key];
       }
     }
 

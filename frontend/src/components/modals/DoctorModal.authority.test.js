@@ -45,6 +45,7 @@ describe('DoctorModal lifecycle and profile authority', () => {
 
     expect(payload).not.toHaveProperty('status');
     expect(payload).not.toHaveProperty('is_available');
+    expect(payload).not.toHaveProperty('hospital_id');
   });
 
   it('leaves initial lifecycle fields to database defaults on create', () => {

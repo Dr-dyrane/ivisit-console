@@ -128,6 +128,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
   };
 
   const updateField = (field, value) => {
+    if (field === 'hospital_id' && !isCreate) return;
     setFormData((current) => ({
       ...current,
       [field]: value,
@@ -160,7 +161,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
       toast.error('Select an available facility in your authorized scope.');
       return;
     }
-    if (!payload.hospital_id) {
+    if (isCreate && !payload.hospital_id) {
       toast.error('Select a facility first.');
       return;
     }

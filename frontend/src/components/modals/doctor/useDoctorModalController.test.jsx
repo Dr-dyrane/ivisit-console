@@ -198,6 +198,8 @@ describe('useDoctorModalController', () => {
       doctor: { ...doctor, profile_id: '55555555-5555-4555-8555-555555555555' },
       mode: 'edit',
     });
+    act(() => latest.updateField('hospital_id', 'forged-facility'));
+    expect(latest.formData.hospital_id).toBe(facility.id);
     await act(async () => {
       await latest.handleSubmit({ preventDefault: jest.fn() });
     });
@@ -206,9 +208,9 @@ describe('useDoctorModalController', () => {
     expect(variables).toMatchObject({
       id: doctor.id,
       specialization: 'Emergency',
-      hospital_id: facility.id,
       experience: 8,
     });
+    expect(variables).not.toHaveProperty('hospital_id');
     expect(variables).not.toHaveProperty('name');
     expect(variables).not.toHaveProperty('email');
     expect(variables).not.toHaveProperty('phone');

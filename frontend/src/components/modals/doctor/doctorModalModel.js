@@ -86,12 +86,15 @@ export const buildStaffPayload = (formData, { isCreate = false, isProfileLinked 
 
   const payload = {
     specialization: cleanText(formData.specialization),
-    hospital_id: formData.hospital_id || null,
     experience: Number.isFinite(experience) ? experience : null,
     license_number: cleanText(formData.license_number),
     about: cleanText(formData.about),
     consultation_fee: cleanText(formData.consultation_fee),
   };
+
+  // Facility selection establishes a new directory record. Reassignment of
+  // an existing record requires a continuity-safe workflow, not a field edit.
+  if (isCreate) payload.hospital_id = formData.hospital_id || null;
 
   if (isCreate || !isProfileLinked) {
     payload.name = cleanText(formData.name);

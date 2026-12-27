@@ -183,6 +183,7 @@ export const DoctorModalView = ({
                   </Field>
                 )}
 
+                {isCreate ? (
                 <Field label="Facility" htmlFor="doctor-facility">
                   <StaffFacilityPicker
                     value={selectedFacilityIsInScope ? formData.hospital_id : ''}
@@ -209,6 +210,9 @@ export const DoctorModalView = ({
                     </span>
                   )}
                 </Field>
+                ) : (
+                  <ReadOnlyItem icon={Building2} label="Facility" value={facilityName} hint="Reassignment requires a separate authorized workflow" />
+                )}
 
                 <ReadOnlyItem
                   icon={CheckCircle2}

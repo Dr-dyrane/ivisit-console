@@ -101,6 +101,15 @@ describe('doctor facility write scope authority', () => {
     }
   });
 
+  it.each([{role:'admin'}, orgAdmin])('rejects ordinary staff facility reassignment even for an authorized actor', async actor => {
+    getCurrentUser.mockResolvedValue(actor);
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await expect(updateDoctor('doctor-1',{hospital_id:FACILITY_ID})).rejects.toMatchObject({code:'DOCTOR_REASSIGNMENT_UNAVAILABLE'});
+      expect(supabase.from).not.toHaveBeenCalled();
+    } finally { consoleError.mockRestore(); }
+  });
+
   it('keeps direct doctor deletion fail-closed without contacting Supabase', async () => {
     await expect(deleteDoctor('doctor-1')).rejects.toMatchObject({
       code: 'DOCTOR_RETIREMENT_UNAVAILABLE',
