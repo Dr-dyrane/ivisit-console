@@ -20,8 +20,7 @@ const readAnalyticsPage = () => readBundle(
 );
 const readAnalyticsDesktop = () => readBundle(
   'src/components/pages/analytics/AnalyticsDesktopWorkspace.jsx',
-  'src/components/pages/analytics/AnalyticsDesktopSections.jsx',
-  'src/components/pages/analytics/AnalyticsDetailRail.jsx',
+  'src/components/pages/analytics/AnalyticsExperience.jsx',
   'src/components/pages/analytics/analyticsDesktopModel.js',
 );
 const readAppRoutes = () => readBundle(
@@ -124,24 +123,34 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(service).toContain('requestTotalCount <= (requestsRes.data || []).length');
   });
 
-  it('uses the donor desktop workspace grammar without turning measurements into filters', () => {
+  it('shares one immersive analytics experience across breakpoints without duplicate metrics', () => {
     const page = readAnalyticsPage();
     const desktop = readAnalyticsDesktop();
     const mobile = read('src/components/mobile/MobileAnalytics.jsx');
-    const mobileSkeleton = read('src/components/mobile/MobileSkeleton.jsx');
-    const analyticsSkeleton = mobileSkeleton.slice(mobileSkeleton.indexOf('export const MobileAnalyticsSkeleton'));
-    const primitives = read('src/components/analytics/AnalyticsSummaryPrimitives.jsx');
-
-    const mobileOrder = [
-      'mobile-analytics-highlights-section',
-      'mobile-analytics-trends-section',
-      'mobile-analytics-breakdowns-section',
-      'mobile-analytics-network-section',
-    ].map((token) => mobile.indexOf(token));
-
-    expect(mobileOrder.every((position) => position > -1)).toBe(true);
-    expect(mobileOrder).toEqual([...mobileOrder].sort((left, right) => left - right));
-
+    const tablet = read('src/components/tablet/TabletAnalytics.jsx');
+    const experience = read('src/components/pages/analytics/AnalyticsExperience.jsx');
+    [desktop, mobile, tablet].forEach(source => expect(source).toContain('<AnalyticsExperience'));
+    expect(desktop).toContain('<WorkspaceStage activePath="/analytics">');
+    expect(tablet).toContain('<TabletPageShell mode="full">');
+    expect(mobile).toContain('animatePageLoad={false}');
+    expect(mobile).toContain('<PullToRefresh');
+    expect(experience).toContain('<SignalEyebrow quiet');
+    expect(experience).toContain('role="slider"');
+    expect(experience).toContain('onPointerCancel');
+    expect(experience).toContain('onKeyDown');
+    expect(experience).toContain('aria-pressed={timeRange===range}');
+    expect(experience).toContain('data-testid="analytics-request-sample-state"');
+    expect(experience).toContain('Trend unavailable for a partial sample');
+    expect(experience).toContain('subscriptionStats?.sample?.complete === true');
+    expect(experience).toContain('formatAnalyticsCurrency(value, financeSummary?.currency)');
+    expect(experience).toContain('sourceReadiness?.finance');
+    expect(experience).toContain('getAnalyticsCapacityPresentation');
+    expect(experience).toContain('createAnalyticsStatisticsRequest');
+    expect(experience).not.toContain('<DetailRailShell');
+    expect(experience).not.toContain('<MobileKPIStrip');
+    expect(experience).not.toContain('defaultChartData');
+    expect(page).toContain('snapshotTimeRange: state.snapshotTimeRange');
+    expect(page).toContain('requestSample: data.requestSample');
     expect(page).toContain('getConsoleModuleRailItems(roleKind)');
     expect(page).toContain("if (admin) return 'admin'");
     expect(page).toContain("if (orgAdmin) return 'org_admin'");
@@ -151,82 +160,6 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(page).toContain('aria-busy={detailsOpening}');
     expect(page).toContain("data-state={detailsOpening ? 'opening' : 'idle'}");
     expect(page).toContain("{detailsOpening ? 'Opening...' : 'View details'}");
-
-    expect(desktop).toContain('<WorkspaceStage');
-    const overview = read('src/components/analytics/AnalyticsOverviewHeading.jsx');
-    expect(desktop).toContain('<AnalyticsOverviewHeading');
-    expect(overview).toContain('<SignalPanel compact prominent');
-    expect(overview).toContain('<MobileHeading');
-    expect(overview).toContain('<SignalEyebrow quiet');
-    expect(overview).toContain('hideSummary');
-    expect(overview).toContain('subhead:undefined');
-    expect(overview).not.toContain('summary={signal.subhead}');
-    expect(overview).toContain('<MobileKPIStrip interactive={false}');
-    expect(desktop).toContain('<ActivitySheet');
-    expect(desktop).toContain('<DetailRailShell embedded={embedded}>');
-    expect(desktop.indexOf('<AnalyticsOverviewHeading')).toBeLessThan(desktop.indexOf('<ActivitySheet'));
-    expect(desktop).toContain('activePath="/analytics"');
-    expect(overview).toContain('dataAttr="data-analytics-metric"');
-    expect(desktop).toContain("id: 'requests'");
-    expect(desktop).toContain("id: 'completed'");
-    expect(desktop).toContain("id: 'average-response'");
-    expect(desktop).toContain("id: 'facilities'");
-    expect(desktop).toContain('available: responseSampleSize === 0 && Boolean(sourceReadiness?.hospitals)');
-    expect(desktop).not.toContain('<KpiStrip');
-    expect(desktop).not.toContain('aria-pressed={');
-    expect(desktop).not.toContain('selectable');
-    expect(desktop).not.toContain('ListRowShell');
-    expect(desktop.match(/<AreaChart/g)).toHaveLength(1);
-    expect(desktop).toContain('data-testid="analytics-work-surface"');
-    expect(desktop).toContain('data-testid="analytics-breakdowns-section"');
-    expect(desktop).toContain('testId="analytics-network-section"');
-    expect(desktop).toContain('<AnalyticsWorkSkeleton />');
-    expect(desktop).toContain('rounded-card surface-card p-4');
-    expect(desktop).toContain('rounded-card surface-group p-4');
-    expect(desktop).toContain('rounded-inner surface-card px-3 py-2.5');
-    expect(desktop).toContain('hideCountWhenSinglePage');
-    expect(desktop).not.toContain('bg-background/35');
-    expect(desktop).not.toContain('dark:bg-black/[0.08]');
-    expect(desktop).toContain('loading={loadingWorkspace}');
-    expect(desktop).toContain('isLoading: Boolean(isLoading) && !snapshotReady');
-    expect(desktop).not.toContain('<Card');
-    expect(desktop).not.toContain('Search Analytics');
-    expect(desktop).not.toContain('analytics-pinned-section');
-    expect(desktop).not.toContain('analytics-highlights-section');
-
-    expect(desktop).toContain('data-testid="analytics-request-sample-state"');
-    expect(desktop).toContain('`Latest ${formatMetricNumber(returnedRequestCount)} requests`');
-    expect(desktop).toContain('subscriptionStats?.sample?.complete === true');
-    expect(desktop).toContain('Subscriber statistics are unavailable because only part of the list loaded.');
-    expect(desktop).toContain("new Intl.NumberFormat('en-US', {");
-    expect(desktop).toContain('currency: safeCurrency');
-    expect(desktop).toContain('formatAnalyticsCurrency(financeSummary?.totalCredits, financeSummary?.currency)');
-    expect(desktop).not.toContain('`$${Number(financeSummary');
-
-    expect(mobile).toContain('<AnalyticsOverviewHeading phone');
-    expect(mobile).not.toContain('MobileKPIStrip');
-    expect(mobile).toContain("import { MobileGlanceTile } from './canon/MobileGlanceTile';");
-    expect(mobile).toContain("import { useSkeletonWarmup } from './canon/Loading';");
-    expect(mobile).toContain('const showSkeleton = warmingUp || (isLoading && !snapshotReady);');
-    expect(mobile).toContain('kpiStrip={summaryHeader}');
-    expect(mobile).toContain('<MobileAnalyticsSkeleton contentOnly />');
-    expect(mobile).not.toContain('min-h-[126px]');
-    expect(mobile).not.toContain('The measurements worth checking first.');
-    expect(mobile).not.toContain('Measured observations from this window.');
-    expect(mobile).toContain('animatePageLoad={false}');
-    expect(mobile).not.toContain('Report unavailable');
-    expect(mobile).not.toContain('Generate Analytics Report');
-    expect(analyticsSkeleton).toContain('data-testid="mobile-analytics-skeleton"');
-    expect(analyticsSkeleton).toContain('grid grid-cols-2 gap-3');
-    expect(analyticsSkeleton).toContain('min-h-[72px]');
-    expect(analyticsSkeleton).toContain('space-y-9 px-4');
-    expect(analyticsSkeleton).not.toContain('<MobileKPIStripSkeleton');
-    expect(analyticsSkeleton).not.toContain('<MobileFeaturedMetricSkeleton');
-    expect(primitives).toContain('export const AnalyticsTimeRangeControl');
-    expect(primitives).toContain('aria-pressed={selected}');
-    expect(primitives).toContain('export const getVolumeComparison');
-    expect(page).toContain('dataTimeRange={state.snapshotTimeRange}');
-    expect(page).toContain('requestSample={data.requestSample}');
   });
 
   it('keeps loading, partial, stale, detail, and reporting states honest', () => {
@@ -254,9 +187,9 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(page).toContain("const ANALYTICS_EXPORT_UNAVAILABLE_MESSAGE = 'Report downloads are not available yet.';");
     expect(page).toContain("usePageHeader('Statistics', headerActions)");
 
-    expect(mobile).toContain('data-testid="mobile-analytics-error-state"');
-    expect(mobile).toContain('data-testid="mobile-analytics-source-state"');
-    expect(mobile).toContain('onClick={onRetry || onRefresh}');
+    expect(page).toContain('onRetry={actions.fetchAnalytics}');
+    expect(page).toContain('statusBanners: <AnalyticsStatusBanners');
+    expect(desktop).toContain('Updating · showing last loaded window');
     expect(mobile).not.toContain("'LIVE'");
     expect(mobile).not.toContain('defaultChartData');
     expect(mobile).not.toContain("dominantType?.name || 'Cardiac'");

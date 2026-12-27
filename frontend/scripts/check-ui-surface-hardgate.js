@@ -117,6 +117,7 @@ const defaultFiles = [
   'src/components/context/PricingContextPanel.jsx',
   'src/components/pages/Analytics.jsx',
   'src/components/pages/analytics/AnalyticsDesktopWorkspace.jsx',
+  'src/components/pages/analytics/AnalyticsExperience.jsx',
   'src/components/analytics/AnalyticsSummaryPrimitives.jsx',
   'src/components/mobile/MobileAnalytics.jsx',
   'src/components/mobile/MobileSkeleton.jsx',

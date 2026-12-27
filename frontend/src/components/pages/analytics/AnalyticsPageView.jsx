@@ -6,11 +6,7 @@ import { TabletAnalytics } from '../../tablet/TabletAnalytics';
 import { AnalyticsStatisticsSheet } from './AnalyticsStatisticsSheet';
 import { Button } from '../../ui/button';
 import { useNavigation } from '../../../contexts/NavigationContext';
-import {
-  AnalyticsDesktopWorkspace,
-  getAnalyticsDetailRailProps,
-} from './AnalyticsDesktopWorkspace';
-import { AnalyticsDetailRail } from './AnalyticsDetailRail';
+import { AnalyticsDesktopWorkspace } from './AnalyticsDesktopWorkspace';
 import { ANALYTICS_LOAD_ERROR_MESSAGE } from './analyticsPageModel';
 
 const AnalyticsLoadErrorBanner = ({ onRetry }) => (
@@ -86,7 +82,7 @@ const AnalyticsStatusBanners = ({ loadError, issueSummary, commandNotice, onRetr
 
 export const AnalyticsPageView = ({ controller }) => {
   const { isPhone, isTablet } = useNavigation();
-  const { role, data, state, actions, wayfinding } = controller;
+  const { role, data, state, actions } = controller;
   const pageMetadata = (
     <SEOHead
       title="Statistics"
@@ -106,134 +102,35 @@ export const AnalyticsPageView = ({ controller }) => {
       isFetching={state.analyticsIsFetching}
     />
   );
-  const detailRailProps = getAnalyticsDetailRailProps({
+
+  const experience = {
     stats: data.stats,
     requestSample: data.requestSample,
-    dataWindow: state.snapshotTimeRange || state.timeRange,
+    timeRange: state.timeRange,
+    snapshotTimeRange: state.snapshotTimeRange,
+    onTimeRangeChange: actions.handleTimeRangeChange,
+    onRefresh: actions.fetchAnalytics,
+    onOpenDetails: actions.handleOpenDetails,
+    requestsByDay: data.requestsByDay,
+    requestsByStatus: data.requestsByStatus,
+    emergencyTypes: data.emergencyTypes,
+    hospitalCapacity: data.resolvedHospitalCapacity,
+    subscriptionStats: data.resolvedSubscriptionStats,
+    financeSummary: data.financeSummary,
     roleContext: role.roleContext,
     sourceReadiness: data.sourceReadiness,
-    dominantType: data.dominantType,
+    canReadSubscriptionAnalytics: role.canReadSubscriptionAnalytics,
+    canReadFinanceAnalytics: role.canReadFinanceAnalytics,
     isLoading: state.loading && !state.snapshotReady,
     isFetching: state.analyticsIsFetching,
-  });
-
-  if (isPhone) {
-    return (
-      <>
-        {pageMetadata}
-        <MobileAnalytics
-          stats={data.stats}
-          requestSample={data.requestSample}
-          subscriptionStats={data.resolvedSubscriptionStats}
-          financeSummary={data.financeSummary}
-          hospitalCapacity={data.resolvedHospitalCapacity}
-          requestsByDay={data.requestsByDay}
-          requestsByStatus={data.requestsByStatus}
-          emergencyTypes={data.emergencyTypes}
-          dominantType={data.dominantType}
-          timeRange={state.timeRange}
-          snapshotTimeRange={state.snapshotTimeRange}
-          onTimeRangeChange={actions.handleTimeRangeChange}
-          onRefresh={actions.fetchAnalytics}
-          onRetry={actions.fetchAnalytics}
-          onOpenDetails={actions.handleOpenDetails}
-          loadError={state.analyticsLoadError}
-          commandNotice={state.commandNotice}
-          sourceIssueSummary={state.visibleAnalyticsSourceIssueSummary}
-          sourceReadiness={data.sourceReadiness}
-          canReadSubscriptionAnalytics={role.canReadSubscriptionAnalytics}
-          canReadFinanceAnalytics={role.canReadFinanceAnalytics}
-          roleContext={role.roleContext}
-          snapshotReady={state.snapshotReady}
-          isLoading={state.loading && !state.snapshotReady}
-          isFetching={state.analyticsIsFetching}
-        />
-        {detailsModal}
-      </>
-    );
-  }
-
-  if (isTablet) {
-    return (
-      <>
-        {pageMetadata}
-        <TabletAnalytics
-          detail={<AnalyticsDetailRail {...detailRailProps} embedded />}
-          roleContext={role.roleContext}
-          snapshotTimeRange={state.snapshotTimeRange}
-          onOpenDetails={actions.handleOpenDetails}
-          stats={data.stats}
-          requestSample={data.requestSample}
-          timeRange={state.timeRange}
-          windowLabel={detailRailProps.windowLabel}
-          onTimeRangeChange={actions.handleTimeRangeChange}
-          onRefresh={actions.fetchAnalytics}
-          requestsByDay={data.requestsByDay}
-          requestsByStatus={data.requestsByStatus}
-          emergencyTypes={data.emergencyTypes}
-          hospitalCapacity={data.resolvedHospitalCapacity}
-          subscriptionStats={data.resolvedSubscriptionStats}
-          financeSummary={data.financeSummary}
-          sourceReadiness={data.sourceReadiness}
-          canReadSubscriptionAnalytics={role.canReadSubscriptionAnalytics}
-          canReadFinanceAnalytics={role.canReadFinanceAnalytics}
-          isLoading={state.loading && !state.snapshotReady}
-          isFetching={state.analyticsIsFetching}
-          snapshotReady={state.snapshotReady}
-          loadError={state.analyticsLoadError}
-          statusBanners={(
-            <AnalyticsStatusBanners
-              loadError={state.analyticsLoadError}
-              issueSummary={state.visibleAnalyticsSourceIssueSummary}
-              commandNotice={state.commandNotice}
-              onRetry={actions.fetchAnalytics}
-            />
-          )}
-        />
-        {detailsModal}
-      </>
-    );
-  }
-
-  return (
-    <>
-      {pageMetadata}
-      <AnalyticsDesktopWorkspace
-        stats={data.stats}
-        requestSample={data.requestSample}
-        timeRange={state.timeRange}
-        dataTimeRange={state.snapshotTimeRange}
-        onTimeRangeChange={actions.handleTimeRangeChange}
-        onRefresh={actions.fetchAnalytics}
-        onOpenDetails={actions.handleOpenDetails}
-        requestsByDay={data.requestsByDay}
-        requestsByStatus={data.requestsByStatus}
-        emergencyTypes={data.emergencyTypes}
-        dominantType={data.dominantType}
-        hospitalCapacity={data.resolvedHospitalCapacity}
-        subscriptionStats={data.resolvedSubscriptionStats}
-        financeSummary={data.financeSummary}
-        roleContext={role.roleContext}
-        sourceReadiness={data.sourceReadiness}
-        canReadSubscriptionAnalytics={role.canReadSubscriptionAnalytics}
-        canReadFinanceAnalytics={role.canReadFinanceAnalytics}
-        isLoading={state.loading && !state.snapshotReady}
-        isFetching={state.analyticsIsFetching}
-        snapshotReady={state.snapshotReady}
-        loadError={state.analyticsLoadError}
-        moduleRailItems={wayfinding.visibleModuleRail}
-        routingPath={wayfinding.routingPath}
-        onRailNavigate={wayfinding.handleRailNavigate}
-        statusBanners={(
-          <AnalyticsStatusBanners
-            loadError={state.analyticsLoadError}
-            issueSummary={state.visibleAnalyticsSourceIssueSummary}
-            commandNotice={state.commandNotice}
-            onRetry={actions.fetchAnalytics}
-          />
-        )}
-      />
-      {detailsModal}
-    </>
-  );
+    snapshotReady: state.snapshotReady,
+    statusBanners: <AnalyticsStatusBanners loadError={state.analyticsLoadError}
+      issueSummary={state.visibleAnalyticsSourceIssueSummary}
+      commandNotice={state.commandNotice} onRetry={actions.fetchAnalytics}/>,
+  };
+  return <>
+    {pageMetadata}
+    {isPhone ? <MobileAnalytics {...experience}/> : isTablet ? <TabletAnalytics {...experience}/> : <AnalyticsDesktopWorkspace {...experience}/>}
+    {detailsModal}
+  </>;
 };

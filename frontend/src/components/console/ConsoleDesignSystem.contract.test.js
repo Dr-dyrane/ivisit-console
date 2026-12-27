@@ -220,8 +220,8 @@ describe('Console design system contract', () => {
     expect(src).toContain('flex h-7 w-7 shrink-0 items-center justify-center rounded-pill');
     expect(src).not.toContain('min-h-[126px]');
     expect(today).toContain("import { MobileGlanceTile } from './canon/MobileGlanceTile';");
-    expect(analytics).toContain("import { MobileGlanceTile } from './canon/MobileGlanceTile';");
-    expect(analytics).toContain('<AnalyticsOverviewHeading');
+    expect(analytics).toContain("import { AnalyticsExperience } from '../pages/analytics/AnalyticsExperience';");
+    expect(analytics).toContain('<AnalyticsExperience');
     const analyticsOverview = read('src/components/analytics/AnalyticsOverviewHeading.jsx');
     expect(analyticsOverview).toContain('<MobileKPIStrip interactive={false}');
     expect(analyticsOverview).toContain('aria-label="View analytics statistics"');
