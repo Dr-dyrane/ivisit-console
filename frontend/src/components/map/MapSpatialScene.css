@@ -40,7 +40,7 @@
 .map-spatial-radius {
   grid-area: 1 / 1;
   aspect-ratio: 1;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   box-shadow: inset 0 0 0 .075rem hsl(var(--foreground) / .13);
 }
 .map-spatial-radius-outer { width: 100%; }
