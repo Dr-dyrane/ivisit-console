@@ -63,7 +63,19 @@
    The sheet's material covers the entire sheet including the safe area. */
 .standalone-map .app-map-mobile{
   --map-sheet-footer:var(--total-bottom-clearance);
-  background-image:var(--canvas-wash-image),var(--canvas-ground-image);
+  /* A map-local, bottom-aligned luminous substrate. The native map viewport
+     ends above the sheet, so its live pixels cannot be the glass backdrop.
+     Use an ambient canvas continuation, not duplicated/hidden provider tiles. */
+  --map-sheet-floor:linear-gradient(155deg,hsl(350 36% 94%),hsl(220 30% 96%) 60%,hsl(var(--background)));
+  --map-sheet-illuminance:linear-gradient(155deg,rgba(255,255,255,.54),transparent 64%);
+  background-image:var(--map-sheet-floor),var(--canvas-wash-image),var(--canvas-ground-image);
+  background-size:100% var(--map-visible-inset,0px),100% 100%,100% 100%;
+  background-position:bottom center;
+  background-repeat:no-repeat;
+}
+.dark .standalone-map .app-map-mobile{
+  --map-sheet-floor:linear-gradient(150deg,hsl(var(--background)),hsl(var(--card)) 48%,color-mix(in srgb,hsl(var(--canvas-navy)) 82%,hsl(var(--secondary))) 76%,hsl(var(--background)));
+  --map-sheet-illuminance:linear-gradient(150deg,hsl(var(--card)),hsl(var(--canvas-navy)) 52%,transparent 88%);
 }
 .standalone-map .app-map-mobile .app-map-sheet{
   inset-inline:0;bottom:0;width:100%;max-width:none;margin:0;
@@ -73,6 +85,10 @@
 }
 .standalone-map .app-map-mobile .app-map-sheet::before{
   bottom:0;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;
+  background-image:var(--map-sheet-illuminance),var(--canvas-wash-image),var(--canvas-ground-image);
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .standalone-map .app-map-mobile .app-map-sheet::before{background-image:none}
 }
 .standalone-map .app-map-mobile .app-map-sheet-scroll{
   padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));

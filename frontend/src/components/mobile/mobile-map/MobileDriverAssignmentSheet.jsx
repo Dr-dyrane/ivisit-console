@@ -159,15 +159,15 @@ export function MobileDriverAssignmentSheet({
     <AppMapSheet title="Driver assignment" className="network-map-sheet driver-map-sheet rounded-sheet">
       <div>
         {driverFeedLoading && !driverAssignment ? (
-          <div className="space-y-3 px-5 pb-5 pt-4" aria-label="Loading driver assignments">
+          <div className="space-y-3 pb-2 pt-2" aria-label="Loading driver assignments">
             <div className="h-5 w-40 animate-pulse rounded-button bg-muted/55" />
             <div className="h-16 animate-pulse rounded-inner bg-muted/35" />
             <div className="h-11 animate-pulse rounded-button bg-muted/45" />
           </div>
         ) : driverFeedError && !driverAssignment ? (
-          <div className="px-5 pb-5 pt-4"><h2 className="text-base font-semibold">Assignments unavailable</h2><p className="mt-1 text-xs text-muted-foreground">{driverFeedError}</p></div>
+          <div className="pb-2 pt-2"><h2 className="text-base font-semibold">Assignments unavailable</h2><p className="mt-1 text-xs text-muted-foreground">{driverFeedError}</p></div>
         ) : driverAssignment ? (
-          <div className="px-4 pb-4 pt-3">
+          <div className="pb-2 pt-2">
             <header className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="mb-1 flex items-center gap-2 text-[11px] font-semibold text-destructive"><Radio className="h-3.5 w-3.5" />{isOffer ? 'New offer' : isExpiredOffer ? 'Offer closed' : 'Active call'}</div>
@@ -206,9 +206,9 @@ export function MobileDriverAssignmentSheet({
             )}
           </div>
         ) : assignedAmbulance ? (
-          <div className="px-5 pb-5 pt-4"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-icon bg-emerald-500/12 text-emerald-700 dark:text-emerald-200"><CheckCircle2 className="h-5 w-5" /></div><div className="min-w-0 flex-1"><h2 className="text-base font-semibold">Ready for offers</h2><p className="truncate text-xs text-muted-foreground">{unitLabel} - Keep location live while on duty</p></div>{alertButton}</div>{trackingControl}</div>
+          <div className="pb-2 pt-2"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-icon bg-emerald-500/12 text-emerald-700 dark:text-emerald-200"><CheckCircle2 className="h-5 w-5" /></div><div className="min-w-0 flex-1"><h2 className="text-base font-semibold">Ready for offers</h2><p className="truncate text-xs text-muted-foreground">{unitLabel} - Keep location live while on duty</p></div>{alertButton}</div>{trackingControl}</div>
         ) : (
-          <div className="px-5 pb-5 pt-4"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-icon bg-amber-500/12 text-amber-700 dark:text-amber-200"><AlertTriangle className="h-5 w-5" /></div><div className="min-w-0 flex-1"><h2 className="text-base font-semibold">Unit link required</h2><p className="text-xs text-muted-foreground">Ask your organization admin to staff this account on an ambulance.</p></div>{alertButton}</div></div>
+          <div className="pb-2 pt-2"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-icon bg-amber-500/12 text-amber-700 dark:text-amber-200"><AlertTriangle className="h-5 w-5" /></div><div className="min-w-0 flex-1"><h2 className="text-base font-semibold">Unit link required</h2><p className="text-xs text-muted-foreground">Ask your organization admin to staff this account on an ambulance.</p></div>{alertButton}</div></div>
         )}
       </div>
     </AppMapSheet>

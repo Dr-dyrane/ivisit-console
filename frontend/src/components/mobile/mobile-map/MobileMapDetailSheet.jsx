@@ -42,13 +42,13 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker, closeSelec
 
             <button
               onClick={closeSelectedMarker || (() => setSelectedMarker(null))}
-              className="absolute right-5 top-4 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground transition-all hover:bg-muted/30 hover:text-foreground active:scale-[0.96]"
+              className="absolute right-3 top-4 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground transition-all hover:bg-muted/30 hover:text-foreground active:scale-[0.96]"
               aria-label="Close details"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="px-4 pb-4">
+            <div className="pb-2">
               <div className="mb-3 pr-10"><MapRecordIdentity marker={selectedMarker}/></div>
               <div className="space-y-2">
                 {selectedMarker.type === 'emergency' && (canManageRequests && emergencyActionState?.canDispatch || canCompleteFromMap) && (
