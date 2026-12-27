@@ -9,6 +9,7 @@ import {
   clearOnboardingDraftStorage,
   ONBOARDING_STEP_KEY,
   ONBOARDING_STORAGE_KEY,
+  readOnboardingResume, writeOnboardingResume,
 } from './onboardingDraftStorage';
 
 export const ONBOARDING_STEPS = [
@@ -76,7 +77,7 @@ export const resolveStoredOnboardingDraft = (stored, user = null) => {
   }
 
   return data
-    ? { ...INITIAL_FORM_DATA, ...data, adminPassword: '', documents: [] }
+    ? { ...INITIAL_FORM_DATA, ...data, adminPassword: '', documents: [], termsAccepted: false }
     : {
       ...INITIAL_FORM_DATA,
       adminEmail: userEmail,
@@ -109,12 +110,25 @@ const readStoredStep = (user) => {
 
 export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const navigate = useNavigate();
-  const { user, profile, refreshProfile } = useAuth();
+  const { user, profile, refreshProfile, isIsolatedDemo } = useAuth();
+  const resume = useRef(!correctionMode ? readOnboardingResume(user?.id, isIsolatedDemo) : null);
   const submittingRef = useRef(false);
   const correctionLoadedRef = useRef(false);
 
-  const [currentStep, setCurrentStep] = useState(() => readStoredStep(user));
-  const [formData, setFormData] = useState(() => readStoredData(user));
+  const [currentStep, setCurrentStep] = useState(() => resume.current?.step ?? readStoredStep(user));
+  const [cardIndex, setCardIndex] = useState(() => {
+    const step = resume.current?.step ?? readStoredStep(user);
+    // Evidence files are memory-only; never resume directly at Consent.
+    if (step === 3) return 0;
+    if(resume.current) return resume.current.card;
+    try {
+      const stored=JSON.parse(sessionStorage.getItem(ONBOARDING_STORAGE_KEY));
+      if(stored?.ownerId===(user?.id||null) && stored.step===step && Number.isInteger(stored.card) && stored.card>=0)return stored.card;
+    } catch {}
+    return 0;
+  });
+  const [formData, setFormData] = useState(() => resume.current ? resolveStoredOnboardingDraft(JSON.stringify(resume.current), user) : readStoredData(user));
+  const [resumeSaved,setResumeSaved] = useState(false);
   const [stepValidity, setStepValidity] = useState({
     account: Boolean(user),
     organization: false,
@@ -159,6 +173,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
           review: false,
         });
         setDirection(1);
+        setCardIndex(0);
         setCurrentStep(3);
       })
       .catch(() => {
@@ -188,12 +203,13 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
       const persisted = { ...formData, adminPassword: '', documents: [] };
       sessionStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({
         ownerId: user?.id || null,
+        step: currentStep, card: cardIndex,
         data: persisted,
       }));
     } catch {
       // Registration remains usable when browser storage is unavailable.
     }
-  }, [formData, user?.id]);
+  }, [formData, user?.id, currentStep, cardIndex]);
 
   useEffect(() => {
     try {
@@ -202,6 +218,10 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
       // Registration remains usable when browser storage is unavailable.
     }
   }, [currentStep]);
+
+  useEffect(() => {
+    if (!correctionMode) setResumeSaved(writeOnboardingResume(user?.id, isIsolatedDemo, currentStep, cardIndex, formData));
+  }, [correctionMode,user?.id,isIsolatedDemo,currentStep,cardIndex,formData]);
 
   const currentStepConfig = ONBOARDING_STEPS[currentStep];
   const isFirstStep = currentStep === 0;
@@ -221,6 +241,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const goNext = useCallback(() => {
     if (currentStep >= ONBOARDING_STEPS.length - 1) return;
     setDirection(1);
+    setCardIndex(0);
     setCurrentStep((step) => step + 1);
   }, [currentStep]);
 
@@ -228,6 +249,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     const minimumStep = correctionMode ? 3 : user ? 1 : 0;
     if (currentStep <= minimumStep) return;
     setDirection(-1);
+    setCardIndex(0);
     setCurrentStep((step) => step - 1);
   }, [correctionMode, currentStep, user]);
 
@@ -235,6 +257,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     const minimumStep = correctionMode ? 3 : user ? 1 : 0;
     if (stepIndex < minimumStep || stepIndex >= currentStep) return;
     setDirection(-1);
+    setCardIndex(0);
     setCurrentStep(stepIndex);
   }, [correctionMode, currentStep, user]);
 
@@ -305,6 +328,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
 
   const contextValue = useMemo(() => ({
     currentStep,
+    cardIndex, setCardIndex, resumeSaved,
     currentStepConfig,
     formData,
     stepValidity,
@@ -338,6 +362,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     retryCorrection,
     createAdminAccount,
     currentStep,
+    cardIndex, setCardIndex, resumeSaved,
     currentStepConfig,
     direction,
     flowError,

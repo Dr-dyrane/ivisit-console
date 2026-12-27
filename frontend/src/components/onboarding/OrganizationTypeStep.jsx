@@ -11,7 +11,7 @@ const ORGANIZATION_TYPES = [
   { value: 'ambulance_service', label: 'Ambulance', icon: Ambulance },
 ];
 
-export const OrganizationTypeStep = () => {
+export const OrganizationTypeStep = ({ card = null }) => {
   const { formData, updateFormData, setStepValid } = useOnboarding();
   const [matches, setMatches] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -69,7 +69,7 @@ export const OrganizationTypeStep = () => {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-3 gap-2 rounded-inner bg-foreground/[0.045] p-1 dark:bg-white/[0.06]" aria-label="Organization type">
+      {(!card || card === "type") && <div className="grid grid-cols-3 gap-2 rounded-inner bg-foreground/[0.045] p-1 dark:bg-white/[0.06]" aria-label="Organization type">
         {ORGANIZATION_TYPES.map(({ value, label, icon: Icon }) => {
           const selected = formData.organizationType === value;
           return (
@@ -96,8 +96,9 @@ export const OrganizationTypeStep = () => {
             </button>
           );
         })}
-      </div>
+      </div>}
 
+      {(!card || card === "name") && <>
       <div className="flex gap-1 rounded-inner bg-foreground/[0.035] p-1 dark:bg-white/[0.05]" aria-label="Registration mode">
         {[
           { value: 'new', label: 'Register new' },
@@ -234,6 +235,7 @@ export const OrganizationTypeStep = () => {
           )}
         </div>
       )}
+      </>}
     </div>
   );
 };

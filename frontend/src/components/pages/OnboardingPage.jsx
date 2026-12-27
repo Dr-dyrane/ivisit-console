@@ -10,7 +10,7 @@ import { OnboardingWizard } from '../onboarding/OnboardingWizard';
 import ThemeToggle from '../ui/theme-toggle';
 
 const OnboardingLoadingState = () => (
-  <div className="min-h-[100dvh] bg-background text-foreground">
+  <div className="min-h-[100dvh] bg-background console-entry-canvas text-foreground">
     <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-5 sm:px-8">
       <span className="h-8 w-28 animate-pulse rounded-button bg-foreground/[0.055] dark:bg-white/[0.07]" />
       <span className="h-9 w-9 animate-pulse rounded-button bg-foreground/[0.055] dark:bg-white/[0.07]" />
@@ -80,7 +80,7 @@ export const OnboardingPage = () => {
         <meta name="description" content="Register a healthcare organization for iVisit Console" />
       </Helmet>
 
-      <div className="min-h-[100dvh] overflow-y-auto bg-background text-foreground">
+      <div className="min-h-[100dvh] overflow-y-auto bg-background console-entry-canvas text-foreground">
         <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link to="/login" className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
             <ArrowLeft className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />

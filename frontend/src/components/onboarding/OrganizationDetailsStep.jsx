@@ -16,7 +16,7 @@ const Field = ({ id, icon: Icon, label, ...inputProps }) => (
   </label>
 );
 
-export const OrganizationDetailsStep = () => {
+export const OrganizationDetailsStep = ({ card = null }) => {
   const { formData, updateFormData, setStepValid } = useOnboarding();
 
   const isValid = (
@@ -33,7 +33,7 @@ export const OrganizationDetailsStep = () => {
 
   return (
     <div className="space-y-4">
-      {formData.organizationMode === 'existing' && (
+      {(!card || card === 'registration') && formData.organizationMode === 'existing' && (
         <>
           <div className="rounded-inner bg-sky-500/10 px-4 py-3">
             <p className="text-[11px] font-semibold uppercase text-sky-800 dark:text-sky-200">Facility claim</p>
@@ -53,7 +53,7 @@ export const OrganizationDetailsStep = () => {
         </>
       )}
 
-      <Field
+      {(!card || card === "registration") && <Field
         id="registration-number"
         icon={Hash}
         label="Registration number"
@@ -62,8 +62,9 @@ export const OrganizationDetailsStep = () => {
         onChange={(event) => updateFormData({ registrationNumber: event.target.value })}
         placeholder="Registration number (optional)"
         autoComplete="off"
-      />
+      />}
 
+      {(!card || card === "contact") && <>
       <Field
         id="organization-email"
         icon={Mail}
@@ -85,7 +86,9 @@ export const OrganizationDetailsStep = () => {
         placeholder="Phone (optional)"
         autoComplete="tel"
       />
+      </>}
 
+      {(!card || card === "location") && <>
       <Field
         id="organization-address"
         icon={Building2}
@@ -119,8 +122,9 @@ export const OrganizationDetailsStep = () => {
           autoComplete="address-level1"
         />
       </div>
+      </>}
 
-      {formData.organizationMode === 'existing' && (
+      {(!card || card === "registration") && formData.organizationMode === 'existing' && (
         <label htmlFor="facility-claim-note" className="block">
           <span className="mb-2 block text-sm font-medium text-muted-foreground">Ownership context (optional)</span>
           <textarea

@@ -32,7 +32,7 @@ export const OnboardingSuccessPage = () => {
   return (
     <>
       <Helmet><title>Registration Submitted | iVisit Console</title></Helmet>
-      <div className="min-h-[100dvh] bg-background text-foreground">
+      <div className="min-h-[100dvh] bg-background console-entry-canvas text-foreground">
         <header className="mx-auto flex h-16 w-full max-w-4xl items-center justify-between px-5 sm:px-8">
           <span className="text-sm font-semibold">iVisit Console</span>
           <ThemeToggle size="xs" />

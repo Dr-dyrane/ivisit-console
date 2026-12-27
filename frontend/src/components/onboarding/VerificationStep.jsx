@@ -13,7 +13,7 @@ const SUMMARY_ROWS = [
   { key: 'address', icon: MapPin, label: 'Address' },
 ];
 
-export const VerificationStep = () => {
+export const VerificationStep = ({ card = null }) => {
   const { formData, updateFormData, setStepValid } = useOnboarding();
   const inputRef = useRef(null);
   const [documentError, setDocumentError] = useState('');
@@ -71,7 +71,7 @@ export const VerificationStep = () => {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
+      {(!card || card === "summary") && <div className="space-y-2">
         {SUMMARY_ROWS.map(({ key, icon: Icon, label }) => (
           <div key={key} className="flex items-start gap-3 rounded-inner bg-foreground/[0.035] px-4 py-3 dark:bg-white/[0.05]">
             <Icon className="mt-0.5 h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
@@ -81,9 +81,9 @@ export const VerificationStep = () => {
             </div>
           </div>
         ))}
-      </div>
+      </div>}
 
-      <section aria-labelledby="verification-documents-title">
+      {(!card || card === "evidence") && <section aria-labelledby="verification-documents-title">
         <div className="flex items-center justify-between gap-4">
           <div>
             <h3 id="verification-documents-title" className="text-sm font-semibold">Verification documents</h3>
@@ -146,9 +146,9 @@ export const VerificationStep = () => {
             Add at least one document before submitting.
           </p>
         )}
-      </section>
+      </section>}
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-inner bg-foreground/[0.035] p-4 dark:bg-white/[0.05]">
+      {(!card || card === "consent") && <label className="flex cursor-pointer items-start gap-3 rounded-inner bg-foreground/[0.035] p-4 dark:bg-white/[0.05]">
         <input
           type="checkbox"
           checked={formData.termsAccepted}
@@ -161,7 +161,7 @@ export const VerificationStep = () => {
           {' '}and{' '}
           <a href="https://www.ivisit.ng/privacy" target="_blank" rel="noreferrer" className="font-semibold text-foreground underline underline-offset-4">privacy policy</a>.
         </span>
-      </label>
+      </label>}
     </div>
   );
 };

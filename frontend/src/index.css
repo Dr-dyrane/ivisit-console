@@ -1177,6 +1177,9 @@ code {
 .console-shared-canvas, .console-atlas-ground {
 	background-image: var(--canvas-ground-image);
 }
+/* Public registration uses the existing ground/wash tokens; sign-in stays unchanged. */
+.console-entry-canvas { background-image: var(--canvas-wash-image), var(--canvas-ground-image); }
+
 [data-shared-canvas] .console-atlas-ground {
 	display: none;
 }

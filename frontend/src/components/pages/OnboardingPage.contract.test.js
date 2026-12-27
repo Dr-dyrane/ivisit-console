@@ -41,8 +41,10 @@ describe('Onboarding Page 21 receiver contract', () => {
     expect(page).toContain("<OnboardingProvider key={user?.id || 'anonymous'} correctionMode={correctionRequested}>");
     expect(page).toContain('<OnboardingWizard authPending={authLoading} />');
     expect(page).toContain('authLoading && !refreshingCurrentProfile');
-    expect(wizard).toContain('if (authPending) return;');
-    expect(wizard).toContain('disabled={authPending || !isCurrentStepValid || isSubmitting}');
+    expect(wizard).toContain('if (authPending || !enabled) return;');
+    expect(wizard).toContain('disabled={authPending || !enabled || isSubmitting}');
+    expect(wizard).toContain('cards[cardIndex].ready && (!finalCard || isCurrentStepValid)');
+    expect(wizard).toContain('if (!finalCard) return setCardIndex(cardIndex+1);');
     expect(page).toContain("profile?.onboarding_status === 'complete'");
     expect(read('src/contexts/auth/useAuthCapabilities.js')).toContain(
       "profile?.organization_scope?.verificationStatus === 'changes_requested'",
@@ -104,8 +106,8 @@ describe('Onboarding Page 21 receiver contract', () => {
     expect(page).toContain('aria-busy={leaving}');
     expect(page).toContain('<ThemeToggle size="xs" />');
     expect(wizard).toContain('aria-busy={isSubmitting}');
-    expect(wizard).toContain("data-state={isSubmitting ? 'pending' : 'ready'}");
-    expect(wizard).toContain("isLastStep ? 'Submitting' : 'Please wait'");
+    expect(wizard).toContain("data-state={isSubmitting ? 'pending' : !enabled ? 'unavailable' : 'ready'}");
+    expect(wizard).toContain("isSubmit ? 'Submitting' : 'Please wait'");
 
     for (const token of ['rounded-inner', 'rounded-button', 'rounded-pill']) {
       expect(`${page}\n${wizard}`).toContain(token);
