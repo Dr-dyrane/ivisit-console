@@ -177,13 +177,14 @@
    the unobstructed map bottom. Lower corners articulate the sheet edge. */
 .standalone-map[data-map-sheet-edge=top] .app-map-mobile{
   --map-top-header:calc(env(safe-area-inset-top,0px) + 72px);
+  --map-attached-edge-radius:0px;
   background-image:var(--canvas-wash-image),var(--canvas-ground-image);
   background-size:auto;
 }
 .standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-canvas{bottom:0!important}
 .standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet{
   top:0;bottom:auto;padding-top:var(--map-top-header);padding-bottom:0;
-  border-radius:0 0 var(--radius-sheet) var(--radius-sheet);
+  border-radius:var(--map-attached-edge-radius) var(--map-attached-edge-radius) var(--radius-sheet) var(--radius-sheet);
   max-height:min(86dvh,calc(100dvh - var(--map-top-header) - var(--total-bottom-clearance) - 178px));
   box-shadow:var(--chrome-float);
 }
@@ -194,7 +195,7 @@
   max-height:calc(100dvh - var(--map-top-header) - var(--total-bottom-clearance) - 148px);
 }
 .standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet::before{
-  border-radius:0 0 var(--radius-sheet) var(--radius-sheet);
+  border-radius:var(--map-attached-edge-radius) var(--map-attached-edge-radius) var(--radius-sheet) var(--radius-sheet);
   background-image:var(--canvas-wash-image),var(--canvas-ground-image);
 }
 .standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet-handle{order:2}
