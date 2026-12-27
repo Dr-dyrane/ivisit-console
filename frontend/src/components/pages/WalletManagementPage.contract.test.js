@@ -630,8 +630,8 @@ describe('WalletManagementPage Payments contract', () => {
     expect(page).toContain('MobileDetailSheet');
     expect(page).toContain('<MobileDetailSheet');
     expect(page).toContain('title="Payment details"');
-    expect(page).toContain('size="md"');
-    expect(page).toContain('managed');
+    expect(page).toContain('workflowActive');
+    expect(page).toContain('WorkflowSheetHeader');
     expect(page).not.toContain('<DialogContent');
     expect(page).not.toContain('<DialogTitle');
     expect(page).not.toContain('<DialogDescription');
@@ -640,7 +640,7 @@ describe('WalletManagementPage Payments contract', () => {
     expect(page).toContain('isPayment ? entry.currency : undefined');
     expect(page).toContain("const lifecycleLabel = isCompleted ? 'Processed' : 'Recorded';");
     expect(page).toContain('payment?.processed_at || payment?.updated_at || payment?.created_at');
-    expect(page).toContain("{hasRecordedFee ? formatCurrency(feeValue, payment?.currency) : 'Not recorded'}");
+    expect(page).toContain("hasRecordedFee ? formatCurrency(feeValue, payment?.currency) : 'Not recorded'");
     expect(page).not.toContain('<span>Included</span>');
     expect(page).not.toContain('<span>Subtotal</span>');
     expect(mobile).toContain('const rowCurrency = isLedger ? wallet?.currency : item.currency;');

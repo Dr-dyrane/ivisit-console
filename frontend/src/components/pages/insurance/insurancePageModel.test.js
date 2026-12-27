@@ -26,7 +26,7 @@ describe('insurancePageModel', () => {
     const status = INSURANCE_FILTER_SCHEMA.find((field) => field.key === 'status');
     const plan = INSURANCE_FILTER_SCHEMA.find((field) => field.key === 'type');
 
-    expect(status.options).toContainEqual({ value: 'inactive', label: 'Inactive' });
+    expect(status.options).toContainEqual({ value: 'inactive', label: 'Inactive', tone: 'muted' });
     expect(plan).toMatchObject({
       type: 'text',
       label: 'Plan type',
