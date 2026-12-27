@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react';
+import './AnalyticsExperience.css';
 import { Activity, BarChart3, ChevronDown, RefreshCw } from 'lucide-react';
 import { CopilotActionButton } from '../../../features/copilot';
 import { createAnalyticsStatisticsRequest } from '../../../features/copilot/finalDomainRequests';
@@ -10,7 +11,7 @@ import { getAnalyticsCapacityPresentation } from './analyticsCapacityModel';
 
 const UNAVAILABLE = 'Unavailable';
 const number = formatMetricNumber;
-const actionClass = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-foreground hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-current disabled:opacity-40';
+const actionClass = 'motion-safe:transition-colors motion-safe:duration-150 flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-foreground hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-current disabled:opacity-40';
 const WINDOW_OPTIONS = ['7d', '30d', '90d'];
 
 export function compareFullDays(series, complete) {
@@ -46,7 +47,7 @@ function Trend({ series, selected, setSelected }) {
       onPointerDown={e => { e.stopPropagation(); e.currentTarget.setPointerCapture?.(e.pointerId); selectAt(e); }}
       onPointerMove={e => { if (e.pointerType === 'mouse' || e.buttons || e.currentTarget.hasPointerCapture?.(e.pointerId)) selectAt(e); }}
       onPointerUp={e => { if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); setSelected(null); }}
-      onPointerCancel={() => setSelected(null)} onPointerLeave={() => setSelected(null)} onBlur={() => setSelected(null)}
+      onPointerCancel={() => setSelected(null)} onLostPointerCapture={() => setSelected(null)} onPointerLeave={e => { if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) setSelected(null); }} onBlur={() => setSelected(null)}
       onKeyDown={e => { const index = selected ?? series.length - 1; const next = { ArrowLeft: index - 1, ArrowDown: index - 1, ArrowRight: index + 1, ArrowUp: index + 1, Home: 0, End: series.length - 1 }[e.key]; if (e.key === 'Escape') { setSelected(null); return; } if (next !== undefined) { e.preventDefault(); setSelected(Math.max(0, Math.min(series.length - 1, next))); } }}
       className="relative h-[clamp(132px,22vw,250px)] w-full cursor-crosshair touch-pan-y rounded-inner focus-visible:ring-2 focus-visible:ring-sky-500/70">
       <svg viewBox="0 0 600 180" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible text-sky-600 dark:text-sky-400" aria-hidden="true">
@@ -55,9 +56,11 @@ function Trend({ series, selected, setSelected }) {
           <path d={`${path} L 596 180 L 4 180 Z`} fill={`url(#${id})`}/>
           <path d={path} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
         </g>
-        {active && <line x1={active.x} x2={active.x} y1="0" y2="180" stroke="currentColor" strokeOpacity=".25" vectorEffect="non-scaling-stroke"/>}
       </svg>
-      {active && <span className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-pill bg-sky-500" style={{left:`${active.x / 6}%`,top:`${active.y / 1.8}%`}}/>}
+      <div data-analytics-scrub aria-hidden="true" className="analytics-scrub pointer-events-none absolute inset-y-0" style={{left:`${(active?.x ?? points[points.length-1].x) / 6}%`,opacity:active?1:0}}>
+        <span className="analytics-scrub-line"/>
+        <span className="analytics-scrub-dot absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-pill bg-sky-500" style={{top:`${(active?.y ?? points[points.length-1].y) / 1.8}%`}}/>
+      </div>
     </div>
     <div className="flex justify-between px-1 pt-2 text-[11px] font-medium tabular-nums text-muted-foreground"><span>{series[0].shortDay}</span><span>{series[series.length-1].shortDay}</span></div>
   </div>;
@@ -95,7 +98,7 @@ function MetricGroup({ title, rows }) {
   </section>;
 }
 
-export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snapshotTimeRange, onTimeRangeChange, onRefresh, onOpenDetails, requestsByDay = [], requestsByStatus, emergencyTypes, hospitalCapacity, subscriptionStats, financeSummary, roleContext, sourceReadiness, canReadSubscriptionAnalytics, canReadFinanceAnalytics, isLoading, isFetching, snapshotReady, statusBanners }) {
+export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snapshotTimeRange, onTimeRangeChange, onRefresh, onOpenDetails, requestsByDay = [], requestsByStatus, emergencyTypes, hospitalCapacity, subscriptionStats, financeSummary, roleContext, sourceReadiness, canReadSubscriptionAnalytics, canReadFinanceAnalytics, isLoading, isFetching, snapshotReady, statusBanners, presentation = 'compact' }) {
   const [selection, setSelection] = useState(null);
   const window = snapshotTimeRange || timeRange;
   const ready = Boolean(sourceReadiness?.requests);
@@ -115,8 +118,9 @@ export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snap
     return formatted === UNAVAILABLE || value <= 0 ? formatted : sign + formatted;
   };
   const timed = Number(stats.responseSampleSize) || 0;
-  return <div className="mx-auto w-full max-w-5xl min-w-0 space-y-8 px-4 pb-8 pt-3 sm:px-6 sm:pt-5 lg:px-8" data-analytics-experience>
-    <section aria-label="Request activity" data-testid="analytics-work-surface">
+  return <div className={`mx-auto w-full min-w-0 px-4 pb-8 pt-3 sm:px-6 sm:pt-5 lg:px-8 ${presentation === 'compact' ? 'max-w-5xl' : ''}`} data-analytics-experience data-analytics-presentation={presentation}>
+    <div className="space-y-8" data-analytics-layout>
+    <section aria-label="Request activity" className="min-w-0" data-testid="analytics-work-surface">
       <div className="flex flex-wrap items-center justify-between gap-x-2">
         <SignalEyebrow quiet icon={Activity} label={getAnalyticsAudienceLabel(roleContext)} className="inline-flex items-center gap-2 rounded-pill px-3 py-2 text-xs font-semibold"/>
         <div className="flex items-center">
@@ -128,14 +132,14 @@ export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snap
       <div className="mt-4 min-h-[112px]">
         <p className="text-sm font-medium text-muted-foreground">{day ? day.day : complete ? 'Requests' : ready ? 'Latest loaded requests' : 'Requests'} · {formatAnalyticsWindow(window)}</p>
         {pending ? <Shimmer className="mt-3 h-16 w-40 rounded-inner"/> : <h1 className="mt-1 text-[clamp(3.5rem,8vw,5.5rem)] font-bold leading-[1.02] tracking-[-.075em] tabular-nums [overflow-wrap:anywhere]" data-analytics-hero-value>{ready ? number(day ? day.requests : stats.totalEmergencies) : '—'}</h1>}
-        {ready && !day && comparison && <p className="mt-2 text-xs text-muted-foreground"><span className="font-semibold text-foreground">{comparison.label}</span> vs prior {comparison.n} full days</p>}
+        {ready && comparison && <p aria-hidden={day ? true : undefined} className={`mt-2 text-xs text-muted-foreground ${day ? 'invisible' : ''}`}><span className="font-semibold text-foreground">{comparison.label}</span> vs prior {comparison.n} full days</p>}
         {ready && !complete && <p data-testid="analytics-request-sample-state" className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">Partial sample · {number(requestSample?.returnedCount ?? stats.totalEmergencies)} loaded</p>}
         {isFetching && <p role="status" className="mt-2 text-xs text-muted-foreground">{snapshotReady ? 'Updating · showing last loaded window' : 'Loading statistics…'}</p>}
       </div>
       {pending ? <Shimmer className="mt-3 h-[160px] rounded-inner"/> : series.length ? <Trend series={series} selected={selected} setSelected={setSelected}/> :
         <div className="flex min-h-[100px] items-center justify-center py-4 text-center text-sm text-muted-foreground">{!ready ? 'Request activity unavailable' : !complete ? 'Trend unavailable for a partial sample' : 'No requests in this window'}</div>}
       <div role="group" aria-label="Analytics time window" className="mt-4 flex items-center justify-center gap-2">
-        {WINDOW_OPTIONS.map(range => <button key={range} type="button" aria-pressed={timeRange===range} aria-label={formatAnalyticsWindow(range)} onClick={() => {setSelected(null);onTimeRangeChange(range);}} className={`min-h-11 min-w-[66px] rounded-pill px-3 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-current ${timeRange===range?'bg-foreground/10 text-foreground':'text-muted-foreground hover:bg-foreground/5'}`}>{range.toUpperCase()}</button>)}
+        {WINDOW_OPTIONS.map(range => <button key={range} type="button" aria-pressed={timeRange===range} aria-label={formatAnalyticsWindow(range)} onClick={() => {setSelected(null);onTimeRangeChange(range);}} className={`motion-safe:transition-colors motion-safe:duration-150 min-h-11 min-w-[66px] rounded-pill px-3 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-current ${timeRange===range?'bg-foreground/10 text-foreground':'text-muted-foreground hover:bg-foreground/5'}`}>{range.toUpperCase()}</button>)}
       </div>
       {statusBanners}
     </section>
@@ -144,7 +148,7 @@ export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snap
         <Breakdown title="Request outcomes" items={requestsByStatus} ready={ready}/>
         <Breakdown title="Case mix" items={emergencyTypes} category ready={ready}/>
       </div>
-      <div className="grid gap-7 md:grid-cols-2">
+      <div data-analytics-metrics className="grid gap-7 md:grid-cols-2">
         <MetricGroup title="Operational health" rows={[
           {label:'Average response',value:ready?formatResponseMinutes(stats.avgResponseTime,timed):UNAVAILABLE,detail:ready?`${number(timed)} timed requests`:null},
           {label:capacity.label,value:capacity.value,detail:capacity.detail}
@@ -168,9 +172,10 @@ export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snap
         ] : [{label:'Subscriber statistics',value:UNAVAILABLE,detail:'Complete subscriber records are not available.'}]}/>}
       </div>
       <details className="group rounded-card surface-group px-4 py-2.5">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-current">About these statistics <ChevronDown className="h-4 w-4 text-muted-foreground group-open:rotate-180" aria-hidden="true"/></summary>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-current">About these statistics <ChevronDown className="h-4 w-4 text-muted-foreground motion-safe:transition-transform motion-safe:duration-150 group-open:rotate-180" aria-hidden="true"/></summary>
         <p className="pb-2 text-xs leading-relaxed text-muted-foreground">Request data is scoped to your access and selected window. Network counts reflect available records. Response time includes only requests with usable timing. Report downloads are not available yet.</p>
       </details>
     </>}
+    </div>
   </div>;
 }

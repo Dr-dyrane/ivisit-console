@@ -1,0 +1,60 @@
+/* The compact experience is unchanged; use available content width (not device
+   width) to compose the same sections in a stationary, full-width workspace. */
+[data-analytics-presentation="adaptive"] {
+  container: analytics / inline-size;
+}
+
+@container analytics (min-width: 850px) {
+  [data-analytics-layout] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 2rem clamp(2rem, 3.6vw, 4rem);
+    align-items: start;
+  }
+
+  [data-analytics-layout] > * {
+    margin-top: 0 !important;
+    min-width: 0;
+  }
+
+  [data-testid="analytics-breakdowns-section"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-top: 0.75rem;
+  }
+
+  [data-analytics-metrics],
+  [data-analytics-layout] > details {
+    grid-column: 1 / -1;
+  }
+
+  [data-analytics-metrics] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+}
+
+/* This is a measured chart cursor, not a divider. Scrubbing does not mount,
+   resize or translate the page; only the guide and selected sample move. */
+.analytics-scrub {
+  width: 0;
+  transition: left 65ms ease-out, opacity 120ms ease-out;
+}
+
+.analytics-scrub-line {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: currentColor;
+  opacity: .22;
+}
+
+.analytics-scrub-dot {
+  transition: top 65ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analytics-scrub,
+  .analytics-scrub-dot {
+    transition: none;
+  }
+}

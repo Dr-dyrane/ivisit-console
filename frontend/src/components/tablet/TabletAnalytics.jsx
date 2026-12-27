@@ -5,7 +5,7 @@ import { AnalyticsExperience } from '../pages/analytics/AnalyticsExperience';
 export const TabletAnalytics = props => (
   <TabletPageShell mode="full">
     <div className="h-full min-h-0 overflow-y-auto overscroll-contain no-scrollbar">
-      <AnalyticsExperience {...props}/>
+      <AnalyticsExperience {...props} presentation="adaptive"/>
     </div>
   </TabletPageShell>
 );

@@ -52,3 +52,19 @@ test('authorized payments use actual sign and current snapshot window remains re
   expect(text()).toContain('Requests · 7 days');
   expect(text()).toContain('Updating · showing last loaded window');
 });
+test('adaptive desktop uses the exact same data and keeps the chart cursor and comparison mounted during scrubbing',()=>{
+  render({...base,presentation:'adaptive'});
+  expect(container.querySelector('[data-analytics-presentation="adaptive"]')).not.toBeNull();
+  const cursor=container.querySelector('[data-analytics-scrub]');
+  const chart=slider();
+  const comparison=[...container.querySelectorAll('p')].find(p=>p.textContent.includes('vs prior'));
+  expect(cursor.style.opacity).toBe('0');
+  press('Home');
+  expect(slider()).toBe(chart);
+  expect(container.querySelector('[data-analytics-scrub]')).toBe(cursor);
+  expect(cursor.style.opacity).toBe('1');
+  expect(comparison.getAttribute('aria-hidden')).toBe('true');
+  press('Escape');
+  expect(cursor.style.opacity).toBe('0');
+  expect(comparison.hasAttribute('aria-hidden')).toBe(false);
+});
