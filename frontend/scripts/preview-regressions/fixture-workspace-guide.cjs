@@ -42,6 +42,7 @@ async function start(p){
  await e.waitFor({state:"attached"});
  if(!(await e.isVisible())||await e.evaluate(el=>Boolean(el.closest('[inert]'))))await p.locator('[data-today-recommendation-toggle]').click();
  await e.scrollIntoViewIfNeeded();await e.click();
+ await p.getByRole('button',{name:'View setup checklist'}).click();
  await setup(p).getByRole('button',{name:/^Workspace guide/}).click();
  await guide(p).waitFor();
 }

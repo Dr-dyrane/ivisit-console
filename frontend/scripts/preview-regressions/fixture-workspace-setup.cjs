@@ -33,6 +33,15 @@ async function createPage(b,width,height,theme,role){
   try{
    await open(p);
    const sheet=setup(p);
+   await sheet.locator('[data-setup-input]').waitFor();
+   assert.equal(await sheet.locator('[data-setup-input]').count(),1);
+   assert.equal(await sheet.getByRole('region',{name:'Your facility'}).count(),0);
+   assert.equal(await sheet.getByRole('region',{name:'Your account'}).count(),0);
+   await p.screenshot({path:path.join(out,w+'-'+theme+'-first.png')});
+   await sheet.getByRole('textbox',{name:'Phone number',exact:true}).fill('+1 555 010 0123');
+   await p.getByRole('button',{name:'Apply sample & continue'}).click();
+   await p.waitForFunction(()=>document.querySelector('[data-setup-input]')?.getAttribute('type')!=='tel'||document.querySelector('[data-organization-setup-next]')?.innerText.includes('Your facility'));
+   await p.getByRole('button',{name:'View setup checklist'}).click();
    await sheet.getByRole('region',{name:'Your facility'}).waitFor();
    await sheet.getByRole('region',{name:'Your account'}).waitFor();
    await sheet.getByRole('region',{name:'Explore iVisit'}).waitFor();
@@ -50,6 +59,7 @@ async function createPage(b,width,height,theme,role){
  const p=await createPage(b,390,844,'dark','admin');
  try{
   await open(p);
+  await p.getByRole('button',{name:'View setup checklist'}).click();
   assert.equal(await setup(p).getByRole('region',{name:'Your facility'}).count(),0);
   await setup(p).getByRole('button',{name:/^Workspace guide/}).click();
   await p.getByTestId('workspace-guide').waitFor();
@@ -58,6 +68,7 @@ async function createPage(b,width,height,theme,role){
   await p.goto(origin+'/settings');
   await p.getByRole('button',{name:'Setup checklist',exact:true}).click();
   await setup(p).waitFor();
+  await p.getByRole('button',{name:'View setup checklist'}).click();
   await setup(p).getByRole('button',{name:/^Profile/}).click();
   await p.waitForURL(url=>url.pathname==='/settings');
   await p.getByRole('dialog').getByText('First name',{exact:true}).waitFor();

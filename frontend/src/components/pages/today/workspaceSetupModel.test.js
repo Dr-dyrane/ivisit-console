@@ -1,4 +1,4 @@
-import {buildWorkspaceSetup} from './workspaceSetupModel';
+import {buildWorkspaceSetup,getGuidedSetupField,isGuidedSetupValueValid} from './workspaceSetupModel';
 const profile={first_name:'Demo',last_name:'Operator',phone:'123'};
 const guideState={status:'new',quiet:false};
 test('record-derived setup is separate from a visit to the guide',()=>{
@@ -14,4 +14,16 @@ test('missing records remain unfinished; optional security and quiet guide do no
 test('other roles only get authorized account and guide, with optional work excluded',()=>{
  expect(buildWorkspaceSetup({profile,canOpenSettings:true,guideState:{status:'done'}})).toMatchObject({completed:3,total:3,done:true});
  expect(buildWorkspaceSetup({profile,canOpenSettings:false,guideState:{status:'done'}})).toMatchObject({completed:1,total:1,done:true});
+});
+
+test('guidance asks only the next missing identity input, and a half name is unfinished',()=>{
+ const incomplete={first_name:'Demo',full_name:'Demo'};
+ const model=buildWorkspaceSetup({profile:incomplete,canOpenSettings:true});
+ expect(model.groups[0].items[0].state).toBe('todo');
+ expect(getGuidedSetupField(model.groups[0].items[0],incomplete,null)).toMatchObject({entity:'account',key:'last_name',value:''});
+ expect(getGuidedSetupField({id:'profile',state:'todo'},{},{name:'Hospital',phone:''})).toMatchObject({entity:'facility',key:'phone'});
+ expect(getGuidedSetupField({id:'profile',state:'todo'},{},{name:'Hospital',retired_at:'2026-12-26'})).toBeNull();
+ expect(getGuidedSetupField({id:'beds',state:'todo'},{},{})).toBeNull();
+ expect(isGuidedSetupValueValid({key:'phone'},'+1 (555) 010-0123')).toBe(true);
+ expect(isGuidedSetupValueValid({key:'phone'},'abc')).toBe(false);
 });

@@ -1,8 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {useQuery} from '@tanstack/react-query';
+import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useLocation,useNavigate} from 'react-router-dom';
 import {ChevronRight,CircleCheck,ClipboardList,Users,BadgeCheck,UserRound,Smartphone,Shield,Compass,RefreshCw} from 'lucide-react';
-import {getHospital} from '../../../services/hospitalsService';
+import {getHospital,updateHospital} from '../../../services/hospitalsService';
 import {isBedCategoryInventoryEnabled} from '../../../services/hospitals/recoveredBedInventory';
 import {loadFacilityPricing} from '../../../services/pricing/facilityPricing';
 import {getAccessibleNav} from '../../../config/navigation';
@@ -11,11 +11,16 @@ import {MobileDetailSheet} from '../../mobile/MobileDetailSheet';
 import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
 import {TapButton} from '../../mobile/canon/Tap';
 import {ROW_IDENTITY_TONES,OverviewGroup} from '../../mobile/canon/GroupedList';
-import {WorkflowRow,WorkflowProgress} from '../../modals/hospital/HospitalWorkflowLayout';
+import {WorkflowRow,WorkflowProgress,WorkflowInput,WorkflowPrimary,WorkflowBack,WorkflowActions} from '../../modals/hospital/HospitalWorkflowLayout';
 import {bedIdentity,facilityIdentity,fleetIdentity} from '../../../constants/recordIdentity';
 import {useWorkspaceGuide} from '../../../features/walkthrough/WalkthroughProvider';
 import {getSetupScope,buildHospitalSetup} from './hospitalSetupModel';
-import {buildWorkspaceSetup} from './workspaceSetupModel';
+import {buildWorkspaceSetup,getGuidedSetupField,isGuidedSetupValueValid} from './workspaceSetupModel';
+
+import {useAuth} from '../../../contexts/AuthContext';
+import {getProfile} from '../../../services/profiles/profileReads';
+import {updateProfile} from '../../../services/profiles/profileMutations';
+import {canActorEditHospital} from '../hospitals/hospitalPageModel';
 
 const icons={profile:facilityIdentity.name,location:facilityIdentity.address,services:facilityIdentity.service_types,
  beds:bedIdentity('all'),availability:bedIdentity('all'),fleet:fleetIdentity.unit,pricing:facilityIdentity.price_range,team:{icon:Users,tone:'primary'},verify:{icon:BadgeCheck,tone:'success'},
@@ -40,26 +45,78 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  const requested=new URLSearchParams(location.search).get('setup')==='1';
  const [open,setOpen]=useState(requested);
  const [startGuide,setStartGuide]=useState(false);
+ const [showChecklist,setShowChecklist]=useState(false);
+ const [selected,setSelected]=useState(null);
+ const [sampleProfile,setSampleProfile]=useState({});
+ const [sampleFacility,setSampleFacility]=useState({});
+ const [draft,setDraft]=useState('');
+ const [error,setError]=useState('');
+ const [busy,setBusy]=useState(false);
+ const auth=useAuth(),queryClient=useQueryClient();
+ const demo=Boolean(auth.isIsolatedDemo||JSON.parse(guide.scope)[0]==='demo');
+ const saving=useRef(false),actorRef=useRef(guide.scope);
+ actorRef.current=guide.scope;
+ useEffect(()=>()=>{actorRef.current=null;},[]);
+ const openGuide=()=>{setShowChecklist(false);setSelected(null);setError('');setOpen(true);};
  const cardRef=useRef(null);
- useEffect(()=>{if(requested)setOpen(true);},[requested]);
+ useEffect(()=>{if(requested)openGuide();},[requested]);
  useEffect(()=>{if(startGuide&&!open){setStartGuide(false);guide.begin({currentTarget:cardRef.current});}},[startGuide,open,guide]);
- const close=()=>{setOpen(false);if(requested){const params=new URLSearchParams(location.search);params.delete('setup');routerNavigate({pathname:location.pathname,search:params.toString()},{replace:true});}};
+ const close=()=>{if(saving.current)return;setOpen(false);setShowChecklist(false);setSelected(null);setDraft('');setError('');if(requested){const params=new URLSearchParams(location.search);params.delete('setup');routerNavigate({pathname:location.pathname,search:params.toString()},{replace:true});}};
  const key=['hospitals','setup',profile.id,scope?.organizationId,scope?.hospitalId];
  const hospital=useQuery({queryKey:[...key,'facility'],queryFn:({signal})=>getHospital(scope.hospitalId,{organizationId:scope.organizationId,abortSignal:signal}),enabled:Boolean(scope),staleTime:0});
  const exact=Boolean(scope&&hospital.data?.id===scope.hospitalId&&hospital.data?.organization_id===scope.organizationId);
  const pricing=useQuery({queryKey:[...key,'pricing'],queryFn:()=>loadFacilityPricing(scope.hospitalId),enabled:exact,staleTime:0});
- const facility=exact&&!hospital.isError?buildHospitalSetup({scope,hospital:hospital.data,pricing:pricing.isError?null:pricing.data,staffCount:live?staffCount:null,initialInventoryEnabled:isBedCategoryInventoryEnabled()}):null;
- const model=buildWorkspaceSetup({profile,hospitalItems:facility?.items,facilityExpected:Boolean(scope),facilityUnavailable:hospital.isError||Boolean(scope&&!hospital.isFetching&&!exact),guideState:guide.state,canOpenSettings:allowed(profile,'/settings')});
+ const effectiveProfile=demo?{...profile,...sampleProfile}:profile;
+ const effectiveHospital=exact?(demo?{...hospital.data,...sampleFacility}:hospital.data):null;
+ const editableFacility=effectiveHospital&&canActorEditHospital({orgAdmin:profile.role==='org_admin',orgId:scope.organizationId},effectiveHospital);
+ const facility=exact&&!hospital.isError?buildHospitalSetup({scope,hospital:effectiveHospital,pricing:pricing.isError?null:pricing.data,staffCount:live?staffCount:null,initialInventoryEnabled:isBedCategoryInventoryEnabled()}):null;
+ const model=buildWorkspaceSetup({profile:effectiveProfile,hospitalItems:facility?.items,facilityExpected:Boolean(scope),facilityUnavailable:hospital.isError||Boolean(scope&&!hospital.isFetching&&!exact),guideState:guide.state,canOpenSettings:allowed(profile,'/settings')});
  const syncing=Boolean(scope&&(hospital.isFetching||pricing.isFetching));
  const canAct=item=>item.id==='guide'||(item.id==='facility-check'&&hospital.isError)||Boolean(destination(item,scope,profile));
  const items=model.groups.flatMap(group=>group.items);
  const next=['todo','unknown'].flatMap(state=>items.filter(item=>item.state===state)).find(canAct);
+ const step=items.find(item=>item.id===selected&&item.state!=='complete')||next;
+ const field=getGuidedSetupField(step,effectiveProfile,editableFacility?effectiveHospital:null);
+ const fieldKey=field?field.entity+':'+field.key:'';
+ useEffect(()=>{setDraft(field?.value||'');setError('');},[open,fieldKey,field?.value]); // eslint-disable-line react-hooks/exhaustive-deps
+ const save=async event=>{
+   event.preventDefault();
+   if(!field||!isGuidedSetupValueValid(field,draft)||saving.current)return;
+   const value=draft.trim(),baseline=field.value,actor=guide.scope;
+   const current=()=>actorRef.current===actor&&(!demo?auth.user?.id===profile.id:true);
+   saving.current=true;setBusy(true);setError('');
+   try{
+     if(!current())throw new Error('Account changed');
+     if(demo){
+       if(field.entity==='account')setSampleProfile(prev=>({...prev,[field.key]:value}));
+       else setSampleFacility(prev=>({...prev,[field.key]:value}));
+     }else if(field.entity==='account'){
+       const before=await getProfile(profile.id);
+       if(!current()||before?.id!==profile.id||(before[field.key]||'')!==baseline)throw new Error('Account changed');
+       const patch={[field.key]:value};
+       if(['first_name','last_name'].includes(field.key))patch.full_name=[patch.first_name??before.first_name,patch.last_name??before.last_name].filter(Boolean).join(' ');
+       const receipt=await updateProfile(profile.id,patch);
+       if(receipt?.id!==profile.id||receipt[field.key]!==value)throw new Error('Save not confirmed');
+       const refreshed=await auth.refreshProfile();
+       if(!current()||refreshed?.id!==profile.id||refreshed[field.key]!==value)throw new Error('Save not confirmed');
+     }else{
+       const before=await getHospital(scope.hospitalId,{organizationId:scope.organizationId});
+       if(!current()||before?.id!==scope.hospitalId||!canActorEditHospital({orgAdmin:profile.role==='org_admin',orgId:scope.organizationId},before)||(before[field.key]||'')!==baseline)throw new Error('Facility changed');
+       const receipt=await updateHospital(scope.hospitalId,{[field.key]:value});
+       if(!current()||receipt?.id!==scope.hospitalId||receipt.organization_id!==scope.organizationId||receipt[field.key]!==value)throw new Error('Save not confirmed');
+       queryClient.setQueryData([...key,'facility'],receipt);
+       await queryClient.invalidateQueries({queryKey:['hospitals']});
+     }
+     if(current()){setSelected(null);setDraft('');}
+   }catch{if(current())setError('Unable to confirm the save. Check the saved details and try again.');}
+   finally{saving.current=false;setBusy(false);}
+ };
  const activate=item=>{
    if(item.id==='guide'){close();setStartGuide(true);return;}
    if(item.id==='facility-check'){hospital.refetch();return;}
    const path=destination(item,scope,profile);if(path){close();onAction?.(path);}
  };
- const card=model.done&&!syncing?null:<TapButton ref={cardRef} onClick={()=>setOpen(true)} data-organization-setup-card data-get-started className="surface-card flex w-full items-center gap-3 rounded-card p-4 text-left">
+ const card=model.done&&!syncing?null:<TapButton ref={cardRef} onClick={openGuide} data-organization-setup-card data-get-started className="surface-card flex w-full items-center gap-3 rounded-card p-4 text-left">
    <span className={'flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb '+ROW_IDENTITY_TONES.primary}><ClipboardList className="h-5 w-5" aria-hidden="true"/></span>
    <span className="min-w-0 flex-1 space-y-2"><span className="block text-sm font-medium text-foreground">Get started</span>
     <span className="block text-xs text-muted-foreground">{next ? next.detail : syncing?'Checking saved details':'Review setup progress'}</span>
@@ -68,20 +125,34 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
   </TapButton>;
  const row=item=> <WorkflowRow {...icons[item.id]} label={item.label} detail={item.detail}
     trailingValue={item.id==='guide'&&item.state==='complete'?'Done':stateLabel[item.state]} metaValue
-    embedded directAction onClick={canAct(item)?()=>activate(item):undefined}/>;
+    embedded directAction onClick={canAct(item)?()=>{if(getGuidedSetupField(item,effectiveProfile,editableFacility?effectiveHospital:null)){setSelected(item.id);setShowChecklist(false);}else activate(item);}:undefined}/>;
  return <>
   {children?children(card):card&&<div className="px-4">{card}</div>}
-  {open&&<MobileDetailSheet isOpen onClose={close} title="Get started" focusedMaterial workflowActive onWorkflowClose={close} workflow={<>
-   <WorkflowSheetHeader title="Get started"/>
+  {open&&<MobileDetailSheet isOpen onClose={close} title="Get started" focusedMaterial workflowActive workflowCloseDisabled={busy} onWorkflowClose={close} workflow={<>
+   <WorkflowSheetHeader title={showChecklist?'Setup checklist':'Get started'} onBack={showChecklist?()=>{setSelected(null);setShowChecklist(false);}:undefined} backDisabled={busy}/>
    <div className="space-y-4 pb-5" data-organization-setup-sheet>
-    <div className="px-2"><WorkflowProgress step={model.completed} total={model.total||1} label={model.completed+' of '+model.total+' complete'}/><p className="mt-2 text-xs text-muted-foreground">Continue anytime. Saved details update your progress.</p></div>
-    {syncing&&<p className="px-2 text-xs text-muted-foreground" role="status">Checking saved details…</p>}
-    {next&&<section data-organization-setup-next aria-label="Next step" className="space-y-2">
-      <h3 className="px-2 text-sm font-medium text-foreground">Next step</h3>
-      <WorkflowRow {...icons[next.id]} label={next.detail} onClick={()=>activate(next)}/>
-    </section>}
-    {model.groups.map(group=><OverviewGroup key={group.id} label={group.label} items={group.items} count={group.items.every(item=>item.state==='optional')?'Optional':group.items.filter(item=>item.state==='complete').length+'/'+group.items.filter(item=>item.state!=='optional').length} render={row}/>)}
-    {model.done&&<div className="flex items-center gap-2 px-2 text-sm text-muted-foreground"><CircleCheck className="h-4 w-4 text-primary"/>Setup complete</div>}
+    <div className="px-2"><WorkflowProgress step={model.completed} total={model.total||1} label={model.completed+' of '+model.total+' complete'}/></div>
+    {showChecklist?<>
+      {model.groups.map(group=><OverviewGroup key={group.id} label={group.label} items={group.items} count={group.items.every(item=>item.state==='optional')?'Optional':group.items.filter(item=>item.state==='complete').length+'/'+group.items.filter(item=>item.state!=='optional').length} render={row}/>)}
+      <WorkflowActions><WorkflowBack onClick={()=>{setSelected(null);setShowChecklist(false);}}>Back to setup</WorkflowBack></WorkflowActions>
+    </>:<>
+      {step?<section data-organization-setup-next aria-label="Next step" className="space-y-4">
+        <div className="px-2 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground">{model.groups.find(group=>group.items.includes(step))?.label}</span>
+          <h3 className="text-xl font-semibold text-foreground">{field?(field.key==='phone'?'Add a contact number':field.entity==='facility'?'Name your facility':'Tell us your name'):step.detail}</h3>
+          <p className="text-sm text-muted-foreground">{field?(demo?'Use sample details. Changes are temporary.':'Save this detail to continue.'):'Complete this step in its existing workspace.'}</p>
+        </div>
+        {field?<form id="guided-setup-field" onSubmit={save} className="space-y-3">
+          <WorkflowInput key={fieldKey} data-setup-input label={field.label} type={field.key==='phone'?'tel':'text'} value={draft} onChange={event=>{setDraft(event.target.value);setError('');}} disabled={busy} maxLength={100} focusOnEntry autoComplete={field.entity==='account'?(field.key==='phone'?'tel':field.key==='first_name'?'given-name':'family-name'):'off'}/>
+          {error&&<p role="alert" className="px-2 text-sm text-destructive">{error}</p>}
+        </form>:null}
+      </section>:<div className="flex items-start gap-2 px-2 text-sm text-muted-foreground" role="status"><CircleCheck className="h-5 w-5 shrink-0 text-primary"/>{model.done?'Setup complete':syncing?'Checking saved details…':'No action needed right now. Check setup progress anytime.'}</div>}
+      <WorkflowActions>
+        {field?<WorkflowPrimary type="submit" form="guided-setup-field" disabled={busy||!isGuidedSetupValueValid(field,draft)} aria-busy={busy||undefined}>{busy?'Saving…':demo?'Apply sample & continue':'Save & continue'}</WorkflowPrimary>:step?<WorkflowPrimary onClick={()=>activate(step)}>{step.id==='guide'?'Start walkthrough':step.id==='facility-check'?'Check again':'Continue'}</WorkflowPrimary>:null}
+        <WorkflowBack disabled={busy} onClick={()=>{setShowChecklist(true);setSelected(null);}}>View setup checklist</WorkflowBack>
+        <WorkflowBack disabled={busy} onClick={close}>Continue later</WorkflowBack>
+      </WorkflowActions>
+    </>}
    </div>
   </>}/>}
  </>;
