@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {WorkflowActions,WorkflowGroup,WorkflowInput,WorkflowPrimary,WorkflowRow} from '../../modals/hospital/HospitalWorkflowLayout';
 import {loadFacilityPricing,changeFacilityPrice,parseFacilityPriceInput} from '../../../services/pricing/facilityPricing';
 import {formatPricingAmountWithUnit} from './pricingPageModel';
-import {rateIdentity} from '../../../constants/recordIdentity';
+import {facilityIdentity,rateIdentity} from '../../../constants/recordIdentity';
 import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
 
 const labelAmount = row => row.amount == null ? 'Price not set' : formatPricingAmountWithUnit({...row,currency:'USD'});
@@ -65,7 +65,7 @@ export function FacilityPriceEditor({hospitalId,price,onBack,onSavingChange,onCo
   </>}
   {selected&&['ready','saving'].includes(state)&&<>
    <WorkflowRow {...rateIdentity(selected)} label={selected.name} detail={snapshot.facility.name} trailingValue={labelAmount(selected)}/>
-   <WorkflowInput focusOnEntry={!review} label={selected.family==='room'?'Price per night (USD)':'Price (USD)'} value={amount} inputMode="decimal" onChange={event=>setAmount(event.target.value)} disabled={state==='saving'}/>
+   {review?<WorkflowRow {...facilityIdentity.price_range} label="New price" detail={labelAmount({...selected,amount:parsed})} valueOnRight/>:<WorkflowInput focusOnEntry label={selected.family==='room'?'Price per night (USD)':'Price (USD)'} value={amount} inputMode="decimal" onChange={event=>setAmount(event.target.value)} disabled={state==='saving'}/>}
    {review&&<p className="text-sm text-muted-foreground">Applies to {snapshot.facility.name} only.</p>}
    <WorkflowActions><WorkflowPrimary disabled={invalid||state==='saving'} onClick={review?save:()=>setReview(true)}>{state==='saving'?'Saving…':review?'Save changes':'Continue'}</WorkflowPrimary></WorkflowActions>
   </>}

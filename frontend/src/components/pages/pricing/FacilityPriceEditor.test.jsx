@@ -29,6 +29,8 @@ test('edit and create use one explicit facility, confirmation and verified respo
   await act(async()=>root.render(<FacilityPriceEditor hospitalId="hospital" price={projected} onConfirmed={confirmed} onSavingChange={saving}/>));
   expect(host.textContent).toContain('Edit price');
   await click('Continue');expect(changeFacilityPrice).not.toHaveBeenCalled();
+  expect(host.querySelector('input')).toBeNull();expect(host.textContent).toContain('New price');
+  await click('Back');expect(host.querySelector('input').value).toBe('20');await click('Continue');
   await click('Save changes');expect(changeFacilityPrice).toHaveBeenCalledWith({hospitalId:'hospital',selected,amount:'20'});
   expect(confirmed).toHaveBeenCalledWith(selected);expect(saving.mock.calls).toEqual([[true],[false]]);
   await act(async()=>root.render(<FacilityPriceEditor key="create" hospitalId="hospital" onConfirmed={confirmed}/>));
