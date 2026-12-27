@@ -11,8 +11,8 @@ export const VisitsPanel = ({ visitContext }) => {
  const navigate=useNavigate();
  const context=visitContext||{};
  const recent=Array.isArray(context.recent)?context.recent:[];
- const dispatch=name=>afterPanelClose(ref.current,()=>window.dispatchEvent(new CustomEvent(name)));
- const open=visit=>afterPanelClose(ref.current,()=>navigate('/visits?id='+encodeURIComponent(visit.id)+(visit.sourceKind==='scheduled_visit'?'&source=scheduled':'')));
+ const dispatch=name=>afterPanelClose(ref.current?.closest('[role="dialog"]'),()=>window.dispatchEvent(new CustomEvent(name)));
+ const open=visit=>afterPanelClose(ref.current?.closest('[role="dialog"]'),()=>navigate('/visits?id='+encodeURIComponent(visit.id)+(visit.sourceKind==='scheduled_visit'?'&source=scheduled':'')));
  return <div ref={ref} className="space-y-5 px-1" data-visit-quick-actions>
  <GroupPanel label={context.viewMode==='scheduled'?'Appointment actions':'Visit actions'} frosted={false} count={null}>
  <Action icon={BarChart3} label="Statistics" onClick={()=>dispatch('openVisitAnalytics')}/>

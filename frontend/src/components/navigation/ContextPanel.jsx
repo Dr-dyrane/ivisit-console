@@ -34,8 +34,6 @@ export const ContextPanel = ({embeddedMenu = false} = {}) => {
   const currentPath = location.pathname;
   const { isAdmin, isOrgAdmin, isProvider, isPatient, isViewer, isSponsor } = useAuth();
   const {
-    verificationData,
-    loading,
     getEmergencyStats,
     useMockData,
   } = usePageData();
@@ -409,8 +407,6 @@ export const ContextPanel = ({embeddedMenu = false} = {}) => {
     return framePanel(
       <VerificationPanel
         verificationContext={verificationRouteContext}
-        verificationData={verificationRouteContext?.stats || verificationData}
-        loading={verificationRouteContext ? { verification: verificationRouteContext.loading } : loading}
       />
     );
   } else if (currentPath.includes('/health-news')) {
