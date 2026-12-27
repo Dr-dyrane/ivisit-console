@@ -64,7 +64,6 @@ export const KpiStrip = ({
       ))
     ) : (
       selectPrimaryKpis({ options, getCount, kpiFilter, pinnedIds, importance, max }).map((item) => {
-        const Icon = item.icon;
         const active = (kpiFilter || defaultId) === item.id;
         const count = getCount(item.id);
         // Pages may override the selected look for a chip state (e.g. Requests'
@@ -91,11 +90,11 @@ export const KpiStrip = ({
                 <span className="block text-[10px] font-medium leading-tight sm:text-[11px]">{item.label}</span>
                 <span className="mt-1 block text-2xl font-semibold tracking-normal text-foreground">{count}</span>
               </span>
-              <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-pill bg-background/45 transition-transform group-hover:scale-105 ${active ? colorClass : ''}`}>
+              <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-pill bg-background/45 transition-transform group-hover:scale-105 ${colorClass || 'text-muted-foreground'}`}>
                 {active && isFetching ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Icon className="h-3.5 w-3.5" />
+                  <span data-kpi-dot className="h-2 w-2 rounded-pill bg-current" aria-hidden="true"/>
                 )}
               </span>
             </span>

@@ -31,7 +31,7 @@ try{
    await open();await sheet.getByRole('button',{name:'Clear',exact:true}).click();await apply();await rows.first().waitFor();await p.waitForTimeout(350);
    const baseline=await rows.count();assert.ok(baseline>0);await p.screenshot({path:path.join(out,key+'-directory.png')});
    await open();assert.equal(await sheet.locator('[data-canon-hairline]').count(),0);
-   assert.equal(await choose().getAttribute('aria-checked'),'false');await choose().click();assert.equal(await choose().getAttribute('aria-checked'),'true');assert.equal(await choose().locator('[data-filter-identity]').count(),1);
+   assert.equal(await choose().getAttribute('aria-checked'),'false');await choose().click();assert.equal(await choose().getAttribute('aria-checked'),'true');assert.equal(await choose().locator('[data-filter-dot]').count(),1);
    await p.screenshot({path:path.join(out,key+'-filters.png')});await apply();await rows.first().waitFor();await p.waitForTimeout(350);assert.ok(await rows.count()<=baseline);
    if(width<1280){const statuses=await rows.locator('[data-orb-status]').evaluateAll(nodes=>nodes.map(n=>n.dataset.orbStatus));assert.ok(statuses.length>0);assert.ok(statuses.every(status=>status.toLowerCase()===t.status),JSON.stringify(statuses));}
    await open();assert.equal(await choose().getAttribute('aria-checked'),'true');await sheet.getByRole('button',{name:'Clear',exact:true}).click();assert.equal(await choose().getAttribute('aria-checked'),'false');await apply();await rows.first().waitFor();await p.waitForTimeout(350);assert.equal(await rows.count(),baseline,'Clear restores prior directory population');

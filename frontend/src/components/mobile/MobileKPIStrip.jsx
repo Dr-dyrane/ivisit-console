@@ -87,7 +87,6 @@ export const MobileKPIStrip = ({
                     const hasCount = kpi.value !== undefined && kpi.value !== null && kpi.value !== '';
                     const chipColor = kpi.color || 'hsl(var(--primary))';
                     const Chip = interactive ? motion.button : motion.div;
-                    const IdentityIcon = kpi.icon;
                     // Compact state CHIP (rounded-pill): dot + label + count.
                     // Active = a subtle TINT of the chip's OWN status hue (borderless fill,
                     // no brand-red): "Needs attention" reads red, "Available" reads emerald,
@@ -120,9 +119,9 @@ export const MobileKPIStrip = ({
                                 ...(isActive ? { backgroundImage: `linear-gradient(145deg, color-mix(in srgb, ${chipColor} 24%, transparent), color-mix(in srgb, ${chipColor} 9%, transparent))` } : null)
                             }}
                         >
-                            {IdentityIcon ? <IdentityIcon data-kpi-identity className="h-3 w-3 shrink-0" style={{color:chipColor}} aria-hidden="true"/> : !isActive && (
+                            {(
                                 <span
-                                    className="h-1.5 w-1.5 shrink-0 rounded-pill"
+                                    data-kpi-dot className="h-1.5 w-1.5 shrink-0 rounded-pill"
                                     style={{ backgroundColor: chipColor }}
                                     aria-hidden="true"
                                 />

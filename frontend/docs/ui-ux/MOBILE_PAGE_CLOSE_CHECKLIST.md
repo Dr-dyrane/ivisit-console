@@ -211,3 +211,5 @@ Per-page evidence record: page/role; legacy feature and decision references; eac
 ### V327–V328 — Pricing and fleet context
 - [x] Dedicated scoped Pricing rule, Pricing stats, fleet unit, readiness and fleet stats Copilot surfaces (50 rendered interactions across five widths/two themes, 95 focused tests).
 - [ ] Fleet retirement: exact RBAC and stale-revision confirmation, history-preserving receiver, active directory/search/count/map projections, return and recovery; no direct deletion. Verify synthetic and installed backend evidence separately before release.
+
+- V365 founder clarification: KPI identity is color + count; status/state filter choices use simple semantic colored dots; category/type filters alone use meaningful icons. CLC and detail identity remain independent. Verify phone, tablet and desktop in both themes; reject status glyphs in filter choices.

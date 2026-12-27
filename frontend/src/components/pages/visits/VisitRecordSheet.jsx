@@ -46,13 +46,13 @@ export function VisitRecordSheet({visit,onClose,roleKind,profileId,actionsEnable
  stage==='details'?<><WorkflowSheetHeader title="Record information" onBack={onBack}/><WorkflowGroup iconRows>{facts.map(([label,value,icon])=><WorkflowRow key={label} label={label} detail={String(value)} icon={icon} summary valueOnRight copyValue={label==='Reference'?String(value):undefined}/>)}</WorkflowGroup></>:null}>
  <div className="space-y-3 pb-4" data-visit-record-summary>
  {receipt&&<p role="status" className="flex items-center gap-2 rounded-inner bg-emerald-500/10 p-3 text-sm"><CheckCircle size={16}/>{receipt}</p>}
- <WorkflowGroup iconRows>
+ <WorkflowGroup iconRows family="record">
  <WorkflowRow label="Facility" detail={row.primary} icon={Hospital} summary valueOnRight/>
  <WorkflowRow label={row.careTeam.detailLabel} detail={row.careTeam.name} icon={row.careTeam.kind==='responder'?Siren:Stethoscope} summary valueOnRight/>
  <WorkflowRow label={scheduled?'Appointment':'Visit time'} detail={stamp} icon={CalendarClock} summary valueOnRight/>
  <WorkflowRow label="Care type" detail={row.serviceType} icon={Stethoscope} summary valueOnRight/>
  </WorkflowGroup>
- <WorkflowGroup iconRows>
+ <WorkflowGroup iconRows family="navigation">
  {capabilities.length>0&&<WorkflowRow label="Manage appointment" icon={CalendarClock} tone="primary" onClick={()=>setStage('manage')}/>}
  {visit.request_id&&<WorkflowRow label="Linked request" icon={Siren} onClick={()=>onOpenRequest?.(visit.request_id)}/>}
  <WorkflowRow label="Record information" icon={Info} onClick={()=>setStage('details')}/>

@@ -117,7 +117,6 @@ export const TabletKpiStrip = ({
       aria-label="Page scope"
     >
       {visibleOptions.map((option) => {
-        const Icon = option.icon;
         // Desktop parity: an unset filter means the default scope is active.
         const active = option.id === (activeId || 'all');
         return (
@@ -131,7 +130,7 @@ export const TabletKpiStrip = ({
               : 'bg-card/68 text-muted-foreground shadow-e1 hover:bg-foreground/[0.06] hover:text-foreground'
             }`}
           >
-            {Icon && <Icon className="h-3.5 w-3.5" />}
+            <span data-kpi-dot aria-hidden="true" className={`h-1.5 w-1.5 rounded-pill shrink-0 bg-current ${option.colorClass||"text-muted-foreground"}`} style={option.color?{backgroundColor:option.color}:undefined}/>
             <span>{option.label}</span>
             <span className="tabular-nums opacity-75">{loading ? '-' : option.value}</span>
           </button>
