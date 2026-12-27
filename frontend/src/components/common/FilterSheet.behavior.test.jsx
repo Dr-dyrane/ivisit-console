@@ -24,4 +24,18 @@ describe('filter selection behavior',()=>{
  it('normalizes a legacy scalar status into a multi-select without losing the value',()=>{
    const onApply=jest.fn();render({workflowPresentation:true,onApply,filterSchema:[{...schema[0],type:'multiselect'}]});expect(host.querySelector('[aria-label=All]').getAttribute('aria-checked')).toBe('true');act(()=>host.querySelector('[aria-label=Pending]').click());act(()=>[...host.querySelectorAll('button')].find(el=>el.textContent==='Apply').click());expect(onApply).toHaveBeenCalledWith({status:['all','pending']});
  });
+ it('retains domain-specific text filters in canonical workflow but omits duplicate page Search',()=>{
+   const onApply=jest.fn();
+   render({workflowPresentation:true,onApply,initialValues:{search:'existing',type:'Basic'},filterSchema:[
+      {key:'search',type:'text',label:'Search',placeholder:'Search policies...'},
+      {key:'type',type:'text',label:'Plan type',placeholder:'Basic, Gold, PPO...'}
+   ]});
+   expect(host.querySelector('[placeholder="Search policies..."]')).toBeNull();
+   const input=host.querySelector('input[aria-label="Plan type"]');
+   expect(input.value).toBe('Basic');
+   act(()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Gold');input.dispatchEvent(new Event('input',{bubbles:true}));});
+   act(()=>[...host.querySelectorAll('button')].find(el=>el.textContent==='Apply').click());
+   expect(onApply).toHaveBeenCalledWith({search:'existing',type:'Gold'});
+ });
+
 });

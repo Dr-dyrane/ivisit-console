@@ -141,6 +141,22 @@ export const FilterSheet = ({
     }
 
     // All canonical single-select filters use the same accessible workflow rows.
+    // The directory owns its primary Search editor. Domain-specific text fields
+    // (for example an insurance plan type) are separate filters and must survive
+    // the move from the legacy desktop dialog to the workflow at every width.
+    if (canonicalPhone && type==='text' && key!=='search') return (
+      <GroupPanel label={label} frosted={false} family="filter">
+        <div className="relative px-2 py-2.5">
+          <input id={`${key}-text-filter`} aria-label={label}
+            type="text" value={currentValue || ''}
+            onChange={event=>handleFilterChange(key,event.target.value)}
+            placeholder={filter.placeholder || label}
+            className={`${filterInputClassName} min-h-[44px] pr-12`} />
+          {currentValue && <TapButton aria-label={`Clear ${label}`} onClick={()=>handleFilterChange(key,'')}
+            className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-button text-muted-foreground"><X size={16}/></TapButton>}
+        </div>
+      </GroupPanel>
+    );
     if (canonicalPhone && type==='select') return (
       <div role="radiogroup" aria-label={label}>
         <GroupPanel label={label} frosted={false} family="filter">
@@ -376,7 +392,7 @@ export const FilterSheet = ({
       <WorkflowSheetHeader title={title}/>
       <div data-phone-filter-sheet className="space-y-4 pb-3">
         <div className="flex justify-end"><TapButton onClick={handleReset} className="min-h-[44px] px-3 rounded-button text-sm font-medium text-muted-foreground">{resetLabel}</TapButton></div>
-        {resolvedSchema.filter(filter=>filter.type!=='text').map(filter=><Fragment key={filter.key}>{renderFilterControl(filter)}</Fragment>)}
+        {resolvedSchema.filter(filter=>filter.type!=='text'||filter.key!=='search').map(filter=><Fragment key={filter.key}>{renderFilterControl(filter)}</Fragment>)}
         {viewToggle}
       </div>
       <DetailRailActions><WorkflowTapButton onClick={handleApply} className="w-full min-h-[44px] rounded-button">Apply</WorkflowTapButton></DetailRailActions>
