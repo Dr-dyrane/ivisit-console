@@ -22,6 +22,7 @@ fs.mkdirSync(out,{recursive:true});
    await setup.waitFor();await guide.waitFor();
    const toggle=p.locator('[data-today-recommendation-toggle]');
    if(await toggle.count()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
+   await p.waitForTimeout(450);
    assert.ok(await stack.evaluate(el=>!el.closest('#today-recommendation-details')&&(!document.querySelector('#today-recommendation-details')||Boolean(document.querySelector('#today-recommendation-details').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))));
    const first=await setup.boundingBox(),second=await guide.boundingBox();
    assert.ok(second.y<first.y+first.height&&second.y>first.y&&second.width<first.width,JSON.stringify({first,second}));
@@ -41,9 +42,10 @@ fs.mkdirSync(out,{recursive:true});
    // Pause can hide the guide too; reopen from Settings validates continued access.
    await p.reload();await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
    assert.equal(await setup.count(),0);
-   if(await guide.count()){
-    await stack.getByRole('button',{name:'Dismiss workspace guide'}).click();await guide.waitFor({state:'hidden'});
-   }
+   await guide.waitFor();
+   const solo=await guide.boundingBox();
+   assert.ok(solo.width>=first.width-2,'remaining guide must be full width');
+   await stack.getByRole('button',{name:'Dismiss workspace guide'}).click();await guide.waitFor({state:'hidden'});
    await p.reload();await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
    assert.equal(await setup.count(),0);assert.equal(await guide.count(),0);
    await p.goto(origin+'/settings');
