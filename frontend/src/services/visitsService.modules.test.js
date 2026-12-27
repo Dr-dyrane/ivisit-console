@@ -99,7 +99,8 @@ describe('visits service modular boundary', () => {
     const modulePaths = productionModulePaths();
 
     expect(lineCount(read(facadePath))).toBeLessThanOrEqual(75);
-    expect(modulePaths).toHaveLength(11);
+    expect(modulePaths).toHaveLength(12);
+    expect(modulePaths).toContain(path.join(modulesDirectory, "searchQueries.js"));
     modulePaths.forEach((modulePath) => {
       expect(lineCount(read(modulePath))).toBeLessThanOrEqual(300);
     });

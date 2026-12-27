@@ -62,6 +62,10 @@ describe('Console Copilot independent harness', () => {
       'fleet.explain_unit',
       'visit.statistics.explain',
       'visit.record.explain',
+      'staff.statistics.explain',
+      'staff.record.explain',
+      'approval.statistics.explain',
+      'approval.record.explain',
     ];
 
     expect(Object.values(COPILOT_ACTION_IDS)).toEqual(expectedActionIds);
