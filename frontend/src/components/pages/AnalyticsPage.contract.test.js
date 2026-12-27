@@ -158,6 +158,9 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(overview).toContain('<SignalPanel compact prominent');
     expect(overview).toContain('<MobileHeading');
     expect(overview).toContain('<SignalEyebrow quiet');
+    expect(overview).toContain('hideSummary');
+    expect(overview).toContain('subhead:undefined');
+    expect(overview).not.toContain('summary={signal.subhead}');
     expect(overview).toContain('<MobileKPIStrip interactive={false}');
     expect(desktop).toContain('<ActivitySheet');
     expect(desktop).toContain('<DetailRailShell embedded={embedded}>');

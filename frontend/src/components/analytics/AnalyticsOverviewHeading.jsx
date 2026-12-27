@@ -41,12 +41,12 @@ export const AnalyticsOverviewHeading = ({phone=false,signal,loading,isFetching,
   const eyebrow = <SignalEyebrow quiet label={loading?'Statistics':signal.label} icon={loading?BarChart3:signal.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${analyticsSignalTones[loading?'muted':signal.tone] || analyticsSignalTones.muted}`}/>;
   const metricRail = <MobileKPIStrip interactive={false} kpis={metrics} loading={loading} loadingCount={4} ariaLabel="Statistics summary" animateOnMount={false} wrap={!phone} dataAttr="data-analytics-metric"/>;
   if(phone) return <div data-analytics-overview>
-    <MobileHeading title={loading?'Loading statistics…':signal.headline} prominent hideSummary={!signal.subhead||loading} summary={signal.subhead} leading={<div className="flex flex-wrap items-center justify-between gap-2">{eyebrow}{isFetching&&!loading&&<UpdatingPill/>}</div>} />
+    <MobileHeading title={loading?'Loading statistics…':signal.headline} prominent hideSummary leading={<div className="flex flex-wrap items-center justify-between gap-2">{eyebrow}{isFetching&&!loading&&<UpdatingPill/>}</div>} />
     {metricRail}
     <div className="flex items-center gap-2 px-4 pb-3">{children}<div className="ml-auto">{statsButton}</div></div>
   </div>;
   return <div data-analytics-overview>
-    <SignalPanel compact prominent signal={loading?{icon:BarChart3,label:'Statistics',headline:'Loading statistics…',tone:'muted'}:signal} loading={false} toneClassMap={analyticsSignalTones}>
+    <SignalPanel compact prominent signal={loading?{icon:BarChart3,label:'Statistics',headline:'Loading statistics…',tone:'muted'}:{...signal, subhead:undefined}} loading={false} toneClassMap={analyticsSignalTones}>
       {isFetching&&!loading&&<div className="mt-2"><UpdatingPill/></div>}
     </SignalPanel>
     {metricRail}
