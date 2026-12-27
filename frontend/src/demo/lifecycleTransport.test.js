@@ -70,3 +70,19 @@ test('provider approval native receiver changes only the exact provider and deni
  const review=createIsolatedDemoStore('admin',{scenario,isolatePersonas:true});
  expect((await read(review,'profiles')).data.find(p=>p.id===unrelated.id).bvn_verified).toBe(false);
 });
+
+test('synthetic staff roster has confirmed facility time and remains scoped', async () => {
+ const scenario={};
+ const admin=createIsolatedDemoStore('admin',{scenario,isolatePersonas:true});
+ const roster=(await read(admin,'doctors')).data;
+ expect(roster).toHaveLength(2);
+ const facility=(await read(admin,'hospitals')).data.find(h=>h.id===roster[0].hospital_id);
+ expect(facility).toMatchObject({timezone:'Africa/Lagos',timezone_confirmation_source:'manual'});
+ expect(facility.timezone_confirmed_at).toBeTruthy();
+ expect(roster.every(d=>d.hospital_id===facility.id && d.profile_id===null)).toBe(true);
+ const org=createIsolatedDemoStore('org_admin',{scenario,isolatePersonas:true});
+ expect((await read(org,'doctors')).data).toEqual(roster);
+ expect((await read(org,'doctor_schedules')).data).toEqual([]);
+ const empty=createIsolatedDemoStore('org_empty',{scenario,isolatePersonas:true});
+ expect((await read(empty,'doctors')).data).toEqual([]);
+});

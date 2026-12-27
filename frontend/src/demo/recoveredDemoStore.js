@@ -440,7 +440,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
       result_count: 1,
       created_at: w(30 + 50 * t)
     }))), {
-      hospitals: [e, (0, r.A)((0, r.A)({}, e), {}, {
+      hospitals: [{...e, timezone:"Africa/Lagos", timezone_confirmed_at:d, timezone_confirmation_source:"manual"}, (0, r.A)((0, r.A)({}, e), {}, {
         id: l,
         organization_id: o,
         display_id: "HSP-OTHER",
@@ -558,6 +558,11 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
         email: "cash-rider@example.invalid",
         image_uri: t + "/demo-patient.svg"
       }],
+      doctors: [
+        {id:n(2102), hospital_id:s, name:"Demo Dr. Ada", profile_id:null, specialization:"Emergency Medicine", status:"available"},
+        {id:n(2103), hospital_id:s, name:"Demo Dr. Sam", profile_id:null, specialization:"General Practice", status:"available"}
+      ],
+      doctor_schedules: [],
       ambulances: p,
       ambulance_staff_assignments: f,
       ambulance_responder_staffing: f,
@@ -1348,7 +1353,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
       if (n.pathname.startsWith("/rest/v1/") && ["GET", "HEAD"].includes(i)) {
         var l;
         const e = n.pathname.split("/").pop();
-        let r = k(((e, t) => t.filter(t => "emergency_requests" === e ? N(t) : ["payments", "emergency_responder_assignments"].includes(e) ? N(E(t.emergency_request_id)) : ["notifications", "search_history", "search_selections"].includes(e) ? t.user_id === a : ["service_pricing", "room_pricing"].includes(e) ? null == t.hospital_id || f(_.hospitals.find(e => e.id === t.hospital_id)) : "visits" === e ? t.request_id && N(E(t.request_id)) : "admin" === u.role || !t.organization_id || t.organization_id === u.organization_id))(e, _[e] || []), n.searchParams);
+        let r = k(((e, t) => t.filter(t => "emergency_requests" === e ? N(t) : ["payments", "emergency_responder_assignments"].includes(e) ? N(E(t.emergency_request_id)) : ["notifications", "search_history", "search_selections"].includes(e) ? t.user_id === a : ["service_pricing", "room_pricing"].includes(e) ? null == t.hospital_id || f(_.hospitals.find(e => e.id === t.hospital_id)) : "visits" === e ? t.request_id && N(E(t.request_id)) : "doctors" === e ? f(_.hospitals.find(h => h.id === t.hospital_id)) : "doctor_schedules" === e ? f(_.hospitals.find(h => h.id === _.doctors.find(d => d.id === t.doctor_id)?.hospital_id)) : "admin" === u.role || !t.organization_id || t.organization_id === u.organization_id))(e, _[e] || []), n.searchParams);
         ["notifications", "search_history"].includes(e) && null !== (l = n.searchParams.get("order")) && void 0 !== l && l.startsWith("created_at.desc") && r.sort((e, t) => Date.parse(t.created_at) - Date.parse(e.created_at));
         // Match production's request activity order before slicing a page.
         const requestOrder = n.searchParams.get("order");
