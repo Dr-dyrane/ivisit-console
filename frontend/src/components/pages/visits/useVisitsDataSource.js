@@ -9,7 +9,7 @@ import { getDefaultVisitKpi } from './visitPageModel';
 const VISIT_REALTIME_REFRESH_DEBOUNCE_MS = 250;
 const EMPTY_VISITS = Object.freeze([]);
 
-export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig, viewMode = 'all' }) => {
+export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig, viewMode = 'all', compact = false }) => {
   const [visits, setVisits] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
@@ -23,6 +23,7 @@ export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig
   const fetchAbortControllerRef = useRef(null);
   const hasLoadedRef = useRef(false);
   const { paginationRange, setTotalCount } = pagination;
+  const range = React.useMemo(() => compact ? { start: 0, end: paginationRange.end } : paginationRange, [compact, paginationRange]);
   const sourceLoaded = visitPageSnapshot?.viewMode === viewMode;
   const scopedError = errorSource === viewMode ? visitPageError : null;
   const sourcePending = !sourceLoaded && !scopedError;
@@ -68,7 +69,8 @@ export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig
       const pageData = await (viewMode === 'scheduled' ? getScheduledVisitsPageData : getVisitsPageData)({
         filters,
         kpiFilter: selectedKpiFilter,
-        range: paginationRange,
+        range,
+        ...(compact && viewMode === 'scheduled' ? { compact: true } : {}),
         sortConfig,
         quiet: true,
         abortSignal: requestController.signal,
@@ -82,10 +84,10 @@ export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig
       setVisitPageStats(pageData.stats || null);
       setVisits(nextVisits);
       setVisitPageSnapshot({
-        end: paginationRange.start + Math.max(nextVisits.length - 1, 0),
+        end: range.start + Math.max(nextVisits.length - 1, 0),
         requestId,
         scopeKey: queryScopeKey,
-        start: paginationRange.start,
+        start: range.start,
         totalCount,
         viewMode,
       });
@@ -109,7 +111,7 @@ export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig
         setIsFetching(false);
       }
     }
-  }, [filters, selectedKpiFilter, paginationRange, queryScopeKey, setTotalCount, sortConfig, viewMode]);
+  }, [filters, selectedKpiFilter, range, compact, queryScopeKey, setTotalCount, sortConfig, viewMode]);
 
   useEffect(() => {
     fetchVisits();

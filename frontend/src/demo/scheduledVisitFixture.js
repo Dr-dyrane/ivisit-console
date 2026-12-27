@@ -1,7 +1,7 @@
 // Synthetic-only review data and exact simple lifecycle transitions. Source:
 // canonical transition_scheduled_visit in 0100. No live transport.
 const MS=60000;
-export function createDemoScheduledVisits({id,facility,organizationId,doctor,patient,now=new Date()}){
+export function createDemoScheduledVisits({id,facility,organizationId,doctor,patient,now=new Date(),paging=false}){
  const base=Math.floor(now.getTime()/(15*MS))*15*MS;
  return [
   ['upcoming','upcoming',15],
@@ -14,6 +14,7 @@ export function createDemoScheduledVisits({id,facility,organizationId,doctor,pat
   ['in_progress','in_progress',-15],
   ['completed','completed',-1440],
   ['cancelled','no_show',-2880],
+  ...(paging ? Array.from({length:35},(_,i)=>['upcoming','upcoming',7200+i*1440]) : []),
  ].map(([status,lifecycle_state,delta],index)=>{
   const start=new Date(base+delta*MS),end=new Date(start.getTime()+30*MS);
   return {id:id(2400+index),display_id:'APT-DEMO-'+(index+1),request_id:null,user_id:patient.id,doctor_id:doctor.id,hospital_id:facility.id,organization_id:organizationId,care_mode:'in_person',type:'consultation',specialty:doctor.specialization,doctor_name:doctor.name,hospital_name:facility.name,date:start.toISOString().slice(0,10),scheduled_start_at:start.toISOString(),scheduled_end_at:end.toISOString(),scheduled_timezone:'Africa/Lagos',status,lifecycle_state,lifecycle_updated_at:now.toISOString(),created_at:now.toISOString(),updated_at:now.toISOString(),patient,doctor_record:doctor,hospital_record:{id:facility.id,name:facility.name,timezone:'Africa/Lagos'}};

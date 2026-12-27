@@ -884,9 +884,9 @@ describe('VisitsPage admission contract', () => {
     expect(mobile).not.toContain('patientName.includes(search)');
     expect(mobile).not.toContain("if (kpi !== 'all')");
     expect(mobile).toContain('useStableList(visitRows, loading)');
-    expect(mobile).toContain('mergeMobileVisitPageSnapshot(accumulatorRef.current');
-    expect(mobile).toContain('pageSnapshot?.scopeKey || getVisitQueryScopeKey({');
-    expect(mobile).toContain('pageSnapshot?.totalCount ?? count');
+    expect(mobile).toContain('const visitRows = visits;');
+    expect(mobile).not.toContain('mergeMobileVisitPageSnapshot');
+    expect(page).toContain('compact: isPhone || isTablet');
     expect(mobile).not.toContain('byId: new Map()');
     expect(mobile).toContain("id: 'in_progress'");
     expect(mobile).toContain('onKpiClick={handleKpiChange}');

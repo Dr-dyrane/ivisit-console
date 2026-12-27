@@ -102,6 +102,31 @@ describe('scheduled visit query contract', () => {
     });
   });
 
+  it('reloads the compact prefix in bounded scoped windows without repeating KPI counts', async () => {
+    getCurrentUser.mockResolvedValue({ id: 'org-1', role: 'org_admin', hospital_ids: [HOSPITAL_ID] });
+    const rows = Array.from({ length: 45 }, (_, i) => ({ ...scheduledRow, id: 'visit-' + i }));
+    const pages = [rows.slice(0, 20), rows.slice(20, 40), rows.slice(40)].map(data => createQueryBuilder({ data, count: 45, error: null }));
+    const counts = Array.from({ length: 7 }, () => createQueryBuilder({ count: 45, error: null }));
+    [pages[0], ...counts, pages[1], pages[2]].forEach(q => supabase.from.mockReturnValueOnce(q));
+    const result = await getScheduledVisitsPageData({ compact: true, range: { start: 0, end: 59 } });
+    expect(result.visits.map(v => v.id)).toEqual(rows.map(v => v.id));
+    expect(result.count).toBe(45);
+    expect(supabase.from).toHaveBeenCalledTimes(10);
+    [[0,19], [20,39], [40,44]].forEach((range, i) => {
+      expect(pages[i].range).toHaveBeenCalledWith(...range);
+      expect(pages[i].in).toHaveBeenCalledWith('hospital_id', [HOSPITAL_ID]);
+    });
+  });
+
+  it('rejects an inconsistent compact window rather than silently retaining stale records', async () => {
+    const rows = Array.from({ length: 20 }, (_, i) => ({ ...scheduledRow, id: 'visit-' + i }));
+    const first = createQueryBuilder({ data: rows, count: 21, error: null });
+    const changed = createQueryBuilder({ data: [], count: 20, error: null });
+    const counts = Array.from({ length: 7 }, () => createQueryBuilder({ count: 21, error: null }));
+    [first, ...counts, changed].forEach(q => supabase.from.mockReturnValueOnce(q));
+    await expect(getScheduledVisitsPageData({ compact: true, range: { start: 0, end: 39 } })).rejects.toThrow('changed during refresh');
+  });
+
   // ADOPT-65: the Today KPI is a calendar-day scope. It must never be
   // translated into a status predicate (status='today' matches nothing), and
   // the dedicated today count read must carry the same UTC day bounds so the

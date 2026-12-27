@@ -19,8 +19,7 @@ import { visitWhen } from '../mobile/visits/mobileVisitsModel';
 import { resolveVital } from '../../constants/vitalTracks';
 import { SignalPanel } from '../console/SignalPanel';
 import { CanonicalDirectoryLayout } from './CanonicalDirectoryLayout';
-import { TabletCollectionPage } from './TabletCollectionPage';
-import { TabletPaginationFooter } from './TabletCollectionControls';
+import { TabletCollectionPage, TABLET_FOCUS_RING } from './TabletCollectionPage';
 import { VisitSourceToggle } from '../pages/visits/VisitSourceToggle';
 
 export const TabletVisits = ({
@@ -80,10 +79,13 @@ export const TabletVisits = ({
     };
   }), [visits]);
 
-  // Honest windowed pagination (fetch = Supabase range window; see TabletEmergency).
-  const footer = pagination?.totalPages > 1
-    ? <TabletPaginationFooter pagination={pagination} loading={loading || isFetching} />
-    : null;
+  // Compact tablet shares the phone's cumulative, exact scoped directory.
+  const footer = pagination?.hasNextPage ? (
+    <button type="button" onClick={pagination.nextPage} disabled={loading || isFetching}
+      className={`h-11 w-full rounded-button bg-foreground/[0.06] text-xs font-semibold text-foreground transition-all active:scale-[0.98] disabled:opacity-50 ${TABLET_FOCUS_RING}`}>
+      {isFetching ? 'Loading...' : 'Load more'}
+    </button>
+  ) : null;
 
   const signal = getVisitSignal({stats:statistics,visits,kpiFilter:activeKpi,loadError:errorMessage,viewMode,scopedCount:count});
   return (
@@ -126,7 +128,7 @@ export const TabletVisits = ({
       onToggleSelect={onSelect}
       onSelectClick={onSelectClick}
       onSelectAll={onSelectAll}
-      scrollResetKey={pagination?.currentPage}
+      scrollResetKey={viewMode}
       allSelected={allSelected}
       someSelected={someSelected}
       emptyTitle={activeKpi === 'scheduled' ? 'No scheduled visits' : 'No visits found'}

@@ -37,14 +37,16 @@ describe('useVisitsDataSource realtime projection refresh', () => {
   const sortConfig = { key: 'status', direction: 'desc' };
   const paginationRange = { start: 0, end: 19 };
 
-  const Harness = ({viewMode='all'}) => {
+  const laterRange = { start: 20, end: 39 };
+  const Harness = ({viewMode='all', compact=false, later=false}) => {
     latest = useVisitsDataSource({
       filters,
       viewMode,
+      compact,
       kpiFilter: 'all',
       pagination: {
-        currentPage: 1,
-        paginationRange,
+        currentPage: later ? 2 : 1,
+        paginationRange: later ? laterRange : paginationRange,
         setTotalCount,
       },
       sortConfig,
@@ -104,6 +106,19 @@ describe('useVisitsDataSource realtime projection refresh', () => {
     expect(latest.visits.map(v=>v.id)).toEqual(['appointment-1']);
     expect(latest.visitPageStats.total).toBe(1);
     expect(latest.loading).toBe(false);
+  });
+
+  it('replaces the entire compact prefix on realtime refresh and keeps desktop offset paging', async () => {
+    getVisitsPageData.mockResolvedValueOnce({ visits: [{id:'old'}, {id:'keep'}], count: 42, stats: {total:42} });
+    await act(async () => { root.render(<Harness compact later />); await flushPromises(); });
+    expect(getVisitsPageData).toHaveBeenLastCalledWith(expect.objectContaining({range:{start:0,end:39}}));
+    expect(latest.visits.map(v=>v.id)).toEqual(['old','keep']);
+    getVisitsPageData.mockResolvedValueOnce({ visits: [{id:'keep'}], count: 41, stats: {total:41} });
+    await act(async () => { latest.fetchVisits(); await flushPromises(); });
+    expect(latest.visits.map(v=>v.id)).toEqual(['keep']);
+    expect(latest.visitPageSnapshot.totalCount).toBe(41);
+    await act(async () => { root.render(<Harness later />); await flushPromises(); });
+    expect(getVisitsPageData).toHaveBeenLastCalledWith(expect.objectContaining({range:{start:20,end:39}}));
   });
 
   it('debounces authorized Visit and emergency updates into a full page refetch', async () => {

@@ -54,6 +54,10 @@ export function attachFixtureStore(store, persona, invalidate) {
       readStaff:async()=>{const response=await original('https://console-demo.invalid/rest/v1/doctors?order=created_at.desc,id.asc');if(!response.ok)throw Error('Staff fixture readback failed');return response.json();},
       removeSyntheticStaff:id=>{const removed=store.fixtureRemoveStaff(id);if(removed)invalidate();return removed;},
     }:{}),
+    ...(store.fixtureRemoveVisit?{
+      readVisits:async()=>{const response=await original('https://console-demo.invalid/rest/v1/visits?request_id=is.null&order=scheduled_start_at.asc,id.asc');if(!response.ok)throw Error('Visit fixture readback failed');return response.json();},
+      removeSyntheticVisit:id=>{const removed=store.fixtureRemoveVisit(id);if(removed)invalidate();return removed;},
+    }:{}),
     delayed:()=>({started,withheld}),
     releaseLookup:()=>{delayed=null;release();},
     advance:(id,stage)=>{const changed=store.advance(id,stage);if(changed)invalidate();return changed;},

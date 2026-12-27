@@ -199,6 +199,7 @@ export async function getScheduledVisitsPageData({
   range = { start: 0, end: SCHEDULED_VISIT_PAGE_SIZE - 1 },
   sortConfig = { key: 'scheduled_start_at', direction: 'asc' },
   abortSignal,
+  compact = false,
 } = {}) {
   throwIfQueryAborted(abortSignal);
   const scope = await resolveScheduledVisitScope();
@@ -207,11 +208,15 @@ export async function getScheduledVisitsPageData({
   const requestedEnd = Math.max(Number(range.end) || start, start);
   const end = Math.min(requestedEnd, start + SCHEDULED_VISIT_PAGE_SIZE - 1);
 
-  let pageQuery = supabase.from('visits').select(SCHEDULED_VISIT_SELECT, { count: 'exact' });
-  pageQuery = applySourceScope(pageQuery, scope);
-  pageQuery = applyScheduledFilters(pageQuery, filters, kpiFilter);
-  pageQuery = applyScheduledOrder(pageQuery, sortConfig).range(start, end);
-  pageQuery = applyQueryAbortSignal(pageQuery, abortSignal);
+  // Compact directories request the loaded prefix, but each database read
+  // retains the existing bounded window, predicates, and role scope.
+  const makePageQuery = (from, to) => {
+    let query = supabase.from('visits').select(SCHEDULED_VISIT_SELECT, { count: 'exact' });
+    query = applySourceScope(query, scope);
+    query = applyScheduledFilters(query, filters, kpiFilter);
+    return applyQueryAbortSignal(applyScheduledOrder(query, sortConfig).range(from, to), abortSignal);
+  };
+  const pageQuery = makePageQuery(start, end);
 
   const statsFilters = { ...filters, status: undefined };
   // ADOPT-65: today is one extra exact-count HEAD read (read path only) so the
@@ -230,8 +235,25 @@ export async function getScheduledVisitsPageData({
   throwIfQueryAborted(abortSignal);
   if (page.error) throw page.error;
 
+  const rows = [...(page.data || [])];
+  if (compact) {
+    if (!Number.isSafeInteger(page.count) || page.count < 0) throw new Error('Scheduled visit count unavailable');
+    const last = Math.min(requestedEnd, page.count - 1);
+    for (let from = end + 1; from <= last; from += SCHEDULED_VISIT_PAGE_SIZE) {
+      const chunk = await makePageQuery(from, Math.min(last, from + SCHEDULED_VISIT_PAGE_SIZE - 1));
+      throwIfQueryAborted(abortSignal);
+      if (chunk.error) throw chunk.error;
+      if (chunk.count !== page.count) throw new Error('Scheduled visits changed during refresh. Try again.');
+      rows.push(...(chunk.data || []));
+    }
+    // Do not silently omit a changed record or expose mismatched totals.
+    if (rows.length !== Math.max(0, last - start + 1) || new Set(rows.map(row => row.id)).size !== rows.length) {
+      throw new Error('Scheduled visits changed during refresh. Try again.');
+    }
+  }
+
   return {
-    visits: (page.data || []).map(normalizeVisitForUI),
+    visits: rows.map(normalizeVisitForUI),
     count: page.count || 0,
     stats: { total, scheduled, inProgress, completed, cancelled, today, noShow },
     countBasis: 'server_exact',

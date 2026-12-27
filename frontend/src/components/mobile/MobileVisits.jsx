@@ -33,11 +33,6 @@ import { MobileHeading } from './canon/MobileHero';
 import { LOAD_MORE_ROOT_MARGIN } from './canon/constants';
 import { visitRowProjection, getVisitStatusKey } from '../../utils/visitRowProjection';
 import { formatVisitInFacilityTimezone } from '../../services/visits/normalization';
-import {
-    createMobileVisitAccumulator,
-    getVisitQueryScopeKey,
-    mergeMobileVisitPageSnapshot,
-} from '../../services/visits/pageProjection';
 import { formatRequestDayTime } from '../../utils/requestDisplay';
 import { resolveVital } from '../../constants/vitalTracks';
 import {
@@ -78,7 +73,6 @@ export const MobileVisits = ({
     viewMode = 'all',
     onViewModeChange,
     scheduledViewEnabled = false,
-    pageSnapshot = null,
     onDelete,
     onRefresh,
     errorMessage,
@@ -109,22 +103,8 @@ export const MobileVisits = ({
     // skeleton-first load on cached bottom-nav navigation, not just on refresh.
     const warmingUp = useSkeletonWarmup();
 
-    // Each successful range replaces its previous page snapshot. The server scope
-    // key carries all filters, including care_mode, so rows cannot cross scopes.
-    const filterSignature = pageSnapshot?.scopeKey || getVisitQueryScopeKey({
-        filters,
-        kpiFilter: activeKpi,
-        viewMode,
-    });
-    const accumulatorRef = useRef(createMobileVisitAccumulator());
-    const visitRows = useMemo(() => {
-        return mergeMobileVisitPageSnapshot(accumulatorRef.current, {
-            pageStart: pageSnapshot?.start || 0,
-            scopeKey: filterSignature,
-            totalCount: pageSnapshot?.totalCount ?? count,
-            visits,
-        });
-    }, [count, filterSignature, pageSnapshot?.start, pageSnapshot?.totalCount, visits]);
+    // The data source replaces the complete loaded prefix on every refresh.
+    const visitRows = visits;
 
     const { displayItems: displayVisits } = useStableList(visitRows, loading);
     const { armed, requestLoad, triggerLoad } = useLoadMoreControl({ hasMore, loading, onLoadMore });

@@ -116,10 +116,9 @@ export const VisitsPage = () => {
     selectedKpiFilter,
     setFocusedVisitId,
     visitPageError,
-    visitPageSnapshot,
     visitPageStats,
     visits,
-  } = useVisitsDataSource({ filters, kpiFilter, pagination, sortConfig, viewMode });
+  } = useVisitsDataSource({ filters, kpiFilter, pagination, sortConfig, viewMode, compact: isPhone || isTablet });
   const scheduledActionsEnabled = scheduledCareRelease.scheduledVisitReads
     && scheduledCareRelease.scheduledVisitActions;
 
@@ -498,7 +497,6 @@ export const VisitsPage = () => {
           viewMode={viewMode}
           onViewModeChange={changeViewMode}
           scheduledViewEnabled={scheduledCareRelease.scheduledVisitReads}
-          pageSnapshot={visitPageSnapshot}
           onRefresh={fetchVisits}
           errorMessage={visitPageError}
           onRetry={fetchVisits}
