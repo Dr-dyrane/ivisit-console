@@ -1,9 +1,9 @@
 import {useEffect,useRef} from 'react';
 import {cameraSelectionKey,getCameraBounds,getMapFramePadding,MAP_FRAME_OVERLAYS} from './appMapCamera';
 // Scope comes from the existing Console lens. Camera owns presentation only.
-export function useAppCameraIntent({element,focusLocation,radiusKm,selection,routes,points,fit,pan,subscribeManual}) {
+export function useAppCameraIntent({element,focusLocation,radiusKm,selection,routes,points,fit,pan,subscribeManual,cancelMotion}) {
   const latest=useRef(null), manual=useRef(false), current=useRef(null), framed=useRef(false), paddingRef=useRef(null);
-  latest.current={element,focusLocation,radiusKm,selection,routes,points,fit,pan};
+  latest.current={element,focusLocation,radiusKm,selection,routes,points,fit,pan,cancelMotion};
   const key=cameraSelectionKey(selection,routes||[]);
   const stableLat=key==='overview'?focusLocation?.lat:null, stableLng=key==='overview'?focusLocation?.lng:null;
   const selectedLat=selection?.data?.lat,selectedLng=selection?.data?.lng;
@@ -22,7 +22,7 @@ export function useAppCameraIntent({element,focusLocation,radiusKm,selection,rou
     };
     manual.current=false;current.current=key;framed.current=false;paddingRef.current=null;
     const timer=setTimeout(()=>apply(),80);
-    const unsubscribe=subscribeManual?.(()=>{manual.current=true;clearTimeout(timer);});
+    const unsubscribe=subscribeManual?.(()=>{manual.current=true;clearTimeout(timer);latest.current.cancelMotion?.();});
     const settled=()=>{if(!manual.current && framed.current && paddingRef.current!==JSON.stringify(getMapFramePadding(element)))apply();};
     const root=element.closest('.app-map-mobile, .app-map-desktop');
     let layoutTimer;
@@ -42,7 +42,7 @@ export function useAppCameraIntent({element,focusLocation,radiusKm,selection,rou
     const recenter=event=>{manual.current=false;apply(event.detail?.center||null);};
     window.addEventListener('app-map-sheet-settled',settled);
     window.addEventListener('recenter-map',recenter);
-    return ()=>{clearTimeout(timer);clearTimeout(layoutTimer);observer?.disconnect();mutations?.disconnect();window.removeEventListener('resize',schedule);unsubscribe?.();window.removeEventListener('app-map-sheet-settled',settled);window.removeEventListener('recenter-map',recenter);};
+    return ()=>{clearTimeout(timer);clearTimeout(layoutTimer);latest.current.cancelMotion?.();observer?.disconnect();mutations?.disconnect();window.removeEventListener('resize',schedule);unsubscribe?.();window.removeEventListener('app-map-sheet-settled',settled);window.removeEventListener('recenter-map',recenter);};
   // The scoped center and selection ID are the deliberate navigation inputs.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[element,key,stableLat,stableLng,radiusKm]);

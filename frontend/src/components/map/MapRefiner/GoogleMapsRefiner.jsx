@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useMap as useGoogleMap } from '@vis.gl/react-google-maps';
 import { MAP_VIEW_RADIUS_KM } from '../mapViewModel';
 import {createProviderLabelLayout} from '../MarkerIcons/providerLabelLayout';
 import { useAppCameraIntent } from './useAppCameraIntent';
+import {createGoogleCameraMotion} from './googleCameraMotion';
 
 // Google Maps Polyline Component
 export const GoogleMapsPolyline = ({ path, options }) => {
@@ -39,6 +40,8 @@ export const GoogleMapsPolyline = ({ path, options }) => {
 
 export const GoogleMapsMapRefiner = ({focusLocation,radiusKm=MAP_VIEW_RADIUS_KM,styles,selection,routes,points}) => {
  const map=useGoogleMap();
+ const camera=useMemo(()=>map&&window.google?.maps?createGoogleCameraMotion(map,window.google.maps):null,[map]);
+ useEffect(()=>{if(!map)return;map.setOptions({isFractionalZoomEnabled:true});return ()=>camera?.cancel();},[map,camera]);
  useEffect(()=>{if(map&&styles)map.setOptions({styles});},[map,styles]);
  useEffect(()=>{
   if(!map)return;
@@ -46,16 +49,9 @@ export const GoogleMapsMapRefiner = ({focusLocation,radiusKm=MAP_VIEW_RADIUS_KM,
  },[map]);
  useAppCameraIntent({
   element:map?.getDiv(),focusLocation,radiusKm,selection,routes,points,
-  fit:(bounds,padding)=>map.fitBounds(bounds,padding),
-  pan:(point,padding)=>{
-   const projection=map.getProjection(),zoom=map.getZoom();
-   if(!projection||!Number.isFinite(zoom))return;
-   const center=projection.fromLatLngToPoint(new window.google.maps.LatLng(point.lat,point.lng));
-   const scale=2**zoom;
-   const shifted=new window.google.maps.Point(center.x+(padding.right-padding.left)/(2*scale),center.y+(padding.bottom-padding.top)/(2*scale));
-   const target=projection.fromPointToLatLng(shifted);
-   if(target)map.panTo(target);
-  },
+  fit:(bounds,padding)=>{if(!camera?.fit(bounds,padding))map.fitBounds(bounds,padding);},
+  pan:(point,padding)=>camera?.pan(point,padding),
+  cancelMotion:()=>camera?.cancel(),
   subscribeManual:callback=>{
    const drag=map.addListener('dragstart',callback);
    const elm=map.getDiv();elm.addEventListener('wheel',callback,{passive:true});elm.addEventListener('touchmove',callback,{passive:true});

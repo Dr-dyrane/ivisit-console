@@ -9,8 +9,13 @@ export const LeafletMapRefiner=({focusLocation,radiusKm=MAP_VIEW_RADIUS_KM,selec
  useEffect(()=>createProviderLabelLayout(map.getContainer(),schedule=>{map.on('moveend zoomend',schedule);return ()=>map.off('moveend zoomend',schedule);}),[map]);
  useAppCameraIntent({
   element:map.getContainer(),focusLocation,radiusKm,selection,routes,points,
-  fit:(bounds,padding)=>map.fitBounds([[bounds.south,bounds.west],[bounds.north,bounds.east]],{
-    paddingTopLeft:[padding.left,padding.top],paddingBottomRight:[padding.right,padding.bottom],maxZoom:16,animate:!prefersReducedMapMotion(),duration:.55}),
+  fit:(bounds,padding)=>{
+    const target=[[bounds.south,bounds.west],[bounds.north,bounds.east]];
+    const options={paddingTopLeft:[padding.left,padding.top],paddingBottomRight:[padding.right,padding.bottom],maxZoom:16,duration:.56};
+    if(prefersReducedMapMotion())map.fitBounds(target,{...options,animate:false});
+    else map.flyToBounds(target,options);
+  },
+  cancelMotion:()=>map.stop(),
   pan:(point,padding)=>{
     const pixel=map.project([point.lat,point.lng]).add([(padding.right-padding.left)/2,(padding.bottom-padding.top)/2]);
     map.panTo(map.unproject(pixel),{animate:!prefersReducedMapMotion(),duration:.55});
