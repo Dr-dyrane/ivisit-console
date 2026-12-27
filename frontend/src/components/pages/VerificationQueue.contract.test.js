@@ -94,10 +94,11 @@ describe('VerificationQueue Approvals desktop contract', () => {
 
     expect(source).toContain('<ActivitySheet');
     expect(source).toContain('usePageShell({ bleed: true, hideFab: true });');
-    // Neutral queue toggle -- its own control, NOT amber tabs / NOT a KPI chip.
-    expect(source).toContain('<ApprovalQueueToggle');
-    expect(source).toContain('data-testid="approval-tab-providers"');
-    expect(source).toContain('data-testid="approval-tab-facilities"');
+    // Founder V367: both lanes are category choices in the shared filter.
+    expect(source).not.toContain('<ApprovalQueueToggle');
+    expect(source).toContain("identity: 'category'");
+    expect(source).toContain('normalizeApprovalFilterValues');
+    expect(source).toContain('onApply={applyFilterValues}');
     // The retired grid/list/table shell is GONE.
     expect(source).not.toContain('ViewToggle');
     expect(source).not.toContain('VerificationQueueListView');

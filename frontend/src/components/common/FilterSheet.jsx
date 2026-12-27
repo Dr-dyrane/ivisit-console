@@ -33,6 +33,7 @@ export const FilterSheet = ({
   isOpen,
   onOpenChange,
   filterSchema = [],
+  normalizeValues = values => values,
   onApply,
   initialValues = {},
   resetValues = null,
@@ -98,11 +99,9 @@ export const FilterSheet = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onOpenChange,canonicalPhone]);
 
+  const resolvedSchema = typeof filterSchema === 'function' ? filterSchema(filters) : filterSchema;
   const handleFilterChange = (key, value) => {
-    setFilters(prev => ({
-      ...prev,
-      [key]: value
-    }));
+    setFilters(prev => normalizeValues({ ...prev, [key]: value }));
   };
 
   const handleApply = () => {
@@ -111,7 +110,7 @@ export const FilterSheet = ({
   };
 
   const handleReset = () => {
-    setFilters(resetValues || initialValues);
+    setFilters(normalizeValues(resetValues || initialValues));
   };
 
   const applyDatePreset=(key,days)=>{
@@ -377,7 +376,7 @@ export const FilterSheet = ({
       <WorkflowSheetHeader title={title}/>
       <div data-phone-filter-sheet className="space-y-4 pb-3">
         <div className="flex justify-end"><TapButton onClick={handleReset} className="min-h-[44px] px-3 rounded-button text-sm font-medium text-muted-foreground">{resetLabel}</TapButton></div>
-        {filterSchema.filter(filter=>filter.type!=='text').map(filter=><Fragment key={filter.key}>{renderFilterControl(filter)}</Fragment>)}
+        {resolvedSchema.filter(filter=>filter.type!=='text').map(filter=><Fragment key={filter.key}>{renderFilterControl(filter)}</Fragment>)}
         {viewToggle}
       </div>
       <DetailRailActions><WorkflowTapButton onClick={handleApply} className="w-full min-h-[44px] rounded-button">Apply</WorkflowTapButton></DetailRailActions>
@@ -452,7 +451,7 @@ export const FilterSheet = ({
                   : "grid max-h-[min(68dvh,620px)] grid-cols-2 items-start gap-5 overflow-y-auto scrollbar-hide pb-2"
                 }
               >
-                {filterSchema.map((filter) => {
+                {resolvedSchema.map((filter) => {
                   const content = renderFilterControl(filter);
                   return (
                     <AnimatePresence key={filter.key} mode='popLayout'>

@@ -35,39 +35,6 @@ import {
 } from './approvalPresentation';
 import { ApprovalDetailRail } from './ApprovalDetailRail';
 
-const ApprovalQueueToggle = ({ queueType, setQueueType, providerQueueAvailable }) => {
-  const tabClass = (value) => `rounded-pill px-4 py-1.5 text-sm font-semibold transition-all active:scale-[0.96] ${
-    queueType === value
-      ? 'bg-card text-foreground shadow-e2 dark:bg-white/[0.10]'
-      : 'text-muted-foreground hover:text-foreground'
-  }`;
-
-  return (
-    <div className="flex w-fit items-center gap-1 rounded-pill bg-muted/30 p-1" role="tablist" aria-label="Approval queue">
-      {providerQueueAvailable && <button
-        type="button"
-        role="tab"
-        aria-selected={queueType === 'providers'}
-        data-testid="approval-tab-providers"
-        onClick={() => setQueueType('providers')}
-        className={tabClass('providers')}
-      >
-        Providers
-      </button>}
-      <button
-        type="button"
-        role="tab"
-        aria-selected={queueType === 'organizations'}
-        data-testid="approval-tab-facilities"
-        onClick={() => setQueueType('organizations')}
-        className={tabClass('organizations')}
-      >
-        Facilities
-      </button>
-    </div>
-  );
-};
-
 const ApprovalListHeader = ({
   queueType,
   selectable,
@@ -184,8 +151,6 @@ const ApprovalRow = ({
 export const ApprovalsDesktopWorkspace = ({
   retirementEntry = null,
   queueType,
-  setQueueType,
-  providerQueueAvailable = true,
   items,
   activeStats,
   loading,
@@ -259,7 +224,6 @@ export const ApprovalsDesktopWorkspace = ({
           activeKpi={activeId} onKpiClick={setStatusFilter} loading={loading} animateOnMount={false} wrap={false} dataAttr="data-approval-kpi"/>
       </SignalPanel>
 
-      {providerQueueAvailable && <ApprovalQueueToggle queueType={queueType} setQueueType={setQueueType} providerQueueAvailable={providerQueueAvailable} />}
       {retirementEntry}
       <ActivitySheet canvas hideCountWhenSinglePage
         loading={loading}

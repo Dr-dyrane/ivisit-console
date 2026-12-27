@@ -186,3 +186,5 @@ Founder observed four missed existing decisions at the Ambulances preview: stati
 - V364: enforce person-avatar presence in Staff directory itself (not only the opened sheet), with an independent compact status marker and actual case count. 40/40 contextual rendered passes, 10 Staff width/theme combinations; 381 suites / 2516 tests. Review exact checkpoint in the parallel-scout ledger. Patient-app design context is now required for each domain decision.
 
 - V365 founder clarification: KPI identity is color + count; status/state filter choices use simple semantic colored dots; category/type filters alone use meaningful icons. CLC and detail identity remain independent. Verify phone, tablet and desktop in both themes; reject status glyphs in filter choices.
+
+- [ ] Directory filter consolidation: category facets, including mutually exclusive approval queues, appear in the shared Filter sheet (not an extra redundant horizontal strip); verify role authority, draft/cancel/apply/reset, category-dependent status options and active-filter indicator.

@@ -1,4 +1,4 @@
-import { Users, Clock, CheckCircle2, XCircle } from 'lucide-react';
+import { Users, Building2, Clock, CheckCircle2, XCircle } from 'lucide-react';
 import {
   getApprovalLabel,
   getApprovalStatusKey,
@@ -65,13 +65,29 @@ export const hasVerificationFilter = (filters) => (
   Boolean(filters?.search || filters?.created_at?.start || filters?.created_at?.end) || Boolean(filters?.status && filters.status !== 'all')
 );
 
-export const createVerificationFilterSchema = (queueType) => [
+// The category is an authorized queue selector, not a union of two receivers.
+export const normalizeApprovalFilterValues = (values, canApprove) => {
+  const queue = canApprove && values.queue !== 'organizations' ? 'providers' : 'organizations';
+  return { ...values, queue, status: queue === 'providers' && values.status === 'rejected' ? 'all' : values.status || 'all' };
+};
+
+export const createVerificationFilterSchema = (queueType, canApprove = false) => [
   {
     key: 'search',
     type: 'text',
     label: 'Search',
     placeholder: 'Lookup applicant...',
   },
+  ...(canApprove ? [{
+    key: 'queue',
+    type: 'select',
+    identity: 'category',
+    label: 'Category',
+    options: [
+      {value:'providers',label:'Providers',icon:Users,tone:'primary'},
+      {value:'organizations',label:'Facilities',icon:Building2,tone:'success'},
+    ],
+  }] : []),
   {
     key: 'status',
     type: 'select',

@@ -44,3 +44,5 @@ Hospital Created and Request Activity share one TableTimestamp primitive: right-
 
 ### V365 correction — state versus category identity
 KPI strips use color and count, not category/status glyphs. Filters use simple colored dots for statuses, availability, verification, and other state choices; only actual categories/types (including specialties and pricing categories) use meaningful existing icons. Do not confuse the filter launch button, CLC status overlay, or detail glyph with a filter choice. Preserve semantic hues across contexts and leave functional selection indicators intact. Applies globally at every width and theme.
+
+**V367 founder clarification:** a directory category belongs in the shared filter sheet, not a redundant horizontal segmented strip. Keep category-specific receiver/role authority intact. Approvals: Providers and Facilities are mutually exclusive category choices for platform admin; organization admin remains facility-only. Status options follow the selected category, including facility-only rejection.

@@ -27,6 +27,7 @@ import {
   getVerificationEmptyState,
   getVerificationRouteScope,
   hasVerificationFilter,
+  normalizeApprovalFilterValues,
 } from './verification/verificationQueueModel';
 
 /**
@@ -142,14 +143,23 @@ const ScopedVerificationQueue = () => {
     executeBulkAction([...selectedIds], approved, clearSelection)
   ), [clearSelection, executeBulkAction, selectedIds]);
 
-  const hasFilter = hasVerificationFilter(filters);
+  const hasQueueFilter = canApprove && queueType === 'organizations';
+  const hasFilter = hasVerificationFilter(filters) || hasQueueFilter;
   const emptyStateMode = hasFilter ? 'filtered' : 'unfiltered';
   const emptyState = useMemo(() => getVerificationEmptyState({
     queueType,
     canApprove,
     hasFilter: emptyStateMode === 'filtered',
   }), [queueType, canApprove, emptyStateMode]);
-  const filterSchema = useMemo(() => createVerificationFilterSchema(queueType), [queueType]);
+  const normalizeFilterDraft = useCallback(values => normalizeApprovalFilterValues(values, canApprove), [canApprove]);
+  const filterSchema = useCallback(values => createVerificationFilterSchema(normalizeFilterDraft(values).queue, canApprove), [canApprove, normalizeFilterDraft]);
+  const filterValues = useMemo(() => ({...filters, queue:queueType}), [filters, queueType]);
+  const resetFilterValues = normalizeFilterDraft({search:filters.search||'',status:'all'});
+  const applyFilterValues = useCallback(values => {
+    const {queue, ...nextFilters} = normalizeFilterDraft(values);
+    setQueueType(queue);
+    handleApplyFilters(nextFilters);
+  }, [normalizeFilterDraft, setQueueType, handleApplyFilters]);
 
   usePageHeader('Approvals');
   usePageFooter(null, 'status', false);
@@ -220,8 +230,7 @@ const ScopedVerificationQueue = () => {
     <MobileVerification
           retirementEntry={canReview?<RetirementApprovalsEntry/>:null}
           queueType={queueType}
-          setQueueType={setQueueType}
-          providerQueueAvailable={canApprove}
+          hasQueueFilter={hasQueueFilter}
           providers={queueType === 'providers' ? sortedItems : []}
           organizations={queueType === 'organizations' ? sortedItems : []}
           loading={loading}
@@ -260,11 +269,12 @@ const ScopedVerificationQueue = () => {
         <FilterSheet
           isOpen={filterSheetOpen}
           onOpenChange={setFilterSheetOpen}
-          initialValues={filters}
-          resetValues={{search:filters.search||'',status:'all'}}
+          initialValues={filterValues}
+          normalizeValues={normalizeFilterDraft}
+          resetValues={resetFilterValues}
           resetLabel="Clear"
           workflowPresentation
-          onApply={handleApplyFilters}
+          onApply={applyFilterValues}
           filterSchema={filterSchema}
           viewToggle={null}
           isMobile
@@ -363,11 +373,12 @@ const ScopedVerificationQueue = () => {
         <FilterSheet
           isOpen={filterSheetOpen}
           onOpenChange={setFilterSheetOpen}
-          initialValues={filters}
-          resetValues={{search:filters.search||'',status:'all'}}
+          initialValues={filterValues}
+          normalizeValues={normalizeFilterDraft}
+          resetValues={resetFilterValues}
           resetLabel="Clear"
           workflowPresentation
-          onApply={handleApplyFilters}
+          onApply={applyFilterValues}
           filterSchema={filterSchema}
           isMobile={isMobile}
         />
@@ -388,8 +399,6 @@ const ScopedVerificationQueue = () => {
       <ApprovalsDesktopWorkspace
         retirementEntry={canReview?<RetirementApprovalsEntry/>:null}
         queueType={queueType}
-        setQueueType={setQueueType}
-          providerQueueAvailable={canApprove}
         items={sortedItems}
         activeStats={activeStats}
         loading={loading}
@@ -478,10 +487,11 @@ const ScopedVerificationQueue = () => {
       <FilterSheet workflowPresentation
         isOpen={filterSheetOpen}
         onOpenChange={setFilterSheetOpen}
-        initialValues={filters}
-          resetValues={{search:filters.search||'',status:'all'}}
-          resetLabel="Clear"
-        onApply={handleApplyFilters}
+        initialValues={filterValues}
+        normalizeValues={normalizeFilterDraft}
+        resetValues={resetFilterValues}
+        resetLabel="Clear"
+        onApply={applyFilterValues}
         filterSchema={filterSchema}
         isMobile={isMobile}
       />

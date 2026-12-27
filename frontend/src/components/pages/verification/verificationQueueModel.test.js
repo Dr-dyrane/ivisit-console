@@ -1,5 +1,6 @@
 import {
   createVerificationFilterSchema,
+  normalizeApprovalFilterValues,
   createVerificationPanelContext,
   executeVerificationBulkAction,
   formatOnboardingStatus,
@@ -129,6 +130,14 @@ describe('verification queue model', () => {
 
     expect(providerStatuses).toEqual(['all', 'pending', 'approved']);
     expect(facilityStatuses).toEqual(['all', 'pending', 'approved', 'rejected']);
+  });
+
+  it('exposes queue categories only to platform admins and normalizes forbidden draft states', () => {
+    expect(createVerificationFilterSchema('providers', true).find(x => x.key === 'queue').options.map(x=>x.value)).toEqual(['providers','organizations']);
+    expect(createVerificationFilterSchema('organizations', false).some(x=>x.key==='queue')).toBe(false);
+    expect(normalizeApprovalFilterValues({queue:'providers',status:'rejected'}, true)).toEqual({queue:'providers',status:'all'});
+    expect(normalizeApprovalFilterValues({queue:'providers',status:'pending'}, false)).toEqual({queue:'organizations',status:'pending'});
+    expect(normalizeApprovalFilterValues({queue:'organizations',status:'rejected'}, true)).toEqual({queue:'organizations',status:'rejected'});
   });
 
   it('normalizes each queue into the shared row projection without crossing identities', () => {

@@ -47,8 +47,7 @@ const MobileVerificationAtlasLayer = () => (
 export const MobileVerification = ({
   retirementEntry = null,
   queueType = 'providers',
-  setQueueType,
-  providerQueueAvailable = true,
+  hasQueueFilter = false,
   providers = [],
   organizations = [],
   loading = false,
@@ -152,27 +151,6 @@ export const MobileVerification = ({
             onKpiClick={(id) => setFilters((current) => ({ ...current, status: id }))}
           />
 
-          {providerQueueAvailable && <div className="px-4">
-            <div className="flex rounded-inner bg-foreground/[0.05] p-1 dark:bg-white/[0.06]">
-              {[
-                { id: 'providers', label: 'Providers' },
-                { id: 'organizations', label: 'Facilities' },
-              ].filter(tab => providerQueueAvailable || tab.id !== 'providers').map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    if (queueType !== tab.id) onSelectAll?.(false);
-                    setQueueType(tab.id);
-                  }}
-                  aria-pressed={queueType === tab.id}
-                  className={`flex-1 rounded-button py-2 text-[13px] font-semibold transition-all active:scale-[0.97] ${queueType === tab.id ? 'bg-background text-foreground shadow-sm dark:bg-white/[0.10]' : 'text-muted-foreground'}`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </div>}
           {retirementEntry&&<div className="px-4">{retirementEntry}</div>}
           <section data-mobile-canvas-gutter className="px-4">
             <SearchRow
@@ -182,7 +160,7 @@ export const MobileVerification = ({
               entityLabel={queueType === 'providers' ? 'providers' : 'facilities'}
               onOpenFilters={onOpenFilters}
               filterSheetOpen={filterSheetOpen}
-              hasFilter={hasFilter}
+              hasFilter={hasFilter || hasQueueFilter}
               onOpenStats={onViewAnalytics}
               statsOpen={analyticsOpen}
               statsLabel="Open approval analytics"
