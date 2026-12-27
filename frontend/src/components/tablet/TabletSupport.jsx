@@ -11,7 +11,7 @@ import {
   SUPPORT_KPI_OPTIONS,
 } from '../pages/support/supportTicketsModel';
 import { formatRelativeTime } from '../../utils/activityUtils';
-import { categoryLabel } from '../mobile/support/mobileSupportModel';
+import { categoryLabel } from '../../utils/recordCategoryLabels';
 import { TabletCollectionPage } from './TabletCollectionPage';
 import { Button } from '../ui/button';
 import { TabletPaginationFooter } from './TabletCollectionControls';

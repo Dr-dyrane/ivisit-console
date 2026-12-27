@@ -11,7 +11,7 @@ import {
   PINNED_NEWS_KPI_IDS,
 } from '../pages/health-news/healthNewsPageModel';
 import { formatRelativeTime } from '../../utils/activityUtils';
-import { categoryLabel } from '../mobile/health-news/mobileHealthNewsModel';
+import { categoryLabel } from '../../utils/recordCategoryLabels';
 import { TabletCollectionPage } from './TabletCollectionPage';
 import { TabletPaginationFooter } from './TabletCollectionControls';
 

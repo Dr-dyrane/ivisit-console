@@ -233,7 +233,8 @@ describe('SupportTicketsPage canonical source contract', () => {
     // the assignee subline under the status pill and the "open Nd" age subline
     // under the Updated date. This allowlist keeps the pin fail-closed BOTH
     // ways: any baseline drop still reds, and any UNlisted new literal
-    // attribute reds until it is reviewed here. Mobile permits only the shared atlas ground.
+    // attribute reds until it is reviewed here. Mobile permits the shared atlas ground
+    // and the deliberate move of the full message to the Details sheet.
     const DESKTOP_ADOPTION_ADDITIONS = {
       className: [
         'mt-1 truncate text-[11px] font-medium text-muted-foreground',
@@ -257,10 +258,17 @@ describe('SupportTicketsPage canonical source contract', () => {
           ...(attribute === 'className' ? ['h-5 w-5', 'h-5 w-5'] : []),
           ...DESKTOP_ADOPTION_ADDITIONS[attribute],
         ].sort().filter((value,index,array) => attribute !== 'className' || value !== 'mr-2 h-4 w-4' || index !== array.indexOf(value)));
+      const progressiveMessageClasses = [
+        'h-3.5 w-3.5',
+        'mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground/70',
+        'rounded-inner surface-card p-3 text-xs leading-5 text-muted-foreground',
+      ];
       expect(literalAttributeValues(currentMobile, attribute))
-        .toEqual(literalAttributeValues(oldMobile, attribute).map(value =>
-          attribute === 'className' && value === 'pointer-events-none absolute inset-0 overflow-hidden bg-background'
-            ? value + ' console-atlas-ground' : value).sort());
+        .toEqual(literalAttributeValues(oldMobile, attribute)
+          .filter(value => attribute !== 'className' || !progressiveMessageClasses.includes(value))
+          .map(value =>
+            attribute === 'className' && value === 'pointer-events-none absolute inset-0 overflow-hidden bg-background'
+              ? value + ' console-atlas-ground' : value).sort());
     });
   });
 

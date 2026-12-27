@@ -1,3 +1,4 @@
+import { categoryLabel } from '../../../utils/recordCategoryLabels';
 import { resolveVital } from '../../../constants/vitalTracks';
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 
@@ -108,10 +109,7 @@ export const priorityLabel = (value) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-export const categoryLabel = (value) => {
-  const text = String(value || 'general').replace(/[_-]+/g, ' ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
-};
+export { categoryLabel };
 
 export const requesterName = (ticket) => (
   ticket?.customer_name

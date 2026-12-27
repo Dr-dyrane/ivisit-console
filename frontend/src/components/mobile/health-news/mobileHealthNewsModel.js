@@ -1,3 +1,4 @@
+import { categoryLabel } from '../../../utils/recordCategoryLabels';
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 
 export const metricValue = (value, fallback = 0) => {
@@ -13,10 +14,7 @@ export const isArticlePublished = (article) => {
   return false;
 };
 
-export const categoryLabel = (value) => {
-  const text = String(value || 'general').replace(/[_-]+/g, ' ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
-};
+export { categoryLabel };
 
 export const mobileHealthNewsDateLabel = (value) => {
   if (!value) return 'Unknown date';
