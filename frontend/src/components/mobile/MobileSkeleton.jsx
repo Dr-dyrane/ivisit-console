@@ -103,8 +103,9 @@ export const MobileDashboardSkeleton = () => (
  * Mirrors the loaded Summary anatomy so the hero, range control, Today-height
  * Pinned tiles, and evidence sections replace their placeholders in place.
  */
-export const MobileAnalyticsSkeleton = () => (
+export const MobileAnalyticsSkeleton = ({contentOnly=false} = {}) => (
     <div data-testid="mobile-analytics-skeleton" className="space-y-9 pb-8" aria-hidden="true">
+        {!contentOnly && (
         <div className="pt-3">
             {/* Summary hero: status, headline, scope/window, and segmented range. */}
             <div className="px-4">
@@ -136,6 +137,7 @@ export const MobileAnalyticsSkeleton = () => (
                 </div>
             </div>
         </div>
+        )}
 
         <div className="space-y-9 px-4">
             {/* Highlights: one measured-observation card, matching the loaded surface. */}

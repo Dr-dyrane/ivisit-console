@@ -153,14 +153,17 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(page).toContain("{detailsOpening ? 'Opening...' : 'View details'}");
 
     expect(desktop).toContain('<WorkspaceStage');
-    expect(desktop).toContain('<SignalPanel');
-    expect(desktop).toContain('<MetricStrip');
+    const overview = read('src/components/analytics/AnalyticsOverviewHeading.jsx');
+    expect(desktop).toContain('<AnalyticsOverviewHeading');
+    expect(overview).toContain('<SignalPanel compact prominent');
+    expect(overview).toContain('<MobileHeading');
+    expect(overview).toContain('<SignalEyebrow quiet');
+    expect(overview).toContain('<MobileKPIStrip interactive={false}');
     expect(desktop).toContain('<ActivitySheet');
     expect(desktop).toContain('<DetailRailShell embedded={embedded}>');
-    expect(desktop.indexOf('<SignalPanel')).toBeLessThan(desktop.indexOf('<ActivitySheet'));
+    expect(desktop.indexOf('<AnalyticsOverviewHeading')).toBeLessThan(desktop.indexOf('<ActivitySheet'));
     expect(desktop).toContain('activePath="/analytics"');
-    expect(desktop).toContain('max={3}');
-    expect(desktop).toContain('dataAttr="data-analytics-metric"');
+    expect(overview).toContain('dataAttr="data-analytics-metric"');
     expect(desktop).toContain("id: 'requests'");
     expect(desktop).toContain("id: 'completed'");
     expect(desktop).toContain("id: 'average-response'");
@@ -175,11 +178,10 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(desktop).toContain('data-testid="analytics-breakdowns-section"');
     expect(desktop).toContain('testId="analytics-network-section"');
     expect(desktop).toContain('<AnalyticsWorkSkeleton />');
-    expect(desktop).toContain('bg-background/45 p-4 dark:bg-white/[0.04]');
-    expect(desktop).toContain('rounded-card bg-foreground/[0.045] p-4 dark:bg-white/[0.055]');
-    expect(desktop).toContain('rounded-inner bg-foreground/[0.045] px-3 py-2.5 dark:bg-white/[0.055]');
-    expect(desktop.match(/bg-background\/45/g)).toHaveLength(2);
-    expect(desktop.match(/bg-foreground\/\[0\.045\]/g)).toHaveLength(4);
+    expect(desktop).toContain('rounded-card surface-card p-4');
+    expect(desktop).toContain('rounded-card surface-group p-4');
+    expect(desktop).toContain('rounded-inner surface-card px-3 py-2.5');
+    expect(desktop).toContain('hideCountWhenSinglePage');
     expect(desktop).not.toContain('bg-background/35');
     expect(desktop).not.toContain('dark:bg-black/[0.08]');
     expect(desktop).toContain('loading={loadingWorkspace}');
@@ -198,13 +200,13 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(desktop).toContain('formatAnalyticsCurrency(financeSummary?.totalCredits, financeSummary?.currency)');
     expect(desktop).not.toContain('`$${Number(financeSummary');
 
-    expect(mobile).toContain('<MobileHero');
+    expect(mobile).toContain('<AnalyticsOverviewHeading phone');
     expect(mobile).not.toContain('MobileKPIStrip');
     expect(mobile).toContain("import { MobileGlanceTile } from './canon/MobileGlanceTile';");
     expect(mobile).toContain("import { useSkeletonWarmup } from './canon/Loading';");
     expect(mobile).toContain('const showSkeleton = warmingUp || (isLoading && !snapshotReady);');
-    expect(mobile).toContain('kpiStrip={showSkeleton ? null : summaryHeader}');
-    expect(mobile).toContain('<CompactStatTile key={metric.label} {...metric} onClick={onOpenDetails} />');
+    expect(mobile).toContain('kpiStrip={summaryHeader}');
+    expect(mobile).toContain('<MobileAnalyticsSkeleton contentOnly />');
     expect(mobile).not.toContain('min-h-[126px]');
     expect(mobile).not.toContain('The measurements worth checking first.');
     expect(mobile).not.toContain('Measured observations from this window.');
@@ -240,7 +242,12 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(page).toContain('setAnalyticsModalOpen(true)');
     expect(page).toContain("window.addEventListener('openAnalyticsModal', handleOpenDetails)");
     expect(page).toContain("window.addEventListener('exportAnalytics', handleExport)");
-    expect(page).toContain('<AnalyticsModal');
+    expect(page).toContain('<AnalyticsStatisticsSheet');
+    const statisticsSheet=read('src/components/pages/analytics/AnalyticsStatisticsSheet.jsx');
+    expect(statisticsSheet).toContain('<MobileDetailSheet');
+    expect(statisticsSheet).toContain('<WorkflowSheetHeader');
+    expect(statisticsSheet).toContain('family="metric"');
+    expect(statisticsSheet).not.toContain('RowGroupDivider');
     expect(page).toContain("const ANALYTICS_EXPORT_UNAVAILABLE_MESSAGE = 'Report downloads are not available yet.';");
     expect(page).toContain("usePageHeader('Statistics', headerActions)");
 

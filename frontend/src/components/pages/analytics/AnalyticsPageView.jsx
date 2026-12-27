@@ -3,7 +3,7 @@ import { RefreshCw } from 'lucide-react';
 import { SEOHead } from '../../common/SEOHead';
 import { MobileAnalytics } from '../../mobile/MobileAnalytics';
 import { TabletAnalytics } from '../../tablet/TabletAnalytics';
-import { AnalyticsModal } from '../../modals/AnalyticsModal';
+import { AnalyticsStatisticsSheet } from './AnalyticsStatisticsSheet';
 import { Button } from '../../ui/button';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import {
@@ -94,11 +94,16 @@ export const AnalyticsPageView = ({ controller }) => {
     />
   );
   const detailsModal = (
-    <AnalyticsModal
+    <AnalyticsStatisticsSheet
       open={state.analyticsModalOpen}
       onClose={actions.handleCloseDetails}
-      analytics={data.modalAnalytics}
-      type="emergency"
+      stats={data.stats}
+      requestSample={data.requestSample}
+      sourceReadiness={data.sourceReadiness}
+      requestsByStatus={data.requestsByStatus}
+      emergencyTypes={data.emergencyTypes}
+      timeRange={state.snapshotTimeRange || state.timeRange}
+      isFetching={state.analyticsIsFetching}
     />
   );
   const detailRailProps = getAnalyticsDetailRailProps({
@@ -154,7 +159,9 @@ export const AnalyticsPageView = ({ controller }) => {
         {pageMetadata}
         <TabletAnalytics
           detail={<AnalyticsDetailRail {...detailRailProps} embedded />}
-          detailMetrics={detailRailProps.metricItems}
+          roleContext={role.roleContext}
+          snapshotTimeRange={state.snapshotTimeRange}
+          onOpenDetails={actions.handleOpenDetails}
           stats={data.stats}
           requestSample={data.requestSample}
           timeRange={state.timeRange}
@@ -197,6 +204,8 @@ export const AnalyticsPageView = ({ controller }) => {
         timeRange={state.timeRange}
         dataTimeRange={state.snapshotTimeRange}
         onTimeRangeChange={actions.handleTimeRangeChange}
+        onRefresh={actions.fetchAnalytics}
+        onOpenDetails={actions.handleOpenDetails}
         requestsByDay={data.requestsByDay}
         requestsByStatus={data.requestsByStatus}
         emergencyTypes={data.emergencyTypes}

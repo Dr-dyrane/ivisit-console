@@ -61,7 +61,7 @@ export const getVolumeComparison = (series = []) => {
 
 export const AnalyticsTimeRangeControl = ({ value, onChange, compact = false }) => (
   <div
-    className={`grid grid-cols-3 rounded-pill bg-foreground/[0.06] p-1 dark:bg-white/[0.07] ${compact ? 'w-full' : 'w-[286px]'}`}
+    className={`flex min-w-0 flex-wrap items-center gap-1.5 ${compact ? 'flex-1' : ''}`}
     role="group"
     aria-label="Analytics time window"
   >
@@ -74,9 +74,9 @@ export const AnalyticsTimeRangeControl = ({ value, onChange, compact = false }) 
           aria-pressed={selected}
           data-state={selected ? 'selected' : 'idle'}
           onClick={() => onChange(option.value)}
-          className={`min-h-9 rounded-pill px-3 text-xs font-semibold transition-[background,color,box-shadow,transform] active:scale-[0.97] ${selected
-            ? 'bg-foreground text-background shadow-e2'
-            : 'text-muted-foreground hover:bg-card/60 hover:text-foreground'}`}
+          className={`min-h-9 shrink-0 rounded-pill px-3 text-xs font-semibold transition-[background,color,transform] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-current ${selected
+            ? 'bg-foreground/[0.10] text-foreground dark:bg-white/[0.13]'
+            : 'surface-control text-muted-foreground hover:text-foreground'}`}
         >
           {option.label}
         </button>

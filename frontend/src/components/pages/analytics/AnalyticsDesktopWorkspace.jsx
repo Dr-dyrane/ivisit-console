@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
 import {
   Activity,
-  AlertTriangle,
   CheckCircle2,
   Clock3,
   Hospital,
-  Loader2,
+  RefreshCw,
+  AlertTriangle,
   Minus,
   TrendingDown,
   TrendingUp,
@@ -18,8 +18,7 @@ import {
   getVolumeComparison,
 } from '../../analytics/AnalyticsSummaryPrimitives';
 import { ActivitySheet } from '../../console/ActivitySheet';
-import { MetricStrip } from '../../console/MetricStrip';
-import { SignalPanel } from '../../console/SignalPanel';
+import { AnalyticsOverviewHeading, getAnalyticsHeadlineMetrics, getAnalyticsOverviewSignal } from '../../analytics/AnalyticsOverviewHeading';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { AnalyticsDetailRail } from './AnalyticsDetailRail';
 import {
@@ -31,17 +30,8 @@ import {
 import {
   getAnalyticsAudienceLabel,
   getAnalyticsPagination,
-  getAnalyticsSignal,
 } from './analyticsDesktopModel';
 import { getAnalyticsCapacityPresentation } from './analyticsCapacityModel';
-
-const signalToneClass = {
-  primary: 'bg-sky-500/10 text-sky-700 dark:text-sky-200',
-  clear: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',
-  warning: 'bg-amber-500/10 text-amber-800 dark:text-amber-200',
-  danger: 'bg-destructive/10 text-destructive',
-  muted: 'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]',
-};
 
 export const getAnalyticsDetailRailProps = ({
   stats,
@@ -121,6 +111,8 @@ export const AnalyticsDesktopWorkspace = ({
   timeRange,
   dataTimeRange,
   onTimeRangeChange,
+  onOpenDetails,
+  onRefresh,
   requestsByDay,
   requestsByStatus,
   emergencyTypes,
@@ -165,17 +157,8 @@ export const AnalyticsDesktopWorkspace = ({
   const volumeComparison = useMemo(() => getVolumeComparison(requestsByDay), [requestsByDay]);
   const analyticsPagination = useMemo(() => getAnalyticsPagination(dataWindow), [dataWindow]);
 
-  const signal = getAnalyticsSignal({
-    failedEmpty,
-    requestSourceReady,
-    audienceLabel,
-    totalRequests,
-    completedRequests,
-    returnedRequestCount,
-    requestSampleComplete,
-    windowLabel,
-    icons: { alert: AlertTriangle, activity: Activity },
-  });
+  const signal = getAnalyticsOverviewSignal({stats, requestSample, sourceReadiness, roleContext, snapshotTimeRange:dataWindow, timeRange, loadError, snapshotReady});
+  const metrics = getAnalyticsHeadlineMetrics({stats, requestSample, sourceReadiness});
   const TrendIcon = volumeComparison?.direction === 'up'
     ? TrendingUp
     : volumeComparison?.direction === 'down'
@@ -196,16 +179,13 @@ export const AnalyticsDesktopWorkspace = ({
         <AnalyticsDetailRail {...detailRailProps} />
       )}
     >
-      <SignalPanel signal={signal} loading={loadingWorkspace} toneClassMap={signalToneClass}>
-        <MetricStrip
-          items={metricItems}
-          loading={loadingWorkspace}
-          max={3}
-          dataAttr="data-analytics-metric"
-        />
-      </SignalPanel>
-
+      <AnalyticsOverviewHeading signal={signal} metrics={metrics} loading={loadingWorkspace} isFetching={isFetching} onOpenDetails={onOpenDetails}>
+        <AnalyticsTimeRangeControl value={timeRange} onChange={onTimeRangeChange} />
+        <button type="button" onClick={onRefresh} disabled={isFetching} aria-label="Refresh statistics" className="surface-control inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-button text-muted-foreground disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-current"><RefreshCw className={`h-4 w-4 ${isFetching?'animate-spin':''}`}/></button>
+      </AnalyticsOverviewHeading>
       <ActivitySheet
+        canvas
+        hideCountWhenSinglePage
         loading={loadingWorkspace}
         isFetching={isFetching}
         failedEmpty={failedEmpty}
@@ -213,17 +193,9 @@ export const AnalyticsDesktopWorkspace = ({
         itemNoun="days reviewed"
         loadingLabel="Loading activity"
         toolbar={(
-          <div className="flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between" data-testid="analytics-workspace-toolbar">
-            <div className="min-w-0">
-              <h2 className="text-base font-semibold text-foreground">Request activity</h2>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {requestSampleComplete ? 'Trend and breakdowns for the selected window' : 'Trend and breakdowns from the latest loaded requests'}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              {isFetching && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" aria-label="Refreshing statistics" />}
-              <AnalyticsTimeRangeControl value={timeRange} onChange={onTimeRangeChange} />
-            </div>
+          <div className="px-3" data-testid="analytics-workspace-toolbar">
+            <h2 data-section-heading className="text-base font-bold text-foreground">Request activity</h2>
+            <p className="mt-1 text-xs text-muted-foreground">{requestSampleComplete?'Selected reporting window':'Latest loaded requests only'}</p>
           </div>
         )}
         errorBanner={(
@@ -248,7 +220,7 @@ export const AnalyticsDesktopWorkspace = ({
           <AnalyticsWorkSkeleton />
         ) : (
           <div
-            className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card bg-background/45 p-4 no-scrollbar dark:bg-white/[0.04]"
+            className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3 no-scrollbar"
             data-testid="analytics-work-surface"
           >
             {failedEmpty ? (

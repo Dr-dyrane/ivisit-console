@@ -18,7 +18,9 @@ import {
 import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
 import { MobileAnalyticsSkeleton } from './MobileSkeleton';
-import { MobileHero } from './canon/MobileHero';
+import { AnalyticsOverviewHeading, getAnalyticsHeadlineMetrics, getAnalyticsOverviewSignal } from '../analytics/AnalyticsOverviewHeading';
+import { SectionHeading as CanonHeading } from '../ui/SectionHeading';
+import { formatAnalyticsCurrency, getBreakdownTone } from '../pages/analytics/analyticsDesktopModel';
 import { MobileGlanceTile } from './canon/MobileGlanceTile';
 import { useSkeletonWarmup } from './canon/Loading';
 import {
@@ -26,7 +28,6 @@ import {
   formatAnalyticsWindow,
   formatMetricNumber,
   formatResponseMinutes,
-  getAnalyticsScopeLabel,
   getVolumeComparison,
 } from '../analytics/AnalyticsSummaryPrimitives';
 import { getAnalyticsCapacityPresentation } from '../pages/analytics/analyticsCapacityModel';
@@ -35,12 +36,12 @@ const SOURCE_UNAVAILABLE = 'Unavailable';
 
 const SectionHeading = ({ title }) => (
   <div className="mb-3 px-1">
-    <h2 className="text-[19px] font-semibold text-foreground">{title}</h2>
+    <CanonHeading as="h2">{title}</CanonHeading>
   </div>
 );
 
 const EmptySummaryCard = ({ title, detail }) => (
-  <div className="rounded-card bg-card/68 px-5 py-6 shadow-e2 backdrop-blur-xl dark:bg-white/[0.055]">
+  <div className="rounded-card surface-card px-5 py-6 shadow-e2 backdrop-blur-xl">
     <p className="text-sm font-semibold text-foreground">{title}</p>
     <p className="mt-2 text-[12px] leading-5 text-muted-foreground">{detail}</p>
   </div>
@@ -59,7 +60,7 @@ const HighlightCard = ({ icon: Icon, title, value, detail, tone, onOpenDetails }
   <button
     type="button"
     onClick={onOpenDetails}
-    className="w-full rounded-card bg-card/72 p-5 text-left shadow-e2 backdrop-blur-xl transition-[background,box-shadow,transform] active:scale-[0.985] dark:bg-white/[0.055]"
+    className="w-full rounded-card surface-card p-5 text-left shadow-e2 backdrop-blur-xl transition-[background,box-shadow,transform] active:scale-[0.985]"
   >
     <div className="flex items-start justify-between gap-4">
       <span className={`flex h-10 w-10 items-center justify-center rounded-icon ${toneClasses[tone]}`}>
@@ -84,9 +85,8 @@ const CompactStatTile = ({ icon, label, value, tone, onClick = null }) => (
 
 const BreakdownList = ({ title, items, emptyDetail }) => {
   const maxValue = Math.max(...items.map((item) => Number(item?.value) || 0), 1);
-  const tones = ['bg-sky-500', 'bg-emerald-500', 'bg-violet-500', 'bg-amber-500', 'bg-cyan-500'];
   return (
-    <div className="rounded-card bg-card/68 p-5 shadow-e2 backdrop-blur-xl dark:bg-white/[0.05]">
+    <div className="rounded-card surface-card p-5 shadow-e2 backdrop-blur-xl">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-semibold text-foreground">{title}</h3>
         <span className="rounded-pill bg-foreground/[0.06] px-2.5 py-1 text-[10px] font-medium text-muted-foreground dark:bg-white/[0.07]">
@@ -103,8 +103,8 @@ const BreakdownList = ({ title, items, emptyDetail }) => {
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-pill bg-foreground/[0.06] dark:bg-white/[0.07]">
                 <div
-                  className={`h-full rounded-pill ${tones[index % tones.length]}`}
-                  style={{ width: `${Math.max(8, Math.round(((Number(item.value) || 0) / maxValue) * 100))}%` }}
+                  className={`h-full rounded-pill ${getBreakdownTone(item.name,index)}`}
+                  style={{ width: `${Math.round(((Number(item.value) || 0) / maxValue) * 100)}%` }}
                 />
               </div>
             </div>
@@ -119,6 +119,7 @@ const BreakdownList = ({ title, items, emptyDetail }) => {
 
 export const MobileAnalytics = ({
   stats,
+  requestSample,
   subscriptionStats,
   financeSummary,
   hospitalCapacity,
@@ -153,7 +154,7 @@ export const MobileAnalytics = ({
     sourceReady: sourceReadiness.hospitalCapacity,
     capacity: hospitalCapacity,
   }), [hospitalCapacity, sourceReadiness.hospitalCapacity]);
-  const scopeLabel = getAnalyticsScopeLabel(roleContext);
+
   const volumeComparison = useMemo(() => getVolumeComparison(requestsByDay), [requestsByDay]);
   const chartBars = requestsByDay.slice(-14);
   const chartMax = Math.max(...chartBars.map((item) => Number(item?.requests) || 0), 1);
@@ -164,32 +165,6 @@ export const MobileAnalytics = ({
       : Minus;
   const showSkeleton = warmingUp || (isLoading && !snapshotReady);
 
-  const pinnedMetrics = [
-    {
-      icon: Activity,
-      label: 'Requests',
-      value: requestSourceReady ? formatMetricNumber(totalRequests) : SOURCE_UNAVAILABLE,
-      tone: 'sky',
-    },
-    {
-      icon: CheckCircle2,
-      label: 'Completed',
-      value: requestSourceReady ? formatMetricNumber(completedRequests) : SOURCE_UNAVAILABLE,
-      tone: 'emerald',
-    },
-    {
-      icon: Clock3,
-      label: 'Avg response',
-      value: requestSourceReady ? formatResponseMinutes(stats?.avgResponseTime, responseSampleSize) : SOURCE_UNAVAILABLE,
-      tone: 'amber',
-    },
-    {
-      icon: Hospital,
-      label: 'Facilities',
-      value: sourceReadiness.hospitals ? formatMetricNumber(stats?.totalHospitals) : SOURCE_UNAVAILABLE,
-      tone: 'violet',
-    },
-  ];
 
   const highlights = [];
   if (requestSourceReady && totalRequests > 0) {
@@ -220,26 +195,13 @@ export const MobileAnalytics = ({
     });
   }
 
-  const summaryHeader = snapshotReady ? (
+  const signal = getAnalyticsOverviewSignal({stats, requestSample, sourceReadiness, roleContext, snapshotTimeRange, timeRange, loadError, snapshotReady});
+  const metrics = getAnalyticsHeadlineMetrics({stats, requestSample, sourceReadiness});
+  const summaryHeader = (
     <div className="pt-3">
-      <MobileHero
-        toneClass="bg-sky-500/10 text-sky-700 dark:text-sky-200"
-        icon={BarChart3}
-        statusLabel="Summary"
-        headline={requestSourceReady
-          ? totalRequests > 0
-            ? `${formatMetricNumber(totalRequests)} requests`
-            : 'No requests recorded'
-          : 'Request summary unavailable'}
-        subhead={requestSourceReady
-          ? `${scopeLabel} / ${windowLabel}`
-          : 'Request data is unavailable.'}
-        isFetching={isFetching}
-      >
-        <div className="w-full">
-          <AnalyticsTimeRangeControl value={timeRange} onChange={onTimeRangeChange} compact />
-        </div>
-      </MobileHero>
+      <AnalyticsOverviewHeading phone signal={signal} metrics={metrics} loading={showSkeleton} isFetching={isFetching} onOpenDetails={onOpenDetails}>
+        <AnalyticsTimeRangeControl value={timeRange} onChange={onTimeRangeChange} compact />
+      </AnalyticsOverviewHeading>
 
       {sourceIssueSummary && (
         <div
@@ -259,26 +221,18 @@ export const MobileAnalytics = ({
         </div>
       )}
 
-      <div className="mt-6 px-4">
-        <SectionHeading title="Pinned" />
-        <div className="grid grid-cols-2 gap-3">
-          {pinnedMetrics.map((metric) => (
-            <CompactStatTile key={metric.label} {...metric} onClick={onOpenDetails} />
-          ))}
-        </div>
-      </div>
     </div>
-  ) : null;
+  );
 
   return (
     <PullToRefresh onRefresh={onRefresh}>
       <MobilePageShell
-        kpiStrip={showSkeleton ? null : summaryHeader}
+        kpiStrip={summaryHeader}
         contentClassName="min-h-[calc(100dvh-3rem)] px-0 pb-32 pt-2 text-foreground"
         animatePageLoad={false}
       >
         {showSkeleton ? (
-          <MobileAnalyticsSkeleton />
+          <MobileAnalyticsSkeleton contentOnly />
         ) : loadError && !snapshotReady ? (
           <div className="px-4 pt-3">
             <div data-testid="mobile-analytics-error-state" role="alert" className="rounded-card bg-destructive/10 p-5 text-destructive shadow-e2">
@@ -317,7 +271,7 @@ export const MobileAnalytics = ({
             <section data-testid="mobile-analytics-trends-section">
               <SectionHeading title="Trends" />
               {requestSourceReady && chartBars.length ? (
-                <div className="rounded-card bg-card/68 p-5 shadow-e2 backdrop-blur-xl dark:bg-white/[0.05]">
+                <div className="rounded-card surface-card p-5 shadow-e2 backdrop-blur-xl">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-[12px] font-medium text-muted-foreground">Request volume</p>
@@ -342,7 +296,7 @@ export const MobileAnalytics = ({
                         key={item.day}
                         title={`${item.day}: ${formatMetricNumber(item.requests)} requests`}
                         className="min-w-1 flex-1 rounded-pill bg-sky-500/70"
-                        style={{ height: `${Math.max(6, Math.round(((Number(item.requests) || 0) / chartMax) * 100))}%` }}
+                        style={{ height: `${Math.round(((Number(item.requests) || 0) / chartMax) * 100)}%` }}
                       />
                     ))}
                   </div>
@@ -407,10 +361,10 @@ export const MobileAnalytics = ({
               <section data-testid="mobile-analytics-payments-section">
                 <SectionHeading title="Payments" />
                 <div className="grid grid-cols-2 gap-3">
-                  <CompactStatTile icon={Wallet} label="Credits" value={sourceReadiness.finance ? `$${Number(financeSummary?.totalCredits || 0).toFixed(0)}` : SOURCE_UNAVAILABLE} tone="emerald" />
-                  <CompactStatTile icon={Wallet} label="Debits" value={sourceReadiness.finance ? `$${Number(financeSummary?.totalDebits || 0).toFixed(0)}` : SOURCE_UNAVAILABLE} tone="amber" />
-                  <CompactStatTile icon={Activity} label="Today" value={sourceReadiness.finance ? `$${Number(financeSummary?.todayCredits || 0).toFixed(0)}` : SOURCE_UNAVAILABLE} tone="sky" />
-                  <CompactStatTile icon={BarChart3} label="Daily average" value={sourceReadiness.finance ? `$${Number(financeSummary?.dailyAverageCredits || 0).toFixed(0)}` : SOURCE_UNAVAILABLE} tone="violet" />
+                  <CompactStatTile icon={Wallet} label="Credits" value={sourceReadiness.finance ? formatAnalyticsCurrency(financeSummary?.totalCredits, financeSummary?.currency) : SOURCE_UNAVAILABLE} tone="emerald" />
+                  <CompactStatTile icon={Wallet} label="Debits" value={sourceReadiness.finance ? formatAnalyticsCurrency(financeSummary?.totalDebits, financeSummary?.currency) : SOURCE_UNAVAILABLE} tone="amber" />
+                  <CompactStatTile icon={Activity} label="Today" value={sourceReadiness.finance ? formatAnalyticsCurrency(financeSummary?.todayCredits, financeSummary?.currency) : SOURCE_UNAVAILABLE} tone="sky" />
+                  <CompactStatTile icon={BarChart3} label="Daily average" value={sourceReadiness.finance ? formatAnalyticsCurrency(financeSummary?.dailyAverageCredits, financeSummary?.currency) : SOURCE_UNAVAILABLE} tone="violet" />
                 </div>
               </section>
             )}

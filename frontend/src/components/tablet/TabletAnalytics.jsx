@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import {
   AlertTriangle,
-  Loader2,
   Minus,
   RefreshCw,
   TrendingDown,
@@ -21,15 +20,19 @@ import {
 import { TABLET_FOCUS_RING } from './TabletCollectionPage';
 import { getAnalyticsCapacityPresentation } from '../pages/analytics/analyticsCapacityModel';
 import { TabletPageShell } from './TabletPageShell';
+import { AnalyticsOverviewHeading, getAnalyticsHeadlineMetrics, getAnalyticsOverviewSignal } from '../analytics/AnalyticsOverviewHeading';
+import { SectionHeading } from '../ui/SectionHeading';
 
 export const TabletAnalytics = ({
   detail,
-  detailMetrics = [],
   stats,
   requestSample,
   timeRange,
   windowLabel,
   onTimeRangeChange,
+  onOpenDetails,
+  roleContext,
+  snapshotTimeRange,
   onRefresh,
   requestsByDay,
   requestsByStatus,
@@ -64,52 +67,29 @@ export const TabletAnalytics = ({
       ? TrendingDown
       : Minus;
 
+  const signal = getAnalyticsOverviewSignal({stats,requestSample,sourceReadiness,roleContext,snapshotTimeRange,timeRange,loadError,snapshotReady});
+  const metrics = getAnalyticsHeadlineMetrics({stats,requestSample,sourceReadiness});
   return (
     <TabletPageShell detail={detail}>
       <div className="flex h-full min-h-0 flex-col gap-3">
-        <div className="flex items-center gap-2">
-          <div className="grid min-w-0 flex-1 grid-cols-3 gap-2" aria-label="Statistics summary">
-            {detailMetrics.slice(0, 3).map((metric) => {
-              const Icon = metric.icon;
-              return (
-                <div key={metric.id} className="flex min-h-[64px] min-w-0 items-center gap-2 rounded-card bg-card/68 px-3 shadow-e1">
-                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-icon ${metric.toneClass}`}>
-                    {Icon && <Icon className="h-4 w-4" />}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[10px] text-muted-foreground">{metric.label}</span>
-                    <span className="mt-0.5 block truncate text-sm font-semibold tabular-nums text-foreground">{loadingWorkspace ? '-' : metric.value}</span>
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+        <AnalyticsOverviewHeading signal={signal} metrics={metrics} loading={loadingWorkspace} isFetching={isFetching} onOpenDetails={onOpenDetails}>
+          <AnalyticsTimeRangeControl value={timeRange} onChange={onTimeRangeChange} />
           <button
             type="button"
             onClick={onRefresh}
             disabled={isFetching}
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-icon bg-card/72 text-muted-foreground shadow-e1 active:scale-95 disabled:opacity-50 ${TABLET_FOCUS_RING}`}
+            className={`surface-control flex h-11 w-11 shrink-0 items-center justify-center rounded-button text-muted-foreground active:scale-95 disabled:opacity-50 ${TABLET_FOCUS_RING}`}
             aria-label={isFetching ? 'Refreshing statistics' : 'Refresh statistics'}
           >
-            <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}/>
           </button>
-        </div>
-
-        <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card bg-card/68 p-3 shadow-e2 backdrop-blur-xl">
-          <div className="flex shrink-0 items-center justify-between gap-3 px-1 pb-3">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-foreground">Request activity</p>
-              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                {requestSampleComplete ? 'Selected reporting window' : `Latest ${formatMetricNumber(returnedRequestCount)} requests`}
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              {isFetching && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-              <AnalyticsTimeRangeControl value={timeRange} onChange={onTimeRangeChange} />
-            </div>
+        </AnalyticsOverviewHeading>
+        <section className="flex min-h-0 flex-1 flex-col overflow-hidden px-3">
+          <div className="shrink-0 pb-3">
+            <SectionHeading as="h2">Request activity</SectionHeading>
+            <p className="mt-1 text-xs text-muted-foreground">{requestSampleComplete?'Selected reporting window':`Latest ${formatMetricNumber(returnedRequestCount)} requests`}</p>
           </div>
-
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-card bg-background/45 p-3 no-scrollbar dark:bg-white/[0.04]">
+          <div className="min-h-0 flex-1 overflow-y-auto pb-3 no-scrollbar">
             {statusBanners}
             {loadingWorkspace ? (
               <AnalyticsWorkSkeleton />

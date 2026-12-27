@@ -33,7 +33,7 @@ const BreakdownPanel = ({ title, items, emptyDetail }) => {
   const maxValue = Math.max(...items.map((item) => Number(item?.value) || 0), 1);
 
   return (
-    <section className="rounded-card bg-foreground/[0.045] p-4 dark:bg-white/[0.055]">
+    <section className="rounded-card surface-group p-4">
       <div className="flex items-center justify-between gap-4">
         <h3 className="text-sm font-semibold text-foreground">{title}</h3>
         <span className="rounded-pill bg-foreground/[0.06] px-2.5 py-1 text-[10px] font-semibold text-muted-foreground dark:bg-white/[0.07]">
@@ -51,7 +51,7 @@ const BreakdownPanel = ({ title, items, emptyDetail }) => {
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-pill bg-foreground/[0.06] dark:bg-white/[0.07]">
                 <div
                   className={`h-full rounded-pill ${getBreakdownTone(item.name, index)}`}
-                  style={{ width: `${Math.max(8, Math.round(((Number(item.value) || 0) / maxValue) * 100))}%` }}
+                  style={{ width: `${Math.round(((Number(item.value) || 0) / maxValue) * 100)}%` }}
                 />
               </div>
             </div>
@@ -65,7 +65,7 @@ const BreakdownPanel = ({ title, items, emptyDetail }) => {
 };
 
 export const EvidenceItem = ({ label, value }) => (
-  <div className="min-w-0 rounded-inner bg-foreground/[0.045] px-3 py-2.5 dark:bg-white/[0.055]">
+  <div className="min-w-0 rounded-inner surface-card px-3 py-2.5">
     <p className="truncate text-[10px] font-medium text-muted-foreground">{label}</p>
     <p className="mt-1 truncate text-sm font-semibold text-foreground tabular-nums">{value}</p>
   </div>
@@ -82,7 +82,7 @@ export const EvidenceSection = ({ title, detail, children, testId }) => (
 );
 
 export const AnalyticsWorkSkeleton = () => (
-  <div className="mt-3 min-h-0 flex-1 overflow-hidden rounded-card bg-background/45 p-4 dark:bg-white/[0.04]">
+  <div className="mt-3 min-h-0 flex-1 overflow-hidden rounded-card surface-card p-4">
     <div className="flex items-center justify-between gap-4">
       <div className="space-y-2">
         <Shimmer className="h-4 w-28 rounded-inner" />
@@ -131,7 +131,7 @@ export const AnalyticsTrendSection = ({
         </ResponsiveContainer>
       </div>
     ) : (
-      <div className="mt-4 flex min-h-[150px] items-center justify-center rounded-card bg-foreground/[0.045] px-5 text-center text-sm text-muted-foreground dark:bg-white/[0.055]">
+      <div className="mt-4 flex min-h-[150px] items-center justify-center rounded-card surface-card px-5 text-center text-sm text-muted-foreground">
         {requestSourceReady
           ? 'A trend will appear after this window contains request activity.'
           : 'Request trend data is unavailable.'}
