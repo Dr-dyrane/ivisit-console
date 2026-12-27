@@ -46,7 +46,7 @@ test('correction loads authoritative details, safely retries, requires fresh evi
   document.body.append(host);
   let root = createRoot(host);
   const render = async () => act(async () => root.render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><OnboardingProvider correctionMode><OnboardingWizard /></OnboardingProvider></MemoryRouter>));
-  const button = (name) => [...host.querySelectorAll('button')].find(node => node.textContent.trim() === name);
+  const button = (name) => [...host.querySelectorAll('button')].find(node => (node.getAttribute("aria-label") || node.textContent.trim()) === name);
   const click = async (name) => act(async () => button(name).click());
   const activeCard = () => host.querySelector('[data-onboarding-card]')?.dataset.onboardingCard;
   try {
@@ -58,7 +58,7 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     expect(mockDraft).toHaveBeenCalledTimes(2);
     expect(activeCard()).toBe('summary');
     expect(host.textContent).toContain('Canonical Facility');
-    expect(button('Back')).toBeUndefined();
+    expect(button('Back').disabled).toBe(true);
     await click('Continue');
     expect(activeCard()).toBe('evidence');
     expect(button('Continue').disabled).toBe(true);

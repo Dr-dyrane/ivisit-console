@@ -83,10 +83,10 @@ export const OnboardingPage = () => {
 
       <div className="min-h-[100dvh] overflow-y-auto bg-background console-entry-canvas text-foreground">
         <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link to="/login" className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
+          {user ? <span className="truncate text-sm font-semibold">iVisit Console</span> : <Link to="/login" className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
             <ArrowLeft className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
             <span className="truncate">iVisit Console</span>
-          </Link>
+          </Link>}
           <div className="flex items-center gap-1">
             {user ? (
               <button

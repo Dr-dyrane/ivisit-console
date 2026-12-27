@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { AlertCircle, ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2 } from 'lucide-react';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 import { AdminAccountStep } from './AdminAccountStep';
 import { OrganizationTypeStep } from './OrganizationTypeStep';
@@ -37,7 +37,7 @@ const StepContent = ({ card }) => {
   );
 };
 
-const Navigation = ({ authPending, cards, cardIndex }) => {
+const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards, journeyProgress }) => {
   const {
     currentStep,
     currentStepConfig,
@@ -52,12 +52,14 @@ const Navigation = ({ authPending, cards, cardIndex }) => {
     user,
     correctionMode,
   } = useOnboarding();
+  const reduced = useReducedMotion();
   const minimumStep = correctionMode ? 3 : user ? 1 : 0;
   const canGoBack = cardIndex > 0 || currentStep > minimumStep;
   const finalCard = cardIndex === cards.length - 1;
   const enabled = cards[cardIndex].ready && (!finalCard || isCurrentStepValid);
   const isSubmit = isLastStep && finalCard;
   const handleBack = () => {
+    if (!canGoBack || isSubmitting) return;
     if(cardIndex>0){setCardIndex(cardIndex-1);return;}
     goPrev();
     setCardIndex(Math.max(0,onboardingCards(steps[currentStep-1]?.id,formData,correctionMode).length-1));
@@ -72,28 +74,28 @@ const Navigation = ({ authPending, cards, cardIndex }) => {
   };
 
   if (confirmationRequired && currentStepConfig.id === "account") return null;
+  const actionLabel = isSubmit ? (correctionMode ? 'Submit changes' : 'Submit registration') : 'Continue';
   return (
-    <div className="mt-8 flex items-center justify-between gap-3 pt-1">
-      {canGoBack ? (
-        <button type="button" onClick={handleBack} disabled={isSubmitting} className="flex h-11 items-center justify-center gap-2 rounded-button px-3 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground disabled:opacity-45">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
-        </button>
-      ) : <span />}
-      <button
-        type="button"
-        onClick={handleContinue}
-        disabled={authPending || !enabled || isSubmitting}
-        aria-busy={isSubmitting}
-        data-state={isSubmitting ? 'pending' : !enabled ? 'unavailable' : 'ready'}
-        className="flex h-12 min-w-36 items-center justify-center gap-2 rounded-button bg-foreground px-5 text-sm font-semibold text-background shadow-e2 transition-[background,transform] hover:bg-foreground/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45"
-      >
-        {isSubmitting ? (
-          <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {isSubmit ? 'Submitting' : 'Please wait'}</>
-        ) : (
-          <>{isSubmit ? (correctionMode ? 'Submit changes' : 'Submit registration') : 'Continue'} <ArrowRight className="h-4 w-4" aria-hidden="true" /></>
-        )}
+    <nav aria-label="Registration navigation" className="mb-6 grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-3" data-onboarding-navigation>
+      <button type="button" onClick={handleBack} disabled={!canGoBack || isSubmitting} aria-label="Back" title="Back"
+        className="flex h-11 w-11 items-center justify-center rounded-pill surface-card text-foreground hover:bg-foreground/[0.08] disabled:opacity-30">
+        <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       </button>
-    </div>
+      <div className="min-w-0">
+        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
+          <span className="truncate">{currentStepConfig.title}</span><span className="shrink-0">Step {completedCards + 1} of {totalCards}</span>
+        </div>
+        <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress} className="mt-2 h-1 overflow-hidden rounded-pill bg-foreground/[0.07]">
+          <motion.div className="h-full rounded-pill bg-foreground" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
+        </div>
+      </div>
+      <button type="button" onClick={handleContinue} disabled={authPending || !enabled || isSubmitting}
+        aria-label={isSubmitting ? (isSubmit ? 'Submitting' : 'Please wait') : actionLabel} title={actionLabel} aria-busy={isSubmitting}
+        data-state={isSubmitting ? 'pending' : !enabled ? 'unavailable' : 'ready'}
+        className="flex h-11 w-11 items-center justify-center rounded-pill bg-foreground text-background hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-35">
+        {isSubmitting ? <Loader2 className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" /> : isSubmit ? <Check className="h-5 w-5" aria-hidden="true" /> : <ArrowRight className="h-5 w-5" aria-hidden="true" />}
+      </button>
+    </nav>
   );
 };
 
@@ -107,7 +109,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
     isPreparingCorrection,
     correctionLoadFailed,
     retryCorrection,
-    steps,
+    steps, demoCompleted, restartDemo,
   } = useOnboarding();
 
   const cards=onboardingCards(currentStepConfig.id,formData,correctionMode);
@@ -120,7 +122,6 @@ export const OnboardingWizard = ({ authPending = false }) => {
   const completedCards = journeySteps.slice(0, correctionMode ? 0 : currentStep).reduce((count, step) => count + onboardingCards(step.id, formData, correctionMode).length, 0) + activeIndex;
   const journeyProgress = Math.round((completedCards / Math.max(1, totalCards)) * 100);
   const lastStep = useRef(activeKey);
-  const reduced = useReducedMotion();
   useEffect(() => {
     if (lastStep.current !== activeKey) {
       lastStep.current = activeKey;
@@ -129,6 +130,16 @@ export const OnboardingWizard = ({ authPending = false }) => {
     }
   }, [activeKey]);
   useEffect(()=>{if(activeIndex!==cardIndex)setCardIndex(activeIndex);},[activeIndex,cardIndex,setCardIndex]);
+
+  if (demoCompleted) return (
+    <section className="mx-auto w-full max-w-[560px] surface-group rounded-card p-6 text-center sm:p-8" role="status">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-emerald-500/10 text-emerald-700 dark:text-emerald-200"><CheckCircle2 className="h-7 w-7" aria-hidden="true" /></span>
+      <p className="mt-5 text-xs font-semibold text-muted-foreground">Demo complete</p>
+      <h1 className="mt-2 console-display-heading text-foreground">Registration submitted</h1>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">This was a practice registration. No documents were uploaded, no organization was created, and no access or verification changed.</p>
+      <button type="button" onClick={restartDemo} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background">Try again <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+    </section>
+  );
 
   if (correctionLoadFailed) return (
     <div className="mx-auto max-w-[560px] space-y-4 surface-card rounded-card p-5" role="alert">
@@ -151,15 +162,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
   return (
     <div className="mx-auto w-full max-w-[560px]">
       <section className="min-w-0" aria-labelledby="onboarding-step-title">
-        <div className="mb-6">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>{currentStepConfig.title}</span>
-            <span>Step {completedCards + 1} of {totalCards}</span>
-          </div>
-          <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress} className="mt-3 h-1 overflow-hidden rounded-pill bg-foreground/[0.07]">
-            <motion.div className="h-full rounded-pill bg-foreground" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
-          </div>
-        </div>
+        <Navigation authPending={authPending} cards={cards} cardIndex={activeIndex} completedCards={completedCards} totalCards={totalCards} journeyProgress={journeyProgress} />
         <div data-onboarding-card={card.id} className="surface-group rounded-card p-5 sm:p-7">
           <header className="mb-6">
             <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title" className="console-display-heading text-foreground [overflow-wrap:anywhere]">{card.title}</h1>
@@ -173,7 +176,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
         )}
 
         <StepContent card={card} />
-        <Navigation authPending={authPending} cards={cards} cardIndex={activeIndex} />
+
         </div>
         {user && !correctionMode && <p className="mt-4 text-center text-xs text-muted-foreground" role="status">{resumeSaved ? 'Progress saved. Return on this device while signed in. Documents must be reattached.' : 'You can return to this registration while this session is open.'}</p>}
       </section>

@@ -16,9 +16,9 @@ const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),asser
   await p.getByRole('button',{name:'Search facilities',exact:true}).click();
   const owned=p.getByRole('button',{name:/Synthetic Managed Hospital/}),available=p.getByRole('button',{name:/Synthetic Review Hospital/});
   await owned.waitFor();await available.waitFor();assert.equal(await owned.isEnabled(),false);assert.equal(await available.isEnabled(),true);
-  await available.click();await p.getByText('Ownership review selected',{exact:true}).waitFor();await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(e=>e.textContent.includes('Continue')&&!e.disabled));assert.equal(await next.isEnabled(),true);
+  await available.click();await p.getByText('Ownership review selected',{exact:true}).waitFor();await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(e=>e.getAttribute('aria-label')==='Continue'&&!e.disabled));assert.equal(await next.isEnabled(),true);
   await p.screenshot({path:path.join(process.env.FIXTURE_OUT,width+'-'+theme+'-selected-claim.png')});
-  await p.reload();await heading('Find your organization').waitFor();await p.getByText('Ownership review selected',{exact:true}).waitFor();await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(e=>e.textContent.includes('Continue')&&!e.disabled));assert.equal(await next.isEnabled(),true);
+  await p.reload();await heading('Find your organization').waitFor();await p.getByText('Ownership review selected',{exact:true}).waitFor();await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(e=>e.getAttribute('aria-label')==='Continue'&&!e.disabled));assert.equal(await next.isEnabled(),true);
   await next.click();await heading('How can we reach your organization?').waitFor();await p.locator('#organization-email').fill('claim@example.invalid');await next.click();
   await heading('Where is your organization?').waitFor();await p.locator('#organization-address').fill('42 Fixture Avenue');await p.locator('#organization-city').fill('Lagos');await p.locator('#organization-state').fill('Lagos');await next.click();
   await heading('Confirm the legal name').waitFor();assert.equal(await next.isEnabled(),false);await p.locator('#organization-legal-name').fill('Synthetic Review Hospital Limited');await next.click();

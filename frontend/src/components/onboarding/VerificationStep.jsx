@@ -14,7 +14,7 @@ const SUMMARY_ROWS = [
 ];
 
 export const VerificationStep = ({ card = null }) => {
-  const { formData, updateFormData, setStepValid } = useOnboarding();
+  const { formData, updateFormData, setStepValid, demo } = useOnboarding();
   const inputRef = useRef(null);
   const [documentError, setDocumentError] = useState('');
 
@@ -88,7 +88,7 @@ export const VerificationStep = ({ card = null }) => {
           <div>
             <h3 id="verification-documents-title" className="text-sm font-semibold">Verification documents</h3>
             <p className="mt-1 text-xs text-muted-foreground">
-              Required for review. Add registration, license, or identity evidence (up to 3 files).
+              {demo ? "Use a sample file to practice. Nothing will be uploaded." : "Required for review. Add registration, license, or identity evidence (up to 3 files)."}
             </p>
           </div>
           <button
@@ -100,6 +100,8 @@ export const VerificationStep = ({ card = null }) => {
             {formData.documents.length ? <Plus className="h-4 w-4" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />}
             Add file
           </button>
+        </div>
+          {demo && formData.documents.length === 0 && <button type="button" onClick={() => updateFormData({documents: [{file: new File(['%PDF-1.4\n% Demo only\n%%EOF'], 'sample-registration.pdf', {type: 'application/pdf'}), documentType: 'registration'}]})} className="h-11 shrink-0 rounded-button px-3 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.08]">Use sample</button>}
           <input
             ref={inputRef}
             type="file"
@@ -108,7 +110,6 @@ export const VerificationStep = ({ card = null }) => {
             onChange={handleFiles}
             className="sr-only"
           />
-        </div>
 
         {formData.documents.length > 0 && (
           <div className="mt-3 space-y-2">

@@ -1,4 +1,4 @@
-// Fresh signed-in pending patient; deliberately stop before provisioning or storage submission.
+// Fresh signed-in synthetic patient; complete the isolated practice journey without provisioning or storage.
 const {setFixtureRole,calls}=require('./native-fixture.cjs');
 const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),assert=require('node:assert/strict'),path=require('node:path');
 (async()=>{const browser=await chromium.launch({executablePath:await sp.executablePath(),args:sp.args,headless:true}),origin='http://127.0.0.1:4568';try{
@@ -53,7 +53,7 @@ const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),asser
   const submit=p.getByRole('button',{name:'Submit registration',exact:true});
   assert.equal(await submit.isEnabled(),false,'consent is required');
   await p.getByRole('checkbox').check();
-  await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(e=>e.textContent.includes('Submit registration')&&!e.disabled));
+  await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(e=>e.getAttribute('aria-label')==='Submit registration'&&!e.disabled));
   await p.screenshot({path:path.join(process.env.FIXTURE_OUT,width+'-'+theme+'-review-before-submit.png')});
   assert.notEqual(await p.evaluate(()=>location.pathname),'/onboarding-success');
   assert.ok(!(await calls(p)).some(c=>c.command==='provision_console_organization'),'no provisioning call');
@@ -61,7 +61,19 @@ const {chromium}=require('playwright'),sp=require('./browser-runtime.cjs'),asser
   await p.getByRole('button',{name:'Back',exact:true}).click();await heading('Add verification documents').waitFor();
   await p.getByRole('button',{name:'Remove synthetic-review.pdf'}).click();
   assert.equal(await next.isEnabled(),false);
-  console.log(width,theme,'signed-in pending patient; organization -> essentials -> review; state retained; local document validation; no submission');
+  await p.getByRole('button',{name:'Use sample',exact:true}).click();
+  await p.getByText('sample-registration.pdf',{exact:true}).waitFor();
+  await next.click();await heading('Ready to submit?').waitFor();
+  await p.getByRole('checkbox').check();
+  await submit.click();
+  await heading('Registration submitted').waitFor();
+  await p.getByText('Demo complete',{exact:true}).waitFor();
+  assert.ok(!(await calls(p)).some(c=>c.command==='provision_console_organization'),'no provisioning call after completion');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('ivisit_onboarding_resume_v1')),null);
+  await p.screenshot({path:path.join(process.env.FIXTURE_OUT,width+'-'+theme+'-demo-complete.png')});
+  await p.getByRole('button',{name:'Try again',exact:true}).click();
+  await heading('Tell us who you represent').waitFor();
+  console.log(width,theme,'synthetic journey complete; no provisioning; restart works');
   await p.close();
  }
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

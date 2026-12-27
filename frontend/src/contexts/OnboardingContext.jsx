@@ -118,7 +118,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const correctionLoadedRef = useRef(false);
 
   const [currentStep, setCurrentStep] = useState(() => resume.current?.step ?? readStoredStep(user));
-  const [cardIndex, setCardIndex] = useState(() => {
+  const [cardIndex, setCardIndexState] = useState(() => {
     const step = resume.current?.step ?? readStoredStep(user);
     // Evidence files are memory-only; never resume directly at Consent.
     if (step === 3) return 0;
@@ -141,6 +141,22 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const [direction, setDirection] = useState(0);
   const [confirmationRequired, setConfirmationRequired] = useState(false);
   const [flowError, setFlowError] = useState('');
+  const [demoCompleted, setDemoCompleted] = useState(false);
+  const setCardIndex = useCallback((index) => {
+    setFlowError('');
+    setCardIndexState(index);
+  }, []);
+
+  const restartDemo = useCallback(() => {
+    if (!demo) return;
+    setDemoCompleted(false);
+    setFlowError('');
+    setFormData({...INITIAL_FORM_DATA, adminEmail: user?.email || '', contactEmail: user?.email || ''});
+    setStepValidity({account: Boolean(user), organization: false, essentials: false, review: false});
+    setDirection(-1);
+    setCurrentStep(user ? 1 : 0);
+    setCardIndex(0);
+  }, [demo, user]);
   const [isPreparingCorrection, setIsPreparingCorrection] = useState(correctionMode);
   const [correctionLoadFailed, setCorrectionLoadFailed] = useState(false);
   const [correctionAttempt, setCorrectionAttempt] = useState(0);
@@ -242,6 +258,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
 
   const goNext = useCallback(() => {
     if (currentStep >= ONBOARDING_STEPS.length - 1) return;
+    setFlowError('');
     setDirection(1);
     setCardIndex(0);
     setCurrentStep((step) => step + 1);
@@ -250,6 +267,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const goPrev = useCallback(() => {
     const minimumStep = correctionMode ? 3 : user ? 1 : 0;
     if (currentStep <= minimumStep) return;
+    setFlowError('');
     setDirection(-1);
     setCardIndex(0);
     setCurrentStep((step) => step - 1);
@@ -310,6 +328,13 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     if (correctionMode && (isPreparingCorrection || correctionLoadFailed)) return null;
     if (!beginSubmitting()) return null;
     try {
+      if (demo && !correctionMode) {
+        // Practice completion only: do not call storage, provisioning, refresh
+        // identity, or manufacture a live provisioning receipt.
+        if (!formData.termsAccepted || !stepValidity.review) return null;
+        setDemoCompleted(true);
+        return null;
+      }
       const result = await onboardingService.submitOnboarding(formData);
       try {
         clearOnboardingDraftStorage();
@@ -326,10 +351,11 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     } finally {
       endSubmitting();
     }
-  }, [beginSubmitting, correctionMode, correctionLoadFailed, endSubmitting, formData, isPreparingCorrection, navigate, refreshProfile]);
+  }, [beginSubmitting, correctionMode, correctionLoadFailed, endSubmitting, formData, isPreparingCorrection, navigate, refreshProfile, demo, stepValidity.review]);
 
   const contextValue = useMemo(() => ({
     currentStep,
+    demo, demoCompleted, restartDemo,
     cardIndex, setCardIndex, resumeSaved,
     currentStepConfig,
     formData,
@@ -364,6 +390,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     retryCorrection,
     createAdminAccount,
     currentStep,
+    demo, demoCompleted, restartDemo,
     cardIndex, setCardIndex, resumeSaved,
     currentStepConfig,
     direction,

@@ -108,7 +108,7 @@ export const OrganizationTypeStep = ({ card = null }) => {
       </div>}
 
       {(!card || card === "name") && <>
-      <div className="flex gap-1 rounded-inner bg-foreground/[0.035] p-1 dark:bg-white/[0.05]" aria-label="Registration mode">
+      <div className="flex gap-1 rounded-inner surface-card p-1" aria-label="Registration mode">
         {[
           { value: 'new', label: 'Register new' },
           { value: 'existing', label: 'Already listed' },
@@ -126,7 +126,7 @@ export const OrganizationTypeStep = ({ card = null }) => {
               existingFacilityAddress: '',
               ...(option.value === 'new' ? { claimNote: '' } : {}),
             }); }}
-            className={`min-h-11 flex-1 rounded-button px-3 text-sm font-semibold transition-[background,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-40 ${formData.organizationMode === option.value ? 'bg-background text-foreground shadow-e1' : 'text-muted-foreground hover:text-foreground'}`}
+            className={`min-h-11 flex-1 rounded-button px-3 text-sm font-semibold transition-[background,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-40 ${formData.organizationMode === option.value ? 'bg-foreground/[0.08] dark:bg-white/[0.10] text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
           >
             {option.label}
           </button>

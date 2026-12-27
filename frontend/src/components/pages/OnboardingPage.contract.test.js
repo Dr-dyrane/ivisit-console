@@ -108,6 +108,8 @@ describe('Onboarding Page 21 receiver contract', () => {
     expect(wizard).toContain('aria-busy={isSubmitting}');
     expect(wizard).toContain("data-state={isSubmitting ? 'pending' : !enabled ? 'unavailable' : 'ready'}");
     expect(wizard).toContain("isSubmit ? 'Submitting' : 'Please wait'");
+    expect(wizard).toContain('data-onboarding-navigation');
+    expect(wizard).toContain('aria-label="Back"');
 
     for (const token of ['rounded-inner', 'rounded-button', 'rounded-pill']) {
       expect(`${page}\n${wizard}`).toContain(token);
