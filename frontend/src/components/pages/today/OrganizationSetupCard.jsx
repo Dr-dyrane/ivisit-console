@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useLocation,useNavigate} from 'react-router-dom';
-import {ChevronRight,CircleCheck,ClipboardList,Users,BadgeCheck,UserRound,Smartphone,Shield,Compass,RefreshCw} from 'lucide-react';
+import {ChevronRight,CircleCheck,ClipboardList,Users,BadgeCheck,UserRound,Smartphone,Shield,Compass,RefreshCw,X} from 'lucide-react';
 import {getHospital,updateHospital} from '../../../services/hospitalsService';
 import {isBedCategoryInventoryEnabled} from '../../../services/hospitals/recoveredBedInventory';
 import {loadFacilityPricing} from '../../../services/pricing/facilityPricing';
@@ -124,13 +124,15 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
    if(item.id==='facility-check'){hospital.refetch();return;}
    const path=destination(item,scope,profile);if(path){close();onAction?.(path);}
  };
- const card=!invitation.visible?null:<TapButton ref={cardRef} onClick={openGuide} data-organization-setup-card data-get-started className="surface-card flex w-full items-center gap-3 rounded-card p-4 text-left">
+ const card=!invitation.visible?null:<div className="relative z-10 rounded-card surface-stack-face surface-page-elevation" data-get-started-invitation>
+   <TapButton onClick={invitation.dismiss} aria-label="Dismiss get started" className="absolute left-0 top-0 z-10 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground hover:text-foreground"><X className="h-4 w-4" aria-hidden="true"/></TapButton>
+   <TapButton ref={cardRef} onClick={openGuide} data-organization-setup-card data-get-started className="flex w-full items-center gap-3 rounded-card pl-11 pr-4 py-4 text-left hover:bg-foreground/[0.045]">
    <span className={'flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb '+ROW_IDENTITY_TONES.primary}><ClipboardList className="h-5 w-5" aria-hidden="true"/></span>
    <span className="min-w-0 flex-1 space-y-2"><span className="block text-sm font-medium text-foreground">Get started</span>
     <span className="block text-xs text-muted-foreground">{next ? next.detail : syncing?'Checking saved details':'Review setup progress'}</span>
     <WorkflowProgress step={model.completed} total={model.total||1} label={model.completed+' of '+model.total+' complete'}/>
    </span><ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true"/>
-  </TapButton>;
+  </TapButton></div>;
  const row=item=> <WorkflowRow {...icons[item.id]} label={item.label} detail={item.detail}
     trailingValue={item.id==='guide'&&item.state==='complete'?'Done':stateLabel[item.state]} metaValue
     embedded directAction onClick={canAct(item)?()=>{if(getGuidedSetupField(item,effectiveProfile,editableFacility?effectiveHospital:null)){setSelected(item.id);setShowChecklist(false);}else activate(item);}:undefined}/>;

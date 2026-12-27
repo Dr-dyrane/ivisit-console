@@ -199,7 +199,6 @@ export const MobileToday = ({
     glanceItems = [],
     quickActions = [],
     setupContent = null,
-    onDeferSetup,
     guideEntry = null,
     rows = [],
     live = false,
@@ -215,7 +214,6 @@ export const MobileToday = ({
     const warmingUp = useSkeletonWarmup();
     const [expandedRow, setExpandedRow] = useState(null);
     const [recommendationsExpanded, setRecommendationsExpanded] = useState(false);
-    const [setupDeferred, setSetupDeferred] = useState(false);
     const frameRef = useRef(null);
     const recommendationDetails = useRef(null);
     const [splitWidth, setSplitWidth] = useState(desktop);
@@ -258,8 +256,6 @@ export const MobileToday = ({
     const hero = today || {};
     const HeroIcon = hero.icon || Activity;
     const primaryOpening = Boolean(hero.path) && routingPath === hero.path;
-    // Urgent work always stays above setup; routine work yields to an unfinished setup.
-    const setupFirst = Boolean(setupContent) && !setupDeferred && !['danger', 'warning'].includes(hero.tone);
     const presentation = getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems, expanded: recommendationsExpanded, persistentGlance: splitToday });
     const primaryCard = (
         <TapButton
@@ -279,7 +275,7 @@ export const MobileToday = ({
         </TapButton>
     );
     const extraActions = presentation.shortcuts;
-    const additionalCards = Number(Boolean(setupContent)) + extraActions.length + presentation.recommendations.length;
+    const additionalCards = extraActions.length + presentation.recommendations.length;
 
     const heroContent = (
 <section data-mobile-canvas-gutter className="px-4" data-today-hero>
@@ -319,7 +315,7 @@ export const MobileToday = ({
                                                 <div className="h-full rounded-card bg-foreground/[0.075] dark:bg-white/[0.10]" />
                                             </div>
                                         )}
-                                        <div className="relative rounded-card surface-stack-face surface-page-elevation">{setupFirst ? setupContent : primaryCard}</div>
+                                        <div className="relative rounded-card surface-stack-face surface-page-elevation">{primaryCard}</div>
                                     </div>
                                     <div className="mt-1 flex items-center gap-2">
                                     <TapButton
@@ -329,14 +325,10 @@ export const MobileToday = ({
                                         onClick={() => setRecommendationsExpanded(value => !value)}
                                         className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-pill text-xs font-medium text-muted-foreground hover:text-foreground"
                                     >
-                                        {recommendationsExpanded ? 'Show less' : setupContent && !setupFirst ? 'Get started · More recommendations' : 'More recommendations'}
+                                        {recommendationsExpanded ? 'Show less' : 'More recommendations'}
                                         <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${recommendationsExpanded ? 'rotate-180' : ''}`} />
                                     </TapButton>
-                                    {setupFirst && !recommendationsExpanded && <TapButton
-                                        onClick={()=>{setSetupDeferred(true);onDeferSetup?.();}}
-                                        aria-label="Defer setup for now"
-                                        className="min-h-11 shrink-0 rounded-pill px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
-                                    >Not now</TapButton>}
+
                                     </div>
                                     <motion.div
                                         id="today-recommendation-details"
@@ -350,7 +342,6 @@ export const MobileToday = ({
                                         className="overflow-hidden"
                                     >
                                         <div className="space-y-3 pb-1 pt-1">
-                                            {setupFirst ? primaryCard : setupContent}
                                             {extraActions.length > 0 && <TodayQuickActions items={extraActions} routingPath={routingPath} onAction={onAction} />}
                                             {presentation.recommendations.length > 0 && (
                                                 <div className="surface-card rounded-card px-3 py-2 surface-page-elevation">
@@ -365,6 +356,7 @@ export const MobileToday = ({
                                     </motion.div>
                                 </section>
     );
+    const invitationContent = <section data-today-invitation-stack data-mobile-canvas-gutter className="isolate px-4 empty:hidden">{setupContent}{guideEntry}</section>;
     const glanceContent = (
 presentation.glance.length > 0 && <section data-mobile-canvas-gutter className="px-4" data-today-glance>
                                     <div className="grid grid-cols-2 gap-3">
@@ -399,9 +391,9 @@ presentation.glance.length > 0 && <section data-mobile-canvas-gutter className="
                                         <div className="tablet-today-pane-content space-y-6">{heroContent}{glanceContent}</div>
                                     </div>
                                     <div data-today-right-pane className="tablet-today-pane">
-                                        <div className="tablet-today-pane-content space-y-6">{recommendationContent}{guideEntry}</div>
+                                        <div className="tablet-today-pane-content space-y-6">{recommendationContent}{invitationContent}</div>
                                     </div>
-                                </> : <>{heroContent}{recommendationContent}{guideEntry}{glanceContent}</>}
+                                </> : <>{heroContent}{recommendationContent}{invitationContent}{glanceContent}</>}
                             </div>
 
                         </div>

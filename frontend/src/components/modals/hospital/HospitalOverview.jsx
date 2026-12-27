@@ -1,7 +1,8 @@
+import { FileText } from 'lucide-react';
 import { bedIdentity, facilityIdentity, fleetIdentity } from '../../../constants/recordIdentity';
 import { WorkflowGroup, WorkflowRow } from './HospitalWorkflowLayout';
 
-export const HospitalOverview = ({availability, fleet, canManage, onSelect, onFleet,hideHeading=false,hospital=null}) => {
+export const HospitalOverview = ({availability, fleet, canManage, onSelect, onFleet,hideHeading=false,hospital=null,documentCount=null}) => {
   canManage = canManage && !hospital?.retired_at;
   const beds = availability.available == null ? 'Not reported' : `${availability.available} available`;
   const rows = [
@@ -10,6 +11,7 @@ export const HospitalOverview = ({availability, fleet, canManage, onSelect, onFl
     canManage && {id:'pricing',label:'Services and pricing',...facilityIdentity.price_range,action:()=>onSelect('pricing')},
     {id:'information',label:'Facility details',...facilityIdentity.name,action:()=>onSelect('information')},
     {id:'location',label:'Location and contacts',...facilityIdentity.address,action:()=>onSelect('location')},
+    documentCount!==null && {id:'documents',label:'Documents',value:String(documentCount),icon:FileText,action:()=>onSelect('documents')},
     {id:'system',label:'Record and verification',value:hospital ? (hospital.verified?'Verified':'Not verified') : null,...facilityIdentity.verified,action:()=>onSelect('system')},
   ].filter(Boolean);
   return (

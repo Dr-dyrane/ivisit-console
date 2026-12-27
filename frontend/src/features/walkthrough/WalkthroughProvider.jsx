@@ -1,6 +1,6 @@
 import React,{createContext,useContext,useState,useEffect} from 'react';
 import {useLocation,useNavigate} from 'react-router-dom';
-import {Compass,ArrowRight,ChevronLeft} from 'lucide-react';
+import {Compass,ArrowRight,ChevronLeft,X} from 'lucide-react';
 import {useAuth} from '../../contexts/AuthContext';
 import {demoPreviewEnabled} from '../../lib/supabase';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '../../components/ui/dialog';
@@ -95,19 +95,19 @@ function ScopedWalkthrough({scope,profile,children,location,navigate,demo}) {
     </Dialog>}
   </GuideContext.Provider>;
 }
-export function TodayGuideEntry() {
+export function TodayGuideEntry({stacked=false}) {
   const guide=useContext(GuideContext);
   const invitation=useTodayInvitation(guide?.scope,'guide',Boolean(guide&&!guide.state.quiet&&guide.state.status!=='done'));
   if(!invitation.visible)return null;
   const label=guide.state.status==='paused'?'Resume workspace guide':'Explore your workspace';
-  return <section data-today-guide-entry data-mobile-canvas-gutter className="px-4">
-    <div className="surface-card surface-page-elevation rounded-card p-3">
-      <TapButton onClick={guide.begin} aria-label={label} className="flex min-h-14 w-full items-center gap-3 rounded-inner px-2 text-left hover:bg-foreground/[0.045]">
+  return <section data-today-guide-entry className={stacked?"relative z-0 -mt-3 mx-2.5":"relative"}>
+    <div className={"relative surface-stack-face surface-page-elevation rounded-card "+(stacked?"pt-3":"")}>
+      <TapButton onClick={invitation.dismiss} aria-label="Dismiss workspace guide" className={"absolute z-10 left-0 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground hover:text-foreground "+(stacked?"top-3":"top-0")}><X className="h-4 w-4" aria-hidden="true"/></TapButton>
+      <TapButton onClick={guide.begin} aria-label={label} className="flex min-h-[72px] w-full items-center gap-3 rounded-card pl-11 pr-3 py-3 text-left hover:bg-foreground/[0.045]">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb bg-sky-500/10 text-sky-700 dark:text-sky-300"><Compass className="h-5 w-5" aria-hidden="true"/></span>
         <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">Workspace guide</span><span className="mt-1 block text-xs text-muted-foreground">{label}</span></span>
         <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true"/>
       </TapButton>
-      <div className="flex justify-end"><TapButton onClick={invitation.snooze} className="min-h-11 rounded-button px-3 text-xs font-medium text-muted-foreground">Not now</TapButton></div>
     </div>
   </section>;
 }

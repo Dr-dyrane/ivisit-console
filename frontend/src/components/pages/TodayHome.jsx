@@ -300,7 +300,7 @@ export const TodayHome = ({ role }) => {
       {(setupContent,onDeferSetup)=>{
         const props = {
           adaptiveTablet: adaptiveView,
-          today, glanceItems, quickActions, setupContent, onDeferSetup, guideEntry:<TodayGuideEntry/>, rows, live,
+          today, glanceItems, quickActions, setupContent, onDeferSetup, guideEntry:<TodayGuideEntry stacked={Boolean(setupContent)}/>, rows, live,
           role: roleCopy, loading: isPhone || isTablet ? hasTodayInitialLoading : isTodayInitialLoading, isFetching,
           routingPath, onAction: handleAction, onRefresh: handleRefresh,
         };
