@@ -1,5 +1,4 @@
-import { MobileHeading } from '../mobile/canon';
-import { SignalEyebrow } from '../console/SignalPanel';
+import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
 import { FileCheck } from 'lucide-react';
 import { HealthNewsProjectionStatsNotice } from '../pages/health-news/HealthNewsProjectionStatsNotice';
@@ -78,7 +77,7 @@ export const TabletHealthNews = ({
   return (
     <TabletCollectionPage
       compactIdentity canvas kpiWrap={false}
-      headingSlot={<MobileHeading title={loading?"Loading…":lead.headline} prominent hideSummary leading={<SignalEyebrow quiet label={lead.label} icon={lead.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${newsToneClass[lead.tone]}`}/>}/>}
+      headingSlot={<SignalPanel signal={{...lead,subhead:null}} loading={loading} toneClassMap={newsToneClass} compact prominent/>}
       entityLabel="articles"
       statsLabel="News statistics"
       groupRecords={{ getDate: record => record.source.created_at, getStatus: record => record.groupLabel }}

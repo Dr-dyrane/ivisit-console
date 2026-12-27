@@ -1,5 +1,4 @@
-import { MobileHeading } from '../mobile/canon';
-import { SignalEyebrow } from '../console/SignalPanel';
+import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
 import { Headphones, Trash2, CheckCircle } from 'lucide-react';
 import { BulkActionBar } from '../common/BulkActionBar';
@@ -79,7 +78,7 @@ export const TabletSupport = ({
   return (
     <TabletCollectionPage
       compactIdentity canvas kpiWrap={false}
-      headingSlot={<MobileHeading title={loading?"Loading…":lead.headline} prominent hideSummary leading={<SignalEyebrow quiet label={lead.label} icon={lead.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${SUPPORT_TONE_CLASS[lead.tone]}`}/>}/>}
+      headingSlot={<SignalPanel signal={{...lead,subhead:null}} loading={loading} toneClassMap={SUPPORT_TONE_CLASS} compact prominent/>}
       entityLabel="requests"
       statsLabel="Support statistics"
       groupRecords={{ getDate: record => record.source.updated_at || record.source.created_at, getStatus: record => record.statusLabel }}
