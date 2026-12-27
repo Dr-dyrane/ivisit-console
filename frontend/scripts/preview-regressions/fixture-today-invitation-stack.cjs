@@ -32,7 +32,7 @@ fs.mkdirSync(out,{recursive:true});
    }
    assert.equal(await stack.getByText('Not now',{exact:true}).count(),0);
    assert.equal(await guide.locator('[data-today-guide-subtitle]').isVisible(),false,'tucked card must not render a second full row');
-   const materials=await p.evaluate(()=>{const f=document.querySelector('[data-get-started-invitation]'),r=document.querySelector('[data-today-guide-face]');const probe=document.createElement('div');document.body.append(probe);probe.style.background='var(--ds-surface-2)';const front=getComputedStyle(probe).backgroundColor;probe.style.background='var(--ds-surface-1)';const rear=getComputedStyle(probe).backgroundColor;probe.remove();return {front, rear, actualFront:getComputedStyle(f).backgroundColor,actualRear:getComputedStyle(r).backgroundColor};});
+   const materials=await p.evaluate(()=>{const f=document.querySelector('[data-get-started-invitation]'),r=document.querySelector('[data-today-guide-face]');const resolve=token=>{const probe=document.createElement('div');probe.style.cssText='transition:none;background:var('+token+')';document.body.append(probe);const result=getComputedStyle(probe).backgroundColor;probe.remove();return result;};const front=resolve('--ds-surface-2'),rear=resolve('--ds-surface-1');return {front, rear, actualFront:getComputedStyle(f).backgroundColor,actualRear:getComputedStyle(r).backgroundColor};});
    assert.equal(materials.actualFront,materials.front,JSON.stringify(materials));assert.equal(materials.actualRear,materials.rear,JSON.stringify(materials));
    assert.ok(second.y+second.height>first.y+first.height+48,'rear guide action must remain exposed');
    await stack.scrollIntoViewIfNeeded();
