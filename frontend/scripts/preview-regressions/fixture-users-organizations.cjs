@@ -38,6 +38,13 @@ async function openRecord(page,domain){
     await p.getByRole('button',{name:'Back to previous step'}).filter({visible:true}).last().click();
     await current.getByRole('button',{name:'Contact and identity'}).waitFor();
   }
+  if(domain==='organizations'){
+    const documents=p.getByRole('button',{name:/^Documents/}).filter({visible:true}).last();
+    await documents.waitFor();await documents.click();
+    await p.getByText('No documents yet.',{exact:true}).filter({visible:true}).last().waitFor();
+    assert.equal(await p.getByRole('button',{name:/^Save changes/}).filter({visible:true}).count(),0);
+    await p.screenshot({path:path.join(out,`documents-${width}-${theme}.png`)});
+  }
   assert.equal(errors.length,0,errors.join(';'));console.log(`PASS ${domain} ${width} ${theme}`);
   }catch(e){await p.screenshot({path:path.join(out,`${domain}-${width}-${theme}-failure.png`)}).catch(()=>{});throw e;}finally{await p.close();}
  }
