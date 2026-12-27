@@ -561,7 +561,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(filterSheetSource).not.toContain('bg-primary hover:bg-primary/90');
     expect(filterSheetSource).toContain('hover:bg-foreground hover:text-background');
     expect(filterSheetSource).not.toContain('hover:bg-primary hover:text-primary-foreground');
-    expect(filterSheetSource).toContain('setFilters(resetValues || initialValues)');
+    expect(filterSheetSource).toContain('setFilters(normalizeValues(resetValues || initialValues))');
     expect(analyticsModalSource).toContain("import { ModalShell } from '../../ui/ModalShell';");
     expect(analyticsModalSource).toContain('<ModalShell');
     expect(analyticsModalSource).toContain('title="Statistics"');
