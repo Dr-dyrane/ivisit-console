@@ -1,4 +1,4 @@
-import React, {useEffect,useLayoutEffect,useRef} from 'react';
+import React, {useEffect,useLayoutEffect,useRef,useId} from 'react';
 import { Input } from './input';
 import { Label } from './label';
 import { Textarea } from './textarea';
@@ -36,28 +36,34 @@ const useEntryFocus = (focusOnEntry, disabled, readOnly) => {
 
 export const WorkflowInput = ({ label, id, placeholder, grouped = false, focusOnEntry=false, ...props }) => {
   const ref=useEntryFocus(focusOnEntry,props.disabled,props.readOnly);
+  const generatedId=useId();
+  const fieldId=id||generatedId;
   return (
-  <WorkflowField label={label} htmlFor={id} grouped={grouped}>
-    <Input ref={ref} id={id} placeholder={placeholder ?? label} {...props} className={workflowFieldControlClass}/>
+  <WorkflowField label={label} htmlFor={fieldId} grouped={grouped}>
+    <Input ref={ref} id={fieldId} placeholder={placeholder ?? label} {...props} className={workflowFieldControlClass}/>
   </WorkflowField>
 );};
 
 export const WorkflowNumberStepper = ({label,id,value,onChange,min=0,max=2147483647,disabled=false,focusOnEntry=false,...props}) => {
   const ref=useEntryFocus(focusOnEntry,disabled,false);
+  const generatedId=useId();
+  const fieldId=id||generatedId;
   const numeric=/^\d+$/.test(String(value??''))?Number(value):null;
   const valid=Number.isSafeInteger(numeric)&&numeric>=min&&numeric<=max;
   const step=delta=>{const next=valid?numeric+delta:min;if(next<min||next>max)return;onChange?.({target:{value:String(next)}});};
-  return <WorkflowField label={label} htmlFor={id}><div className="flex items-center gap-2" data-workflow-number-stepper>
+  return <WorkflowField label={label} htmlFor={fieldId}><div className="flex items-center gap-2" data-workflow-number-stepper>
     <Button type="button" variant="outline" size="icon" aria-label={'Decrease '+label.toLowerCase()} disabled={disabled||!valid||numeric<=min} onClick={()=>step(-1)} className="h-11 w-11 shrink-0 rounded-pill surface-control"><Minus className="h-4 w-4"/></Button>
-    <Input ref={ref} id={id} inputMode="numeric" value={value} onChange={onChange} disabled={disabled} {...props} className={cn(workflowFieldControlClass,'min-w-0 text-center tabular-nums')}/>
+    <Input ref={ref} id={fieldId} inputMode="numeric" value={value} onChange={onChange} disabled={disabled} {...props} className={cn(workflowFieldControlClass,'min-w-0 text-center tabular-nums')}/>
     <Button type="button" variant="outline" size="icon" aria-label={'Increase '+label.toLowerCase()} disabled={disabled||(valid&&numeric>=max)} onClick={()=>step(1)} className="h-11 w-11 shrink-0 rounded-pill surface-control"><Plus className="h-4 w-4"/></Button>
   </div></WorkflowField>;
 };
 
 export const WorkflowTextarea = ({ label, id, placeholder, focusOnEntry=false, ...props }) => {
   const ref=useEntryFocus(focusOnEntry,props.disabled,props.readOnly);
+  const generatedId=useId();
+  const fieldId=id||generatedId;
   return (
-  <WorkflowField label={label} htmlFor={id}>
-    <Textarea ref={ref} id={id} placeholder={placeholder ?? label} {...props} className={cn(workflowFieldControlClass,'h-auto min-h-16 resize-y')}/>
+  <WorkflowField label={label} htmlFor={fieldId}>
+    <Textarea ref={ref} id={fieldId} placeholder={placeholder ?? label} {...props} className={cn(workflowFieldControlClass,'h-auto min-h-16 resize-y')}/>
   </WorkflowField>
 );};

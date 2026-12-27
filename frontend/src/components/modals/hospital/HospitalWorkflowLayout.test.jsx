@@ -181,6 +181,16 @@ describe('focused hospital navigation',()=>{
   expect(input.className).not.toContain('border-');
   expect(field.className).not.toContain('bg-card');
  });
+ test('workflow fields generate unique stable label associations when the caller omits an ID',async()=>{
+  await act(async()=>root.render(<><WorkflowInput label="Price" value="20" onChange={()=>{}}/><WorkflowInput label="Note" value="Example" onChange={()=>{}}/></>));
+  const inputs=[...host.querySelectorAll('input')],labels=[...host.querySelectorAll('label')];
+  expect(inputs.every(input=>Boolean(input.id))).toBe(true);
+  expect(new Set(inputs.map(input=>input.id)).size).toBe(2);
+  expect(labels.map(label=>label.htmlFor)).toEqual(inputs.map(input=>input.id));
+  const originalIds=inputs.map(input=>input.id);
+  await act(async()=>root.render(<><WorkflowInput label="Price" value="25" onChange={()=>{}}/><WorkflowInput label="Note" value="Updated" onChange={()=>{}}/></>));
+  expect([...host.querySelectorAll('input')].map(input=>input.id)).toEqual(originalIds);
+ });
  test('input focus is intentional once per entry, not on rerender or review',async()=>{
   const render=(active,value)=>root.render(<WorkflowSheetNavigationProvider><WorkflowHeading compact={active} title={active?'Edit':'Review'}/><WorkflowInput id="first" label="First" focusOnEntry={active} value={value} onChange={()=>{}}/><WorkflowInput id="second" label="Second" value="" onChange={()=>{}}/></WorkflowSheetNavigationProvider>);
   await act(async()=>render(true,'a'));
