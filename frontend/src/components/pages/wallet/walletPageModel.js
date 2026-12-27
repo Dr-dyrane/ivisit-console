@@ -24,6 +24,7 @@ export const createWalletPageDataState = () => ({
   paymentMethods: [],
   payments: [],
   hasMore: { ledger: false, payments: false },
+  totalCounts: { ledger: null, payments: null },
   readState: createWalletReadState(),
   financeMetrics: null,
   financeMetricsStale: false,
@@ -72,6 +73,10 @@ export const reconcileWalletPageData = (current, data) => {
         ? current.hasMore.payments
         : Boolean(data?.hasMore?.payments),
     },
+    totalCounts: {
+      ledger: incomingReadState.ledger === 'ready' ? data?.totalCounts?.ledger ?? null : null,
+      payments: incomingReadState.payments === 'ready' ? data?.totalCounts?.payments ?? null : null,
+    },
     readState: {
       ...incomingReadState,
       financeMetrics: financeMetricsReadState,
@@ -90,6 +95,7 @@ export const preserveWalletPageDataAfterFailure = (current) => {
 
   return {
     ...current,
+    totalCounts: { ledger: null, payments: null },
     readState,
     financeMetricsStale: hasConfirmedMetrics || current.financeMetricsStale,
   };

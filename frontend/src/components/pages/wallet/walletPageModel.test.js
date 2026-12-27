@@ -230,3 +230,14 @@ describe('walletPageModel', () => {
     expect(matchesMobileWalletActivity({ ...query, normalizedSearch: 'pay-1042' })).toBe(true);
   });
 });
+
+test('route context never promotes loaded count or failed prior count to exact', () => {
+  const base = createWalletPageDataState();
+  const data = { ...base, ledger: [{id:'row'}], payments: [{id:'payment'}], totalCounts: {ledger: 100, payments: 0}, readState: {...base.readState, ledger:'ready',payments:'ready'} };
+  const ready = reconcileWalletPageData(base,data);
+  expect(ready.totalCounts).toEqual({ledger:100,payments:0});
+  const failed = reconcileWalletPageData(ready,{ ...data, readState:{...data.readState, ledger:'failed'},totalCounts:{ledger:100,payments:0} });
+  expect(failed.ledger).toEqual(ready.ledger);
+  expect(failed.totalCounts).toEqual({ledger:null,payments:0});
+  expect(preserveWalletPageDataAfterFailure(ready).totalCounts).toEqual({ledger:null,payments:null});
+});

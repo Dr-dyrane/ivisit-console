@@ -134,10 +134,11 @@ export const useWalletPageController = ({ profile, isAdmin, isOrgAdmin, isMobile
     financeMetrics: pageData.financeMetrics,
     financeMetricsStale: pageData.financeMetricsStale,
     counts: {
-      ledger: pageData.ledger.length,
-      payments: pageData.payments.length,
+      ledger: pageData.totalCounts?.ledger ?? null,
+      payments: pageData.totalCounts?.payments ?? null,
       cards: pageData.readState?.paymentMethods === 'ready' ? pageData.paymentMethods.length : null,
     },
+    loadedCounts: { ledger: pageData.ledger.length, payments: pageData.payments.length },
     loading,
     isFetching,
     loadError,

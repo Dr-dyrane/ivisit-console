@@ -700,7 +700,7 @@ describe('WalletManagementPage Payments contract', () => {
     expect(page).toContain("window.removeEventListener('exportLedger', handleExportEvent);");
     expect(panel).toContain("new CustomEvent('exportLedger')");
     expect(panel).toContain('Export shown');
-    expect(panel).toContain('Exporting ${transactionsCount} loaded transaction');
+    expect(panel).toContain('Exporting ${loadedTransactions} loaded transaction');
     expect(mobile).not.toContain('Export visible transactions');
     expect(mobile).not.toContain('<FileDown');
     expect(page).not.toContain('All transactions exported');

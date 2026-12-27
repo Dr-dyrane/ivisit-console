@@ -23,6 +23,7 @@ export const WalletPanel = ({ walletContext }) => {
         financeMetrics = null,
         financeMetricsStale = false,
         counts = {},
+        loadedCounts = {},
         loading = false,
         isFetching = false,
         loadError = '',
@@ -31,8 +32,10 @@ export const WalletPanel = ({ walletContext }) => {
         canManage = false,
     } = walletContext || {};
     const [panelStatus, setPanelStatus] = React.useState('');
-    const transactionsCount = counts.ledger ?? ledger.length;
-    const patientPaymentsCount = counts.payments ?? payments.length;
+    const transactionsCount = counts.ledger ?? null;
+    const patientPaymentsCount = counts.payments ?? null;
+    const loadedTransactions = loadedCounts.ledger ?? ledger.length;
+    const loadedPayments = loadedCounts.payments ?? payments.length;
 
     const formatCurrency = (amount, currency = wallet?.currency || 'USD') => {
         try {
@@ -56,7 +59,7 @@ export const WalletPanel = ({ walletContext }) => {
             return;
         }
 
-        announce(`Exporting ${transactionsCount} loaded transaction${transactionsCount === 1 ? '' : 's'}.`);
+        announce(`Exporting ${loadedTransactions} loaded transaction${loadedTransactions === 1 ? '' : 's'}.`);
         window.dispatchEvent(new CustomEvent('exportLedger'));
     };
 
@@ -214,20 +217,18 @@ export const WalletPanel = ({ walletContext }) => {
             <div className="space-y-2">
                 <div className="flex items-center justify-between px-1">
                     <h3 className="text-sm font-semibold text-muted-foreground">Payment records</h3>
-                    <span className="rounded-pill bg-muted/28 px-3 py-1 text-xs font-semibold text-muted-foreground">
-                        {transactionsCount + patientPaymentsCount} shown
-                    </span>
+
                 </div>
 
                 <div className="grid gap-2">
                     <div className="rounded-inner bg-muted/22 p-3">
-                        <p className="text-[11px] font-semibold text-muted-foreground">Transactions shown</p>
-                        <p className="mt-1 text-xl font-semibold">{transactionsCount}</p>
+                        <p className="text-[11px] font-semibold text-muted-foreground">Transactions</p>
+                        <p className="mt-1 text-xl font-semibold">{transactionsCount ?? (readState.ledger === 'ready' ? loadedTransactions + ' loaded' : 'Unavailable')}</p>
                         {hasMore.ledger && <p className="mt-1 text-[10px] text-muted-foreground">More records are available</p>}
                     </div>
                     <div className="rounded-inner bg-muted/22 p-3">
-                        <p className="text-[11px] font-semibold text-muted-foreground">Patient payments shown</p>
-                        <p className="mt-1 text-xl font-semibold">{patientPaymentsCount}</p>
+                        <p className="text-[11px] font-semibold text-muted-foreground">Patient payments</p>
+                        <p className="mt-1 text-xl font-semibold">{patientPaymentsCount ?? (readState.payments === 'ready' ? loadedPayments + ' loaded' : 'Unavailable')}</p>
                         {hasMore.payments && <p className="mt-1 text-[10px] text-muted-foreground">More records are available</p>}
                     </div>
                     <div className="rounded-inner bg-muted/22 p-3">
