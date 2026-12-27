@@ -38,14 +38,19 @@ import {
  * composition explicit so the route contract stays inspectable.
  */
 export const VerificationQueue = () => {
-  const { isAdmin, isOrgAdmin } = useAuth();
+  const { user, profile } = useAuth();
+  return <ScopedVerificationQueue key={JSON.stringify([user?.id, profile?.role, profile?.organization_id])}/>;
+};
+
+const ScopedVerificationQueue = () => {
+  const { isAdmin, isOrgAdmin, profile } = useAuth();
   const { isMobile, isPhone, isTablet } = useNavigation();
   const [selectedProvider, setSelectedProvider] = useState(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [analyticsModalOpen, setAnalyticsModalOpen] = useState(false);
 
   const canApprove = isAdmin();
-  const canReview = canApprove || isOrgAdmin();
+  const canReview = canApprove || (isOrgAdmin() && Boolean(profile?.organization_id));
   const routeScope = getVerificationRouteScope(
     typeof window !== 'undefined' ? window.location.search : '',
   );

@@ -52,27 +52,27 @@ export const buildMobileVerificationSummary = ({
 }) => {
   const activeStats = queueType === 'providers' ? stats : orgStats;
   const approved = queueType === 'providers'
-    ? (activeStats?.approved || 0)
-    : (activeStats?.verified || 0);
-  const total = activeStats?.total || sourceLength;
+    ? (activeStats?.approved ?? '—')
+    : (activeStats?.verified ?? '—');
+  const total = activeStats?.total ?? '—';
   const activeStatus = filters?.status || 'all';
   const scopeCount = activeStatus === 'all'
     ? total
     : activeStatus === 'approved'
       ? approved
-      : (activeStats?.[activeStatus] || 0);
+      : (activeStats?.[activeStatus] ?? '—');
 
   return {
     activeStats,
     activeStatus,
     scopeCount,
-    hasFilter: Boolean(filters?.search) || activeStatus !== 'all',
+    hasFilter: Boolean(filters?.search || filters?.created_at?.start || filters?.created_at?.end) || activeStatus !== 'all',
     kpis: [
-      { id: 'pending', label: 'Pending', value: activeStats?.pending || 0, color: 'hsl(192 91% 36%)' },
+      { id: 'pending', label: 'Pending', value: activeStats?.pending ?? '—', color: 'hsl(192 91% 36%)' },
       { id: 'approved', label: 'Approved', value: approved, color: 'hsl(162 94% 24%)' },
       ...(queueType === 'providers'
         ? []
-        : [{ id: 'rejected', label: 'Rejected', value: activeStats?.rejected || 0, color: 'hsl(var(--destructive))' }]),
+        : [{ id: 'rejected', label: 'Rejected', value: activeStats?.rejected ?? '—', color: 'hsl(var(--destructive))' }]),
       { id: 'all', label: 'Total', value: total, color: 'hsl(var(--muted-foreground))' },
     ],
   };

@@ -162,6 +162,7 @@ export const MobileVerification = ({
             title="Approvals"
             noun={queueType === 'providers' ? 'application' : 'facility'}
             count={scopeCount}
+            summary={scopeCount === '—' ? 'Approval totals unavailable' : null}
             showSkeleton={showTopSectionLoading}
             failedEmpty={false}
           />

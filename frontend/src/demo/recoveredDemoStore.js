@@ -53,7 +53,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
       last_name: "Operator",
       email: "fixture@example.invalid",
       is_active: !0,
-      onboarding_status: "completed",
+      onboarding_status: "complete",
       created_at: d,
       updated_at: d
     },
@@ -215,6 +215,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
         provider_type: "driver"
       }].map(e => (0, r.A)((0, r.A)({}, e), {}, {
         role: "provider",
+        bvn_verified: !1,
         organization_id: i,
         onboarding_status: "complete",
         is_active: !0,
@@ -615,6 +616,8 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
             const e = a.slice(4, -1).split(",").map(e => e.replace(/"/g, ""));
             n = n.filter(t => e.includes(String(t[r])));
           }
+          if (a.startsWith("gte.")) n = n.filter(e => e[r] != null && String(e[r]) >= a.slice(4));
+          if (a.startsWith("lt.")) n = n.filter(e => e[r] != null && String(e[r]) < a.slice(3));
           "is.null" === a && (n = n.filter(e => null == e[r])), "not.is.null" === a && (n = n.filter(e => null != e[r]));
         }
       }

@@ -44,7 +44,7 @@ describe('VerificationQueue Approvals desktop contract', () => {
     const source = pageSource();
 
     expect(source).toContain('const canApprove = isAdmin();');
-    expect(source).toContain('const canReview = canApprove || isOrgAdmin();');
+    expect(source).toContain('const canReview = canApprove || (isOrgAdmin() && Boolean(profile?.organization_id));');
     expect(source).toContain('const isTransientVerificationRefreshError = (error) =>');
     expect(source).toContain('providerRequestSeqRef');
     expect(source).toContain('facilityRequestSeqRef');
@@ -70,7 +70,7 @@ describe('VerificationQueue Approvals desktop contract', () => {
     const source = facilityServiceSource();
 
     expect(source).toContain("select('id', { count: 'exact', head: true })");
-    expect(source).toContain("readFacilityVerificationStats()");
+    expect(source).toContain("readFacilityVerificationStats({ scope, filters })");
     expect(source).not.toContain(".select('verification_status');");
   });
 
@@ -282,12 +282,12 @@ describe('VerificationQueue Approvals desktop contract', () => {
     expect(providerService).toContain("return role === 'admin';");
     expect(providerService).toContain('display_id: p.display_id || null');
     expect(providerService).not.toContain('getDisplayIds(profileIds');
-    expect(providerService).toContain('async function getProviderVerificationStats()');
+    expect(providerService).toContain('async function getProviderVerificationStats(scope, filters = {})');
     expect(providerService).toContain('const PROVIDER_STATS_CACHE_MS = 30000');
     expect(providerService).toContain('clearProviderVerificationStatsCache();');
-    // Estimated (planner) count, not exact: three parallel HEAD counts on a large
-    // profiles table were timing out into 503s. Still a HEAD count, never a full-row read.
-    expect(providerService).toContain("select('id', { count: 'estimated', head: true })");
+    // Exact tenant/filter-scoped HEAD counts; failures stay unknown, never zero.
+    expect(providerService).toContain("select('id', { count: 'exact', head: true })");
+    expect(providerService).toContain('return null;');
     expect(providerService).not.toContain(".select('role, bvn_verified')");
     expect(facilityService).toContain("const normalizedStatus = status === 'approved' ? 'verified' : status;");
     expect(facilityService).toContain('getDisplayIds(orgIds, { quiet: filters.quiet })');
@@ -311,7 +311,7 @@ describe('VerificationQueue Approvals desktop contract', () => {
     // Pin the facility 'approved' normalization (verified -> approved). Dropping it makes
     // the facility Approved count silently read 0; a vacuous `queueType === 'providers'`
     // substring (24 occurrences) did NOT catch that (2026-07-10 adversarial review).
-    expect(source).toContain('approved: facilityStats?.verified || 0');
+    expect(source).toContain('approved: facilityStats?.verified ?? null');
     expect(source).toContain('const items = getActiveVerificationItems(queueType, providers, organizations);');
     expect(source).toContain('count: items.length');
   });
@@ -480,6 +480,6 @@ describe('VerificationQueue Approvals desktop contract', () => {
       viewer: false,
     })).toBe(false);
     expect(pageSource()).toContain('const canApprove = isAdmin();');
-    expect(pageSource()).toContain('const canReview = canApprove || isOrgAdmin();');
+    expect(pageSource()).toContain('const canReview = canApprove || (isOrgAdmin() && Boolean(profile?.organization_id));');
   });
 });

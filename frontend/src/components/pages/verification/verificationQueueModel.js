@@ -35,10 +35,10 @@ export const normalizeActiveStats = (queueType, providerStats, facilityStats) =>
   queueType === 'providers'
     ? { ...DEFAULT_PROVIDER_STATS, ...(providerStats || {}) }
     : {
-      pending: facilityStats?.pending || 0,
-      approved: facilityStats?.verified || 0,
-      rejected: facilityStats?.rejected || 0,
-      total: facilityStats?.total || 0,
+      pending: facilityStats?.pending ?? null,
+      approved: facilityStats?.verified ?? null,
+      rejected: facilityStats?.rejected ?? null,
+      total: facilityStats?.total ?? null,
     }
 );
 
@@ -61,7 +61,7 @@ export const toVerificationServiceStatus = (queueType, status) => (
 );
 
 export const hasVerificationFilter = (filters) => (
-  Boolean(filters?.search) || Boolean(filters?.status && filters.status !== 'all')
+  Boolean(filters?.search || filters?.created_at?.start || filters?.created_at?.end) || Boolean(filters?.status && filters.status !== 'all')
 );
 
 export const createVerificationFilterSchema = (queueType) => [

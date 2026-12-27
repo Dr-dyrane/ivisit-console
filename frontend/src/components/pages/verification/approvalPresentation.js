@@ -57,11 +57,11 @@ export const APPROVAL_GRID_COLS = 'grid-cols-[minmax(150px,1.5fr)_minmax(120px,a
 export const APPROVAL_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(150px,1.5fr)_minmax(120px,auto)_minmax(96px,0.7fr)_minmax(92px,auto)_72px]';
 
 export const getApprovalKpiCount = (id, activeStats) => {
-  if (id === 'all') return activeStats.total || 0;
-  if (id === 'pending') return activeStats.pending || 0;
-  if (id === 'approved') return activeStats.approved || 0;
-  if (id === 'rejected') return activeStats.rejected || 0;
-  return activeStats.total || 0;
+  if (id === 'all') return activeStats.total ?? '—';
+  if (id === 'pending') return activeStats.pending ?? '—';
+  if (id === 'approved') return activeStats.approved ?? '—';
+  if (id === 'rejected') return activeStats.rejected ?? '—';
+  return activeStats.total ?? '—';
 };
 
 export const getApprovalSignal = ({ queueType, activeStats, activeId, loadError, hasAny }) => {
@@ -69,17 +69,20 @@ export const getApprovalSignal = ({ queueType, activeStats, activeId, loadError,
   const nounPlural = queueType === 'providers' ? 'providers' : 'facilities';
 
   if (loadError && !hasAny) {
+    return { icon: ShieldAlert, tone: 'danger', label: 'Load failed', headline: 'Approvals did not load', subhead: 'Retry to load the queue.' };
+  }
+  if (getApprovalKpiCount(activeId, activeStats) === '—') {
     return {
       icon: ShieldAlert,
       tone: 'danger',
-      label: 'Load failed',
-      headline: 'Approvals did not load',
+      label: 'Check needed',
+      headline: 'Approval totals unavailable',
       subhead: 'Retry to load the queue.',
     };
   }
 
   if (activeId === 'approved') {
-    const count = activeStats.approved || 0;
+    const count = activeStats.approved ?? null;
     return {
       icon: CheckCircle,
       tone: 'clear',
@@ -92,7 +95,7 @@ export const getApprovalSignal = ({ queueType, activeStats, activeId, loadError,
   }
 
   if (activeId === 'rejected') {
-    const count = activeStats.rejected || 0;
+    const count = activeStats.rejected ?? null;
     return {
       icon: Ban,
       tone: 'danger',
@@ -105,7 +108,7 @@ export const getApprovalSignal = ({ queueType, activeStats, activeId, loadError,
   }
 
   if (activeId === 'all') {
-    const count = activeStats.total || 0;
+    const count = activeStats.total ?? null;
     return {
       icon: Shield,
       tone: 'muted',
@@ -117,7 +120,7 @@ export const getApprovalSignal = ({ queueType, activeStats, activeId, loadError,
     };
   }
 
-  const pending = activeStats.pending || 0;
+  const pending = activeStats.pending ?? null;
   return {
     icon: pending > 0 ? Clock : CheckCircle,
     tone: pending > 0 ? 'warning' : 'clear',

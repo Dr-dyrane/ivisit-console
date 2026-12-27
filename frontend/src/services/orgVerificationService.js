@@ -18,6 +18,8 @@ import { getCurrentUser } from './authService';
 import { isAdmin, AuthorizationError, logAuthorizationEvent, handleServiceError } from './rbacPatterns';
 import { getDisplayIds } from './displayIdService';
 
+import { verificationReadScope, applyVerificationReadScope, verifiedCount } from './verificationReadScope';
+
 const TABLE_NAME = 'hospitals';
 
 export async function getOnboardingCorrectionDraft(organizationId) {
@@ -44,35 +46,21 @@ export async function getOnboardingCorrectionDraft(organizationId) {
     };
 }
 
-const readFacilityVerificationStats = async ({ recentPendingSince = null } = {}) => {
+const facilityRead = (query, scope, filters = {}) => applyVerificationReadScope(query, scope, {
+    search: filters.search, searchColumns: ['name', 'address'], createdAt: filters.created_at,
+});
+
+const readFacilityVerificationStats = async ({ scope, filters = {}, recentPendingSince = null } = {}) => {
+    const base = () => facilityRead(supabase.from(TABLE_NAME).select('id', { count: 'exact', head: true }), scope, filters);
     const queries = [
-        supabase.from(TABLE_NAME).select('id', { count: 'exact', head: true }),
-        supabase.from(TABLE_NAME).select('id', { count: 'exact', head: true }).eq('verification_status', 'pending'),
-        supabase.from(TABLE_NAME).select('id', { count: 'exact', head: true }).eq('verification_status', 'verified'),
-        supabase.from(TABLE_NAME).select('id', { count: 'exact', head: true }).eq('verification_status', 'rejected'),
+        base(), base().eq('verification_status', 'pending'),
+        base().eq('verification_status', 'verified'), base().eq('verification_status', 'rejected'),
     ];
-    if (recentPendingSince) {
-        queries.push(
-            supabase
-                .from(TABLE_NAME)
-                .select('id', { count: 'exact', head: true })
-                .eq('verification_status', 'pending')
-                .gte('created_at', recentPendingSince)
-        );
-    }
-
+    if (recentPendingSince) queries.push(base().eq('verification_status', 'pending').gte('created_at', recentPendingSince));
     const results = await Promise.all(queries);
-    const failed = results.find((result) => result.error);
-    if (failed?.error) throw failed.error;
-
-    return {
-        total: results[0].count || 0,
-        pending: results[1].count || 0,
-        verified: results[2].count || 0,
-        approved: results[2].count || 0,
-        rejected: results[3].count || 0,
-        ...(recentPendingSince ? { recentPending: results[4].count || 0 } : {}),
-    };
+    const counts = results.map(result => result.error ? null : verifiedCount(result.count));
+    return { total: counts[0], pending: counts[1], verified: counts[2], approved: counts[2], rejected: counts[3],
+        ...(recentPendingSince ? { recentPending: counts[4] } : {}) };
 };
 
 export const selectFacilityReviewClaims = (facilities, claims) => {
@@ -173,6 +161,8 @@ export async function getOrgVerificationQueue(filters = {}) {
             );
         }
 
+        const scope = verificationReadScope(user);
+        if (!scope) throw new AuthorizationError('Approval scope unavailable', 'org_verification', 'getQueue');
         const {
             status = 'pending', // pending, verified, rejected, all
             search = '',
@@ -183,9 +173,7 @@ export async function getOrgVerificationQueue(filters = {}) {
         } = filters;
 
         // Build query
-        let query = supabase
-            .from(TABLE_NAME)
-            .select('*', { count: 'exact' });
+        let query = facilityRead(supabase.from(TABLE_NAME).select('*', { count: 'exact' }), scope, filters);
 
         // Apply status filter. UI says approved; storage uses verified.
         const normalizedStatus = status === 'approved' ? 'verified' : status;
@@ -193,10 +181,6 @@ export async function getOrgVerificationQueue(filters = {}) {
             query = query.eq('verification_status', normalizedStatus);
         }
 
-        // Apply search filter
-        if (search) {
-            query = query.or(`name.ilike.%${search}%,address.ilike.%${search}%`);
-        }
 
         // Apply ordering
         query = query.order(orderBy, { ascending: orderDirection === 'asc' });
@@ -219,7 +203,8 @@ export async function getOrgVerificationQueue(filters = {}) {
             }));
         }
 
-        const stats = await readFacilityVerificationStats();
+        if (verifiedCount(count) === null) throw new Error('Approval queue count unavailable');
+        const stats = await readFacilityVerificationStats({ scope, filters });
 
         logAuthorizationEvent('org_verification', 'getQueue', null, true);
 
@@ -412,8 +397,10 @@ export async function getOrgVerificationStats() {
 
         const weekAgo = new Date();
         weekAgo.setDate(weekAgo.getDate() - 7);
+        const scope = verificationReadScope(await getCurrentUser());
+        if (!scope) throw new AuthorizationError('Approval scope unavailable', 'org_verification', 'getStats');
         const stats = await readFacilityVerificationStats({
-            recentPendingSince: weekAgo.toISOString(),
+            scope, recentPendingSince: weekAgo.toISOString(),
         });
 
         logAuthorizationEvent('org_verification', 'getStats', null, true);

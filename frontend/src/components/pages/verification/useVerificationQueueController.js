@@ -89,6 +89,7 @@ export const useVerificationQueueController = ({
       const result = await getVerificationQueue({
         status: filters.status,
         search: filters.search,
+        created_at: filters.created_at,
         providerType: providerTypeFilter || undefined,
         page: currentPage,
         limit: itemsPerPage,
@@ -103,6 +104,7 @@ export const useVerificationQueueController = ({
       setTotalCount(result.pagination.total);
     } catch (error) {
       if (requestSeq !== providerRequestSeqRef.current || isTransientVerificationRefreshError(error)) return;
+      setStats({ pending: null, approved: null, rejected: 0, total: null });
       setLoadError('Check your connection and try again.');
       handleApiError(error, 'fetch');
     } finally {
@@ -114,6 +116,7 @@ export const useVerificationQueueController = ({
   }, [
     canReview,
     filters.search,
+    filters.created_at,
     filters.status,
     currentPage,
     itemsPerPage,
@@ -136,6 +139,7 @@ export const useVerificationQueueController = ({
       const result = await getOrgVerificationQueue({
         status: toVerificationServiceStatus('organizations', filters.status),
         search: filters.search,
+        created_at: filters.created_at,
         page: currentPage,
         limit: itemsPerPage,
         quiet: true,
@@ -149,6 +153,7 @@ export const useVerificationQueueController = ({
       setTotalCount(result.pagination.total);
     } catch (error) {
       if (requestSeq !== facilityRequestSeqRef.current || isTransientVerificationRefreshError(error)) return;
+      setOrgStats({ pending: null, verified: null, rejected: null, total: null });
       setLoadError('Check your connection and try again.');
       handleApiError(error, 'fetch');
     } finally {
@@ -160,6 +165,7 @@ export const useVerificationQueueController = ({
   }, [
     canReview,
     filters.search,
+    filters.created_at,
     filters.status,
     currentPage,
     itemsPerPage,

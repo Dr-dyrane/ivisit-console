@@ -9,79 +9,56 @@ import { getCurrentUser } from './authService';
 import { logProviderActivity } from './activityService';
 import { isAdmin, AuthorizationError, logAuthorizationEvent, handleServiceError } from './rbacPatterns';
 
+import { verificationReadScope, applyVerificationReadScope, verifiedCount } from './verificationReadScope';
+
 const TABLE_NAME = 'profiles';
 const PROVIDER_STATS_CACHE_MS = 30000;
-let providerVerificationStatsCache = {
-  timestamp: 0,
-  value: null,
-  promise: null
-};
+const providerVerificationStatsCache = new Map();
 
 function clearProviderVerificationStatsCache() {
-  providerVerificationStatsCache = {
-    timestamp: 0,
-    value: null,
-    promise: null
-  };
+  providerVerificationStatsCache.clear();
 }
 
-async function getProviderCount(applyFilters = query => query) {
-  // `estimated` uses the Postgres planner estimate above a threshold instead of a
-  // full COUNT(*) scan, so these three parallel HEAD counts stop timing out into
-  // 503s on a large profiles table. It still returns the exact count for small tables.
-  const query = applyFilters(
-    supabase
-      .from(TABLE_NAME)
-      .select('id', { count: 'estimated', head: true })
-      .eq('role', 'provider')
-  );
+const providerRead = (query, scope, filters) => applyVerificationReadScope(
+  query.eq('role', 'provider'), scope, {
+    search: filters.search, searchColumns: ['username', 'email', 'full_name'],
+    providerType: filters.providerType, createdAt: filters.created_at,
+  },
+);
 
-  // Fail-soft: a single count that errors (timeout / transient 503) must not reject
-  // the whole stats Promise.all and blank the verification header. Degrade to 0 and
-  // warn — the queue itself owns the authoritative rows.
+async function getProviderCount(scope, filters, status = null) {
   try {
+    let query = providerRead(supabase.from(TABLE_NAME).select('id', { count: 'exact', head: true }), scope, filters);
+    if (status !== null) query = query.eq('bvn_verified', status);
     const { count, error } = await query;
     if (error) throw error;
-    return count || 0;
+    return verifiedCount(count);
   } catch (error) {
-    console.warn('[verificationService] provider count degraded to 0:', error?.message || error);
-    return 0;
+    console.warn('[verificationService] provider count unavailable:', error?.message || error);
+    return null;
   }
 }
 
-async function getProviderVerificationStats() {
-  const now = Date.now();
-  if (
-    providerVerificationStatsCache.value &&
-    now - providerVerificationStatsCache.timestamp < PROVIDER_STATS_CACHE_MS
-  ) {
-    return providerVerificationStatsCache.value;
-  }
-
-  if (providerVerificationStatsCache.promise) {
-    return providerVerificationStatsCache.promise;
-  }
-
-  providerVerificationStatsCache.promise = Promise.all([
-    getProviderCount(query => query.eq('bvn_verified', false)),
-    getProviderCount(query => query.eq('bvn_verified', true)),
-    getProviderCount()
+async function getProviderVerificationStats(scope, filters = {}) {
+  const key = JSON.stringify([scope.actorId, scope.role, scope.organizationId, filters.search || '', filters.providerType || '', filters.created_at || null]);
+  const cached = providerVerificationStatsCache.get(key);
+  if (cached && Date.now() - cached.timestamp < PROVIDER_STATS_CACHE_MS) return cached.promise;
+  const promise = Promise.all([
+    getProviderCount(scope, filters, false),
+    getProviderCount(scope, filters, true),
+    getProviderCount(scope, filters),
   ]).then(([pending, approved, total]) => {
-    const stats = {
-      pending,
-      approved,
-      rejected: 0,
-      total
-    };
-
-    providerVerificationStatsCache.value = stats;
-    providerVerificationStatsCache.timestamp = Date.now();
-    return stats;
-  }).finally(() => {
-    providerVerificationStatsCache.promise = null;
+    // Never retain unknown or contradictory estimates as zero or a green state.
+    if ([pending, approved, total].some(value => value === null) || pending + approved > total) {
+      providerVerificationStatsCache.delete(key);
+      return { pending: null, approved: null, rejected: 0, total: null };
+    }
+    return { pending, approved, rejected: 0, total };
   });
-
-  return providerVerificationStatsCache.promise;
+  providerVerificationStatsCache.set(key, { timestamp: Date.now(), promise });
+  // Bound the cache for arbitrary filter/actor combinations.
+  if (providerVerificationStatsCache.size > 32) providerVerificationStatsCache.delete(providerVerificationStatsCache.keys().next().value);
+  return promise;
 }
 
 /**
@@ -106,6 +83,8 @@ export async function getVerificationQueue(filters = {}) {
       throw new AuthorizationError('Admin or Org Admin access required for approvals', 'verification', 'getQueue');
     }
 
+    const scope = verificationReadScope(user);
+    if (!scope) throw new AuthorizationError('Approval scope unavailable', 'verification', 'getQueue');
     const {
       status = 'pending', // pending, approved, all
       search = '',
@@ -116,42 +95,12 @@ export async function getVerificationQueue(filters = {}) {
       orderDirection = 'desc'
     } = filters;
 
-    // Build base query
-    let query = supabase
-      .from(TABLE_NAME)
-      .select('*', { count: 'exact' });
-
-    // Apply status filter. NOTE (2026-07-10): providers have NO rejected state — the
-    // schema is a single `bvn_verified` boolean, so "reject" was a no-op (it wrote
-    // bvn_verified:false onto already-unverified pending rows) and the old 'rejected'
-    // branch returned the SAME rows as 'pending', a lie. Reject is removed from the
-    // provider lane (approve-only); 'rejected' is now HONEST-EMPTY here as a defensive
-    // guard. Facilities keep a real verification_status='rejected' (orgVerificationService).
-    if (status === 'pending') {
-      query = query.eq('role', 'provider').eq('bvn_verified', false);
-    } else if (status === 'approved') {
-      query = query.eq('role', 'provider').eq('bvn_verified', true);
-    } else if (status === 'rejected') {
-      // A provider cannot be "rejected" (no such state) — return empty, never pending.
-      query = query.eq('role', 'provider').eq('bvn_verified', true).eq('bvn_verified', false);
-    }
-    // 'all' status should show all providers only
-    if (status === 'all') {
-      query = query.eq('role', 'provider');
-    }
-
-    // provider_type scope (data-sync-guided, 2026-07-10): the providers queue is
-    // role='provider' with no type filter, so it mixes doctors and drivers. A caller
-    // scoped to a fleet ('driver') filters to that provider_type. Real column
-    // (profiles.provider_type, live per the persona census); null = no scoping.
-    if (providerType) {
-      query = query.eq('provider_type', providerType);
-    }
-
-    // Apply search filter
-    if (search) {
-      query = query.or(`username.ilike.%${search}%,email.ilike.%${search}%,full_name.ilike.%${search}%`);
-    }
+    let query = providerRead(supabase.from(TABLE_NAME).select('*', { count: 'exact' }), scope, filters);
+    if (status === 'pending') query = query.eq('bvn_verified', false);
+    else if (status === 'approved') query = query.eq('bvn_verified', true);
+    // A provider cannot be "rejected" (no such state).
+    else if (status === 'rejected') query = query.eq('bvn_verified', true).eq('bvn_verified', false);
+    else if (status !== 'all') throw new Error('Unknown approval status');
 
     // Apply ordering
     query = query.order(orderBy, { ascending: orderDirection === 'asc' });
@@ -163,12 +112,13 @@ export async function getVerificationQueue(filters = {}) {
     const { data, error, count } = await query;
     if (error) throw error;
 
+    if (verifiedCount(count) === null) throw new Error('Approval queue count unavailable');
     const enrichedData = (data || []).map(p => ({
       ...p,
       display_id: p.display_id || null
     }));
 
-    const stats = await getProviderVerificationStats();
+    const stats = await getProviderVerificationStats(scope, filters);
 
     logAuthorizationEvent('verification', 'getQueue', null, true);
 
@@ -285,9 +235,10 @@ export async function getVerificationStats() {
     // applyAuthFilter's org_admin arm). Admin stays platform-wide; an org_admin
     // with no organization_id falls back to the current global behaviour.
     const orgScopeId = role === 'org_admin' ? (user?.organization_id || null) : null;
+    if (role === 'org_admin' && !orgScopeId) throw new AuthorizationError('Approval scope unavailable', 'verification', 'getStats');
     // Scope-keyed cache: within the 10s window an admin-global result must never
     // be served to an org_admin (or across organizations), so the key carries the scope.
-    const cacheKey = orgScopeId ? `stats:org:${orgScopeId}` : 'stats:global';
+    const cacheKey = JSON.stringify([user?.id, role, orgScopeId]);
 
     // Check cache first (after resolving the caller's scope)
     if (verificationStatsCache.has(cacheKey)) {
