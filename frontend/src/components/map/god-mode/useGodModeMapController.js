@@ -17,7 +17,9 @@ import {
   getMapLensSummary,
   resolveMapEntityLocation,
 } from '../mapViewModel';
-import { useOperatorLocation } from '../useOperatorLocation';
+import { operatorLocationCopy, useOperatorLocation } from '../useOperatorLocation';
+import { demoPreviewEnabled } from '../../../lib/supabase';
+import { GOOGLE_MAPS_API_KEY } from '../MapRenderers/google-maps/presentation';
 import {
   DRIVER_STATUS_COPY,
   getPriorityColor,
@@ -41,7 +43,8 @@ const getRoleKind = (profile) => {
 
 export function useGodModeMapController() {
   const { theme } = useTheme();
-  const { profile, user } = useAuth();
+  const { profile, user, isIsolatedDemo } = useAuth();
+  const demo = Boolean(demoPreviewEnabled || isIsolatedDemo);
   const { isMobile } = useBreakpoint();
   const { mapData, toggleLayer, setFilter, setSelectedMarker, refresh } = useMapContext();
   const {
@@ -60,13 +63,14 @@ export function useGodModeMapController() {
   ));
   const previousAssignmentIdRef = useRef(null);
   const assignmentStateReadyRef = useRef(false);
-  const [mapProvider, setMapProvider] = useState('google');
+  const [mapProvider, setMapProvider] = useState(() => !demo && GOOGLE_MAPS_API_KEY ? 'google' : 'leaflet');
+  const [privateLocationView, setPrivateLocationView] = useState(false);
   const [isSwitchingMap, setIsSwitchingMap] = useState(false);
   const {
     coordinates: userLocation,
     status: locationStatus,
     requestLocation,
-  } = useOperatorLocation();
+  } = useOperatorLocation({ autoRequest: !demo });
   const { routingPath, handleRailNavigate } = useWayfindingNav();
 
   const isDark = theme === 'dark';
@@ -125,13 +129,14 @@ export function useGodModeMapController() {
   const driverLocationRecorded = Boolean(driverTracking.telemetryState?.last_known);
 
   const focus = useMemo(() => getMapFocus({
-    userLocation,
+    userLocation: demo ? null : userLocation,
     assignedEmergency: driverMapEmergency,
     selectedMarker,
     emergencies: serviceFilteredRequests,
     hospitals: mappedHospitals,
     ambulances: mappedAmbulances,
   }), [
+    demo,
     driverMapEmergency,
     mappedAmbulances,
     mappedHospitals,
@@ -290,18 +295,30 @@ export function useGodModeMapController() {
   }, [isSwitchingMap, mapProvider, switchToBackupMap]);
 
   const handleRouteRecenter = useCallback(async () => {
+    if (demo && privateLocationView) {
+      setPrivateLocationView(false);
+      return;
+    }
     let center = userLocation;
     if (!center && locationStatus !== 'locating') {
       const toastId = 'map-location-request';
       toast.loading('Requesting location...', { id: toastId });
-      center = await requestLocation();
+      const result = await requestLocation();
+      center = result?.coordinates;
       if (center) toast.success('Location found', { id: toastId });
-      else toast.info('Using the operational area', { id: toastId });
+      else toast.info(operatorLocationCopy[result?.status || 'unavailable'], { id: toastId });
     }
     if (!center && locationStatus === 'locating') toast.info('Location is still loading');
+    if (demo) {
+      if (center) {
+        setSelectedMarker(null);
+        setPrivateLocationView(true);
+      }
+      return;
+    }
     const nextCenter = center || focusLocation;
     window.dispatchEvent(new CustomEvent('recenter-map', { detail: { center: nextCenter } }));
-  }, [focusLocation, locationStatus, requestLocation, userLocation]);
+  }, [demo, focusLocation, locationStatus, privateLocationView, requestLocation, setSelectedMarker, userLocation]);
 
   useEffect(() => {
     window.addEventListener('mapRecenterRequested', handleRouteRecenter);
@@ -341,7 +358,10 @@ export function useGodModeMapController() {
     locationStatus,
     mapData,
     mapLens,
-    mapProvider,
+    mapProvider: privateLocationView ? 'private' : mapProvider,
+    demo,
+    privateLocationView,
+    privateLocation: demo && privateLocationView ? userLocation : null,
     mapStyles,
     moduleRailItems,
     notificationPermission,
@@ -359,6 +379,6 @@ export function useGodModeMapController() {
     switchToBackupMap,
     theme,
     toggleLayer,
-    userLocation,
+    userLocation: demo ? null : userLocation,
   };
 }

@@ -80,6 +80,7 @@ export const MapFallback = ({
 	activeRoutes = [],
 	showLayers = {},
 	userLocation = null,
+	privateLocation = false,
 	focusLocation = null,
 	viewRadiusKm = MAP_VIEW_RADIUS_KM,
 	selectedMarker = null,
@@ -145,8 +146,7 @@ export const MapFallback = ({
 	const visibleMarkers = useMemo(() => {
 		if (!focusLocation) return markers;
 		return markers.filter((marker) => (
-			marker.type === 'user'
-			|| isWithinMapRadius(marker, focusLocation, viewRadiusKm)
+			isWithinMapRadius(marker, focusLocation, viewRadiusKm)
 		));
 	}, [focusLocation, markers, viewRadiusKm]);
 	const bounds = useMemo(() => {
@@ -210,7 +210,7 @@ export const MapFallback = ({
 					})}
 				</section>}
 				<div className="flex items-center gap-2 rounded-button bg-background/85 px-3 py-2 shadow-e2 backdrop-blur-xl" role="status">
-					<MapPin className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span className="text-xs font-medium text-foreground">Limited map · {visibleMarkers.length} points{routeSegments.length ? ' · Straight-line preview' : ''}</span><span className="sr-only">{visibleMarkers.length ? 'Select a point' : 'No map points in this area'}</span>
+					<MapPin className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span className="text-xs font-medium text-foreground">{privateLocation ? 'Private location · no basemap' : 'Limited map · ' + visibleMarkers.length + ' points'}{routeSegments.length ? ' · Straight-line preview' : ''}</span><span className="sr-only">{visibleMarkers.length ? 'Select a point' : 'No map points in this area'}</span>
 				</div>
 			</div>
 		</div>

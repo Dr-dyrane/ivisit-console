@@ -297,10 +297,10 @@ describe('GodModeMap Live Map contract', () => {
     expect(page).toContain('aria-busy={primaryPending}');
     expect(page).toContain("'Confirm complete'");
     expect(page).toContain("toast.loading('Requesting location...'");
-    expect(page).toContain("toast.info('Using the operational area'");
+    expect(page).toContain("toast.info(operatorLocationCopy[result?.status || 'unavailable']");
     expect(locationHookSource()).toContain("status: 'locating'");
     expect(locationHookSource()).toContain("status: 'available'");
-    expect(locationHookSource()).toContain("status: 'unavailable'");
+    expect(locationHookSource()).toContain("'denied' : Number(error?.code) === 3 ? 'timeout' : 'unavailable'");
     expect(mobile).toContain('const [mapCommand, setMapCommand] = useState(null)');
     expect(mobile).toContain('Confirm close');
     expect(mobile).toContain('aria-busy={mapCommand === "close"}');
@@ -312,7 +312,7 @@ describe('GodModeMap Live Map contract', () => {
     expect(page).toContain("window.addEventListener('mapRecenterRequested', handleRouteRecenter)");
     expect(page).not.toContain('<ConsoleModuleRail');
     expect(page).toContain('getConsoleModuleRailItems(roleKind)');
-    expect(page).toContain('Recenter');
+    expect(page).toContain('My location');
     expect(bottomBarSource()).toContain("pathname.startsWith('/map') && canReach('/map')");
     expect(bottomBarSource()).toContain("label: 'Center map'");
     expect(bottomBarSource()).toContain("action: dispatchWindowEvent('mapRecenterRequested')");
@@ -325,7 +325,7 @@ describe('GodModeMap Live Map contract', () => {
     const fallback = fallbackSource();
     const googleRenderer = googleRendererSource();
 
-    expect(page).toContain('const fallbackMap = (');
+    expect(page).toContain('const fallbackMap = privateLocationView ? (');
     expect(page).toContain('filteredRequests={filteredRequests}');
     expect(page).toContain('setSelectedMarker={setSelectedMarker}');
     expect(page).toContain('fallback={fallbackMap}');

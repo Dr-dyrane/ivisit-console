@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import 'leaflet/dist/leaflet.css';
 import {
 	MapContainer,
 	TileLayer,
@@ -23,10 +24,20 @@ export const LeafletMapRenderer = ({
 	getStatusColor,
 	getPriorityColor,
 	theme,
+    fallback,
 }) => {
-	return (
+    return <LeafletBasemap key={theme} {...{center,zoom,emergencies,ambulances,hospitals,routes,userLocation,focusLocation,viewRadiusKm,showLayers,onMarkerClick,getStatusColor,getPriorityColor,theme,fallback}} />;
+};
+
+const LeafletBasemap = ({center,zoom,emergencies,ambulances,hospitals,routes,userLocation,focusLocation,viewRadiusKm,showLayers,onMarkerClick,getStatusColor,getPriorityColor,theme,fallback}) => {
+    const [hasTiles, setHasTiles] = useState(false);
+    const [tileError, setTileError] = useState(false);
+    return (<div className="relative isolate h-full w-full" data-geographic-basemap={hasTiles ? 'ready' : 'unavailable'}>
+        {!hasTiles && <div className="absolute inset-0 z-[2]">{fallback}</div>}
+        <div className="absolute inset-0 z-[1]" style={{visibility: hasTiles ? 'visible' : 'hidden'}} aria-hidden={!hasTiles}>
+
 		<MapContainer
-			key={theme} // Force remount for reliability
+			zoomControl={false}
 			center={center}
 			zoom={zoom}
 			style={{
@@ -36,6 +47,8 @@ export const LeafletMapRenderer = ({
 			}}
 		>
 			<TileLayer
+                eventHandlers={{ tileload: () => setHasTiles(true), tileerror: () => setTileError(true) }}
+                keepBuffer={2}
 				url={
 					theme === "dark"
 						? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
@@ -66,7 +79,7 @@ export const LeafletMapRenderer = ({
 
 			{userLocation && (
 				<Marker
-					position={[userLocation.lat, userLocation.lng]}
+					position={[userLocation.lat, userLocation.lng]} title="Your location" alt="Your location"
 					icon={createMarkerIcon("user", null, getPriorityColor, getStatusColor)}
 				/>
 			)}
@@ -75,7 +88,7 @@ export const LeafletMapRenderer = ({
 				emergencies.map((req) => (
 					<Marker
 						key={`emerg-${req.id}`}
-						position={[req.lat, req.lng]}
+						position={[req.lat, req.lng]} title={`Request: ${req.display_id || req.id}`} alt={`Request: ${req.display_id || req.id}`}
 						icon={createMarkerIcon("emergency", req, getPriorityColor, getStatusColor)}
 						eventHandlers={{ click: () => onMarkerClick("emergency", req) }}
 					/>
@@ -85,7 +98,7 @@ export const LeafletMapRenderer = ({
 				ambulances.map((amb) => (
 					<Marker
 						key={`amb-${amb.id}`}
-						position={[amb.lat, amb.lng]}
+						position={[amb.lat, amb.lng]} title={`Unit: ${amb.call_sign || amb.id}`} alt={`Unit: ${amb.call_sign || amb.id}`}
 						icon={createMarkerIcon("ambulance", amb, getPriorityColor, getStatusColor)}
 						eventHandlers={{ click: () => onMarkerClick("ambulance", amb) }}
 					/>
@@ -95,11 +108,14 @@ export const LeafletMapRenderer = ({
 				hospitals.map((hosp) => (
 					<Marker
 						key={`hosp-${hosp.id}`}
-						position={[hosp.lat, hosp.lng]}
+						position={[hosp.lat, hosp.lng]} title={`Hospital: ${hosp.name || hosp.id}`} alt={`Hospital: ${hosp.name || hosp.id}`}
 						icon={createMarkerIcon("hospital", hosp, getPriorityColor, getStatusColor)}
 						eventHandlers={{ click: () => onMarkerClick("hospital", hosp) }}
 					/>
 				))}
 		</MapContainer>
+        </div>
+        {hasTiles && (tileError || routes?.length > 0) && <div className="absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">{tileError ? 'Some map tiles unavailable' : 'Straight-line preview'}</div>}
+        </div>
 	);
 };

@@ -1,6 +1,7 @@
 import React from 'react';
 import {CopilotActionButton} from '../../features/copilot';
 import {createMapStatisticsRequest} from '../../features/copilot/finalDomainRequests';
+import { operatorLocationCopy } from './useOperatorLocation';
 import { LocateFixed, MapPin } from 'lucide-react';
 import { COMPACT_DISPLAY_HEADLINE } from '../console/SignalPanel';
 import { SHEET_MATERIAL } from '../mobile/canon/constants';
@@ -18,8 +19,12 @@ export const MapViewportSummary = ({
   focusSource,
   compact = false,
   routeCount = 0,
+  demo = false,
+  privateLocationView = false,
 }) => {
-  const label = getLensLabel(locationStatus, focusSource, lens.radiusKm);
+  const label = demo ? `Demo area · ${lens.radiusKm} km` : getLensLabel(locationStatus, focusSource, lens.radiusKm);
+  const locationLabel = privateLocationView ? 'Your location · private · center to return'
+    : demo || ['denied', 'timeout', 'unavailable'].includes(locationStatus) ? operatorLocationCopy[locationStatus] : null;
   const LocationIcon = focusSource === 'user' ? LocateFixed : MapPin;
 
   if (compact) {
@@ -34,6 +39,7 @@ export const MapViewportSummary = ({
           <span>{typeof lens.hospitals === 'number' ? `${lens.hospitals} hospitals` : `Hospitals: ${lens.hospitals}`}</span>
         </div>
         <CopilotActionButton iconOnly label="Explain map area" request={createMapStatisticsRequest({lens,routeCount,unavailable:locationStatus==='locating'})}/>
+        {locationLabel && <span role="status" className="col-span-3 text-left">{locationLabel}</span>}
         {routeCount > 0 && (
           <span className="col-span-3 text-right text-foreground/75">Route preview</span>
         )}
@@ -53,6 +59,7 @@ export const MapViewportSummary = ({
         <LocationIcon className="h-3.5 w-3.5" />
         {label}
       </div>
+      {locationLabel && <div role="status" className="mb-1 text-xs text-muted-foreground">{locationLabel}</div>}
       <h2 className={`${COMPACT_DISPLAY_HEADLINE} mb-3`}>Operations</h2>
       <div className="grid grid-cols-3 gap-2">
         {metrics.map((metric) => (

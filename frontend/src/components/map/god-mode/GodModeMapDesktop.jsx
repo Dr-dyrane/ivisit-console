@@ -36,7 +36,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
     isDriverMode,
     isSwitchingMap,
     loading,
-    locationStatus,
+    locationStatus, demo, privateLocationView,
     mapLens,
     mapProvider,
     mapStyles,
@@ -66,7 +66,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
             </div>
           )}
 
-          {mapProvider === 'google' ? (
+          {mapProvider === 'private' ? fallbackMap : mapProvider === 'google' ? (
             <MapErrorBoundary fallback={fallbackMap} onError={() => switchToBackupMap()}>
               <GoogleMapsRenderer
                 theme={theme}
@@ -105,6 +105,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
               getStatusColor={getStatusColor}
               getPriorityColor={getPriorityColor}
               theme={theme}
+              fallback={fallbackMap}
             />
           )}
 
@@ -123,7 +124,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
           ) : (
             <MapViewportSummary
               lens={mapLens}
-              locationStatus={locationStatus}
+              locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
               focusSource={focus.source}
               routeCount={activeRoutes.length}
             />
@@ -156,8 +157,8 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
               }}
               aria-busy={locationStatus === 'locating'}
               className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button chrome-glass transition-all hover:bg-card/80"
-              title="Center map"
-              aria-label="Center map"
+              title={privateLocationView ? 'Return to Demo operations' : 'My location'}
+              aria-label={privateLocationView ? 'Return to Demo operations' : 'My location'}
             >
               <Navigation size={20} className="text-foreground/60" />
             </motion.button>

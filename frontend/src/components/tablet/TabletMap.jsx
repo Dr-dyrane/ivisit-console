@@ -51,7 +51,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
     isDriverMode,
     isSwitchingMap,
     loading,
-    locationStatus,
+    locationStatus, demo, privateLocationView,
     mapLens,
     mapProvider,
     mapStyles,
@@ -81,7 +81,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
           </div>
         )}
 
-        {mapProvider === 'google' ? (
+        {mapProvider === 'private' ? fallbackMap : mapProvider === 'google' ? (
           <MapErrorBoundary fallback={fallbackMap} onError={switchToBackupMap}>
             <GoogleMapsRenderer
               theme={theme}
@@ -120,6 +120,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
             getStatusColor={getStatusColor}
             getPriorityColor={getPriorityColor}
             theme={theme}
+            fallback={fallbackMap}
           />
         )}
 
@@ -138,7 +139,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
         ) : (
           <MapViewportSummary
             lens={mapLens}
-            locationStatus={locationStatus}
+            locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
             focusSource={focus.source}
             routeCount={activeRoutes.length}
           />
@@ -149,7 +150,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </TabletMapButton>
           {!isDriverMode && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
-          <TabletMapButton label="Center map" busy={locationStatus === 'locating'} onClick={handleRouteRecenter}>
+          <TabletMapButton label={privateLocationView ? 'Return to Demo operations' : 'My location'} busy={locationStatus === 'locating'} onClick={handleRouteRecenter}>
             <Navigation className="h-4 w-4" />
           </TabletMapButton>
         </div>

@@ -73,7 +73,7 @@ export const MobileMapCanvas = ({
             }
           }}
         >
-          {mapProvider === 'google' ? (
+          {mapProvider === 'private' ? fallbackMap : mapProvider === 'google' ? (
             <GoogleMapsRenderer
               theme={theme}
               mapStyles={mapStyles}
@@ -123,6 +123,7 @@ export const MobileMapCanvas = ({
               getStatusColor={getStatusColor}
               getPriorityColor={getPriorityColor}
               theme={theme}
+              fallback={fallbackMap}
             />
           )}
         </MapErrorBoundary>

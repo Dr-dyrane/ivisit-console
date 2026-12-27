@@ -14,7 +14,7 @@ export const MobileMapChrome = ({
   controller,
   focusSource,
   isSwitchingMap,
-  locationStatus,
+  locationStatus, demo, privateLocationView,
   mapData,
   mapLens,
   toggleLayer,
@@ -65,7 +65,7 @@ export const MobileMapChrome = ({
             <MapViewportSummary
               compact
               lens={mapLens}
-              locationStatus={locationStatus}
+              locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
               focusSource={focusSource}
               routeCount={activeRoutes.length}
             />
