@@ -71,6 +71,7 @@ describe('Settings security workflow', () => {
   expect(save.type).toBe('submit');
   expect(save.textContent.trim()).toBe('Update Password');
   expect(document.querySelector('label[for="new-password"]')).not.toBeNull();
+  expect(document.activeElement?.id).toBe('new-password');
   await fill('new-password','new-password-123');
   await fill('confirm-password','mismatch');
   await click(save);
