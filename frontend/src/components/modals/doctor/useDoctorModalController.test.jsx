@@ -268,4 +268,30 @@ describe('useDoctorModalController', () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(latest.saving).toBe(false);
   });
+  it('saves only the selected specialty on a legacy record without unrelated email, then returns to the same summary', async () => {
+    const onClose=jest.fn();
+    getHospitals.mockResolvedValue([facility]);
+    await renderController({isOpen:true,onClose,doctor:{...doctor,email:null},mode:'view'});
+    act(()=>latest.setEditingField('specialization'));
+    await act(async()=>latest.updateField('specialization','Neurology'));
+    mockUpdateMutateAsync.mockResolvedValue({...doctor,email:null,specialization:'Neurology',updated_at:'2026-12-26T20:00:00Z'});
+    await act(async()=>latest.handleSubmit({preventDefault(){}}));
+    expect(mockUpdateMutateAsync).toHaveBeenCalledWith({id:doctor.id,specialization:'Neurology'});
+    expect(onClose).not.toHaveBeenCalled();
+    expect(latest.isView).toBe(true);
+    expect(latest.formData.specialization).toBe('Neurology');
+    expect(latest.formData.email).toBe('');
+  });
+
+  it('does not submit profile-owned identity or display-only fee from progressive editor', async () => {
+    getHospitals.mockResolvedValue([facility]);
+    await renderController({isOpen:true,onClose:jest.fn(),doctor:{...doctor,profile_id:'linked'},mode:'view'});
+    for(const key of ['name','consultation_fee','hospital_id']){
+      act(()=>latest.setEditingField(key));
+      await act(async()=>latest.handleSubmit({preventDefault(){}}));
+    }
+    expect(mockUpdateMutateAsync).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith('This field cannot be changed here.');
+  });
+
 });

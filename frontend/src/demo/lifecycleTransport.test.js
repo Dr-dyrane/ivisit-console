@@ -151,3 +151,24 @@ test('opt-in staff pagination fixture seeds scoped, stable records and permits s
  const driver=createIsolatedDemoStore('driver',{scenario,fixtureStaffPaging:true});expect(await ordered(driver)).toHaveLength(0);
  expect(createIsolatedDemoStore('admin').fixtureRemoveStaff).toBeUndefined();
 });
+
+
+test('synthetic Staff create and edit honor existing column authority without linking, transfer or delete',async()=>{
+ const scenario={};const org=createIsolatedDemoStore('org_admin',{scenario,isolatePersonas:true});
+ const [facility]=org.profile.hospital_ids;const call=async(store,method,body,id)=>{
+  const response=await store.fetchLocal(base+'doctors'+(id?'?id=eq.'+id:''),{method,headers:{'Content-Type':'application/json','Accept':'application/vnd.pgrst.object+json'},...(body?{body:JSON.stringify(body)}:{})});
+  return {status:response.status,data:await response.json()};
+ };
+ const payload={hospital_id:facility,name:'Synthetic Nurse Example',specialization:'General Practice',email:'staff@example.invalid'};
+ const created=await call(org,'POST',[payload]);expect(created.status).toBe(201);expect(created.data).toMatchObject({profile_id:null,status:'available',hospital_id:facility});
+ const {id}=created.data;
+ const saved=await call(org,'PATCH',{specialization:'Emergency Medicine'},id);expect(saved.status).toBe(200);expect(saved.data).toMatchObject({name:payload.name,specialization:'Emergency Medicine',email:payload.email,hospital_id:facility});
+ for(const forged of [{status:'off_duty'},{hospital_id:facility},{profile_id:id}])expect((await call(org,'PATCH',forged,id)).status).not.toBe(200);
+ expect((await call(org,'DELETE',null,id)).status).not.toBe(200);
+ const admin=createIsolatedDemoStore('admin',{scenario,isolatePersonas:true});const foreign=(await read(admin,'hospitals')).data.find(h=>h.organization_id!==org.profile.organization_id&&!h.retired_at).id;
+ const other=await call(admin,'POST',[{...payload,hospital_id:foreign,name:'Other synthetic staff'}]);expect(other.status).toBe(201);
+ const own=createIsolatedDemoStore('org_admin',{scenario,isolatePersonas:true});expect((await call(own,'POST',[{...payload,hospital_id:foreign}])).status).not.toBe(201);expect((await call(own,'PATCH',{specialization:'Invalid'},other.data.id)).status).not.toBe(200);
+ const driver=createIsolatedDemoStore('driver',{scenario,isolatePersonas:true});expect((await call(driver,'POST',[payload])).status).not.toBe(201);expect((await call(driver,'PATCH',{specialization:'Invalid'},id)).status).not.toBe(200);
+ const verify=createIsolatedDemoStore('admin',{scenario,isolatePersonas:true});expect((await read(verify,'doctors')).data.find(r=>r.id===id).specialization).toBe('Emergency Medicine');
+ expect((await read(createIsolatedDemoStore('admin'),'doctors')).data.some(r=>r.id===id)).toBe(false);
+});

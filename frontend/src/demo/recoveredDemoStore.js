@@ -1384,6 +1384,26 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
             created_at: g()
           })), j(null, 201));
         }
+        // Synthetic counterpart of the existing doctors column grants and
+        // continuity guard. No invitation, identity link, reassignment, status
+        // or deletion receiver is simulated. Real database authority is unchanged.
+        if ("doctors" === e && ["admin", "org_admin"].includes(u.role)) {
+          const fields=["name","specialization","image","experience","about","consultation_fee","department","license_number","email","phone"];
+          if(i==="POST") {
+            const row=Array.isArray(s)&&s.length===1?s[0]:s;
+            const facility=_.hospitals.find(h=>h.id===row?.hospital_id);
+            if(!row || Array.isArray(row) || !f(facility) || !R(row.name) || !row.name.trim() || !R(row.specialization) || !row.specialization.trim() || Object.keys(row).some(key=>!fields.includes(key)&&key!=="hospital_id"))return A(null);
+            const timestamp=g();
+            const record={...row,id:crypto.randomUUID(),display_id:"PRV-DEMO-"+crypto.randomUUID().slice(0,8),profile_id:null,status:"available",is_available:true,is_on_call:false,max_patients:10,current_patients:0,rating:5,reviews_count:0,created_at:timestamp,updated_at:timestamp,hospitals:{name:facility.name}};
+            l.push(record);return j(null,201,c?record:[record]);
+          }
+          if(i==="PATCH") {
+            if(!s || Array.isArray(s) || !n.searchParams.get("id")?.startsWith("eq.") || Object.keys(s).some(key=>!fields.includes(key)&&key!=="updated_at"))return A(null);
+            const row=k(l,n.searchParams)[0];
+            if(!row || !f(_.hospitals.find(h=>h.id===row.hospital_id)) || (row.profile_id && ["name","email","phone"].some(key=>Object.hasOwn(s,key)&&s[key]!==row[key])) || ["name","specialization"].some(key=>Object.hasOwn(s,key)&&(!R(s[key])||!s[key].trim())))return A(null);
+            Object.assign(row,s,{updated_at:g()});return j(null,200,c?row:[row]);
+          }
+        }
         if ("ambulances" === e && ["admin", "org_admin"].includes(u.role)) {
           if ("POST" === i) {
             var o;

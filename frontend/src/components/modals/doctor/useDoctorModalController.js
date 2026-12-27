@@ -19,7 +19,12 @@ import {
   normalizeForm,
 } from './doctorModalModel';
 
-export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFilter, onSchedule, embedded=false }) => {
+export const useDoctorModalController = ({ isOpen, onClose, doctor:providedDoctor, mode, listFilter, onSchedule, embedded=false }) => {
+  const [confirmedRecord,setConfirmedRecord] = useState(null);
+  // Retain the exact write receipt while the directory query converges. A newer
+  // record from the existing query supersedes it; no second persistence layer.
+  const doctor = confirmedRecord?.id===providedDoctor?.id && confirmedRecord && (!providedDoctor?.updated_at || !confirmedRecord.updated_at || Date.parse(confirmedRecord.updated_at)>=Date.parse(providedDoctor.updated_at)) ? confirmedRecord : providedDoctor;
+  useEffect(()=>setConfirmedRecord(null),[providedDoctor?.id,isOpen]);
   const [editingField,setEditingField] = useState(null);
   useEffect(()=>setEditingField(null),[doctor?.id,isOpen]);
   const resolvedMode = editingField ? 'edit' : (mode || (doctor ? 'view' : 'create'));
@@ -146,16 +151,25 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
       return;
     }
 
-    const payload = buildStaffPayload(formData, { isCreate, isProfileLinked });
-    if (!cleanText(formData.name) || !cleanText(formData.email) || !payload.specialization) {
+    const fullPayload = buildStaffPayload(formData, { isCreate, isProfileLinked });
+    // Progressive editors save only the selected authorized field. Do not
+    // resubmit hidden fields or require an unrelated legacy field to exist.
+    const singleField = !isCreate && Boolean(editingField);
+    const editableFields = ['name','specialization','email','phone','license_number','experience','about'];
+    if (singleField && (!editableFields.includes(editingField) || !Object.hasOwn(fullPayload,editingField))) {
+      toast.error('This field cannot be changed here.');
+      return;
+    }
+    const payload = singleField ? { [editingField]:fullPayload[editingField] } : fullPayload;
+    if ((!singleField && (!cleanText(formData.name) || !cleanText(formData.email) || !payload.specialization)) || (singleField && ['name','email','specialization'].includes(editingField) && !payload[editingField])) {
       toast.error('Name, email, and specialty are required.');
       return;
     }
-    if (!isProfileLinked && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(formData.email).trim())) {
+    if ((!singleField || editingField==='email') && !isProfileLinked && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(formData.email).trim())) {
       toast.error('Enter a valid email address.');
       return;
     }
-    if (formData.experience !== '' && (!Number.isInteger(Number(formData.experience)) || Number(formData.experience) < 0)) {
+    if ((!singleField || editingField==='experience') && formData.experience !== '' && (!Number.isInteger(Number(formData.experience)) || Number(formData.experience) < 0)) {
       toast.error('Enter a whole number of years of experience, zero or greater.');
       return;
     }
@@ -184,11 +198,16 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFi
       } else if (isEdit && doctor?.id) {
         // The id is mutation metadata only; the adapter strips it before the
         // existing updateDoctor(id, changes) receiver is called.
-        await updateDoctorMutation.mutateAsync({ id: doctor.id, ...payload });
+        const receipt=await updateDoctorMutation.mutateAsync({ id: doctor.id, ...payload });
+        if (singleField) {
+          if (receipt?.id!==doctor.id) throw new Error('Staff change could not be confirmed.');
+          setConfirmedRecord({...doctor,...payload,...receipt});
+          setEditingField(null);
+        }
         toast.success('Staff changes saved.');
       }
 
-      if (embedded) setEditingField(null);
+      if (embedded || singleField) setEditingField(null);
       else closeModal(true);
     } catch (error) {
       handleApiError(error, isCreate ? 'create' : 'update');
