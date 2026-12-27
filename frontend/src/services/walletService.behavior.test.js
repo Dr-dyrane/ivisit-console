@@ -6,6 +6,7 @@ import {
   getOrgStripeStatus,
   getProjectedRevenue,
   getWalletPageData,
+  getWalletContextData,
   listPaymentMethods,
   processCashPayment,
   setPayoutMethod,
@@ -95,13 +96,11 @@ describe('wallet service preserved behavior', () => {
       expect.stringContaining('emergency_requests!payments_emergency_request_id_fkey'),
       { count: 'exact' },
     );
-    expect(supabase.functions.invoke).toHaveBeenCalledWith('manage-payment-methods', {
-      body: { action: 'list-payment-methods', organization_id: ORGANIZATION_ID },
-    });
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
     expect(result).toEqual({
       wallet,
       ledger: [],
-      paymentMethods: [{ id: PAYMENT_METHOD_ID }],
+      paymentMethods: [],
       payments: [{ id: 'payment-1', amount: 15, user_details: paymentProfile }],
       financeMetrics: null,
       hasMore: { ledger: false, payments: true },
@@ -110,12 +109,31 @@ describe('wallet service preserved behavior', () => {
         wallet: 'ready',
         ledger: 'unavailable',
         payments: 'ready',
-        paymentMethods: 'ready',
+        paymentMethods: 'unavailable',
         financeMetrics: 'unavailable',
       },
       partialFailure: false,
       limit: 1,
     });
+  });
+
+  it.each([
+    { profile: { organization_id: ORGANIZATION_ID }, isOrgAdmin: false },
+    { profile: {}, isOrgAdmin: true },
+    { profile: { organization_id: 'invalid' }, isOrgAdmin: true },
+  ])('rejects unauthorized or unscoped page reads without a receiver call (%p)', async (args) => {
+    const result = await getWalletPageData(args);
+    expect(Object.values(result.readState)).toEqual(Array(5).fill('unavailable'));
+    expect(result.totalCounts).toEqual({ ledger: null, payments: null });
+    expect(supabase.from).not.toHaveBeenCalled();
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+  });
+
+  it('never resolves context wallet data for an unauthorized or unscoped account', async () => {
+    const result = await getWalletContextData({ profile: { role: 'doctor', organization_id: ORGANIZATION_ID } });
+    expect(result.readState).toEqual({ wallet: 'unavailable', ledger: 'unavailable' });
+    expect(supabase.from).not.toHaveBeenCalled();
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
   });
 
   it('keeps wallet data available when the independent payments projection fails', async () => {
@@ -150,7 +168,7 @@ describe('wallet service preserved behavior', () => {
         wallet: 'ready',
         ledger: 'unavailable',
         payments: 'failed',
-        paymentMethods: 'ready',
+        paymentMethods: 'unavailable',
         financeMetrics: 'unavailable',
       },
       partialFailure: true,
@@ -192,7 +210,7 @@ describe('wallet service preserved behavior', () => {
         wallet: 'ready',
         ledger: 'failed',
         payments: 'ready',
-        paymentMethods: 'failed',
+        paymentMethods: 'unavailable',
         financeMetrics: 'failed',
       },
       partialFailure: true,

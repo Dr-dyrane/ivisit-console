@@ -7,15 +7,14 @@ import {
   LockKeyhole,
   ShieldCheck,
 } from 'lucide-react';
-import { statusPill } from '../../../constants/vitalTracks';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import {
-  formatServiceTypeLabel,
   getPaymentDescription,
   isCompletedPayment,
   normalizedValue,
 } from '../../pages/wallet/walletPageModel';
 import { MobileListRow, SearchRow, UpdatingPillRow } from '../canon';
+import { RowTrailingValue } from '../canon/GroupedList';
 import {
   MobileListEmpty,
   MobileListEnd,
@@ -87,14 +86,14 @@ export const MobileWalletActivityRow = ({
   const isLedger = activeTab === 'ledger';
   const paymentStatus = normalizedValue(item.status);
   const isCredit = isLedger ? normalizedValue(item.transaction_type) === 'credit' : isCompletedPayment(item);
-  const amount = Math.abs(Number(item.amount || 0));
+  const amount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
   const rowCurrency = isLedger ? wallet?.currency : item.currency;
-  const signedAmount = `${isLedger ? (isCredit ? '+' : '-') : ''}${formatCurrency(amount, rowCurrency)}`;
-  const methodLabel = formatServiceTypeLabel(item.payment_method) || 'Card';
-  const facilityName = item.emergency_requests?.hospitals?.name || 'Hospital unavailable';
-  const secondary = isLedger
-    ? signedAmount
-    : `${signedAmount} / ${facilityName === 'Hospital unavailable' ? methodLabel : facilityName}`;
+  const ledgerType = normalizedValue(item.transaction_type);
+  const direction = isLedger && ['credit', 'debit'].includes(ledgerType) ? (isCredit ? '+' : '-') : '';
+  const signedAmount = Number.isFinite(amount) && /^[A-Z]{3}$/i.test(rowCurrency || '')
+    ? direction + formatCurrency(direction ? Math.abs(amount) : amount, rowCurrency)
+    : 'Unavailable';
+  const timestamp = item.created_at && Number.isFinite(Date.parse(item.created_at)) ? formatRelativeTime(item.created_at) : null;
   const orbClass = isLedger
     ? isCredit
       ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-200'
@@ -112,13 +111,15 @@ export const MobileWalletActivityRow = ({
       item={item}
       dataAttr="data-mobile-payment-row"
       onOpen={onOpen}
-      ariaLabel={`${isLedger ? 'Transaction' : 'Patient payment'}, ${signedAmount}`}
+      ariaLabel={[isLedger ? 'Transaction' : 'Patient payment', signedAmount, isLedger ? ledgerType : paymentStatus, timestamp].filter(Boolean).join(', ')}
+      roomy
+      titleClassName="!text-sm"
+      fadeOverflow
       orbClass={orbClass}
       icon={isLedger ? (isCredit ? ArrowDownLeft : ArrowUpRight) : CreditCard}
       title={isLedger ? (item.description || 'Transaction') : getPaymentDescription(item)}
-      meta={secondary}
-      time={formatRelativeTime(item.created_at)}
-      pill={isLedger ? statusPill(item.transaction_type) : statusPill(item.status)}
+      meta={[!isLedger && !isCompletedPayment(item) ? (paymentStatus || 'Status unavailable').replace(/_/g, ' ') : null, timestamp].filter(Boolean).join(' · ') || null}
+      trailing={<RowTrailingValue primary={signedAmount !== 'Unavailable'}>{signedAmount}</RowTrailingValue>}
       selectable
       selected={selected}
       selectionMode={selectionMode}

@@ -263,7 +263,8 @@ describe('WalletManagementPage Payments contract', () => {
     expect(service).toContain("body: { action: 'delete-payment-method', organization_id: organizationId, payment_method_id: paymentMethodId }");
     expect(service).toContain("body: { action: 'set-payout-method', organization_id: organizationId, payment_method_id: paymentMethodId }");
     expect(service).toContain('Promise.allSettled([');
-    expect(service).toContain('listPaymentMethods(isAdmin ? null : organizationId)');
+    expect(service).not.toContain('listPaymentMethods(isAdmin ? null : organizationId)');
+    expect(service).toContain("paymentMethods: 'unavailable'");
     expect(service).not.toContain('getProjectedRevenue(isAdmin ? null : organizationId, { throwOnError: true })');
     expect(service).toContain("wallet: wallet ? 'ready' : 'missing'");
     expect(modals).toContain('topUpWallet(parsedAmount');

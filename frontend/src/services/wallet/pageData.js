@@ -2,7 +2,6 @@ import { supabase } from '../../lib/supabase';
 import { isValidUUID } from '../../lib/utils';
 import { withRetry } from '../supabaseHelpers';
 import { getWalletLedgerMetrics, getWalletLedgerPreview } from './ledger';
-import { listPaymentMethods } from './paymentMethods';
 import { runWalletRead } from './query';
 
 const normalizePaymentProfile = (profile) => {
@@ -44,6 +43,7 @@ const getWalletLedger = async (walletId, limit = 50) => (
 ).rows;
 
 const getWalletPaymentsPreview = async ({ organizationId = null, isOrgAdmin = false, limit = 50 } = {}) => {
+    if (isOrgAdmin && !isValidUUID(organizationId)) return { rows: [], totalCount: null };
     let query = supabase
         .from('payments')
         .select(`
@@ -87,6 +87,9 @@ export const getWalletPayments = async ({ organizationId = null, isOrgAdmin = fa
 };
 
 export const getWalletContextData = async ({ profile, isAdmin = false, ledgerLimit = 10 } = {}) => {
+    if (!isAdmin && (profile?.role !== 'org_admin' || !isValidUUID(profile?.organization_id))) {
+        return { wallet: null, ledger: [], projection: 0, readState: { wallet: 'unavailable', ledger: 'unavailable' } };
+    }
     const wallet = await resolveWalletForProfile({ profile, isAdmin });
     const ledger = isAdmin ? await getWalletLedger(wallet?.id, ledgerLimit) : [];
 
@@ -103,8 +106,16 @@ export const getWalletContextData = async ({ profile, isAdmin = false, ledgerLim
 
 export const getWalletPageData = async ({ profile, isAdmin = false, isOrgAdmin = false, limit = 50 } = {}) => {
     const organizationId = profile?.organization_id || null;
-    const wallet = await resolveWalletForProfile({ profile, isAdmin });
     const safeLimit = Math.max(1, Number(limit) || 50);
+    if (!isAdmin && (!isOrgAdmin || !isValidUUID(organizationId))) {
+        return {
+            wallet: null, ledger: [], paymentMethods: [], payments: [], financeMetrics: null,
+            hasMore: { ledger: false, payments: false }, totalCounts: { ledger: null, payments: null },
+            readState: { wallet: 'unavailable', ledger: 'unavailable', payments: 'unavailable', paymentMethods: 'unavailable', financeMetrics: 'unavailable' },
+            partialFailure: false, limit: safeLimit,
+        };
+    }
+    const wallet = await resolveWalletForProfile({ profile, isAdmin });
 
     const ledgerPromise = isAdmin && wallet?.id
         ? getWalletLedgerPreview(wallet.id, safeLimit + 1)
@@ -112,8 +123,9 @@ export const getWalletPageData = async ({ profile, isAdmin = false, isOrgAdmin =
     const financeMetricsPromise = isAdmin && wallet?.id
         ? getWalletLedgerMetrics({ walletId: wallet.id })
         : Promise.resolve(null);
-    const [paymentMethodsResult, ledgerResult, paymentsResult, financeMetricsResult] = await Promise.allSettled([
-        listPaymentMethods(isAdmin ? null : organizationId),
+    // The existing payment-method list receiver can create a Stripe customer.
+    // A dashboard read must not invoke a command with external or database side effects.
+    const [ledgerResult, paymentsResult, financeMetricsResult] = await Promise.allSettled([
         ledgerPromise,
         getWalletPaymentsPreview({ organizationId, isOrgAdmin, limit: safeLimit + 1 }),
         financeMetricsPromise,
@@ -127,14 +139,14 @@ export const getWalletPageData = async ({ profile, isAdmin = false, isOrgAdmin =
         wallet: wallet ? 'ready' : 'missing',
         ledger: !wallet || !isAdmin ? 'unavailable' : ledgerResult.status === 'fulfilled' ? 'ready' : 'failed',
         payments: paymentsResult.status === 'fulfilled' ? 'ready' : 'failed',
-        paymentMethods: paymentMethodsResult.status === 'fulfilled' ? 'ready' : 'failed',
+        paymentMethods: 'unavailable',
         financeMetrics: !wallet || !isAdmin ? 'unavailable' : financeMetricsResult.status === 'fulfilled' ? 'ready' : 'failed',
     };
 
     return {
         wallet,
         ledger: ledgerRows.slice(0, safeLimit),
-        paymentMethods: paymentMethodsResult.status === 'fulfilled' ? paymentMethodsResult.value : [],
+        paymentMethods: [],
         payments: paymentRows.slice(0, safeLimit),
         financeMetrics: financeMetricsResult.status === 'fulfilled' ? financeMetricsResult.value : null,
         hasMore: {

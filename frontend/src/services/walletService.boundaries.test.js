@@ -31,7 +31,8 @@ describe('wallet service authority boundaries', () => {
   it('preserves UUID organization scope and wallet-id ledger scope without a facility fallback', () => {
     expect(pageDataSource).toContain('if (!isValidUUID(profile?.organization_id)) return null;');
     expect(pageDataSource).toContain(".eq('organization_id', profile.organization_id)");
-    expect(pageDataSource).toContain('listPaymentMethods(isAdmin ? null : organizationId)');
+    expect(pageDataSource).not.toContain('listPaymentMethods(');
+    expect(pageDataSource).toContain("paymentMethods: 'unavailable'");
     expect(ledgerSource).toContain(".eq('wallet_id', walletId)");
     expect(productionSource).not.toContain('profile?.hospital_id');
   });

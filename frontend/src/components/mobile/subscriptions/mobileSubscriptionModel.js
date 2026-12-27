@@ -2,7 +2,7 @@ import { resolveVital } from '../../../constants/vitalTracks';
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 
 export const metricValue = (value, fallback = 0) => {
-  const numericValue = Number(value);
+  const numericValue = value == null || value === '' ? NaN : Number(value);
   return Number.isFinite(numericValue) ? numericValue : fallback;
 };
 
@@ -66,19 +66,19 @@ export const buildMobileSubscriptionKpis = (stats, fallbackTotal = 0) => [
   {
     id: 'active',
     label: 'Active',
-    value: metricValue(stats?.active, 0),
+    value: metricValue(stats?.active, null),
     color: 'hsl(162 94% 24%)',
   },
   {
     id: 'pending',
     label: 'Pending',
-    value: metricValue(stats?.pending, 0),
+    value: metricValue(stats?.pending, null),
     color: 'hsl(192 91% 36%)',
   },
   {
     id: 'unsubscribed',
     label: 'Unsubscribed',
-    value: metricValue(stats?.unsubscribed, 0),
+    value: metricValue(stats?.unsubscribed, null),
     color: 'hsl(215 16% 47%)',
   },
 ];
@@ -94,7 +94,7 @@ export const getMobileSubscriptionScopeCount = ({ stats, activeKpi, fallbackTota
   if (activeKpi === 'all' || !kpiToKey[activeKpi]) {
     return metricValue(stats?.total, fallbackTotal);
   }
-  return metricValue(stats?.[kpiToKey[activeKpi]], 0);
+  return metricValue(stats?.[kpiToKey[activeKpi]], fallbackTotal);
 };
 
 export const welcomeEmailStatusDistributes = (subscribers = []) => {

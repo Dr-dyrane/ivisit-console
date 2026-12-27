@@ -2,7 +2,6 @@ import { resolveVital } from '../../../constants/vitalTracks';
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 import {
   formatInsuranceStatusLabel,
-  getInsuranceMetric,
   normalizeInsuranceStatus,
 } from '../../pages/insurance/insurancePageModel';
 
@@ -47,35 +46,37 @@ export const hasActiveMobileInsuranceFilters = (filters = {}) => Boolean(
   || filters?.created_at?.end
 );
 
+const exactKpiValue = (value) => value == null || value === '' || !Number.isFinite(Number(value)) ? null : Number(value);
+
 export const buildMobileInsuranceKpis = (stats, loadedCount) => [
   {
     id: 'all',
     label: 'Policies',
-    value: getInsuranceMetric(stats?.total, loadedCount),
+    value: exactKpiValue(stats?.total) ?? loadedCount,
     color: 'hsl(var(--muted-foreground))',
   },
   {
     id: 'active',
     label: 'Active',
-    value: getInsuranceMetric(stats?.active, 0),
+    value: exactKpiValue(stats?.active),
     color: 'hsl(162 94% 24%)',
   },
   {
     id: 'pending',
     label: 'Pending',
-    value: getInsuranceMetric(stats?.pending, 0),
+    value: exactKpiValue(stats?.pending),
     color: 'hsl(192 91% 36%)',
   },
   {
     id: 'expired',
     label: 'Expired',
-    value: getInsuranceMetric(stats?.expired, 0),
+    value: exactKpiValue(stats?.expired),
     color: 'hsl(26 90% 37%)',
   },
   {
     id: 'unverified',
     label: 'Unverified',
-    value: getInsuranceMetric(stats?.unverified, 0),
+    value: exactKpiValue(stats?.unverified),
     color: 'hsl(215 16% 47%)',
   },
 ];

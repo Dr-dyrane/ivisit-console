@@ -5,6 +5,7 @@ import { AlertTriangle, Crown, Mail, MailX, Users } from 'lucide-react';
 // grammar:loadmore-append=page-owns-settled-page-accumulator
 import { SearchRow, useSkeletonWarmup, UpdatingPillRow, MobileHeading, OverviewGroup, MobileListRow, SkeletonGroupList } from './canon';
 import { MobileKPIStrip } from './MobileKPIStrip';
+import { RowTrailingValue } from './canon/GroupedList';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
@@ -72,20 +73,24 @@ export const MobileSubscriptions = ({
     const paid = subscriber.type === 'paid';
     const vital = resolveVital('subscription', status);
     const welcomed = controller.welcomeEmailDistributes && subscriber.welcome_email_sent === true;
+    const tier = ['free', 'paid'].includes(subscriber.type) ? planLabel(subscriber.type) : null;
+    const date = subscriber.subscription_date || subscriber.created_at;
+    const timestamp = date && Number.isFinite(Date.parse(date)) ? formatRelativeTime(date) : null;
 
     return (
       <MobileListRow
         item={subscriber}
         dataAttr="data-mobile-subscription-row"
         onOpen={handleOpenSubscriber}
-        ariaLabel={`${subscriber.email || 'Subscriber'}, ${vital?.pill?.label || status}`}
+        ariaLabel={[subscriber.email || 'Subscriber', vital?.pill?.label || status, tier, welcomed ? 'Welcome email recorded' : null, timestamp].filter(Boolean).join(', ')}
+        roomy
+        titleClassName="!text-sm"
+        fadeOverflow
         orbClass={subscriptionOrbClass(status)}
         icon={paid ? Crown : Mail}
         title={subscriber.email || 'No email'}
-        meta={`${planLabel(subscriber.type)} plan`}
-        time={formatRelativeTime(subscriber.subscription_date || subscriber.created_at)}
-        markerChip={welcomed ? 'Welcome' : null}
-        pill={vital?.pill}
+        meta={[status !== 'active' ? (vital?.pill?.label || status) : null, timestamp].filter(Boolean).join(' · ') || null}
+        trailing={<RowTrailingValue primary>{tier}</RowTrailingValue>}
         selectable={controller.selectionActive}
         selected={controller.selectedIdSet.has(subscriber.id)}
         selectionMode={controller.selectionMode}
