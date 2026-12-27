@@ -39,11 +39,10 @@ export const HealthNewsRecordWorkflow = ({news, onClose, relatedEntries=[]}) => 
       <section className="surface-card rounded-card p-4" data-news-overview>
         <div className="flex items-center gap-3">
           <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[identity.tone]||ROW_IDENTITY_TONES.muted}`}><CategoryIcon className="h-6 w-6" aria-hidden="true"/></span>
-          <div className="min-w-0"><h3 className="text-lg font-semibold [overflow-wrap:anywhere]">{String(news?.title||'').trim()||'Untitled health news'}</h3><p className="text-xs text-muted-foreground">{status}</p></div>
+          <div className="min-w-0"><h3 className="text-lg font-semibold [overflow-wrap:anywhere]">{String(news?.title||'').trim()||'Untitled health news'}</h3><p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{status} · {source}</p></div>
         </div>
       </section>
       <WorkflowGroup family="metric" iconRows>
-        <WorkflowRow icon={Globe} label="Source" trailingValue={source}/>
         <WorkflowRow icon={Calendar} label="Published" trailingValue={publishedOn||'Unknown'}/>
       </WorkflowGroup>
       <WorkflowGroup family="action" iconRows>
