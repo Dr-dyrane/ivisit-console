@@ -15,7 +15,6 @@ import {
   LAGOS_CENTER,
   getRouteStrokeOptions,
 } from './google-maps/presentation';
-
 export const GoogleMapsRenderer = ({
   theme,
   mapStyles,
@@ -38,6 +37,13 @@ export const GoogleMapsRenderer = ({
 }) => {
   const [tilesReady, setTilesReady] = useState(false);
   const [routeStates,setRouteStates]=useState({});
+  const [geometry,setGeometry]=useState({});
+  const reportGeometry=useCallback((id,value)=>setGeometry(previous=>previous[id]===value?previous:{...previous,[id]:value}),[]);
+  const cameraRoutes=activeRoutes.map(route=>{
+    const road=geometry[route.id];
+    return road?.destination?.join(',')===route.positions[1]?.join(',')&&road.positions?.length
+      ? {...route,positions:[...road.positions,...route.positions]}:route;
+  });
   const reportRouteState=useCallback((id,state)=>setRouteStates(previous=>previous[id]===state?previous:{...previous,[id]:state}),[]);
   const hasPreview=activeRoutes.some(route=>!route.routable || !['road','stale-road'].includes(routeStates[route.id]));
   const hasStaleRoad=activeRoutes.some(route=>route.routable&&routeStates[route.id]==='stale-road');
@@ -85,13 +91,14 @@ export const GoogleMapsRenderer = ({
         <GoogleMapsMapRefiner
           focusLocation={focusLocation || LAGOS_CENTER}
           radiusKm={viewRadiusKm}
-          selection={selectedMarker?.type==="ambulance"?{...selectedMarker,data:ambulances?.find(unit=>unit.id===selectedMarker.data?.id)||selectedMarker.data}:selectedMarker} routes={activeRoutes} points={[...(showLayers.emergencies?filteredRequests||[]:[]),...(showLayers.ambulances?ambulances||[]:[]),...(showLayers.hospitals?hospitals||[]:[])]}
+          selection={selectedMarker?.type==="ambulance"?{...selectedMarker,data:ambulances?.find(unit=>unit.id===selectedMarker.data?.id)||selectedMarker.data}:selectedMarker} routes={cameraRoutes} points={[...(showLayers.emergencies?filteredRequests||[]:[]),...(showLayers.ambulances?ambulances||[]:[]),...(showLayers.hospitals?hospitals||[]:[])]}
           styles={useCloudMapStyling ? null : mapStyles}
         />
         {activeRoutes.map((route) => (
           <GoogleMapsSmartRoute
             key={route.id}
             onRouteState={state=>reportRouteState(route.id,state)}
+            onGeometry={value=>reportGeometry(route.id,value)}
             start={{ lat: route.positions[0][0], lng: route.positions[0][1] }}
             end={{ lat: route.positions[1][0], lng: route.positions[1][1] }}
             routable={route.routable}
@@ -126,7 +133,6 @@ export const GoogleMapsRenderer = ({
             setSelectedMarker={setSelectedMarker}
           />
         )}
-
         <UserLocationMarker
           canUseAdvancedMarkers={canUseAdvancedMarkers}
           userLocation={userLocation}

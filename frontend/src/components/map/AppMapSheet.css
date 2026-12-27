@@ -97,3 +97,18 @@
 
 .app-map-theme{position:absolute;z-index:500;top:calc(env(safe-area-inset-top,0px) + 16px);right:calc(env(safe-area-inset-right,0px) + 16px);height:44px;width:44px;border-radius:var(--radius-pill);display:grid;place-items:center}
 .map-floating-control:hover,.app-map-theme:hover{opacity:.86}
+
+/* Leave an honest camera window above even the expanded compact sheet. */
+.app-map-mobile .app-map-sheet,
+.app-map-mobile .app-map-sheet[data-detent=half] {
+  max-height:min(86dvh,calc(100dvh - var(--total-bottom-clearance) - 178px));
+}
+.app-map-mobile .app-map-sheet-detail[data-detent=half] {
+  max-height:min(58dvh,460px,calc(100dvh - var(--total-bottom-clearance) - 178px));
+}
+.app-map-mobile .network-map-sheet[data-detent=half] {
+  max-height:min(58dvh,460px,calc(100dvh - var(--total-bottom-clearance) - 178px));
+}
+.app-map-mobile .driver-map-sheet[data-detent=half] {
+  max-height:min(70dvh,560px,calc(100dvh - var(--total-bottom-clearance) - 178px));
+}

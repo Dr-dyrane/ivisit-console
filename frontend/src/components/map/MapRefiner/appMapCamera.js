@@ -2,16 +2,23 @@
 // uses the unobscured area. Selection/route fits are intentional, not rerenders.
 import {getRadiusBounds, toMapPoint} from '../mapViewModel';
 export const MAP_FRAME_EDGE = 24;
+export const MAP_FRAME_OVERLAYS = '[data-app-map-sheet], .app-map-island-desktop';
 export const getMapFramePadding = (element) => {
   const box = element.getBoundingClientRect();
   const root = element.closest('.app-map-mobile, .app-map-desktop');
-  const island = root?.querySelector('[data-app-map-sheet], .app-map-island-desktop');
-  const overlay = island?.getBoundingClientRect();
   const compact = Boolean(root?.classList.contains('app-map-mobile'));
+  // The visible map is the space outside ALL overlapping islands. Layout
+  // dimensions change after selection, accordion disclosure and sheet snaps.
+  const overlays = Array.from(root?.querySelectorAll(MAP_FRAME_OVERLAYS) || [])
+    .map(node=>node.getBoundingClientRect())
+    .filter(rect=>rect.width>0 && rect.height>0 && rect.right>box.left &&
+      rect.left<box.right && rect.bottom>box.top && rect.top<box.bottom);
   const top = compact ? 66 : 24;
-  const bottom = compact && overlay ? Math.min(box.height - top - 100, Math.max(24, box.bottom - overlay.top + 12)) : 24;
-  const left = !compact && overlay ? Math.min(box.width - 180, Math.max(24, overlay.right - box.left + 20)) : 24;
-  return {top,bottom:Math.max(24,bottom),left:Math.max(24,left),right:24};
+  const bottom = compact ? Math.max(24,...overlays.map(rect=>box.bottom-rect.top+12)) : 24;
+  const left = !compact ? Math.max(24,...overlays.map(rect=>rect.right-box.left+20)) : 24;
+  // Preserve an actual usable map region even on the shortest supported phone.
+  return {top,bottom:Math.min(Math.max(24,box.height-top-40),bottom),
+    left:Math.min(Math.max(24,box.width-64),left),right:24};
 };
 const around = (center, delta = .02) => ({south:center.lat-delta/2,north:center.lat+delta/2,west:center.lng-delta/2,east:center.lng+delta/2});
 export const getCameraBounds = ({center,radiusKm,selection,routes=[],points=[]}) => {

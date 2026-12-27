@@ -12,8 +12,15 @@ test('camera fits recorded operational points, minimum App region and selected r
 });
 test('sheet camera padding accounts for overlay without resizing canvas',()=>{
  const box={top:0,bottom:748,left:0,right:390,width:390,height:748};
- const island={getBoundingClientRect:()=>({top:340,right:382})};
- const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>true},querySelector:()=>island})};
+ const island={getBoundingClientRect:()=>({top:340,bottom:726,left:8,right:382,width:374,height:386})};
+ const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>true},querySelectorAll:()=>[island]})};
  const frame=getMapFramePadding(element);
  expect(frame.bottom).toBe(420);expect(frame.top).toBe(66);expect(frame.left).toBe(24);
+});
+
+test('camera reserves the frontmost sheet edge, not the first DOM island',()=>{
+ const box={top:0,bottom:844,left:0,right:390,width:390,height:844};
+ const sheet=top=>({getBoundingClientRect:()=>({top,bottom:822,left:8,right:382,width:374,height:822-top})});
+ const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>true},querySelectorAll:()=>[sheet(600),sheet(360)]})};
+ expect(getMapFramePadding(element).bottom).toBe(496);
 });

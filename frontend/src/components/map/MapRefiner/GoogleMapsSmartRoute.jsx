@@ -7,7 +7,7 @@ import { getRouteStrokeOptions } from '../MapRenderers/google-maps/presentation'
  * Draws road-following routes using the modern Google Routes library.
  * Falls back to a deterministic straight segment if routing is unavailable.
  */
-export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, routable = true, onRouteState }) => {
+export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, routable = true, onRouteState, onGeometry }) => {
 	const map = useGoogleMap();
 	const polylineRef = useRef(null);
 	const routesLibPromiseRef = useRef(null);
@@ -21,6 +21,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
     optionsRef.current=options;
     const onStateRef=useRef(onRouteState);
     onStateRef.current=onRouteState;
+    const geometryRef=useRef(onGeometry);geometryRef.current=onGeometry;
     const [routedEndpoints,setRoutedEndpoints]=useState(null);
     const latestEndpoints=useRef(null);
     const sameDestination=(a,b)=>Boolean(a&&b&&a.endLat===b.endLat&&a.endLng===b.endLng);
@@ -89,6 +90,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
       {lat:endpoints.endLat,lng:endpoints.endLng},
     ]});
     onStateRef.current?.('preview');
+    geometryRef.current?.(null);
   }, [map, endpoints, routable]);
 
 	useEffect(() => {
@@ -121,6 +123,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, rout
             roadRef.current=isFallback?null:endpoints;
             fallbackRef.current=isFallback;
             onStateRef.current?.(isFallback?"preview":"road");
+            geometryRef.current?.(isFallback?null:{destination:[endpoints.endLat,endpoints.endLng],positions:path.map(p=>[typeof p.lat==="function"?p.lat():p.lat,typeof p.lng==="function"?p.lng():p.lng])});
 			polylineRef.current.setOptions({
 				icons:[], ...(isFallback ? directOptions() : optionsRef.current),
 				path,
