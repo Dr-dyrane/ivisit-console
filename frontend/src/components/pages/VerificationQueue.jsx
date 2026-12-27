@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Ban, CheckCircle, Filter } from 'lucide-react';
+import { Ban, CheckCircle } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNavigation } from '../../contexts/NavigationContext';
 import { useFocusedRecord } from '../../contexts/FocusedRecordContext';
@@ -12,13 +12,12 @@ import { SortableColumnHeader } from '../console/ActivitySheet';
 import { Button } from '../ui/button';
 import { RetirementApprovalsEntry } from './hospitals/HospitalRetirementReview';
 import { VerificationModal } from '../modals/VerificationModal';
-import { AnalyticsModal } from '../modals/AnalyticsModal';
+import { ApprovalStatisticsSheet } from '../mobile/verification/ApprovalStatisticsSheet';
 import { BulkActionBar } from '../common/BulkActionBar';
 import { FilterSheet } from '../common/FilterSheet';
-import { PaginationControls } from '../ui/PaginationControls';
 import { SEOHead } from '../common/SEOHead';
 import { MobileVerification } from '../mobile/MobileVerification';
-import { TabletApprovals } from '../tablet/TabletApprovals';
+import { CanonicalDirectoryLayout } from '../tablet/CanonicalDirectoryLayout';
 import { ApprovalDetailRail } from './verification/ApprovalDetailRail';
 import { ApprovalsDesktopWorkspace } from './verification/ApprovalsDesktopWorkspace';
 import { useVerificationQueueController } from './verification/useVerificationQueueController';
@@ -154,22 +153,7 @@ const ScopedVerificationQueue = () => {
   }), [queueType, canApprove, emptyStateMode]);
   const filterSchema = useMemo(() => createVerificationFilterSchema(queueType), [queueType]);
 
-  const filterButtonComponent = useMemo(() => (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={() => setFilterSheetOpen(true)}
-      className="squircle h-9 w-9 bg-muted/20 text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95"
-      aria-label="Filter approvals"
-      aria-haspopup="dialog"
-      aria-expanded={filterSheetOpen}
-    >
-      <Filter className="h-4 w-4" />
-      {hasFilter && <span className="absolute right-2 top-2 h-2 w-2 rounded-pill bg-sky-500" />}
-    </Button>
-  ), [filterSheetOpen, hasFilter]);
-
-  usePageHeader('Approvals', null, null, filterButtonComponent);
+  usePageHeader('Approvals');
   usePageFooter(null, 'status', false);
   usePageShell({ bleed: true, hideFab: true });
 
@@ -222,19 +206,20 @@ const ScopedVerificationQueue = () => {
     pagination.resetPagination();
   }, [pagination, setFilters]);
 
-  if (isPhone) {
-    return (
-      <div className="min-h-screen">
-        <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
-
-        <MobileVerification
+  const directory = (selectRecord, activeRecordId) => (
+    <MobileVerification
           retirementEntry={canReview?<RetirementApprovalsEntry/>:null}
           queueType={queueType}
           setQueueType={setQueueType}
           providerQueueAvailable={canApprove}
-          providers={providers}
-          organizations={organizations}
+          providers={queueType === 'providers' ? sortedItems : []}
+          organizations={queueType === 'organizations' ? sortedItems : []}
           loading={loading}
+          loadError={loadError}
+          canReview={canReview}
+          pagination={pagination}
+          onSelectRecord={selectRecord}
+          activeRecordId={activeRecordId}
           stats={stats}
           orgStats={orgStats}
           filters={filters}
@@ -253,32 +238,30 @@ const ScopedVerificationQueue = () => {
           onSelect={canApprove ? handleToggleSelect : null}
           onSelectAll={canApprove ? handleSelectAll : null}
         />
+  );
 
-        <PaginationControls
-          currentPage={pagination.currentPage}
-          totalPages={pagination.totalPages}
-          onPrevPage={pagination.prevPage}
-          onNextPage={pagination.nextPage}
-          hasPrevPage={pagination.hasPrevPage}
-          hasNextPage={pagination.hasNextPage}
-          loading={loading}
-        />
+  if (isPhone) {
+    return (
+      <div className="min-h-screen">
+        <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
+
+        {directory()}
 
         <FilterSheet
           isOpen={filterSheetOpen}
           onOpenChange={setFilterSheetOpen}
           initialValues={filters}
+          workflowPresentation
           onApply={handleApplyFilters}
           filterSchema={filterSchema}
           viewToggle={null}
           isMobile
         />
 
-        <AnalyticsModal
+        <ApprovalStatisticsSheet
           open={analyticsModalOpen}
           onClose={() => setAnalyticsModalOpen(false)}
-          analytics={queueType === 'providers' ? stats : orgStats}
-          type="verification"
+          queueType={queueType} stats={activeStats} loading={loading||isFetching} error={loadError}
         />
 
         <VerificationModal
@@ -302,39 +285,10 @@ const ScopedVerificationQueue = () => {
       <div className="min-h-screen text-foreground">
         <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
 
-        <TabletApprovals
-          retirementEntry={canReview?<RetirementApprovalsEntry/>:null}
-          queueType={queueType}
-          setQueueType={setQueueType}
-          providerQueueAvailable={canApprove}
-          items={sortedItems}
-          activeStats={activeStats}
-          loading={loading}
-          isFetching={isFetching}
-          errorMessage={loadError}
-          filters={filters}
-          setStatusFilter={setStatusFilter}
-          focusedItem={focusedItem}
-          onFocus={setFocused}
-          onOpenRecord={setSelectedProvider}
-          onRefresh={refetchActive}
-          onRetry={refetchActive}
-          onSearchCommit={setSearchFilter}
-          onOpenFilters={() => setFilterSheetOpen(true)}
-          onViewAnalytics={() => setAnalyticsModalOpen(true)}
-          filterSheetOpen={filterSheetOpen}
-          selectable={selectable}
-          selectedIds={selectedIds}
-          allSelected={allSelected}
-          someSelected={someSelected}
-          onToggleSelect={handleToggleSelect}
-          onSelectClick={handleSelectClick}
-          onSelectAll={handleSelectAll}
-          pagination={pagination}
-          emptyState={emptyState}
-          detail={(
+        <CanonicalDirectoryLayout name="Approvals" records={sortedItems} focused={focusedItem} onFocus={setFocused}
+          renderDirectory={directory} renderDetail={(item, layout) => (
             <ApprovalDetailRail
-              item={focusedItem}
+              item={item}
               queueType={queueType}
               canApprove={canApprove}
               actionLoading={actionLoading}
@@ -347,7 +301,7 @@ const ScopedVerificationQueue = () => {
               onReject={queueType === 'organizations'
                 ? (item) => handleVerifyOrg(item.id, false)
                 : undefined}
-              embedded
+              {...layout}
             />
           )}
         />
@@ -398,16 +352,16 @@ const ScopedVerificationQueue = () => {
           isOpen={filterSheetOpen}
           onOpenChange={setFilterSheetOpen}
           initialValues={filters}
+          workflowPresentation
           onApply={handleApplyFilters}
           filterSchema={filterSchema}
           isMobile={isMobile}
         />
 
-        <AnalyticsModal
+        <ApprovalStatisticsSheet
           open={analyticsModalOpen}
           onClose={() => setAnalyticsModalOpen(false)}
-          analytics={queueType === 'providers' ? stats : orgStats}
-          type="verification"
+          queueType={queueType} stats={activeStats} loading={loading||isFetching} error={loadError}
         />
       </div>
     );
@@ -439,6 +393,8 @@ const ScopedVerificationQueue = () => {
         emptyState={emptyState}
         filterSheetOpen={filterSheetOpen}
         openFilters={() => setFilterSheetOpen(true)}
+        onViewAnalytics={() => setAnalyticsModalOpen(true)}
+        analyticsOpen={analyticsModalOpen}
         onRetry={refetchActive}
         pagination={pagination}
         selectable={selectable}
@@ -514,11 +470,10 @@ const ScopedVerificationQueue = () => {
         isMobile={isMobile}
       />
 
-      <AnalyticsModal
+      <ApprovalStatisticsSheet
         open={analyticsModalOpen}
         onClose={() => setAnalyticsModalOpen(false)}
-        analytics={queueType === 'providers' ? stats : orgStats}
-        type="verification"
+        queueType={queueType} stats={activeStats} loading={loading||isFetching} error={loadError}
       />
     </div>
   );

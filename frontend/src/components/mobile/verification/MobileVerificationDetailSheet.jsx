@@ -18,7 +18,7 @@ import {
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { resolveVital } from '../../../constants/vitalTracks';
 import { formatRelativeTime } from '../../../utils/activityUtils';
-import { getFacilityReviewGates, getProviderPersonaKind } from '../../pages/verification/verificationQueueModel';
+import { getFacilityReviewGates, getProviderPersonaKind, formatOnboardingStatus, formatPayoutMethod } from '../../pages/verification/verificationQueueModel';
 import {
   APPROVE_TONE,
   isPendingItem,
@@ -154,7 +154,11 @@ export const MobileVerificationDetailSheet = ({
       secondaryIslands={isProviders ? [
         item.phone && { icon: Phone, label: 'Phone', value: item.phone, href: `tel:${item.phone}` },
         item.username && item.username !== title && { icon: Tag, label: 'Username', value: item.username },
-        { icon: Shield, label: 'BVN', value: item.bvn_verified === true ? 'Verified' : 'Pending' },
+        item.full_name && item.full_name !== title && {icon: Tag, label:'Legal name',value:item.full_name},
+        item.organization_name && {icon: Building2,label:'Organization',value:item.organization_name},
+        item.onboarding_status && {icon: Shield,label:'Onboarding',value:formatOnboardingStatus(item.onboarding_status)},
+        formatPayoutMethod(item) && {icon: Tag,label:'Payout method',value:formatPayoutMethod(item)},
+        { icon: Shield, label: 'BVN' , value: item.bvn_verified === true ? 'Verified' : 'Pending' },
       ].filter(Boolean) : []}
       primary={primary}
       secondary={secondary}

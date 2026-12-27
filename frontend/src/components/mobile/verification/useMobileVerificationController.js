@@ -22,6 +22,7 @@ export const useMobileVerificationController = ({
   onSelectAll,
   onVerifyProvider,
   warmingUp,
+  allowFacilitySelection = false,
 }) => {
   const [activeItem, setActiveItem] = useState(null);
   const [bulkProgress, setBulkProgress] = useState(null);
@@ -33,6 +34,8 @@ export const useMobileVerificationController = ({
     window.addEventListener('approvalsReviewPending', showPending);
     return () => window.removeEventListener('approvalsReviewPending', showPending);
   }, []);
+
+  useEffect(() => setActiveItem(null), [queueType]);
 
   const items = queueType === 'providers' ? providers : organizations;
   const sourceItems = useMemo(() => (Array.isArray(items) ? items : []), [items]);
@@ -47,7 +50,7 @@ export const useMobileVerificationController = ({
   }), [queueType, stats, orgStats, filters, sourceItems.length]);
 
   const selectedIdSet = useMemo(() => new Set(selectedIds || []), [selectedIds]);
-  const selectionEnabled = canApprove && queueType === 'providers';
+  const selectionEnabled = canApprove && (queueType === 'providers' || allowFacilitySelection);
   const selectionMode = selectionEnabled && selectedIdSet.size > 0;
   const bulkApproving = bulkProgress !== null;
 

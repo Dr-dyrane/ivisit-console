@@ -319,7 +319,7 @@ export const VerificationModal = ({
                   </GlassCard>
 
                   {/* What approval unlocks -- claims from the application row */}
-                  <GlassCard icon={<ListChecks className="text-sky-700 dark:text-sky-200" />} title="Application Claims">
+                  <GlassCard icon={<ListChecks className="text-sky-700 dark:text-sky-200" />} title="Application Claims" collapsible>
                     {facilityHasClaims ? (
                       <div className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -341,7 +341,7 @@ export const VerificationModal = ({
                   </GlassCard>
 
                   {onboardingOrganization && (
-                    <GlassCard icon={<Shield className="text-sky-700 dark:text-sky-200" />} title="Organization Review">
+                    <GlassCard icon={<Shield className="text-sky-700 dark:text-sky-200" />} title="Organization Review" collapsible>
                       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <FacilityFact icon={Building2} label="Organization" value={onboardingOrganization.name} />
                         <FacilityFact icon={BadgeCheck} label="Status" value={onboardingOrganization.verification_status} />
@@ -394,7 +394,7 @@ export const VerificationModal = ({
                     </GlassCard>
                   )}
 
-                  <GlassCard icon={<FileText className="text-sky-700 dark:text-sky-200" />} title="Verification Evidence">
+                  <GlassCard icon={<FileText className="text-sky-700 dark:text-sky-200" />} title="Verification Evidence" collapsible>
                     {verificationDocuments.length ? (
                       <div className="space-y-3">
                         {verificationDocuments.map((document) => {
@@ -471,7 +471,7 @@ export const VerificationModal = ({
                   </GlassCard>
 
                   {facilityClaim && (
-                    <GlassCard icon={<Building2 className="text-sky-700 dark:text-sky-200" />} title="Ownership Claim">
+                    <GlassCard icon={<Building2 className="text-sky-700 dark:text-sky-200" />} title="Ownership Claim" collapsible>
                       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <FacilityFact icon={BadgeCheck} label="Claim status" value={facilityClaim.status} />
                         <FacilityFact icon={FileText} label="Applicant context" value={facilityClaim.claim_note} />
@@ -673,7 +673,7 @@ export const VerificationModal = ({
                     <div className="text-sm text-foreground/80">
                       <p className="font-semibold mb-1">Review note</p>
                       <p className="text-xs leading-relaxed opacity-90">
-                        Identity decisions update provider access. Only admins can approve or reject.
+                        Only platform administrators can approve provider identity. Pending providers remain pending until approved.
                       </p>
                     </div>
                   </div>
@@ -733,17 +733,11 @@ export const VerificationModal = ({
 };
 
 /* Sub-components */
-const GlassCard = ({ children, title, icon }) => (
-  <div className="p-4 sm:p-6 rounded-card bg-muted/30">
-    <div className="flex items-center gap-3 mb-4 sm:mb-6">
-      <div className="p-1.5 sm:p-2 bg-muted/50 rounded-icon">
-        {React.cloneElement(icon, { size: 16, className: 'sm:h-5 sm:w-5' })}
-      </div>
-      <h3 className="font-semibold tracking-tight text-sm sm:text-base">{title}</h3>
-    </div>
-    {children}
-  </div>
-);
+const GlassCard = ({ children, title, icon, collapsible=false }) => {
+  const heading = <><span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-pill surface-control">{React.cloneElement(icon, {size:16})}</span><span className="text-sm font-semibold text-foreground">{title}</span></>;
+  return collapsible ? <details data-approval-dossier-section className="rounded-card surface-control px-4 py-3"><summary className="cursor-pointer flex items-center gap-3">{heading}</summary><div className="space-y-3 pt-4">{children}</div></details> :
+    <section className="rounded-card surface-control px-4 py-3"><h3 className="flex items-center gap-3 mb-3">{heading}</h3>{children}</section>;
+};
 
 // Read-only facility fact row. HONEST NULLS: an absent value renders a muted
 // 'Not provided' -- never a fabricated placeholder that looks like data.

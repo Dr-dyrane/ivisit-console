@@ -25,7 +25,9 @@ describe('MobileVerification Approvals mobile contract', () => {
     expect(source).toContain('canApproveNow && isProviders && onVerifyProvider');
     expect(source).toContain('canApproveNow && !isProviders && onVerifyOrganization');
     expect(source).toContain('ADMIN REVIEW');
-    expect(source).toContain("canApprove ? 'No verification items found' : 'No visible approval items'");
+    expect(source).toContain('canReview ? (queueType === "providers" ? "No provider applications" : "No facility applications") : "Access restricted"');
+    expect(source).toContain("prominent hideSummary");
+    expect(source).toContain("data-canonical-content-frame");
     expect(source).toContain('Approval items are not visible for this role.');
     expect(source).toContain('useStableList(sourceItems, loading)');
     // Canon LIST anatomy (rebuilt 2026-07-10): a grouped list with a tap->detail-sheet,

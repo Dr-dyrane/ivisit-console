@@ -12,6 +12,9 @@ import {
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
+import { SignalEyebrow } from '../console/SignalPanel';
+import { APPROVAL_TONE_CLASS, getApprovalSignal } from '../pages/verification/approvalPresentation';
+import { PaginationControls } from '../ui/PaginationControls';
 import { MobileListEmpty } from './MobileListStates';
 import { resolveVital } from '../../constants/vitalTracks';
 import { formatRelativeTime } from '../../utils/activityUtils';
@@ -78,6 +81,11 @@ export const MobileVerification = ({
   selectedIds = [],
   onSelect,
   onSelectAll,
+  loadError,
+  pagination,
+  onSelectRecord,
+  activeRecordId,
+  canReview = true,
 }) => {
   const warmingUp = useSkeletonWarmup();
   const controller = useMobileVerificationController({
@@ -96,10 +104,12 @@ export const MobileVerification = ({
     onSelectAll,
     onVerifyProvider,
     warmingUp,
+    allowFacilitySelection: Boolean(onSelectRecord),
   });
 
   const {
     activeItem,
+    activeStats,
     setActiveItem,
     activeStatus,
     bulkApprove,
@@ -118,6 +128,9 @@ export const MobileVerification = ({
     showTopSectionLoading,
   } = controller;
 
+  const failedEmpty = Boolean(loadError) && !displayItems.length;
+  const signal = getApprovalSignal({queueType, activeStats: {...activeStats, approved: queueType === 'providers' ? activeStats?.approved : activeStats?.verified}, activeId: activeStatus, loadError, hasAny: !!displayItems.length});
+  const SignalIcon = signal.icon;
   const renderRow = (item) => {
     const statusKey = itemStatusKey(item, queueType);
     const pending = isPendingItem(item, queueType);
@@ -134,7 +147,7 @@ export const MobileVerification = ({
       <MobileListRow
         item={item}
         dataAttr="data-mobile-approval-row"
-        onOpen={setActiveItem}
+        onOpen={onSelectRecord || setActiveItem}
         ariaLabel={`${title}, ${pending ? 'pending' : statusKey}`}
         orbClass={isProviders ? providerPersonaOrb(item.provider_type) : facilityOrbClass(statusKey)}
         icon={isProviders ? getMobileProviderPersonaIcon(item.provider_type) : Building2}
@@ -146,6 +159,7 @@ export const MobileVerification = ({
         orbMarker={{status:statusKey,label:state.label,className:facilityOrbClass(statusKey),icon:<Marker size={11} strokeWidth={2.7}/>}}
         selectable={selectionEnabled}
         selected={selectedIdSet.has(item.id)}
+        current={item.id===activeRecordId}
         selectionMode={selectionMode}
         onToggleSelect={(selectedItem) => {
           if (!bulkApproving) onSelect?.(selectedItem.id, !selectedIdSet.has(selectedItem.id));
@@ -164,25 +178,27 @@ export const MobileVerification = ({
         contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
       >
         <MobileVerificationAtlasLayer />
-        <div className="relative z-10 space-y-3">
+        <div data-canonical-content-frame className="relative z-10 space-y-4">
           <MobileHeading
-            title="Approvals"
+            title={signal.headline}
+            prominent hideSummary
+            leading={<SignalEyebrow quiet label={signal.label} icon={SignalIcon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${APPROVAL_TONE_CLASS[signal.tone] || APPROVAL_TONE_CLASS.muted}`} onActivate={failedEmpty ? onRefresh : activeStatus !== 'all' ? () => setFilters(current => ({...current,status:'all'})) : undefined} actionLabel={failedEmpty ? 'Retry approvals' : 'Show all approvals'}/>}
             noun={queueType === 'providers' ? 'application' : 'facility'}
             count={scopeCount}
             summary={scopeCount === '—' ? 'Approval totals unavailable' : null}
             showSkeleton={showTopSectionLoading}
-            failedEmpty={false}
+            failedEmpty={failedEmpty}
           />
 
-          {retirementEntry&&<div className="px-4">{retirementEntry}</div>}
           <MobileKPIStrip
             loading={showTopSectionLoading}
+            wrap={false}
             kpis={kpis}
             activeKpi={activeStatus}
             onKpiClick={(id) => setFilters((current) => ({ ...current, status: id }))}
           />
 
-          <div className="px-4">
+          {providerQueueAvailable && <div className="px-4">
             <div className="flex rounded-inner bg-foreground/[0.05] p-1 dark:bg-white/[0.06]">
               {[
                 { id: 'providers', label: 'Providers' },
@@ -202,10 +218,9 @@ export const MobileVerification = ({
                 </button>
               ))}
             </div>
-          </div>
-
-          {!providerQueueAvailable && <p className="px-4 text-xs text-muted-foreground">Provider applications are reviewed by platform administrators.</p>}
-          <section className="px-4">
+          </div>}
+          {retirementEntry&&<div className="px-4">{retirementEntry}</div>}
+          <section data-mobile-canvas-gutter className="px-4">
             <SearchRow
               placeholder={`Search ${queueType === 'providers' ? 'providers' : 'facilities'}...`}
               search={filters?.search || ''}
@@ -219,10 +234,12 @@ export const MobileVerification = ({
               statsLabel="Open approval analytics"
             />
 
+            {loadError && <div role="alert" className="mt-3 rounded-card surface-control px-4 py-3 text-sm text-muted-foreground"><p>{loadError}</p><button type="button" onClick={onRefresh} className="mt-2 text-foreground font-semibold">Retry</button></div>}
             <UpdatingPillRow show={(refetching || isBuffering) && !showTopSectionLoading} />
 
             <div className="mt-3 space-y-2">
-              {selectionMode && (
+              {selectionMode && onSelectRecord && <button type="button" onClick={() => onSelectAll?.(true)} className="mt-2 text-xs font-semibold text-muted-foreground">Select all shown</button>}
+              {selectionMode && !onSelectRecord && (
                 <div
                   className="sticky top-2 z-30 flex items-center gap-2 rounded-inner bg-background/85 px-3 py-2 shadow-sm backdrop-blur-xl"
                   aria-busy={bulkApproving}
@@ -271,21 +288,21 @@ export const MobileVerification = ({
               ) : (
                 <div className="space-y-[18px]">
                   {groups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={item=>item.id===activeItem?.id||selectedIdSet.has(item.id)} render={item=>(renderRow(item))}/>
+                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={item=>item.id===(activeRecordId || activeItem?.id)||selectedIdSet.has(item.id)} render={item=>(renderRow(item))}/>
                   ))}
                 </div>
               )}
 
-              {displayItems.length === 0 && !showTopSectionLoading && !loading && (
+              {displayItems.length === 0 && !showTopSectionLoading && !loading && !loadError && (
                 <MobileListEmpty
                   icon={Shield}
-                  label={canApprove ? 'No verification items found' : 'No visible approval items'}
+                  label={canReview ? (queueType === "providers" ? "No provider applications" : "No facility applications") : "Access restricted"}
                   reason={filters?.search ? 'search' : hasFilter ? 'filtered' : 'empty'}
                   hint={filters?.search
                     ? `No ${queueType === 'providers' ? 'providers' : 'facilities'} match "${filters.search}".`
                     : hasFilter
                       ? 'Try clearing status filters to recover queue visibility.'
-                      : canApprove
+                      : canReview
                         ? 'New verification items will appear here as they arrive.'
                         : 'Approval items are not visible for this role.'}
                   onRecover={hasFilter
@@ -296,6 +313,7 @@ export const MobileVerification = ({
                 />
               )}
             </div>
+            {pagination?.totalPages > 1 && <PaginationControls currentPage={pagination.currentPage} totalPages={pagination.totalPages} onPrevPage={pagination.prevPage} onNextPage={pagination.nextPage} hasPrevPage={pagination.hasPrevPage} hasNextPage={pagination.hasNextPage} loading={loading}/>}
           </section>
         </div>
 

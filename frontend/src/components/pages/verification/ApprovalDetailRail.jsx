@@ -10,7 +10,6 @@ import {
   CreditCard,
   Eye,
   FileCheck,
-  Info,
   ListChecks,
   Loader2,
   Mail,
@@ -20,6 +19,7 @@ import {
   User,
   UserCheck,
 } from 'lucide-react';
+import { WorkflowSheetHeader } from '../../mobile/canon/WorkflowSheetNavigation';
 import { DetailRailShell, RailInsetHero } from '../../console/WorkspaceStage';
 import { DetailLine, Shimmer } from '../../console/primitives';
 import { Button } from '../../ui/button';
@@ -42,17 +42,6 @@ import {
 } from './verificationQueueModel';
 import { getProviderTypeIcon } from './approvalPresentation';
 
-const RailActionButton = ({ icon: Icon, label, onClick }) => (
-  <Button
-    variant="ghost"
-    className="h-11 w-full rounded-button bg-muted/28 text-sm font-semibold text-foreground transition-all hover:bg-muted/42 active:scale-[0.98]"
-    onClick={onClick}
-  >
-    <Icon className="mr-2 h-4 w-4 text-muted-foreground" />
-    {label}
-  </Button>
-);
-
 // What a facility CLAIMS to offer -- the substance approval unlocks. Same
 // fill-film row recipe as DetailLine; entries render as quiet chips.
 const FacilityClaimChips = ({ label, entries }) => (
@@ -71,8 +60,8 @@ const FacilityClaimChips = ({ label, entries }) => (
   </div>
 );
 
-const ApprovalRailSkeleton = ({ embedded = false }) => (
-  <DetailRailShell embedded={embedded}>
+const ApprovalRailSkeleton = ({ embedded = false, canvas = true }) => (
+  <DetailRailShell embedded={embedded} canvas={canvas}>
     <div className="mb-5 flex items-start justify-between gap-4">
       <div className="space-y-3">
         <Shimmer className="h-6 w-36 rounded-inner" />
@@ -95,8 +84,8 @@ const ApprovalRailSkeleton = ({ embedded = false }) => (
   </DetailRailShell>
 );
 
-const ApprovalRailEmpty = ({ hasFilter, embedded = false }) => (
-  <DetailRailShell embedded={embedded}>
+const ApprovalRailEmpty = ({ hasFilter, embedded = false, canvas = true }) => (
+  <DetailRailShell embedded={embedded} canvas={canvas}>
     <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
       <FileCheck className="mb-4 h-10 w-10 text-muted-foreground/60" />
       <h2 className="text-xl font-semibold">No application selected</h2>
@@ -120,6 +109,7 @@ export const ApprovalDetailRail = ({
   onApprove,
   onReject,
   embedded = false,
+  canvas = true,
 }) => {
   if (loading) return <ApprovalRailSkeleton embedded={embedded} />;
   if (!item) return <ApprovalRailEmpty hasFilter={hasFilter} embedded={embedded} />;
@@ -141,11 +131,12 @@ export const ApprovalDetailRail = ({
   const payoutMethod = isProviders ? formatPayoutMethod(item) : null;
 
   return (
-    <DetailRailShell embedded={embedded}>
+    <DetailRailShell embedded={embedded} canvas={canvas}>
+      {canvas && <WorkflowSheetHeader title="Application details"/>}
       <RailInsetHero>
         <div className="mb-4 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="text-xl font-semibold tracking-tight">Application details</h2>
+
             {projection.displayId && (
               <p
                 className="mt-1 truncate font-mono text-[11px] font-medium tracking-wide text-muted-foreground"
@@ -166,15 +157,7 @@ export const ApprovalDetailRail = ({
               )}
             </div>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 rounded-pill bg-muted/30 text-muted-foreground transition-all hover:bg-muted/45 hover:text-foreground active:scale-95"
-            onClick={() => onOpen(item)}
-            aria-label="Open full application details"
-          >
-            <Info className="h-4 w-4" />
-          </Button>
+
         </div>
 
         <div className="flex items-center gap-4">
@@ -198,6 +181,9 @@ export const ApprovalDetailRail = ({
       </RailInsetHero>
 
       <div className="space-y-2">
+        <DetailLine icon={Clock} label="Applied" value={formatAppliedDate(item.created_at)} />
+        {!isProviders && <DetailLine icon={BadgeCheck} label="Evidence readiness" value={facilityApprovalReady ? "Ready" : "Review required"} />}
+        <details data-approval-evidence-disclosure className="rounded-card surface-control px-3 py-2"><summary className="cursor-pointer text-sm font-medium py-2">Application information</summary><div className="space-y-2 pt-2">
         {isProviders ? (
           <>
             <DetailLine icon={User} label="Applicant" value={item.username || item.email} />
@@ -211,7 +197,6 @@ export const ApprovalDetailRail = ({
             {item.phone && <DetailLine icon={Phone} label="Phone" value={item.phone} />}
             <DetailLine icon={ListChecks} label="Onboarding" value={formatOnboardingStatus(item.onboarding_status)} />
             {payoutMethod && <DetailLine icon={CreditCard} label="Payout method" value={payoutMethod} />}
-            <DetailLine icon={Clock} label="Applied" value={formatAppliedDate(item.created_at)} />
           </>
         ) : (
           <>
@@ -221,7 +206,6 @@ export const ApprovalDetailRail = ({
             {item.phone && <DetailLine icon={Phone} label="Phone" value={item.phone} />}
             <DetailLine icon={Bed} label="Beds" value={facilityClaims.beds} />
             <DetailLine icon={BadgeCheck} label="Eligibility" value={facilityClaims.eligibility} />
-            <DetailLine icon={Clock} label="Applied" value={formatAppliedDate(item.created_at)} />
             {facilityClaims.specialties.length > 0 && (
               <FacilityClaimChips label="Specialties" entries={facilityClaims.specialties} />
             )}
@@ -230,6 +214,7 @@ export const ApprovalDetailRail = ({
             )}
           </>
         )}
+        </div></details>
       </div>
 
       <div className="mt-5 space-y-2.5">
@@ -238,7 +223,7 @@ export const ApprovalDetailRail = ({
           onClick={() => onOpen(item)}
         >
           <Eye className="mr-2 h-5 w-5" />
-          View details
+          {canApprove && isPending ? "Review application" : "View application"}
           <ChevronRight className="ml-auto h-5 w-5" />
         </Button>
 
@@ -274,7 +259,6 @@ export const ApprovalDetailRail = ({
           </div>
         )}
 
-        <RailActionButton icon={Info} label="Open record" onClick={() => onOpen(item)} />
 
         {!canApprove && (
           <div

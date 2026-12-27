@@ -49,7 +49,7 @@ describe('VerificationQueue Approvals desktop contract', () => {
     expect(source).toContain('providerRequestSeqRef');
     expect(source).toContain('facilityRequestSeqRef');
     expect(source).toContain('quiet: true');
-    expect(source).toContain('aria-label="Filter approvals"');
+    expect(source).toContain('workflowPresentation');
     expect(source).toContain("import { SEOHead } from '../common/SEOHead';");
     expect(source).toContain('<SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />');
     expect(source).not.toContain('aria-label="Filter verification queue"');
@@ -79,11 +79,15 @@ describe('VerificationQueue Approvals desktop contract', () => {
     // COMPOSITION: the dual-queue page is ONE canonical render on the shared DS.
     expect(source).toContain("from '../console/WorkspaceStage'");
     expect(source).toContain("import { SignalPanel } from '../../console/SignalPanel';");
-    expect(source).toContain("import { KpiStrip } from '../../console/KpiStrip';");
+    expect(source).toContain("import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';");
     expect(source).toContain("from '../console/ActivitySheet'");
     expect(source).toContain('<WorkspaceStage');
     expect(source).toContain('<SignalPanel');
-    expect(source).toContain('<KpiStrip');
+    expect(source).toContain('<MobileKPIStrip');
+    expect(source).toContain('<CanonicalDirectoryLayout');
+    expect(source).toContain('<ActivitySheet canvas');
+    expect(source).toContain('<SheetToolbar canvas');
+    expect(source).toContain('<TableTimestamp');
     expect(source).toContain('<ActivitySheet');
     expect(source).toContain('usePageShell({ bleed: true, hideFab: true });');
     // Neutral queue toggle -- its own control, NOT amber tabs / NOT a KPI chip.

@@ -1,8 +1,11 @@
 import React from 'react';
-import { Building2, FileCheck, Shield } from 'lucide-react';
+import { Building2, ChartNoAxesCombined, FileCheck, Shield } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { SignalPanel } from '../../console/SignalPanel';
-import { KpiStrip } from '../../console/KpiStrip';
+import { buildMobileVerificationSummary } from '../../mobile/verification/mobileVerificationModel';
+import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
+import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
+import { TableTimestamp } from '../../console/TableTimestamp';
 import { ActivitySheet, ListRowShell, SheetToolbar } from '../../console/ActivitySheet';
 import {
   EmptyState,
@@ -20,18 +23,13 @@ import {
   getApprovalToneClass,
 } from '../../../constants/verificationStatus';
 import {
-  formatAppliedDate,
   getApprovalProjection,
   getFacilityInitials,
 } from './verificationQueueModel';
 import {
   APPROVAL_GRID_COLS,
   APPROVAL_GRID_COLS_SELECT,
-  APPROVAL_KPI_IMPORTANCE,
-  APPROVAL_KPI_OPTIONS,
-  APPROVAL_PINNED_KPI_IDS,
   APPROVAL_TONE_CLASS,
-  getApprovalKpiCount,
   getApprovalSignal,
   getProviderTypeIcon,
 } from './approvalPresentation';
@@ -165,9 +163,7 @@ const ApprovalRow = ({
         <span className="truncate text-sm font-medium capitalize" title={projection.meta}>{projection.meta}</span>
       </div>
 
-      <div className="text-sm font-medium text-muted-foreground">
-        {formatAppliedDate(projection.applied)}
-      </div>
+      <TableTimestamp value={projection.applied} prefix="approval"/>
 
       <Button
         variant="ghost"
@@ -206,6 +202,8 @@ export const ApprovalsDesktopWorkspace = ({
   emptyState,
   filterSheetOpen,
   openFilters,
+  onViewAnalytics,
+  analyticsOpen,
   onRetry,
   pagination,
   selectable,
@@ -230,9 +228,8 @@ export const ApprovalsDesktopWorkspace = ({
   const activeId = filters.status || 'pending';
   const signal = getApprovalSignal({ queueType, activeStats, activeId, loadError, hasAny });
   const noun = queueType === 'providers' ? 'providers' : 'facilities';
-  const kpiPool = queueType === 'providers'
-    ? APPROVAL_KPI_OPTIONS.filter((option) => option.id !== 'rejected')
-    : APPROVAL_KPI_OPTIONS;
+  const {kpis} = buildMobileVerificationSummary({queueType, stats: activeStats, orgStats: {...activeStats, verified:activeStats.approved}, filters});
+
 
   return (
     <WorkspaceStage
@@ -254,33 +251,23 @@ export const ApprovalsDesktopWorkspace = ({
         />
       )}
     >
-      <ApprovalQueueToggle queueType={queueType} setQueueType={setQueueType} providerQueueAvailable={providerQueueAvailable} />
-      {!providerQueueAvailable && <p className="text-xs text-muted-foreground">Provider applications are reviewed by platform administrators.</p>}
-
-      <SignalPanel signal={signal} loading={loading} toneClassMap={APPROVAL_TONE_CLASS}>
-        <KpiStrip
-          options={kpiPool}
-          getCount={(id) => getApprovalKpiCount(id, activeStats)}
-          kpiFilter={activeId}
-          setKpiFilter={setStatusFilter}
-          loading={loading}
-          isFetching={isFetching}
-          pinnedIds={APPROVAL_PINNED_KPI_IDS}
-          importance={APPROVAL_KPI_IMPORTANCE}
-          defaultId="pending"
-          dataAttr="data-approval-kpi"
-        />
+      <SignalPanel signal={{...signal, subhead: null}} loading={loading} toneClassMap={APPROVAL_TONE_CLASS} compact prominent
+        onSignalActivate={failedEmpty ? onRetry : activeId !== 'all' ? () => setStatusFilter('all') : undefined}
+        signalActionLabel={failedEmpty ? 'Retry approvals' : 'Show all approvals'}>
+        <MobileKPIStrip kpis={kpis}
+          activeKpi={activeId} onKpiClick={setStatusFilter} loading={loading} animateOnMount={false} wrap={false} dataAttr="data-approval-kpi"/>
       </SignalPanel>
 
+      {providerQueueAvailable && <ApprovalQueueToggle queueType={queueType} setQueueType={setQueueType} providerQueueAvailable={providerQueueAvailable} />}
       {retirementEntry}
-      <ActivitySheet
+      <ActivitySheet canvas hideCountWhenSinglePage
         loading={loading}
         isFetching={isFetching}
         failedEmpty={failedEmpty}
         pagination={pagination}
         itemNoun={noun}
         toolbar={(
-          <SheetToolbar
+          <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
             searchPlaceholder={queueType === 'providers' ? 'Search applicants...' : 'Search facilities...'}
@@ -288,6 +275,7 @@ export const ApprovalsDesktopWorkspace = ({
             onRefresh={onRetry}
             refreshing={isFetching}
             refreshNoun={noun}
+            primarySlot={<Button variant="ghost" onClick={onViewAnalytics} aria-label="Approval stats" aria-haspopup="dialog" aria-expanded={analyticsOpen} className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
@@ -301,8 +289,9 @@ export const ApprovalsDesktopWorkspace = ({
           onKeyDown={onListKeyDown}
           aria-label={`${queueType === 'providers' ? 'Provider' : 'Facility'} approvals list`}
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card bg-background/30 p-3 no-scrollbar dark:bg-black/[0.08]"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
         >
+          <div data-desktop-approval-group className={GROUP_PANEL_FLAT}>
           <ApprovalListHeader
             queueType={queueType}
             selectable={selectable}
@@ -336,7 +325,8 @@ export const ApprovalsDesktopWorkspace = ({
             </EmptyState>
           )}
 
-          {!loading && canReview && items.length > 0 && items.map((item) => (
+          {!loading && canReview && items.length > 0 && items.map((item, index) => (
+            <React.Fragment key={item.id}>{index > 0 && <Hairline inset={0}/>}
             <ApprovalRow
               key={item.id}
               item={item}
@@ -349,7 +339,9 @@ export const ApprovalsDesktopWorkspace = ({
               onToggleSelect={onToggleSelect}
               onSelectClick={onSelectClick}
             />
+            </React.Fragment>
           ))}
+          </div>
         </div>
       </ActivitySheet>
     </WorkspaceStage>

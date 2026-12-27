@@ -68,7 +68,7 @@ export const buildMobileVerificationSummary = ({
     scopeCount,
     hasFilter: Boolean(filters?.search || filters?.created_at?.start || filters?.created_at?.end) || activeStatus !== 'all',
     kpis: [
-      { id: 'pending', label: 'Pending', value: activeStats?.pending ?? '—', color: 'hsl(192 91% 36%)' },
+      { id: 'pending', label: 'Pending', value: activeStats?.pending ?? '—', color: 'hsl(38 92% 36%)' },
       { id: 'approved', label: 'Approved', value: approved, color: 'hsl(162 94% 24%)' },
       ...(queueType === 'providers'
         ? []
