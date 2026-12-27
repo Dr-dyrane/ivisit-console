@@ -58,6 +58,12 @@
 .app-map-back{position:absolute;z-index:500;top:calc(env(safe-area-inset-top,0px) + 16px);left:calc(env(safe-area-inset-left,0px) + 16px);height:44px;width:44px;border-radius:var(--radius-pill);display:grid;place-items:center;transition:opacity 120ms}
 .app-map-back:active{opacity:.8}
 .standalone-map .app-map-mobile{position:absolute}
+ /* The dock-free map has no navigation clearance to reserve. Let the glass
+    occupy the lower safe area, with 16px internal content padding and a
+    narrow external strip for geographic attribution/home-indicator space. */
+.standalone-map .app-map-mobile .app-map-sheet{
+  bottom:max(20px,calc(var(--total-bottom-clearance) - 14px));
+}
 .standalone-map .app-map-canvas{bottom:0!important}
 .standalone-map .app-map-desktop{height:100dvh;min-height:0}
 .standalone-map .app-map-desktop .app-map-island-desktop{top:76px}
