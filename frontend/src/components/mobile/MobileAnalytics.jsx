@@ -18,6 +18,7 @@ import {
 import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
 import { MobileAnalyticsSkeleton } from './MobileSkeleton';
+// grammar:hero=shared AnalyticsOverviewHeading renders the canonical signal-first MobileHeading and quiet eyebrow
 import { AnalyticsOverviewHeading, getAnalyticsHeadlineMetrics, getAnalyticsOverviewSignal } from '../analytics/AnalyticsOverviewHeading';
 import { SectionHeading as CanonHeading } from '../ui/SectionHeading';
 import { formatAnalyticsCurrency, getBreakdownTone } from '../pages/analytics/analyticsDesktopModel';
