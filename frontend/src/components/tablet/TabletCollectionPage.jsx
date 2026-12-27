@@ -273,7 +273,7 @@ const TabletRecordRow = ({
           {record.meta && <span className="mt-1 block truncate text-[11px] text-muted-foreground/80">{record.meta}</span>}
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1.5">
-          {record.trailing && <span className="text-[11px] font-medium tabular-nums text-muted-foreground">{record.trailing}</span>}
+          {record.trailing && <span className={compactIdentity ? "text-sm font-semibold tabular-nums text-foreground" : "text-[11px] font-medium tabular-nums text-muted-foreground"}>{record.trailing}</span>}
           {record.statusLabel && !compactIdentity && (
             <span className={compact ? "text-sm font-semibold tabular-nums text-foreground" : `rounded-pill px-2.5 py-1 text-[10px] font-semibold ${statusClass}`}>{record.statusLabel}</span>
           )}

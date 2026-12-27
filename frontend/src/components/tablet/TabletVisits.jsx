@@ -68,7 +68,7 @@ export const TabletVisits = ({
       title: row.patientName,
       subtitle: row.careTeam.kind === 'responder' ? `Driver: ${row.careTeam.name} · ${formatRequestDayTime(visitWhen(visit))}` : visit.sourceKind === 'scheduled_visit' ? formatVisitInFacilityTimezone(visit) : formatRequestDayTime(visitWhen(visit)),
       meta: undefined,
-      trailing: undefined,
+      trailing: visit.sourceKind === "scheduled_visit" ? visit.careModeLabel : undefined,
       statusLabel: row.statusLabel,
       statusMarker: {scheduled:Clock,in_progress:Play,completed:Check,cancelled:CircleX,no_show:CircleX}[row.statusKey] || Clock,
       statusClass: visitStatusPillClass[row.statusKey === "no_show" ? "cancelled" : row.statusKey],
