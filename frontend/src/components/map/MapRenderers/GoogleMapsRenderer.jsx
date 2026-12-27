@@ -3,6 +3,7 @@ import { APIProvider, Map } from '@vis.gl/react-google-maps';
 import { MapPerspectiveControl } from './google-maps/MapPerspectiveControl';
 import { GoogleMapsMapRefiner } from '../MapRefiner/GoogleMapsRefiner';
 import { GoogleMapsSmartRoute } from '../MapRefiner/GoogleMapsSmartRoute';
+import {useRoutedCameraGeometry} from '../MapRefiner/useRoutedCameraGeometry';
 import {
   AmbulanceMarkerLayer,
   EmergencyMarkerLayer,
@@ -37,13 +38,7 @@ export const GoogleMapsRenderer = ({
 }) => {
   const [tilesReady, setTilesReady] = useState(false);
   const [routeStates,setRouteStates]=useState({});
-  const [geometry,setGeometry]=useState({});
-  const reportGeometry=useCallback((id,value)=>setGeometry(previous=>previous[id]===value?previous:{...previous,[id]:value}),[]);
-  const cameraRoutes=activeRoutes.map(route=>{
-    const road=geometry[route.id];
-    return road?.destination?.join(',')===route.positions[1]?.join(',')&&road.positions?.length
-      ? {...route,positions:[...road.positions,...route.positions]}:route;
-  });
+  const {cameraRoutes,reportGeometry}=useRoutedCameraGeometry(activeRoutes);
   const reportRouteState=useCallback((id,state)=>setRouteStates(previous=>previous[id]===state?previous:{...previous,[id]:state}),[]);
   const hasPreview=activeRoutes.some(route=>!route.routable || !['road','stale-road'].includes(routeStates[route.id]));
   const hasStaleRoad=activeRoutes.some(route=>route.routable&&routeStates[route.id]==='stale-road');
