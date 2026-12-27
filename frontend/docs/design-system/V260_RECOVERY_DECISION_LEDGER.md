@@ -221,3 +221,5 @@ Compiled candidate modules located in V260: 190-57190 (fleet Add unit / En route
 
 ### V367 Approvals filter consolidation (founder 20:03 PT)
 Move the Providers/Facilities segmented row into the shared filter category. Do not union the two queue receivers or mix approval authority. Platform admin can switch category; organization admin stays on Facilities. Facility-only Rejected normalizes to All when switching to Providers. Status dots remain, category icons only; no additional rows on main canvas. Existing retirement-review entry is a separate action, not a filter. No backend/schema changes.
+
+Verified V367: source 852249b35be13420c71be995e86d71ba5ea9778a, artifact sha256 9a63aa1e071aee106db37e1975e256494b838e426eb1f63bb63d2c609ea65248; checkpoint archive SHA256 288edcd1d02492aa55b33ef5f0360e841bf508ca4433f90e893a0ab384cd3a0d independently retained (Library libfile_485124b0ca1881919301eec2e4a5fe37). Local port 4847. 10/10 real rendered category/draft/reset cases; 2/2 org-admin mobile/desktop negative category checks. Test-only follow-up 7cfe3b3d reconciles shared reset assertion; 382 suites/2520 pass. No prod deployment.
