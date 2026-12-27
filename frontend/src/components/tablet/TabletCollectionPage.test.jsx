@@ -145,11 +145,13 @@ describe('TabletKpiStrip', () => {
   it('selects chips via the shared selectPrimaryKpis, not a naive first-3 slice', () => {
     renderStrip();
     const labels = Array.from(container.querySelectorAll('button')).map(
-      (chip) => chip.querySelector('span').textContent,
+      (chip) => chip.querySelector('span:not([data-kpi-dot])').textContent,
     );
     // pending is pinned but count 0 so it loses its slot; completed wins by
     // count. A slice(0, 3) would render All/Pending/Active instead.
     expect(labels).toEqual(['All', 'Active', 'Completed']);
+    expect(container.querySelectorAll('[data-kpi-dot]')).toHaveLength(3);
+    expect(container.querySelectorAll('button svg')).toHaveLength(0);
   });
 
   it('re-tapping the active non-All chip returns the scope to All', () => {
