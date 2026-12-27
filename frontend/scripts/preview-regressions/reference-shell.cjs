@@ -73,14 +73,29 @@ function compare(actual,refs,name,key){
  if(actual.canvas)same('canvas',['bg']);
  return errors.map(e=>name+' '+key+': '+e);
 }
-(async()=>{const b=await chromium.launch({executablePath:await runtime.executablePath(),args:runtime.args});const matrix={},failures=[];try{
+async function assertExactStaticServer(){
+ if(serve===origin)return; // Release gate separately checks every served asset before replay.
+ const root=capturing?path.join(process.env.HOME,'ivisit-v340-transfer/production-safe'):process.env.REFERENCE_ARTIFACT_ROOT;
+ assert.ok(root,'Reference replay requires exact compiled artifact root');
+ const stamp=require('../preview-artifact-gate.cjs').validateBuild(root);
+ const actual=await fetch(serve+'/ivisit-preview-build.json',{cache:'no-store',redirect:'error'});
+ assert.ok(actual.ok,'Candidate served stamp unavailable');assert.deepEqual(await actual.json(),stamp,'Candidate server is not the specified artifact');
+ for(const name of ['index.html','asset-manifest.json',...Object.keys(stamp.files).filter(f=>/^static\/(js|css)\//.test(f)&&/\.(js|css)$/.test(f))]){
+  const res=await fetch(serve+'/'+name,{cache:'no-store',redirect:'error'});
+  assert.ok(res.ok,'Candidate asset missing: '+name);
+  assert.equal(require('node:crypto').createHash('sha256').update(Buffer.from(await res.arrayBuffer())).digest('hex'),stamp.files[name],'Candidate asset mismatch: '+name);
+ }
+ console.log('REFERENCE EXACT ARTIFACT',stamp.digest);
+}
+(async()=>{await assertExactStaticServer();const b=await chromium.launch({executablePath:await runtime.executablePath(),args:runtime.args});const matrix={},failures=[];try{
  for(const width of widths)for(const theme of themes){
   const key=width+'-'+theme;matrix[key]={};
+  for(const name of wanted){
   const c=await b.newContext({viewport:{width,height:900},colorScheme:theme,reducedMotion:'reduce',serviceWorkers:'block'});
   await c.addCookies([{name:'ivisit-native-fixture',value:'admin',url:origin}]);
   await c.addInitScript(t=>{localStorage.setItem('theme',t);localStorage.setItem('ivisit-theme',t);window.__ivisitFixtureScheduledVisits=true},theme);
   await c.route('**/*',async r=>{const url=r.request().url();if(new URL(url).origin!==origin)return r.abort();try{if(serve===origin)return await r.continue();return await r.fulfill({response:await r.fetch({url:url.replace(origin,serve),maxRedirects:0})})}catch(e){if(!/disposed|closed/i.test(e.message))throw e;}});
-  try{for(const name of wanted){
+  try{
     const p=await c.newPage(),[route,selector]=routes[name],errors=[];p.on('pageerror',e=>errors.push(e.message));
     try{
      await p.goto(origin+route);
@@ -89,7 +104,7 @@ function compare(actual,refs,name,key){
        const toggle=p.getByRole('button',{name:'Show scheduled visits',exact:true}).or(p.getByRole('button',{name:'Appointments',exact:true})).first();
        await toggle.waitFor({timeout:15000});await toggle.click();
      }
-     await p.locator(selector).first().waitFor({timeout:15000});
+     await p.locator(selector.split(',').map(sel=>sel+':visible').join(',')).first().waitFor({timeout:15000});
      await p.waitForTimeout(400);
      const record=await p.evaluate(measure,selector);matrix[key][name]=record;
      await p.screenshot({path:path.join(outfile,key+'-'+name+'.png')});
@@ -102,8 +117,9 @@ function compare(actual,refs,name,key){
       if(problems.length)console.log('REFERENCE FAIL',name,key,problems.join(' | '));else console.log('REFERENCE PASS',name,key);
      }
      if(capturing)console.log('REFERENCE CAPTURE',name,key);
-    }catch(e){failures.push(name+' '+key+': '+e.message);console.error('REFERENCE FAIL',name,key,e.message)}finally{await p.close()}
-  }}finally{await c.close()}
+    }catch(e){failures.push(name+' '+key+': '+e.message);console.error('REFERENCE FAIL',name,key,e.message);try{fs.writeFileSync(path.join(outfile,key+'-'+name+'-diagnostic.json'),JSON.stringify(await p.evaluate(()=>({path:location.pathname,body:document.body.innerText.slice(0,3500),identity:window.__ivisitNativeFixture?.identity})),null,2));await p.screenshot({path:path.join(outfile,key+'-'+name+'-failure.png')})}catch{};}finally{await p.close()}
+  }finally{await c.close()}
+  }
  }
 }finally{await b.close()}
  const report={schema:1,reference:'31e51405 / V340',digest:'5a296a1559b852abdf4238e11738dfcf445f766a802816d83423373520145668',matrix,failures};
