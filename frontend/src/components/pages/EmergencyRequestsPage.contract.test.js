@@ -786,7 +786,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileMenuSource).toContain('const routeOwnsMobileAction = routeOwnsShellAction(location.pathname)');
     expect(mobileMenuSource).toContain('!routeOwnsMobileAction');
     expect(mobileMenuSource).not.toContain('Page Actions');
-    expect(smartHeaderSource).toContain("if (pathname.startsWith('/emergencies')) return 'Requests';");
+    expect(fs.readFileSync('src/components/navigation/PageBackControl.jsx', 'utf8')).toContain("if (pathname.startsWith('/emergencies')) return 'Requests';");
     expect(bottomBarSource).toContain('phoneRouteActionRequested');
     expect(bottomBarSource).not.toContain('useSupportTickets(');
 

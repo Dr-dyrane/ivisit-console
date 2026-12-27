@@ -356,7 +356,7 @@ describe('WalletManagementPage Payments contract', () => {
     expect(activeSurface).not.toContain('Manage cards');
     expect(activeSurface).toContain('No transactions yet');
     expect(activeSurface).toContain('No patient payments yet');
-    expect(activeSurface).toContain("if (pathname.startsWith('/wallet')) return 'Payments';");
+    expect(fs.readFileSync('src/components/navigation/PageBackControl.jsx', 'utf8')).toContain("if (pathname.startsWith('/wallet')) return 'Payments';");
 
     [
       'Wallet & Billing',
