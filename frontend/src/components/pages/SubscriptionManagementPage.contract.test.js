@@ -419,9 +419,10 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(page).toContain('onEdit={null}');
     expect(page).toContain('onDelete={null}');
     expect(page).toContain('canManage={role.canManageSubscribers}');
-    expect(page).toContain("return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200';");
-    expect(page).toContain("return 'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]';");
-    expect(page).toContain("return 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200';");
+    expect(page).toContain("success:'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200'");
+    expect(page).toContain("muted:'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]'");
+    expect(page).toContain("warning:'bg-amber-500/10 text-amber-700 dark:text-amber-200'");
+    expect(page).toContain("danger:'bg-destructive/14 text-destructive'");
 
     // Baseline (f31f29f) billboard inventory: the old dashboard billboard + glance-tile rail
     // existed before the canon LIST rebuild. Preserved as EVIDENCE (oldMobile only), not canon.
