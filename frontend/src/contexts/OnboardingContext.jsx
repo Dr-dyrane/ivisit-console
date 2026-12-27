@@ -126,11 +126,20 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const [confirmationRequired, setConfirmationRequired] = useState(false);
   const [flowError, setFlowError] = useState('');
   const [isPreparingCorrection, setIsPreparingCorrection] = useState(correctionMode);
+  const [correctionLoadFailed, setCorrectionLoadFailed] = useState(false);
+  const [correctionAttempt, setCorrectionAttempt] = useState(0);
+  const retryCorrection = useCallback(() => {
+    correctionLoadedRef.current = false;
+    setCorrectionLoadFailed(false);
+    setIsPreparingCorrection(true);
+    setCorrectionAttempt(attempt => attempt + 1);
+  }, []);
 
   useEffect(() => {
     if (!correctionMode || !user || correctionLoadedRef.current) return;
     correctionLoadedRef.current = true;
     setIsPreparingCorrection(true);
+    setCorrectionLoadFailed(false);
     setFlowError('');
 
     onboardingService.getCorrectionDraft()
@@ -152,13 +161,13 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
         setDirection(1);
         setCurrentStep(3);
       })
-      .catch((error) => {
-        setFlowError(error.message);
+      .catch(() => {
+        setCorrectionLoadFailed(true);
       })
       .finally(() => {
         setIsPreparingCorrection(false);
       });
-  }, [correctionMode, profile?.full_name, profile?.username, user]);
+  }, [correctionAttempt, correctionMode, profile?.full_name, profile?.username, user]);
 
   useEffect(() => {
     if (user) {
@@ -273,6 +282,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   }, [beginSubmitting, endSubmitting]);
 
   const submitOnboarding = useCallback(async () => {
+    if (correctionMode && (isPreparingCorrection || correctionLoadFailed)) return null;
     if (!beginSubmitting()) return null;
     try {
       const result = await onboardingService.submitOnboarding(formData);
@@ -291,7 +301,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     } finally {
       endSubmitting();
     }
-  }, [beginSubmitting, endSubmitting, formData, navigate, refreshProfile]);
+  }, [beginSubmitting, correctionMode, correctionLoadFailed, endSubmitting, formData, isPreparingCorrection, navigate, refreshProfile]);
 
   const contextValue = useMemo(() => ({
     currentStep,
@@ -303,6 +313,8 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     confirmationRequired,
     flowError,
     correctionMode,
+    correctionLoadFailed,
+    retryCorrection,
     isPreparingCorrection,
     isFirstStep,
     isLastStep,
@@ -322,6 +334,8 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   }), [
     confirmationRequired,
     correctionMode,
+    correctionLoadFailed,
+    retryCorrection,
     createAdminAccount,
     currentStep,
     currentStepConfig,

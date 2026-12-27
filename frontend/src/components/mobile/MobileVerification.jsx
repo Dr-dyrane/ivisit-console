@@ -56,6 +56,7 @@ export const MobileVerification = ({
   retirementEntry = null,
   queueType = 'providers',
   setQueueType,
+  providerQueueAvailable = true,
   providers = [],
   organizations = [],
   loading = false,
@@ -180,7 +181,7 @@ export const MobileVerification = ({
               {[
                 { id: 'providers', label: 'Providers' },
                 { id: 'organizations', label: 'Facilities' },
-              ].map((tab) => (
+              ].filter(tab => providerQueueAvailable || tab.id !== 'providers').map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
@@ -197,6 +198,7 @@ export const MobileVerification = ({
             </div>
           </div>
 
+          {!providerQueueAvailable && <p className="px-4 text-xs text-muted-foreground">Provider applications are reviewed by platform administrators.</p>}
           <section className="px-4">
             <SearchRow
               placeholder={`Search ${queueType === 'providers' ? 'providers' : 'facilities'}...`}

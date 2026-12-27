@@ -44,7 +44,11 @@ export const useVerificationQueueController = ({
   const [actionLoading, setActionLoading] = useState(false);
   const [filters, setFilters] = useState({ search: '', status: 'pending' });
   const [sortConfig, setSortConfig] = useState({ key: 'created_at', direction: 'desc' });
-  const [queueType, setQueueType] = useState(initialQueueType);
+  const [queueType, setQueueTypeState] = useState(initialQueueType);
+  const setQueueType = useCallback((type) => {
+    if (type === 'providers' && !canApprove) return;
+    setQueueTypeState(type);
+  }, [canApprove]);
 
   const providerRequestSeqRef = useRef(0);
   const facilityRequestSeqRef = useRef(0);
@@ -75,7 +79,7 @@ export const useVerificationQueueController = ({
   }, [canReview]);
 
   const fetchVerificationData = useCallback(async () => {
-    if (!canReview) {
+    if (!canReview || !canApprove) {
       setLoading(false);
       return;
     }
@@ -115,6 +119,7 @@ export const useVerificationQueueController = ({
     }
   }, [
     canReview,
+    canApprove,
     filters.search,
     filters.created_at,
     filters.status,

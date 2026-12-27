@@ -9,6 +9,8 @@ import {
   Hash,
   Mail,
   MapPin,
+  Phone,
+  FileText,
   Shield,
   Stethoscope,
   Tag,
@@ -46,9 +48,9 @@ export const MobileVerificationDetailSheet = ({
   const pending = isPendingItem(item, queueType);
   const statusKey = itemStatusKey(item, queueType);
   const vital = resolveVital('verification', statusKey);
-  const title = isProviders ? (item.username || item.email || 'Unknown') : (item.name || 'Unknown');
+  const title = isProviders ? (item.full_name || item.username || item.email || 'Unknown') : (item.name || 'Unknown');
   const appliedAt = item.created_at ? formatRelativeTime(item.created_at) : null;
-  const idValue = item.display_id || `#${String(item.id || '').slice(0, 12).toUpperCase()}`;
+  const idValue = item.display_id || item.id || 'Not available';
   const canApproveNow = pending && canApprove;
   const managedPending = !isProviders && item.management_activation_pending === true;
   const needsManagedEvidence = managedPending && !getFacilityReviewGates(item).canApproveFacility;
@@ -86,17 +88,6 @@ export const MobileVerificationDetailSheet = ({
       },
     }
     : null;
-  const viewProvider = isProviders && onViewProvider
-    ? {
-      label: 'View',
-      icon: Eye,
-      onClick: () => {
-        setActiveItem(null);
-        onViewProvider(item);
-      },
-    }
-    : null;
-
   // The facility dossier is shared with tablet/desktop; mobile must reach
   // the same private View and exact evidence gates, never an inline expansion.
   const viewFacility = !isProviders && onViewProvider
@@ -113,15 +104,13 @@ export const MobileVerificationDetailSheet = ({
   let secondary;
   if (approveProvider) {
     primary = approveProvider;
-    secondary = viewProvider || undefined;
+
   } else if (approveOrganization) {
     primary = approveOrganization;
     secondary = rejectOrganization || undefined;
   } else if (viewFacility) {
     primary = viewFacility;
     secondary = rejectOrganization || undefined;
-  } else if (viewProvider) {
-    primary = viewProvider;
   }
 
   return (
@@ -157,6 +146,16 @@ export const MobileVerificationDetailSheet = ({
         appliedAt && { icon: Clock, label: 'Registered', value: appliedAt },
         { icon: Hash, label: 'ID', value: idValue },
       ]}
+      summaryWorkflow={isProviders}
+      secondaryFocus={isProviders}
+      workflowDisclosure={isProviders}
+      secondaryLabel="More information"
+      secondaryIdentity={{ icon: FileText, tone: 'muted' }}
+      secondaryIslands={isProviders ? [
+        item.phone && { icon: Phone, label: 'Phone', value: item.phone, href: `tel:${item.phone}` },
+        item.username && item.username !== title && { icon: Tag, label: 'Username', value: item.username },
+        { icon: Shield, label: 'BVN', value: item.bvn_verified === true ? 'Verified' : 'Pending' },
+      ].filter(Boolean) : []}
       primary={primary}
       secondary={secondary}
     >

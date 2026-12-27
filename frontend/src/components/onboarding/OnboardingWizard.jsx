@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, ClipboardList, Loader2, ShieldCheck } from 'lucide-react';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 import { AdminAccountStep } from './AdminAccountStep';
@@ -18,6 +18,7 @@ const STEP_ICONS = {
 
 const StepContent = () => {
   const { currentStepConfig, direction } = useOnboarding();
+  const reduced = useReducedMotion();
   const components = {
     account: AdminAccountStep,
     organization: OrganizationTypeStep,
@@ -31,10 +32,10 @@ const StepContent = () => {
       <motion.div
         key={currentStepConfig.id}
         custom={direction}
-        initial={{ opacity: 0, x: direction >= 0 ? 18 : -18 }}
+        initial={{ opacity: 0, x: reduced ? 0 : direction >= 0 ? 18 : -18 }}
         animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: direction >= 0 ? -18 : 18 }}
-        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        exit={{ opacity: 0, x: reduced ? 0 : direction >= 0 ? -18 : 18 }}
+        transition={{ duration: reduced ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
       >
         <ActiveStep />
       </motion.div>
@@ -62,7 +63,7 @@ const ProgressRail = () => {
               aria-current={active ? 'step' : undefined}
               className={`flex w-full items-center gap-3 rounded-inner px-3 py-3 text-left transition-colors ${active ? 'bg-foreground/[0.055]' : canReturn ? 'hover:bg-foreground/[0.035]' : ''}`}
             >
-              <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-icon ${active ? 'bg-foreground text-background' : complete ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200' : 'bg-foreground/[0.045] text-muted-foreground'}`}>
+              <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-pill ${active ? 'bg-foreground text-background' : complete ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200' : 'bg-foreground/[0.045] text-muted-foreground'}`}>
                 {complete ? <Check className="h-4 w-4" aria-hidden="true" /> : <Icon className="h-4 w-4" aria-hidden="true" />}
               </span>
               <span className="min-w-0">
@@ -133,9 +134,30 @@ export const OnboardingWizard = ({ authPending = false }) => {
     currentStepConfig,
     flowError,
     isPreparingCorrection,
+    correctionLoadFailed,
+    retryCorrection,
     progressPercent,
     steps,
   } = useOnboarding();
+
+  const headingRef = useRef(null);
+  const lastStep = useRef(currentStep);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (lastStep.current !== currentStep) {
+      lastStep.current = currentStep;
+      headingRef.current?.focus({ preventScroll: true });
+      headingRef.current?.scrollIntoView?.({ block: 'nearest' });
+    }
+  }, [currentStep]);
+
+  if (correctionLoadFailed) return (
+    <div className="mx-auto max-w-[560px] space-y-4 surface-card rounded-card p-5" role="alert">
+      <h1 className="console-display-heading text-foreground">Registration unavailable</h1>
+      <p className="text-sm text-muted-foreground">Your existing registration could not be loaded. Retry before sending changes.</p>
+      <button type="button" onClick={retryCorrection} className="h-12 w-full rounded-button bg-foreground text-sm font-semibold text-background">Retry</button>
+    </div>
+  );
 
   if (isPreparingCorrection) {
     return (
@@ -160,16 +182,16 @@ export const OnboardingWizard = ({ authPending = false }) => {
         <div className="mb-6 lg:hidden">
           <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
             <span>Step {currentStep + 1} of {steps.length}</span>
-            <span>{currentStepConfig.title}</span>
+
           </div>
-          <div className="mt-3 h-1 overflow-hidden rounded-pill bg-foreground/[0.07]">
-            <motion.div className="h-full rounded-pill bg-foreground" animate={{ width: `${progressPercent}%` }} transition={{ duration: 0.25 }} />
+          <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={currentStep + 1} className="mt-3 h-1 overflow-hidden rounded-pill bg-foreground/[0.07]">
+            <motion.div className="h-full rounded-pill bg-foreground" animate={{ width: `${progressPercent}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
           </div>
         </div>
 
         <header className="mb-7">
           <p className="text-xs font-semibold text-muted-foreground">{currentStepConfig.title}</p>
-          <h1 id="onboarding-step-title" className="mt-2 text-2xl font-semibold sm:text-3xl">
+          <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title" className="mt-2 console-display-heading text-foreground [overflow-wrap:anywhere]">
             {currentStepConfig.id === 'account' && 'Create your administrator account'}
             {currentStepConfig.id === 'organization' && 'Tell us who you represent'}
             {currentStepConfig.id === 'essentials' && 'Add the review essentials'}

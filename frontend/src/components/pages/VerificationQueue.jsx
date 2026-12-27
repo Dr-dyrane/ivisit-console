@@ -59,7 +59,7 @@ const ScopedVerificationQueue = () => {
   const controller = useVerificationQueueController({
     canReview,
     canApprove,
-    initialQueueType: routeScope.queueType,
+    initialQueueType: canApprove ? routeScope.queueType : 'organizations',
     providerTypeFilter: routeScope.providerTypeFilter,
     onProviderVerified: closeProviderModal,
   });
@@ -231,6 +231,7 @@ const ScopedVerificationQueue = () => {
           retirementEntry={canReview?<RetirementApprovalsEntry/>:null}
           queueType={queueType}
           setQueueType={setQueueType}
+          providerQueueAvailable={canApprove}
           providers={providers}
           organizations={organizations}
           loading={loading}
@@ -305,6 +306,7 @@ const ScopedVerificationQueue = () => {
           retirementEntry={canReview?<RetirementApprovalsEntry/>:null}
           queueType={queueType}
           setQueueType={setQueueType}
+          providerQueueAvailable={canApprove}
           items={sortedItems}
           activeStats={activeStats}
           loading={loading}
@@ -419,6 +421,7 @@ const ScopedVerificationQueue = () => {
         retirementEntry={canReview?<RetirementApprovalsEntry/>:null}
         queueType={queueType}
         setQueueType={setQueueType}
+          providerQueueAvailable={canApprove}
         items={sortedItems}
         activeStats={activeStats}
         loading={loading}

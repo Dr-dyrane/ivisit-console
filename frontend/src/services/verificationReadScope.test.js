@@ -1,4 +1,4 @@
-import { verificationReadScope, applyVerificationReadScope, verifiedCount, verificationDateBounds } from './verificationReadScope';
+import { verificationReadScope, canReadProviderApprovals, applyVerificationReadScope, verifiedCount, verificationDateBounds } from './verificationReadScope';
 
 const recorder = () => {
   const calls = [];
@@ -17,6 +17,8 @@ describe('approval scope and exact count projection', () => {
     expect(qa.calls).toEqual([['eq', 'organization_id', 'org-a']]);
     expect(qb.calls).toEqual([['eq', 'organization_id', 'org-b']]);
     expect(admin.calls).toEqual([]);
+    expect(canReadProviderApprovals(a)).toBe(false);
+    expect(canReadProviderApprovals(verificationReadScope({ id: 'root', role: 'admin' }))).toBe(true);
     expect(verificationReadScope({ id: 'u', role: 'org_admin' })).toBeNull();
     expect(verificationReadScope({ id: 'v', role: 'provider', organization_id: 'org-a' })).toBeNull();
     expect(() => applyVerificationReadScope(qa.query, null)).toThrow('Approval scope unavailable');

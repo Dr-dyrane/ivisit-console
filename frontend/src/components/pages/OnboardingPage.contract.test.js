@@ -38,7 +38,7 @@ describe('Onboarding Page 21 receiver contract', () => {
     const context = read('src/contexts/OnboardingContext.jsx');
     const wizard = read('src/components/onboarding/OnboardingWizard.jsx');
 
-    expect(page).toContain('<OnboardingProvider correctionMode={correctionRequested}>');
+    expect(page).toContain("<OnboardingProvider key={user?.id || 'anonymous'} correctionMode={correctionRequested}>");
     expect(page).toContain('<OnboardingWizard authPending={authLoading} />');
     expect(page).toContain('authLoading && !refreshingCurrentProfile');
     expect(wizard).toContain('if (authPending) return;');
@@ -107,7 +107,7 @@ describe('Onboarding Page 21 receiver contract', () => {
     expect(wizard).toContain("data-state={isSubmitting ? 'pending' : 'ready'}");
     expect(wizard).toContain("isLastStep ? 'Submitting' : 'Please wait'");
 
-    for (const token of ['rounded-icon', 'rounded-inner', 'rounded-button', 'rounded-pill']) {
+    for (const token of ['rounded-inner', 'rounded-button', 'rounded-pill']) {
       expect(`${page}\n${wizard}`).toContain(token);
     }
     expect(page).not.toContain('usePageHeader');

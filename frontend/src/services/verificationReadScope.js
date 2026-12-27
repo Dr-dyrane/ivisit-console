@@ -7,6 +7,9 @@ export const verificationReadScope = (user) => {
   return { actorId: user.id, role: user.role, organizationId: user.role === 'org_admin' ? user.organization_id : null };
 };
 
+// profiles SELECT permits the owner or platform administrator only.
+export const canReadProviderApprovals = (scope) => scope?.role === 'admin';
+
 export const verificationSearchTerm = (value) => String(value || '').trim().replace(/[,%()_*]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
 
 export const verificationDateBounds = (value) => {

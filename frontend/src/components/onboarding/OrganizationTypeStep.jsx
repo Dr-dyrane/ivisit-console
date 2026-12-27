@@ -60,7 +60,7 @@ export const OrganizationTypeStep = () => {
     } catch (error) {
       if (searchGeneration.current === generation) {
         setMatches([]);
-        setSearchError(error?.message || 'We could not search facilities. Try again.');
+        setSearchError('Could not search facilities. Try again.');
       }
     } finally {
       if (searchGeneration.current === generation) setSearching(false);
@@ -124,7 +124,7 @@ export const OrganizationTypeStep = () => {
       </div>
 
       <div>
-        <label htmlFor="organization-name" className="sr-only">Organization or facility name</label>
+        <label htmlFor="organization-name" className="mb-2 block text-sm font-medium text-muted-foreground">Organization or facility name</label>
         <div className="relative rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
           {searching ? (
             <Loader2 className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 animate-spin text-muted-foreground" aria-hidden="true" />
@@ -175,6 +175,8 @@ export const OrganizationTypeStep = () => {
           {matches.length > 0 ? matches.map((facility) => {
             const selected = formData.existingFacilityId === facility.id;
             const claimable = facility.claimable === true;
+            const canSelect = isClaimType && claimable;
+            const FacilityIcon = facility.provider_type === 'clinic' ? Stethoscope : Hospital;
             const statusLabel = claimable
               ? 'Available for review'
               : facility.ownership_state === 'owned'
@@ -185,25 +187,27 @@ export const OrganizationTypeStep = () => {
             <button
               key={facility.id}
               type="button"
-              disabled={!isExistingMode || !claimable}
+              disabled={!canSelect}
               aria-pressed={selected}
               onClick={() => updateFormData({
+                organizationMode: 'existing',
+                facilitySearch: query,
                 existingFacilityId: facility.id,
                 existingFacilityName: facility.name,
                 existingFacilityAddress: facility.address,
                 organizationType: facility.provider_type === 'clinic' ? 'clinic' : 'hospital',
               })}
-              className={`flex w-full items-start gap-3 rounded-inner p-3 text-left transition-[background,box-shadow,transform] disabled:cursor-default ${selected ? 'bg-sky-500/10 shadow-[inset_0_0_0_1px_rgba(14,165,233,0.25)]' : 'bg-foreground/[0.035] dark:bg-white/[0.05]'} ${isExistingMode && claimable ? 'hover:bg-foreground/[0.06] active:scale-[0.995]' : ''}`}
+              className={`flex w-full items-start gap-3 rounded-inner p-3 text-left transition-[background,box-shadow,transform] disabled:cursor-default ${selected ? 'bg-sky-500/10' : 'surface-card'} ${canSelect ? 'hover:bg-foreground/[0.06] active:scale-[0.995]' : ''}`}
             >
-              <span className="mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-icon bg-background text-muted-foreground shadow-e1">
-                <Hospital className="h-4 w-4" aria-hidden="true" />
+              <span className="mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-pill bg-foreground/[0.055] text-muted-foreground">
+                <FacilityIcon className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{facility.name}</p>
                 <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted-foreground">{facility.address}</p>
               </div>
               <span className={`rounded-pill px-2 py-1 text-[10px] font-semibold ${claimable ? 'bg-sky-500/10 text-sky-800 dark:text-sky-200' : 'bg-foreground/[0.055] text-muted-foreground'}`}>
-                {selected ? 'Selected' : statusLabel}
+                {selected ? 'Selected' : canSelect && !isExistingMode ? 'Request review' : statusLabel}
               </span>
             </button>
             );

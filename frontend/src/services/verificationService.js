@@ -9,7 +9,7 @@ import { getCurrentUser } from './authService';
 import { logProviderActivity } from './activityService';
 import { isAdmin, AuthorizationError, logAuthorizationEvent, handleServiceError } from './rbacPatterns';
 
-import { verificationReadScope, applyVerificationReadScope, verifiedCount } from './verificationReadScope';
+import { verificationReadScope, canReadProviderApprovals, applyVerificationReadScope, verifiedCount } from './verificationReadScope';
 
 const TABLE_NAME = 'profiles';
 const PROVIDER_STATS_CACHE_MS = 30000;
@@ -84,7 +84,7 @@ export async function getVerificationQueue(filters = {}) {
     }
 
     const scope = verificationReadScope(user);
-    if (!scope) throw new AuthorizationError('Approval scope unavailable', 'verification', 'getQueue');
+    if (!canReadProviderApprovals(scope)) throw new AuthorizationError('Provider applications require platform review', 'verification', 'getQueue');
     const {
       status = 'pending', // pending, approved, all
       search = '',
@@ -207,83 +207,18 @@ export async function verifyProvider(providerId, approved) {
   }
 }
 
-// Cache for verification stats to prevent repeated admin checks
-const verificationStatsCache = new Map();
-const STATS_CACHE_DURATION = 10 * 1000; // 10 seconds
-
-/**
- * Get verification statistics
- * Admin only
- */
+/** Provider KPI companion for Today. Same authority, same count truth. */
 export async function getVerificationStats() {
-  const now = Date.now();
-
   try {
-    const user = await getCurrentUser();
-    const role = user?.role || 'viewer';
-
-    // Silent Guard: Return empty instead of throwing for unauthorized console access
-    if (!['admin', 'org_admin', 'sponsor', 'viewer'].includes(role)) {
-      if (role === 'patient') {
-        return { pending: 0, approved: 0, total: 0, recentSignups: 0 };
-      }
-      throw new AuthorizationError('Admin access required for verification stats', 'verification', 'getStats');
-    }
-
-    // Org-admin honesty: scope pending/provider counts to their own organization
-    // (same client-side organization_id scoping getProfiles applies via
-    // applyAuthFilter's org_admin arm). Admin stays platform-wide; an org_admin
-    // with no organization_id falls back to the current global behaviour.
-    const orgScopeId = role === 'org_admin' ? (user?.organization_id || null) : null;
-    if (role === 'org_admin' && !orgScopeId) throw new AuthorizationError('Approval scope unavailable', 'verification', 'getStats');
-    // Scope-keyed cache: within the 10s window an admin-global result must never
-    // be served to an org_admin (or across organizations), so the key carries the scope.
-    const cacheKey = JSON.stringify([user?.id, role, orgScopeId]);
-
-    // Check cache first (after resolving the caller's scope)
-    if (verificationStatsCache.has(cacheKey)) {
-      const cached = verificationStatsCache.get(cacheKey);
-      if (now - cached.timestamp < STATS_CACHE_DURATION) {
-        logAuthorizationEvent('verification', 'getStats', null, true, 'Cache hit');
-        return cached.data;
-      }
-    }
-
-    let statsQuery = supabase
-      .from(TABLE_NAME)
-      .select('role, bvn_verified, created_at')
-      .eq('role', 'provider');
-
-    if (orgScopeId) {
-      statsQuery = statsQuery.eq('organization_id', orgScopeId);
-    }
-
-    const { data, error } = await statsQuery;
-
-    if (error) throw error;
-
-    const stats = {
-      pending: data?.filter(u => !u.bvn_verified).length || 0,
-      approved: data?.filter(u => u.bvn_verified).length || 0,
-      total: data?.length || 0,
-      recentSignups: data?.filter(u => {
-        const signupDate = new Date(u.created_at);
-        const weekAgo = new Date();
-        weekAgo.setDate(weekAgo.getDate() - 7);
-        return signupDate > weekAgo && !u.bvn_verified; // Recent unverified providers
-      }).length || 0
-    };
-
-    // Cache the result under the caller's scope
-    verificationStatsCache.set(cacheKey, {
-      data: stats,
-      timestamp: now
-    });
-
-    logAuthorizationEvent('verification', 'getStats', null, true);
-
-    return stats;
-
+    const scope = verificationReadScope(await getCurrentUser());
+    // profiles SELECT is owner/platform-admin only; no BVN review receiver for
+    // org admins. An empty read must not be presented as zero waiting.
+    if (!canReadProviderApprovals(scope)) return { pending: null, approved: null, total: null, recentSignups: null };
+    const stats = await getProviderVerificationStats(scope);
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    const recentSignups = await getProviderCount(scope, { created_at: { start: weekAgo.toISOString().slice(0,10) } }, false);
+    return { ...stats, recentSignups };
   } catch (error) {
     return handleServiceError(error, 'verification', 'getStats');
   }

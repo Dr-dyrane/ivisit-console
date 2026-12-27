@@ -37,7 +37,7 @@ import {
 } from './approvalPresentation';
 import { ApprovalDetailRail } from './ApprovalDetailRail';
 
-const ApprovalQueueToggle = ({ queueType, setQueueType }) => {
+const ApprovalQueueToggle = ({ queueType, setQueueType, providerQueueAvailable }) => {
   const tabClass = (value) => `rounded-pill px-4 py-1.5 text-sm font-semibold transition-all active:scale-[0.96] ${
     queueType === value
       ? 'bg-card text-foreground shadow-e2 dark:bg-white/[0.10]'
@@ -46,7 +46,7 @@ const ApprovalQueueToggle = ({ queueType, setQueueType }) => {
 
   return (
     <div className="flex w-fit items-center gap-1 rounded-pill bg-muted/30 p-1" role="tablist" aria-label="Approval queue">
-      <button
+      {providerQueueAvailable && <button
         type="button"
         role="tab"
         aria-selected={queueType === 'providers'}
@@ -55,7 +55,7 @@ const ApprovalQueueToggle = ({ queueType, setQueueType }) => {
         className={tabClass('providers')}
       >
         Providers
-      </button>
+      </button>}
       <button
         type="button"
         role="tab"
@@ -188,6 +188,7 @@ export const ApprovalsDesktopWorkspace = ({
   retirementEntry = null,
   queueType,
   setQueueType,
+  providerQueueAvailable = true,
   items,
   activeStats,
   loading,
@@ -253,7 +254,8 @@ export const ApprovalsDesktopWorkspace = ({
         />
       )}
     >
-      <ApprovalQueueToggle queueType={queueType} setQueueType={setQueueType} />
+      <ApprovalQueueToggle queueType={queueType} setQueueType={setQueueType} providerQueueAvailable={providerQueueAvailable} />
+      {!providerQueueAvailable && <p className="text-xs text-muted-foreground">Provider applications are reviewed by platform administrators.</p>}
 
       <SignalPanel signal={signal} loading={loading} toneClassMap={APPROVAL_TONE_CLASS}>
         <KpiStrip

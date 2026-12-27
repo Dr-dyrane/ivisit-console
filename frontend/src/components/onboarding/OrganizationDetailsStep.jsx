@@ -8,7 +8,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Field = ({ id, icon: Icon, label, ...inputProps }) => (
   <label htmlFor={id} className="block">
-    <span className="sr-only">{label}</span>
+    <span className="mb-2 block text-sm font-medium text-muted-foreground">{label}</span>
     <span className="relative block rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
       <Icon className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
       <input id={id} className="h-14 w-full bg-transparent pl-12 pr-4 text-base placeholder:text-muted-foreground/60" {...inputProps} />
@@ -122,7 +122,7 @@ export const OrganizationDetailsStep = () => {
 
       {formData.organizationMode === 'existing' && (
         <label htmlFor="facility-claim-note" className="block">
-          <span className="sr-only">Ownership context</span>
+          <span className="mb-2 block text-sm font-medium text-muted-foreground">Ownership context (optional)</span>
           <textarea
             id="facility-claim-note"
             value={formData.claimNote}

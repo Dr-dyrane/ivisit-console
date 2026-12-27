@@ -23,6 +23,7 @@ export const TabletApprovals = ({
   retirementEntry = null,
   queueType = 'providers',
   setQueueType,
+  providerQueueAvailable = true,
   items = [],
   activeStats = {},
   loading = false,
@@ -120,7 +121,7 @@ export const TabletApprovals = ({
             {[
               { id: 'providers', label: 'Providers' },
               { id: 'organizations', label: 'Facilities' },
-            ].map((option) => (
+            ].filter(option => providerQueueAvailable || option.id !== 'providers').map((option) => (
               <button
                 key={option.id}
                 type="button"
@@ -136,6 +137,7 @@ export const TabletApprovals = ({
             ))}
           </div>
         </div>
+        {!providerQueueAvailable && <p className="text-xs text-muted-foreground">Provider applications are reviewed by platform administrators.</p>}
         {retirementEntry}
       </>)}
       footer={pagination?.totalPages > 1
