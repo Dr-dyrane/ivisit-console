@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import { getCurrentUser } from '../authService';
+import { applyQueryAbortSignal, throwIfQueryAborted } from '../queryAbort';
 import {
   applyInsurancePageFilters,
   applyInsurancePageScope,
@@ -38,16 +39,18 @@ const buildInsuranceFailedPage = () => ({
   scope: 'admin_policy_projection',
 });
 
-async function getInsuranceExactCount(filter = {}, user, quiet = false) {
+async function getInsuranceExactCount(filter = {}, user, quiet = false, signal) {
   try {
+    throwIfQueryAborted(signal);
     let query = supabase.from(TABLE_NAME).select('id', { count: 'exact', head: true });
     const scope = applyInsurancePageScope(query, user);
     if (scope.denied) return 0;
     query = applyInsurancePageFilters(scope.query, filter);
 
-    const { count, error } = await query;
+    const { count, error } = await applyQueryAbortSignal(query, signal);
+    throwIfQueryAborted(signal);
     if (error) throw error;
-    if (count === null || count === undefined || !Number.isFinite(Number(count))) {
+    if (count === null || count === undefined || !Number.isSafeInteger(Number(count)) || Number(count) < 0) {
       throw new Error('Insurance policy count is unavailable.');
     }
     return Number(count);
@@ -57,6 +60,12 @@ async function getInsuranceExactCount(filter = {}, user, quiet = false) {
     }
     throw error;
   }
+}
+
+// The navigation badge represents policies, not billing events or loaded rows.
+export async function getInsuranceNavigationCount(user, signal) {
+  if (!user?.id || user.role !== 'admin') throw new Error('Insurance count scope unavailable');
+  return getInsuranceExactCount({}, user, true, signal);
 }
 
 async function getInsuranceExpiringSoonCount(filter = {}, user, quiet = false) {

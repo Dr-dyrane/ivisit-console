@@ -3,6 +3,7 @@ import { isValidUUID } from '../../lib/utils';
 import { withRetry } from '../supabaseHelpers';
 import { getWalletLedgerMetrics, getWalletLedgerPreview } from './ledger';
 import { runWalletRead } from './query';
+import { applyQueryAbortSignal, throwIfQueryAborted } from '../queryAbort';
 
 const normalizePaymentProfile = (profile) => {
     if (Array.isArray(profile)) return profile[0] || null;
@@ -42,6 +43,28 @@ const getWalletLedger = async (walletId, limit = 50) => (
     await getWalletLedgerPreview(walletId, limit)
 ).rows;
 
+const applyWalletPaymentScope = (query, organizationId, isOrgAdmin) =>
+    isOrgAdmin ? query.eq('organization_id', organizationId) : query;
+
+// Menu title is Payments: count only those exact rows, never ledger entries,
+// wallet balance, saved cards or a limited preview. No payment method receiver.
+export const getWalletNavigationCount = async (user, signal) => {
+    const isOrgAdmin = user?.role === 'org_admin';
+    if (!user?.id || (!isOrgAdmin && user.role !== 'admin') ||
+        (isOrgAdmin && !isValidUUID(user.organization_id))) {
+        throw new Error('Payment count scope unavailable');
+    }
+    throwIfQueryAborted(signal);
+    const { count } = await runWalletRead(() => applyQueryAbortSignal(
+        applyWalletPaymentScope(supabase.from('payments').select('id', { count: 'exact', head: true }),
+            user.organization_id, isOrgAdmin), signal));
+    throwIfQueryAborted(signal);
+    if (count === null || count === undefined || !Number.isSafeInteger(Number(count)) || Number(count) < 0) {
+        throw new Error('Payment count unavailable');
+    }
+    return Number(count);
+};
+
 const getWalletPaymentsPreview = async ({ organizationId = null, isOrgAdmin = false, limit = 50 } = {}) => {
     if (isOrgAdmin && !isValidUUID(organizationId)) return { rows: [], totalCount: null };
     let query = supabase
@@ -65,9 +88,7 @@ const getWalletPaymentsPreview = async ({ organizationId = null, isOrgAdmin = fa
             )
         `, { count: 'exact' });
 
-    if (isOrgAdmin && organizationId) {
-        query = query.eq('organization_id', organizationId);
-    }
+    query = applyWalletPaymentScope(query, organizationId, isOrgAdmin);
 
     const { data, count } = await runWalletRead(() => query
         .order('created_at', { ascending: false })

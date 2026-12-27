@@ -1,4 +1,6 @@
 import { getNavigationCountRoutes, readScopedNavigationCount } from './navigationCounts';
+import { getWalletNavigationCount } from './wallet/pageData';
+import { getInsuranceNavigationCount } from './insurance/policyProjection';
 import { getHealthNewsExactCount } from './health-news/pageQueries';
 import { getCurrentUser } from './authService';
 import { getVisitHistoryExactCount } from './visits/pageQueries';
@@ -16,6 +18,8 @@ jest.mock('./emergency/listQueries',()=>({getEmergencyPageExactCount:jest.fn()})
 jest.mock('./ambulances/pageQueries',()=>({getAmbulanceExactCount:jest.fn()}));
 jest.mock('./doctorsService',()=>({getDoctorExactCount:jest.fn()}));
 jest.mock('./profiles/usersPageRead',()=>({getUserExactCount:jest.fn()}));
+jest.mock('./wallet/pageData',()=>({getWalletNavigationCount:jest.fn()}));
+jest.mock('./insurance/policyProjection',()=>({getInsuranceNavigationCount:jest.fn()}));
 jest.mock('./health-news/pageQueries',()=>({getHealthNewsExactCount:jest.fn()}));
 jest.mock('./support-tickets/pageQueries',()=>({getSupportTicketExactCount:jest.fn()}));
 jest.mock('./organizationsService',()=>({getOrganizationNavigationCount:jest.fn()}));
@@ -80,4 +84,21 @@ test('published health news count is available only to admitted management roles
  await expect(readScopedNavigationCount('/health-news',scope('org_admin','org'))).resolves.toBe(0);
  expect(getHealthNewsExactCount).toHaveBeenCalledWith({},true,undefined);
  await expect(readScopedNavigationCount('/health-news',scope('provider'))).rejects.toThrow('scope unavailable');
+});
+
+
+test('financial navigation counts are exact and role-scoped without combining domains',async()=>{
+ const paths=['/wallet','/insurance','/subscriptions'];
+ expect(getNavigationCountRoutes(scope(),paths)).toEqual(paths);
+ expect(getNavigationCountRoutes(scope('org_admin','org'),paths)).toEqual(['/wallet']);
+ expect(getNavigationCountRoutes(scope('provider'),paths)).toEqual([]);
+ getCurrentUser.mockResolvedValue(actor('org_admin','org'));
+ getWalletNavigationCount.mockResolvedValue(0);
+ await expect(readScopedNavigationCount('/wallet',scope('org_admin','org'))).resolves.toBe(0);
+ expect(getWalletNavigationCount).toHaveBeenCalledWith(actor('org_admin','org'),undefined);
+ await expect(readScopedNavigationCount('/insurance',scope('org_admin','org'))).rejects.toThrow('scope unavailable');
+ expect(getInsuranceNavigationCount).not.toHaveBeenCalled();
+ getCurrentUser.mockResolvedValue(actor());
+ getInsuranceNavigationCount.mockResolvedValue(null);
+ await expect(readScopedNavigationCount('/insurance',scope())).rejects.toThrow('Exact count unavailable');
 });

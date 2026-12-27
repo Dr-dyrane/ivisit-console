@@ -10,6 +10,8 @@ import { getVisitHistoryExactCount } from './visits/pageQueries';
 import { getScheduledVisitExactCount } from './visits/scheduledQueries';
 import { scheduledCareRelease } from '../config/scheduledCareRelease';
 import { getUserExactCount } from './profiles/usersPageRead';
+import { getWalletNavigationCount } from './wallet/pageData';
+import { getInsuranceNavigationCount } from './insurance/policyProjection';
 import { getHealthNewsExactCount } from './health-news/pageQueries';
 import { getSupportTicketExactCount } from './support-tickets/pageQueries';
 import { getOrganizationNavigationCount } from './organizationsService';
@@ -37,6 +39,8 @@ export const NAVIGATION_COUNT_ROUTES = Object.freeze({
   '/users': { key: 'profiles', roles: management, read: user => getUserExactCount({}, user, {}) },
   '/organizations': { key: 'organizations', roles: adminOnly, read: getOrganizationNavigationCount },
   '/support-tickets': { key: 'support', roles: operator, read: (user, signal) => getSupportTicketExactCount({}, true, user, signal) },
+  '/wallet': { key: 'wallet', roles: management, read: getWalletNavigationCount },
+  '/insurance': { key: 'insurance', roles: adminOnly, read: getInsuranceNavigationCount },
   '/health-news': { key: 'healthNews', roles: management, read: (_user, signal) => getHealthNewsExactCount({}, true, signal) },
   '/subscriptions': { key: 'subscriptions', roles: adminOnly, read: () => exactSubscriberCount({}) },
   '/pricing': { key: 'pricing', roles: management, read: async (user, signal) => {
