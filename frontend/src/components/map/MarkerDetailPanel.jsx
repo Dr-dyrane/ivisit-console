@@ -59,8 +59,8 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSele
 				exit={{ opacity: 0, x: 8 }}
 				className="absolute top-[14px] left-[14px] z-[400] w-[min(382px,46%)] max-w-[calc(100%_-_2rem)]"
 			>
-				<div className={`app-map-island-desktop max-h-[min(83dvh,46rem)] overflow-y-auto p-5 overscroll-contain ${FOCUSED_SHEET_MATERIAL}`}>
-					<div className="space-y-3">
+				<div className={`app-map-island-desktop relative overflow-hidden ${FOCUSED_SHEET_MATERIAL}`}>
+					<div className="space-y-3 max-h-[min(83dvh,46rem)] overflow-y-auto p-5 overscroll-contain">
                         <MapRecordIdentity marker={selectedMarker}>
                             <button type="button" onClick={closeSelectedMarker || (() => setSelectedMarker(null))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill surface-control text-muted-foreground hover:text-foreground" aria-label="Close details"><X className="h-4 w-4" /></button>
                         </MapRecordIdentity>
