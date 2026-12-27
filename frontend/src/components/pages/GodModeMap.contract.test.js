@@ -232,7 +232,8 @@ describe('GodModeMap Live Map contract', () => {
     expect(viewModel).toContain("'pickup',ambulancePoint,patient");
     expect(viewModel).toContain('dashed:true');
     expect(viewModel).toContain("'destination',origin,hospitalPoint");
-    expect(viewModel).toContain('!terminal && ambulanceService && transporting');
+    expect(viewModel).toContain('ambulanceService && transporting && ambulancePoint');
+    expect(viewModel).toContain("'destination',origin,hospitalPoint,state,color,!terminal");
     expect(googleRenderer).toContain('getRouteStrokeOptions');
     expect(googleRenderer).toContain("path: 'M 0,-1 0,1'");
     expect(leafletRenderer).toContain("route.dashGap");
