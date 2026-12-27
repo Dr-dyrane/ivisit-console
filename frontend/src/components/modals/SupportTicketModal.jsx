@@ -43,6 +43,8 @@ export const SupportTicketModal=({isOpen=true,ticket,mode,onClose,onSave,priorit
   const [assignmentReturn,setAssignmentReturn]=useState('overview');
   const panelRef=useRef(null);
   const [loading,setLoading]=useState(false);
+  const [assignmentPending,setAssignmentPending]=useState(false);
+  const assignmentInFlight=useRef(false);
   const [committed,setCommitted]=useState(ticket);
   useEffect(()=>{
     setStep(isCreate?0:-1);
@@ -65,11 +67,23 @@ export const SupportTicketModal=({isOpen=true,ticket,mode,onClose,onSave,priorit
   useLayoutEffect(()=>{panelRef.current?.closest('[data-workflow-scrollport]')?.scrollTo?.({top:0,behavior:'instant'});},[view,step]);
   const priorityLabel=useMemo(()=>priorities.find(p=>optionValue(p)===formData.priority)?.label||titleCase(formData.priority),[priorities,formData.priority]);
   const hasStepValue=step===0?Boolean(formData.subject.trim()):step===1?Boolean(formData.message.trim()):true;
-  const close=()=>{if(!loading)onClose?.()};
+  const busy=loading||assignmentPending||assignPending;
+  const close=()=>{if(!busy)onClose?.()};
+  const confirmAssignment=async()=>{
+    if(!canSelfAssign||busy||assignmentInFlight.current)return;
+    assignmentInFlight.current=true;setAssignmentPending(true);
+    try{
+      const saved=await onAssign(record);
+      // The command owner reports failure; this sheet stays open for recovery.
+      if(saved?.id===record.id&&saved?.assigned_to&&saved?.status==='in_progress'){
+        setCommitted({...record,...saved});setView(assignmentReturn);
+      }
+    }finally{assignmentInFlight.current=false;setAssignmentPending(false);}
+  };
   const change=(key,value)=>setFormData(prev=>({...prev,[key]:value}));
   const openEdit=index=>{if(editable){setStep(index);}};
   const back=()=>{
-    if(loading)return;
+    if(busy)return;
     if(!isCreate&&guided){setFormData(formFor(record));setStep(-1);return;}
     if(!isCreate){setView(view==='message'?'details':view==='assign'?assignmentReturn:'overview');return;}
     if(step>0)setStep(prev=>prev-1);
@@ -100,8 +114,8 @@ export const SupportTicketModal=({isOpen=true,ticket,mode,onClose,onSave,priorit
   };
   const header=isCreate?'New support request':guided?('Edit '+labels[step].toLowerCase()):view==='message'?'Message':view==='details'?'Request details':view==='assign'?'Assign request':'Support request';
   return <MobileDetailSheet isOpen={Boolean(mode)&&isOpen} onClose={close} title={header} workflowActive onWorkflowClose={close}
-    workflowCloseDisabled={loading} workflow={<>
-      <WorkflowSheetHeader title={header} onBack={(!isCreate&&(view!=='overview'||guided))||(isCreate&&step>0)?back:undefined} backDisabled={loading}/>
+    workflowCloseDisabled={busy} workflow={<>
+      <WorkflowSheetHeader title={header} onBack={(!isCreate&&(view!=='overview'||guided))||(isCreate&&step>0)?back:undefined} backDisabled={busy}/>
       <form ref={panelRef} onSubmit={submit} className="space-y-3 pb-5" data-support-crud={mode} data-support-step={guided?'edit':view}>
         {!guided&&view==='overview'&&<SupportRequestOverview record={record} canAssign={canAssign} canManage={canManage}
           assignPending={assignPending} deletePending={deletePending} onDetails={()=>setView('details')}
@@ -132,7 +146,7 @@ export const SupportTicketModal=({isOpen=true,ticket,mode,onClose,onSave,priorit
             <h3 className="text-base font-semibold break-words">{record?.subject||'Untitled request'}</h3>
             <p className="text-sm text-muted-foreground">{canSelfAssign?'Assign this request to yourself. It will move to In progress.':'Assignment is unavailable for this request.'}</p>
           </section>
-          {canSelfAssign&&<WorkflowActions><WorkflowPrimary disabled={assignPending} onClick={()=>{close();onAssign(record);}}>Assign to me</WorkflowPrimary></WorkflowActions>}
+          {canSelfAssign&&<WorkflowActions><WorkflowPrimary type="button" disabled={busy} onClick={confirmAssignment}>{busy?'Assigning…':'Assign to me'}</WorkflowPrimary></WorkflowActions>}
         </>}
         {guided&&<>
           {isCreate&&<WorkflowProgress step={step+1} total={4} variant="donut"/>}

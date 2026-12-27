@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase';
+import { isValidUUID } from '../../lib/utils';
 import { getCurrentUser } from '../authService';
 import { withAudit } from '../supabaseHelpers';
 import {
@@ -167,10 +168,20 @@ export async function updateTicketStatus(ticketId, status) {
 
 export async function assignTicket(ticketId, assignedTo) {
   try {
+    // Console self-assignment uses the existing ordinary CRUD policy for a
+    // platform admin. Never treat a caller-supplied profile as authority.
+    const actor = await getCurrentUser({ force: true, quiet: true });
+    if (actor?.role !== 'admin' || actor.id !== assignedTo ||
+        !isValidUUID(ticketId) || !isValidUUID(assignedTo)) {
+      throw new Error('Assignment is unavailable for this request');
+    }
     const data = await withAudit(
       'support_ticket.assign',
       'support_ticket',
       async () => {
+        // Include the decision preconditions in the same existing update. A
+        // concurrent assignment or resolution must not be overwritten by a
+        // stale open sheet, nor become an implicit reopen/reassignment.
         const result = await supabase
           .from(TABLE_NAME)
           .update({
@@ -179,9 +190,15 @@ export async function assignTicket(ticketId, assignedTo) {
             updated_at: new Date().toISOString(),
           })
           .eq('id', ticketId)
+          .eq('status', 'open')
+          .is('assigned_to', null)
           .select()
-          .single();
+          .maybeSingle();
         if (result.error) throw result.error;
+        if (result.data?.id !== ticketId || result.data?.assigned_to !== assignedTo ||
+            result.data?.status !== 'in_progress') {
+          throw new Error('Assignment could not be confirmed. Refresh the request and check its current status.');
+        }
         return result.data;
       },
       { ticket_id: ticketId, assigned_to: assignedTo }

@@ -283,7 +283,7 @@ const SupportTicketRow = ({
           <Button
             variant="ghost"
             size="icon"
-            onClick={(event) => { event.stopPropagation(); onAssign(ticket); }}
+            onClick={(event) => { event.stopPropagation(); onView(ticket, 'assign'); }}
             disabled={assignPending}
             aria-busy={assignPending}
             data-state={activeActionFeedback === `assign-${ticket.id}` ? 'opening' : 'idle'}

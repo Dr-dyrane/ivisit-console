@@ -107,7 +107,7 @@ export const useSupportTicketCommands = ({
   });
   const assignTicketMutation = useSupportTicketsMutations({
     mutationFn: ({ id, assigned_to }) => assignTicket(id, assigned_to),
-    applyOptimistic: applyOptimisticUpsert,
+    applyCommitted: applyOptimisticUpsert,
     filter: queryFilter,
   });
 
@@ -216,12 +216,17 @@ export const useSupportTicketCommands = ({
     setAssignPending(true);
     markActionFeedback(`assign-${ticket.id}`);
     try {
-      await assignTicketMutation.mutateAsync({
+      const assigned = await assignTicketMutation.mutateAsync({
         id: ticket.id,
         assigned_to: profile.id,
         status: 'in_progress',
       });
+      if (assigned?.id !== ticket.id || assigned?.assigned_to !== profile.id || assigned?.status !== 'in_progress') {
+        throw new Error('The assignment could not be confirmed');
+      }
+      setSelectedTicket(current => current?.id === assigned.id ? { ...current, ...assigned } : current);
       toast.success('Ticket assigned to you');
+      return assigned;
     } catch (error) {
       handleApiError(error, 'update');
     } finally {

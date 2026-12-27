@@ -73,6 +73,24 @@ describe('Support ticket progressive workflow — synthetic DOM', () => {
     await click('Assign to me');
     expect(onAssign).toHaveBeenCalledWith(ticket);
   });
+  it('waits for the exact assignment before returning, keeps failure review open, then shows confirmed receipt',async()=>{
+    let resolve;
+    const pending=new Promise(r=>{resolve=r;});
+    const onAssign=jest.fn().mockReturnValueOnce(pending).mockResolvedValueOnce({...ticket,assigned_to:'confirmed-admin',status:'in_progress'});
+    const onClose=jest.fn();
+    render({mode:'view',ticket,canManage:true,canAssign:true,onAssign,onClose});
+    await click('Assign to me');
+    await click('Assign to me');
+    expect(host.querySelector('[data-support-step=assign]')).not.toBeNull();
+    expect(button('Assigning…').disabled).toBe(true);
+    await act(async()=>resolve(undefined));
+    expect(host.querySelector('[data-support-step=assign]')).not.toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    await click('Assign to me');
+    expect(host.querySelector('[data-support-overview]')).not.toBeNull();
+    expect(button('Assign to me')).toBeUndefined();
+    expect(onClose).not.toHaveBeenCalled();
+  });
   it('never presents assignment as editable without the exact open and unassigned admin contract',async()=>{
     render({mode:'view',ticket:{...ticket,status:'in_progress',assigned_to:'assigned'},canManage:true,canAssign:true,onAssign:jest.fn()});
     expect(button('Assign to me')).toBeUndefined();

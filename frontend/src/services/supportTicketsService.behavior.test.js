@@ -56,6 +56,7 @@ function installReceivers(results) {
       'eq',
       'in',
       'insert',
+      'is',
       'or',
       'order',
       'range',
@@ -423,7 +424,7 @@ describe('support ticket service behavior boundary', () => {
     jest.useFakeTimers().setSystemTime(new Date('2026-07-13T12:00:00.000Z'));
     const updated = { id: TICKET_UUID };
     const statusUpdated = { id: TICKET_UUID, status: 'resolved' };
-    const assigned = { id: TICKET_UUID, assigned_to: AGENT_UUID };
+    const assigned = { id: TICKET_UUID, assigned_to: AGENT_UUID, status: 'in_progress' };
     const builders = installReceivers([
       { data: updated, error: null },
       { data: statusUpdated, error: null },
@@ -441,6 +442,7 @@ describe('support ticket service behavior boundary', () => {
       user_id: 'caller-user',
     })).resolves.toBe(updated);
     await expect(updateTicketStatus(TICKET_UUID, ' RESOLVED ')).resolves.toBe(statusUpdated);
+    getCurrentUser.mockResolvedValue({ id: AGENT_UUID, role: 'admin' });
     await expect(assignTicket(TICKET_UUID, AGENT_UUID)).resolves.toBe(assigned);
 
     expect(builders[0].update).toHaveBeenCalledWith({
@@ -461,6 +463,9 @@ describe('support ticket service behavior boundary', () => {
       updated_at: '2026-07-13T12:00:00.000Z',
     });
     expect(builders[2].eq).toHaveBeenCalledWith('id', TICKET_UUID);
+    expect(builders[2].eq).toHaveBeenCalledWith('status', 'open');
+    expect(builders[2].is).toHaveBeenCalledWith('assigned_to', null);
+    expect(builders[2].maybeSingle).toHaveBeenCalledTimes(1);
 
     expect(withAudit.mock.calls.map(([eventName, resourceType, , metadata]) => ({
       eventName,
@@ -486,6 +491,31 @@ describe('support ticket service behavior boundary', () => {
         metadata: { ticket_id: TICKET_UUID, assigned_to: AGENT_UUID },
       },
     ]);
+  });
+
+  it.each([
+    { id: AGENT_UUID, role: 'org_admin' },
+    { id: AGENT_UUID, role: 'doctor' },
+    { id: USER_UUID, role: 'admin' },
+    null,
+  ])('denies self-assignment without a current platform-admin identity: %p', async actor => {
+    getCurrentUser.mockResolvedValue(actor);
+    await expect(assignTicket(TICKET_UUID, AGENT_UUID)).rejects.toThrow('Assignment is unavailable');
+    expect(supabase.from).not.toHaveBeenCalled();
+    expect(withAudit).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    null,
+    { id: SECOND_TICKET_UUID, assigned_to: AGENT_UUID, status: 'in_progress' },
+    { id: TICKET_UUID, assigned_to: USER_UUID, status: 'in_progress' },
+    { id: TICKET_UUID, assigned_to: AGENT_UUID, status: 'resolved' },
+  ])('does not confirm a lost race or contradictory assignment receipt: %p', async data => {
+    getCurrentUser.mockResolvedValue({ id: AGENT_UUID, role: 'admin' });
+    const builders = installReceivers([{ data, error: null }]);
+    await expect(assignTicket(TICKET_UUID, AGENT_UUID)).rejects.toThrow('Assignment could not be confirmed');
+    expect(builders[0].eq).toHaveBeenCalledWith('status', 'open');
+    expect(builders[0].is).toHaveBeenCalledWith('assigned_to', null);
   });
 
   it('preserves exact open count and scoped analytics consumer shapes', async () => {
