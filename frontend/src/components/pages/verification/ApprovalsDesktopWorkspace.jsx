@@ -225,7 +225,6 @@ export const ApprovalsDesktopWorkspace = ({
           activeKpi={activeId} onKpiClick={setStatusFilter} loading={loading} animateOnMount={false} wrap={false} dataAttr="data-approval-kpi"/>
       </SignalPanel>
 
-      {retirementEntry}
       <ActivitySheet canvas hideCountWhenSinglePage
         loading={loading}
         isFetching={isFetching}
@@ -308,6 +307,7 @@ export const ApprovalsDesktopWorkspace = ({
             </React.Fragment>
           ))}
           </div>
+          {retirementEntry&&<div className="mt-4">{retirementEntry}</div>}
         </div>
       </ActivitySheet>
     </WorkspaceStage>

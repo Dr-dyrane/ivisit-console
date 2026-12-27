@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Ban, CheckCircle } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import {isValidUUID} from '../../lib/utils';
 import { useNavigation } from '../../contexts/NavigationContext';
 import { useFocusedRecord } from '../../contexts/FocusedRecordContext';
 import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/LayoutContext';
@@ -10,6 +11,7 @@ import { getConsoleModuleRailItems } from '../../config/consoleModuleRail';
 import { useWayfindingNav } from '../console/WorkspaceStage';
 import { SortableColumnHeader } from '../console/ActivitySheet';
 import { Button } from '../ui/button';
+import { hospitalRetirementReviewEnabled } from '../../services/hospitals/retirementReview';
 import { RetirementApprovalsEntry } from './hospitals/HospitalRetirementReview';
 import { VerificationModal } from '../modals/VerificationModal';
 import { ApprovalStatisticsSheet } from '../mobile/verification/ApprovalStatisticsSheet';
@@ -43,14 +45,16 @@ export const VerificationQueue = () => {
 };
 
 const ScopedVerificationQueue = () => {
-  const { isAdmin, isOrgAdmin, profile } = useAuth();
+  const { isAdmin, isOrgAdmin, profile, user, orgId } = useAuth();
   const { isMobile, isPhone, isTablet } = useNavigation();
   const [selectedProvider, setSelectedProvider] = useState(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [analyticsModalOpen, setAnalyticsModalOpen] = useState(false);
+  const [retirementOnly,setRetirementOnly]=useState(false);
 
   const canApprove = isAdmin();
   const canReview = canApprove || (isOrgAdmin() && Boolean(profile?.organization_id));
+  const canRetire=canReview&&hospitalRetirementReviewEnabled&&isValidUUID(user?.id)&&(canApprove||isValidUUID(orgId));
   const routeScope = getVerificationRouteScope(
     typeof window !== 'undefined' ? window.location.search : '',
   );
@@ -149,15 +153,17 @@ const ScopedVerificationQueue = () => {
     canApprove,
     hasFilter: emptyStateMode === 'filtered',
   }), [queueType, canApprove, emptyStateMode]);
-  const normalizeFilterDraft = useCallback(values => normalizeApprovalFilterValues(values, canApprove), [canApprove]);
-  const filterSchema = useCallback(values => createVerificationFilterSchema(normalizeFilterDraft(values).queue, canApprove), [canApprove, normalizeFilterDraft]);
-  const filterValues = useMemo(() => ({...filters, queue:queueType}), [filters, queueType]);
+  const normalizeFilterDraft = useCallback(values => normalizeApprovalFilterValues(values, canApprove, canRetire), [canApprove, canRetire]);
+  const filterSchema = useCallback(values => createVerificationFilterSchema(normalizeFilterDraft(values).queue, canApprove, canRetire), [canApprove, canRetire, normalizeFilterDraft]);
+  const filterValues = useMemo(() => ({...filters, queue:retirementOnly?'retirement':queueType}), [filters, queueType, retirementOnly]);
   const resetFilterValues = normalizeFilterDraft({search:filters.search||'',status:'all'});
   const applyFilterValues = useCallback(values => {
     const {queue, ...nextFilters} = normalizeFilterDraft(values);
-    setQueueType(queue);
+    setRetirementOnly(queue==='retirement');
+    clearSelection();setFocused(null);setSelectedProvider(null);
+    if(queue!=='retirement')setQueueType(queue);
     handleApplyFilters(nextFilters);
-  }, [normalizeFilterDraft, setQueueType, handleApplyFilters]);
+  }, [normalizeFilterDraft, setQueueType, handleApplyFilters, clearSelection, setFocused]);
 
   usePageHeader('Approvals');
   usePageFooter(null, 'status', false);
@@ -165,13 +171,13 @@ const ScopedVerificationQueue = () => {
 
   const verificationPanelContext = useMemo(() => createVerificationPanelContext({
     queueType,
-    providers: queueType==='providers' ? sortedItems : [],
-    organizations: queueType==='organizations' ? sortedItems : [],
-    activeStats,
-    focusedItem: sortedItems.find(item=>item.id===focusedItem?.id) || null,
+    providers: !retirementOnly&&queueType==='providers' ? sortedItems : [],
+    organizations: !retirementOnly&&queueType==='organizations' ? sortedItems : [],
+    activeStats: retirementOnly?{}:activeStats,
+    focusedItem: retirementOnly?null:sortedItems.find(item=>item.id===focusedItem?.id) || null,
     canApprove,
     loading,
-  }), [queueType, sortedItems, activeStats, focusedItem, canApprove, loading]);
+  }), [queueType, sortedItems, activeStats, focusedItem, canApprove, loading, retirementOnly]);
 
   const publishVerificationRouteContext = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -200,7 +206,7 @@ const ScopedVerificationQueue = () => {
 
   useEffect(() => {
     const openVisibleApprovalRecord = event => {
-      if (!canReview || event.detail?.queueType !== queueType) return;
+      if (retirementOnly || !canReview || event.detail?.queueType !== queueType) return;
       const record = sortedItems.find(item => item.id === event.detail?.id);
       if (!record) return;
       setFocused(record.id);
@@ -208,7 +214,7 @@ const ScopedVerificationQueue = () => {
     };
     window.addEventListener('openVisibleApprovalRecord',openVisibleApprovalRecord);
     return () => window.removeEventListener('openVisibleApprovalRecord',openVisibleApprovalRecord);
-  }, [canReview,queueType,sortedItems,setFocused]);
+  }, [canReview,queueType,sortedItems,setFocused,retirementOnly]);
 
   const timeHeader = (
     <SortableColumnHeader
@@ -226,7 +232,7 @@ const ScopedVerificationQueue = () => {
 
   const directory = (selectRecord, activeRecordId) => (
     <MobileVerification
-          retirementEntry={canReview?<RetirementApprovalsEntry/>:null}
+          retirementEntry={canRetire?<RetirementApprovalsEntry search={filters.search} createdAt={filters.created_at} status={filters.status}/>:null}
           queueType={queueType}
           hasQueueFilter={hasQueueFilter}
           providers={queueType === 'providers' ? sortedItems : []}
@@ -257,6 +263,12 @@ const ScopedVerificationQueue = () => {
           onSelectAll={canApprove ? handleSelectAll : null}
         />
   );
+
+  if(retirementOnly&&canRetire)return <div className="min-h-screen text-foreground">
+    <SEOHead title="Approvals" description="Review pending hospital retirement requests."/>
+    <RetirementApprovalsEntry categoryOnly isDesktop={!isPhone&&!isTablet} moduleRailItems={visibleModuleRail} routingPath={routingPath} onRailNavigate={handleRailNavigate} filterSheetOpen={filterSheetOpen} search={filters.search} createdAt={filters.created_at} onSearch={setSearchFilter} onOpenFilters={()=>setFilterSheetOpen(true)}/>
+    <FilterSheet isOpen={filterSheetOpen} onOpenChange={setFilterSheetOpen} initialValues={filterValues} normalizeValues={normalizeFilterDraft} resetValues={resetFilterValues} resetLabel="Clear" workflowPresentation onApply={applyFilterValues} filterSchema={filterSchema} isMobile={isMobile}/>
+  </div>;
 
   if (isPhone) {
     return (
@@ -396,7 +408,7 @@ const ScopedVerificationQueue = () => {
       <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
 
       <ApprovalsDesktopWorkspace
-        retirementEntry={canReview?<RetirementApprovalsEntry/>:null}
+        retirementEntry={canRetire?<RetirementApprovalsEntry search={filters.search} createdAt={filters.created_at} status={filters.status}/>:null}
         queueType={queueType}
         items={sortedItems}
         activeStats={activeStats}

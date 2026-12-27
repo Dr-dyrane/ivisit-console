@@ -23,7 +23,7 @@ import {
 
 export { approveProvidersSequentially } from './verification/mobileVerificationModel';
 
-const MobileVerificationAtlasLayer = () => (
+export const MobileVerificationAtlasLayer = () => (
   <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background console-atlas-ground">
     <div
       className="absolute inset-0 opacity-[0.28] dark:opacity-[0.22]"
@@ -152,7 +152,6 @@ export const MobileVerification = ({
             onKpiClick={(id) => setFilters((current) => ({ ...current, status: id }))}
           />
 
-          {retirementEntry&&<div className="px-4">{retirementEntry}</div>}
           <section data-mobile-canvas-gutter className="px-4">
             <SearchRow
               placeholder={`Search ${queueType === 'providers' ? 'providers' : 'facilities'}...`}
@@ -246,6 +245,7 @@ export const MobileVerification = ({
                 />
               )}
             </div>
+            {retirementEntry&&<div className="mt-4">{retirementEntry}</div>}
             {pagination?.totalPages > 1 && <PaginationControls currentPage={pagination.currentPage} totalPages={pagination.totalPages} onPrevPage={pagination.prevPage} onNextPage={pagination.nextPage} hasPrevPage={pagination.hasPrevPage} hasNextPage={pagination.hasNextPage} loading={loading}/>}
           </section>
         </div>

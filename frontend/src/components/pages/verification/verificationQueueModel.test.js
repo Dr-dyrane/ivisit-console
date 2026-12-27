@@ -384,3 +384,10 @@ describe('verification queue model', () => {
     })).toBeNull();
   });
 });
+
+test('retirement is an authorized pending-only category, not a provider/facility decision route',()=>{
+ expect(normalizeApprovalFilterValues({queue:'retirement',status:'rejected'},true,true)).toEqual({queue:'retirement',status:'pending'});
+ expect(normalizeApprovalFilterValues({queue:'retirement',status:'all'},false,false).queue).toBe('organizations');
+ const schema=createVerificationFilterSchema('retirement',false,true);
+ expect(schema.find(x=>x.key==='queue').options.map(x=>x.value)).toEqual(['organizations','retirement']);expect(schema.some(x=>x.key==='status')).toBe(false);
+});

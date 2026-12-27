@@ -1,7 +1,7 @@
 import { CopilotActionButton } from '../../../features/copilot';
 import { createApprovalRecordRequest } from '../../../features/copilot/staffApprovalEvidence';
 import React from 'react';
-import {Building2, Clock, FileCheck, FileText, Shield} from 'lucide-react';
+import {Building2, ChevronRight, Clock, FileCheck, FileText, Shield} from 'lucide-react';
 import { WorkflowSheetHeader } from '../../mobile/canon/WorkflowSheetNavigation';
 import { DetailRailShell } from '../../console/WorkspaceStage';
 import { Shimmer } from '../../console/primitives';
@@ -69,7 +69,7 @@ export const ApprovalDetailRail = ({item,queueType,canApprove,loading,hasFilter,
     </WorkflowGroup>
     {!isProviders&&<WorkflowGroup family="record"><WorkflowRow icon={FileText} label="Verification evidence" trailingValue={gates.verificationDocuments.length}/></WorkflowGroup>}
     <CopilotActionButton label="Explain review status" request={createApprovalRecordRequest({queueType,status,canApprove})}/>
-    <WorkflowPrimary onClick={()=>onOpen(item)}>{canApprove&&projection.statusKey==='pending'?'Review application':'View application'}</WorkflowPrimary>
+    <WorkflowPrimary onClick={()=>onOpen(item)}><span className="flex w-full items-center justify-between gap-2">{canApprove&&projection.statusKey==='pending'?'Review application':'View application'}<ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true"/></span></WorkflowPrimary>
    </div>
  </DetailRailShell>;
 };

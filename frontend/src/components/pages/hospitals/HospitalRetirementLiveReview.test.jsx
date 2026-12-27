@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {LiveRetirementRequestRow,LiveHospitalRetirementRequestFlow,LiveRetirementApprovalsEntry} from './HospitalRetirementLiveReview';
 import {useAuth} from '../../../contexts/AuthContext';
 import {supabase} from '../../../lib/supabase';
+import {formatRelativeTime} from '../../../utils/activityUtils';
 import {getCurrentUser} from '../../../services/authService';
 
 jest.mock('../../../lib/supabase',()=>({demoPreviewEnabled:false,supabase:{rpc:jest.fn()}}));
@@ -14,10 +15,24 @@ jest.mock('../../modals/hospital/HospitalWorkflowLayout',()=>({
   WorkflowGroup:({children})=><div>{children}</div>,
   WorkflowHeading:({title,onBack})=><><h2>{title}</h2>{onBack&&<button onClick={onBack}>Back</button>}</>,
   WorkflowRow:({label,detail,onClick})=>onClick?<button onClick={onClick}>{label}{detail?' '+detail:''}</button>:<div>{label} {detail}</div>,
-  WorkflowTextarea:({id,label,...props})=><label htmlFor={id}>{label}<textarea id={id} {...props}/></label>,
+  WorkflowTextarea:({id,label,focusOnEntry,...props})=><label htmlFor={id}>{label}<textarea id={id} {...props}/></label>,
   WorkflowPrimary:({children,...props})=><button {...props}>{children}</button>,
   WorkflowBack:({children='Back',...props})=><button {...props}>{children}</button>
 }));
+jest.mock('../../mobile/canon/GroupedList',()=>({
+ OverviewGroup:({label,items,render,count})=><section><h2>{label} {count}</h2>{items.map(item=><div key={item.id}>{render(item)}</div>)}</section>,
+ MobileListRow:({item,title,onOpen,orbMarker,trailing})=><div><button onClick={()=>onOpen(item)}>{title} {orbMarker.label==='Pending review'?'Pending':orbMarker.label}</button>{trailing}</div>,
+ RowTrailingValue:({children})=><span data-row-trailing-value>{children}</span>,
+ ROW_IDENTITY_TONES:{warning:'warning'},
+}));
+jest.mock('../../mobile/canon',()=>({MobileHeading:({title})=><h1>{title}</h1>,SearchRow:()=>null}));
+jest.mock('../../mobile/MobilePageShell',()=>({MobilePageShell:({children})=><div>{children}</div>}));
+jest.mock('../../console/WorkspaceStage',()=>({WorkspaceStage:({children})=><div>{children}</div>}));
+jest.mock('../../console/SignalPanel',()=>({SignalPanel:({signal,children})=><><h1>{signal.headline}</h1>{children}</>,SignalEyebrow:()=>null}));
+jest.mock('../../mobile/MobileVerification',()=>({MobileVerificationAtlasLayer:()=>null}));
+jest.mock('../../mobile/MobileKPIStrip',()=>({MobileKPIStrip:()=>null}));
+jest.mock('../../mobile/PullToRefresh',()=>({PullToRefresh:({children})=><div>{children}</div>}));
+jest.mock('../../console/ActivitySheet',()=>({SheetToolbar:()=>null,ActivitySheet:({children})=><div>{children}</div>}));
 jest.mock('../../mobile/MobileDetailSheet',()=>({MobileDetailSheet:({isOpen,workflow,onClose})=>isOpen?<section><button onClick={onClose}>Close</button>{workflow}</section>:null}));
 jest.mock('../../../services/hospitals/retirementReview',()=>{
   const prior=process.env.REACT_APP_HOSPITAL_RETIREMENT_REVIEW_ENABLED;
@@ -61,21 +76,21 @@ test('staff, platform and foreign facility cannot open org request',async()=>{
 });
 test('error never reads as an empty list, authorized actual empty remains distinct',async()=>{
   supabase.rpc.mockResolvedValue({error:{message:'Forbidden'}});
-  await show(<LiveRetirementApprovalsEntry/>);await click('Retirement requests Unavailable');
+  await show(<LiveRetirementApprovalsEntry/>);
   expect(host.textContent).toContain('Retirement requests could not be loaded.');expect(host.textContent).not.toContain('No pending retirement requests.');
-  supabase.rpc.mockResolvedValue({data:[]});await click('Try again');expect(host.textContent).toContain('No pending retirement requests.');
+  supabase.rpc.mockResolvedValue({data:[]});await click('Try again');expect(host.textContent).not.toContain('Retirement requests could not be loaded.');
 });
 test.each([['admin','Decline request','decline','declined'],['org_admin','Withdraw request','withdraw','withdrawn']])('typed Approvals route %s only resolves allowed request',async(name,label,decision,state)=>{
   role(name);let resolved=false;
   supabase.rpc.mockImplementation(rpc=>Promise.resolve(rpc==='list_hospital_retirement_reviews'?{data:resolved?[]:[row]}:(resolved=true,{data:{state,request_id:token}})));
-  await show(<LiveRetirementApprovalsEntry/>);await click('Retirement requests 1');await click('Northside Pending');
+  await show(<LiveRetirementApprovalsEntry/>);await click('Northside Pending');
   expect(button('Approve retirement')).toBeUndefined();expect(button('Delete hospital')).toBeUndefined();
-  await changeReason('Decision');await click(label);
+  expect(host.querySelector('textarea')).toBeNull();await click(label);await changeReason('Decision');await click('Continue');expect(supabase.rpc.mock.calls.filter(([n])=>n==='resolve_hospital_retirement_review')).toHaveLength(0);await click(name==='admin'?'Confirm decline':'Confirm withdrawal');
   expect(host.textContent).toContain(state==='declined'?'Request declined':'Request withdrawn');
   expect(supabase.rpc).toHaveBeenCalledWith('resolve_hospital_retirement_review',{hid:hospital.id,token,decision,note:'Decision'});
 });
 test('role change clears stale private projection',async()=>{
-  supabase.rpc.mockResolvedValue({data:[row]});await show(<LiveRetirementApprovalsEntry/>);await click('Retirement requests 1');
+  supabase.rpc.mockResolvedValue({data:[row]});await show(<LiveRetirementApprovalsEntry/>);
   expect(host.textContent).toContain('Northside Pending');role('provider');await show(<LiveRetirementApprovalsEntry/>);
   expect(host.textContent).not.toContain('Northside Pending');
 });
@@ -83,9 +98,9 @@ test.each(['retired','blocked'])('platform eligible queue offers explicit confir
   role('admin');let finish;let resolved=false;
   const eligible={...row,approval_available:true};
   supabase.rpc.mockImplementation(rpc=>rpc==='list_hospital_retirement_reviews'?Promise.resolve({data:resolved?[]:[eligible]}):new Promise(resolve=>{finish=resolve;}));
-  await show(<LiveRetirementApprovalsEntry/>);await click('Retirement requests 1');await click('Northside Pending');
-  expect(button('Approve retirement').disabled).toBe(true);
-  await changeReason('Approval reason');await click('Approve retirement');
+  await show(<LiveRetirementApprovalsEntry/>);await click('Northside Pending');
+  expect(host.querySelector('textarea')).toBeNull();await click('Approve retirement');expect(button('Continue').disabled).toBe(true);
+  await changeReason('Approval reason');await click('Continue');
   expect(host.textContent).toContain('records and history are preserved');
   expect(supabase.rpc.mock.calls.filter(([n])=>n==='approve_hospital_retirement_review')).toHaveLength(0);
   await click('Confirm retirement');
@@ -97,4 +112,8 @@ test.each(['retired','blocked'])('platform eligible queue offers explicit confir
   await act(async()=>finish({data:state==='retired'?{state,request_id:token}:{state,blockers:{clinical_requests:2}}}));
   expect(host.textContent).toContain(state==='retired'?'Hospital retired':'Retirement blocked. The hospital remains unchanged.');
   if(state==='blocked'){expect(host.textContent).toContain('Clinical requests 2');expect(host.textContent).not.toContain('Hospital retired');}
+});
+
+test('category-only renders direct record and filters visible facility names',async()=>{
+ supabase.rpc.mockResolvedValue({data:[row]});await show(<LiveRetirementApprovalsEntry categoryOnly search="North"/>);expect(host.textContent).toContain('Northside Pending');expect(host.querySelector('[data-row-trailing-value]').textContent).toBe(formatRelativeTime(row.requested_at));await show(<LiveRetirementApprovalsEntry categoryOnly search="missing"/>);expect(host.textContent).not.toContain('Northside Pending');expect(host.textContent).toContain('No pending retirement requests.');
 });

@@ -1,4 +1,4 @@
-import { Users, Building2, Clock, CheckCircle2, XCircle } from 'lucide-react';
+import { Users, Building2, Clock, CheckCircle2, XCircle, Archive } from 'lucide-react';
 import {
   getApprovalLabel,
   getApprovalStatusKey,
@@ -66,29 +66,31 @@ export const hasVerificationFilter = (filters) => (
 );
 
 // The category is an authorized queue selector, not a union of two receivers.
-export const normalizeApprovalFilterValues = (values, canApprove) => {
+export const normalizeApprovalFilterValues = (values, canApprove, canRetire=false) => {
+  if(canRetire&&values.queue==='retirement')return {...values,queue:'retirement',status:'pending'};
   const queue = canApprove && values.queue !== 'organizations' ? 'providers' : 'organizations';
   return { ...values, queue, status: queue === 'providers' && values.status === 'rejected' ? 'all' : values.status || 'all' };
 };
 
-export const createVerificationFilterSchema = (queueType, canApprove = false) => [
+export const createVerificationFilterSchema = (queueType, canApprove = false, canRetire=false) => [
   {
     key: 'search',
     type: 'text',
     label: 'Search',
     placeholder: 'Lookup applicant...',
   },
-  ...(canApprove ? [{
+  ...((canApprove||canRetire) ? [{
     key: 'queue',
     type: 'select',
     identity: 'category',
     label: 'Category',
     options: [
-      {value:'providers',label:'Providers',icon:Users,tone:'primary'},
+      ...(canApprove?[{value:'providers',label:'Providers',icon:Users,tone:'primary'}]:[]),
       {value:'organizations',label:'Facilities',icon:Building2,tone:'success'},
+      ...(canRetire?[{value:'retirement',label:'Retirement requests',icon:Archive,tone:'warning'}]:[]),
     ],
   }] : []),
-  {
+  ...(queueType==='retirement'?[]:[{
     key: 'status',
     type: 'select',
     label: 'Status',
@@ -98,7 +100,7 @@ export const createVerificationFilterSchema = (queueType, canApprove = false) =>
       { value: 'approved', label: 'Approved', icon: CheckCircle2, tone: 'success' },
       ...(queueType === 'providers' ? [] : [{ value: 'rejected', label: 'Rejected', icon: XCircle, tone: 'danger' }]),
     ],
-  },
+  }]),
   {
     key: 'created_at',
     type: 'date',
