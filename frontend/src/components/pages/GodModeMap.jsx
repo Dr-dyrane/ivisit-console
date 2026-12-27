@@ -32,7 +32,7 @@ const GodModeMapContent = () => {
     handleEnableAssignmentAlerts,
     isDriverMode,
     isSwitchingMap,
-    locationStatus, demo, privateLocationView, privateLocation,
+    locationStatus,
     mapData,
     mapLens,
     mapProvider,
@@ -58,18 +58,18 @@ const GodModeMapContent = () => {
       type="button"
       onClick={handleRouteRecenter}
       aria-busy={locationStatus === 'locating'}
+      
     >
       <LocateFixed className="mr-2 h-4 w-4" />
-      {privateLocationView ? 'Demo operations' : 'My location'}
+      Recenter
     </Button>
-  )), [handleRouteRecenter, isTablet, locationStatus, privateLocationView, usesCompactNavigation]);
+  )), [handleRouteRecenter, isTablet, locationStatus, usesCompactNavigation]);
 
   usePageHeader('Live Map', headerActions);
   usePageFooter(null, 'status', false);
   usePageShell({ bleed: true, hideFab: true });
-  const fallbackMap = privateLocationView ? (
-    <MapFallback userLocation={privateLocation} focusLocation={privateLocation} privateLocation />
-  ) : (
+
+  const fallbackMap = (
     <MapFallback
       filteredRequests={filteredRequests}
       ambulances={processedAmbulances}
@@ -95,7 +95,7 @@ const GodModeMapContent = () => {
         userLocation={userLocation}
         focusLocation={focusLocation}
         focusSource={focus.source}
-        locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
+        locationStatus={locationStatus}
         mapLens={mapLens}
         viewRadiusKm={MAP_VIEW_RADIUS_KM}
         mapProvider={mapProvider}

@@ -94,19 +94,12 @@ export const getMapLensSummary = ({
   emergencies = [],
   hospitals = [],
   ambulances = [],
-  showLayers = {},
-  sourceState = {},
 } = {}) => {
-  const countShown = (key, records) => {
-    if (showLayers[key] === false) return 'Hidden';
-    if (sourceState[key]?.ready === false) return 'N/A';
-    return filterMapEntitiesByRadius(records, center, radiusKm).length;
-  };
   return {
     radiusKm,
-    requests: countShown('emergencies', emergencies),
-    hospitals: countShown('hospitals', hospitals),
-    ambulances: countShown('ambulances', ambulances),
+    requests: filterMapEntitiesByRadius(emergencies, center, radiusKm).length,
+    hospitals: filterMapEntitiesByRadius(hospitals, center, radiusKm).length,
+    ambulances: filterMapEntitiesByRadius(ambulances, center, radiusKm).length,
   };
 };
 

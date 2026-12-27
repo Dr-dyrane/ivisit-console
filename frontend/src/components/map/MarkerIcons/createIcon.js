@@ -8,7 +8,7 @@ const getServiceTypeColor = (serviceType) => {
     case 'ambulance':
       return '#3b82f6'; // blue  
     case 'bed':
-      return '#10b981'; // emerald, matching bed KPI
+      return '#eab308'; // yellow
     case 'emergency_room':
       return '#f97316'; // orange
     default:
@@ -72,8 +72,8 @@ export const createMarkerIcon = (type, data, getPriorityColor, getStatusColor) =
         <div class="squircle" style="
             width: 44px;
             height: 44px;
-            background-color: #0d9488;
-            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3), 0 10px 25px -5px rgba(13, 148, 136, 0.5);
+            background-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3), 0 10px 25px -5px rgba(59, 130, 246, 0.5);
             display: flex;
             align-items: center;
             justify-content: center;

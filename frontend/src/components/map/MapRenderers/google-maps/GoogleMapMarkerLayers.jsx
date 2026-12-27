@@ -6,16 +6,17 @@ import {
   AMBULANCE_MARKER_IMAGE,
   HOSPITAL_MARKER_IMAGE,
   HOSPITAL_MARKER_SELECTED_IMAGE,
+  LAGOS_CENTER,
   createEmergencyOverlayNode,
   createImageOverlayNode,
   createUserOverlayNode,
   markerLabel,
 } from './presentation';
 
-const getPosition = (item) => ({ lat: Number(item.lat), lng: Number(item.lng) });
-const hasPosition = item => item?.lat != null && item?.lat !== '' && item?.lng != null && item?.lng !== ''
-  && Number.isFinite(Number(item.lat)) && Math.abs(Number(item.lat)) <= 90
-  && Number.isFinite(Number(item.lng)) && Math.abs(Number(item.lng)) <= 180;
+const getPosition = (item) => ({
+  lat: parseFloat(item.lat) || LAGOS_CENTER.lat,
+  lng: parseFloat(item.lng) || LAGOS_CENTER.lng,
+});
 
 export function EmergencyMarkerLayer({
   canUseAdvancedMarkers,
@@ -24,7 +25,7 @@ export function EmergencyMarkerLayer({
   setSelectedMarker,
 }) {
   return requests
-    .filter(hasPosition)
+    .filter((request) => request.lat && request.lng)
     .map((request) => (
       canUseAdvancedMarkers ? (
         <AdvancedMarker
@@ -48,7 +49,7 @@ export function EmergencyMarkerLayer({
           >
             <AlertTriangle style={{ width: '18px', height: '18px', color: 'white' }} />
             {request.priority === 'critical' && (
-              <span className="absolute -right-1 -top-1 h-3 w-3 rounded-pill bg-destructive" />
+              <span className="absolute -right-1 -top-1 h-3 w-3 animate-ping rounded-pill bg-destructive" />
             )}
           </div>
         </AdvancedMarker>
@@ -77,7 +78,7 @@ export function AmbulanceMarkerLayer({
   setSelectedMarker,
 }) {
   return ambulances
-    .filter(hasPosition)
+    .filter((ambulance) => ambulance.lat && ambulance.lng)
     .map((ambulance) => {
       const selected = selectedMarker?.type === 'ambulance'
         && selectedMarker?.data?.id === ambulance.id;
@@ -129,7 +130,7 @@ export function HospitalMarkerLayer({
   setSelectedMarker,
 }) {
   return hospitals
-    .filter(hasPosition)
+    .filter((hospital) => hospital.lat && hospital.lng)
     .map((hospital) => {
       const selected = selectedMarker?.type === 'hospital'
         && selectedMarker?.data?.id === hospital.id;
@@ -181,7 +182,7 @@ export function UserLocationMarker({ canUseAdvancedMarkers, userLocation }) {
       title={markerLabel('user')}
     >
       <div className="relative">
-        <div className="absolute inset-0 scale-150 rounded-pill bg-violet-600/25" />
+        <div className="absolute inset-0 scale-150 animate-ping rounded-pill bg-violet-600/25" />
         <div className="relative flex h-6 w-6 items-center justify-center rounded-pill bg-violet-600 shadow-e2">
           <div className="h-2 w-2 rounded-pill bg-white" />
         </div>

@@ -22,7 +22,7 @@ const TabletMapButton = ({ label, busy = false, onClick, children }) => (
     aria-label={label}
     aria-busy={busy}
     title={label}
-    className={`flex h-11 w-11 items-center justify-center rounded-button chrome-glass text-foreground transition-all active:scale-95 disabled:opacity-60 ${TABLET_FOCUS_RING}`}
+    className={`flex h-11 w-11 items-center justify-center rounded-button bg-card/76 text-foreground shadow-e3 backdrop-blur-2xl transition-all active:scale-95 disabled:opacity-60 ${TABLET_FOCUS_RING}`}
   >
     {children}
   </button>
@@ -51,7 +51,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
     isDriverMode,
     isSwitchingMap,
     loading,
-    locationStatus, demo, privateLocationView,
+    locationStatus,
     mapLens,
     mapProvider,
     mapStyles,
@@ -81,7 +81,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
           </div>
         )}
 
-        {['private', 'limited'].includes(mapProvider) ? fallbackMap : mapProvider === 'google' ? (
+        {mapProvider === 'google' ? (
           <MapErrorBoundary fallback={fallbackMap} onError={switchToBackupMap}>
             <GoogleMapsRenderer
               theme={theme}
@@ -120,7 +120,6 @@ export const TabletMap = ({ controller, fallbackMap }) => {
             getStatusColor={getStatusColor}
             getPriorityColor={getPriorityColor}
             theme={theme}
-            fallback={fallbackMap}
           />
         )}
 
@@ -139,7 +138,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
         ) : (
           <MapViewportSummary
             lens={mapLens}
-            locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
+            locationStatus={locationStatus}
             focusSource={focus.source}
             routeCount={activeRoutes.length}
           />
@@ -150,7 +149,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </TabletMapButton>
           {!isDriverMode && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
-          <TabletMapButton label={privateLocationView ? 'Return to Demo operations' : 'My location'} busy={locationStatus === 'locating'} onClick={handleRouteRecenter}>
+          <TabletMapButton label="Center map" busy={locationStatus === 'locating'} onClick={handleRouteRecenter}>
             <Navigation className="h-4 w-4" />
           </TabletMapButton>
         </div>

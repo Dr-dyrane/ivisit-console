@@ -12,7 +12,7 @@ export const LeafletMapRefiner = ({
 		const bounds = getRadiusBounds(center, radiusKm);
 		map.fitBounds(
 			[[bounds.south, bounds.west], [bounds.north, bounds.east]],
-			{ paddingTopLeft: map.getSize().x < 600 ? [16, 140] : [48, 96], paddingBottomRight: map.getSize().x < 600 ? [16, 84] : [48, 64], animate, duration: animate ? 0.6 : undefined },
+			{ padding: [72, 72], animate, duration: animate ? 0.6 : undefined },
 		);
 	}, [focusLocation, map, radiusKm]);
 

@@ -14,7 +14,7 @@ export const MobileMap = ({
   userLocation,
   focusLocation,
   focusSource,
-  locationStatus, demo, privateLocationView,
+  locationStatus,
   mapLens,
   viewRadiusKm,
   mapProvider,
@@ -85,7 +85,7 @@ export const MobileMap = ({
         controller={controller}
         focusSource={focusSource}
         isSwitchingMap={isSwitchingMap}
-        locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
+        locationStatus={locationStatus}
         mapData={mapData}
         mapLens={mapLens}
         toggleLayer={toggleLayer}

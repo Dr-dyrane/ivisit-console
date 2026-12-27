@@ -1,8 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Ambulance, Hospital, LocateFixed, MapPin, Layers, X } from 'lucide-react';
-import { getRadiusBounds, isWithinMapRadius, MAP_VIEW_RADIUS_KM } from './mapViewModel';
-import { groupFallbackMarkers, projectVisibleRouteSegments } from './mapFallbackModel';
-import { MapSpatialScene, MapSpatialLens } from './MapSpatialScene';
+import React, { useMemo } from 'react';
+import { AlertTriangle, Ambulance, Hospital, LocateFixed, MapPin } from 'lucide-react';
+import { isWithinMapRadius, MAP_VIEW_RADIUS_KM } from './mapViewModel';
 
 const LAGOS_CENTER = { lat: 6.5244, lng: 3.3792 };
 
@@ -14,12 +12,12 @@ const MARKER_META = {
 	},
 	ambulance: {
 		Icon: Ambulance,
-		tone: 'bg-info text-white',
+		tone: 'bg-success text-white',
 		label: 'Unit',
 	},
 	hospital: {
 		Icon: Hospital,
-		tone: 'bg-success text-white',
+		tone: 'bg-info text-white',
 		label: 'Hospital',
 	},
 	user: {
@@ -30,7 +28,6 @@ const MARKER_META = {
 };
 
 const readCoordinate = (value) => {
-	if (value === null || value === undefined || value === '') return null;
 	const parsed = Number(value);
 	return Number.isFinite(parsed) ? parsed : null;
 };
@@ -46,6 +43,8 @@ const getMarkerName = (marker) => {
 		(data.id ? `#${String(data.id).slice(-6)}` : MARKER_META[marker.type]?.label || 'Location')
 	);
 };
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 const getBounds = (markers) => {
 	const fallback = {
@@ -73,6 +72,17 @@ const getBounds = (markers) => {
 	);
 };
 
+const positionMarker = (marker, bounds, index) => {
+	const latSpan = Math.max(bounds.maxLat - bounds.minLat, 0.01);
+	const lngSpan = Math.max(bounds.maxLng - bounds.minLng, 0.01);
+	const jitter = (index % 5) * 1.8;
+
+	return {
+		left: `${clamp(8 + ((marker.lng - bounds.minLng) / lngSpan) * 84 + jitter, 8, 92)}%`,
+		top: `${clamp(8 + (1 - (marker.lat - bounds.minLat) / latSpan) * 84 - jitter, 8, 92)}%`,
+	};
+};
+
 export const MapFallback = ({
 	filteredRequests = [],
 	ambulances = [],
@@ -80,25 +90,11 @@ export const MapFallback = ({
 	activeRoutes = [],
 	showLayers = {},
 	userLocation = null,
-	privateLocation = false,
 	focusLocation = null,
 	viewRadiusKm = MAP_VIEW_RADIUS_KM,
 	selectedMarker = null,
 	setSelectedMarker = null,
 }) => {
-	const plottingArea = useRef(null);
-	const [plotSize, setPlotSize] = useState({ width: 300, height: 360 });
-	const [openedGroup, setOpenedGroup] = useState(null);
-	useEffect(() => {
-		const element = plottingArea.current;
-		if (!element) return;
-		const measure = () => setPlotSize({ width: element.clientWidth, height: element.clientHeight });
-		measure();
-		if (typeof ResizeObserver === 'undefined') return;
-		const observer = new ResizeObserver(measure);
-		observer.observe(element);
-		return () => observer.disconnect();
-	}, []);
 	const markers = useMemo(() => {
 		const collected = [];
 
@@ -146,73 +142,79 @@ export const MapFallback = ({
 	const visibleMarkers = useMemo(() => {
 		if (!focusLocation) return markers;
 		return markers.filter((marker) => (
-			isWithinMapRadius(marker, focusLocation, viewRadiusKm)
+			marker.type === 'user'
+			|| isWithinMapRadius(marker, focusLocation, viewRadiusKm)
 		));
 	}, [focusLocation, markers, viewRadiusKm]);
-	const bounds = useMemo(() => {
-		const radiusBounds = focusLocation ? getRadiusBounds(focusLocation, viewRadiusKm) : null;
-		return radiusBounds ? { minLat: radiusBounds.south, maxLat: radiusBounds.north, minLng: radiusBounds.west, maxLng: radiusBounds.east } : getBounds(visibleMarkers);
-	}, [focusLocation, viewRadiusKm, visibleMarkers]);
+	const bounds = useMemo(() => getBounds(visibleMarkers), [visibleMarkers]);
 	const selectedId = selectedMarker?.data?.id ? `${selectedMarker.type}-${selectedMarker.data.id}` : null;
-	const groups = useMemo(() => groupFallbackMarkers(visibleMarkers, bounds, plotSize.width, plotSize.height), [visibleMarkers, bounds, plotSize]);
-	const routeSegments = useMemo(() => projectVisibleRouteSegments(activeRoutes, bounds), [activeRoutes, bounds]);
-	const displayedGroup = groups.find(group => group.id === openedGroup && group.members.length > 1);
-	const selectPoint = (marker) => {
-		setOpenedGroup(null);
-		if (marker.type !== 'user') setSelectedMarker?.({ type: marker.type, data: marker.data });
-	};
 
 	return (
 		<div className="relative h-full w-full overflow-hidden bg-background" data-map-fallback="route-owned">
-			<MapSpatialScene />
-            <div ref={plottingArea} className="absolute map-spatial-plot">
-                {focusLocation && <MapSpatialLens radiusKm={viewRadiusKm} />}
-                {routeSegments.length > 0 && <svg className="absolute inset-0 h-full w-full pointer-events-none text-primary" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                  {routeSegments.map(segment => <line key={segment.id} x1={segment.points[0].x*100} y1={segment.points[0].y*100} x2={segment.points[1].x*100} y2={segment.points[1].y*100} stroke="currentColor" opacity=".8" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeDasharray={segment.dashed ? "6 5" : undefined} />)}
-                </svg>}
-			{groups.map(group => {
-				const marker = group.members[0];
-				const clustered = group.members.length > 1;
+			<div
+				className="absolute inset-0 opacity-30"
+				style={{
+					backgroundImage:
+						'linear-gradient(to right, hsl(var(--muted-foreground) / 0.12) 0.0625rem, transparent 0.0625rem), linear-gradient(to bottom, hsl(var(--muted-foreground) / 0.12) 0.0625rem, transparent 0.0625rem)',
+					backgroundSize: '12% 12%',
+				}}
+			/>
+			<div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-background/70 to-transparent" />
+			<div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-background/70 to-transparent" />
+
+			<div className="absolute left-5 top-5 z-20 rounded-card bg-background/72 px-4 py-3 shadow-e3 backdrop-blur-xl">
+				<div className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+					<MapPin className="h-3.5 w-3.5 text-sky-600 dark:text-sky-300" />
+					Limited map
+				</div>
+				<div className="mt-1 text-sm font-semibold text-foreground">
+					{visibleMarkers.length ? 'Select a point' : 'No map points in this area'}
+				</div>
+			</div>
+
+			<div className="absolute right-5 top-5 z-20 rounded-card bg-background/72 px-4 py-3 text-right shadow-e3 backdrop-blur-xl">
+				<div className="text-[11px] font-medium text-muted-foreground">Live data</div>
+				<div className="mt-1 text-sm font-semibold text-foreground">
+					{visibleMarkers.length} points shown / {activeRoutes.length} route previews
+				</div>
+			</div>
+
+			{visibleMarkers.map((marker, index) => {
 				const meta = MARKER_META[marker.type] || MARKER_META.emergency;
-				const Icon = clustered ? Layers : meta.Icon;
-				const isSelected = group.members.some(member => member.id === selectedId);
-				const isInteractive = clustered || marker.type !== 'user';
+				const Icon = meta.Icon;
+				const isSelected = marker.id === selectedId;
+				const isInteractive = marker.type !== 'user';
 				const MarkerElement = isInteractive ? 'button' : 'div';
-				const position = { left: `${group.point.x * 100}%`, top: `${group.point.y * 100}%` };
-				const markerProps = isInteractive ? {
-					type: 'button',
-					onClick: () => clustered ? setOpenedGroup(prev => prev === group.id ? null : group.id) : selectPoint(marker),
-					...(clustered ? { 'aria-expanded': displayedGroup?.id === group.id } : { 'aria-pressed': isSelected }),
-				} : { role: 'img' };
+				const position = positionMarker(marker, bounds, index);
+				const markerProps = isInteractive
+					? {
+						type: 'button',
+						onClick: () => setSelectedMarker?.({ type: marker.type, data: marker.data }),
+						'aria-pressed': isSelected,
+					}
+					: { role: 'img' };
+
 				return (
-					<MarkerElement key={group.id} {...markerProps}
-						className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+					<MarkerElement
+						key={marker.id}
+						{...markerProps}
+						className={`absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 transition-transform ${isInteractive ? 'hover:scale-105 active:scale-95' : ''}`}
 						style={position}
-						aria-label={clustered ? `${group.members.length} nearby points` : `${meta.label}: ${getMarkerName(marker)}`}>
-						<span className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-pill px-2 shadow-e2 map-spatial-pin ${clustered ? 'bg-foreground text-background' : meta.tone} ${isSelected ? 'shadow-e3 opacity-100' : 'opacity-90'}`}>
-							<Icon className="h-5 w-5" aria-hidden="true" />{clustered && <span className="text-xs font-semibold tabular-nums">{group.members.length}</span>}
+						aria-label={`${meta.label}: ${getMarkerName(marker)}`}
+					>
+						<span
+							className={`flex h-11 w-11 items-center justify-center rounded-pill shadow-e2 ${meta.tone} ${
+								isSelected ? 'scale-110' : ''
+							}`}
+						>
+							<Icon className="h-5 w-5" />
 						</span>
-						<span className="max-w-[6.5rem] truncate rounded-pill chrome-glass px-2 py-1 text-[10px] font-semibold text-foreground shadow-e2">{clustered ? 'Nearby points' : getMarkerName(marker)}</span>
-                        {clustered && <span className="flex items-center gap-1 rounded-pill chrome-glass px-2 py-1" aria-hidden="true">{Object.entries(MARKER_META).filter(([kind]) => group.members.some(member => member.type === kind)).map(([kind, details]) => <span key={kind} className={`${details.tone} h-2 w-2 rounded-pill`} />)}</span>}
+						<span className="max-w-[8rem] rounded-pill bg-background/80 px-2 py-1 text-[10px] font-semibold text-foreground shadow-e2 backdrop-blur-md">
+							{getMarkerName(marker)}
+						</span>
 					</MarkerElement>
 				);
 			})}
-			</div>
-
-			<div className="absolute bottom-[calc(env(safe-area-inset-bottom)+6.25rem)] left-4 z-20 max-w-[calc(100%_-_5.5rem)] md:bottom-6 md:left-6">
-				{displayedGroup && <section aria-label="Nearby map points" className="mb-2 max-h-[35dvh] w-64 max-w-full overflow-y-auto rounded-card chrome-glass p-3 shadow-e3">
-					<div className="flex items-center justify-between gap-2 px-1"><h2 className="text-sm font-semibold">{displayedGroup.members.length} nearby points</h2><button type="button" aria-label="Close nearby points" onClick={() => setOpenedGroup(null)} className="flex h-11 w-11 items-center justify-center rounded-button"><X className="h-4 w-4" /></button></div>
-					{displayedGroup.members.map(marker => {
-						const meta = MARKER_META[marker.type];
-						const Icon = meta.Icon;
-						const contents = <><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-pill ${meta.tone}`}><Icon className="h-4 w-4" /></span><span className="min-w-0 flex-1 text-left"><span className="block text-sm font-medium">{getMarkerName(marker)}</span><span className="block text-xs text-muted-foreground">{meta.label}</span></span></>;
-						return marker.type === 'user' ? <div key={marker.id} className="flex min-h-11 items-center gap-2 p-1">{contents}</div> : <button key={marker.id} type="button" className="flex min-h-11 w-full items-center gap-2 rounded-button p-1 hover:bg-foreground/5 focus-visible:outline focus-visible:outline-primary" onClick={() => selectPoint(marker)}>{contents}</button>;
-					})}
-				</section>}
-				<div className="flex items-center gap-2 rounded-button bg-background/85 px-3 py-2 shadow-e2 backdrop-blur-xl" role="status">
-					<MapPin className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span className="text-xs font-medium text-foreground">{privateLocation ? 'Private location · no basemap' : 'Limited map · ' + visibleMarkers.length + ' points'}{routeSegments.length ? ' · Straight-line preview' : ''}</span><span className="sr-only">{visibleMarkers.length ? 'Select a point' : 'No map points in this area'}</span>
-				</div>
-			</div>
 		</div>
 	);
 };

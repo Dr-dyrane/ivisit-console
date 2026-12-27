@@ -17,9 +17,7 @@ import {
   getMapLensSummary,
   resolveMapEntityLocation,
 } from '../mapViewModel';
-import { operatorLocationCopy, useOperatorLocation } from '../useOperatorLocation';
-import { demoPreviewEnabled, localReviewEnabled } from '../../../lib/supabase';
-import { GOOGLE_MAPS_API_KEY } from '../MapRenderers/google-maps/presentation';
+import { useOperatorLocation } from '../useOperatorLocation';
 import {
   DRIVER_STATUS_COPY,
   getPriorityColor,
@@ -43,8 +41,7 @@ const getRoleKind = (profile) => {
 
 export function useGodModeMapController() {
   const { theme } = useTheme();
-  const { profile, user, isIsolatedDemo } = useAuth();
-  const demo = Boolean(demoPreviewEnabled || isIsolatedDemo);
+  const { profile, user } = useAuth();
   const { isMobile } = useBreakpoint();
   const { mapData, toggleLayer, setFilter, setSelectedMarker, refresh } = useMapContext();
   const {
@@ -63,14 +60,13 @@ export function useGodModeMapController() {
   ));
   const previousAssignmentIdRef = useRef(null);
   const assignmentStateReadyRef = useRef(false);
-  const [mapProvider, setMapProvider] = useState(() => localReviewEnabled ? 'leaflet' : GOOGLE_MAPS_API_KEY ? 'google' : 'limited');
-  const [privateLocationView, setPrivateLocationView] = useState(false);
+  const [mapProvider, setMapProvider] = useState('google');
   const [isSwitchingMap, setIsSwitchingMap] = useState(false);
   const {
     coordinates: userLocation,
     status: locationStatus,
     requestLocation,
-  } = useOperatorLocation({ autoRequest: !demo });
+  } = useOperatorLocation();
   const { routingPath, handleRailNavigate } = useWayfindingNav();
 
   const isDark = theme === 'dark';
@@ -129,14 +125,13 @@ export function useGodModeMapController() {
   const driverLocationRecorded = Boolean(driverTracking.telemetryState?.last_known);
 
   const focus = useMemo(() => getMapFocus({
-    userLocation: demo ? null : userLocation,
+    userLocation,
     assignedEmergency: driverMapEmergency,
     selectedMarker,
     emergencies: serviceFilteredRequests,
     hospitals: mappedHospitals,
     ambulances: mappedAmbulances,
   }), [
-    demo,
     driverMapEmergency,
     mappedAmbulances,
     mappedHospitals,
@@ -167,9 +162,7 @@ export function useGodModeMapController() {
     emergencies: serviceFilteredRequests,
     hospitals: mappedHospitals,
     ambulances: mappedAmbulances,
-    showLayers,
-    sourceState: mapData.sourceState,
-  }), [focusLocation, mappedAmbulances, mappedHospitals, serviceFilteredRequests, showLayers, mapData.sourceState]);
+  }), [focusLocation, mappedAmbulances, mappedHospitals, serviceFilteredRequests]);
   const routeEmergency = selectedMarker?.type === 'emergency'
     ? selectedMarker.data
     : driverMapEmergency;
@@ -211,12 +204,8 @@ export function useGodModeMapController() {
         throw new Error('Unsupported responder action');
       }
       toast.success(copy.success, { id: toastId });
-      try {
-        await driverFeed.refresh({ silent: true });
-        await refresh();
-      } catch {
-        toast.warning('Responder action confirmed; refresh failed. Refresh before taking another action.');
-      }
+      await driverFeed.refresh({ silent: true });
+      await refresh();
     } catch (actionError) {
       toast.error(actionError?.message || copy.error, { id: toastId });
     } finally {
@@ -276,9 +265,9 @@ export function useGodModeMapController() {
   const switchToBackupMap = useCallback((toastOptions) => {
     if (isSwitchingMap) return;
     setIsSwitchingMap(true);
-    toast.info('Geographic map unavailable. Using limited view.', toastOptions);
+    toast.info('Switching to backup map...', toastOptions);
     setTimeout(() => {
-      setMapProvider('limited');
+      setMapProvider('leaflet');
       setIsSwitchingMap(false);
     }, 2000);
   }, [isSwitchingMap]);
@@ -295,32 +284,18 @@ export function useGodModeMapController() {
   }, [isSwitchingMap, mapProvider, switchToBackupMap]);
 
   const handleRouteRecenter = useCallback(async () => {
-    if (demo && privateLocationView) {
-      setPrivateLocationView(false);
-      return;
-    }
     let center = userLocation;
     if (!center && locationStatus !== 'locating') {
       const toastId = 'map-location-request';
-      // Demo has an inline locating state and a distinct private-location view.
-      // A global progress/success toast can cover the return control.
-      if (!demo) toast.loading('Requesting location...', { id: toastId });
-      const result = await requestLocation();
-      center = result?.coordinates;
-      if (center && !demo) toast.success('Location found', { id: toastId });
-      else if (!center) toast.info(operatorLocationCopy[result?.status || 'unavailable'], { id: toastId });
+      toast.loading('Requesting location...', { id: toastId });
+      center = await requestLocation();
+      if (center) toast.success('Location found', { id: toastId });
+      else toast.info('Using the operational area', { id: toastId });
     }
-    if (!demo && !center && locationStatus === 'locating') toast.info('Location is still loading');
-    if (demo) {
-      if (center) {
-        setSelectedMarker(null);
-        setPrivateLocationView(true);
-      }
-      return;
-    }
+    if (!center && locationStatus === 'locating') toast.info('Location is still loading');
     const nextCenter = center || focusLocation;
     window.dispatchEvent(new CustomEvent('recenter-map', { detail: { center: nextCenter } }));
-  }, [demo, focusLocation, locationStatus, privateLocationView, requestLocation, setSelectedMarker, userLocation]);
+  }, [focusLocation, locationStatus, requestLocation, userLocation]);
 
   useEffect(() => {
     window.addEventListener('mapRecenterRequested', handleRouteRecenter);
@@ -360,10 +335,7 @@ export function useGodModeMapController() {
     locationStatus,
     mapData,
     mapLens,
-    mapProvider: privateLocationView ? 'private' : mapProvider,
-    demo,
-    privateLocationView,
-    privateLocation: demo && privateLocationView ? userLocation : null,
+    mapProvider,
     mapStyles,
     moduleRailItems,
     notificationPermission,
@@ -381,6 +353,6 @@ export function useGodModeMapController() {
     switchToBackupMap,
     theme,
     toggleLayer,
-    userLocation: demo ? null : userLocation,
+    userLocation,
   };
 }

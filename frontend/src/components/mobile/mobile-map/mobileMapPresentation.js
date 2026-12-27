@@ -25,7 +25,6 @@ export const getMobileMapKpis = (mapData) => {
   const exactTotal = Number.isFinite(requestSource?.total) ? requestSource.total : null;
   const facetValue = (serviceType) => {
     const exactFacet = requestSource?.facets?.[serviceType]?.total;
-    if (requestSource?.ready === false || requestSource?.facets?.[serviceType]?.ready === false) return 'N/A';
     if (Number.isFinite(exactFacet)) return exactFacet;
     if (requestSource?.partial) return 'N/A';
     return requests.filter((item) => item?.service_type === serviceType).length;
@@ -35,7 +34,7 @@ export const getMobileMapKpis = (mapData) => {
     {
       id: 'all',
       label: 'All',
-      value: requestSource?.ready === false ? 'N/A' : exactTotal ?? (requestSource?.partial ? `${requests.length}+` : requests.length),
+      value: exactTotal ?? (requestSource?.partial ? `${requests.length}+` : requests.length),
     },
     { id: 'ambulance', label: 'Ambulance', value: facetValue('ambulance') },
     { id: 'bed', label: 'Bed', value: facetValue('bed') },

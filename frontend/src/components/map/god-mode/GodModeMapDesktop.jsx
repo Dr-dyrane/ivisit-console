@@ -36,7 +36,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
     isDriverMode,
     isSwitchingMap,
     loading,
-    locationStatus, demo, privateLocationView,
+    locationStatus,
     mapLens,
     mapProvider,
     mapStyles,
@@ -66,7 +66,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
             </div>
           )}
 
-          {['private', 'limited'].includes(mapProvider) ? fallbackMap : mapProvider === 'google' ? (
+          {mapProvider === 'google' ? (
             <MapErrorBoundary fallback={fallbackMap} onError={() => switchToBackupMap()}>
               <GoogleMapsRenderer
                 theme={theme}
@@ -105,7 +105,6 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
               getStatusColor={getStatusColor}
               getPriorityColor={getPriorityColor}
               theme={theme}
-              fallback={fallbackMap}
             />
           )}
 
@@ -124,7 +123,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
           ) : (
             <MapViewportSummary
               lens={mapLens}
-              locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
+              locationStatus={locationStatus}
               focusSource={focus.source}
               routeCount={activeRoutes.length}
             />
@@ -137,7 +136,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
                 event.stopPropagation();
                 refresh();
               }}
-              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button chrome-glass transition-all hover:bg-card/80"
+              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button bg-card/68 shadow-e3 backdrop-blur-2xl transition-all hover:bg-card/80"
               title="Refresh map"
               aria-label="Refresh map"
               aria-busy={loading}
@@ -156,9 +155,9 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
                 handleRouteRecenter();
               }}
               aria-busy={locationStatus === 'locating'}
-              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button chrome-glass transition-all hover:bg-card/80"
-              title={privateLocationView ? 'Return to Demo operations' : 'My location'}
-              aria-label={privateLocationView ? 'Return to Demo operations' : 'My location'}
+              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button bg-card/68 shadow-e3 backdrop-blur-2xl transition-all hover:bg-card/80"
+              title="Center map"
+              aria-label="Center map"
             >
               <Navigation size={20} className="text-foreground/60" />
             </motion.button>

@@ -22,7 +22,6 @@ describe('GodModeMap Live Map contract', () => {
       .sort()
       .map((name) => fs.readFileSync(`src/components/mobile/mobile-map/${name}`, 'utf8')),
   ].join('\n');
-  const overviewSource = () => fs.readFileSync('src/components/map/MapRecordOverview.jsx', 'utf8');
   const markerSource = () => fs.readFileSync('src/components/map/MarkerDetailPanel.jsx', 'utf8');
   const layerControlsSource = () => fs.readFileSync('src/components/map/MapLayerControls.jsx', 'utf8');
   const fallbackSource = () => fs.readFileSync('src/components/map/MapFallback.jsx', 'utf8');
@@ -236,8 +235,7 @@ describe('GodModeMap Live Map contract', () => {
     expect(googleRenderer).toContain('getRouteStrokeOptions');
     expect(googleRenderer).toContain("path: 'M 0,-1 0,1'");
     expect(leafletRenderer).toContain('dashArray: route.dashed ? "12, 12" : undefined');
-    expect(fallback).toContain('Straight-line preview');
-    expect(fallback).toContain('projectVisibleRouteSegments(activeRoutes, bounds)');
+    expect(fallback).toContain('route previews');
     expect(mapGuideSource()).toContain('Draw route context only for the selected active emergency');
   });
 
@@ -296,12 +294,11 @@ describe('GodModeMap Live Map contract', () => {
     expect(page.indexOf('await driverManagementService.acceptOffer')).toBeLessThan(page.indexOf('toast.success(copy.success'));
     expect(page).toContain('aria-busy={primaryPending}');
     expect(page).toContain("'Confirm complete'");
-    expect(page).toContain("if (!demo) toast.loading('Requesting location...'");
-    expect(page).toContain("if (center && !demo) toast.success('Location found'");
-    expect(page).toContain("toast.info(operatorLocationCopy[result?.status || 'unavailable']");
+    expect(page).toContain("toast.loading('Requesting location...'");
+    expect(page).toContain("toast.info('Using the operational area'");
     expect(locationHookSource()).toContain("status: 'locating'");
     expect(locationHookSource()).toContain("status: 'available'");
-    expect(locationHookSource()).toContain("'denied' : Number(error?.code) === 3 ? 'timeout' : 'unavailable'");
+    expect(locationHookSource()).toContain("status: 'unavailable'");
     expect(mobile).toContain('const [mapCommand, setMapCommand] = useState(null)');
     expect(mobile).toContain('Confirm close');
     expect(mobile).toContain('aria-busy={mapCommand === "close"}');
@@ -313,7 +310,7 @@ describe('GodModeMap Live Map contract', () => {
     expect(page).toContain("window.addEventListener('mapRecenterRequested', handleRouteRecenter)");
     expect(page).not.toContain('<ConsoleModuleRail');
     expect(page).toContain('getConsoleModuleRailItems(roleKind)');
-    expect(page).toContain('My location');
+    expect(page).toContain('Recenter');
     expect(bottomBarSource()).toContain("pathname.startsWith('/map') && canReach('/map')");
     expect(bottomBarSource()).toContain("label: 'Center map'");
     expect(bottomBarSource()).toContain("action: dispatchWindowEvent('mapRecenterRequested')");
@@ -326,7 +323,7 @@ describe('GodModeMap Live Map contract', () => {
     const fallback = fallbackSource();
     const googleRenderer = googleRendererSource();
 
-    expect(page).toContain('const fallbackMap = privateLocationView ? (');
+    expect(page).toContain('const fallbackMap = (');
     expect(page).toContain('filteredRequests={filteredRequests}');
     expect(page).toContain('setSelectedMarker={setSelectedMarker}');
     expect(page).toContain('fallback={fallbackMap}');
@@ -367,7 +364,7 @@ describe('GodModeMap Live Map contract', () => {
     const page = pageSource();
     const mobile = mobileSource();
     const marker = markerSource();
-    const activeCopy = `${page}\n${mobile}\n${marker}\n${overviewSource()}`;
+    const activeCopy = `${page}\n${mobile}\n${marker}`;
 
     expect(activeCopy).toContain('New offer');
     expect(activeCopy).toContain('Ready for offers');
@@ -428,18 +425,15 @@ describe('GodModeMap Live Map contract', () => {
     expect(mountedMapSurfaces).not.toMatch(/shadow-\[[^\]]+\]/);
 
     expect(mobile).toContain('rounded-sheet');
-    expect(mobile).toContain('<MapRecordIdentity marker={selectedMarker}');
-    expect(marker).toContain('<MapRecordDisclosure key=');
-    expect(overviewSource()).toContain('<MapRecordOverview marker={marker} compact={!expanded}');
-    expect(overviewSource()).toContain('family="metric" frosted={false}');
-    expect(overviewSource()).toContain('AvatarFallback');
+    expect(mobile).toContain('items-center justify-center rounded-icon shadow-inner');
+    expect(mobile).toContain('space-y-3 rounded-inner bg-muted/20 p-4');
     expect(mobile).toContain('rounded-button px-3 py-2 text-left');
-    expect(layers).toContain('rounded-pill chrome-glass p-1');
-    expect(fallback).toContain('rounded-button bg-background/85');
-    expect(fallback).toContain('rounded-pill px-2 shadow-e2');
+    expect(layers).toContain('rounded-pill bg-card/68 p-1 shadow-e3');
+    expect(fallback).toContain('rounded-card bg-background/72');
+    expect(fallback).toContain('rounded-pill shadow-e2');
     expect(panel).toContain('gap-2 rounded-button bg-background/45');
     expect(panel).toContain('rounded-card bg-card/60 p-3');
-    expect(marker).toContain('FOCUSED_SHEET_MATERIAL');
+    expect(marker).toContain('rounded-inner bg-background p-4 shadow-e1');
     expect(marker).toContain('<a href={`tel:${selectedMarker.data.phone}`}>');
     expect(page).not.toContain('simulatedSessionId');
     expect(mobile).not.toContain('simulatedSessionId');
@@ -454,7 +448,7 @@ describe('GodModeMap Live Map contract', () => {
     expect(mobile).toContain("import {");
     expect(mobile).toContain('X');
     expect(mobile).toContain('aria-label="Close details"');
-    expect(overviewSource()).toContain("{statusLabel(data.status, 'Status not recorded')}");
+    expect(mobile).toContain("{selectedMarker.type} - {statusLabel(selectedMarker.data.status, 'Status not recorded')}");
     expect(mobile).not.toContain('\u00d7');
     expect(mobile).not.toContain('\u2022');
     expect(marker).toContain('CheckCheck, X');
@@ -494,12 +488,11 @@ describe('GodModeMap Live Map contract', () => {
     expect(panel).toContain("error = null");
     expect(panel).toContain('aria-label="Loading live map context"');
     expect(panel).toContain('role="alert"');
-    expect(panel).toContain('busy={loading}');
-    expect(panel).toContain('selected={activeFilter === filter.key}');
-    expect(panel).toContain('handoff={false} chevron={false}');
-    expect(panel).toContain('Fleet loaded');
-    expect(panel).toContain('Hospitals loaded');
-    expect(panel).toContain("requestWindowBounded ? 'Latest 100' : 'Loaded records'");
+    expect(panel).toContain('aria-busy={loading');
+    expect(panel).toContain('aria-pressed={activeFilter === filter.key}');
+    expect(panel).toContain('Fleet shown');
+    expect(panel).toContain('Hospitals shown');
+    expect(panel).toContain("requestWindowBounded ? 'Latest 100' : 'Current view'");
     expect(panel).not.toContain('Route-owned');
     expect(panel).not.toContain('Closed requests');
     expect(panel).not.toContain('handleExportMapData');
