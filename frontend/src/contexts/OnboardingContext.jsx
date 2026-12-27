@@ -174,6 +174,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     initial.current = {data,...safeOnboardingCursor(data,step,card,Boolean(user))};
   }
   const [currentStep, setCurrentStep] = useState(initial.current.step);
+  const [reviewEdit, setReviewEdit] = useState(false);
   const [cardIndex, setCardIndexState] = useState(initial.current.card);
   const [formData, setFormData] = useState(initial.current.data);
   const [resumeSaved,setResumeSaved] = useState(false);
@@ -200,6 +201,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const restartDemo = useCallback(() => {
     if (!demo) return;
     setDemoCompleted(false);
+    setReviewEdit(false);
     setFlowError('');
     if (correctionMode) { setFormData(current=>({...current,documents:[],termsAccepted:false})); setCardIndex(0); return; }
     setFormData({...INITIAL_FORM_DATA, adminEmail: user?.email || '', contactEmail: user?.email || ''});
@@ -320,18 +322,30 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     const minimumStep = correctionMode ? 3 : user ? 1 : 0;
     if (currentStep <= minimumStep) return;
     setFlowError('');
+    setReviewEdit(false);
     setDirection(-1);
     setCardIndexState(0);
     setCurrentStep(currentStep - 1);
   }, [correctionMode, currentStep, user]);
 
-  const goToStep = useCallback((stepIndex) => {
+  const goToStep = useCallback((stepIndex, targetCard=0, fromReview=false) => {
     const minimumStep = correctionMode ? 3 : user ? 1 : 0;
     if (stepIndex < minimumStep || stepIndex >= currentStep) return;
     setDirection(-1);
-    setCardIndexState(0);
+    setReviewEdit(fromReview && currentStep===3 && !correctionMode);
+    setCardIndexState(targetCard);
     setCurrentStep(stepIndex);
   }, [correctionMode, currentStep, user]);
+
+  const finishReviewEdit = useCallback(() => {
+    if (!reviewEdit) return false;
+    const target = safeOnboardingCursor(formData,3,0,true);
+    setReviewEdit(false);
+    setDirection(1);
+    setCurrentStep(target.step);
+    setCardIndexState(target.card);
+    return true;
+  }, [reviewEdit,formData]);
 
   const beginSubmitting = useCallback(() => {
     if (submittingRef.current) return false;
@@ -433,7 +447,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     setStepValid,
     goNext,
     goPrev,
-    goToStep,
+    goToStep, reviewEdit, finishReviewEdit,
     createAdminAccount,
     signInWithGoogle,
     submitOnboarding,
@@ -452,7 +466,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     formData,
     goNext,
     goPrev,
-    goToStep,
+    goToStep, reviewEdit, finishReviewEdit,
     isCurrentStepValid,
     isFirstStep,
     isLastStep,

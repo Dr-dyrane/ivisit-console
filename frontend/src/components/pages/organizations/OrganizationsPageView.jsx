@@ -50,6 +50,8 @@ const OrganizationsPageOverlays = ({ controller, mobile }) => {
         filterSchema={controller.filterSchema}
         onApply={handleMobileFiltersChange}
         initialValues={mobileFilters}
+        resetValues={{search:mobileFilters.search||'',kpiFilter:'all'}}
+        viewToggle={null}
         workflowPresentation={true}
         isMobile={mobile}
       />
@@ -222,6 +224,7 @@ export const OrganizationsPageView = ({ controller }) => {
         hasFilter={hasFilter}
         filterSheetOpen={filterSheetOpen}
         openFilters={handleOpenFilters}
+        openStats={handleOpenAnalytics}
         onRetry={fetchOrganizations}
         onClearFilters={handleClearFilters}
         pagination={pagination}

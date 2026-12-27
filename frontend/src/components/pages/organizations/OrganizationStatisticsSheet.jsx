@@ -16,14 +16,14 @@ export const OrganizationStatisticsSheet=({open,onClose,stats,loading,error})=>{
       {label:'Payout gap',value:count('payout_gap')??'Unavailable',description:'Operational organizations without positive balance; not a verification or dispatch readiness measure'},
     ]}}};
   return <MobileDetailSheet isOpen onClose={onClose} title="Organization statistics" workflowActive onWorkflowClose={onClose}
-    workflow={<><WorkflowSheetHeader title="Organization statistics"/><div className="space-y-4 pb-5">
-      <div className="px-2 pt-1"><p className="text-xs text-muted-foreground">Registry in search scope</p><p className="mt-1 text-4xl font-semibold tabular-nums">{count('all')??'—'}</p></div>
+    workflow={<><WorkflowSheetHeader title="Organization statistics" subtitle="Current snapshot"/><div className="space-y-5 pb-5" data-organization-statistics>
+      <div className="px-2 pt-2"><p className="text-xs font-medium text-muted-foreground">Matching organizations · all statuses</p><p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-foreground">{count('all')??'—'}</p></div>
       {(loading||error)&&<p role="status" className="text-xs text-muted-foreground">{loading?'Updating statistics…':'Statistics unavailable. Refresh the registry.'}</p>}
       <CopilotActionButton label="Explain these numbers" request={copilotRequest} onBeforeOpen={onClose}/>
       <GroupPanel label="Payout position" family="metric" count={null}>
-        <MetricRow label="Funded" icon={Wallet} tone="success" value={count('funded')} hint="Operational organizations with positive balance"/>
-        <MetricRow label="Payout gap" icon={AlertCircle} tone="warning" value={count('payout_gap')} hint="Operational organizations without a positive balance"/>
-        {Number.isSafeInteger(stats?.demo)&&<MetricRow label="Demo coverage" icon={Building2} tone="primary" value={loading||error?null:stats.demo} hint="Excluded from operational payout counts"/>}
+        <MetricRow label="Funded" icon={Wallet} tone="success" value={count('funded')}/>
+        <MetricRow label="Payout gap" icon={AlertCircle} tone="warning" value={count('payout_gap')}/>
+        {Number.isSafeInteger(stats?.demo)&&<MetricRow label="Demo coverage" icon={Building2} tone="primary" value={loading||error?null:stats.demo}/>}
       </GroupPanel>
     </div></>}/>;
 };

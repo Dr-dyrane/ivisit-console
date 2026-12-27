@@ -8,6 +8,8 @@ import {
   UpdatingPillRow,
   useSkeletonWarmup,
 } from './canon';
+import { SignalEyebrow } from '../console/SignalPanel';
+import { getOrganizationSignal, organizationToneClass } from '../pages/organizations/organizationPresentation';
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import { PullToRefresh } from './PullToRefresh';
@@ -81,6 +83,7 @@ export const MobileOrganizations = ({
     organizationGroups,
   } = controller;
 
+  const signal = getOrganizationSignal({stats:statistics,kpiFilter:activeKpi,loadError:errorMessage,hasAny:displayOrganizations.length>0});
   return (
     <PullToRefresh onRefresh={onRefresh}>
       <MobilePageShell
@@ -88,19 +91,21 @@ export const MobileOrganizations = ({
         contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
       >
         <MobileOrganizationsAtlasLayer />
-        <div className="relative z-10 space-y-3">
+        <div className="relative z-10 space-y-4">
           <MobileHeading
-            title="Organizations"
+            title={showTopSectionLoading ? "Loading organizations..." : signal.headline}
             noun="organization"
             count={scopeCount}
             prominent
-            summary={scopeCount == null && !showTopSectionLoading && !errorMessage ? 'Count unavailable' : null}
+            hideSummary
+            leading={<SignalEyebrow quiet label={signal.label} icon={signal.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${organizationToneClass[signal.tone]}`}/>}
             showSkeleton={showTopSectionLoading}
             failedEmpty={Boolean(errorMessage) && displayOrganizations.length === 0}
           />
 
           <MobileKPIStrip
             loading={showTopSectionLoading}
+            wrap={false} animateOnMount={false}
             kpis={organizationKPIs}
             activeKpi={activeKpi}
             onKpiClick={(id) => setFilters((current) => ({ ...current, kpiFilter: id }))}

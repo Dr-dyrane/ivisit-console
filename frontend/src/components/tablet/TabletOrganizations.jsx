@@ -3,7 +3,6 @@ import {
   getOrganizationStateCount,
   getOrganizationVerificationMeta,
   getOrganizationIdentity,
-  formatOrganizationType,
   hasActiveOrganizationFilters,
   formatOrganizationWalletForRow,
   getOrganizationProvenanceMeta,
@@ -14,9 +13,10 @@ import {
   ORGANIZATION_KPI_OPTIONS,
   PINNED_ORGANIZATION_KPI_IDS,
 } from '../pages/organizations/organizationPresentation';
+import { SignalPanel } from '../console/SignalPanel';
+import { getOrganizationSignal, organizationToneClass } from '../pages/organizations/organizationPresentation';
 import { TabletCollectionPage } from './TabletCollectionPage';
 import { TabletPaginationFooter } from './TabletCollectionControls';
-import { formatTabletDateTime } from './tabletFormatters';
 
 export const TabletOrganizations = ({
   organizations = [], loading, isFetching, stats, filters = {}, setFilters,
@@ -37,9 +37,9 @@ export const TabletOrganizations = ({
       id: organization.id,
       source: organization,
       title: organization.name || 'Unnamed organization',
-      subtitle: formatOrganizationType(organization.organization_type) === 'Unknown' ? null : formatOrganizationType(organization.organization_type),
-      meta: formatOrganizationWalletForRow(organization),
-      trailing: formatTabletDateTime(organization.created_at),
+      trailing: formatOrganizationWalletForRow(organization) === 'Not available' ? '—' : formatOrganizationWalletForRow(organization),
+      trailingPrimary: !provenance.demo && organization.wallet_balance != null && Boolean(organization.wallet_currency),
+      statusMarker: provenance.demo ? undefined : status.icon,
       statusLabel: provenance.demo ? provenance.shortLabel : status.label,
       statusClass: provenance.demo ? provenance.tone : status.tone,
       icon: identity.icon,
@@ -49,6 +49,9 @@ export const TabletOrganizations = ({
 
   return (
     <TabletCollectionPage
+      canvas compactIdentity kpiWrap={false}
+      headingSlot={<SignalPanel compact prominent signal={getOrganizationSignal({stats,kpiFilter,loadError,hasAny:organizations.length>0})} loading={loading} toneClassMap={organizationToneClass}/>}
+      entityLabel="organizations" statsLabel="Organization statistics"
       detail={detail} records={records} kpis={kpis} activeKpi={kpiFilter}
       onKpiChange={setKpiFilter}
       kpiPinnedIds={PINNED_ORGANIZATION_KPI_IDS} kpiImportance={ORGANIZATION_KPI_IMPORTANCE}

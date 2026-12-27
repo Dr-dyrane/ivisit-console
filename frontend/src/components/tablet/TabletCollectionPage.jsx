@@ -1,3 +1,4 @@
+import { FadingText } from '../ui/FadingText';
 import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -271,8 +272,8 @@ const TabletRecordRow = ({
           {compactIdentity && Marker && <span data-tablet-orb-status data-orb-status={record.statusLabel} title={record.statusLabel} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker ${statusClass}`}><Marker size={11}/></span>}
         </span>
         <span className="min-w-0 flex-1">
-          <span className={canonicalCompact ? "block truncate text-identity leading-5 font-medium text-foreground" : "block truncate text-[14px] font-semibold text-foreground"}>{record.title}</span>
-          {record.subtitle && <span data-clc-subtext={canonicalCompact || undefined} className={canonicalCompact ? "mt-1 block truncate text-xs leading-[17px] text-muted-foreground" : "mt-0.5 block truncate text-xs text-muted-foreground"}>{record.subtitle}</span>}
+          <FadingText className={canonicalCompact ? "block text-identity leading-5 font-medium text-foreground" : "block text-[14px] font-semibold text-foreground"} title={record.title}>{record.title}</FadingText>
+          {record.subtitle && <FadingText data-clc-subtext={canonicalCompact || undefined} className={canonicalCompact ? "mt-1 block text-xs leading-[17px] text-muted-foreground" : "mt-0.5 block text-xs text-muted-foreground"} title={record.subtitle}>{record.subtitle}</FadingText>}
           {record.meta && <span className="mt-1 block truncate text-[11px] text-muted-foreground/80">{record.meta}</span>}
         </span>
         {compactIdentity ? (hasTrailing&&<RowTrailingValue primary={record.trailingPrimary!==false}>{record.trailing}</RowTrailingValue>) :
@@ -356,6 +357,8 @@ export const TabletCollectionPage = ({
   canvas = false,
   groupRecords = null,
   directoryOnly = false,
+  entityLabel = "visits",
+  statsLabel = "Visit statistics",
 }) => {
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const visibleSelectedCount = useMemo(
@@ -499,12 +502,12 @@ export const TabletCollectionPage = ({
           onSearchCommit={onSearchCommit}
           placeholder={searchPlaceholder}
           searchAriaLabel="Search"
-          entityLabel="visits"
+          entityLabel={entityLabel}
           onOpenFilters={onOpenFilters}
           filterSheetOpen={filterSheetOpen}
           hasFilter={filtersActive}
           onOpenStats={onOpenAnalytics}
-          statsLabel="Visit statistics"
+          statsLabel={statsLabel}
           scopeControl={<>
             {!scopeControlBelow && scopeControl}
             {onRefresh && <button type="button" aria-label={isFetching?'Refreshing':'Refresh'} disabled={isFetching} onClick={onRefresh}

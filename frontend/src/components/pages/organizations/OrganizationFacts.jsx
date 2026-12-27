@@ -1,5 +1,6 @@
 import React from 'react';
 import { Activity, Building2, Clock, CreditCard, FileText, Hash, Layers, Mail, MapPin, Percent, Phone, ShieldCheck, Wallet } from 'lucide-react';
+import { ROW_IDENTITY_TONES } from '../../mobile/canon/GroupedList';
 import { WorkflowGroup, WorkflowRow } from '../../modals/hospital/HospitalWorkflowLayout';
 import { CopilotActionButton, createOrganizationReadinessRequest } from '../../../features/copilot';
 import { formatOrganizationDate, formatOrganizationType, formatOrganizationWalletForRow, getOrganizationIdentity, getOrganizationProvenanceMeta, getOrganizationVerificationMeta } from './organizationPageModel';
@@ -7,6 +8,24 @@ import { formatOrganizationDate, formatOrganizationType, formatOrganizationWalle
 const value = (input) => input == null || String(input).trim() === '' ? null : String(input);
 export const organizationDetailLabels = { profile: 'Registry profile', verification: 'Verification', finance: 'Financial readiness', history: 'Record information' };
 const Fact = ({label, detail, icon, copy=false, ...rest}) => detail == null || detail === '' ? null : <WorkflowRow {...rest} icon={icon} label={label} detail={detail} valueOnRight copyValue={copy?detail:undefined}/>;
+
+export const OrganizationIdentityCard = ({organization}) => {
+  const identity=getOrganizationIdentity(organization);
+  const verification=getOrganizationVerificationMeta(organization);
+  const Icon=identity.icon;
+  const Marker=verification.icon;
+  return <div data-organization-identity className="flex min-w-0 items-center gap-3 pb-2 pt-1">
+    <span className={`relative identity-orb flex h-14 w-14 shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[identity.tone]}`}>
+      <Icon className="h-6 w-6" aria-hidden="true"/>
+      <span title={verification.label} className={`absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-pill identity-orb-marker ${verification.tone}`}><Marker size={13} aria-hidden="true"/></span>
+    </span>
+    <div className="min-w-0 flex-1">
+      <p className="text-xs font-medium text-muted-foreground">Organization · {formatOrganizationType(organization.organization_type)}</p>
+      <h2 className="mt-1 text-lg font-semibold leading-tight text-foreground [overflow-wrap:anywhere]">{organization.name||'Unnamed organization'}</h2>
+      <p className="mt-1 text-xs text-muted-foreground">{verification.label}</p>
+    </div>
+  </div>;
+};
 
 export const OrganizationOverview = ({ organization, onOpenSection, onBeforeCopilot }) => {
   const identity = getOrganizationIdentity(organization);
@@ -18,7 +37,7 @@ export const OrganizationOverview = ({ organization, onOpenSection, onBeforeCopi
   const copilotRequest = createOrganizationReadinessRequest({organization,verificationLabel:verificationMeta.label,typeValue,walletValue,locationValue});
   return <div className="space-y-3" data-organization-first-paint>
     <WorkflowGroup iconRows family="action">
-      <WorkflowRow {...identity} label={organizationDetailLabels.profile} detail={typeValue} valueOnRight onClick={()=>onOpenSection('profile')}/>
+      <WorkflowRow {...identity} label={organizationDetailLabels.profile} detail={null} valueOnRight onClick={()=>onOpenSection('profile')}/>
       <WorkflowRow icon={ShieldCheck} tone={verificationMeta.key==='approved'?'success':verificationMeta.key==='pending'?'warning':'muted'} label={organizationDetailLabels.verification} detail={verificationMeta.label} valueOnRight onClick={()=>onOpenSection('verification')}/>
       <WorkflowRow icon={Wallet} label={organizationDetailLabels.finance} detail={walletValue} valueOnRight onClick={()=>onOpenSection('finance')}/>
       <WorkflowRow icon={Clock} label={organizationDetailLabels.history} detail={organization.created_at?formatOrganizationDate(organization.created_at):null} valueOnRight onClick={()=>onOpenSection('history')}/>

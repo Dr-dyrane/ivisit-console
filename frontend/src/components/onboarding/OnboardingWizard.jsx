@@ -48,7 +48,7 @@ const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards,
     goPrev,
     createAdminAccount,
     submitOnboarding,
-    goNext,
+    goNext, reviewEdit, finishReviewEdit,
     user,
     correctionMode,
   } = useOnboarding();
@@ -67,6 +67,7 @@ const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards,
 
   const handleContinue = () => {
     if (authPending || !enabled || isSubmitting || submissionUncertain) return;
+    if (reviewEdit && finishReviewEdit?.()) return;
     if (!finalCard) return setCardIndex(cardIndex+1);
     if (currentStepConfig.id === 'account') return createAdminAccount();
     if (isLastStep) return submitOnboarding();
@@ -74,7 +75,7 @@ const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards,
   };
 
   if (confirmationRequired && currentStepConfig.id === "account") return null;
-  const actionLabel = isSubmit ? (correctionMode ? 'Submit changes' : 'Submit registration') : 'Continue';
+  const actionLabel = reviewEdit ? 'Done' : isSubmit ? (correctionMode ? 'Submit changes' : 'Submit registration') : 'Continue';
   return (
     <nav aria-label="Registration navigation" className="mb-6 grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-3" data-onboarding-navigation>
       <button type="button" onClick={handleBack} disabled={!canGoBack || isSubmitting || submissionUncertain} aria-label="Back" title="Back"
@@ -91,9 +92,9 @@ const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards,
       </div>
       <button type="button" onClick={handleContinue} disabled={authPending || !enabled || isSubmitting || submissionUncertain}
         aria-label={isSubmitting ? (isSubmit ? 'Submitting' : 'Please wait') : actionLabel} title={actionLabel} aria-busy={isSubmitting}
-        data-state={isSubmitting ? 'pending' : !enabled ? 'unavailable' : 'ready'}
-        className="flex h-11 w-11 items-center justify-center rounded-pill bg-foreground text-background hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-35">
-        {isSubmitting ? <Loader2 className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" /> : isSubmit ? <Check className="h-5 w-5" aria-hidden="true" /> : <ArrowRight className="h-5 w-5" aria-hidden="true" />}
+        data-state={isSubmitting ? 'pending' : authPending || !enabled || submissionUncertain ? 'unavailable' : 'ready'}
+        className="onboarding-forward flex h-11 w-11 items-center justify-center rounded-pill bg-foreground text-background hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-35">
+        {isSubmitting ? <Loader2 className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" /> : isSubmit || reviewEdit ? <Check className="h-5 w-5" aria-hidden="true" /> : <ArrowRight className="h-5 w-5" aria-hidden="true" />}
       </button>
     </nav>
   );

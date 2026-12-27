@@ -5,7 +5,7 @@ import { getOrganizationStateCount } from './organizationPageModel';
 export const getOrganizationIdentityClass = identity => ROW_IDENTITY_TONES[identity.tone] || ROW_IDENTITY_TONES.muted;
 
 export const ORGANIZATION_KPI_OPTIONS = [
-  { id: 'all', label: 'Registry', icon: Building2, countKey: 'total', colorClass: 'text-sky-700 dark:text-sky-200', activeClass: 'bg-sky-500/10 text-sky-700 shadow-e2 dark:text-sky-200' },
+  { id: 'all', label: 'Registry', icon: Building2, countKey: 'total', color:'hsl(var(--muted-foreground))', colorClass: 'text-muted-foreground', activeClass: 'bg-sky-500/10 text-sky-700 shadow-e2 dark:text-sky-200' },
   { id: 'funded', label: 'Funded', icon: Wallet, countKey: 'funded', colorClass: 'text-emerald-700 dark:text-emerald-200', activeClass: 'bg-emerald-500/10 text-emerald-700 shadow-e2 dark:text-emerald-200' },
   { id: 'payout_gap', label: 'Payout gap', icon: AlertCircle, countKey: 'payoutGap', colorClass: 'text-amber-700 dark:text-amber-200', activeClass: 'bg-amber-500/10 text-amber-700 shadow-e2 dark:text-amber-200' },
 ];
@@ -49,9 +49,7 @@ export const getOrganizationSignal = ({ stats, organizations, kpiFilter, loadErr
       headline: count > 0
         ? `${count} funded ${count === 1 ? 'organization' : 'organizations'}`
         : 'No funded organizations',
-      subhead: count > 0
-        ? 'Review account balances and payout readiness. Changes are not available here.'
-        : 'Organizations gain a positive wallet balance once funded.',
+      subhead: null,
     };
   }
 
@@ -61,9 +59,7 @@ export const getOrganizationSignal = ({ stats, organizations, kpiFilter, loadErr
       tone: 'warning',
       label: 'Payout gap',
       headline: count > 0 ? `${count} in payout gap` : 'No payout gap',
-      subhead: count > 0
-        ? 'Payout gap counts zero-balance or wallet-less organizations. Review readiness; do not change it here.'
-        : 'No operational organization is in this payout group.',
+      subhead: null,
     };
   }
 
@@ -74,8 +70,6 @@ export const getOrganizationSignal = ({ stats, organizations, kpiFilter, loadErr
     headline: count > 0
       ? `${count} ${count === 1 ? 'organization' : 'organizations'}`
       : 'No organizations found',
-    subhead: count > 0
-      ? 'Review organization details, balances, and payout readiness.'
-      : 'Organizations will appear here when available.',
+    subhead: null,
   };
 };

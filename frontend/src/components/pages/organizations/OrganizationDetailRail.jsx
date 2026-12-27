@@ -4,18 +4,14 @@ import { DetailRailShell } from '../../console/WorkspaceStage';
 import { Shimmer } from '../../console/primitives';
 import { WorkflowHeading } from '../../modals/hospital/HospitalWorkflowLayout';
 import { WorkflowRow } from '../../modals/hospital/HospitalWorkflowLayout';
-import { OrganizationOverview, OrganizationSection, organizationDetailLabels } from './OrganizationFacts';
-import { getOrganizationIdentity, getOrganizationVerificationMeta } from './organizationPageModel';
+import { OrganizationIdentityCard, OrganizationOverview, OrganizationSection, organizationDetailLabels } from './OrganizationFacts';
+import { getOrganizationIdentity } from './organizationPageModel';
 
 const RailFacts=({organization,onView})=>{
   const [section,setSection]=useState(null);
   const identity=getOrganizationIdentity(organization);
-  const verification=getOrganizationVerificationMeta(organization);
   return section?<><WorkflowRow icon={identity.icon} label="Back to overview" onClick={()=>setSection(null)}/><WorkflowHeading title={organizationDetailLabels[section]}/><OrganizationSection organization={organization} section={section}/></>:<>
-    <div className="px-2 pb-4">
-      <WorkflowHeading title={organization.name || 'Unnamed organization'}/>
-      <p className="text-sm text-muted-foreground">{verification.label}</p>
-    </div>
+    <OrganizationIdentityCard organization={organization}/>
     <OrganizationOverview organization={organization} onOpenSection={setSection}/>
     <WorkflowRow icon={identity.icon} label="Open full details" onClick={()=>onView(organization)}/>
   </>;

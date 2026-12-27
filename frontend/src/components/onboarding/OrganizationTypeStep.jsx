@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Ambulance, Building2, Check, ExternalLink, Hospital, Loader2, Search, Stethoscope } from 'lucide-react';
+import { Ambulance, Building2, Check, Hospital, Loader2, Search, Stethoscope } from 'lucide-react';
 import { onboardingService } from '../../services/onboardingService';
 import { useOnboarding } from '../../contexts/OnboardingContext';
-import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
+import { MobileListRow, OverviewGroup, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { navigationIdentity } from '../../config/navigationIdentity';
 
 const ORGANIZATION_TYPES = [
@@ -12,6 +12,19 @@ const ORGANIZATION_TYPES = [
   { value: 'clinic', label: 'Clinic', icon: Stethoscope, path: '/doctors', detail: 'Outpatient or specialist care' },
   { value: 'ambulance_service', label: 'Ambulance', icon: Ambulance, path: '/ambulances', detail: 'Emergency medical transport' },
 ];
+
+const normalizeName = value => String(value || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+const FacilityLookupRow = ({ facility, selected = false, readOnly = false, onSelect }) => {
+  const clinic = facility.provider_type === 'clinic';
+  const Icon = clinic ? Stethoscope : Hospital;
+  return <MobileListRow item={facility} dataAttr="data-onboarding-facility-row" icon={Icon}
+    orbClass={ROW_IDENTITY_TONES[navigationIdentity(clinic?'/doctors':'/hospitals').tone]}
+    title={facility.name} meta={facility.address} fadeOverflow roomy titleClassName="!text-sm"
+    showStatusRail={false} current={selected} inlineDetail disabled={readOnly || selected}
+    trailing={selected?<Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" aria-hidden="true"/>:null}
+    ariaLabel={[facility.name,facility.address,selected?'Selected':readOnly?(facility.ownership_state==='owned'?'Already claimed':'Unavailable'):null].filter(Boolean).join(', ')}
+    onOpen={onSelect}/>;
+};
 
 export const OrganizationTypeStep = ({ card = null }) => {
   const { formData, updateFormData, setStepValid } = useOnboarding();
@@ -26,9 +39,15 @@ export const OrganizationTypeStep = ({ card = null }) => {
     isExistingMode ? formData.facilitySearch : formData.organizationName,
   ).trim();
   const isClaimType = ['hospital', 'clinic'].includes(formData.organizationType);
+  const completedSearch = !searching && !searchError && searchedQuery === query && query.length >= 3;
+  const exact = completedSearch ? matches.filter(facility => normalizeName(facility.name) === normalizeName(query)) : [];
+  const available = completedSearch && isClaimType ? matches.filter(facility => facility.claimable === true) : [];
+  const claimed = exact.filter(facility => facility.claimable !== true);
+  const exactAvailable = exact.some(facility => facility.claimable === true);
+  const blockedName = completedSearch && (claimed.length > 0 || exactAvailable);
   const isValid = isExistingMode
     ? isClaimType && Boolean(formData.existingFacilityId)
-    : Boolean(formData.organizationType) && query.length >= 2;
+    : Boolean(formData.organizationType) && query.length >= 2 && !searching && !blockedName && !searchError;
 
   useEffect(() => {
     setStepValid('organization', isValid);
@@ -137,7 +156,7 @@ export const OrganizationTypeStep = ({ card = null }) => {
         <label htmlFor="organization-name" className="mb-2 block text-sm font-medium text-muted-foreground">Organization or facility name</label>
         <div className="relative rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
           {searching ? (
-            <Loader2 className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 animate-spin text-muted-foreground" aria-hidden="true" />
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" role="status" aria-label="Searching facilities"><Loader2 className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" /></span>
           ) : isExistingMode ? (
             <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           ) : (
@@ -176,76 +195,29 @@ export const OrganizationTypeStep = ({ card = null }) => {
           </button>
         </div>
         <p className="mt-2 px-1 text-xs text-muted-foreground">
-          {isExistingMode ? 'Enter the facility name or address, then search.' : 'Check for an existing listing, or continue to registration.'}
+          {isExistingMode ? 'Search by name or address.' : 'Check for an existing listing.'}
         </p>
         {searchError && <p role="alert" className="mt-2 px-1 text-xs font-medium text-destructive">{searchError}</p>}
       </div>
 
-      {searchedQuery === query && query.length >= 3 && !searchError && (
-        <div className="space-y-2" aria-live="polite">
-          {matches.length > 0 ? matches.map((facility) => {
-            const selected = formData.existingFacilityId === facility.id;
-            const claimable = facility.claimable === true;
-            const canSelect = isClaimType && claimable;
-            const FacilityIcon = facility.provider_type === 'clinic' ? Stethoscope : Hospital;
-            const statusLabel = claimable
-              ? 'Available for review'
-              : facility.ownership_state === 'owned'
-                ? 'Already managed'
-                : 'Review in progress';
-
-            return (
-            <button
-              key={facility.id}
-              type="button"
-              disabled={!canSelect}
-              aria-pressed={selected}
-              onClick={() => updateFormData({
-                organizationMode: 'existing',
-                facilitySearch: query,
-                existingFacilityId: facility.id,
-                existingFacilityName: facility.name,
-                existingFacilityAddress: facility.address,
-                organizationType: facility.provider_type === 'clinic' ? 'clinic' : 'hospital',
-              })}
-              className={`flex w-full items-start gap-3 rounded-inner p-3 text-left transition-[background,box-shadow,transform] disabled:cursor-default ${selected ? 'bg-sky-500/10' : 'surface-card'} ${canSelect ? 'hover:bg-foreground/[0.06] active:scale-[0.995]' : ''}`}
-            >
-              <span className="mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-pill bg-foreground/[0.055] text-muted-foreground">
-                <FacilityIcon className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{facility.name}</p>
-                <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted-foreground">{facility.address}</p>
-              </div>
-              <span className={`rounded-pill px-2 py-1 text-[10px] font-semibold ${claimable ? 'bg-sky-500/10 text-sky-800 dark:text-sky-200' : 'bg-foreground/[0.055] text-muted-foreground'}`}>
-                {selected ? 'Selected' : canSelect && !isExistingMode ? 'Request review' : statusLabel}
-              </span>
-            </button>
-            );
-          }) : !searching && isExistingMode ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">No matching facility found.</p>
-          ) : null}
-        </div>
-      )}
-
-      {isExistingMode && (
-        <div className="rounded-inner bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-100">
-          <p className="font-semibold">
-            {formData.existingFacilityId ? 'Ownership review selected' : 'Existing access needs review'}
-          </p>
-          {formData.existingFacilityId && <p className="mt-1 font-medium">{formData.existingFacilityName} · {formData.existingFacilityAddress}</p>}
-          <p className="mt-1 leading-5 opacity-80">
-            {formData.existingFacilityId
-              ? 'Continue with your organization details and evidence. Selection does not transfer or verify this facility.'
-              : 'Select an unowned listing to submit evidence. Managed facilities require an invitation from their current administrator.'}
-          </p>
-          {!formData.existingFacilityId && (
-            <a href="mailto:support@ivisit.ng" className="mt-3 inline-flex items-center gap-1.5 font-semibold underline underline-offset-4">
-              Contact support <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          )}
-        </div>
-      )}
+      {isExistingMode && formData.existingFacilityId ? (
+        <OverviewGroup label="Selected facility" frosted={false} items={[{id:formData.existingFacilityId,name:formData.existingFacilityName,address:formData.existingFacilityAddress,provider_type:formData.organizationType}]}
+          render={facility=><FacilityLookupRow facility={facility} selected/>}/>
+      ) : completedSearch && <div className="space-y-3" aria-live="polite">
+        {available.length>0 && <OverviewGroup label="Available" count={available.length} items={available} frosted={false}
+          render={facility=><FacilityLookupRow facility={facility} onSelect={()=>updateFormData({
+            organizationMode:'existing',facilitySearch:query,existingFacilityId:facility.id,
+            existingFacilityName:facility.name,existingFacilityAddress:facility.address,
+            organizationType:facility.provider_type==='clinic'?'clinic':'hospital',
+          })}/>}/>}
+        {claimed.length>0 && <div role="alert" className="space-y-1 rounded-inner bg-amber-500/10 p-2">
+          {claimed.map(facility=><FacilityLookupRow key={facility.id} facility={facility} readOnly/>)}
+          <p className="px-2 pb-2 text-xs font-medium text-amber-800 dark:text-amber-200">{claimed.some(f=>f.ownership_state==='owned')?(`${formData.organizationType==='clinic'?'Clinic':'Hospital'} already claimed.`):'Ownership review in progress.'}</p>
+        </div>}
+        {!available.length && !claimed.length && isExistingMode && <p className="py-2 text-sm text-muted-foreground">No available facilities found.</p>}
+        {!isExistingMode && !blockedName && <p role="status" className="flex items-center gap-2 px-1 text-sm font-medium text-emerald-700 dark:text-emerald-200"><Check size={16} aria-hidden="true"/>No exact listing found. Continue.</p>}
+        {!isExistingMode && exactAvailable && <p className="px-1 text-xs text-muted-foreground">Select the matching facility to continue.</p>}
+      </div>}
       </>}
     </div>
   );

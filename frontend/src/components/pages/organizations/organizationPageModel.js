@@ -1,4 +1,4 @@
-import { HelpCircle, Building2, Hospital, Ambulance, Stethoscope } from 'lucide-react';
+import { HelpCircle, Building2 } from 'lucide-react';
 import {
   getApprovalIcon,
   getApprovalLabel,
@@ -26,7 +26,7 @@ export const ORGANIZATION_FILTER_SCHEMA = Object.freeze([
     placeholder: 'Search registry by name, email or Stripe ID',
   },
   {key:'kpiFilter',type:'select',label:'Payout position',options:[
-    {value:'all',label:'Registry',tone:'primary',color:'hsl(204 94% 38%)'},
+    {value:'all',label:'Registry',tone:'primary',color:'hsl(var(--muted-foreground))'},
     {value:'funded',label:'Funded',tone:'success',color:'hsl(162 94% 24%)'},
     {value:'payout_gap',label:'Payout gap',tone:'warning',color:'hsl(38 92% 50%)'},
   ]},
@@ -58,13 +58,8 @@ export const getOrganizationStateCount = ({ id, stats }) => {
   return Number.isSafeInteger(count) && count >= 0 ? count : null;
 };
 
-export const getOrganizationIdentity = (organization) => {
-  const type = String(organization?.organization_type || '').toLowerCase();
-  if (type === 'hospital') return { icon: Hospital, tone: 'primary' };
-  if (type === 'clinic') return { icon: Stethoscope, tone: 'active' };
-  if (type === 'ambulance_service') return { icon: Ambulance, tone: 'active' };
-  return { icon: Building2, tone: 'muted' };
-};
+// Registry identity is the organization, never the facility it owns.
+export const getOrganizationIdentity = () => ({ icon: Building2, tone: 'primary' });
 
 export const getOrganizationGroup = (organization) =>
   isDemoOrganization(organization) ? 'demo' : isOrganizationFunded(organization) ? 'funded' : 'payout_gap';

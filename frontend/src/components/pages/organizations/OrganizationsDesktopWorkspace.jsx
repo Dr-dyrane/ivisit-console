@@ -1,8 +1,9 @@
 import React, { useRef } from 'react';
-import { Building2, ChevronRight } from 'lucide-react';
+import { Building2, ChartNoAxesCombined, ChevronRight } from 'lucide-react';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
+import { FadingText } from '../../ui/FadingText';
 import { TableTimestamp } from '../../console/TableTimestamp';
 import { ROW_IDENTITY_TONES } from '../../mobile/canon/GroupedList';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
@@ -117,9 +118,9 @@ const OrganizationRow = ({
           <Icon className="h-4 w-4" />
         </span>
         <div className="min-w-0">
-          <div className="truncate text-[15px] font-semibold text-foreground" title={name}>
+          <FadingText className="text-[15px] font-semibold text-foreground" title={name}>
             {name}
-          </div>
+          </FadingText>
           {provenanceMeta.demo && (
             <StatusPill
               label={provenanceMeta.shortLabel}
@@ -175,6 +176,7 @@ export const OrganizationsDesktopWorkspace = ({
   hasFilter,
   filterSheetOpen,
   openFilters,
+  openStats,
   onRetry,
   onClearFilters,
   pagination,
@@ -230,7 +232,7 @@ export const OrganizationsDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel prominent signal={signal} loading={loading} toneClassMap={organizationToneClass}>
+      <SignalPanel compact prominent signal={signal} loading={loading} toneClassMap={organizationToneClass}>
         <KpiStrip
           options={ORGANIZATION_KPI_OPTIONS}
           getCount={(id) => getOrganizationStateCount({ id, stats }) ?? '—'}
@@ -245,14 +247,14 @@ export const OrganizationsDesktopWorkspace = ({
         />
       </SignalPanel>
 
-      <ActivitySheet
+      <ActivitySheet canvas hideCountWhenSinglePage
         loading={loading}
         isFetching={isFetching}
         failedEmpty={failedEmpty}
         pagination={pagination}
         itemNoun="organizations"
         toolbar={(
-          <SheetToolbar
+          <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
             searchPlaceholder="Search registry by name, email, or Stripe ID..."
@@ -263,6 +265,7 @@ export const OrganizationsDesktopWorkspace = ({
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
+            primarySlot={<Button variant="ghost" onClick={openStats} aria-label="Organization statistics" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
           />
         )}
       >

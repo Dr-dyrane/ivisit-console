@@ -90,12 +90,14 @@ it('allows explicit claim review from a new-name match but never selects a manag
     await act(async () => host.querySelector('[aria-label="Check organization name"]').click());
     expect(mockContext.formData.existingFacilityId).toBeNull();
     const resultButtons = [...host.querySelectorAll('button')];
-    expect(resultButtons.find(button => button.textContent.includes('Managed Hospital')).disabled).toBe(true);
+    expect(resultButtons.find(button => button.textContent.includes('Managed Hospital'))).toBeUndefined();
+    expect(host.textContent).not.toContain('Available for review');
     await act(async () => resultButtons.find(button => button.textContent.includes('Eligible Hospital')).click());
     expect(mockContext.formData.organizationMode).toBe('existing');
     expect(mockContext.formData.existingFacilityId).toBe('claimable-id');
     expect(mockContext.formData.existingFacilityAddress).toBe('Test address');
-    expect(host.textContent).toContain('Selection does not transfer or verify this facility.');
+    expect(host.textContent).toContain('Selected facility');
+    expect(host.querySelector('[data-onboarding-facility-row]').disabled).toBe(true);
     await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Already listed').click());
     expect(mockContext.formData.existingFacilityId).toBe('claimable-id');
     await act(async () => host.querySelector('button[aria-label="Hospital"]').click());

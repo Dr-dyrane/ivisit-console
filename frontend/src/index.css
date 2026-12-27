@@ -1305,3 +1305,14 @@ html, body { font-family: var(--ds-font-sans); }
   .dark .surface-card.surface-card, .dark .surface-group.surface-group { background: hsl(var(--card)); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .dark :where([data-mobile-page-content]) .surface-stack-face { background: hsl(var(--card)); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+
+/* One brief readiness cue, not a recurring pulse or layout transform. */
+@media (prefers-reduced-motion: no-preference) {
+  .onboarding-forward[data-state="ready"]:not(:disabled) {
+    animation: onboarding-forward-ready 450ms ease-out both;
+  }
+  @keyframes onboarding-forward-ready {
+    from { box-shadow: 0 0 0 0 hsl(var(--foreground) / 0.20); }
+    to { box-shadow: 0 0 0 6px hsl(var(--foreground) / 0); }
+  }
+}

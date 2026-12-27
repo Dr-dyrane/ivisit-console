@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Building2, FileText, Mail, MapPin, Plus, Trash2, Upload } from 'lucide-react';
+import { Building2, FileText, Mail, MapPin, Phone, Plus, Trash2, Upload } from 'lucide-react';
 import { DOCUMENT_RULES as ONBOARDING_DOCUMENT_RULES, evidenceValid, evidenceFileError, evidenceKey } from './onboardingEvidence';
+import { WorkflowGroup, WorkflowRow } from '../modals/hospital/HospitalWorkflowLayout';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 
 const formatSize = (bytes) => `${Math.max(bytes / (1024 * 1024), 0.01).toFixed(1)} MB`;
@@ -11,13 +12,13 @@ const SUMMARY_ROWS = [
   { key: 'organization', icon: Building2, label: 'Organization' },
   { key: 'email', icon: Mail, label: 'Contact' },
   { key: 'address', icon: MapPin, label: 'Address' },
-  { key: 'phone', icon: Mail, label: 'Phone' },
+  { key: 'phone', icon: Phone, label: 'Phone' },
   { key: 'registration', icon: FileText, label: 'Registration number' },
   { key: 'claim', icon: Building2, label: 'Facility ownership claim' },
 ];
 
 export const VerificationStep = ({ card = null }) => {
-  const { formData, updateFormData, setStepValid, demo, correctionMode } = useOnboarding();
+  const { formData, updateFormData, setStepValid, demo, correctionMode, goToStep } = useOnboarding();
   const inputRef = useRef(null);
   const [documentError, setDocumentError] = useState('');
 
@@ -75,23 +76,21 @@ export const VerificationStep = ({ card = null }) => {
           <p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{formData.correctionReason || 'Add updated evidence for your existing registration. Contact support if the requested change is unclear.'}</p>
           <p className="mt-2 text-xs text-muted-foreground">This step resubmits documents. It does not change your organization details.</p>
         </div>}
-        {SUMMARY_ROWS.filter(({key})=>Boolean(summaryValues[key])).map(({ key, icon: Icon, label }) => (
-          <div key={key} className="flex items-start gap-3 rounded-inner bg-foreground/[0.035] px-4 py-3 dark:bg-white/[0.05]">
-            <Icon className="mt-0.5 h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase text-muted-foreground">{label}</p>
-              <p className="mt-0.5 break-words text-sm font-medium">{summaryValues[key]}</p>
-            </div>
-          </div>
-        ))}
+        <WorkflowGroup family="action" iconRows>
+          {SUMMARY_ROWS.filter(({key})=>Boolean(summaryValues[key])).map(({ key, icon: Icon, label }) => {
+            const target = key==='claim' ? [1,1] : key==='organization' ? (formData.organizationMode==='existing'?[2,2]:[1,1]) : key==='address' ? [2,1] : key==='registration' ? [2,2] : [2,0];
+            return <WorkflowRow key={key} icon={Icon} label={label} detail={summaryValues[key]}
+              valueOnRight onClick={correctionMode?undefined:()=>{goToStep(target[0],target[1],true);}}/>;
+          })}
+        </WorkflowGroup>
       </div>}
 
       {(!card || card === "evidence") && <section aria-labelledby="verification-documents-title">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 id="verification-documents-title" className="text-sm font-semibold">Verification documents</h3>
+            <h3 id="verification-documents-title" className="text-sm font-semibold">Documents</h3>
             <p className="mt-1 text-xs text-muted-foreground">
-              {demo ? "Use a sample file to practice. Nothing will be uploaded." : "Required for review. Add registration, license, or identity evidence (up to 3 files)."}
+              {demo ? "Practice with a sample file." : "Up to 3 files."}
             </p>
           </div>
           <button
@@ -147,7 +146,7 @@ export const VerificationStep = ({ card = null }) => {
         {documentError && <p role="alert" className="mt-2 text-xs font-medium text-destructive">{documentError}</p>}
         {!formData.documents.length && (
           <p className="mt-2 text-xs font-medium text-amber-800 dark:text-amber-200">
-            Add at least one document before submitting.
+            At least one document required.
           </p>
         )}
       </section>}
