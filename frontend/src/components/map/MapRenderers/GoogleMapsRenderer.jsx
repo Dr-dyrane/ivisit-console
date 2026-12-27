@@ -56,13 +56,10 @@ export const GoogleMapsRenderer = ({
         className="w-full h-full"
         gestureHandling="greedy"
         renderingType={useCloudMapStyling ? "VECTOR" : "RASTER"}
-        options={{
-          disableDefaultUI: true,
-          ...(useCloudMapStyling ? {} : { styles: mapStyles }),
-          backgroundColor: theme === 'dark' ? '#0a0a0a' : '#f8f8f8',
-          tilt: 0,
-
-        }}
+        disableDefaultUI
+        {...(useCloudMapStyling ? {} : { styles: mapStyles })}
+        backgroundColor={theme === 'dark' ? '#0a0a0a' : '#f8f8f8'}
+        defaultTilt={0}
       >
         {useCloudMapStyling && <MapPerspectiveControl />}
         <GoogleMapsMapRefiner

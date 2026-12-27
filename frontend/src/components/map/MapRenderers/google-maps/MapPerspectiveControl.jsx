@@ -23,7 +23,7 @@ export function MapPerspectiveControl() {
   const Icon = state.tilted ? Map : Box;
   return <button
     type="button"
-    className="absolute bottom-5 left-5 z-[130] flex min-h-11 items-center gap-2 rounded-button chrome-glass px-3 text-xs font-semibold text-foreground"
+    className="absolute bottom-16 left-5 z-[130] flex min-h-11 items-center gap-2 rounded-button chrome-glass px-3 text-xs font-semibold text-foreground"
     aria-label={state.tilted ? 'Return to top-down map' : 'Tilt map to 3D perspective'}
     aria-pressed={state.tilted}
     onClick={() => {
