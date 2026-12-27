@@ -128,10 +128,7 @@ export const GoogleMapsRenderer = ({
             setSelectedMarker={setSelectedMarker}
           />
         )}
-        <UserLocationMarker
-          canUseAdvancedMarkers={canUseAdvancedMarkers}
-          userLocation={userLocation}
-        />
+        <UserLocationMarker canUseAdvancedMarkers={canUseAdvancedMarkers} userLocation={userLocation}/>
       </Map>
     </APIProvider>
     {(hasPreview||hasStaleRoad||hasPlannedRoad) && <div className="absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">{hasPreview?'Dotted line · direct connection':hasStaleRoad?'Last calculated route · refresh unavailable':'Road estimate · planned connection'}</div>}
