@@ -75,6 +75,7 @@ export const StaffDesktopWorkspace = ({
   kpiFilter,
   setKpiFilter,
   setSearchFilter,
+  onResetFilters,
   hasFilter,
   filterSheetOpen,
   openFilters,
@@ -149,7 +150,7 @@ export const StaffDesktopWorkspace = ({
           <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
-            searchPlaceholder="Search staff by name, facility, or specialization..."
+            searchPlaceholder="Search staff..."
             searchTestId="staff-sheet-search"
             onRefresh={onRetry}
             refreshing={isFetching}
@@ -196,7 +197,7 @@ export const StaffDesktopWorkspace = ({
               {hasFilter && (
                 <Button
                   variant="ghost"
-                  onClick={() => setKpiFilter('all')}
+                  onClick={onResetFilters}
                   className="rounded-pill bg-muted/30 px-5 font-semibold transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95"
                 >
                   Show all staff

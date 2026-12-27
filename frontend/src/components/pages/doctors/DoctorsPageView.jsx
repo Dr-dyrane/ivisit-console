@@ -181,6 +181,7 @@ export const DoctorsPageView = ({ controller }) => {
         kpiFilter={state.activeStaffFilter}
         setKpiFilter={actions.setKpiFilter}
         setSearchFilter={actions.setSearchFilter}
+        onResetFilters={actions.resetFilters}
         hasFilter={state.hasFilter}
         filterSheetOpen={state.filterSheetOpen}
         openFilters={actions.handleOpenFilters}

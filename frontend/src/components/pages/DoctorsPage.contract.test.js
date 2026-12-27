@@ -482,7 +482,11 @@ describe('DoctorsPage Staff contract', () => {
     expect(service).toContain("query = query.gte('created_at'");
     expect(service).toContain("query = query.lte('created_at'");
     expect(service).toContain('const sortKey = DOCTOR_SORT_FIELDS.has(filter.sortKey) ? filter.sortKey : \'created_at\';');
-    expect(service).toContain('return { data: rows, count: count || 0, stats };');
+    expect(service).toContain("query.order(sortKey, { ascending: sortDirection === 'asc' }).order('id', { ascending: true })");
+    expect(service).toContain("if (!Number.isSafeInteger(count) || count < 0) throw new Error('Staff directory count unavailable');");
+    expect(service).toContain('return { data: rows, count, stats };');
+    expect(pageSource()).toContain('onResetFilters={actions.resetFilters}');
+    expect(pageSource()).toContain('onClick={onResetFilters}');
     expect(service).toContain("error.code = 'DOCTOR_RETIREMENT_UNAVAILABLE';");
     expect(service).not.toContain("query = query.ilike('name'");
     expect(hook).toContain('stats: query.data?.stats');

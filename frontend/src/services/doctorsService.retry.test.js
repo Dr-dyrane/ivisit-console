@@ -85,6 +85,23 @@ describe('doctorsService.getDoctors withRetry hardening', () => {
     });
   });
 
+  it('uses a unique secondary order before the requested server range', async () => {
+    supabase.from.mockImplementation(() => makeBuilder([{ data: [], count: 45, error: null }]));
+    const result = await getDoctors({ quiet: true, sortKey: 'created_at', sortDirection: 'desc', offset: 20, limit: 20 });
+    expect(result.count).toBe(45);
+    expect(queryCalls.filter(call => ['order', 'range'].includes(call.method))).toEqual([
+      { method: 'order', args: ['created_at', { ascending: false }] },
+      { method: 'order', args: ['id', { ascending: true }] },
+      { method: 'range', args: [20, 39] },
+    ]);
+  });
+
+  it('does not turn an unavailable directory count into zero', async () => {
+    supabase.from.mockImplementation(() => makeBuilder([{ data: [], count: null, error: null }]));
+    await expect(getDoctors({ quiet: true })).rejects.toThrow('Staff directory count unavailable');
+    expect(supabase.from).toHaveBeenCalledTimes(1);
+  });
+
   it('does not retry a non-retryable RLS error and rejects on the first attempt', async () => {
     const responses = [
       { data: null, error: { code: '42501', message: 'permission denied' }, count: null },

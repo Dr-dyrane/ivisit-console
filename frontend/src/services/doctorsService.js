@@ -250,7 +250,9 @@ export async function getDoctors(filter = {}) {
     const { data, error, count } = await withRetry(async () => {
       let query = supabase.from(TABLE_NAME).select('*, hospitals(name)', { count: 'exact' });
       query = applyDoctorFilters(query, user, filter);
-      query = query.order(sortKey, { ascending: sortDirection === 'asc' });
+      // Equal timestamps are common for imported records. A unique secondary order
+      // makes adjacent server windows deterministic instead of losing/duplicating staff.
+      query = query.order(sortKey, { ascending: sortDirection === 'asc' }).order('id', { ascending: true });
 
       if (filter.limit) {
         const from = filter.offset || 0;
@@ -265,6 +267,7 @@ export async function getDoctors(filter = {}) {
     });
 
     if (error) throw error;
+    if (!Number.isSafeInteger(count) || count < 0) throw new Error('Staff directory count unavailable');
 
     // doctors.display_id is the canonical directory label. The former profile-id
     // enrichment queried the hospitals table and could overwrite real labels.
@@ -272,7 +275,7 @@ export async function getDoctors(filter = {}) {
     const stats = await getDoctorPageStats(filter, user, filter?.quiet, abortSignal);
     throwIfQueryAborted(abortSignal);
 
-    return { data: rows, count: count || 0, stats };
+    return { data: rows, count, stats };
   } catch (error) {
     if (!filter?.quiet) {
       console.error('Error fetching doctors:', error);

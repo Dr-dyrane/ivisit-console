@@ -33,7 +33,7 @@ const w = (e, t, n, r) => e.some(e => {
   var i;
   return !a || !r.includes(a) || a === n;
 });
-export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtureHospitalPaging = false, fixtureScheduledVisits = false, scenario = {}, isolatePersonas = false } = {}) {
+export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtureHospitalPaging = false, fixtureStaffPaging = false, fixtureScheduledVisits = false, scenario = {}, isolatePersonas = false } = {}) {
   const owner = {};
   scenario.owner = owner;
   const active = () => scenario.owner === owner;
@@ -1256,6 +1256,21 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
     })));
     scenario.hospitalPagingSeeded = true;
   }
+  if (fixtureStaffPaging && !scenario.staffPagingSeeded) {
+    // Shared timestamps intentionally cross page boundaries to exercise the
+    // secondary unique order. One record is at another organization.
+    _.doctors = _.doctors.map(row => ({...row, created_at:d, updated_at:d, is_available:true,
+      hospitals:{name:_.hospitals.find(h=>h.id===row.hospital_id)?.name}}));
+    _.doctors.push(...Array.from({length:43}, (_, index) => {
+      const hospitalId=index===42?l:s, timestamp=new Date(Date.parse(d)-Math.floor(index/9)*86400000).toISOString();
+      const status=['available','on_call','busy','off_duty'][index%4];
+      return { id:n(3000+index), hospital_id:hospitalId, name:'Paging Staff '+String(index+1).padStart(2,'0'),
+        display_id:'PRV-PAGE-'+String(index+1).padStart(2,'0'), specialization:'General Practice',
+        status, is_available:status==='available', profile_id:null, created_at:timestamp, updated_at:timestamp,
+        hospitals:{name:_.hospitals.find(h=>h.id===hospitalId)?.name} };
+    }));
+    scenario.staffPagingSeeded = true;
+  }
   u.hospital_ids = m().facilityIds;
   _.profiles = [u, ..._.profiles.filter(profile => profile.id !== a)];
   const W = e => {
@@ -1275,6 +1290,13 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
       const row = _.hospitals.find(item => item.id === id && item.id.startsWith('00000000-1111-4000-8000-000000001') && (u.role === 'admin' || item.organization_id === u.organization_id));
       if (!row) return false;
       _.hospitals = _.hospitals.filter(item => item.id !== id);
+      return true;
+    } : undefined,
+    fixtureRemoveStaff: fixtureStaffPaging ? id => {
+      if (!active()) return false;
+      const row=_.doctors.find(item=>item.id===id && item.id.startsWith('00000000-1111-4000-8000-000000003') && f(_.hospitals.find(h=>h.id===item.hospital_id)));
+      if(!row)return false;
+      _.doctors=_.doctors.filter(item=>item.id!==id);
       return true;
     } : undefined,
     fetchLocal: async function (e) {
@@ -1403,7 +1425,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
         }
         // The opt-in pagination fixture mirrors ordered PostgREST reads before
         // offset/limit slicing. Stable ID tie-breaker comes from the real query.
-        if (((fixtureHospitalPaging && e === 'hospitals') || (fixtureScheduledVisits && e === 'visits')) && n.searchParams.has('order')) {
+        if (((fixtureHospitalPaging && e === 'hospitals') || (fixtureStaffPaging && e === 'doctors') || (fixtureScheduledVisits && e === 'visits')) && n.searchParams.has('order')) {
           const sort = n.searchParams.get('order').split(',').map(part=>part.split('.'));
           r.sort((left,right)=>{
             for (const [key,direction] of sort) {

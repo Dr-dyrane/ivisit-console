@@ -212,6 +212,8 @@ export const useDoctorsPageController = () => {
     setFilters((previous) => ({ ...previous, kpiFilter: id || 'all' }));
   }, []);
 
+  const resetFilters = useCallback(() => setFilters({ kpiFilter: 'all' }), []);
+
   const setSearchFilter = useCallback((search) => {
     setFilters((previous) => ({ ...previous, search }));
   }, []);
@@ -282,6 +284,7 @@ export const useDoctorsPageController = () => {
       handleModalClose,
       setKpiFilter,
       setSearchFilter,
+      resetFilters,
       setFocused,
     },
     selection: {

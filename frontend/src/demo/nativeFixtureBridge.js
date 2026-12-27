@@ -11,7 +11,7 @@ export function attachFixtureStore(store, persona, invalidate) {
   const original=store.fetchLocal;
   let delayed=window.__ivisitDelayedRequest||null, started=false, withheld=0, release;
   const hold=new Promise(resolve=>{release=resolve;});
-  const calls=[], hospitalReads=[];
+  const calls=[], hospitalReads=[], staffReads=[];
   const readRequests=async(ref)=>{
     const query=ref?'?display_id=eq.'+encodeURIComponent(ref):'';
     const response=await original('https://console-demo.invalid/rest/v1/emergency_requests'+query);
@@ -34,6 +34,10 @@ export function attachFixtureStore(store, persona, invalidate) {
       method:request.method,offset:Number(url.searchParams.get('offset')||0),limit:Number(url.searchParams.get('limit')||0),
       order:url.searchParams.get('order'),organization:url.searchParams.get('organization_id'),range:result.headers.get('Content-Range')
     });
+    if(store.fixtureRemoveStaff&&['GET','HEAD'].includes(request.method)&&url.pathname==='/rest/v1/doctors')staffReads.push({
+      method:request.method,offset:Number(url.searchParams.get('offset')||0),limit:Number(url.searchParams.get('limit')||0),
+      order:url.searchParams.get('order'),facility:url.searchParams.get('hospital_id'),range:result.headers.get('Content-Range')
+    });
     if(request.method==='POST'&&url.pathname.startsWith('/rest/v1/rpc/'))calls.push({command:url.pathname.split('/').pop(),ok:result.ok,completedAt:Date.now()});
     return result;
   };
@@ -44,6 +48,11 @@ export function attachFixtureStore(store, persona, invalidate) {
       hospitalReads:()=>hospitalReads.slice(),
       readHospitals:async()=>{const response=await original('https://console-demo.invalid/rest/v1/hospitals?order=created_at.desc,id.asc');if(!response.ok)throw Error('Hospital fixture readback failed');return response.json();},
       removeSyntheticHospital:id=>{const removed=store.fixtureRemoveHospital(id);if(removed)invalidate();return removed;},
+    }:{}),
+    ...(store.fixtureRemoveStaff?{
+      staffReads:()=>staffReads.slice(),
+      readStaff:async()=>{const response=await original('https://console-demo.invalid/rest/v1/doctors?order=created_at.desc,id.asc');if(!response.ok)throw Error('Staff fixture readback failed');return response.json();},
+      removeSyntheticStaff:id=>{const removed=store.fixtureRemoveStaff(id);if(removed)invalidate();return removed;},
     }:{}),
     delayed:()=>({started,withheld}),
     releaseLookup:()=>{delayed=null;release();},
