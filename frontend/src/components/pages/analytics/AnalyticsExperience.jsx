@@ -49,7 +49,7 @@ function Trend({ series, selected, setSelected }) {
       onPointerCancel={() => setSelected(null)} onPointerLeave={() => setSelected(null)} onBlur={() => setSelected(null)}
       onKeyDown={e => { const index = selected ?? series.length - 1; const next = { ArrowLeft: index - 1, ArrowDown: index - 1, ArrowRight: index + 1, ArrowUp: index + 1, Home: 0, End: series.length - 1 }[e.key]; if (e.key === 'Escape') { setSelected(null); return; } if (next !== undefined) { e.preventDefault(); setSelected(Math.max(0, Math.min(series.length - 1, next))); } }}
       className="relative h-[clamp(132px,22vw,250px)] w-full cursor-crosshair touch-pan-y rounded-inner focus-visible:ring-2 focus-visible:ring-sky-500/70">
-      <svg viewBox="0 0 600 180" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+      <svg viewBox="0 0 600 180" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible text-sky-600 dark:text-sky-400" aria-hidden="true">
         <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop stopColor="currentColor" stopOpacity=".20"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs>
         <g className="text-sky-600 dark:text-sky-400">
           <path d={`${path} L 596 180 L 4 180 Z`} fill={`url(#${id})`}/>
@@ -118,7 +118,7 @@ export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snap
   return <div className="mx-auto w-full max-w-5xl min-w-0 space-y-8 px-4 pb-8 pt-3 sm:px-6 sm:pt-5 lg:px-8" data-analytics-experience>
     <section aria-label="Request activity" data-testid="analytics-work-surface">
       <div className="flex flex-wrap items-center justify-between gap-x-2">
-        <SignalEyebrow quiet icon={Activity} label={getAnalyticsAudienceLabel(roleContext)} className="inline-flex items-center gap-2 py-2 text-xs font-semibold"/>
+        <SignalEyebrow quiet icon={Activity} label={getAnalyticsAudienceLabel(roleContext)} className="inline-flex items-center gap-2 rounded-pill px-3 py-2 text-xs font-semibold"/>
         <div className="flex items-center">
           <CopilotActionButton iconOnly label="Explain these numbers" request={createAnalyticsStatisticsRequest({stats,requestSample,sourceReadiness,isFetching})}/>
           <button type="button" aria-label="View statistics details" onClick={onOpenDetails} disabled={!ready} className={actionClass}><BarChart3 className="h-5 w-5" aria-hidden="true"/></button>
@@ -127,7 +127,7 @@ export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snap
       </div>
       <div className="mt-4 min-h-[112px]">
         <p className="text-sm font-medium text-muted-foreground">{day ? day.day : complete ? 'Requests' : ready ? 'Latest loaded requests' : 'Requests'} · {formatAnalyticsWindow(window)}</p>
-        {pending ? <Shimmer className="mt-3 h-16 w-40 rounded-inner"/> : <h1 className="mt-1 text-[clamp(2.65rem,8vw,5.5rem)] font-bold leading-[1.02] tracking-[-.075em] tabular-nums [overflow-wrap:anywhere]" data-analytics-hero-value>{ready ? number(day ? day.requests : stats.totalEmergencies) : '—'}</h1>}
+        {pending ? <Shimmer className="mt-3 h-16 w-40 rounded-inner"/> : <h1 className="mt-1 text-[clamp(3.5rem,8vw,5.5rem)] font-bold leading-[1.02] tracking-[-.075em] tabular-nums [overflow-wrap:anywhere]" data-analytics-hero-value>{ready ? number(day ? day.requests : stats.totalEmergencies) : '—'}</h1>}
         {ready && !day && comparison && <p className="mt-2 text-xs text-muted-foreground"><span className="font-semibold text-foreground">{comparison.label}</span> vs prior {comparison.n} full days</p>}
         {ready && !complete && <p data-testid="analytics-request-sample-state" className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">Partial sample · {number(requestSample?.returnedCount ?? stats.totalEmergencies)} loaded</p>}
         {isFetching && <p role="status" className="mt-2 text-xs text-muted-foreground">{snapshotReady ? 'Updating · showing last loaded window' : 'Loading statistics…'}</p>}
