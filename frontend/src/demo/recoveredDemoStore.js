@@ -381,7 +381,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
         payment_method: e.payment_method,
         status: e.payment_status,
         amount: e.total_cost,
-        ivisit_fee_amount: "REQ-CASH1" === e.display_id ? 1.25 : null,
+        ivisit_fee_amount: "REQ-CASH1" === e.display_id ? 1.25 : ["REQ-LOCAL2", "REQ-RIDE1"].includes(e.display_id) ? 0.5 : null,
         currency: "USD",
         created_at: d
       })),
