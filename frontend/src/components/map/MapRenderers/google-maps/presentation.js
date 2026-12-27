@@ -22,7 +22,7 @@ export const getRouteStrokeOptions = ({ color, dashed }) => {
     return {
       strokeColor,
       strokeOpacity: 0.82,
-      strokeWeight: 5,
+      strokeWeight: 4,
       geodesic: false,
     };
   }

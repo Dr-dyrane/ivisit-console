@@ -4,7 +4,6 @@ import { MobileMapChrome } from './mobile-map/MobileMapChrome';
 import { MobileMapDetailSheet } from './mobile-map/MobileMapDetailSheet';
 import { MobileDriverAssignmentSheet } from './mobile-map/MobileDriverAssignmentSheet';
 import { useMobileMapController } from './mobile-map/useMobileMapController';
-
 export const MobileMap = ({
   mapData,
   toggleLayer,
@@ -14,7 +13,7 @@ export const MobileMap = ({
   userLocation,
   focusLocation,
   focusSource,
-  locationStatus,
+  locationStatus, demo, privateLocationView,
   mapLens,
   viewRadiusKm,
   mapProvider,
@@ -53,9 +52,8 @@ export const MobileMap = ({
     setSelectedMarker,
   });
   const { selectedMarker, showLayers } = mapData;
-
   return (
-    <div className="fixed inset-0 z-[20] bg-background overflow-hidden">
+    <div className="app-map-mobile fixed inset-0 z-[20] bg-background overflow-hidden">
       <MobileMapCanvas
         activeRoutes={activeRoutes}
         allMarkers={allMarkers}
@@ -79,19 +77,23 @@ export const MobileMap = ({
         userLocation={userLocation}
         viewRadiusKm={viewRadiusKm}
       />
-
       <MobileMapChrome
         activeRoutes={activeRoutes}
         controller={controller}
         focusSource={focusSource}
         isSwitchingMap={isSwitchingMap}
-        locationStatus={locationStatus}
+        locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
         mapData={mapData}
         mapLens={mapLens}
         toggleLayer={toggleLayer}
         driverMode={isDriverMode}
+        records={privateLocationView ? [] : [
+          ...(showLayers.emergencies ? filteredRequests.map(data=>({type:'emergency',data})) : []),
+          ...(showLayers.hospitals ? processedHospitals.map(data=>({type:'hospital',data})) : []),
+          ...(showLayers.ambulances ? processedAmbulances.map(data=>({type:'ambulance',data})) : []),
+        ]}
+        onSelectRecord={setSelectedMarker}
       />
-
       {isDriverMode ? (
         <MobileDriverAssignmentSheet
           assignedAmbulance={assignedAmbulance}

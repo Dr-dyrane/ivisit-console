@@ -1,0 +1,46 @@
+/* iVisit App map island: 8pt outer inset, 44pt continuous radius, 42x5 handle.
+   CSS blur approximates the App's iOS BlurView 44/52 and preserves shared
+   console theme semantics for all nested controls. */
+.app-map-sheet {
+  position:absolute; inset-inline:8px; bottom:calc(var(--total-bottom-clearance) + 22px);
+  z-index:80; margin-inline:auto; max-width:42rem; display:flex;flex-direction:column;
+  height:clamp(340px,50dvh,460px); max-height:calc(100dvh - var(--total-bottom-clearance) - 100px);
+  border-radius:var(--radius-sheet); overflow:hidden; isolation:isolate;
+  background:var(--chrome-glass-strong); backdrop-filter:blur(var(--chrome-blur)) saturate(var(--chrome-saturate));
+  -webkit-backdrop-filter:blur(var(--chrome-blur)) saturate(var(--chrome-saturate)); box-shadow:var(--chrome-float);
+  transition:height 280ms cubic-bezier(.21,.47,.32,.98);
+}
+
+.app-map-sheet[data-detent=collapsed]{height:66px}
+.app-map-sheet[data-detent=expanded]{height:min(86dvh,780px)}
+.app-map-sheet-handle{display:grid;place-items:center;align-self:center;flex:none;width:96px;height:26px;touch-action:none;cursor:ns-resize}
+.app-map-sheet-handle>span{width:42px;height:5px;border-radius:var(--radius-pill);background:rgba(100,116,139,.30)}
+.dark .app-map-sheet-handle>span{background:rgba(148,163,184,.54)}
+.app-map-sheet-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1;padding:0 16px 16px;scrollbar-width:thin}
+.app-map-sheet-collapsed{height:40px;flex:none;font-size:14px;font-weight:600;text-align:center}
+.app-map-sheet-detail{z-index:90}
+.app-map-sheet-detail[data-detent=half]{height:auto;max-height:min(58dvh,460px)}
+.app-map-island-desktop{border-radius:var(--radius-sheet)!important;background:var(--chrome-glass-strong)!important;backdrop-filter:blur(var(--chrome-blur)) saturate(var(--chrome-saturate));-webkit-backdrop-filter:blur(var(--chrome-blur)) saturate(var(--chrome-saturate));box-shadow:var(--chrome-float)}
+
+@media(prefers-reduced-motion:reduce){.app-map-sheet{transition:none}}
+
+/* Map canvas never resizes with sheet detents: the provider's attribution
+   remains visible in the narrow strip below the floating island. */
+.app-map-sheet[data-dragging=true]{transition:none}
+.app-map-sheet-scroll{touch-action:pan-y}
+.app-map-sheet-scroll > *{min-width:0}
+
+.app-map-mobile:has([data-app-map-sheet][data-detent=expanded]) .app-map-controls{visibility:hidden;pointer-events:none}
+
+
+/* Full-screen map route, based on MapScreen + 44pt MapTopLeftControl.
+   The map (including credits) extends to the viewport, not the old dock. */
+.standalone-map{--total-bottom-clearance:env(safe-area-inset-bottom,0px)}
+.app-map-back{position:absolute;z-index:500;top:calc(env(safe-area-inset-top,0px) + 16px);left:calc(env(safe-area-inset-left,0px) + 16px);height:44px;width:44px;border-radius:var(--radius-pill);display:grid;place-items:center;transition:opacity 120ms}
+.app-map-back:active{opacity:.8}
+.standalone-map .app-map-mobile{position:absolute}
+.standalone-map .app-map-canvas{bottom:0!important}
+.standalone-map .app-map-desktop{height:100dvh;min-height:0}
+.standalone-map .app-map-desktop .app-map-island-desktop{top:76px}
+.standalone-map [data-tablet-page-shell]{height:100dvh;min-height:0}
+.standalone-map .app-map-controls{top:calc(env(safe-area-inset-top,0px) + 16px)!important}

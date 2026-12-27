@@ -47,10 +47,11 @@ export const MobileMapCanvas = ({
       )}
 
       <div
-        className="absolute inset-x-0 top-0"
+        className="app-map-canvas absolute inset-x-0 top-0"
         style={{ bottom: usesCompactNavigation ? 'var(--total-bottom-clearance)' : '0px' }}
       >
         <MapErrorBoundary
+          key={mapProvider}
           fallback={fallbackMap || (
             <MapFallback
               filteredRequests={filteredRequests}
@@ -68,13 +69,14 @@ export const MobileMapCanvas = ({
           onError={() => {
             if (!isSwitchingMap) {
               setIsSwitchingMap(true);
-              setMapProvider('leaflet');
+              setMapProvider(mapProvider === 'google' ? 'leaflet' : 'limited');
               setTimeout(() => setIsSwitchingMap(false), 2000);
             }
           }}
         >
-          {mapProvider === 'google' ? (
+          {['private', 'limited'].includes(mapProvider) ? fallbackMap : mapProvider === 'google' ? (
             <GoogleMapsRenderer
+                key={theme}
               theme={theme}
               mapStyles={mapStyles}
               userLocation={userLocation}
@@ -91,6 +93,7 @@ export const MobileMapCanvas = ({
               routePrimaryColor={routePrimaryColor}
               setSelectedMarker={setSelectedMarker}
               selectedMarker={selectedMarker}
+              onUnavailable={() => setMapProvider('leaflet')}
               fallback={fallbackMap || (
                 <MapFallback
                   filteredRequests={filteredRequests}
@@ -108,6 +111,7 @@ export const MobileMapCanvas = ({
             />
           ) : (
             <LeafletMapRenderer
+              selectedMarker={selectedMarker}
               center={focusLocation}
               zoom={12}
               emergencies={filteredRequests}
@@ -123,6 +127,7 @@ export const MobileMapCanvas = ({
               getStatusColor={getStatusColor}
               getPriorityColor={getPriorityColor}
               theme={theme}
+              fallback={fallbackMap}
             />
           )}
         </MapErrorBoundary>

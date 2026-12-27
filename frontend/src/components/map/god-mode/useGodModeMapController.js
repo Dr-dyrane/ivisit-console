@@ -8,7 +8,7 @@ import { getConsoleModuleRailItems } from '../../../config/consoleModuleRail';
 import { useWayfindingNav } from '../../console/WorkspaceStage';
 import { driverManagementService } from '../../../services/driverManagementService';
 import { handleApiError } from '../../../utils/errorHandler';
-import { MAP_STYLES } from '../../../constants/mapStyles';
+import { APP_MAP_STYLES as MAP_STYLES } from '../../../constants/appMapStyles';
 import {
   MAP_VIEW_RADIUS_KM,
   buildRoutePreview,
@@ -17,7 +17,9 @@ import {
   getMapLensSummary,
   resolveMapEntityLocation,
 } from '../mapViewModel';
-import { useOperatorLocation } from '../useOperatorLocation';
+import { operatorLocationCopy, useOperatorLocation } from '../useOperatorLocation';
+import { demoPreviewEnabled } from '../../../lib/supabase';
+import { GOOGLE_MAPS_API_KEY } from '../MapRenderers/google-maps/presentation';
 import {
   DRIVER_STATUS_COPY,
   getPriorityColor,
@@ -41,7 +43,8 @@ const getRoleKind = (profile) => {
 
 export function useGodModeMapController() {
   const { theme } = useTheme();
-  const { profile, user } = useAuth();
+  const { profile, user, isIsolatedDemo } = useAuth();
+  const demo = Boolean(demoPreviewEnabled || isIsolatedDemo);
   const { isMobile } = useBreakpoint();
   const { mapData, toggleLayer, setFilter, setSelectedMarker, refresh } = useMapContext();
   const {
@@ -60,13 +63,14 @@ export function useGodModeMapController() {
   ));
   const previousAssignmentIdRef = useRef(null);
   const assignmentStateReadyRef = useRef(false);
-  const [mapProvider, setMapProvider] = useState('google');
+  const [mapProvider, setMapProvider] = useState(() => GOOGLE_MAPS_API_KEY ? 'google' : 'leaflet');
+  const [privateLocationView, setPrivateLocationView] = useState(false);
   const [isSwitchingMap, setIsSwitchingMap] = useState(false);
   const {
     coordinates: userLocation,
     status: locationStatus,
     requestLocation,
-  } = useOperatorLocation();
+  } = useOperatorLocation({ autoRequest: !demo });
   const { routingPath, handleRailNavigate } = useWayfindingNav();
 
   const isDark = theme === 'dark';
@@ -125,13 +129,14 @@ export function useGodModeMapController() {
   const driverLocationRecorded = Boolean(driverTracking.telemetryState?.last_known);
 
   const focus = useMemo(() => getMapFocus({
-    userLocation,
+    userLocation: demo ? null : userLocation,
     assignedEmergency: driverMapEmergency,
     selectedMarker,
     emergencies: serviceFilteredRequests,
     hospitals: mappedHospitals,
     ambulances: mappedAmbulances,
   }), [
+    demo,
     driverMapEmergency,
     mappedAmbulances,
     mappedHospitals,
@@ -162,9 +167,11 @@ export function useGodModeMapController() {
     emergencies: serviceFilteredRequests,
     hospitals: mappedHospitals,
     ambulances: mappedAmbulances,
-  }), [focusLocation, mappedAmbulances, mappedHospitals, serviceFilteredRequests]);
+    showLayers,
+    sourceState: mapData.sourceState,
+  }), [focusLocation, mappedAmbulances, mappedHospitals, serviceFilteredRequests, showLayers, mapData.sourceState]);
   const routeEmergency = selectedMarker?.type === 'emergency'
-    ? selectedMarker.data
+    ? processedEmergencies.find(record=>record.id===selectedMarker.data?.id)||selectedMarker.data
     : driverMapEmergency;
   const activeRoutes = useMemo(() => buildRoutePreview({
     emergency: routeEmergency,
@@ -204,8 +211,12 @@ export function useGodModeMapController() {
         throw new Error('Unsupported responder action');
       }
       toast.success(copy.success, { id: toastId });
-      await driverFeed.refresh({ silent: true });
-      await refresh();
+      try {
+        await driverFeed.refresh({ silent: true });
+        await refresh();
+      } catch {
+        toast.warning('Responder action confirmed; refresh failed. Refresh before taking another action.');
+      }
     } catch (actionError) {
       toast.error(actionError?.message || copy.error, { id: toastId });
     } finally {
@@ -262,21 +273,16 @@ export function useGodModeMapController() {
     previousAssignmentIdRef.current = assignmentId;
   }, [driverAssignment?.assignment_id, driverAssignment?.display_id, driverFeed.loading, isDriverMode]);
 
-  const switchToBackupMap = useCallback((toastOptions) => {
-    if (isSwitchingMap) return;
-    setIsSwitchingMap(true);
-    toast.info('Switching to backup map...', toastOptions);
-    setTimeout(() => {
-      setMapProvider('leaflet');
-      setIsSwitchingMap(false);
-    }, 2000);
-  }, [isSwitchingMap]);
+  const switchToBackupMap = useCallback(() => {
+    setMapProvider('leaflet');
+    setIsSwitchingMap(false);
+  }, []);
 
   useEffect(() => {
     const handleAuthFailure = () => {
       if (mapProvider === 'google' && !isSwitchingMap) {
         console.info('[GodModeMap] Switching to backup map provider');
-        switchToBackupMap({ duration: 4000 });
+        switchToBackupMap();
       }
     };
     window.addEventListener('google-maps-auth-failure', handleAuthFailure);
@@ -284,18 +290,32 @@ export function useGodModeMapController() {
   }, [isSwitchingMap, mapProvider, switchToBackupMap]);
 
   const handleRouteRecenter = useCallback(async () => {
+    if (demo && privateLocationView) {
+      setPrivateLocationView(false);
+      return;
+    }
     let center = userLocation;
     if (!center && locationStatus !== 'locating') {
       const toastId = 'map-location-request';
-      toast.loading('Requesting location...', { id: toastId });
-      center = await requestLocation();
-      if (center) toast.success('Location found', { id: toastId });
-      else toast.info('Using the operational area', { id: toastId });
+      // Demo has an inline locating state and a distinct private-location view.
+      // A global progress/success toast can cover the return control.
+      if (!demo) toast.loading('Requesting location...', { id: toastId });
+      const result = await requestLocation();
+      center = result?.coordinates;
+      if (center && !demo) toast.success('Location found', { id: toastId });
+      else if (!center) toast.info(operatorLocationCopy[result?.status || 'unavailable'], { id: toastId });
     }
-    if (!center && locationStatus === 'locating') toast.info('Location is still loading');
+    if (!demo && !center && locationStatus === 'locating') toast.info('Location is still loading');
+    if (demo) {
+      if (center) {
+        setSelectedMarker(null);
+        setPrivateLocationView(true);
+      }
+      return;
+    }
     const nextCenter = center || focusLocation;
     window.dispatchEvent(new CustomEvent('recenter-map', { detail: { center: nextCenter } }));
-  }, [focusLocation, locationStatus, requestLocation, userLocation]);
+  }, [demo, focusLocation, locationStatus, privateLocationView, requestLocation, setSelectedMarker, userLocation]);
 
   useEffect(() => {
     window.addEventListener('mapRecenterRequested', handleRouteRecenter);
@@ -335,7 +355,10 @@ export function useGodModeMapController() {
     locationStatus,
     mapData,
     mapLens,
-    mapProvider,
+    mapProvider: privateLocationView ? 'private' : mapProvider,
+    demo,
+    privateLocationView,
+    privateLocation: demo && privateLocationView ? userLocation : null,
     mapStyles,
     moduleRailItems,
     notificationPermission,
@@ -353,6 +376,6 @@ export function useGodModeMapController() {
     switchToBackupMap,
     theme,
     toggleLayer,
-    userLocation,
+    userLocation: demo ? null : userLocation,
   };
 }

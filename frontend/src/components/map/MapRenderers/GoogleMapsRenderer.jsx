@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { APIProvider, Map } from '@vis.gl/react-google-maps';
+import { MapPerspectiveControl } from './google-maps/MapPerspectiveControl';
 import { GoogleMapsMapRefiner } from '../MapRefiner/GoogleMapsRefiner';
 import { GoogleMapsSmartRoute } from '../MapRefiner/GoogleMapsSmartRoute';
 import {
@@ -33,7 +34,23 @@ export const GoogleMapsRenderer = ({
   setSelectedMarker,
   selectedMarker,
   fallback,
+  onUnavailable,
 }) => {
+  const [tilesReady, setTilesReady] = useState(false);
+  const failed = useRef(false);
+  const unavailableRef = useRef(onUnavailable);
+  unavailableRef.current = onUnavailable;
+  const fail = useCallback(() => {
+    if (failed.current) return;
+    failed.current = true;
+    unavailableRef.current?.();
+  }, []);
+  useEffect(() => {
+    if (!GOOGLE_MAPS_API_KEY) { fail(); return; }
+    if (tilesReady) return;
+    const timer = setTimeout(fail, 12000);
+    return () => clearTimeout(timer);
+  }, [fail, tilesReady]);
   if (!GOOGLE_MAPS_API_KEY) {
     return fallback || (
       <div className="flex h-full w-full items-center justify-center bg-background text-sm font-medium text-muted-foreground">
@@ -46,7 +63,8 @@ export const GoogleMapsRenderer = ({
   const canUseAdvancedMarkers = useCloudMapStyling;
 
   return (
-    <APIProvider apiKey={GOOGLE_MAPS_API_KEY} libraries={canUseAdvancedMarkers ? ['marker'] : []}>
+    <div className="relative h-full w-full" data-google-basemap={tilesReady ? 'ready' : 'loading'}>
+    <APIProvider apiKey={GOOGLE_MAPS_API_KEY} libraries={canUseAdvancedMarkers ? ['marker'] : []} onError={fail}>
       <Map
         key={theme}
         {...(GOOGLE_MAP_ID ? { mapId: GOOGLE_MAP_ID } : {})}
@@ -54,17 +72,18 @@ export const GoogleMapsRenderer = ({
         defaultZoom={12}
         className="w-full h-full"
         gestureHandling="greedy"
-        options={{
-          disableDefaultUI: true,
-          ...(useCloudMapStyling ? {} : { styles: mapStyles }),
-          backgroundColor: theme === 'dark' ? '#0a0a0a' : '#f8f8f8',
-          tilt: 0,
-          renderingType: 'RASTER',
-        }}
+        renderingType={useCloudMapStyling ? "VECTOR" : "RASTER"}
+        onTilesLoaded={() => setTilesReady(true)}
+        disableDefaultUI
+        {...(useCloudMapStyling ? {} : { styles: mapStyles })}
+        backgroundColor={theme === 'dark' ? '#0a0a0a' : '#f8f8f8'}
+        defaultTilt={0}
       >
+        {useCloudMapStyling && <MapPerspectiveControl />}
         <GoogleMapsMapRefiner
           focusLocation={focusLocation || LAGOS_CENTER}
           radiusKm={viewRadiusKm}
+          selection={selectedMarker?.type==="ambulance"?{...selectedMarker,data:ambulances?.find(unit=>unit.id===selectedMarker.data?.id)||selectedMarker.data}:selectedMarker} routes={activeRoutes} points={[...(showLayers.emergencies?filteredRequests||[]:[]),...(showLayers.ambulances?ambulances||[]:[]),...(showLayers.hospitals?hospitals||[]:[])]}
           styles={useCloudMapStyling ? null : mapStyles}
         />
 
@@ -113,5 +132,6 @@ export const GoogleMapsRenderer = ({
         />
       </Map>
     </APIProvider>
+    </div>
   );
 };

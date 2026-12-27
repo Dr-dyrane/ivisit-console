@@ -1,0 +1,73 @@
+/* Map-only scene: existing foreground/background/primary tokens. No global canvas changes. */
+.map-spatial-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: hsl(var(--background));
+}
+.map-spatial-illumination {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, hsl(var(--foreground) / .06), transparent 55%),
+              radial-gradient(ellipse at 15% 10%, hsl(var(--primary) / .16), transparent 55%);
+}
+.map-spatial-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right, hsl(var(--foreground) / .055) .08rem, transparent .08rem),
+                    linear-gradient(to bottom, hsl(var(--foreground) / .055) .08rem, transparent .08rem);
+  background-size: 3.5rem 3.5rem;
+  mask-image: radial-gradient(ellipse, black 30%, transparent 90%);
+}
+.map-spatial-compass {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  color: hsl(var(--muted-foreground));
+  font-size: .75rem;
+  font-weight: 600;
+}
+.map-spatial-lens {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.map-spatial-radius {
+  grid-area: 1 / 1;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 .075rem hsl(var(--foreground) / .13);
+}
+.map-spatial-radius-outer { width: 100%; }
+.map-spatial-radius-middle { width: 66.666%; }
+.map-spatial-radius-inner { width: 33.333%; background: hsl(var(--primary) / .075); }
+.map-spatial-distance {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: center;
+  transform: translateY(140%);
+  color: hsl(var(--muted-foreground));
+  font-size: .7rem;
+  font-weight: 500;
+}
+.map-spatial-pin {
+  box-shadow: 0 .25rem .75rem hsl(var(--background) / .35), 0 0 0 .25rem hsl(var(--foreground) / .1);
+}
+.map-spatial-plot {
+  width: min(calc(100% - 5rem), calc(100dvh - 24rem), 48rem);
+  aspect-ratio: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+@media (min-width: 1024px) {
+  .map-spatial-plot { width: min(calc(100% - 22rem), calc(100dvh - 17rem), 48rem); left: 57%; }
+}
+@media (max-height: 620px) {
+  .map-spatial-plot { width: min(calc(100% - 5rem), 14rem); }
+}

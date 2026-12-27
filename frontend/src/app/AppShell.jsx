@@ -1,4 +1,5 @@
 import React from 'react';
+import { StandaloneMapScreen } from './StandaloneMapScreen';
 import { useLocation } from 'react-router-dom';
 import { ConsoleStartupOverlay } from '../components/common/ConsoleStartupOverlay';
 import { ContextAwareFAB } from '../components/navigation/ContextAwareFAB';
@@ -10,7 +11,7 @@ import { SmartHeader } from '../components/navigation/SmartHeader';
 import { useLayout } from '../contexts/LayoutContext';
 import { useNavigation } from '../contexts/NavigationContext';
 import { PhoneNotificationProvider } from '../components/common/notification-center/PhoneNotificationContext';
-import { shouldHideShellChrome } from './shellVisibility';
+import { normalizeShellPath, shouldHideShellChrome } from './shellVisibility';
 import {useShellKeyboardViewport} from './useShellKeyboardViewport';
 import './mobileShell.css';
 
@@ -23,7 +24,10 @@ export const AppShell = ({ children }) => {
   const compactChrome=!hideNav&&isPhone;
   const todayCanvas=!hideNav&&location.pathname==='/';
   const mapCanvas=compactChrome&&location.pathname==='/map';
-  useShellKeyboardViewport(compactChrome,location.pathname);
+  const standaloneMap=normalizeShellPath(location.pathname)==='/map';
+  useShellKeyboardViewport(compactChrome&&!standaloneMap,location.pathname);
+
+  if(standaloneMap) return <PhoneNotificationProvider><StandaloneMapScreen>{children}</StandaloneMapScreen></PhoneNotificationProvider>;
 
   const shell = (
     <div data-shared-canvas={!hideNav?true:undefined} data-app-shell={compactChrome?'compact':'standard'} data-tablet-shell={isTablet?(usesCompactNavigation?'dock':'rail'):undefined} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">

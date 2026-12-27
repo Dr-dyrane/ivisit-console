@@ -9,11 +9,14 @@ export const GoogleMapsOverlayMarker = ({
   ariaLabel,
   renderNode,
   renderKey,
+  animatePosition = false,
 }) => {
   const map = useGoogleMap();
   const overlayRef = useRef(null);
   const containerRef = useRef(null);
   const clickRef = useRef(onClick);
+  const coordinateRef=useRef(position);
+  const frameRef=useRef(null);
   const renderNodeRef = useRef(renderNode);
   const isInteractive = typeof onClick === 'function';
   const positionLat = position?.lat;
@@ -35,7 +38,7 @@ export const GoogleMapsOverlayMarker = ({
 
     const container = document.createElement('div');
     container.style.position = 'absolute';
-    container.style.pointerEvents = 'auto';
+    container.style.pointerEvents = isInteractive ? 'auto' : 'none';
     container.style.userSelect = 'none';
     container.style.transform = anchor === 'center'
       ? 'translate(-50%, -50%)'
@@ -73,7 +76,8 @@ export const GoogleMapsOverlayMarker = ({
       draw() {
         const projection = this.getProjection();
         if (!projection) return;
-        const point = projection.fromLatLngToDivPixel(new window.google.maps.LatLng(lat, lng));
+        const current=coordinateRef.current;
+        const point = projection.fromLatLngToDivPixel(new window.google.maps.LatLng(current.lat, current.lng));
         if (!point) return;
         container.style.left = `${point.x}px`;
         container.style.top = `${point.y}px`;
@@ -84,6 +88,7 @@ export const GoogleMapsOverlayMarker = ({
       }
     }
 
+    coordinateRef.current={lat,lng};
     const overlay = new DomOverlay();
     overlay.setMap(map);
 
@@ -91,6 +96,7 @@ export const GoogleMapsOverlayMarker = ({
     overlayRef.current = overlay;
 
     return () => {
+      if(frameRef.current!==null)cancelAnimationFrame(frameRef.current);
       container.removeEventListener('click', handleClick);
       container.removeEventListener('keydown', handleKeyDown);
       if (overlayRef.current) {
@@ -99,7 +105,26 @@ export const GoogleMapsOverlayMarker = ({
       }
       containerRef.current = null;
     };
-  }, [map, positionLat, positionLng, anchor, ariaLabel, isInteractive, zIndex]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, anchor, ariaLabel, isInteractive, zIndex]);
+
+  useEffect(()=>{
+    if(!overlayRef.current||!Number.isFinite(positionLat)||!Number.isFinite(positionLng))return;
+    if(frameRef.current!==null)cancelAnimationFrame(frameRef.current);
+    const from=coordinateRef.current,to={lat:positionLat,lng:positionLng};
+    if(!animatePosition||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!from){
+      coordinateRef.current=to;overlayRef.current.draw();return;
+    }
+    const started=performance.now();
+    const step=now=>{
+      const t=Math.min(1,(now-started)/360), eased=1-(1-t)**3;
+      coordinateRef.current={lat:from.lat+(to.lat-from.lat)*eased,lng:from.lng+(to.lng-from.lng)*eased};
+      overlayRef.current?.draw();
+      frameRef.current=t<1?requestAnimationFrame(step):null;
+    };
+    frameRef.current=requestAnimationFrame(step);
+    return ()=>{if(frameRef.current!==null)cancelAnimationFrame(frameRef.current);};
+  },[positionLat,positionLng,animatePosition]);
 
   useEffect(() => {
     if (!containerRef.current || typeof renderNodeRef.current !== 'function') return;

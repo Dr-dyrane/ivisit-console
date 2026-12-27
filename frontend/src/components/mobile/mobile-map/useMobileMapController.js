@@ -56,6 +56,8 @@ export const useMobileMapController = ({
     try {
       const result = await action();
       toast.success(typeof successCopy === 'function' ? successCopy(result) : successCopy, { id: toastId });
+      try { await refresh?.(); }
+      catch { toast.warning('Action confirmed; map refresh failed. Refresh before taking another action.'); }
     } catch (commandError) {
       toast.error(commandError?.message || fallbackCopy, { id: toastId });
     } finally {
@@ -76,22 +78,23 @@ export const useMobileMapController = ({
 
   const handleFilter = (item) => {
     setFilter?.(item.id);
-    setMapNotice(`${item.label} requests shown`);
+    setMapNotice(`${item.label} request filter selected`);
   };
 
   const handleDispatch = async () => {
+    if (!canManageRequests || !emergencyActionState?.canDispatch || commandBusy || !selectedMarker?.data?.id) return;
     await runMapCommand('send', 'Sending responder offer...', (result) => (
       result?.outcome === 'bed_accepted' ? 'Bed request accepted' : 'Responder offer sent'
     ), 'Could not send responder offer', async () => {
       const result = await dispatchEmergency(selectedMarker.data.id, selectedMarker.data);
       if (result?.outcome === 'offer_sent') toast.info('Awaiting responder acceptance');
       setSelectedMarker(null);
-      await refresh();
       return result;
     });
   };
 
   const handleComplete = async () => {
+    if (commandBusy || !selectedMarker?.data?.id) return;
     if (!canCompleteFromMap) {
       toast.info('Assigned responders complete ambulance requests.');
       return;
@@ -105,7 +108,6 @@ export const useMobileMapController = ({
     await runMapCommand('close', 'Closing request...', 'Request closed', 'Could not close request', async () => {
       await completeEmergency(selectedMarker.data.id, selectedMarker.data);
       setSelectedMarker(null);
-      await refresh();
     });
   };
 

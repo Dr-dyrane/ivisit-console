@@ -36,7 +36,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
     isDriverMode,
     isSwitchingMap,
     loading,
-    locationStatus,
+    locationStatus, demo, privateLocationView,
     mapLens,
     mapProvider,
     mapStyles,
@@ -54,7 +54,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
   } = controller;
 
   return (
-    <div className="relative h-[calc(100dvh-4rem)] min-h-[34rem] overflow-hidden bg-background">
+    <div className="app-map-desktop relative h-[calc(100dvh-4rem)] min-h-[34rem] overflow-hidden bg-background">
       <div className="absolute inset-0">
         <div className="absolute inset-0 overflow-hidden bg-background">
           {loading && !hasMapPoints && !isSwitchingMap && <MapLoadingState />}
@@ -66,9 +66,10 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
             </div>
           )}
 
-          {mapProvider === 'google' ? (
+          {['private', 'limited'].includes(mapProvider) ? fallbackMap : mapProvider === 'google' ? (
             <MapErrorBoundary fallback={fallbackMap} onError={() => switchToBackupMap()}>
               <GoogleMapsRenderer
+                key={theme}
                 theme={theme}
                 mapStyles={mapStyles}
                 userLocation={userLocation}
@@ -86,10 +87,12 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
                 setSelectedMarker={setSelectedMarker}
                 selectedMarker={selectedMarker}
                 fallback={fallbackMap}
+                onUnavailable={switchToBackupMap}
               />
             </MapErrorBoundary>
           ) : (
             <LeafletMapRenderer
+              selectedMarker={selectedMarker}
               center={focusLocation || DEFAULT_MAP_CENTER}
               zoom={12}
               emergencies={filteredRequests}
@@ -105,6 +108,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
               getStatusColor={getStatusColor}
               getPriorityColor={getPriorityColor}
               theme={theme}
+              fallback={fallbackMap}
             />
           )}
 
@@ -120,23 +124,23 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
               onAssignmentAction={handleDriverAssignmentAction}
               hospitals={driverHospitals}
             />
-          ) : (
+          ) : !selectedMarker && (
             <MapViewportSummary
               lens={mapLens}
-              locationStatus={locationStatus}
+              locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
               focusSource={focus.source}
               routeCount={activeRoutes.length}
             />
           )}
 
-          <div className="absolute bottom-6 right-6 z-[100] flex flex-col items-end gap-3">
+          <div className="absolute top-5 right-6 z-[100] flex flex-col items-end gap-3">
             <motion.button
               whileTap={{ scale: 0.9 }}
               onClick={(event) => {
                 event.stopPropagation();
                 refresh();
               }}
-              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button bg-card/68 shadow-e3 backdrop-blur-2xl transition-all hover:bg-card/80"
+              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button chrome-glass transition-all hover:bg-card/80"
               title="Refresh map"
               aria-label="Refresh map"
               aria-busy={loading}
@@ -155,9 +159,9 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
                 handleRouteRecenter();
               }}
               aria-busy={locationStatus === 'locating'}
-              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button bg-card/68 shadow-e3 backdrop-blur-2xl transition-all hover:bg-card/80"
-              title="Center map"
-              aria-label="Center map"
+              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-button chrome-glass transition-all hover:bg-card/80"
+              title={privateLocationView ? 'Return to Demo operations' : 'My location'}
+              aria-label={privateLocationView ? 'Return to Demo operations' : 'My location'}
             >
               <Navigation size={20} className="text-foreground/60" />
             </motion.button>

@@ -11,6 +11,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options }) => {
 	const polylineRef = useRef(null);
 	const routesLibPromiseRef = useRef(null);
 	const requestSeqRef = useRef(0);
+    const fallbackRef=useRef(false);
 
 	const endpoints = useMemo(() => {
 		if (!start || !end) return null;
@@ -20,7 +21,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options }) => {
 		const endLng = Number(end.lng);
 		if (![startLat, startLng, endLat, endLng].every(Number.isFinite)) return null;
 		return { startLat, startLng, endLat, endLng };
-	}, [start, end]);
+	}, [start?.lat, start?.lng, end?.lat, end?.lng]);
 
 	useEffect(() => {
 		if (!map) return undefined;
@@ -37,7 +38,7 @@ export const GoogleMapsSmartRoute = ({ start, end, options }) => {
 	}, [map]);
 
 	useEffect(() => {
-		if (polylineRef.current) {
+		if (polylineRef.current && !fallbackRef.current) {
 			polylineRef.current.setOptions({ ...options });
 		}
 	}, [options]);
@@ -59,10 +60,12 @@ export const GoogleMapsSmartRoute = ({ start, end, options }) => {
 			return routesLibPromiseRef.current;
 		};
 
-		const updatePolyline = (path) => {
+		const updatePolyline = (path, isFallback = false) => {
 			if (!polylineRef.current) return;
+            fallbackRef.current=isFallback;
 			polylineRef.current.setOptions({
 				...options,
+                ...(isFallback ? {strokeOpacity:0,strokeWeight:0,icons:[{icon:{path:"M 0,-1 0,1",strokeColor:options.strokeColor,strokeOpacity:.8,strokeWeight:3,scale:3},offset:"0",repeat:"18px"}]} : {}),
 				path,
 			});
 		};
@@ -71,8 +74,9 @@ export const GoogleMapsSmartRoute = ({ start, end, options }) => {
 			try {
 				const routesLib = await getRoutesLib();
 				const Route = routesLib?.Route;
-				if (!Route || typeof Route.computeRoutes !== 'function') {
-					updatePolyline(fallbackPath);
+				if(isCancelled || requestId!==requestSeqRef.current)return;
+                if (!Route || typeof Route.computeRoutes !== 'function') {
+					updatePolyline(fallbackPath,true);
 					return;
 				}
 
@@ -109,11 +113,11 @@ export const GoogleMapsSmartRoute = ({ start, end, options }) => {
 					}
 				}
 
-				updatePolyline(fallbackPath);
+				updatePolyline(fallbackPath,true);
 			} catch (error) {
 				if (isCancelled || requestId !== requestSeqRef.current) return;
 				console.warn('[GoogleMapsSmartRoute] Traffic-aware route unavailable, using fallback path.', error);
-				updatePolyline(fallbackPath);
+				updatePolyline(fallbackPath,true);
 			}
 		})();
 

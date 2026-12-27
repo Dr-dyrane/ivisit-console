@@ -48,6 +48,12 @@ describe('map view model', () => {
     expect(summary).toEqual({ radiusKm: 5, requests: 1, hospitals: 1, ambulances: 0 });
   });
 
+  it('labels disabled layers and failed sources instead of reporting false zero', () => {
+    const center = { lat: 6.5, lng: 3.4 };
+    const summary = getMapLensSummary({ center, emergencies: [center], hospitals: [], ambulances: [center], showLayers: { emergencies: false }, sourceState: { hospitals: { ready: false }, ambulances: { ready: true } } });
+    expect(summary).toEqual({ radiusKm: 5, requests: 'Hidden', hospitals: 'N/A', ambulances: 1 });
+  });
+
   it('builds route legs for one active request only', () => {
     const emergency = {
       id: 'request-1',

@@ -22,7 +22,7 @@ const TabletMapButton = ({ label, busy = false, onClick, children }) => (
     aria-label={label}
     aria-busy={busy}
     title={label}
-    className={`flex h-11 w-11 items-center justify-center rounded-button bg-card/76 text-foreground shadow-e3 backdrop-blur-2xl transition-all active:scale-95 disabled:opacity-60 ${TABLET_FOCUS_RING}`}
+    className={`flex h-11 w-11 items-center justify-center rounded-button chrome-glass text-foreground transition-all active:scale-95 disabled:opacity-60 ${TABLET_FOCUS_RING}`}
   >
     {children}
   </button>
@@ -51,7 +51,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
     isDriverMode,
     isSwitchingMap,
     loading,
-    locationStatus,
+    locationStatus, demo, privateLocationView,
     mapLens,
     mapProvider,
     mapStyles,
@@ -70,7 +70,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
 
   return (
     <TabletPageShell mode="full">
-      <section className="relative h-full min-h-0 overflow-hidden bg-background" data-tablet-map>
+      <section className="app-map-desktop relative h-full min-h-0 overflow-hidden bg-background" data-tablet-map>
         {loading && !hasMapPoints && !isSwitchingMap && <MapLoadingState />}
 
         {isSwitchingMap && (
@@ -81,9 +81,10 @@ export const TabletMap = ({ controller, fallbackMap }) => {
           </div>
         )}
 
-        {mapProvider === 'google' ? (
+        {['private', 'limited'].includes(mapProvider) ? fallbackMap : mapProvider === 'google' ? (
           <MapErrorBoundary fallback={fallbackMap} onError={switchToBackupMap}>
             <GoogleMapsRenderer
+                key={theme}
               theme={theme}
               mapStyles={mapStyles}
               userLocation={userLocation}
@@ -101,10 +102,12 @@ export const TabletMap = ({ controller, fallbackMap }) => {
               setSelectedMarker={setSelectedMarker}
               selectedMarker={selectedMarker}
               fallback={fallbackMap}
+              onUnavailable={switchToBackupMap}
             />
           </MapErrorBoundary>
         ) : (
           <LeafletMapRenderer
+              selectedMarker={selectedMarker}
             center={focusLocation || DEFAULT_MAP_CENTER}
             zoom={12}
             emergencies={filteredRequests}
@@ -120,6 +123,7 @@ export const TabletMap = ({ controller, fallbackMap }) => {
             getStatusColor={getStatusColor}
             getPriorityColor={getPriorityColor}
             theme={theme}
+            fallback={fallbackMap}
           />
         )}
 
@@ -135,21 +139,21 @@ export const TabletMap = ({ controller, fallbackMap }) => {
             onAssignmentAction={handleDriverAssignmentAction}
             hospitals={driverHospitals}
           />
-        ) : (
+        ) : !selectedMarker && (
           <MapViewportSummary
             lens={mapLens}
-            locationStatus={locationStatus}
+            locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
             focusSource={focus.source}
             routeCount={activeRoutes.length}
           />
         )}
 
-        <div className="absolute bottom-5 right-5 z-[320] flex flex-col items-end gap-2">
+        <div className="absolute top-5 right-5 z-[320] flex flex-col items-end gap-2">
           <TabletMapButton label={loading ? 'Refreshing map' : 'Refresh map'} busy={loading} onClick={refresh}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           </TabletMapButton>
           {!isDriverMode && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
-          <TabletMapButton label="Center map" busy={locationStatus === 'locating'} onClick={handleRouteRecenter}>
+          <TabletMapButton label={privateLocationView ? 'Return to Demo operations' : 'My location'} busy={locationStatus === 'locating'} onClick={handleRouteRecenter}>
             <Navigation className="h-4 w-4" />
           </TabletMapButton>
         </div>

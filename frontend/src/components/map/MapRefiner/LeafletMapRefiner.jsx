@@ -1,33 +1,20 @@
-import React, { useEffect } from 'react';
-import { useMap } from 'react-leaflet';
-import { getRadiusBounds, MAP_VIEW_RADIUS_KM } from '../mapViewModel';
-
-export const LeafletMapRefiner = ({
-	focusLocation,
-	radiusKm = MAP_VIEW_RADIUS_KM,
-}) => {
-	const map = useMap();
-	const applyViewport = React.useCallback((center = focusLocation, animate = false) => {
-		if (!map || !center) return;
-		const bounds = getRadiusBounds(center, radiusKm);
-		map.fitBounds(
-			[[bounds.south, bounds.west], [bounds.north, bounds.east]],
-			{ padding: [72, 72], animate, duration: animate ? 0.6 : undefined },
-		);
-	}, [focusLocation, map, radiusKm]);
-
-	useEffect(() => {
-		const handleRecenter = (event) => {
-			applyViewport(event?.detail?.center || focusLocation, true);
-		};
-
-		window.addEventListener('recenter-map', handleRecenter);
-		return () => window.removeEventListener('recenter-map', handleRecenter);
-	}, [applyViewport, focusLocation]);
-
-	useEffect(() => {
-		applyViewport();
-	}, [applyViewport]);
-
-	return null;
+import {useMap} from 'react-leaflet';
+import {MAP_VIEW_RADIUS_KM} from '../mapViewModel';
+import {useAppCameraIntent} from './useAppCameraIntent';
+import {prefersReducedMapMotion} from './appMapCamera';
+export const LeafletMapRefiner=({focusLocation,radiusKm=MAP_VIEW_RADIUS_KM,selection,routes,points})=>{
+ const map=useMap();
+ useAppCameraIntent({
+  element:map.getContainer(),focusLocation,radiusKm,selection,routes,points,
+  fit:(bounds,padding)=>map.fitBounds([[bounds.south,bounds.west],[bounds.north,bounds.east]],{
+    paddingTopLeft:[padding.left,padding.top],paddingBottomRight:[padding.right,padding.bottom],maxZoom:16,animate:!prefersReducedMapMotion(),duration:.55}),
+  pan:(point,padding)=>{
+    const pixel=map.project([point.lat,point.lng]).add([(padding.right-padding.left)/2,(padding.bottom-padding.top)/2]);
+    map.panTo(map.unproject(pixel),{animate:!prefersReducedMapMotion(),duration:.55});
+  },
+  subscribeManual:callback=>{
+    const el=map.getContainer();map.on('dragstart',callback);el.addEventListener('wheel',callback,{passive:true});el.addEventListener('touchmove',callback,{passive:true});
+    return ()=>{map.off('dragstart',callback);el.removeEventListener('wheel',callback);el.removeEventListener('touchmove',callback);};
+  }
+ });return null;
 };
