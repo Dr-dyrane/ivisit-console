@@ -58,7 +58,7 @@ describe('DoctorModal module boundary', () => {
   it('preserves status, identity, and facility display projections', () => {
     const view = fs.readFileSync('src/components/modals/doctor/DoctorModalView.jsx', 'utf8');
 
-    expect(view).toContain('<Label htmlFor={htmlFor}');
+    expect(view).toContain('<WorkflowField label={label} htmlFor={htmlFor}>');
     expect(view).toContain('htmlFor="doctor-specialty"');
     expect(view).toContain('htmlFor="doctor-email"');
     expect(view).toContain('htmlFor="doctor-notes"');

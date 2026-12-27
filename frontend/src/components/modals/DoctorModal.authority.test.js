@@ -69,7 +69,8 @@ describe('DoctorModal lifecycle and profile authority', () => {
 
     expect(source).toContain('const isProfileLinked = Boolean(doctor?.profile_id);');
     expect(source).toContain('Synced from the linked account');
-    expect(source).toContain('Managed by the authorized availability workflow');
+    expect(source).toContain('label="Status" detail={status.label} valueOnRight');
+    expect(source).toContain("!(isProfileLinked && ['name','email','phone'].includes(name))");
     expect(source).not.toContain("updateField('status'");
   });
 
