@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useNavigation } from './NavigationContext';
 import { getNavigationCountRoutes, NAVIGATION_COUNT_ROUTES, readScopedNavigationCount } from '../services/navigationCounts';
 import { ROW_COUNT_TTL_MS } from '../config/rowSemantics';
@@ -9,6 +9,14 @@ import { ROW_COUNT_TTL_MS } from '../config/rowSemantics';
 // Existing domain invalidation roots refresh these exact reads after mutations.
 export function NavigationCountBootstrap() {
   const {adaptiveScope:scope, adaptiveNavigation, publishNavigationCount} = useNavigation();
+  const queryClient = useQueryClient();
+  // Existing successful financial mutations emit this event even when Wallet
+  // is not mounted. Re-read the exact scoped count instead of guessing +1.
+  useEffect(() => {
+    const refreshPayments = () => queryClient.invalidateQueries({queryKey:['wallet','navigation-count']});
+    window.addEventListener('paymentsDataChanged', refreshPayments);
+    return () => window.removeEventListener('paymentsDataChanged', refreshPayments);
+  }, [queryClient]);
   const paths = getNavigationCountRoutes(scope, adaptiveNavigation?.allowedPaths);
   const queries = useQueries({queries: paths.map(path => ({
     queryKey:[NAVIGATION_COUNT_ROUTES[path].key,'navigation-count',scope],
