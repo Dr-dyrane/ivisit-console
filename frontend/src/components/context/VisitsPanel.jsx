@@ -1,11 +1,11 @@
 import React from 'react';
-import {BarChart3,Calendar,CalendarClock,Filter} from 'lucide-react';
+import {BarChart3,Calendar,CalendarClock,Filter,ChevronRight} from 'lucide-react';
 import {useNavigate} from 'react-router-dom';
 import {GroupPanel,OverviewGroup,ROW_IDENTITY_TONES} from '../mobile/canon/GroupedList';
 import {TapCard} from '../mobile/canon/Tap';
 import {MobileVisitRow} from '../mobile/visits/MobileVisitRows';
 import {afterPanelClose} from './afterQuickActionsClose';
-const Action=({icon:Icon,label,onClick,tone='muted'})=><TapCard onClick={onClick} aria-label={label} className="w-full min-h-[52px] flex items-center gap-3 px-2 py-2.5 text-left rounded-inner hover:bg-foreground/[0.05]"><span className={'h-9 w-9 rounded-icon shrink-0 flex items-center justify-center '+ROW_IDENTITY_TONES[tone]}><Icon size={18}/></span><span className="text-sm font-medium text-foreground flex-1">{label}</span></TapCard>;
+const Action=({icon:Icon,label,onClick,tone='muted'})=><TapCard onClick={onClick} aria-label={label} className="w-full min-h-[52px] flex items-center gap-3 px-2 py-2.5 text-left rounded-inner hover:bg-foreground/[0.05]"><span className={'h-9 w-9 rounded-icon shrink-0 flex items-center justify-center '+ROW_IDENTITY_TONES[tone]}><Icon size={18}/></span><span className="text-sm font-medium text-foreground flex-1">{label}</span><ChevronRight data-row-chevron size={16} className="shrink-0 text-muted-foreground/60" aria-hidden="true"/></TapCard>;
 export const VisitsPanel = ({ visitContext }) => {
  const ref=React.useRef(null);
  const navigate=useNavigate();

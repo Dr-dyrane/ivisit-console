@@ -109,7 +109,8 @@ export const DoctorModalView = ({
         {detailGroup==='activity'&&projection && <WorkflowGroup iconRows family="field">
           <WorkflowRow icon={Clock} label="Joined" detail={formatJoinedDate(projection.joined)} valueOnRight metaValue/>
           {projection.updatedAgo&&<WorkflowRow icon={Clock} label="Updated" detail={projection.updatedAgo} valueOnRight metaValue/>}
-          {projection.caseload&&<WorkflowRow icon={UserRound} label="Caseload" detail={projection.caseload} valueOnRight/>}
+          {projection.caseCount!=null&&<WorkflowRow icon={UserRound} label="Active cases" detail={String(projection.caseCount)} valueOnRight/>}
+          {projection.caseload&&<WorkflowRow icon={UserRound} label="Caseload / capacity" detail={projection.caseload} valueOnRight/>}
           {projection.ratingChip&&<WorkflowRow icon={Award} label="Rating" detail={projection.ratingChip} valueOnRight/>}
         </WorkflowGroup>}
       </> : isCreate&&createStep===3 ? (

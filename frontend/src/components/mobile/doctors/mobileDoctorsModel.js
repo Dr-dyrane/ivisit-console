@@ -1,4 +1,5 @@
-import { statusPill } from '../../../constants/vitalTracks';
+import { Users } from 'lucide-react';
+import { getStaffStatusMeta } from '../../pages/doctors/staffPageModel';
 import { resolveAdaptiveGroups } from '../../../utils/adaptiveGrouping';
 
 const ALPHA_ORDER = ['A-F', 'G-L', 'M-R', 'S-Z', '#'];
@@ -15,10 +16,8 @@ export const getStatus = (doctor) => {
 };
 
 export const getDoctorStatusPill = (doctor) => {
-  const status = getStatus(doctor);
-  return status === 'unavailable'
-    ? statusPill('off_duty', 'Unavailable for assignment')
-    : statusPill(status);
+  const meta=getStaffStatusMeta(getStatus(doctor));
+  return {label:meta.label,className:meta.tone};
 };
 
 export const getFacility = (doctor) => doctor?.hospitals?.name || null;
@@ -36,17 +35,7 @@ export const coarseAlpha = (name) => {
   return 'S-Z';
 };
 
-export const orbClassFor = (status) => (
-  status === 'available'
-    ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300'
-    : status === 'on_call'
-      ? 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
-      : status === 'busy'
-        ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
-        : status === 'off_duty' || status === 'unavailable'
-          ? 'bg-muted/40 text-muted-foreground'
-          : 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
-);
+export const orbClassFor = (status) => getStaffStatusMeta(status).tone;
 
 export const hasActiveDoctorFilters = (filters = {}) => Boolean(
   filters?.search
@@ -75,11 +64,11 @@ export const buildMobileDoctorTotals = ({ statistics, sourceDoctors }) => ({
 });
 
 export const buildMobileDoctorKpis = (totals) => [
-  { id: 'all', label: 'Staff', value: totals.all, color: 'hsl(var(--muted-foreground))' },
-  { id: 'available', label: 'Available', value: totals.available, color: 'hsl(160 84% 39%)' },
-  { id: 'on_call', label: 'On call', value: totals.onCall, color: 'hsl(199 89% 48%)' },
-  { id: 'busy', label: 'Busy', value: totals.busy, color: 'hsl(38 92% 50%)' },
-  { id: 'off_duty', label: 'Away', value: totals.offDuty, color: 'hsl(var(--muted-foreground))' },
+  { id:'all', label:'Staff', value:totals.all, color:'hsl(var(--muted-foreground))', icon:Users },
+  ...[['available','available'],['on_call','onCall'],['busy','busy'],['off_duty','offDuty']].map(([id,key])=>{
+    const meta=getStaffStatusMeta(id);
+    return {id,label:meta.label,value:totals[key],color:meta.color,icon:meta.icon};
+  }),
 ];
 
 export const getMobileDoctorScopeCount = ({ totals, activeKpi }) => {

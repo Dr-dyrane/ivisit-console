@@ -309,9 +309,9 @@ const StaffRow = ({
 
       <div className="min-w-0">
         <StatusPill label={projection.statusMeta.label} icon={StatusIcon} className={projection.statusMeta.tone} compact />
-        {projection.caseload && (
-          <div className="mt-1 truncate text-xs text-muted-foreground" title={`Caseload ${projection.caseload}`}>
-            Caseload {projection.caseload}
+        {projection.caseCount!=null && (
+          <div className="mt-1 truncate text-xs text-muted-foreground" title={`${projection.caseCount} active cases`}>
+            {projection.caseCount} {projection.caseCount===1?'case':'cases'}
           </div>
         )}
       </div>

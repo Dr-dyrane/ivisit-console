@@ -1,6 +1,7 @@
 import {
   CheckCircle2,
   Clock,
+  CircleHelp,
   Mail,
   Phone,
   ShieldAlert,
@@ -12,13 +13,15 @@ import { formatRelativeTime } from '../../../utils/activityUtils';
 export const STAFF_PAGE_SIZE = 20;
 export const STAFF_DEFAULT_SORT = { key: 'created_at', direction: 'desc' };
 
+// Single Staff identity contract: the same icon and semantic hue feed
+// compact markers, KPI chips, filters, detail, and statistics.
 export const STAFF_STATUS_META = {
-  available: { label: 'Available', tone: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200', icon: CheckCircle2 },
-  on_call: { label: 'On call', tone: 'bg-sky-500/10 text-sky-700 dark:text-sky-200', icon: Phone },
-  busy: { label: 'Busy', tone: 'bg-amber-500/10 text-amber-700 dark:text-amber-200', icon: Clock },
-  off_duty: { label: 'Away', tone: 'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]', icon: UserRound },
-  invited: { label: 'Invited', tone: 'bg-violet-500/10 text-violet-700 dark:text-violet-200', icon: Mail },
-  unavailable: { label: 'Unavailable for assignment', tone: 'bg-amber-500/10 text-amber-700 dark:text-amber-200', icon: ShieldAlert },
+  available: { label: 'Available', identityTone: 'success', color: 'hsl(160 84% 39%)', tone: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200', icon: CheckCircle2 },
+  on_call: { label: 'On call', identityTone: 'primary', color: 'hsl(199 89% 48%)', tone: 'bg-sky-500/10 text-sky-700 dark:text-sky-200', icon: Phone },
+  busy: { label: 'Busy', identityTone: 'warning', color: 'hsl(38 92% 50%)', tone: 'bg-amber-500/10 text-amber-700 dark:text-amber-200', icon: Clock },
+  off_duty: { label: 'Away', identityTone: 'muted', color: 'hsl(var(--muted-foreground))', tone: 'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]', icon: UserRound },
+  invited: { label: 'Invited', identityTone: 'invitation', color: 'hsl(262 83% 58%)', tone: 'bg-violet-500/10 text-violet-700 dark:text-violet-200', icon: Mail },
+  unavailable: { label: 'Unavailable for assignment', identityTone: 'warning', color: 'hsl(38 92% 50%)', tone: 'bg-amber-500/10 text-amber-700 dark:text-amber-200', icon: ShieldAlert },
 };
 
 const titleCase = (value) => String(value || '')
@@ -29,8 +32,9 @@ export const getStaffStatusMeta = (status) => {
   const key = String(status || '').toLowerCase();
   return STAFF_STATUS_META[key] || {
     label: titleCase(status) || 'Unknown',
+    identityTone: 'muted', color: 'hsl(var(--muted-foreground))',
     tone: 'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]',
-    icon: UserRound,
+    icon: CircleHelp,
   };
 };
 
@@ -46,10 +50,10 @@ export const getInitials = (name = 'Staff') => {
 
 export const STAFF_KPI_OPTIONS = [
   { id: 'all', label: 'All', icon: Users, colorClass: 'text-foreground', activeClass: 'bg-foreground/[0.06] text-foreground shadow-e2 dark:bg-white/[0.06]' },
-  { id: 'available', label: 'Available', icon: CheckCircle2, colorClass: 'text-emerald-700 dark:text-emerald-200', activeClass: 'bg-emerald-500/10 text-emerald-700 shadow-e2 dark:text-emerald-200' },
-  { id: 'on_call', label: 'On call', icon: Phone, colorClass: 'text-sky-700 dark:text-sky-200', activeClass: 'bg-sky-500/10 text-sky-700 shadow-e2 dark:text-sky-200' },
-  { id: 'busy', label: 'Busy', icon: Clock, colorClass: 'text-amber-700 dark:text-amber-200', activeClass: 'bg-amber-500/10 text-amber-700 shadow-e2 dark:text-amber-200' },
-  { id: 'off_duty', label: 'Away', icon: UserRound, colorClass: 'text-muted-foreground', activeClass: 'bg-foreground/[0.055] text-muted-foreground shadow-e2 dark:bg-white/[0.06]' },
+  ...['available','on_call','busy','off_duty'].map(id=>{
+    const identity=STAFF_STATUS_META[id];
+    return {id,label:identity.label,icon:identity.icon,color:identity.color,colorClass:identity.tone,activeClass:identity.tone+' shadow-e2'};
+  }),
 ];
 
 export const STAFF_KPI_IMPORTANCE = { all: 0, available: 1, on_call: 2, busy: 3, off_duty: 4 };
@@ -85,13 +89,10 @@ export const STAFF_FILTER_SCHEMA = [
     key: 'status',
     type: 'multiselect',
     label: 'Status',
-    options: [
-      { value: 'available', label: 'Available', icon: CheckCircle2, tone: 'success' },
-      { value: 'busy', label: 'Busy', icon: Clock, tone: 'warning' },
-      { value: 'off_duty', label: 'Away', icon: UserRound, tone: 'muted' },
-      { value: 'on_call', label: 'On call', icon: Phone, tone: 'primary' },
-      { value: 'invited', label: 'Invited', icon: Mail, tone: 'muted' },
-    ],
+    options: ['available','busy','off_duty','on_call','invited'].map(value=>{
+      const identity=STAFF_STATUS_META[value];
+      return {value,label:identity.label,icon:identity.icon,tone:identity.identityTone,color:identity.color};
+    }),
   },
   {
     key: 'specialization',
@@ -141,6 +142,11 @@ const toFiniteNumber = (value) => {
   if (value == null || String(value).trim() === '') return null;
   const count = Number(value);
   return Number.isFinite(count) ? count : null;
+};
+
+export const getStaffCaseCount = (staff) => {
+  const count=toFiniteNumber(staff?.current_patients);
+  return count!=null&&Number.isInteger(count)&&count>=0?count:null;
 };
 
 export const getStaffCaseload = (staff) => {
@@ -193,6 +199,7 @@ export const getStaffProjection = (staff) => ({
   displayId: staff?.display_id || null,
   experience: staff?.experience,
   caseload: getStaffCaseload(staff),
+  caseCount: getStaffCaseCount(staff),
   joined: staff?.created_at,
   updatedAgo: getStaffLastUpdated(staff),
   ratingChip: getStaffRating(staff),

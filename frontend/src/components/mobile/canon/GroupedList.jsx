@@ -32,6 +32,7 @@ export const ROW_IDENTITY_TONES = {
     danger: 'bg-destructive/14 text-destructive',
     warning: 'bg-amber-500/10 text-amber-700 dark:text-amber-200',
     primary: 'bg-sky-500/10 text-sky-700 dark:text-sky-200',
+    invitation: 'bg-violet-500/10 text-violet-700 dark:text-violet-200',
     success: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-200',
     muted: 'bg-muted/34 text-muted-foreground',
 };

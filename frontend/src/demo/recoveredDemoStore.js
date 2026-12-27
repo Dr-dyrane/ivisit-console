@@ -572,8 +572,8 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
         image_uri: t + "/demo-patient.svg"
       }],
       doctors: [
-        {id:n(2102), hospital_id:s, name:"Demo Dr. Ada", profile_id:null, specialization:"Emergency Medicine", status:"available"},
-        {id:n(2103), hospital_id:s, name:"Demo Dr. Sam", profile_id:null, specialization:"General Practice", status:"available"}
+        {id:n(2102), hospital_id:s, name:"Demo Dr. Ada", profile_id:null, specialization:"Emergency Medicine", status:"available", current_patients:2, max_patients:10},
+        {id:n(2103), hospital_id:s, name:"Demo Dr. Sam", profile_id:null, specialization:"General Practice", status:"available", current_patients:0, max_patients:10}
       ],
       doctor_schedules: [],
       ambulances: p,
@@ -1266,7 +1266,7 @@ export function createIsolatedDemoStore(role, { fixtureOwnRequest = false, fixtu
       const status=['available','on_call','busy','off_duty'][index%4];
       return { id:n(3000+index), hospital_id:hospitalId, name:'Paging Staff '+String(index+1).padStart(2,'0'),
         display_id:'PRV-PAGE-'+String(index+1).padStart(2,'0'), specialization:'General Practice',
-        status, is_available:status==='available', profile_id:null, created_at:timestamp, updated_at:timestamp,
+        status, is_available:status==='available', profile_id:null, current_patients:index===41?null:index%4, max_patients:10, created_at:timestamp, updated_at:timestamp,
         hospitals:{name:_.hospitals.find(h=>h.id===hospitalId)?.name} };
     }));
     scenario.staffPagingSeeded = true;

@@ -1,11 +1,12 @@
 import React from 'react';
-import { CheckCircle, Phone, Clock, Minus, Stethoscope, Shield } from 'lucide-react';
+import { Stethoscope, Shield } from 'lucide-react';
+import { getStaffStatusMeta } from './staffPageModel';
 import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../../mobile/canon/WorkflowSheetNavigation';
 import { GroupPanel, MetricRow } from '../../mobile/canon/GroupedList';
 import { CopilotActionButton } from '../../../features/copilot';
 import { createStaffStatisticsRequest } from '../../../features/copilot/staffApprovalEvidence';
-const rows=[['Available','available',CheckCircle,'success'],['On call','on_call',Phone,'primary'],['Busy','busy',Clock,'warning'],['Off duty','off_duty',Minus,'muted']];
+const rows=['available','on_call','busy','off_duty'].map(key=>{const identity=getStaffStatusMeta(key);return [identity.label,key,identity.icon,identity.identityTone]});
 export function StaffStatisticsSheet({open,onClose,stats,loading,error}) {
   if(!open)return null;
   const unavailable=Boolean(loading||error||!stats||stats.exactCounts!==true);

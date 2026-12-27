@@ -1,10 +1,7 @@
 import React from 'react';
 import {
   BadgeCheck,
-  Check,
-  Minus,
   Plus,
-  CircleHelp,
   CalendarClock,
   Clock,
   Edit,
@@ -24,7 +21,7 @@ import {
 } from '../canon';
 import { SignalEyebrow } from '../../console/SignalPanel';
 import { RowTrailingValue } from '../canon/GroupedList';
-import { getStaffCaseload, getStaffSignal, staffToneClass } from '../../pages/doctors/staffPageModel';
+import { getStaffCaseCount, getStaffStatusMeta, getStaffSignal, staffToneClass } from '../../pages/doctors/staffPageModel';
 import { Button } from '../../ui/button';
 import { MobileKPIStrip } from '../MobileKPIStrip';
 import { MobileDetailSheet } from '../MobileDetailSheet';
@@ -261,9 +258,10 @@ export const MobileStaffRow = ({doctor,onOpen,activeRecordId,canSelect=false,sel
     const specialty = doctor.specialization;
     const rawTime = doctor.updated_at || doctor.created_at;
     const stamp = rawTime && !Number.isNaN(new Date(rawTime).getTime()) ? formatRelativeTime(rawTime) : null;
-    const StatusMarker = ({available:Check,on_call:Phone,busy:Clock,off_duty:Minus,unavailable:Minus,invited:Clock})[status] || CircleHelp;
+    const StatusMarker = getStaffStatusMeta(status).icon;
     const statusLabel = getDoctorStatusPill(doctor).label;
-    const caseload = getStaffCaseload(doctor);
+    const cases = getStaffCaseCount(doctor);
+    const caseLabel=cases==null?null:cases+' case'+(cases===1?'':'s');
 
     return (
       <MobileListRow
@@ -271,12 +269,12 @@ export const MobileStaffRow = ({doctor,onOpen,activeRecordId,canSelect=false,sel
         dataAttr="data-mobile-doctor-row"
         onOpen={onOpen}
         current={doctor.id===activeRecordId}
-        ariaLabel={[doctor.name || 'Unknown staff',statusLabel,specialty,stamp,caseload?caseload+' patients assigned/capacity':null].filter(Boolean).join(', ')}
+        ariaLabel={[doctor.name || 'Unknown staff',statusLabel,specialty,stamp,caseLabel].filter(Boolean).join(', ')}
         orbClass={orbClassFor(status)}
         icon={Stethoscope}
         title={doctor.name || 'Unknown staff'}
         meta={[specialty,stamp].filter(Boolean).join(' · ')}
-        trailing={<RowTrailingValue primary label={caseload?caseload+' patients assigned/capacity':undefined}>{caseload}</RowTrailingValue>}
+        trailing={<RowTrailingValue primary label={caseLabel||undefined}>{caseLabel}</RowTrailingValue>}
         roomy
         titleClassName="!text-sm"
         fadeOverflow

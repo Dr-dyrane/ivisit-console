@@ -4,6 +4,9 @@ import {
   buildStaffStats,
   getEffectiveStaffStatus,
   getStaffCaseload,
+  getStaffCaseCount,
+  STAFF_FILTER_SCHEMA,
+  STAFF_KPI_OPTIONS,
   getStaffIdentity,
   getStaffLastUpdated,
   getStaffProjection,
@@ -222,5 +225,23 @@ describe('staff page model characterization', () => {
     expect(hasActiveStaffFilters({ kpiFilter: 'busy' })).toBe(false);
     expect(hasActiveStaffFilters({ search: 'Ada' })).toBe(true);
     expect(hasActiveStaffFilters({ created_at: { start: '2026-07-01' } })).toBe(true);
+  });
+});
+
+describe('Staff case count and shared identity',()=>{
+  it('shows true zero without requiring a capacity; never fabricates missing counts',()=>{
+    expect(getStaffCaseCount({current_patients:0})).toBe(0);
+    expect(getStaffCaseCount({current_patients:3,max_patients:null})).toBe(3);
+    expect(getStaffCaseCount({current_patients:'0'})).toBe(0);
+    for(const value of [null,undefined,'',-1,1.5,'invalid'])expect(getStaffCaseCount({current_patients:value})).toBeNull();
+  });
+  it('uses the same status identity in the filter and KPI',()=>{
+    const status=STAFF_FILTER_SCHEMA.find(f=>f.key==='status');
+    for(const option of status.options){
+      const identity=getStaffStatusMeta(option.value);
+      expect(option).toMatchObject({icon:identity.icon,tone:identity.identityTone,color:identity.color});
+      const kpi=STAFF_KPI_OPTIONS.find(k=>k.id===option.value);
+      if(kpi)expect(kpi).toMatchObject({icon:identity.icon,color:identity.color});
+    }
   });
 });
