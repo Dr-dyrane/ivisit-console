@@ -202,7 +202,7 @@ export const getNewsSignal = ({ stats, news, kpiFilter, loadError, hasAny }) => 
       tone: 'clear',
       label: 'Readable',
       headline: count > 0 ? `${count} source${count === 1 ? '' : 's'} ready` : 'No readable sources',
-      subhead: count > 0 ? 'Open one source and verify the detail before sharing it forward.' : 'Approved published sources will appear here.',
+      subhead: count > 0 ? 'Open one source and verify the detail before sharing it forward.' : 'Approved published articles will appear here.',
     };
   }
 
@@ -240,7 +240,7 @@ export const getNewsSignal = ({ stats, news, kpiFilter, loadError, hasAny }) => 
     icon: Newspaper,
     tone: 'primary',
     label: 'Health News',
-    headline: count > 0 ? `${count} published source${count === 1 ? '' : 's'}` : 'No published sources',
+    headline: count > 0 ? `${count} published article${count === 1 ? '' : 's'}` : 'No published articles',
     subhead: count > 0 ? 'Review the feed and open an item for details.' : 'Published health news will appear here when available.',
   };
 };
