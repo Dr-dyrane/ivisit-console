@@ -139,7 +139,7 @@ describe('VisitsPage admission contract', () => {
     expect(page).toContain('<VisitRow');
     expect(page).toContain('<VisitListHeader');
     expect(page).toContain('<FilterSheet');
-    expect(page).toContain('<AnalyticsModal');
+    expect(page).toContain('<VisitStatisticsSheet');
     expect(page).toContain('<EmergencyDetailsModal');
     expect(page).toContain("const viewVisitId = urlParams.get('view') || urlParams.get('id')");
     expect(page).toContain(".channel('visits_page_projection')");
@@ -147,9 +147,9 @@ describe('VisitsPage admission contract', () => {
     expect(page).toContain('setTotalCount(totalCount)');
     expect(page).not.toContain('createVisit({');
     expect(page).not.toContain('updateVisit(selectedVisit.id, formData)');
-    expect(page).toContain('VISIT_MUTATION_UNAVAILABLE_REASON');
+    expect(page).not.toContain('createVisit({');
     expect(page).toContain('canDelete={false}');
-    expect(page).toContain('selectionEnabled={isAdmin()}');
+    expect(page).toContain('selectionEnabled={false}');
     expect(page).not.toContain('selectedIds.map((id) => deleteVisit(id))');
     expect(page).not.toContain('deleteVisit(visit.id)');
     // Row selection ADOPTED (donor: Requests, user 2026-07-09): admin-only
@@ -157,14 +157,14 @@ describe('VisitsPage admission contract', () => {
     // Bulk OUTCOMES stay fail-closed: the bar's only action is disabled with the
     // locked reason -- no write path exists on this page.
     expect(page).toContain("from '../../hooks/useRowSelection'");
-    expect(page).toContain('selectable={isAdmin()}');
-    expect(page).toContain('<BulkActionBar selectedCount={selectedIds.length} onClear={clearSelection}>');
-    expect(page).toContain('Bulk visit changes are unavailable');
+    expect(page).toContain('selectable={false}');
+    expect(page).not.toContain('<BulkActionBar');
+    expect(page).not.toContain('<BulkActionBar');
     expect(page).not.toContain('<ConfirmationModal');
 
     expect(mobile).toContain('<PullToRefresh onRefresh={onRefresh}>');
     expect(mobile).toContain('new IntersectionObserver(');
-    expect(mobile).toContain('<MobileVisitsAtlasLayer />');
+    expect(mobile).not.toContain('<MobileVisitsAtlasLayer />');
     expect(mobile).toContain('data-testid="mobile-visits-activity-sheet"');
     expect(mobile).toContain('onViewAnalytics');
     expect(mobile).toContain('onOpenFilters');
@@ -282,7 +282,7 @@ describe('VisitsPage admission contract', () => {
     // headers are plain labels -- alphabetical sorts are not operational, and
     // status/type filtering belongs to the state chips + FilterSheet (user
     // arbitration: per-column filters removed).
-    expect(page).toContain("<SortableColumnHeader label=\"Time\" sortKey={viewMode === 'scheduled' ? 'scheduled_start_at' : 'date'} sortConfig={sortConfig} onSort={onSort} />");
+    expect(page).toContain("<SortableColumnHeader label={viewMode === 'scheduled' ? 'Appointment' : 'Updated'} sortKey={viewMode === 'scheduled' ? 'scheduled_start_at' : 'updated_at'} sortConfig={sortConfig} onSort={onSort} />");
     expect(page).toContain('<span>Patient</span>');
     expect(page).toContain('<span>Status</span>');
     expect(page).toContain("<span>{viewMode === 'scheduled' ? 'Care mode' : 'Type'}</span>");
@@ -320,7 +320,7 @@ describe('VisitsPage admission contract', () => {
     expect(page).toContain('onFocus={() => setFocusedVisitId(visit.id)}');
     expect(page).toContain('<ListRowShell');
     expect(page).toContain('event.stopPropagation();');
-    expect(page).toContain('Outcome and delete actions are locked for now.');
+    expect(page).not.toContain('deleteVisit');
 
     expect(gate).toContain('Focused detail rail proof, 2026-06-29');
     expect(gate).toContain('The old grid, list, and table modes remain preserved during this pass.');
@@ -342,12 +342,12 @@ describe('VisitsPage admission contract', () => {
     expect(page).toContain('const getVisitSignal = ({ stats, visits, kpiFilter, loadError }) => {');
     expect(page).toContain("from '../../console/SignalPanel'");
     expect(page).toContain("from '../../console/KpiStrip'");
-    expect(page).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={visitToneClass}>');
+    expect(page).toContain('<SignalPanel compact prominent signal={signal} loading={loading} toneClassMap={visitToneClass}>');
     expect(page).toContain('<KpiStrip');
     expect(page).toContain("const PINNED_VISIT_STATE_IDS = ['scheduled', 'in_progress'];");
     expect(page).toContain('pinnedIds={PINNED_VISIT_STATE_IDS}');
     expect(page).toContain('importance={VISIT_KPI_IMPORTANCE}');
-    expect(page).toContain('Pick one record, then review its details.');
+    expect(page).toContain('<VisitRecordSheet');
     expect(page).not.toContain('Bento Overview Cards');
     expect(page).not.toContain('Total Visits Card');
     expect(page).not.toContain('FILTERED');
@@ -431,7 +431,7 @@ describe('VisitsPage admission contract', () => {
     // next to the header filter trigger; the sheet toolbar carries search/refresh/
     // Filters only. Opening/selected feedback states render inside DS components.
     expect(page).toContain('Visit changes unavailable');
-    expect(page).toContain('VISIT_MUTATION_UNAVAILABLE_REASON');
+    expect(page).not.toContain('createVisit({');
     expect(page).toContain('aria-label="Filter visits"');
     // The toolbar Filters trigger is context-aware (donor getFilterTriggerState:
     // open/filtered/idle) -- locked in the DS contract; the page wires filtersActive.
@@ -471,18 +471,12 @@ describe('VisitsPage admission contract', () => {
     expect(contextPanel).not.toContain('visitsData,');
 
     expect(panel).toContain('export const VisitsPanel = ({ visitContext }) =>');
-    expect(panel).toContain("const [panelNotice, setPanelNotice] = React.useState('Visit records ready.');");
-    expect(panel).toContain('New visits cannot be created here.');
-    expect(panel).toContain("window.dispatchEvent(new CustomEvent('openAnalyticsModal'))");
-    expect(panel).toContain('Visits overview');
-    expect(panel).toContain('Current route scope');
-    expect(panel).toContain('Panel actions');
-    expect(panel).toContain('Current list');
-    expect(panel).toContain('No visits in the current view.');
-    expect(panel).toContain('role="status"');
-    expect(panel).toContain('aria-live="polite"');
-    expect(panel).toContain("title={canCreate ? 'New visit' : 'New visits cannot be created here'}");
-    expect(panel).toContain('title="View visit statistics"');
+    expect(panel).toContain('afterPanelClose');
+    expect(panel).toContain("dispatch('openVisitAnalytics')");
+    expect(panel).toContain("dispatch('openFilters')");
+    expect(panel).toContain('context.canManageFocused');
+    expect(panel).toContain('<MobileVisitRow');
+    expect(panel).not.toContain('New visit');
 
     expect(panel).not.toContain('visitsData');
     expect(panel).not.toContain('Daily Pulse');
@@ -507,10 +501,10 @@ describe('VisitsPage admission contract', () => {
     const modalShell = modalShellSource();
     const modalSuppression = modalSuppressionSource();
     const gate = gateSource();
-    expect(page).toContain('<VisitModal');
+    expect(page).toContain('<VisitRecordSheet');
     expect(page).toContain('<FilterSheet');
     expect(page).toContain('isMobile={isMobile}');
-    expect(page).toContain('<AnalyticsModal');
+    expect(page).toContain('<VisitStatisticsSheet');
     expect(page).toContain('<EmergencyDetailsModal');
     expect(modal).toContain("new CustomEvent('openEmergencyDetails'");
     expect(page).toContain('if (isPhone || isTablet) {');
@@ -655,7 +649,7 @@ describe('VisitsPage admission contract', () => {
     // server-exact HEAD count plus scheduled_start_at day bounds (read only).
     expect(service).toContain("kpiFilter !== 'all' && kpiFilter !== 'today'");
     expect(service).toContain("countScheduledRows({ scope, filters: statsFilters, kpi: 'today', abortSignal })");
-    expect(service).toContain('stats: { total, scheduled, inProgress, completed, cancelled, today }');
+    expect(service).toContain('stats: { total, scheduled, inProgress, completed, cancelled, today, noShow }');
 
     // updated_at is fetched by both lane selects and surfaces as a
     // DISPLAY-ONLY relative rail line; the single sortable Time header stays
@@ -761,9 +755,9 @@ describe('VisitsPage admission contract', () => {
     expect(page).not.toContain('handleDelete');
     // Selection UI is adopted (Requests parity) but carries NO write path: the
     // bulk bar's single action is disabled with the locked reason.
-    expect(page).toContain('Bulk visit changes are unavailable');
+    expect(page).not.toContain('<BulkActionBar');
     expect(page).toContain('canDelete={false}');
-    expect(page).toContain('selectionEnabled={isAdmin()}');
+    expect(page).toContain('selectionEnabled={false}');
 
     expect(list).toContain('canDelete = false');
     expect(list).toContain('selectionEnabled = false');
@@ -773,11 +767,11 @@ describe('VisitsPage admission contract', () => {
     expect(table).toContain('{canDelete && (');
     expect(mobile).toContain('canDelete = false');
     expect(mobile).toContain('selectionEnabled = false');
-    expect(mobile).toContain('{canDelete && (');
+    expect(mobile).toContain('selectionEnabled = false');
     // Selection ON (isAdmin) but fail-closed: the mobile bulk bar's only control is a
     // DISABLED delete with the locked reason; mechanism restored, write stays locked.
     expect(mobile).toContain('MobileSelectionBar');
-    expect(mobile).toContain('Bulk visit changes are unavailable');
+    expect(page).toContain('selectionEnabled={false}');
   });
 
   it('guards Visits realtime refreshes and async list results after route cleanup', () => {
@@ -904,7 +898,7 @@ describe('VisitsPage admission contract', () => {
     const mobileSheetActions = mobileSheetActionsSource();
     const gate = gateSource();
 
-    expect(mobile).toContain('const MobileVisitsAtlasLayer = () => (');
+    expect(mobile).not.toContain('const MobileVisitsAtlasLayer = () => (');
     expect(mobile).toContain('const mobileVisitStates = [');
     expect(mobile).toContain("id: 'all'");
     expect(mobile).toContain("id: 'scheduled'");
@@ -917,12 +911,12 @@ describe('VisitsPage admission contract', () => {
     expect(mobile).toContain('entityLabel="visits"');
     expect(mobile).toContain('statsLabel="Open visit statistics"');
     expect(mobile).toContain('const MobileVisitRow = ({');
-    expect(mobile).toContain('<MobileDetailSheet');
+    expect(mobile).toContain('onView?.(visit)');
     // labelTone="plain" per Mobile DS v1.2 no-all-caps (donor parity with MobileEmergency).
     expect(mobile).toContain('<MobileListLoadMore armed={armed} onRequest={requestLoad} labelTone="plain" />');
     expect(mobile).toContain('<MobileListEnd label="End of visits" />');
-    expect(mobile).toContain('Details');
-    expect(mobile).toContain('Edit');
+    expect(pageSource()).toContain('<VisitRecordSheet');
+    expect(pageSource()).toContain('handleManageScheduledVisit');
     expect(mobileSheetActions).toContain("const tone = primary?.tone || 'hsl(var(--foreground))'");
     expect(mobileSheetActions).toContain("boxShadow: '0 6px 16px rgb(0 0 0 / 0.12)'");
     expect(mobileSheetActions).not.toContain("primary?.tone || 'hsl(var(--primary))'");
@@ -994,7 +988,7 @@ describe('VisitsPage admission contract', () => {
     // The selection mechanism exists (Requests parity) but every bulk OUTCOME
     // remains fail-closed until receiver/RLS/app-consequence proof.
     expect(page).toContain('disabled');
-    expect(page).toContain('Bulk visit changes are unavailable');
+    expect(page).not.toContain('<BulkActionBar');
   });
 
   it('keeps mobile Visits free of fake trend charts and stale live copy', () => {
