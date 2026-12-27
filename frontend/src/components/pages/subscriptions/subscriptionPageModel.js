@@ -1,3 +1,4 @@
+import { Crown, Mail } from 'lucide-react';
 export const SUBSCRIPTION_COMMAND_UNAVAILABLE_MESSAGE = 'Subscriber and email changes are not available yet.';
 
 export const SUBSCRIPTION_PAGE_SIZE = 20;
@@ -216,19 +217,20 @@ export const SUBSCRIPTION_FILTER_SCHEMA = Object.freeze([
     type: 'multiselect',
     label: 'Status',
     options: [
-      { value: 'active', label: 'Active' },
-      { value: 'pending', label: 'Pending' },
-      { value: 'unsubscribed', label: 'Unsubscribed' },
-      { value: 'bounced', label: 'Bounced' },
+      { value: 'active', label: 'Active', tone: 'success' },
+      { value: 'pending', label: 'Pending', tone: 'warning' },
+      { value: 'unsubscribed', label: 'Unsubscribed', tone: 'muted' },
+      { value: 'bounced', label: 'Bounced', tone: 'danger' },
     ],
   },
   {
     key: 'type',
     type: 'multiselect',
     label: 'Subscription Type',
+    identity: 'category',
     options: [
-      { value: 'free', label: 'Free' },
-      { value: 'paid', label: 'Paid' },
+      { value: 'free', label: 'Free', icon: Mail, tone: 'primary' },
+      { value: 'paid', label: 'Paid', icon: Crown, tone: 'success' },
     ],
   },
   {
@@ -237,8 +239,8 @@ export const SUBSCRIPTION_FILTER_SCHEMA = Object.freeze([
     label: 'Welcome Email',
     options: [
       { value: '', label: 'All' },
-      { value: 'sent', label: 'Sent' },
-      { value: 'pending', label: 'Pending' },
+      { value: 'sent', label: 'Sent', tone: 'success' },
+      { value: 'pending', label: 'Pending', tone: 'warning' },
     ],
   },
   {

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { Button } from '../ui/button';
-import { ModalShell } from '../ui/ModalShell';
+import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
+import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
+import { GroupPanel, MetricRow } from '../mobile/canon/GroupedList';
 import {
   AlertTriangle,
   Building,
@@ -149,19 +150,10 @@ export const InsuranceModal = ({
   }, [isOpen, policy?.id]);
 
   return (
-    <ModalShell
-      isOpen={isOpen}
-      onClose={() => onClose(false)}
-      title={title}
-      subtitle={subtitle}
-      icon={<Shield className="h-5 w-5 text-muted-foreground" />}
-      badge={statusBadge}
-      size="lg"
-      managed
-      className="bg-background"
-    >
-      <div className="flex flex-col flex-1 min-h-0">
-        <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 md:px-6 pb-4 md:pb-6 space-y-4">
+    <MobileDetailSheet isOpen={isOpen} onClose={() => onClose(false)} title={title} workflowActive onWorkflowClose={() => onClose(false)}
+      workflow={<><WorkflowSheetHeader title={title} subtitle={subtitle}/>
+        <div className="space-y-5 pb-5">
+          {statusBadge}
           <Notice
             icon={isBlockedCommand ? AlertTriangle : FileText}
             tone={isBlockedCommand ? 'warning' : 'muted'}
@@ -219,33 +211,12 @@ export const InsuranceModal = ({
             </div>
           )}
         </div>
-
-        <div className="shrink-0 bg-muted/15 px-4 md:px-6 py-4 flex justify-end">
-          <Button
-            type="button"
-            onClick={() => onClose(false)}
-            className="rounded-button px-6"
-          >
-            Close
-          </Button>
-        </div>
-      </div>
-    </ModalShell>
+      </>}/>
   );
 };
 
-const Section = ({ icon, title, children }) => (
-  <section className="rounded-card bg-muted/25 p-4 md:p-5">
-    <div className="mb-4 flex items-center gap-3">
-      <div className="rounded-icon bg-muted p-2 text-muted-foreground">
-        {React.cloneElement(icon, { className: 'h-4 w-4' })}
-      </div>
-      <h3 className="text-sm font-semibold tracking-tight">{title}</h3>
-    </div>
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-      {children}
-    </div>
-  </section>
+const Section = ({ title, children }) => (
+  <GroupPanel label={title} count={null} family="metric">{children}</GroupPanel>
 );
 
 const BillingOutcomeSection = ({ outcomes, references, loading, error }) => (
@@ -340,14 +311,7 @@ const getBillingStatusClass = (status) => {
 };
 
 const Field = ({ label, value, mono = false }) => (
-  <div className="rounded-inner bg-background/45 p-3">
-    <div className="text-xs font-semibold text-muted-foreground">
-      {label}
-    </div>
-    <div className={`mt-1 text-sm font-medium text-foreground ${mono ? 'font-mono' : ''}`}>
-      {value}
-    </div>
-  </div>
+  <MetricRow label={label} value={mono ? <span className="font-mono">{value}</span> : value}/>
 );
 
 // Billing reference cell: resolved human label when the batched read-only

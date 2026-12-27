@@ -1,3 +1,4 @@
+import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
 import { AlertTriangle, Check, Clock, Crown, Mail, MailX, UserPlus, Users } from 'lucide-react';
 import {
@@ -122,6 +123,9 @@ export const TabletSubscriptions = ({
 
   return (
     <TabletCollectionPage
+      canvas
+      kpiWrap={false}
+      headingSlot={<SignalPanel compact prominent loading={loading} signal={{ icon: Users, tone: 'muted', label: "Subscriber directory", headline: denied ? "Subscriber access unavailable" : errorMessage && !subscribers.length ? "Subscribers did not load" : `${subscriberCount ?? subscribers.length} ${(subscriberCount ?? subscribers.length) === 1 ? "subscriber" : "subscribers"}` }} toneClassMap={{ muted: 'text-muted-foreground' }} />}
       compactIdentity
       entityLabel="subscribers"
       statsLabel="Subscriber statistics"

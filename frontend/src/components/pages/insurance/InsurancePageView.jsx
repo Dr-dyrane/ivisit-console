@@ -1,6 +1,6 @@
 import React from 'react';
 import { InsuranceModal } from '../../modals/InsuranceModal';
-import { AnalyticsModal } from '../../modals/AnalyticsModal';
+import { FinanceStatisticsSheet as AnalyticsModal } from '../../mobile/FinanceStatisticsSheet';
 import { FilterSheet } from '../../common/FilterSheet';
 import { MobileInsurance } from '../../mobile/MobileInsurance';
 import { TabletInsurance } from '../../tablet/TabletInsurance';
@@ -38,7 +38,7 @@ const InsuranceOverlays = ({
       type="insurance"
       analytics={analytics}
     />
-    <FilterSheet
+    <FilterSheet workflowPresentation={true}
       isOpen={filterSheetOpen}
       onOpenChange={setFilterSheetOpen}
       filterSchema={INSURANCE_FILTER_SCHEMA}

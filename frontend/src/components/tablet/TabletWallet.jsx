@@ -1,3 +1,5 @@
+import { SignalEyebrow } from '../console/SignalPanel';
+import { MobileHeading } from '../mobile/canon';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowDownLeft,
@@ -22,6 +24,7 @@ import {
 } from '../pages/wallet/walletPageModel';
 import {
   getPaymentOrbTone,
+  getWalletAmountTone,
   getPaymentStatusTone,
 } from '../pages/wallet/walletPresentation';
 import { formatRelativeTime } from '../../utils/activityUtils';
@@ -29,15 +32,6 @@ import { TABLET_FOCUS_RING, TabletCollectionPage } from './TabletCollectionPage'
 
 const TabletWalletMetrics = ({ totals, formatCurrency, showBalance, onToggleBalance }) => {
   const metrics = [
-    {
-      id: 'balance',
-      label: 'Balance',
-      value: totals.balanceAvailable && showBalance
-        ? formatCurrency(totals.balance, totals.currency)
-        : totals.balanceAvailable ? 'Hidden' : 'Unavailable',
-      icon: Wallet,
-      className: 'bg-sky-500/10 text-sky-700 dark:text-sky-200',
-    },
     {
       id: 'credits',
       label: 'Credits',
@@ -59,7 +53,7 @@ const TabletWalletMetrics = ({ totals, formatCurrency, showBalance, onToggleBala
   ];
 
   return (
-    <div className="grid grid-cols-3 gap-2" data-tablet-wallet-metrics>
+    <div className="grid grid-cols-2 gap-2" data-tablet-wallet-metrics>
       {metrics.map((metric) => {
         const Icon = metric.icon;
         return (
@@ -146,7 +140,7 @@ export const TabletWallet = ({ controller }) => {
     const isCredit = isPayment ? status === 'completed' : transactionType === 'credit';
     const numericAmount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
     const currency = isPayment ? item.currency : controller.wallet?.currency;
-    const sign = !isPayment && ['credit','debit'].includes(transactionType) ? (isCredit ? '+' : '-') : '';
+    const sign = numericAmount !== 0 && !isPayment && ['credit','debit'].includes(transactionType) ? (isCredit ? '+' : '-') : '';
     const amount = Number.isFinite(numericAmount) && /^[A-Z]{3}$/i.test(currency||'')
       ? sign + controller.formatCurrency(sign ? Math.abs(numericAmount) : numericAmount, currency)
       : 'Unavailable';
@@ -158,7 +152,7 @@ export const TabletWallet = ({ controller }) => {
         ? controller.formatPaymentDescription(item)
         : item.description || 'Transaction',
       subtitle: date && Number.isFinite(Date.parse(date)) ? formatRelativeTime(date) : null,
-      trailing: amount,
+      trailing: amount === "Unavailable" ? amount : <span className={getWalletAmountTone({isLedger:!isPayment,transactionType,amount:numericAmount})}>{amount}</span>,
       trailingPrimary: amount !== 'Unavailable',
       statusMarker: isPayment ? (status === 'completed' ? Check : ['failed','declined'].includes(status) ? X : Clock) : (isCredit ? ArrowDownLeft : ArrowUpRight),
       statusLabel: isPayment
@@ -207,6 +201,8 @@ export const TabletWallet = ({ controller }) => {
     <>
       <TabletCollectionPage
         detail={detail}
+        canvas
+        headingSlot={<MobileHeading prominent hideSummary title={totals.balanceAvailable ? showBalance ? controller.formatCurrency(totals.balance, totals.currency) : 'Balance hidden' : 'Balance unavailable'} leading={<SignalEyebrow quiet icon={Wallet} label="Recorded balance" className="inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold text-muted-foreground" />} trailing={totals.balanceAvailable && <button type="button" onClick={() => setShowBalance(current => !current)} aria-label={showBalance ? 'Hide balance' : 'Show balance'} className="flex h-11 w-11 items-center justify-center rounded-button surface-control">{showBalance ? <EyeOff size={18} /> : <Eye size={18} />}</button>} />}
         compactIdentity
       entityLabel="payments"
       statsLabel="Payment statistics"

@@ -17,6 +17,7 @@ export const MobileSubscriptionDetailSheet = ({ activeSubscriber, onClose, onVie
 
   return (
     <MobileDetailSheet
+      summaryWorkflow compactSummary secondaryFocus workflowDisclosure
       isOpen={!!activeSubscriber}
       onClose={onClose}
       icon={paid ? Crown : Mail}

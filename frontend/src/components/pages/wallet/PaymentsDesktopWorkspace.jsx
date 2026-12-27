@@ -92,7 +92,7 @@ export const PaymentsDesktopWorkspace = ({
           />
         )}
       >
-        <SignalPanel signal={signal} loading={loading} toneClassMap={paymentToneClass}>
+        <SignalPanel compact prominent signal={{ ...signal, subhead: null }} loading={loading} toneClassMap={paymentToneClass}>
           <PaymentsMetrics
             loading={loading}
             wallet={wallet}

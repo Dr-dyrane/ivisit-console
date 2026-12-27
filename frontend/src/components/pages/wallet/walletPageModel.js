@@ -1,3 +1,4 @@
+import { ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Wallet } from 'lucide-react';
 export const createWalletFilters = () => ({
   ledger: {
     transactionType: 'all',
@@ -401,10 +402,11 @@ export const getWalletFilterSchema = (activeTab) => {
         key: 'transactionType',
         type: 'select',
         label: 'Transaction type',
+        identity: 'category',
         options: [
           { label: 'All transactions', value: 'all' },
-          { label: 'Credit', value: 'credit' },
-          { label: 'Debit', value: 'debit' },
+          { label: 'Credit', value: 'credit', icon: ArrowDownLeft, tone: 'success' },
+          { label: 'Debit', value: 'debit', icon: ArrowUpRight, tone: 'muted' },
         ],
       },
       dateFilter,
@@ -418,22 +420,23 @@ export const getWalletFilterSchema = (activeTab) => {
       label: 'Payment status',
       options: [
         { label: 'All statuses', value: 'all' },
-        { label: 'Pending', value: 'pending' },
-        { label: 'Completed', value: 'completed' },
-        { label: 'Failed', value: 'failed' },
-        { label: 'Refunded', value: 'refunded' },
-        { label: 'Declined', value: 'declined' },
+        { label: 'Pending', value: 'pending', tone: 'warning' },
+        { label: 'Completed', value: 'completed', tone: 'success' },
+        { label: 'Failed', value: 'failed', tone: 'danger' },
+        { label: 'Refunded', value: 'refunded', tone: 'muted' },
+        { label: 'Declined', value: 'declined', tone: 'danger' },
       ],
     },
     {
       key: 'paymentMethod',
       type: 'select',
       label: 'Payment method',
+      identity: 'category',
       options: [
         { label: 'All methods', value: 'all' },
-        { label: 'Cash', value: 'cash' },
-        { label: 'Card', value: 'card' },
-        { label: 'Wallet', value: 'wallet' },
+        { label: 'Cash', value: 'cash', icon: Banknote, tone: 'success' },
+        { label: 'Card', value: 'card', icon: CreditCard, tone: 'primary' },
+        { label: 'Wallet', value: 'wallet', icon: Wallet, tone: 'primary' },
       ],
     },
     dateFilter,

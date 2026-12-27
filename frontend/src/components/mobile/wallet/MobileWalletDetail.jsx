@@ -49,7 +49,7 @@ export const getMobileWalletDetailProps = ({
           : waitingColor;
   const amount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
   const entryCurrency = isLedger ? wallet?.currency : item.currency;
-  const direction = isLedger && ['credit','debit'].includes(normalizedValue(item.transaction_type)) ? (isCredit ? '+' : '-') : '';
+  const direction = amount !== 0 && isLedger && ['credit','debit'].includes(normalizedValue(item.transaction_type)) ? (isCredit ? '+' : '-') : '';
   const signedAmount = Number.isFinite(amount) && /^[A-Z]{3}$/i.test(entryCurrency||'') ? direction + formatCurrency(direction ? Math.abs(amount) : amount, entryCurrency) : 'Unavailable';
   const typeLabel = formatServiceTypeLabel(item.transaction_type) || 'Transaction';
   const methodLabel = formatServiceTypeLabel(item.payment_method) || 'Unavailable';
@@ -60,6 +60,7 @@ export const getMobileWalletDetailProps = ({
 
   return {
     isOpen: true,
+    summaryWorkflow: true, compactSummary: true, workflowDisclosure: true,
     onClose: () => setActiveEntry(null),
     icon: RowIcon,
     iconTone,

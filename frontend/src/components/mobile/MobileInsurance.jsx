@@ -1,4 +1,5 @@
 import React from 'react';
+import { SignalEyebrow } from '../console/SignalPanel';
 import { LockKeyhole, Shield } from 'lucide-react';
 import {
   OverviewGroup,
@@ -81,10 +82,10 @@ export const MobileInsurance = ({
         <MobileInsuranceAtlasLayer />
         <div className="relative z-10 space-y-3">
           <MobileHeading
-            title="Insurance"
-            noun="policy"
-            count={controller.scopeCount}
-            summary={controller.headingSummary}
+            prominent hideSummary
+            title={controller.showTopSectionLoading ? "Policies" : controller.headingSummary}
+            showSkeleton={controller.showTopSectionLoading}
+            leading={<SignalEyebrow quiet label="Policy directory" icon={Shield} className="inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold text-muted-foreground" />}
           />
 
           <MobileKPIStrip

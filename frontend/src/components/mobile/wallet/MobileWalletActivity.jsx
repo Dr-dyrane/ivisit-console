@@ -1,3 +1,4 @@
+import { getWalletAmountTone } from '../../pages/wallet/walletPresentation';
 import React from 'react';
 import {
   ArrowDownLeft,
@@ -89,7 +90,7 @@ export const MobileWalletActivityRow = ({
   const amount = item.amount == null || item.amount === '' ? NaN : Number(item.amount);
   const rowCurrency = isLedger ? wallet?.currency : item.currency;
   const ledgerType = normalizedValue(item.transaction_type);
-  const direction = isLedger && ['credit', 'debit'].includes(ledgerType) ? (isCredit ? '+' : '-') : '';
+  const direction = amount !== 0 && isLedger && ['credit', 'debit'].includes(ledgerType) ? (isCredit ? '+' : '-') : '';
   const signedAmount = Number.isFinite(amount) && /^[A-Z]{3}$/i.test(rowCurrency || '')
     ? direction + formatCurrency(direction ? Math.abs(amount) : amount, rowCurrency)
     : 'Unavailable';
@@ -120,7 +121,7 @@ export const MobileWalletActivityRow = ({
       icon={isLedger ? (isCredit ? ArrowDownLeft : ArrowUpRight) : CreditCard}
       title={isLedger ? (item.description || 'Transaction') : getPaymentDescription(item)}
       meta={[!isLedger && !isCompletedPayment(item) ? (paymentStatus || 'Status unavailable').replace(/_/g, ' ') : null, timestamp].filter(Boolean).join(' · ') || null}
-      trailing={<RowTrailingValue primary={signedAmount !== 'Unavailable'}>{signedAmount}</RowTrailingValue>}
+      trailing={<RowTrailingValue primary={signedAmount !== 'Unavailable'}><span className={signedAmount === 'Unavailable' ? undefined : getWalletAmountTone({isLedger,transactionType:ledgerType,amount})}>{signedAmount}</span></RowTrailingValue>}
       selectable
       selected={selected}
       selectionMode={selectionMode}

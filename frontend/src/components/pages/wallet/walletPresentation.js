@@ -27,3 +27,10 @@ export const getPaymentOrbTone = ({ isPayment, status, isCredit }) => {
   if (status === 'refunded') return 'bg-sky-500/12 text-sky-700 dark:text-sky-100';
   return 'bg-amber-500/12 text-amber-700 dark:text-amber-100';
 };
+
+// Only an actual positive ledger credit is a green incoming amount; payment
+// lifecycle completion does not establish transaction direction.
+export const getWalletAmountTone = ({ isLedger, transactionType, amount }) =>
+  isLedger && String(transactionType || '').toLowerCase() === 'credit' && Number.isFinite(amount) && amount > 0
+    ? 'font-semibold text-emerald-700 dark:text-emerald-200'
+    : 'font-semibold text-foreground';

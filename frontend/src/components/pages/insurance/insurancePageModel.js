@@ -59,10 +59,10 @@ export const INSURANCE_FILTER_SCHEMA = Object.freeze([
     type: 'multiselect',
     label: 'Status',
     options: [
-      { value: 'active', label: 'Active' },
-      { value: 'expired', label: 'Expired' },
-      { value: 'pending', label: 'Pending' },
-      { value: 'inactive', label: 'Inactive' },
+      { value: 'active', label: 'Active', tone: 'success' },
+      { value: 'expired', label: 'Expired', tone: 'danger' },
+      { value: 'pending', label: 'Pending', tone: 'warning' },
+      { value: 'inactive', label: 'Inactive', tone: 'muted' },
     ],
   },
   {
@@ -77,8 +77,8 @@ export const INSURANCE_FILTER_SCHEMA = Object.freeze([
     label: 'Verification',
     options: [
       { value: 'all', label: 'All' },
-      { value: 'verified', label: 'Verified only' },
-      { value: 'unverified', label: 'Unverified only' },
+      { value: 'verified', label: 'Verified only', tone: 'success' },
+      { value: 'unverified', label: 'Unverified only', tone: 'muted' },
     ],
   },
   {

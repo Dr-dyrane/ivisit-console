@@ -1,7 +1,8 @@
 import React from 'react';
 import { Building, Clock, CreditCard, ShieldCheck, Wallet } from 'lucide-react';
-import { Button } from '../../ui/button';
-import { ModalShell } from '../../ui/ModalShell';
+import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
+import { WorkflowSheetHeader } from '../../mobile/canon/WorkflowSheetNavigation';
+import { GroupPanel, MetricRow } from '../../mobile/canon/GroupedList';
 import { StatusPill } from '../../console/primitives';
 import { formatDate, formatTime, titleCase } from './walletPageModel';
 
@@ -43,21 +44,10 @@ export const PaymentReceiptDialog = ({
           : 'bg-muted/30 text-muted-foreground';
 
   return (
-    <ModalShell
-      isOpen={Boolean(payment)}
-      onClose={onClose}
-      title="Payment details"
-      subtitle={`Receipt ${receiptLabel}`}
-      icon={<CreditCard className="h-5 w-5 text-muted-foreground" />}
-      badge={payment ? (
-        <StatusPill label={paymentStatusLabel} className={statusClass} />
-      ) : null}
-      size="md"
-      managed
-      className="bg-background"
-    >
-      <div className="flex min-h-0 flex-1 flex-col">
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 no-scrollbar md:px-6 md:pb-6">
+    <MobileDetailSheet isOpen={Boolean(payment)} onClose={onClose} title="Payment details" workflowActive onWorkflowClose={onClose}
+      workflow={<><WorkflowSheetHeader title="Payment details" subtitle={`Receipt ${receiptLabel}`}/>
+      <div className="space-y-5 pb-5">
+          {payment && <StatusPill label={paymentStatusLabel} className={statusClass}/>}
           <section className="rounded-card bg-foreground/[0.05] p-5 dark:bg-white/[0.07]">
             <p className="text-sm font-medium text-muted-foreground">Payment amount</p>
             <p className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
@@ -69,9 +59,7 @@ export const PaymentReceiptDialog = ({
             </div>
           </section>
 
-          <section className="rounded-card bg-muted/25 p-4 md:p-5">
-            <h3 className="mb-3 text-sm font-semibold text-muted-foreground">Payment context</h3>
-            <div className="grid gap-2">
+          <GroupPanel family="metric" label="Payment context" count={null}>
               <ReceiptLine
                 icon={CreditCard}
                 label="Method"
@@ -93,8 +81,7 @@ export const PaymentReceiptDialog = ({
                 label="iVisit fee"
                 value={hasRecordedFee ? formatCurrency(feeValue, payment?.currency) : 'Not recorded'}
               />
-            </div>
-          </section>
+          </GroupPanel>
 
           <section className="rounded-card bg-muted/25 p-4 md:p-5">
             <h3 className="mb-3 text-sm font-semibold text-muted-foreground">Payer</h3>
@@ -110,31 +97,8 @@ export const PaymentReceiptDialog = ({
               </div>
             </div>
           </section>
-        </div>
-
-        <div className="flex shrink-0 justify-end bg-muted/15 px-4 py-4 md:px-6">
-          <Button
-            type="button"
-            onClick={onClose}
-            className="rounded-button bg-foreground px-6 text-background hover:bg-foreground/90"
-          >
-            Close
-          </Button>
-        </div>
-      </div>
-    </ModalShell>
+      </div></>}/>
   );
 };
 
-const ReceiptLine = ({ icon: Icon, label, value, detail }) => (
-  <div className="flex items-center gap-3 rounded-inner bg-muted/22 p-3">
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-icon bg-background/45 text-muted-foreground">
-      <Icon className="h-4 w-4" />
-    </span>
-    <span className="min-w-0">
-      <span className="block text-xs font-medium text-muted-foreground">{label}</span>
-      <span className="mt-1 block break-words text-sm font-semibold text-foreground">{value || 'Not available'}</span>
-      {detail && <span className="mt-1 block break-words text-xs text-muted-foreground">{detail}</span>}
-    </span>
-  </div>
-);
+const ReceiptLine = ({ icon, label, value, detail }) => <MetricRow {...{icon,label,value,hint:detail}}/>;

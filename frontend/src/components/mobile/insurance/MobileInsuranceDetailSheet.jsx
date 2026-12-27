@@ -51,6 +51,7 @@ export const MobileInsuranceDetailSheet = ({
 
   return (
     <MobileDetailSheet
+      summaryWorkflow compactSummary secondaryFocus workflowDisclosure
       isOpen={!!activePolicy}
       onClose={() => setActivePolicy(null)}
       icon={getStatusIcon(policyStatus)}

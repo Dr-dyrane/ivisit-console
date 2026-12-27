@@ -4,7 +4,7 @@ import { Button } from '../../ui/button';
 import { BulkActionBar } from '../../common/BulkActionBar';
 import { FilterSheet } from '../../common/FilterSheet';
 import { SEOHead } from '../../common/SEOHead';
-import { AnalyticsModal } from '../../modals/AnalyticsModal';
+import { FinanceStatisticsSheet as AnalyticsModal } from '../../mobile/FinanceStatisticsSheet';
 import { ConfirmationModal } from '../../modals/ConfirmationModal';
 import { SubscriptionModal } from '../../modals/SubscriptionModal';
 import { MobileSubscriptions } from '../../mobile/MobileSubscriptions';
@@ -85,7 +85,7 @@ export const SubscriptionManagementPageView = ({ controller, isPhone, isTablet, 
           analytics={data.subscriptionAnalytics}
         />
 
-        <FilterSheet
+        <FilterSheet workflowPresentation={true}
           isOpen={state.filterSheetOpen}
           onOpenChange={setters.setFilterSheetOpen}
           filterSchema={filterSchema}
@@ -190,7 +190,7 @@ export const SubscriptionManagementPageView = ({ controller, isPhone, isTablet, 
           analytics={data.subscriptionAnalytics}
         />
 
-        <FilterSheet
+        <FilterSheet workflowPresentation={true}
           isOpen={state.filterSheetOpen}
           onOpenChange={setters.setFilterSheetOpen}
           filterSchema={filterSchema}
@@ -275,7 +275,7 @@ export const SubscriptionManagementPageView = ({ controller, isPhone, isTablet, 
         type="subscription"
         analytics={data.subscriptionAnalytics}
       />
-      <FilterSheet
+      <FilterSheet workflowPresentation={true}
         isOpen={state.filterSheetOpen}
         onOpenChange={setters.setFilterSheetOpen}
         filterSchema={filterSchema}

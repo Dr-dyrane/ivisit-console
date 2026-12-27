@@ -4,7 +4,7 @@ import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/Layou
 import { useNavigation } from '../../contexts/NavigationContext';
 import { MobileWallet } from '../mobile/MobileWallet';
 import { TabletWallet } from '../tablet/TabletWallet';
-import { AnalyticsModal } from '../modals/AnalyticsModal';
+import { FinanceStatisticsSheet as AnalyticsModal } from '../mobile/FinanceStatisticsSheet';
 import { FilterSheet } from '../common/FilterSheet';
 import { SEOHead } from '../common/SEOHead';
 import { PaymentReceiptDialog } from './wallet/PaymentReceiptDialog';
@@ -53,7 +53,7 @@ export const WalletManagementPage = () => {
         analytics={controller.loadedAnalytics}
       />
 
-      <FilterSheet
+      <FilterSheet workflowPresentation={true}
         isOpen={controller.filterSheetOpen}
         onOpenChange={controller.setFilterSheetOpen}
         filterSchema={controller.filterSchema}

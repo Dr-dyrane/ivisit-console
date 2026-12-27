@@ -99,7 +99,7 @@ export const InsuranceDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={INSURANCE_TONE_CLASSES}>
+      <SignalPanel compact prominent signal={{ ...signal, subhead: null }} loading={loading} toneClassMap={INSURANCE_TONE_CLASSES}>
         <KpiStrip
           options={INSURANCE_STATE_OPTIONS}
           getCount={(id) => getInsuranceStateCount(stats, rows, id)}
