@@ -42,7 +42,7 @@ try{
   assert.equal(r.metrics.text.includes('Delete request'),false);assert.equal(r.metrics.text.includes('Assign to me'),false);
   if(role==='admin'){
     const assigned=panel.getByRole('button',{name:/Assigned to/});assert.ok(await assigned.locator('[data-row-chevron]').count());await assigned.click();
-    await p.locator('[data-support-step="assign"]').waitFor();assert.ok(await p.getByRole('button',{name:'Assign to me',exact:true}).isVisible());
+    await p.locator('[data-support-step="assign"]').waitFor();assert.ok(await p.getByRole('dialog',{name:'Assign request'}).getByRole('button',{name:'Assign to me',exact:true}).isVisible());
     await p.locator('[data-sheet-back]').click();await p.locator('[data-support-step="details"]').waitFor();
   }else assert.equal(await panel.getByRole('button',{name:/Assigned to/}).count(),0);
   await panel.getByText('Edit subject',{exact:true}).click();await p.locator('#support-subject').waitFor();
