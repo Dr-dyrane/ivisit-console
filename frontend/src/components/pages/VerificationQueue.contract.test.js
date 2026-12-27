@@ -88,6 +88,10 @@ describe('VerificationQueue Approvals desktop contract', () => {
     expect(source).toContain('<ActivitySheet canvas');
     expect(source).toContain('<SheetToolbar canvas');
     expect(source).toContain('<TableTimestamp');
+    expect(source).toContain("event.detail?.queueType !== queueType");
+    expect(source).toContain("sortedItems.find(item => item.id === event.detail?.id)");
+    expect(source).toContain("window.addEventListener('openVisibleApprovalRecord'");
+
     expect(source).toContain('<ActivitySheet');
     expect(source).toContain('usePageShell({ bleed: true, hideFab: true });');
     // Neutral queue toggle -- its own control, NOT amber tabs / NOT a KPI chip.
@@ -272,7 +276,7 @@ describe('VerificationQueue Approvals desktop contract', () => {
     expect(hardgate).not.toContain('VerificationQueueListView');
     expect(hardgate).not.toContain('VerificationQueueTableView');
     expect(modal).toContain('Review note');
-    expect(modal).toContain('Only admins can approve or reject.');
+    expect(modal).toContain('Only platform administrators can approve provider identity.');
     expect(modal).not.toContain('Security Notice');
     expect(modal).not.toContain('bg-success');
     expect(modal).not.toContain('bg-warning');

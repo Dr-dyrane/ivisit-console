@@ -63,8 +63,6 @@ const ScopedVerificationQueue = () => {
     onProviderVerified: closeProviderModal,
   });
   const {
-    providers,
-    organizations,
     stats,
     orgStats,
     activeStats,
@@ -159,13 +157,13 @@ const ScopedVerificationQueue = () => {
 
   const verificationPanelContext = useMemo(() => createVerificationPanelContext({
     queueType,
-    providers,
-    organizations,
+    providers: queueType==='providers' ? sortedItems : [],
+    organizations: queueType==='organizations' ? sortedItems : [],
     activeStats,
-    focusedItem,
+    focusedItem: sortedItems.find(item=>item.id===focusedItem?.id) || null,
     canApprove,
     loading,
-  }), [queueType, providers, organizations, activeStats, focusedItem, canApprove, loading]);
+  }), [queueType, sortedItems, activeStats, focusedItem, canApprove, loading]);
 
   const publishVerificationRouteContext = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -191,6 +189,18 @@ const ScopedVerificationQueue = () => {
       window.removeEventListener('openAnalyticsModal', openAnalytics);
     };
   }, []);
+
+  useEffect(() => {
+    const openVisibleApprovalRecord = event => {
+      if (!canReview || event.detail?.queueType !== queueType) return;
+      const record = sortedItems.find(item => item.id === event.detail?.id);
+      if (!record) return;
+      setFocused(record.id);
+      setSelectedProvider(record);
+    };
+    window.addEventListener('openVisibleApprovalRecord',openVisibleApprovalRecord);
+    return () => window.removeEventListener('openVisibleApprovalRecord',openVisibleApprovalRecord);
+  }, [canReview,queueType,sortedItems,setFocused]);
 
   const timeHeader = (
     <SortableColumnHeader

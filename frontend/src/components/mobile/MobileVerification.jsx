@@ -1,9 +1,8 @@
 import React from 'react';
-import { Building2, Check, Clock3, CheckCircle, Loader2, Shield, X } from 'lucide-react';
+import { CheckCircle, Loader2, Shield, X } from 'lucide-react';
 import {
   OverviewGroup,
   MobileHeading,
-  MobileListRow,
   SearchRow,
   SkeletonGroupPanel,
   UpdatingPillRow,
@@ -16,20 +15,9 @@ import { SignalEyebrow } from '../console/SignalPanel';
 import { APPROVAL_TONE_CLASS, getApprovalSignal } from '../pages/verification/approvalPresentation';
 import { PaginationControls } from '../ui/PaginationControls';
 import { MobileListEmpty } from './MobileListStates';
-import { resolveVital } from '../../constants/vitalTracks';
-import { formatRelativeTime } from '../../utils/activityUtils';
-import { getApprovalProjection } from '../pages/verification/verificationQueueModel';
-import {
-  facilityOrbClass,
-  isPendingItem,
-  itemStatusKey,
-  providerPersonaLabel,
-  providerPersonaOrb,
-  tokenLabel,
-} from './verification/mobileVerificationModel';
+import { ApprovalCompactRow } from './verification/ApprovalCompactRow';
 import { useMobileVerificationController } from './verification/useMobileVerificationController';
 import {
-  getMobileProviderPersonaIcon,
   MobileVerificationDetailSheet,
 } from './verification/MobileVerificationDetailSheet';
 
@@ -131,45 +119,11 @@ export const MobileVerification = ({
   const failedEmpty = Boolean(loadError) && !displayItems.length;
   const signal = getApprovalSignal({queueType, activeStats: {...activeStats, approved: queueType === 'providers' ? activeStats?.approved : activeStats?.verified}, activeId: activeStatus, loadError, hasAny: !!displayItems.length});
   const SignalIcon = signal.icon;
-  const renderRow = (item) => {
-    const statusKey = itemStatusKey(item, queueType);
-    const pending = isPendingItem(item, queueType);
-    const isProviders = queueType === 'providers';
-    const projection = getApprovalProjection(item, queueType);
-    const title = projection.primary;
-    const facet = isProviders ? providerPersonaLabel(item.provider_type) : tokenLabel(item.type, 'facility');
-    const rawTime = item.created_at;
-    const stamp = rawTime && !Number.isNaN(new Date(rawTime).getTime()) ? formatRelativeTime(rawTime) : null;
-    const state = resolveVital('verification', statusKey).pill;
-    const Marker = pending ? Clock3 : statusKey === 'rejected' ? X : Check;
+  const renderRow = item => <ApprovalCompactRow item={item} queueType={queueType} onOpen={onSelectRecord || setActiveItem}
+    selectable={selectionEnabled} selected={selectedIdSet.has(item.id)} current={item.id===activeRecordId} selectionMode={selectionMode}
+    onToggleSelect={selectedItem=>{if(!bulkApproving)onSelect?.(selectedItem.id,!selectedIdSet.has(selectedItem.id));}}
+    onLongPress={selectedItem=>{if(!bulkApproving)onSelect?.(selectedItem.id,true);}}/>;
 
-    return (
-      <MobileListRow
-        item={item}
-        dataAttr="data-mobile-approval-row"
-        onOpen={onSelectRecord || setActiveItem}
-        ariaLabel={`${title}, ${pending ? 'pending' : statusKey}`}
-        orbClass={isProviders ? providerPersonaOrb(item.provider_type) : facilityOrbClass(statusKey)}
-        icon={isProviders ? getMobileProviderPersonaIcon(item.provider_type) : Building2}
-        title={title}
-        meta={[facet,stamp].filter(Boolean).join(' · ')}
-        fadeOverflow
-        roomy
-        showStatusRail={false}
-        orbMarker={{status:statusKey,label:state.label,className:facilityOrbClass(statusKey),icon:<Marker size={11} strokeWidth={2.7}/>}}
-        selectable={selectionEnabled}
-        selected={selectedIdSet.has(item.id)}
-        current={item.id===activeRecordId}
-        selectionMode={selectionMode}
-        onToggleSelect={(selectedItem) => {
-          if (!bulkApproving) onSelect?.(selectedItem.id, !selectedIdSet.has(selectedItem.id));
-        }}
-        onLongPress={(selectedItem) => {
-          if (!bulkApproving) onSelect?.(selectedItem.id, true);
-        }}
-      />
-    );
-  };
 
   return (
     <PullToRefresh onRefresh={onRefresh}>
