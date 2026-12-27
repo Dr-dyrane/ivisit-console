@@ -333,7 +333,9 @@ describe('Console Copilot independent harness', () => {
     expect(supportRail).toContain('createSupportTicketGuidanceRequest({ ticket, faqs })');
     expect(quickSearch).toContain('resultGroups: visibleResults');
     expect(quickSearch).toContain('onBeforeOpen={onClose}');
-    expect(healthNewsRail).toContain('createHealthNewsGuidanceRequest');
+    const healthNewsWorkflow = fs.readFileSync(path.resolve(COPILOT_ROOT, '../../components/modals/HealthNewsModal.jsx'), 'utf8');
+    expect(healthNewsRail).toContain('<HealthNewsRecordWorkflow key={news.id} news={news} relatedEntries={relatedEntries}');
+    expect(healthNewsWorkflow).toContain('createHealthNewsGuidanceRequest({article:news,relatedEntries})');
     expect(proposalService).toContain('This guidance only reflects the results currently visible in search.');
     expect(proposalService).toContain('does not create, edit, publish, or validate editorial content.');
   });
