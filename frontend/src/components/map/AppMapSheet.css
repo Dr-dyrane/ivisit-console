@@ -207,3 +207,14 @@
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
   .standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet::before{background-image:none}
 }
+
+/* Animate the sheet itself, never an opacity-composited parent of the blur. */
+@media(prefers-reduced-motion:no-preference){
+  .standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet-detail{
+    animation:map-top-record-enter 200ms cubic-bezier(.2,.7,.25,1);
+  }
+}
+@keyframes map-top-record-enter{
+  from{transform:translateY(-8px)}
+  to{transform:translateY(0)}
+}
