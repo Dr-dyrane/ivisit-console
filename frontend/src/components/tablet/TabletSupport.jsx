@@ -1,8 +1,7 @@
 import React, { useMemo } from 'react';
-import { Headphones, Trash2 } from 'lucide-react';
+import { Headphones, Trash2, CheckCircle } from 'lucide-react';
 import { BulkActionBar } from '../common/BulkActionBar';
 import {
-  formatSupportDate,
   getSupportPriorityMeta,
   getSupportStateCount,
   getSupportStatusMeta,
@@ -11,6 +10,8 @@ import {
   SUPPORT_KPI_IMPORTANCE,
   SUPPORT_KPI_OPTIONS,
 } from '../pages/support/supportTicketsModel';
+import { formatRelativeTime } from '../../utils/activityUtils';
+import { categoryLabel } from '../mobile/support/mobileSupportModel';
 import { TabletCollectionPage } from './TabletCollectionPage';
 import { Button } from '../ui/button';
 import { TabletPaginationFooter } from './TabletCollectionControls';
@@ -58,12 +59,11 @@ export const TabletSupport = ({
       id: ticket.id,
       source: ticket,
       title: ticket.subject || 'Untitled request',
-      subtitle: ticket.message || ticket.category || 'No message was added',
-      meta: `${priority.label} priority`,
-      trailing: formatSupportDate(ticket.updated_at || ticket.created_at),
+      subtitle: formatRelativeTime(ticket.updated_at || ticket.created_at),
+      trailing: ['high','urgent'].includes(ticket.priority) ? priority.label : categoryLabel(ticket.category),
       statusLabel: status.label,
       statusClass: status.tone,
-      icon: Headphones,
+      icon: ['resolved','closed'].includes(ticket.status) ? CheckCircle : Headphones,
       iconClass: status.tone,
     };
   }), [tickets]);
@@ -73,6 +73,10 @@ export const TabletSupport = ({
 
   return (
     <TabletCollectionPage
+      compactIdentity
+      entityLabel="requests"
+      statsLabel="Support statistics"
+      groupRecords={{ getDate: record => record.source.updated_at || record.source.created_at, getStatus: record => record.statusLabel }}
       detail={detail}
       records={records}
       kpis={kpis}

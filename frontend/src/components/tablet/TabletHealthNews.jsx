@@ -1,9 +1,8 @@
 import React, { useMemo } from 'react';
-import { Newspaper } from 'lucide-react';
+import { FileCheck } from 'lucide-react';
 import { HealthNewsProjectionStatsNotice } from '../pages/health-news/HealthNewsProjectionStatsNotice';
 import {
   buildVisibleHealthNewsStats,
-  formatHealthNewsDate,
   getStateCount,
   getStatusMeta,
   hasAppliedFilters,
@@ -11,6 +10,8 @@ import {
   NEWS_FEED_KPI_OPTIONS,
   PINNED_NEWS_KPI_IDS,
 } from '../pages/health-news/healthNewsPageModel';
+import { formatRelativeTime } from '../../utils/activityUtils';
+import { categoryLabel } from '../mobile/health-news/mobileHealthNewsModel';
 import { TabletCollectionPage } from './TabletCollectionPage';
 import { TabletPaginationFooter } from './TabletCollectionControls';
 
@@ -56,12 +57,13 @@ export const TabletHealthNews = ({
       id: article.id,
       source: article,
       title: article.title || 'Untitled article',
-      subtitle: `${source} | ${category}`,
-      meta: article.summary || article.excerpt || null,
-      trailing: formatHealthNewsDate(article.created_at),
+      subtitle: source,
+      trailing: formatRelativeTime(article.created_at),
+      trailingPrimary: false,
+      groupLabel: categoryLabel(category),
       statusLabel: status.label,
       statusClass: status.tone,
-      icon: Newspaper,
+      icon: FileCheck,
       iconClass: status.tone,
     };
   }), [articles]);
@@ -70,6 +72,10 @@ export const TabletHealthNews = ({
 
   return (
     <TabletCollectionPage
+      compactIdentity
+      entityLabel="articles"
+      statsLabel="News statistics"
+      groupRecords={{ getDate: record => record.source.created_at, getStatus: record => record.groupLabel }}
       detail={detail}
       records={records}
       kpis={kpis}

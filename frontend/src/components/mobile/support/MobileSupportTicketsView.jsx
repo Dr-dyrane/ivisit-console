@@ -6,7 +6,6 @@ import {
   Edit,
   Eye,
   Headphones,
-  MessageSquare,
   Tag,
   Trash2,
   User,
@@ -168,15 +167,6 @@ export const MobileSupportTicketDetailSheet = ({
       primary={{ label: 'Details', icon: Eye, onClick: () => { setActiveTicket(null); onView?.(ticket); } }}
       secondary={editAllowed(ticket) ? { icon: Edit, onClick: () => { setActiveTicket(null); onEdit?.(ticket); }, 'aria-label': `Edit ${ticket.subject || 'support request'}` } : undefined}
     >
-      {ticket.message && (
-        <div className="rounded-inner surface-card p-3 text-xs leading-5 text-muted-foreground">
-          <span className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground/70">
-            <MessageSquare className="h-3.5 w-3.5" />
-            Message
-          </span>
-          {ticket.message}
-        </div>
-      )}
       <CopilotActionButton
         label="Review with Copilot"
         compact
