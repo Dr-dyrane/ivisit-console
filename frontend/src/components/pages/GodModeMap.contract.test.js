@@ -296,7 +296,8 @@ describe('GodModeMap Live Map contract', () => {
     expect(page.indexOf('await driverManagementService.acceptOffer')).toBeLessThan(page.indexOf('toast.success(copy.success'));
     expect(page).toContain('aria-busy={primaryPending}');
     expect(page).toContain("'Confirm complete'");
-    expect(page).toContain("toast.loading('Requesting location...'");
+    expect(page).toContain("if (!demo) toast.loading('Requesting location...'");
+    expect(page).toContain("if (center && !demo) toast.success('Location found'");
     expect(page).toContain("toast.info(operatorLocationCopy[result?.status || 'unavailable']");
     expect(locationHookSource()).toContain("status: 'locating'");
     expect(locationHookSource()).toContain("status: 'available'");

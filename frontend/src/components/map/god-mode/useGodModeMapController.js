@@ -302,13 +302,15 @@ export function useGodModeMapController() {
     let center = userLocation;
     if (!center && locationStatus !== 'locating') {
       const toastId = 'map-location-request';
-      toast.loading('Requesting location...', { id: toastId });
+      // Demo has an inline locating state and a distinct private-location view.
+      // A global progress/success toast can cover the return control.
+      if (!demo) toast.loading('Requesting location...', { id: toastId });
       const result = await requestLocation();
       center = result?.coordinates;
-      if (center) toast.success('Location found', { id: toastId });
-      else toast.info(operatorLocationCopy[result?.status || 'unavailable'], { id: toastId });
+      if (center && !demo) toast.success('Location found', { id: toastId });
+      else if (!center) toast.info(operatorLocationCopy[result?.status || 'unavailable'], { id: toastId });
     }
-    if (!center && locationStatus === 'locating') toast.info('Location is still loading');
+    if (!demo && !center && locationStatus === 'locating') toast.info('Location is still loading');
     if (demo) {
       if (center) {
         setSelectedMarker(null);
