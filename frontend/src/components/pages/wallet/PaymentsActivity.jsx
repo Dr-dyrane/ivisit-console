@@ -162,7 +162,7 @@ export const PaymentRow = ({
       <div className="text-sm font-medium text-muted-foreground">{formatDate(item.created_at)}</div>
 
       <div className="text-right">
-        <div className="text-base font-semibold text-foreground">
+        <div className={`text-base ${amountLabel === "Unavailable" ? "text-muted-foreground" : getWalletAmountTone({isLedger:!isPayment,transactionType,amount})}`}>
           {amountLabel}
         </div>
         <div className="mt-1 text-[11px] font-medium text-muted-foreground">{formatTime(item.created_at)}</div>

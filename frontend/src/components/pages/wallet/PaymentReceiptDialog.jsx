@@ -47,7 +47,7 @@ export const PaymentReceiptDialog = ({
     <MobileDetailSheet isOpen={Boolean(payment)} onClose={onClose} title="Payment details" workflowActive onWorkflowClose={onClose}
       workflow={<><WorkflowSheetHeader title="Payment details" subtitle={`Receipt ${receiptLabel}`}/>
       <div className="space-y-5 pb-5">
-          {payment && <StatusPill label={paymentStatusLabel} className={statusClass}/>}
+          {payment && <StatusPill label={paymentStatusLabel} className={statusClass} />}
           <section className="rounded-card bg-foreground/[0.05] p-5 dark:bg-white/[0.07]">
             <p className="text-sm font-medium text-muted-foreground">Payment amount</p>
             <p className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">

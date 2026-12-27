@@ -564,7 +564,7 @@ describe('Subscriptions Page 17 intake contract', () => {
     expect(oldModal).toContain('sendCustomEmail');
     expect(oldModal).toContain('IVISIT_106_CAMPAIGN_SUBJECT');
     expect(oldModal).toContain('System Registry v2');
-    expect(modal).toContain('<ModalShell');
+    expect(modal).toContain('<MobileDetailSheet');
     expect(modal).toContain("mode === 'view'");
     expect(modal).toContain('Subscriber changes unavailable');
     expect(modal).not.toContain('getSubscribersForBulkEmail');

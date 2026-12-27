@@ -1,5 +1,4 @@
-import { SignalEyebrow } from '../console/SignalPanel';
-import { MobileHeading } from '../mobile/canon';
+import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowDownLeft,
@@ -30,7 +29,7 @@ import {
 import { formatRelativeTime } from '../../utils/activityUtils';
 import { TABLET_FOCUS_RING, TabletCollectionPage } from './TabletCollectionPage';
 
-const TabletWalletMetrics = ({ totals, formatCurrency, showBalance, onToggleBalance }) => {
+const TabletWalletMetrics = ({ totals, formatCurrency }) => {
   const metrics = [
     {
       id: 'credits',
@@ -62,18 +61,7 @@ const TabletWalletMetrics = ({ totals, formatCurrency, showBalance, onToggleBala
               <span className={`flex h-7 w-7 items-center justify-center rounded-icon ${metric.className}`}>
                 <Icon className="h-3.5 w-3.5" />
               </span>
-              {metric.id === 'balance' && totals.balanceAvailable && (
-                <button
-                  type="button"
-                  onClick={onToggleBalance}
-                  className={`-m-2 flex h-11 w-11 items-center justify-center rounded-icon text-muted-foreground hover:text-foreground ${TABLET_FOCUS_RING}`}
-                  aria-label={showBalance ? 'Hide balance' : 'Show balance'}
-                >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-icon hover:bg-foreground/[0.06]">
-                    {showBalance ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                  </span>
-                </button>
-              )}
+
             </div>
             <p className="mt-2 truncate text-[10px] font-semibold uppercase text-muted-foreground">{metric.label}</p>
             <p className="mt-0.5 truncate text-sm font-semibold tabular-nums text-foreground">{metric.value}</p>
@@ -202,7 +190,7 @@ export const TabletWallet = ({ controller }) => {
       <TabletCollectionPage
         detail={detail}
         canvas
-        headingSlot={<MobileHeading prominent hideSummary title={totals.balanceAvailable ? showBalance ? controller.formatCurrency(totals.balance, totals.currency) : 'Balance hidden' : 'Balance unavailable'} leading={<SignalEyebrow quiet icon={Wallet} label="Recorded balance" className="inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold text-muted-foreground" />} trailing={totals.balanceAvailable && <button type="button" onClick={() => setShowBalance(current => !current)} aria-label={showBalance ? 'Hide balance' : 'Show balance'} className="flex h-11 w-11 items-center justify-center rounded-button surface-control">{showBalance ? <EyeOff size={18} /> : <Eye size={18} />}</button>} />}
+        headingSlot={<div className="flex items-start justify-between"><SignalPanel compact prominent signal={{ icon: Wallet, label: 'Recorded balance', tone: 'muted', headline: totals.balanceAvailable ? showBalance ? controller.formatCurrency(totals.balance, totals.currency) : 'Balance hidden' : 'Balance unavailable' }} toneClassMap={{ muted: 'text-muted-foreground' }}/>{totals.balanceAvailable && <button type="button" onClick={() => setShowBalance(current => !current)} aria-label={showBalance ? 'Hide balance' : 'Show balance'} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-button surface-control">{showBalance ? <EyeOff size={18} /> : <Eye size={18} />}</button>}</div>}
         compactIdentity
       entityLabel="payments"
       statsLabel="Payment statistics"

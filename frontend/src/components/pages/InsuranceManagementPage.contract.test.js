@@ -275,7 +275,7 @@ describe('Insurance revamp preservation and authority contract', () => {
 
   it('uses canonical free-form plan filtering and includes the inactive lifecycle state', () => {
     expect(page).toContain("type: ''");
-    expect(page).toContain("{ value: 'inactive', label: 'Inactive' }");
+    expect(page).toContain("{ value: 'inactive', label: 'Inactive', tone: 'muted' }");
     expect(page).toContain("key: 'type'");
     expect(page).toContain("type: 'text'");
     expect(page).toContain("label: 'Plan type'");

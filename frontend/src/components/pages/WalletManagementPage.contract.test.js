@@ -627,8 +627,8 @@ describe('WalletManagementPage Payments contract', () => {
     const mobile = mobileSource();
 
     expect(page).toContain('formatCurrency(payment.amount, payment.currency)');
-    expect(page).toContain('ModalShell');
-    expect(page).toContain('<ModalShell');
+    expect(page).toContain('MobileDetailSheet');
+    expect(page).toContain('<MobileDetailSheet');
     expect(page).toContain('title="Payment details"');
     expect(page).toContain('size="md"');
     expect(page).toContain('managed');
