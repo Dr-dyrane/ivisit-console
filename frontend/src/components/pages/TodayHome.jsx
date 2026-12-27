@@ -21,7 +21,7 @@ import {
 } from './today/todayModel';
 import { useTodayRoleKind } from './today/useTodayRoleKind';
 import { OrganizationSetupCard } from './today/OrganizationSetupCard';
-import {TodayGuideEntry} from '../../features/walkthrough/WalkthroughProvider';
+import {TodayInvitationDeck} from '../../features/walkthrough/WalkthroughProvider';
 import { getTodayQuickActions } from './today/todayQuickActionsModel';
 
 export {
@@ -300,7 +300,7 @@ export const TodayHome = ({ role }) => {
       {(setupContent,onDeferSetup)=>{
         const props = {
           adaptiveTablet: adaptiveView,
-          today, glanceItems, quickActions, setupContent, onDeferSetup, guideEntry:<TodayGuideEntry/>, rows, live,
+          today, glanceItems, quickActions, invitationContent:<TodayInvitationDeck setupContent={setupContent}/>, onDeferSetup, rows, live,
           role: roleCopy, loading: isPhone || isTablet ? hasTodayInitialLoading : isTodayInitialLoading, isFetching,
           routingPath, onAction: handleAction, onRefresh: handleRefresh,
         };

@@ -19,30 +19,35 @@ fs.mkdirSync(out,{recursive:true});
    await p.goto(origin+'/');
    await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
    const stack=p.locator('[data-today-invitation-stack]'),setup=stack.locator('[data-get-started-invitation]'),guide=stack.locator('[data-today-guide-entry]');
-   await setup.waitFor();await guide.waitFor();
+   await setup.waitFor();assert.equal(await guide.count(),0);
    const toggle=p.locator('[data-today-recommendation-toggle]');
    if(await toggle.count()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
    await p.waitForTimeout(450);
    assert.ok(await stack.evaluate(el=>!el.closest('#today-recommendation-details')&&(!document.querySelector('#today-recommendation-details')||Boolean(document.querySelector('#today-recommendation-details').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))));
-   const first=await setup.boundingBox(),second=await guide.boundingBox();
-   assert.ok(second.y<first.y+first.height*0.35&&second.y>first.y&&second.width<first.width,JSON.stringify({first,second}));
-   for(const label of ['Dismiss get started','Dismiss workspace guide']){
-     const hit=await stack.getByRole('button',{name:label}).boundingBox();
-     assert.ok(hit.width>=44&&hit.height>=44,label);
-   }
+   const back=stack.locator('[data-today-invitation-back]'),swap=stack.locator('[data-today-invitation-switch]');
+   const first=await setup.boundingBox(),second=await back.boundingBox();
+   assert.ok(second.y>first.y&&second.width<first.width&&second.y+second.height-first.y-first.height<=12,JSON.stringify({first,second}));
+   const close=stack.getByRole('button',{name:'Dismiss get started'});
+   const hit=await close.boundingBox();
+   assert.ok(hit.width>=44&&hit.height>=44&&Math.abs(hit.x+hit.width-first.x-first.width)<2&&Math.abs(hit.y-first.y)<2,'top right hit target');
+   if(width<1280)assert.equal(await close.evaluate(el=>getComputedStyle(el).opacity),'1');
+   else {await p.mouse.move(0,0);await p.locator('h1').focus();await p.waitForTimeout(200);assert.equal(await close.evaluate(el=>getComputedStyle(el).opacity),'0');await close.focus();await p.waitForTimeout(200);assert.equal(await close.evaluate(el=>getComputedStyle(el).opacity),'1');await close.blur();}
    assert.equal(await stack.getByText('Not now',{exact:true}).count(),0);
-   assert.equal(await guide.locator('[data-today-guide-subtitle]').isVisible(),false,'tucked card must not render a second full row');
-   const materials=await p.evaluate(()=>{const f=document.querySelector('[data-get-started-invitation]'),r=document.querySelector('[data-today-guide-face]');const resolve=token=>{const probe=document.createElement('div');probe.style.cssText='transition:none;background:var('+token+')';document.body.append(probe);const result=getComputedStyle(probe).backgroundColor;probe.remove();return result;};const front=resolve('--ds-surface-2'),rear=resolve('--ds-surface-1');return {front, rear, actualFront:getComputedStyle(f).backgroundColor,actualRear:getComputedStyle(r).backgroundColor};});
+   assert.equal(await stack.getByText('Workspace guide',{exact:true}).count(),0,'rear title must not be visible');
+   const materials=await p.evaluate(()=>{const f=document.querySelector('[data-get-started-invitation]'),r=document.querySelector('[data-today-invitation-back]');const resolve=token=>{const probe=document.createElement('div');probe.style.cssText='transition:none;background:var('+token+')';document.body.append(probe);const result=getComputedStyle(probe).backgroundColor;probe.remove();return result;};return {front:resolve('--ds-surface-2'),rear:resolve('--ds-surface-1'),actualFront:getComputedStyle(f).backgroundColor,actualRear:getComputedStyle(r).backgroundColor};});
    assert.equal(materials.actualFront,materials.front,JSON.stringify(materials));assert.equal(materials.actualRear,materials.rear,JSON.stringify(materials));
-   assert.ok(second.y+second.height>first.y+first.height+48,'rear guide action must remain exposed');
    await stack.scrollIntoViewIfNeeded();
    await p.screenshot({path:path.join(out,width+'-'+theme+'-stack.png')});
+   await swap.click();await guide.waitFor();assert.equal(await setup.count(),0);
+   await swap.click();await setup.waitFor();assert.equal(await guide.count(),0);
+   await swap.click();await guide.waitFor();
    await guide.getByRole('button',{name:/Explore your workspace|Resume workspace guide/}).click();
    await p.getByTestId('workspace-guide').waitFor();
    await p.getByRole('button',{name:'Skip for now',exact:true}).click();
    await p.getByTestId('workspace-guide').waitFor({state:'hidden'});
+   await swap.click();await setup.waitFor();
    await stack.getByRole('button',{name:'Dismiss get started'}).click();
-   await setup.waitFor({state:'hidden'});
+   await setup.waitFor({state:'hidden'});await guide.waitFor();assert.equal(await back.count(),0);
    // Pause can hide the guide too; reopen from Settings validates continued access.
    await p.reload();await p.locator('video[src="/media/console-startup.mp4"]').waitFor({state:'detached',timeout:22000});
    assert.equal(await setup.count(),0);

@@ -95,19 +95,45 @@ function ScopedWalkthrough({scope,profile,children,location,navigate,demo}) {
     </Dialog>}
   </GuideContext.Provider>;
 }
-export function TodayGuideEntry() {
+function useGuideInvitation(){
   const guide=useContext(GuideContext);
   const invitation=useTodayInvitation(guide?.scope,'guide',Boolean(guide&&!guide.state.quiet&&guide.state.status!=='done'));
+  return {guide,invitation};
+}
+function GuideInvitationFace({guide,invitation}){
   if(!invitation.visible)return null;
   const label=guide.state.status==='paused'?'Resume workspace guide':'Explore your workspace';
   return <section data-today-guide-entry className="relative">
     <div data-today-guide-face className="relative surface-stack-face surface-page-elevation rounded-card">
-      <TapButton onClick={invitation.dismiss} aria-label="Dismiss workspace guide" data-today-guide-close className="absolute z-10 left-0 top-0 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground hover:text-foreground"><X className="h-4 w-4" aria-hidden="true"/></TapButton>
-      <TapButton onClick={guide.begin} aria-label={label} data-today-guide-action className="flex min-h-[72px] w-full items-center gap-3 rounded-card pl-11 pr-3 py-3 text-left hover:bg-foreground/[0.045]">
+      <TapButton onClick={invitation.dismiss} aria-label="Dismiss workspace guide" data-today-guide-close data-invitation-close className="absolute z-10 right-0 top-0 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground hover:text-foreground"><X className="h-4 w-4" aria-hidden="true"/></TapButton>
+      <TapButton onClick={guide.begin} aria-label={label} data-today-guide-action className="flex min-h-[96px] w-full items-center gap-3 rounded-card pl-4 pr-11 py-3 text-left hover:bg-foreground/[0.045]">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb bg-sky-500/10 text-sky-700 dark:text-sky-300"><Compass className="h-5 w-5" aria-hidden="true"/></span>
         <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">Workspace guide</span><span data-today-guide-subtitle className="mt-1 block text-xs text-muted-foreground">{label}</span></span>
         <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true"/>
       </TapButton>
+    </div>
+  </section>;
+}
+export function TodayGuideEntry(){
+  return <GuideInvitationFace {...useGuideInvitation()}/>;
+}
+export function TodayInvitationDeck({setupContent}){
+  const {guide,invitation}=useGuideInvitation();
+  const [selection,setSelection]=useState({scope:guide?.scope,card:'setup'});
+  const both=Boolean(setupContent&&invitation.visible);
+  const active=setupContent&&(!invitation.visible||selection.scope!==guide?.scope||selection.card==='setup')?'setup':'guide';
+  if(!setupContent&&!invitation.visible)return null;
+  return <section data-today-invitation-stack data-mobile-canvas-gutter className="px-4" aria-label="Getting started">
+    <div data-today-invitation-deck data-stacked={both?'true':'false'}>
+      <div data-today-invitation-face-stack className="relative isolate">
+        {both&&<div data-today-invitation-back aria-hidden="true"/>}
+        <div data-today-invitation-front={active} className="relative z-10">
+          {active==='setup'?setupContent:<GuideInvitationFace {...{guide,invitation}}/>}
+        </div>
+      </div>
+      {both&&<TapButton data-today-invitation-switch aria-label={active==='setup'?'Show workspace guide':'Show get started'} onClick={()=>setSelection({scope:guide?.scope,card:active==='setup'?'guide':'setup'})}>
+        <span aria-hidden="true" data-current={active==='setup'}/><span aria-hidden="true" data-current={active==='guide'}/>
+      </TapButton>}
     </div>
   </section>;
 }

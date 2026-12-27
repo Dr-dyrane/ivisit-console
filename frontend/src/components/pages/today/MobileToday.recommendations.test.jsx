@@ -17,7 +17,7 @@ describe('mobile Today expandable recommendations',()=>{
   afterEach(async()=>{await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
   it('keeps urgent review accessible immediately, expands all scoped recommendations and collapses without dropping setup',async()=>{
     const onAction=jest.fn();
-    await act(async()=>root.render(<MobileToday today={next} setupContent={setup} quickActions={quickActions} rows={rows} live onAction={onAction}/>));
+    await act(async()=>root.render(<MobileToday today={next} invitationContent={<section data-today-invitation-stack>{setup}</section>} quickActions={quickActions} rows={rows} live onAction={onAction}/>));
     const toggle=host.querySelector('[data-today-recommendation-toggle]');
     const details=host.querySelector('#today-recommendation-details');
     expect(toggle.textContent).toContain('More recommendations');
@@ -47,7 +47,7 @@ describe('mobile Today expandable recommendations',()=>{
     expect(host.querySelector('[data-actionable-signal]').className).toContain('signal-eyebrow-quiet');
   });
   it('keeps routine work primary and setup separate without duplication',async()=>{
-    await act(async()=>root.render(<MobileToday today={{...next,tone:'success'}} setupContent={setup} quickActions={quickActions} rows={rows} live/>));
+    await act(async()=>root.render(<MobileToday today={{...next,tone:'success'}} invitationContent={<section data-today-invitation-stack>{setup}</section>} quickActions={quickActions} rows={rows} live/>));
     const details=host.querySelector('#today-recommendation-details');
     expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(false);
     expect(details.contains(host.querySelector('button[aria-label="Review"]'))).toBe(false);
@@ -61,7 +61,7 @@ describe('mobile Today expandable recommendations',()=>{
   });
   it('keeps workspace guide outside operational recommendation disclosure',async()=>{
     const guide=<div data-today-guide-entry>Workspace guide</div>;
-    await act(async()=>root.render(<MobileToday today={next} setupContent={setup} guideEntry={guide} quickActions={quickActions} rows={rows} live/>));
+    await act(async()=>root.render(<MobileToday today={next} invitationContent={<section data-today-invitation-stack>{setup}{guide}</section>} quickActions={quickActions} rows={rows} live/>));
     const details=host.querySelector('#today-recommendation-details');
     expect(details.contains(host.querySelector('[data-today-guide-entry]'))).toBe(false);
     await act(async()=>host.querySelector('[data-today-recommendation-toggle]').click());

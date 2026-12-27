@@ -125,8 +125,8 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
    const path=destination(item,scope,profile);if(path){close();onAction?.(path);}
  };
  const card=!invitation.visible?null:<div className="relative z-10 rounded-card surface-stack-face surface-page-elevation" data-get-started-invitation>
-   <TapButton onClick={invitation.dismiss} aria-label="Dismiss get started" className="absolute left-0 top-0 z-10 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground hover:text-foreground"><X className="h-4 w-4" aria-hidden="true"/></TapButton>
-   <TapButton ref={cardRef} onClick={openGuide} data-organization-setup-card data-get-started className="flex w-full items-center gap-3 rounded-card pl-11 pr-4 py-4 text-left hover:bg-foreground/[0.045]">
+   <TapButton onClick={invitation.dismiss} aria-label="Dismiss get started" data-invitation-close className="absolute right-0 top-0 z-10 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground hover:text-foreground"><X className="h-4 w-4" aria-hidden="true"/></TapButton>
+   <TapButton ref={cardRef} onClick={openGuide} data-organization-setup-card data-get-started className="flex w-full items-center gap-3 rounded-card pl-4 pr-11 py-4 text-left hover:bg-foreground/[0.045]">
    <span className={'flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb '+ROW_IDENTITY_TONES.primary}><ClipboardList className="h-5 w-5" aria-hidden="true"/></span>
    <span className="min-w-0 flex-1 space-y-2"><span className="block text-sm font-medium text-foreground">Get started</span>
     <span className="block text-xs text-muted-foreground">{next ? next.detail : syncing?'Checking saved details':'Review setup progress'}</span>
