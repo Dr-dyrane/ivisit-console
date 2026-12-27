@@ -3,6 +3,7 @@ test('flat record, metrics, filter and navigation families have no decorative se
  for(const name of ['record','metric','filter','navigation']){
   expect(ROW_SEMANTICS[name]).toMatchObject({hairline:false,forwardCaret:false});
  }
+ expect(ROW_SEMANTICS.action).toMatchObject({hairline:false,forwardCaret:'disclosure-only'});
  for(const name of ['setting','field'])expect(ROW_SEMANTICS[name]).toMatchObject({hairline:'when-needed',forwardCaret:'disclosure-only'});
 });
 test('zero is distinct from unknown; stale and future counts are suppressed',()=>{

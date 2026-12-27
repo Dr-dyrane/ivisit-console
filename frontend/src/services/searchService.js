@@ -112,7 +112,7 @@ export const searchService = {
     const term = String(query || '').trim().replace(/[%_,()]/g,' ').replace(/\s+/g,' ');
     if (!term) return [];
     let projection = supabase.from('doctors')
-      .select('id,name,specialization,status,is_available,hospital_id,created_at,updated_at,image,current_patients');
+      .select('id,name,specialization,status,is_available,hospital_id,created_at,updated_at,current_patients');
     projection = applyAuthFilter(projection, profile, {userIdField:'profile_id',orgIdField:'hospital_id'});
     const { data, error } = await projection
       .or(`name.ilike.%${term}%,specialization.ilike.%${term}%,department.ilike.%${term}%`)

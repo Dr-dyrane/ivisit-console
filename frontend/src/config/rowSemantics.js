@@ -5,6 +5,7 @@ export const ROW_SEMANTICS = Object.freeze({
   metric: Object.freeze({hairline: false, forwardCaret: false, subtext: 'basis', trailing: 'value'}),
   filter: Object.freeze({hairline: false, forwardCaret: false, subtext: 'optional', trailing: 'selection'}),
   navigation: Object.freeze({hairline: false, forwardCaret: false, subtext: 'optional', trailing: 'count'}),
+  action: Object.freeze({hairline: false, forwardCaret: 'disclosure-only', subtext: 'optional', trailing: 'control-or-current-value'}),
   setting: Object.freeze({hairline: 'when-needed', forwardCaret: 'disclosure-only', subtext: 'optional', trailing: 'control-or-current-value'}),
   field: Object.freeze({hairline: 'when-needed', forwardCaret: 'disclosure-only', subtext: 'help-or-timestamp', trailing: 'editable-value'}),
 });
