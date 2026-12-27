@@ -6,7 +6,7 @@ import { useDoctorModalController } from './doctor/useDoctorModalController';
 export { buildStaffPayload, normalizeForm } from './doctor/doctorModalModel';
 
 export const DoctorModal = (props) => {
-  const controller = useDoctorModalController(props);
+  const controller = useDoctorModalController({...props, mode: props.mode === 'edit' ? 'view' : props.mode});
   return <DoctorModalView {...controller} />;
 };
 

@@ -11,7 +11,8 @@ export const useDoctorsRouteBridge = ({
   count,
   canManageStaff,
   fetchDoctors,
-  setFocused,
+  handleView,
+  locationSearch,
   handleCreate,
   handleOpenFilters,
   handleOpenAnalytics,
@@ -42,11 +43,25 @@ export const useDoctorsRouteBridge = ({
     };
   }, [fetchDoctors]);
 
+  const openedDeepLink = useRef(null);
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const id = new URLSearchParams(window.location.search).get('id');
-    if (id && staffRows.some((doctor) => doctor.id === id)) setFocused(id);
-  }, [staffRows, setFocused]);
+    const id = new URLSearchParams(locationSearch).get('id');
+    if (!id) {openedDeepLink.current=null;return;}
+    if (openedDeepLink.current === id || loading) return;
+    const doctor = staffRows.find(row=>row.id===id);
+    if (doctor) {openedDeepLink.current=id;handleView(doctor);}
+  }, [staffRows, locationSearch, loading, handleView]);
+
+  useEffect(() => {
+    const openVisible = event => {
+      if(loading)return;
+      const id = event.detail?.id;
+      const staff = staffRows.find(row=>row.id === id);
+      if(staff) handleView(staff);
+    };
+    window.addEventListener('openVisibleStaffRecord',openVisible);
+    return ()=>window.removeEventListener('openVisibleStaffRecord',openVisible);
+  },[staffRows,loading,handleView]);
 
   useEffect(() => {
     window.addEventListener('openDoctorModal', handleCreate);

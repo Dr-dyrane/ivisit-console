@@ -155,7 +155,7 @@ describe('DoctorsPage Staff contract', () => {
     // dropdown. One active-record state; the canon MobileListRow opens it via onOpen
     // (rebuilt to canon 2026-07-10; it was an inline MobileMetricRow onClick).
     expect(mobile).toContain('const [activeDoctor, setActiveDoctor] = useState(null);');
-    expect(mobile).toContain('onOpen={setActiveDoctor}');
+    expect(mobile).toContain('onOpen={onView || setActiveDoctor}');
     expect(mobile).toContain('<MobileListRow');
     expect(mobile).toContain('<MobileDetailSheet');
     expect(mobile).toContain('isOpen={!!doctor}');
@@ -233,7 +233,7 @@ describe('DoctorsPage Staff contract', () => {
     // COMPOSITION: the shared workspace grammar, not bespoke StaffSignalPanel/StaffStateStrip/StaffDetailRail.
     expect(page).toContain("from '../../console/WorkspaceStage'");
     expect(page).toContain("import { SignalPanel } from '../../console/SignalPanel';");
-    expect(page).toContain("import { KpiStrip } from '../../console/KpiStrip';");
+    expect(page).toContain("import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';");
     expect(page).toContain("from '../../console/ActivitySheet'");
     expect(page).toContain('<WorkspaceStage');
     expect(page).toContain('<SignalPanel');

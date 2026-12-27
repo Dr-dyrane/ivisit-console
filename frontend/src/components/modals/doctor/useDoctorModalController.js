@@ -22,7 +22,7 @@ import {
 export const useDoctorModalController = ({ isOpen, onClose, doctor, mode, listFilter, onSchedule, embedded=false }) => {
   const [editingField,setEditingField] = useState(null);
   useEffect(()=>setEditingField(null),[doctor?.id,isOpen]);
-  const resolvedMode = doctor ? (editingField ? 'edit' : 'view') : 'create';
+  const resolvedMode = editingField ? 'edit' : (mode || (doctor ? 'view' : 'create'));
   const isView = resolvedMode === 'view';
   const isEdit = resolvedMode === 'edit';
   const isCreate = resolvedMode === 'create';
