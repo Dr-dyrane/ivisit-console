@@ -1,6 +1,10 @@
 import React from 'react';
 import {
   BadgeCheck,
+  Check,
+  Minus,
+  Plus,
+  CircleHelp,
   CalendarClock,
   Clock,
   Edit,
@@ -18,6 +22,7 @@ import {
   SkeletonGroupPanel,
   UpdatingPillRow,
 } from '../canon';
+import { Button } from '../../ui/button';
 import { MobileKPIStrip } from '../MobileKPIStrip';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { MobileSelectionBar } from '../MobileSelectionBar';
@@ -32,7 +37,6 @@ import {
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import {
   getDoctorStatusPill,
-  getFacility,
   getMobileDoctorDetail,
   getStatus,
   orbClassFor,
@@ -65,6 +69,7 @@ export const MobileDoctorsView = ({
   setFilters,
   onView,
   onEdit,
+  onCreate,
   onSchedule,
   scheduleEnabled = false,
   onRefresh,
@@ -109,21 +114,26 @@ export const MobileDoctorsView = ({
 
   const renderDoctorRow = (doctor) => {
     const status = getStatus(doctor);
-    const specialty = doctor.specialization || 'General';
-    const facility = getFacility(doctor) || 'No facility';
+    const specialty = doctor.specialization;
+    const rawTime = doctor.updated_at || doctor.created_at;
+    const stamp = rawTime && !Number.isNaN(new Date(rawTime).getTime()) ? formatRelativeTime(rawTime) : null;
+    const StatusMarker = ({available:Check,on_call:Phone,busy:Clock,off_duty:Minus,unavailable:Minus,invited:Clock})[status] || CircleHelp;
+    const statusLabel = getDoctorStatusPill(doctor).label;
 
     return (
       <MobileListRow
         item={doctor}
         dataAttr="data-mobile-doctor-row"
         onOpen={setActiveDoctor}
-        ariaLabel={`${doctor.name || 'Unknown staff'}, ${status.replace(/_/g, ' ')}`}
+        ariaLabel={[doctor.name || 'Unknown staff',statusLabel,specialty,stamp].filter(Boolean).join(', ')}
         orbClass={orbClassFor(status)}
         icon={Stethoscope}
         title={doctor.name || 'Unknown staff'}
-        meta={`${specialty} \u00b7 ${facility}`}
-        time={formatRelativeTime(doctor.updated_at || doctor.created_at)}
-        pill={getDoctorStatusPill(doctor)}
+        meta={[specialty,stamp].filter(Boolean).join(' · ')}
+        fadeOverflow
+        roomy
+        showStatusRail={false}
+        orbMarker={{status,label:statusLabel,icon:<StatusMarker size={11} strokeWidth={2.7}/>}}
         selectable={canSelect}
         selected={selectedIdSet.has(doctor.id)}
         selectionMode={selectionMode}
@@ -162,6 +172,7 @@ export const MobileDoctorsView = ({
               search={filters?.search || ''}
               onSearchCommit={(value) => setFilters?.((previous) => ({ ...previous, search: value }))}
               entityLabel="staff"
+              scopeControl={canManage&&onCreate?<Button variant="navbar" size="icon" aria-label="Add staff" title="Add staff" onClick={onCreate}><Plus className="h-4 w-4"/></Button>:null}
               onOpenFilters={onOpenFilters}
               filterSheetOpen={filterSheetOpen}
               hasFilter={hasFilter}

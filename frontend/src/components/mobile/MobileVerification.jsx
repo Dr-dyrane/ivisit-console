@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, CheckCircle, Loader2, Shield, X } from 'lucide-react';
+import { Building2, Check, Clock3, CheckCircle, Loader2, Shield, X } from 'lucide-react';
 import {
   OverviewGroup,
   MobileHeading,
@@ -125,7 +125,10 @@ export const MobileVerification = ({
     const projection = getApprovalProjection(item, queueType);
     const title = projection.primary;
     const facet = isProviders ? providerPersonaLabel(item.provider_type) : tokenLabel(item.type, 'facility');
-    const detail = projection.listSecondary;
+    const rawTime = item.created_at;
+    const stamp = rawTime && !Number.isNaN(new Date(rawTime).getTime()) ? formatRelativeTime(rawTime) : null;
+    const state = resolveVital('verification', statusKey).pill;
+    const Marker = pending ? Clock3 : statusKey === 'rejected' ? X : Check;
 
     return (
       <MobileListRow
@@ -136,10 +139,11 @@ export const MobileVerification = ({
         orbClass={isProviders ? providerPersonaOrb(item.provider_type) : facilityOrbClass(statusKey)}
         icon={isProviders ? getMobileProviderPersonaIcon(item.provider_type) : Building2}
         title={title}
-        meta={detail ? `${facet} - ${detail}` : facet}
-        time={formatRelativeTime(item.created_at)}
-        markerChip={!canApprove && pending ? 'Admin' : null}
-        pill={resolveVital('verification', statusKey).pill}
+        meta={[facet,stamp].filter(Boolean).join(' · ')}
+        fadeOverflow
+        roomy
+        showStatusRail={false}
+        orbMarker={{status:statusKey,label:state.label,className:facilityOrbClass(statusKey),icon:<Marker size={11} strokeWidth={2.7}/>}}
         selectable={selectionEnabled}
         selected={selectedIdSet.has(item.id)}
         selectionMode={selectionMode}

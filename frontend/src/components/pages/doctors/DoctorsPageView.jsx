@@ -39,6 +39,7 @@ export const DoctorsPageView = ({ controller }) => {
           setFilters={setters.setFilters}
           onView={actions.handleView}
           onEdit={actions.handleEdit}
+          onCreate={actions.handleCreate}
           onRefresh={data.fetchDoctors}
           onViewAnalytics={actions.handleOpenAnalytics}
           isAdmin={role.admin}

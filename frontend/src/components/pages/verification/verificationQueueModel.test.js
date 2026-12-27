@@ -164,6 +164,7 @@ describe('verification queue model', () => {
     });
     expect(getApprovalProjection({username:' DRIVER@example.invalid ', email:'driver@example.invalid'}, 'providers').listSecondary).toBeNull();
     expect(getApprovalProjection({username:'Driver A', email:'driver@example.invalid'}, 'providers').listSecondary).toBe('driver@example.invalid');
+    expect(getApprovalProjection({full_name:'Daniel Gray',username:'driver@example.invalid',email:'driver@example.invalid'}, 'providers')).toMatchObject({primary:'Daniel Gray',secondary:'driver@example.invalid'});
     expect(getApprovalProjection({name:'Hospital A',address:'Main Road'}, 'organizations').listSecondary).toBe('Main Road');
   });
 

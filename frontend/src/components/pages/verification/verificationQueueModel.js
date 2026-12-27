@@ -298,7 +298,7 @@ export const getProviderPersonaKind = (providerType) => {
 export const getApprovalProjection = (item, queueType) => {
   const statusKey = getApprovalStatusKey(item, queueType);
   if (queueType === 'providers') {
-    const primary = item?.username || item?.email || 'Unknown';
+    const primary = item?.full_name?.trim() || item?.username || item?.email || 'Unknown';
     const secondary = item?.email || 'No email on file';
     return {
       isProvider: true,
