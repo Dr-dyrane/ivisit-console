@@ -206,8 +206,12 @@ export function useGodModeMapController() {
         throw new Error('Unsupported responder action');
       }
       toast.success(copy.success, { id: toastId });
-      await driverFeed.refresh({ silent: true });
-      await refresh();
+      try {
+        await driverFeed.refresh({ silent: true });
+        await refresh();
+      } catch {
+        toast.warning('Responder action confirmed; refresh failed. Refresh before taking another action.');
+      }
     } catch (actionError) {
       toast.error(actionError?.message || copy.error, { id: toastId });
     } finally {

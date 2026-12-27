@@ -56,6 +56,8 @@ export const useMobileMapController = ({
     try {
       const result = await action();
       toast.success(typeof successCopy === 'function' ? successCopy(result) : successCopy, { id: toastId });
+      try { await refresh?.(); }
+      catch { toast.warning('Action confirmed; map refresh failed. Refresh before taking another action.'); }
     } catch (commandError) {
       toast.error(commandError?.message || fallbackCopy, { id: toastId });
     } finally {
@@ -86,7 +88,6 @@ export const useMobileMapController = ({
       const result = await dispatchEmergency(selectedMarker.data.id, selectedMarker.data);
       if (result?.outcome === 'offer_sent') toast.info('Awaiting responder acceptance');
       setSelectedMarker(null);
-      await refresh();
       return result;
     });
   };
@@ -105,7 +106,6 @@ export const useMobileMapController = ({
     await runMapCommand('close', 'Closing request...', 'Request closed', 'Could not close request', async () => {
       await completeEmergency(selectedMarker.data.id, selectedMarker.data);
       setSelectedMarker(null);
-      await refresh();
     });
   };
 

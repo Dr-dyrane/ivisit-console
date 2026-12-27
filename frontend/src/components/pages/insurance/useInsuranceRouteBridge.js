@@ -1,7 +1,10 @@
+import { resolveScopedRecordHandoff } from '../../../utils/scopedRecordHandoff';
 import { useCallback, useEffect } from 'react';
 
 export const useInsuranceRouteBridge = ({
   panelContext,
+  scopedRows,
+  ready,
   setFilterSheetOpen,
   setAnalyticsModalOpen,
   setSelectedPolicy,
@@ -15,8 +18,9 @@ export const useInsuranceRouteBridge = ({
       setAnalyticsModalOpen(true);
     };
     const handleOpenFocusedRecord = (event) => {
-      if (!event.detail) return;
-      setSelectedPolicy(event.detail);
+      const policy = resolveScopedRecordHandoff(event.detail, scopedRows, ready);
+      if (!policy) return;
+      setSelectedPolicy(policy);
       setModalMode('view');
     };
 
@@ -30,6 +34,7 @@ export const useInsuranceRouteBridge = ({
       window.removeEventListener('openFocusedInsuranceRecord', handleOpenFocusedRecord);
     };
   }, [
+    ready, scopedRows,
     setAnalyticsModalOpen,
     setFilterSheetOpen,
     setModalMode,

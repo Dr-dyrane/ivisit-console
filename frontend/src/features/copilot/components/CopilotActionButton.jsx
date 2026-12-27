@@ -31,7 +31,7 @@ export const CopilotActionButton = ({
         onBeforeOpen?.();
         openCopilot(request);
       }}
-      disabled={!available || isPreparing}
+      disabled={!available || !request || isPreparing}
       aria-busy={isPreparing}
       title={available ? undefined : 'Copilot is unavailable on this surface.'}
       data-copilot-trigger="true"

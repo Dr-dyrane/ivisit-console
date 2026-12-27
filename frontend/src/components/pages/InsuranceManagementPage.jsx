@@ -127,6 +127,8 @@ export const InsuranceManagementPage = () => {
 
   useInsuranceRouteBridge({
     panelContext: insurancePanelContext,
+    scopedRows: visiblePolicyRows,
+    ready: canSelectPolicies && !data.loading && !data.error,
     setFilterSheetOpen,
     setAnalyticsModalOpen,
     setSelectedPolicy,

@@ -123,7 +123,7 @@ export const InsurancePanel = ({ insuranceContext = null }) => {
             </div>
             <button
               type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('openFocusedInsuranceRecord', { detail: focused }))}
+              onClick={() => window.dispatchEvent(new CustomEvent('openFocusedInsuranceRecord', { detail: { id: focused.id } }))}
               className="mt-4 flex h-10 w-full items-center justify-center rounded-button bg-foreground text-sm font-semibold text-background transition-all hover:bg-foreground/90 active:scale-[0.98]"
             >
               <Eye className="mr-2 h-4 w-4" />

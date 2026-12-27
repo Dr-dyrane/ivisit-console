@@ -1,3 +1,4 @@
+import { resolveScopedRecordHandoff } from '../../../utils/scopedRecordHandoff';
 import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -150,8 +151,10 @@ export const useSubscriptionPageController = () => {
       handleSubscriptionCommandUnavailable();
     };
     const handleOpenFocusedRecord = (event) => {
-      if (!event.detail) return;
-      setSelectedSubscriber(event.detail);
+      const ready = canManageSubscribers && !loading && !subscriptionIsFetching && !isPlaceholderData && !error && !subscriptionDenied;
+      const subscriber = resolveScopedRecordHandoff(event.detail, subscribers, ready);
+      if (!subscriber) return;
+      setSelectedSubscriber(subscriber);
       setModalMode('view');
     };
 
@@ -161,7 +164,7 @@ export const useSubscriptionPageController = () => {
       window.removeEventListener('openSubscriptionModal', handleOpenModal);
       window.removeEventListener('openFocusedSubscriptionRecord', handleOpenFocusedRecord);
     };
-  }, [handleSubscriptionCommandUnavailable]);
+  }, [handleSubscriptionCommandUnavailable, canManageSubscribers, loading, subscriptionIsFetching, isPlaceholderData, error, subscriptionDenied, subscribers]);
 
   useEffect(() => {
     const handleOpenAnalytics = () => {

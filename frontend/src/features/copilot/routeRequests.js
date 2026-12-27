@@ -1,3 +1,4 @@
+import { SUPPORT_TICKET_CATEGORIES, SUPPORT_TICKET_PRIORITIES, SUPPORT_TICKET_STATUSES } from '../../services/support-tickets/constants';
 import { getHospitalOperatorScope } from './hospitalIntent';
 import { COPILOT_ACTION_IDS, COPILOT_COMMAND_IDS } from './model/copilotContracts';
 
@@ -226,56 +227,39 @@ export const createEmergencyNextActionRequest = ({
   };
 };
 
-const getMatchingFaqs = (ticket, faqs) => {
-  const ticketText = `${ticket?.subject || ''} ${ticket?.message || ''} ${ticket?.category || ''}`.toLowerCase();
-  const keywords = new Set(ticketText.match(/[a-z0-9]{4,}/g) || []);
-
-  return (Array.isArray(faqs) ? faqs : [])
-    .filter((faq) => faq?.question)
-    .filter((faq) => {
-      const faqText = `${faq.question || ''} ${faq.category || ''}`.toLowerCase();
-      return [...keywords].some((keyword) => faqText.includes(keyword));
-    })
-    .slice(0, 2);
-};
+const knownSupportValue = (value, allowed) => allowed.includes(value) ? value : null;
 
 export const createSupportTicketGuidanceRequest = ({ ticket, faqs = [] } = {}) => {
-  const subject = safeText(ticket?.subject, 'Support request');
-  const status = titleCase(ticket?.status || 'open');
-  const priority = titleCase(ticket?.priority || 'normal');
-  const category = titleCase(ticket?.category || 'general');
-  const matchingFaqs = getMatchingFaqs(ticket, faqs);
-  const nextStep = /^(resolved|closed)$/i.test(ticket?.status || '')
+  if (!ticket) return null;
+  const statusKey = knownSupportValue(ticket.status, SUPPORT_TICKET_STATUSES);
+  const priorityKey = knownSupportValue(ticket.priority, SUPPORT_TICKET_PRIORITIES);
+  const categoryKey = knownSupportValue(ticket.category, SUPPORT_TICKET_CATEGORIES);
+  const status = statusKey ? titleCase(statusKey) : 'Unknown';
+  const priority = priorityKey ? titleCase(priorityKey) : 'Unknown';
+  const category = categoryKey ? titleCase(categoryKey) : 'Unknown';
+  const matchingCount = categoryKey ? (Array.isArray(faqs) ? faqs : []).filter(
+    faq => String(faq?.category || '').toLowerCase().replace(/ /g, '_') === categoryKey
+  ).length : 0;
+  const urgent = ['urgent', 'high'].includes(priorityKey);
+  const nextStep = ['resolved', 'closed'].includes(statusKey)
     ? 'Confirm the resolution matches the request before replying.'
-    : /^(urgent|high)$/i.test(ticket?.priority || '')
-      ? 'Review the request promptly before preparing a response.'
+    : urgent ? 'Review the request promptly before preparing a response.'
       : 'Review the request details and any matching FAQ before responding.';
-  const replyDraft = `Hello,\n\nThank you for contacting iVisit about "${subject}". Your request is currently marked ${status}. We are reviewing the details provided and will share any update through the approved support channel.\n\n— iVisit Support`;
+  const replyDraft = 'Hello, thank you for contacting iVisit. We are reviewing your request and will share an update through the approved support channel. — iVisit Support';
 
   return {
     actionId: COPILOT_ACTION_IDS.SUPPORT_TICKET_GUIDANCE,
     context: {
       supportTicket: {
-        heading: subject,
+        heading: 'Support request',
         evidence: [
-          evidenceItem('Request summary', subject, 'neutral', safeText(ticket?.message, 'No message was provided.')),
           evidenceItem('Current status', status),
-          evidenceItem('Priority', priority, /^(urgent|high)$/i.test(ticket?.priority || '') ? 'attention' : 'neutral'),
+          evidenceItem('Priority', priority, urgent ? 'attention' : 'neutral'),
           evidenceItem('Category', category),
-          evidenceItem(
-            'FAQ matches',
-            matchingFaqs.length ? matchingFaqs.map((faq) => faq.question).join(' · ') : 'No matching FAQ in the current references',
-            matchingFaqs.length ? 'ready' : 'neutral',
-            matchingFaqs.length ? 'Matches are based only on the FAQ references already visible on this route.' : 'No additional FAQ search was run.',
-          ),
-          evidenceItem('Suggested next step', nextStep, /^(urgent|high)$/i.test(ticket?.priority || '') ? 'attention' : 'neutral'),
-          copyableEvidenceItem(
-            'Local reply draft',
-            replyDraft,
-            replyDraft,
-            'neutral',
-            'Copy this draft to an approved support channel after review. It is not sent or saved here.',
-          ),
+          evidenceItem('FAQ matches', matchingCount ? String(matchingCount) : 'No matching category in current references', 'neutral', 'Only the visible FAQ categories were compared.'),
+          evidenceItem('Suggested next step', nextStep, urgent ? 'attention' : 'neutral'),
+          copyableEvidenceItem('Local reply draft', replyDraft, replyDraft, 'neutral',
+            'Copy this draft to an approved support channel after review. It is not sent or saved here.'),
         ],
       },
     },
@@ -324,7 +308,7 @@ export const createHealthNewsGuidanceRequest = ({ article, relatedEntries = [] }
       healthNews: {
         heading: title,
         evidence: [
-          evidenceItem('Publication', article?.published === false ? 'Not published' : 'Published', article?.published === false ? 'attention' : 'ready'),
+          evidenceItem('Publication', article?.published === true ? 'Published' : article?.published === false ? 'Not published' : 'Unknown', article?.published === true ? 'ready' : article?.published === false ? 'attention' : 'neutral'),
           evidenceItem('Source', source),
           evidenceItem(
             'Source link check',

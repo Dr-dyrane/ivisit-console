@@ -51,6 +51,8 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, onRefresh
 		try {
 			const result = await action();
 			toast.success(typeof successCopy === 'function' ? successCopy(result) : successCopy, { id: toastId });
+			try { await onRefresh?.(); }
+			catch { toast.warning('Action confirmed; map refresh failed. Refresh before taking another action.'); }
 		} catch (error) {
 			toast.error(error?.message || fallbackCopy, { id: toastId });
 		} finally {
@@ -173,7 +175,6 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, onRefresh
 													toast.info('Awaiting responder acceptance');
 												}
 												setSelectedMarker(null);
-												if (onRefresh) await onRefresh();
 												return result;
 											});
 												}}
@@ -205,7 +206,6 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, onRefresh
 													await runMapCommand("close", "Closing request...", "Request closed", "Could not close request", async () => {
 																await completeEmergency(selectedMarker.data.id, selectedMarker.data);
 														setSelectedMarker(null);
-														if (onRefresh) await onRefresh();
 													});
 												}}
 											>

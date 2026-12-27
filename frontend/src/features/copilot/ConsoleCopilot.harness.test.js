@@ -216,7 +216,7 @@ describe('Console Copilot independent harness', () => {
     expect(actionButton).toContain('hover:text-foreground');
     expect(actionButton).toContain('focus-visible:text-foreground');
     expect(actionButton).toContain('active:bg-foreground/15');
-    expect(actionButton).toContain('disabled={!available || isPreparing}');
+    expect(actionButton).toContain('disabled={!available || !request || isPreparing}');
     expect(summary).toContain('onRetry');
     expect(summary).toContain('Try again');
     expect(desktopRail).toContain('Quick insights');
@@ -287,9 +287,11 @@ describe('Console Copilot independent harness', () => {
     });
 
     const supportProposal = createLocalCopilotProposal(requests[0]);
+    expect(JSON.stringify(requests[0])).not.toContain('Coverage help');
+    expect(JSON.stringify(requests[0])).not.toContain('I need help updating coverage.');
     const draft = supportProposal.evidence.find((item) => item.label === 'Local reply draft');
     expect(draft).toEqual(expect.objectContaining({
-      copyText: expect.stringContaining('Coverage help'),
+      copyText: expect.stringMatching(/thank you/i),
       description: expect.stringMatching(/not sent or saved/i),
     }));
 

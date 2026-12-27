@@ -107,7 +107,7 @@ export const useWalletPageController = ({ profile, isAdmin, isOrgAdmin, isMobile
     link.click();
     document.body.removeChild(link);
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
-    toast.success(`${pageData.ledger.length} loaded transaction${pageData.ledger.length === 1 ? '' : 's'} exported.`);
+    toast.success(`Download started for ${pageData.ledger.length} loaded transaction${pageData.ledger.length === 1 ? '' : 's'}.`);
   }, [pageData.ledger, pageData.wallet?.currency]);
 
   useEffect(() => {
