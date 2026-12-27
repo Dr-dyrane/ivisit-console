@@ -42,6 +42,7 @@ describe('dedicated tablet presentation ownership', () => {
     tabletFiles.forEach((fileName) => {
       let source = read(`./${fileName}`)
         .replace("import { MobileKPIStrip } from '../mobile/MobileKPIStrip';", '')
+        .replace("import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';", '')
         .replace("import { GROUP_PANEL_FLAT } from '../mobile/canon/GroupedList';", '')
         .replace("import { GROUP_PANEL_FLAT, GroupedList, RowTrailingValue } from '../mobile/canon/GroupedList';", '')
         // SearchRow is a shared control, not a phone page/layout.

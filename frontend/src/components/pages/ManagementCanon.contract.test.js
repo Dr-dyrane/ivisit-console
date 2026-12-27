@@ -78,7 +78,7 @@ describe('Management pages canon chrome-clean contract', () => {
 
     for (const file of panels) {
       const src = read(file);
-      expect({ file, hasCardRadius: src.includes('rounded-card') || (['HospitalsPanel.jsx','DashboardPanel.jsx','EmergencyPanel.jsx','PricingContextPanel.jsx','SettingsPanel.jsx','AmbulancesPanel.jsx','VisitsPanel.jsx','DoctorsPanel.jsx','VerificationPanel.jsx','UsersPanel.jsx'].some(panel=>file.endsWith(panel)) && src.includes('GroupPanel') && src.includes('frosted={false}')) }).toEqual({ file, hasCardRadius: true });
+      expect({ file, hasCardRadius: src.includes('rounded-card') || (['HospitalsPanel.jsx','DashboardPanel.jsx','EmergencyPanel.jsx','PricingContextPanel.jsx','SettingsPanel.jsx','AmbulancesPanel.jsx','VisitsPanel.jsx','DoctorsPanel.jsx','VerificationPanel.jsx','UsersPanel.jsx','SupportTicketsPanel.jsx'].some(panel=>file.endsWith(panel)) && src.includes('GroupPanel') && src.includes('frosted={false}')) }).toEqual({ file, hasCardRadius: true });
       expect({ file, hasModalRadius: src.includes('rounded-modal') }).toEqual({ file, hasModalRadius: false });
     }
   });

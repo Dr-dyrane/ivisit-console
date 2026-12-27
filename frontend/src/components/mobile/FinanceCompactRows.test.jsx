@@ -29,7 +29,9 @@ test('payment preserves an actual amount once without a legacy status rail', () 
   const item = { id: 'synthetic-payment', status: 'pending', amount: 25, currency: 'USD', created_at: '2026-12-26T01:00:00Z' };
   fixture(<MobileWalletActivityRow item={item} activeTab="payments" formatCurrency={(amount, currency) => currency + ' ' + amount} onOpen={onOpen}/>, '[data-mobile-payment-row]', row => {
     expect(row.querySelector('[data-row-trailing-value]').textContent).toBe('USD 25');
-    expect(row.querySelector('[data-clc-subtext]').textContent).toContain('pending');
+    expect(row.querySelector('[data-orb-status="pending"]')).not.toBeNull();
+    expect(row.querySelector('[data-clc-subtext]').textContent).not.toMatch(/pending/i);
+    expect(row.querySelector('[data-row-trailing-value]').textContent).not.toMatch(/^[+-]/);
     expect(row.textContent.match(/USD 25/g)).toHaveLength(1);
     act(() => row.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     expect(onOpen).toHaveBeenCalledWith(item);
@@ -45,7 +47,8 @@ test('unavailable amount is not a synthetic zero', () => {
 test('policy right meta states percent instead of assuming a dollar amount', () => {
   fixture(<MobileInsuranceRow policy={{ id: 'synthetic-policy', policy_holder_name: 'Sample holder', provider_name: 'Sample payer', coverage_percentage: 0, verified: true, status: 'active' }} onOpen={() => {}}/>, '[data-mobile-insurance-row]', row => {
     expect(row.querySelector('[data-row-trailing-value]').textContent).toBe('0%');
-    expect(row.querySelector('[data-clc-subtext]').textContent).toContain('Verified');
+    expect(row.querySelector('[data-clc-subtext]').textContent).toBe('Sample payer');
+    expect(row.querySelector('[data-orb-status="verified"]')).not.toBeNull();
     expect(row.textContent).not.toContain('$');
   });
 });

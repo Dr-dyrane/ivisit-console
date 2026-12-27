@@ -19,6 +19,7 @@ import {
 import {
   getWalletContextData,
   getWalletPageData,
+  getWalletPaymentById,
   getWalletPayments,
 } from './wallet/pageData';
 import {
@@ -46,6 +47,7 @@ const expectedFacade = {
   getWalletContextData,
   getWalletLedgerMetrics,
   getWalletPageData,
+  getWalletPaymentById,
   getWalletPayments,
   getWalletSummary,
   listPaymentMethods,
