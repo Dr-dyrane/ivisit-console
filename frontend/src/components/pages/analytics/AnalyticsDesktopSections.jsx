@@ -15,7 +15,7 @@ import {
   ANALYTICS_CHART_HEIGHT,
   ANALYTICS_CHART_INITIAL_DIMENSION,
   formatAnalyticsCurrency,
-  getBreakdownTone,
+  getBreakdownColor,
   SOURCE_UNAVAILABLE,
 } from './analyticsDesktopModel';
 
@@ -50,8 +50,8 @@ const BreakdownPanel = ({ title, items, emptyDetail }) => {
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-pill bg-foreground/[0.06] dark:bg-white/[0.07]">
                 <div
-                  className={`h-full rounded-pill ${getBreakdownTone(item.name, index)}`}
-                  style={{ width: `${Math.round(((Number(item.value) || 0) / maxValue) * 100)}%` }}
+                  className="h-full rounded-pill"
+                  style={{ backgroundColor: getBreakdownColor(item.name, title === 'Case mix'), width: `${Math.round(((Number(item.value) || 0) / maxValue) * 100)}%` }}
                 />
               </div>
             </div>

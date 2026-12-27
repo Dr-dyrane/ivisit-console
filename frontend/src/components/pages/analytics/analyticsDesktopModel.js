@@ -1,4 +1,6 @@
 import { formatMetricNumber } from '../../analytics/AnalyticsSummaryPrimitives';
+import { emergencyStatusIdentity } from '../../../constants/vitalTracks';
+import { requestScanIdentity } from '../../../constants/recordIdentity';
 
 export const SOURCE_UNAVAILABLE = 'Unavailable';
 export const ANALYTICS_RANGE_DAYS = { '7d': 7, '30d': 30, '90d': 90 };
@@ -32,15 +34,12 @@ export const formatAnalyticsCurrency = (value, currency) => {
   }
 };
 
-export const getBreakdownTone = (label = '', index = 0) => {
-  const normalized = label.toLowerCase();
-  if (normalized.includes('complete')) return 'bg-emerald-500';
-  if (normalized.includes('cancel') || normalized.includes('declined')) return 'bg-destructive';
-  if (normalized.includes('pending')) return 'bg-amber-500';
-  if (normalized.includes('progress') || normalized.includes('accepted') || normalized.includes('arrived')) {
-    return 'bg-sky-500';
-  }
-  return ['bg-violet-500', 'bg-cyan-500', 'bg-sky-500', 'bg-amber-500'][index % 4];
+// Keep chart colors tied to the Requests status and service identity map; a
+// category may change rank without changing color.
+export const getBreakdownColor = (label = '', category = false) => {
+  const normalized = String(label).trim().toLowerCase().replace(/\s+/g, '_');
+  if (!category) return emergencyStatusIdentity(normalized).color;
+  return requestScanIdentity[normalized]?.color || requestScanIdentity.all.color;
 };
 
 export const getAnalyticsPagination = (dataWindow) => {

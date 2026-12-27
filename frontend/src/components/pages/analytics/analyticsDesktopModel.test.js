@@ -3,7 +3,7 @@ import {
   getAnalyticsAudienceLabel,
   getAnalyticsPagination,
   getAnalyticsSignal,
-  getBreakdownTone,
+  getBreakdownColor,
   SOURCE_UNAVAILABLE,
 } from './analyticsDesktopModel';
 
@@ -90,9 +90,13 @@ describe('analytics desktop presentation model', () => {
   });
 
   it('reserves destructive tone for failed or cancelled lifecycle evidence', () => {
-    expect(getBreakdownTone('Completed', 0)).toBe('bg-emerald-500');
-    expect(getBreakdownTone('Cancelled', 0)).toBe('bg-destructive');
-    expect(getBreakdownTone('Pending approval', 0)).toBe('bg-amber-500');
-    expect(getBreakdownTone('Accepted', 0)).toBe('bg-sky-500');
+    expect(getBreakdownColor('Completed')).toBe('#047857');
+    expect(getBreakdownColor('Cancelled')).toBe('#64748B');
+    expect(getBreakdownColor('Pending approval')).toBe('#EF4444');
+    expect(getBreakdownColor('In Progress')).toBe('#B45309');
+    expect(getBreakdownColor('Payment Declined')).toBe('#EF4444');
+    expect(getBreakdownColor('Accepted')).toBe('#0891B2');
+    expect(getBreakdownColor('Ambulance', true)).toBe('#0ea5e9');
+    expect(getBreakdownColor('Bed', true)).toBe('#06b6d4');
   });
 });

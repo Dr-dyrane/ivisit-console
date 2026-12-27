@@ -16,9 +16,9 @@ export const getAnalyticsBreakdownIdentity = (name='', category=false) => {
   }
   if(normalized.includes('completed')) return requestIdentity.completed;
   if(normalized.includes('cancel')) return requestIdentity.cancelled;
-  if(normalized.includes('accepted')) return requestIdentity.accepted;
+  if(normalized.includes('accepted')) return {...requestIdentity.accepted,tone:'active'};
   if(normalized.includes('arrived')) return requestIdentity.arrived;
-  if(normalized.includes('pending')) return requestIdentity.needsAttention;
+  if(normalized.includes('pending') || normalized.includes('declined')) return requestIdentity.needsAttention;
   if(normalized.includes('progress') || normalized.includes('active')) return requestIdentity.active;
   return requestIdentity.status;
 };

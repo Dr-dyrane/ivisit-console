@@ -21,7 +21,7 @@ import { MobileAnalyticsSkeleton } from './MobileSkeleton';
 // grammar:hero=shared AnalyticsOverviewHeading renders the canonical signal-first MobileHeading and quiet eyebrow
 import { AnalyticsOverviewHeading, getAnalyticsHeadlineMetrics, getAnalyticsOverviewSignal } from '../analytics/AnalyticsOverviewHeading';
 import { SectionHeading as CanonHeading } from '../ui/SectionHeading';
-import { formatAnalyticsCurrency, getBreakdownTone } from '../pages/analytics/analyticsDesktopModel';
+import { formatAnalyticsCurrency, getBreakdownColor } from '../pages/analytics/analyticsDesktopModel';
 import { MobileGlanceTile } from './canon/MobileGlanceTile';
 import { useSkeletonWarmup } from './canon/Loading';
 import {
@@ -104,8 +104,8 @@ const BreakdownList = ({ title, items, emptyDetail }) => {
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-pill bg-foreground/[0.06] dark:bg-white/[0.07]">
                 <div
-                  className={`h-full rounded-pill ${getBreakdownTone(item.name,index)}`}
-                  style={{ width: `${Math.round(((Number(item.value) || 0) / maxValue) * 100)}%` }}
+                  className="h-full rounded-pill"
+                  style={{ backgroundColor: getBreakdownColor(item.name, title === 'Case mix'), width: `${Math.round(((Number(item.value) || 0) / maxValue) * 100)}%` }}
                 />
               </div>
             </div>
