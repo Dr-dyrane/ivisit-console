@@ -76,7 +76,7 @@ export const useMobileMapController = ({
 
   const handleFilter = (item) => {
     setFilter?.(item.id);
-    setMapNotice(`${item.label} requests shown`);
+    setMapNotice(`${item.label} request filter selected`);
   };
 
   const handleDispatch = async () => {

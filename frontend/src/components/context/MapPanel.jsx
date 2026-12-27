@@ -79,7 +79,7 @@ export const MapPanel = () => {
 
   const handleFilter = (filter) => {
     setFilter(filter.key);
-    setPanelNotice(`${filter.label} requests shown on the map.`);
+    setPanelNotice(`${filter.label} request filter selected.`);
   };
 
   const handleRecenter = () => {

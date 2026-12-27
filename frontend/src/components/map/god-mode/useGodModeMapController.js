@@ -162,7 +162,9 @@ export function useGodModeMapController() {
     emergencies: serviceFilteredRequests,
     hospitals: mappedHospitals,
     ambulances: mappedAmbulances,
-  }), [focusLocation, mappedAmbulances, mappedHospitals, serviceFilteredRequests]);
+    showLayers,
+    sourceState: mapData.sourceState,
+  }), [focusLocation, mappedAmbulances, mappedHospitals, serviceFilteredRequests, showLayers, mapData.sourceState]);
   const routeEmergency = selectedMarker?.type === 'emergency'
     ? selectedMarker.data
     : driverMapEmergency;

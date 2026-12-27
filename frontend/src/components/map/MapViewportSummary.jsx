@@ -26,8 +26,8 @@ export const MapViewportSummary = ({
           <span className="truncate">{label}</span>
         </div>
         <div className="flex shrink-0 items-center gap-2 text-foreground/75">
-          <span>{lens.requests} requests</span>
-          <span>{lens.hospitals} hospitals</span>
+          <span>{typeof lens.requests === 'number' ? `${lens.requests} requests` : `Requests: ${lens.requests}`}</span>
+          <span>{typeof lens.hospitals === 'number' ? `${lens.hospitals} hospitals` : `Hospitals: ${lens.hospitals}`}</span>
         </div>
         {routeCount > 0 && (
           <span className="col-span-2 text-right text-foreground/75">Route preview</span>
