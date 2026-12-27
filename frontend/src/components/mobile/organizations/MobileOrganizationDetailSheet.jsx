@@ -3,11 +3,7 @@ import {
   Building2,
   Clock,
   CreditCard,
-  FileText,
-  Layers,
-  MapPin,
-  Percent,
-  Phone,
+  Eye,
   Hash,
   Mail,
   Wallet,
@@ -33,6 +29,7 @@ import { isDemoOrganization } from '../../../utils/demoProvenance';
 export const MobileOrganizationDetailSheet = ({
   organization,
   onClose,
+  onView,
   onCopyId,
 }) => {
   if (!organization) return null;
@@ -92,21 +89,14 @@ export const MobileOrganizationDetailSheet = ({
           onPress: (event) => onCopyId(event, organizationId),
         },
       ]}
-      summaryWorkflow
-      secondaryFocus
-      workflowDisclosure
-      secondaryLabel="More information"
-      secondaryIdentity={{ icon: FileText, tone: 'muted' }}
-      secondaryIslands={[
-        { icon: Building2, label: 'Organization type', value: formatOrganizationType(organization.organization_type) },
-        { icon: FileText, label: 'Verification', value: verificationMeta.label },
-        organization.registration_number && { icon: Hash, label: 'Registration number', value: organization.registration_number },
-        organization.state && { icon: MapPin, label: 'State', value: organization.state },
-        organization.contact_phone && { icon: Phone, label: 'Contact phone', value: organization.contact_phone, onPress: (event) => onCopyId(event, organization.contact_phone) },
-        organization.stripe_account_id && { icon: CreditCard, label: 'Stripe account', value: organization.stripe_account_id, onPress: (event) => onCopyId(event, organization.stripe_account_id) },
-        organization.fee_tier && { icon: Layers, label: 'Fee tier', value: String(organization.fee_tier).replace(/_/g, ' ') },
-        organization.ivisit_fee_percentage != null && organization.ivisit_fee_percentage !== '' && { icon: Percent, label: 'Configured fee', value: `${organization.ivisit_fee_percentage}%` },
-      ].filter(Boolean)}
+      primary={{
+        label: 'Details',
+        icon: Eye,
+        onClick: () => {
+          onClose();
+          onView?.(organization);
+        },
+      }}
     >
       <CopilotActionButton
         label="Check readiness"
