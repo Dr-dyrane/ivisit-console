@@ -16,6 +16,8 @@ import {
   UserRound,
 } from 'lucide-react';
 
+import { staffSpecialtyChoices, staffSpecialtyIdentity } from '../../../constants/staffSpecialtyIdentity';
+import { ROW_IDENTITY_TONES } from '../../mobile/canon/GroupedList';
 import { CopilotActionButton } from '../../../features/copilot';
 import { createStaffRecordRequest } from '../../../features/copilot/staffApprovalEvidence';
 import { Button } from '../../ui/button';
@@ -50,7 +52,7 @@ export const DoctorModalView = ({
   selectedFacilityIsInScope,
   status,
   title,
-  updateField, editingField, setEditingField, doctor, onSchedule, embedded,
+  updateField, editingField, setEditingField, doctor, onSchedule, embedded, specialtyRows,
 }) => {
   const [detailGroup,setDetailGroup]=useState(null);
   const [createStep,setCreateStep]=useState(1);
@@ -76,7 +78,7 @@ export const DoctorModalView = ({
         <ProfileIdentityHero centered name={formData.name || 'Staff member'} avatar={projection?.avatar} initials={getInitials(formData.name)} eyebrow={formData.specialization || undefined} statusPill={status}/>
         <WorkflowGroup iconRows family="field">
           <WorkflowRow icon={UserRound} label="Full name" detail={formData.name||'Not set'} valueOnRight {...fieldProps('name')}/>
-          <WorkflowRow icon={Award} label="Specialty" detail={formData.specialization||'Not set'} valueOnRight {...fieldProps('specialization')}/>
+          <WorkflowRow {...staffSpecialtyIdentity(formData.specialization)} label="Specialty" detail={formData.specialization||'Not set'} valueOnRight {...fieldProps('specialization')}/>
           <WorkflowRow icon={Building2} label="Facility" detail={facilityName} valueOnRight/>
         </WorkflowGroup>
         <WorkflowGroup iconRows family="field">
@@ -113,7 +115,7 @@ export const DoctorModalView = ({
         <section aria-label="Review new staff" className="space-y-3">
           <WorkflowGroup iconRows family="field">
             <WorkflowRow icon={UserRound} label="Full name" detail={formData.name} valueOnRight/>
-            <WorkflowRow icon={Award} label="Specialty" detail={formData.specialization} valueOnRight/>
+            <WorkflowRow {...staffSpecialtyIdentity(formData.specialization)} label="Specialty" detail={formData.specialization} valueOnRight/>
             <WorkflowRow icon={Building2} label="Facility" detail={facilityName} valueOnRight/>
             <WorkflowRow icon={Mail} label="Email" detail={formData.email} valueOnRight/>
           </WorkflowGroup>
@@ -132,6 +134,7 @@ export const DoctorModalView = ({
                   <Field visible={show('name')} label="Full name" htmlFor="doctor-full-name">
                     <Input
                       id="doctor-full-name"
+                      autoFocus={isCreate?createStep===1:editingField==='name'}
                       value={formData.name}
                       onChange={(event) => updateField('name', event.target.value)}
                       required
@@ -142,20 +145,14 @@ export const DoctorModalView = ({
                 )}
 
                 <Field visible={show('specialization')} label="Specialty" htmlFor="doctor-specialty">
-                  <Input
-                    id="doctor-specialty"
-                    value={formData.specialization}
-                    onChange={(event) => updateField('specialization', event.target.value)}
-                    required
-                    placeholder="Primary care"
-                    className={`${fieldClassName} w-full min-w-0 text-base md:text-sm`}
-                  />
+                  <StaffSpecialtyPicker value={formData.specialization} original={doctor?.specialization} rows={specialtyRows} disabled={saving} onChange={value=>updateField('specialization',value)} openOnEntry={!isCreate&&editingField==='specialization'}/>
                 </Field>
 
                 {!isProfileLinked && (
                   <Field visible={show('email')} label="Email" htmlFor="doctor-email">
                     <Input
                       id="doctor-email"
+                      autoFocus={!isCreate&&editingField==='email'}
                       type="email"
                       value={formData.email}
                       onChange={(event) => updateField('email', event.target.value)}
@@ -170,6 +167,7 @@ export const DoctorModalView = ({
                   <Field visible={show('phone')} label="Phone" htmlFor="doctor-phone">
                     <Input
                       id="doctor-phone"
+                      autoFocus={isCreate?createStep===2:editingField==='phone'}
                       type="tel"
                       value={formData.phone}
                       onChange={(event) => updateField('phone', event.target.value)}
@@ -212,6 +210,7 @@ export const DoctorModalView = ({
                 <Field visible={show('license_number')} label="License" htmlFor="doctor-license">
                   <Input
                     id="doctor-license"
+                    autoFocus={isCreate?createStep===2&&isProfileLinked:editingField==='license_number'}
                     value={formData.license_number}
                     onChange={(event) => updateField('license_number', event.target.value)}
                     placeholder="License"
@@ -222,6 +221,7 @@ export const DoctorModalView = ({
                 <Field visible={show('experience')} label="Experience" htmlFor="doctor-experience">
                   <Input
                     id="doctor-experience"
+                    autoFocus={!isCreate&&editingField==='experience'}
                     type="number"
                     min="0"
                     step="1"
@@ -237,6 +237,7 @@ export const DoctorModalView = ({
                 <Field visible={show('about')} label="Notes" htmlFor="doctor-notes">
                   <Textarea
                     id="doctor-notes"
+                    autoFocus={!isCreate&&editingField==='about'}
                     value={formData.about}
                     onChange={(event) => updateField('about', event.target.value)}
                     placeholder="Short note"
@@ -255,6 +256,24 @@ export const DoctorModalView = ({
 
 // Filter only the already-authorized facility options; selection preserves the
 // UUID used by the existing write receiver, never the typed search string.
+export const StaffSpecialtyPicker = ({value,original,rows,disabled,onChange,openOnEntry=false}) => {
+  const [open,setOpen]=useState(openOnEntry);
+  const options=staffSpecialtyChoices(original,rows);
+  const current=staffSpecialtyIdentity(value);
+  const CurrentIcon=current.icon;
+  return <Popover open={open} onOpenChange={setOpen} modal>
+    <PopoverTrigger asChild><button id="doctor-specialty" type="button" aria-label="Specialty" aria-expanded={open} aria-haspopup="dialog" disabled={disabled} className={`${fieldClassName} flex w-full items-center gap-2 text-left`}>
+      {value&&<span className={`h-8 w-8 rounded-pill flex items-center justify-center shrink-0 ${ROW_IDENTITY_TONES[current.tone]}`}><CurrentIcon className="h-4 w-4" aria-hidden="true"/></span>}
+      <span className="flex-1 min-w-0 truncate">{value||'Select specialty'}</span><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground"/>
+    </button></PopoverTrigger>
+    <PopoverContent align="start" collisionPadding={12} aria-label="Choose specialty" className="z-[450] w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-24px)] max-h-[var(--radix-popover-content-available-height)] overflow-hidden bg-popover p-1">
+      <Command><CommandInput aria-label="Search specialties" placeholder="Search specialties" className="text-base md:text-sm"/><CommandList className="max-h-[min(18rem,calc(var(--radix-popover-content-available-height)-3.5rem))]">
+        <CommandEmpty>No matching specialty.</CommandEmpty><CommandGroup>{options.map(option=>{const Icon=option.icon;return <CommandItem key={option.value} value={option.value} onSelect={()=>{onChange(option.value);setOpen(false)}} className="min-h-11 gap-2"><span className={`h-8 w-8 shrink-0 flex items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[option.tone]}`}><Icon className="h-4 w-4" aria-hidden="true"/></span><span className="flex-1 min-w-0 break-words">{option.label}</span>{value===option.value&&<Check aria-label="Current specialty"/>}</CommandItem>})}</CommandGroup>
+      </CommandList></Command>
+    </PopoverContent>
+  </Popover>;
+};
+
 export const StaffFacilityPicker = ({ value, choices, loading, disabled, onChange }) => {
   const [open, setOpen] = useState(false);
   const selected = choices.find((facility) => facility.id === value);

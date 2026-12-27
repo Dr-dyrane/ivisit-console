@@ -1,3 +1,4 @@
+import { staffSpecialtyFilterOptions } from '../../../constants/staffSpecialtyIdentity';
 import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -298,7 +299,7 @@ export const useDoctorsPageController = () => {
       selectable: canManageStaff,
     },
     pagination,
-    filterSchema: STAFF_FILTER_SCHEMA,
+    filterSchema: STAFF_FILTER_SCHEMA.map(field=>field.key==='specialization'?{...field,options:staffSpecialtyFilterOptions(staffRows)}:field),
     queryFilter,
     wayfinding: {
       visibleModuleRail,

@@ -1,3 +1,4 @@
+import { staffSpecialtyFilterOptions, staffSpecialtyFilterValues } from '../../../constants/staffSpecialtyIdentity';
 import {
   CheckCircle2,
   Clock,
@@ -97,15 +98,8 @@ export const STAFF_FILTER_SCHEMA = [
   {
     key: 'specialization',
     type: 'multiselect',
-    label: 'Specialization',
-    options: [
-      { value: 'cardiology', label: 'Cardiology' },
-      { value: 'neurology', label: 'Neurology' },
-      { value: 'pediatrics', label: 'Pediatrics' },
-      { value: 'general', label: 'General' },
-      { value: 'orthopedics', label: 'Orthopedics' },
-      { value: 'dermatology', label: 'Dermatology' },
-    ],
+    label: 'Specialty',
+    options: staffSpecialtyFilterOptions(),
   },
   {
     key: 'created_at',
@@ -296,7 +290,7 @@ export const buildStaffQueryFilter = ({
   };
 
   if (filters.search) nextFilter.search = filters.search;
-  if (filters.specialization) nextFilter.specialization = filters.specialization;
+  if (filters.specialization) nextFilter.specialization = staffSpecialtyFilterValues(filters.specialization);
   if (hasDateFilter(filters.created_at)) nextFilter.created_at = filters.created_at;
 
   return nextFilter;

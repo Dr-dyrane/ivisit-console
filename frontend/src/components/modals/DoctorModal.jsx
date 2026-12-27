@@ -7,7 +7,7 @@ export { buildStaffPayload, normalizeForm } from './doctor/doctorModalModel';
 
 export const DoctorModal = (props) => {
   const controller = useDoctorModalController({...props, mode: props.mode === 'edit' ? 'view' : props.mode});
-  return <DoctorModalView {...controller} />;
+  return <DoctorModalView {...controller} specialtyRows={props.specialtyRows} />;
 };
 
 export default DoctorModal;
