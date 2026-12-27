@@ -25,6 +25,19 @@ async function openRecord(page,domain){
   if(domain==='users') {await p.getByText('Contact and identity',{exact:true}).filter({visible:true}).last().waitFor({timeout:15000});assert.equal(await p.getByRole('button',{name:'Save changes',exact:true}).filter({visible:true}).count(),0);}
   else {await p.locator('[data-organization-first-paint]:visible').last().waitFor({timeout:15000});assert.equal(await p.getByRole('button',{name:'Save changes',exact:true}).filter({visible:true}).count(),0);}
   await p.screenshot({path:path.join(out,`${domain}-${width}-${theme}-detail.png`)});
+  if(domain==='users'){
+    const current=p.locator('[data-user-workflow-stage]:visible').last();
+    await current.getByRole('button',{name:'Contact and identity'}).click();
+    await current.getByText('Email',{exact:true}).waitFor();
+    await p.getByRole('button',{name:'Back to previous step'}).filter({visible:true}).last().click();
+    await current.getByRole('button',{name:'Contact and identity'}).waitFor();
+    await current.getByRole('button',{name:/Full name/}).click();
+    const input=current.locator('#user-field');
+    await input.waitFor();
+    assert.equal(await input.evaluate(el=>document.activeElement===el),true,'inline field auto-focus');
+    await p.getByRole('button',{name:'Back to previous step'}).filter({visible:true}).last().click();
+    await current.getByRole('button',{name:'Contact and identity'}).waitFor();
+  }
   assert.equal(errors.length,0,errors.join(';'));console.log(`PASS ${domain} ${width} ${theme}`);
   }catch(e){await p.screenshot({path:path.join(out,`${domain}-${width}-${theme}-failure.png`)}).catch(()=>{});throw e;}finally{await p.close();}
  }

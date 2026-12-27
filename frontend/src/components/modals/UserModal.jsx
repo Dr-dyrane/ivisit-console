@@ -7,6 +7,7 @@ import { handleApiError } from '../../utils/errorHandler';
 import { CopilotActionButton } from '../../features/copilot';
 import { createUsersRecordRequest } from '../../features/copilot/usersEvidence';
 import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
+import { WorkflowSheetNavigationProvider } from '../mobile/canon/WorkflowSheetNavigation';
 import { ProfileIdentityHero } from '../ui/ProfileIdentityHero';
 import { Input } from '../ui/input';
 import { WorkflowHeading, WorkflowGroup, WorkflowRow, WorkflowField, WorkflowPrimary, workflowFieldControlClass } from './hospital/HospitalWorkflowLayout';
@@ -71,7 +72,7 @@ export const UserRecordWorkflow = ({isOpen=true,onClose,user,mode,onSave,embedde
       <CopilotActionButton label="Explain user access" request={createUsersRecordRequest({role,verified:record.bvn_verified,onboarding:record.onboarding_status,canEdit:editable('full_name')})} onBeforeOpen={()=>onClose?.(false)}/>
     </>:group==='contact'?<WorkflowGroup iconRows>{row('username',record.username||record.profile_username||'Not set')}<WorkflowRow icon={Mail} label="Email" detail={record.email||'Not set'} valueOnRight/>{row('phone',record.phone||'Not set')}{row('date_of_birth',record.date_of_birth||'Not set')}{row('address',record.address||'Not set')}{row('gender',record.gender||'Not set')}<WorkflowRow icon={Hash} label="Account ID" detail={record.display_id||record.id} copyValue={record.id} valueOnRight/></WorkflowGroup>:group==='access'?<WorkflowGroup iconRows>{row('bvn_verified',status.label)}{row('role',getRoleMeta(role).label)}{role==='provider'&&row('provider_type',label(record.provider_type)||'Not set')}{(record.organization_id||role==='provider'||role==='org_admin')&&row('organization_id',orgName||'Organization name unavailable')}{projection.payoutMethod&&<WorkflowRow icon={CreditCard} label="Payout method" detail={projection.payoutMethod} valueOnRight/>}{projection.fleetAssignment&&<WorkflowRow icon={Ambulance} label="Fleet assignment" detail={projection.fleetAssignment.label} valueOnRight/>}</WorkflowGroup>:<WorkflowGroup iconRows><WorkflowRow icon={Calendar} label="Joined" detail={record.created_at?formatJoinedDate(record.created_at):'Not set'} valueOnRight metaValue/>{projection.lastSignIn&&<WorkflowRow icon={Clock} label="Last sign-in" detail={projection.lastSignIn} valueOnRight metaValue/>}{projection.onboardingMeta&&<WorkflowRow icon={Check} label="Onboarding" detail={projection.onboardingMeta.label} valueOnRight/>}</WorkflowGroup>}
   </form>;
-  if(embedded)return workflow;
+  if(embedded)return <WorkflowSheetNavigationProvider>{workflow}</WorkflowSheetNavigationProvider>;
   return <MobileDetailSheet isOpen={isOpen} onClose={()=>onClose(false)} title="User details" workflowActive workflowCloseDisabled={saving} onWorkflowClose={()=>onClose(false)} workflow={workflow}/>;
 };
 
