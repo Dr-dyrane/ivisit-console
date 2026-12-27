@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Ambulance, Building2, Check, Hospital, Loader2, Search, Stethoscope } from 'lucide-react';
+import { Ambulance, Building2, Check, ChevronRight, Hospital, Loader2, Search, Stethoscope } from 'lucide-react';
 import { onboardingService } from '../../services/onboardingService';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 import { MobileListRow, OverviewGroup, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
@@ -26,12 +26,10 @@ const FacilityLookupRow = ({ facility, selected = false, readOnly = false, onSel
     onOpen={onSelect}/>;
 };
 
-export const OrganizationTypeStep = ({ card = null }) => {
+export const OrganizationTypeStep = ({ card = null, onContinue }) => {
   const { formData, updateFormData, setStepValid } = useOnboarding();
-  const [matches, setMatches] = useState([]);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState('');
-  const [searchedQuery, setSearchedQuery] = useState('');
   const searchGeneration = useRef(0);
 
   const isExistingMode = formData.organizationMode === 'existing';
@@ -39,7 +37,12 @@ export const OrganizationTypeStep = ({ card = null }) => {
     isExistingMode ? formData.facilitySearch : formData.organizationName,
   ).trim();
   const isClaimType = ['hospital', 'clinic'].includes(formData.organizationType);
-  const completedSearch = !searching && !searchError && searchedQuery === query && query.length >= 3;
+  let lookup = {};
+  try { lookup = JSON.parse(formData.facilityLookup || '{}') || {}; } catch {}
+  const saved = Object.prototype.hasOwnProperty.call(lookup,normalizeName(query)) ? lookup[normalizeName(query)] : null;
+  const matches = Array.isArray(saved?.matches) ? saved.matches : [];
+  // This is display-only feedback, never proof of ownership or permission.
+  const completedSearch = !searching && !searchError && !!saved && query.length >= 3;
   const exact = completedSearch ? matches.filter(facility => normalizeName(facility.name) === normalizeName(query)) : [];
   const available = completedSearch && isClaimType ? matches.filter(facility => facility.claimable === true) : [];
   const claimed = exact.filter(facility => facility.claimable !== true);
@@ -58,29 +61,28 @@ export const OrganizationTypeStep = ({ card = null }) => {
   // sends partial terms or spends provider requests.
   useEffect(() => {
     searchGeneration.current += 1;
-    setMatches([]);
     setSearching(false);
     setSearchError('');
-    setSearchedQuery('');
     return () => { searchGeneration.current += 1; };
   }, [query, isExistingMode]);
 
   const runSearch = async () => {
     if (query.length < 3 || searching) return;
     const generation = ++searchGeneration.current;
-    setMatches([]);
     setSearchError('');
     setSearching(true);
-    setSearchedQuery('');
     try {
       const results = await onboardingService.searchFacilities(query);
       if (searchGeneration.current === generation) {
-        setMatches(Array.isArray(results) ? results : []);
-        setSearchedQuery(query);
+        const safeResults = (Array.isArray(results) ? results : []).slice(0,100).map(f=>({
+          id:f.id,name:f.name,address:f.address,provider_type:f.provider_type,
+          claimable:f.claimable === true,ownership_state:f.ownership_state,
+        }));
+        const entries=Object.entries(lookup).filter(([key])=>key!==normalizeName(query)).slice(-4);
+        updateFormData({facilityLookup:JSON.stringify(Object.fromEntries([...entries,[normalizeName(query),{matches:safeResults}]]))});
       }
     } catch (error) {
       if (searchGeneration.current === generation) {
-        setMatches([]);
         setSearchError('Could not search facilities. Try again.');
       }
     } finally {
@@ -137,14 +139,7 @@ export const OrganizationTypeStep = ({ card = null }) => {
             type="button"
             aria-pressed={formData.organizationMode === option.value}
             disabled={option.value === 'existing' && formData.organizationType === 'ambulance_service'}
-            onClick={() => { if (formData.organizationMode === option.value) return; updateFormData({
-              organizationMode: option.value,
-              facilitySearch: '',
-              existingFacilityId: null,
-              existingFacilityName: '',
-              existingFacilityAddress: '',
-              ...(option.value === 'new' ? { claimNote: '' } : {}),
-            }); }}
+            onClick={() => { if (formData.organizationMode !== option.value) updateFormData({ organizationMode: option.value }); }}
             className={`min-h-11 flex-1 rounded-button px-3 text-sm font-semibold transition-[background,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-40 ${formData.organizationMode === option.value ? 'bg-foreground/[0.08] dark:bg-white/[0.10] text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
           >
             {option.label}
@@ -215,7 +210,10 @@ export const OrganizationTypeStep = ({ card = null }) => {
           <p className="px-2 pb-2 text-xs font-medium text-amber-800 dark:text-amber-200">{claimed.some(f=>f.ownership_state==='owned')?(`${formData.organizationType==='clinic'?'Clinic':'Hospital'} already claimed.`):'Ownership review in progress.'}</p>
         </div>}
         {!available.length && !claimed.length && isExistingMode && <p className="py-2 text-sm text-muted-foreground">No available facilities found.</p>}
-        {!isExistingMode && !blockedName && <p role="status" className="flex items-center gap-2 px-1 text-sm font-medium text-emerald-700 dark:text-emerald-200"><Check size={16} aria-hidden="true"/>No exact listing found. Continue.</p>}
+        {!isExistingMode && !blockedName && <button type="button" onClick={onContinue} disabled={!isValid || !onContinue}
+          className="flex min-h-11 w-full items-center gap-2 rounded-inner px-2 text-left text-sm font-medium text-emerald-700 transition-colors hover:bg-foreground/[0.045] focus-visible:ring-2 focus-visible:ring-ring dark:text-emerald-200">
+          <Check size={16} className="shrink-0" aria-hidden="true"/><span className="min-w-0 flex-1">No exact listing found. Continue</span><ChevronRight size={18} className="shrink-0" aria-hidden="true"/>
+        </button>}
         {!isExistingMode && exactAvailable && <p className="px-1 text-xs text-muted-foreground">Select the matching facility to continue.</p>}
       </div>}
       </>}

@@ -92,3 +92,16 @@ describe('onboarding edge cases', () => {
     expect(mergeOnboardingUpdates(current,{existingFacilityId:'old'}).termsAccepted).toBe(true);
   });
 });
+
+it('retains independent registration path drafts and lookup feedback across a saved session',()=>{
+  const user={id:'operator',email:'person@example.invalid'};
+  const make=data=>resolveStoredOnboardingDraft(JSON.stringify({ownerId:user.id,data}),user);
+  const lookup=JSON.stringify({'new hospital':{matches:[]}});
+  const first={...make({organizationMode:'new',organizationType:'hospital',organizationName:'New Hospital',address:'1 New Road',city:'Lagos',state:'Lagos',facilityLookup:lookup}),documents:[{}],termsAccepted:true};
+  const existing=mergeOnboardingUpdates(first,{organizationMode:'existing'});
+  expect(existing).toMatchObject({facilitySearch:'New Hospital',organizationName:'',documents:[],termsAccepted:false,facilityLookup:lookup});
+  const selected=mergeOnboardingUpdates(existing,{facilitySearch:'Existing',existingFacilityId:'id',existingFacilityName:'Existing',existingFacilityAddress:'1 Old Road',organizationName:'Existing Legal'});
+  const restored=mergeOnboardingUpdates(make(selected),{organizationMode:'new'});
+  expect(restored).toMatchObject({organizationName:'New Hospital',address:'1 New Road',existingFacilityId:null,facilityLookup:lookup});
+  expect(mergeOnboardingUpdates(make(restored),{organizationMode:'existing'})).toMatchObject({facilitySearch:'Existing',existingFacilityId:'id',organizationName:'Existing Legal',termsAccepted:false});
+});

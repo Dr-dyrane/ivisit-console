@@ -16,7 +16,7 @@ export const clearOnboardingDraftStorage = (storage = globalThis.sessionStorage)
 // Resume on the same browser while signed in. Do not persist credentials,
 // evidence files, consent, or a Demo session into durable live storage.
 export const ONBOARDING_RESUME_KEY = 'ivisit_onboarding_resume_v1';
-const RESUME_FIELDS = ['organizationMode','organizationType','organizationName','facilitySearch','existingFacilityId','existingFacilityName','existingFacilityAddress','registrationNumber','contactEmail','phone','address','city','state','claimNote'];
+const RESUME_FIELDS = ['organizationMode','organizationType','organizationName','facilitySearch','registrationDrafts','facilityLookup','existingFacilityId','existingFacilityName','existingFacilityAddress','registrationNumber','contactEmail','phone','address','city','state','claimNote'];
 export const readOnboardingResume = (userId, demo, storage = globalThis.localStorage) => {
   if (!userId || demo) return null;
   try {

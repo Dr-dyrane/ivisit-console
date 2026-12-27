@@ -29,6 +29,8 @@ const INITIAL_FORM_DATA = {
   organizationType: '',
   organizationName: '',
   facilitySearch: '',
+  registrationDrafts: '',
+  facilityLookup: '',
   existingFacilityId: null,
   existingFacilityName: '',
   existingFacilityAddress: '',
@@ -88,7 +90,7 @@ export const resolveStoredOnboardingDraft = (stored, user = null) => {
     ? { ...INITIAL_FORM_DATA, adminEmail: userEmail, contactEmail: userEmail, ...safe, organizationType,
         organizationMode: existing ? 'existing' : 'new',
         existingFacilityId: existing && typeof data.existingFacilityId === 'string' ? data.existingFacilityId : null,
-        ...(existing ? {} : { existingFacilityName:'', existingFacilityAddress:'', claimNote:'', facilitySearch:'' }) }
+        ...(existing ? {} : { existingFacilityName:'', existingFacilityAddress:'', claimNote:'' }) }
     : {
       ...INITIAL_FORM_DATA,
       adminEmail: userEmail,
@@ -103,11 +105,27 @@ export function mergeOnboardingUpdates(current, updates) {
   const changed = key => Object.prototype.hasOwnProperty.call(updates,key) && updates[key] !== current[key];
   const targetChanged = ['organizationType','organizationMode','existingFacilityId'].some(changed);
   const nameChanged = changed('organizationName') && String(current.organizationName).trim() !== String(updates.organizationName).trim();
-  const reset = targetChanged && (current.organizationType || current.existingFacilityId)
+  // A tab switch parks the other target's non-sensitive draft rather than
+  // destroying it. Evidence and consent never travel to a different target.
+  const fields = ['organizationName','facilitySearch','existingFacilityId','existingFacilityName','existingFacilityAddress','address','city','state','registrationNumber','claimNote'];
+  let drafts = {};
+  try { drafts = JSON.parse(current.registrationDrafts || '{}') || {}; } catch {}
+  const capture = data => Object.fromEntries(fields.map(key=>[key,typeof data[key]==='string'||data[key]===null?data[key]:INITIAL_FORM_DATA[key]]));
+  let reset = targetChanged && (current.organizationType || current.existingFacilityId)
     ? { organizationName:'', address:'', city:'', state:'', registrationNumber:'', claimNote:'', location:null, documents:[] }
     : nameChanged && current.documents.length ? { documents:[] } : {};
+  if (changed('organizationMode') && !changed('organizationType')) {
+    drafts[current.organizationMode] = capture(current);
+    const restored = drafts[updates.organizationMode];
+    reset = {...capture(INITIAL_FORM_DATA), ...capture(restored || {}), documents:[], location:null,
+      registrationDrafts:JSON.stringify(drafts)};
+    if (!restored && updates.organizationMode==='existing') reset.facilitySearch=current.organizationName;
+    if (updates.organizationMode==='new') Object.assign(reset,{existingFacilityId:null,existingFacilityName:'',existingFacilityAddress:''});
+  } else if (changed('organizationType')) {
+    reset = {...reset, registrationDrafts:'', facilityLookup:''};
+  }
   const next = {...current,...reset,...updates};
-  if (Object.keys(updates).some(key=>key !== 'termsAccepted' && changed(key))) next.termsAccepted = false;
+  if (Object.keys(updates).some(key=>!['termsAccepted','facilityLookup'].includes(key) && changed(key))) next.termsAccepted = false;
   return next;
 }
 

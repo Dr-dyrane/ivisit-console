@@ -10,7 +10,7 @@ import { OrganizationDetailsStep } from './OrganizationDetailsStep';
 import { VerificationStep } from './VerificationStep';
 import { onboardingCards } from './onboardingCards';
 
-const StepContent = ({ card }) => {
+const StepContent = ({ card, onContinue }) => {
   const { currentStepConfig, direction } = useOnboarding();
   const reduced = useReducedMotion();
   const components = {
@@ -31,7 +31,7 @@ const StepContent = ({ card }) => {
         exit={{ opacity: 0, x: reduced ? 0 : direction >= 0 ? -18 : 18 }}
         transition={{ duration: reduced ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
       >
-        <ActiveStep card={card.id} />
+        <ActiveStep card={card.id} onContinue={onContinue} />
       </motion.div>
     </AnimatePresence>
   );
@@ -110,7 +110,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
     isPreparingCorrection,
     correctionLoadFailed,
     retryCorrection,
-    steps, demoCompleted, restartDemo,
+    steps, demoCompleted, restartDemo, goNext, reviewEdit, finishReviewEdit, isSubmitting, isCurrentStepValid,
   } = useOnboarding();
 
   const cards=onboardingCards(currentStepConfig.id,formData,correctionMode);
@@ -177,7 +177,11 @@ export const OnboardingWizard = ({ authPending = false }) => {
         )}
 
         {submissionUncertain && <a href="/" className="mb-4 flex h-11 items-center justify-center rounded-button surface-card text-sm font-semibold">Check registration status</a>}
-        {!submissionUncertain && <StepContent card={card} />}
+        {!submissionUncertain && <StepContent card={card} onContinue={() => {
+          if(authPending || isSubmitting || !isCurrentStepValid || currentStepConfig.id!=='organization' || card.id!=='name') return;
+          if(reviewEdit && finishReviewEdit?.()) return;
+          goNext();
+        }} />}
 
         </div>
         {user && !correctionMode && <p className="mt-4 text-center text-xs text-muted-foreground" role="status">{resumeSaved ? 'Progress saved. Return on this device while signed in. Documents must be reattached.' : 'You can return to this registration while this session is open.'}</p>}
