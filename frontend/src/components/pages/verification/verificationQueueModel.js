@@ -298,10 +298,14 @@ export const getProviderPersonaKind = (providerType) => {
 export const getApprovalProjection = (item, queueType) => {
   const statusKey = getApprovalStatusKey(item, queueType);
   if (queueType === 'providers') {
+    const primary = item?.username || item?.email || 'Unknown';
+    const secondary = item?.email || 'No email on file';
     return {
       isProvider: true,
-      primary: item?.username || item?.email || 'Unknown',
-      secondary: item?.email || 'No email on file',
+      primary,
+      secondary,
+      // Preserve mail in the detail projection, but don't repeat the same identity in a list row.
+      listSecondary: item?.email && primary.trim().toLowerCase() === item.email.trim().toLowerCase() ? null : secondary,
       meta: item?.provider_type || item?.role || 'provider',
       applied: item?.created_at,
       avatarUrl: item?.avatar_url || item?.image_uri || null,
@@ -314,6 +318,7 @@ export const getApprovalProjection = (item, queueType) => {
     isProvider: false,
     primary: item?.name || 'Unnamed facility',
     secondary: item?.address || 'No address on file',
+    listSecondary: item?.address || 'No address on file',
     meta: item?.type || 'facility',
     applied: item?.created_at,
     avatarUrl: null,

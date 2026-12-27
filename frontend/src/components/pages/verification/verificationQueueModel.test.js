@@ -158,6 +158,15 @@ describe('verification queue model', () => {
     });
   });
 
+  it('omits repeated identity in lists while retaining full contact in detail', () => {
+    expect(getApprovalProjection({email:'driver@example.invalid'}, 'providers')).toMatchObject({
+      primary:'driver@example.invalid', secondary:'driver@example.invalid', listSecondary:null,
+    });
+    expect(getApprovalProjection({username:' DRIVER@example.invalid ', email:'driver@example.invalid'}, 'providers').listSecondary).toBeNull();
+    expect(getApprovalProjection({username:'Driver A', email:'driver@example.invalid'}, 'providers').listSecondary).toBe('driver@example.invalid');
+    expect(getApprovalProjection({name:'Hospital A',address:'Main Road'}, 'organizations').listSecondary).toBe('Main Road');
+  });
+
   it('routes provider bulk commands approve-only and never calls the facility receiver', async () => {
     const verifyProviderCommand = jest.fn().mockResolvedValue(true);
     const verifyOrganizationCommand = jest.fn().mockResolvedValue(true);

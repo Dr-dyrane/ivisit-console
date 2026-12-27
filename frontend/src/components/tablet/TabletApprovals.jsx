@@ -66,7 +66,7 @@ export const TabletApprovals = ({
       id: item.id,
       source: item,
       title: projection.primary,
-      subtitle: projection.secondary,
+      subtitle: projection.listSecondary,
       meta: projection.meta,
       trailing: formatAppliedDate(projection.applied),
       statusLabel: getApprovalLabel(projection.statusKey),

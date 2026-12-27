@@ -150,7 +150,7 @@ const ApprovalRow = ({
         )}
         <div className="min-w-0">
           <div className="truncate text-[15px] font-semibold text-foreground" title={projection.primary}>{projection.primary}</div>
-          <div className="mt-1 truncate text-xs text-muted-foreground" title={projection.secondary}>{projection.secondary}</div>
+          {projection.listSecondary && <div className="mt-1 truncate text-xs text-muted-foreground" title={projection.listSecondary}>{projection.listSecondary}</div>}
         </div>
       </div>
 

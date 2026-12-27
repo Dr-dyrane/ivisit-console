@@ -15,6 +15,7 @@ import { MobilePageShell } from './MobilePageShell';
 import { MobileListEmpty } from './MobileListStates';
 import { resolveVital } from '../../constants/vitalTracks';
 import { formatRelativeTime } from '../../utils/activityUtils';
+import { getApprovalProjection } from '../pages/verification/verificationQueueModel';
 import {
   facilityOrbClass,
   isPendingItem,
@@ -121,9 +122,10 @@ export const MobileVerification = ({
     const statusKey = itemStatusKey(item, queueType);
     const pending = isPendingItem(item, queueType);
     const isProviders = queueType === 'providers';
-    const title = isProviders ? (item.username || item.email || 'Unknown') : (item.name || 'Unknown');
+    const projection = getApprovalProjection(item, queueType);
+    const title = projection.primary;
     const facet = isProviders ? providerPersonaLabel(item.provider_type) : tokenLabel(item.type, 'facility');
-    const detail = isProviders ? (item.email || 'No email') : (item.address || 'No address');
+    const detail = projection.listSecondary;
 
     return (
       <MobileListRow
@@ -134,7 +136,7 @@ export const MobileVerification = ({
         orbClass={isProviders ? providerPersonaOrb(item.provider_type) : facilityOrbClass(statusKey)}
         icon={isProviders ? getMobileProviderPersonaIcon(item.provider_type) : Building2}
         title={title}
-        meta={`${facet} - ${detail}`}
+        meta={detail ? `${facet} - ${detail}` : facet}
         time={formatRelativeTime(item.created_at)}
         markerChip={!canApprove && pending ? 'Admin' : null}
         pill={resolveVital('verification', statusKey).pill}
