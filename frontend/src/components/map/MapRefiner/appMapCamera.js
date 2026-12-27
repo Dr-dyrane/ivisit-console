@@ -10,11 +10,20 @@ export const getMapFramePadding = (element) => {
   // The visible map is the space outside ALL overlapping islands. Layout
   // dimensions change after selection, accordion disclosure and sheet snaps.
   const overlays = Array.from(root?.querySelectorAll(MAP_FRAME_OVERLAYS) || [])
-    .map(node=>node.getBoundingClientRect())
+    .map(node=>{
+      const rect=node.getBoundingClientRect();
+      // Bottom islands move during their entrance spring; frame the final
+      // layout, not the temporary transformed position.
+      if(compact&&node.nodeType===1&&node.offsetHeight){
+        const inset=parseFloat(getComputedStyle(node).bottom)||0;
+        return {left:rect.left,right:rect.right,width:rect.width,height:node.offsetHeight,top:box.bottom-inset-node.offsetHeight,bottom:box.bottom-inset};
+      }
+      return rect;
+    })
     .filter(rect=>rect.width>0 && rect.height>0 && rect.right>box.left &&
       rect.left<box.right && rect.bottom>box.top && rect.top<box.bottom);
   const top = compact ? 66 : 24;
-  const bottom = compact ? Math.max(24,...overlays.map(rect=>box.bottom-rect.top+12)) : 24;
+  const bottom = compact ? Math.max(24,...overlays.map(rect=>box.bottom-rect.top+20)) : 24;
   const left = !compact ? Math.max(24,...overlays.map(rect=>rect.right-box.left+20)) : 24;
   // Preserve an actual usable map region even on the shortest supported phone.
   return {top,bottom:Math.min(Math.max(24,box.height-top-40),bottom),

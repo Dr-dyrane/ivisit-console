@@ -46,3 +46,5 @@ Founder requires the zoom/pan target (including route geometry) to sit in the vi
 
 ### V431 — restrained rideshare camera motion
 Keep the approved Minimalist Rideshare Map UI, 4px translucent islands and verified unobscured target framing. Founder asked for a smoother transition. Google camera now interpolates the projected center and zoom together on one cancellable, 560ms eased transition, retargets from the actual current camera when a route or sheet changes, skips duplicate targets, and respects reduced motion. OpenStreetMap uses Leaflet's coordinated fly-to-bounds motion (no animation for reduced motion); manual pan/zoom cancels automatic movement and restores user ownership. No routing or backend change.
+
+V432 additionally frames the resting sheet geometry during its entrance, rather than chasing an animated transform, and gives the target another 8px of breathing room on short screens. A 320px reduced-motion probe found the last route vertex only 11px above the sheet before this correction.
