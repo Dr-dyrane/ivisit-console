@@ -82,6 +82,7 @@ export const useMobileMapController = ({
   };
 
   const handleDispatch = async () => {
+    if (!canManageRequests || !emergencyActionState?.canDispatch || commandBusy || !selectedMarker?.data?.id) return;
     await runMapCommand('send', 'Sending responder offer...', (result) => (
       result?.outcome === 'bed_accepted' ? 'Bed request accepted' : 'Responder offer sent'
     ), 'Could not send responder offer', async () => {
@@ -93,6 +94,7 @@ export const useMobileMapController = ({
   };
 
   const handleComplete = async () => {
+    if (commandBusy || !selectedMarker?.data?.id) return;
     if (!canCompleteFromMap) {
       toast.info('Assigned responders complete ambulance requests.');
       return;

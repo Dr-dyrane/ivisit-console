@@ -6,11 +6,11 @@ import {
   Clock,
   Hospital,
   LocateFixed,
-  MapPin,
   Radio,
   RefreshCw,
 } from 'lucide-react';
 import { MapRecordLink } from '../map/MapRecordLink';
+import { MapRecordIdentity, MapRecordOverview } from '../map/MapRecordOverview';
 import { getMobileMapKpis } from '../mobile/mobile-map/mobileMapPresentation';
 import { getRequestActivityTimestamp } from '../../utils/requestDisplay';
 import { FinanceAction as Action } from './FinanceAction';
@@ -18,13 +18,6 @@ import { GroupPanel } from '../mobile/canon/GroupedList';
 import { useMapContext } from '../../contexts/MapContext';
 
 const CLOSED_STATUSES = new Set(['completed', 'cancelled', 'canceled', 'closed']);
-
-const markerTitle = (marker) => marker?.data?.name
-  || marker?.data?.call_sign
-  || marker?.data?.display_id
-  || (marker?.data?.id ? `#${String(marker.data.id).slice(0, 6)}` : 'Map record');
-
-const markerLocation = (marker) => [marker?.data?.address, marker?.data?.location, marker?.data?.hospital_name].find(value => typeof value === 'string' && value.trim()) || 'Location label unavailable';
 
 const formatTime = (value) => {
   if (!value) return 'Time unavailable';
@@ -113,8 +106,6 @@ export const MapPanel = () => {
   }
 
   if (selectedMarker) {
-    const markerType = String(selectedMarker.type || 'record').replace('_', ' ');
-    const markerStatus = selectedMarker.data?.status || selectedMarker.data?.priority || 'Status unavailable';
     return (
       <div className="space-y-4 py-2">
         <button
@@ -126,27 +117,8 @@ export const MapPanel = () => {
           Back to live feed
         </button>
 
-        <section className="rounded-card bg-background/45 p-4 dark:bg-white/[0.04]">
-          <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-icon bg-sky-500/10 text-sky-700 dark:text-sky-200">
-              <MapPin className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-medium capitalize text-muted-foreground">{markerType}</p>
-              <h3 className="mt-1 truncate text-base font-semibold">{markerTitle(selectedMarker)}</h3>
-            </div>
-          </div>
-          <dl className="mt-4 space-y-2">
-            <div className="rounded-inner bg-background/50 p-3 dark:bg-white/[0.04]">
-              <dt className="text-xs text-muted-foreground">Status</dt>
-              <dd className="mt-1 text-sm font-medium capitalize">{String(markerStatus).replace('_', ' ')}</dd>
-            </div>
-            <div className="rounded-inner bg-background/50 p-3 dark:bg-white/[0.04]">
-              <dt className="text-xs text-muted-foreground">Location</dt>
-              <dd className="mt-1 text-sm font-medium">{markerLocation(selectedMarker)}</dd>
-            </div>
-          </dl>
-        </section>
+        <MapRecordIdentity marker={selectedMarker}/>
+        <MapRecordOverview marker={selectedMarker}/>
         <MapRecordLink marker={selectedMarker} />
       </div>
     );

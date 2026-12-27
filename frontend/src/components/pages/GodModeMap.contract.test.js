@@ -22,6 +22,7 @@ describe('GodModeMap Live Map contract', () => {
       .sort()
       .map((name) => fs.readFileSync(`src/components/mobile/mobile-map/${name}`, 'utf8')),
   ].join('\n');
+  const overviewSource = () => fs.readFileSync('src/components/map/MapRecordOverview.jsx', 'utf8');
   const markerSource = () => fs.readFileSync('src/components/map/MarkerDetailPanel.jsx', 'utf8');
   const layerControlsSource = () => fs.readFileSync('src/components/map/MapLayerControls.jsx', 'utf8');
   const fallbackSource = () => fs.readFileSync('src/components/map/MapFallback.jsx', 'utf8');
@@ -364,7 +365,7 @@ describe('GodModeMap Live Map contract', () => {
     const page = pageSource();
     const mobile = mobileSource();
     const marker = markerSource();
-    const activeCopy = `${page}\n${mobile}\n${marker}`;
+    const activeCopy = `${page}\n${mobile}\n${marker}\n${overviewSource()}`;
 
     expect(activeCopy).toContain('New offer');
     expect(activeCopy).toContain('Ready for offers');
@@ -425,8 +426,10 @@ describe('GodModeMap Live Map contract', () => {
     expect(mountedMapSurfaces).not.toMatch(/shadow-\[[^\]]+\]/);
 
     expect(mobile).toContain('rounded-sheet');
-    expect(mobile).toContain('items-center justify-center rounded-icon shadow-inner');
-    expect(mobile).toContain('space-y-3 rounded-inner bg-muted/20 p-4');
+    expect(mobile).toContain('<MapRecordIdentity marker={selectedMarker}');
+    expect(marker).toContain('<MapRecordOverview marker={selectedMarker}');
+    expect(overviewSource()).toContain('family="metric" frosted={false}');
+    expect(overviewSource()).toContain('AvatarFallback');
     expect(mobile).toContain('rounded-button px-3 py-2 text-left');
     expect(layers).toContain('rounded-pill chrome-glass p-1');
     expect(fallback).toContain('rounded-button bg-background/85');
@@ -448,7 +451,7 @@ describe('GodModeMap Live Map contract', () => {
     expect(mobile).toContain("import {");
     expect(mobile).toContain('X');
     expect(mobile).toContain('aria-label="Close details"');
-    expect(mobile).toContain("{selectedMarker.type} - {statusLabel(selectedMarker.data.status, 'Status not recorded')}");
+    expect(overviewSource()).toContain("{statusLabel(data.status, 'Status not recorded')}");
     expect(mobile).not.toContain('\u00d7');
     expect(mobile).not.toContain('\u2022');
     expect(marker).toContain('CheckCheck, X');
