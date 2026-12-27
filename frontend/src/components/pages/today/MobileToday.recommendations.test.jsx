@@ -20,10 +20,11 @@ describe('mobile Today expandable recommendations',()=>{
     await act(async()=>root.render(<MobileToday today={next} setupContent={setup} quickActions={quickActions} rows={rows} live onAction={onAction}/>));
     const toggle=host.querySelector('[data-today-recommendation-toggle]');
     const details=host.querySelector('#today-recommendation-details');
-    expect(toggle.textContent).toContain('Get started');
+    expect(toggle.textContent).toContain('More recommendations');
+    expect(toggle.textContent).not.toContain('Get started');
     expect(details.hasAttribute('inert')).toBe(true);
     expect(host.querySelectorAll('[data-today-stack-layer]')).toHaveLength(2);
-    expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(true);
+    expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(false);
     await act(async()=>host.querySelector('button[aria-label="Review"]').click());
     expect(onAction).toHaveBeenCalledWith('/emergencies');
     await act(async()=>toggle.click());
@@ -45,14 +46,15 @@ describe('mobile Today expandable recommendations',()=>{
     expect(host.querySelector('h1').className).not.toContain('md:text-5xl');
     expect(host.querySelector('[data-actionable-signal]').className).toContain('signal-eyebrow-quiet');
   });
-  it('prioritizes incomplete setup over routine work without duplicate primary cards',async()=>{
+  it('keeps routine work primary and setup separate without duplication',async()=>{
     await act(async()=>root.render(<MobileToday today={{...next,tone:'success'}} setupContent={setup} quickActions={quickActions} rows={rows} live/>));
     const details=host.querySelector('#today-recommendation-details');
     expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(false);
-    expect(details.contains(host.querySelector('button[aria-label="Review"]'))).toBe(true);
+    expect(details.contains(host.querySelector('button[aria-label="Review"]'))).toBe(false);
+    expect(host.querySelector('[data-today-invitation-stack]').contains(host.querySelector('[data-organization-setup-card]'))).toBe(true);
     expect(host.querySelectorAll('[data-organization-setup-card]')).toHaveLength(1);
-    await act(async()=>host.querySelector('button[aria-label="Defer setup for now"]').click());
-    expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(true);
+    expect(host.querySelector('button[aria-label="Defer setup for now"]')).toBeNull();
+    expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(false);
     await act(async()=>host.querySelector('[data-today-recommendation-toggle]').click());
     expect(details.hasAttribute('inert')).toBe(false);
     expect(host.querySelectorAll('[data-organization-setup-card]')).toHaveLength(1);
