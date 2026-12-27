@@ -1,6 +1,7 @@
 import {Request,Response,Headers} from "whatwg-fetch";
 import {randomUUID} from "crypto";
 import {createIsolatedDemoStore} from './recoveredDemoStore';
+import {canPreviewHospitalCreate} from '../components/pages/hospitals/hospitalCreateModel';
 const base='https://console-demo.invalid/rest/v1/';
 const rpc=async(store,action,args)=>{const res=await store.fetchLocal(base+'rpc/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});return {status:res.status,data:await res.json()};};
 const read=async(store,table)=>{const res=await store.fetchLocal(base+table+'?select=*');return {status:res.status,data:await res.json()};};
@@ -112,4 +113,11 @@ test('fresh onboarding persona is canonical pending patient and cannot provision
  expect(unlinked.profile).toMatchObject({role:'org_admin',onboarding_status:'complete',organization_id:null});
  expect(unlinked.user.id).not.toBe(fresh.user.id);
  expect((await read(unlinked,'organizations')).data.some(item=>item.name==='Never created')).toBe(false);
+});
+
+test('actual synthetic persona exposes Add hospital only to an eligible organization admin',()=>{
+ const create=role=>createIsolatedDemoStore(role,{scenario:{},isolatePersonas:true});
+ expect(canPreviewHospitalCreate(true,create('org_admin').profile)).toBe(true);
+ for(const role of ['admin','org_unlinked','dispatcher','doctor','viewer']) expect(canPreviewHospitalCreate(true,create(role).profile)).toBe(false);
+ expect(canPreviewHospitalCreate(false,create('org_admin').profile)).toBe(false);
 });

@@ -1,6 +1,6 @@
 import { handleDemoHospitalCreate } from './hospitalCreateFixture';
 import { canPreviewHospitalCreate, candidateAction, buildHospitalCreateCommand, validCoordinates, validEvidence } from '../components/pages/hospitals/hospitalCreateModel';
-const actor={id:'actor',role:'org_admin',is_active:true,onboarding_status:'completed',organization_id:'org',organization_scope:{state:'ready',verificationStatus:'verified'}};
+const actor={id:'actor',role:'org_admin',is_active:true,onboarding_status:'complete',organization_id:'org',organization_scope:{state:'ready',verificationStatus:'verified'}};
 const data=()=>({organizations:[{id:'org',verification_status:'verified',is_active:true}],hospitals:[{id:'own',name:'Own Hospital',provider_type:'hospital',organization_id:'org'}, {id:'foreign',name:'Foreign Hospital',provider_type:'hospital',organization_id:'other'}]});
 const doc={storagePath:'onboarding/actor/doc.pdf',mimeType:'application/pdf',sizeBytes:20,documentType:'registration',originalName:'doc.pdf'};
 const register=buildHospitalCreateCommand({orgId:'org',name:'New Test Hospital',address:'Test Road',lat:5,lon:6,documents:[doc]});
