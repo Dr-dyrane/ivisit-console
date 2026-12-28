@@ -648,6 +648,20 @@ describe('Console design system contract', () => {
         expect(activitySheet()).toMatch(/onClick=\{onOpenFilters\}[\s\S]*?<Filter className="mr-2 h-4 w-4"/);
         continue;
       }
+      // Hospital's approved disclosure keeps the same shared filter controls
+      // mounted inside the reversible expressive headline at both breakpoints.
+      if (entry.name === 'hospitals') {
+        const mobile = read('src/components/mobile/MobileHospitals.jsx');
+        const desktop = read('src/components/pages/hospitals/HospitalsDesktopWorkspace.jsx');
+        const view = read('src/components/pages/hospitals/HospitalsPageView.jsx');
+        expect(mobile).toMatch(/<HospitalDirectoryDisclosure[\s\S]*?<SearchRow[\s\S]*?onOpenFilters=\{onOpenFilters\}/);
+        expect(desktop).toMatch(/<HospitalDirectoryDisclosure[\s\S]*?<SheetToolbar[\s\S]*?onOpenFilters=\{openFilters\}/);
+        expect(view).toContain('onOpenFilters={actions.handleOpenFilters}');
+        expect(view).toContain('openFilters={actions.handleOpenFilters}');
+        expect(read('src/components/mobile/canon/SearchRow.jsx')).toMatch(/aria-label=\{`Filter \$\{entityLabel\}\x60\}[\s\S]*?<Filter size=\{18\}/);
+        expect(activitySheet()).toMatch(/onClick=\{onOpenFilters\}[\s\S]*?<Filter className="mr-2 h-4 w-4"/);
+        continue;
+      }
       if (entry.name === 'verificationQueue') {
         const mobile = read('src/components/mobile/MobileVerification.jsx');
         const desktop = read('src/components/pages/verification/ApprovalsDesktopWorkspace.jsx');
