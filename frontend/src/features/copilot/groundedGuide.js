@@ -128,7 +128,7 @@ export const getGuideAccessAdvice=(question,profile,allowedTopics=[])=>{
 const safePhrases=new Set(GUIDE_TOPICS.flatMap(topic=>[topic.title,...topic.keywords]).flatMap(phrase=>[
   phrase,'How do I '+phrase,'I want to '+phrase,'I need to '+phrase,'Please '+phrase,
 ]).map(normalize));
-['How do I find account settings?','How do I view requests?','I want to create a support ticket','I want to add a hospital','What can I do?','What can I do instead?','What else can I do?','What are my options?'].forEach(phrase=>safePhrases.add(normalize(phrase)));
+['How do I find account settings?','How do I view requests?','I want to create a support ticket','I want to add a hospital','What can I do?','What can I do instead?','What else can I do?','What are my options?','Why not?','Why?','What should I do next?','What next?','Go back a step','Can you do it for me?'].forEach(phrase=>safePhrases.add(normalize(phrase)));
 export const safeArchiveQuestion=(question)=>{
   const value=String(question||'').trim();
   if(/^[a-zA-Z .?!'-]{1,100}$/.test(value)&&safePhrases.has(normalize(value)))return value;
@@ -151,7 +151,7 @@ const relatedTopics={
   support:['settings'],payments:['approvals','pricing'],requests:['dispatch','map','visits'],settings:['support'],
 };
 export const getGuideCapabilityReply=(question,activeTopic,profile,topics=[])=>{
-  if(!/^(?:what (?:else )?(?:can|may|am i allowed to) i? ?(?:do|access)|what (?:are my|other) (?:options|permissions)|what can i do instead|how can i help|what do i have access to|what can my role do|what can i do with ambulances)[?.!]?$/i.test(String(question||'').trim()))return null;
+  if(!/^(?:what (?:else )?(?:can|may|am i allowed to) i? ?(?:do|access)|what (?:are my|other) (?:options|permissions)|what can i do instead|how can i help|what do i have access to|what can my role do|what can i do with ambulances|what can i do here|what am i able to do|what can you help me with|what are my available actions)[?.!]?$/i.test(String(question||'').trim()))return null;
   if(/with ambulances/i.test(question))activeTopic='fleet';
   const related=[activeTopic,...(relatedTopics[activeTopic]||[])];
   const relevant=topics.filter(entry=>related.includes(entry.id)).sort((a,b)=>related.indexOf(a.id)-related.indexOf(b.id));
@@ -162,4 +162,16 @@ export const getGuideCapabilityReply=(question,activeTopic,profile,topics=[])=>{
     `As a ${role||'user'}, you can use these verified workflows for ${subject||'this task'}.`:
     `As a ${role||'user'}, you do not have an available workflow for ${subject||'that task'}. Here are the verified workflows you can use instead.`;
   return {title:'What you can do',body:activeTopic?body:candidates.length?`As a ${role||'user'}, these are your available workflows.`:body,topicIds:candidates.map(entry=>entry.id)};
+};
+
+// Resolve short conversational turns against the last verified topic. A draft
+// intent never executes: the existing confirmation workflow owns submission.
+export const getGuideFollowup = (question,activeTopic) => {
+  if(!activeTopic || !getGuideTopicTitle(activeTopic))return null;
+  const q=normalize(question);
+  if(/^(?:why|why not|why can t i|why am i not allowed|why can t i do that|why is that unavailable|why don t i have access|why can t i access it|why can t i add it)$/.test(q))return 'explain';
+  if(/^(?:next|what next|what s next|what should i do next|what do i do next|continue|continue please|next step|show me the next step)$/.test(q))return 'next';
+  if(/^(?:back|previous step|go back a step|show me the previous step)$/.test(q))return 'back';
+  if(/^(?:do it here|can you do it here|can you do it for me|help me do it|let s do it|start here|create it here|start the draft)$/.test(q))return 'draft';
+  return null;
 };

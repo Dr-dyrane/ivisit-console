@@ -90,3 +90,25 @@ test('after ambulance access denial, broad followup displays only role-scoped re
    expect(onOpenWorkflow).not.toHaveBeenCalled();
  }finally{await act(async()=>root.unmount());el.remove();globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 });
+
+test('conversational dispatch steps and a handoff do not imply a dispatch',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const el=document.createElement('div');document.body.appendChild(el);const root=createRoot(el);
+ const profile={id:'dispatcher',role:'dispatcher',organization_id:'org'},topics=getGuideTopics(profile,()=>true,false),onOpenWorkflow=jest.fn();
+ const ask=async question=>{
+   const input=el.querySelector('textarea');
+   await act(async()=>{Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,question);input.dispatchEvent(new Event('input',{bubbles:true}));});
+   await act(async()=>el.querySelector('button[aria-label="Send message"]').click());
+ };
+ try{
+   await act(async()=>root.render(<GroundedGuidePanel profile={profile} topics={topics} initialQuestion="How do I dispatch an ambulance?" pathname="/" onOpenWorkflow={onOpenWorkflow}/>));
+   expect(el.textContent).toContain('Choose the request');
+   await ask('What should I do next?');
+   expect(el.querySelector('[aria-label="Workflow guide"]').textContent).toContain('Check readiness');
+   await ask('Go back a step');
+   expect(el.querySelector('[aria-label="Workflow guide"]').textContent).toContain('Choose the request');
+   await ask('Can you do it for me?');
+   expect(el.querySelector('[aria-label="Workflow guide"]').textContent).toContain('Confirm the dispatch');
+   expect(onOpenWorkflow).not.toHaveBeenCalled();
+ }finally{await act(async()=>root.unmount());el.remove();globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
