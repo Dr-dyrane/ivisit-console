@@ -34,7 +34,7 @@ const MobileHealthNewsRow = ({ article, onOpen }) => {
       onOpen={onOpen}
       ariaLabel={`${article.title || 'Untitled article'}, ${categoryLabel(category)}`}
       orbClass={ROW_IDENTITY_TONES[identity.tone]}
-      icon={({size})=><SpatialRecordGlyph kind="news" icon={identity.icon} size={size}/>} spatialIdentity iconSize={38}
+      iconNode={<SpatialRecordGlyph kind="news" icon={identity.icon} size={38}/>} spatialIdentity iconSize={38}
       title={article.title || 'Untitled article'}
       roomy fadeOverflow titleClassName="!text-sm"
       trailing={<RowTrailingValue label="Article age">{formatRelativeTime(article.created_at)}</RowTrailingValue>}

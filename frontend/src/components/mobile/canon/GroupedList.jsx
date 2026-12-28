@@ -170,6 +170,7 @@ export const MobileListRow = ({
   ariaLabel,
   orbClass,
   icon: Icon,
+  iconNode = null,
   iconSize = 20,
   spatialIdentity = false,
   avatarUrl,
@@ -280,7 +281,7 @@ export const MobileListRow = ({
       aria-label={ariaLabel}
     >
       <span className={`h-10 w-10 shrink-0 rounded-pill flex items-center justify-center relative ${spatialIdentity ? 'spatial-identity' : 'identity-orb'} ${orbClass}`} style={spatialIdentity ? {background: 'transparent'} : undefined}>
-        {avatarUrl || avatarInitials ? <Avatar className="h-full w-full text-sm" aria-hidden="true">{avatarUrl && <AvatarImage src={avatarUrl}/>}<AvatarFallback>{avatarInitials || 'U'}</AvatarFallback></Avatar> : <Icon size={iconSize} />}
+        {avatarUrl || avatarInitials ? <Avatar className="h-full w-full text-sm" aria-hidden="true">{avatarUrl && <AvatarImage src={avatarUrl}/>}<AvatarFallback>{avatarInitials || 'U'}</AvatarFallback></Avatar> : iconNode ?? (Icon ? <Icon size={iconSize} /> : null)}
         {orbMarker && <span data-orb-status={orbMarker.status} title={orbMarker.label} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker ${orbMarker.className || "bg-inherit"}`}>
           {orbMarker.icon}
         </span>}

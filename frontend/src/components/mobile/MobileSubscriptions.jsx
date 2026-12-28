@@ -92,7 +92,7 @@ export const MobileSubscriptions = ({
         showStatusRail={false}
         fadeOverflow
         orbClass={ROW_IDENTITY_TONES[identity.category.tone]}
-        icon={({size})=><SpatialRecordGlyph kind="subscriber" icon={identity.category.icon} size={size}/>} spatialIdentity iconSize={38}
+        iconNode={<SpatialRecordGlyph kind="subscriber" icon={identity.category.icon} size={38}/>} spatialIdentity iconSize={38}
         orbMarker={{status,label:identity.marker.label,className:ROW_IDENTITY_TONES[identity.marker.tone],icon:<Marker size={11} strokeWidth={2.7}/>}}
         title={subscriber.email || 'No email'}
         meta={timestamp}

@@ -25,3 +25,15 @@ test.each([
   }
  }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
+
+test('wallet glyph survives repeated row refresh and selection without replaying mount animation',()=>{
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+ const item={id:'a',transaction_type:'credit',status:'completed',amount:10,currency:'USD'};
+ const render=(amount,selected)=>act(()=>root.render(<MobileWalletActivityRow item={{...item,amount}} activeTab="ledger" wallet={{currency:'USD'}} selected={selected} formatCurrency={v=>'$'+v.toFixed(2)} onOpen={()=>{}}/>));
+ try{
+  render(10,false);const glyph=host.querySelector('[data-spatial-record-glyph="wallet"]');
+  expect(glyph).not.toBeNull();render(11,true);expect(host.querySelector('[data-spatial-record-glyph="wallet"]')).toBe(glyph);
+  render(12,false);expect(host.querySelector('[data-spatial-record-glyph="wallet"]')).toBe(glyph);
+ }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});

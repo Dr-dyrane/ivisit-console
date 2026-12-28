@@ -43,7 +43,7 @@ export const MobileInsuranceRow = ({
       showStatusRail={false}
       fadeOverflow
       orbClass={getMobileInsuranceOrbClass(status)}
-      icon={() => <SpatialRecordGlyph kind="insurance" icon={Shield} size={38} />} spatialIdentity
+      iconNode={<SpatialRecordGlyph kind="insurance" icon={Shield} size={38} />} spatialIdentity
       orbMarker={verification ? {status:policy.verified ? "verified" : "unverified",label:verification,icon:policy.verified ? <Check size={11} strokeWidth={2.7}/> : <X size={11} strokeWidth={2.7}/>,className:policy.verified ? "text-emerald-700 dark:text-emerald-200 bg-inherit" : "text-muted-foreground bg-inherit"} : null}
       title={title}
       meta={qualifier}

@@ -16,7 +16,7 @@ export const MobileOrganizationRow = ({
   return (
     <MobileListRow item={organization} dataAttr="data-mobile-organization-row" onOpen={onOpen}
       ariaLabel={[title, demo?'Demo coverage':verification.label, amount].join(', ')}
-      orbClass={ROW_IDENTITY_TONES[identity.tone]} icon={() => <SpatialRecordGlyph kind="organization" icon={identity.icon} size={38} />} spatialIdentity
+      orbClass={ROW_IDENTITY_TONES[identity.tone]} iconNode={<SpatialRecordGlyph kind="organization" icon={identity.icon} size={38} />} spatialIdentity
       title={title} roomy titleClassName="!text-sm" fadeOverflow showStatusRail={false}
       orbMarker={!demo?{status:verification.key,label:verification.label,className:verification.tone,icon:<StatusIcon size={11} strokeWidth={2.7}/>} : null}
       trailing={<RowTrailingValue primary={!demo && organization.wallet_balance != null && Boolean(organization.wallet_currency)}>{amount === 'Not available' ? '—' : amount}</RowTrailingValue>}

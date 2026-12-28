@@ -102,7 +102,7 @@ export const MobileWalletActivityRow = ({
       showStatusRail={false}
       fadeOverflow
       orbClass={orbClass}
-      icon={({size})=><span className="relative inline-flex"><SpatialRecordGlyph kind={isLedger ? 'wallet' : 'payment'} icon={Icon} size={size}/><Icon size={14} strokeWidth={3} className="absolute left-0 top-0 text-current bg-background rounded-pill" aria-hidden="true"/></span>} spatialIdentity iconSize={38}
+      iconNode={<span className="relative inline-flex"><SpatialRecordGlyph kind={isLedger ? 'wallet' : 'payment'} icon={Icon} size={38}/><Icon size={14} strokeWidth={3} className="absolute left-0 top-0 text-current bg-background rounded-pill" aria-hidden="true"/></span>} spatialIdentity iconSize={38}
       orbMarker={!isLedger ? {status:paymentStatus||'unknown',label:statusLabel,icon:<PaymentMarker size={11} strokeWidth={2.7}/>,className:`bg-inherit ${getPaymentMarkerTone(paymentStatus)}`} : null}
       title={isLedger ? (item.description || 'Transaction') : getPaymentDescription(item)}
       meta={timestamp}
