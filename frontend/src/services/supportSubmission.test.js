@@ -29,3 +29,13 @@ test('an attempted but unconfirmed submit never exposes receiver error or retrie
  await expect(createSupportTicket(draft,options)).rejects.toMatchObject({code:'SUPPORT_UNCERTAIN',message:'Submission could not be confirmed. Check Support before creating another request.'});
  expect(insert).toHaveBeenCalledTimes(1);
 });
+test('current principal changes while preflight is pending: no receiver call', async()=>{
+ let current=true;getCurrentUser.mockImplementation(async()=>{current=false;return actor;});
+ await expect(createSupportTicket(draft,{actor,isCurrent:()=>current})).rejects.toMatchObject({code:'SUPPORT_NOT_SENT'});
+ expect(supabase.from).not.toHaveBeenCalled();
+});
+test('malformed or mismatched receipt blocks success after the one write attempt',async()=>{
+ single.mockResolvedValue({data:{...receipt,organization_id:null},error:null});
+ await expect(createSupportTicket(draft,options)).rejects.toMatchObject({code:'SUPPORT_UNCERTAIN'});
+ expect(insert).toHaveBeenCalledTimes(1);
+});

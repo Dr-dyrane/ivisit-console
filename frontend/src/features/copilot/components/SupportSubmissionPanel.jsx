@@ -53,5 +53,3 @@ export function SupportSubmissionPanel({profile,onCancel,onOpenSupport,onBusy}) 
     {step>0&&<TapButton disabled={busy} onClick={()=>setStep(step-1)} className="min-h-[44px] text-sm text-muted-foreground">Back</TapButton>}
   </section>;
 }
-
-

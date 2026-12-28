@@ -19,9 +19,7 @@ assert.ok(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin||'')&&output);fs.mkdirSync(o
  await p.waitForTimeout(650);await p.screenshot({path:output+'/'+width+'-'+theme+'-review.png'});
  await p.getByRole('button',{name:'Confirm and send'}).click();await p.getByRole('heading',{name:'Request created'}).waitFor({timeout:20000});
  await p.waitForTimeout(650);await p.screenshot({path:output+'/'+width+'-'+theme+'-receipt.png'});await p.getByRole('button',{name:'Open Support'}).click();await p.waitForURL('**/support-tickets');await p.getByText('Synthetic Copilot request',{exact:true}).first().waitFor({timeout:10000});
- await p.screenshot({path:output+'/'+width+'-'+theme+'-readback.png'});await role('dispatcher');await guide();assert.equal(await p.getByRole('button',{name:'Create here'}).count(),0);await p.screenshot({path:output+'/'+width+'-'+theme+'-denial.png'});assert.equal(errors.length,0);console.log(width,theme,'PASS');
+ await p.screenshot({path:output+'/'+width+'-'+theme+'-readback.png'});await role('dispatcher');await p.getByRole('button',{name:'Go to Today'}).click();await guide();assert.equal(await p.getByRole('button',{name:'Create here'}).count(),0);await p.screenshot({path:output+'/'+width+'-'+theme+'-denial.png'});assert.equal(errors.length,0);console.log(width,theme,'PASS');
  }catch(error){await p.screenshot({path:output+'/'+width+'-'+theme+'-FAIL.png'});throw error;}finally{await c.close();}
  }await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});
-
-
