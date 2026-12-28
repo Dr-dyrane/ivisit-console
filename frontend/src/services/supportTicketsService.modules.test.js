@@ -83,7 +83,8 @@ describe('support tickets service modular boundary', () => {
     const modulePaths = productionModulePaths();
 
     expect(lineCount(read(facadePath))).toBeLessThanOrEqual(50);
-    expect(modulePaths).toHaveLength(8);
+    expect(modulePaths).toHaveLength(9);
+    expect(modulePaths.some(p => p.endsWith("/submission.js"))).toBe(true);
     modulePaths.forEach((modulePath) => {
       expect(lineCount(read(modulePath))).toBeLessThanOrEqual(300);
     });

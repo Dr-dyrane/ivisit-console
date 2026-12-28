@@ -50,8 +50,8 @@ describe('Navigation shell contract', () => {
     expect(dock).toContain('aria-label="Open account menu"');
     expect(dock).toContain('aria-expanded={menuOpen}');
     expect(dock).not.toContain('hover-glow');
-    expect(header).toContain('getAccessibleNav(profile,can)');
-    expect(header).toContain('filter(item=>allowed.has(item.path))');
+    expect(header).toContain('getStablePhoneItems(profile?.role,profile?.provider_type,allowed)');
+    expect(header).toContain('const allowed=path=>checkRouteAccess(path,profile,can);');
     expect(hardgate).toContain('src/components/common/IslandNavigation.jsx');
   });
 
@@ -183,7 +183,7 @@ describe('Navigation shell contract', () => {
     expect(smartHeader).not.toContain('MenuIcon');
     expect(smartHeader).not.toContain('Hamburger');
     // provider_type is the second arg so responder providers get the driver slate.
-    expect(bottomBar).toContain('getPhoneNavigationItems(userRole,profile?.provider_type');
+    expect(bottomBar).toContain('getStablePhoneItems(userRole,profile?.provider_type,allowed)');
     expect(fs.readFileSync('src/components/navigation/PhoneDock.jsx','utf8')).toContain("aria-current={active?'page':undefined}");
     expect(fs.readFileSync('src/components/navigation/PhoneDock.jsx','utf8')).toContain("data-state={active?'active':'idle'}");
     expect(bottomBar).toContain('getRouteOwnedMobileAction(location.pathname, profile, pageAction, can)');

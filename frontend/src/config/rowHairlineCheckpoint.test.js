@@ -17,9 +17,9 @@ describe('shared row hairline checkpoint', () => {
 
   test('navigation and metrics are explicitly typed rather than inheriting workflow field separators', () => {
     const copilot = read('features/copilot/variants/MobileCopilotSheet.jsx');
-    expect(copilot).toContain('<WorkflowGroup family="metric" iconRows>{evidence');
-    expect(copilot).toContain('<WorkflowGroup family="navigation" iconRows>{actions');
-    expect(copilot).toContain('<WorkflowGroup family="metric" iconRows>{urgent');
+    expect(copilot).toContain('evidenceGroups.map((group,i)=><WorkflowGroup key={i} family="metric" iconRows>{group.map');
+    expect(copilot).toContain('actionGroups.map((group,groupIndex)=><WorkflowGroup key={groupIndex} family="navigation" iconRows>{group.map');
+    expect(copilot).toContain('urgentGroups.map((group,i)=><WorkflowGroup key={i} family="metric" iconRows>{group.map');
     expect(read('components/modals/hospital/HospitalOverview.jsx')).toContain('<WorkflowGroup family="navigation" iconRows>{rows');
     const workspace = read('components/pages/hospitals/HospitalRecordWorkspace.jsx');
     expect(workspace).toContain('<WorkflowGroup family="navigation" iconRows>{formData.address');

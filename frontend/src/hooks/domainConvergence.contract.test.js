@@ -51,6 +51,6 @@ describe('mutation settlement convergence contract', () => {
 
     expect(source).toContain('async onSettled(data, error, variables, context)');
     expect(source).toContain('await invalidate({ throwOnError: true });');
-    expect(source).toContain("if (!error && typeof onConvergenceError === 'function')");
+    expect(source).toContain(file.includes("SupportTickets") ? "if (isCurrent() && !error && typeof onConvergenceError === 'function')" : "if (!error && typeof onConvergenceError === 'function')");
   });
 });

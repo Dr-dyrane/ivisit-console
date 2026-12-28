@@ -57,7 +57,8 @@ describe('staff scheduling service module boundary', () => {
       .map((name) => path.join(modulesDirectory, name));
 
     expect(facadeSource.split(/\r?\n/).length).toBeLessThanOrEqual(40);
-    expect(modulePaths).toHaveLength(7);
+    expect(modulePaths).toHaveLength(8);
+    expect(modulePaths.some(p => p.endsWith("/iviSchedule.js"))).toBe(true);
     modulePaths.forEach((modulePath) => {
       const lineCount = fs.readFileSync(modulePath, 'utf8').split(/\r?\n/).length;
       expect(lineCount).toBeLessThanOrEqual(240);

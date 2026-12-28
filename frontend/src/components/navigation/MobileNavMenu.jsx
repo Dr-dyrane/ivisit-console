@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LogOut, Sun, Moon, MoreHorizontal, X, ChevronRight } from 'lucide-react';
+import { LogOut, Sun, Moon, MoreHorizontal, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import {IviMark} from '../../features/copilot/components/IviMark';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -191,7 +191,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false,
             <div ref={menuScrollRef} data-scroll-edge-fade data-menu-scrollport className="absolute inset-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-2 no-scrollbar">
                 {copilot.guideAvailable&&<TapCard onClick={()=>{onClose();copilot.openGuide();}} className={rowClass+' surface-card rounded-card mb-3'}>
                     <span className="h-9 w-9 flex shrink-0 items-center justify-center"><IviMark size={28}/></span>
-                    <span className="flex-1 min-w-0 text-sm md:text-base font-medium">Ask Ivi</span><ChevronRight size={16} className="text-muted-foreground" aria-hidden="true"/>
+                    <span className="flex-1 min-w-0 text-sm md:text-base font-medium">Ask Ivi</span>
                 </TapCard>}
                 <AnimatePresence mode="wait">
                     {activeTab === 'menu' ? (

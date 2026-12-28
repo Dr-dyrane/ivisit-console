@@ -35,7 +35,7 @@ export const CopilotComposer = ({ onAsk, disabled = false }) => {
 
   return (
     <form data-copilot-composer onSubmit={submit}
-      className={`surface-card p-1.5 flex items-end gap-2 motion-safe:transition-[border-radius,box-shadow] focus-within:ring-2 focus-within:ring-foreground/40 ${expanded ? 'rounded-card' : 'rounded-pill'}`}>
+      className={`surface-card p-1.5 flex items-end gap-2 motion-safe:transition-[border-radius,box-shadow] focus-within:bg-foreground/[0.06] focus-within:shadow-md ${expanded ? 'rounded-card' : 'rounded-pill'}`}>
       <label htmlFor="copilot-question" className="sr-only">Ask a question</label>
       <div className="min-w-0 flex-1">
         <textarea ref={textarea} id="copilot-question" value={question} onChange={event=>setQuestion(event.target.value)}

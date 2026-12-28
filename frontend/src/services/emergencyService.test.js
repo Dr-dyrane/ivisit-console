@@ -288,6 +288,8 @@ describe('emergencyService compatibility facade', () => {
       'createEmergencyRequest',
       'declineCashPayment',
       'getActiveEmergencyRequests',
+      'getCompletedRideEvidence',
+      'getReviewRequestEvidence',
       'getCurrentResponderAssignment',
       'getEmergencyCreateFacilityOptions',
       'getEmergencyDetailProjection',

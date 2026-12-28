@@ -35,7 +35,7 @@ describe('ContextPanel shell contract', () => {
     expect(shell).toContain('id="quick-actions-panel"');
     expect(shell).toContain('role="dialog"');
     expect(shell).toContain('aria-modal="true"');
-    expect(shell).toContain('aria-label="Quick actions panel"');
+    expect(shell).toContain('aria-label={isCopilotPanel?"Ivi":"Quick actions panel"}');
     expect(shell).toContain('data-context-panel-shell="true"');
     expect(shell).toContain('SHARED_MENU_SHEET_WIDTH');
     expect(shell).toContain('MOBILE_SHEET_MATERIAL');
