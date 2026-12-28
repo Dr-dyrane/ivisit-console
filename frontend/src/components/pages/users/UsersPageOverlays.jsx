@@ -49,6 +49,7 @@ export const UsersPageDialogs = ({
       user={selectedUser}
       mode={modalMode}
       onSave={onSave}
+      onDeparted={onInvited}
     />
     <InviteUserModal isOpen={modalMode === 'invite'} onClose={onClose} onInvited={onInvited} />
     <FilterSheet

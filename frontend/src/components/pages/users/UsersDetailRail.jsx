@@ -4,7 +4,7 @@ import { DetailRailShell } from '../../console/WorkspaceStage';
 import { Shimmer } from '../../console/primitives';
 import { UserRecordWorkflow } from '../../modals/UserModal';
 
-export const UsersDetailRail = ({ user, loading, hasFilter, canManage, onSave, embedded = false }) => {
+export const UsersDetailRail = ({ user, loading, hasFilter, canManage, onSave, onDeparted, embedded = false }) => {
   if (loading) {
     return (
       <DetailRailShell embedded={embedded}>
@@ -47,7 +47,7 @@ export const UsersDetailRail = ({ user, loading, hasFilter, canManage, onSave, e
 
   return (
     <DetailRailShell embedded={embedded}>
-      <UserRecordWorkflow key={user.id} user={user} mode="view" embedded onSave={canManage&&onSave?data=>onSave(user.id,data):undefined}/>
+      <UserRecordWorkflow key={user.id} user={user} mode="view" embedded onDeparted={onDeparted} onSave={canManage&&onSave?data=>onSave(user.id,data):undefined}/>
     </DetailRailShell>
   );
 };

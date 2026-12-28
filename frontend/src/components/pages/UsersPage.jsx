@@ -390,7 +390,7 @@ export const UsersPage = () => {
               loading={loading}
               hasFilter={hasFilter}
               canManage={canManage}
-              onSave={saveScopedUser}
+              onSave={saveScopedUser} onDeparted={fetchUsers}
               embedded
             />
           )}

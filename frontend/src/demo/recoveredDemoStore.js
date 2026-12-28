@@ -2,6 +2,7 @@ import {GENERIC_VISIT_SOURCE_FILTER} from '../services/visits/pageProjection';
 import {createDemoScheduledVisits,canReadDemoScheduledVisit,transitionDemoScheduledVisit} from './scheduledVisitFixture';
 import {handleDemoStaffSchedule,schedulingCommands} from './staffSchedulingFixture';
 import {retireDemoAmbulance} from './ambulanceRetirementFixture';
+import {departDemoStaff} from './staffDepartureFixture';
 import {handleDemoRetirement,retirementCommands} from './retirementFixture';
 import {handleDemoPriceRemoval,resolveDemoFacilityQuote} from './pricingRemovalFixture';
 import {createDemoRequestIntent} from './requestCreateFixture';
@@ -784,6 +785,9 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
       return j(n, 200, { success: true, id: target.id, role: target.role, organizationId: target.organization_id });
     }
 
+    if (e === "depart_organization_staff") {
+      try { return j(n,200,departDemoStaff(t,u,_)); } catch(error) { return A(n,error.message); }
+    }
     if (e === "retire_ambulance") {
       try { return j(n,200,retireDemoAmbulance(t,u,_)); }
       catch(error) { return j(n,400,{code:error.code||'42501',message:error.message}); }

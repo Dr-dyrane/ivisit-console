@@ -14,6 +14,7 @@ import {
 } from './support-tickets/pageQueries';
 import {
   getOpenTicketsCount,
+  getOwnSupportTicket,
   getSupportTicket,
   getSupportTickets,
   getUserSupportTickets,
@@ -47,6 +48,7 @@ const expectedFacade = {
   createSupportTicket,
   deleteSupportTicket,
   getOpenTicketsCount,
+  getOwnSupportTicket,
   getSupportTicket,
   getSupportTickets,
   getSupportTicketsAnalytics,
