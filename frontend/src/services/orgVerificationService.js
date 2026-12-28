@@ -348,13 +348,19 @@ export async function getPrivateVerificationDocumentUrl(documentId, facilityId) 
     }
 }
 export async function reviewOrganizationEvidence(documentId, decision, note = '') {
+    const actor = await getCurrentUser({force:true, quiet:true});
+    const expectedStatus = {accept:'accepted',approve:'accepted',reject:'rejected',request_changes:'changes_requested'}[decision];
+    if (actor?.role !== 'admin' || !actor.id || !documentId || !expectedStatus)
+        throw new Error('Platform admin and a valid evidence decision are required.');
     const { data, error } = await supabase.rpc('review_organization_verification_document', {
         p_document_id: documentId,
         p_decision: decision,
         p_note: note || null,
     });
     if (error) throw error;
-    if (!data?.success) throw new Error('Evidence review was not reflected.');
+    if (data?.success !== true || data.documentId !== documentId || data.status !== expectedStatus
+        || data.reviewedBy !== actor.id || !data.organizationId || !data.reviewedAt)
+        throw new Error('Evidence review was not reflected.');
     return data;
 }
 
