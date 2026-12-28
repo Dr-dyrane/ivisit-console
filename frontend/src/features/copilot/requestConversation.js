@@ -81,3 +81,18 @@ export function buildReviewAnswer(intent,previous,evidence) {
   const prefix=intent.action==='wait'?'I cannot verify when each request entered review. ':'';
   return output(oldest.length>1?'Earliest-created requests (tied)':label(oldest[0])+' was created first',prefix+'Creation time is not the time spent waiting or a clinical priority.',{rows:oldest,selectedId:oldest.length===1?oldest[0].id:null});
 }
+
+// High-confidence factual intent works even without a language provider.
+export function isCompletedRideQuestion(question){
+ const q=normalized(question);
+ return /\b(ride|rides|ambulance|transport)\b/.test(q)&&/\b(completed|complete|finished|ended)\b/.test(q)&&/\b(who|whos|whose|which|latest|last|recent|recently|just)\b/.test(q);
+}
+export function buildCompletedRideAnswer(evidence){
+ if(evidence?.availability==='denied')return {title:'Access unavailable',body:'Your role cannot review completed rides.'};
+ if(evidence?.availability!=='available')return {title:'Rides unavailable',body:'I could not check completed rides. Try again.'};
+ if(!evidence.count)return {title:'No completed rides',body:'There are no completed ambulance rides in your current scope.'};
+ if(evidence.unrankable||!evidence.rows?.length)return {title:'Completion time unavailable',body:'I found completed rides, but cannot verify which finished most recently.',handoff:'requests'};
+ const tied=evidence.rows.length>1;
+ return {title:tied?'Latest completed rides':'Latest completed ride',
+ body:tied?'These rides share the latest recorded completion time.'+(evidence.moreTies?' More matching rides may exist.':''):'This is the most recently recorded ambulance completion in your scope.',rows:evidence.rows};
+}

@@ -144,6 +144,42 @@ export async function getReviewRequestEvidence({ expectedScope, abortSignal } = 
   return { availability: 'available', count, complete, rows, observedAt: new Date().toISOString() };
 }
 
+
+// Completed rides are not the pending review queue. Read only the existing
+// scoped ambulance lifecycle; never infer completion from updated_at.
+export async function getCompletedRideEvidence({ expectedScope, abortSignal } = {}) {
+  throwIfQueryAborted(abortSignal);
+  const user = await getCurrentUser({ force: true, quiet: true });
+  throwIfQueryAborted(abortSignal);
+  if (!user?.id || !['admin','org_admin','provider','dispatcher'].includes(user.role) ||
+      user.id !== expectedScope?.id || user.role !== expectedScope?.role ||
+      (user.organization_id || null) !== (expectedScope?.organization_id || null) ||
+      (ORGANIZATION_OPERATOR_ROLES.has(user.role) &&
+       (!isValidUUID(user.organization_id) || !Array.isArray(user.hospital_ids)))) return {availability:'denied'};
+  let query = supabase.from(TABLE_NAME).select('id,display_id,status,service_type,completed_at,patient_full_name:patient_snapshot->>fullName,patient_full_name_legacy:patient_snapshot->>full_name', {count:'exact'});
+  query = applyEmergencyRequestScope(query,user);
+  query = applyEmergencyListFilters(query,{status:'completed',service_type:'ambulance'});
+  query = query.order('completed_at',{ascending:false,nullsFirst:false}).order('id',{ascending:true}).limit(5);
+  const {data,count,error}=await applyQueryAbortSignal(query,abortSignal);
+  throwIfQueryAborted(abortSignal);
+  if(error){if(String(error.code)==='42501'||[401,403].includes(Number(error.status)))return {availability:'denied'};throw error;}
+  if(!Number.isSafeInteger(count)||count<0||!Array.isArray(data)||data.length!==Math.min(count,5)||
+    data.some(row=>!isValidUUID(row.id)||row.status!=='completed'||row.service_type!=='ambulance')||
+    new Set(data.map(row=>row.id)).size!==data.length)throw new Error('Completed ride evidence unavailable');
+  const observedAt=new Date().toISOString();
+  const timestamp=row=>Date.parse(row.completed_at);
+  const dated=data.filter(row=>Number.isFinite(timestamp(row))&&timestamp(row)<=Date.parse(observedAt));
+  if(dated.length!==data.length)return {availability:'available',count,rows:[],unrankable:true,observedAt};
+  const latest=dated.length?Math.max(...dated.map(timestamp)):null;
+  const rows=dated.filter(row=>timestamp(row)===latest).map(row=>({
+    id:row.id,displayId:typeof row.display_id==='string'&&/^[A-Za-z0-9-]{1,48}$/.test(row.display_id)?row.display_id:null,
+    completedAt:row.completed_at,
+    // In-memory UI only; never sent to the interpreter or guide archive.
+    patientName:typeof (row.patient_full_name||row.patient_full_name_legacy)==='string'?(row.patient_full_name||row.patient_full_name_legacy).slice(0,100):null,
+  }));
+  return {availability:'available',count,rows,observedAt,moreTies:count>data.length&&rows.length===data.length};
+}
+
 const SUPPORTED_REVIEW_TYPES = new Set(['ambulance', 'bed', 'booking']);
 
 export async function getEmergencyRequestsPageStats(filter = {}, user, quiet = false, abortSignal) {

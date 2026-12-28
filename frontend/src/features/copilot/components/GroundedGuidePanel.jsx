@@ -19,7 +19,7 @@ import {ReviewConversationPanel} from "./ReviewConversationPanel";
 
 export const GroundedGuidePanel = props=>props.review?<ReviewConversationPanel review={props.review} onAsk={props.onReviewAsk} onChoose={props.onReviewChoose} onOpen={props.onReviewOpen} onStop={props.onReviewStop} onHandoff={props.onReviewHandoff}/>:<GuideContent {...props}/>;
 
-const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion='',initialTopic=null,contextReply=null,onDraftStateChange,sessionId,archiveId,restoredSnapshot,onResumeRecent,onSnapshot,onReviewToday}) => {
+const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion='',initialTopic=null,contextReply=null,onDraftStateChange,sessionId,archiveId,restoredSnapshot,onResumeRecent,onSnapshot,onReviewToday,onFactualAsk}) => {
   const direct=(question,entry)=>entry?.id==='add-hospital'&&canCreateHospital&&/^(?:(?:i (?:want|need) to|please) +)?(?:add|register|claim)(?: +a| +an)?(?: +new)? +hospital[.!]?$/i.test(question.trim())||entry?.id==='support'&&canSubmitSupportRequest(profile)&&/^(?:(?:i (?:want|need) to|please) +)?(?:create|submit|open|raise)(?: +a| +an| +new)? +support (?:request|ticket)[.!]?$/i.test(question.trim());
   const firstMatches=initialTopic?topics.filter(topic=>topic.id===initialTopic):initialQuestion?findGuideTopics(initialQuestion,topics):null;
   const firstSelected=firstMatches?.length===1?firstMatches[0]:null;
@@ -83,6 +83,7 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   const choose=(entry,keepTurn=false)=>{if(!turn&&!keepTurn)setTurn(entry.title);setSelectedId(entry.id);contextTopic.current=entry.id;setCapabilityReply(null);setFollowupNote(null);setStep(0);setError(false);};
   const ask=question=>{
     if(languageStage)return;
+    if(onFactualAsk?.(question))return;
     if(/^(?:continue (?:my |the )?previous guide|continue (?:my |the )?last guide|what was i doing)[?.!]?$/i.test(question.trim())&&onResumeRecent?.())return;
     const active=selectedId||languageTopic||contextTopic.current;
     const followup=getGuideFollowup(question,active);

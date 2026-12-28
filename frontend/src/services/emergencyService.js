@@ -9,6 +9,7 @@ export {
   getEmergencyRequestsPage,
   getEmergencyRequestsPageStats,
   getReviewRequestEvidence,
+  getCompletedRideEvidence,
 } from './emergency/listQueries';
 export {
   getEmergencyRequest,

@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {resolveReviewIntent,isDirectReviewQuestion,buildReviewAnswer} from '../requestConversation';
-import {getReviewRequestEvidence} from '../../../services/emergencyService';
+import {resolveReviewIntent,isDirectReviewQuestion,buildReviewAnswer,isCompletedRideQuestion,buildCompletedRideAnswer} from '../requestConversation';
+import {getReviewRequestEvidence,getCompletedRideEvidence} from '../../../services/emergencyService';
 import {iviLanguagePreview,interpretIviQuestion,reviewIntentFromModel} from '../services/iviIntentService';
 
 export function todayReviewSeed(proposal){
@@ -45,6 +45,19 @@ export function useReviewConversation({principalKey,profile,orgId,canNavigate,na
     if(answer.openId&&canNavigate('/emergencies'))navigateRecord(answer.openId);
     return true;
   },[profile,orgId,canNavigate,navigateRecord,update]);
+  const completed=useCallback(async(question)=>{
+    if(!isCompletedRideQuestion(question)||pending.current)return false;
+    const seed={scope:principalKey,groups:{},observedAt:new Date().toISOString(),turns:[],completedMode:true};
+    const controller=new AbortController();pending.current=controller;
+    update({...seed,pending:true,pendingQuestion:question,stage:'Checking completed rides'});
+    let evidence;
+    try{evidence=canNavigate('/emergencies')?await getCompletedRideEvidence({expectedScope:{id:profile?.id,role:profile?.role,organization_id:profile?.organization_id||orgId||null},abortSignal:controller.signal}):{availability:'denied'};}
+    catch{evidence={availability:'unavailable'};}
+    if(controller.signal.aborted||pending.current!==controller||scope.current!==seed.scope)return true;
+    pending.current=null;
+    update({...seed,turns:[{question,answer:buildCompletedRideAnswer(evidence),observedAt:evidence.observedAt}],completedEvidence:evidence});
+    return true;
+  },[principalKey,profile,orgId,canNavigate,update]);
   const interpret=useCallback(async(question,seed,fallbackIntent=null)=>{
     if(!iviLanguagePreview||!seed||seed.scope!==scope.current||pending.current)return false;
     const controller=new AbortController();pending.current=controller;
@@ -61,16 +74,19 @@ export function useReviewConversation({principalKey,profile,orgId,canNavigate,na
     return true;
   },[run,update,onGuideIntent]);
   const start=useCallback((proposal,question)=>{
+    if(isCompletedRideQuestion(question)){void completed(question);return true;}
     const seed=todayReviewSeed(proposal);if(!seed)return false;
     const intent=resolveReviewIntent(question,seed);if(!intent&&!iviLanguagePreview)return false;
     const scoped={...seed,scope:principalKey};update(scoped);if(iviLanguagePreview&&(!intent||(!['open','clarify'].includes(intent.action)&&!isDirectReviewQuestion(question))))void interpret(question,scoped,intent);else if(intent)void run(question,intent,scoped);return true;
-  },[principalKey,update,run,interpret]);
-  const ask=useCallback(question=>{const seed=state.current,intent=resolveReviewIntent(question,seed);if(iviLanguagePreview&&seed&&(!intent||(!['open','clarify'].includes(intent.action)&&!isDirectReviewQuestion(question)))){void interpret(question,seed,intent);return true;}if(!intent)return false;void run(question,intent);return true;},[run,interpret]);
+  },[principalKey,update,run,interpret,completed]);
+  const ask=useCallback(question=>{if(isCompletedRideQuestion(question)){void completed(question);return true;}const seed=state.current;if(seed?.completedMode)return false;const intent=resolveReviewIntent(question,seed);if(iviLanguagePreview&&seed&&(!intent||(!['open','clarify'].includes(intent.action)&&!isDirectReviewQuestion(question)))){void interpret(question,seed,intent);return true;}if(!intent)return false;void run(question,intent);return true;},[run,interpret,completed]);
   const choose=useCallback(group=>{const next=state.current?.clarification;if(next)void run(group,{...next,group});},[run]);
   const open=useCallback(id=>{
-    const seed=state.current, index=seed?.visibleIds?.indexOf(id);
+    const seed=state.current;
+    if(seed?.completedMode){if(seed.scope===scope.current&&seed.completedEvidence?.rows?.some(row=>row.id===id)&&canNavigate('/emergencies'))navigateRecord(id);return;}
+    const index=seed?.visibleIds?.indexOf(id);
     if(index>=0)void run('Open request',{action:'open',group:'requests',index});
-  },[run]);
+  },[run,canNavigate,navigateRecord]);
   const stop=useCallback(()=>{pending.current?.abort();pending.current=null;if(state.current)update({...state.current,pending:false,pendingQuestion:null,stage:null});},[update]);
   const handoff=useCallback(group=>{const path=group==='requests'?'/emergencies':'/verification';if(canNavigate(path))navigateQueue(path);},[canNavigate,navigateQueue]);
   return {review:current?.scope===principalKey?current:null,start,ask,choose,open,stop,handoff,clear};

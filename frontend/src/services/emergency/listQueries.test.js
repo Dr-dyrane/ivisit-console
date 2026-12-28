@@ -1,6 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import { applyAuthFilter, getCurrentUser } from '../authService';
-import { getEmergencyRequests, getEmergencyRequestsPageStats, getReviewRequestEvidence, searchEmergencyRequestRows } from './listQueries';
+import { getEmergencyRequests, getEmergencyRequestsPageStats, getReviewRequestEvidence, getCompletedRideEvidence, searchEmergencyRequestRows } from './listQueries';
 
 jest.mock('../../lib/supabase', () => ({
   supabase: {
@@ -222,4 +222,21 @@ describe('Ivi review queue evidence', () => {
     supabase.from.mockReturnValue(createQueryBuilder({data:[],count:null,error:null}));
     await expect(getReviewRequestEvidence({expectedScope:actor})).rejects.toThrow('Review queue unavailable');
   });
+});
+
+describe('Ivi completed ride evidence',()=>{
+ const actor={id:'actor',role:'org_admin',organization_id:ORGANIZATION_ID,hospital_ids:[HOSPITAL_ID]};
+ const ride={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',status:'completed',service_type:'ambulance',display_id:'R-12',completed_at:'2026-12-27T20:00:00Z',patient_full_name:'Synthetic Patient'};
+ beforeEach(()=>jest.clearAllMocks());
+ it('uses completion timestamp and precise role scope',async()=>{
+  getCurrentUser.mockResolvedValue(actor);
+  const builder=createQueryBuilder({data:[ride],count:1,error:null});supabase.from.mockReturnValue(builder);
+  expect(await getCompletedRideEvidence({expectedScope:actor})).toMatchObject({count:1,rows:[{displayId:'R-12',patientName:'Synthetic Patient',completedAt:ride.completed_at}]});
+  expect(builder.eq).toHaveBeenCalledWith('status','completed');expect(builder.eq).toHaveBeenCalledWith('service_type','ambulance');
+  expect(builder.or).toHaveBeenCalledWith(`hospital_id.in.(${HOSPITAL_ID}),${DISPATCH_SCOPE}`);
+  expect(builder.order).toHaveBeenCalledWith('completed_at',{ascending:false,nullsFirst:false});
+ });
+ it('denies stale roles without querying',async()=>{getCurrentUser.mockResolvedValue({...actor,role:'viewer'});expect(await getCompletedRideEvidence({expectedScope:actor})).toEqual({availability:'denied'});expect(supabase.from).not.toHaveBeenCalled();});
+ it('never substitutes update time for missing completion time',async()=>{getCurrentUser.mockResolvedValue(actor);supabase.from.mockReturnValue(createQueryBuilder({data:[{...ride,completed_at:null,updated_at:ride.completed_at}],count:1,error:null}));expect(await getCompletedRideEvidence({expectedScope:actor})).toMatchObject({unrankable:true,rows:[]});});
+ it('rejects a mismatched lifecycle row',async()=>{getCurrentUser.mockResolvedValue(actor);supabase.from.mockReturnValue(createQueryBuilder({data:[{...ride,status:'accepted'}],count:1,error:null}));await expect(getCompletedRideEvidence({expectedScope:actor})).rejects.toThrow('Completed ride evidence unavailable');});
 });
