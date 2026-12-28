@@ -10,3 +10,6 @@ Founder approved the V469 visual direction and requested a spatial CLC glyph pil
 
 ### Expressive arrival
 Number and label are the only headline animation. Reveal the actual number immediately in the DOM, animate only its visual digits, quietly stagger the accompanying label, and briefly illuminate the spatial glyph on entry. Changed positions alone re-enter; no invented intermediate counts, page scale, persistent pulse or simulation. Reduced Motion has no animation. Never animate missing/unknown data into a fake zero.
+
+### Today negative space refinement
+Place the Today heading at the trailing edge of the status eyebrow row, retaining its actual heading semantics and existing display typography. The expressive number and accompanying label remain the hero; the title no longer consumes a standalone row. Anchor to the main hero column on desktop. Keep the refresh indicator and the quiet static eyebrow; no canvas changes.

@@ -55,7 +55,9 @@
 [data-today-content-frame] { container-type:inline-size; }
 .today-single-lane,.today-left-lane,.today-right-lane { display:flex; flex-direction:column; gap:24px; }
 [data-today-content-frame] [data-mobile-canvas-gutter] { padding-inline:20px; }
-.today-page-title { margin:0 0 20px; }
+.today-heading-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.today-heading-status { min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.today-page-title { margin:0; flex-shrink:0; text-align:end; }
 .today-signal-eyebrow.today-signal-eyebrow.signal-eyebrow-quiet { font-size:13px; }
 .today-signal-eyebrow > span { width:7px; height:7px; }
 .today-hero-value.console-display-heading { display:flex; align-items:baseline; gap:11px; margin:8px 0 22px; line-height:1.02; }

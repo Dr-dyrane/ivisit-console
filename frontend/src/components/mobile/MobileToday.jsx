@@ -286,8 +286,8 @@ export const MobileToday = ({
 
     const heroContent = (
 <section data-mobile-canvas-gutter className="px-4" data-today-hero data-today-tone={hero.tone}>
-                                    <h1 data-today-page-title className={`today-page-title ${COMPACT_DISPLAY_HEADLINE}`}>Today</h1>
-                                    <div className="flex items-center justify-between gap-2">
+                                    <div className="today-heading-row">
+                                        <div className="today-heading-status">
                                         <SignalEyebrow quiet marker="dot" label={hero.status} icon={HeroIcon} className={`today-signal-eyebrow inline-flex items-center gap-2 text-xs font-semibold ${signalInk}`} onActivate={live&&hero.path&&hero.tone!=='muted'?()=>onAction?.(hero.path):undefined} actionLabel={hero.primaryAction} disabled={Boolean(routingPath)}/>
                                         {/* Background-refetch feedback: the parent keeps placeholder
                                             data on screen while refetching, so `loading` stays false —
@@ -295,6 +295,8 @@ export const MobileToday = ({
                                             which already communicates load. Anchored to the status row
                                             so its appearance never shifts layout. */}
                                         {isFetching && <UpdatingPill />}
+                                        </div>
+                                        <h1 data-today-page-title className={`today-page-title ${COMPACT_DISPLAY_HEADLINE}`}>Today</h1>
                                     </div>
                                     <h2 aria-label={hero.headline} className={"today-hero-value " + (desktop ? DESKTOP_DISPLAY_HEADLINE : COMPACT_DISPLAY_HEADLINE)}>
                                         {headline.count !== null ? <><ExpressiveNumber data-today-hero-number data-count-digits={headline.count.length} className={`today-hero-number ${signalInk}`} value={headline.count}/><span className="today-hero-label">{headline.label}</span></> : <span className="today-hero-label today-hero-solo">{headline.label}</span>}
