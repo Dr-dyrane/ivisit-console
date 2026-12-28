@@ -1,5 +1,5 @@
 import React from 'react';
-import { Undo2 } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useRouteBackHistory } from '../../app/RouteBackHistory';
 import { TapButton } from '../mobile/canon/Tap';
@@ -37,12 +37,12 @@ export function PageBackControl({ parentPath, className = '', desktop, safeStack
     const safePrevious=safeStack&&['/unauthorized','/login','/register','/onboarding'].includes(previousPath)?null:previousPath;
     return <TapButton
       onClick={() => parentPath ? navigate(parentPath) : safePrevious ? navigate(-1) : navigate('/')}
-      className={`h-[44px] w-[44px] inline-flex items-center justify-center shrink-0 text-foreground ${className}`}
+      className={`h-[44px] w-[44px] inline-flex items-center justify-center shrink-0 text-[hsl(var(--spark)/0.9)] ${className}`}
       aria-label="Go back"
       title="Back"
       data-header-back="true"
       data-desktop-back={desktop ? true : undefined}
     >
-      <Undo2 className="h-[22px] w-[22px] shrink-0" strokeWidth={2.2} aria-hidden="true" />
+      <ChevronLeft className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
     </TapButton>;
 }

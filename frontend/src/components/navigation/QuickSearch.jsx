@@ -1,3 +1,4 @@
+import {useRouteIviContext} from '../../features/copilot/ConsoleCopilotContext';
 import { SectionHeading } from '../ui/SectionHeading';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -64,7 +65,7 @@ function SearchVisitLocator({item,onClick}) {
     orbClass={ROW_IDENTITY_TONES.muted} title={item.title} meta={item.subtitle}
     compactTrailing fadeOverflow showStatusRail={false}/>;
 }
-function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,visibleSearchIssues,showResults,showPlaceholder,recentSearches,trendingSearches,suggestionsLoading,suggestionsError,onRetrySuggestions,onSelect,copilotRequest,onClose,onClearRecents,clearingRecents,clearRecentsMessage}) {
+function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,visibleSearchIssues,showResults,showPlaceholder,recentSearches,trendingSearches,suggestionsLoading,suggestionsError,onRetrySuggestions,onSelect,copilotRequest,onClose,page,onClearRecents,clearingRecents,clearRecentsMessage}) {
   const uniqueRecentSearches=recentSearches.filter((item,index,list)=>list.findIndex(v=>v.query.trim().toLowerCase()===item.query.trim().toLowerCase())===index);
   const retry=(onClick)=><TapButton onClick={onClick} className="mt-3 px-4 min-h-[44px] rounded-button surface-card text-sm font-medium">Try again</TapButton>;
   return <div data-phone-search-canon className="space-y-5">
@@ -83,7 +84,7 @@ function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,v
         return <OverviewGroup key={query+group.category} label={group.category} items={group.items} count={group.items.length} hairlineInset={['Hospitals','Requests','Ambulances'].includes(group.category)?62:56}
           render={item=>item.type==='doctor'&&item.doctor?<MobileStaffRow doctor={item.doctor} onOpen={()=>onSelect(item)}/>:item.type==='ambulance'&&item.ambulance?<MobileAmbulanceRow showStation ambulance={item.ambulance} onOpen={()=>onSelect(item)}/>:item.type==='hospital'&&item.hospital?<MobileHospitalRow hospital={item.hospital} onOpen={()=>onSelect(item)}/>:item.type==='emergency'&&item.request?<PhoneSearchRequestRow item={item} onClick={()=>onSelect(item)}/>:item.type==='user'&&item.user?<MobileUserRow dataAttr="data-search-user-row" user={item.user} onOpen={()=>onSelect(item)}/>:item.type==='visit'?<SearchVisitLocator item={item} onClick={()=>onSelect(item)}/>:<PhoneSearchRow title={item.title||'Untitled'} subtitle={item.subtitle} Icon={Icon} tone={tone} avatar={item.avatar} rating={item.rating} onClick={()=>onSelect(item)}/>}/>;
       })}
-      {showResults&&!loading&&!searchError&&visibleResults.length>0&&<CopilotActionButton label="Ask Ivi about these results" compact request={copilotRequest} onBeforeOpen={onClose}/>}
+      {!page&&showResults&&!loading&&!searchError&&visibleResults.length>0&&<CopilotActionButton label="Ask Ivi about these results" compact request={copilotRequest} onBeforeOpen={onClose}/>}
       {showPlaceholder&&!loading&&<>
         {suggestionsLoading&&<SkeletonGroupPanel rows={3}/>}
         {!suggestionsLoading&&suggestionsError&&<div role="status" className="rounded-inner surface-card p-4 text-center"><p className="text-sm text-muted-foreground">Search suggestions are unavailable right now. You can still search.</p>{retry(onRetrySuggestions)}</div>}
@@ -129,6 +130,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
     query,
     resultGroups: visibleResults,
   }), [query, visibleResults]);
+  useRouteIviContext(page&&!loading&&!searchError&&visibleResults.length>0?visibleResultsCopilotRequest:null);
 
   const loadRecentsAndTrending = useCallback(async () => {
     if (clearInFlight.current) return;
@@ -256,7 +258,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
     visibleResults={visibleResults} visibleSearchIssues={visibleSearchIssues} showResults={showResults} showPlaceholder={showPlaceholder}
     recentSearches={recentSearches} trendingSearches={trendingSearches} suggestionsLoading={suggestionsLoading} suggestionsError={suggestionsError}
     onClearRecents={clearRecents} clearingRecents={clearingRecents} clearRecentsMessage={clearRecentsMessage}
-    onRetrySuggestions={loadRecentsAndTrending} onSelect={handleSelect} copilotRequest={visibleResultsCopilotRequest} onClose={onClose}/> : (
+    onRetrySuggestions={loadRecentsAndTrending} onSelect={handleSelect} copilotRequest={visibleResultsCopilotRequest} onClose={onClose} page={page}/> : (
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -359,7 +361,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                   exit={{ opacity: 0 }}
                   className="px-4 py-4 space-y-6"
                 >
-                  <div className="px-2">
+                  {!page&&<div className="px-2">
                     <CopilotActionButton
                       label="Ask Ivi about these results"
                       compact
@@ -369,7 +371,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                     <p className="mt-2 px-1 text-xs leading-5 text-muted-foreground">
                       Uses only the results currently visible here.
                     </p>
-                  </div>
+                  </div>}
                   {visibleResults.map((category) => (
                     <div key={category.category}>
                       <div className="flex items-center gap-2 mb-3 px-2">

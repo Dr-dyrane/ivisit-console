@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, ChevronRight } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { TapButton } from '../../../components/mobile/canon/Tap';
 import {IviMark} from './IviMark';
@@ -37,12 +37,8 @@ export const CopilotActionButton = ({
       title={available ? undefined : 'Ivi is unavailable on this surface.'}
       data-copilot-trigger="true"
     >
-      {isPreparing ? (
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-      ) : (
-        <IviMark size={20} className="mr-2"/>
-      )}
-      {isPreparing ? 'Preparing' : label}
+      {isPreparing&&<Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+      {isPreparing ? 'Preparing' : label}{!isPreparing&&<ChevronRight size={16} className="ml-1" aria-hidden="true"/>}
     </Button>
   );
 };

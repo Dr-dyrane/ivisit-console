@@ -162,7 +162,7 @@ export const SmartHeader = () => {
                             (on home it sits left). */}
                         <div className="flex items-center gap-[4px] shrink-0">
 
-                            {phoneStack?<TapButton onClick={()=>copilot.openGuide()} aria-label="Ask Ivi" aria-haspopup="dialog" disabled={!copilot.guideAvailable} className="flex h-[44px] w-[44px] items-center justify-center rounded-pill"><IviMark size={26}/></TapButton>:!isHome&&accountButton}
+                            {phoneStack?<TapButton onClick={()=>copilot.openRouteIvi()} aria-label="Ask Ivi" aria-haspopup="dialog" disabled={!copilot.routeIviAvailable} className="flex h-[44px] w-[44px] items-center justify-center rounded-pill"><IviMark size={26}/></TapButton>:!isHome&&accountButton}
                         </div>
                     </div>
                 ) : (
@@ -237,7 +237,7 @@ export const SmartHeader = () => {
                 )}
             </motion.header>
 
-            {!usesCompactNavigation && <PhoneDock items={desktopDockItems} activePath={activeDockPath} reduceMotion={reduceMotion} vertical onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen} profile={profile} user={user} onAskIvi={()=>copilot.openGuide()} iviUnavailable={!copilot.guideAvailable}/>}
+            {!usesCompactNavigation && <PhoneDock items={desktopDockItems} activePath={activeDockPath} reduceMotion={reduceMotion} vertical onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen} profile={profile} user={user} onAskIvi={()=>copilot.openRouteIvi()} iviUnavailable={!copilot.routeIviAvailable}/>}
             {/* Shared account Menu (Left to Right). */}
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <SheetContent

@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import './AnalyticsExperience.css';
 import { Activity, BarChart3, ChevronDown, RefreshCw } from 'lucide-react';
-import { CopilotActionButton } from '../../../features/copilot';
+import { useRouteIviContext } from '../../../features/copilot/ConsoleCopilotContext';
 import { createAnalyticsStatisticsRequest } from '../../../features/copilot/finalDomainRequests';
 import { SignalEyebrow } from '../../console/SignalPanel';
 import { Shimmer } from '../../console/primitives';
@@ -111,6 +111,7 @@ function MetricGroup({ title, rows }) {
 
 export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snapshotTimeRange, onTimeRangeChange, onRefresh, onOpenDetails, requestsByDay = [], requestsByStatus, emergencyTypes, hospitalCapacity, subscriptionStats, financeSummary, roleContext, sourceReadiness, canReadSubscriptionAnalytics, canReadFinanceAnalytics, isLoading, isFetching, searchingRange, snapshotReady, statusBanners, presentation = 'compact' }) {
   const [selection, setSelection] = useState(null);
+  useRouteIviContext(createAnalyticsStatisticsRequest({stats,requestSample,sourceReadiness,isFetching}));
   const window = snapshotTimeRange || timeRange;
   const ready = Boolean(sourceReadiness?.requests);
   const complete = requestSample?.complete === true;
@@ -135,7 +136,6 @@ export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snap
       <div className="flex flex-wrap items-center justify-between gap-x-2">
         <SignalEyebrow quiet icon={Activity} label={getAnalyticsAudienceLabel(roleContext)} className="inline-flex items-center gap-2 rounded-pill px-3 py-2 text-xs font-semibold"/>
         <div className="flex items-center">
-          <CopilotActionButton iconOnly label="Explain these numbers" request={createAnalyticsStatisticsRequest({stats,requestSample,sourceReadiness,isFetching})}/>
           <button type="button" aria-label="View statistics details" onClick={onOpenDetails} disabled={!ready} className={actionClass}><BarChart3 className="h-5 w-5" aria-hidden="true"/></button>
           <button type="button" aria-label="Refresh statistics" onClick={onRefresh} disabled={isFetching} className={actionClass}><RefreshCw className={`h-4 w-4 ${isFetching&&!searchingRange?'motion-safe:animate-spin':''}`} aria-hidden="true"/></button>
         </div>

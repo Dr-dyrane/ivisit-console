@@ -34,7 +34,7 @@ const DynamicBottomBarContent = ({compact}) => {
     const copilot=useConsoleCopilot();
     const allowed=path=>checkRouteAccess(path,profile,can);
     const showDock=!isPhone||isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,allowed);
-    const openIvi=()=>copilot.openGuide();
+    const openIvi=()=>copilot.openRouteIvi();
     const userRole = profile?.role || 'viewer';
     const fleetParentPath=hospitalFleetParentPath(location,userRole);
     const routeOwnsAction = routeOwnsShellAction(location.pathname);
@@ -76,7 +76,7 @@ const DynamicBottomBarContent = ({compact}) => {
                     transition={reduceMotion?{duration:0}:mobileMotion.base}
                     className="w-full max-w-3xl flex items-center justify-center gap-2 pointer-events-none">
                     {/* One icon-only, role-aware navigation island on phone and tablet. */}
-                    <PhoneDock items={getStablePhoneItems(userRole,profile?.provider_type,allowed)} activePath={fleetParentPath?'/hospitals':location.pathname} reduceMotion={reduceMotion} tablet={!isPhone} onAskIvi={openIvi} iviUnavailable={!copilot.guideAvailable}/>
+                    <PhoneDock items={getStablePhoneItems(userRole,profile?.provider_type,allowed)} activePath={fleetParentPath?'/hospitals':location.pathname} reduceMotion={reduceMotion} tablet={!isPhone} onAskIvi={openIvi} iviUnavailable={!copilot.routeIviAvailable}/>
                 </motion.div>
 
             </div>}

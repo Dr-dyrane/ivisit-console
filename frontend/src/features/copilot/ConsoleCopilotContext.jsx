@@ -18,6 +18,7 @@ import { executeCopilotCommand } from './services/consoleCopilotExecutionService
 const UNAVAILABLE_COPILOT = Object.freeze({
   available: false,
   guideAvailable: false,
+  routeIviAvailable:false, openRouteIvi:()=>null,
   phase: 'idle',
   isOpen: false,
   isPreparing: false,
@@ -67,6 +68,8 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const { isDesktop } = useBreakpoint();
   const { isContextPanelOpen, closeContextPanel } = useLayout();
   const location = useLocation();
+  const [pageIviContext,setPageIviContext]=useState(null);
+  const registerPageContext=useCallback((owner,request)=>{setPageIviContext({owner,scope:principalKey,path:location.pathname,request});return ()=>setPageIviContext(current=>current?.owner===owner?null:current);},[principalKey,location.pathname]);
   const [todayRouteContext,setTodayRouteContext]=useState(null);
   const todayRequest=todayRouteContext?.scope===principalKey?todayRouteContext.request:null;
   useEffect(()=>{
@@ -137,6 +140,9 @@ export const ConsoleCopilotProvider = ({ children }) => {
     setRestoredThread(null);return open(request);
   }, [closeContextPanel, open, location.pathname, profile, can]);
 
+  const currentPageRequest=pageIviContext?.scope===principalKey&&pageIviContext?.path===location.pathname?pageIviContext.request:null;
+  const openRouteIvi=useCallback(()=>{if(currentPageRequest&&canOpenFinalDomainRequest({request:currentPageRequest,pathname:location.pathname,profile,canReach:(p,path)=>canReachRoute(p,path,can)}))return openCopilot(currentPageRequest);return openGuide();},[currentPageRequest,location.pathname,profile,can,openCopilot,openGuide]);
+  const routeIviAvailable=guideTopics.length>0||Boolean(currentPageRequest&&canOpenFinalDomainRequest({request:currentPageRequest,pathname:location.pathname,profile,canReach:(p,path)=>canReachRoute(p,path,can)}));
   const resumeRecentGuide=useCallback(()=>{const recent=sessionThreads.find(thread=>thread.id!==(restored?.id??controller.sessionId)&&guideTopics.some(topic=>topic.id===thread.snapshot.guideState?.topicId));if(!recent)return false;resumeGuideChat(recent.id);return true;},[sessionThreads,restored,controller.sessionId,guideTopics,resumeGuideChat]);
   const reviewToday=useCallback(()=>{if(location.pathname==='/'&&todayRequest)openCopilot(todayRequest);},[location.pathname,todayRequest,openCopilot]);
   const guide=useMemo(()=>({sessionId:controller.sessionId,archiveId:restored?.id,restoredSnapshot:restored?.snapshot,onResumeRecent:resumeRecentGuide,onReviewToday:location.pathname==='/'&&todayRequest?reviewToday:undefined,onSnapshot:saveThread,onDraftStateChange:setGuideDraftActive,draftActive:guideDraftActive,initialQuestion:controller.initialQuestion,contextReply:controller.contextReply,topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[controller.sessionId,restored,resumeRecentGuide,todayRequest,reviewToday,saveThread,guideDraftActive,controller.initialQuestion,controller.contextReply,guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
@@ -151,7 +157,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
 
   const value = useMemo(() => ({
     available: true,
-    guideAvailable: guideTopics.length>0, sessionThreads, clearSessionHistory, deleteSessionThread, resumeGuideChat, discardRequested, cancelDiscard, confirmDiscard,
+    guideAvailable: guideTopics.length>0, routeIviAvailable, openRouteIvi, registerPageContext, sessionThreads, clearSessionHistory, deleteSessionThread, resumeGuideChat, discardRequested, cancelDiscard, confirmDiscard,
     guide,
     openGuide,
     newGuideChat,
@@ -170,7 +176,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
     cancelCopilotAction: cancelAction,
     confirmCopilotAction: confirmAction,
   }), [
-    guideTopics.length, sessionThreads, clearSessionHistory, deleteSessionThread, resumeGuideChat, discardRequested, cancelDiscard, confirmDiscard, requestClose,
+    guideTopics.length, routeIviAvailable, openRouteIvi, registerPageContext, sessionThreads, clearSessionHistory, deleteSessionThread, resumeGuideChat, discardRequested, cancelDiscard, confirmDiscard, requestClose,
     guide,
     openGuide,
     newGuideChat,
@@ -201,3 +207,12 @@ export const ConsoleCopilotProvider = ({ children }) => {
 export const useConsoleCopilot = () => {
   return useContext(ConsoleCopilotContext);
 };
+
+// Only route owners register their real, current, already scoped context.
+// The provider erases it on path/principal change; no transcript storage.
+export function useRouteIviContext(request){
+  const {registerPageContext}=useConsoleCopilot();
+  const owner=useRef(Symbol('ivi-route-context'));
+  const serialized=request?JSON.stringify(request):null;
+  useEffect(()=>serialized&&registerPageContext?registerPageContext(owner.current,JSON.parse(serialized)):undefined,[registerPageContext,serialized]);
+}
