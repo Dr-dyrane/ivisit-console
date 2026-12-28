@@ -2335,7 +2335,7 @@ BEGIN
         WHERE request.id = p_request_id;
     END IF;
 
-    IF v_actor_id IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
+    IF v_actor_id IS NULL OR v_actor_role IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
         RAISE EXCEPTION 'Unauthorized';
     END IF;
 
@@ -2381,7 +2381,7 @@ BEGIN
     FROM public.profiles
     WHERE id = v_actor_id;
 
-    IF v_actor_id IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
+    IF v_actor_id IS NULL OR v_actor_role IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
         RAISE EXCEPTION 'Unauthorized';
     END IF;
 
@@ -2450,7 +2450,7 @@ BEGIN
     WHERE id = v_actor_id;
 
     IF NOT v_is_service_role
-       AND (v_actor_id IS NULL OR v_actor_role NOT IN ('admin', 'org_admin')) THEN
+       AND (v_actor_id IS NULL OR v_actor_role IS NULL OR v_actor_role NOT IN ('admin', 'org_admin')) THEN
         RAISE EXCEPTION 'Unauthorized';
     END IF;
 
@@ -3416,7 +3416,7 @@ BEGIN
     FROM public.profiles actor
     WHERE actor.id = v_actor_id;
 
-    IF v_actor_id IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
+    IF v_actor_id IS NULL OR v_actor_role IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
         RAISE EXCEPTION 'Unauthorized';
     END IF;
 
@@ -3424,15 +3424,19 @@ BEGIN
     INTO v_request_dispatch_org_id, v_request_hospital_org_id
     FROM public.emergency_requests request
     LEFT JOIN public.hospitals hospital ON hospital.id = request.hospital_id
-    WHERE request.id = p_request_id;
+    WHERE request.id = p_request_id
+    FOR UPDATE OF request;
 
     IF NOT FOUND THEN
         RETURN jsonb_build_object('success', false, 'error', 'Emergency request not found');
     END IF;
 
-    IF v_actor_role <> 'admin'
-       AND v_actor_org_id IS DISTINCT FROM v_request_dispatch_org_id
-       AND v_actor_org_id IS DISTINCT FROM v_request_hospital_org_id THEN
+    IF v_actor_role <> 'admin' AND (
+       v_actor_org_id IS NULL OR (
+           v_actor_org_id IS DISTINCT FROM v_request_dispatch_org_id
+           AND v_actor_org_id IS DISTINCT FROM v_request_hospital_org_id
+       )
+    ) THEN
         RAISE EXCEPTION 'Unauthorized: request outside actor organization';
     END IF;
 
@@ -4050,7 +4054,7 @@ BEGIN
     FROM public.profiles
     WHERE id = v_actor_id;
 
-    IF v_actor_id IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
+    IF v_actor_id IS NULL OR v_actor_role IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
         RAISE EXCEPTION 'Unauthorized';
     END IF;
 
@@ -4360,7 +4364,7 @@ BEGIN
     WHERE profile.id = v_actor_id;
 
     IF NOT v_is_service_role
-       AND (v_actor_id IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher')) THEN
+       AND (v_actor_id IS NULL OR v_actor_role IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher')) THEN
         RAISE EXCEPTION 'Unauthorized';
     END IF;
 
@@ -4512,7 +4516,7 @@ BEGIN
     FROM public.profiles
     WHERE id = v_actor_id;
 
-    IF v_actor_id IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
+    IF v_actor_id IS NULL OR v_actor_role IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
         RAISE EXCEPTION 'Unauthorized';
     END IF;
 
@@ -4585,23 +4589,30 @@ BEGIN
         RAISE EXCEPTION 'Unauthorized: target hospital outside actor organization';
     END IF;
 
-    UPDATE public.emergency_requests er
-    SET hospital_id = COALESCE(v_effective_hospital_id, er.hospital_id),
-        hospital_name = COALESCE(v_effective_hospital_name, er.hospital_name),
-        bed_number = COALESCE(NULLIF(p_bed_number, ''), er.bed_number),
-        updated_at = NOW()
-    WHERE er.id = p_request_id;
+    -- A rejected offer must not leave a different destination or bed on the request.
+    -- Preserve the established structured failure receipt while rolling back the
+    -- whole attempted mutation in this subtransaction.
+    BEGIN
+        UPDATE public.emergency_requests er
+        SET hospital_id = COALESCE(v_effective_hospital_id, er.hospital_id),
+            hospital_name = COALESCE(v_effective_hospital_name, er.hospital_name),
+            bed_number = COALESCE(NULLIF(p_bed_number, ''), er.bed_number),
+            updated_at = NOW()
+        WHERE er.id = p_request_id;
 
-    v_offer_result := public.offer_responder_assignment(
-        p_request_id,
-        p_ambulance_id,
-        v_actor_id,
-        'console_dispatch_emergency'
-    );
+        v_offer_result := public.offer_responder_assignment(
+            p_request_id,
+            p_ambulance_id,
+            v_actor_id,
+            'console_dispatch_emergency'
+        );
 
-    IF COALESCE((v_offer_result->>'success')::BOOLEAN, false) = false THEN
+        IF COALESCE((v_offer_result->>'success')::BOOLEAN, false) = false THEN
+            RAISE EXCEPTION USING ERRCODE = 'IV001', MESSAGE = 'Responder offer was rejected';
+        END IF;
+    EXCEPTION WHEN SQLSTATE 'IV001' THEN
         RETURN v_offer_result;
-    END IF;
+    END;
 
     SELECT * INTO v_updated
     FROM public.emergency_requests
@@ -6020,6 +6031,22 @@ DECLARE
     v_service_type TEXT;
     v_current_status TEXT;
 BEGIN
+    IF NOT v_is_service_role THEN
+        IF v_actor_id IS NULL THEN
+            RAISE EXCEPTION 'Unauthorized';
+        END IF;
+
+        SELECT role, organization_id
+        INTO v_actor_role, v_actor_org_id
+        FROM public.profiles
+        WHERE id = v_actor_id;
+
+        IF v_actor_role IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
+            RAISE EXCEPTION 'Unauthorized: insufficient role for bed discharge';
+        END IF;
+
+    END IF;
+
     IF request_uuid IS NULL OR BTRIM(request_uuid) = '' THEN
         RETURN FALSE;
     END IF;
@@ -6045,29 +6072,16 @@ BEGIN
         RETURN FALSE;
     END IF;
 
-    v_current_status := public.canonicalize_emergency_status(v_current_status, v_current_status);
-    IF v_current_status = 'completed' THEN
-        RETURN TRUE;
-    END IF;
-
     IF NOT v_is_service_role THEN
-        IF v_actor_id IS NULL THEN
-            RAISE EXCEPTION 'Unauthorized';
-        END IF;
-
-        SELECT role, organization_id
-        INTO v_actor_role, v_actor_org_id
-        FROM public.profiles
-        WHERE id = v_actor_id;
-
-        IF v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
-            RAISE EXCEPTION 'Unauthorized: insufficient role for bed discharge';
-        END IF;
-
         IF v_actor_role IN ('org_admin', 'dispatcher')
            AND (v_actor_org_id IS NULL OR v_actor_org_id IS DISTINCT FROM v_request_org_id) THEN
             RAISE EXCEPTION 'Unauthorized: request outside actor organization';
         END IF;
+    END IF;
+
+    v_current_status := public.canonicalize_emergency_status(v_current_status, v_current_status);
+    IF v_current_status = 'completed' THEN
+        RETURN TRUE;
     END IF;
 
     IF NOT public.is_valid_emergency_status_transition(v_current_status, 'completed') THEN
@@ -6098,7 +6112,7 @@ BEGIN
 
     RETURN FOUND;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 CREATE OR REPLACE FUNCTION public.cancel_bed_reservation(request_uuid TEXT)
 RETURNS BOOLEAN AS $$
@@ -6113,6 +6127,22 @@ DECLARE
     v_service_type TEXT;
     v_current_status TEXT;
 BEGIN
+    IF NOT v_is_service_role THEN
+        IF v_actor_id IS NULL THEN
+            RAISE EXCEPTION 'Unauthorized';
+        END IF;
+
+        SELECT role, organization_id
+        INTO v_actor_role, v_actor_org_id
+        FROM public.profiles
+        WHERE id = v_actor_id;
+
+        IF v_actor_role IS NULL OR v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
+            RAISE EXCEPTION 'Unauthorized: insufficient role for bed cancel';
+        END IF;
+
+    END IF;
+
     IF request_uuid IS NULL OR BTRIM(request_uuid) = '' THEN
         RETURN FALSE;
     END IF;
@@ -6138,6 +6168,13 @@ BEGIN
         RETURN FALSE;
     END IF;
 
+    IF NOT v_is_service_role THEN
+        IF v_actor_role IN ('org_admin', 'dispatcher')
+           AND (v_actor_org_id IS NULL OR v_actor_org_id IS DISTINCT FROM v_request_org_id) THEN
+            RAISE EXCEPTION 'Unauthorized: request outside actor organization';
+        END IF;
+    END IF;
+
     v_current_status := public.canonicalize_emergency_status(v_current_status, v_current_status);
     IF v_current_status = 'cancelled' THEN
         RETURN TRUE;
@@ -6145,26 +6182,6 @@ BEGIN
 
     IF v_current_status = 'completed' THEN
         RAISE EXCEPTION 'Cannot cancel completed bed reservation';
-    END IF;
-
-    IF NOT v_is_service_role THEN
-        IF v_actor_id IS NULL THEN
-            RAISE EXCEPTION 'Unauthorized';
-        END IF;
-
-        SELECT role, organization_id
-        INTO v_actor_role, v_actor_org_id
-        FROM public.profiles
-        WHERE id = v_actor_id;
-
-        IF v_actor_role NOT IN ('admin', 'org_admin', 'dispatcher') THEN
-            RAISE EXCEPTION 'Unauthorized: insufficient role for bed cancel';
-        END IF;
-
-        IF v_actor_role IN ('org_admin', 'dispatcher')
-           AND (v_actor_org_id IS NULL OR v_actor_org_id IS DISTINCT FROM v_request_org_id) THEN
-            RAISE EXCEPTION 'Unauthorized: request outside actor organization';
-        END IF;
     END IF;
 
     IF NOT public.is_valid_emergency_status_transition(v_current_status, 'cancelled') THEN
@@ -6195,7 +6212,7 @@ BEGIN
 
     RETURN FOUND;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- Legacy trip aliases remain for deployed clients, but lifecycle authority is
 -- delegated to the canonical responder/console commands above.
@@ -6295,7 +6312,7 @@ BEGIN
 
         IF NOT (
             v_actor_id = v_request.user_id
-            OR v_actor_id = v_request.responder_id
+            OR (v_actor_id = v_request.responder_id AND NOT public.p_is_departed_staff())
             OR v_actor_role = 'admin'
             OR (
                 v_actor_role IN ('org_admin', 'dispatcher', 'provider')
@@ -7352,7 +7369,7 @@ BEGIN
 
     IF NOT v_is_service_role
        AND v_actor_id IS DISTINCT FROM v_visit.user_id
-       AND v_actor_id IS DISTINCT FROM v_visit.doctor_profile_id THEN
+       AND (v_actor_id IS DISTINCT FROM v_visit.doctor_profile_id OR public.p_is_departed_staff()) THEN
         RAISE EXCEPTION 'Unauthorized: visit outside actor scope';
     END IF;
 
@@ -7812,7 +7829,8 @@ BEGIN
         AND v_actor_id IS NOT DISTINCT FROM v_visit.user_id;
     v_is_clinician := v_actor_id IS NOT NULL
         AND v_visit.doctor_profile_id IS NOT NULL
-        AND v_actor_id = v_visit.doctor_profile_id;
+        AND v_actor_id = v_visit.doctor_profile_id
+        AND NOT public.p_is_departed_staff();
     v_is_admin := v_is_service_role OR COALESCE(v_actor_role = 'admin', false);
     v_is_org_admin := COALESCE(
         v_actor_role = 'org_admin'
@@ -8270,7 +8288,7 @@ BEGIN
     IF NOT FOUND
        OR (
            v_actor_id IS DISTINCT FROM v_patient_id
-           AND v_actor_id IS DISTINCT FROM v_doctor_profile_id
+           AND (v_actor_id IS DISTINCT FROM v_doctor_profile_id OR public.p_is_departed_staff())
        ) THEN
         RAISE EXCEPTION 'Unauthorized: consult room outside actor scope';
     END IF;
@@ -8519,7 +8537,7 @@ BEGIN
     IF NOT FOUND
        OR (
            v_actor_id IS DISTINCT FROM v_patient_id
-           AND v_actor_id IS DISTINCT FROM v_doctor_profile_id
+           AND (v_actor_id IS DISTINCT FROM v_doctor_profile_id OR public.p_is_departed_staff())
        ) THEN
         RAISE EXCEPTION 'Unauthorized: consult room outside actor scope';
     END IF;
@@ -8888,6 +8906,117 @@ DECLARE
 BEGIN
     IF v_actor_id IS NULL THEN
         RAISE EXCEPTION 'Authentication required';
+    END IF;
+
+    -- Post-registration evidence is explicit, never inferred from the founder's first facility.
+    -- Keep this in the existing evidence writer; never reopen operational verification on upload.
+    IF p_payload->>'action' = 'append_verification_evidence' THEN
+        DECLARE
+            v_target_org UUID;
+            v_target_facility UUID;
+            v_existing public.organization_verification_documents%ROWTYPE;
+            v_receipts JSONB := '[]'::JSONB;
+        BEGIN
+            IF NOT (p_payload ? 'organizationId' AND p_payload ? 'facilityId')
+               OR jsonb_typeof(p_payload->'organizationId') IS DISTINCT FROM 'string'
+               OR jsonb_typeof(p_payload->'facilityId') NOT IN ('string','null') THEN
+                RAISE EXCEPTION 'EVIDENCE_TARGET_REQUIRED';
+            END IF;
+            BEGIN
+                v_target_org := (p_payload->>'organizationId')::UUID;
+                v_target_facility := (p_payload->>'facilityId')::UUID;
+            EXCEPTION WHEN invalid_text_representation THEN
+                RAISE EXCEPTION 'EVIDENCE_TARGET_INVALID';
+            END;
+            IF v_target_org IS NULL THEN RAISE EXCEPTION 'EVIDENCE_TARGET_REQUIRED'; END IF;
+
+            -- Resolve actor and serialize role changes. Acquire the lifecycle lock before
+            -- organization/facility row locks, matching the existing hospital receiver.
+            PERFORM pg_advisory_xact_lock(hashtextextended(v_actor_id::TEXT, 0));
+            SELECT * INTO v_profile FROM public.profiles WHERE id=v_actor_id FOR UPDATE;
+            IF NOT FOUND OR v_profile.role IS DISTINCT FROM 'org_admin'
+               OR v_profile.organization_id IS DISTINCT FROM v_target_org
+               OR v_profile.onboarding_status IS DISTINCT FROM 'complete' THEN
+                RAISE EXCEPTION 'EVIDENCE_SCOPE_FORBIDDEN';
+            END IF;
+            IF v_target_facility IS NOT NULL THEN
+                PERFORM public._retirement_lock_hospitals(ARRAY[v_target_facility]);
+            END IF;
+            SELECT * INTO v_org FROM public.organizations WHERE id=v_target_org FOR UPDATE;
+            IF NOT FOUND OR v_org.is_active IS NOT TRUE
+               OR v_org.verification_status IS DISTINCT FROM 'verified' THEN
+                RAISE EXCEPTION 'EVIDENCE_VERIFIED_ORGANIZATION_REQUIRED';
+            END IF;
+            IF v_target_facility IS NOT NULL THEN
+                SELECT * INTO v_facility FROM public.hospitals WHERE id=v_target_facility FOR UPDATE;
+                IF NOT FOUND OR v_facility.organization_id IS DISTINCT FROM v_target_org
+                   OR v_facility.retired_at IS NOT NULL OR v_facility.verified IS NOT TRUE
+                   OR v_facility.verification_status IS DISTINCT FROM 'verified' THEN
+                    RAISE EXCEPTION 'EVIDENCE_FACILITY_UNAVAILABLE';
+                END IF;
+            END IF;
+            IF jsonb_typeof(v_documents) IS DISTINCT FROM 'array' THEN
+                RAISE EXCEPTION 'DOCUMENTS_INVALID';
+            END IF;
+            IF jsonb_array_length(v_documents) NOT BETWEEN 1 AND 3 THEN
+                RAISE EXCEPTION 'DOCUMENTS_INVALID';
+            END IF;
+            FOR v_document IN SELECT value FROM jsonb_array_elements(v_documents) LOOP
+                v_document_path := BTRIM(COALESCE(v_document->>'storagePath', ''));
+                v_document_type := LOWER(BTRIM(COALESCE(v_document->>'documentType', 'other')));
+                v_original_name := BTRIM(COALESCE(v_document->>'originalName', ''));
+                IF v_document_type NOT IN ('registration','license','identity','other')
+                   OR LENGTH(v_original_name) NOT BETWEEN 1 AND 180
+                   OR v_document_path NOT LIKE 'onboarding/' || v_actor_id::TEXT || '/%'
+                   OR POSITION('..' IN v_document_path) > 0
+                   OR LOWER(storage.extension(v_document_path)) NOT IN ('pdf','jpg','jpeg','png') THEN
+                    RAISE EXCEPTION 'DOCUMENT_METADATA_INVALID';
+                END IF;
+                -- Never trust payload MIME/size. Lock the stored object during attachment.
+                SELECT LOWER(o.metadata->>'mimetype'), o.metadata->>'size'
+                  INTO v_mime_type, v_size_text FROM storage.objects o
+                 WHERE o.bucket_id='documents' AND o.name=v_document_path FOR SHARE;
+                IF NOT FOUND OR v_mime_type IS NULL OR v_size_text IS NULL
+                   OR v_size_text !~ '^[0-9]{1,8}$' THEN
+                    RAISE EXCEPTION 'DOCUMENT_FILE_INVALID';
+                END IF;
+                v_size_bytes := v_size_text::BIGINT;
+                IF v_size_bytes NOT BETWEEN 1 AND 10485760
+                   OR v_mime_type IS DISTINCT FROM (CASE LOWER(storage.extension(v_document_path))
+                       WHEN 'pdf' THEN 'application/pdf' WHEN 'jpg' THEN 'image/jpeg'
+                       WHEN 'jpeg' THEN 'image/jpeg' WHEN 'png' THEN 'image/png' END) THEN
+                    RAISE EXCEPTION 'DOCUMENT_FILE_INVALID';
+                END IF;
+                INSERT INTO public.organization_verification_documents(
+                    organization_id, facility_id, facility_claim_id, uploaded_by,
+                    document_type, storage_path, original_name, mime_type, size_bytes)
+                VALUES(v_target_org,v_target_facility,NULL,v_actor_id,v_document_type,
+                       v_document_path,v_original_name,v_mime_type,v_size_bytes)
+                ON CONFLICT(storage_path) DO NOTHING;
+                GET DIAGNOSTICS v_inserted_count = ROW_COUNT;
+                v_new_evidence_count := v_new_evidence_count + v_inserted_count;
+                SELECT * INTO v_existing FROM public.organization_verification_documents
+                    WHERE storage_path=v_document_path;
+                IF NOT FOUND OR v_existing.organization_id IS DISTINCT FROM v_target_org
+                   OR v_existing.facility_id IS DISTINCT FROM v_target_facility
+                   OR v_existing.facility_claim_id IS NOT NULL
+                   OR v_existing.uploaded_by IS DISTINCT FROM v_actor_id
+                   OR v_existing.document_type IS DISTINCT FROM v_document_type
+                   OR v_existing.original_name IS DISTINCT FROM v_original_name
+                   OR v_existing.mime_type IS DISTINCT FROM v_mime_type
+                   OR v_existing.size_bytes IS DISTINCT FROM v_size_bytes THEN
+                    RAISE EXCEPTION 'DOCUMENT_ALREADY_ASSIGNED';
+                END IF;
+                IF NOT v_receipts @> jsonb_build_array(jsonb_build_object('documentId',v_existing.id)) THEN
+                    v_receipts := v_receipts || jsonb_build_array(jsonb_build_object(
+                       'documentId',v_existing.id,'storagePath',v_existing.storage_path,
+                       'reviewStatus',v_existing.review_status));
+                END IF;
+            END LOOP;
+            RETURN jsonb_build_object('outcome','evidence_submitted',
+                'organizationId',v_target_org,'facilityId',v_target_facility,
+                'insertedCount',v_new_evidence_count,'documents',v_receipts);
+        END;
     END IF;
 
     IF v_existing_facility_text IS NOT NULL THEN
@@ -10199,7 +10328,9 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public._retirement_lock_hospitals(uuid[]) FROM PUBLIC,anon,authenticated,service_role;
 
-CREATE FUNCTION public._retirement_unused_scope_blockers(hid uuid) RETURNS jsonb
+-- Retain the four effective helper stages; define each directly under its
+-- final catalog name rather than accumulating successive alias renames.
+CREATE FUNCTION public._retirement_unused_scope_blockers_base(hid uuid) RETURNS jsonb
 LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
 WITH a AS (SELECT id FROM public.ambulances WHERE hospital_id=hid),
  d AS (SELECT id FROM public.doctors WHERE hospital_id=hid),
@@ -10233,7 +10364,7 @@ SELECT jsonb_build_object(
    OR bed_availability IS DISTINCT FROM '{}'::jsonb OR ambulances_count IS DISTINCT FROM 0 OR ambulance_availability IS DISTINCT FROM '{}'::jsonb)
 );
 $$;
-REVOKE ALL ON FUNCTION public._retirement_unused_scope_blockers(uuid) FROM PUBLIC,anon,authenticated,service_role;
+REVOKE ALL ON FUNCTION public._retirement_unused_scope_blockers_base(uuid) FROM PUBLIC,anon,authenticated,service_role;
 
 -- Direct affiliation writers cannot attach to a retired marker; AFTER trigger
 -- observes final row after all normalizers. FOR SHARE ensures even an old RR
@@ -10380,59 +10511,11 @@ SELECT COALESCE(array_agg(id ORDER BY id),ARRAY[]::uuid[]) FROM all_ids WHERE id
 $$;
 REVOKE ALL ON FUNCTION public._retirement_scope_refs(jsonb,text) FROM PUBLIC,anon,authenticated,service_role;
 
-CREATE FUNCTION public._retirement_indirect_fence() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
-DECLARE olddoc jsonb; newdoc jsonb; j jsonb; ids uuid[]:=ARRAY[]::uuid[]; resolved uuid[]; orgs uuid[]:=ARRAY[]::uuid[]; org_id uuid; h record; x uuid; scoped_orgs uuid[];
-BEGIN
- IF TG_OP<>'INSERT' THEN olddoc:=to_jsonb(OLD); END IF;
- IF TG_OP<>'DELETE' THEN newdoc:=to_jsonb(NEW); END IF;
- FOREACH j IN ARRAY ARRAY[olddoc,newdoc] LOOP
-  IF j IS NULL THEN CONTINUE; END IF;
-  resolved:=public._retirement_scope_refs(j,TG_TABLE_NAME);
-  ids:=ids||resolved;
-  -- Only genuinely unassociated organization-level money is ambiguous.
-  -- Canonical patient wallet top-up has NULL organization_id (not a bypass
-  -- for an arbitrary org-linked row). Known Stripe payout is org-level,
-  -- but we still retain historical payout as ambiguous unless exact
-  -- settlement proof is separately established.
-  IF TG_TABLE_NAME='payments' AND cardinality(resolved)=0 THEN
-   org_id:=(j->>'organization_id')::uuid;
-   IF org_id IS NOT NULL THEN orgs:=orgs||org_id; END IF;
-  ELSIF TG_TABLE_NAME='wallet_ledger' AND cardinality(resolved)=0 THEN
-   SELECT organization_id INTO org_id FROM public.organization_wallets WHERE id=public._retirement_uuid_or_null(j->>'wallet_id');
-   IF org_id IS NOT NULL AND NOT COALESCE((
-    j->>'transaction_type' IS NOT DISTINCT FROM 'payout'
-    AND j->>'reference_id' IS NULL
-    AND j->'metadata'->>'source' IS NOT DISTINCT FROM 'stripe-webhook'
-    AND j->>'external_reference' ~ '^po_[A-Za-z0-9]+$'
-    AND j->'metadata'->>'stripe_account_id' IS NOT NULL
-    AND EXISTS (SELECT 1 FROM public.organizations o WHERE o.id=org_id AND o.stripe_account_id=j->'metadata'->>'stripe_account_id')
-    AND j->>'idempotency_key' IS NOT DISTINCT FROM ('stripe:payout:'||(j->'metadata'->>'stripe_account_id')||':'||(j->>'external_reference'))
-   ),false) THEN orgs:=orgs||org_id; END IF;
-  END IF;
- END LOOP;
- -- Serialize ambiguous financial writers with approval on every current
- -- facility of their org, including previously retired rows. No full-table lock.
- SELECT COALESCE(array_agg(id),ARRAY[]::uuid[]) INTO scoped_orgs FROM public.hospitals WHERE organization_id=ANY(orgs);
- ids:=ids||scoped_orgs;
- PERFORM public._retirement_lock_hospitals(ids);
- FOR h IN SELECT id, retired_at FROM public.hospitals WHERE id=ANY(ids) ORDER BY id FOR SHARE LOOP
-  IF h.retired_at IS NOT NULL THEN RAISE EXCEPTION 'Retired facility financial or clinical association denied' USING ERRCODE='42501'; END IF;
- END LOOP;
- RETURN NULL;
-END $$;
-REVOKE ALL ON FUNCTION public._retirement_indirect_fence() FROM PUBLIC,anon,authenticated,service_role;
-DO $$
-DECLARE n text;
-BEGIN
- FOREACH n IN ARRAY ARRAY['emergency_requests','visits','emergency_status_transitions','emergency_responder_assignments','ambulance_staff_assignments','emergency_doctor_assignments','doctor_schedules','insurance_billing','payments','wallet_ledger','emergency_chat_rooms','organization_verification_documents'] LOOP
-  EXECUTE format('CREATE TRIGGER zzz_retirement_indirect_fence AFTER INSERT OR UPDATE OR DELETE ON public.%I FOR EACH ROW EXECUTE FUNCTION public._retirement_indirect_fence()',n);
- END LOOP;
-END $$;
+
+
 
 -- Expand strict gate; no historical deletion or externally inferred settlement.
-ALTER FUNCTION public._retirement_unused_scope_blockers(uuid) RENAME TO _retirement_unused_scope_blockers_base;
-CREATE FUNCTION public._retirement_unused_scope_blockers(hid uuid) RETURNS jsonb
+CREATE FUNCTION public._retirement_unused_scope_blockers_indirect(hid uuid) RETURNS jsonb
 LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
  SELECT public._retirement_unused_scope_blockers_base(hid)||jsonb_build_object(
  'indirect_payment',(SELECT count(*) FROM public.payments p WHERE hid=ANY(public._retirement_scope_refs(to_jsonb(p),'payments'))),
@@ -10443,23 +10526,13 @@ LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
  'indirect_chat',(SELECT count(*) FROM public.emergency_chat_rooms x WHERE hid=ANY(public._retirement_scope_refs(to_jsonb(x),'emergency_chat_rooms')))
  );
 $$;
-REVOKE ALL ON FUNCTION public._retirement_unused_scope_blockers(uuid) FROM PUBLIC,anon,authenticated,service_role;
-
--- Approved event created by private kernel in same transaction, then update.
--- Only authenticated RPC access; even with service_role bypassrls no invoke.
-CREATE FUNCTION public.approve_hospital_retirement_review(hid uuid,token uuid,note text)
-RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
- SELECT public._approve_unused_hospital_retirement(hid,token,note);
-$$;
-REVOKE ALL ON FUNCTION public.approve_hospital_retirement_review(uuid,uuid,text) FROM PUBLIC,anon,service_role;
-GRANT EXECUTE ON FUNCTION public.approve_hospital_retirement_review(uuid,uuid,text) TO authenticated;
+REVOKE ALL ON FUNCTION public._retirement_unused_scope_blockers_indirect(uuid) FROM PUBLIC,anon,authenticated,service_role;
 
 -- Follow-up: canonical source org_structure normalize_hospital_bed_state
 -- always materializes four zero keys for a new unused hospital. Do not
 -- manufacture emptiness by resetting inventory: recognize exact existing zero
 -- representation in the blocker. Apply after indirect fence, before discovery.
-ALTER FUNCTION public._retirement_unused_scope_blockers(uuid) RENAME TO _retirement_unused_scope_blockers_indirect;
-CREATE FUNCTION public._retirement_unused_scope_blockers(hid uuid) RETURNS jsonb
+CREATE FUNCTION public._retirement_unused_scope_blockers_normalized(hid uuid) RETURNS jsonb
 LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
  SELECT public._retirement_unused_scope_blockers_indirect(hid)||jsonb_build_object(
  'unknown_or_nonzero_capacity',(SELECT count(*) FROM public.hospitals h WHERE id=hid AND
@@ -10468,7 +10541,7 @@ LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
   OR ambulances_count IS DISTINCT FROM 0 OR ambulance_availability IS DISTINCT FROM '{}'::jsonb))
  );
 $$;
-REVOKE ALL ON FUNCTION public._retirement_unused_scope_blockers(uuid) FROM PUBLIC,anon,authenticated,service_role;
+REVOKE ALL ON FUNCTION public._retirement_unused_scope_blockers_normalized(uuid) FROM PUBLIC,anon,authenticated,service_role;
 
 -- Review-only overlay. Apply only after marker exists in disposable fixture.
 CREATE FUNCTION public._retirement_discovery_text(value text) RETURNS text
@@ -10499,27 +10572,6 @@ BEGIN
 END $$;
 CREATE TRIGGER yy_retirement_guard_discovery_identity BEFORE INSERT OR UPDATE OF name,address,place_id ON public.hospitals FOR EACH ROW EXECUTE FUNCTION public._retirement_guard_discovery_identity();
 REVOKE ALL ON FUNCTION public._retirement_guard_discovery_identity() FROM PUBLIC,anon,authenticated,service_role;
-
--- Raw provider persistence and approval serialize against identical identity.
--- Approval must not retire if another canonical UUID already has that identity.
-CREATE OR REPLACE FUNCTION public.approve_hospital_retirement_review(hid uuid,token uuid,note text)
-RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
-DECLARE actor uuid:=auth.uid(); k text; verified_key text;
-BEGIN
- IF actor IS NULL OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=actor AND role='admin') THEN RAISE EXCEPTION 'Forbidden' USING ERRCODE='42501'; END IF;
- SELECT public._retirement_discovery_identity_key(name,address) INTO k FROM public.hospitals WHERE id=hid;
- IF NOT FOUND THEN RAISE EXCEPTION 'Unknown facility'; END IF;
- IF NOT pg_try_advisory_xact_lock(hashtextextended(k,42)) THEN RAISE EXCEPTION 'Facility identity busy; retry' USING ERRCODE='55P03'; END IF;
- -- Acquire facility exclusive before touching its row, as private kernel does.
- IF NOT pg_try_advisory_xact_lock(hashtextextended('hospital-lifecycle:'||hid::text,0)) THEN RAISE EXCEPTION 'Facility busy; retry' USING ERRCODE='55P03'; END IF;
- SELECT public._retirement_discovery_identity_key(name,address) INTO verified_key FROM public.hospitals WHERE id=hid FOR UPDATE NOWAIT;
- IF verified_key IS DISTINCT FROM k THEN RAISE EXCEPTION 'Facility identity changed; retry'; END IF;
- IF EXISTS(SELECT 1 FROM public.hospitals h WHERE h.id<>hid AND public._retirement_discovery_identity_key(h.name,h.address)=k)
- THEN RETURN jsonb_build_object('state','blocked','blockers',jsonb_build_object('duplicate_identity',1)); END IF;
- RETURN public._approve_unused_hospital_retirement(hid,token,note);
-END $$;
-REVOKE ALL ON FUNCTION public.approve_hospital_retirement_review(uuid,uuid,text) FROM PUBLIC,anon,service_role;
-GRANT EXECUTE ON FUNCTION public.approve_hospital_retirement_review(uuid,uuid,text) TO authenticated;
 
 -- Privileged Edge only. Receives bounded candidate identities; returns ordinal
 -- matches only, no hospital records or private reasons. No RLS changes for
@@ -10600,7 +10652,7 @@ REVOKE ALL ON FUNCTION public._retirement_is_org_only_finance(jsonb,text,uuid) F
 
 -- A single shared org-finance key serializes truly unclassified org money with
 -- final approval. No unrelated organization facility rows locked.
-CREATE OR REPLACE FUNCTION public._retirement_indirect_fence() RETURNS trigger
+CREATE FUNCTION public._retirement_indirect_fence() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE olddoc jsonb; newdoc jsonb; j jsonb; ids uuid[]:=ARRAY[]::uuid[]; resolved uuid[]; orgs uuid[]:=ARRAY[]::uuid[]; org_id uuid; h record; k bigint;
 BEGIN
@@ -10639,10 +10691,16 @@ BEGIN
  RETURN NULL;
 END $$;
 REVOKE ALL ON FUNCTION public._retirement_indirect_fence() FROM PUBLIC,anon,authenticated,service_role;
+DO $$
+DECLARE n text;
+BEGIN
+ FOREACH n IN ARRAY ARRAY['emergency_requests','visits','emergency_status_transitions','emergency_responder_assignments','ambulance_staff_assignments','emergency_doctor_assignments','doctor_schedules','insurance_billing','payments','wallet_ledger','emergency_chat_rooms','organization_verification_documents'] LOOP
+  EXECUTE format('CREATE TRIGGER zzz_retirement_indirect_fence AFTER INSERT OR UPDATE OR DELETE ON public.%I FOR EACH ROW EXECUTE FUNCTION public._retirement_indirect_fence()',n);
+ END LOOP;
+END $$;
 
 -- Override broad historical org-level blockers only for canonical, proved
 -- organization-only entries. Keep explicit links (including camelCase).
-ALTER FUNCTION public._retirement_unused_scope_blockers(uuid) RENAME TO _retirement_unused_scope_blockers_normalized;
 CREATE FUNCTION public._retirement_unused_scope_blockers(hid uuid) RETURNS jsonb
 LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
  SELECT public._retirement_unused_scope_blockers_normalized(hid)||jsonb_build_object(
@@ -10663,7 +10721,7 @@ REVOKE ALL ON FUNCTION public._retirement_unused_scope_blockers(uuid) FROM PUBLI
 
 -- Integrate identity -> facility advisory -> row NOWAIT -> org-finance TRY.
 -- No waiting while holding exclusive facility resources.
-CREATE OR REPLACE FUNCTION public.approve_hospital_retirement_review(hid uuid,token uuid,note text)
+CREATE FUNCTION public.approve_hospital_retirement_review(hid uuid,token uuid,note text)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE actor uuid:=auth.uid(); k text; verified_key text; oid uuid;
 BEGIN
@@ -11633,3 +11691,188 @@ END $$;
 REVOKE ALL ON FUNCTION public.retire_ambulance(uuid,timestamptz) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.retire_ambulance(uuid,timestamptz) TO authenticated;
 -- END AMBULANCE_RETIREMENT_COMMAND
+
+-- BEGIN SCOPED STAFF DEPARTURE (source-only candidate)
+CREATE OR REPLACE FUNCTION public.depart_organization_staff(
+    p_target_profile_id UUID, p_expected_organization_id UUID, p_expected_updated_at TIMESTAMPTZ
+)
+RETURNS JSONB LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+DECLARE
+    v_actor public.profiles%ROWTYPE;
+    v_target public.profiles%ROWTYPE;
+    v_doctor public.doctors%ROWTYPE;
+    v_at TIMESTAMPTZ := NOW();
+BEGIN
+    SELECT * INTO v_actor FROM public.profiles WHERE id = auth.uid() FOR UPDATE;
+    IF NOT FOUND OR COALESCE(v_actor.role,'') NOT IN ('admin','org_admin')
+       OR p_expected_organization_id IS NULL
+       OR (v_actor.role = 'org_admin' AND v_actor.organization_id IS DISTINCT FROM p_expected_organization_id)
+       OR p_target_profile_id = auth.uid() THEN
+        RAISE EXCEPTION 'STAFF_DEPARTURE_NOT_AUTHORIZED' USING ERRCODE = '42501';
+    END IF;
+    SELECT * INTO v_target FROM public.profiles WHERE id = p_target_profile_id FOR UPDATE;
+    IF NOT FOUND OR v_target.organization_id IS DISTINCT FROM p_expected_organization_id
+       OR COALESCE(v_target.role,'') NOT IN ('provider','dispatcher','viewer')
+       OR v_target.staff_departed_at IS NOT NULL THEN
+        RAISE EXCEPTION 'STAFF_DEPARTURE_NOT_AUTHORIZED' USING ERRCODE = '42501';
+    END IF;
+    IF p_expected_updated_at IS NULL OR v_target.updated_at IS DISTINCT FROM p_expected_updated_at THEN
+        RAISE EXCEPTION 'STAFF_DEPARTURE_REFRESH_REQUIRED';
+    END IF;
+    SELECT * INTO v_doctor FROM public.doctors WHERE profile_id = v_target.id FOR UPDATE;
+    IF v_doctor.hospital_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM public.hospitals WHERE id = v_doctor.hospital_id
+        AND organization_id = p_expected_organization_id
+    ) THEN
+        RAISE EXCEPTION 'STAFF_DEPARTURE_FACILITY_SCOPE_MISMATCH';
+    END IF;
+    IF v_target.assigned_ambulance_id IS NOT NULL
+       OR COALESCE(v_doctor.current_patients,0) > 0
+       OR EXISTS (SELECT 1 FROM public.ambulance_staff_assignments WHERE responder_id=v_target.id AND status='active')
+       OR EXISTS (SELECT 1 FROM public.emergency_responder_assignments WHERE responder_id=v_target.id AND status IN ('offered','accepted','arrived'))
+       OR EXISTS (SELECT 1 FROM public.emergency_requests
+                  WHERE (responder_id=v_target.id OR assigned_doctor_id=v_doctor.id)
+                    AND status NOT IN ('completed','cancelled'))
+       OR EXISTS (SELECT 1 FROM public.emergency_doctor_assignments WHERE doctor_id=v_doctor.id AND status IN ('assigned','accepted'))
+       OR EXISTS (SELECT 1 FROM public.visits WHERE doctor_id=v_doctor.id AND status IN ('upcoming','in_progress'))
+       OR EXISTS (SELECT 1 FROM public.doctor_schedules
+                  WHERE doctor_id=v_doctor.id AND is_available IS TRUE
+                    AND date >= CURRENT_DATE - 1) THEN
+        RAISE EXCEPTION 'STAFF_DEPARTURE_RESOLVE_ACTIVE_OBLIGATIONS';
+    END IF;
+
+    UPDATE public.profiles SET role='patient', provider_type=NULL,
+        organization_id=NULL, organization_name=NULL, assigned_ambulance_id=NULL,
+        staff_departed_at=v_at, updated_at=v_at WHERE id=v_target.id;
+    UPDATE public.doctors SET status='off_duty', is_available=false, is_on_call=false,
+        updated_at=v_at WHERE id=v_doctor.id;
+    INSERT INTO public.admin_audit_log(admin_id,action,details)
+    VALUES(v_actor.id,'staff_departure',jsonb_build_object(
+        'profile_id',v_target.id,'organization_id',p_expected_organization_id,
+        'doctor_id',v_doctor.id,'previous_role',v_target.role,
+        'previous_provider_type',v_target.provider_type,'previous_display_id',v_target.display_id,
+        'departed_at',v_at));
+    RETURN jsonb_build_object('success',true,'profile_id',v_target.id,'staff_departed_at',v_at);
+END;
+$$;
+REVOKE ALL ON FUNCTION public.depart_organization_staff(UUID, UUID, TIMESTAMPTZ) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.depart_organization_staff(UUID, UUID, TIMESTAMPTZ) TO authenticated;
+
+-- A departed identity may still edit ordinary personal account fields.
+CREATE OR REPLACE FUNCTION public.guard_departed_staff_profile()
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        IF OLD.staff_departed_at IS NOT NULL THEN
+            RAISE EXCEPTION 'STAFF_HISTORY_PRESERVATION_REQUIRED';
+        END IF;
+        RETURN OLD;
+    END IF;
+    IF OLD.staff_departed_at IS NOT NULL AND (
+        NEW.staff_departed_at IS DISTINCT FROM OLD.staff_departed_at
+        OR NEW.role IS DISTINCT FROM 'patient'
+        OR NEW.provider_type IS NOT NULL OR NEW.organization_id IS NOT NULL
+        OR NEW.assigned_ambulance_id IS NOT NULL
+    ) THEN
+        RAISE EXCEPTION 'STAFF_REHIRE_REQUIRES_APPROVED_CONTINUITY_WORKFLOW';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS guard_departed_staff_profile ON public.profiles;
+CREATE TRIGGER guard_departed_staff_profile BEFORE UPDATE OR DELETE ON public.profiles
+FOR EACH ROW EXECUTE FUNCTION public.guard_departed_staff_profile();
+
+CREATE OR REPLACE FUNCTION public.guard_departed_doctor()
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        IF EXISTS (SELECT 1 FROM public.profiles WHERE id=OLD.profile_id AND staff_departed_at IS NOT NULL) THEN
+            RAISE EXCEPTION 'STAFF_HISTORY_PRESERVATION_REQUIRED';
+        END IF;
+        RETURN OLD;
+    END IF;
+    IF EXISTS (SELECT 1 FROM public.profiles WHERE id=NEW.profile_id AND staff_departed_at IS NOT NULL) THEN
+        IF TG_OP = 'INSERT' THEN
+            RAISE EXCEPTION 'STAFF_DEPARTED';
+        END IF;
+        IF NEW.hospital_id IS DISTINCT FROM OLD.hospital_id OR NEW.status IS DISTINCT FROM 'off_duty'
+            OR NEW.is_available IS DISTINCT FROM false OR NEW.is_on_call IS DISTINCT FROM false THEN
+            RAISE EXCEPTION 'STAFF_DEPARTED';
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS guard_departed_doctor ON public.doctors;
+CREATE TRIGGER guard_departed_doctor BEFORE INSERT OR UPDATE OR DELETE ON public.doctors
+FOR EACH ROW EXECUTE FUNCTION public.guard_departed_doctor();
+
+-- Active assignment writers serialize with departure through existing identity
+-- rows. Terminal history remains writable by its original authorized lifecycle.
+CREATE OR REPLACE FUNCTION public.guard_departed_staff_assignment()
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+DECLARE
+    v_profile UUID;
+    v_doctor UUID;
+    v_departed TIMESTAMPTZ;
+
+BEGIN
+    CASE TG_TABLE_NAME
+    WHEN 'doctor_schedules' THEN
+        IF COALESCE(NEW.is_available,false) THEN v_doctor := NEW.doctor_id; END IF;
+    WHEN 'visits' THEN
+        IF NEW.status IN ('upcoming','in_progress') THEN v_doctor := NEW.doctor_id; END IF;
+    WHEN 'emergency_doctor_assignments' THEN
+        IF NEW.status IN ('assigned','accepted') THEN v_doctor := NEW.doctor_id; END IF;
+    WHEN 'emergency_requests' THEN
+        IF NEW.status NOT IN ('completed','cancelled') THEN
+            v_doctor := NEW.assigned_doctor_id;
+            v_profile := NEW.responder_id;
+        END IF;
+    WHEN 'emergency_responder_assignments' THEN
+        IF NEW.status IN ('offered','accepted','arrived') THEN v_profile := NEW.responder_id; END IF;
+    WHEN 'ambulance_staff_assignments' THEN
+        IF NEW.status='active' THEN v_profile := NEW.responder_id; END IF;
+    ELSE
+        RAISE EXCEPTION 'unexpected departure guard target';
+    END CASE;
+    IF v_doctor IS NOT NULL THEN
+        -- Same lock used by existing scheduled-care and emergency assignment authorities.
+        PERFORM 1 FROM public.doctors WHERE id=v_doctor FOR UPDATE;
+        IF EXISTS (SELECT 1 FROM public.doctors d JOIN public.profiles p ON p.id=d.profile_id
+                   WHERE d.id=v_doctor AND p.staff_departed_at IS NOT NULL) THEN
+            RAISE EXCEPTION 'STAFF_DEPARTED';
+        END IF;
+    END IF;
+    IF v_profile IS NOT NULL THEN
+        SELECT staff_departed_at INTO v_departed FROM public.profiles WHERE id=v_profile FOR UPDATE;
+        IF v_departed IS NOT NULL THEN RAISE EXCEPTION 'STAFF_DEPARTED'; END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS guard_departure_assignment ON public.doctor_schedules;
+CREATE TRIGGER guard_departure_assignment BEFORE INSERT OR UPDATE ON public.doctor_schedules
+FOR EACH ROW EXECUTE FUNCTION public.guard_departed_staff_assignment();
+DROP TRIGGER IF EXISTS guard_departure_assignment ON public.visits;
+CREATE TRIGGER guard_departure_assignment BEFORE INSERT OR UPDATE ON public.visits
+FOR EACH ROW EXECUTE FUNCTION public.guard_departed_staff_assignment();
+DROP TRIGGER IF EXISTS guard_departure_assignment ON public.emergency_doctor_assignments;
+CREATE TRIGGER guard_departure_assignment BEFORE INSERT OR UPDATE ON public.emergency_doctor_assignments
+FOR EACH ROW EXECUTE FUNCTION public.guard_departed_staff_assignment();
+DROP TRIGGER IF EXISTS guard_departure_assignment ON public.emergency_requests;
+CREATE TRIGGER guard_departure_assignment BEFORE INSERT OR UPDATE ON public.emergency_requests
+FOR EACH ROW EXECUTE FUNCTION public.guard_departed_staff_assignment();
+DROP TRIGGER IF EXISTS guard_departure_assignment ON public.emergency_responder_assignments;
+CREATE TRIGGER guard_departure_assignment BEFORE INSERT OR UPDATE ON public.emergency_responder_assignments
+FOR EACH ROW EXECUTE FUNCTION public.guard_departed_staff_assignment();
+DROP TRIGGER IF EXISTS guard_departure_assignment ON public.ambulance_staff_assignments;
+CREATE TRIGGER guard_departure_assignment BEFORE INSERT OR UPDATE ON public.ambulance_staff_assignments
+FOR EACH ROW EXECUTE FUNCTION public.guard_departed_staff_assignment();
+
+-- END SCOPED STAFF DEPARTURE
