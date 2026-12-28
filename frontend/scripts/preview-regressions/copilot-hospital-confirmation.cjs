@@ -9,7 +9,7 @@ assert.ok(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin||'')&&output);fs.mkdirSync(o
  await c.addInitScript(t=>{localStorage.setItem('theme',t);localStorage.setItem('ivisit-theme',t)},theme);
  await c.route('**/*',r=>new URL(r.request().url()).origin!==origin?r.abort():r.continue());
  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
- const role=async value=>{await p.getByRole('button',{name:'Demo controls'}).click();await p.locator('section.console-demo-panel select').first().selectOption(value);await p.waitForTimeout(800);if(await p.getByRole('button',{name:'Demo controls'}).getAttribute('aria-expanded')==='true')await p.getByRole('button',{name:'Demo controls'}).click();};
+ const role=async value=>{await p.getByRole('button',{name:'Demo controls'}).click();await p.locator('section.console-demo-panel select').first().selectOption(value);await p.waitForURL("**/");await p.waitForTimeout(800);if(await p.getByRole('button',{name:'Demo controls'}).getAttribute('aria-expanded')==='true')await p.getByRole('button',{name:'Demo controls'}).click();};
  const guide=async(question='How do I add a hospital?')=>{await p.getByRole('button',{name:'Open account menu',exact:true}).first().click({timeout:20000});await p.getByRole('button',{name:'Ask Copilot',exact:true}).click();await p.getByLabel('Ask a question',{exact:true}).fill(question);await p.getByRole('button',{name:'Find guidance'}).click();};
  const capture=async label=>{await p.waitForTimeout(650);await p.screenshot({path:output+'/'+width+'-'+theme+'-'+label+'.png'});};
  try{
