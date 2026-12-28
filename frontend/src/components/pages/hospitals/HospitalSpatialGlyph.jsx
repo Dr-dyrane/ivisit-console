@@ -35,7 +35,7 @@ export function HospitalSpatialGlyph({ size = 38, className = '' }) {
       <path d="M13 9 20 4 30 7.5v23l-7 4-10-2Z" fill={ref('side')}/>
       <path d="M13 9 20 4 30 7.5 23 12Z" fill={ref('top')}/>
       <path d="M13 9 23 12v23l-10-2.4Z" fill={ref('face')}/>
-      <path d="M16.6 13.6 19.8 14.4V18l3 .7v3l-3-.7v3.6l-3.2-.8v-3.6l-3-.7v-3l3 .7Z" fill="#fff" fillOpacity=".97"/>
+      <path d="M16.6 13.6 19.8 14.4V18l3 .7v3l-3-.7v3.6l-3.2-.8v-3.6l-3-.7v-3l3 .7Z" fill="var(--spatial-glyph-detail-ink, #fff)" fillOpacity=".97"/>
       <path d="M16.4 27.2 20 28.1v6.1l-3.6-.9Z" fill="#0b0e19" fillOpacity=".55"/>
       <path d="m8 21 3 .7v3.2l-3-.7Zm0 5 3 .7v3.2l-3-.7Z" fill="white" fillOpacity=".68"/>
       <path d="m26 19 2.4-1.4v3.4L26 22.4Zm0 5.5 2.4-1.4v3.4L26 27.9Zm5.4-1.4 2.2-1.4v3.4l-2.2 1.4Z" fill="#f8fafc" fillOpacity=".56"/>

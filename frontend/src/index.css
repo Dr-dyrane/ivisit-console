@@ -1402,6 +1402,15 @@ html, body { font-family: var(--ds-font-sans); }
   from { opacity:0; transform:translateY(5px); }
   to { opacity:1; transform:translateY(0); }
 }
+/* Spatial identity details must contrast the actual sculpted face, not the
+   surrounding canvas. Dark-mode identity tones brighten, so their detail is ink. */
+[data-spatial-destination-glyph], [data-hospital-spatial-glyph], [data-spatial-record-glyph] {
+  --spatial-glyph-detail-ink: #fff;
+}
+.dark :is([data-spatial-destination-glyph], [data-hospital-spatial-glyph], [data-spatial-record-glyph]) {
+  --spatial-glyph-detail-ink: #101827;
+}
+.dark [data-spatial-destination-glyph="/pricing"] { --spatial-glyph-detail-ink: #34240a; }
 [data-hospital-spatial-glyph], [data-spatial-destination-glyph] { animation:spatial-glyph-land 380ms cubic-bezier(.16,1,.3,1) both; }
 @keyframes spatial-glyph-land {
   from { opacity:0; transform:translateY(3px); filter:brightness(1.13); }

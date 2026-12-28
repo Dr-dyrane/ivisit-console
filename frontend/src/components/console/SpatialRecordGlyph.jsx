@@ -6,9 +6,9 @@ import { SpatialDestinationGlyph } from './SpatialDestinationGlyph';
 const established = { request:'/emergencies', ambulance:'/ambulances', pricing:'/pricing', visit:'/visits', approval:'/verification', support:'/support-tickets' };
 const art = {
   organization: {shape:'M5 13 18 5 34 12v25H5Z', detail:<><path d="M10 15h8v7h-8zm12 0h8v7h-8zM10 25h8v7h-8zm12 0h8v7h-8z" fill="#fff" opacity=".85"/><path d="M18 29h5v8h-5z" fill="#101827" opacity=".6"/></>},
-  insurance: {shape:'M20 4 35 10v11c0 7-6 13-15 16C11 34 5 28 5 21V10Z', detail:<><path d="M17 12h6v6h6v6h-6v6h-6v-6h-6v-6h6Z" fill="#fff" opacity=".94"/></>},
+  insurance: {shape:'M20 4 35 10v11c0 7-6 13-15 16C11 34 5 28 5 21V10Z', detail:<><path d="M17 12h6v6h6v6h-6v6h-6v-6h-6v-6h6Z" fill="var(--spatial-glyph-detail-ink, #fff)" opacity=".94"/></>},
   news: {shape:'M7 5h25a3 3 0 0 1 3 3v28H8a3 3 0 0 1-3-3V8a3 3 0 0 1 2-3Z',detail:<><rect x="10" y="10" width="20" height="9" rx="2" fill="#fff" opacity=".93"/><path d="M11 24h17M11 29h17" stroke="#fff" strokeWidth="2.6" strokeLinecap="round"/></>},
-  subscriber:{shape:'M5 9h30a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3Z',detail:<path d="m5 12 15 12 15-12" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>},
+  subscriber:{shape:'M5 9h30a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3Z',detail:<path d="m5 12 15 12 15-12" fill="none" stroke="var(--spatial-glyph-detail-ink, #fff)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>},
   wallet:{shape:'M7 9h27a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H7a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4Z',detail:<><rect x="22" y="19" width="16" height="10" rx="3" fill="#fff" opacity=".86"/><circle cx="27" cy="24" r="2" fill="currentColor"/><path d="M8 13h24" stroke="#fff" strokeOpacity=".66" strokeWidth="2" strokeLinecap="round"/></>},
   payment:{shape:'M5 8h30a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Z',detail:<><path d="M4 15h32" stroke="#fff" strokeOpacity=".8" strokeWidth="4"/><rect x="8" y="22" width="9" height="5" rx="2" fill="#fff" opacity=".9"/></>},
 };

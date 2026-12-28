@@ -20,6 +20,8 @@ describe('Today quick actions', () => {
     expect(['/hospitals','/ambulances','/pricing'].map(todayQuickTone)).toEqual(['primary','success','warning']);
     expect(todayQuickTone('/map')).toBe('success');
     expect(jsx).not.toContain('{detail}');
+    const globalCss = fs.readFileSync(path.join(process.cwd(), 'src/index.css'), 'utf8');
+    expect(globalCss).toContain('.dark [data-spatial-destination-glyph="/pricing"] { --spatial-glyph-detail-ink: #34240a; }');
   });
 
   it('shows the four hospital-operation destinations, including visible Hospitals', () => {

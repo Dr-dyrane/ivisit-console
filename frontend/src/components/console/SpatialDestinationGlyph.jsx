@@ -15,11 +15,11 @@ const ART = {
   },
   '/pricing': {
     shape: 'M20 4a16 16 0 1 1 0 32 16 16 0 0 1 0-32Z',
-    details: <><circle cx="20" cy="20" r="12" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="1.4"/><path d="M25.5 13.5c-1.5-1.8-3.4-2.2-5.5-2.2-3 0-5 1.7-5 4s2.2 3.4 5 4.2 5 2.3 5 4.6-2.2 4.4-5.3 4.4c-2.7 0-4.8-.8-6.2-2.5M20 9v22" fill="none" stroke="#fff" strokeWidth="2.9" strokeLinecap="round"/></>,
+    details: <><circle cx="20" cy="20" r="12" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="1.4"/><path d="M25.5 13.5c-1.5-1.8-3.4-2.2-5.5-2.2-3 0-5 1.7-5 4s2.2 3.4 5 4.2 5 2.3 5 4.6-2.2 4.4-5.3 4.4c-2.7 0-4.8-.8-6.2-2.5M20 9v22" fill="none" stroke="var(--spatial-glyph-detail-ink, #fff)" data-glyph-detail="currency" strokeWidth="2.9" strokeLinecap="round"/></>,
   },
   '/map': {
     shape: 'M20 4c-8 0-14 6-14 14 0 9.2 14 18 14 18s14-8.8 14-18C34 10 28 4 20 4Z',
-    details: <circle cx="20" cy="17.5" r="6.2" fill="#fff" fillOpacity=".92"/>,
+    details: <circle cx="20" cy="17.5" r="6.2" fill="var(--spatial-glyph-detail-ink, #fff)" fillOpacity=".92"/>,
   },
   '/visits': {
     shape: 'M6 10a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v23a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3Z',
@@ -27,7 +27,7 @@ const ART = {
   },
   '/support-tickets': {
     shape: 'M8 8h24a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H19l-9 6v-6H8a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4Z',
-    details: <><path d="M15 16a5 5 0 0 1 10 0c0 3-5 3.4-5 6" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" fill="none"/><circle cx="20" cy="26" r="1.7" fill="#fff"/></>,
+    details: <><path d="M15 16a5 5 0 0 1 10 0c0 3-5 3.4-5 6" stroke="var(--spatial-glyph-detail-ink, #fff)" strokeWidth="2.8" strokeLinecap="round" fill="none"/><circle cx="20" cy="26" r="1.7" fill="var(--spatial-glyph-detail-ink, #fff)"/></>,
   },
   '/analytics': {
     shape: 'M5 24h8v12H5ZM16 15h8v21h-8ZM27 5h8v31h-8Z',
@@ -39,7 +39,7 @@ const ART = {
   },
   '/verification': {
     shape: 'M20 3 35 9v12c0 7-6.1 13-15 16C11.1 34 5 28 5 21V9Z',
-    details: <path d="m12 20 6 6 11-12" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>,
+    details: <path d="m12 20 6 6 11-12" fill="none" stroke="var(--spatial-glyph-detail-ink, #fff)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>,
   },
   '/onboarding': {
     shape: 'M7 10a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3Z',
