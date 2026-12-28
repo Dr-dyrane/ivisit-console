@@ -60,3 +60,8 @@ it('does not accept role or identity drift across a retained batch',async()=>{
   expect(supabase.rpc.mock.calls.filter(([name])=>name==='provision_console_organization')).toHaveLength(0);
   expect(bucket.remove).not.toHaveBeenCalled();
 });
+
+it('requires the same actor that selected the upload before preparing Storage objects',async()=>{
+ await expect(preparePostRegistrationEvidence({...scope,actorId:'other'},documents)).rejects.toMatchObject({code:'EVIDENCE_SCOPE_FORBIDDEN'});
+ expect(bucket.upload).not.toHaveBeenCalled();
+});

@@ -96,7 +96,7 @@ const TabletWalletTabs = ({ activeTab, onChange }) => (
   </div>
 );
 
-export const TabletWallet = ({ controller, onOpenPayout }) => {
+export const TabletWallet = ({ controller, onOpenPayout,payoutEntryLabel }) => {
   const [showBalance, setShowBalance] = useState(true);
   const workspace = usePaymentsDesktopController({
     activeTab: controller.activeTab,
@@ -236,7 +236,7 @@ export const TabletWallet = ({ controller, onOpenPayout }) => {
               onToggleBalance={() => setShowBalance((current) => !current)}
             />
             <p className="px-1 text-[10px] font-medium text-muted-foreground">{totals.scopeLabel}</p>
-            <PayoutReviewEntry onOpen={onOpenPayout}/>
+            <PayoutReviewEntry onOpen={onOpenPayout} detail={payoutEntryLabel}/>
             {controller.canReadLedger && <TabletWalletTabs activeTab={controller.activeTab} onChange={workspace.handleTabChange} />}
             {controller.loadError && controller.hasLoaded && (
               <p className="rounded-inner bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-100" role="status">

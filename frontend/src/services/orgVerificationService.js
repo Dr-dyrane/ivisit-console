@@ -347,11 +347,15 @@ export async function getPrivateVerificationDocumentUrl(documentId, facilityId) 
         throw unavailable();
     }
 }
-export async function reviewOrganizationEvidence(documentId, decision, note = '') {
+export async function reviewOrganizationEvidence(documentId, decision, note = '', expected = null) {
     const actor = await getCurrentUser({force:true, quiet:true});
     const expectedStatus = {accept:'accepted',approve:'accepted',reject:'rejected',request_changes:'changes_requested'}[decision];
     if (actor?.role !== 'admin' || !actor.id || !documentId || !expectedStatus)
         throw new Error('Platform admin and a valid evidence decision are required.');
+    if (expected) {
+        const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+        if (sessionError || expected.actorId!==actor.id || sessionData?.session?.user?.id!==actor.id) throw new Error('Evidence review unavailable.');
+    }
     const { data, error } = await supabase.rpc('review_organization_verification_document', {
         p_document_id: documentId,
         p_decision: decision,
@@ -359,7 +363,8 @@ export async function reviewOrganizationEvidence(documentId, decision, note = ''
     });
     if (error) throw error;
     if (data?.success !== true || data.documentId !== documentId || data.status !== expectedStatus
-        || data.reviewedBy !== actor.id || !data.organizationId || !data.reviewedAt)
+        || data.reviewedBy !== actor.id || !data.organizationId || !data.reviewedAt
+        || (expected && (data.organizationId!==expected.organizationId || data.facilityClaimId!==expected.facilityClaimId)))
         throw new Error('Evidence review was not reflected.');
     return data;
 }

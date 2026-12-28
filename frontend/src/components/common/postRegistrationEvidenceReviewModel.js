@@ -1,10 +1,12 @@
 import { EVIDENCE_TYPES, DOCUMENT_RULES } from '../onboarding/onboardingEvidence';
 import { isValidUUID } from '../../lib/utils';
 
-export const canReviewEvidence = ({demo,profile,organization}) => demo===true &&
+export const canSubmitScopedEvidence = ({profile,organization}) =>
   isValidUUID(profile?.id) && profile.role==='org_admin' && profile.onboarding_status==='complete' &&
   isValidUUID(profile.organization_id) && organization?.id===profile.organization_id &&
   organization.is_active===true && organization.verification_status==='verified';
+
+export const canReviewEvidence = ({demo,profile,organization}) => demo===true && canSubmitScopedEvidence({profile,organization});
 
 export const evidenceTargets = (organization,facility) => [
   {organizationId:organization.id,facilityId:null,label:organization.name||'Organization',kind:'Organization'},

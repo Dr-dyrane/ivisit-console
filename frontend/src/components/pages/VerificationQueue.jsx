@@ -12,6 +12,7 @@ import { useWayfindingNav } from '../console/WorkspaceStage';
 import { SortableColumnHeader } from '../console/ActivitySheet';
 import { Button } from '../ui/button';
 import { hospitalRetirementReviewEnabled } from '../../services/hospitals/retirementReview';
+import { PendingEvidenceApprovalsEntry } from './verification/PendingEvidenceApprovalsEntry';
 import { RetirementApprovalsEntry } from './hospitals/HospitalRetirementReview';
 import { VerificationModal } from '../modals/VerificationModal';
 import { ApprovalStatisticsSheet } from '../mobile/verification/ApprovalStatisticsSheet';
@@ -232,7 +233,7 @@ const ScopedVerificationQueue = () => {
 
   const directory = (selectRecord, activeRecordId) => (
     <MobileVerification
-          retirementEntry={canRetire?<RetirementApprovalsEntry search={filters.search} createdAt={filters.created_at} status={filters.status}/>:null}
+          retirementEntry={<>{canRetire&&<RetirementApprovalsEntry search={filters.search} createdAt={filters.created_at} status={filters.status}/>}{canApprove&&<PendingEvidenceApprovalsEntry actorId={user?.id}/>}</>}
           queueType={queueType}
           hasQueueFilter={hasQueueFilter}
           providers={queueType === 'providers' ? sortedItems : []}
@@ -408,7 +409,7 @@ const ScopedVerificationQueue = () => {
       <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
 
       <ApprovalsDesktopWorkspace
-        retirementEntry={canRetire?<RetirementApprovalsEntry search={filters.search} createdAt={filters.created_at} status={filters.status}/>:null}
+        retirementEntry={<>{canRetire&&<RetirementApprovalsEntry search={filters.search} createdAt={filters.created_at} status={filters.status}/>}{canApprove&&<PendingEvidenceApprovalsEntry actorId={user?.id}/>}</>}
         queueType={queueType}
         items={sortedItems}
         activeStats={activeStats}

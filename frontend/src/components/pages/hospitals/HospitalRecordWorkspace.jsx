@@ -8,6 +8,7 @@ import { ConsoleAtlasLayer } from '../../console/WorkspaceStage';
 import { HospitalPatientPhoto } from './HospitalPatientPhoto';
 import { RetirementRequestRow,HospitalRetirementRequestFlow } from './HospitalRetirementReview';
 import { useVerificationEvidence, VerificationEvidenceDocuments } from '../../common/VerificationEvidenceDocuments';
+import { useLiveEvidenceScope, LiveEvidenceUpload } from '../../common/LiveEvidenceUpload';
 import { useDemoEvidenceScope, PostRegistrationEvidenceReview } from '../../common/PostRegistrationEvidenceReview';
 import { HospitalOverview } from '../../modals/hospital/HospitalOverview';
 import { HospitalERWaitFlow } from '../../modals/hospital/HospitalERWaitFlow';
@@ -53,6 +54,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
   const section = retired && !["overview","information","location","system"].includes(requestedSection) ? "overview" : requestedSection;
   const evidence=useVerificationEvidence({organizationId:section==='system'&&(isAdmin?.()||isOrgAdmin?.())?hospital.organization_id:null,facilityId:hospital.id});
   const demoEvidence=useDemoEvidenceScope(hospital.organization_id,canManage&&['system','evidence-upload'].includes(section));
+  const liveEvidence=useLiveEvidenceScope(hospital.organization_id,canManage&&hospital.verified===true&&hospital.verification_status==='verified'&&['system','evidence-upload'].includes(section));
   const [sampleEvidence,setSampleEvidence]=useState([]);
   const [sampleEvidenceDraft,setSampleEvidenceDraft]=useState(null);
   const appliedIntent=useRef(intentKey);
@@ -171,6 +173,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
       </div>}
       {section==='location-edit'&&canManage&&hospitalLocationWriteEnabled&&<HospitalLocationEditor hospital={record} loadedHospitals={loadedHospitals} onBack={()=>setSection('location')} onSaved={acceptProfile} onSaving={setSaving} onUncertain={onRefresh}/>}
       {section==='evidence-upload'&&demoEvidence&&<PostRegistrationEvidenceReview key={hospital.id} scope={demoEvidence} facility={hospital} savedDraft={sampleEvidenceDraft?.hospitalId===hospital.id&&sampleEvidenceDraft?.actorId===demoEvidence.actorId?sampleEvidenceDraft.draft:null} onClose={draft=>{setSampleEvidenceDraft(draft?{hospitalId:hospital.id,actorId:demoEvidence.actorId,draft}:null);setSection('system');}} onReceipt={receipt=>setSampleEvidence(previous=>[...previous,...receipt.documents.map(doc=>({facilityId:receipt.facilityId,row:{id:doc.documentId,name:doc.originalName,type:doc.documentType,status:'Demo pending',canOpen:false}}))])}/>}
+      {section==='evidence-upload'&&liveEvidence&&<LiveEvidenceUpload scope={liveEvidence} facility={hospital} onClose={()=>setSection('system')} onReceipt={()=>evidence.retry()}/>}
       {section==='system' && <div className="mx-auto max-w-xl space-y-4">
         <WorkflowHeading title="Record and verification" subtitle={hospital.name}/>
         <WorkflowGroup iconRows><WorkflowRow {...facilityIdentity.verified} label="Verification" valueOnRight detail={formData.verified?'Verified':metadata.verificationKey==='rejected'?'Rejected':metadata.verificationKey==='suspended'?'Suspended':'Not verified'} disclosure={editDisclosure('verified','verification')} onClick={canManage&&isAdmin?.()&&onEditFacility?()=>onEditFacility('system','verified'):undefined}/>
@@ -182,7 +185,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
           {metadata.demo&&<WorkflowRow {...facilityIdentity.source} label="Demo record" valueOnRight detail="Synthetic"/>}
           <WorkflowRow {...facilityIdentity.recordUpdated} label="Record updated" valueOnRight detail={metadata.recordUpdatedValue}/>
         </WorkflowGroup>
-        <VerificationEvidenceDocuments organizationId={hospital.organization_id} facilityId={hospital.id} model={evidence} onAddEvidence={demoEvidence?()=>choose('evidence-upload'):undefined} sampleRows={demoEvidence?sampleEvidence.filter(item=>item.facilityId===hospital.id).map(item=>item.row):[]}/>
+        <VerificationEvidenceDocuments organizationId={hospital.organization_id} facilityId={hospital.id} model={evidence} onAddEvidence={demoEvidence||liveEvidence?()=>choose('evidence-upload'):undefined} demoEvidence={Boolean(demoEvidence)} sampleRows={demoEvidence?sampleEvidence.filter(item=>item.facilityId===hospital.id).map(item=>item.row):[]}/>
       </div>}
     </div>
   </div></WorkflowStepNavigationProvider>;

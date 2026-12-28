@@ -153,6 +153,7 @@ const evidenceActor = async ({organizationId, facilityId}) => {
 // uncertain receipt; don't replace it with a new upload or remove potentially linked files.
 export async function preparePostRegistrationEvidence(scope, documents) {
   const actorId = await evidenceActor(scope);
+  if (scope.actorId && scope.actorId !== actorId) throw createOnboardingError('EVIDENCE_SCOPE_FORBIDDEN', 'Evidence upload is not available for this account or record.');
   if (!documents?.length) throw createOnboardingError('DOCUMENTS_INVALID', 'Choose verification evidence.');
   const uploaded = await uploadDocuments(documents, actorId);
   return Object.freeze({actorId, organizationId: scope.organizationId, facilityId: scope.facilityId,

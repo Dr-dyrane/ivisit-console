@@ -4,10 +4,10 @@ import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
 import { WorkflowHeading, WorkflowGroup, WorkflowRow, WorkflowInput, WorkflowPrimary } from '../../modals/hospital/HospitalWorkflowLayout';
 import { createDemoPayoutReceipt, getDemoAvailableCents, parsePayoutCents, resolveDemoPayoutReceipt } from './payoutReviewModel';
 
-export const PayoutReviewEntry = ({ onOpen }) => onOpen ? (
+export const PayoutReviewEntry = ({ onOpen, detail="Demo preview" }) => onOpen ? (
   <div className="px-3">
     <WorkflowGroup family="navigation" iconRows>
-      <WorkflowRow icon={ArrowUpRight} label="Withdraw" detail="Demo preview" onClick={onOpen}/>
+      <WorkflowRow icon={ArrowUpRight} label={detail==="Check withdrawal"?"Check withdrawal":"Withdraw"} detail={detail==="Check withdrawal"?undefined:detail} onClick={onOpen}/>
     </WorkflowGroup>
   </div>
 ) : null;

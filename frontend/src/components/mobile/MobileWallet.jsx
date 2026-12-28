@@ -55,7 +55,7 @@ export const MobileWallet = ({
   isLoadingMore = false,
   onLoadMore,
   onOpenPayment,
-  onOpenPayout,
+  onOpenPayout,payoutEntryLabel,
   formatCurrency,
 }) => {
   const warmingUp = useSkeletonWarmup();
@@ -141,7 +141,7 @@ export const MobileWallet = ({
                 {controller.ledgerScopeLabel}
               </p>
 
-              <PayoutReviewEntry onOpen={onOpenPayout}/>
+              <PayoutReviewEntry onOpen={onOpenPayout} detail={payoutEntryLabel}/>
               <MobileWalletActivity
                 activeTab={activeTab}
                 controller={controller}
