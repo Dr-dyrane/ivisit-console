@@ -128,3 +128,5 @@ export const safeArchiveQuestion=(question)=>{
   const matches=findGuideTopics(value,GUIDE_TOPICS);
   return matches.length===1?matches[0].title:'Unrecognized question';
 };
+
+export const getGuideTopicTitle = id => GUIDE_TOPICS.find(entry=>entry.id===id)?.title || "";

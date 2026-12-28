@@ -87,11 +87,11 @@ export const useConsoleCopilotController = ({ executeCommand } = {}) => {
     setState(INITIAL_STATE);
   }, []);
 
-  const openGuide = useCallback((initialQuestion = '') => {
+  const openGuide = useCallback((initialQuestion = '', initialTopic = null) => {
     requestSequenceRef.current += 1;
     executionLockRef.current = false;
     lastRequestRef.current = null;
-    setState(current=>({...INITIAL_STATE, phase: 'guide', isOpen: true, sessionId:requestSequenceRef.current, initialQuestion, contextReply:initialQuestion&&current.proposal?{title:current.proposal.title,summary:current.proposal.summary}:null}));
+    setState(current=>({...INITIAL_STATE, phase: 'guide', isOpen: true, sessionId:requestSequenceRef.current, initialQuestion, initialTopic, contextReply:initialQuestion&&current.proposal?{title:current.proposal.title,summary:current.proposal.summary}:null}));
   }, []);
 
   const retry = useCallback(() => {

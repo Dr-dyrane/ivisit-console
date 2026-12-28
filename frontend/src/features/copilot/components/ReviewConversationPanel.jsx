@@ -7,6 +7,7 @@ import {DetailRailActions} from '../../../components/console/WorkspaceStage';
 import {IviMark} from './IviMark';
 import {CopilotComposer} from './CopilotComposer';
 import {requestAgeText} from '../requestConversation';
+import {iviLanguagePreview} from '../services/iviIntentService';
 
 export function ReviewConversationPanel({review,onAsk,onChoose,onOpen,onHandoff,onStop}){
   const latest=useRef(null);
@@ -32,7 +33,8 @@ export function ReviewConversationPanel({review,onAsk,onChoose,onOpen,onHandoff,
         </div></div>}
       </div>;
     })}
-    {review.pending&&<div role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="animate-spin" size={16}/>Checking requests<TapButton onClick={onStop} className="ml-auto min-h-11 px-2">Stop</TapButton></div>}
-    <DetailRailActions><CopilotComposer onAsk={onAsk} disabled={review.pending}/></DetailRailActions>
+    {review.pending&&review.pendingQuestion&&<p className="ml-auto max-w-[87%] w-fit surface-card rounded-card px-4 py-3 text-sm break-words">{review.pendingQuestion}</p>}
+    {review.pending&&<div role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="animate-spin" size={16}/>{review.stage||'Checking requests'}<TapButton onClick={onStop} className="ml-auto min-h-11 px-2">Stop</TapButton></div>}
+    <DetailRailActions>{iviLanguagePreview&&<p className="text-xs text-muted-foreground text-center mb-2">AI preview · Use fictional examples only</p>}<CopilotComposer onAsk={onAsk} disabled={review.pending}/></DetailRailActions>
   </section>;
 }

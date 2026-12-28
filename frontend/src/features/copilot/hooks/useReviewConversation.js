@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {resolveReviewIntent,buildReviewAnswer} from '../requestConversation';
 import {getReviewRequestEvidence} from '../../../services/emergencyService';
+import {iviLanguagePreview,interpretIviQuestion,reviewIntentFromModel} from '../services/iviIntentService';
 
 export function todayReviewSeed(proposal){
   if(proposal?.actionId!=='dashboard.explain')return null;
@@ -13,7 +14,7 @@ export function todayReviewSeed(proposal){
   return Object.keys(groups).length?{groups,observedAt:new Date().toISOString(),turns:[]}:null;
 }
 
-export function useReviewConversation({principalKey,profile,orgId,canNavigate,navigateRecord,navigateQueue}){
+export function useReviewConversation({principalKey,profile,orgId,canNavigate,navigateRecord,navigateQueue,onGuideIntent}){
   const [current,setCurrent]=useState(null);
   const state=useRef(null),pending=useRef(null),scope=useRef(principalKey);
   scope.current=principalKey;
@@ -23,10 +24,10 @@ export function useReviewConversation({principalKey,profile,orgId,canNavigate,na
   const run=useCallback(async(question,intent,seed=state.current)=>{
     if(!seed||seed.scope!==scope.current||pending.current)return false;
     if(!intent)return false;
-    const append=(answer,extra={})=>update({...seed,...extra,pending:false,turns:[...seed.turns,{question,answer,observedAt:extra.evidence?.observedAt}].slice(-8)});
+    const append=(answer,extra={})=>update({...seed,...extra,pending:false,pendingQuestion:null,stage:null,turns:[...seed.turns,{question,answer,observedAt:extra.evidence?.observedAt}].slice(-8)});
     if(intent.action==='clarify'){append({title:'Which group?',body:'Do you mean requests or approvals?',choices:intent.choices},{clarification:intent.next});return true;}
     if(intent.action==='unresolved'){append({title:'Choose a group',body:'Review Today again to establish the current queue.'});return true;}
-    const controller=new AbortController();pending.current=controller;update({...seed,pending:true});
+    const controller=new AbortController();pending.current=controller;update({...seed,pending:true,pendingQuestion:question,stage:'Checking requests'});
     let evidence;
     try{evidence=intent.group==='requests'&&canNavigate('/emergencies')?await getReviewRequestEvidence({expectedScope:{id:profile?.id,role:profile?.role,organization_id:profile?.organization_id||orgId||null},abortSignal:controller.signal}):{availability:'denied'};}
     catch{evidence={availability:'unavailable'};}
@@ -44,18 +45,33 @@ export function useReviewConversation({principalKey,profile,orgId,canNavigate,na
     if(answer.openId&&canNavigate('/emergencies'))navigateRecord(answer.openId);
     return true;
   },[profile,orgId,canNavigate,navigateRecord,update]);
+  const interpret=useCallback(async(question,seed,fallbackIntent=null)=>{
+    if(!iviLanguagePreview||!seed||seed.scope!==scope.current||pending.current)return false;
+    const controller=new AbortController();pending.current=controller;
+    update({...seed,pending:true,pendingQuestion:question,stage:'Understanding your question'});
+    const result=await interpretIviQuestion(question,{context:'review',activeGroup:seed.activeGroup,signal:controller.signal,onProgress:stage=>{
+      if(pending.current===controller&&scope.current===seed.scope)update({...seed,pending:true,pendingQuestion:question,stage:stage==='fallback'?'Trying another interpreter':'Understanding your question'});
+    }});
+    if(controller.signal.aborted||pending.current!==controller||scope.current!==seed.scope)return true;
+    pending.current=null;
+    if(result?.kind==='guide'&&onGuideIntent){update(null);onGuideIntent(question,result.topic);return true;}
+    const intent=reviewIntentFromModel(result,seed)||fallbackIntent;
+    if(intent){await run(question,intent,seed);return true;}
+    update({...seed,pending:false,pendingQuestion:null,stage:null,turns:[...seed.turns,{question,answer:{title:result?'Choose a workflow':'Ivi is using verified guidance',body:result?'I cannot connect that question to this review. Ask about the request queue, or open a new chat for a different workflow.':'Language assistance is unavailable. Try “Which request came in first?” or “Show the rest”.'}}].slice(-8)});
+    return true;
+  },[run,update,onGuideIntent]);
   const start=useCallback((proposal,question)=>{
     const seed=todayReviewSeed(proposal);if(!seed)return false;
-    const intent=resolveReviewIntent(question,seed);if(!intent)return false;
-    const scoped={...seed,scope:principalKey};update(scoped);void run(question,intent,scoped);return true;
-  },[principalKey,update,run]);
-  const ask=useCallback(question=>{const intent=resolveReviewIntent(question,state.current);if(!intent)return false;void run(question,intent);return true;},[run]);
+    const intent=resolveReviewIntent(question,seed);if(!intent&&!iviLanguagePreview)return false;
+    const scoped={...seed,scope:principalKey};update(scoped);if(iviLanguagePreview&&(!intent||!['open','clarify'].includes(intent.action)))void interpret(question,scoped,intent);else if(intent)void run(question,intent,scoped);return true;
+  },[principalKey,update,run,interpret]);
+  const ask=useCallback(question=>{const seed=state.current,intent=resolveReviewIntent(question,seed);if(iviLanguagePreview&&seed&&(!intent||!['open','clarify'].includes(intent.action))){void interpret(question,seed,intent);return true;}if(!intent)return false;void run(question,intent);return true;},[run,interpret]);
   const choose=useCallback(group=>{const next=state.current?.clarification;if(next)void run(group,{...next,group});},[run]);
   const open=useCallback(id=>{
     const seed=state.current, index=seed?.visibleIds?.indexOf(id);
     if(index>=0)void run('Open request',{action:'open',group:'requests',index});
   },[run]);
-  const stop=useCallback(()=>{pending.current?.abort();pending.current=null;if(state.current)update({...state.current,pending:false});},[update]);
+  const stop=useCallback(()=>{pending.current?.abort();pending.current=null;if(state.current)update({...state.current,pending:false,pendingQuestion:null,stage:null});},[update]);
   const handoff=useCallback(group=>{const path=group==='requests'?'/emergencies':'/verification';if(canNavigate(path))navigateQueue(path);},[canNavigate,navigateQueue]);
   return {review:current?.scope===principalKey?current:null,start,ask,choose,open,stop,handoff,clear};
 }
