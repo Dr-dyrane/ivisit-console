@@ -73,6 +73,8 @@ describe('Today quick actions', () => {
     const onAction = jest.fn();
     try {
       await act(async () => root.render(<TodayQuickActions items={items} onAction={onAction} />));
+      expect(host.querySelectorAll('[data-hospital-spatial-glyph]')).toHaveLength(1);
+      expect([...host.querySelectorAll('[data-spatial-destination-glyph]')].map(el=>el.getAttribute('data-spatial-destination-glyph'))).toEqual(['/ambulances','/pricing','/emergencies']);
       await act(async () => host.querySelector('button[aria-label="Hospitals"]').click());
       expect(onAction).toHaveBeenCalledWith('/hospitals');
       await act(async () => root.render(<TodayQuickActions items={items} onAction={onAction} routingPath="/hospitals" />));

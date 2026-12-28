@@ -1,6 +1,7 @@
 import React from 'react';
 import { Loader2, ChevronRight } from 'lucide-react';
 import { TapButton } from '../../mobile/canon/Tap';
+import { SpatialDestinationGlyph } from '../../console/SpatialDestinationGlyph';
 import './todayQuickActions.css';
 import { navigationIdentity } from '../../../config/navigationIdentity';
 import { ROW_IDENTITY_TONES } from '../../mobile/canon/GroupedList';
@@ -34,7 +35,7 @@ export function TodayQuickActions({ items = [], routingPath, onAction, desktop =
             className="today-quick-row flex w-full min-w-0 items-center gap-3 text-left text-foreground transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 disabled:opacity-60"
           >
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-pill today-quick-iconwell ${ROW_IDENTITY_TONES[todayQuickTone(path)] || ROW_IDENTITY_TONES.muted}`}>
-              {routingPath === path ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Icon className="h-4 w-4" aria-hidden="true" />}
+              {routingPath === path ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <SpatialDestinationGlyph path={path} size={36} fallback={Icon}/>}
             </span>
             <span className="min-w-0 flex-1 today-quick-caption">{label}</span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/70" aria-hidden="true" />

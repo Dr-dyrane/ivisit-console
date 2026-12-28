@@ -1402,11 +1402,11 @@ html, body { font-family: var(--ds-font-sans); }
   from { opacity:0; transform:translateY(5px); }
   to { opacity:1; transform:translateY(0); }
 }
-[data-hospital-spatial-glyph] { animation:spatial-glyph-land 380ms cubic-bezier(.16,1,.3,1) both; }
+[data-hospital-spatial-glyph], [data-spatial-destination-glyph] { animation:spatial-glyph-land 380ms cubic-bezier(.16,1,.3,1) both; }
 @keyframes spatial-glyph-land {
   from { opacity:0; transform:translateY(3px); filter:brightness(1.13); }
   to { opacity:1; transform:translateY(0); filter:none; }
 }
 @media (prefers-reduced-motion:reduce) {
-  [data-expressive-digit], .today-hero-label, .hospital-expressive-label, [data-hospital-spatial-glyph] { animation:none!important; }
+  [data-expressive-digit], .today-hero-label, .hospital-expressive-label, [data-hospital-spatial-glyph], [data-spatial-destination-glyph] { animation:none!important; }
 }

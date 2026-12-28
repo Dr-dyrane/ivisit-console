@@ -1,4 +1,5 @@
 import { ExpressiveNumber } from '../console/ExpressiveNumber';
+import { SpatialDestinationGlyph } from '../console/SpatialDestinationGlyph';
 import { SignalEyebrow, COMPACT_DISPLAY_HEADLINE, DESKTOP_DISPLAY_HEADLINE } from '../console/SignalPanel';
 import React, { useCallback, useMemo, useState, useLayoutEffect, useRef } from 'react';
 import { revealDisclosure } from '../../utils/revealDisclosure';
@@ -273,7 +274,7 @@ export const MobileToday = ({
             className="group today-primary-action flex min-h-[72px] w-full items-center gap-3 rounded-card p-3.5 text-left text-foreground disabled:opacity-60"
         >
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-pill today-primary-iconwell ${toneClass[hero.tone] || toneClass.muted}`}>
-                <HeroIcon className="today-primary-icon h-5 w-5" aria-hidden="true" />
+                <SpatialDestinationGlyph path={hero.path} size={40} fallback={HeroIcon}/>
             </span>
             <span className="min-w-0 flex-1">
                 <span className="block today-primary-caption text-foreground">{primaryLabel}</span>

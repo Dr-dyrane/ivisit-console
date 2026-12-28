@@ -51,7 +51,7 @@ describe('mobile Today expandable recommendations',()=>{
     expect(card.getAttribute('aria-busy')).toBe('true');
     expect(card.disabled).toBe(true);
     expect(card.querySelector('[data-today-primary-spinner]')).not.toBeNull();
-    expect(card.querySelector('.today-primary-iconwell svg')).not.toBeNull();
+    expect(card.querySelector('[data-spatial-destination-glyph="/emergencies"]')).not.toBeNull();
     expect(card.textContent).toContain('Review requests');
     expect(card.textContent).not.toContain('Opening...');
     await act(async()=>card.click());

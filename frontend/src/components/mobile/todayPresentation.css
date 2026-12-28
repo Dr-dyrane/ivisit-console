@@ -117,6 +117,6 @@
   .today-metric-label { font-size:12px; }
 }
 
-.today-primary-iconwell,.today-quick-iconwell { background:color-mix(in srgb,currentColor 13%,transparent); }
+.today-primary-iconwell,.today-quick-iconwell { background:transparent; }
 .today-hero-number[data-count-digits="4"] { font-size:clamp(48px,15cqw,78px); }
 .today-hero-number:is([data-count-digits="5"],[data-count-digits="6"],[data-count-digits="7"]) { font-size:clamp(32px,10cqw,62px); }
