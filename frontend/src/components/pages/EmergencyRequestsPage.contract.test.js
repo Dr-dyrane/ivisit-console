@@ -595,7 +595,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(installPromptSource).toContain('isVisible && !hasBlockingSurface');
     expect(installPromptSource).toContain('bottom-24 left-4 right-4');
     expect(installPromptSource).toContain('md:bottom-4');
-    expect(pageSource).toContain('const [kpiFilter, setKpiFilterState] = useState(null);');
+    expect(pageSource).toContain('const [kpiFilter, setKpiFilterState] = useState(initialKpi);');
     expect(pageSource).toContain('const selectedKpiFilter = useMemo(');
     expect(pageSource).toContain('kpiFilter || getDefaultRequestKpi(requestStats)');
     expect(pageSource).toContain('useEmergencyMutations({');

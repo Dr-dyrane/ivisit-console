@@ -86,45 +86,36 @@ import { getTodayRecommendationPresentation } from '../pages/today/todayRecommen
 // REPLACES it in place with zero layout jump — no entrance motion, the skeleton holds
 // the layout and content materializes where it already sat. Apple/iOS loading model.
 const MobileTodaySkeleton = ({adaptiveTablet=false}) => (
-    <div className={adaptiveTablet?"tablet-today-skeleton space-y-8":"space-y-8 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:space-y-0"} aria-hidden="true">
-        <div className="space-y-8 md:space-y-6">
-        {/* Hero: page title, status eyebrow and two headline lines */}
-        <div data-mobile-canvas-gutter className="px-4">
-            <span className="mb-5 block h-8 w-24 rounded-pill bg-muted/25 shimmer" />
-            <span className="inline-block h-4 w-32 rounded-pill bg-muted/25 shimmer" />
-            <span className="mt-4 block h-7 w-4/5 rounded-pill bg-muted/25 shimmer" />
-            <span className="mt-2 block h-7 w-3/5 rounded-pill bg-muted/25 shimmer" />
-        </div>
-
-        {/* One compact recommendation card; the remaining actions stay folded. */}
-        <div data-mobile-canvas-gutter className="px-4">
-            <div className="surface-card rounded-card flex h-24 items-center gap-3 p-4">
-                <span className="h-11 w-11 shrink-0 rounded-pill bg-muted/25 shimmer" />
-                <div className="min-w-0 flex-1 space-y-2">
-                    <span className="block h-4 w-3/5 rounded-pill bg-muted/25 shimmer" />
-                    <span className="block h-3 w-4/5 rounded-pill bg-muted/15 shimmer" />
-                </div>
-            </div>
-            <span className="mx-auto mt-3 block h-6 w-36 rounded-pill bg-muted/15 shimmer" />
-        </div>
-
-        {/* Glance: 2-up tile grid (label over value, trailing orb) */}
-        <div data-mobile-canvas-gutter className="px-4">
-            <div className="grid grid-cols-2 gap-3">
-                {[0, 1].map((tile) => (
-                    <div key={tile} className="surface-card flex min-h-[72px] items-start justify-between gap-2 rounded-inner px-4 py-3">
-                        <div className="min-w-0 flex-1">
-                            <span className="block h-3 w-14 rounded-pill bg-muted/25 shimmer" />
-                            <span className="mt-2 block h-4 w-4/5 rounded-pill bg-muted/25 shimmer" />
-                        </div>
-                        <span className="h-7 w-7 shrink-0 rounded-pill bg-muted/20 shimmer" />
-                    </div>
-                ))}
-            </div>
-        </div>
-
-        </div>
-
+    <div className={adaptiveTablet ? "tablet-today-layout" : "today-single-lane"} role="status" aria-label="Loading today" data-today-loading>
+      <div className="today-single-lane" aria-hidden="true">
+        <section data-mobile-canvas-gutter className="px-4" data-today-hero>
+          <div className="today-heading-row">
+            <span className="h-4 w-28 rounded-pill bg-muted/25 shimmer" />
+            <h1 data-today-page-title className={`today-page-title ${COMPACT_DISPLAY_HEADLINE}`}>Today</h1>
+          </div>
+          <div className={`today-hero-value ${COMPACT_DISPLAY_HEADLINE}`}>
+            <span className="today-hero-number rounded-inner bg-muted/25 shimmer" style={{width:'.62em',height:'.85em'}}/>
+            <span className="today-hero-label flex flex-col gap-2" style={{width:'5.7em'}}>
+              <span className="h-[.72em] w-full rounded-pill bg-muted/25 shimmer"/>
+              <span className="h-[.72em] w-3/4 rounded-pill bg-muted/20 shimmer"/>
+            </span>
+          </div>
+          <div className="today-primary-action flex w-full items-center gap-3 p-3.5">
+            <span className="h-11 w-11 shrink-0 rounded-pill bg-muted/25 shimmer" />
+            <span className="h-4 w-36 rounded-pill bg-muted/25 shimmer"/>
+            <span className="ml-auto h-9 w-9 rounded-pill bg-muted/20 shimmer"/>
+          </div>
+        </section>
+        <section data-mobile-canvas-gutter className="px-4">
+          <div className="grid grid-cols-2 gap-3">
+            {[0,1].map(tile=><div key={tile} className="surface-card today-metric-tile flex flex-col gap-2">
+              <span className="h-3 w-3/5 rounded-pill bg-muted/25 shimmer"/>
+              <span className="h-9 w-2/5 rounded-pill bg-muted/25 shimmer"/>
+              <span className="h-3 w-1/3 rounded-pill bg-muted/15 shimmer"/>
+            </div>)}
+          </div>
+        </section>
+      </div>
     </div>
 );
 
@@ -208,6 +199,8 @@ export const MobileToday = ({
     loading = false,
     isFetching = false,
     routingPath = null,
+    routingIntent = null,
+    refreshing = false,
     onAction,
     onRefresh,
 }) => {
@@ -244,10 +237,11 @@ export const MobileToday = ({
         rows.some((row) => row.id === expandedRow) ? expandedRow : null
     ), [expandedRow, rows]);
 
-    const handleNavigate = useCallback((event, path) => {
+    const handleNavigate = useCallback((event, path, item) => {
         if (!path) return;
         triggerFromEvent(event, { variant: FEEDBACK_TYPES.CLICK, haptic: true, sound: true });
-        onAction?.(path);
+        if (item?.requestScope) onAction?.(path, {requestScope:item.requestScope, source:item.label});
+        else onAction?.(path);
     }, [onAction, triggerFromEvent]);
 
     const handleToggleRow = useCallback((event, rowId) => {
@@ -259,12 +253,13 @@ export const MobileToday = ({
     const HeroIcon = hero.icon || Activity;
     const headline = splitTodayCount(hero.headline);
     const signalInk = TODAY_SIGNAL_INK[hero.tone] || TODAY_SIGNAL_INK.muted;
-    const primaryOpening = Boolean(hero.path) && routingPath === hero.path;
+    const primaryOpening = Boolean(hero.path) && routingPath === hero.path && (!routingIntent || routingIntent === 'primary');
+    const openPrimary = () => hero.requestScope ? onAction?.(hero.path, {requestScope:hero.requestScope,source:'primary'}) : onAction?.(hero.path);
     const primaryLabel = hero.primaryAction === 'Review' && hero.path === '/emergencies' ? 'Review requests' : hero.primaryAction;
     const presentation = getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems });
     const primaryCard = (
         <TapButton
-            onClick={() => onAction?.(hero.path)}
+            onClick={openPrimary}
             disabled={!hero.path || Boolean(routingPath)}
             data-state={primaryOpening ? 'opening' : 'idle'}
             aria-label={primaryLabel}
@@ -289,13 +284,13 @@ export const MobileToday = ({
 <section data-mobile-canvas-gutter className="px-4" data-today-hero data-today-tone={hero.tone}>
                                     <div className="today-heading-row">
                                         <div className="today-heading-status">
-                                        <SignalEyebrow quiet marker="dot" label={hero.status} icon={HeroIcon} className={`today-signal-eyebrow inline-flex items-center gap-2 text-xs font-semibold ${signalInk}`} onActivate={live&&hero.path&&hero.tone!=='muted'?()=>onAction?.(hero.path):undefined} actionLabel={hero.primaryAction} disabled={Boolean(routingPath)}/>
+                                        <SignalEyebrow quiet marker="dot" label={hero.status} icon={HeroIcon} className={`today-signal-eyebrow inline-flex items-center gap-2 text-xs font-semibold ${signalInk}`} onActivate={live&&hero.path&&hero.tone!=='muted'?openPrimary:undefined} actionLabel={hero.primaryAction} disabled={Boolean(routingPath)}/>
                                         {/* Background-refetch feedback: the parent keeps placeholder
                                             data on screen while refetching, so `loading` stays false —
                                             `isFetching` is the only signal. Hidden under the skeleton,
                                             which already communicates load. Anchored to the status row
                                             so its appearance never shifts layout. */}
-                                        {isFetching && <UpdatingPill />}
+                                        <span className="today-update-slot" data-updating={Boolean(isFetching || refreshing)}>{(isFetching || refreshing) && <UpdatingPill />}</span>
                                         </div>
                                         <h1 data-today-page-title data-navbar-title={desktop ? "true" : undefined} className={`today-page-title ${COMPACT_DISPLAY_HEADLINE}`}>Today</h1>
                                     </div>
@@ -307,6 +302,7 @@ export const MobileToday = ({
                                             <span className="surface-card rounded-pill px-3 py-1.5 text-xs font-medium text-muted-foreground">
                                                 Retry needed
                                             </span>
+                                            {onRefresh && <button type="button" onClick={onRefresh} disabled={refreshing} className="rounded-pill surface-control px-3 py-2 text-xs font-semibold" aria-busy={refreshing || undefined}>{refreshing ? 'Refreshing…' : 'Try again'}</button>}
                                         </div>}
                                     {primaryCard}
                                 </section>
@@ -375,7 +371,8 @@ presentation.glance.length > 0 && <section data-mobile-canvas-gutter className="
                                                 key={item.label}
                                                 item={item}
                                                 onPress={handleNavigate}
-                                                routingPath={routingPath}
+                                                routingPath={routingIntent && routingIntent !== item.label ? null : routingPath}
+                                                navigationPending={Boolean(routingPath)}
                                                 toneClassMap={toneClass}
                                                 dataAttr="data-mobile-today-glance"
                                                 variant="signal"

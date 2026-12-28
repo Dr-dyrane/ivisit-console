@@ -120,3 +120,12 @@
 .today-primary-iconwell,.today-quick-iconwell { background:transparent; }
 .today-hero-number[data-count-digits="4"] { font-size:clamp(48px,15cqw,78px); }
 .today-hero-number:is([data-count-digits="5"],[data-count-digits="6"],[data-count-digits="7"]) { font-size:clamp(32px,10cqw,62px); }
+
+/* The refetch cue shares the eyebrow row without changing its measured size. */
+.today-heading-status { position:relative; }
+.today-update-slot { position:absolute; top:100%; left:0; white-space:nowrap; line-height:1; }
+.today-update-slot > span { display:block; padding:0; background:transparent; font-size:11px; line-height:14px; }
+[data-today-loading] .today-hero-value { min-height:var(--ds-expressive-number-size); }
+@media (prefers-reduced-motion:reduce) {
+ [data-today-loading] .shimmer { animation:none!important; }
+}

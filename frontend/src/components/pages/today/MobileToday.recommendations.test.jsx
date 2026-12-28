@@ -60,6 +60,32 @@ describe('mobile Today expandable recommendations',()=>{
     expect(card.querySelector('[data-today-primary-spinner]')).toBeNull();
     expect(card.disabled).toBe(false);
   });
+  it('opens the exact request partition and animates only the selected action',async()=>{
+    const onAction=jest.fn();
+    const today={...next,requestScope:'pending'};
+    const glanceItems=[{label:'Requests',value:'1 to review',path:'/emergencies',tone:'danger',requestScope:'pending',activeMetric:{label:'Active requests',value:'3',tone:'primary',requestScope:'active'}}];
+    const render=(routingPath=null,routingIntent=null)=>root.render(<MobileToday today={today} glanceItems={glanceItems} live onAction={onAction} routingPath={routingPath} routingIntent={routingIntent}/>);
+    await act(async()=>render());
+    await act(async()=>host.querySelector('[data-today-primary-action]').click());
+    expect(onAction).toHaveBeenLastCalledWith('/emergencies',{requestScope:'pending',source:'primary'});
+    await act(async()=>host.querySelector('[data-mobile-today-glance="active requests"]').click());
+    expect(onAction).toHaveBeenLastCalledWith('/emergencies',{requestScope:'active',source:'Active requests'});
+    await act(async()=>render('/emergencies','Active requests'));
+    expect(host.querySelector('[data-today-primary-spinner]')).toBeNull();
+    expect(host.querySelector('[data-mobile-today-glance="active requests"]').getAttribute('aria-busy')).toBe('true');
+    expect(host.querySelector('[data-today-primary-action]').disabled).toBe(true);
+  });
+  it('shows retry for an unavailable dashboard without pretending counts are loaded',async()=>{
+    const onRefresh=jest.fn();
+    await act(async()=>root.render(<MobileToday today={{...next,headline:'Live details are not ready',tone:'muted'}} live={false} onRefresh={onRefresh}/>));
+    const button=Array.from(host.querySelectorAll('button')).find(el=>el.textContent==='Try again');
+    expect(button).toBeTruthy();
+    await act(async()=>button.click());
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+    await act(async()=>root.render(<MobileToday today={next} loading/>));
+    expect(host.querySelector('[aria-label="Loading today"]')).toBeTruthy();
+    expect(host.querySelector('[data-today-primary-action]')).toBeNull();
+  });
   it('uses the shared Hospital display scale on desktop while keeping phone and tablet compact',async()=>{
     await act(async()=>root.render(<MobileToday today={next} live/>));
     expect(host.querySelectorAll('h1')).toHaveLength(1);

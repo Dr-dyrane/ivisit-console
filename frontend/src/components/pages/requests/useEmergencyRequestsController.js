@@ -27,6 +27,8 @@ export const useEmergencyRequestsController = () => {
   const { isPhone, isTablet, isMobile } = useNavigation();
   const location = useLocation();
   const routeRequestId = new URLSearchParams(location.search).get('id');
+  const routeScope = !routeRequestId ? new URLSearchParams(location.search).get('scope') : null;
+  const initialKpi = ['pending','active','all'].includes(routeScope) ? routeScope : null;
   const deepLinkKey = routeRequestId ? `${location.key}:${routeRequestId}` : null;
   const [deepLinkResolution, setDeepLinkResolution] = useState(null);
   const resolvedDeepLink = deepLinkResolution?.key === deepLinkKey ? deepLinkResolution : null;
@@ -67,7 +69,7 @@ export const useEmergencyRequestsController = () => {
     sortConfig,
     handleSort,
     queryFilter,
-  } = useEmergencyRequestsQueryState({ authReady });
+  } = useEmergencyRequestsQueryState({ authReady, initialKpi });
 
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [focusedRequestId, setFocusedRequestId] = useState(null);

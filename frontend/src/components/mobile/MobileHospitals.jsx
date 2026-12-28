@@ -6,7 +6,7 @@ import {
   OverviewGroup,
   SearchRow,
   SkeletonGroupPanel,
-  UpdatingPillRow,
+  UpdatingPill,
 } from './canon';
 import { Button } from '../ui/button';
 import { MobileKPIStrip } from './MobileKPIStrip';
@@ -124,9 +124,10 @@ export const MobileHospitals = ({
           </section>
           <section data-mobile-canvas-gutter className="px-4">
 
-            <UpdatingPillRow
-              show={(controller.refetching || controller.isBuffering) && !controller.showTopSectionLoading}
-            />
+            <div className="relative mt-4 h-0" data-hospital-refetch-slot>
+              {(controller.refetching || controller.isBuffering) && !controller.showTopSectionLoading &&
+                <div className="absolute right-0 bottom-0"><UpdatingPill /></div>}
+            </div>
 
             <div className="mt-3 space-y-2">
               {selectionEnabled && (
@@ -167,7 +168,7 @@ export const MobileHospitals = ({
               )}
 
               {controller.showTopSectionLoading ? (
-                <SkeletonGroupPanel rows={6} />
+                <div role="status" aria-label="Loading hospitals"><SkeletonGroupPanel rows={4} trailing="pill" /></div>
               ) : (
                 <div className="space-y-[18px]">
                   {controller.hospitalGroups.map((group) => (
@@ -212,10 +213,10 @@ export const MobileHospitals = ({
                       : controller.hasFilter
                         ? 'Try resetting filters to see the full network.'
                         : 'Facilities will appear here once registered.'}
-                  onRecover={!errorMessage && (filters?.search || controller.hasFilter)
+                  onRecover={errorMessage ? onRetry : (filters?.search || controller.hasFilter)
                     ? () => setFilters(() => ({}))
                     : undefined}
-                  recoverLabel={!errorMessage && filters?.search
+                  recoverLabel={errorMessage ? 'Try again' : filters?.search
                     ? 'Clear Search'
                     : !errorMessage && controller.hasFilter
                       ? 'Reset Filters'

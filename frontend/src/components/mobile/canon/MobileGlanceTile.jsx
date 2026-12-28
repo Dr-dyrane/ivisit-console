@@ -7,6 +7,7 @@ export const MobileGlanceTile = ({
   item,
   onPress = null,
   routingPath = null,
+  navigationPending = false,
   toneClassMap,
   dataAttr = 'data-mobile-glance',
   variant = 'default',
@@ -22,7 +23,7 @@ export const MobileGlanceTile = ({
   const ink = TODAY_SIGNAL_INK[item.tone] || TODAY_SIGNAL_INK.muted;
   if (signal) return (
     <Component
-      {...(interactive ? { type:'button', onClick: event => onPress(event, actionKey), whileTap:{scale:0.988}, 'aria-label':`${item.label}: ${item.value}${isOpening ? ', opening' : ''}` } : {})}
+      {...(interactive ? { type:'button', onClick: event => onPress(event, actionKey, item), disabled:navigationPending, 'aria-busy':isOpening || undefined, whileTap:{scale:0.988}, 'aria-label':`${item.label}: ${item.value}${isOpening ? ', opening' : ''}` } : {})}
       {...{[dataAttr]:String(item.label || '').toLowerCase()}}
       data-state={isOpening ? 'opening' : 'idle'}
       data-today-metric-tile

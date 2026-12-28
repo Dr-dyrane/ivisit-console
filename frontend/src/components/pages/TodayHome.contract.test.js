@@ -751,7 +751,7 @@ describe('TodayHome role contract', () => {
     // purpose: it adds first-click-wins + timer-ref cleanup that the shared
     // useWayfindingNav does not carry yet (recorded kit gap).
     expect(source).toContain("import { routeFeedbackMs } from '../console/WorkspaceStage';");
-    expect(source).toContain('const handleAction = useCallback((path) => {');
+    expect(source).toContain('const handleAction = useCallback((path, intent) => {');
     expect(source).toContain('if (routingPath || routeTimerRef.current !== null) return;');
     expect(source).toContain("import('./EmergencyRequestsPage').catch(() => undefined)");
     expect(source).toContain('routeReady.then(() => {');

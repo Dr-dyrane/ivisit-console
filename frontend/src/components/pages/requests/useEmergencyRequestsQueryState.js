@@ -9,12 +9,12 @@ import {
   hasActiveRequestFilters,
 } from './requestPageModel';
 
-export const useEmergencyRequestsQueryState = ({ authReady }) => {
+export const useEmergencyRequestsQueryState = ({ authReady, initialKpi = null }) => {
   const pagination = usePagination(20);
   const setRequestTotalCount = pagination.setTotalCount;
   const [requestStats, setRequestStats] = useState(null);
   const [filters, setFilterState] = useState(EMPTY_REQUEST_FILTERS);
-  const [kpiFilter, setKpiFilterState] = useState(null);
+  const [kpiFilter, setKpiFilterState] = useState(initialKpi);
   // A derived default KPI may change when statistics arrive. Only a real user
   // filter/sort action may release an explicitly linked record.
   const [scopeIntentRevision, setScopeIntentRevision] = useState(0);

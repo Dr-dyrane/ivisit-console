@@ -62,6 +62,7 @@ export function buildToday({
       status: 'Needs attention',
       primaryAction: 'Review',
       path: '/emergencies',
+      requestScope: 'pending',
       icon: ClipboardList,
       tone: 'danger',
     };
@@ -95,6 +96,7 @@ export function buildToday({
       status: 'Active',
       primaryAction: 'Open requests',
       path: '/emergencies',
+      requestScope: 'active',
       icon: ClipboardList,
       tone: 'primary',
     };

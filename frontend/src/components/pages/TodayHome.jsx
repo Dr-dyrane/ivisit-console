@@ -71,6 +71,7 @@ export const TodayHome = ({ role }) => {
   // context default {} -> isMobile undefined -> desktop render.
   const { isPhone, isTablet } = useNavigation();
   const [routingPath, setRoutingPath] = useState(null);
+  const [routingIntent, setRoutingIntent] = useState(null);
   // Manual refresh state: navigation-only stays intact - refreshAllData is the
   // PageDataContext owner re-running its own fetchers, not a page-owned read.
   const [pageRefreshing, setPageRefreshing] = useState(false);
@@ -197,12 +198,14 @@ export const TodayHome = ({ role }) => {
   }, [approvalCount, emergencyActiveCount, emergencyReviewCount, isTodayInitialLoading, live, loading, orgUnlinked, providerCount, roleCopy, roleKind, skippedOnboarding, visitCount]);
 
   const routeTimerRef = useRef(null);
-  const handleAction = useCallback((path) => {
+  const handleAction = useCallback((path, intent) => {
     if (!path) return;
     // First click wins: ignore while a route transition is already acknowledged, so a
     // double-click (or a second target) can never queue two navigations.
     if (routingPath || routeTimerRef.current !== null) return;
     setRoutingPath(path);
+    const requestScope = path === '/emergencies' && ['pending','active','all'].includes(intent?.requestScope) ? intent.requestScope : null;
+    setRoutingIntent(intent?.source || null);
     // Load the existing lazy Requests route while the in-place feedback is visible.
     // The same import is used by AppRoutes; do not fetch data or mutate any request here.
     const routeReady = path === '/emergencies'
@@ -212,9 +215,11 @@ export const TodayHome = ({ role }) => {
       routeReady.then(() => {
         if (routeTimerRef.current === null) return;
         routeTimerRef.current = null;
-        navigate(path);
+        if (requestScope) navigate(path + '?scope=' + requestScope);
+        else navigate(path);
         // Same-route navigations don't unmount us - reset so the spinner never sticks.
         setRoutingPath(null);
+        setRoutingIntent(null);
       });
     }, routeFeedbackMs);
   }, [navigate, routingPath]);
@@ -313,7 +318,7 @@ export const TodayHome = ({ role }) => {
           adaptiveTablet: adaptiveView,
           today, glanceItems, quickActions, invitationContent:<TodayInvitationDeck setupContent={setupContent}/>, onDeferSetup, rows, live,
           role: roleCopy, loading: isPhone || isTablet ? hasTodayInitialLoading : isTodayInitialLoading, isFetching,
-          routingPath, onAction: handleAction, onRefresh: handleRefresh,
+          routingPath, routingIntent, refreshing: pageRefreshing, onAction: handleAction, onRefresh: handleRefresh,
         };
         return isPhone || isTablet
           ? <MobileToday {...props} />
