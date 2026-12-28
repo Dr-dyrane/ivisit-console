@@ -422,7 +422,9 @@ export const getRequestDirectorySignal = ({ stats, kpiFilter, loadError, loading
   if (hasActiveRequestFilters(filters) && stats?.total != null && Number(stats.total)===0) {
     return { icon: LayoutGrid, tone: 'muted', label: 'Filtered', headline: 'No matching requests', target: null };
   }
-  const scope = Number(stats?.pending) > 0 ? 'pending' : activeScope;
+  // The all view may lead with urgent work. A deliberately selected partition
+  // must describe its own records instead of silently advertising another scope.
+  const scope = activeScope === 'all' && Number(stats?.pending) > 0 ? 'pending' : activeScope;
   const countKey = scope === 'all' ? 'total' : scope;
   const count = stats?.[countKey];
   if (count == null || !Number.isFinite(Number(count))) return {

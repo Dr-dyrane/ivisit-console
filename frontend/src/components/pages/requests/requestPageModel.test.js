@@ -311,6 +311,7 @@ describe('Requests mobile model', () => {
 });
 
 test('request directory headlines use authoritative aggregate counts and quiet status, not the visible page', () => {
+  expect(getRequestDirectorySignal({ stats: {pending: 3, active: 7, total: 50}, kpiFilter: 'active' })).toMatchObject({headline:'7 active requests',label:'Active',target:'all'});
   expect(getRequestDirectorySignal({ stats: {pending: 3, total: 50}, kpiFilter: 'all' })).toMatchObject({ headline: '3 requests to review', label: 'Needs attention', target: 'pending', subhead: null });
   expect(getRequestDirectorySignal({ stats: {pending: 0, total: 50}, kpiFilter: 'all' })).toMatchObject({ headline: '50 requests', target: 'all' });
   expect(getRequestDirectorySignal({ stats: {}, kpiFilter: 'pending' })).toMatchObject({ headline: 'Requests', target: null });
