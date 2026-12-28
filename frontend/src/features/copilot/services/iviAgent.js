@@ -8,15 +8,24 @@ const unavailable = () => ({title:'Unable to verify',body:'The check did not fin
 const requestOps = new Set(['oldest','wait','rest','inspect','open','assign','why']);
 const cancelled = () => new DOMException('Stopped','AbortError');
 
+// Only unambiguous, local requests become typed read intents. Explicit write
+// requests still go through the existing draft/confirmation workflow.
 export function dispatchQuestion(question, inQueue=false) {
-  const q=question.trim().toLowerCase().replace(/[.?!]+$/,'').replace(/\s+/g,' ');
-  if (/^(?:please )?(?:show|list|check|review|which|what)(?: me)? (?:the )?(?:dispatch queue|dispatch readiness|(?:rides|requests) (?:are )?ready (?:to dispatch|for dispatch)|paid unassigned rides)$/.test(q)) {
+  const q=String(question||'').trim().toLowerCase().replace(/[.?!]+$/,'').replace(/[,]/g,' ').replace(/\s+/g,' ')
+    .replace(/^(?:please |hey ivi |ivi )+/,'').replace(/ please$/,'');
+  if (/^(?:(?:can|could|would) you )?(?:show|list|check|review|which|what)(?: me)? (?:the )?(?:dispatch queue|dispatch readiness|(?:rides|requests) (?:are )?ready (?:to dispatch|for dispatch)|paid unassigned rides)$/.test(q) ||
+      /^(?:which|what) (?:rides|requests) (?:can (?:we|i) dispatch|need (?:a )?responder|are awaiting dispatch)$/.test(q)) {
     return {action:'queue'};
   }
   if (inQueue) {
-    const match=q.match(/^(check|inspect|open|show)(?: readiness for)? (?:the )?(first|second|third|fourth)(?: one| ride| request)?$/);
-    if(match)return {action:match[1]==='open'?'openRide':'checkRide',index:['first','second','third','fourth'].indexOf(match[2])};
-    if (/^(?:check again|why|can we dispatch (?:it|that one)|is it ready)$/.test(q))return {action:'checkRide'};
+    if (/^(?:refresh|reload|show|list|review)(?: the)? (?:queue|rides|requests)(?: again)?$/.test(q) || /^(?:refresh|show all|show the rest|back to (?:the )?queue)$/.test(q)) return {action:'queue'};
+    const position=q.match(/^(?:(?:can|could) you )?(?:(check|inspect|open|show|review)(?: readiness for)? |what about |how about |let's check )?(?:the )?(first|second|third|fourth|1st|2nd|3rd|4th)(?: one| ride| request)?$/);
+    if(position){
+      const ordinal=['first','second','third','fourth'].indexOf(position[2]);
+      return {action:position[1]==='open'?'openRide':'checkRide',index:ordinal<0?Number(position[2][0])-1:ordinal};
+    }
+    if (/^(?:open|show me|view) (?:it|that one|this ride|the selected (?:ride|request)|the request)$/.test(q))return {action:'openRide'};
+    if (/^(?:check again|recheck(?: it)?|why|why not|can (?:we|i) dispatch (?:it|that one|this ride)|is (?:it|this ride|that one) ready|is there (?:a|an) (?:unit|ambulance|responder)(?: available)?|(?:check|inspect) (?:it|that one|this ride))$/.test(q))return {action:'checkRide'};
   }
   return null;
 }
@@ -59,21 +68,22 @@ export async function runIviTurn({intent,seed,tools,readers,signal,isCurrent,onS
     const refs=queue.rows.map(row=>row.id);
     const rows=queue.rows.map(row=>({id:row.id,displayId:row.label,serviceType:'ambulance',dispatchCandidate:true}));
     const observedAt=new Date().toISOString();
-    const list=(title,body)=>({answer:{title,body,rows},refs,observedAt});
+    const list=(title,body)=>({answer:{title,body,rows},refs,queueCount:queue.count,observedAt});
     if(!refs.length)return list('No rides to check','No paid, unassigned rides were found in this dispatch queue.');
     if(intent.action==='queue')return list('Dispatch queue', (queue.count>4?'Showing 4 of '+queue.count+' rides. ':'')+'Choose a paid, unassigned ride to check for a ready responder.');
-    if(refs.length!==seed.refs?.length || refs.some((id,i)=>id!==seed.refs[i])){
+    if((Number.isSafeInteger(seed.queueCount)&&queue.count!==seed.queueCount) || refs.length!==seed.refs?.length || refs.some((id,i)=>id!==seed.refs[i])){
       return list('The queue changed','Choose from the updated list before continuing.');
     }
     const id=intent.index==null?seed.selectedId:seed.refs[intent.index];
     const row=rows.find(item=>item.id===id);
     if(!row)return list('Which ride?','Select a ride to check readiness.');
-    if(intent.action==='openRide')return {answer:{title:row.displayId,body:'Opening this request.',openId:id},refs,selectedId:id,observedAt};
+    if(intent.action==='openRide')return {answer:{title:row.displayId,body:'Opening this request.',openId:id},refs,queueCount:queue.count,selectedId:id,observedAt};
     const match=await read('readiness',id);
     if(match?.availability==='denied')return {answer:denied()};
+    if(match?.availability==='no_match'&&match.requestId===id)return {answer:{title:'No ready responder found',body:'No eligible unit was found in the checked fleet. No offer was sent. Review fleet readiness or retry when availability changes.',rows:[row],handoff:'requests'},selectedId:id,refs,queueCount:queue.count,observedAt};
     if(match?.requestId!==id||!match.ambulanceId||!match.ambulanceLabel||!Number.isFinite(Date.parse(match.checkedAt)))throw new Error('Unverified match');
     return {answer:{title:row.displayId,body:match.ambulanceLabel+' passed the readiness check. No offer was sent. Open the request to review dispatch.',rows:[row],ready:true},
-      selectedId:id,refs,observedAt:match.checkedAt};
+      selectedId:id,refs,queueCount:queue.count,observedAt:match.checkedAt};
   }
 
   try {

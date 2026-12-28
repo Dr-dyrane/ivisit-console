@@ -56,3 +56,41 @@ test('facility access revoked during ride read prevents nearby-responder lookup'
  expect((await runIviTurn(input)).answer.title).toBe('Readiness not confirmed');
  expect(supabase.rpc).not.toHaveBeenCalled();expect(getAmbulance).not.toHaveBeenCalled();
 });
+
+test('Stop during selected ride read prevents starting the nearby lookup',async()=>{
+ const controller=new AbortController();
+ getEmergencyRequest.mockImplementationOnce(async()=>{controller.abort();return ride;});
+ await expect(prepareIviResponderOffer(scope,b,{signal:controller.signal})).rejects.toMatchObject({name:'AbortError'});
+ expect(supabase.rpc).not.toHaveBeenCalled();
+});
+test('Stop during nearby lookup prevents candidate and readiness reads',async()=>{
+ const controller=new AbortController();
+ supabase.rpc.mockImplementationOnce(async()=>{controller.abort();return {data:[{id:c}]};});
+ await expect(prepareIviResponderOffer(scope,b,{signal:controller.signal})).rejects.toMatchObject({name:'AbortError'});
+ expect(getAmbulance).not.toHaveBeenCalled();
+ expect(supabase.rpc).toHaveBeenCalledTimes(1);
+});
+test('scope change during candidate read prevents further readiness calls',async()=>{
+ let current=true;
+ getAmbulance.mockImplementationOnce(async()=>{current=false;return {id:c,status:'available',organization_id:'org'};});
+ await expect(prepareIviResponderOffer(scope,b,{isCurrent:()=>current})).rejects.toMatchObject({name:'AbortError'});
+ expect(supabase.rpc).toHaveBeenCalledTimes(1);
+});
+test('mismatched candidate ID cannot lead to a readiness query',async()=>{
+ getAmbulance.mockResolvedValueOnce({id:a,status:'available',organization_id:'org'});
+ await expect(prepareIviResponderOffer(scope,b)).rejects.toThrow('temporarily unavailable');
+ expect(supabase.rpc).toHaveBeenCalledTimes(1);
+});
+test('verified no candidates differs from an unavailable or partial lookup',async()=>{
+ supabase.rpc.mockResolvedValueOnce({data:[]});
+ expect(await prepareIviResponderOffer(scope,b)).toEqual({availability:'no_match',requestId:b});
+ supabase.rpc.mockResolvedValueOnce({error:{code:'503'}});
+ await expect(prepareIviResponderOffer(scope,b)).rejects.toThrow('temporarily unavailable');
+ supabase.rpc.mockResolvedValueOnce({data:null});
+ await expect(prepareIviResponderOffer(scope,b)).rejects.toThrow('temporarily unavailable');
+});
+
+test('partial responder readiness evidence must not be reported as an empty fleet',async()=>{
+ supabase.rpc.mockImplementation(async key=>key==='nearby_ambulances'?{data:[{id:c}]}:{error:{code:'503'}});
+ await expect(prepareIviResponderOffer(scope,b)).rejects.toThrow('temporarily unavailable');
+});

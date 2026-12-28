@@ -48,7 +48,7 @@ export function useReviewConversation({tools,principalKey,profile,orgId,canNavig
           review:abortSignal=>getReviewRequestEvidence({expectedScope,abortSignal}),
           completed:abortSignal=>getCompletedRideEvidence({expectedScope,abortSignal}),
           dispatchQueue:signal=>listIviOfferRequests(profile,signal),
-          readiness:(_,id)=>prepareIviResponderOffer(profile,id),
+          readiness:(signal,id)=>prepareIviResponderOffer(profile,id,{signal,isCurrent:()=>isCurrent()&&latestTools.current.canRead('readiness')}),
         },
       });
     }catch{
@@ -64,7 +64,7 @@ export function useReviewConversation({tools,principalKey,profile,orgId,canNavig
       return true;
     }
     if(seed.dispatchMode){
-      append(answer,{refs:result.refs||[],selectedId:result.selectedId,checkedAt:result.observedAt});
+      append(answer,{refs:result.refs||[],queueCount:result.queueCount,selectedId:result.selectedId,checkedAt:result.observedAt});
       if(answer.openId&&canNavigate('/emergencies'))navigateRecord(answer.openId);
       return true;
     }

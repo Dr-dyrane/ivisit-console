@@ -13,6 +13,7 @@ import {acceptEmergencyRequest} from './emergency/lifecycleCommands';
 import {listIviDispatchRequests} from './emergency/listQueries';
 import {isValidUUID} from '../lib/utils';
 import { extractCoordinatePair } from '../utils/emergencyRequestMapper';
+import { throwIfQueryAborted } from './queryAbort';
 
 const DISPATCH_RADIUS_KM = 50;
 const DISPATCH_CANDIDATE_LIMIT = 50;
@@ -194,7 +195,8 @@ export async function dispatchEmergency(emergencyId, emergencyDetails) {
   }
 }
 
-async function findNearestAvailableAmbulance(emergencyId, emergencyDetails, actor) {
+async function findNearestAvailableAmbulance(emergencyId, emergencyDetails, actor, {check=()=>{},strictProof=false}={}) {
+  check();
   const coordinates = extractCoordinatePair(
     emergencyDetails?.patient_location,
     emergencyDetails?.pickup_location,
@@ -209,14 +211,21 @@ async function findNearestAvailableAmbulance(emergencyId, emergencyDetails, acto
     user_lng: coordinates.lng,
     radius_km: DISPATCH_RADIUS_KM,
   });
+  check();
   if (error) {
     console.error('Nearest ambulance lookup failed:', error);
     throw new Error('Ambulance matching is temporarily unavailable.');
   }
 
+  if(strictProof&&!Array.isArray(data))throw new Error('Ambulance matching is temporarily unavailable.');
   const nearbyCandidates = (data || []).slice(0, DISPATCH_CANDIDATE_LIMIT);
+  let incomplete=false;
   for (const candidate of nearbyCandidates) {
+    check();
+    if(strictProof&&!isValidUUID(candidate?.id)){incomplete=true;continue;}
     const ambulance = await getAmbulance(candidate.id);
+    check();
+    if(strictProof&&(!ambulance||ambulance.id!==candidate.id)){incomplete=true;continue;}
     if (!ambulance || normalizeType(ambulance.status) !== 'available') continue;
     if (!ambulanceIsWithinActorScope(ambulance, actor)) continue;
 
@@ -227,12 +236,15 @@ async function findNearestAvailableAmbulance(emergencyId, emergencyDetails, acto
         p_request_id: emergencyId,
       },
     );
+    check();
     if (readinessError) {
+      incomplete=true;
       console.warn('Ambulance readiness check failed:', readinessError);
       continue;
     }
     // Type aliases are part of the server readiness contract (for example,
     // advanced/ALS and critical/CCT). Do not maintain a second client matcher.
+    if(strictProof&&typeof readiness?.ready!=='boolean'){incomplete=true;continue;}
     if (!readiness?.ready) continue;
 
     return {
@@ -242,7 +254,10 @@ async function findNearestAvailableAmbulance(emergencyId, emergencyDetails, acto
     };
   }
 
-  throw new Error(`No eligible ambulance is available within ${DISPATCH_RADIUS_KM} km.`);
+  if(strictProof&&(incomplete||data.length>DISPATCH_CANDIDATE_LIMIT))throw new Error('Ambulance matching is temporarily unavailable.');
+  const noMatch=new Error(`No eligible ambulance is available within ${DISPATCH_RADIUS_KM} km.`);
+  noMatch.code='NO_ELIGIBLE_AMBULANCE';
+  throw noMatch;
 }
 
 /**
@@ -367,18 +382,26 @@ export async function listIviOfferRequests(scope,abortSignal){
   if(!canOfferIviDispatch(scope))return {availability:'denied'};
   return listIviDispatchRequests({expectedScope:scope,abortSignal});
 }
-export async function prepareIviResponderOffer(scope,requestId){
+export async function prepareIviResponderOffer(scope,requestId,{signal,isCurrent=()=>true}={}){
+  const check=()=>{throwIfQueryAborted(signal);if(!isCurrent())throw new DOMException('Stopped','AbortError');};
+  check();
   if(!canOfferIviDispatch(scope)||!isValidUUID(requestId))throw new Error('Dispatch access unavailable.');
   const user=await getCurrentUser({force:true,quiet:true});
+  check();
   if(!sameIviActor(user,scope))throw new Error('Dispatch access changed.');
   const request=await getEmergencyRequest(requestId);
+  check();
   if(request?.id!==requestId)throw new Error('Selected request no longer matches.');
   assertIviReady(user,scope,request);
   // The request read can outlive a principal or facility change. Reauthorize
   // before exposing even the first candidate lookup, not only before mutation.
   const refreshedActor=await getCurrentUser({force:true,quiet:true});
+  check();
   assertIviReady(refreshedActor,scope,request);
-  const candidate=await findNearestAvailableAmbulance(requestId,request,refreshedActor);
+  let candidate;
+  try{candidate=await findNearestAvailableAmbulance(requestId,request,refreshedActor,{check,strictProof:true});}
+  catch(error){check();if(error.code==='NO_ELIGIBLE_AMBULANCE')return {availability:'no_match',requestId};throw error;}
+  check();
   if(!isValidUUID(candidate.id))throw new Error('Ambulance identity unavailable.');
   return {requestId,requestLabel:safeLabel(request.display_id)||'Ambulance request',
     ambulanceId:candidate.id,ambulanceLabel:safeLabel(candidate.call_sign)||safeLabel(candidate.display_id)||'Ready ambulance',
@@ -390,7 +413,7 @@ export async function confirmIviResponderOffer(scope,draft,{isCurrent=()=>false}
   // letting the canonical atomic dispatch receiver claim the unit.
   if(!isCurrent()||!draft||!canOfferIviDispatch(scope))return {outcome:'not_sent'};
   let fresh;
-  try{fresh=await prepareIviResponderOffer(scope,draft.requestId);}catch{return {outcome:'not_sent'};}
+  try{fresh=await prepareIviResponderOffer(scope,draft.requestId,{isCurrent});}catch{return {outcome:'not_sent'};}
   if(!isCurrent()||fresh.ambulanceId!==draft.ambulanceId)return {outcome:'changed'};
   const user=await getCurrentUser({force:true,quiet:true});
   if(!isCurrent()||!sameIviActor(user,scope))return {outcome:'not_sent'};

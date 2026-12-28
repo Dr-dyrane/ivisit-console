@@ -13,7 +13,7 @@ export function IviDispatchPanel({profile,onCancel,onOpenRequests,onSettlement,o
  const [phase,setPhase]=useState('loading'),[queue,setQueue]=useState(null),[draft,setDraft]=useState(null),[receipt,setReceipt]=useState(null),[note,setNote]=useState(null);
  const alive=useRef(false),lock=useRef(false),generation=useRef(0);
  const scope=useRef(profile);scope.current=profile;
- const scopeKey=JSON.stringify([profile?.id,profile?.role,profile?.organization_id,profile?.is_active]);
+ const scopeKey=JSON.stringify([profile?.id,profile?.role,profile?.organization_id,profile?.is_active,[...(profile?.hospital_ids||[])].sort(),[...(profile?.organization_scope?.facilityIds||[])].sort()]);
  const currentScopeKey=useRef(scopeKey);currentScopeKey.current=scopeKey;
  const load=async(signal)=>{
    const key=scopeKey,version=++generation.current;
@@ -25,8 +25,8 @@ export function IviDispatchPanel({profile,onCancel,onOpenRequests,onSettlement,o
  },[scopeKey]);
  const prepare=async row=>{
    if(lock.current||phase!=='choose')return;
-   lock.current=true;const version=++generation.current;setPhase('checking');setNote(null);
-   try{const result=await prepareIviResponderOffer(profile,row.id);if(alive.current&&version===generation.current){setDraft(result);setPhase('review');}}
+   lock.current=true;const version=++generation.current;const key=scopeKey;setPhase('checking');setNote(null);
+   try{const isCurrent=()=>alive.current&&version===generation.current&&key===currentScopeKey.current;const result=await prepareIviResponderOffer(profile,row.id,{isCurrent});if(isCurrent()){if(result.availability==='no_match'){setPhase('choose');setNote('No eligible unit was found in the checked fleet. No offer was sent.');}else{setDraft(result);setPhase('review');}}}
    catch{if(alive.current&&version===generation.current){setPhase('choose');setNote('No ready offer could be prepared. Check the request and fleet status.');}}
    finally{lock.current=false;}
  };
