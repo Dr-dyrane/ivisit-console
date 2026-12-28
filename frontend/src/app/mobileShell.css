@@ -606,3 +606,26 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
   visibility: hidden;
   pointer-events: none;
 }
+
+/* History is its own sheet view. Keep the hidden chat mounted but remove its
+   layout footprint, and dedicate the available rail to the history list. */
+[data-copilot-rail]:has([data-ivi-history-open="true"]) > div:first-child {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: 0;
+}
+[data-copilot-rail]:has([data-ivi-history-open="true"]) [data-ivi-header] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+[data-copilot-rail]:has([data-ivi-history-open="true"]) > div:not(:first-child),
+[role="dialog"]:has([data-ivi-history-open="true"]) [data-copilot-mobile-body] {
+  position: absolute;
+  height: 0;
+  overflow: hidden;
+}
+[data-ivi-history-page] { flex: 1 1 auto; }
+[role="dialog"]:has([data-ivi-history-open="true"]) [data-ivi-history-page] {
+  min-height: calc(100dvh - 124px - var(--safe-bottom, 0px));
+}

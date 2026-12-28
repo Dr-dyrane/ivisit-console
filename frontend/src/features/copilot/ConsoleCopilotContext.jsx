@@ -84,6 +84,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const [archive,setArchive]=useState({scope:principalKey,threads:[]});
   const liveScope=useRef(principalKey);liveScope.current=principalKey;
   const sessionThreads=archive.scope===principalKey?archive.threads:[];
+  const deleteSessionThread=useCallback(id=>setArchive(previous=>previous.scope===principalKey?{scope:principalKey,threads:previous.threads.filter(item=>item.id!==id)}:previous),[principalKey]);
   const clearSessionHistory=useCallback(()=>setArchive(previous=>previous.scope===principalKey?{scope:principalKey,threads:[]}:previous),[principalKey]);
   useEffect(()=>{setArchive({scope:principalKey,threads:[]});},[principalKey]);
   const saveThread=useCallback((id,snapshot)=>{
@@ -96,10 +97,12 @@ export const ConsoleCopilotProvider = ({ children }) => {
     });
   },[principalKey]);
   const [discardRequested,setDiscardRequested]=useState(null);
+  const [restoredThread,setRestoredThread]=useState(null);
+  const restored=restoredThread?.scope===principalKey?restoredThread:null;
   const openGuide=useCallback((question='')=>{
     if(!guideTopics.length)return;
     closeContextPanel();
-    openGuideMode(typeof question==='string'?question.slice(0,160):'');
+    setRestoredThread(null);openGuideMode(typeof question==='string'?question.slice(0,160):'');
   },[guideTopics.length,closeContextPanel,openGuideMode]);
   const openGuideWorkflow=useCallback(async topicId=>{
     if(phase!=='guide')return null;
@@ -110,35 +113,45 @@ export const ConsoleCopilotProvider = ({ children }) => {
     return receipt;
   },[phase,guideTopics,runCommand,close]);
   const [guideBusy,setGuideBusy]=useState(false);
+  const restoreThread=useCallback(id=>{
+    const thread=sessionThreads.find(item=>item.id===id);
+    if(!thread||guideBusy||isExecuting||pendingAction||!guideTopics.length)return false;
+    setRestoredThread({scope:principalKey,...thread});closeContextPanel();openGuideMode('');return true;
+  },[sessionThreads,guideBusy,isExecuting,pendingAction,guideTopics.length,principalKey,closeContextPanel,openGuideMode]);
+  const resumeGuideChat=useCallback(id=>{
+    if(guideBusy||isExecuting||pendingAction)return;
+    if(guideDraftActive)setDiscardRequested({resume:id});else restoreThread(id);
+  },[guideBusy,isExecuting,pendingAction,guideDraftActive,restoreThread]);
   const newGuideChat=useCallback(()=>{if(guideBusy||isExecuting)return;if(guideDraftActive)setDiscardRequested('new');else openGuide();},[guideBusy,isExecuting,guideDraftActive,openGuide]);
   const requestClose=useCallback(()=>{if(guideBusy||isExecuting)return;if(guideDraftActive)setDiscardRequested('close');else close();},[guideBusy,isExecuting,guideDraftActive,close]);
   const cancelDiscard=useCallback(()=>setDiscardRequested(null),[]);
   const confirmDiscard=useCallback(()=>{
     if(guideBusy||isExecuting)return;
     const action=discardRequested;setDiscardRequested(null);
-    if(action==='new')openGuide();else if(action==='close')close();
-  },[guideBusy,isExecuting,discardRequested,openGuide,close]);
+    if(action==='new')openGuide();else if(action==='close')close();else if(action?.resume!==undefined)restoreThread(action.resume);
+  },[guideBusy,isExecuting,discardRequested,openGuide,close,restoreThread]);
   const onOpenExistingHospital=useCallback(hospital=>{if(phase!=='guide'||!canCreateHospital||!guideTopics.some(t=>t.id==='add-hospital')||hospital?.action!=='existing'||!isValidUUID(hospital.id))return;close();navigate('/hospitals?id='+encodeURIComponent(hospital.id));},[phase,canCreateHospital,guideTopics,close,navigate]);
   const openCopilot = useCallback((request) => {
     if (!canOpenFinalDomainRequest({request,pathname:location.pathname,profile,canReach:(p,path)=>canReachRoute(p,path,can)})) return null;
     closeContextPanel();
-    return open(request);
+    setRestoredThread(null);return open(request);
   }, [closeContextPanel, open, location.pathname, profile, can]);
 
+  const resumeRecentGuide=useCallback(()=>{const recent=sessionThreads.find(thread=>thread.id!==(restored?.id??controller.sessionId)&&guideTopics.some(topic=>topic.id===thread.snapshot.guideState?.topicId));if(!recent)return false;resumeGuideChat(recent.id);return true;},[sessionThreads,restored,controller.sessionId,guideTopics,resumeGuideChat]);
   const reviewToday=useCallback(()=>{if(location.pathname==='/'&&todayRequest)openCopilot(todayRequest);},[location.pathname,todayRequest,openCopilot]);
-  const guide=useMemo(()=>({sessionId:controller.sessionId,onReviewToday:location.pathname==='/'&&todayRequest?reviewToday:undefined,onSnapshot:saveThread,onDraftStateChange:setGuideDraftActive,draftActive:guideDraftActive,initialQuestion:controller.initialQuestion,contextReply:controller.contextReply,topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[controller.sessionId,todayRequest,reviewToday,saveThread,guideDraftActive,controller.initialQuestion,controller.contextReply,guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
+  const guide=useMemo(()=>({sessionId:controller.sessionId,archiveId:restored?.id,restoredSnapshot:restored?.snapshot,onResumeRecent:resumeRecentGuide,onReviewToday:location.pathname==='/'&&todayRequest?reviewToday:undefined,onSnapshot:saveThread,onDraftStateChange:setGuideDraftActive,draftActive:guideDraftActive,initialQuestion:controller.initialQuestion,contextReply:controller.contextReply,topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[controller.sessionId,restored,resumeRecentGuide,todayRequest,reviewToday,saveThread,guideDraftActive,controller.initialQuestion,controller.contextReply,guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
 
   useEffect(() => {
     if (isContextPanelOpen && isOpen) close();
   }, [close, isContextPanelOpen, isOpen]);
 
   useEffect(() => {
-    setDiscardRequested(null);close();
+    setDiscardRequested(null);setRestoredThread(null);close();
   }, [close, location.hash, location.pathname, location.search, principalKey]);
 
   const value = useMemo(() => ({
     available: true,
-    guideAvailable: guideTopics.length>0, sessionThreads, clearSessionHistory, discardRequested, cancelDiscard, confirmDiscard,
+    guideAvailable: guideTopics.length>0, sessionThreads, clearSessionHistory, deleteSessionThread, resumeGuideChat, discardRequested, cancelDiscard, confirmDiscard,
     guide,
     openGuide,
     newGuideChat,
@@ -157,7 +170,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
     cancelCopilotAction: cancelAction,
     confirmCopilotAction: confirmAction,
   }), [
-    guideTopics.length, sessionThreads, clearSessionHistory, discardRequested, cancelDiscard, confirmDiscard, requestClose,
+    guideTopics.length, sessionThreads, clearSessionHistory, deleteSessionThread, resumeGuideChat, discardRequested, cancelDiscard, confirmDiscard, requestClose,
     guide,
     openGuide,
     newGuideChat,

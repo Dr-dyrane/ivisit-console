@@ -50,3 +50,10 @@ test('recognized unavailable intents explain authority without command or bypass
  const routeDenied={id:'admin',role:'admin'};
  expect(getGuideAccessAdvice('create a support request',routeDenied,getGuideTopics(routeDenied,()=>false,false))[0].detail).toContain('not currently available within your authorized workspace');
 });
+
+test('session history preserves verified phrases and removes freeform sensitive input',()=>{
+  const {safeArchiveQuestion}=require('./groundedGuide');
+  expect(safeArchiveQuestion('How do I add a hospital?')).toBe('How do I add a hospital?');
+  expect(safeArchiveQuestion('add hospital patient 123 Jane Doe')).toBe('Add a hospital');
+  expect(safeArchiveQuestion('a private message with an identifier 123')).toBe('Unrecognized question');
+});

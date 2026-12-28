@@ -114,3 +114,17 @@ export const getGuideAccessAdvice=(question,profile,allowedTopics=[])=>{
     return {id:topic.id,title:topic.title,detail};
   });
 };
+
+// Session memory contains verified intent labels, not arbitrary user input.
+// Preserve exact known how-to phrases for recognizable history; everything
+// else reduces to static topic labels or a generic unmatched question.
+const safePhrases=new Set(GUIDE_TOPICS.flatMap(topic=>[topic.title,...topic.keywords]).flatMap(phrase=>[
+  phrase,'How do I '+phrase,'I want to '+phrase,'I need to '+phrase,'Please '+phrase,
+]).map(normalize));
+['How do I find account settings?','How do I view requests?','I want to create a support ticket','I want to add a hospital'].forEach(phrase=>safePhrases.add(normalize(phrase)));
+export const safeArchiveQuestion=(question)=>{
+  const value=String(question||'').trim();
+  if(/^[a-zA-Z .?!'-]{1,100}$/.test(value)&&safePhrases.has(normalize(value)))return value;
+  const matches=findGuideTopics(value,GUIDE_TOPICS);
+  return matches.length===1?matches[0].title:'Unrecognized question';
+};

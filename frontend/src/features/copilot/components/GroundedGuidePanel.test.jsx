@@ -45,3 +45,27 @@ test('a contextual initial question lands directly on role-scoped guide or safe 
    expect(onOpenWorkflow).not.toHaveBeenCalled();
  }finally{await act(async()=>root.unmount());el.remove();globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 });
+
+test('restored action receipts remain inert and safe guides resume at their recorded step',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const el=document.createElement('div');document.body.appendChild(el);const root=createRoot(el);
+ const profile={id:'actor',role:'org_admin'},topics=getGuideTopics(profile,()=>true,true),onSnapshot=jest.fn(),onOpenWorkflow=jest.fn();
+ const props={topics,profile,canCreateHospital:true,pathname:'/',sessionId:2,archiveId:1,onSnapshot,onOpenWorkflow};
+ try{
+   await act(async()=>root.render(<GroundedGuidePanel key="receipt" {...props} restoredSnapshot={{turns:[{question:'I want to add a hospital',response:{title:'Hospital registration workflow',body:'Submission confirmed.'}}]}}/>));
+   expect(el.textContent).toContain('Submission confirmed.');
+   expect(el.querySelector('[aria-label="Ivi conversation"]')).not.toBeNull();
+   expect(el.querySelector('[aria-label="Search hospitals"]')).toBeNull();
+   expect(onOpenWorkflow).not.toHaveBeenCalled();
+   expect(onSnapshot).toHaveBeenLastCalledWith(1,expect.objectContaining({turns:expect.any(Array)}));
+   const guide={turns:[{question:'How do I add a hospital?',response:{title:'Identify the hospital'}}],guideState:{topicId:'add-hospital',step:1}};
+   await act(async()=>root.render(<GroundedGuidePanel key="read-guide" {...props} restoredSnapshot={guide}/>));
+   expect(el.textContent).toContain('Step 2 of 3');
+   expect(el.textContent).toContain('Identify the hospital');
+   expect(onOpenWorkflow).not.toHaveBeenCalled();
+   await act(async()=>root.render(<GroundedGuidePanel key="wrong-role" {...props} profile={{id:'dispatcher',role:'dispatcher'}} topics={getGuideTopics({id:'dispatcher',role:'dispatcher'},()=>true,false)} canCreateHospital={false} restoredSnapshot={guide}/>));
+   expect(el.textContent).not.toContain('Start here');
+   expect(el.querySelector('[aria-label="Search hospitals"]')).toBeNull();
+   expect(onOpenWorkflow).not.toHaveBeenCalled();
+ }finally{await act(async()=>root.unmount());el.remove();globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
