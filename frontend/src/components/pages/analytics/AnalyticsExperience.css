@@ -58,3 +58,15 @@
     transition: none;
   }
 }
+
+
+/* Only a pending automatic search uses this restrained motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .analytics-search-runner {
+    animation: analytics-search-stride .8s ease-in-out infinite alternate;
+  }
+  @keyframes analytics-search-stride {
+    from { transform: translateY(1px) rotate(-3deg); }
+    to { transform: translateY(-1px) rotate(3deg); }
+  }
+}

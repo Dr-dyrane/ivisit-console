@@ -5,6 +5,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useBreakpoint } from '../../../hooks/useBreakpoint';
 import { getAnalyticsIntakePage } from '../../../services/analyticsService';
 import { routeFeedbackMs, useWayfindingNav } from '../../console/WorkspaceStage';
+import { ANALYTICS_SEARCH_WINDOWS, isConfirmedEmptyRequestWindow } from './analyticsRangeSearch';
 import {
   ANALYTICS_DETAIL_UNAVAILABLE_MESSAGE,
   ANALYTICS_EXPORT_UNAVAILABLE_MESSAGE,
@@ -50,8 +51,10 @@ export const useAnalyticsPageController = () => {
   const canReadSubscriptionAnalytics = admin;
   const canReadFinanceAnalytics = admin;
 
-  const [timeRange, setTimeRange] = useState('7d');
+  const [manualRange, setManualRange] = useState(null);
   const [snapshotTimeRange, setSnapshotTimeRange] = useState('7d');
+  const timeRange = manualRange || snapshotTimeRange;
+  const [searchingRange, setSearchingRange] = useState(null);
   const [loading, setLoading] = useState(true);
   const [snapshotReady, setSnapshotReady] = useState(false);
   const analyticsSnapshotReadyRef = useRef(false);
@@ -143,7 +146,7 @@ export const useAnalyticsPageController = () => {
   );
 
   const fetchAnalytics = useCallback(async () => {
-    const requestedRange = timeRange;
+    const candidateRanges = manualRange ? [manualRange] : ANALYTICS_SEARCH_WINDOWS;
     const requestId = analyticsRequestIdRef.current + 1;
     analyticsRequestIdRef.current = requestId;
     const hasVisibleSnapshot = analyticsSnapshotReadyRef.current;
@@ -156,19 +159,27 @@ export const useAnalyticsPageController = () => {
     setAnalyticsRefreshNotice(hasVisibleSnapshot ? ANALYTICS_REFRESH_PENDING_MESSAGE : null);
 
     try {
-      const analyticsPage = await getAnalyticsIntakePage({
-        timeRange: requestedRange,
-        includeSubscriptionAnalytics: canReadSubscriptionAnalytics,
-        includeFinanceAnalytics: canReadFinanceAnalytics,
-      });
-      if (requestId !== analyticsRequestIdRef.current) return;
+      let snapshot;
+      let requestedRange;
+      for (const range of candidateRanges) {
+        requestedRange = range;
+        if (!manualRange) setSearchingRange(range);
+        else setSearchingRange(null);
+        const analyticsPage = await getAnalyticsIntakePage({
+          timeRange: requestedRange,
+          includeSubscriptionAnalytics: canReadSubscriptionAnalytics,
+          includeFinanceAnalytics: canReadFinanceAnalytics,
+        });
+        if (requestId !== analyticsRequestIdRef.current) return;
 
-      const snapshot = buildAnalyticsSnapshot({
-        analyticsPage,
-        requestedRange,
-        canReadSubscriptionAnalytics,
-        canReadFinanceAnalytics,
-      });
+        snapshot = buildAnalyticsSnapshot({
+          analyticsPage,
+          requestedRange,
+          canReadSubscriptionAnalytics,
+          canReadFinanceAnalytics,
+        });
+        if (!isConfirmedEmptyRequestWindow(snapshot)) break;
+      }
       setAnalyticsSourceIssues(snapshot.sourceIssues);
       setRequestSample(snapshot.requestSample);
       setHospitalSample(snapshot.hospitalSample);
@@ -198,9 +209,12 @@ export const useAnalyticsPageController = () => {
         toast.error(ANALYTICS_LOAD_ERROR_MESSAGE);
       }
     } finally {
-      if (requestId === analyticsRequestIdRef.current) setLoading(false);
+      if (requestId === analyticsRequestIdRef.current) {
+        setLoading(false);
+        setSearchingRange(null);
+      }
     }
-  }, [canReadFinanceAnalytics, canReadSubscriptionAnalytics, timeRange]);
+  }, [canReadFinanceAnalytics, canReadSubscriptionAnalytics, manualRange]);
 
   useEffect(() => {
     fetchAnalytics();
@@ -241,8 +255,11 @@ export const useAnalyticsPageController = () => {
 
   const handleTimeRangeChange = useCallback((nextRange) => {
     setCommandNotice(null);
-    setTimeRange(nextRange);
-  }, []);
+    if (!ANALYTICS_SEARCH_WINDOWS.includes(nextRange) || manualRange === nextRange) return;
+    analyticsRequestIdRef.current += 1;
+    setSearchingRange(null);
+    setManualRange(nextRange);
+  }, [manualRange]);
 
   useEffect(() => {
     window.addEventListener('openAnalyticsModal', handleOpenDetails);
@@ -253,7 +270,7 @@ export const useAnalyticsPageController = () => {
     };
   }, [handleExport, handleOpenDetails]);
 
-  const analyticsIsFetching = analyticsRefreshNotice === ANALYTICS_REFRESH_PENDING_MESSAGE;
+  const analyticsIsFetching = loading || analyticsRefreshNotice === ANALYTICS_REFRESH_PENDING_MESSAGE;
   const analyticsRouteContext = useMemo(() => ({
     stats,
     requestSample,
@@ -324,6 +341,7 @@ export const useAnalyticsPageController = () => {
       snapshotReady,
       analyticsLoadError,
       analyticsIsFetching,
+      searchingRange,
       visibleAnalyticsSourceIssueSummary,
       commandNotice,
       analyticsModalOpen,

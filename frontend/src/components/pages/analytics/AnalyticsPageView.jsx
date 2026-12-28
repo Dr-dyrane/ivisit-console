@@ -123,6 +123,7 @@ export const AnalyticsPageView = ({ controller }) => {
     canReadFinanceAnalytics: role.canReadFinanceAnalytics,
     isLoading: state.loading && !state.snapshotReady,
     isFetching: state.analyticsIsFetching,
+    searchingRange: state.searchingRange,
     snapshotReady: state.snapshotReady,
     statusBanners: <AnalyticsStatusBanners loadError={state.analyticsLoadError}
       issueSummary={state.visibleAnalyticsSourceIssueSummary}

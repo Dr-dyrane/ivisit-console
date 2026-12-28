@@ -8,11 +8,12 @@ import { Shimmer } from '../../console/primitives';
 import { formatAnalyticsWindow, formatMetricNumber, formatResponseMinutes } from '../../analytics/AnalyticsSummaryPrimitives';
 import { formatAnalyticsCurrency, getAnalyticsAudienceLabel, getBreakdownColor } from './analyticsDesktopModel';
 import { getAnalyticsCapacityPresentation } from './analyticsCapacityModel';
+import { ANALYTICS_SEARCH_WINDOWS, hasAnalyticsTrendActivity } from './analyticsRangeSearch';
 
 const UNAVAILABLE = 'Unavailable';
 const number = formatMetricNumber;
 const actionClass = 'motion-safe:transition-colors motion-safe:duration-150 flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-foreground hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-current disabled:opacity-40';
-const WINDOW_OPTIONS = ['7d', '30d', '90d'];
+const WINDOW_OPTIONS = ANALYTICS_SEARCH_WINDOWS;
 
 export function compareFullDays(series, complete) {
   if (!complete || series.length < 4) return null;
@@ -23,6 +24,16 @@ export function compareFullDays(series, complete) {
   const recent = sum(full.slice(-n));
   if (!previous && !recent) return null;
   return { n, label: previous === 0 ? 'New activity' : `${recent > previous ? '+' : ''}${Math.round((recent - previous) * 100 / previous)}%` };
+}
+
+function SearchActivity({ range, inline = false }) {
+  return <div role="status" className={inline ? "mt-2 flex items-center gap-2 text-xs text-muted-foreground" : "flex h-[clamp(132px,22vw,250px)] items-center justify-center gap-2 text-sm text-muted-foreground"}>
+    <svg data-analytics-search-runner viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="analytics-search-runner h-5 w-5 shrink-0" aria-hidden="true">
+      <circle cx="16" cy="4" r="2"/>
+      <path d="m14 9-3 5 4 3-4 5M11 14l-4 4H3M14 9l4 4 3-2M14 9l-5-1-4 4"/>
+    </svg>
+    <span>Checking {formatAnalyticsWindow(range)}</span>
+  </div>;
 }
 
 function Trend({ series, selected, setSelected }) {
@@ -98,13 +109,13 @@ function MetricGroup({ title, rows }) {
   </section>;
 }
 
-export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snapshotTimeRange, onTimeRangeChange, onRefresh, onOpenDetails, requestsByDay = [], requestsByStatus, emergencyTypes, hospitalCapacity, subscriptionStats, financeSummary, roleContext, sourceReadiness, canReadSubscriptionAnalytics, canReadFinanceAnalytics, isLoading, isFetching, snapshotReady, statusBanners, presentation = 'compact' }) {
+export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snapshotTimeRange, onTimeRangeChange, onRefresh, onOpenDetails, requestsByDay = [], requestsByStatus, emergencyTypes, hospitalCapacity, subscriptionStats, financeSummary, roleContext, sourceReadiness, canReadSubscriptionAnalytics, canReadFinanceAnalytics, isLoading, isFetching, searchingRange, snapshotReady, statusBanners, presentation = 'compact' }) {
   const [selection, setSelection] = useState(null);
   const window = snapshotTimeRange || timeRange;
   const ready = Boolean(sourceReadiness?.requests);
   const complete = requestSample?.complete === true;
   const pending = isLoading && !snapshotReady;
-  const series = ready && complete ? requestsByDay : [];
+  const series = ready && complete && hasAnalyticsTrendActivity(requestsByDay) ? requestsByDay : [];
   const selected = selection?.series === series ? selection.index : null;
   const setSelected = index => setSelection(index == null ? null : {series,index});
   const day = selected == null ? null : series[selected];
@@ -126,7 +137,7 @@ export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snap
         <div className="flex items-center">
           <CopilotActionButton iconOnly label="Explain these numbers" request={createAnalyticsStatisticsRequest({stats,requestSample,sourceReadiness,isFetching})}/>
           <button type="button" aria-label="View statistics details" onClick={onOpenDetails} disabled={!ready} className={actionClass}><BarChart3 className="h-5 w-5" aria-hidden="true"/></button>
-          <button type="button" aria-label="Refresh statistics" onClick={onRefresh} disabled={isFetching} className={actionClass}><RefreshCw className={`h-4 w-4 ${isFetching?'motion-safe:animate-spin':''}`} aria-hidden="true"/></button>
+          <button type="button" aria-label="Refresh statistics" onClick={onRefresh} disabled={isFetching} className={actionClass}><RefreshCw className={`h-4 w-4 ${isFetching&&!searchingRange?'motion-safe:animate-spin':''}`} aria-hidden="true"/></button>
         </div>
       </div>
       <div className="mt-4 min-h-[112px]">
@@ -134,10 +145,11 @@ export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snap
         {pending ? <Shimmer className="mt-3 h-16 w-40 rounded-inner"/> : <h1 className="mt-1 text-[clamp(3.5rem,8vw,5.5rem)] font-bold leading-[1.02] tracking-[-.075em] tabular-nums [overflow-wrap:anywhere]" data-analytics-hero-value>{ready ? number(day ? day.requests : stats.totalEmergencies) : '—'}</h1>}
         {ready && comparison && <p aria-hidden={day ? true : undefined} className={`mt-2 text-xs text-muted-foreground ${day ? 'invisible' : ''}`}><span className="font-semibold text-foreground">{comparison.label}</span> vs prior {comparison.n} full days</p>}
         {ready && !complete && <p data-testid="analytics-request-sample-state" className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">Partial sample · {number(requestSample?.returnedCount ?? stats.totalEmergencies)} loaded</p>}
-        {isFetching && <p role="status" className="mt-2 text-xs text-muted-foreground">{snapshotReady ? 'Updating · showing last loaded window' : 'Loading statistics…'}</p>}
+        {isFetching && !searchingRange && <p role="status" className="mt-2 text-xs text-muted-foreground">{snapshotReady ? 'Updating · showing last loaded window' : 'Loading statistics…'}</p>}
       </div>
-      {pending ? <Shimmer className="mt-3 h-[160px] rounded-inner"/> : series.length ? <Trend series={series} selected={selected} setSelected={setSelected}/> :
-        <div className="flex min-h-[100px] items-center justify-center py-4 text-center text-sm text-muted-foreground">{!ready ? 'Request activity unavailable' : !complete ? 'Trend unavailable for a partial sample' : 'No requests in this window'}</div>}
+      {searchingRange && !pending && <SearchActivity range={searchingRange} inline/>}
+      {pending ? searchingRange ? <SearchActivity range={searchingRange}/> : <Shimmer className="mt-3 h-[160px] rounded-inner"/> : series.length ? <Trend series={series} selected={selected} setSelected={setSelected}/> :
+        <div className="flex min-h-[100px] items-center justify-center py-4 text-center text-sm text-muted-foreground">{!ready ? 'Request activity unavailable' : !complete ? 'Trend unavailable for a partial sample' : Number(stats.totalEmergencies) > 0 ? 'Trend unavailable for these records' : 'No requests in this window'}</div>}
       <div role="group" aria-label="Analytics time window" className="mt-4 flex items-center justify-center gap-2">
         {WINDOW_OPTIONS.map(range => <button key={range} type="button" aria-pressed={timeRange===range} aria-label={formatAnalyticsWindow(range)} onClick={() => {setSelected(null);onTimeRangeChange(range);}} className={`motion-safe:transition-colors motion-safe:duration-150 min-h-11 min-w-[66px] rounded-pill px-3 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-current ${timeRange===range?'bg-foreground/10 text-foreground':'text-muted-foreground hover:bg-foreground/5'}`}>{range.toUpperCase()}</button>)}
       </div>

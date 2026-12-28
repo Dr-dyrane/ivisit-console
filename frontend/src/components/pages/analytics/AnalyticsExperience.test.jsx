@@ -68,3 +68,17 @@ test('adaptive desktop uses the exact same data and keeps the chart cursor and c
   expect(cursor.style.opacity).toBe('0');
   expect(comparison.hasAttribute('aria-hidden')).toBe(false);
 });
+test('zero-filled series is an empty chart, and runner exists only during automatic search',()=>{
+  render({...base,stats:{totalEmergencies:0},requestsByDay:series.map(row=>({...row,requests:0})),requestsByStatus:[]});
+  expect(slider()).toBeNull();
+  expect(text()).toContain('No requests in this window');
+  expect(container.querySelector('[data-analytics-search-runner]')).toBeNull();
+  render({...base,isLoading:true,isFetching:true,snapshotReady:false,sourceReadiness:{requests:false},searchingRange:'30d'});
+  expect(container.querySelector('[data-analytics-search-runner]')).not.toBeNull();
+  expect(text()).toContain('Checking 30 days');
+  expect(slider()).toBeNull();
+  render({...base,timeRange:'30d',snapshotTimeRange:'30d'});
+  expect(container.querySelector('[data-analytics-search-runner]')).toBeNull();
+  expect(slider()).not.toBeNull();
+  expect(container.querySelector('button[aria-label="30 days"]').getAttribute('aria-pressed')).toBe('true');
+});
