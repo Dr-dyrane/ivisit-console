@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Ambulance, Building2, Calendar, Check, Clock, CreditCard, Hash, Mail, MapPin, Phone, Shield, UserRound, UserRoundMinus, Users } from 'lucide-react';
 import { toast } from 'sonner';
+import { demoPreviewEnabled } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { getOrganizationOptions } from '../../services/organizationsService';
 import { canReviewStaffDeparture, departStaffForReview, departureErrorMessage, departedRecord } from '../../services/profiles/staffDepartureReview';
@@ -57,7 +58,7 @@ export const UserRecordWorkflow = ({isOpen=true,onClose,user,mode,onSave,onDepar
     if(saving||!canDepart)return;
     setSaving(true);setDepartureError('');
     try{
-      const receipt=await departStaffForReview(record);
+      const receipt=await departStaffForReview(record,auth.user?.id);
       setRecord(prev=>departedRecord(prev,receipt));
       setDeparture('done');onDeparted?.();
     }catch(error){setDepartureError(departureErrorMessage(error));}
@@ -70,12 +71,12 @@ export const UserRecordWorkflow = ({isOpen=true,onClose,user,mode,onSave,onDepar
     <WorkflowHeading title={heading} onBack={departure==='done'?undefined:departure?()=>{setDeparture(null);setDepartureError('');}:editing?()=>setEditing(null):group?()=>setGroup(group==='details'?null:'details'):undefined} backDisabled={saving}/>
     {departure==='done'?<>
       <ProfileIdentityHero centered name={name} initials={getUserInitials(name)} eyebrow="Former staff" statusPill={{label:'Access removed',className:'bg-muted text-muted-foreground'}}/>
-      <p className="text-center text-sm text-muted-foreground">Demo only. Account and history retained.</p>
+      <p className="text-center text-sm text-muted-foreground">{demoPreviewEnabled?'Demo only. ':''}Account and history retained.</p>
       <WorkflowPrimary onClick={()=>{setDeparture(null);setGroup(null);onClose?.(false);}}>Done</WorkflowPrimary>
     </>:departure==='confirm'?<>
       <ProfileIdentityHero centered name={name} avatar={record.avatar_url||record.image_uri||undefined} initials={getUserInitials(name)} eyebrow={getRoleMeta(role).label}/>
       <WorkflowGroup iconRows><WorkflowRow icon={Building2} label="Organization" detail={orgName||'Organization'} valueOnRight/><WorkflowRow icon={Shield} label="Staff access" detail="Removed" valueOnRight/><WorkflowRow icon={Clock} label="Patient and staffing history" detail="Retained" valueOnRight/></WorkflowGroup>
-      <p className="text-center text-xs text-muted-foreground">Demo only. Active assignments must be resolved first.</p>
+      <p className="text-center text-xs text-muted-foreground">{demoPreviewEnabled?'Demo only. ':''}Active assignments must be resolved first.</p>
       {departureError&&<p role="alert" className="text-sm text-destructive">{departureError}</p>}
       <WorkflowPrimary disabled={saving||!canDepart} onClick={confirmDeparture}>{saving?'Removing access…':'Remove access'}</WorkflowPrimary>
     </>:mode==='create'?<p className="text-sm text-muted-foreground">Use Invite user to create authorized account access.</p>:editing?<>
