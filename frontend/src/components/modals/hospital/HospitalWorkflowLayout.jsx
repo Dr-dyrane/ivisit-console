@@ -88,7 +88,12 @@ export const WorkflowBack = ({ children = 'Back', ...props }) => (
   <Button type="button" data-visual-role="workflow-back" variant="ghost" {...props} className="h-auto min-h-11 w-full whitespace-normal rounded-button font-normal text-foreground">{children}</Button>
 );
 
-export const WorkflowProgress = ({ step, total, label, variant = 'bar' }) => variant==='compact-donut' ? (
+export const WorkflowProgress = ({ step, total, label, variant = 'bar' }) => variant==='mini-donut' ? (
+  <span role="progressbar" aria-label={label || `${step} of ${total} complete`} aria-valuemin={0} aria-valuemax={Math.max(1,total)} aria-valuenow={Math.min(Math.max(0,step),Math.max(1,total))} data-workflow-progress="mini-donut" className="inline-flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
+    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="2.5"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" pathLength="100" strokeDasharray={`${Math.max(0,Math.min(100,step/Math.max(1,total)*100))} 100`} transform="rotate(-90 12 12)"/></svg>
+    <span>{step}/{total}</span>
+  </span>
+) : variant==='compact-donut' ? (
   <div role="progressbar" aria-label={label || `Step ${step} of ${total}`} aria-valuemin={0} aria-valuemax={Math.max(1,total)} aria-valuenow={Math.min(Math.max(0,step),Math.max(1,total))} data-workflow-progress="compact-donut" className="relative grid h-12 w-12 shrink-0 place-items-center text-emerald-700 dark:text-emerald-300">
     <svg viewBox="0 0 44 44" className="absolute inset-0 h-full w-full" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" strokeOpacity=".13" strokeWidth="3.5"/><circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" pathLength="100" strokeDasharray={`${Math.max(0,Math.min(100,step/Math.max(1,total)*100))} 100`} transform="rotate(-90 22 22)"/></svg>
     <span className="relative text-[11px] font-semibold tabular-nums text-foreground">{step}/{total}</span>
@@ -102,9 +107,9 @@ export const WorkflowProgress = ({ step, total, label, variant = 'bar' }) => var
     <span className="text-xs font-medium text-muted-foreground">{label || `Step ${step} of ${total}`}</span>
   </div>
 ) : (
-  <div aria-label={label || `Step ${step} of ${total}`}>
+  <div role="progressbar" aria-label={label || `Step ${step} of ${total}`} aria-valuemin={0} aria-valuemax={Math.max(1,total)} aria-valuenow={Math.min(Math.max(0,step),Math.max(1,total))} data-workflow-progress="bar">
     <p className="mb-1.5 text-xs font-medium text-muted-foreground">{label || `Step ${step} of ${total}`}</p>
-    <div className="h-1 rounded-pill bg-muted" aria-hidden="true"><div className="h-1 rounded-pill bg-foreground" style={{width:`${step/total*100}%`}}/></div>
+    <div className="h-1 rounded-pill bg-muted" aria-hidden="true"><div className="h-1 rounded-pill bg-foreground" style={{width:`${Math.max(0,Math.min(100,step/Math.max(1,total)*100))}%`}}/></div>
   </div>
 );
 

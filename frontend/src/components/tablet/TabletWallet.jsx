@@ -187,6 +187,7 @@ export const TabletWallet = ({ controller }) => {
         canvas
         headingSlot={<div className="flex items-start justify-between"><SignalPanel compact prominent signal={{ icon: Wallet, label: 'Recorded balance', tone: 'muted', headline: totals.balanceAvailable ? showBalance ? controller.formatCurrency(totals.balance, totals.currency) : 'Balance hidden' : 'Balance unavailable' }} toneClassMap={{ muted: 'text-muted-foreground' }}/>{totals.balanceAvailable && <button type="button" onClick={() => setShowBalance(current => !current)} aria-label={showBalance ? 'Hide balance' : 'Show balance'} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-button surface-control">{showBalance ? <EyeOff size={18} /> : <Eye size={18} />}</button>}</div>}
         compactIdentity
+        directorySignal={{label:controller.activeTab==="ledger"?"Transactions":"Patient payments",tone:workspace.activeUnavailable?"warning":"muted",headline:workspace.activeUnavailable?"Payment activity unavailable":`${workspace.activeItems.length} ${workspace.itemNoun}`}} spatialKind={controller.activeTab==="ledger"?"wallet":"payment"}
       entityLabel="payments"
       statsLabel="Payment statistics"
       groupRecords={{ getDate: record => record.source.created_at, ...(!controller.canReadLedger ? {resolveGroups: records => groupOrganizationPaymentActivity(records, record => record.source)} : {}) }}

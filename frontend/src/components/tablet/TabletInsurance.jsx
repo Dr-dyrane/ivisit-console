@@ -1,4 +1,3 @@
-import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
 import { Shield, Check, X } from 'lucide-react';
 import {
@@ -87,7 +86,7 @@ export const TabletInsurance = ({
     <TabletCollectionPage
       canvas
       kpiWrap={false}
-      headingSlot={<SignalPanel compact prominent loading={loading} signal={{ icon: Shield, tone: 'muted', label: "Policy directory", headline: denied ? "Policy access unavailable" : error && !policies.length ? "Policies did not load" : `${count ?? policies.length} ${(count ?? policies.length) === 1 ? "policy" : "policies"}` }} toneClassMap={{ muted: 'text-muted-foreground' }} />}
+      directorySignal={{tone:error?"danger":"muted", label:"Policy directory", headline:denied?"Policy access unavailable":error&&!policies.length?"Policies did not load":`${count ?? policies.length} ${(count ?? policies.length) === 1 ? "policy" : "policies"}`}} spatialKind="insurance"
       compactIdentity
       entityLabel="policies"
       statsLabel="Policy statistics"

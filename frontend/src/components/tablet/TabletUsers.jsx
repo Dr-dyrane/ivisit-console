@@ -81,6 +81,7 @@ export const TabletUsers = ({
       records={records}
       canvas
       compactIdentity
+      directorySignal={{label:statisticsError?"Totals unavailable":"Directory",tone:errorMessage?"danger":statisticsError?"warning":"muted",headline:errorMessage?"Users did not load":statisticsError?"User totals unavailable":Number.isFinite(totalCount)?`${totalCount} ${totalCount===1?"user":"users"}`:"User count unavailable"}}
       scopeControl={onInvite?<Button variant="navbar" size="icon" aria-label="Invite user" title="Invite user" onClick={onInvite}><Plus className="h-4 w-4"/></Button>:null}
       kpis={kpis}
       activeKpi={kpiFilter}

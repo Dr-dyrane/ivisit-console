@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BadgeCheck, Building2, FileText, IdCard, Mail, MapPin, Phone, Plus, Trash2, Upload } from 'lucide-react';
 import { DOCUMENT_RULES as ONBOARDING_DOCUMENT_RULES, evidenceValid, evidenceFileError, evidenceKey, evidenceGuidance, EVIDENCE_TYPES } from './onboardingEvidence';
-import { WorkflowGroup, WorkflowRow } from '../modals/hospital/HospitalWorkflowLayout';
+import { WorkflowGroup, WorkflowRow, WorkflowProgress } from '../modals/hospital/HospitalWorkflowLayout';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 
 const formatSize = (bytes) => bytes < 1024 * 1024
@@ -137,7 +137,7 @@ export const VerificationStep = ({ card = null }) => {
 
         <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground" role="status">
           <span>{count ? 'Documents selected' : 'At least one document required.'}</span>
-          <span className="tabular-nums">{count}/{ONBOARDING_DOCUMENT_RULES.maxDocuments}</span>
+          <span className="inline-flex items-center gap-3"><span className="tabular-nums">{count}/{ONBOARDING_DOCUMENT_RULES.maxDocuments} selected</span><WorkflowProgress variant="mini-donut" step={documentsValid?1:0} total={1} label="Required evidence selected"/></span>
         </div>
         {count > 0 && <div className="space-y-2">
           {formData.documents.map(({ file, documentType }, index) => {

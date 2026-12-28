@@ -153,7 +153,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
    <div className="space-y-4 pb-5" data-organization-setup-sheet>
     <div className="px-2"><WorkflowProgress variant="donut" step={model.completed} total={model.total||1} label={model.completed+' of '+model.total+' complete'}/></div>
     {showChecklist?<>
-      {model.groups.map(group=><OverviewGroup key={group.id} label={group.label} items={group.items} count={group.id==='guide'||group.items.every(item=>item.state==='optional')?'Optional':group.items.filter(item=>item.state==='complete').length+'/'+group.items.filter(item=>item.state!=='optional').length} render={row}/>)}
+      {model.groups.map(group=><OverviewGroup key={group.id} label={group.label} items={group.items} count={group.id==='guide'||group.items.every(item=>item.state==='optional')?'Optional':undefined} action={group.id==='guide'||group.items.every(item=>item.state==='optional')?undefined:<WorkflowProgress variant="mini-donut" step={group.items.filter(item=>item.state==='complete'&&item.state!=='optional').length} total={group.items.filter(item=>item.state!=='optional').length} label={group.label+' completion'}/>} render={row}/>)}
       <WorkflowActions><WorkflowBack onClick={()=>{setSelected(null);setShowChecklist(false);}}>Back to setup</WorkflowBack></WorkflowActions>
     </>:<>
       {step?<section data-organization-setup-next aria-label="Next step" className="space-y-4">

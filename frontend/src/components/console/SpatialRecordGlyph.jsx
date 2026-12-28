@@ -22,8 +22,8 @@ export function SpatialRecordGlyph({kind, icon:Icon, size=38, className=''}) {
   const object=categoryIdentity ? null : art[kind];
   return <svg data-spatial-record-glyph={kind} width={size} height={size} viewBox="0 0 42 42" className={className} aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id={id+'-face'} x1="0" y1="0" x2="1" y2="1"><stop stopColor="color-mix(in srgb,currentColor 46%,white)"/><stop offset=".46" stopColor="currentColor"/><stop offset="1" stopColor="color-mix(in srgb,currentColor 68%,#152033)"/></linearGradient>
-      <linearGradient id={id+'-edge'} x1="0" y1="0" x2="1" y2="1"><stop stopColor="color-mix(in srgb,currentColor 65%,#17243a)"/><stop offset="1" stopColor="color-mix(in srgb,currentColor 30%,#17243a)"/></linearGradient>
+      <linearGradient id={id+'-face'} x1="0" y1="0" x2="1" y2="1"><stop stopColor="color-mix(in srgb,currentColor 72%,hsl(var(--foreground)) 28%)"/><stop offset=".46" stopColor="currentColor"/><stop offset="1" stopColor="color-mix(in srgb,currentColor 50%,hsl(var(--primary)) 50%)"/></linearGradient>
+      <linearGradient id={id+'-edge'} x1="0" y1="0" x2="1" y2="1"><stop stopColor="color-mix(in srgb,currentColor 65%,hsl(var(--background)) 35%)"/><stop offset="1" stopColor="color-mix(in srgb,currentColor 30%,hsl(var(--background)) 70%)"/></linearGradient>
       <radialGradient id={id+'-shadow'}><stop stopColor="#000" stopOpacity=".2"/><stop offset="1" stopColor="#000" stopOpacity="0"/></radialGradient>
     </defs>
     <ellipse cx="21" cy="36.5" rx="17" ry="3.5" fill={ref('shadow')}/>

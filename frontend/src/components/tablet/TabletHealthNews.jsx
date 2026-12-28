@@ -1,10 +1,9 @@
-import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
 import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { HealthNewsProjectionStatsNotice } from '../pages/health-news/HealthNewsProjectionStatsNotice';
 import {
   buildVisibleHealthNewsStats,
-  getNewsSignal, NEWS_KPI_COLORS, newsToneClass,
+  getNewsSignal, NEWS_KPI_COLORS,
   getStateCount,
   getNewsCompactIdentity,
   hasAppliedFilters,
@@ -73,7 +72,7 @@ export const TabletHealthNews = ({
   return (
     <TabletCollectionPage
       compactIdentity canvas kpiWrap={false}
-      headingSlot={<SignalPanel signal={{...lead,subhead:null}} loading={loading} toneClassMap={newsToneClass} compact prominent/>}
+      directorySignal={lead} spatialKind="news"
       entityLabel="articles"
       statsLabel="News statistics"
       groupRecords={{ getDate: record => record.source.created_at, getStatus: record => record.groupLabel }}

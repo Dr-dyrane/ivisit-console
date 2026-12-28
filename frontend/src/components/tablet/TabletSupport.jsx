@@ -1,11 +1,10 @@
-import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo } from 'react';
 import { Trash2 } from 'lucide-react';
 import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
 import { BulkActionBar } from '../common/BulkActionBar';
 import {
   getSupportCompactIdentity,
-  getSupportSignal, SUPPORT_KPI_COLORS, SUPPORT_TONE_CLASS,
+  getSupportSignal, SUPPORT_KPI_COLORS,
   getSupportStateCount,
   hasActiveSupportFilters,
   PINNED_SUPPORT_KPI_IDS,
@@ -80,7 +79,7 @@ export const TabletSupport = ({
   return (
     <TabletCollectionPage
       compactIdentity canvas kpiWrap={false}
-      headingSlot={<SignalPanel signal={{...lead,subhead:null}} loading={loading} toneClassMap={SUPPORT_TONE_CLASS} compact prominent/>}
+      directorySignal={lead} spatialKind="support"
       entityLabel="requests"
       statsLabel="Support statistics"
       groupRecords={{ getDate: record => record.source.updated_at || record.source.created_at, getStatus: record => record.statusLabel }}

@@ -13,8 +13,7 @@ import {
   ORGANIZATION_KPI_OPTIONS,
   PINNED_ORGANIZATION_KPI_IDS,
 } from '../pages/organizations/organizationPresentation';
-import { SignalPanel } from '../console/SignalPanel';
-import { getOrganizationSignal, organizationToneClass } from '../pages/organizations/organizationPresentation';
+import { getOrganizationSignal } from '../pages/organizations/organizationPresentation';
 import { TabletCollectionPage } from './TabletCollectionPage';
 import { TabletPaginationFooter } from './TabletCollectionControls';
 
@@ -50,7 +49,7 @@ export const TabletOrganizations = ({
   return (
     <TabletCollectionPage
       canvas compactIdentity kpiWrap={false}
-      headingSlot={<SignalPanel compact prominent signal={getOrganizationSignal({stats,kpiFilter,loadError,hasAny:organizations.length>0})} loading={loading} toneClassMap={organizationToneClass}/>}
+      directorySignal={getOrganizationSignal({stats,kpiFilter,loadError,hasAny:organizations.length>0})} spatialKind="organization"
       entityLabel="organizations" statsLabel="Organization statistics"
       detail={detail} records={records} kpis={kpis} activeKpi={kpiFilter}
       onKpiChange={setKpiFilter}

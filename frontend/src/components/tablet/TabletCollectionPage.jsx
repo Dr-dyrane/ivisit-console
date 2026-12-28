@@ -1,3 +1,5 @@
+import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
+import { SpatialRecordGlyph } from '../console/SpatialRecordGlyph';
 import { FadingText } from '../ui/FadingText';
 import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -235,8 +237,10 @@ const TabletRecordRow = ({
   onSelectClick,
   compact = false,
   compactIdentity = false,
+  spatialKind,
 }) => {
   const Icon = record.icon;
+  const spatial = Boolean(spatialKind && Icon && !record.avatarUrl && !record.avatarInitials);
   const Marker = record.statusMarker;
   const statusClass = record.statusClass || defaultStatusClass;
   const canonicalCompact = compact && compactIdentity;
@@ -267,8 +271,8 @@ const TabletRecordRow = ({
         className={`flex min-w-0 flex-1 items-center ${canonicalCompact ? "gap-2" : "gap-3"} rounded-inner text-left ${TABLET_FOCUS_RING}`}
         aria-label={`Focus ${record.title}${compactIdentity && record.statusLabel ? `, ${record.statusLabel}` : ""}${compactIdentity && record.markerLabel && record.markerLabel !== record.statusLabel ? `, ${record.markerLabel}` : ""}`}
       >
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${compactIdentity ? "rounded-pill relative identity-orb" : "rounded-icon"} ${record.iconClass || 'bg-muted/38 text-muted-foreground'}`}>
-          {record.avatarUrl || record.avatarInitials ? <Avatar className="h-full w-full text-sm" aria-hidden="true">{record.avatarUrl&&<AvatarImage src={record.avatarUrl}/>}<AvatarFallback>{record.avatarInitials||"U"}</AvatarFallback></Avatar> : Icon ? <Icon className="h-[18px] w-[18px]" /> : <span className="text-xs font-semibold">{record.initials}</span>}
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${compactIdentity ? spatial ? "rounded-pill relative spatial-identity" : "rounded-pill relative identity-orb" : "rounded-icon"} ${record.iconClass || 'bg-muted/38 text-muted-foreground'}`} style={spatial ? {background:'transparent'} : undefined}>
+          {record.avatarUrl || record.avatarInitials ? <Avatar className="h-full w-full text-sm" aria-hidden="true">{record.avatarUrl&&<AvatarImage src={record.avatarUrl}/>}<AvatarFallback>{record.avatarInitials||"U"}</AvatarFallback></Avatar> : spatial ? <span className="relative inline-flex"><SpatialRecordGlyph kind={spatialKind} icon={Icon} size={38}/>{["wallet","payment"].includes(spatialKind)&&<Icon size={14} strokeWidth={3} className="absolute left-0 top-0 text-current bg-background rounded-pill" aria-hidden="true"/>}</span> : Icon ? <Icon className="h-[18px] w-[18px]" /> : <span className="text-xs font-semibold">{record.initials}</span>}
           {compactIdentity && Marker && <span data-tablet-orb-status data-orb-status={record.markerKey || record.statusLabel} title={record.markerLabel || record.statusLabel} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker ${statusClass}`}><Marker size={11}/></span>}
         </span>
         <span className="min-w-0 flex-1">
@@ -349,6 +353,8 @@ export const TabletCollectionPage = ({
   scrollResetKey,
   footer = null,
   headingSlot = null,
+  directorySignal = null,
+  spatialKind = null,
   toolbarSlot = null,
   kpiWrap = true,
   compactIdentity = false,
@@ -481,11 +487,10 @@ export const TabletCollectionPage = ({
     onSelectClick={onSelectClick}
     compact={Boolean(groupRecords)||compactIdentity}
     compactIdentity={compactIdentity}
+    spatialKind={spatialKind}
   />;
 
-  const directory=(
-      <div className="flex h-full min-h-0 flex-col gap-3">
-        {headingSlot}
+  const directoryControls = <>
         {kpis.length > 0 && (canvas ? <MobileKPIStrip kpis={kpis} activeKpi={activeKpi} onKpiClick={onKpiChange} loading={loading} animateOnMount={false} wrap={kpiWrap} /> : (
           <TabletKpiStrip
             options={kpis}
@@ -496,7 +501,6 @@ export const TabletCollectionPage = ({
             importance={kpiImportance}
           />
         ))}
-        {toolbarSlot}
         {canvas && compactIdentity ? <SearchRow
           search={searchValue}
           onSearchCommit={onSearchCommit}
@@ -528,6 +532,15 @@ export const TabletCollectionPage = ({
           scopeControl={scopeControlBelow ? null : scopeControl}
         />}
         {scopeControlBelow && scopeControl && <div className="flex items-center">{scopeControl}</div>}
+  </>;
+  const directory=(
+      <div className="flex h-full min-h-0 flex-col gap-3">
+        {headingSlot}
+        {toolbarSlot}
+        {directorySignal ? <DirectoryDisclosure headline={loading ? 'Loading…' : directorySignal.headline}
+          lead={loading ? {label:'Loading',tone:'muted'} : directorySignal}
+          subhead={directorySignal.tone === 'danger' ? directorySignal.subhead : ''}
+          hasFilter={filtersActive || Boolean(searchValue)}>{directoryControls}</DirectoryDisclosure> : directoryControls}
         <span className="sr-only" role="status" aria-live="polite">{refreshOutcome}</span>
         <div className={`flex min-h-0 flex-1 flex-col overflow-hidden ${canvas ? "" : "rounded-card bg-card/68 shadow-e2 backdrop-blur-xl"}`}>
           <div className="flex h-11 shrink-0 items-center justify-between gap-3 px-3 text-[11px] font-medium text-muted-foreground">

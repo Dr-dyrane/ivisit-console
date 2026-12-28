@@ -7,7 +7,6 @@ import {
   getVisitAvatarClass,
   getVisitStateIdentity,
   getVisitSignal,
-  visitToneClass,
   getVisitStateCount,
   hasActiveVisitFilters,
   visitStateOptions,
@@ -16,7 +15,6 @@ import {
 import { visitRowProjection, getVisitStatusKey } from '../../utils/visitRowProjection';
 import { visitWhen, getCompactVisitFields } from '../mobile/visits/mobileVisitsModel';
 import { resolveVital } from '../../constants/vitalTracks';
-import { SignalPanel } from '../console/SignalPanel';
 import { CanonicalDirectoryLayout } from './CanonicalDirectoryLayout';
 import { TabletCollectionPage, TABLET_FOCUS_RING } from './TabletCollectionPage';
 
@@ -93,7 +91,7 @@ export const TabletVisits = ({
     <CanonicalDirectoryLayout name="Visits" records={visits} focused={focusedVisit} onFocus={onFocusVisit}
       renderDetail={(visit, layout)=>visit&&renderRecordDetail?renderRecordDetail(visit,layout):detail}
       renderDirectory={(selectRecord,activeRecordId)=><TabletCollectionPage canvas directoryOnly
-      headingSlot={<SignalPanel compact prominent signal={{...signal,subhead:null}} loading={loading} toneClassMap={visitToneClass}/>}
+      directorySignal={signal} spatialKind="visit"
       kpiWrap={false} compactIdentity scopeControlBelow
       records={records}
       groupRecords={{ getDate: record => visitWhen(record.source), getStatus: record => getVisitStatusKey(record.source.status), upcomingFirst: viewMode !== "all" }}

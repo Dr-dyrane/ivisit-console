@@ -57,13 +57,13 @@ export function SpatialDestinationGlyph({path, size = 36, fallback: Fallback}) {
     <svg data-spatial-destination-glyph={path} viewBox="0 0 42 42" width={size} height={size} aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={id+'-face'} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="color-mix(in srgb,currentColor 52%,white)"/>
+          <stop stopColor="color-mix(in srgb,currentColor 72%,hsl(var(--foreground)) 28%)"/>
           <stop offset=".46" stopColor="currentColor"/>
-          <stop offset="1" stopColor="color-mix(in srgb,currentColor 70%,#152033)"/>
+          <stop offset="1" stopColor="color-mix(in srgb,currentColor 50%,hsl(var(--primary)) 50%)"/>
         </linearGradient>
         <linearGradient id={id+'-edge'} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="color-mix(in srgb,currentColor 72%,#17243a)"/>
-          <stop offset="1" stopColor="color-mix(in srgb,currentColor 30%,#17243a)"/>
+          <stop stopColor="color-mix(in srgb,currentColor 72%,hsl(var(--background)) 28%)"/>
+          <stop offset="1" stopColor="color-mix(in srgb,currentColor 30%,hsl(var(--background)) 70%)"/>
         </linearGradient>
         <radialGradient id={id+'-shadow'}><stop stopColor="#000" stopOpacity=".22"/><stop offset="1" stopColor="#000" stopOpacity="0"/></radialGradient>
       </defs>
