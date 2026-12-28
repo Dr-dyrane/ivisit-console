@@ -2,6 +2,7 @@ import React, { useId, useRef, useState } from 'react';
 import { Search, ChevronUp } from 'lucide-react';
 import { SignalEyebrow, COMPACT_DISPLAY_HEADLINE } from '../../console/SignalPanel';
 import './hospitalDirectoryDisclosure.css';
+import { ExpressiveNumber } from '../../console/ExpressiveNumber';
 
 // One area, two states. Both layers contribute to grid sizing; only the visible
 // one can be interacted with. Keeping the controls mounted preserves search drafts.
@@ -31,7 +32,7 @@ export function HospitalDirectoryDisclosure({headline, lead, toneClass, hasFilte
       <div className="hospital-disclosure-stage">
         <div className="hospital-disclosure-layer hospital-summary-layer" aria-hidden={expanded} inert={expanded?true:undefined} data-visible={!expanded}>
           <h1 className={`hospital-expressive-heading ${COMPACT_DISPLAY_HEADLINE}`} data-hospital-tone={tone} aria-label={headline}>
-            {parts?<><span className="hospital-expressive-number" data-count-digits={parts[1].length}>{parts[1]}</span><span className="hospital-expressive-label">of {parts[2]} {parts[3]} available</span></>:<span className="hospital-expressive-label hospital-expressive-solo">{headline}</span>}
+            {parts?<><ExpressiveNumber className="hospital-expressive-number" data-count-digits={parts[1].length} value={parts[1]}/><span className="hospital-expressive-label">of {parts[2]} {parts[3]} available</span></>:<span className="hospital-expressive-label hospital-expressive-solo">{headline}</span>}
           </h1>
           {active&&<span className="hospital-active-caption">Filtered view</span>}
         </div>

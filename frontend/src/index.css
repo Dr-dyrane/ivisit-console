@@ -1389,3 +1389,24 @@ html, body { font-family: var(--ds-font-sans); }
   --ds-expressive-primary: #55c5f8;
   --ds-expressive-success: #7ee5b0;
 }
+
+/* Only expressive content moves, never the page or control geometry.
+   Real digits arrive on mount; unchanged positions never restart. */
+[data-expressive-digit] { display:inline-block; animation:expressive-digit-land 430ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes expressive-digit-land {
+  from { opacity:0; transform:translateY(.21em); clip-path:inset(0 0 100% 0); }
+  to { opacity:1; transform:translateY(0); clip-path:inset(-40% -20% -40% -20%); }
+}
+.today-hero-label, .hospital-expressive-label { animation:expressive-label-land 380ms 65ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes expressive-label-land {
+  from { opacity:0; transform:translateY(5px); }
+  to { opacity:1; transform:translateY(0); }
+}
+[data-hospital-spatial-glyph] { animation:spatial-glyph-land 380ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes spatial-glyph-land {
+  from { opacity:0; transform:translateY(3px); filter:brightness(1.13); }
+  to { opacity:1; transform:translateY(0); filter:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  [data-expressive-digit], .today-hero-label, .hospital-expressive-label, [data-hospital-spatial-glyph] { animation:none!important; }
+}

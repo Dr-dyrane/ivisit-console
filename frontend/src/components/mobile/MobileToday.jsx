@@ -1,3 +1,4 @@
+import { ExpressiveNumber } from '../console/ExpressiveNumber';
 import { SignalEyebrow, COMPACT_DISPLAY_HEADLINE, DESKTOP_DISPLAY_HEADLINE } from '../console/SignalPanel';
 import React, { useCallback, useMemo, useState, useLayoutEffect, useRef } from 'react';
 import { revealDisclosure } from '../../utils/revealDisclosure';
@@ -296,7 +297,7 @@ export const MobileToday = ({
                                         {isFetching && <UpdatingPill />}
                                     </div>
                                     <h2 aria-label={hero.headline} className={"today-hero-value " + (desktop ? DESKTOP_DISPLAY_HEADLINE : COMPACT_DISPLAY_HEADLINE)}>
-                                        {headline.count !== null ? <><span data-today-hero-number data-count-digits={headline.count.length} className={`today-hero-number ${signalInk}`}>{headline.count}</span><span className="today-hero-label">{headline.label}</span></> : <span className="today-hero-label today-hero-solo">{headline.label}</span>}
+                                        {headline.count !== null ? <><ExpressiveNumber data-today-hero-number data-count-digits={headline.count.length} className={`today-hero-number ${signalInk}`} value={headline.count}/><span className="today-hero-label">{headline.label}</span></> : <span className="today-hero-label today-hero-solo">{headline.label}</span>}
                                     </h2>
                                     {presentation.subhead && <p className="mt-2 text-sm leading-6 text-muted-foreground">{presentation.subhead}</p>}
                                     {!live && <div className="mt-4 flex flex-wrap gap-2">
