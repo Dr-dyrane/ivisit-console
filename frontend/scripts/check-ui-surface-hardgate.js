@@ -282,7 +282,7 @@ const requiredSnippets = {
     'phoneRouteActionRequested',
     'getRouteOwnedMobileAction(location.pathname, profile, pageAction, can)',
     // provider_type is the second arg so responder providers get the driver slate.
-    'getPhoneNavigationItems(userRole,profile?.provider_type',
+    'getStablePhoneItems(userRole,profile?.provider_type,allowed',
   ],
   'src/config/mobileRouteActions.js': [
     'getAccessibleNav',
