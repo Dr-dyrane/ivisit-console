@@ -389,7 +389,7 @@ presentation.glance.length > 0 && <section data-mobile-canvas-gutter className="
             <MobilePageShell
                 animatePageLoad={false}
                 fillViewport={adaptiveTablet}
-                contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-5 text-foreground"
+                contentClassName={`relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 ${adaptiveTablet ? "pt-5" : "pt-8"} text-foreground`}
             >
                 <div ref={frameRef} data-today-content-frame className={adaptiveTablet?"relative z-10 tablet-today-container":"relative z-10"}>
                     {showSkeleton ? (
