@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/LayoutContext';
 import { useNavigation } from '../../contexts/NavigationContext';
@@ -12,22 +12,26 @@ import { PaymentsDesktopWorkspace } from './wallet/PaymentsDesktopWorkspace';
 import { createWalletFilters } from './wallet/walletPageModel';
 import { useWalletPageController } from './wallet/useWalletPageController';
 import { useWalletReceiptHandoff } from './wallet/useWalletReceiptHandoff';
+import { OrganizationPayoutReview } from './wallet/OrganizationPayoutReview';
+import { canReviewOrganizationPayout } from './wallet/payoutReviewModel';
 
 // Compatibility contract: the desktop workspace owns useRowSelection(activeItems)
 // and BulkActionBar while this route remains the public WalletManagementPage export.
 export const WalletManagementPage = () => {
-  const { user, profile, isAdmin, isOrgAdmin } = useAuth();
+  const { user, profile, isAdmin, isOrgAdmin, isIsolatedDemo } = useAuth();
   const admin = isAdmin();
   const orgAdmin = isOrgAdmin();
   // Financial presentation state (including selected receipts) belongs to the
   // authenticated actor and organization. A scope switch never reuses the
   // previous actor's cached data, filters or open detail sheet.
   if (!user?.id || (!admin && !orgAdmin)) return null;
-  const scopeKey = [user.id, admin ? 'admin' : 'org_admin', profile?.organization_id || 'none'].join(':');
-  return <ScopedWalletManagementPage key={scopeKey} user={user} profile={profile} admin={admin} orgAdmin={orgAdmin}/>;
+  const scopeKey = [user.id, admin ? 'admin' : 'org_admin', profile?.organization_id || 'none', isIsolatedDemo === true ? 'demo' : 'live'].join(':');
+  return <ScopedWalletManagementPage key={scopeKey} user={user} profile={profile} admin={admin} orgAdmin={orgAdmin} demo={isIsolatedDemo === true}/>;
 };
-
-const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin }) => {
+const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin, demo }) => {
+  const [payoutOpen,setPayoutOpen] = useState(false);
+  const payoutReview = canReviewOrganizationPayout({demo,admin,orgAdmin,actorId:user.id,organizationId:profile?.organization_id});
+  const onOpenPayout = payoutReview ? () => setPayoutOpen(true) : undefined;
   const { isPhone, isTablet, isMobile } = useNavigation();
   const controller = useWalletPageController({
     profile,
@@ -52,9 +56,9 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin }) => {
   usePageHeader('Payments', headerActions);
   usePageFooter(null, 'status', false);
   usePageShell({ bleed: true, hideFab: true });
-
   const sharedDialogs = (
     <>
+      {payoutReview && <OrganizationPayoutReview open={payoutOpen} onClose={()=>setPayoutOpen(false)} organizationId={profile.organization_id} wallet={controller.wallet} readState={controller.readState} formatCurrency={controller.formatCurrency}/>}
       <PaymentReceiptDialog
         payment={controller.selectedPayment}
         organizationScoped={orgAdmin}
@@ -118,6 +122,7 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin }) => {
           isLoadingMore={controller.mobileLoadingMore}
           onLoadMore={controller.handleMobileLoadMore}
           onOpenPayment={controller.setSelectedPayment}
+          onOpenPayout={onOpenPayout}
           formatCurrency={controller.formatCurrency}
         />
         {sharedDialogs}
@@ -129,7 +134,7 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin }) => {
     return (
       <>
         <SEOHead title="Payments" description="Review balance, cards, and payment activity." />
-        <TabletWallet controller={controller} />
+        <TabletWallet controller={controller} onOpenPayout={onOpenPayout} />
         {sharedDialogs}
       </>
     );
@@ -155,6 +160,7 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin }) => {
         setActiveTab={controller.setActiveTab}
         fetchData={controller.fetchData}
         onPaymentOpen={controller.setSelectedPayment}
+        onOpenPayout={onOpenPayout}
         formatCurrency={controller.formatCurrency}
         formatPaymentMethod={controller.formatPaymentMethod}
         formatPaymentDescription={controller.formatPaymentDescription}

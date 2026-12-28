@@ -1,5 +1,6 @@
 import { getOrganizationPaymentGroup } from './organizationPaymentActivity';
 import React, { useMemo } from 'react';
+import { PayoutReviewEntry } from './OrganizationPayoutReview';
 import { AlertCircle, History, LockKeyhole, ShieldCheck, Wallet } from 'lucide-react';
 import { getConsoleModuleRailItems } from '../../../config/consoleModuleRail';
 import { Button } from '../../ui/button';
@@ -38,6 +39,7 @@ export const PaymentsDesktopWorkspace = ({
   setActiveTab,
   fetchData,
   onPaymentOpen,
+  onOpenPayout,
   formatCurrency,
   formatPaymentMethod,
   formatPaymentDescription,
@@ -99,6 +101,7 @@ export const PaymentsDesktopWorkspace = ({
             financeMetrics={financeMetrics}
             financeMetricsStale={financeMetricsStale}
           />
+        <PayoutReviewEntry onOpen={onOpenPayout}/>
         <PaymentsActivityTabs activeTab={activeTab} canReadLedger={roleKind === 'admin'} setActiveTab={workspace.handleTabChange}/>
         <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading payment records…' : workspace.activeUnavailable ? (activeTab === 'ledger' ? 'Transactions unavailable' : 'Patient payments unavailable') : signal.headline}
           lead={loading ? {label:'Loading',tone:'muted'} : signal} hasFilter={Boolean(search) || hasWalletFilters(filters)} subhead="">

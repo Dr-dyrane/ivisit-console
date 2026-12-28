@@ -1,5 +1,6 @@
 import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo, useState } from 'react';
+import { PayoutReviewEntry } from '../pages/wallet/OrganizationPayoutReview';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -95,7 +96,7 @@ const TabletWalletTabs = ({ activeTab, onChange }) => (
   </div>
 );
 
-export const TabletWallet = ({ controller }) => {
+export const TabletWallet = ({ controller, onOpenPayout }) => {
   const [showBalance, setShowBalance] = useState(true);
   const workspace = usePaymentsDesktopController({
     activeTab: controller.activeTab,
@@ -235,6 +236,7 @@ export const TabletWallet = ({ controller }) => {
               onToggleBalance={() => setShowBalance((current) => !current)}
             />
             <p className="px-1 text-[10px] font-medium text-muted-foreground">{totals.scopeLabel}</p>
+            <PayoutReviewEntry onOpen={onOpenPayout}/>
             {controller.canReadLedger && <TabletWalletTabs activeTab={controller.activeTab} onChange={workspace.handleTabChange} />}
             {controller.loadError && controller.hasLoaded && (
               <p className="rounded-inner bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-100" role="status">

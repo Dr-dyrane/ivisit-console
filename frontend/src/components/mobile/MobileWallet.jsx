@@ -1,5 +1,6 @@
 import { SignalEyebrow } from '../console/SignalPanel';
 import React from 'react';
+import { PayoutReviewEntry } from '../pages/wallet/OrganizationPayoutReview';
 import { MobilePageShell } from './MobilePageShell';
 import { PullToRefresh } from './PullToRefresh';
 import { OverviewGroup, MobileHeading, useSkeletonWarmup } from './canon';
@@ -54,6 +55,7 @@ export const MobileWallet = ({
   isLoadingMore = false,
   onLoadMore,
   onOpenPayment,
+  onOpenPayout,
   formatCurrency,
 }) => {
   const warmingUp = useSkeletonWarmup();
@@ -139,6 +141,7 @@ export const MobileWallet = ({
                 {controller.ledgerScopeLabel}
               </p>
 
+              <PayoutReviewEntry onOpen={onOpenPayout}/>
               <MobileWalletActivity
                 activeTab={activeTab}
                 controller={controller}
