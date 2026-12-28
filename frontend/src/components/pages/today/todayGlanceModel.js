@@ -20,6 +20,9 @@ export function buildGlanceItems({
     : requestActiveCount > 0
       ? `${requestActiveCount} active`
       : 'Clear';
+  const activeMetric = requestReviewCount > 0 && emergencyActiveCount != null
+    ? { label: 'Active requests', value: String(requestActiveCount), tone: 'primary' }
+    : null;
   const requestTone = requestReviewCount > 0
     ? 'danger'
     : requestActiveCount > 0
@@ -36,7 +39,7 @@ export function buildGlanceItems({
 
   if (roleKind === 'admin') {
     return [
-      { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone },
+      { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone, activeMetric },
       { label: 'Approvals', value: approvalCount > 0 ? `${approvalCount} waiting` : approvalCount == null ? 'Unavailable' : 'Clear', path: '/verification', tone: approvalCount == null ? 'muted' : approvalCount > 0 ? 'warning' : 'success' },
       { label: 'Staff', value: providerCount > 0 ? `${providerCount} ${pluralize(providerCount, 'record')}` : 'Check staff', path: '/doctors', tone: providerCount > 0 ? 'primary' : 'muted' },
     ];
@@ -51,7 +54,7 @@ export function buildGlanceItems({
       ];
     }
     return [
-      { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone },
+      { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone, activeMetric },
       { label: 'Facilities', value: 'Review', path: '/hospitals', tone: 'muted' },
       { label: 'Staff', value: providerCount > 0 ? `${providerCount} ${pluralize(providerCount, 'record')}` : 'Check staff', path: '/doctors', tone: providerCount > 0 ? 'primary' : 'muted' },
     ];
@@ -67,7 +70,7 @@ export function buildGlanceItems({
 
   if (roleKind === 'dispatcher') {
     return [
-      { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone },
+      { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone, activeMetric },
       { label: 'Live map', value: 'Open', path: '/map', tone: 'primary' },
       { label: 'Role', value: role.label, path: '/settings', tone: 'muted' },
     ];
@@ -76,7 +79,7 @@ export function buildGlanceItems({
   if (roleKind === 'provider') {
     return [
       { label: 'Visits', value: visitCount > 0 ? `${visitCount} today` : 'Clear', path: '/visits', tone: visitCount > 0 ? 'primary' : 'muted' },
-      { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone },
+      { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone, activeMetric },
       { label: 'Help', value: 'Available', path: '/support-tickets', tone: 'muted' },
     ];
   }

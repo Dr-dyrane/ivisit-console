@@ -1,0 +1,116 @@
+/* Today uses semantic light in the information, never a route-local canvas. */
+.today-signal-eyebrow.today-signal-eyebrow.signal-eyebrow-quiet {
+  background: transparent;
+  padding: 0;
+  font-size: var(--ds-text-2xs);
+  font-weight: 650;
+}
+.today-hero-number {
+  font-size: clamp(3.75rem, 15vw, 6rem);
+  font-weight: 800;
+  letter-spacing: -.075em;
+  line-height: .95;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 20px color-mix(in srgb, currentColor 20%, transparent);
+}
+.today-hero-label {
+  font-size: clamp(1.625rem, 7.5vw, 2.7rem);
+  line-height: 1.08;
+}
+.today-metric-number {
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -.055em;
+  font-variant-numeric: tabular-nums;
+}
+.today-primary-action {
+  background: var(--ds-surface-3);
+  box-shadow: var(--ds-shadow-card);
+}
+.today-primary-action[data-state="opening"] { opacity:1; }
+.today-primary-arrow {
+  background: var(--ds-surface-input);
+}
+.today-primary-icon,.today-primary-arrow svg {
+  transition: transform 180ms ease-out;
+}
+.today-primary-action:not(:disabled):is(:hover,:focus-visible) .today-primary-arrow svg {
+  transform: translateX(3px);
+}
+@keyframes today-urgent-icon {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .today-primary-action[data-today-urgent="true"] .today-primary-icon {
+    animation: today-urgent-icon .6s ease-in-out 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .today-primary-icon, .today-primary-arrow svg { animation:none; transition:none; transform:none!important; }
+}
+
+/* Concept 02 fidelity: no changes to the shared canvas or chrome. */
+[data-today-content-frame] { container-type:inline-size; }
+.today-single-lane,.today-left-lane,.today-right-lane { display:flex; flex-direction:column; gap:24px; }
+[data-today-content-frame] [data-mobile-canvas-gutter] { padding-inline:20px; }
+.today-page-title { margin:0 0 20px; }
+.today-signal-eyebrow.today-signal-eyebrow.signal-eyebrow-quiet { font-size:13px; }
+.today-signal-eyebrow > span { width:7px; height:7px; }
+.today-hero-value.console-display-heading { display:flex; align-items:baseline; gap:11px; margin:8px 0 22px; line-height:1.02; }
+.today-hero-number { font-size:clamp(62px,20cqw,78px); letter-spacing:-.095em; line-height:.98; flex:none; }
+.today-hero-label { font-size:clamp(25px,8.2cqw,32px); max-width:5.7em; font-weight:740; letter-spacing:-.06em; line-height:1.04; overflow-wrap:normal; }
+.today-hero-solo { max-width:12em; font-size:34px; }
+.today-primary-action { border-radius:30px; min-height:72px; }
+.today-primary-caption { font-size:15px; font-weight:650; letter-spacing:-.02em; }
+/* The whole collapsed card is the action; neutral shared material, no navy
+   stack face and no nested hover geometry. Expanded rows retain their own area. */
+.today-recommendation-face {
+  padding:0;
+  border-radius:30px;
+  background:var(--ds-surface-3);
+  overflow:hidden;
+}
+.today-recommendation-toggle {
+  min-height:60px;
+  padding:14px;
+  border-radius:inherit;
+  transition:background-color 150ms ease;
+}
+.today-recommendation-toggle:is(:hover,:focus-visible) { background:var(--ds-surface-input); }
+.today-recommendation-toggle:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+  .today-recommendation-face { background:color-mix(in srgb,hsl(var(--foreground)) 10%,hsl(var(--background))); }
+}
+.today-metric-tile.surface-card { min-height:108px; border-radius:22px; padding:13px; position:relative; overflow:hidden; }
+.today-metric-label { font-size:13px; font-weight:550; line-height:1.28; }
+.today-metric-number { font-size:38px; line-height:1.15; letter-spacing:-.06em; margin:8px 0 3px; }
+.today-metric-text { font-size:24px; line-height:1.15; font-weight:750; letter-spacing:-.045em; margin:8px 0 3px; }
+.today-metric-bottom { margin-top:auto; min-height:18px; }
+[data-today-tone="danger"] { --today-ink:#c52e41; }
+[data-today-tone="warning"] { --today-ink:#945900; }
+[data-today-tone="primary"],[data-today-tone="active"] { --today-ink:#087aac; }
+[data-today-tone="success"] { --today-ink:#087d51; }
+.dark [data-today-tone="danger"] { --today-ink:#ff747a; }
+.dark [data-today-tone="warning"] { --today-ink:#f9cb71; }
+.dark [data-today-tone="primary"],.dark [data-today-tone="active"] { --today-ink:#55c5f8; }
+.dark [data-today-tone="success"] { --today-ink:#7ee5b0; }
+.today-hero-number,.today-signal-eyebrow.today-signal-eyebrow,.today-metric-number,.today-metric-text,.today-metric-label > span,.today-metric-bottom > svg { color:var(--today-ink,hsl(var(--muted-foreground))); }
+@container (min-width:720px) {
+  .today-hero-number { font-size:clamp(78px,10cqw,102px); }
+  .today-hero-label { font-size:clamp(33px,4cqw,42px); }
+  .today-metric-number { font-size:43px; }
+  .today-metric-tile.surface-card { min-height:116px; padding:16px; }
+  [data-today-split] { column-gap:34px; grid-template-columns:minmax(0,1fr) minmax(0,.8fr); }
+}
+@container (max-width:340px) {
+  [data-today-content-frame] [data-mobile-canvas-gutter] { padding-inline:16px; }
+  .today-hero-label { font-size:25px; }
+  .today-hero-number { font-size:62px; }
+  .today-metric-label { font-size:12px; }
+}
+
+.today-primary-iconwell,.today-quick-iconwell { background:color-mix(in srgb,currentColor 13%,transparent); }
+.today-hero-number[data-count-digits="4"] { font-size:clamp(48px,15cqw,78px); }
+.today-hero-number:is([data-count-digits="5"],[data-count-digits="6"],[data-count-digits="7"]) { font-size:clamp(32px,10cqw,62px); }

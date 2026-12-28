@@ -1,33 +1,35 @@
-// Today is an action surface, not another dashboard. The source models remain
-// role-scoped and unchanged; this selector gives each destination one owner in
-// each disclosure state, retaining independent/disabled guidance.
-export function getTodayRecommendationPresentation({ hero, rows = [], quickActions = [], glanceItems = [], expanded = false, persistentGlance = false }) {
-  const seen = new Set(hero?.path ? [hero.path] : []);
-  // In split view the left summary has its own stable pane. Reserve those
-  // routes before projecting right-pane actions, rather than hiding the left
-  // cards when the recommendation pane expands.
-  const stableGlance = new Set(persistentGlance ? glanceItems.filter(item => item.label !== 'Role' && item.path && item.path !== hero?.path).map(item => item.path) : []);
-  stableGlance.forEach(path => seen.add(path));
+// The approved HTML separates the urgent action, outcome tiles, quick actions
+// and optional recommendations. Keep each visible fact stable when expanding.
+export function getTodayRecommendationPresentation({ hero, rows = [], quickActions = [], glanceItems = [] }) {
+  const used = new Set(hero?.path ? [hero.path] : []);
+  const glance = [];
+  for (const item of glanceItems) {
+    if (item.label === 'Role' || !item.path) continue;
+    if (used.has(item.path)) {
+      // Active work and requests needing review are different facts, even though
+      // both navigate to the same scoped directory.
+      if (item.path === hero?.path && item.activeMetric && hero?.tone === 'danger') {
+        glance.push({...item, ...item.activeMetric});
+      }
+      continue;
+    }
+    if (glance.length >= 2 && rows.some(row => row.path === item.path)) continue;
+    // Prefer a real metric to an auxiliary navigation-only card.
+    if (item.label === 'Facilities' && quickActions.some(action => action.path === item.path)) continue;
+    used.add(item.path);
+    glance.push(item);
+  }
+  const shortcuts = quickActions.filter(item => {
+    if (!item.path || used.has(item.path)) return false;
+    used.add(item.path);
+    return true;
+  });
   const recommendations = rows.filter(row => {
     if (!row.path || row.disabled) return true;
-    if (seen.has(row.path)) return false;
-    seen.add(row.path);
+    if (used.has(row.path)) return false;
+    used.add(row.path);
     return true;
   });
-  const shortcuts = quickActions.filter(item => {
-    if (!item.path || seen.has(item.path)) return false;
-    seen.add(item.path);
-    return true;
-  });
-  const glancePaths = new Set(hero?.path ? [hero.path] : []);
-  const glance = glanceItems.filter(item => {
-    if (item.label === 'Role' || !item.path || glancePaths.has(item.path)) return false;
-    if (expanded && !persistentGlance && seen.has(item.path)) return false;
-    glancePaths.add(item.path);
-    return true;
-  });
-  // The urgent request headline already contains its count. The action card
-  // supplies the affordance; it need not repeat the same instruction twice.
-  const conciseRequest = hero?.path === '/emergencies' && ['danger','primary'].includes(hero?.tone);
-  return { recommendations, shortcuts, glance, subhead: conciseRequest ? null : hero?.subhead };
+  const needsGuidance = ['Not linked', 'Limited access', 'Setup incomplete'].includes(hero?.status);
+  return { recommendations, shortcuts, glance, subhead: needsGuidance ? hero?.subhead : null };
 }

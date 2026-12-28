@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Loader2 } from 'lucide-react';
+import { splitTodayCount, TODAY_SIGNAL_INK } from './metricPresentation';
 
 export const MobileGlanceTile = ({
   item,
@@ -8,6 +9,7 @@ export const MobileGlanceTile = ({
   routingPath = null,
   toneClassMap,
   dataAttr = 'data-mobile-glance',
+  variant = 'default',
 }) => {
   const actionKey = item.path || item.actionKey;
   const interactive = Boolean(onPress && actionKey);
@@ -15,6 +17,28 @@ export const MobileGlanceTile = ({
   const tone = toneClassMap[item.tone] || toneClassMap.muted;
   const Icon = item.icon;
   const Component = interactive ? motion.button : motion.div;
+  const signal = variant === 'signal';
+  const metric = splitTodayCount(item.value);
+  const ink = TODAY_SIGNAL_INK[item.tone] || TODAY_SIGNAL_INK.muted;
+  if (signal) return (
+    <Component
+      {...(interactive ? { type:'button', onClick: event => onPress(event, actionKey), whileTap:{scale:0.988}, 'aria-label':`${item.label}: ${item.value}${isOpening ? ', opening' : ''}` } : {})}
+      {...{[dataAttr]:String(item.label || '').toLowerCase()}}
+      data-state={isOpening ? 'opening' : 'idle'}
+      data-today-metric-tile
+      data-today-tone={item.tone}
+      className="surface-card today-metric-tile flex min-w-0 flex-col items-start text-left"
+    >
+      <span className="today-metric-label flex min-w-0 items-center gap-1.5 text-muted-foreground">
+        <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full bg-current ${ink}`}/>{item.label}
+      </span>
+      <span className={`${metric.count !== null ? 'today-metric-number' : 'today-metric-text'} ${ink} [overflow-wrap:anywhere]`} data-today-metric-value>{metric.count ?? metric.label}</span>
+      <span className="today-metric-bottom flex w-full min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground">
+        {metric.count !== null && metric.label ? <span>{metric.label}</span> : <span/>}
+        {isOpening ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true"/> : interactive ? <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true"/> : Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden="true"/> : null}
+      </span>
+    </Component>
+  );
 
   return (
     <Component

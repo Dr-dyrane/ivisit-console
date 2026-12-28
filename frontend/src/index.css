@@ -1321,7 +1321,7 @@ html, body { font-family: var(--ds-font-sans); }
    Only the active card is rendered; the rear plate has no text or focusable controls. */
 [data-today-invitation-deck] { position: relative; isolation: isolate; }
 [data-today-invitation-deck] :is([data-get-started-invitation], [data-today-guide-face]) {
-  background: var(--ds-surface-2);
+  background: var(--ds-surface-1);
   border-radius: var(--ds-radius-xl);
   box-shadow: var(--ds-shadow-card);
   backdrop-filter: blur(var(--ds-blur-md));
@@ -1352,7 +1352,7 @@ html, body { font-family: var(--ds-font-sans); }
 @media (prefers-reduced-motion: reduce) { [data-invitation-close] { transition: none; } }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   [data-today-invitation-deck] :is([data-get-started-invitation], [data-today-guide-face], [data-today-invitation-back]) {
-    background: hsl(var(--card)); backdrop-filter: none; -webkit-backdrop-filter: none;
+    background: color-mix(in srgb, hsl(var(--foreground)) 8%, hsl(var(--background))); backdrop-filter: none; -webkit-backdrop-filter: none;
   }
 }
 

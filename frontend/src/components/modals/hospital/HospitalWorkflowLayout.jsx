@@ -88,7 +88,12 @@ export const WorkflowBack = ({ children = 'Back', ...props }) => (
   <Button type="button" data-visual-role="workflow-back" variant="ghost" {...props} className="h-auto min-h-11 w-full whitespace-normal rounded-button font-normal text-foreground">{children}</Button>
 );
 
-export const WorkflowProgress = ({ step, total, label, variant = 'bar' }) => variant==='donut' ? (
+export const WorkflowProgress = ({ step, total, label, variant = 'bar' }) => variant==='compact-donut' ? (
+  <div role="progressbar" aria-label={label || `Step ${step} of ${total}`} aria-valuemin={0} aria-valuemax={Math.max(1,total)} aria-valuenow={Math.min(Math.max(0,step),Math.max(1,total))} data-workflow-progress="compact-donut" className="relative grid h-12 w-12 shrink-0 place-items-center text-emerald-700 dark:text-emerald-300">
+    <svg viewBox="0 0 44 44" className="absolute inset-0 h-full w-full" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" strokeOpacity=".13" strokeWidth="3.5"/><circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" pathLength="100" strokeDasharray={`${Math.max(0,Math.min(100,step/Math.max(1,total)*100))} 100`} transform="rotate(-90 22 22)"/></svg>
+    <span className="relative text-[11px] font-semibold tabular-nums text-foreground">{step}/{total}</span>
+  </div>
+) : variant==='donut' ? (
   <div role="progressbar" aria-label={label || `Step ${step} of ${total}`} aria-valuemin={0} aria-valuemax={Math.max(1,total)} aria-valuenow={Math.min(Math.max(0,step),Math.max(1,total))} data-workflow-progress="donut" className="flex items-center gap-3">
     <svg viewBox="0 0 36 36" className="h-10 w-10 shrink-0 text-foreground" aria-hidden="true">
       <circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" strokeOpacity=".12" strokeWidth="3.5"/>

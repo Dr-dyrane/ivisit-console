@@ -33,6 +33,8 @@ import { useSkeletonWarmup, UpdatingPill } from './canon/Loading';
 import { ROW_IDENTITY_TONES as toneClass } from './canon/GroupedList';
 import { TapButton } from './canon/Tap';
 import { MobileGlanceTile } from './canon/MobileGlanceTile';
+import './todayPresentation.css';
+import { splitTodayCount, TODAY_SIGNAL_INK } from './canon/metricPresentation';
 import { TodayQuickActions } from '../pages/today/TodayQuickActions';
 import { getTodayRecommendationPresentation } from '../pages/today/todayRecommendationPresentation';
 
@@ -84,13 +86,12 @@ import { getTodayRecommendationPresentation } from '../pages/today/todayRecommen
 const MobileTodaySkeleton = ({adaptiveTablet=false}) => (
     <div className={adaptiveTablet?"tablet-today-skeleton space-y-8":"space-y-8 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:space-y-0"} aria-hidden="true">
         <div className="space-y-8 md:space-y-6">
-        {/* Hero: status pill row, two headline lines, subcopy, role pill */}
+        {/* Hero: page title, status eyebrow and two headline lines */}
         <div data-mobile-canvas-gutter className="px-4">
-            <span className="inline-block h-8 w-32 rounded-pill bg-muted/25 shimmer" />
+            <span className="mb-5 block h-8 w-24 rounded-pill bg-muted/25 shimmer" />
+            <span className="inline-block h-4 w-32 rounded-pill bg-muted/25 shimmer" />
             <span className="mt-4 block h-7 w-4/5 rounded-pill bg-muted/25 shimmer" />
             <span className="mt-2 block h-7 w-3/5 rounded-pill bg-muted/25 shimmer" />
-            <span className="mt-2 block h-4 w-11/12 rounded-pill bg-muted/15 shimmer" />
-            <span className="mt-4 inline-block h-7 w-24 rounded-pill bg-muted/20 shimmer" />
         </div>
 
         {/* One compact recommendation card; the remaining actions stay folded. */}
@@ -254,32 +255,39 @@ export const MobileToday = ({
 
     const hero = today || {};
     const HeroIcon = hero.icon || Activity;
+    const headline = splitTodayCount(hero.headline);
+    const signalInk = TODAY_SIGNAL_INK[hero.tone] || TODAY_SIGNAL_INK.muted;
     const primaryOpening = Boolean(hero.path) && routingPath === hero.path;
-    const presentation = getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems, expanded: recommendationsExpanded, persistentGlance: splitToday });
+    const primaryLabel = hero.primaryAction === 'Review' && hero.path === '/emergencies' ? 'Review requests' : hero.primaryAction;
+    const presentation = getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems });
     const primaryCard = (
         <TapButton
             onClick={() => onAction?.(hero.path)}
             disabled={!hero.path || Boolean(routingPath)}
             data-state={primaryOpening ? 'opening' : 'idle'}
-            aria-label={`${hero.primaryAction}${primaryOpening ? ', opening' : ''}`}
-            className="surface-card flex min-h-[64px] w-full items-center gap-3 rounded-card p-3.5 text-left disabled:opacity-60"
+            aria-label={primaryLabel}
+            aria-busy={primaryOpening || undefined}
+            data-today-primary-action
+            data-today-urgent={hero.tone === 'danger' && !primaryOpening ? 'true' : undefined}
+            className="group today-primary-action flex min-h-[72px] w-full items-center gap-3 rounded-card p-3.5 text-left text-foreground disabled:opacity-60"
         >
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb ${toneClass[hero.tone] || toneClass.muted}`}>
-                {primaryOpening ? <Loader2 className="h-5 w-5 animate-spin" /> : <HeroIcon className="h-5 w-5" />}
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-pill today-primary-iconwell ${toneClass[hero.tone] || toneClass.muted}`}>
+                <HeroIcon className="today-primary-icon h-5 w-5" aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium text-foreground">{primaryOpening ? 'Opening...' : (hero.primaryAction === 'Review' && hero.path === '/emergencies' ? 'Review requests' : hero.primaryAction)}</span>
+                <span className="block today-primary-caption text-foreground">{primaryLabel}</span>
             </span>
-            <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="today-primary-arrow flex h-9 w-9 shrink-0 items-center justify-center rounded-full">{primaryOpening ? <Loader2 data-today-primary-spinner aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <ArrowRight aria-hidden="true" className="h-4 w-4" />}</span>
         </TapButton>
     );
     const extraActions = presentation.shortcuts;
-    const additionalCards = extraActions.length + presentation.recommendations.length;
+    const additionalCards = presentation.recommendations.length;
 
     const heroContent = (
-<section data-mobile-canvas-gutter className="px-4" data-today-hero>
+<section data-mobile-canvas-gutter className="px-4" data-today-hero data-today-tone={hero.tone}>
+                                    <h1 data-today-page-title className={`today-page-title ${COMPACT_DISPLAY_HEADLINE}`}>Today</h1>
                                     <div className="flex items-center justify-between gap-2">
-                                        <SignalEyebrow quiet label={hero.status} icon={HeroIcon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${toneClass[hero.tone] || toneClass.muted}`} onActivate={live&&hero.path&&hero.tone!=='muted'?()=>onAction?.(hero.path):undefined} actionLabel={hero.primaryAction} disabled={Boolean(routingPath)}/>
+                                        <SignalEyebrow quiet marker="dot" label={hero.status} icon={HeroIcon} className={`today-signal-eyebrow inline-flex items-center gap-2 text-xs font-semibold ${signalInk}`} onActivate={live&&hero.path&&hero.tone!=='muted'?()=>onAction?.(hero.path):undefined} actionLabel={hero.primaryAction} disabled={Boolean(routingPath)}/>
                                         {/* Background-refetch feedback: the parent keeps placeholder
                                             data on screen while refetching, so `loading` stays false —
                                             `isFetching` is the only signal. Hidden under the skeleton,
@@ -287,19 +295,20 @@ export const MobileToday = ({
                                             so its appearance never shifts layout. */}
                                         {isFetching && <UpdatingPill />}
                                     </div>
-                                    <h1 className={"mt-4 " + (desktop ? DESKTOP_DISPLAY_HEADLINE : COMPACT_DISPLAY_HEADLINE)}>
-                                        {hero.headline}
-                                    </h1>
+                                    <h2 aria-label={hero.headline} className={"today-hero-value " + (desktop ? DESKTOP_DISPLAY_HEADLINE : COMPACT_DISPLAY_HEADLINE)}>
+                                        {headline.count !== null ? <><span data-today-hero-number data-count-digits={headline.count.length} className={`today-hero-number ${signalInk}`}>{headline.count}</span><span className="today-hero-label">{headline.label}</span></> : <span className="today-hero-label today-hero-solo">{headline.label}</span>}
+                                    </h2>
                                     {presentation.subhead && <p className="mt-2 text-sm leading-6 text-muted-foreground">{presentation.subhead}</p>}
                                     {!live && <div className="mt-4 flex flex-wrap gap-2">
                                             <span className="surface-card rounded-pill px-3 py-1.5 text-xs font-medium text-muted-foreground">
                                                 Retry needed
                                             </span>
                                         </div>}
+                                    {primaryCard}
                                 </section>
     );
     const recommendationContent = (
-<section data-mobile-canvas-gutter className="px-4" data-today-recommendations aria-label="Recommendations">
+additionalCards > 0 && <section data-mobile-canvas-gutter className="px-4 today-recommendations" data-today-recommendations aria-label="Recommendations">
                                     <div data-today-stack-face className={`relative isolate ${!recommendationsExpanded && additionalCards > 0 ? (additionalCards > 1 ? 'mb-4' : 'mb-2') : ''}`}>
                                         {/* Actual layered card silhouettes, not a detached stripe. Opaque
                                             bases keep the existing translucent card film from showing the
@@ -314,21 +323,19 @@ export const MobileToday = ({
                                                 <div className="h-full rounded-card bg-foreground/[0.075] dark:bg-white/[0.10]" />
                                             </div>
                                         )}
-                                        <div className="relative rounded-card surface-stack-face surface-page-elevation">{primaryCard}</div>
-                                    </div>
-                                    <div className="mt-1 flex items-center gap-2">
+                                        <div className="relative rounded-card surface-page-elevation today-recommendation-face">
                                     <TapButton
                                         aria-expanded={recommendationsExpanded}
                                         aria-controls="today-recommendation-details"
                                         data-today-recommendation-toggle
                                         onClick={() => setRecommendationsExpanded(value => !value)}
-                                        className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-pill text-xs font-medium text-muted-foreground hover:text-foreground"
+                                        className="today-recommendation-toggle flex w-full items-center gap-2 text-sm font-semibold text-foreground"
                                     >
                                         {recommendationsExpanded ? 'Show less' : 'More recommendations'}
-                                        <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${recommendationsExpanded ? 'rotate-180' : ''}`} />
+                                        {!recommendationsExpanded && additionalCards > 0 && <span className="tabular-nums text-muted-foreground">{additionalCards}</span>}
+                                        <ChevronDown aria-hidden="true" className={`ml-auto h-4 w-4 transition-transform ${recommendationsExpanded ? 'rotate-180' : ''}`} />
                                     </TapButton>
 
-                                    </div>
                                     <motion.div
                                         id="today-recommendation-details"
                                         ref={recommendationDetails}
@@ -340,10 +347,9 @@ export const MobileToday = ({
                                         inert={!recommendationsExpanded}
                                         className="overflow-hidden"
                                     >
-                                        <div className="space-y-3 pb-1 pt-1">
-                                            {extraActions.length > 0 && <TodayQuickActions items={extraActions} routingPath={routingPath} onAction={onAction} />}
+                                        <div className="space-y-3 px-3 pb-1 pt-1">
                                             {presentation.recommendations.length > 0 && (
-                                                <div className="surface-card rounded-card px-3 py-2 surface-page-elevation">
+                                                <div className="px-1 py-1">
                                                     {presentation.recommendations.map((row) => (
                                                         <React.Fragment key={row.id}>
                                                             <MobileTodayActionRow row={row} expanded={activeExpandedRow === row.id} onToggle={handleToggleRow} onNavigate={onAction} routingPath={routingPath} />
@@ -353,6 +359,7 @@ export const MobileToday = ({
                                             )}
                                         </div>
                                     </motion.div>
+                                    </div></div>
                                 </section>
     );
 
@@ -367,17 +374,19 @@ presentation.glance.length > 0 && <section data-mobile-canvas-gutter className="
                                                 routingPath={routingPath}
                                                 toneClassMap={toneClass}
                                                 dataAttr="data-mobile-today-glance"
+                                                variant="signal"
                                             />
                                         ))}
                                     </div>
                                 </section>
     );
 
+    const shortcutsContent = extraActions.length > 0 && <div className="px-4" data-mobile-canvas-gutter><TodayQuickActions items={extraActions} routingPath={routingPath} onAction={onAction} /></div>;
     const content = (
             <MobilePageShell
                 animatePageLoad={false}
                 fillViewport={adaptiveTablet}
-                contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
+                contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-5 text-foreground"
             >
                 <div ref={frameRef} data-today-content-frame className={adaptiveTablet?"relative z-10 tablet-today-container":"relative z-10"}>
                     {showSkeleton ? (
@@ -387,12 +396,12 @@ presentation.glance.length > 0 && <section data-mobile-canvas-gutter className="
                             <div data-today-split={splitToday?true:undefined} className={adaptiveTablet?"tablet-today-content space-y-8":"space-y-8 md:space-y-6"}>
                                 {splitToday ? <>
                                     <div data-today-left-pane className="tablet-today-pane">
-                                        <div className="tablet-today-pane-content space-y-6">{heroContent}{glanceContent}</div>
+                                        <div className="tablet-today-pane-content today-left-lane">{heroContent}{glanceContent}</div>
                                     </div>
                                     <div data-today-right-pane className="tablet-today-pane">
-                                        <div className="tablet-today-pane-content space-y-6">{recommendationContent}{invitationContent}</div>
+                                        <div className="tablet-today-pane-content today-right-lane">{shortcutsContent}{recommendationContent}{invitationContent}</div>
                                     </div>
-                                </> : <>{heroContent}{recommendationContent}{invitationContent}{glanceContent}</>}
+                                </> : <div className="today-single-lane">{heroContent}{glanceContent}{shortcutsContent}{recommendationContent}{invitationContent}</div>}
                             </div>
 
                         </div>

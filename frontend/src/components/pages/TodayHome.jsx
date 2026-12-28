@@ -113,10 +113,11 @@ export const TodayHome = ({ role }) => {
   const roleCopy = ROLE_COPY[roleKind] || ROLE_COPY.viewer;
 
   const emergencyReviewCount = countOrNull(emergencyStats?.pending_approval ?? emergencyStats?.pending, live) ?? 0;
-  const emergencyActiveCount = countOrNull(
+  const reportedActiveCount = countOrNull(
     roleKind === 'driver' ? emergencyStats?.mine : emergencyStats?.active,
     live,
-  ) ?? 0;
+  );
+  const emergencyActiveCount = reportedActiveCount ?? 0;
   const approvalCount = roleKind === 'admin' && verificationData?.pending != null ? countOrNull(verificationData.pending, live) : null;
   const visitCount = countOrNull(visitsStats?.today, live) ?? 0;
   const providerCount = resolveTodayProviderCount({ doctorsStats, userData, live });
@@ -143,7 +144,7 @@ export const TodayHome = ({ role }) => {
       roleKind,
       live,
       emergencyReviewCount,
-      emergencyActiveCount,
+      emergencyActiveCount: reportedActiveCount,
       approvalCount,
       visitCount,
       providerCount,
@@ -154,7 +155,7 @@ export const TodayHome = ({ role }) => {
     // muted tone instead of the retry voice.
     if (!isTodayInitialLoading) return built;
     return built.map((item) => ({ ...item, value: '\u2014', tone: 'muted' }));
-  }, [approvalCount, emergencyActiveCount, emergencyReviewCount, isTodayInitialLoading, live, orgUnlinked, providerCount, roleKind, skippedOnboarding, visitCount]);
+  }, [approvalCount, reportedActiveCount, emergencyReviewCount, isTodayInitialLoading, live, orgUnlinked, providerCount, roleKind, skippedOnboarding, visitCount]);
 
   const headerAction = useMemo(() => (
     <span className="hidden md:inline-flex items-center gap-2">
@@ -200,17 +201,27 @@ export const TodayHome = ({ role }) => {
     if (!path) return;
     // First click wins: ignore while a route transition is already acknowledged, so a
     // double-click (or a second target) can never queue two navigations.
-    if (routingPath) return;
+    if (routingPath || routeTimerRef.current !== null) return;
     setRoutingPath(path);
+    // Load the existing lazy Requests route while the in-place feedback is visible.
+    // The same import is used by AppRoutes; do not fetch data or mutate any request here.
+    const routeReady = path === '/emergencies'
+      ? import('./EmergencyRequestsPage').catch(() => undefined)
+      : Promise.resolve();
     routeTimerRef.current = window.setTimeout(() => {
-      navigate(path);
-      // Same-route navigations don't unmount us - reset so the spinner never sticks.
-      setRoutingPath(null);
+      routeReady.then(() => {
+        if (routeTimerRef.current === null) return;
+        routeTimerRef.current = null;
+        navigate(path);
+        // Same-route navigations don't unmount us - reset so the spinner never sticks.
+        setRoutingPath(null);
+      });
     }, routeFeedbackMs);
   }, [navigate, routingPath]);
 
   useEffect(() => () => {
-    if (routeTimerRef.current) window.clearTimeout(routeTimerRef.current);
+    if (routeTimerRef.current !== null) window.clearTimeout(routeTimerRef.current);
+    routeTimerRef.current = null;
   }, []);
 
   const copilotRequest = useMemo(() => createDashboardExplainRequest({

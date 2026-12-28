@@ -11,9 +11,9 @@ import { Shimmer } from './primitives';
 export const COMPACT_DISPLAY_HEADLINE = 'console-display-heading text-foreground [overflow-wrap:anywhere]';
 export const DESKTOP_DISPLAY_HEADLINE = COMPACT_DISPLAY_HEADLINE;
 
-export const SignalEyebrow = ({ label, icon:Icon, className='', quiet=false, onActivate, actionLabel, disabled=false }) => {
+export const SignalEyebrow = ({ label, icon:Icon, className='', quiet=false, onActivate, actionLabel, disabled=false, marker='icon' }) => {
   const toneClass=quiet?className+' signal-eyebrow-quiet':className;
-  const content=<><Icon className="h-4 w-4" aria-hidden="true"/>{label}</>;
+  const content=<>{marker==='dot'?<span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-current"/>:<Icon className="h-4 w-4" aria-hidden="true"/>}{label}</>;
   return onActivate?<button type="button" disabled={disabled} data-actionable-signal className={`${toneClass} relative appearance-none cursor-pointer focus-visible:ring-2 focus-visible:ring-current after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']`} aria-label={`${label}. ${actionLabel}`} onClick={onActivate}>{content}</button>:<span className={toneClass} role="status">{content}</span>;
 };
 

@@ -2,7 +2,7 @@ import React, { act } from 'react';
 import fs from 'fs';
 import path from 'path';
 import { createRoot } from 'react-dom/client';
-import { TodayQuickActions } from './TodayQuickActions';
+import { TodayQuickActions, todayQuickTone } from './TodayQuickActions';
 import { getTodayQuickActions } from './todayQuickActionsModel';
 import { getProtectedRoutesForRole, checkRouteAccess } from '../../../config/routes';
 
@@ -11,19 +11,15 @@ jest.mock('../../../hooks/useFeedback', () => ({ useFeedback: () => ({ triggerFr
 describe('Today quick actions', () => {
   const orgAdmin = { role: 'org_admin', organization_id: 'organization-fixture' };
 
-  it('balances compact tiles by their container width and preserves full action labels', () => {
+  it('renders a single quiet action panel with genuine navigation chevrons', () => {
     const css = fs.readFileSync(path.join(process.cwd(), 'src/components/pages/today/todayQuickActions.css'), 'utf8');
-    expect(css).toContain('container: today-quick-actions / inline-size');
-    expect(css).toContain('repeat(2, minmax(0, 1fr))');
-    expect(css).toContain('[data-action-count="4"]');
-    expect(css).toContain('repeat(4, minmax(0, 1fr))');
-    // A group of four must never use the three-column branch.
-    expect(css).toContain('[data-action-count="3"]');
+    expect(css).toContain('flex-direction:column');
     const jsx = fs.readFileSync(path.join(process.cwd(),'src/components/pages/today/TodayQuickActions.jsx'),'utf8');
-    expect(jsx).not.toContain('overflow-wrap:anywhere');
-    expect(jsx).not.toContain('ChevronRight');
-    // The shared pointer film owns hover; the legacy card fill is navy in dark mode.
-    expect(jsx).not.toContain('hover:bg-card');
+    expect(jsx).toContain('ChevronRight');
+    expect(jsx).toContain('ROW_IDENTITY_TONES[todayQuickTone(path)]');
+    expect(['/hospitals','/ambulances','/pricing'].map(todayQuickTone)).toEqual(['primary','success','warning']);
+    expect(todayQuickTone('/map')).toBe('success');
+    expect(jsx).not.toContain('{detail}');
   });
 
   it('shows the four hospital-operation destinations, including visible Hospitals', () => {

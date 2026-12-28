@@ -403,8 +403,8 @@ describe('TodayHome role contract', () => {
       userData: { statistics: { roleDistribution: { provider: 268 } } },
     });
 
-    expect(adminHtml).toContain('Staff');
-    expect(adminHtml).toContain('Staff: 268 records');
+    expect(adminHtml).toContain('Check staff records');
+    expect(adminHtml).toContain('Check staff records: 268 records');
     expect(adminHtml).toContain('268 records');
     expect(adminHtml).not.toContain('Staff: Check staff');
     expect(adminHtml).not.toContain('No staff count yet');
@@ -662,7 +662,7 @@ describe('TodayHome role contract', () => {
     expect(source).toContain('<MobileToday {...props} desktop />');
     expect(source).toContain('<OrganizationSetupCard');
     expect(source).toContain('getTodayRecommendationPresentation');
-    expect(source).toContain('persistentGlance: splitToday');
+    expect(source).toContain('getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems })');
     expect(source).toContain('data-today-left-pane');
     expect(source).toContain('data-today-right-pane');
     expect(source).toContain('<MobileGlanceTile');
@@ -678,9 +678,12 @@ describe('TodayHome role contract', () => {
     expect(adminHtml).toContain('data-today-right-pane');
     expect(adminHtml).not.toContain('data-mobile-today-glance="requests"');
     expect(adminHtml).toContain('data-mobile-today-glance="approvals"');
-    expect(adminHtml).toContain('data-mobile-today-glance="staff"');
+    expect(adminHtml).toContain('data-mobile-today-glance="active requests"');
     expect(adminHtml).toContain('data-state="idle"');
-    expect(adminHtml).toContain('font-semibold leading-tight text-foreground [overflow-wrap:anywhere]');
+    expect(adminHtml).toContain('data-today-metric-tile');
+    expect(adminHtml).toContain('data-today-metric-value');
+    expect(adminHtml).toContain('today-metric-number');
+    expect(adminHtml).toContain('data-today-hero-number');
     expect(railSource).toContain("sponsor: ['today', 'statistics']");
     expect(railComponentSource).toContain('data-console-rail={id}');
     expect(source).not.toContain('container mx-auto');
@@ -749,7 +752,9 @@ describe('TodayHome role contract', () => {
     // useWayfindingNav does not carry yet (recorded kit gap).
     expect(source).toContain("import { routeFeedbackMs } from '../console/WorkspaceStage';");
     expect(source).toContain('const handleAction = useCallback((path) => {');
-    expect(source).toContain('if (routingPath) return;');
+    expect(source).toContain('if (routingPath || routeTimerRef.current !== null) return;');
+    expect(source).toContain("import('./EmergencyRequestsPage').catch(() => undefined)");
+    expect(source).toContain('routeReady.then(() => {');
     expect(source).toContain('if (!path) return;');
     expect(source).toContain('setRoutingPath(path);');
     expect(source).toContain('window.setTimeout(() => {');
