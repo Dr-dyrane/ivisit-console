@@ -113,7 +113,7 @@ describe('Insurance revamp preservation and authority contract', () => {
   it('composes the canonical desktop workspace without legacy density views', () => {
     expect(page).toContain('<InsuranceDesktopWorkspace');
     expect(desktop).toContain('<WorkspaceStage');
-    expect(desktop).toContain('<SignalPanel');
+    expect(desktop).toContain('<DirectoryDisclosure');
     expect(desktop).toContain('<KpiStrip');
     expect(desktop).toContain('<ActivitySheet');
     expect(desktop).toContain('<SheetToolbar');
@@ -225,7 +225,7 @@ describe('Insurance revamp preservation and authority contract', () => {
   });
 
   it('uses the canonical mobile LIST with honest state and no policy mutation controls', () => {
-    expect(mobile).toContain('<MobileHeading');
+    expect(mobile).toContain('<DirectoryDisclosure');
     expect(mobile).toContain('<MobileKPIStrip');
     expect(mobile).toContain('<SearchRow');
     expect(mobile).toContain('<OverviewGroup');

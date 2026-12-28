@@ -2,14 +2,13 @@ import React from 'react';
 import { Building2, Trash2 } from 'lucide-react';
 import {
   OverviewGroup,
-  MobileHeading,
   SearchRow,
   SkeletonGroupPanel,
   UpdatingPillRow,
   useSkeletonWarmup,
 } from './canon';
-import { SignalEyebrow } from '../console/SignalPanel';
-import { getOrganizationSignal, organizationToneClass } from '../pages/organizations/organizationPresentation';
+import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
+import { getOrganizationSignal } from '../pages/organizations/organizationPresentation';
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import { PullToRefresh } from './PullToRefresh';
@@ -72,7 +71,6 @@ export const MobileOrganizations = ({
     showTopSectionLoading,
     organizationKPIs,
     activeKpi,
-    scopeCount,
     hasFilter,
     selectedIds,
     selectedIdSet,
@@ -92,16 +90,7 @@ export const MobileOrganizations = ({
       >
         <MobileOrganizationsAtlasLayer />
         <div className="relative z-10 space-y-4">
-          <MobileHeading
-            title={showTopSectionLoading ? "Loading organizations..." : signal.headline}
-            noun="organization"
-            count={scopeCount}
-            prominent
-            hideSummary
-            leading={<SignalEyebrow quiet label={signal.label} icon={signal.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${organizationToneClass[signal.tone]}`}/>}
-            showSkeleton={showTopSectionLoading}
-            failedEmpty={Boolean(errorMessage) && displayOrganizations.length === 0}
-          />
+          <DirectoryDisclosure className="px-4" headline={showTopSectionLoading ? "Loading organizations..." : signal.headline} lead={signal} hasFilter={hasFilter || activeKpi !== "all"} subhead="">
 
           <MobileKPIStrip
             loading={showTopSectionLoading}
@@ -111,7 +100,7 @@ export const MobileOrganizations = ({
             onKpiClick={(id) => setFilters((current) => ({ ...current, kpiFilter: id }))}
           />
 
-          <section className="px-4">
+
             <SearchRow
               placeholder="Search organizations..."
               search={filters.search || ''}
@@ -124,6 +113,8 @@ export const MobileOrganizations = ({
               statsOpen={analyticsOpen}
               statsLabel="Open organization analytics"
             />
+          </DirectoryDisclosure>
+          <section className="px-4">
             <UpdatingPillRow
               show={(isFetching || isBuffering) && !showTopSectionLoading && !isPlaceholderData}
             />

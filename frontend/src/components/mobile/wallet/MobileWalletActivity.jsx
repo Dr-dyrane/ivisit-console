@@ -1,5 +1,7 @@
 import { getWalletActivityPresentation, getPaymentMarkerTone } from '../../pages/wallet/walletPresentation';
 import React from 'react';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import {
   Check, Clock, X, CircleHelp, RotateCcw,
   History,
@@ -100,7 +102,7 @@ export const MobileWalletActivityRow = ({
       showStatusRail={false}
       fadeOverflow
       orbClass={orbClass}
-      icon={Icon}
+      icon={({size})=><span className="relative inline-flex"><SpatialRecordGlyph kind={isLedger ? 'wallet' : 'payment'} icon={Icon} size={size}/><Icon size={14} strokeWidth={3} className="absolute left-0 top-0 text-current bg-background rounded-pill" aria-hidden="true"/></span>} spatialIdentity iconSize={38}
       orbMarker={!isLedger ? {status:paymentStatus||'unknown',label:statusLabel,icon:<PaymentMarker size={11} strokeWidth={2.7}/>,className:`bg-inherit ${getPaymentMarkerTone(paymentStatus)}`} : null}
       title={isLedger ? (item.description || 'Transaction') : getPaymentDescription(item)}
       meta={timestamp}
@@ -137,6 +139,10 @@ export const MobileWalletActivity = ({
 }) => (
   <section className="px-4">
     {tabs}
+    <DirectoryDisclosure
+      headline={controller.activityBlocked ? (activeTab === 'ledger' ? 'Transactions unavailable' : 'Patient payments unavailable') : `${controller.items.length} loaded ${activeTab === 'ledger' ? 'transactions' : 'payment records'}`}
+      lead={{label:'Payment activity',tone:controller.activityBlocked ? 'muted' : 'primary'}}
+      hasFilter={controller.hasFilter || Boolean(search)} subhead="">
     <SearchRow
       placeholder={activeTab === 'ledger' ? 'Search transactions...' : 'Search patient payments...'}
       search={search}
@@ -149,6 +155,7 @@ export const MobileWalletActivity = ({
       statsOpen={statsOpen}
       statsLabel="Open payment analytics"
     />
+    </DirectoryDisclosure>
     <UpdatingPillRow show={Boolean(isFetching) && !isLoadingMore} />
 
     {selectionBar}

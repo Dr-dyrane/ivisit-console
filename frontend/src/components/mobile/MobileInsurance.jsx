@@ -1,9 +1,8 @@
 import React from 'react';
-import { SignalEyebrow } from '../console/SignalPanel';
+import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
 import { LockKeyhole, Shield } from 'lucide-react';
 import {
   OverviewGroup,
-  MobileHeading,
   SearchRow,
   SkeletonGroupList,
   UpdatingPillRow,
@@ -81,12 +80,7 @@ export const MobileInsurance = ({
       >
         <MobileInsuranceAtlasLayer />
         <div className="relative z-10 space-y-3">
-          <MobileHeading
-            prominent hideSummary
-            title={controller.showTopSectionLoading ? "Policies" : controller.headingSummary}
-            showSkeleton={controller.showTopSectionLoading}
-            leading={<SignalEyebrow quiet label="Policy directory" icon={Shield} className="inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold text-muted-foreground" />}
-          />
+          <DirectoryDisclosure className="px-4" headline={controller.headingSummary} lead={{label: denied ? "Access unavailable" : error ? "Refresh failed" : "Policy directory", tone: error ? "danger" : "muted"}} hasFilter={controller.hasFilter || controller.activeKpi !== "all"} subhead="">
 
           <MobileKPIStrip
             loading={controller.showTopSectionLoading}
@@ -95,7 +89,7 @@ export const MobileInsurance = ({
             onKpiClick={(id) => setFilters((previous) => ({ ...previous, kpiFilter: id }))}
           />
 
-          <section className="px-4">
+
             <SearchRow
               placeholder="Search policy, provider, or plan..."
               search={filters?.search || ''}
@@ -108,6 +102,8 @@ export const MobileInsurance = ({
               statsOpen={analyticsOpen}
               statsLabel="Open analytics"
             />
+          </DirectoryDisclosure>
+          <section className="px-4">
 
             <UpdatingPillRow
               show={(controller.refetching || controller.isBuffering) && !controller.showTopSectionLoading}

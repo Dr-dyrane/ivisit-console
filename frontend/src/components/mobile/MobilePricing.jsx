@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, BadgeDollarSign, LockKeyhole, Plus } from 'lucide-react';
+import { LockKeyhole, Plus } from 'lucide-react';
 import { Button } from '../ui/button';
 import {
-  MobileHeading,
   SearchRow,
   UpdatingPillRow,
   useSkeletonWarmup,
@@ -16,13 +15,12 @@ import { useLoadMoreControl } from './useLoadMoreControl';
 import { MobilePricingAtlasLayer } from './pricing/MobilePricingAtlasLayer';
 import { MobilePricingDetailSheet } from './pricing/MobilePricingDetailSheet';
 import { MobilePricingList } from './pricing/MobilePricingList';
-import { SignalEyebrow } from '../console/SignalPanel';
-import { activePricingFacet,pricingFacetFilters,getPricingWorkspaceState,PRICING_SIGNAL_TONES } from '../pages/pricing/pricingPageModel';
+import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
+import { activePricingFacet,pricingFacetFilters,getPricingWorkspaceState } from '../pages/pricing/pricingPageModel';
 import {
   getMobilePricingCounts,
   getMobilePricingGroups,
   getMobilePricingKpis,
-  getMobilePricingScopeCount,
   hasMobilePricingFilters,
 } from './pricing/mobilePricingModel';
 
@@ -70,10 +68,8 @@ export const MobilePricing = ({
   const refetching = Boolean(isFetching);
   const hasFilter = hasMobilePricingFilters({ searchTerm, kpiFilter, activeTab });
   const facet = activePricingFacet(activeTab,kpiFilter);
-  const scopeCount = getMobilePricingScopeCount(counts, facet);
   const chooseFacet = id => {const next=pricingFacetFilters(id);setActiveTab(next.family);setKpiFilter(next.kpiFilter);};
   const {signal,failedEmpty} = getPricingWorkspaceState({summary:{facetCounts:counts},totalCount:counts.all,active:facet,error:errorMessage,rowCount:displayItems.length});
-  const SignalIcon = failedEmpty ? AlertTriangle : kpis.find(option=>option.id===signal.iconId)?.icon || BadgeDollarSign;
   const { armed, requestLoad, triggerLoad } = useLoadMoreControl({
     hasMore,
     loading: loading || isLoadingMore,
@@ -109,25 +105,20 @@ export const MobilePricing = ({
       >
         <MobilePricingAtlasLayer />
         <div data-canonical-content-frame className="relative z-10 space-y-4">
-          <MobileHeading
-            title={signal.headline}
-            prominent hideSummary
-            noun="rule"
-            count={scopeCount}
-            showSkeleton={showLoading}
-            failedEmpty={failedEmpty}
-            leading={<SignalEyebrow quiet label={signal.label} icon={SignalIcon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${PRICING_SIGNAL_TONES[signal.tone]||PRICING_SIGNAL_TONES.muted}`} onActivate={failedEmpty?onRefresh:facet!=='all'?()=>chooseFacet('all'):undefined} actionLabel={failedEmpty?'Retry pricing':'Show all pricing rules'}/>}
-          />
-
+          <section data-mobile-canvas-gutter className="px-4">
+            <DirectoryDisclosure headline={showLoading?'Loading pricing':signal.headline}
+              lead={showLoading?{label:'Loading',tone:'muted'}:signal} subhead={false}
+              hasFilter={hasFilter} onSignalActivate={showLoading?undefined:failedEmpty?onRefresh:facet!=='all'?()=>chooseFacet('all'):undefined}
+              actionLabel={failedEmpty?'Retry pricing':'Show all pricing rules'}>
           <MobileKPIStrip
             loading={showLoading}
             wrap={false}
+            animateOnMount={false}
             kpis={kpis}
             activeKpi={facet}
             onKpiClick={chooseFacet}
           />
 
-          <section data-mobile-canvas-gutter className="px-4">
             <SearchRow
               placeholder="Search pricing..."
               search={searchTerm}
@@ -138,6 +129,9 @@ export const MobilePricing = ({
               scopeControl={canEdit&&onOpenAdd?<Button variant="navbar" size="icon" aria-label="Add price" title="Add price" onClick={()=>onOpenAdd()}><Plus className="h-4 w-4"/></Button>:null}
               statsLabel="Open analytics"
             />
+            </DirectoryDisclosure>
+          </section>
+          <section data-mobile-canvas-gutter className="px-4">
             <UpdatingPillRow show={(refetching || isBuffering) && !showLoading} />
 
             {selectionEnabled && (

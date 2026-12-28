@@ -1,7 +1,8 @@
 import React, { useRef } from 'react';
 import { Eye, Shield } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
-import { SignalPanel } from '../../console/SignalPanel';
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { KpiStrip } from '../../console/KpiStrip';
 import {
   ActivitySheet,
@@ -31,7 +32,6 @@ import {
   INSURANCE_GRID,
   INSURANCE_STATE_IMPORTANCE,
   INSURANCE_STATE_OPTIONS,
-  INSURANCE_TONE_CLASSES,
   SELECTABLE_INSURANCE_GRID,
 } from './insurancePresentation';
 
@@ -99,7 +99,7 @@ export const InsuranceDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel compact prominent signal={{ ...signal, subhead: null }} loading={loading} toneClassMap={INSURANCE_TONE_CLASSES}>
+      <DirectoryDisclosure headline={loading ? "Loading policies..." : signal.headline} lead={signal} hasFilter={hasFilter} subhead="">
         <KpiStrip
           options={INSURANCE_STATE_OPTIONS}
           getCount={(id) => getInsuranceStateCount(stats, rows, id)}
@@ -112,15 +112,6 @@ export const InsuranceDesktopWorkspace = ({
           defaultId="all"
           dataAttr="data-insurance-state"
         />
-      </SignalPanel>
-
-      <ActivitySheet
-        loading={loading}
-        isFetching={isFetching}
-        failedEmpty={failedEmpty}
-        pagination={pagination}
-        itemNoun="policies"
-        toolbar={(
           <SheetToolbar
             searchValue={filters.search}
             onSearchCommit={(search) => setFilters((previous) => ({ ...previous, search }))}
@@ -133,7 +124,14 @@ export const InsuranceDesktopWorkspace = ({
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
           />
-        )}
+      </DirectoryDisclosure>
+
+      <ActivitySheet
+        loading={loading}
+        isFetching={isFetching}
+        failedEmpty={failedEmpty}
+        pagination={pagination}
+        itemNoun="policies"
         errorBanner={!denied && error && rows.length ? (
           <div className="mt-3 rounded-inner bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
             Insurance did not refresh. Showing the previous results.
@@ -236,8 +234,8 @@ export const InsuranceDesktopWorkspace = ({
                   />
                 )}
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-icon ${pill.className}`}>
-                    <Shield className="h-4 w-4" />
+                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-icon spatial-identity ${pill.className}`} style={{ background: "transparent" }}>
+                    <SpatialRecordGlyph kind="insurance" icon={Shield} size={35} />
                   </span>
                   <div className="min-w-0">
                     <div className="truncate text-[15px] font-semibold">

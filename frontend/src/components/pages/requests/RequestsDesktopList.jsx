@@ -55,6 +55,7 @@ export const RequestsDesktopList = ({
   onSelectAll,
   sortConfig,
   onSort,
+  renderDirectoryControls,
 }) => {
   const hasFilter = hasActiveRequestFilters(filters);
   const failedEmpty = Boolean(loadError) && requests.length === 0;
@@ -81,14 +82,7 @@ export const RequestsDesktopList = ({
     rowAttr: 'data-request-row',
   });
 
-  return (
-    <ActivitySheet canvas
-      loading={loading}
-      isFetching={isFetching}
-      failedEmpty={failedEmpty}
-      pagination={pagination}
-      itemNoun="requests" hideCountWhenSinglePage
-      toolbar={(
+  const toolbar = (
         <SheetToolbar canvas
           searchValue={filters.search}
           onSearchCommit={(value) => setFilters((previous) => ({ ...previous, search: value }))}
@@ -103,7 +97,17 @@ export const RequestsDesktopList = ({
           filtersActive={hasFilter}
           primarySlot={onViewAnalytics && <Button variant="ghost" onClick={onViewAnalytics} aria-label="Request statistics" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><BarChart3 className="h-4 w-4"/>Stats</Button>}
         />
-      )}
+  );
+  return (
+    <>
+      {renderDirectoryControls?.(toolbar)}
+    <ActivitySheet canvas
+      loading={loading}
+      isFetching={isFetching}
+      failedEmpty={failedEmpty}
+      pagination={pagination}
+      itemNoun="requests" hideCountWhenSinglePage
+      toolbar={renderDirectoryControls ? undefined : toolbar}
     >
       <div
         ref={listScrollRef}
@@ -181,6 +185,7 @@ export const RequestsDesktopList = ({
         </div>
       </div>
     </ActivitySheet>
+    </>
   );
 };
 

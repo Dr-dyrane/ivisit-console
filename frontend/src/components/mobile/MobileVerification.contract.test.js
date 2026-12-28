@@ -26,14 +26,14 @@ describe('MobileVerification Approvals mobile contract', () => {
     expect(source).toContain('canApproveNow && !isProviders && onVerifyOrganization');
     expect(source).toContain('ADMIN REVIEW');
     expect(source).toContain('canReview ? (queueType === "providers" ? "No provider applications" : "No facility applications") : "Access restricted"');
-    expect(source).toContain("prominent hideSummary");
+    expect(source).toContain("lead={signal}");
     expect(source).toContain("data-canonical-content-frame");
     expect(source).toContain('Approval items are not visible for this role.');
     expect(source).toContain('useStableList(sourceItems, loading)');
     // Canon LIST anatomy (rebuilt 2026-07-10): a grouped list with a tap->detail-sheet,
     // NOT the old glance-tile rail + featured billboard + inline-expand dropdown. These
     // lock the rebuild so the DASHBOARD furniture can't creep back onto a LIST page.
-    expect(source).toContain('<MobileHeading');
+    expect(source).toContain('<DirectoryDisclosure');
     expect(source).toContain('<OverviewGroup');
     expect(source).toContain('<SkeletonGroupPanel');
     expect(source).toContain('<MobileDetailSheet');

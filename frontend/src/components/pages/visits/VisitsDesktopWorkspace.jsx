@@ -25,7 +25,7 @@ import {
   RailInsetHero,
   WorkspaceStage,
 } from '../../console/WorkspaceStage';
-import { SignalPanel } from '../../console/SignalPanel';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
 import { mobileVisitStates } from '../../mobile/visits/mobileVisitsModel';
@@ -83,7 +83,6 @@ import {
   visitStatusIcon,
   visitStatusLabel,
   visitStatusPillClass,
-  visitToneClass,
 } from './visitPageModel';
 
 export const VisitsDesktopWorkspace = ({
@@ -165,7 +164,8 @@ export const VisitsDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel compact prominent signal={{...signal,subhead:null}} loading={loading} toneClassMap={visitToneClass}>
+      <div className="px-3 shrink-0">
+        <DirectoryDisclosure headline={loading ? (viewMode === 'scheduled' ? 'Loading appointments...' : 'Loading visits...') : signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters.search)}>
         <MobileKPIStrip
           kpis={visitStateOptions.map(option => ({
             ...option,
@@ -176,16 +176,7 @@ export const VisitsDesktopWorkspace = ({
           activeKpi={kpiFilter} onKpiClick={setKpiFilter}
           loading={loading} animateOnMount={false} wrap={false} dataAttr="data-visit-state"
         />
-      </SignalPanel>
 
-      <ActivitySheet canvas hideCountWhenSinglePage
-        loading={loading}
-        isFetching={isFetching}
-        failedEmpty={failedEmpty}
-        pagination={pagination}
-        itemNoun={viewMode === "scheduled" ? "appointments" : "visits"}
-        toolbar={(
-          <>
           <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={(value) => setFilters(prev => ({ ...prev, search: value }))}
@@ -201,8 +192,16 @@ export const VisitsDesktopWorkspace = ({
             filtersActive={hasFilter}
             primarySlot={<Button variant="ghost" onClick={onViewAnalytics} aria-label="Visit statistics" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><BarChart3 size={16}/> Stats</Button>}
           />
-          </>
-        )}
+        </DirectoryDisclosure>
+      </div>
+
+      <ActivitySheet canvas hideCountWhenSinglePage
+        loading={loading}
+        isFetching={isFetching}
+        failedEmpty={failedEmpty}
+        pagination={pagination}
+        itemNoun={viewMode === "scheduled" ? "appointments" : "visits"}
+
         errorBanner={loadError && !failedEmpty ? (
           <ErrorBanner
             title="Visits could not load"
@@ -612,7 +611,7 @@ export const VisitsDetailRail = ({
             Manage scheduled visit
           </Button>
         )}
-        
+
       </div>
     </DetailRailShell>
   );

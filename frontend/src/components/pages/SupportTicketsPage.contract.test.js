@@ -182,7 +182,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(mobile).toContain('reconcileMobileSupportAccumulator');
     expect(mobile).toContain('pruneSupportTicketIdsFromCache');
     expect(mobile).toContain('useSkeletonWarmup()');
-    expect(mobile).toContain('<MobileHeading');
+    expect(mobile).toContain('<DirectoryDisclosure');
     expect(mobile).toContain('<SearchRow');
     expect(mobile).toContain('<OverviewGroup');
     expect(mobile).toContain('<SkeletonGroupPanel');
@@ -238,6 +238,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     // and the deliberate move of the full message to the Details sheet.
     const DESKTOP_ADOPTION_ADDITIONS = {
       className: [
+        'px-3 shrink-0', // Shared Hospital directory disclosure gutter.
         'h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium',
         'h-4 w-4',
         'mt-1 truncate text-[11px] font-medium text-muted-foreground',
@@ -278,7 +279,7 @@ describe('SupportTicketsPage canonical source contract', () => {
         'h-4 w-4',
       ];
       expect(literalAttributeValues(currentMobile, attribute))
-        .toEqual(literalAttributeValues(oldMobile, attribute)
+        .toEqual(literalAttributeValues(oldMobile, attribute).concat(attribute === 'className' ? ['px-4'] : [])
           .filter(value => attribute !== 'className' || !progressiveMessageClasses.includes(value))
           .map(value =>
             attribute === 'className' && value === 'pointer-events-none absolute inset-0 overflow-hidden bg-background'
@@ -345,7 +346,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     // with exactly one SortableColumnHeader (TIME-only sort) -> DetailRailShell/RailInsetHero rail.
     // PaginationControls now lives INSIDE the ActivitySheet DS component, not the page.
     expect(page).toContain('<WorkspaceStage');
-    expect(page).toContain('<SignalPanel');
+    expect(page).toContain('<DirectoryDisclosure');
     expect(page).toContain('<MobileKPIStrip');
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('<SortableColumnHeader');
@@ -645,7 +646,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     // Canon LIST composition (mirrors MobileUsers exactly): heading + KPI strip + canon
     // SearchRow + grouped panel + group-shaped skeleton + warm-up + Updating pill on the
     // REAL refetch signal (isFetching) + page-keyed load-more accumulator, all mount-motion-free.
-    expect(mobile).toContain('MobileHeading');
+    expect(mobile).toContain('DirectoryDisclosure');
     expect(mobile).toContain('SearchRow');
     expect(mobile).toContain('OverviewGroup');
     expect(mobile).toContain('SkeletonGroupPanel');

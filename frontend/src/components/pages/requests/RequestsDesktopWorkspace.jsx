@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
-import { SignalPanel } from '../../console/SignalPanel';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { buildEmergencyRenderProjection } from '../../../utils/emergencyRequestMapper';
 import { useMobileEmergencyController } from '../../mobile/requests/useMobileEmergencyController';
@@ -9,7 +9,6 @@ import {
   getRequestKpiCount,
   getRequestDirectorySignal,
   hasActiveRequestFilters,
-  REQUEST_TONE_CLASS,
 } from './requestPageModel';
 import { RequestDetailRail } from './RequestDetailRail';
 import { RequestsDesktopList } from './RequestsDesktopList';
@@ -186,7 +185,13 @@ export const RequestsDesktopWorkspace = ({
         </div>
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS} compact prominent onSignalActivate={loadError ? onRetry : signalTarget ? () => setKpiFilter(signalTarget) : undefined} signalActionLabel={loadError ? "Retry requests" : signalTarget === "all" ? "Show all requests" : "Show this request scope"}>
+      <RequestsDesktopList
+        renderDirectoryControls={(toolbar) => (
+          <div className="px-3 shrink-0">
+            <DirectoryDisclosure headline={signal.headline} lead={signal}
+              hasFilter={hasFilter}
+              onSignalActivate={loading?undefined:loadError ? onRetry : signalTarget ? () => setKpiFilter(signalTarget) : undefined}
+              actionLabel={loadError ? "Retry requests" : signalTarget === "all" ? "Show all requests" : "Show this request scope"}>
         <MobileKPIStrip
           kpis={kpiPool.map((option) => ({ ...option, value: getRequestKpiCount({ id: option.id, stats, requests }) }))}
           activeKpi={kpiFilter || 'pending'}
@@ -197,9 +202,11 @@ export const RequestsDesktopWorkspace = ({
           animateOnMount={false}
           wrap={false}
         />
-      </SignalPanel>
+              {toolbar}
+            </DirectoryDisclosure>
+          </div>
+        )}
 
-      <RequestsDesktopList
         onViewAnalytics={onViewAnalytics}
         createAction={createAction}
         requests={loading ? requests : sortConfig?.key === "updated_at" ? sortRequestsByActivity(controller.requestItems, sortConfig.direction) : controller.requestItems}

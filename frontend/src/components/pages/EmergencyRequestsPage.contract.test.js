@@ -297,7 +297,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('export const RequestsDesktopWorkspace = (');
     // Signal panel + KPI strip compose from the console DS (this page is the donor);
     // the page keeps its domain maps (signal copy, tone classes, options, counts).
-    expect(pageSource).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS} compact');
+    expect(pageSource).toContain('<DirectoryDisclosure headline={signal.headline} lead={signal}');
     expect(pageSource).toContain('<MobileKPIStrip');
     expect(pageSource).toContain('<RequestRow');
     expect(pageSource).toContain('<RequestDetailRail');
@@ -431,7 +431,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain('label="Requests did not load"');
     expect(mobileSource).toContain('label="No requests found"');
     expect(mobileSource).toContain("activeKpi={kpiFilter || 'pending'}");
-    expect(mobileSource).toContain('<SignalEyebrow');
+    expect(mobileSource).toContain('<DirectoryDisclosure');
     expect(mobileSource).toContain('orbMarker={{');
     expect(mobileSource).toContain('summaryWorkflow');
     expect(mobileSource).toContain('summaryActions={<>');
@@ -615,7 +615,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('routingPath={routingPath}');
     expect(railSource).toContain("admin: ['today', 'requests', 'staff', 'payments', 'help']");
     expect(railComponentSource).toContain('aria-current={isActive ? \'page\' : undefined}');
-    expect(pageSource).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={REQUEST_TONE_CLASS} compact');
+    expect(pageSource).toContain('<DirectoryDisclosure headline={signal.headline} lead={signal}');
     expect(pageSource).toContain('getRequestDirectorySignal({ stats, kpiFilter, loadError, loading, filters })');
     expect(pageSource).toContain('return normalizeRequestCount(stats?.pending, rowCount);');
     expect(pageSource).toContain("id: 'active'");
@@ -728,7 +728,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain('MobileKPIStrip');
     expect(mobileSource).toContain('kpis={kpis}');
     expect(mobileSource).toContain("activeKpi={kpiFilter || 'pending'}");
-    expect(mobileSource).toContain('<SignalEyebrow');
+    expect(mobileSource).toContain('<DirectoryDisclosure');
     expect(mobileSource).toContain('orbMarker={{');
     expect(mobileSource).toContain('summaryWorkflow');
     expect(mobileSource).toContain('statsOpen={analyticsOpen}');
@@ -749,13 +749,13 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(fs.readFileSync('src/components/mobile/canon/GroupedList.jsx', 'utf8')).toContain('rounded-inner surface-group surface-page-elevation backdrop-blur-xl');
     expect(fs.readFileSync('src/components/mobile/canon/GroupedList.jsx', 'utf8')).toContain('h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-[62px]');
     expect(fs.readFileSync('src/components/mobile/canon/SearchRow.jsx', 'utf8')).toContain('aria-haspopup="dialog"');
-    // Heading (title + honest count line) renders through the canon MobileHeading;
-    // the h1 recipe is locked in MobileCanonKit.contract.test.js.
-    expect(mobileSource).toContain('<MobileHeading');
-    expect(mobileSource).toContain('title={lead.headline}');
-    expect(mobileSource).toContain('prominent hideSummary');
+    // Heading (title + honest count line) renders through DirectoryDisclosure;
+    // its quiet summary and Find controls share the approved Hospital stage.
+    expect(mobileSource).toContain('<DirectoryDisclosure');
+    expect(mobileSource).toContain('headline={lead.headline}');
+    expect(mobileSource).toContain('heading={(controls) => (');
     expect(mobileSource).not.toContain('rounded-t-sheet bg-card/78');
-    expect(mobileSource).toContain("from './canon/MobileHero'");
+    expect(mobileSource).toContain("from '../console/DirectoryDisclosure'");
     // The page-owned receiver supplies normalized islands to the shared detail sheet,
     // which owns the canonical rounded-button tile presentation.
     expect(mobileSource).toContain('<MobileDetailSheet');

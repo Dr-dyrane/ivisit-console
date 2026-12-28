@@ -441,8 +441,8 @@ describe('Subscriptions Page 17 intake contract', () => {
     // rail are GONE (the LIST grammar bans both); the canon kit + status KPI axis replace them.
     expect(mobile).not.toContain('MobileFeaturedMetric');
     expect(mobile).not.toContain('MobileSecondaryMetricRail');
-    expect(mobile).toContain("import { SearchRow, useSkeletonWarmup, UpdatingPillRow, MobileHeading, OverviewGroup, MobileListRow, SkeletonGroupList } from './canon';");
-    expect(mobile).toContain('<MobileHeading');
+    expect(mobile).toContain("import { SearchRow, useSkeletonWarmup, UpdatingPillRow, OverviewGroup, MobileListRow, SkeletonGroupList } from './canon';");
+    expect(mobile).toContain('<DirectoryDisclosure');
     expect(mobile).toContain('<MobileKPIStrip');
     expect(mobile).toContain('<OverviewGroup');
     expect(mobile).toContain('<SkeletonGroupList');

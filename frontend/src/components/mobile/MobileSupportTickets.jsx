@@ -1,10 +1,9 @@
 import React from 'react';
 import { Headphones } from 'lucide-react';
-import { SignalEyebrow } from '../console/SignalPanel';
-import { getSupportSignal, SUPPORT_TONE_CLASS } from '../pages/support/supportTicketsModel';
+import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
+import { getSupportSignal } from '../pages/support/supportTicketsModel';
 import {
   OverviewGroup,
-  MobileHeading,
   SearchRow,
   SkeletonGroupPanel,
   UpdatingPillRow,
@@ -78,7 +77,6 @@ export const MobileSupportTickets = ({
     observerTarget,
     refetching,
     requestLoad,
-    scopeCount,
     ticketGroups,
     ticketKPIs,
   } = useMobileSupportTicketsController({
@@ -107,16 +105,8 @@ export const MobileSupportTickets = ({
       >
         <MobileSupportAtlasLayer />
         <div className="relative z-10 space-y-3">
-          <MobileHeading
-            title={showTopSectionLoading ? "Loading support…" : lead.headline}
-            prominent hideSummary
-            leading={<SignalEyebrow quiet label={lead.label} icon={lead.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${SUPPORT_TONE_CLASS[lead.tone]}`}/>}
-            noun="request"
-            count={scopeCount}
-            showSkeleton={showTopSectionLoading}
-            failedEmpty={Boolean(errorMessage) && displayTickets.length === 0}
-          />
-
+          <section className="px-4" data-mobile-canvas-gutter>
+            <DirectoryDisclosure headline={showTopSectionLoading ? 'Loading support…' : lead.headline} lead={showTopSectionLoading ? {label:'Loading',tone:'muted'} : lead} subhead="" hasFilter={hasFilter || Boolean(filters?.search) || activeKpi !== 'all'}>
           <MobileKPIStrip
             loading={showTopSectionLoading}
             kpis={ticketKPIs}
@@ -124,7 +114,6 @@ export const MobileSupportTickets = ({
             onKpiClick={(id) => setFilters((prev) => ({ ...prev, kpiFilter: id }))}
           />
 
-          <section className="px-4">
             <SearchRow
               scopeControl={createAction}
               placeholder="Search support"
@@ -139,6 +128,9 @@ export const MobileSupportTickets = ({
               statsLabel="Open support analytics"
             />
 
+            </DirectoryDisclosure>
+          </section>
+          <section className="px-4" data-mobile-canvas-gutter>
             <UpdatingPillRow show={(refetching || isBuffering) && !showTopSectionLoading} />
 
             <div className="mt-3 space-y-2">

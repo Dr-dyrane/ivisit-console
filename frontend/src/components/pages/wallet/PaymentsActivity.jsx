@@ -16,21 +16,8 @@ import {
   PAYMENT_GRID_COLS_SELECT,
 } from './walletPresentation';
 
-export const PaymentsToolbar = ({
-  activeTab,
-  canReadLedger = false,
-  setActiveTab,
-  loading,
-  isFetching,
-  onRefresh,
-  search,
-  onSearchCommit,
-  filters,
-  filterSheetOpen,
-  onOpenFilters,
-}) => (
-  <div className="space-y-3">
-    {canReadLedger && <div
+export const PaymentsActivityTabs = ({activeTab, canReadLedger, setActiveTab}) => !canReadLedger ? null : (
+    <div
       className="grid max-w-lg grid-cols-2 gap-1 rounded-inner surface-control p-1"
       role="tablist"
       aria-label="Payment activity source"
@@ -55,7 +42,19 @@ export const PaymentsToolbar = ({
           </button>
         );
       })}
-    </div>}
+    </div>
+);
+export const PaymentsToolbar = ({
+  activeTab,
+  loading,
+  isFetching,
+  onRefresh,
+  search,
+  onSearchCommit,
+  filters,
+  filterSheetOpen,
+  onOpenFilters,
+}) => (
     <SheetToolbar
       searchValue={search}
       onSearchCommit={onSearchCommit}
@@ -68,7 +67,6 @@ export const PaymentsToolbar = ({
       filterSheetOpen={filterSheetOpen}
       filtersActive={hasWalletFilters(filters)}
     />
-  </div>
 );
 
 export const PaymentsListHeader = ({ sortConfig, onSort, allSelected, someSelected, onSelectAll }) => (

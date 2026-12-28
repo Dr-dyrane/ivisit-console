@@ -148,7 +148,7 @@ describe('Organizations Page 15 revamp contract', () => {
     const hardgate = read('scripts/check-ui-surface-hardgate.js');
 
     expect(page).toContain('<WorkspaceStage');
-    expect(page).toContain('<SignalPanel');
+    expect(page).toContain('<DirectoryDisclosure');
     expect(page).toContain('<KpiStrip');
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('<DetailRailShell');
@@ -166,7 +166,7 @@ describe('Organizations Page 15 revamp contract', () => {
     expect((page.match(/<SortableColumnHeader/g) || [])).toHaveLength(1);
     expect(page).not.toContain('Legacy page contracts still inspect');
 
-    expect(mobile).toContain('<MobileHeading');
+    expect(mobile).toContain('<DirectoryDisclosure');
     expect(mobile).toContain('<MobileKPIStrip');
     expect(mobile).toContain('<SearchRow');
     expect(mobile).toContain('<OverviewGroup');

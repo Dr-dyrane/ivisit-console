@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { Ambulance, Plus, ChartNoAxesCombined } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
-import { SignalPanel } from '../../console/SignalPanel';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { getMobileFleetKpis, getMobileFleetTotals } from '../../mobile/ambulances/mobileAmbulancesModel';
 import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
@@ -17,7 +17,6 @@ import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useList
 import { getFleetDirectorySignal } from './ambulancePageModel';
 import {
   AMBULANCE_EMPTY_HEADINGS,
-  ambulanceToneClass,
   resolveAmbulanceSignal,
 } from './ambulancePresentation';
 import { AmbulanceDetailRail } from './AmbulanceDetailRail';
@@ -101,21 +100,15 @@ export const AmbulancesDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={ambulanceToneClass} compact prominent
-        onSignalActivate={failedEmpty?onRetry:hasFilter||kpiFilter!=='all'?onClearFilters:undefined}
-        signalActionLabel={failedEmpty?'Retry fleet':'Show all units'}>
+      <div className="px-3 shrink-0">
+        <DirectoryDisclosure headline={loading?'Loading fleet':signal.headline}
+          lead={loading?{label:'Loading',tone:'muted'}:signal}
+          hasFilter={hasFilter}
+          onSignalActivate={loading?undefined:failedEmpty?onRetry:hasFilter||kpiFilter!=='all'?onClearFilters:undefined}
+          actionLabel={failedEmpty?'Retry fleet':'Show all units'}>
         <MobileKPIStrip kpis={getMobileFleetKpis(getMobileFleetTotals(stats,ambulances))}
           activeKpi={kpiFilter} onKpiClick={setKpiFilter} loading={loading}
           animateOnMount={false} wrap={false} dataAttr="data-ambulance-state"/>
-      </SignalPanel>
-
-      <ActivitySheet canvas hideCountWhenSinglePage
-        loading={loading}
-        isFetching={isFetching}
-        failedEmpty={failedEmpty}
-        pagination={pagination}
-        itemNoun="ambulances"
-        toolbar={(
           <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={(value) => setFilters((current) => ({ ...current, search: value }))}
@@ -130,7 +123,15 @@ export const AmbulancesDesktopWorkspace = ({
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
           />
-        )}
+        </DirectoryDisclosure>
+      </div>
+
+      <ActivitySheet canvas hideCountWhenSinglePage
+        loading={loading}
+        isFetching={isFetching}
+        failedEmpty={failedEmpty}
+        pagination={pagination}
+        itemNoun="ambulances"
         errorBanner={loadError && !failedEmpty ? (
           <ErrorBanner
             title="Ambulances could not load"

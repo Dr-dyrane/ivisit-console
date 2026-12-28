@@ -5,14 +5,13 @@ import { getConsoleModuleRailItems } from '../../../config/consoleModuleRail';
 import { Button } from '../../ui/button';
 import { BulkActionBar } from '../../common/BulkActionBar';
 import { ActivitySheet } from '../../console/ActivitySheet';
-import { SignalPanel } from '../../console/SignalPanel';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { EmptyState, ErrorBanner, LoadErrorState, SkeletonRows } from '../../console/primitives';
 import { useWayfindingNav, WorkspaceStage } from '../../console/WorkspaceStage';
 import { PaymentDetailRail } from './PaymentDetailRail';
-import { PaymentRow, PaymentsListHeader, PaymentsToolbar } from './PaymentsActivity';
+import { PaymentRow, PaymentsListHeader, PaymentsToolbar, PaymentsActivityTabs } from './PaymentsActivity';
 import { PaymentsMetrics } from './PaymentsMetrics';
-import { getPaymentSignal } from './walletPageModel';
-import { paymentToneClass } from './walletPresentation';
+import { getPaymentSignal, hasWalletFilters } from './walletPageModel';
 import { usePaymentsDesktopController } from './usePaymentsDesktopController';
 
 const paymentSignalIcons = {
@@ -93,7 +92,6 @@ export const PaymentsDesktopWorkspace = ({
           />
         )}
       >
-        <SignalPanel compact prominent signal={{ ...signal, subhead: null }} loading={loading} toneClassMap={paymentToneClass}>
           <PaymentsMetrics
             loading={loading}
             wallet={wallet}
@@ -101,20 +99,11 @@ export const PaymentsDesktopWorkspace = ({
             financeMetrics={financeMetrics}
             financeMetricsStale={financeMetricsStale}
           />
-        </SignalPanel>
-
-        <ActivitySheet
-          loading={loading}
-          isFetching={isFetching}
-          failedEmpty={workspace.failedEmpty}
-          pagination={workspace.pagination}
-          itemNoun={workspace.itemNoun}
-          loadingLabel="Loading payment records"
-          toolbar={(
+        <PaymentsActivityTabs activeTab={activeTab} canReadLedger={roleKind === 'admin'} setActiveTab={workspace.handleTabChange}/>
+        <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading payment records…' : workspace.activeUnavailable ? (activeTab === 'ledger' ? 'Transactions unavailable' : 'Patient payments unavailable') : signal.headline}
+          lead={loading ? {label:'Loading',tone:'muted'} : signal} hasFilter={Boolean(search) || hasWalletFilters(filters)} subhead="">
             <PaymentsToolbar
               activeTab={activeTab}
-              canReadLedger={roleKind === 'admin'}
-              setActiveTab={workspace.handleTabChange}
               loading={loading}
               isFetching={isFetching}
               onRefresh={fetchData}
@@ -124,7 +113,14 @@ export const PaymentsDesktopWorkspace = ({
               filterSheetOpen={filterSheetOpen}
               onOpenFilters={onOpenFilters}
             />
-          )}
+        </DirectoryDisclosure>
+        <ActivitySheet
+          loading={loading}
+          isFetching={isFetching}
+          failedEmpty={workspace.failedEmpty}
+          pagination={workspace.pagination}
+          itemNoun={workspace.itemNoun}
+          loadingLabel="Loading payment records"
           errorBanner={loadError && !workspace.failedEmpty ? (
             <ErrorBanner
               title="Payments refresh failed"

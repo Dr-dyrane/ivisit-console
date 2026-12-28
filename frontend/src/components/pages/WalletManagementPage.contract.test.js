@@ -409,7 +409,8 @@ describe('WalletManagementPage Payments contract', () => {
     const page = pageSource();
 
     expect(page).toContain('<WorkspaceStage');
-    expect(page).toContain('<SignalPanel');
+    expect(page).toContain('<DirectoryDisclosure');
+    expect(page).toContain('<PaymentsActivityTabs');
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('<MetricStrip');
     expect(page).toContain('<SheetToolbar');

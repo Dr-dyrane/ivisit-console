@@ -2,7 +2,7 @@ import { SubscriberRecordWorkflow } from '../../modals/SubscriptionModal';
 import React, { useRef } from 'react';
 import { AlertTriangle, Check, Clock, Eye, Mail, MailX, UserPlus, Users } from 'lucide-react';
 import { WorkspaceStage, DetailRailShell } from '../../console/WorkspaceStage';
-import { SignalPanel } from '../../console/SignalPanel';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { KpiStrip } from '../../console/KpiStrip';
 import { ActivitySheet, SheetToolbar, SortableColumnHeader, ListRowShell } from '../../console/ActivitySheet';
 import { EmptyState, LoadErrorState, Shimmer, StatusPill } from '../../console/primitives';
@@ -25,7 +25,6 @@ const OPTIONS = [
 ];
 const GRID = 'grid-cols-[minmax(220px,1.8fr)_minmax(105px,auto)_minmax(100px,auto)_minmax(110px,auto)_96px]';
 const GRID_SELECT = 'grid-cols-[28px_minmax(220px,1.8fr)_minmax(105px,auto)_minmax(100px,auto)_minmax(110px,auto)_96px]';
-const TONES = { primary: 'bg-sky-500/10 text-sky-700 shadow-e2 dark:text-sky-200', clear: 'bg-emerald-500/10 text-emerald-700 shadow-e2 dark:text-emerald-200', warning: 'bg-amber-500/10 text-amber-700 shadow-e2 dark:text-amber-200', danger: 'bg-destructive/12 text-destructive shadow-e2', muted: 'bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.06]' };
 const count = (stats, id) => { const value=stats?.[OPTIONS.find((option) => option.id === id)?.countKey || 'total']; return value == null ? null : Number(value); };
 
 export const SubscriptionsDesktopWorkspace = ({ rows, stats, denied, loading, isFetching, error, filters, setFilters, filterSheetOpen, openFilters, retry, clearFilters, pagination, sortConfig, onSort, focusedSubscriber, setFocused, onView, selectable = false, selectedIds = [], allSelected = false, someSelected = false, onToggleSelect, onSelectClick, onSelectAll, moduleRailItems, routingPath, onRailNavigate }) => {
@@ -45,8 +44,11 @@ export const SubscriptionsDesktopWorkspace = ({ rows, stats, denied, loading, is
   // the visible-row selection state; this workspace only renders its admin-gated controls.
 
   return <WorkspaceStage moduleRailItems={moduleRailItems} activePath="/subscriptions" routingPath={routingPath} onRailNavigate={onRailNavigate} rail={<SubscriberDetailRail subscriber={focusedSubscriber} denied={denied} loading={loading} hasFilter={hasFilter} onView={onView} />}>
-    <SignalPanel compact prominent signal={{ ...signal, subhead: null }} loading={loading} toneClassMap={TONES}><KpiStrip options={OPTIONS} getCount={(id) => count(stats, id)} kpiFilter={active} setKpiFilter={(id) => setFilters((prev) => ({ ...prev, kpiFilter: id }))} loading={loading} isFetching={isFetching} pinnedIds={['pending', 'new']} importance={{ all: 0, pending: 1, new: 2 }} defaultId="all" dataAttr="data-subscription-state" /></SignalPanel>
-    <ActivitySheet loading={loading} isFetching={isFetching} failedEmpty={failedEmpty} pagination={pagination} itemNoun="subscribers" toolbar={<SheetToolbar searchValue={filters.search} onSearchCommit={(search) => setFilters((prev) => ({ ...prev, search }))} searchPlaceholder="Search subscriber email..." searchTestId="subscriptions-sheet-search" onRefresh={retry} refreshing={isFetching} refreshNoun="subscribers" onOpenFilters={openFilters} filterSheetOpen={filterSheetOpen} filtersActive={hasFilter} />} errorBanner={!denied && error && rows.length ? <div className="mt-3 rounded-inner bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">Subscribers did not refresh. Showing the previous results.</div> : null}>
+    <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading subscribers…' : signal.headline} lead={loading ? {label:'Loading',tone:'muted'} : signal} hasFilter={hasFilter} subhead="">
+      <KpiStrip options={OPTIONS} getCount={(id) => count(stats, id)} kpiFilter={active} setKpiFilter={(id) => setFilters((prev) => ({ ...prev, kpiFilter: id }))} loading={loading} isFetching={isFetching} pinnedIds={['pending', 'new']} importance={{ all: 0, pending: 1, new: 2 }} defaultId="all" dataAttr="data-subscription-state" />
+      <SheetToolbar searchValue={filters.search} onSearchCommit={(search) => setFilters((prev) => ({ ...prev, search }))} searchPlaceholder="Search subscriber email..." searchTestId="subscriptions-sheet-search" onRefresh={retry} refreshing={isFetching} refreshNoun="subscribers" onOpenFilters={openFilters} filterSheetOpen={filterSheetOpen} filtersActive={hasFilter} />
+    </DirectoryDisclosure>
+    <ActivitySheet loading={loading} isFetching={isFetching} failedEmpty={failedEmpty} pagination={pagination} itemNoun="subscribers" errorBanner={!denied && error && rows.length ? <div className="mt-3 rounded-inner bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">Subscribers did not refresh. Showing the previous results.</div> : null}>
       <div ref={listRef} role="list" tabIndex={0} onKeyDown={onKeyDown} aria-label="Subscribers list" style={{ outline: 'none' }} className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card bg-background/30 p-3 no-scrollbar dark:bg-black/[0.08]">
         <SubscriptionsListHeader
           selectable={selectable}

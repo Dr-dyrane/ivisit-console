@@ -12,6 +12,8 @@ test.each([['cash','pending','pending_approval'],['cash','paid','accepted'],['ca
   try {
     act(()=>root.render(<MobileRequestRow request={request} onOpen={open}/>));
     const row=host.querySelector('[data-mobile-request-row]');
+    expect(row.querySelector('[data-spatial-record-glyph=request]')).not.toBeNull();
+    expect(row.querySelector('.spatial-identity').style.background).toBe('transparent');
     const marker=row.querySelector(`[data-orb-status="${status}"]`);
     expect(marker).not.toBeNull();
     expect(marker.className).toContain('bg-inherit');
@@ -79,4 +81,17 @@ test('the shared request CLC uses latest activity instead of original creation',
     expect(row.querySelector('[data-request-day]').textContent).toBe('Today');
     expect(request.created_at).toBe('2023-12-31T12:00:00Z');
   }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});
+
+test('a supplied patient photo takes precedence over the decorative glyph and retains the lifecycle marker',()=>{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement('div'); document.body.appendChild(host); const root=createRoot(host);
+  const request={id:'photo',patient_name:'Photo Patient',patient_snapshot:{avatar:'https://example.invalid/demo.png'},status:'accepted',service_type:'bed'};
+  try {
+    act(()=>root.render(<MobileRequestRow request={request} onOpen={()=>{}}/>));
+    const row=host.querySelector('[data-mobile-request-row]');
+    expect(row.querySelector('[data-spatial-record-glyph=request]')).toBeNull();
+    expect(row.querySelector('.identity-orb')).not.toBeNull();
+    expect(row.querySelector('[data-orb-status=accepted]')).not.toBeNull();
+  } finally {act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });

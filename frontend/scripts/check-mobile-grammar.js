@@ -137,7 +137,7 @@ function lintList(src, appendOwnerSrc = '') {
   // Required LIST anatomy — checked as RENDERED JSX (`<Name`), not bare mentions.
   // Each anatomy slot accepts a `// grammar:<key>=<reason>` waiver for a documented
   // page-local equivalent (the canon requires the anatomy, not the exact component).
-  if (!hasTag(src, 'MobileHeading') && !waived(src, 'heading')) fatal.push('missing MobileHeading (title + honest scope count line, §5)');
+  if (!hasAnyTag(src, ['MobileHeading', 'DirectoryDisclosure']) && !waived(src, 'heading')) fatal.push('missing canonical MobileHeading/DirectoryDisclosure (title + honest scope count line, §5)');
   if (!hasTag(src, 'SearchRow') && !waived(src, 'search')) fatal.push('missing canon SearchRow (§3 search field) — waive with `// grammar:search=<reason>` if rendered inline');
   if (!hasAnyTag(src, ['GroupPanel', 'GroupedList', 'OverviewGroup'])) fatal.push('missing grouped panel (GroupPanel/GroupedList/OverviewGroup) — a LIST renders a grouped list, not floating cards');
   if (!hasAnyTag(src, ['SkeletonGroupPanel', 'SkeletonGroupList']) && !waived(src, 'skeleton')) fatal.push('missing group-shaped skeleton (§5.2 — must mirror the panel 1:1) — waive with `// grammar:skeleton=<reason>` for a page-local group skeleton');

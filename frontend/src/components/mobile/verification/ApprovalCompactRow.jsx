@@ -1,5 +1,6 @@
 import React from 'react';
 import { Building2 } from 'lucide-react';
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import {HospitalVerificationBadge} from '../hospitals/HospitalVerificationBadge';
 import {getAvatarFallback} from '../../../lib/avatarUtils';
 import { MobileListRow, RowTrailingValue } from '../canon/GroupedList';
@@ -8,6 +9,8 @@ import { getApprovalLabel, getApprovalToneClass, getApprovalIcon } from '../../.
 import { getProviderTypeIcon } from '../../pages/verification/approvalPresentation';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import { providerPersonaLabel, providerPersonaOrb, facilityOrbClass } from './mobileVerificationModel';
+
+const FacilityApprovalGlyph = ({size}) => <SpatialRecordGlyph kind="approval" icon={Building2} size={size}/>;
 
 // The exact compact record identity used by directory and route context. No
 // email/address repeat, third line, decorative caret or inferred status.
@@ -23,7 +26,8 @@ export const ApprovalCompactRow = ({item, queueType, onOpen, dataAttr='data-mobi
   const label = getApprovalLabel(statusKey);
   return <MobileListRow item={item} dataAttr={dataAttr} onOpen={onOpen} ariaLabel={[title,label,facet,stamp].filter(Boolean).join(', ')}
     orbClass={isProviders ? providerPersonaOrb(item.provider_type) : facilityOrbClass(statusKey==='approved'?'verified':statusKey)}
-    icon={isProviders ? getProviderTypeIcon(projection.meta) : Building2}
+    icon={isProviders ? getProviderTypeIcon(projection.meta) : FacilityApprovalGlyph}
+    spatialIdentity={!isProviders} iconSize={isProviders ? 20 : 38}
     avatarUrl={isProviders ? projection.avatarUrl : undefined} avatarInitials={isProviders ? getAvatarFallback(item) : undefined}
     titleAdornment={!isProviders&&item.verified===true&&item.verification_status==='verified' ? <HospitalVerificationBadge verified decorative/> : null}
     title={title} meta={facet} trailing={<RowTrailingValue>{stamp}</RowTrailingValue>} roomy titleClassName="!text-sm" fadeOverflow compactTrailing showStatusRail={false}

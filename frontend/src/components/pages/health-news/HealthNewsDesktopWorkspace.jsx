@@ -18,7 +18,7 @@ import {
   SkeletonRows,
   StatusPill,
 } from '../../console/primitives';
-import { SignalPanel } from '../../console/SignalPanel';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { Button } from '../../ui/button';
 import { HealthNewsDetailRail } from './HealthNewsDetailRail';
@@ -29,11 +29,8 @@ import {
   getStateCount,
   getStatusMeta,
   NEWS_GRID_COLS,
-  NEWS_KPI_IMPORTANCE,
   NEWS_FEED_KPI_OPTIONS,
   NEWS_KPI_COLORS,
-  newsToneClass,
-  PINNED_NEWS_KPI_IDS,
 } from './healthNewsPageModel';
 
 export const HealthNewsDesktopWorkspace = ({
@@ -96,18 +93,8 @@ export const HealthNewsDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={newsToneClass} compact prominent>
+      <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading health news…' : signal.headline} lead={loading ? {label:'Loading',tone:'muted'} : signal} subhead="" hasFilter={hasFilter || Boolean(filters.search) || (kpiFilter && kpiFilter !== 'all')}>
         <MobileKPIStrip kpis={NEWS_FEED_KPI_OPTIONS.map(option=>({...option,color:NEWS_KPI_COLORS[option.id],value:getStateCount({id:option.id,stats,news:items})}))} activeKpi={kpiFilter||"all"} onKpiClick={setKpiFilter} loading={loading} animateOnMount={false} wrap={false}/>
-        {statsUnavailable && <HealthNewsProjectionStatsNotice className="mt-3" />}
-      </SignalPanel>
-
-      <ActivitySheet canvas hideCountWhenSinglePage
-        loading={loading}
-        isFetching={isFetching}
-        failedEmpty={failedEmpty}
-        pagination={pagination}
-        itemNoun="articles"
-        toolbar={(
           <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
@@ -121,7 +108,15 @@ export const HealthNewsDesktopWorkspace = ({
             filtersActive={hasFilter}
             primarySlot={openStats ? <Button variant="ghost" onClick={openStats} aria-label="News stats" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button> : null}
           />
-        )}
+      </DirectoryDisclosure>
+      {statsUnavailable && <HealthNewsProjectionStatsNotice className="mt-3" />}
+
+      <ActivitySheet canvas hideCountWhenSinglePage
+        loading={loading}
+        isFetching={isFetching}
+        failedEmpty={failedEmpty}
+        pagination={pagination}
+        itemNoun="articles"
       >
         <div
           ref={listScrollRef}

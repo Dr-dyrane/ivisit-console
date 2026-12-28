@@ -79,11 +79,11 @@ describe('VerificationQueue Approvals desktop contract', () => {
     const source = pageSource();
     // COMPOSITION: the dual-queue page is ONE canonical render on the shared DS.
     expect(source).toContain("from '../console/WorkspaceStage'");
-    expect(source).toContain("import { SignalPanel } from '../../console/SignalPanel';");
+    expect(source).toContain("import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';");
     expect(source).toContain("import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';");
     expect(source).toContain("from '../console/ActivitySheet'");
     expect(source).toContain('<WorkspaceStage');
-    expect(source).toContain('<SignalPanel');
+    expect(source).toContain('<DirectoryDisclosure');
     expect(source).toContain('<MobileKPIStrip');
     expect(source).toContain('<CanonicalDirectoryLayout');
     expect(source).toContain('<ActivitySheet canvas');

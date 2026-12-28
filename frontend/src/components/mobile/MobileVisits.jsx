@@ -29,7 +29,6 @@ import { useLoadMoreControl } from './useLoadMoreControl';
 import { useSkeletonWarmup, UpdatingPillRow, SkeletonGroupList } from './canon/Loading';
 import { GroupedList } from './canon/GroupedList';
 import { SearchRow } from './canon/SearchRow';
-import { MobileHeading } from './canon/MobileHero';
 import { LOAD_MORE_ROOT_MARGIN } from './canon/constants';
 import { visitRowProjection, getVisitStatusKey } from '../../utils/visitRowProjection';
 import { formatVisitInFacilityTimezone } from '../../services/visits/normalization';
@@ -43,8 +42,8 @@ import {
     visitWhen,
 } from './visits/mobileVisitsModel';
 import { MobileVisitErrorBanner, MobileVisitRow } from './visits/MobileVisitRows';
-import { SignalEyebrow } from '../console/SignalPanel';
-import { getVisitSignal, visitStateOptions, visitToneClass } from '../pages/visits/visitPageModel';
+import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
+import { getVisitSignal, visitStateOptions } from '../pages/visits/visitPageModel';
 
 /**
  * MobileVisits — the Visits mobile surface on the MobileEmergency list grammar:
@@ -96,7 +95,7 @@ export const MobileVisits = ({
     // the same disabled bar, never a live mutation. Gated by selectionEnabled (page: isAdmin).
     const selectedIdSet = useMemo(() => new Set(selectedIds || []), [selectedIds]);
     const selectionMode = selectionEnabled && selectedIdSet.size > 0;
-    
+
     const { triggerFromEvent } = useFeedback();
     // Forced skeleton on every mount (canon useSkeletonWarmup): guarantees a
     // skeleton-first load on cached bottom-nav navigation, not just on refresh.
@@ -164,20 +163,13 @@ export const MobileVisits = ({
                 animatePageLoad={false}
                 contentClassName="relative min-h-[calc(100dvh-3rem)] overflow-hidden px-0 pb-32 pt-8 text-foreground"
             >
-                
+
                 <div data-canonical-content-frame className="relative z-10 space-y-4">
                     {/* Chrome (title + summary) is always present — no entrance motion.
                         Only DATA regions load; they scaffold with skeletons and replace
                         in place, so nothing sweeps in top-to-bottom. */}
-                    <MobileHeading
-                        title={showSkeleton ? (viewMode === 'scheduled' ? 'Loading appointments...' : 'Loading visits...') : signal.headline}
-                        noun={viewMode === 'scheduled' ? 'appointment' : 'visit'}
-                        prominent hideSummary
-                        leading={<SignalEyebrow quiet label={signal.label} icon={signal.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${visitToneClass[signal.tone] || visitToneClass.muted}`}/>}
-                        count={visibleCount}
-                        showSkeleton={showSkeleton}
-                        failedEmpty={Boolean(errorMessage) && displayVisits.length === 0}
-                    />
+                    <section data-mobile-canvas-gutter className="px-4">
+                      <DirectoryDisclosure headline={showSkeleton ? (viewMode === 'scheduled' ? 'Loading appointments...' : 'Loading visits...') : signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters?.search)}>
 
                     <MobileKPIStrip
                         kpis={kpis}
@@ -188,7 +180,7 @@ export const MobileVisits = ({
                         animateOnMount={false}
                     />
 
-                    <section data-mobile-canvas-gutter className="px-4" data-testid="mobile-visits-activity-sheet">
+
                         {/* Flat search row (canon Apple search bar): no wrapping surface,
                             no drag-handle. The input + filter + stats controls sit directly
                             on the page over the atlas; the grouped list follows below. */}
@@ -204,6 +196,9 @@ export const MobileVisits = ({
                             statsLabel="Open visit statistics"
                         />
 
+                      </DirectoryDisclosure>
+                    </section>
+                    <section data-mobile-canvas-gutter className="px-4" data-testid="mobile-visits-activity-sheet">
                         {/* Background-refetch feedback: placeholder data stays on screen while
                             refetching (KPI switch, search, filter, pull-to-refresh, load-more),
                             so `loading` stays false — `isFetching` is the only signal. Hidden

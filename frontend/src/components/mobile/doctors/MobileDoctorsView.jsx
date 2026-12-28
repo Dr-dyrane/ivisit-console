@@ -13,15 +13,14 @@ import {
 } from 'lucide-react';
 import {
   OverviewGroup,
-  MobileHeading,
   MobileListRow,
   SearchRow,
   SkeletonGroupPanel,
   UpdatingPillRow,
 } from '../canon';
-import { SignalEyebrow } from '../../console/SignalPanel';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { RowTrailingValue } from '../canon/GroupedList';
-import { getStaffCaseCount, getStaffProjection, getInitials, getStaffStatusMeta, getStaffSignal, staffToneClass } from '../../pages/doctors/staffPageModel';
+import { getStaffCaseCount, getStaffProjection, getInitials, getStaffStatusMeta, getStaffSignal } from '../../pages/doctors/staffPageModel';
 import { Button } from '../../ui/button';
 import { MobileKPIStrip } from '../MobileKPIStrip';
 import { MobileDetailSheet } from '../MobileDetailSheet';
@@ -124,15 +123,8 @@ export const MobileDoctorsView = ({
       >
         <MobileDoctorsAtlasLayer />
         <div data-canonical-content-frame className="relative z-10 space-y-4">
-          <MobileHeading
-            title={signal.headline}
-            prominent hideSummary
-            leading={<SignalEyebrow quiet label={signal.label} icon={signal.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${staffToneClass[signal.tone]||staffToneClass.muted}`}/>}
-            noun="member"
-            count={scopeCount}
-            showSkeleton={showTopSectionLoading}
-            failedEmpty={Boolean(errorMessage) && displayDoctors.length === 0}
-          />
+          <section data-mobile-canvas-gutter className="px-4">
+            <DirectoryDisclosure headline={signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters?.search)}>
 
           <MobileKPIStrip
             loading={showTopSectionLoading}
@@ -142,7 +134,7 @@ export const MobileDoctorsView = ({
             onKpiClick={(id) => setFilters?.((previous) => ({ ...previous, kpiFilter: id }))}
           />
 
-          <section data-mobile-canvas-gutter className="px-4">
+
             <SearchRow
               placeholder="Search staff..."
               search={filters?.search || ''}
@@ -157,6 +149,9 @@ export const MobileDoctorsView = ({
               statsLabel="Open staff statistics"
             />
 
+            </DirectoryDisclosure>
+          </section>
+          <section data-mobile-canvas-gutter className="px-4">
             <UpdatingPillRow show={(refetching || isBuffering) && !showTopSectionLoading} />
 
             <div className="mt-3 space-y-2">

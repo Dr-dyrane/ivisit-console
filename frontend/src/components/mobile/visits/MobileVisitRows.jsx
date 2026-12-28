@@ -1,10 +1,13 @@
 import React from 'react';
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import { CalendarClock, Siren, Stethoscope } from 'lucide-react';
 import { getVisitStateIdentity,visitStatusPillClass } from '../../pages/visits/visitPageModel';
 import { getPatientInitials } from '../../../utils/patientUtils';
 import { visitRowProjection } from '../../../utils/visitRowProjection';
 import { MobileListRow, RowTrailingValue } from '../canon/GroupedList';
 import { getCompactVisitFields } from './mobileVisitsModel';
+
+const VisitRecordGlyph = ({size}) => <SpatialRecordGlyph kind="visit" icon={CalendarClock} size={size}/>;
 
 export const MobileVisitErrorBanner = ({ message, onRetry }) => (
   <div
@@ -39,6 +42,7 @@ export const MobileVisitRow = ({
   const scheduled = visit?.sourceKind === 'scheduled_visit';
   const {subtitle,trailing,trailingPrimary,stamp,assignedDriver}=getCompactVisitFields(visit,row);
   const Marker = identity.icon;
+  const hasPatientIdentity = Boolean(row.patientAvatar || (row.patientName && !['Unknown Patient','No patient','Linked patient'].includes(row.patientName)));
   const TypeIcon = isEmergency ? Siren : scheduled ? CalendarClock : Stethoscope;
 
   return (
@@ -48,9 +52,10 @@ export const MobileVisitRow = ({
       onOpen={() => onOpen(visit)}
       ariaLabel={['Open '+row.patientName,row.statusLabel,assignedDriver,stamp,scheduled?visit.careModeLabel:null].filter(Boolean).join(', ')}
       orbClass={orbClass}
-      icon={TypeIcon}
+      icon={hasPatientIdentity ? TypeIcon : VisitRecordGlyph}
+      spatialIdentity={!hasPatientIdentity} iconSize={hasPatientIdentity ? 20 : 38}
       avatarUrl={row.patientAvatar}
-      avatarInitials={getPatientInitials(row.patientName)}
+      avatarInitials={hasPatientIdentity ? getPatientInitials(row.patientName) : undefined}
       title={row.patientName}
       meta={subtitle}
       fadeOverflow

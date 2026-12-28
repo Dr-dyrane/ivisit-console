@@ -201,11 +201,11 @@ describe('AmbulancesPage visual-start repair contract', () => {
     // ActivitySheet/DetailRailShell now own the architecture; the page provides
     // only its fleet domain (vocabulary, columns, guards, data wiring).
     expect(page).toContain("from '../../console/WorkspaceStage'");
-    expect(page).toContain("from '../../console/SignalPanel'");
+    expect(page).toContain("from '../../console/DirectoryDisclosure'");
     expect(page).toContain("from '../../mobile/MobileKPIStrip'");
     expect(page).toContain("from '../../console/ActivitySheet'");
     expect(page).toContain('<WorkspaceStage');
-    expect(page).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={ambulanceToneClass} compact prominent');
+    expect(page).toContain('<DirectoryDisclosure headline={loading?');
     expect(page).toContain('<MobileKPIStrip');
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('<DetailRailShell embedded={embedded} canvas={canvas}>');
@@ -277,7 +277,7 @@ describe('AmbulancesPage visual-start repair contract', () => {
     // Directory grammar (LIST section 5, harness-driven rebuild 2026-07-10): station-grouped
     // panels replace the old "Fleet signals" metric rail + "Fleet directory" section
     // header. The grammar linter emitted this exact to-do; these pins lock the result.
-    expect(mobile).toContain('MobileHeading');
+    expect(mobile).toContain('DirectoryDisclosure');
     expect(mobile).toContain('MobileAmbulancesAtlasLayer');
     expect(mobile).toContain('SkeletonGroupPanel');
     expect(mobile).toContain('const scopeCount = getMobileFleetScopeCount(totals, kpiFilter, exactCount);');

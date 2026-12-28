@@ -1,12 +1,12 @@
 import React from 'react';
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import { Newspaper } from 'lucide-react';
-import { SignalEyebrow } from '../../console/SignalPanel';
-import { getNewsSignal, getNewsCompactIdentity, newsToneClass } from '../../pages/health-news/healthNewsPageModel';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
+import { getNewsSignal, getNewsCompactIdentity } from '../../pages/health-news/healthNewsPageModel';
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import { RowTrailingValue, ROW_IDENTITY_TONES } from '../canon/GroupedList';
 import {
   OverviewGroup,
-  MobileHeading,
   MobileListRow,
   SearchRow,
   SkeletonGroupPanel,
@@ -34,7 +34,7 @@ const MobileHealthNewsRow = ({ article, onOpen }) => {
       onOpen={onOpen}
       ariaLabel={`${article.title || 'Untitled article'}, ${categoryLabel(category)}`}
       orbClass={ROW_IDENTITY_TONES[identity.tone]}
-      icon={identity.icon}
+      icon={({size})=><SpatialRecordGlyph kind="news" icon={identity.icon} size={size}/>} spatialIdentity iconSize={38}
       title={article.title || 'Untitled article'}
       roomy fadeOverflow titleClassName="!text-sm"
       trailing={<RowTrailingValue label="Article age">{formatRelativeTime(article.created_at)}</RowTrailingValue>}
@@ -65,7 +65,6 @@ export const MobileHealthNewsList = ({
   onViewAnalytics,
   refetching,
   requestLoad,
-  scopeCount,
   setActiveArticle,
   setFilters,
   showTopSectionLoading,
@@ -73,16 +72,8 @@ export const MobileHealthNewsList = ({
   const lead=getNewsSignal({stats, news:displayArticles,kpiFilter:activeKpi,loadError:errorMessage,hasAny:displayArticles.length>0});
   return (
   <div className="relative z-10 space-y-3">
-    <MobileHeading
-      title={showTopSectionLoading ? "Loading health news…" : lead.headline}
-      prominent hideSummary
-      leading={<SignalEyebrow quiet label={lead.label} icon={lead.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${newsToneClass[lead.tone]}`}/>}
-      noun="article"
-      count={scopeCount}
-      showSkeleton={showTopSectionLoading}
-      failedEmpty={Boolean(errorMessage) && displayArticles.length === 0}
-    />
-
+    <section className="px-4" data-mobile-canvas-gutter>
+      <DirectoryDisclosure headline={showTopSectionLoading ? 'Loading health news…' : lead.headline} lead={showTopSectionLoading ? {label:'Loading',tone:'muted'} : lead} subhead="" hasFilter={hasFilter || Boolean(filters?.search) || activeKpi !== 'all'}>
     <MobileKPIStrip
       loading={showTopSectionLoading}
       kpis={newsKPIs}
@@ -90,7 +81,6 @@ export const MobileHealthNewsList = ({
       onKpiClick={(id) => setFilters((previous) => ({ ...previous, kpiFilter: id }))}
     />
 
-    <section className="px-4">
       <SearchRow
         placeholder="Search articles..."
         search={filters?.search || ''}
@@ -105,6 +95,9 @@ export const MobileHealthNewsList = ({
         statsLabel="Open analytics"
       />
 
+      </DirectoryDisclosure>
+    </section>
+    <section className="px-4" data-mobile-canvas-gutter>
       <UpdatingPillRow show={(refetching || isBuffering) && !showTopSectionLoading} />
 
       <div className="mt-3 space-y-2" data-testid="mobile-health-news-activity-sheet">

@@ -5,7 +5,7 @@ import {
   Plus, ChartNoAxesCombined,
 } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
-import { SignalPanel } from '../../console/SignalPanel';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { WorkflowSheetNavigationProvider } from '../../mobile/canon/WorkflowSheetNavigation';
 import {
@@ -37,7 +37,6 @@ import {
   getPricingRateIdentity,
   getPricingWorkspaceState,
   PRICING_KPI_DEFINITIONS, activePricingFacet, pricingFacetFilters,
-  PRICING_SIGNAL_TONES,
 } from './pricingPageModel';
 
 const OPTIONS = PRICING_KPI_DEFINITIONS;
@@ -122,28 +121,18 @@ export const PricingDesktopWorkspace = ({
         </div>
       )}
     >
-      <SignalPanel
-        signal={signal}
-        loading={loading}
-        toneClassMap={PRICING_SIGNAL_TONES} compact prominent
-        onSignalActivate={failedEmpty?retry:active!=='all'?()=>setFilters(previous=>({...previous,...pricingFacetFilters('all')})):undefined}
-        signalActionLabel={failedEmpty?'Retry pricing':'Show all pricing rules'}
-      >
+      <div className="px-3 shrink-0">
+        <DirectoryDisclosure headline={loading?'Loading pricing':signal.headline}
+          lead={loading?{label:'Loading',tone:'muted'}:signal}
+          hasFilter={hasFilter}
+          onSignalActivate={loading?undefined:failedEmpty?retry:active!=='all'?()=>setFilters(previous=>({...previous,...pricingFacetFilters('all')})):undefined}
+          actionLabel={failedEmpty?'Retry pricing':'Show all pricing rules'}>
         <MobileKPIStrip
           kpis={OPTIONS.map(option=>({...option,value:getPricingKpiCount(summary,totalCount,option.id)}))}
           activeKpi={active}
           onKpiClick={(id)=>setFilters(previous=>({...previous,...pricingFacetFilters(id)}))}
           loading={loading} loadingCount={5} animateOnMount={false} wrap={false}
         />
-      </SignalPanel>
-
-      <ActivitySheet canvas hideCountWhenSinglePage
-        loading={loading}
-        isFetching={isFetching}
-        failedEmpty={failedEmpty}
-        pagination={pagination}
-        itemNoun="pricing rules"
-        toolbar={(
           <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={(search) => setFilters((previous) => ({
@@ -159,7 +148,15 @@ export const PricingDesktopWorkspace = ({
             primarySlot={<Button variant="ghost" onClick={onOpenStats} aria-label="Pricing stats" aria-haspopup="dialog" aria-expanded={analyticsModalOpen} data-state={analyticsModalOpen ? 'open' : 'idle'} className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
             onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen} filtersActive={hasFilter}
           />
-        )}
+        </DirectoryDisclosure>
+      </div>
+
+      <ActivitySheet canvas hideCountWhenSinglePage
+        loading={loading}
+        isFetching={isFetching}
+        failedEmpty={failedEmpty}
+        pagination={pagination}
+        itemNoun="pricing rules"
         errorBanner={error && rows.length ? (
           <div className="mt-3 rounded-inner bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
             Pricing did not refresh. Showing the previous results.

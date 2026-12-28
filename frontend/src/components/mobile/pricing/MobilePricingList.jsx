@@ -1,5 +1,6 @@
 import React from 'react';
 import { BadgeDollarSign } from 'lucide-react';
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import { getPricingScopeLabel, getPricingRateIdentity, getPricingSourceIdentity } from '../../pages/pricing/pricingPageModel';
 import { RowTrailingValue, ROW_IDENTITY_TONES } from '../canon/GroupedList';
 import {
@@ -18,6 +19,15 @@ import {
   getMobilePricingTitle,
   getMobilePricingFamily,
 } from './mobilePricingModel';
+
+// Keep the decorative component identity stable during row refreshes.
+const spatialIconByType = new Map();
+const getSpatialIcon = (Icon) => {
+  if (!spatialIconByType.has(Icon)) {
+    spatialIconByType.set(Icon, ({size}) => <SpatialRecordGlyph kind="pricing" icon={Icon} size={size}/>);
+  }
+  return spatialIconByType.get(Icon);
+};
 
 export const MobilePricingList = ({
   groups,
@@ -65,7 +75,9 @@ export const MobilePricingList = ({
                   showStatusRail={false}
                   ariaLabel={[title, getMobilePricingFamily(item) === 'room' ? 'Room rate' : 'Care service', scope, value].join(', ')}
                   orbClass={ROW_IDENTITY_TONES[rate.tone]}
-                  icon={rate.icon}
+                  icon={getSpatialIcon(rate.icon)}
+                  iconSize={38}
+                  spatialIdentity
                   title={title}
                   orbMarker={source.id === "facility" ? { status: source.id, label:source.label, icon:<SourceIcon size={11} strokeWidth={2.7} /> } : undefined}
                   trailing={<RowTrailingValue primary label={value}>{value}</RowTrailingValue>}

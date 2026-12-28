@@ -1,5 +1,4 @@
 import { SignalEyebrow } from '../console/SignalPanel';
-import { Wallet as WalletHeadingIcon } from 'lucide-react';
 import React from 'react';
 import { MobilePageShell } from './MobilePageShell';
 import { PullToRefresh } from './PullToRefresh';
@@ -124,7 +123,7 @@ export const MobileWallet = ({
                 title={['ready', 'stale'].includes(readState?.wallet)
                     ? controller.showBalance ? controller.compactBalance : 'Balance hidden'
                     : 'Balance unavailable'}
-                leading={<SignalEyebrow quiet label="Recorded balance" icon={WalletHeadingIcon} className="inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold text-muted-foreground" />}
+                leading={<SignalEyebrow quiet marker="dot" label="Recorded balance" className="inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold text-muted-foreground" />}
                 trailing={<WalletBalanceVisibilityButton showBalance={controller.showBalance} setShowBalance={controller.setShowBalance} />}
               />
 

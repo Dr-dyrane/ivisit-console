@@ -2,7 +2,6 @@ import React from 'react';
 import { CheckCircle, Loader2, Shield, X } from 'lucide-react';
 import {
   OverviewGroup,
-  MobileHeading,
   SearchRow,
   SkeletonGroupPanel,
   UpdatingPillRow,
@@ -11,8 +10,8 @@ import {
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
-import { SignalEyebrow } from '../console/SignalPanel';
-import { APPROVAL_TONE_CLASS, getApprovalSignal } from '../pages/verification/approvalPresentation';
+import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
+import { getApprovalSignal } from '../pages/verification/approvalPresentation';
 import { PaginationControls } from '../ui/PaginationControls';
 import { MobileListEmpty } from './MobileListStates';
 import { ApprovalCompactRow } from './verification/ApprovalCompactRow';
@@ -109,7 +108,6 @@ export const MobileVerification = ({
     isBuffering,
     kpis,
     refetching,
-    scopeCount,
     selectedIdSet,
     selectionEnabled,
     selectionMode,
@@ -118,7 +116,6 @@ export const MobileVerification = ({
 
   const failedEmpty = Boolean(loadError) && !displayItems.length;
   const signal = getApprovalSignal({queueType, activeStats: {...activeStats, approved: queueType === 'providers' ? activeStats?.approved : activeStats?.verified}, activeId: activeStatus, loadError, hasAny: !!displayItems.length});
-  const SignalIcon = signal.icon;
   const renderRow = item => <ApprovalCompactRow item={item} queueType={queueType} onOpen={onSelectRecord || onOpenRecord || setActiveItem}
     selectable={selectionEnabled} selected={selectedIdSet.has(item.id)} current={item.id===activeRecordId} selectionMode={selectionMode}
     onToggleSelect={selectedItem=>{if(!bulkApproving)onSelect?.(selectedItem.id,!selectedIdSet.has(selectedItem.id));}}
@@ -133,16 +130,8 @@ export const MobileVerification = ({
       >
         <MobileVerificationAtlasLayer />
         <div data-canonical-content-frame className="relative z-10 space-y-4">
-          <MobileHeading
-            title={signal.headline}
-            prominent hideSummary
-            leading={<SignalEyebrow quiet label={signal.label} icon={SignalIcon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${APPROVAL_TONE_CLASS[signal.tone] || APPROVAL_TONE_CLASS.muted}`} onActivate={failedEmpty ? onRefresh : activeStatus !== 'all' ? () => setFilters(current => ({...current,status:'all'})) : undefined} actionLabel={failedEmpty ? 'Retry approvals' : 'Show all approvals'}/>}
-            noun={queueType === 'providers' ? 'application' : 'facility'}
-            count={scopeCount}
-            summary={scopeCount === '—' ? 'Approval totals unavailable' : null}
-            showSkeleton={showTopSectionLoading}
-            failedEmpty={failedEmpty}
-          />
+          <section data-mobile-canvas-gutter className="px-4">
+            <DirectoryDisclosure headline={showTopSectionLoading ? 'Loading approvals...' : signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||hasQueueFilter||Boolean(filters?.search)} onSignalActivate={failedEmpty ? onRefresh : activeStatus !== 'all' ? () => setFilters(current => ({...current,status:'all'})) : undefined} actionLabel={failedEmpty ? 'Retry approvals' : 'Show all approvals'}>
 
           <MobileKPIStrip
             loading={showTopSectionLoading}
@@ -152,7 +141,7 @@ export const MobileVerification = ({
             onKpiClick={(id) => setFilters((current) => ({ ...current, status: id }))}
           />
 
-          <section data-mobile-canvas-gutter className="px-4">
+
             <SearchRow
               placeholder={`Search ${queueType === 'providers' ? 'providers' : 'facilities'}...`}
               search={filters?.search || ''}
@@ -166,6 +155,9 @@ export const MobileVerification = ({
               statsLabel="Open approval analytics"
             />
 
+            </DirectoryDisclosure>
+          </section>
+          <section data-mobile-canvas-gutter className="px-4">
             {loadError && <div role="alert" className="mt-3 rounded-card surface-control px-4 py-3 text-sm text-muted-foreground"><p>{loadError}</p><button type="button" onClick={onRefresh} className="mt-2 text-foreground font-semibold">Retry</button></div>}
             <UpdatingPillRow show={(refetching || isBuffering) && !showTopSectionLoading} />
 

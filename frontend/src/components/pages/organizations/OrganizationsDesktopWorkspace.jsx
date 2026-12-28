@@ -7,7 +7,8 @@ import { FadingText } from '../../ui/FadingText';
 import { TableTimestamp } from '../../console/TableTimestamp';
 import { ROW_IDENTITY_TONES } from '../../mobile/canon/GroupedList';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
-import { SignalPanel } from '../../console/SignalPanel';
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { KpiStrip } from '../../console/KpiStrip';
 import {
   ActivitySheet,
@@ -35,7 +36,6 @@ import {
   ORGANIZATION_GRID_COLS_SELECT,
   ORGANIZATION_KPI_IMPORTANCE,
   ORGANIZATION_KPI_OPTIONS,
-  organizationToneClass,
   PINNED_ORGANIZATION_KPI_IDS,
 } from './organizationPresentation';
 import { OrganizationDetailRail } from './OrganizationDetailRail';
@@ -114,8 +114,8 @@ const OrganizationRow = ({
       )}
 
       <div className="flex min-w-0 items-center gap-3">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[identity.tone]}`}>
-          <Icon className="h-4 w-4" />
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-pill spatial-identity ${ROW_IDENTITY_TONES[identity.tone]}`} style={{ background: "transparent" }}>
+          <SpatialRecordGlyph kind="organization" icon={Icon} size={35} />
         </span>
         <div className="min-w-0">
           <FadingText className="text-[15px] font-semibold text-foreground" title={name}>
@@ -232,7 +232,7 @@ export const OrganizationsDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel compact prominent signal={signal} loading={loading} toneClassMap={organizationToneClass}>
+      <DirectoryDisclosure headline={loading ? "Loading organizations..." : signal.headline} lead={signal} hasFilter={hasFilter || kpiFilter !== "all"} subhead="">
         <KpiStrip
           options={ORGANIZATION_KPI_OPTIONS}
           getCount={(id) => getOrganizationStateCount({ id, stats }) ?? '—'}
@@ -245,15 +245,6 @@ export const OrganizationsDesktopWorkspace = ({
           defaultId="all"
           dataAttr="data-organization-state"
         />
-      </SignalPanel>
-
-      <ActivitySheet canvas hideCountWhenSinglePage
-        loading={loading}
-        isFetching={isFetching}
-        failedEmpty={failedEmpty}
-        pagination={pagination}
-        itemNoun="organizations"
-        toolbar={(
           <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
@@ -267,7 +258,14 @@ export const OrganizationsDesktopWorkspace = ({
             filtersActive={hasFilter}
             primarySlot={<Button variant="ghost" onClick={openStats} aria-label="Organization statistics" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
           />
-        )}
+      </DirectoryDisclosure>
+
+      <ActivitySheet canvas hideCountWhenSinglePage
+        loading={loading}
+        isFetching={isFetching}
+        failedEmpty={failedEmpty}
+        pagination={pagination}
+        itemNoun="organizations"
       >
         <div
           ref={listScrollRef}

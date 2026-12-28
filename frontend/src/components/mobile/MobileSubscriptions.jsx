@@ -1,10 +1,11 @@
 import React from 'react';
-import { SignalEyebrow } from '../console/SignalPanel';
+import { SpatialRecordGlyph } from '../console/SpatialRecordGlyph';
+import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
 import { AlertTriangle, MailX, Users } from 'lucide-react';
 // LIST-type page, DIRECTORY expression. Subscriber writes and email commands remain fail-closed;
 // visible selection changes local state only and its bulk command stays disabled.
 // grammar:loadmore-append=page-owns-settled-page-accumulator
-import { SearchRow, useSkeletonWarmup, UpdatingPillRow, MobileHeading, OverviewGroup, MobileListRow, SkeletonGroupList } from './canon';
+import { SearchRow, useSkeletonWarmup, UpdatingPillRow, OverviewGroup, MobileListRow, SkeletonGroupList } from './canon';
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { getSubscriberIdentity } from '../pages/subscriptions/subscriptionPageModel';
 import { RowTrailingValue, ROW_IDENTITY_TONES } from './canon/GroupedList';
@@ -91,7 +92,7 @@ export const MobileSubscriptions = ({
         showStatusRail={false}
         fadeOverflow
         orbClass={ROW_IDENTITY_TONES[identity.category.tone]}
-        icon={identity.category.icon}
+        icon={({size})=><SpatialRecordGlyph kind="subscriber" icon={identity.category.icon} size={size}/>} spatialIdentity iconSize={38}
         orbMarker={{status,label:identity.marker.label,className:ROW_IDENTITY_TONES[identity.marker.tone],icon:<Marker size={11} strokeWidth={2.7}/>}}
         title={subscriber.email || 'No email'}
         meta={timestamp}
@@ -113,13 +114,8 @@ export const MobileSubscriptions = ({
       >
         <MobileSubscriptionsAtlasLayer />
         <div className="relative z-10 space-y-3">
-          <MobileHeading
-            prominent hideSummary
-            title={errorMessage && !controller.displaySubscribers.length ? "Subscribers did not load" : `${controller.scopeCount ?? controller.displaySubscribers.length} ${(controller.scopeCount ?? controller.displaySubscribers.length) === 1 ? "subscriber" : "subscribers"}`}
-            showSkeleton={controller.showTopSectionLoading}
-            leading={<SignalEyebrow quiet label="Subscriber directory" icon={Users} className="inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold text-muted-foreground" />}
-          />
-
+          <section className="px-4" data-mobile-canvas-gutter>
+            <DirectoryDisclosure headline={controller.showTopSectionLoading ? 'Loading subscribers…' : errorMessage && !controller.displaySubscribers.length ? 'Subscribers did not load' : `${controller.scopeCount ?? controller.displaySubscribers.length} ${(controller.scopeCount ?? controller.displaySubscribers.length) === 1 ? 'subscriber' : 'subscribers'}`} lead={{label:'Subscriber directory',tone:errorMessage && !controller.displaySubscribers.length ? 'danger' : 'muted'}} subhead="" hasFilter={controller.hasFilter || Boolean(filters?.search) || controller.activeKpi !== 'all'}>
           <MobileKPIStrip
             loading={controller.showTopSectionLoading}
             kpis={controller.subscriberKPIs}
@@ -127,7 +123,6 @@ export const MobileSubscriptions = ({
             onKpiClick={(id) => setFilters((previous) => ({ ...previous, kpiFilter: id }))}
           />
 
-          <section className="px-4">
             <SearchRow
               placeholder="Search subscribers..."
               search={filters?.search || ''}
@@ -141,6 +136,9 @@ export const MobileSubscriptions = ({
               statsLabel="Open subscriber analytics"
             />
 
+            </DirectoryDisclosure>
+          </section>
+          <section className="px-4" data-mobile-canvas-gutter>
             <UpdatingPillRow
               show={(controller.refetching || controller.isBuffering) && !controller.showTopSectionLoading}
             />

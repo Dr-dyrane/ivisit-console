@@ -70,7 +70,7 @@ describe('Users Page 14 identity contract', () => {
     const mobile = read('src/components/mobile/MobileUsers.jsx');
     const contextPanel = read('src/components/navigation/ContextPanel.jsx');
 
-    for (const token of ['<WorkspaceStage', '<SignalPanel', '<KpiStrip', '<ActivitySheet']) {
+    for (const token of ['<WorkspaceStage', '<DirectoryDisclosure', '<KpiStrip', '<ActivitySheet']) {
       expect(page).toContain(token);
     }
     expect(page).toContain('useProfilesQuery(');

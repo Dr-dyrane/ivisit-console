@@ -118,15 +118,15 @@ describe('Pricing Page 18 intake contract', () => {
 
     expect(workspace.match(/<MobileKPIStrip/g)).toHaveLength(1);
     expect(workspace).toContain('animateOnMount={false} wrap={false}');
-    expect(workspace).toContain('compact prominent');
+    expect(workspace).toContain('<DirectoryDisclosure');
     expect(workspace).toContain('<ActivitySheet canvas');
     expect(workspace).toContain('<SheetToolbar canvas');
     expect(workspace).toContain('<PricingDetailRail canvas');
     expect(workspace).toContain('index>0 && <Hairline inset={0}/>');
     const mobile=mobilePricingEntrySource();
-    expect(mobile).toContain('title={signal.headline}');
-    expect(mobile).toContain('prominent hideSummary');
-    expect(mobile).toContain('<SignalEyebrow quiet');
+    expect(mobile).toContain("headline={showLoading?'Loading pricing':signal.headline}");
+    expect(mobile).toContain('subhead={false}');
+    expect(mobile).toContain('<DirectoryDisclosure');
     expect(mobile).toContain('getPricingWorkspaceState(');
     expect(workspace.match(/<ActivitySheet/g)).toHaveLength(1);
     expect(workspace.match(/<SortableColumnHeader/g)).toHaveLength(1);
@@ -322,7 +322,7 @@ describe('Pricing Page 18 intake contract', () => {
     expect(mobile).toContain('pricingProjection = null');
     expect(mobile).toContain('const summary = pricingProjection?.summary || {}');
     expect(mobile).toContain('onClick={() => setActiveTab(tab.id)}');
-    expect(mobile).toContain('<MobileHeading');
+    expect(mobile).toContain('<DirectoryDisclosure');
     expect(mobile).toContain('<MobilePricingAtlasLayer />');
     expect(mobile).toContain('<SkeletonGroupList groups={2} rowsPerGroup={[3, 2]}');
     expect(mobile).toContain('<OverviewGroup');

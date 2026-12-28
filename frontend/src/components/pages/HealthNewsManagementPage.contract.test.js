@@ -127,7 +127,7 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     // DS composition (2026-07-10): the bespoke signal/state-strip/grid-card/rail
     // look-alikes are replaced by the shared console workspace grammar.
     expect(page).toContain('<WorkspaceStage');
-    expect(page).toContain('<SignalPanel');
+    expect(page).toContain('<DirectoryDisclosure');
     expect(page).toContain('<MobileKPIStrip');
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('<DetailRailShell');
@@ -461,7 +461,7 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     // SearchRow + adaptive GroupPanel + group-shaped skeleton + warm-up + Updating pill.
     // The MobileFeaturedMetric billboard and MobileSecondaryMetricRail glance rail are
     // DASHBOARD furniture the list grammar FATALLY bans - the rebuild removes both.
-    expect(mobile).toContain('<MobileHeading');
+    expect(mobile).toContain('<DirectoryDisclosure');
     expect(mobile).toContain('<OverviewGroup');
     expect(mobile).toContain('<SkeletonGroupPanel');
     expect(mobile).toContain('useSkeletonWarmup');

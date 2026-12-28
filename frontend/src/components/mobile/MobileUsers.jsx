@@ -1,3 +1,4 @@
+import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
 import React, { useMemo, useEffect, useRef } from 'react';
 import {
     Users,
@@ -20,7 +21,7 @@ import {
 // locked control, never a live mutation. Blur ban: GroupPanel/SkeletonGroupPanel and the
 // selection bar render frosted={false} (UsersPage.contract forbids the frosted blur on
 // Users surfaces).
-import { SearchRow, useSkeletonWarmup, UpdatingPillRow, MobileHeading, OverviewGroup, MobileListRow, SkeletonGroupPanel } from './canon';
+import { SearchRow, useSkeletonWarmup, UpdatingPillRow, OverviewGroup, MobileListRow, SkeletonGroupPanel } from './canon';
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { Button } from '../ui/button';
 import { MobileUserRow } from './users/MobileUserRow';
@@ -243,20 +244,34 @@ export const MobileUsers = ({
             >
                 <MobileUsersAtlasLayer />
                 <div className="relative z-10 space-y-3">
-                    <MobileHeading
-                        title="Users"
-                        noun="user"
-                        count={scopeCount}
-                        showSkeleton={showTopSectionLoading}
-                        failedEmpty={Boolean(errorMessage) && displayUsers.length === 0}
-                        summary={statisticsError
-                            ? 'User totals unavailable'
-                            : errorMessage && displayUsers.length > 0
-                                ? 'Showing saved users'
-                                : null}
-                    />
+                    <DirectoryDisclosure className="px-4" headline={showTopSectionLoading ? "Loading users..." : errorMessage ? "Users did not load" : statisticsError ? "User totals unavailable" : scopeCount === null ? "User count unavailable" : `${scopeCount} ${scopeCount === 1 ? "user" : "users"}`} lead={{label: statisticsError ? "Totals unavailable" : errorMessage ? "Refresh failed" : "Directory",tone: statisticsError ? "warning" : errorMessage ? "danger" : "muted"}} hasFilter={hasFilter || activeKpi !== "all"} subhead="">
 
-                    {statisticsError ? (
+                    {!statisticsError && !errorMessage && (
+                        <MobileKPIStrip
+                            loading={showTopSectionLoading}
+                            kpis={userKPIs}
+                            activeKpi={activeKpi}
+                            onKpiClick={(id) => setFilters(prev => ({ ...prev, kpiFilter: id }))}
+                        />
+                    )}
+
+
+                        <SearchRow
+                            placeholder="Search users..."
+                            search={filters?.search || ''}
+                            onSearchCommit={(value) => setFilters(prev => ({ ...prev, search: value }))}
+                            entityLabel="users"
+                            scopeControl={onInvite?<Button variant="navbar" size="icon" aria-label="Invite user" title="Invite user" onClick={onInvite}><Plus className="h-4 w-4"/>
+</Button>:null}
+                            onOpenFilters={onOpenFilters}
+                            filterSheetOpen={filterSheetOpen}
+                            hasFilter={hasFilter}
+                            onOpenStats={canManage ? onViewAnalytics : null}
+                            statsOpen={analyticsOpen}
+                            statsLabel="Open user analytics"
+                        />
+          </DirectoryDisclosure>
+                    {statisticsError && (
                         <section className="px-4" data-testid="mobile-users-statistics-degraded-state">
                             <div role="status" className="flex items-center justify-between gap-3 rounded-inner bg-amber-500/10 px-4 py-3 text-amber-900 dark:text-amber-100">
                                 <div className="flex min-w-0 items-center gap-3">
@@ -278,29 +293,8 @@ export const MobileUsers = ({
                                 </button>
                             </div>
                         </section>
-                    ) : !errorMessage ? (
-                        <MobileKPIStrip
-                            loading={showTopSectionLoading}
-                            kpis={userKPIs}
-                            activeKpi={activeKpi}
-                            onKpiClick={(id) => setFilters(prev => ({ ...prev, kpiFilter: id }))}
-                        />
-                    ) : null}
-
-                    <section className="px-4">
-                        <SearchRow
-                            placeholder="Search users..."
-                            search={filters?.search || ''}
-                            onSearchCommit={(value) => setFilters(prev => ({ ...prev, search: value }))}
-                            entityLabel="users"
-                            scopeControl={onInvite?<Button variant="navbar" size="icon" aria-label="Invite user" title="Invite user" onClick={onInvite}><Plus className="h-4 w-4"/></Button>:null}
-                            onOpenFilters={onOpenFilters}
-                            filterSheetOpen={filterSheetOpen}
-                            hasFilter={hasFilter}
-                            onOpenStats={canManage ? onViewAnalytics : null}
-                            statsOpen={analyticsOpen}
-                            statsLabel="Open user analytics"
-                        />
+                    )}
+          <section className="px-4">
 
                         <UpdatingPillRow show={(refetching || isBuffering) && !showTopSectionLoading} />
 

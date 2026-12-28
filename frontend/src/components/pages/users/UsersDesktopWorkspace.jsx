@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
-import { SignalPanel } from '../../console/SignalPanel';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { KpiStrip } from '../../console/KpiStrip';
 import {
   ActivitySheet,
@@ -40,7 +40,6 @@ import {
   USERS_GRID_COLS_SELECT,
   USERS_KPI_IMPORTANCE,
   USERS_KPI_OPTIONS,
-  usersToneClass,
 } from './usersPageModel';
 import { UsersDetailRail } from './UsersDetailRail';
 
@@ -138,14 +137,8 @@ export const UsersDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={usersToneClass}>
-        {loadError ? null : statisticsError ? (
-          <UsersStatsUnavailable
-            message={statisticsError}
-            onRetry={onRetry}
-            retrying={isFetching}
-          />
-        ) : (
+      <DirectoryDisclosure headline={loading ? "Loading users..." : signal.headline} lead={signal} hasFilter={hasFilter || kpiFilter !== "all"} subhead="">
+        {!loadError && !statisticsError && (
           <KpiStrip
             options={USERS_KPI_OPTIONS}
             getCount={(id) => getUsersKpiCount(id, stats)}
@@ -159,15 +152,6 @@ export const UsersDesktopWorkspace = ({
             dataAttr="data-users-state"
           />
         )}
-      </SignalPanel>
-
-      <ActivitySheet
-        loading={loading}
-        isFetching={isFetching}
-        failedEmpty={failedEmpty}
-        pagination={pagination}
-        itemNoun="users"
-        toolbar={(
           <SheetToolbar
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
@@ -181,7 +165,21 @@ export const UsersDesktopWorkspace = ({
             filtersActive={hasFilter}
             preFilterSlot={onInvite?<Button variant="navbar" size="icon" aria-label="Invite user" title="Invite user" onClick={onInvite}><Plus className="h-4 w-4"/></Button>:null}
           />
-        )}
+      </DirectoryDisclosure>
+      {!loadError && statisticsError && (
+          <UsersStatsUnavailable
+            message={statisticsError}
+            onRetry={onRetry}
+            retrying={isFetching}
+          />
+      )}
+
+      <ActivitySheet
+        loading={loading}
+        isFetching={isFetching}
+        failedEmpty={failedEmpty}
+        pagination={pagination}
+        itemNoun="users"
       >
         <div
           ref={listScrollRef}

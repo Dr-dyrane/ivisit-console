@@ -233,11 +233,11 @@ describe('DoctorsPage Staff contract', () => {
     const page = pageSource();
     // COMPOSITION: the shared workspace grammar, not bespoke StaffSignalPanel/StaffStateStrip/StaffDetailRail.
     expect(page).toContain("from '../../console/WorkspaceStage'");
-    expect(page).toContain("import { SignalPanel } from '../../console/SignalPanel';");
+    expect(page).toContain("import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';");
     expect(page).toContain("import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';");
     expect(page).toContain("from '../../console/ActivitySheet'");
     expect(page).toContain('<WorkspaceStage');
-    expect(page).toContain('<SignalPanel');
+    expect(page).toContain('<DirectoryDisclosure');
     expect(page).toContain('<MobileKPIStrip');
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('usePageShell({ bleed: true, hideFab: true });');
@@ -299,7 +299,7 @@ describe('DoctorsPage Staff contract', () => {
     expect(activeStaffSource).not.toContain('growthData');
     // Canon LIST rebuild (2026-07-10): grouped panel + heading, no MobileMetricRow floating
     // cards, no metric rail / featured billboard (DASHBOARD furniture banned on a LIST page).
-    expect(mobile).toContain('<MobileHeading');
+    expect(mobile).toContain('<DirectoryDisclosure');
     expect(mobile).toContain('<OverviewGroup');
     expect(mobile).toContain('<SkeletonGroupPanel');
     expect(mobile).not.toContain('MobileMetricRow');

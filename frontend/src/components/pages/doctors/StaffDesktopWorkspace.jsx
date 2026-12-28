@@ -23,7 +23,7 @@ import {
   RailInsetHero,
   WorkspaceStage,
 } from '../../console/WorkspaceStage';
-import { SignalPanel } from '../../console/SignalPanel';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { buildMobileDoctorKpis,buildMobileDoctorTotals } from '../../mobile/doctors/mobileDoctorsModel';
 import { WorkflowSheetNavigationProvider } from '../../mobile/canon/WorkflowSheetNavigation';
@@ -60,7 +60,6 @@ import {
   STAFF_GRID_COLS_SELECT,
   STAFF_KPI_IMPORTANCE,
   STAFF_KPI_OPTIONS,
-  staffToneClass,
 } from './staffPageModel';
 
 export const StaffDesktopWorkspace = ({
@@ -106,7 +105,7 @@ export const StaffDesktopWorkspace = ({
   const focus = id => {setCollapsed(false); setFocused(id);};
   const failedEmpty = Boolean(loadError) && items.length === 0;
   const hasAny = items.length > 0;
-  const signal = getStaffSignal({ stats:{...stats,total:exactCount ?? stats.total,[kpiFilter]:exactCount ?? stats[kpiFilter]}, kpiFilter, loadError, hasAny });
+  const signal = getStaffSignal({ stats:{...stats,total:exactCount ?? stats.total,[kpiFilter]:exactCount ?? stats[kpiFilter]}, kpiFilter, loading, loadError, hasAny });
 
   useScrollResetOnPage(listScrollRef, pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
@@ -137,17 +136,11 @@ export const StaffDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={staffToneClass} compact prominent>
+      <div className="px-3 shrink-0">
+        <DirectoryDisclosure headline={signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters.search)}>
         <MobileKPIStrip kpis={buildMobileDoctorKpis(buildMobileDoctorTotals({statistics:stats,sourceDoctors:items}))} activeKpi={kpiFilter} onKpiClick={setKpiFilter} loading={loading} animateOnMount={false} wrap={false} dataAttr="data-staff-state" />
-      </SignalPanel>
 
-      <ActivitySheet canvas hideCountWhenSinglePage
-        loading={loading}
-        isFetching={isFetching}
-        failedEmpty={failedEmpty}
-        pagination={pagination}
-        itemNoun="staff"
-        toolbar={(
+
           <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
@@ -162,7 +155,16 @@ export const StaffDesktopWorkspace = ({
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
           />
-        )}
+        </DirectoryDisclosure>
+      </div>
+
+      <ActivitySheet canvas hideCountWhenSinglePage
+        loading={loading}
+        isFetching={isFetching}
+        failedEmpty={failedEmpty}
+        pagination={pagination}
+        itemNoun="staff"
+
       >
         <div
           ref={listScrollRef}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import {
   AlertTriangle,
 } from 'lucide-react';
@@ -43,7 +44,7 @@ export const MobileSupportTicketRow = ({ ticket, onOpen }) => {
       onOpen={onOpen}
       ariaLabel={[ticket.subject || 'Support request', categoryLabel(ticket.category), identity.status, identity.elevatedPriority].filter(Boolean).join(', ')}
       orbClass={ROW_IDENTITY_TONES[identity.category.tone]}
-      icon={identity.category.icon}
+      icon={({size})=><SpatialRecordGlyph kind="support" icon={identity.category.icon} size={size}/>} spatialIdentity iconSize={38}
       orbMarker={{status: identity.markerKey, label: identity.markerLabel, className: ROW_IDENTITY_TONES[identity.markerTone], icon: <Marker size={11} strokeWidth={2.7}/>}}
       title={ticket.subject || `Ticket ${String(ticket.id || '').slice(0, 8)}`}
       roomy fadeOverflow titleClassName="!text-sm"

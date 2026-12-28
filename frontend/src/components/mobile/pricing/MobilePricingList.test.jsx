@@ -22,8 +22,11 @@ test('room and care prices use the canonical compact row, preserve scope, and op
     expect(global.textContent).toBe('Consultation$45.00');
     expect(global.getAttribute('aria-label')).toBe('Consultation, Care service, Platform fallback, $45.00');
     expect(global.querySelector('[data-row-trailing-value]').textContent).toBe('$45.00');
-    expect(global.querySelector('.identity-orb').className).toContain('bg-emerald-500/10');
-    expect(facility.querySelector('.identity-orb').className).toContain('bg-sky-500/10');
+    expect(global.querySelector('.spatial-identity').className).toContain('bg-emerald-500/10');
+    expect(facility.querySelector('.spatial-identity').className).toContain('bg-sky-500/10');
+    expect(global.querySelector('[data-spatial-record-glyph=pricing]')).not.toBeNull();
+    expect(facility.querySelector('[data-spatial-record-glyph=pricing]')).not.toBeNull();
+    expect(global.querySelector('.spatial-identity').style.background).toBe('transparent');
     expect(facility.textContent).toBe('Private room$90.00 / night');
     expect(global.querySelector('[data-orb-status="platform"]')).toBeNull();
     expect(facility.querySelector('[data-orb-status="facility"]')).not.toBeNull();

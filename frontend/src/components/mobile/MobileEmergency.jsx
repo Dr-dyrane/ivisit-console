@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
-import { GroupedList, ROW_IDENTITY_TONES } from './canon/GroupedList';
-import { SignalEyebrow } from '../console/SignalPanel';
-import { getRequestDirectorySignal } from '../pages/requests/requestPageModel';
+import { GroupedList } from './canon/GroupedList';
+import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
+import { getRequestDirectorySignal, hasActiveRequestFilters } from '../pages/requests/requestPageModel';
 import { UpdatingPillRow, useSkeletonWarmup } from './canon/Loading';
-import { MobileHeading } from './canon/MobileHero';
 import { canonicalizeEmergencyStatus } from '../../utils/emergencyStatus';
 import { MobileEmergencyList, MobileRequestRow } from './requests/MobileEmergencyList';
 import { MobileEmergencyDetailSheet } from './requests/MobileEmergencyDetailSheet';
@@ -205,17 +204,13 @@ export const MobileEmergency = ({
           loadError={loadError}
           onRetry={onRetry}
           hasMore={hasMore}
-          heading={(
-            <MobileHeading
-              title={lead.headline}
-              prominent hideSummary
-              leading={<SignalEyebrow quiet label={lead.label} icon={lead.icon}
-                className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${ROW_IDENTITY_TONES[({ clear: 'success', info: 'primary' })[lead.tone] || lead.tone] || ROW_IDENTITY_TONES.muted}`}
-                onActivate={showSkeleton ? undefined : loadError ? onRetry : signalTarget ? () => setKpiFilter?.(signalTarget) : undefined}
-                actionLabel={loadError ? 'Retry requests' : signalTarget === 'all' ? 'Show all requests' : 'Show this request scope'}/>}
-              showSkeleton={showSkeleton}
-              failedEmpty={Boolean(loadError) && displayItems.length === 0}
-            />
+          heading={(controls) => (
+            <DirectoryDisclosure headline={lead.headline} lead={lead}
+              hasFilter={hasActiveRequestFilters(filters)}
+              onSignalActivate={showSkeleton ? undefined : loadError ? onRetry : signalTarget ? () => setKpiFilter?.(signalTarget) : undefined}
+              actionLabel={loadError ? 'Retry requests' : signalTarget === 'all' ? 'Show all requests' : 'Show this request scope'}>
+              {controls}
+            </DirectoryDisclosure>
           )}
           updatingPill={<UpdatingPillRow show={isFetching && !showSkeleton} />}
           groupedList={(

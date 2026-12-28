@@ -4,6 +4,7 @@ import {
   Ban,
   ClipboardCheck,
 } from 'lucide-react';
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import { requestIdentity, requestStatusMarker, requestScanMarkerTone } from '../../../constants/recordIdentity';
 import { MobileKPIStrip } from '../MobileKPIStrip';
 import {
@@ -23,6 +24,15 @@ import {
   getMobileRequestTypeIcon,
   hasMobileRequestFilters,
 } from './mobileEmergencyModel';
+
+// Keep the decorative component identity stable during row refreshes.
+const spatialIconByType = new Map();
+const getSpatialIcon = (Icon) => {
+  if (!spatialIconByType.has(Icon)) {
+    spatialIconByType.set(Icon, ({size}) => <SpatialRecordGlyph kind="request" icon={Icon} size={size}/>);
+  }
+  return spatialIconByType.get(Icon);
+};
 
 export const MobileEmergencyList = ({
   controller,
@@ -65,17 +75,17 @@ export const MobileEmergencyList = ({
   return (
     <>
       <div data-request-content-frame className="relative z-10 space-y-4">
-        {heading}
-
+        <section data-mobile-canvas-gutter className="px-4">
+          {heading(<>
         <MobileKPIStrip
           wrap={false}
+          animateOnMount={false}
           kpis={kpis}
           activeKpi={kpiFilter || 'pending'}
           onKpiClick={(id) => setKpiFilter?.(id)}
           loading={showSkeleton}
         />
 
-        <section data-mobile-canvas-gutter className="px-4">
           <SearchRow placeholder="Search ID or facility" searchAriaLabel="Search by request ID, facility, responder, or service" search={filters?.search || ''}
             onSearchCommit={(value) => setFilters?.(previous => ({ ...previous, search: value }))}
             entityLabel="requests" scopeControl={createAction} onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen}
@@ -83,6 +93,10 @@ export const MobileEmergencyList = ({
             onOpenStats={canOpenStatistics ? onViewAnalytics : undefined}
             statsOpen={analyticsOpen} statsLabel="Open request statistics" />
 
+          </>)}
+        </section>
+
+        <section data-mobile-canvas-gutter className="px-4">
           {updatingPill}
 
           <div className="mt-3 space-y-2">
@@ -206,7 +220,10 @@ export const MobileRequestRow = ({
       onOpen={() => onOpen(request)}
       ariaLabel={`Open ${name}, ${lifecycle.status.label}, ${time}; ${getMobileRequestServiceLabel(request)}, ${projection.facilityDisplay.name}${reportedUrgency ? `, reported ${reportedUrgency}` : ""}${paymentLabel ? `, ${paymentLabel}` : ''}`}
       orbClass={avatarClass}
-      icon={TypeIcon}
+      icon={getSpatialIcon(TypeIcon)}
+      iconSize={38}
+      spatialIdentity={!projection.patientDisplay.avatar}
+      avatarUrl={projection.patientDisplay.avatar}
       title={name}
       titleClassName="!text-sm"
       fadeOverflow

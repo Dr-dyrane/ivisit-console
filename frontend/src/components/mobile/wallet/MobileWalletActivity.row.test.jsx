@@ -18,8 +18,8 @@ test.each([
   expect(value.textContent).toBe(label);
   expect(value.className.includes('text-emerald-700')).toBe(green);
   if(activeTab==='payments'){
-   expect(row.querySelector('.identity-orb > .lucide-credit-card')).not.toBeNull();
-   expect(row.querySelector('.identity-orb').className).toContain('text-muted-foreground');
+   expect(row.querySelector('[data-spatial-record-glyph="payment"]')).not.toBeNull();
+   expect(row.querySelector('.spatial-identity').className).toContain('text-muted-foreground');
    expect(row.querySelector(`[data-orb-status="${status}"]`)).not.toBeNull();
    expect(row.querySelector('[data-clc-subtext]')).toBeNull();
   }

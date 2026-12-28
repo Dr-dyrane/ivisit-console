@@ -350,9 +350,9 @@ describe('VisitsPage admission contract', () => {
     // context, toggle-to-All, widths and tile spec locked in the DS contract).
     // The page owns only the DOMAIN: signal copy, state options, pins, importance.
     expect(page).toContain('const getVisitSignal = ({ stats, visits, kpiFilter, loadError, viewMode');
-    expect(page).toContain("from '../../console/SignalPanel'");
+    expect(page).toContain("from '../../console/DirectoryDisclosure'");
     expect(page).toContain("from '../../mobile/MobileKPIStrip'");
-    expect(page).toContain('<SignalPanel compact prominent signal={{...signal,subhead:null}} loading={loading} toneClassMap={visitToneClass}>');
+    expect(page).toContain('<DirectoryDisclosure headline=');
     expect(page).toContain('<MobileKPIStrip');
     expect(page).toContain('wrap={false}');
     expect(page).toContain("const PINNED_VISIT_STATE_IDS = ['scheduled', 'in_progress'];");

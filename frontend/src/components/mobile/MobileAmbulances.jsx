@@ -2,16 +2,15 @@ import React from 'react';
 import { Ambulance, Plus, Trash2 } from 'lucide-react';
 import {
   OverviewGroup,
-  MobileHeading,
   SearchRow,
   SkeletonGroupPanel,
   UpdatingPillRow,
   useSkeletonWarmup,
 } from './canon';
 import { Button } from '../ui/button';
-import { SignalEyebrow } from '../console/SignalPanel';
+import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
 import { getFleetDirectorySignal } from '../pages/ambulances/ambulancePageModel';
-import { resolveAmbulanceSignal, ambulanceToneClass } from '../pages/ambulances/ambulancePresentation';
+import { resolveAmbulanceSignal } from '../pages/ambulances/ambulancePresentation';
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import { PullToRefresh } from './PullToRefresh';
@@ -87,7 +86,6 @@ export const MobileAmbulances = ({
     displayAmbulances,
     isBuffering,
     showTopSectionLoading,
-    scopeCount,
     hasFilter,
     fleetGroups,
     armed,
@@ -105,25 +103,20 @@ export const MobileAmbulances = ({
         <MobileAmbulancesAtlasLayer />
 
         <div data-canonical-content-frame className="relative z-10 space-y-4">
-          <MobileHeading
-            title={signal.headline}
-            prominent hideSummary
-            leading={<SignalEyebrow quiet label={signal.label} icon={signal.icon} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${ambulanceToneClass[signal.tone]||ambulanceToneClass.muted}`} onActivate={onSignalActivate} actionLabel={signal.iconKey==='error'?'Retry fleet':'Show all units'}/>}
-            noun="unit"
-            count={scopeCount}
-            showSkeleton={showTopSectionLoading}
-            failedEmpty={Boolean(errorMessage) && displayAmbulances.length === 0}
-          />
-
+          <section data-mobile-canvas-gutter className="px-4">
+            <DirectoryDisclosure headline={showTopSectionLoading?'Loading fleet':signal.headline}
+              lead={showTopSectionLoading?{label:'Loading',tone:'muted'}:signal}
+              hasFilter={hasFilter} onSignalActivate={showTopSectionLoading?undefined:onSignalActivate}
+              actionLabel={signal.iconKey==='error'?'Retry fleet':'Show all units'}>
           <MobileKPIStrip
             loading={showTopSectionLoading}
             wrap={false}
+            animateOnMount={false}
             kpis={ambulanceKPIs}
             activeKpi={kpiFilter || 'all'}
             onKpiClick={(id) => setKpiFilter?.(id)}
           />
 
-          <section data-mobile-canvas-gutter className="px-4">
             <SearchRow
               placeholder="Search ambulances..."
               search={filters?.search || ''}
@@ -137,6 +130,9 @@ export const MobileAmbulances = ({
               scopeControl={canManage&&onOpenAdd?<Button variant="navbar" size="icon" aria-label="Add unit" title="Add unit" onClick={onOpenAdd}><Plus className="h-4 w-4"/></Button>:null}
               statsLabel="Open fleet statistics"
             />
+            </DirectoryDisclosure>
+          </section>
+          <section data-mobile-canvas-gutter className="px-4">
 
             <UpdatingPillRow show={(refetching || isBuffering) && !showTopSectionLoading} />
 

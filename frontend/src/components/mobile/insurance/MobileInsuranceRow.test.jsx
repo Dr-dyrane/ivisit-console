@@ -8,7 +8,7 @@ test.each([[true,'verified','check'],[false,'unverified','x'],[null,null,null]])
  try {
   act(()=>root.render(<MobileInsuranceRow policy={{id:'p',status:'pending',verified,policy_holder_name:'Holder',provider_name:'Payer',coverage_percentage:0}} onOpen={()=>{}}/>));
   const row=host.querySelector('[data-mobile-insurance-row]');
-  expect(row.querySelector('.identity-orb > .lucide-shield')).not.toBeNull();
+  expect(row.querySelector('.spatial-identity > [data-spatial-record-glyph="insurance"]')).not.toBeNull();
   expect(row.querySelector('[data-clc-subtext]').textContent).toBe('Payer');
   expect(row.querySelector('[data-row-trailing-value]').textContent).toBe('0%');
   expect(row.textContent).not.toMatch(/Verified|Pending/i);

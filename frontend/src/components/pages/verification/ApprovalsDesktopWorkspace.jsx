@@ -1,7 +1,7 @@
 import React from 'react';
 import { Building2, ChartNoAxesCombined, ChevronRight, FileCheck, Shield } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
-import { SignalPanel } from '../../console/SignalPanel';
+import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { buildMobileVerificationSummary } from '../../mobile/verification/mobileVerificationModel';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
@@ -29,7 +29,6 @@ import {
 import {
   APPROVAL_GRID_COLS,
   APPROVAL_GRID_COLS_SELECT,
-  APPROVAL_TONE_CLASS,
   getApprovalSignal,
   getProviderTypeIcon,
 } from './approvalPresentation';
@@ -218,20 +217,12 @@ export const ApprovalsDesktopWorkspace = ({
         />
       )}
     >
-      <SignalPanel signal={{...signal, subhead: null}} loading={loading} toneClassMap={APPROVAL_TONE_CLASS} compact prominent
-        onSignalActivate={failedEmpty ? onRetry : activeId !== 'all' ? () => setStatusFilter('all') : undefined}
-        signalActionLabel={failedEmpty ? 'Retry approvals' : 'Show all approvals'}>
+      <div className="px-3 shrink-0">
+        <DirectoryDisclosure headline={loading ? 'Loading approvals...' : signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters.search)} onSignalActivate={failedEmpty ? onRetry : activeId !== 'all' ? () => setStatusFilter('all') : undefined} actionLabel={failedEmpty ? 'Retry approvals' : 'Show all approvals'}>
         <MobileKPIStrip kpis={kpis}
           activeKpi={activeId} onKpiClick={setStatusFilter} loading={loading} animateOnMount={false} wrap={false} dataAttr="data-approval-kpi"/>
-      </SignalPanel>
 
-      <ActivitySheet canvas hideCountWhenSinglePage
-        loading={loading}
-        isFetching={isFetching}
-        failedEmpty={failedEmpty}
-        pagination={pagination}
-        itemNoun={noun}
-        toolbar={(
+
           <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
@@ -245,7 +236,16 @@ export const ApprovalsDesktopWorkspace = ({
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
           />
-        )}
+        </DirectoryDisclosure>
+      </div>
+
+      <ActivitySheet canvas hideCountWhenSinglePage
+        loading={loading}
+        isFetching={isFetching}
+        failedEmpty={failedEmpty}
+        pagination={pagination}
+        itemNoun={noun}
+
       >
         <div
           ref={listScrollRef}
