@@ -157,6 +157,12 @@ code {
 		--ds-text-2xs: 0.75rem;
 		--ds-tracking-tight: -0.03em;
 		--ds-tracking-snug: -0.015em;
+        --ds-expressive-number-tracking: -.095em;
+        --ds-expressive-label-tracking: -.06em;
+        --ds-expressive-danger: #c52e41;
+        --ds-expressive-warning: #945900;
+        --ds-expressive-primary: #087aac;
+        --ds-expressive-success: #087d51;
 		--ds-leading-none: 1.05;
 		--ds-leading-tight: 1.2;
 		--ds-leading-normal: 1.45;
@@ -1370,4 +1376,12 @@ html, body { font-family: var(--ds-font-sans); }
   [data-compact-record-overview] { padding-bottom: .5rem; }
   [data-compact-record-overview] > :not([hidden]) ~ :not([hidden]) { margin-top: .375rem; }
   [data-hospital-sheet-workflow]:has([data-hospital-overview]) { padding-top: .375rem; padding-bottom: 0; }
+}
+
+/* Shared expressive semantic ink, extracted without changing Today paint. */
+.dark {
+  --ds-expressive-danger: #ff747a;
+  --ds-expressive-warning: #f9cb71;
+  --ds-expressive-primary: #55c5f8;
+  --ds-expressive-success: #7ee5b0;
 }

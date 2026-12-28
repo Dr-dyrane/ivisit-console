@@ -2,25 +2,32 @@
    same grid track. No new surface material, entrance scale or canvas changes. */
 [data-hospital-directory-disclosure] { container-type:inline-size; min-width:0; --hospital-summary-min:138px; }
 .hospital-disclosure-chrome { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; }
-.hospital-disclosure-toggle { min-height:40px; display:inline-flex; align-items:center; gap:7px; flex-shrink:0; border-radius:999px; padding:0 13px; font-size:12px; font-weight:600; color:hsl(var(--foreground)); transition:background 160ms ease; }
+.hospital-disclosure-toggle { min-height:40px; display:inline-flex; align-items:center; gap:7px; flex-shrink:0; border-radius:var(--radius-pill); padding:0 13px; font-size:12px; font-weight:600; color:hsl(var(--foreground)); transition:background 160ms ease; }
 .hospital-disclosure-toggle:hover { background:var(--ds-surface-input); }
-.hospital-disclosure-toggle:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
-.hospital-disclosure-active { width:6px; height:6px; border-radius:50%; background:#38bdf8; }
+.hospital-disclosure-active { width:6px; height:6px; border-radius:var(--ds-radius-circle); background:#38bdf8; }
 .hospital-disclosure-stage { display:grid; grid-template-columns:minmax(0,1fr); min-height:var(--hospital-summary-min); align-items:stretch; }
 .hospital-disclosure-layer { grid-area:1/1; min-width:0; opacity:1; visibility:visible; transition:opacity 180ms ease, visibility 0s; }
 .hospital-disclosure-layer[data-visible="false"] { opacity:0; visibility:hidden; pointer-events:none; transition:opacity 130ms ease,visibility 0s 130ms; }
 .hospital-summary-layer { display:flex; flex-direction:column; justify-content:center; padding-block:13px; }
-.hospital-expressive-heading.today-hero-value.console-display-heading { margin:0; align-items:baseline; gap:12px; }
-.hospital-expressive-number.today-hero-number { font-size:clamp(64px,24cqw,108px); }
-.hospital-expressive-label.today-hero-label { font-size:clamp(25px,8cqw,40px); max-width:10em; overflow-wrap:normal; }
-.hospital-expressive-solo.today-hero-label { max-width:15em; }
+.hospital-expressive-heading.console-display-heading { display:flex; margin:0; align-items:baseline; gap:12px; }
+.hospital-expressive-number { font-size:clamp(64px,24cqw,108px); font-weight:800; letter-spacing:var(--ds-expressive-number-tracking); line-height:.98; flex:none; font-variant-numeric:tabular-nums; color:var(--hospital-ink,hsl(var(--muted-foreground))); text-shadow:0 0 20px color-mix(in srgb,currentColor 20%,transparent); }
+.hospital-expressive-label { font-size:clamp(25px,8cqw,40px); max-width:10em; font-weight:740; letter-spacing:var(--ds-expressive-label-tracking); line-height:1.04; overflow-wrap:normal; }
+.hospital-expressive-solo { max-width:15em; }
 .hospital-active-caption { margin-top:8px; font-size:12px; color:hsl(var(--muted-foreground)); }
 .hospital-tools-layer { display:flex; flex-direction:column; justify-content:center; gap:8px; padding-block:6px; }
-.hospital-compact-heading { font-size:clamp(20px,5.5cqw,26px); font-weight:700; line-height:1.18; letter-spacing:-.04em; }
+.hospital-compact-heading { font-size:clamp(20px,5.5cqw,26px); font-weight:700; line-height:1.18; letter-spacing:var(--ds-tracking-tight); }
 .hospital-tools-layer [data-kpi-strip] { padding-inline:0; padding-block:4px; position:relative; }
 .hospital-tools-layer [data-hospital-capacity-summary] { margin-top:0; }
 @container (max-width:340px) {
- .hospital-expressive-number.today-hero-number { font-size:64px; }
- .hospital-expressive-label.today-hero-label { font-size:25px; }
+ .hospital-expressive-number { font-size:64px; }
+ .hospital-expressive-label { font-size:25px; }
 }
 @media (prefers-reduced-motion:reduce) { .hospital-disclosure-layer,.hospital-disclosure-toggle { transition:none!important; } }
+
+.hospital-signal-eyebrow.signal-eyebrow-quiet { padding:0; background:transparent; font-size:13px; color:var(--hospital-ink,hsl(var(--muted-foreground))); }
+[data-hospital-tone="danger"] { --hospital-ink:var(--ds-expressive-danger); }
+[data-hospital-tone="warning"] { --hospital-ink:var(--ds-expressive-warning); }
+[data-hospital-tone="primary"] { --hospital-ink:var(--ds-expressive-primary); }
+[data-hospital-tone="success"] { --hospital-ink:var(--ds-expressive-success); }
+.hospital-expressive-number[data-count-digits="4"] { font-size:clamp(44px,15cqw,78px); }
+.hospital-expressive-number:is([data-count-digits="5"],[data-count-digits="6"],[data-count-digits="7"]) { font-size:clamp(30px,10cqw,62px); }

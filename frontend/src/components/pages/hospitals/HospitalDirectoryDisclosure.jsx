@@ -1,7 +1,6 @@
 import React, { useId, useRef, useState } from 'react';
 import { Search, ChevronUp } from 'lucide-react';
 import { SignalEyebrow, COMPACT_DISPLAY_HEADLINE } from '../../console/SignalPanel';
-import '../../mobile/todayPresentation.css';
 import './hospitalDirectoryDisclosure.css';
 
 // One area, two states. Both layers contribute to grid sizing; only the visible
@@ -21,9 +20,9 @@ export function HospitalDirectoryDisclosure({headline, lead, toneClass, hasFilte
         event.preventDefault();setExpanded(false);toggleRef.current?.focus();
       }
     }}>
-      <div className="hospital-disclosure-chrome" data-today-tone={lead.tone==='clear'?'success':lead.tone}>
-        <SignalEyebrow quiet marker="dot" label={lead.label} className={`today-signal-eyebrow inline-flex items-center gap-2 text-xs font-semibold ${toneClass||''}`} onActivate={handleSignal} actionLabel="Show matching hospitals" />
-        <button ref={toggleRef} type="button" className="hospital-disclosure-toggle surface-control" aria-expanded={expanded} aria-controls={controlsId} onClick={()=>setExpanded(value=>!value)} aria-label={expanded?'Hide search and filters':'Show search and filters'}>
+      <div className="hospital-disclosure-chrome" data-hospital-tone={lead.tone==='clear'?'success':lead.tone}>
+        <SignalEyebrow quiet marker="dot" label={lead.label} className={`hospital-signal-eyebrow inline-flex items-center gap-2 text-xs font-semibold ${toneClass||''}`} onActivate={handleSignal} actionLabel="Show matching hospitals" />
+        <button ref={toggleRef} type="button" className="hospital-disclosure-toggle surface-control rounded-pill focus-visible:ring-2 focus-visible:ring-current" aria-expanded={expanded} aria-controls={controlsId} onClick={()=>setExpanded(value=>!value)} aria-label={expanded?'Hide search and filters':'Show search and filters'}>
           {active&&<span className="hospital-disclosure-active" aria-label="Filters active"/>}
           {expanded?<ChevronUp size={16} aria-hidden="true"/>:<Search size={16} aria-hidden="true"/>}
           <span>{expanded?'Done':'Find'}</span>
@@ -31,8 +30,8 @@ export function HospitalDirectoryDisclosure({headline, lead, toneClass, hasFilte
       </div>
       <div className="hospital-disclosure-stage">
         <div className="hospital-disclosure-layer hospital-summary-layer" aria-hidden={expanded} inert={expanded?true:undefined} data-visible={!expanded}>
-          <h1 className={`today-hero-value hospital-expressive-heading ${COMPACT_DISPLAY_HEADLINE}`} data-today-tone={tone} aria-label={headline}>
-            {parts?<><span className="today-hero-number hospital-expressive-number" data-count-digits={parts[1].length}>{parts[1]}</span><span className="today-hero-label hospital-expressive-label">of {parts[2]} {parts[3]} available</span></>:<span className="today-hero-label hospital-expressive-label hospital-expressive-solo">{headline}</span>}
+          <h1 className={`hospital-expressive-heading ${COMPACT_DISPLAY_HEADLINE}`} data-hospital-tone={tone} aria-label={headline}>
+            {parts?<><span className="hospital-expressive-number" data-count-digits={parts[1].length}>{parts[1]}</span><span className="hospital-expressive-label">of {parts[2]} {parts[3]} available</span></>:<span className="hospital-expressive-label hospital-expressive-solo">{headline}</span>}
           </h1>
           {active&&<span className="hospital-active-caption">Filtered view</span>}
         </div>
