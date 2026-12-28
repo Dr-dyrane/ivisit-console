@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LogOut, Sun, Moon, MoreHorizontal, X, Sparkles, ChevronRight } from 'lucide-react';
+import { LogOut, Sun, Moon, MoreHorizontal, X, ChevronRight } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import {IviMark} from '../../features/copilot/components/IviMark';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLayout } from '../../contexts/LayoutContext';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -189,8 +190,8 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false,
             {/* 2. MAIN CONTENT AREA */}
             <div ref={menuScrollRef} data-scroll-edge-fade data-menu-scrollport className="absolute inset-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-2 no-scrollbar">
                 {copilot.guideAvailable&&<TapCard onClick={()=>{onClose();copilot.openGuide();}} className={rowClass+' surface-card rounded-card mb-3'}>
-                    <span className="h-9 w-9 rounded-icon identity-orb flex shrink-0 items-center justify-center bg-primary/10 text-primary"><Sparkles size={18} aria-hidden="true"/></span>
-                    <span className="flex-1 min-w-0 text-sm md:text-base font-medium">Ask Copilot</span><ChevronRight size={16} className="text-muted-foreground" aria-hidden="true"/>
+                    <span className="h-9 w-9 flex shrink-0 items-center justify-center"><IviMark size={28}/></span>
+                    <span className="flex-1 min-w-0 text-sm md:text-base font-medium">Ask Ivi</span><ChevronRight size={16} className="text-muted-foreground" aria-hidden="true"/>
                 </TapCard>}
                 <AnimatePresence mode="wait">
                     {activeTab === 'menu' ? (

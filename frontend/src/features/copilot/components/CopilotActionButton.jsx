@@ -1,7 +1,8 @@
 import React from 'react';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { TapButton } from '../../../components/mobile/canon/Tap';
+import {IviMark} from './IviMark';
 import { useConsoleCopilot } from '../ConsoleCopilotContext';
 
 export const CopilotActionButton = ({
@@ -19,7 +20,7 @@ export const CopilotActionButton = ({
       data-copilot-trigger="true" disabled={!available||!request||isPreparing}
       onClick={()=>{onBeforeOpen?.();openCopilot(request);}}
       className="flex h-[44px] w-[44px] items-center justify-center rounded-pill text-foreground hover:bg-foreground/10 disabled:opacity-40">
-      {isPreparing?<Loader2 className="h-5 w-5 animate-spin" aria-hidden="true"/>:<Sparkles className="h-5 w-5" aria-hidden="true"/>}
+      {isPreparing?<Loader2 className="h-5 w-5 animate-spin" aria-hidden="true"/>:<IviMark size={24}/>}
     </TapButton>
   );
   return (
@@ -33,13 +34,13 @@ export const CopilotActionButton = ({
       }}
       disabled={!available || !request || isPreparing}
       aria-busy={isPreparing}
-      title={available ? undefined : 'Copilot is unavailable on this surface.'}
+      title={available ? undefined : 'Ivi is unavailable on this surface.'}
       data-copilot-trigger="true"
     >
       {isPreparing ? (
         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
       ) : (
-        <Sparkles className="mr-2 h-4 w-4" />
+        <IviMark size={20} className="mr-2"/>
       )}
       {isPreparing ? 'Preparing' : label}
     </Button>

@@ -120,7 +120,7 @@ export function HospitalCreateSheet({profile,onClose,onComplete,onOpenExisting,e
    </>}
    {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
  </div>;
- if(embedded)return <section aria-label="Create hospital with Copilot" className="space-y-3" aria-busy={busy}>
+ if(embedded)return <section aria-label="Create hospital with Ivi" className="space-y-3" aria-busy={busy}>
    {(step==='search'||step==='done'||uncertain)&&<TapButton disabled={busy} className="min-h-[44px] flex items-center gap-1 text-sm text-muted-foreground" onClick={close}><ChevronLeft size={18}/>{step==='done'?'Return to guide':'Cancel registration'}</TapButton>}
    <WorkflowSheetNavigationProvider><DetailRailActionHost disabled>{workflow}</DetailRailActionHost></WorkflowSheetNavigationProvider>
  </section>;

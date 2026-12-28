@@ -3,6 +3,8 @@ import { Sparkles, Loader2 } from 'lucide-react';
 import { MobileDetailSheet } from '../../../components/mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../../../components/mobile/canon/WorkflowSheetNavigation';
 import { WorkflowGroup, WorkflowRow, WorkflowPrimary } from '../../../components/modals/hospital/HospitalWorkflowLayout';
+import {IviHeader} from '../components/IviHeader';
+import {IviMark} from '../components/IviMark';
 import {DetailRailActions} from '../../../components/console/WorkspaceStage';
 import {CopilotComposer} from '../components/CopilotComposer';
 import { GroundedGuidePanel } from '../components/GroundedGuidePanel';
@@ -21,7 +23,7 @@ const visibleEvidence=proposal=>(proposal?.evidence||[]).filter(item=>!(item.lab
 const urgentEvidence=proposal=>visibleEvidence(proposal).filter(item=>['critical','blocked','attention'].includes(item.status)&&item.label!=='Next available action');
 const guidanceText=proposal=>!/^\d+ details? to review\.$/.test(proposal?.summary||'')?proposal?.summary:null;
 
-export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,guide,onAsk,...workflowProps}) => {
+export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,guide,onAsk,onNewChat,...workflowProps}) => {
   const body=useRef(null);
   const [details,setDetails]=useState(false);
   const pending=workflowProps.pendingAction;
@@ -31,7 +33,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
     if(!isOpen)return;
     const frame=requestAnimationFrame(()=>{
       body.current?.closest('[data-workflow-scrollport]')?.scrollTo({top:0,behavior:'instant'});
-      if(pending)body.current?.querySelector('[aria-label="Confirm Copilot action"] button')?.focus({preventScroll:true});
+      if(pending)body.current?.querySelector('[aria-label="Confirm Ivi action"] button')?.focus({preventScroll:true});
     });
     return ()=>cancelAnimationFrame(frame);
   },[isOpen,pending,details,inGuide]);
@@ -39,15 +41,15 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
   const evidence=visibleEvidence(proposal),urgent=urgentEvidence(proposal);
   const actions=proposal?.suggestedActions||[];
   const back=pending?workflowProps.onCancelAction:details?()=>setDetails(false):undefined;
-  const title=pending?'Review action':details?'Overview':'Copilot';
+  const title=pending?'Review action':details?'Overview':'Ivi';
   const subtitle=pending?proposal?.title:details?proposal?.title:undefined;
-  return <MobileDetailSheet isOpen={isOpen} onClose={onClose} title="Copilot" workflowActive focusedMaterial
+  return <MobileDetailSheet isOpen={isOpen} onClose={onClose} title="Ivi" workflowActive focusedMaterial
     onWorkflowClose={onClose} workflowCloseDisabled={workflowProps.isExecuting||guide?.busy}
     workflow={<>
-      <WorkflowSheetHeader title={title} subtitle={subtitle} onBack={back} backDisabled={workflowProps.isExecuting}/>
+      {pending||details?<WorkflowSheetHeader title={title} subtitle={subtitle} onBack={back} backDisabled={workflowProps.isExecuting}/>:<IviHeader mobile onNewChat={onNewChat} newChatDisabled={guide?.draftActive} disabled={workflowProps.isExecuting||guide?.busy}/>}
       <div ref={body} data-copilot-mobile-body className="space-y-3 pb-5">
-        {guide?<GroundedGuidePanel {...guide}/>:isPreparing||error||!proposal?<ProposalSummary mobile proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>:
-          pending?<section aria-label="Confirm Copilot action" className="space-y-3">
+        {guide?<GroundedGuidePanel key={guide.sessionId} {...guide}/>:isPreparing||error||!proposal?<ProposalSummary mobile proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>:
+          pending?<section aria-label="Confirm Ivi action" className="space-y-3">
             <div className="surface-card rounded-card p-4">
               <WorkflowRow embedded label={pending.label} detail="Review and open this workflow. No changes are made here." {...actionIdentity(pending)}/>
             </div>
@@ -59,7 +61,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
             <WorkflowGroup family="metric" iconRows>{evidence.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup>
           </section>:<>
             <div data-copilot-guidance className="flex items-start gap-3 px-1 pb-2">
-              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-pill identity-orb bg-primary/10 text-primary"><Sparkles className="h-5 w-5" aria-hidden="true"/></span>
+              <IviMark size={40}/>
               <div className="min-w-0 flex-1">
                 <h3 className="text-lg font-semibold leading-tight text-foreground break-words">{proposal.title}</h3>
                 {guidanceText(proposal)&&<p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{guidanceText(proposal)}</p>}

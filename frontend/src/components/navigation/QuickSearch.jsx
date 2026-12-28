@@ -83,7 +83,7 @@ function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,v
         return <OverviewGroup key={query+group.category} label={group.category} items={group.items} count={group.items.length} hairlineInset={['Hospitals','Requests','Ambulances'].includes(group.category)?62:56}
           render={item=>item.type==='doctor'&&item.doctor?<MobileStaffRow doctor={item.doctor} onOpen={()=>onSelect(item)}/>:item.type==='ambulance'&&item.ambulance?<MobileAmbulanceRow showStation ambulance={item.ambulance} onOpen={()=>onSelect(item)}/>:item.type==='hospital'&&item.hospital?<MobileHospitalRow hospital={item.hospital} onOpen={()=>onSelect(item)}/>:item.type==='emergency'&&item.request?<PhoneSearchRequestRow item={item} onClick={()=>onSelect(item)}/>:item.type==='user'&&item.user?<MobileUserRow dataAttr="data-search-user-row" user={item.user} onOpen={()=>onSelect(item)}/>:item.type==='visit'?<SearchVisitLocator item={item} onClick={()=>onSelect(item)}/>:<PhoneSearchRow title={item.title||'Untitled'} subtitle={item.subtitle} Icon={Icon} tone={tone} avatar={item.avatar} rating={item.rating} onClick={()=>onSelect(item)}/>}/>;
       })}
-      {showResults&&!loading&&!searchError&&visibleResults.length>0&&<CopilotActionButton label="Ask Copilot about these results" compact request={copilotRequest} onBeforeOpen={onClose}/>}
+      {showResults&&!loading&&!searchError&&visibleResults.length>0&&<CopilotActionButton label="Ask Ivi about these results" compact request={copilotRequest} onBeforeOpen={onClose}/>}
       {showPlaceholder&&!loading&&<>
         {suggestionsLoading&&<SkeletonGroupPanel rows={3}/>}
         {!suggestionsLoading&&suggestionsError&&<div role="status" className="rounded-inner surface-card p-4 text-center"><p className="text-sm text-muted-foreground">Search suggestions are unavailable right now. You can still search.</p>{retry(onRetrySuggestions)}</div>}
@@ -361,7 +361,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                 >
                   <div className="px-2">
                     <CopilotActionButton
-                      label="Ask Copilot about these results"
+                      label="Ask Ivi about these results"
                       compact
                       request={visibleResultsCopilotRequest}
                       onBeforeOpen={onClose}

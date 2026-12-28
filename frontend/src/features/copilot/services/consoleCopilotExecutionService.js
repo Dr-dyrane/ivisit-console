@@ -35,10 +35,10 @@ export const executeCopilotCommand = async (command, {
   const registered = getCopilotCommand(parsed.id);
 
   if (!registered || registered.authority !== 'route-navigation' || registered.idempotent !== true) {
-    throw new Error('This Copilot action is not available.');
+    throw new Error('This Ivi action is not available.');
   }
   if (typeof actionId !== 'string' || !registered.actionIds.includes(actionId)) {
-    throw new Error('This Copilot action does not match the confirmed workflow.');
+    throw new Error('This Ivi action does not match the confirmed workflow.');
   }
   if (typeof navigate !== 'function') {
     throw new Error('Navigation is unavailable.');

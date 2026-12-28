@@ -175,7 +175,7 @@ export const TabletToday = ({
             {primaryOpening ? 'Opening...' : today.primaryAction}
           </button>
           <CopilotActionButton
-            label="Explain today"
+            label="Ask Ivi about today"
             request={copilotRequest}
             className="mt-2"
             compact

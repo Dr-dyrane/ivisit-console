@@ -71,6 +71,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const canCreateHospital=canPreviewHospitalCreate(demoPreviewEnabled,profile)||(!demoPreviewEnabled&&canLiveHospitalCreate(liveHospitalCreateEnabled,profile));
   const guideTopics = useMemo(()=>getGuideTopics(profile,(p,path)=>checkRouteAccess(path.split('?')[0],p,can),canCreateHospital),[profile,can,canCreateHospital]);
   const {openGuide:openGuideMode}=controller;
+  const [guideDraftActive,setGuideDraftActive]=useState(false);
   const openGuide=useCallback((question='')=>{
     if(!guideTopics.length)return;
     closeContextPanel();
@@ -85,8 +86,9 @@ export const ConsoleCopilotProvider = ({ children }) => {
     return receipt;
   },[phase,guideTopics,runCommand,close]);
   const [guideBusy,setGuideBusy]=useState(false);
+  const newGuideChat=useCallback(()=>{if(!guideBusy&&!guideDraftActive)openGuide();},[guideBusy,guideDraftActive,openGuide]);
   const onOpenExistingHospital=useCallback(hospital=>{if(phase!=='guide'||!canCreateHospital||!guideTopics.some(t=>t.id==='add-hospital')||hospital?.action!=='existing'||!isValidUUID(hospital.id))return;close();navigate('/hospitals?id='+encodeURIComponent(hospital.id));},[phase,canCreateHospital,guideTopics,close,navigate]);
-  const guide=useMemo(()=>({initialQuestion:controller.initialQuestion,contextReply:controller.contextReply,topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[controller.initialQuestion,controller.contextReply,guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
+  const guide=useMemo(()=>({sessionId:controller.sessionId,onDraftStateChange:setGuideDraftActive,draftActive:guideDraftActive,initialQuestion:controller.initialQuestion,contextReply:controller.contextReply,topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[controller.sessionId,guideDraftActive,controller.initialQuestion,controller.contextReply,guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
 
   const openCopilot = useCallback((request) => {
     if (!canOpenFinalDomainRequest({request,pathname:location.pathname,profile,canReach:(p,path)=>canReachRoute(p,path,can)})) return null;
@@ -107,6 +109,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
     guideAvailable: guideTopics.length>0,
     guide,
     openGuide,
+    newGuideChat,
     phase,
     isOpen,
     isPreparing,
@@ -125,6 +128,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
     guideTopics.length,
     guide,
     openGuide,
+    newGuideChat,
     cancelAction,
     close,
     confirmAction,
@@ -144,7 +148,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
   return (
     <ConsoleCopilotContext.Provider value={value}>
       {children}
-      {!isDesktop && <ConsoleCopilotOrchestrator controller={controller} guide={phase==="guide"?guide:null} onAsk={guideTopics.length>0?openGuide:undefined} />}
+      {!isDesktop && <ConsoleCopilotOrchestrator controller={controller} guide={phase==="guide"?guide:null} onAsk={guideTopics.length>0?openGuide:undefined} onNewChat={guideTopics.length>0?newGuideChat:undefined} />}
     </ConsoleCopilotContext.Provider>
   );
 };

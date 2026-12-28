@@ -166,7 +166,7 @@ export const SmartHeader = () => {
                         {/* RIGHT - search, notifications; account joins only on subpages
                             (on home it sits left). */}
                         <div className="flex items-center gap-[4px] shrink-0">
-                            {(isPhone||isTablet) && isHome && <CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>}
+                            {(isPhone||isTablet) && isHome && <CopilotActionButton iconOnly label="Ask Ivi about today" request={todayCopilotRequest}/>}
                             {!isHome && accountButton}
                         </div>
                     </div>
@@ -214,7 +214,7 @@ export const SmartHeader = () => {
                                     {headerConfig.actions}
                                 </div>
                             )}
-                            {isHome && <CopilotActionButton iconOnly label="Explain today" request={todayCopilotRequest}/>}
+                            {isHome && <CopilotActionButton iconOnly label="Ask Ivi about today" request={todayCopilotRequest}/>}
                             <TooltipProvider delayDuration={300}>
                                 <Tooltip>
                                     <TooltipTrigger asChild>

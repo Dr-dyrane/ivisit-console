@@ -114,7 +114,7 @@ describe('ProposalSummary constrained evidence layout', () => {
       <ProposalSummary proposal={null} isPreparing={false} error={new Error('invalid request')} onRetry={() => {}} />,
     );
 
-    expect(markup).toContain('Copilot is unavailable right now.');
+    expect(markup).toContain('Ivi is unavailable right now.');
     expect(markup).toContain('Try again');
     expect(markup).not.toContain('invalid request');
   });

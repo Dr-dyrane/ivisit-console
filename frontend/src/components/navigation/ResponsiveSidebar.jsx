@@ -144,7 +144,7 @@ export const ContextPanelShell = () => {
             className={`fixed top-0 bottom-0 left-auto right-0 z-[61] flex flex-col ${SHARED_MENU_SHEET_WIDTH} ${MOBILE_SHEET_MATERIAL} rounded-l-sheet overflow-hidden`}
             role="dialog"
             aria-modal="true"
-            aria-label="Quick actions panel"
+            aria-label={isCopilotPanel?"Ivi":"Quick actions panel"}
             data-context-panel-shell="true"
             data-context-panel-mode={isCopilotPanel ? 'copilot' : 'route'}
           >
@@ -156,6 +156,7 @@ export const ContextPanelShell = () => {
                     isOpen={copilot.isOpen}
                     guide={copilot.phase==='guide'?copilot.guide:null}
                     onAsk={copilot.guideAvailable?copilot.openGuide:undefined}
+                    onNewChat={copilot.guideAvailable?copilot.newGuideChat:undefined}
                     onClose={copilot.closeCopilot}
                     proposal={copilot.proposal}
                       isPreparing={copilot.isPreparing}

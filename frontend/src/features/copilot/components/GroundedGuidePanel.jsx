@@ -1,4 +1,4 @@
-import React, {useEffect,useRef,useState} from 'react';
+import React, {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { WorkflowGroup, WorkflowRow, WorkflowPrimary, WorkflowProgress } from '../../../components/modals/hospital/HospitalWorkflowLayout';
 import {TapButton} from '../../../components/mobile/canon/Tap';
@@ -10,10 +10,11 @@ import {SupportSubmissionPanel} from './SupportSubmissionPanel';
 import {canSubmitSupportRequest} from '../../../services/support-tickets/submission';
 import {motion,useReducedMotion} from 'framer-motion';
 import {DetailRailActions} from '../../../components/console/WorkspaceStage';
+import {IviMark} from './IviMark';
 import {CopilotComposer} from './CopilotComposer';
 import { findGuideTopics, getGuideAccessAdvice } from '../groundedGuide';
 
-export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion='',contextReply=null}) => {
+export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion='',contextReply=null,onDraftStateChange}) => {
   const direct=(question,entry)=>entry?.id==='add-hospital'&&canCreateHospital&&/^(?:(?:i (?:want|need) to|please) +)?(?:add|register|claim)(?: +a| +an)?(?: +new)? +hospital[.!]?$/i.test(question.trim())||entry?.id==='support'&&canSubmitSupportRequest(profile)&&/^(?:(?:i (?:want|need) to|please) +)?(?:create|submit|open|raise)(?: +a| +an| +new)? +support (?:request|ticket)[.!]?$/i.test(question.trim());
   const firstMatches=initialQuestion?findGuideTopics(initialQuestion,topics):null;
   const firstSelected=firstMatches?.length===1?firstMatches[0]:null;
@@ -22,6 +23,7 @@ export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,on
   const activeTurn=useRef(null);
   const reduceMotion=useReducedMotion();
   const [creating,setCreating]=useState(()=>Boolean(initialQuestion&&direct(initialQuestion,firstSelected)));
+  useLayoutEffect(()=>{onDraftStateChange?.(creating);return ()=>onDraftStateChange?.(false);},[creating,onDraftStateChange]);
   const [matches,setMatches]=useState(()=>firstMatches?.map(entry=>entry.id)||null);
   const [selectedId,setSelectedId]=useState(()=>firstSelected?.id||null);
   const [step,setStep]=useState(0);
@@ -48,10 +50,11 @@ export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,on
     setOpening(true);setError(false);
     try {if(!await onOpenWorkflow(selected.id))setError(true);} catch {setError(true);} finally {setOpening(false);}
   };
-  const conversation=(reply,activeWorkflow=false)=><section aria-label="Copilot conversation" className="space-y-4">
-    {contextReply&&<div className="px-1 space-y-1"><p className="text-sm font-semibold">{contextReply.title}</p>{contextReply.summary&&<p className="text-sm text-muted-foreground">{contextReply.summary}</p>}</div>}
-    {history.map((entry,index)=><div className="space-y-2" key={index}><p className="ml-auto max-w-[87%] w-fit surface-card rounded-card px-4 py-3 text-sm whitespace-pre-wrap break-words">{entry.question}</p><div className="px-1 space-y-1 text-sm"><p className="font-medium">{entry.response.title}</p>{entry.response.body&&<p className="text-muted-foreground">{entry.response.body}</p>}</div></div>)}
+  const conversation=(reply,activeWorkflow=false)=><section aria-label="Ivi conversation" className="space-y-4">
+    {contextReply&&<div className="flex items-start gap-2"><IviMark size={30}/><div className="min-w-0 flex-1 space-y-1"><p className="text-sm font-semibold">{contextReply.title}</p>{contextReply.summary&&<p className="text-sm text-muted-foreground">{contextReply.summary}</p>}</div></div>}
+    {history.map((entry,index)=><div className="space-y-2" key={index}><p className="ml-auto max-w-[87%] w-fit surface-card rounded-card px-4 py-3 text-sm whitespace-pre-wrap break-words">{entry.question}</p><div className="flex items-start gap-2 text-sm"><IviMark size={24}/><div className="min-w-0 flex-1 space-y-1"><p className="font-medium">{entry.response.title}</p>{entry.response.body&&<p className="text-muted-foreground">{entry.response.body}</p>}</div></div></div>)}
     {turn&&<motion.p ref={activeTurn} key={turn} style={{scrollMarginTop:'var(--workflow-header-clearance,0px)'}} initial={reduceMotion?false:{opacity:0,y:4}} animate={{opacity:1,y:0}} transition={{duration:0.18}} className="ml-auto max-w-[87%] w-fit surface-card rounded-card px-4 py-3 text-sm whitespace-pre-wrap break-words">{turn}</motion.p>}
+    {turn&&<div className="flex items-center gap-2"><IviMark size={30}/><span className="text-sm font-semibold">Ivi</span></div>}
     {denied.length>0&&<div role="status" className="space-y-3 px-1"><p className="text-sm font-semibold">Access unavailable</p>{denied.map(item=><div key={item.id} className="space-y-1"><p className="text-sm font-medium">{item.title}</p><p className="text-sm leading-relaxed text-muted-foreground">{item.detail}</p></div>)}</div>}
     {reply}
     {!activeWorkflow&&<DetailRailActions><CopilotComposer onAsk={ask}/></DetailRailActions>}
@@ -80,7 +83,7 @@ export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,on
   if(denied.length&&!matches?.length)return conversation(null);
   const visible=matches?.length?topics.filter(entry=>matches.includes(entry.id)):showAll?suggestions:suggestions.slice(0,3);
   const identity=entry=>({beds:bedIdentity('all'),pricing:facilityIdentity.price_range,fleet:fleetIdentity.unit}[entry.id]||navigationIdentity(getCopilotCommand(entry.commandId).destination.split('?')[0]));
-  return conversation(<section aria-label="Ask Copilot" className="space-y-4">
+  return conversation(<section aria-label="Ask Ivi" className="space-y-4">
     {!submitted&&<div className="px-1 space-y-1"><h2 className="text-xl font-semibold text-foreground">What would you like to do?</h2><p className="text-sm text-muted-foreground">Find your next step in iVisit.</p></div>}
     {submitted&&!denied.length&&<p role="status" className="px-1 text-sm text-muted-foreground">{matches?.length?'Choose the workflow you meant.':'No verified guide matched. Choose an available topic below.'}</p>}
     {visible.length>0?<><p className="px-1 text-xs font-semibold text-muted-foreground">{showAll||matches?.length?'Available guides':'Suggested guides'}</p><WorkflowGroup family="navigation" iconRows>{visible.map(entry=><WorkflowRow key={entry.id} label={entry.title} {...identity(entry)} onClick={()=>choose(entry)}/>)}</WorkflowGroup>{!matches?.length&&suggestions.length>3&&<WorkflowRow label={showAll?'Show fewer guides':'All guides'} icon={MoreHorizontal} tone='muted' onClick={()=>setShowAll(value=>!value)}/>}</>:<p className="surface-card rounded-card p-4 text-sm text-muted-foreground">There are no verified guides for your current role yet.</p>}

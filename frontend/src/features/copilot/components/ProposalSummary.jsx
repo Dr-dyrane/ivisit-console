@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check, ChevronDown, Copy, Loader2, Sparkles } from 'lucide-react';
+import {IviMark} from './IviMark';
 import { Button } from '../../../components/ui/button';
 import { GroupPanel, MetricRow, ROW_IDENTITY_TONES } from '../../../components/mobile/canon/GroupedList';
 import { revealOnDetailsOpen } from '../../../utils/revealDisclosure';
@@ -116,15 +117,13 @@ const WorkflowActions = ({
 
   if (pendingAction) {
     return (
-      <section className="rounded-card bg-primary/8 p-4" aria-label="Confirm Copilot action">
+      <section className="rounded-card bg-primary/8 p-4" aria-label="Confirm Ivi action">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill identity-orb bg-primary/10 text-primary">
-            <Sparkles className="h-4 w-4" />
-          </span>
+          <IviMark size={36}/>
           <div className="min-w-0">
             <p className="text-sm font-semibold text-foreground">{pendingAction.label}</p>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Copilot will open this workflow. You will review any changes there.
+              Ivi will open this workflow. You will review any changes there.
             </p>
           </div>
         </div>
@@ -194,9 +193,7 @@ const WorkflowActions = ({
           title={action.availability === 'available' ? undefined : action.reason}
           className="group flex w-full items-center gap-3 rounded-inner bg-muted/28 p-3 text-left text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground active:bg-foreground/15 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-pill identity-orb bg-primary/10 text-primary">
-            <Sparkles className="h-3.5 w-3.5" />
-          </span>
+          <IviMark size={30}/>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-foreground">{action.label}</span>
             {action.description && (
@@ -236,7 +233,7 @@ export const ProposalSummary = ({
   if (error) {
     return (
       <div className="space-y-2" role="alert">
-        <p className="text-sm font-medium text-foreground">Copilot is unavailable right now.</p>
+        <p className="text-sm font-medium text-foreground">Ivi is unavailable right now.</p>
         <p className="text-sm leading-relaxed text-muted-foreground">Try again shortly.</p>
         {onRetry && (
           <Button
