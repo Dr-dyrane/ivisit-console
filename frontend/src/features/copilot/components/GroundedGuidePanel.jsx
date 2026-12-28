@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { WorkflowGroup, WorkflowRow, WorkflowPrimary } from '../../../components/modals/hospital/HospitalWorkflowLayout';
+import { WorkflowGroup, WorkflowRow, WorkflowPrimary, WorkflowProgress } from '../../../components/modals/hospital/HospitalWorkflowLayout';
+import {TapButton} from '../../../components/mobile/canon/Tap';
 import { navigationIdentity } from '../../../config/navigationIdentity';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
 import { findGuideTopics } from '../groundedGuide';
@@ -30,14 +31,14 @@ export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow}) => {
   if(selected){
     const current=selected.steps[step],last=step===selected.steps.length-1;
     return <section aria-label="Workflow guide" className="space-y-3">
-      <button type="button" className="min-h-[44px] flex items-center gap-1 text-sm text-muted-foreground px-1" onClick={()=>{setSelectedId(null);setMatches(null);setSubmitted(false);}}><ChevronLeft size={18}/>Ask another question</button>
+      <TapButton className="min-h-[44px] flex items-center gap-1 text-sm text-muted-foreground px-1" onClick={()=>{setSelectedId(null);setMatches(null);setSubmitted(false);}}><ChevronLeft size={18}/>Ask another question</TapButton>
       <div className="surface-card rounded-card p-5 space-y-5">
-        <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground"><span>{selected.title}</span><span>Step {step+1} of {selected.steps.length}</span></div>
-        <progress aria-label="Guide progress" value={step+1} max={selected.steps.length} className="h-1 w-full accent-primary"/>
+        <p className="text-xs font-semibold text-muted-foreground">{selected.title}</p>
+        <WorkflowProgress step={step+1} total={selected.steps.length}/>
         <div aria-live="polite" className="space-y-2"><h3 className="text-xl font-semibold text-foreground">{current.title}</h3><p className="text-sm leading-relaxed text-muted-foreground">{current.body}</p></div>
         <div className="flex items-center justify-between gap-2">
-          {step>0?<button type="button" className="min-h-[44px] flex items-center gap-1 text-sm font-medium" onClick={()=>setStep(step-1)}><ChevronLeft size={16}/>Back</button>:<span/>}
-          {!last&&<button type="button" className="min-h-[44px] flex items-center gap-1 text-sm font-semibold text-primary" onClick={()=>setStep(step+1)}>Continue<ChevronRight size={16}/></button>}
+          {step>0?<TapButton className="min-h-[44px] flex items-center gap-1 text-sm font-medium rounded-pill px-2" onClick={()=>setStep(step-1)}><ChevronLeft size={16}/>Back</TapButton>:<span/>}
+          {!last&&<TapButton className="min-h-[44px] flex items-center gap-1 text-sm font-semibold rounded-pill px-2 text-foreground" onClick={()=>setStep(step+1)}>Continue<ChevronRight size={16}/></TapButton>}
         </div>
       </div>
       {error&&<p role="alert" className="text-sm text-destructive px-2">This workflow could not be opened. Try again.</p>}
