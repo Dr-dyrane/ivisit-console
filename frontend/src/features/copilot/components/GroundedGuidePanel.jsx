@@ -5,11 +5,12 @@ import {TapButton} from '../../../components/mobile/canon/Tap';
 import {bedIdentity,facilityIdentity,fleetIdentity} from '../../../constants/recordIdentity';
 import { navigationIdentity } from '../../../config/navigationIdentity';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
+import {HospitalCreateSheet} from '../../../components/pages/hospitals/HospitalCreateSheet';
 import {SupportSubmissionPanel} from './SupportSubmissionPanel';
 import {canSubmitSupportRequest} from '../../../services/support-tickets/submission';
 import { findGuideTopics } from '../groundedGuide';
 
-export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,onBusy}) => {
+export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false}) => {
   const [creating,setCreating]=useState(false);
   const [question,setQuestion]=useState('');
   const [matches,setMatches]=useState(null);
@@ -28,13 +29,18 @@ export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,on
     event.preventDefault();
     const found=findGuideTopics(question,topics);
     setMatches(found.map(entry=>entry.id));setSubmitted(true);setQuestion('');
-    if(found.length===1) choose(found[0]);
+    if(found.length===1){
+      choose(found[0]);
+      const directHospital=/^(?:(?:i (?:want|need) to|please) +)?(?:add|register|claim)(?: +a| +an| +new)? +hospital[.!]?$/i.test(question.trim());
+      if(found[0].id==='add-hospital'&&canCreateHospital&&directHospital)setCreating(true);
+    }
   };
   const open=async()=>{
     if(opening||!selected)return;
     setOpening(true);setError(false);
     try {if(!await onOpenWorkflow(selected.id))setError(true);} catch {setError(true);} finally {setOpening(false);}
   };
+  if(creating&&selected?.id==="add-hospital"&&canCreateHospital)return <HospitalCreateSheet embedded profile={profile} onClose={()=>setCreating(false)} onBusy={onBusy} onOpenExisting={onOpenExistingHospital} onOpenFacilities={open}/>;
   if(creating&&selected?.id==="support"&&canSubmitSupportRequest(profile))return <SupportSubmissionPanel profile={profile} onCancel={()=>setCreating(false)} onOpenSupport={open} onBusy={onBusy}/>;
   if(selected){
     const current=selected.steps[step],last=step===selected.steps.length-1;
@@ -50,6 +56,7 @@ export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,on
         </div>
       </div>
       {error&&<p role="alert" className="text-sm text-destructive px-2">This workflow could not be opened. Try again.</p>}
+      {selected.id==="add-hospital"&&canCreateHospital&&<WorkflowPrimary onClick={()=>setCreating(true)}>Start here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
       {selected.id==="support"&&canSubmitSupportRequest(profile)&&<WorkflowPrimary onClick={()=>setCreating(true)}>Create here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
       <WorkflowPrimary onClick={open} disabled={opening}>{opening?'Opening…':getCopilotCommand(selected.commandId)?.label}<ArrowRight size={16} className="ml-2" aria-hidden="true"/></WorkflowPrimary>
     </section>;

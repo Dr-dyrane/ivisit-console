@@ -250,7 +250,7 @@ export const HospitalsPageView = ({ controller }) => {
       )}
 
       {role.canPreviewCreate && controller.createJourney.open && <HospitalCreateSheet profile={controller.createJourney.profile}
-        onClose={()=>controller.createJourney.setOpen(false)} onComplete={data.fetchHospitals}
+        onClose={()=>controller.createJourney.setOpen(false)}
         onOpenExisting={hospital=>{const record=data.hospitals.find(item=>item.id===hospital.id);controller.createJourney.setOpen(false);if(record)openRecord(record);else navigate('/hospitals?id='+encodeURIComponent(hospital.id));}}/>}
       <FilterSheet
         isOpen={state.filterSheetOpen}

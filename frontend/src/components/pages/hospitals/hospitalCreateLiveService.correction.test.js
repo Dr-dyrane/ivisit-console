@@ -34,3 +34,8 @@ test.each([{response:{...receipt,claimId:'other'}},{readback:[]}])('uncertain re
  const {bucket,adapter}=fake(opts);await expect(adapter.submit(profile,input)).rejects.toMatchObject({code:'SUBMISSION_UNCERTAIN'});
  expect(bucket.remove).not.toHaveBeenCalled();
 });
+test('principal changed before confirmation: no upload or command',async()=>{
+ const {client,bucket,adapter}=fake();
+ await expect(adapter.submit(profile,input,{isCurrent:()=>false})).rejects.toThrow('account changed');
+ expect(bucket.upload).not.toHaveBeenCalled();expect(client.rpc).not.toHaveBeenCalled();
+});

@@ -1,5 +1,5 @@
 import { validEvidence,validCoordinates,buildHospitalCreateCommand } from './hospitalCreateModel';
-import {enrichClaimCandidates,ensureCurrentAdditionalClaim,isExactClaimReceipt,confirmClaimEvidence,evidenceKinds} from './additionalClaimCorrection';
+import {enrichClaimCandidates,ensureCurrentAdditionalClaim,isExactClaimReceipt,confirmHospitalSubmissionEvidence,evidenceKinds} from './additionalClaimCorrection';
 
 // Disabled unless an explicitly verified backend release enables this build flag.
 // Never fall back to first-org search, direct table inserts or Demo success.
@@ -29,8 +29,10 @@ export function createHospitalLiveAdapter(client,enabled=liveHospitalCreateEnabl
    if(error||!Array.isArray(data)||data.some(r=>!r.id||!['existing','claim','unavailable'].includes(r.action)))throw Error('Hospital search is unavailable.');
    return enrichClaimCandidates(client,profile.organization_id,data.map(({id,name,address,verified,action})=>({id,name,address,verified:verified===true,action})));
   },
-  async submit(profile,{candidate,name,address,lat,lon,file,documentType='registration'}){
+  async submit(profile,{candidate,name,address,lat,lon,file,documentType='registration'},{isCurrent=()=>true}={}){
+   if(!isCurrent())throw Error('Your account changed. Sign in again.');
    await assertActor(profile);
+   if(!isCurrent())throw Error('Your account changed. Sign in again.');
    if(!validEvidence(file)||!Object.hasOwn(evidenceKinds,documentType))throw Error('Select a valid document.');
    if(!candidate&&(!name?.trim()||!address?.trim()||!validCoordinates(lat,lon)))throw Error('Confirm the hospital location.');
    // Revalidate the server scope before uploading; no first-org/direct-write fallback.
@@ -38,6 +40,7 @@ export function createHospitalLiveAdapter(client,enabled=liveHospitalCreateEnabl
    if(scopeError)throw Error('Hospital creation is not available.');
    if(candidate&&candidate.action!=='claim')throw Error('Search for that hospital again.');
    if(candidate)await ensureCurrentAdditionalClaim(client,profile.organization_id,candidate);
+   if(!isCurrent())throw Error('Your account changed. Sign in again.');
    const storagePath='onboarding/'+profile.id+'/'+uuid()+'.'+extension[file.type];
    const bucket=client.storage.from('documents');
    const {error:uploadError}=await bucket.upload(storagePath,file,{cacheControl:'3600',upsert:false});
@@ -45,14 +48,15 @@ export function createHospitalLiveAdapter(client,enabled=liveHospitalCreateEnabl
    // Recheck correction state after upload too; the storage upload may have
    // taken time. No command was attempted, so this unsubmitted object is safe
    // to clean up using the existing storage policy.
-   if(candidate?.additionalClaim){
-    try{await assertActor(profile);await ensureCurrentAdditionalClaim(client,profile.organization_id,candidate);}
+   {
+    try{await assertActor(profile);if(!isCurrent())throw Error('Your account changed. Sign in again.');if(candidate)await ensureCurrentAdditionalClaim(client,profile.organization_id,candidate);if(!isCurrent())throw Error('Your account changed. Sign in again.');}
     catch(e){
      const {error:cleanup}=await bucket.remove([storagePath]);
      if(cleanup)throw Error('Claim changed; unsubmitted document cleanup needs support.');
      throw e;
     }
    }
+   if(!isCurrent())throw Error('Your account changed. Sign in again.');
    const command=buildHospitalCreateCommand({orgId:profile.organization_id,candidate,name,address,lat,lon,
     documents:[{storagePath,documentType,originalName:file.name,mimeType:file.type,sizeBytes:file.size}]});
    let response;try{response=await client.rpc('request_additional_hospital',command);}catch{throw uncertain();}
@@ -66,13 +70,12 @@ export function createHospitalLiveAdapter(client,enabled=liveHospitalCreateEnabl
     }
     throw uncertain();
    }
-   if(!data?.facilityId||!outcomes.has(data.outcome))throw uncertain();
+   if(!data?.facilityId||!outcomes.has(data.outcome)||!isExactClaimReceipt(data,candidate))throw uncertain();
    if(data.outcome==='existing'){
     const {error:cleanup}=await bucket.remove([storagePath]);
     if(cleanup)throw Error('Hospital already exists; document cleanup needs support.');
    }
-   if(!isExactClaimReceipt(data,candidate))throw uncertain();
-   await confirmClaimEvidence(client,profile.organization_id,profile.id,candidate,storagePath);
+   await confirmHospitalSubmissionEvidence(client,profile.organization_id,profile.id,data,storagePath);
    return data;
   }
  };

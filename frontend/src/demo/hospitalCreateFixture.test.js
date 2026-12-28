@@ -74,3 +74,9 @@ test('pending or changes-requested additional claim appends exact evidence witho
  expect(submit(store,correction).claimId).toBe(initial.claimId);
  expect(store.organization_verification_documents).toHaveLength(2);
 });
+test('coordinate validation rejects absent or boolean values and mismatched Demo scope',()=>{
+ for(const invalid of [null,undefined,false,true,'', ' '])expect(validCoordinates(invalid,2)).toBe(false);
+ expect(validCoordinates('0',0)).toBe(true);
+ expect(canPreviewHospitalCreate(true,{...actor,organization_scope:{...actor.organization_scope,organizationId:'other'}})).toBe(false);
+ expect(candidateAction({organization_id:'org',retired_at:'2026-12-27'},'org')).toBe('unavailable');
+});

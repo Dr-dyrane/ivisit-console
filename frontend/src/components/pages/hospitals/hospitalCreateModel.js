@@ -1,11 +1,12 @@
 export const canPreviewHospitalCreate = (demo, profile) => Boolean(demo && profile?.role === 'org_admin' &&
   profile.is_active === true && ['complete', 'completed'].includes(profile.onboarding_status) && profile.organization_id &&
-  profile.organization_scope?.state === 'ready' && profile.organization_scope?.verificationStatus === 'verified');
+  profile.organization_scope?.state === 'ready' && profile.organization_scope?.verificationStatus === 'verified' &&
+  (!profile.organization_scope.organizationId||profile.organization_scope.organizationId===profile.organization_id));
 
-export const candidateAction = (row, orgId) => ['existing','claim','unavailable'].includes(row?.action) ? row.action : row?.organization_id === orgId ? 'existing'
+export const candidateAction = (row, orgId) => row?.retired_at ? 'unavailable' : ['existing','claim','unavailable'].includes(row?.action) ? row.action : row?.organization_id === orgId ? 'existing'
   : row?.organization_id || row?.verified || row?.dispatch_eligible || row?.retired_at ? 'unavailable' : 'claim';
 
-export const validCoordinates = (lat, lon) => String(lat).trim() !== '' && String(lon).trim() !== '' &&
+export const validCoordinates = (lat, lon) => [lat,lon].every(v=>(typeof v==='number'||typeof v==='string')&&String(v).trim()!=='') &&
   Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)) && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lon)) <= 180;
 
 export const validEvidence = file => Boolean(file && ['application/pdf','image/jpeg','image/png'].includes(file.type) && file.size > 0 && file.size <= 10485760);

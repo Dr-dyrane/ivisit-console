@@ -12,6 +12,7 @@ import { getGuideTopics, getGuideCommand } from './groundedGuide';
 import { canPreviewHospitalCreate } from '../../components/pages/hospitals/hospitalCreateModel';
 import { canLiveHospitalCreate, liveHospitalCreateEnabled } from '../../components/pages/hospitals/hospitalCreateLiveService';
 import { demoPreviewEnabled } from '../../lib/supabase';
+import {isValidUUID} from '../../lib/utils';
 import { executeCopilotCommand } from './services/consoleCopilotExecutionService';
 
 const UNAVAILABLE_COPILOT = Object.freeze({
@@ -67,8 +68,8 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const { isContextPanelOpen, closeContextPanel } = useLayout();
   const location = useLocation();
 
-  const guideTopics = useMemo(()=>getGuideTopics(profile,(p,path)=>checkRouteAccess(path.split('?')[0],p,can),
-    canPreviewHospitalCreate(demoPreviewEnabled,profile)||(!demoPreviewEnabled&&canLiveHospitalCreate(liveHospitalCreateEnabled,profile))),[profile,can]);
+  const canCreateHospital=canPreviewHospitalCreate(demoPreviewEnabled,profile)||(!demoPreviewEnabled&&canLiveHospitalCreate(liveHospitalCreateEnabled,profile));
+  const guideTopics = useMemo(()=>getGuideTopics(profile,(p,path)=>checkRouteAccess(path.split('?')[0],p,can),canCreateHospital),[profile,can,canCreateHospital]);
   const {openGuide:openGuideMode}=controller;
   const openGuide=useCallback(()=>{
     if(!guideTopics.length)return;
@@ -84,7 +85,8 @@ export const ConsoleCopilotProvider = ({ children }) => {
     return receipt;
   },[phase,guideTopics,runCommand,close]);
   const [guideBusy,setGuideBusy]=useState(false);
-  const guide=useMemo(()=>({topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy}),[guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy]);
+  const onOpenExistingHospital=useCallback(hospital=>{if(phase!=='guide'||!canCreateHospital||!guideTopics.some(t=>t.id==='add-hospital')||hospital?.action!=='existing'||!isValidUUID(hospital.id))return;close();navigate('/hospitals?id='+encodeURIComponent(hospital.id));},[phase,canCreateHospital,guideTopics,close,navigate]);
+  const guide=useMemo(()=>({topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
 
   const openCopilot = useCallback((request) => {
     if (!canOpenFinalDomainRequest({request,pathname:location.pathname,profile,canReach:(p,path)=>canReachRoute(p,path,can)})) return null;

@@ -1,4 +1,4 @@
-import {enrichClaimCandidates,ensureCurrentAdditionalClaim,isExactClaimReceipt,confirmClaimEvidence} from './additionalClaimCorrection';
+import {enrichClaimCandidates,ensureCurrentAdditionalClaim,isExactClaimReceipt,confirmClaimEvidence,confirmHospitalSubmissionEvidence} from './additionalClaimCorrection';
 const claim={id:'claim',organization_id:'org',facility_id:'hospital',status:'changes_requested',additional_facility_claim:true,review_note:'Current licence',updated_at:'2026-12-26'};
 const candidate={id:'hospital',action:'claim',name:'Hospital'};
 const query=(data,error=null)=>{const q={select:jest.fn(()=>q),eq:jest.fn(()=>q),in:jest.fn(()=>q),then:resolve=>resolve({data,error})};return {from:jest.fn(()=>q),q};};
@@ -30,4 +30,21 @@ test('exact receipt and persisted evidence required before success',async()=>{
 test('transport failure during evidence readback is uncertain, never retryable',async()=>{
  const client={from:()=>{throw Error('transport failed');}};
  await expect(confirmClaimEvidence(client,'org','actor',{...candidate,additionalClaim:claim},'new')).rejects.toMatchObject({code:'SUBMISSION_UNCERTAIN'});
+});
+test('new, existing and first-claim receipts must match exact decision outcome and candidate',()=>{
+ const first={id:'hospital',action:'claim'};
+ expect(isExactClaimReceipt({outcome:'claim_review',facilityId:'hospital',claimId:'claim',claimStatus:'pending'},first)).toBe(true);
+ expect(isExactClaimReceipt({outcome:'claim_review',facilityId:'foreign',claimId:'claim',claimStatus:'pending'},first)).toBe(false);
+ expect(isExactClaimReceipt({outcome:'claim_review',facilityId:'hospital',claimId:null,claimStatus:'pending'},first)).toBe(false);
+ expect(isExactClaimReceipt({outcome:'verification_pending',facilityId:'new',verificationStatus:'pending',claimId:null,claimStatus:null},null)).toBe(true);
+ expect(isExactClaimReceipt({outcome:'verification_pending',facilityId:'new',verificationStatus:'verified'},null)).toBe(false);
+ expect(isExactClaimReceipt({outcome:'existing',facilityId:'hospital'},first)).toBe(true);
+ expect(isExactClaimReceipt({outcome:'existing',facilityId:'foreign'},first)).toBe(false);
+});
+test('new registration exact persisted evidence ownership is required',async()=>{
+ const receipt={facilityId:'new',outcome:'verification_pending'};
+ const evidence={id:'evidence',organization_id:'org',facility_id:'new',facility_claim_id:null,uploaded_by:'actor',storage_path:'new.pdf'};
+ await expect(confirmHospitalSubmissionEvidence(query([evidence]),'org','actor',receipt,'new.pdf')).resolves.toBeUndefined();
+ await expect(confirmHospitalSubmissionEvidence(query([{...evidence,facility_claim_id:'claim'}]),'org','actor',receipt,'new.pdf')).rejects.toMatchObject({code:'SUBMISSION_UNCERTAIN'});
+ await expect(confirmHospitalSubmissionEvidence(query([]),'org','actor',receipt,'new.pdf')).rejects.toMatchObject({code:'SUBMISSION_UNCERTAIN'});
 });
