@@ -91,7 +91,7 @@ export const useConsoleCopilotController = ({ executeCommand } = {}) => {
     requestSequenceRef.current += 1;
     executionLockRef.current = false;
     lastRequestRef.current = null;
-    setState({...INITIAL_STATE, phase: 'guide', isOpen: true, initialQuestion});
+    setState(current=>({...INITIAL_STATE, phase: 'guide', isOpen: true, initialQuestion, contextReply:initialQuestion&&current.proposal?{title:current.proposal.title,summary:current.proposal.summary}:null}));
   }, []);
 
   const retry = useCallback(() => {

@@ -1,6 +1,7 @@
-import React, {useEffect,useRef} from 'react';
+import React, {useEffect,useRef,useState} from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
+import {DetailRailActionHost} from '../../../components/console/WorkspaceStage';
 import {CopilotComposer} from '../components/CopilotComposer';
 import { GroundedGuidePanel } from '../components/GroundedGuidePanel';
 import { ProposalSummary } from '../components/ProposalSummary';
@@ -28,6 +29,7 @@ export const DesktopCopilotRail = ({
 }) => {
   const body=useRef(null);
   const content=useRef(null);
+  const [composerHost,setComposerHost]=useState(null);
   const inGuide=Boolean(guide);
   useEffect(()=>{if(inGuide)content.current?.scrollTo({top:0,behavior:'instant'});},[inGuide]);
   useEffect(()=>{
@@ -70,7 +72,7 @@ export const DesktopCopilotRail = ({
         </Button>
       </div>
       <div ref={content} className="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar">
-      {guide?<GroundedGuidePanel {...guide}/>:<ProposalSummary mobile
+      {guide?<DetailRailActionHost host={composerHost}><GroundedGuidePanel {...guide}/></DetailRailActionHost>:<ProposalSummary mobile
         proposal={proposal}
         isPreparing={isPreparing}
         error={error}
@@ -83,6 +85,7 @@ export const DesktopCopilotRail = ({
         onConfirmAction={onConfirmAction}
       />}
       </div>
+      {guide&&<div ref={setComposerHost} className="shrink-0 pt-3 empty:hidden"/>}
       {!guide&&!pendingAction&&!isExecuting&&onAsk&&<div className="shrink-0 pt-3"><CopilotComposer onAsk={onAsk}/></div>}
     </section>
   );
