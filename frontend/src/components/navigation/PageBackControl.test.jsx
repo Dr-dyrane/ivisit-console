@@ -19,11 +19,11 @@ afterEach(()=>{act(()=>root.unmount());container.remove();});
 const render=element=>act(()=>root.render(element));
 const click=element=>act(()=>element.click());
 const backButton=()=>container.querySelector('button[aria-label="Go back"]');
-test('map back uses the actual previous route and shared caret with destination label',()=>{
+test('map back uses actual history and shared icon-only return affordance',()=>{
  render(<App path="/emergencies"/>);
  click(container.querySelector('button'));
  const back=backButton();
- expect(back.textContent).toBe('Requests');
+ expect(back.textContent).toBe('');expect(back.title).toBe('Back');expect(back.querySelector('svg')).not.toBeNull();
  expect(back.className).not.toContain('chrome-glass');
  click(back);
  expect(container.querySelector('h1').textContent).toBe('Requests');
@@ -31,7 +31,7 @@ test('map back uses the actual previous route and shared caret with destination 
 test('direct map entry returns safely home',()=>{
  render(<App path="/map"/>);
  const back=backButton();
- expect(back.textContent).toBe('Home');
+ expect(back.textContent).toBe('');expect(back.title).toBe('Back');
  click(back);
  expect(container.querySelector('h1').textContent).toBe('Home');
 });

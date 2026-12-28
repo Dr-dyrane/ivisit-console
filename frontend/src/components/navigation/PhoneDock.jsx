@@ -15,7 +15,7 @@ export function PhoneDock({items,activePath,reduceMotion,tablet=false,vertical=f
  const slots=[{id:'search',path:'/search',label:'Search'},...items,{id:'notifications',path:'/notifications',label:'Notifications'}];
  return <TooltipProvider delayDuration={250}><nav className={`compact-dock-island chrome-glass phone-five-dock ${tablet?'tablet-five-dock':''} ${vertical?'desktop-vertical-dock':''}`} style={{'--dock-slots':slots.length}} aria-label={vertical?'Primary desktop':'Primary mobile'} data-desktop-dock={vertical?'true':undefined} data-modal-chrome={vertical?'true':undefined}>
  {slots.map(item=>{
-   if(item.action==='ivi') return <DockTooltip key={item.id} side="top" label={item.label}><TapButton onClick={onAskIvi} disabled={iviUnavailable} aria-label={item.label} aria-haspopup="dialog" className="compact-dock-tab"><IviMark size={28}/></TapButton></DockTooltip>;
+   if(item.action==='ivi') return <DockTooltip key={item.id} side={vertical?"right":"top"} label={item.label}><TapButton onClick={onAskIvi} disabled={iviUnavailable} aria-label={item.label} aria-haspopup="dialog" className="compact-dock-tab"><IviMark size={28}/></TapButton></DockTooltip>;
    if(item.disabled) return <TapButton key={item.id} disabled aria-label={item.label} className="compact-dock-tab opacity-30"/>;
    const Icon=navigationIdentity(item.path).icon;
    const active=activePath===item.path||(item.path!=='/'&&activePath.startsWith(item.path+'/'));

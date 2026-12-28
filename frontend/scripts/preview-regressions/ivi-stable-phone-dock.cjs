@@ -4,14 +4,14 @@ assert.ok(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin||'')&&output);fs.mkdirSync(o
 (async()=>{
  const browser=await chromium.launch({executablePath:await runtime.executablePath(),headless:true,args:runtime.args});
  const results=[];
- for(const [width,theme] of [[320,'light'],[390,'dark'],[820,'light'],[1536,'dark']]){
+ for(const [width,theme] of [[320,'light'],[390,'dark'],[820,'light'],[1024,'dark'],[1536,'light']].filter(([w])=>!process.env.PREVIEW_DESKTOP_ONLY||w>=1024)){
   const c=await browser.newContext({viewport:{width,height:844},colorScheme:theme,reducedMotion:'reduce',serviceWorkers:'block'});
   await c.addInitScript(t=>{localStorage.setItem('theme',t);localStorage.setItem('ivisit-theme',t)},theme);
   await c.route('**/*',r=>new URL(r.request().url()).origin!==origin?r.abort():r.continue());
   const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   const capture=async label=>{await p.waitForTimeout(250);await p.screenshot({path:output+'/'+width+'-'+theme+'-'+label+'.png'});};
   const role=async value=>{await p.getByRole('button',{name:'Demo controls'}).click();await p.locator('section.console-demo-panel select').first().selectOption(value);await p.waitForTimeout(600);};
-  const dock=p.getByRole('navigation',{name:width===1536?'Primary desktop':'Primary mobile'});
+  const dock=p.getByRole('navigation',{name:width>=1024?'Primary desktop':'Primary mobile'});
   try{
    await p.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:120000});await dock.waitFor({timeout:45000});
    if(width<768){
@@ -41,10 +41,24 @@ assert.ok(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin||'')&&output);fs.mkdirSync(o
     if(sourceScroll>0){await p.waitForFunction(top=>Math.abs(document.getElementById('main-content').scrollTop-top)<3,sourceScroll,{timeout:5000});await capture('restored-today');}
     await p.goto(origin+'/wallet',{waitUntil:'domcontentloaded'});await p.locator('[data-phone-stack="true"]').waitFor({timeout:20000});
     assert.equal(await dock.count(),0);
-    assert.equal(await p.getByRole('button',{name:'Go back',exact:true}).textContent(),'Today');
+    assert.equal(await p.getByRole('button',{name:'Go back',exact:true}).textContent(),'');
     await p.getByRole('button',{name:'Go back',exact:true}).click();await p.waitForURL('**/');await dock.waitFor();
    }else{
-    assert.ok(await dock.getByRole('link',{name:'Search',exact:true}).count());assert.equal(await dock.getByRole('button',{name:'Ask Ivi',exact:true}).count(),0);await capture('retained-dock');
+    assert.ok(await dock.getByRole('link',{name:'Search',exact:true}).count());
+    if(width>=1024){
+     await role('org_admin');await dock.waitFor();
+     const labels=await dock.locator('a,button').evaluateAll(elements=>elements.map(e=>e.getAttribute('aria-label').split(',')[0]));
+     assert.deepEqual(labels,['Search','Hospitals','Today','Ask Ivi','Notifications','Open account menu']);
+     await capture('vertical-dock');
+     await dock.getByRole('button',{name:'Ask Ivi',exact:true}).click();await p.getByLabel('Ask a question',{exact:true}).waitFor();await capture('desktop-ivi');await p.getByRole('button',{name:'Close Ivi',exact:true}).click();
+     await dock.getByRole('button',{name:'Open account menu',exact:true}).click();await p.getByRole('dialog',{name:'Navigation'}).getByText('Requests',{exact:true}).first().click();await p.waitForURL('**/emergencies');await p.getByRole('button',{name:'Go back',exact:true}).waitFor();
+     await p.getByText('Loading requests',{exact:true}).first().waitFor({state:'hidden',timeout:20000});
+     assert.equal(await dock.getByRole('button',{name:'Ask Ivi',exact:true}).count(),1);assert.equal(await p.locator('header').getByRole('button',{name:'Ask Ivi',exact:true}).count(),0);
+     assert.equal(await p.getByRole('button',{name:'Go back',exact:true}).textContent(),'');
+     const title=p.locator('header').getByRole('heading',{name:'Requests',exact:true});await title.waitFor();await p.waitForTimeout(400);const titleBox=await title.boundingBox();assert.ok(Math.abs(titleBox.x+titleBox.width/2-width/2)<3,JSON.stringify(titleBox));const demoBox=await p.getByRole('button',{name:'Demo controls'}).boundingBox();assert.ok(titleBox.y>=demoBox.y+demoBox.height-1,JSON.stringify({titleBox,demoBox}));await capture('desktop-secondary');await p.getByRole('button',{name:'Go back',exact:true}).click();await p.waitForURL('**/');
+    }else{
+     assert.equal(await dock.getByRole('button',{name:'Ask Ivi',exact:true}).count(),0);await capture('retained-dock');
+    }
    }
    assert.equal(errors.length,0);results.push({width,theme,pass:true});console.log(width,theme,'PASS');
   }catch(e){await capture('FAIL');results.push({width,theme,error:e.message});console.log(width,theme,'FAIL',e.message);}
@@ -52,5 +66,3 @@ assert.ok(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin||'')&&output);fs.mkdirSync(o
  }
  await browser.close();if(results.some(x=>!x.pass))process.exitCode=1;
 })().catch(e=>{console.error(e);process.exit(1)});
-
-

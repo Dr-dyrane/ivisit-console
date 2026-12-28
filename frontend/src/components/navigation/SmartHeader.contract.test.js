@@ -75,7 +75,7 @@ test('account orb keeps shared avatar fallbacks and theme-paired lens material',
  expect(css).toContain('.header-account-orb-face:has(.header-account-orb-image)::after');
 });
 
-test('all responsive headers reuse one leading labelled back control', () => {
+test('all responsive headers reuse one leading icon-only back control', () => {
  const header = fs.readFileSync('src/components/navigation/SmartHeader.jsx','utf8');
  const back=fs.readFileSync("src/components/navigation/PageBackControl.jsx","utf8");
  const map=fs.readFileSync("src/app/StandaloneMapScreen.jsx","utf8");
@@ -85,10 +85,10 @@ test('all responsive headers reuse one leading labelled back control', () => {
  expect(map).not.toContain("app-map-back chrome-glass");
  expect(header).toContain('{isHome ? accountButton : backButton}');
  expect(header).toContain('{backButton}');
- expect(header).toContain('data-desktop-back-slot className="absolute left-4 top-2.5 flex max-w-[112px] items-center"');
- expect(header).toContain('!isHome && <div aria-hidden="true" className="w-11 shrink-0" />');
- expect(back).toContain('<span className="truncate">{label}</span>');
- expect(back).toContain("previousPath ? navigate(-1) : navigate('/')");
+ expect(header).toContain('data-desktop-back-slot className="absolute left-4 top-2.5 flex items-center"');
+ expect(header).toContain('desktopStack?("absolute left-1/2 -translate-x-1/2');
+ expect(back).toContain('<Undo2 className="h-[22px] w-[22px]'); expect(back).not.toContain('{label}');
+ expect(back).toContain("safePrevious ? navigate(-1) : navigate('/')");
  expect(back).toContain("useRouteBackHistory()");
  expect(header).not.toContain("isDesktop?'right-3':'left-3'");
 });

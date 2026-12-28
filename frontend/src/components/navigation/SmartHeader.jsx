@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useNavigation } from '../../contexts/NavigationContext';
 import { useLayout } from '../../contexts/LayoutContext';
@@ -12,10 +12,10 @@ import { TapButton } from '../mobile/canon/Tap';
 import { AccountOrb } from './AccountOrb';
 import { CopilotActionButton,useConsoleCopilot } from '../../features/copilot';
 import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM, SHARED_MENU_SHEET_WIDTH } from '../mobile/canon/constants';
-import { getAccessibleNav, hospitalFleetParentPath } from '../../config/navigation';
-import { getPhoneNavigationItems,isStablePhoneRoot } from '../../config/mobileNavigation';
+import { hospitalFleetParentPath } from '../../config/navigation';
+import { getStablePhoneItems,isStablePhoneRoot } from '../../config/mobileNavigation';
 import { PhoneDock } from './PhoneDock';
-import {PageBackControl} from './PageBackControl';
+import {PageBackControl,getRouteLabel} from './PageBackControl';
 import {checkRouteAccess} from '../../config/routes';
 import {IviMark} from '../../features/copilot/components/IviMark';
 
@@ -27,17 +27,14 @@ export const SmartHeader = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { isPhone, isTablet, usesCompactNavigation } = useNavigation();
-    const { adaptiveNavigation } = useNavigation();
+
     const { isScrolledDown, headerConfig, sidebarWidth, isContextPanelOpen, openContextPanel, closeContextPanel } = useLayout();
-    const { user, profile, can } = useAuth();
+    const { user, profile, can, isIsolatedDemo } = useAuth();
     const reduceMotion=useReducedMotion();
     const fleetParentPath=hospitalFleetParentPath(location,profile?.role);
     const activeDockPath=fleetParentPath?'/hospitals':location.pathname;
-    const desktopDockItems=useMemo(()=>{
-        const accessible=getAccessibleNav(profile,can);
-        const allowed=new Set([...accessible.main,...['ops','mgmt','finance','user'].flatMap(key=>accessible[key]?.items||[])].map(item=>item.path));
-        return getPhoneNavigationItems(profile?.role,profile?.provider_type,activeDockPath,adaptiveNavigation).filter(item=>allowed.has(item.path));
-    },[profile,can,activeDockPath,adaptiveNavigation]);
+    const allowed=path=>checkRouteAccess(path,profile,can);
+    const desktopDockItems=getStablePhoneItems(profile?.role,profile?.provider_type,allowed);
     const [menuOpen, setMenuOpen] = useState(false);
     const [headerFocused,setHeaderFocused]=useState(false);
 
@@ -75,7 +72,10 @@ export const SmartHeader = () => {
 
     const copilot=useConsoleCopilot();
     const isHome = location.pathname === '/';
-    const phoneStack=isPhone&&!isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,path=>checkRouteAccess(path,profile,can));
+    const secondary=!isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,allowed);
+    const phoneStack=isPhone&&secondary;
+    const desktopStack=!usesCompactNavigation&&secondary;
+    const desktopTitle=desktopStack?getRouteLabel(location.pathname):headerConfig.title;
     const sharedTabletPage = isTablet && (isHome || ['/hospitals','/emergencies','/search','/notifications'].includes(location.pathname));
     const [todayCopilotRequest,setTodayCopilotRequest]=useState(null);
     useEffect(()=>{
@@ -103,7 +103,7 @@ export const SmartHeader = () => {
 
     // One shared back control, one destination, at the leading edge on every viewport.
     const backButton = !isHome && (
-        <PageBackControl parentPath={fleetParentPath} parentLabel={fleetParentPath ? 'Hospitals' : undefined} desktop={!usesCompactNavigation} safeStack={phoneStack}/>
+        <PageBackControl parentPath={fleetParentPath} parentLabel={fleetParentPath ? 'Hospitals' : undefined} desktop={!usesCompactNavigation} safeStack={phoneStack||desktopStack}/>
     );
 
     return (
@@ -177,24 +177,24 @@ export const SmartHeader = () => {
                 ) : (
                     /* DESKTOP layout */
                     <>
-                        {!isHome && (
-                            <div data-desktop-back-slot className="absolute left-4 top-2.5 flex max-w-[112px] items-center">
+                        {desktopStack && (
+                            <div data-desktop-back-slot className="absolute left-4 top-2.5 flex items-center">
                                 {backButton}
                             </div>
                         )}
-                        <div className="flex min-w-0 items-center overflow-hidden h-full pl-6">
-                            {!isHome && <div aria-hidden="true" className="w-11 shrink-0" />}
+                        <div className={desktopStack?("absolute left-1/2 -translate-x-1/2 flex max-w-[28%] min-w-0 items-center overflow-hidden h-full pointer-events-none"+(isIsolatedDemo?" pt-9":"")):"flex min-w-0 items-center overflow-hidden h-full pl-6"}>
+
                             <AnimatePresence mode="wait">
-                                {headerConfig.title && !sharedTabletPage && (
+                                {desktopTitle && (desktopStack||!sharedTabletPage) && (
                                     <motion.h1
-                                        key={headerConfig.title}
+                                        key={desktopTitle}
                                         initial={{ opacity: 0, x: -10 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: 10 }}
-                                        data-header-title-mode={headerConfig.titleMode || "page"}
-                                        className={`truncate max-w-[150px] md:max-w-[350px] ${headerConfig.titleMode === "breadcrumb" ? "text-xs font-normal text-muted-foreground" : "text-sm md:text-xl font-semibold tracking-tight text-foreground"}`}
+                                        data-header-title-mode={desktopStack?"page":headerConfig.titleMode || "page"}
+                                        className={`truncate max-w-[150px] md:max-w-[350px] ${!desktopStack&&headerConfig.titleMode === "breadcrumb" ? "text-xs font-normal text-muted-foreground" : "text-sm md:text-xl font-semibold tracking-tight text-foreground"}`}
                                     >
-                                        {headerConfig.title}
+                                        {desktopTitle}
                                     </motion.h1>
                                 )}
                             </AnimatePresence>
@@ -218,7 +218,7 @@ export const SmartHeader = () => {
                                     {headerConfig.actions}
                                 </div>
                             )}
-                            {isHome && <CopilotActionButton iconOnly label="Ask Ivi about today" request={todayCopilotRequest}/>}
+
                             <TooltipProvider delayDuration={300}>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
@@ -246,7 +246,7 @@ export const SmartHeader = () => {
                 )}
             </motion.header>
 
-            {!usesCompactNavigation && <PhoneDock items={desktopDockItems} activePath={activeDockPath} reduceMotion={reduceMotion} vertical onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen} profile={profile} user={user}/>}
+            {!usesCompactNavigation && <PhoneDock items={desktopDockItems} activePath={activeDockPath} reduceMotion={reduceMotion} vertical onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen} profile={profile} user={user} onAskIvi={()=>{if(isHome&&todayCopilotRequest)copilot.openCopilot(todayCopilotRequest);else copilot.openGuide();}} iviUnavailable={!copilot.guideAvailable&&!todayCopilotRequest}/>}
             {/* Shared account Menu (Left to Right). */}
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <SheetContent

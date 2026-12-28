@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { Undo2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useRouteBackHistory } from '../../app/RouteBackHistory';
 import { TapButton } from '../mobile/canon/Tap';
@@ -31,20 +31,18 @@ export const getRouteLabel = (pathname) => {
 
 
 // The same leading page-back affordance for dashboard and standalone routes.
-export function PageBackControl({ parentPath, parentLabel, className = '', desktop, safeStack = false }) {
+export function PageBackControl({ parentPath, className = '', desktop, safeStack = false }) {
     const navigate = useNavigate();
     const previousPath = useRouteBackHistory();
     const safePrevious=safeStack&&['/unauthorized','/login','/register','/onboarding'].includes(previousPath)?null:previousPath;
-    const label = parentLabel || (safeStack&&(!safePrevious||safePrevious==='/')?'Today':getRouteLabel(safePrevious));
     return <TapButton
       onClick={() => parentPath ? navigate(parentPath) : safePrevious ? navigate(-1) : navigate('/')}
-      className={`min-h-[44px] min-w-[44px] max-w-[140px] inline-flex items-center gap-[2px] shrink text-[13px] font-medium text-[hsl(var(--spark)/0.9)] truncate ${className}`}
+      className={`h-[44px] w-[44px] inline-flex items-center justify-center shrink-0 text-foreground ${className}`}
       aria-label="Go back"
-      title={label}
+      title="Back"
       data-header-back="true"
       data-desktop-back={desktop ? true : undefined}
     >
-      <ChevronLeft className="h-[18px] w-[18px] shrink-0" />
-      <span className="truncate">{label}</span>
+      <Undo2 className="h-[22px] w-[22px] shrink-0" strokeWidth={2.2} aria-hidden="true" />
     </TapButton>;
 }
