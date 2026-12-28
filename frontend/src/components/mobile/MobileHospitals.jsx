@@ -1,9 +1,8 @@
 // grammar:loadmore-append=useHospitalsPageController growing server prefix (20,40,60...)
 import React, {useEffect} from 'react';
-import { Hospital, Trash2, Activity, Plus } from 'lucide-react';
+import { Hospital, Trash2, Plus } from 'lucide-react';
 import {
   OverviewGroup,
-  MobileHeading,
   SearchRow,
   SkeletonGroupPanel,
   UpdatingPillRow,
@@ -25,7 +24,7 @@ import { MobileHospitalDetailSheet } from './hospitals/MobileHospitalDetailSheet
 import { useMobileHospitalsController } from './hospitals/useMobileHospitalsController';
 import { getHospitalLead, getHospitalHeadline } from './hospitals/hospitalMobileStatsModel';
 import { ROW_IDENTITY_TONES } from './canon/GroupedList';
-import { SignalEyebrow } from '../console/SignalPanel';
+import { HospitalDirectoryDisclosure } from '../pages/hospitals/HospitalDirectoryDisclosure';
 
 export const MobileHospitals = ({
   hospitals,
@@ -96,27 +95,18 @@ export const MobileHospitals = ({
       >
         <MobileHospitalsAtlasLayer />
         <div data-hospital-content-frame className="relative z-10 space-y-4">
-          <MobileHeading
-            title={getHospitalHeadline({stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage)})}
-            prominent
-            hideSummary
-            noun="hospital"
-            count={controller.scopeCount}
-            showSkeleton={controller.showTopSectionLoading}
-            failedEmpty={Boolean(errorMessage) && controller.displayHospitals.length === 0}
-            leading={<SignalEyebrow quiet label={lead.label} icon={Activity} className={`inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-semibold ${ROW_IDENTITY_TONES[lead.tone]||ROW_IDENTITY_TONES.primary}`} onActivate={lead.actionFilter?()=>controller.handleStatusFilter(lead.actionFilter):undefined} actionLabel={lead.actionFilter==='all'?'Show all hospitals':`Show ${lead.actionFilter} hospitals`}/>}
-          />
-
-          <MobileKPIStrip
-            loading={controller.showTopSectionLoading}
-            wrap={false}
-            kpis={controller.kpis}
-            activeKpi={controller.activeStatusFilter}
-            onKpiClick={controller.handleStatusFilter}
-          />
-
           <section data-mobile-canvas-gutter className="px-4">
-            <SearchRow
+            <HospitalDirectoryDisclosure
+              headline={getHospitalHeadline({stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage)})}
+              lead={lead}
+              toneClass={ROW_IDENTITY_TONES[lead.tone]||ROW_IDENTITY_TONES.primary}
+              loading={controller.showTopSectionLoading}
+              hasFilter={controller.hasFilter||Boolean(filters?.search)}
+              onSignalActivate={lead.actionFilter?()=>controller.handleStatusFilter(lead.actionFilter):undefined}
+            >
+              <MobileKPIStrip loading={controller.showTopSectionLoading} wrap={false} kpis={controller.kpis}
+                activeKpi={controller.activeStatusFilter} onKpiClick={controller.handleStatusFilter} animateOnMount={false}/>
+              <SearchRow
               placeholder="Search hospitals..."
               search={filters?.search || ''}
               onSearchCommit={(value) => setFilters((previous) => ({ ...previous, search: value }))}
@@ -128,7 +118,10 @@ export const MobileHospitals = ({
               statsLabel="Hospital stats"
               filterSheetOpen={filterSheetOpen}
               hasFilter={controller.hasFilter}
-            />
+              />
+            </HospitalDirectoryDisclosure>
+          </section>
+          <section data-mobile-canvas-gutter className="px-4">
 
             <UpdatingPillRow
               show={(controller.refetching || controller.isBuffering) && !controller.showTopSectionLoading}

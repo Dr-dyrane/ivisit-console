@@ -331,13 +331,13 @@ describe('HospitalsPage admission audit contract', () => {
     // locked in ConsoleDesignSystem.contract.test.js). The page owns only the
     // DOMAIN: signal copy incl. the honest failed-load hero (F7), state options,
     // pinned operational-pressure states, and the wayfinding stage.
-    expect(page).toContain("from '../../console/SignalPanel'");
+    expect(page).toContain("from './HospitalDirectoryDisclosure'");
     expect(page).toContain("from '../../mobile/MobileKPIStrip'");
     expect(page).toContain("from '../../console/WorkspaceStage'");
     expect(page).toContain('<WorkspaceStage');
     expect(page).toContain('activePath="/hospitals"');
     expect(page).toContain('moduleRailItems={wayfinding.visibleModuleRail}');
-    expect(page).toContain('<SignalPanel signal={signal} loading={loading} toneClassMap={hospitalToneClass} compact onSignalActivate=');
+    expect(page).toContain('<HospitalDirectoryDisclosure headline={signal.headline} lead={signal}');
     expect(page).toContain('<MobileKPIStrip kpis={statusChips}');
     expect(page).toContain('getMobileHospitalKpis({total:count');
     expect(page).toContain("const PINNED_HOSPITAL_STATE_IDS = Object.freeze(['full', 'busy']);");

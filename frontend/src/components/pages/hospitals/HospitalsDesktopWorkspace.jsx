@@ -5,7 +5,7 @@ import { Button } from '../../ui/button';
 import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
-import { SignalPanel } from '../../console/SignalPanel';
+import { HospitalDirectoryDisclosure } from './HospitalDirectoryDisclosure';
 import { GROUP_PANEL_FLAT, Hairline, ROW_TRAILING_META } from '../../mobile/canon/GroupedList';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { getMobileHospitalKpis, getHospitalStatus } from '../../mobile/hospitals/mobileHospitalsModel';
@@ -141,8 +141,11 @@ export const HospitalsDesktopWorkspace = ({
         </div>
       )}
     >
-      <SignalPanel signal={signal} loading={loading} toneClassMap={hospitalToneClass} compact onSignalActivate={signal.actionFilter?()=>setKpiFilter(signal.actionFilter):undefined} prominent signalActionLabel={signal.actionFilter==='all'?'Show all hospitals':'Show '+signal.actionFilter+' hospitals'}>
-        <div data-hospital-capacity-summary className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground" aria-live="polite">
+      <div className="px-3 shrink-0">
+        <HospitalDirectoryDisclosure headline={signal.headline} lead={signal}
+          toneClass={hospitalToneClass[signal.tone]||hospitalToneClass.muted} loading={loading}
+          hasFilter={hasFilter} onSignalActivate={signal.actionFilter?()=>setKpiFilter(signal.actionFilter):undefined}
+          capacitySummary={(<div data-hospital-capacity-summary className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground" aria-live="polite">
           {loading ? (
             <>
               <Shimmer className="h-8 w-36 rounded-pill" />
@@ -163,19 +166,9 @@ export const HospitalsDesktopWorkspace = ({
               </span>
             </>
           )}
-        </div>
-
+        </div>)}>
         <MobileKPIStrip kpis={statusChips} activeKpi={kpiFilter||'all'} onKpiClick={setKpiFilter}
           loading={loading} loadingCount={5} animateOnMount={false} wrap={false} />
-      </SignalPanel>
-
-      <ActivitySheet canvas
-        loading={loading}
-        isFetching={isFetching}
-        failedEmpty={failedEmpty}
-        pagination={pagination}
-        itemNoun="hospitals" hideCountWhenSinglePage
-        toolbar={(
           <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={(value) => setFilters((prev) => ({ ...prev, search: value }))}
@@ -190,7 +183,16 @@ export const HospitalsDesktopWorkspace = ({
             filtersActive={hasFilter}
             primarySlot={<Button variant="ghost" onClick={openStats} aria-label="Hospital stats" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
           />
-        )}
+        </HospitalDirectoryDisclosure>
+      </div>
+
+      <ActivitySheet canvas
+        loading={loading}
+        isFetching={isFetching}
+        failedEmpty={failedEmpty}
+        pagination={pagination}
+        itemNoun="hospitals" hideCountWhenSinglePage
+
         errorBanner={loadError && !failedEmpty ? (
           <ErrorBanner
             title="Hospitals could not load"

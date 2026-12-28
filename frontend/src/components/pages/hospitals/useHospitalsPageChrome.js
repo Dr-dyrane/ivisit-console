@@ -1,31 +1,12 @@
 import { useMemo } from 'react';
-import { FileCheck, Filter } from 'lucide-react';
+import { FileCheck } from 'lucide-react';
 import { usePageFooter, usePageHeader, usePageShell } from '../../../contexts/LayoutContext';
 import { Button } from '../../ui/button';
 import { useNavigation } from '../../../contexts/NavigationContext';
-import { hasActiveHospitalFilters } from './hospitalPageModel';
 
 export const useHospitalsPageChrome = (controller) => {
   const { role, state, actions } = controller;
   const { isDesktop,isPhone }=useNavigation();
-
-  const filterButtonComponent = useMemo(() => state.modalMode === 'view' && !isDesktop ? null : (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={actions.handleOpenFilters}
-      data-state={state.filterSheetOpen ? 'open' : 'idle'}
-      className="squircle h-9 w-9 bg-muted/20 text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95"
-      aria-label="Filter hospitals"
-      aria-haspopup="dialog"
-      aria-expanded={state.filterSheetOpen}
-    >
-      <Filter className="h-4 w-4" />
-      {hasActiveHospitalFilters(state.filters) && (
-        <span className="absolute right-2 top-2 h-2 w-2 rounded-pill bg-sky-500" />
-      )}
-    </Button>
-  ), [actions.handleOpenFilters, state.filterSheetOpen, state.filters, state.modalMode,isDesktop]);
 
   const headerActions = useMemo(() => {
     if (state.modalMode === 'view' && isPhone) return null;
@@ -48,7 +29,7 @@ export const useHospitalsPageChrome = (controller) => {
   }, [actions.handleFacilityApprovals, role.canReviewFacilityApprovals, state.activeActionFeedback, state.modalMode,isDesktop,isPhone]);
 
   const recordName = state.modalMode === 'view' && state.selectedHospital?.name;
-  usePageHeader(recordName ? `Hospitals / ${recordName}` : 'Hospitals', headerActions, null, filterButtonComponent, recordName ? 'breadcrumb' : 'page');
+  usePageHeader(recordName ? `Hospitals / ${recordName}` : 'Hospitals', headerActions, null, null, recordName ? 'breadcrumb' : 'page');
   usePageFooter(null, 'status', false);
   usePageShell({ bleed: true, hideFab: true });
 };
