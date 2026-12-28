@@ -9,7 +9,7 @@ assert.ok(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin||'')&&output);fs.mkdirSync(o
  await c.route('**/*',r=>new URL(r.request().url()).origin!==origin?r.abort():r.continue());
  const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
  const role=async value=>{await p.getByRole('button',{name:'Demo controls'}).click();await p.locator('section.console-demo-panel select').first().selectOption(value);await p.waitForTimeout(800);if(await p.getByRole('button',{name:'Demo controls'}).getAttribute('aria-expanded')==='true')await p.getByRole('button',{name:'Demo controls'}).click();};
- const guide=async()=>{await p.getByRole('button',{name:'Open account menu',exact:true}).first().click();await p.getByRole('button',{name:'Ask Copilot',exact:true}).click();await p.getByLabel('Ask a question',{exact:true}).fill('create a support request');await p.getByRole('button',{name:'Find guidance'}).click();};
+ const guide=async()=>{await p.getByRole('button',{name:'Open account menu',exact:true}).first().click();await p.getByRole('button',{name:'Ask Copilot',exact:true}).click();await p.getByLabel('Ask a question',{exact:true}).fill('How do I create a support request?');await p.getByRole('button',{name:'Find guidance'}).click();};
  try{
  await p.goto(origin+'/hospitals',{timeout:60000});await role('org_admin');await guide();await p.getByRole('button',{name:'Create here'}).click();
  await p.getByLabel('Subject',{exact:true}).fill('Synthetic cancelled request');await p.getByRole('button',{name:'Cancel request'}).click();await p.getByRole('button',{name:'Create here'}).click();assert.equal(await p.getByLabel('Subject',{exact:true}).inputValue(),'');
