@@ -46,9 +46,9 @@ const scenarios=[[320,'light','viewer'],[390,'dark','dispatcher'],[768,'light','
       await ask('How do I dispatch an ambulance?');await guide.getByText('Step 1 of 3').waitFor();
       await ask('What should I do next?');await guide.getByText('Check readiness',{exact:true}).waitFor();
       await ask('Go back a step');await guide.getByText('Choose the request',{exact:true}).waitFor();
-      await ask('Can you do it for me?');await guide.getByText('Confirm the dispatch',{exact:true}).waitFor();
-      assert.ok(new URL(p.url()).pathname==='/');assert.equal(await guide.locator('[data-visual-role=workflow-primary]').count(),1);
-      result.checks.push('dispatch steps, reverse and deferred handoff');
+      await ask('Can you do it for me?');await p.getByRole('region',{name:'Prepare responder offer'}).waitFor();await p.getByRole('button',{name:'Cancel offer'}).click();
+      assert.ok(new URL(p.url()).pathname==='/');assert.ok(await guide.locator('[data-visual-role=workflow-primary]').count()<=1);
+      result.checks.push('dispatch steps, reverse and gated draft cancellation');
     }else{
       assert.equal(await p.getByRole('button',{name:'Dispatch an ambulance',exact:true}).count(),0);
       await ask('How do I dispatch an ambulance?');await p.getByRole('status').filter({hasText:'Access unavailable'}).waitFor();

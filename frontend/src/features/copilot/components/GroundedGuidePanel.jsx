@@ -6,6 +6,11 @@ import {bedIdentity,facilityIdentity,fleetIdentity} from '../../../constants/rec
 import { navigationIdentity } from '../../../config/navigationIdentity';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
 import {HospitalCreateSheet} from '../../../components/pages/hospitals/HospitalCreateSheet';
+import {IviSchedulePanel} from './IviSchedulePanel';
+import {isScheduleCreateQuestion,canOfferIviSchedule} from '../iviScheduleIntent';
+import {lookupIviWorkflowKnowledge,getIviOnboardingKnowledge} from '../iviWorkflowKnowledge';
+import {IviDispatchPanel,isDispatchDraftQuestion} from './IviDispatchPanel';
+import {canOfferIviDispatch} from '../../../services/emergencyResponseService';
 import {SupportSubmissionPanel} from './SupportSubmissionPanel';
 import {canSubmitSupportRequest} from '../../../services/support-tickets/submission';
 import {motion,useReducedMotion} from 'framer-motion';
@@ -20,8 +25,9 @@ import {ReviewConversationPanel} from "./ReviewConversationPanel";
 export const GroundedGuidePanel = props=>props.review?<ReviewConversationPanel review={props.review} onAsk={props.onReviewAsk} onChoose={props.onReviewChoose} onOpen={props.onReviewOpen} onStop={props.onReviewStop} onHandoff={props.onReviewHandoff}/>:<GuideContent {...props}/>;
 
 const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion='',initialTopic=null,contextReply=null,onDraftStateChange,sessionId,archiveId,restoredSnapshot,onResumeRecent,onSnapshot,onReviewToday,onFactualAsk}) => {
-  const direct=(question,entry)=>entry?.id==='add-hospital'&&canCreateHospital&&/^(?:(?:i (?:want|need) to|please) +)?(?:add|register|claim)(?: +a| +an)?(?: +new)? +hospital[.!]?$/i.test(question.trim())||entry?.id==='support'&&canSubmitSupportRequest(profile)&&/^(?:(?:i (?:want|need) to|please) +)?(?:create|submit|open|raise)(?: +a| +an| +new)? +support (?:request|ticket)[.!]?$/i.test(question.trim());
-  const firstMatches=initialTopic?topics.filter(topic=>topic.id===initialTopic):initialQuestion?findGuideTopics(initialQuestion,topics):null;
+  const direct=(question,entry)=>entry?.id==='add-hospital'&&canCreateHospital&&/^(?:(?:i (?:want|need) to|please) +)?(?:add|register|claim)(?: +a| +an)?(?: +new)? +hospital[.!]?$/i.test(question.trim())||entry?.id==='support'&&canSubmitSupportRequest(profile)&&/^(?:(?:i (?:want|need) to|please) +)?(?:create|submit|open|raise)(?: +a| +an| +new)? +support (?:request|ticket)[.!]?$/i.test(question.trim())||entry?.id==='dispatch'&&canOfferIviDispatch(profile)&&isDispatchDraftQuestion(question)||entry?.id==='schedules'&&canOfferIviSchedule(profile)&&isScheduleCreateQuestion(question);
+  const initialOnboarding=!initialTopic&&getIviOnboardingKnowledge(initialQuestion,{profile,pathname});
+  const firstMatches=initialOnboarding?[]:initialTopic?topics.filter(topic=>topic.id===initialTopic):initialQuestion?(isScheduleCreateQuestion(initialQuestion)&&topics.some(t=>t.id==='schedules')?topics.filter(t=>t.id==='schedules'):findGuideTopics(initialQuestion,topics)):null;
   const firstSelected=firstMatches?.length===1?firstMatches[0]:null;
   const restoredTurns=restoredSnapshot?.turns||[];
   const restoredTopic=topics.find(topic=>topic.id===restoredSnapshot?.guideState?.topicId);
@@ -45,6 +51,7 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   const [languageTopic,setLanguageTopic]=useState(initialTopic);
   const [languageUnavailable,setLanguageUnavailable]=useState(false);
   const [followupNote,setFollowupNote]=useState(null);
+  const [knowledge,setKnowledge]=useState(()=>initialOnboarding?{...initialOnboarding,kind:'knowledge',navigationTopic:null}:initialQuestion&&!initialTopic&&!firstMatches?.length&&!getGuideAccessAdvice(initialQuestion,profile,topics).length?lookupIviWorkflowKnowledge(initialQuestion,{allowedTopics:topics,profile,pathname}):null);
   const [capabilityReply,setCapabilityReply]=useState(()=>getGuideCapabilityReply(initialQuestion,null,profile,topics));
   const contextTopic=useRef(initialTopic||getGuideContextTopic(initialQuestion)||restoredTopic?.id||[...restoredTurns].reverse().map(entry=>getGuideContextTopic(entry.question)).find(Boolean));
   const languagePending=useRef(null);
@@ -64,15 +71,15 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
     }else if(!result)setLanguageUnavailable(true);
   };
   useEffect(()=>{
-    if(initialQuestion&&!initialTopic&&!firstMatches?.length&&!restoredSnapshot&&!capabilityReply&&!getGuideContextTopic(initialQuestion))void resolveLanguage(initialQuestion);
+    if(initialQuestion&&!initialTopic&&!firstMatches?.length&&!restoredSnapshot&&!capabilityReply&&!knowledge&&!getGuideContextTopic(initialQuestion))void resolveLanguage(initialQuestion);
     // Initial composer handoff only; subsequent turns use ask().
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[]);
   const stopLanguage=()=>{languagePending.current?.abort();languagePending.current=null;setLanguageStage(null);setLanguageUnavailable(true);};
   const selected=topics.find(topic=>topic.id===selectedId);
-  const denied=getGuideAccessAdvice(languageTopic?getGuideTopicTitle(languageTopic):turn,profile,topics);
+  const denied=knowledge?[]:getGuideAccessAdvice(languageTopic?getGuideTopicTitle(languageTopic):turn,profile,topics);
   useEffect(()=>{if(!turn)return;const frame=requestAnimationFrame(()=>activeTurn.current?.scrollIntoView?.({block:'start',behavior:reduceMotion?'instant':'smooth'}));return ()=>cancelAnimationFrame(frame);},[turn,reduceMotion]);
-  const currentReply=capabilityReply?{title:capabilityReply.title,body:capabilityReply.body}:selected?{title:creating?(selected.id==='add-hospital'?'Hospital registration workflow':'Support submission workflow'):selected.steps[step]?.title,body:creating?(settled==='confirmed'?'Submission confirmed.':settled==='uncertain'?'Submission could not be confirmed. Check the owning workspace before retrying.':'Draft opened. Submission is not implied.'):followupNote||selected.steps[step]?.body}:denied.length?{title:'Access unavailable',body:denied.map(item=>item.detail).join(' ')}:{title:matches?.length?'Choose a workflow.':'No verified guide matched.'};
+  const currentReply=knowledge?{title:knowledge.title,body:knowledge.body}:capabilityReply?{title:capabilityReply.title,body:capabilityReply.body}:selected?{title:creating?(selected.id==='add-hospital'?'Hospital registration workflow':selected.id==='dispatch'?'Responder offer workflow':selected.id==='schedules'?'Staff scheduling workflow':'Support submission workflow'):selected.steps[step]?.title,body:creating?(settled==='confirmed'?'Submission confirmed.':settled==='uncertain'?'Submission could not be confirmed. Check the owning workspace before retrying.':'Draft opened. Submission is not implied.'):followupNote||selected.steps[step]?.body}:denied.length?{title:'Access unavailable',body:denied.map(item=>item.detail).join(' ')}:{title:matches?.length?'Choose a workflow.':'No verified guide matched.'};
   const snapshot=JSON.stringify({turns:(turn?[...history,{question:turn,response:currentReply}].slice(-7):history).map(entry=>({...entry,question:safeArchiveQuestion(entry.question)})),guideState:selected&&!creating&&!settled?{topicId:selected.id,step}:undefined});
   useEffect(()=>{if(!languageStage)onSnapshot?.(archiveId??sessionId,JSON.parse(snapshot));},[onSnapshot,sessionId,archiveId,snapshot,languageStage]);
   const archive=()=>{if(turn)setHistory(previous=>[...previous,{question:turn,response:currentReply}].slice(-6));};
@@ -80,7 +87,7 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   const priority=['add-hospital','requests','map','support','settings'];
   const rank=entry=>getCopilotCommand(entry.commandId)?.destination?.split('?')[0]===pathname?-10:priority.includes(entry.id)?priority.indexOf(entry.id):10;
   const suggestions=[...topics].sort((a,b)=>rank(a)-rank(b));
-  const choose=(entry,keepTurn=false)=>{if(!turn&&!keepTurn)setTurn(entry.title);setSelectedId(entry.id);contextTopic.current=entry.id;setCapabilityReply(null);setFollowupNote(null);setStep(0);setError(false);};
+  const choose=(entry,keepTurn=false)=>{setKnowledge(null);if(!turn&&!keepTurn)setTurn(entry.title);setSelectedId(entry.id);contextTopic.current=entry.id;setCapabilityReply(null);setFollowupNote(null);setStep(0);setError(false);};
   const ask=question=>{
     if(languageStage)return;
     if(onFactualAsk?.(question))return;
@@ -88,7 +95,7 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
     const active=selectedId||languageTopic||contextTopic.current;
     const followup=getGuideFollowup(question,active);
     const previousStep=step;
-    archive();setFollowupNote(null);setLanguageTopic(null);setLanguageUnavailable(false);setTurn(question);setSelectedId(null);setCreating(false);setSettled(null);setStep(0);setError(false);setShowAll(false);
+    archive();setKnowledge(null);setFollowupNote(null);setLanguageTopic(null);setLanguageUnavailable(false);setTurn(question);setSelectedId(null);setCreating(false);setSettled(null);setStep(0);setError(false);setShowAll(false);
     if(followup){
       const topic=topics.find(entry=>entry.id===active);
       if(!topic){setLanguageTopic(active);setMatches([]);setCapabilityReply(null);setSubmitted(true);return;}
@@ -96,16 +103,19 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
       if(followup==='next')setStep(Math.min(topic.steps.length-1,previousStep+1));
       else if(followup==='back')setStep(Math.max(0,previousStep-1));
       else if(followup==='draft'){
-        if((active==='add-hospital'&&canCreateHospital)||(active==='support'&&canSubmitSupportRequest(profile)))setCreating(true);
+        if((active==='add-hospital'&&canCreateHospital)||(active==='support'&&canSubmitSupportRequest(profile))||(active==='dispatch'&&canOfferIviDispatch(profile))||(active==='schedules'&&canOfferIviSchedule(profile)))setCreating(true);
         else {setStep(topic.steps.length-1);setFollowupNote('I can guide you there. Confirm the action in its workspace.');}
       }else {setStep(Math.min(previousStep,topic.steps.length-1));if(active==='dispatch')setFollowupNote(['Selecting the exact request prevents an offer being sent for the wrong ride.','An available vehicle is not necessarily eligible for an offer. Check payment, staffing and current availability in the request workflow.','An offer is not an acceptance. The responder must accept before the ride progresses.'][Math.min(previousStep,2)]);}
       return;
     }
+    const onboarding=getIviOnboardingKnowledge(question,{profile,pathname});
+    if(onboarding){setCapabilityReply(null);setKnowledge({...onboarding,kind:'knowledge',navigationTopic:null});setMatches([]);setSubmitted(true);return;}
     const capability=getGuideCapabilityReply(question,active,profile,topics);
     setCapabilityReply(capability);
     if(capability){setMatches(capability.topicIds);setSubmitted(true);return;}
     const mentioned=getGuideContextTopic(question);if(mentioned)contextTopic.current=mentioned;
-    const found=findGuideTopics(question,topics);
+    const found=isScheduleCreateQuestion(question)&&topics.some(t=>t.id==='schedules')?topics.filter(t=>t.id==='schedules'):findGuideTopics(question,topics);
+    if(!found.length&&!getGuideAccessAdvice(question,profile,topics).length){const grounded=lookupIviWorkflowKnowledge(question,{allowedTopics:topics,profile});if(grounded){setKnowledge(grounded);setMatches([]);setSubmitted(true);return;}}
     setMatches(found.map(entry=>entry.id));setSubmitted(true);
     if(found.length===1){choose(found[0],true);if(direct(question,found[0]))setCreating(true);}else if(!found.length&&!mentioned)void resolveLanguage(question,active);
   };
@@ -125,6 +135,8 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   </motion.section>;
   if(creating&&selected?.id==="add-hospital"&&canCreateHospital)return conversation(<HospitalCreateSheet embedded profile={profile} onClose={closeWorkflow} onSettlement={setSettled} onBusy={onBusy} onOpenExisting={onOpenExistingHospital} onOpenFacilities={open}/>,true);
   if(creating&&selected?.id==="support"&&canSubmitSupportRequest(profile))return conversation(<SupportSubmissionPanel profile={profile} onCancel={closeWorkflow} onSettlement={setSettled} onOpenSupport={open} onBusy={onBusy}/>,true);
+  if(creating&&selected?.id==='schedules'&&canOfferIviSchedule(profile))return conversation(<IviSchedulePanel profile={profile} onCancel={closeWorkflow} onSettlement={setSettled} onOpenSchedules={open} onBusy={onBusy}/>,true);
+  if(creating&&selected?.id==='dispatch'&&canOfferIviDispatch(profile))return conversation(<IviDispatchPanel profile={profile} onCancel={closeWorkflow} onSettlement={setSettled} onOpenRequests={open} onBusy={onBusy}/>,true);
   if(selected){
     const current=selected.steps[step],last=step===selected.steps.length-1;
     return conversation(<section aria-label="Workflow guide" className="space-y-3">
@@ -142,11 +154,14 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
       {error&&<p role="alert" className="text-sm text-destructive px-2">This workflow could not be opened. Try again.</p>}
       {selected.id==="add-hospital"&&canCreateHospital&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>Start here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
       {selected.id==="support"&&canSubmitSupportRequest(profile)&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>Create here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
-      {(selected.id==='add-hospital'&&canCreateHospital)||(selected.id==='support'&&canSubmitSupportRequest(profile))?
+      {selected.id==='schedules'&&canOfferIviSchedule(profile)&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>Create here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
+      {selected.id==='dispatch'&&canOfferIviDispatch(profile)&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>Prepare offer<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
+      {(selected.id==='add-hospital'&&canCreateHospital)||(selected.id==='support'&&canSubmitSupportRequest(profile))||(selected.id==='dispatch'&&canOfferIviDispatch(profile))||(selected.id==='schedules'&&canOfferIviSchedule(profile))?
         <TapButton data-visual-role="workflow-secondary" className="min-h-12 w-full flex items-center justify-center gap-2 rounded-button text-sm font-medium text-foreground hover:bg-foreground/5" onClick={open} disabled={opening}>{opening?'Opening…':getCopilotCommand(selected.commandId)?.label}<ChevronRight size={16} aria-hidden="true"/></TapButton>:
         <WorkflowPrimary onClick={open} disabled={opening}>{opening?'Opening…':getCopilotCommand(selected.commandId)?.label}<ArrowRight size={16} className="ml-2" aria-hidden="true"/></WorkflowPrimary>}
     </section>);
   }
+  if(knowledge)return conversation(<div role="status" className="space-y-3 px-1"><h3 className="text-sm font-semibold">{knowledge.title}</h3><p className="text-sm text-muted-foreground leading-relaxed">{knowledge.body}</p>{knowledge.navigationTopic&&topics.find(t=>t.id===knowledge.navigationTopic)&&<TapButton className="min-h-11 flex gap-1 items-center text-sm" onClick={()=>choose(topics.find(t=>t.id===knowledge.navigationTopic),true)}>Continue to guide<ChevronRight size={16}/></TapButton>}</div>);
   if(denied.length&&!matches?.length)return conversation(null);
   const candidates=capabilityReply?capabilityReply.topicIds.map(id=>topics.find(entry=>entry.id===id)).filter(Boolean):matches?.length?topics.filter(entry=>matches.includes(entry.id)):suggestions;
   const visible=showAll?candidates:candidates.slice(0,4);

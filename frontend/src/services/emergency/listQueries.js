@@ -376,3 +376,25 @@ export async function getEmergencyRequestsPage(filter = {}) {
     throw error;
   }
 }
+
+// Ivi's synthetic dispatch picker is a narrow projection of the same request
+// scope; no patient names, locations or contact details leave this query.
+export async function listIviDispatchRequests({expectedScope,abortSignal}={}){
+  throwIfQueryAborted(abortSignal);
+  const user=await getCurrentUser({force:true,quiet:true});
+  throwIfQueryAborted(abortSignal);
+  if(!user?.id||user.is_active===false||!['admin','org_admin','dispatcher'].includes(user.role)||
+    user.id!==expectedScope?.id||user.role!==expectedScope?.role||
+    (user.organization_id||null)!==(expectedScope?.organization_id||null)||
+    (user.role!=='admin'&&(!isValidUUID(user.organization_id)||!Array.isArray(user.hospital_ids))))return {availability:'denied'};
+  let query=supabase.from(TABLE_NAME).select('id,display_id,status,service_type,payment_status,ambulance_id,current_responder_assignment_id',{count:'exact'});
+  query=applyEmergencyRequestScope(query,user);
+  query=query.eq('service_type','ambulance').eq('status','in_progress').in('payment_status',['paid','completed']).is('ambulance_id',null).is('current_responder_assignment_id',null).order('created_at',{ascending:true}).order('id',{ascending:true}).limit(4);
+  const {data,count,error}=await applyQueryAbortSignal(query,abortSignal);
+  throwIfQueryAborted(abortSignal);
+  if(error)throw error;
+  if(!Array.isArray(data)||!Number.isSafeInteger(count)||count<0||data.length!==Math.min(count,4)||
+   data.some(row=>!isValidUUID(row.id)||row.service_type!=='ambulance'||row.status!=='in_progress'||!['paid','completed'].includes(row.payment_status)||row.ambulance_id||row.current_responder_assignment_id)||
+   new Set(data.map(row=>row.id)).size!==data.length)throw new Error('Dispatch queue unavailable');
+  return {availability:'available',count,rows:data.map(row=>({id:row.id,label:typeof row.display_id==='string'&&/^[A-Za-z0-9-]{1,48}$/.test(row.display_id)?row.display_id:'Ambulance request'}))};
+}

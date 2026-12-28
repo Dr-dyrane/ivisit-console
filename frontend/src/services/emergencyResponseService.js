@@ -4,10 +4,14 @@
  * Bridges app requests with console response actions
  */
 
-import { supabase } from '../lib/supabase';
+import { supabase, demoPreviewEnabled } from '../lib/supabase';
 import { getCurrentUser } from './authService';
 import { getAmbulance } from './ambulancesService';
 import { getEmergencyActionState } from '../utils/emergencyActions';
+import {getEmergencyRequest,getCurrentResponderAssignment} from './emergency/detailProjection';
+import {acceptEmergencyRequest} from './emergency/lifecycleCommands';
+import {listIviDispatchRequests} from './emergency/listQueries';
+import {isValidUUID} from '../lib/utils';
 import { extractCoordinatePair } from '../utils/emergencyRequestMapper';
 
 const DISPATCH_RADIUS_KM = 50;
@@ -342,4 +346,57 @@ export async function completeEmergency(emergencyId, emergencyDetails = null) {
     if (/^Only the assigned responder/.test(message)) throw error;
     throw new Error('Request completion is temporarily unavailable.');
   }
+}
+
+// Ivi's execution lane is explicitly isolated Demo until hosted authorization
+// and real-device review have passed. A model cannot supply IDs or confirm.
+export const canOfferIviDispatch=profile=>Boolean(demoPreviewEnabled&&profile?.id&&profile.is_active!==false&&
+  ['admin','org_admin','dispatcher'].includes(profile.role)&&(profile.role==='admin'||profile.organization_id));
+const safeLabel=value=>typeof value==='string'&&/^[A-Za-z0-9 -]{1,48}$/.test(value)?value:null;
+const sameIviActor=(user,scope)=>canOfferIviDispatch(user)&&user.id===scope?.id&&user.role===scope?.role&&
+  (user.organization_id||null)===(scope?.organization_id||null)&&
+  (user.role==='admin'||Array.isArray(user.hospital_ids));
+const assertIviReady=(user,scope,request)=>{
+  if(!sameIviActor(user,scope))throw new Error('Dispatch access changed.');
+  if(!request||request.service_type!=='ambulance'||request.status!=='in_progress'||
+     !['paid','completed'].includes(request.payment_status)||request.current_responder_assignment_id||request.ambulance_id||
+     !getEmergencyActionState(request).canDispatch)throw new Error('Request is no longer ready for a responder offer.');
+  assertDispatchRequestScope(user,request);
+};
+export async function listIviOfferRequests(scope,abortSignal){
+  if(!canOfferIviDispatch(scope))return {availability:'denied'};
+  return listIviDispatchRequests({expectedScope:scope,abortSignal});
+}
+export async function prepareIviResponderOffer(scope,requestId){
+  if(!canOfferIviDispatch(scope)||!isValidUUID(requestId))throw new Error('Dispatch access unavailable.');
+  const user=await getCurrentUser({force:true,quiet:true});
+  if(!sameIviActor(user,scope))throw new Error('Dispatch access changed.');
+  const request=await getEmergencyRequest(requestId);
+  assertIviReady(user,scope,request);
+  const candidate=await findNearestAvailableAmbulance(requestId,request,user);
+  if(!isValidUUID(candidate.id))throw new Error('Ambulance identity unavailable.');
+  return {requestId,requestLabel:safeLabel(request.display_id)||'Ambulance request',
+    ambulanceId:candidate.id,ambulanceLabel:safeLabel(candidate.call_sign)||safeLabel(candidate.display_id)||'Ready ambulance',
+    type:safeLabel(candidate.type)||null,distanceKm:Number.isFinite(candidate.distance_km)?candidate.distance_km:null,
+    checkedAt:new Date().toISOString()};
+}
+export async function confirmIviResponderOffer(scope,draft,{isCurrent=()=>false}={}){
+  // Draft data is selected locally; revalidate candidate and principal before
+  // letting the canonical atomic dispatch receiver claim the unit.
+  if(!isCurrent()||!draft||!canOfferIviDispatch(scope))return {outcome:'not_sent'};
+  let fresh;
+  try{fresh=await prepareIviResponderOffer(scope,draft.requestId);}catch{return {outcome:'not_sent'};}
+  if(!isCurrent()||fresh.ambulanceId!==draft.ambulanceId)return {outcome:'changed'};
+  const user=await getCurrentUser({force:true,quiet:true});
+  if(!isCurrent()||!sameIviActor(user,scope))return {outcome:'not_sent'};
+  let receipt;
+  try{receipt=await acceptEmergencyRequest(fresh.requestId,fresh.ambulanceId);}catch{return {outcome:'uncertain'};}
+  try{
+    const current=await getEmergencyRequest(fresh.requestId);
+    if(!receipt?.current_responder_assignment_id||current?.ambulance_id!==fresh.ambulanceId||
+      current.current_responder_assignment_id!==receipt.current_responder_assignment_id)return {outcome:'uncertain'};
+    const assignment=await getCurrentResponderAssignment(current);
+    if(assignment?.id!==receipt.current_responder_assignment_id||!['offered','accepted','arrived','completed'].includes(assignment.status))return {outcome:'uncertain'};
+    return {outcome:'confirmed',assignmentStatus:assignment.status,requestId:fresh.requestId,requestLabel:fresh.requestLabel,ambulanceLabel:fresh.ambulanceLabel};
+  }catch{return {outcome:'uncertain'};}
 }

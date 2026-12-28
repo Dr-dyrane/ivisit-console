@@ -8,6 +8,8 @@ import { AdminAccountStep } from './AdminAccountStep';
 import { OrganizationTypeStep } from './OrganizationTypeStep';
 import { OrganizationDetailsStep } from './OrganizationDetailsStep';
 import { VerificationStep } from './VerificationStep';
+import {OnboardingIviHelp} from './OnboardingIviHelp';
+import {IviMark} from '../../features/copilot/components/IviMark';
 import { onboardingCards } from './onboardingCards';
 
 const StepContent = ({ card, onContinue }) => {
@@ -106,7 +108,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
     demo,
     currentStep,
     currentStepConfig,
-    formData, cardIndex, setCardIndex, resumeSaved, user,
+    formData, cardIndex, setCardIndex, resumeSaved, user, profile,
     flowError, submissionUncertain,
     isPreparingCorrection,
     correctionLoadFailed,
@@ -120,6 +122,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
   const card=cards[activeIndex];
   const headingRef = useRef(null);
   const [paused,setPaused] = useState(false);
+  const [helpOpen,setHelpOpen]=useState(false);
   const pauseHeadingRef = useRef(null);
   const hadPaused=useRef(false);
   useEffect(()=>{if(paused){hadPaused.current=true;pauseHeadingRef.current?.focus();}else if(hadPaused.current){headingRef.current?.focus({preventScroll:true});hadPaused.current=false;}},[paused]);
@@ -178,10 +181,10 @@ export const OnboardingWizard = ({ authPending = false }) => {
 
   return (
     <div className="mx-auto w-full max-w-[560px]">
-      <section className="min-w-0" aria-labelledby="onboarding-step-title">
-        <Navigation authPending={authPending} cards={cards} cardIndex={activeIndex} completedCards={completedCards} totalCards={totalCards} journeyProgress={journeyProgress} />
+      <section className="min-w-0" aria-labelledby={helpOpen?"onboarding-ivi-title":"onboarding-step-title"}>
+        {!helpOpen&&<Navigation authPending={authPending} cards={cards} cardIndex={activeIndex} completedCards={completedCards} totalCards={totalCards} journeyProgress={journeyProgress} />}
         <div data-onboarding-card={card.id} className={`surface-group rounded-card p-4 sm:p-7 ${card.centered ? "min-h-[min(440px,58dvh)] flex flex-col justify-center" : ""}`}>
-          <header className={card.centered ? "mb-5 text-center" : "mb-6"}>
+          {helpOpen?<OnboardingIviHelp card={card} profile={profile} organizationType={formData.organizationType} organizationMode={formData.organizationMode} correctionMode={correctionMode} onClose={()=>{setHelpOpen(false);requestAnimationFrame(()=>headingRef.current?.focus({preventScroll:true}));}}/>:null}<div hidden={helpOpen}><header className={card.centered ? "mb-5 text-center" : "mb-6"}>
             <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title" className="console-display-heading text-foreground [overflow-wrap:anywhere]">{card.title}</h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{card.detail}</p>
           </header>
@@ -200,10 +203,12 @@ export const OnboardingWizard = ({ authPending = false }) => {
         }} />}
 
         </div>
-        {(card.id === 'evidence-intro' || card.id === 'evidence') && !correctionMode && (demo || (user && resumeSaved)) && !isSubmitting && !submissionUncertain && (
+        </div>
+        {!helpOpen&&!authPending&&!isSubmitting&&!submissionUncertain&&<button type="button" onClick={()=>setHelpOpen(true)} className="mx-auto min-h-11 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground"><IviMark size={24}/>Ask Ivi</button>}
+        {!helpOpen&&(card.id === 'evidence-intro' || card.id === 'evidence') && !correctionMode && (demo || (user && resumeSaved)) && !isSubmitting && !submissionUncertain && (
           <button type="button" onClick={()=>setPaused(true)} className="mx-auto mt-2 flex h-11 items-center justify-center gap-2 rounded-button px-4 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground">Upload later</button>
         )}
-        {user && !correctionMode && <p className="mt-4 text-center text-xs text-muted-foreground" role="status">{resumeSaved ? 'Progress saved. Return on this device while signed in. Documents must be reattached.' : 'You can return to this registration while this session is open.'}</p>}
+        {!helpOpen&&user && !correctionMode && <p className="mt-4 text-center text-xs text-muted-foreground" role="status">{resumeSaved ? 'Progress saved. Return on this device while signed in. Documents must be reattached.' : 'You can return to this registration while this session is open.'}</p>}
       </section>
     </div>
   );
