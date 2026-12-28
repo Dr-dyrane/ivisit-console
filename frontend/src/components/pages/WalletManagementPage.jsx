@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/LayoutContext';
 import { useNavigation } from '../../contexts/NavigationContext';
@@ -12,8 +12,7 @@ import { PaymentsDesktopWorkspace } from './wallet/PaymentsDesktopWorkspace';
 import { createWalletFilters } from './wallet/walletPageModel';
 import { useWalletPageController } from './wallet/useWalletPageController';
 import { useWalletReceiptHandoff } from './wallet/useWalletReceiptHandoff';
-import { OrganizationPayoutReview } from './wallet/OrganizationPayoutReview';
-import { canReviewOrganizationPayout } from './wallet/payoutReviewModel';
+import { usePayoutReview, PayoutReviewDialogs } from './wallet/PayoutReviewDialogs';
 
 // Compatibility contract: the desktop workspace owns useRowSelection(activeItems)
 // and BulkActionBar while this route remains the public WalletManagementPage export.
@@ -29,9 +28,8 @@ export const WalletManagementPage = () => {
   return <ScopedWalletManagementPage key={scopeKey} user={user} profile={profile} admin={admin} orgAdmin={orgAdmin} demo={isIsolatedDemo === true}/>;
 };
 const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin, demo }) => {
-  const [payoutOpen,setPayoutOpen] = useState(false);
-  const payoutReview = canReviewOrganizationPayout({demo,admin,orgAdmin,actorId:user.id,organizationId:profile?.organization_id});
-  const onOpenPayout = payoutReview ? () => setPayoutOpen(true) : undefined;
+  const payout=usePayoutReview({demo,admin,orgAdmin,user,profile});
+  const {onOpenPayout,payoutEntryLabel}=payout;
   const { isPhone, isTablet, isMobile } = useNavigation();
   const controller = useWalletPageController({
     profile,
@@ -58,7 +56,7 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin, demo }) =>
   usePageShell({ bleed: true, hideFab: true });
   const sharedDialogs = (
     <>
-      {payoutReview && <OrganizationPayoutReview open={payoutOpen} onClose={()=>setPayoutOpen(false)} organizationId={profile.organization_id} wallet={controller.wallet} readState={controller.readState} formatCurrency={controller.formatCurrency}/>}
+      <PayoutReviewDialogs payout={payout} controller={controller}/>
       <PaymentReceiptDialog
         payment={controller.selectedPayment}
         organizationScoped={orgAdmin}
@@ -122,7 +120,7 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin, demo }) =>
           isLoadingMore={controller.mobileLoadingMore}
           onLoadMore={controller.handleMobileLoadMore}
           onOpenPayment={controller.setSelectedPayment}
-          onOpenPayout={onOpenPayout}
+          onOpenPayout={onOpenPayout} payoutEntryLabel={payoutEntryLabel}
           formatCurrency={controller.formatCurrency}
         />
         {sharedDialogs}
@@ -134,7 +132,7 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin, demo }) =>
     return (
       <>
         <SEOHead title="Payments" description="Review balance, cards, and payment activity." />
-        <TabletWallet controller={controller} onOpenPayout={onOpenPayout} />
+        <TabletWallet controller={controller} onOpenPayout={onOpenPayout} payoutEntryLabel={payoutEntryLabel} />
         {sharedDialogs}
       </>
     );
@@ -160,7 +158,7 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin, demo }) =>
         setActiveTab={controller.setActiveTab}
         fetchData={controller.fetchData}
         onPaymentOpen={controller.setSelectedPayment}
-        onOpenPayout={onOpenPayout}
+        onOpenPayout={onOpenPayout} payoutEntryLabel={payoutEntryLabel}
         formatCurrency={controller.formatCurrency}
         formatPaymentMethod={controller.formatPaymentMethod}
         formatPaymentDescription={controller.formatPaymentDescription}

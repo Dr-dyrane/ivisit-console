@@ -2,7 +2,11 @@ import { supabase } from '../../lib/supabase';
 import { isValidUUID } from '../../lib/utils';
 import { withAudit, withRetry } from '../supabaseHelpers';
 
-export const withdrawFunds = async (amount, description, organizationId = null, requestId = null) => {
+export const withdrawFunds = async (amount, description, organizationId = null, requestId = null, expectedActorId = null) => {
+    if (expectedActorId) {
+        const { data, error } = await supabase.auth.getUser();
+        if (!isValidUUID(expectedActorId) || error || data?.user?.id !== expectedActorId) throw new Error('Payout session changed');
+    }
     const numericAmount = Number(amount);
     if (organizationId && (!isValidUUID(organizationId) || !isValidUUID(requestId))) {
         throw new Error('A stable payout request ID is required');
@@ -18,7 +22,8 @@ export const withdrawFunds = async (amount, description, organizationId = null, 
                 organization_id: organizationId,
                 currency: 'usd',
                 description: description,
-                ...(organizationId ? { request_id: requestId } : {})
+                ...(organizationId ? { request_id: requestId } : {}),
+                ...(expectedActorId ? { expected_actor_id: expectedActorId } : {})
             }
         });
 
@@ -30,7 +35,11 @@ export const withdrawFunds = async (amount, description, organizationId = null, 
     }, { amount: Number(amount), organization_id: organizationId });
 };
 
-export const getOrganizationPayoutReceipt = async (organizationId, requestId) => {
+export const getOrganizationPayoutReceipt = async (organizationId, requestId, expectedActorId = null) => {
+    if (expectedActorId) {
+        const { data, error } = await supabase.auth.getUser();
+        if (!isValidUUID(expectedActorId) || error || data?.user?.id !== expectedActorId) throw new Error('Payout session changed');
+    }
     if (!isValidUUID(organizationId) || !isValidUUID(requestId)) throw new Error('Invalid payout receipt scope');
     const { data, error } = await withRetry(() => supabase.rpc('get_organization_payout_receipt', {
         p_organization_id: organizationId, p_request_id: requestId,
