@@ -8,7 +8,7 @@ const scope={organizationId:'org',facilityId:'facility'};
 const sign=jest.fn();
 function rows(candidate=doc,facility={id:'facility',organization_id:'org'}){
  supabase.from.mockImplementation(table=>{
-  const q={select:jest.fn(()=>q),eq:jest.fn(()=>q),order:jest.fn().mockResolvedValue({data:[candidate,{...doc,id:'foreign',organization_id:'other'}]}),maybeSingle:jest.fn().mockResolvedValue({data:table==='hospitals'?facility:candidate})};
+  const q={select:jest.fn(()=>q),eq:jest.fn(()=>q),is:jest.fn(()=>q),order:jest.fn().mockResolvedValue({data:[candidate,{...doc,id:'foreign',organization_id:'other'}]}),maybeSingle:jest.fn().mockResolvedValue({data:table==='hospitals'?facility:candidate})};
   return q;
  });
 }
@@ -49,4 +49,12 @@ it('does not expose signed URL or try a public fallback on Storage refusal',asyn
  sign.mockResolvedValue({error:{message:'private token'}});
  await expect(openVerificationEvidence(scope,'doc')).rejects.toThrow(/^Document could not be opened\.$/);
  expect(sign).toHaveBeenCalledTimes(1);
+});
+
+it('requires actual null facility for organization-only pending evidence sign',async()=>{
+ getCurrentUser.mockResolvedValue({id:'platform',role:'admin'});
+ await expect(openVerificationEvidence({organizationId:'org',facilityId:null,exactFacility:true},'doc')).rejects.toThrow();
+ expect(sign).not.toHaveBeenCalled();
+ rows({...doc,facility_id:null});
+ await expect(openVerificationEvidence({organizationId:'org',facilityId:null,exactFacility:true},'doc')).resolves.toContain('https');
 });

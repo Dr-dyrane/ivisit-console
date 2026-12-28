@@ -1,4 +1,5 @@
-import React from 'react';
+import React,{useState} from 'react';
+import { useLiveEvidenceScope, LiveEvidenceUpload } from '../../common/LiveEvidenceUpload';
 import { Activity, Building2, Clock, CreditCard, FileText, Hash, Layers, Mail, MapPin, Percent, Phone, ShieldCheck, Wallet } from 'lucide-react';
 import { useVerificationEvidence, VerificationEvidenceDocuments } from '../../common/VerificationEvidenceDocuments';
 import { ROW_IDENTITY_TONES } from '../../mobile/canon/GroupedList';
@@ -49,10 +50,13 @@ export const OrganizationOverview = ({ organization, onOpenSection, onBeforeCopi
 };
 
 export const OrganizationSection = ({ organization, section, privateFields=false }) => {
+  const liveEvidence=useLiveEvidenceScope(organization.id,section==='verification');
+  const [upload,setUpload]=useState(false);
   const evidence=useVerificationEvidence({organizationId:section==='verification'?organization.id:null});
   const verification = getOrganizationVerificationMeta(organization);
   const provenance = getOrganizationProvenanceMeta(organization);
   const identifier = organization.display_id || organization.id;
+  if(upload&&section==='verification'&&liveEvidence)return <LiveEvidenceUpload scope={liveEvidence} onClose={()=>setUpload(false)} onReceipt={evidence.retry}/>;
   return <div className="space-y-3 pb-2" data-organization-section={section}>
     {section==='profile' && <WorkflowGroup iconRows family="record">
       <Fact label="Name" detail={organization.name} icon={Building2}/>
@@ -71,7 +75,7 @@ export const OrganizationSection = ({ organization, section, privateFields=false
       <Fact label="Review note" detail={value(organization.rejection_reason)} icon={FileText}/>
       <Fact label="Data" detail={provenance.label} icon={Layers}/>
     </WorkflowGroup>
-    <VerificationEvidenceDocuments organizationId={organization.id} model={evidence}/>
+    <VerificationEvidenceDocuments organizationId={organization.id} model={evidence} onAddEvidence={liveEvidence?()=>setUpload(true):undefined}/>
     </>}
     {section==='finance' && <WorkflowGroup iconRows family="record">
       <Fact label="Wallet" detail={formatOrganizationWalletForRow(organization)} icon={Wallet}/>
