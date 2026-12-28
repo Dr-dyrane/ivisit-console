@@ -54,3 +54,27 @@ test('unconfirmed receipt is uncertain, no automatic retry',async()=>{
  expect(await confirmIviResponderOffer(scope,draft,{isCurrent:()=>true})).toEqual({outcome:'uncertain'});
  expect(acceptEmergencyRequest).toHaveBeenCalledTimes(1);
 });
+
+test('fresh selected ride is read before any nearby-responder lookup',async()=>{
+ await prepareIviResponderOffer(scope,requestId);
+ expect(getEmergencyRequest).toHaveBeenCalledWith(requestId);
+ expect(getEmergencyRequest.mock.invocationCallOrder[0]).toBeLessThan(supabase.rpc.mock.invocationCallOrder[0]);
+});
+test.each([
+ {payment_status:'pending'}, {status:'cancelled'}, {current_responder_assignment_id:other},
+ {ambulance_id:other}, {hospital_id:'outside'}, {id:other},
+])('changed selected ride %o stops all responder reads',async patch=>{
+ getEmergencyRequest.mockResolvedValue({...request,...patch});
+ await expect(prepareIviResponderOffer(scope,requestId)).rejects.toThrow();
+ expect(supabase.rpc).not.toHaveBeenCalled();expect(getAmbulance).not.toHaveBeenCalled();
+ expect(acceptEmergencyRequest).not.toHaveBeenCalled();
+});
+test.each([
+ {role:'viewer'}, {is_active:false}, {organization_id:'new-org'}, {hospital_ids:[]},
+])('access revoked during the selected-ride read %o stops responder lookup',async patch=>{
+ getCurrentUser.mockResolvedValueOnce(scope).mockResolvedValue({...scope,...patch});
+ await expect(prepareIviResponderOffer(scope,requestId)).rejects.toThrow();
+ expect(getEmergencyRequest).toHaveBeenCalledWith(requestId);
+ expect(supabase.rpc).not.toHaveBeenCalled();expect(getAmbulance).not.toHaveBeenCalled();
+ expect(acceptEmergencyRequest).not.toHaveBeenCalled();
+});

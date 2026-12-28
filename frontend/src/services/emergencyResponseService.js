@@ -372,8 +372,13 @@ export async function prepareIviResponderOffer(scope,requestId){
   const user=await getCurrentUser({force:true,quiet:true});
   if(!sameIviActor(user,scope))throw new Error('Dispatch access changed.');
   const request=await getEmergencyRequest(requestId);
+  if(request?.id!==requestId)throw new Error('Selected request no longer matches.');
   assertIviReady(user,scope,request);
-  const candidate=await findNearestAvailableAmbulance(requestId,request,user);
+  // The request read can outlive a principal or facility change. Reauthorize
+  // before exposing even the first candidate lookup, not only before mutation.
+  const refreshedActor=await getCurrentUser({force:true,quiet:true});
+  assertIviReady(refreshedActor,scope,request);
+  const candidate=await findNearestAvailableAmbulance(requestId,request,refreshedActor);
   if(!isValidUUID(candidate.id))throw new Error('Ambulance identity unavailable.');
   return {requestId,requestLabel:safeLabel(request.display_id)||'Ambulance request',
     ambulanceId:candidate.id,ambulanceLabel:safeLabel(candidate.call_sign)||safeLabel(candidate.display_id)||'Ready ambulance',
