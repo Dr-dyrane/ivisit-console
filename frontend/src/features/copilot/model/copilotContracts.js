@@ -48,6 +48,9 @@ export const COPILOT_COMMAND_IDS = Object.freeze({
   OPEN_STAFF: 'workflow.open_staff',
   OPEN_SCHEDULES: 'workflow.open_schedules',
   OPEN_FINANCE: 'workflow.open_finance',
+  OPEN_VISITS: 'workflow.open_visits',
+  OPEN_SUPPORT: 'workflow.open_support',
+  OPEN_SETTINGS: 'workflow.open_settings',
 });
 
 const text = z.string().trim().min(1).max(280);

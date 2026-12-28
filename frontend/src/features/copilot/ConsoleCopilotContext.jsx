@@ -5,6 +5,7 @@ import { useLayout } from '../../contexts/LayoutContext';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { ConsoleCopilotOrchestrator } from './components/ConsoleCopilotOrchestrator';
 import { useConsoleCopilotController } from './hooks/useConsoleCopilotController';
+import {checkRouteAccess} from '../../config/routes';
 import { canReachRoute } from '../../config/mobileRouteActions';
 import { canOpenFinalDomainRequest } from './finalDomainRequests';
 import { getGuideTopics, getGuideCommand } from './groundedGuide';
@@ -66,7 +67,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const { isContextPanelOpen, closeContextPanel } = useLayout();
   const location = useLocation();
 
-  const guideTopics = useMemo(()=>getGuideTopics(profile,(p,path)=>canReachRoute(p,path,can),
+  const guideTopics = useMemo(()=>getGuideTopics(profile,(p,path)=>checkRouteAccess(path.split('?')[0],p,can),
     canPreviewHospitalCreate(demoPreviewEnabled,profile)||(!demoPreviewEnabled&&canLiveHospitalCreate(liveHospitalCreateEnabled,profile))),[profile,can]);
   const {openGuide:openGuideMode}=controller;
   const openGuide=useCallback(()=>{

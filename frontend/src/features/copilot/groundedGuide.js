@@ -1,4 +1,6 @@
 import { COPILOT_COMMAND_IDS as C } from './model/copilotContracts';
+import {scheduledCareRelease} from '../../config/scheduledCareRelease';
+import {getHospitalOperatorScope} from './hospitalIntent';
 import { getCopilotCommand } from './registry/copilotCommandRegistry';
 
 const topic = (id,title,roles,keywords,commandId,actionId,steps) => Object.freeze({
@@ -16,6 +18,46 @@ const GUIDE_TOPICS = Object.freeze([
     {title:'Review bed capacity',body:'Open the bed capacity view. Check the current availability before changing anything.'},
     {title:'Use the facility controls',body:'Only the available controls can update capacity; review the change there before saving.'},
   ]),
+  topic('pricing','Review service pricing',['org_admin'],['service pricing','hospital pricing','update a price','room prices'],C.OPEN_HOSPITAL_PRICING,'manage.hospital_pricing',[
+    {title:'Choose a hospital',body:'Open the assigned hospital pricing workflow.'},
+    {title:'Find the service',body:'Review the existing service or room category and current rate. A listed rate is not a patient payment.'},
+    {title:'Review the permitted controls',body:'Use the pricing sheet if change controls are available. Review the actual currency and rate before saving.'},
+  ]),
+  topic('fleet','Review hospital ambulances',['org_admin'],['manage ambulances','hospital fleet','fleet availability'],C.OPEN_HOSPITAL_FLEET,'manage.hospital_fleet',[
+    {title:'Choose a hospital',body:'Open its fleet within your assigned facility scope.'},
+    {title:'Inspect a vehicle',body:'Review its availability, assignment and operational details.'},
+    {title:'Keep active work visible',body:'Follow the available actions in its record. An active assignment is not the same as readiness for a new dispatch.'},
+  ]),
+  topic('schedules','Review staff schedules',['admin','org_admin'],['staff schedule','add shift','staff roster','schedule shift'],C.OPEN_SCHEDULES,'prepare.schedules',[
+    {title:'Open Staff',body:'Choose the scheduling view in Staff.'},
+    {title:'Review the roster',body:'Choose the appropriate staff member and date. Check existing shifts before making any change.'},
+    {title:'Use the permitted schedule action',body:'The scheduling workflow manages staff availability. It does not book an appointment for a patient.'},
+  ]),
+  topic('approvals','Review verification',['admin','org_admin'],['verification status','review approval','verification documents','hospital verification'],C.OPEN_APPROVALS,'review.approvals',[
+    {title:'Open Approvals',body:'Review the verification requests visible in your scope.'},
+    {title:'Inspect evidence',body:'Open the relevant record to see the available status and evidence. A document review is distinct from facility activation.'},
+    {title:'Follow the record controls',body:'Only authorized reviewers can make the review decision. Organization users can track the response and follow the permitted correction path.'},
+  ]),
+  topic('visits','Find a visit or appointment',['admin','org_admin','provider'],['find visit','appointment status','scheduled visit','visit history'],C.OPEN_VISITS,'guide.visits',[
+    {title:'Open Visits',body:'Use the directory to find an accessible recent or scheduled visit.'},
+    {title:'Open its details',body:'Review the visit status and schedule information available to your role.'},
+    {title:'Follow the permitted next step',body:'The owning visit workflow validates the current lifecycle. This guide does not create a patient appointment.'},
+  ]),
+  topic('support','Create a support request',['admin','org_admin','provider'],['support request','support ticket','report a problem','contact support'],C.OPEN_SUPPORT,'guide.support',[
+    {title:'Open Support',body:'Select the new request action.'},
+    {title:'Describe the issue',body:'Enter a concise subject and message, then choose the relevant category and priority.'},
+    {title:'Review the request',body:'Submit from the support workflow. You can return to Support to track your request status.'},
+  ]),
+  topic('payments','Review payments',['admin','org_admin'],['payment history','review payments','wallet balance','transaction history'],C.OPEN_FINANCE,'emergency.finance',[
+    {title:'Open Payments',body:'Review the payments and ledger views available to your role.'},
+    {title:'Read the record',body:'Choose a transaction to inspect its amount, currency, status and reference.'},
+    {title:'Check what was settled',body:'A recorded payment is not necessarily an available balance or a completed payout. Follow the record status and the permitted finance controls.'},
+  ]),
+  topic('settings','Find account settings',['admin','org_admin','provider','dispatcher','sponsor','viewer'],['account settings','edit profile','change password','workspace settings'],C.OPEN_SETTINGS,'guide.settings',[
+    {title:'Open Settings',body:'Choose the section that matches your account or workspace task.'},
+    {title:'Review the current value',body:'Open the relevant record or preference, then use the edit control if available.'},
+    {title:'Confirm the change there',body:'Any change is saved in the owning settings workflow. Authentication or verification may be required.'},
+  ]),
   topic('requests','Review emergency requests',['admin','org_admin','provider','dispatcher'],['emergency request','review request','patient request','emergency requests','review requests'],C.OPEN_REQUESTS,'review.requests',[
     {title:'Open Requests',body:'Use the request directory to find the relevant request.'},
     {title:'Open the record',body:'Review the current status, patient and assigned service details shown in your scope.'},
@@ -28,10 +70,12 @@ const GUIDE_TOPICS = Object.freeze([
   ]),
 ]);
 
-export const getGuideTopics = (profile, canReach, canCreateHospital) => !profile?.id || typeof canReach !== 'function' ? [] :
+export const getGuideTopics = (profile, canReach, canCreateHospital) => !profile?.id || profile.is_active === false || typeof canReach !== 'function' ? [] :
   GUIDE_TOPICS.filter(entry => entry.roles.includes(profile.role) &&
     canReach(profile,getCopilotCommand(entry.commandId)?.destination) &&
-    (entry.id !== 'add-hospital' || canCreateHospital === true));
+    (entry.id !== 'add-hospital' || canCreateHospital === true) &&
+    (!['beds','pricing','fleet'].includes(entry.id) || Boolean(getHospitalOperatorScope(profile))) &&
+    (entry.id !== 'schedules' || scheduledCareRelease.scheduleReads));
 
 const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 export const findGuideTopics = (question, topics) => {
