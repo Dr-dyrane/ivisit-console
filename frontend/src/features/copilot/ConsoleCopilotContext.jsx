@@ -8,11 +8,13 @@ import { useConsoleCopilotController } from './hooks/useConsoleCopilotController
 import {checkRouteAccess} from '../../config/routes';
 import { canReachRoute } from '../../config/mobileRouteActions';
 import { canOpenFinalDomainRequest } from './finalDomainRequests';
-import { getGuideTopics, getGuideCommand } from './groundedGuide';
+import { getGuideTopics } from './groundedGuide';
 import { canPreviewHospitalCreate } from '../../components/pages/hospitals/hospitalCreateModel';
 import { canLiveHospitalCreate, liveHospitalCreateEnabled } from '../../components/pages/hospitals/hospitalCreateLiveService';
 import { demoPreviewEnabled } from '../../lib/supabase';
 import {isValidUUID} from '../../lib/utils';
+import {bindIviTools} from './registry/iviToolRegistry';
+import {canOfferIviDispatch} from '../../services/emergencyResponseService';
 import {useReviewConversation} from './hooks/useReviewConversation';
 import { executeCopilotCommand } from './services/consoleCopilotExecutionService';
 
@@ -83,6 +85,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
 
   const canCreateHospital=canPreviewHospitalCreate(demoPreviewEnabled,profile)||(!demoPreviewEnabled&&canLiveHospitalCreate(liveHospitalCreateEnabled,profile));
   const guideTopics = useMemo(()=>getGuideTopics(profile,(p,path)=>checkRouteAccess(path.split('?')[0],p,can),canCreateHospital),[profile,can,canCreateHospital]);
+  const readTools=useMemo(()=>bindIviTools(guideTopics,{dispatch:canOfferIviDispatch(profile)}),[guideTopics,profile]);
   const {openGuide:openGuideMode}=controller;
   const [guideDraftActive,setGuideDraftActive]=useState(false);
   const [archive,setArchive]=useState({scope:principalKey,threads:[]});
@@ -110,7 +113,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
     reviewReturn.current={scope:principalKey,from:location.pathname,detail:'/emergencies?id='+encodeURIComponent(id)};
     navigate(reviewReturn.current.detail);
   },[principalKey,location.pathname,navigate,canNavigateReview]);
-  const reviewChat=useReviewConversation({principalKey,profile,orgId,canNavigate:canNavigateReview,navigateRecord:navigateReviewRecord,navigateQueue:navigate,onGuideIntent:openGuideMode});
+  const reviewChat=useReviewConversation({tools:readTools,principalKey,profile,orgId,canNavigate:canNavigateReview,navigateRecord:navigateReviewRecord,navigateQueue:navigate,onGuideIntent:openGuideMode});
   const openGuide=useCallback((question='')=>{
     if(!guideTopics.length)return;
     closeContextPanel();
@@ -122,12 +125,12 @@ export const ConsoleCopilotProvider = ({ children }) => {
   },[guideTopics.length,closeContextPanel,openGuideMode,proposal,reviewChat]);
   const openGuideWorkflow=useCallback(async topicId=>{
     if(phase!=='guide')return null;
-    const command=getGuideCommand(topicId,guideTopics);
+    const command=readTools.command(topicId);
     if(!command)return null;
     const receipt=await runCommand(command.command,{actionId:command.actionId});
     close();
     return receipt;
-  },[phase,guideTopics,runCommand,close]);
+  },[phase,readTools,runCommand,close]);
   const [guideBusy,setGuideBusy]=useState(false);
   const restoreThread=useCallback(id=>{
     const thread=sessionThreads.find(item=>item.id===id);

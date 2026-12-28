@@ -16,8 +16,9 @@ test('resolves prior groups, paraphrases, ambiguity and ordinal references',()=>
 });
 test('does not invent wait semantics, causal explanation or urgency',()=>{
   const result=buildReviewAnswer({action:'wait',group:'requests'},referent,evidence);
-  expect(result.title).toBe('R-104 was created first');
-  expect(result.body).toContain('cannot verify when');
+  expect(result.title).toBe('Review start times are unavailable.');
+  expect(result.body).toContain('R-104 was created first');
+  expect(result.body).toContain('Creation time alone');
   expect(result.selectedId).toBe('a');
   expect(requestAgeText(rows[0],evidence.observedAt)).toBe('Created 18 min ago');
   const why=buildReviewAnswer({action:'why',group:'requests'},{...referent,evidence,selectedId:'a'},evidence);
@@ -38,7 +39,7 @@ test('partial, denied, empty and invalid timestamps are separate outcomes',()=>{
 });
 test('ties retain both records without a fabricated unique selection',()=>{
   const tied={...evidence,rows:[rows[0],{...rows[1],createdAt:rows[0].createdAt},rows[2]]};
-  expect(buildReviewAnswer({action:'wait',group:'requests'},referent,tied)).toMatchObject({title:'Earliest-created requests (tied)',selectedId:null,rows:tied.rows.slice(0,2)});
+  expect(buildReviewAnswer({action:'wait',group:'requests'},referent,tied)).toMatchObject({title:'Review start times are unavailable.',body:expect.stringContaining('share the earliest creation time'),selectedId:null,rows:tied.rows.slice(0,2)});
   expect(sameReviewMembers(evidence,tied)).toBe(true);
 });
 test('tie can be inspected by visible ordinal before a causal follow-up',()=>{

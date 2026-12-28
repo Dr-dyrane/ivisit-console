@@ -8,7 +8,8 @@ import {IviMark} from '../components/IviMark';
 import {DetailRailActions} from '../../../components/console/WorkspaceStage';
 import {CopilotComposer} from '../components/CopilotComposer';
 import { GroundedGuidePanel } from '../components/GroundedGuidePanel';
-import { ProposalSummary, EvidenceCard, HideTodayReview } from '../components/ProposalSummary';
+import { ProposalSummary, EvidenceCard } from '../components/ProposalSummary';
+import { COPILOT_ACTION_IDS } from '../model/copilotContracts';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
 import { bedIdentity, facilityIdentity, fleetIdentity, requestIdentity } from '../../../constants/recordIdentity';
 import { navigationIdentity } from '../../../config/navigationIdentity';
@@ -53,7 +54,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
     workflow={<>
       {pending||details?<WorkflowSheetHeader title={title} subtitle={subtitle} onBack={back} backDisabled={workflowProps.isExecuting}/>:<IviHeader mobile onNewChat={onNewChat} disabled={workflowProps.isExecuting||guide?.busy}/>}
       <div ref={body} data-copilot-mobile-body className="space-y-3 pb-5">
-        {guide?<GroundedGuidePanel key={guide.sessionId} {...guide}/>:isPreparing||error||!proposal?<ProposalSummary mobile proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>:
+        {guide?<GroundedGuidePanel key={guide.sessionId} {...guide}/>:isPreparing||error||!proposal||(!pending&&proposal.actionId===COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN)?<ProposalSummary mobile onHideReview={onAsk} proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>:
           pending?<section aria-label="Confirm Ivi action" className="space-y-3">
             <div className="surface-card rounded-card p-4">
               <WorkflowRow embedded label={pending.label} detail="Review and open this workflow. No changes are made here." {...actionIdentity(pending)}/>
@@ -65,7 +66,6 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
           </section>:details?<section aria-label="Overview" className="space-y-2">
             {evidenceGroups.map((group,i)=><WorkflowGroup key={i} family="metric" iconRows>{group.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup>)}
           </section>:<>
-            <HideTodayReview proposal={proposal} onHide={onAsk} disabled={workflowProps.isExecuting}/>
             <div data-copilot-guidance className="flex items-start gap-3 px-1 pb-2">
               <IviMark size={40}/>
               <div className="min-w-0 flex-1">

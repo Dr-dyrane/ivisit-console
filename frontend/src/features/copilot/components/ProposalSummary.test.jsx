@@ -162,3 +162,22 @@ describe('Today guidance disclosure',()=>{
     expect(renderToStaticMarkup(<HideTodayReview proposal={review} onHide={()=>{}} disabled/>)).toBe('');
   });
 });
+
+test('Today leads with evidence, keeps warnings visible and discloses secondary actions', () => {
+  const markup = renderToStaticMarkup(<ProposalSummary mobile onHideReview={()=>{}} proposal={{
+    actionId:'dashboard.explain', title:'Requests', summary:'Check readiness.',
+    evidence:[
+      {label:'Requests', value:'3 to review', status:'critical'},
+      {label:'Approvals', value:'4 waiting', status:'attention'},
+      {label:'Data connection', value:'Offline', status:'blocked'},
+    ],
+    suggestedActions:['Review requests','Review approvals'].map(label=>({id:label,label,availability:'available'})),
+  }}/>);
+  expect(markup).toContain('3 to review');
+  expect(markup).toContain('4 waiting');
+  expect(markup).toContain('Review requests');
+  expect(markup).toContain('Offline');
+  expect(markup.indexOf('Offline')).toBeLessThan(markup.indexOf('Review requests'));
+  expect(markup).toContain('More actions (1)');
+  expect(markup).not.toContain('Review approvals');
+});

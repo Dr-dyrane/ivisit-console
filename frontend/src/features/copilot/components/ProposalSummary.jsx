@@ -4,7 +4,7 @@ import {IviMark} from './IviMark';
 import { TapButton } from '../../../components/mobile/canon/Tap';
 import { COPILOT_ACTION_IDS } from '../model/copilotContracts';
 import { Button } from '../../../components/ui/button';
-import { GroupPanel, MetricRow, ROW_IDENTITY_TONES } from '../../../components/mobile/canon/GroupedList';
+import { GROUP_PANEL_FROSTED, GroupPanel, MetricRow, ROW_IDENTITY_TONES } from '../../../components/mobile/canon/GroupedList';
 import { revealOnDetailsOpen } from '../../../utils/revealDisclosure';
 import { InfoDisclosure } from '../../../components/console/InfoDisclosure';
 import { WorkflowTapButton } from '../../../components/mobile/canon/WorkflowTapButton';
@@ -105,8 +105,15 @@ export const EvidenceCard = ({ item, mobile=false }) => {
   );
 };
 
+// Today already has a conversation heading. Keep the shared surface without
+// inserting another heading between the answer and its supporting rows.
+const SummaryGroup = ({ today, family, label, children }) => today
+  ? <div data-row-family={family} className={GROUP_PANEL_FROSTED}>{children}</div>
+  : <GroupPanel family={family} label={label} count={null}>{children}</GroupPanel>;
+
 const WorkflowActions = ({
   actions,
+  today=false,
   mobile=false,
   pendingAction,
   isExecuting,
@@ -117,7 +124,10 @@ const WorkflowActions = ({
 }) => {
   const [showMore,setShowMore]=useState(false);
   if (!actions?.length) return null;
-  const visible=showMore?actions:actions.slice(0,4);
+  const limit=today ? 1 : 4;
+  const primary = today && actions.find(action => action.availability === 'available');
+  const ordered = primary ? [primary, ...actions.filter(action => action !== primary)] : actions;
+  const visible = showMore ? ordered : ordered.slice(0, limit);
   const groups=Array.from({length:Math.ceil(visible.length/4)},(_,index)=>visible.slice(index*4,index*4+4));
 
   if (pendingAction) {
@@ -165,7 +175,7 @@ const WorkflowActions = ({
 
   if(mobile) return <section aria-label="Prepared actions" aria-busy={isExecuting}>
     {executionError&&<p role="alert" className="px-2 text-sm text-destructive">This workflow could not be opened. Try again.</p>}
-    {groups.map((group,index)=><GroupPanel key={index} family="navigation" label={index===0?"Next steps":undefined} count={null}>
+    {groups.map((group,index)=><SummaryGroup key={index} today={today} family="navigation" label={index===0?"Next steps":undefined}>
       {group.map((action)=>{
         const destination=getCopilotCommand(action.command?.id)?.destination?.split('?')[0];
         const hospitalIdentities={'manage.beds':bedIdentity('all'),'manage.hospital_pricing':facilityIdentity.price_range,'manage.hospital_fleet':fleetIdentity.unit};
@@ -176,12 +186,20 @@ const WorkflowActions = ({
             disabled={isExecuting||action.availability!=='available'} title={action.availability==='available'?undefined:action.reason}
             className="flex h-auto min-h-[54px] w-full items-center justify-start gap-3 px-2 py-2 text-left whitespace-normal rounded-inner hover:bg-foreground/[0.06] hover:text-foreground">
             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[identity.tone]}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>
-            <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{action.label}</span>
+            <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
+              {action.label}
+              {today && action.availability !== 'available' && action.reason &&
+                <span className="block text-xs font-normal text-muted-foreground">{action.reason}</span>}
+            </span>
             <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true"/>
           </WorkflowTapButton>
         </React.Fragment>;
       })}
-    </GroupPanel>)}{actions.length>4&&<Button type="button" variant="ghost" className="w-full min-h-11 text-sm" onClick={()=>setShowMore(!showMore)}>{showMore?'Show fewer':'See more ('+(actions.length-4)+')'}</Button>}
+    </SummaryGroup>)}
+    {actions.length>limit&&<Button type="button" variant="ghost" aria-expanded={showMore} className="w-full min-h-11 text-sm" onClick={()=>setShowMore(!showMore)}>
+      {showMore?'Show fewer':(today?'More actions':'See more')+' ('+(actions.length-limit)+')'}
+      <ChevronDown size={16} aria-hidden="true" className={showMore?'rotate-180':''}/>
+    </Button>}
   </section>;
 
   return (
@@ -264,19 +282,24 @@ export const ProposalSummary = ({
   }
 
   if (!proposal) return null;
+  const today = mobile && proposal.actionId === COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN;
   const evidence = proposal.evidence || [];
   const immediate = [];
   const additional = [];
   evidence.forEach((item, index) => {
     if(mobile&&item.label==="Data connection"&&item.value==="Live")return;
     // Never hide a warning, urgent signal or confirmation.
-    if (index < 2 || ['attention','blocked','critical','ready'].includes(item.status)) immediate.push({item,index});
+    const primary = today ? ['Requests','Approvals'].includes(item.label) || immediate.length === 0 : index < 2;
+    if (primary || ['attention','blocked','critical','ready'].includes(item.status)) immediate.push({item,index});
     else additional.push({item,index});
   });
 
   const immediateGroups=Array.from({length:Math.ceil(immediate.length/4)},(_,i)=>immediate.slice(i*4,i*4+4));
-  const prioritizeActions=proposal.actionId==='emergency.explain_next_action'||(mobile&&proposal.suggestedActions?.some(action=>['manage.beds','manage.hospital_pricing','manage.hospital_fleet'].includes(action.id)));
+  const facilityAction = mobile && proposal.suggestedActions?.some(action =>
+    ['manage.beds', 'manage.hospital_pricing', 'manage.hospital_fleet'].includes(action.id));
+  const prioritizeActions = !today && (proposal.actionId === 'emergency.explain_next_action' || facilityAction);
   const workflowActions=<WorkflowActions
+        today={today}
         actions={proposal.suggestedActions}
         mobile={mobile}
         pendingAction={pendingAction}
@@ -286,27 +309,31 @@ export const ProposalSummary = ({
         onCancelAction={onCancelAction}
         onConfirmAction={onConfirmAction}
       />;
+  if (today && pendingAction) return workflowActions;
   return (
-    <div className="space-y-5" aria-live="polite">
-      <HideTodayReview proposal={proposal} onHide={onHideReview} disabled={pendingAction||isExecuting}/>
-      <div className="space-y-2">
+    <div className={today?'space-y-3':'space-y-5'} aria-live="polite">
+      {today ? <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2"><IviMark/><h3 className="text-base font-semibold">Today</h3></div>
+        <HideTodayReview proposal={proposal} onHide={onHideReview} disabled={isExecuting}/>
+      </div> : <div className="space-y-2">
         <p className="text-lg font-medium text-foreground">{proposal.title}</p>
         {(!mobile||!/^\d+ details? to review\.$/.test(proposal.summary))&&<p className="text-sm leading-relaxed text-muted-foreground">{proposal.summary}</p>}
-      </div>
-
+      </div>}
       {prioritizeActions&&workflowActions}
 
       {immediate.length > 0 && (mobile ?
-        <>{immediateGroups.map((group,i)=><GroupPanel key={i} family="metric" label={i===0?"Key details":undefined} count={null}>
+        <>{immediateGroups.map((group,i)=><SummaryGroup key={i} today={today} family="metric" label={i===0?"Key details":undefined}>
           <div aria-label="Key details">
             {group.map(({item,index}) => <React.Fragment key={`${item.label}-${index}`}><EvidenceCard mobile item={item}/></React.Fragment>)}
           </div>
-        </GroupPanel>)}</> :
+        </SummaryGroup>)}</> :
         <dl className="space-y-2" aria-label="Key details">
           {immediate.map(({item,index}) => <EvidenceCard key={`${item.label}-${index}`} item={item} />)}
         </dl>
       )}
 
+      {today && proposal.summary && !/^\d+ details? to review\.$/.test(proposal.summary) &&
+        <p className="px-1 text-base leading-6">{proposal.summary}</p>}
       {!prioritizeActions&&workflowActions}
 
       {additional.length > 0 && (mobile ? <InfoDisclosure label={`More details (${additional.length})`}><div aria-label="More details">{additional.map(({item,index})=><React.Fragment key={`${item.label}-${index}`}><EvidenceCard mobile item={item}/></React.Fragment>)}</div></InfoDisclosure> :

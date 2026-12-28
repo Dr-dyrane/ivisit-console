@@ -6,6 +6,7 @@ import {bedIdentity,facilityIdentity,fleetIdentity} from '../../../constants/rec
 import { navigationIdentity } from '../../../config/navigationIdentity';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
 import {HospitalCreateSheet} from '../../../components/pages/hospitals/HospitalCreateSheet';
+import {bindIviTools} from '../registry/iviToolRegistry';
 import {IviSchedulePanel} from './IviSchedulePanel';
 import {isScheduleCreateQuestion,canOfferIviSchedule} from '../iviScheduleIntent';
 import {lookupIviWorkflowKnowledge,getIviOnboardingKnowledge} from '../iviWorkflowKnowledge';
@@ -25,7 +26,17 @@ import {ReviewConversationPanel} from "./ReviewConversationPanel";
 export const GroundedGuidePanel = props=>props.review?<ReviewConversationPanel review={props.review} onAsk={props.onReviewAsk} onChoose={props.onReviewChoose} onOpen={props.onReviewOpen} onStop={props.onReviewStop} onHandoff={props.onReviewHandoff}/>:<GuideContent {...props}/>;
 
 const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion='',initialTopic=null,contextReply=null,onDraftStateChange,sessionId,archiveId,restoredSnapshot,onResumeRecent,onSnapshot,onReviewToday,onFactualAsk}) => {
-  const direct=(question,entry)=>entry?.id==='add-hospital'&&canCreateHospital&&/^(?:(?:i (?:want|need) to|please) +)?(?:add|register|claim)(?: +a| +an)?(?: +new)? +hospital[.!]?$/i.test(question.trim())||entry?.id==='support'&&canSubmitSupportRequest(profile)&&/^(?:(?:i (?:want|need) to|please) +)?(?:create|submit|open|raise)(?: +a| +an| +new)? +support (?:request|ticket)[.!]?$/i.test(question.trim())||entry?.id==='dispatch'&&canOfferIviDispatch(profile)&&isDispatchDraftQuestion(question)||entry?.id==='schedules'&&canOfferIviSchedule(profile)&&isScheduleCreateQuestion(question);
+  const tools=bindIviTools(topics,{
+    'add-hospital':canCreateHospital,
+    support:canSubmitSupportRequest(profile),
+    dispatch:canOfferIviDispatch(profile),
+    schedules:canOfferIviSchedule(profile),
+  });
+  const direct=(question,entry)=>Boolean(tools.draft(entry?.id))&&(
+    entry.id==='add-hospital'&&/^(?:(?:i (?:want|need) to|please) +)?(?:add|register|claim)(?: +a| +an)?(?: +new)? +hospital[.!]?$/i.test(question.trim())||
+    entry.id==='support'&&/^(?:(?:i (?:want|need) to|please) +)?(?:create|submit|open|raise)(?: +a| +an| +new)? +support (?:request|ticket)[.!]?$/i.test(question.trim())||
+    entry.id==='dispatch'&&isDispatchDraftQuestion(question)||
+    entry.id==='schedules'&&isScheduleCreateQuestion(question));
   const initialOnboarding=!initialTopic&&getIviOnboardingKnowledge(initialQuestion,{profile,pathname});
   const firstMatches=initialOnboarding?[]:initialTopic?topics.filter(topic=>topic.id===initialTopic):initialQuestion?(isScheduleCreateQuestion(initialQuestion)&&topics.some(t=>t.id==='schedules')?topics.filter(t=>t.id==='schedules'):findGuideTopics(initialQuestion,topics)):null;
   const firstSelected=firstMatches?.length===1?firstMatches[0]:null;
@@ -77,6 +88,8 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   },[]);
   const stopLanguage=()=>{languagePending.current?.abort();languagePending.current=null;setLanguageStage(null);setLanguageUnavailable(true);};
   const selected=topics.find(topic=>topic.id===selectedId);
+  const draft=tools.draft(selectedId);
+  const knowledgeTopic=knowledge && tools.workflow(knowledge.id)?.topic;
   const denied=knowledge?[]:getGuideAccessAdvice(languageTopic?getGuideTopicTitle(languageTopic):turn,profile,topics);
   useEffect(()=>{if(!turn)return;const frame=requestAnimationFrame(()=>activeTurn.current?.scrollIntoView?.({block:'start',behavior:reduceMotion?'instant':'smooth'}));return ()=>cancelAnimationFrame(frame);},[turn,reduceMotion]);
   const currentReply=knowledge?{title:knowledge.title,body:knowledge.body}:capabilityReply?{title:capabilityReply.title,body:capabilityReply.body}:selected?{title:creating?(selected.id==='add-hospital'?'Hospital registration workflow':selected.id==='dispatch'?'Responder offer workflow':selected.id==='schedules'?'Staff scheduling workflow':'Support submission workflow'):selected.steps[step]?.title,body:creating?(settled==='confirmed'?'Submission confirmed.':settled==='uncertain'?'Submission could not be confirmed. Check the owning workspace before retrying.':'Draft opened. Submission is not implied.'):followupNote||selected.steps[step]?.body}:denied.length?{title:'Access unavailable',body:denied.map(item=>item.detail).join(' ')}:{title:matches?.length?'Choose a workflow.':'No verified guide matched.'};
@@ -103,7 +116,7 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
       if(followup==='next')setStep(Math.min(topic.steps.length-1,previousStep+1));
       else if(followup==='back')setStep(Math.max(0,previousStep-1));
       else if(followup==='draft'){
-        if((active==='add-hospital'&&canCreateHospital)||(active==='support'&&canSubmitSupportRequest(profile))||(active==='dispatch'&&canOfferIviDispatch(profile))||(active==='schedules'&&canOfferIviSchedule(profile)))setCreating(true);
+        if(tools.draft(active))setCreating(true);
         else {setStep(topic.steps.length-1);setFollowupNote('I can guide you there. Confirm the action in its workspace.');}
       }else {setStep(Math.min(previousStep,topic.steps.length-1));if(active==='dispatch')setFollowupNote(['Selecting the exact request prevents an offer being sent for the wrong ride.','An available vehicle is not necessarily eligible for an offer. Check payment, staffing and current availability in the request workflow.','An offer is not an acceptance. The responder must accept before the ride progresses.'][Math.min(previousStep,2)]);}
       return;
@@ -133,10 +146,10 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
     {languageStage?<div role="status" className="flex items-center justify-between text-sm text-muted-foreground px-1">{languageStage}<TapButton className="min-h-11 px-2" onClick={stopLanguage}>Stop</TapButton></div>:reply}
     {!activeWorkflow&&<DetailRailActions>{iviLanguagePreview&&<p className="text-xs text-muted-foreground text-center mb-2">AI preview · Use fictional examples only</p>}<CopilotComposer onAsk={ask} disabled={Boolean(languageStage)}/></DetailRailActions>}
   </motion.section>;
-  if(creating&&selected?.id==="add-hospital"&&canCreateHospital)return conversation(<HospitalCreateSheet embedded profile={profile} onClose={closeWorkflow} onSettlement={setSettled} onBusy={onBusy} onOpenExisting={onOpenExistingHospital} onOpenFacilities={open}/>,true);
-  if(creating&&selected?.id==="support"&&canSubmitSupportRequest(profile))return conversation(<SupportSubmissionPanel profile={profile} onCancel={closeWorkflow} onSettlement={setSettled} onOpenSupport={open} onBusy={onBusy}/>,true);
-  if(creating&&selected?.id==='schedules'&&canOfferIviSchedule(profile))return conversation(<IviSchedulePanel profile={profile} onCancel={closeWorkflow} onSettlement={setSettled} onOpenSchedules={open} onBusy={onBusy}/>,true);
-  if(creating&&selected?.id==='dispatch'&&canOfferIviDispatch(profile))return conversation(<IviDispatchPanel profile={profile} onCancel={closeWorkflow} onSettlement={setSettled} onOpenRequests={open} onBusy={onBusy}/>,true);
+  if(creating&&draft&&selected?.id==="add-hospital")return conversation(<HospitalCreateSheet embedded profile={profile} onClose={closeWorkflow} onSettlement={setSettled} onBusy={onBusy} onOpenExisting={onOpenExistingHospital} onOpenFacilities={open}/>,true);
+  if(creating&&draft&&selected?.id==="support")return conversation(<SupportSubmissionPanel profile={profile} onCancel={closeWorkflow} onSettlement={setSettled} onOpenSupport={open} onBusy={onBusy}/>,true);
+  if(creating&&draft&&selected?.id==='schedules')return conversation(<IviSchedulePanel profile={profile} onCancel={closeWorkflow} onSettlement={setSettled} onOpenSchedules={open} onBusy={onBusy}/>,true);
+  if(creating&&draft&&selected?.id==='dispatch')return conversation(<IviDispatchPanel profile={profile} onCancel={closeWorkflow} onSettlement={setSettled} onOpenRequests={open} onBusy={onBusy}/>,true);
   if(selected){
     const current=selected.steps[step],last=step===selected.steps.length-1;
     return conversation(<section aria-label="Workflow guide" className="space-y-3">
@@ -152,16 +165,13 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
         </div>
       </div>
       {error&&<p role="alert" className="text-sm text-destructive px-2">This workflow could not be opened. Try again.</p>}
-      {selected.id==="add-hospital"&&canCreateHospital&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>Start here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
-      {selected.id==="support"&&canSubmitSupportRequest(profile)&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>Create here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
-      {selected.id==='schedules'&&canOfferIviSchedule(profile)&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>Create here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
-      {selected.id==='dispatch'&&canOfferIviDispatch(profile)&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>Prepare offer<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
-      {(selected.id==='add-hospital'&&canCreateHospital)||(selected.id==='support'&&canSubmitSupportRequest(profile))||(selected.id==='dispatch'&&canOfferIviDispatch(profile))||(selected.id==='schedules'&&canOfferIviSchedule(profile))?
+      {draft&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>{draft.label}<ArrowRight size={16}/></WorkflowPrimary>}
+      {draft?
         <TapButton data-visual-role="workflow-secondary" className="min-h-12 w-full flex items-center justify-center gap-2 rounded-button text-sm font-medium text-foreground hover:bg-foreground/5" onClick={open} disabled={opening}>{opening?'Opening…':getCopilotCommand(selected.commandId)?.label}<ChevronRight size={16} aria-hidden="true"/></TapButton>:
         <WorkflowPrimary onClick={open} disabled={opening}>{opening?'Opening…':getCopilotCommand(selected.commandId)?.label}<ArrowRight size={16} className="ml-2" aria-hidden="true"/></WorkflowPrimary>}
     </section>);
   }
-  if(knowledge)return conversation(<div role="status" className="space-y-3 px-1"><h3 className="text-sm font-semibold">{knowledge.title}</h3><p className="text-sm text-muted-foreground leading-relaxed">{knowledge.body}</p>{knowledge.navigationTopic&&topics.find(t=>t.id===knowledge.navigationTopic)&&<TapButton className="min-h-11 flex gap-1 items-center text-sm" onClick={()=>choose(topics.find(t=>t.id===knowledge.navigationTopic),true)}>Continue to guide<ChevronRight size={16}/></TapButton>}</div>);
+  if(knowledge)return conversation(<div role="status" className="space-y-3 px-1"><h3 className="text-sm font-semibold">{knowledge.title}</h3><p className="text-sm text-muted-foreground leading-relaxed">{knowledge.body}</p>{knowledgeTopic&&topics.find(t=>t.id===knowledgeTopic)&&<TapButton className="min-h-11 flex gap-1 items-center text-sm" onClick={()=>choose(topics.find(t=>t.id===knowledgeTopic),true)}>Continue to guide<ChevronRight size={16}/></TapButton>}</div>);
   if(denied.length&&!matches?.length)return conversation(null);
   const candidates=capabilityReply?capabilityReply.topicIds.map(id=>topics.find(entry=>entry.id===id)).filter(Boolean):matches?.length?topics.filter(entry=>matches.includes(entry.id)):suggestions;
   const visible=showAll?candidates:candidates.slice(0,4);

@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom';
 import {useLocation} from 'react-router-dom';
 import {getRouteLabel,PageBackGlyph} from '../../../components/navigation/PageBackControl';
 import {navigationIdentity} from '../../../config/navigationIdentity';
+import {IviMark} from './IviMark';
 import {History,X,ChevronRight,Plus,Trash2} from 'lucide-react';
 import {motion,useReducedMotion} from 'framer-motion';
 import {useWorkflowSheetNavigation} from '../../../components/mobile/canon/WorkflowSheetNavigation';
@@ -15,6 +16,9 @@ export const IviHeader=({onClose,onNewChat,disabled=false,newChatDisabled=false,
   const [historyOpen,setHistoryOpen]=useState(false),[showAll,setShowAll]=useState(false),[deleteRequested,setDeleteRequested]=useState(null);
   const close=onClose||sheet?.onClose,blocked=disabled||sheet?.closeDisabled;
   const history=copilot.sessionThreads||[],visible=showAll?history:history.slice(0,4);
+  const review=copilot.guide?.review;
+  const today=copilot.proposal?.actionId==='dashboard.explain';
+  const currentTopic=review?.dispatchMode?'Dispatch queue':review?.completedMode?'Completed rides':review?'Request review':today?'Today':null;
   const contextDot=({active:"bg-sky-500",success:"bg-emerald-500",primary:"bg-primary",muted:"bg-muted-foreground"})[navigationIdentity(location.pathname).tone]||"bg-muted-foreground";
   const leaveHistory=()=>{setHistoryOpen(false);setDeleteRequested(null);};
   const enterHistory=()=>{setHistoryOpen(true);setDeleteRequested(null);setShowAll(false);};
@@ -25,13 +29,20 @@ export const IviHeader=({onClose,onNewChat,disabled=false,newChatDisabled=false,
       {historyFocused?<><TapButton className={control+" text-[hsl(var(--spark)/0.9)]"} aria-label="Back to chat" onClick={leaveHistory}><PageBackGlyph/></TapButton><h2 className="absolute left-1/2 -translate-x-1/2 text-lg font-semibold">History</h2></>:<TapButton className="inline-flex h-11 items-center gap-2 rounded-pill surface-card px-4 text-sm font-semibold" aria-label="History" aria-expanded={false} onClick={enterHistory}><History size={16} aria-hidden="true"/>History</TapButton>}
       {close&&<TapButton className={control} disabled={blocked} aria-label="Close Ivi" onClick={close}><X size={21} aria-hidden="true"/></TapButton>}
     </div>
-    {!historyFocused&&copilot.phase!=='guide'&&copilot.proposal&&<p data-ivi-context-label className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground"><span className={"h-1.5 w-1.5 rounded-pill "+contextDot}/> {getRouteLabel(location.pathname)}</p>}
+    {!historyFocused&&!today&&copilot.phase!=='guide'&&copilot.proposal&&<p data-ivi-context-label className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground"><span className={"h-1.5 w-1.5 rounded-pill "+contextDot}/> {getRouteLabel(location.pathname)}</p>}
     {copilot.discardRequested?<section aria-label="Discard unfinished draft?" className="surface-card rounded-card p-4 space-y-3" role="alert">
       <p className="text-sm font-semibold">Discard unfinished draft?</p><p className="text-sm text-muted-foreground">Your unsent changes will be lost.</p>
       <div className="flex items-center justify-end gap-2"><TapButton className="min-h-11 px-3 rounded-pill text-sm" onClick={copilot.cancelDiscard}>Keep editing</TapButton><TapButton className="min-h-11 px-4 rounded-pill bg-foreground text-background text-sm font-semibold" onClick={copilot.confirmDiscard}>Discard draft</TapButton></div>
     </section>:historyFocused&&<motion.section aria-label="Session conversation history" data-ivi-history-page initial={reduceMotion?false:{opacity:0,y:4}} animate={{opacity:1,y:0}} transition={{duration:.18}} className="flex flex-col min-h-0 gap-4 overflow-y-auto overscroll-contain pb-5">
       {onNewChat&&<TapButton className="flex min-h-12 w-full items-center justify-center gap-2 rounded-pill surface-card px-3 text-sm font-semibold" disabled={blocked||newChatDisabled} onClick={()=>{leaveHistory();onNewChat();}}><Plus size={18}/>New chat</TapButton>}
-      {history.length===0?<p className="py-8 text-center text-sm text-muted-foreground">No conversations yet.</p>:<div className="space-y-3">
+      {currentTopic&&<div className="space-y-2">
+        <p className="px-1 text-xs font-medium text-muted-foreground">Current chat</p>
+        <TapButton onClick={leaveHistory} className="flex w-full min-h-14 items-center gap-3 px-4 surface-card rounded-card">
+          <IviMark/><span className="flex-1 text-left text-sm font-medium">{currentTopic}</span>
+          <span className="text-xs text-muted-foreground">Return to chat</span>
+        </TapButton>
+      </div>}
+      {history.length===0?<p className="py-8 text-center text-sm text-muted-foreground">No saved chats yet.</p>:<div className="space-y-3">
         <div className="flex items-center justify-between px-1"><p className="text-xs font-medium text-muted-foreground">This session only</p>{!deleteRequested&&<TapButton className="min-h-11 px-2 text-xs text-muted-foreground" onClick={()=>setDeleteRequested({all:true})}>Clear history</TapButton>}</div>
         {Array.from({length:Math.ceil(visible.length/4)},(_,i)=><div key={i} className="surface-card rounded-card overflow-hidden">{visible.slice(i*4,i*4+4).map(thread=><div key={thread.id} className="flex items-center min-h-14">
           <TapButton disabled={blocked||newChatDisabled} className="flex min-h-14 min-w-0 flex-1 items-center gap-2 px-4 text-left hover:bg-foreground/5" onClick={()=>{leaveHistory();copilot.resumeGuideChat?.(thread.id);}}><span className="min-w-0 flex-1 truncate text-sm font-medium">{thread.snapshot.turns[0]?.question}</span><ChevronRight size={17}/></TapButton>

@@ -21,7 +21,7 @@ export function resolveReviewIntent(question,referent) {
   const open=q.match(/^(?:please )?open (?:the )?(first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)?)\b/);
   const inspect=q.match(/^(?:please )?(?:tell me about|inspect|select|show) (?:the )?(first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)?)\b/);
   const selected=/^(?:please )?open (?:that one|it|this request|request)$/.test(q);
-  const assign=/\b(assign|dispatch) (?:a |the )?(unit|ambulance|responder)\b/.test(q);
+  const assign=/\b(assign|dispatch) (?:a |the )?(unit|ambulance|responder)\b/.test(q)||/^(?:can (?:we|i) dispatch (?:it|this|that one|this request)|is (?:it|this|that one) ready for dispatch|check dispatch readiness for (?:it|this request))$/.test(q);
   if(!wait&&!oldest&&!rest&&!why&&!open&&!inspect&&!selected&&!assign)return null;
   const action=wait?'wait':oldest?'oldest':rest?'rest':why?'why':open||selected?'open':inspect?'inspect':'assign';
   const explicitGroup=/\bapprovals?\b/.test(q)?'approvals':/\brequests?\b/.test(q)?'requests':null;
@@ -78,8 +78,14 @@ export function buildReviewAnswer(intent,previous,evidence) {
   if(!Number.isFinite(observed)||evidence.rows.some(row=>!validCreated(row,observed)))return output('Time unavailable','A request has a missing or invalid creation time, so I cannot compare all records.',{handoff:'requests'});
   const sorted=[...evidence.rows].sort(byAge);
   const oldest=sorted.filter(row=>Date.parse(row.createdAt)===Date.parse(sorted[0].createdAt));
-  const prefix=intent.action==='wait'?'I cannot verify when each request entered review. ':'';
-  return output(oldest.length>1?'Earliest-created requests (tied)':label(oldest[0])+' was created first',prefix+'Creation time is not the time spent waiting or a clinical priority.',{rows:oldest,selectedId:oldest.length===1?oldest[0].id:null});
+  const tied=oldest.length>1;
+  const comparison=tied?'Earliest-created requests (tied)':label(oldest[0])+' was created first';
+  const selection={rows:oldest,selectedId:tied?null:oldest[0].id};
+  if(intent.action==='wait'){
+    return output('Review start times are unavailable.',
+      (tied?'These requests share the earliest creation time.':comparison+'.')+' Creation time alone can’t tell us who waited longest.',selection);
+  }
+  return output(comparison,'Creation time does not establish wait time or clinical priority.',selection);
 }
 
 // High-confidence factual intent works even without a language provider.
