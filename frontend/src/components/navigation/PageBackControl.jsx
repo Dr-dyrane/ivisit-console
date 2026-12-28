@@ -1,5 +1,4 @@
 import React from 'react';
-import { ChevronLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useRouteBackHistory } from '../../app/RouteBackHistory';
 import { TapButton } from '../mobile/canon/Tap';
@@ -30,6 +29,15 @@ export const getRouteLabel = (pathname) => {
     };
 
 
+// A filled returning arrow is reserved for stack navigation, not row disclosure.
+// Drawn on the Console's 24px icon grid, with no enclosing surface.
+export function PageBackGlyph({ size = 20, className = '' }) {
+    return <svg data-page-back-glyph="true" aria-hidden="true" focusable="false"
+      width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M10.6 3.6a.7.7 0 0 0-1.15-.53L1.7 9.58a.7.7 0 0 0 0 1.07l7.75 6.5a.7.7 0 0 0 1.15-.53v-3.8h5.28c2.77 0 4.56 1.54 4.56 3.94 0 1.4-.58 2.66-1.62 3.62a.43.43 0 0 0 .45.7c2.18-.85 3.6-3.08 3.6-6.04 0-4.54-3.3-7.52-7.72-7.52H10.6V3.6Z"/>
+    </svg>;
+}
+
 // The same leading page-back affordance for dashboard and standalone routes.
 export function PageBackControl({ parentPath, className = '', desktop, safeStack = false }) {
     const navigate = useNavigate();
@@ -43,6 +51,6 @@ export function PageBackControl({ parentPath, className = '', desktop, safeStack
       data-header-back="true"
       data-desktop-back={desktop ? true : undefined}
     >
-      <ChevronLeft className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+      <PageBackGlyph className="shrink-0" />
     </TapButton>;
 }

@@ -87,7 +87,7 @@ test('all responsive headers reuse one leading icon-only back control', () => {
  expect(header).toContain('{backButton}');
  expect(header).toContain('data-desktop-back-slot className="absolute left-4 top-2.5 flex items-center"');
  expect(header).toContain('desktopStack?("absolute left-1/2 -translate-x-1/2');
- expect(back).toContain('<ChevronLeft className="h-[18px] w-[18px]'); expect(back).not.toContain('{label}');
+ expect(back).toContain('<PageBackGlyph className="shrink-0"'); expect(back).toContain('data-page-back-glyph="true"'); expect(back).not.toContain('{label}');
  expect(back).toContain("safePrevious ? navigate(-1) : navigate('/')");
  expect(back).toContain("useRouteBackHistory()");
  expect(header).not.toContain("isDesktop?'right-3':'left-3'");

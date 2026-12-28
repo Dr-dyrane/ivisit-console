@@ -1,9 +1,9 @@
 import React,{useState} from 'react';
 import {createPortal} from 'react-dom';
 import {useLocation} from 'react-router-dom';
-import {getRouteLabel} from '../../../components/navigation/PageBackControl';
+import {getRouteLabel,PageBackGlyph} from '../../../components/navigation/PageBackControl';
 import {navigationIdentity} from '../../../config/navigationIdentity';
-import {History,X,ChevronRight,Plus,ChevronLeft,Trash2} from 'lucide-react';
+import {History,X,ChevronRight,Plus,Trash2} from 'lucide-react';
 import {motion,useReducedMotion} from 'framer-motion';
 import {useWorkflowSheetNavigation} from '../../../components/mobile/canon/WorkflowSheetNavigation';
 import {TapButton} from '../../../components/mobile/canon/Tap';
@@ -22,7 +22,7 @@ export const IviHeader=({onClose,onNewChat,disabled=false,newChatDisabled=false,
   const historyFocused=historyOpen&&!copilot.discardRequested;
   const header=<header data-ivi-header data-ivi-history-open={historyFocused?true:undefined} data-workflow-sheet-header={mobile?true:undefined} className="relative space-y-2">
     <div className="relative flex min-h-[52px] items-center justify-between gap-2">
-      {historyFocused?<><TapButton className={control+" text-[hsl(var(--spark)/0.9)]"} aria-label="Back to chat" onClick={leaveHistory}><ChevronLeft size={18}/></TapButton><h2 className="absolute left-1/2 -translate-x-1/2 text-lg font-semibold">History</h2></>:<TapButton className="inline-flex h-11 items-center gap-2 rounded-pill surface-card px-4 text-sm font-semibold" aria-label="History" aria-expanded={false} onClick={enterHistory}><History size={16} aria-hidden="true"/>History</TapButton>}
+      {historyFocused?<><TapButton className={control+" text-[hsl(var(--spark)/0.9)]"} aria-label="Back to chat" onClick={leaveHistory}><PageBackGlyph/></TapButton><h2 className="absolute left-1/2 -translate-x-1/2 text-lg font-semibold">History</h2></>:<TapButton className="inline-flex h-11 items-center gap-2 rounded-pill surface-card px-4 text-sm font-semibold" aria-label="History" aria-expanded={false} onClick={enterHistory}><History size={16} aria-hidden="true"/>History</TapButton>}
       {close&&<TapButton className={control} disabled={blocked} aria-label="Close Ivi" onClick={close}><X size={21} aria-hidden="true"/></TapButton>}
     </div>
     {!historyFocused&&copilot.phase!=='guide'&&copilot.proposal&&<p data-ivi-context-label className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground"><span className={"h-1.5 w-1.5 rounded-pill "+contextDot}/> {getRouteLabel(location.pathname)}</p>}

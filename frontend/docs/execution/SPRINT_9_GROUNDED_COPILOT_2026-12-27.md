@@ -89,3 +89,7 @@ Final actual replay at code checkpoint a6c32a81: all ten combinations of 320/390
 ### Single launcher and approved page Back
 
 Analytics and full-page Search register their own scoped, currently rendered data with the Ivi provider, replacing duplicated inline launcher actions. The shared dock or stack entry opens that actual context, guarded by the existing route/principal authority; Today remains chat-first with optional Review today. Context shows one small page-identity label inside the conversation. Record/statistics-specific explanations remain as explicit text/caret actions in their owning details or CRUD sheet; the standalone Map retains its map-specific entry. The shared Back is the shipped 18px ChevronLeft with established spark token, icon-only 44px hit target, preserving safeStack/history behavior. History Back matches. Actual 390 dark and 1536 light audited 19 routes with a single visible Ivi glyph; final search context and responsive evidence ongoing. Five focused suites, 47/47 passed.
+
+### Founder-selected solid return glyph
+
+The stack header and Ivi History share a filled curved return arrow on a 24px grid (20px rendered), 44px accessible touch target, adaptive existing foreground, no icon wrapper or destination label. Row disclosure and operational Undo actions retain their distinct icons. Navigation semantics and route-scoped Ivi remain unchanged.
