@@ -1,3 +1,4 @@
+// grammar:heading=HospitalDirectoryDisclosure owns the accessible page headline and exact scope summary in both states
 // grammar:loadmore-append=useHospitalsPageController growing server prefix (20,40,60...)
 import React, {useEffect} from 'react';
 import { Hospital, Trash2, Plus } from 'lucide-react';
