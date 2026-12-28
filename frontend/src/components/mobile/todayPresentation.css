@@ -60,9 +60,9 @@
 .today-page-title { margin:0; flex-shrink:0; text-align:end; }
 .today-signal-eyebrow.today-signal-eyebrow.signal-eyebrow-quiet { font-size:13px; }
 .today-signal-eyebrow > span { width:7px; height:7px; }
-.today-hero-value.console-display-heading { display:flex; align-items:baseline; gap:11px; margin:8px 0 22px; line-height:1.02; }
+.today-hero-value.console-display-heading { display:flex; align-items:center; gap:11px; margin:8px 0 22px; line-height:1.02; }
 .today-hero-number { font-size:var(--ds-expressive-number-size); letter-spacing:var(--ds-expressive-number-tracking); line-height:.98; flex:none; }
-.today-hero-label { font-size:var(--ds-expressive-label-size); max-width:10em; min-width:0; font-weight:740; letter-spacing:var(--ds-expressive-label-tracking); line-height:1.04; overflow-wrap:normal; }
+.today-hero-label { font-size:var(--ds-expressive-label-size); max-width:5.7em; min-width:0; font-weight:740; letter-spacing:var(--ds-expressive-label-tracking); line-height:1.04; overflow-wrap:normal; }
 .today-hero-solo { max-width:12em; font-size:34px; }
 .today-primary-action { border-radius:30px; min-height:72px; }
 .today-primary-caption { font-size:15px; font-weight:650; letter-spacing:-.02em; }
