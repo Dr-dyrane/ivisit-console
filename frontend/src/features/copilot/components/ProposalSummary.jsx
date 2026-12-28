@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check, ChevronDown, Copy, Loader2, Sparkles } from 'lucide-react';
 import {IviMark} from './IviMark';
+import { TapButton } from '../../../components/mobile/canon/Tap';
+import { COPILOT_ACTION_IDS } from '../model/copilotContracts';
 import { Button } from '../../../components/ui/button';
 import { GroupPanel, MetricRow, ROW_IDENTITY_TONES } from '../../../components/mobile/canon/GroupedList';
 import { revealOnDetailsOpen } from '../../../utils/revealDisclosure';
@@ -210,6 +212,14 @@ const WorkflowActions = ({
   );
 };
 
+// Today is optional guidance, not a navigation destination.
+export const HideTodayReview = ({proposal,onHide,disabled}) =>
+  proposal?.actionId===COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN&&onHide&&!disabled
+    ? <TapButton className="min-h-11 flex items-center gap-1 px-1 text-sm text-muted-foreground" onClick={()=>onHide()}>
+        Hide review <ChevronDown size={16} className="rotate-180" aria-hidden="true"/>
+      </TapButton>
+    : null;
+
 export const ProposalSummary = ({
   proposal,
   mobile=false,
@@ -219,6 +229,7 @@ export const ProposalSummary = ({
   isExecuting = false,
   executionError,
   onRetry,
+  onHideReview,
   onPrepareAction,
   onCancelAction,
   onConfirmAction,
@@ -277,6 +288,7 @@ export const ProposalSummary = ({
       />;
   return (
     <div className="space-y-5" aria-live="polite">
+      <HideTodayReview proposal={proposal} onHide={onHideReview} disabled={pendingAction||isExecuting}/>
       <div className="space-y-2">
         <p className="text-lg font-medium text-foreground">{proposal.title}</p>
         {(!mobile||!/^\d+ details? to review\.$/.test(proposal.summary))&&<p className="text-sm leading-relaxed text-muted-foreground">{proposal.summary}</p>}

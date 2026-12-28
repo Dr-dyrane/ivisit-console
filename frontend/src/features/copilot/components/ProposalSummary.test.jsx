@@ -1,6 +1,6 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ProposalSummary } from './ProposalSummary';
+import { ProposalSummary, HideTodayReview } from './ProposalSummary';
 
 const proposal = {
   title: 'Request REQ-514070',
@@ -152,4 +152,13 @@ test('mobile evidence, actions and disclosed evidence have no ornamental hairlin
   expect(markup).toContain('data-row-family="navigation"');
   expect(markup).toContain('More details (2)');
   expect(markup).not.toContain('data-canon-hairline');
+});
+
+describe('Today guidance disclosure',()=>{
+  const review={...proposal,actionId:'dashboard.explain'};
+  it('provides an explicit collapse action only for Today guidance',()=>{
+    expect(renderToStaticMarkup(<HideTodayReview proposal={review} onHide={()=>{}}/>)).toContain('Hide review');
+    expect(renderToStaticMarkup(<HideTodayReview proposal={proposal} onHide={()=>{}}/>)).toBe('');
+    expect(renderToStaticMarkup(<HideTodayReview proposal={review} onHide={()=>{}} disabled/>)).toBe('');
+  });
 });

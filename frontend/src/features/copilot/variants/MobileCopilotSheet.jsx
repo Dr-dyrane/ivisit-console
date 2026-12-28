@@ -8,7 +8,7 @@ import {IviMark} from '../components/IviMark';
 import {DetailRailActions} from '../../../components/console/WorkspaceStage';
 import {CopilotComposer} from '../components/CopilotComposer';
 import { GroundedGuidePanel } from '../components/GroundedGuidePanel';
-import { ProposalSummary, EvidenceCard } from '../components/ProposalSummary';
+import { ProposalSummary, EvidenceCard, HideTodayReview } from '../components/ProposalSummary';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
 import { bedIdentity, facilityIdentity, fleetIdentity, requestIdentity } from '../../../constants/recordIdentity';
 import { navigationIdentity } from '../../../config/navigationIdentity';
@@ -65,6 +65,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
           </section>:details?<section aria-label="Overview" className="space-y-2">
             {evidenceGroups.map((group,i)=><WorkflowGroup key={i} family="metric" iconRows>{group.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup>)}
           </section>:<>
+            <HideTodayReview proposal={proposal} onHide={onAsk} disabled={workflowProps.isExecuting}/>
             <div data-copilot-guidance className="flex items-start gap-3 px-1 pb-2">
               <IviMark size={40}/>
               <div className="min-w-0 flex-1">

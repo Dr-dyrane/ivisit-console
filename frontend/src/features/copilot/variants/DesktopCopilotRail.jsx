@@ -57,6 +57,7 @@ export const DesktopCopilotRail = ({
         isPreparing={isPreparing}
         error={error}
         onRetry={onRetry}
+        onHideReview={onAsk}
         pendingAction={pendingAction}
         isExecuting={isExecuting}
         executionError={executionError}
