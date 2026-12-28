@@ -77,15 +77,6 @@ export const SmartHeader = () => {
     const desktopStack=!usesCompactNavigation&&secondary;
     const desktopTitle=desktopStack?getRouteLabel(location.pathname):headerConfig.title;
     const sharedTabletPage = isTablet && (isHome || ['/hospitals','/emergencies','/search','/notifications'].includes(location.pathname));
-    const [todayCopilotRequest,setTodayCopilotRequest]=useState(null);
-    useEffect(()=>{
-        if(!isHome){setTodayCopilotRequest(null);return;}
-        const receive=event=>setTodayCopilotRequest(event.detail?.copilotRequest||null);
-        window.addEventListener('todayRouteContextUpdated',receive);
-        window.dispatchEvent(new CustomEvent('requestTodayRouteContext'));
-        return ()=>window.removeEventListener('todayRouteContextUpdated',receive);
-    },[isHome]);
-
     // Context-aware account trigger: on home ('/') there is no history to render,
     // so the avatar owns the LEFT section (the app-home menu idiom); on every other
     // page it yields the left to the back+history chip and sits RIGHT.
@@ -246,7 +237,7 @@ export const SmartHeader = () => {
                 )}
             </motion.header>
 
-            {!usesCompactNavigation && <PhoneDock items={desktopDockItems} activePath={activeDockPath} reduceMotion={reduceMotion} vertical onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen} profile={profile} user={user} onAskIvi={()=>{if(isHome&&todayCopilotRequest)copilot.openCopilot(todayCopilotRequest);else copilot.openGuide();}} iviUnavailable={!copilot.guideAvailable&&!todayCopilotRequest}/>}
+            {!usesCompactNavigation && <PhoneDock items={desktopDockItems} activePath={activeDockPath} reduceMotion={reduceMotion} vertical onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen} profile={profile} user={user} onAskIvi={()=>copilot.openGuide()} iviUnavailable={!copilot.guideAvailable}/>}
             {/* Shared account Menu (Left to Right). */}
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <SheetContent

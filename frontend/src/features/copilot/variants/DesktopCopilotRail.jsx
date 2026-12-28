@@ -50,8 +50,8 @@ export const DesktopCopilotRail = ({
       data-copilot-rail
       data-context-panel-content="true"
     >
-      <div className="shrink-0 mb-3"><IviHeader onClose={onClose} onNewChat={onNewChat} disabled={isExecuting||guide?.busy}/></div>
-      <div ref={content} className="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar">
+      <div className="shrink-0 mb-3"><IviHeader onClose={onClose} onNewChat={onNewChat} newChatDisabled={Boolean(pendingAction)} disabled={isExecuting||guide?.busy}/></div>
+      <div ref={content} data-ivi-conversation-body className="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar">
       {guide?<DetailRailActionHost host={composerHost}><GroundedGuidePanel key={guide.sessionId} {...guide}/></DetailRailActionHost>:<ProposalSummary mobile
         proposal={proposal}
         isPreparing={isPreparing}

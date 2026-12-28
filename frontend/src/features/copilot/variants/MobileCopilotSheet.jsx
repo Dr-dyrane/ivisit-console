@@ -40,6 +40,8 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
   },[isOpen,pending,details,inGuide]);
   if(!isOpen)return null;
   const evidence=visibleEvidence(proposal),urgent=urgentEvidence(proposal);
+  const evidenceGroups=Array.from({length:Math.ceil(evidence.length/4)},(_,i)=>evidence.slice(i*4,i*4+4));
+  const urgentGroups=Array.from({length:Math.ceil(urgent.length/4)},(_,i)=>urgent.slice(i*4,i*4+4));
   const actions=proposal?.suggestedActions||[];
   const visibleActions=moreActions?actions:actions.slice(0,4);
   const actionGroups=Array.from({length:Math.ceil(visibleActions.length/4)},(_,i)=>visibleActions.slice(i*4,i*4+4));
@@ -61,7 +63,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
               {workflowProps.isExecuting&&<Loader2 className="mr-2 h-4 w-4 animate-spin"/>}{workflowProps.isExecuting?'Opening':'Open workflow'}
             </WorkflowPrimary>
           </section>:details?<section aria-label="Overview" className="space-y-2">
-            <WorkflowGroup family="metric" iconRows>{evidence.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup>
+            {evidenceGroups.map((group,i)=><WorkflowGroup key={i} family="metric" iconRows>{group.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup>)}
           </section>:<>
             <div data-copilot-guidance className="flex items-start gap-3 px-1 pb-2">
               <IviMark size={40}/>
@@ -77,7 +79,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
                 {...actionIdentity(action)} suggested={groupIndex===0&&index===0&&action.availability==='available'}
                 disabled={workflowProps.isExecuting||action.availability!=='available'} onClick={()=>workflowProps.onPrepareAction?.(action)}/>)}</WorkflowGroup>)}{actions.length>4&&<WorkflowRow label={moreActions?'Show fewer':'See more ('+(actions.length-4)+')'} onClick={()=>setMoreActions(!moreActions)}/>}
             </section>}
-            {urgent.length>0&&<section aria-label="Needs attention"><WorkflowGroup family="metric" iconRows>{urgent.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup></section>}
+            {urgent.length>0&&<section aria-label="Needs attention">{urgentGroups.map((group,i)=><WorkflowGroup key={i} family="metric" iconRows>{group.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup>)}</section>}
             {evidence.length>0&&<WorkflowRow label="Overview" detail={evidence.length===1?'1 item':evidence.length+' items'} {...requestIdentity.details} onClick={()=>setDetails(true)}/>}
           </>}
       </div>

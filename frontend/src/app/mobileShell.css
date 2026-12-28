@@ -599,3 +599,10 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
 
 /* Phone stack screens do not reserve the hidden dock. */
 [data-phone-stack="true"] { --shell-bottom-clearance: calc(16px + var(--safe-bottom, 0px)); }
+
+/* History is a focused view, not a second conversation stacked over the first.
+   Visibility retains the active guide, draft and autosizing composer state. */
+:is([role="dialog"],[data-copilot-rail]):has([data-ivi-history-open="true"]) :is([data-copilot-mobile-body],[data-ivi-conversation-body],[data-copilot-composer]) {
+  visibility: hidden;
+  pointer-events: none;
+}

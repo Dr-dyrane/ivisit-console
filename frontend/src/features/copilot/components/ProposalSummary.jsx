@@ -263,6 +263,7 @@ export const ProposalSummary = ({
     else additional.push({item,index});
   });
 
+  const immediateGroups=Array.from({length:Math.ceil(immediate.length/4)},(_,i)=>immediate.slice(i*4,i*4+4));
   const prioritizeActions=proposal.actionId==='emergency.explain_next_action'||(mobile&&proposal.suggestedActions?.some(action=>['manage.beds','manage.hospital_pricing','manage.hospital_fleet'].includes(action.id)));
   const workflowActions=<WorkflowActions
         actions={proposal.suggestedActions}
@@ -284,11 +285,11 @@ export const ProposalSummary = ({
       {prioritizeActions&&workflowActions}
 
       {immediate.length > 0 && (mobile ?
-        <GroupPanel family="metric" label="Key details" count={null}>
+        <>{immediateGroups.map((group,i)=><GroupPanel key={i} family="metric" label={i===0?"Key details":undefined} count={null}>
           <div aria-label="Key details">
-            {immediate.map(({item,index}) => <React.Fragment key={`${item.label}-${index}`}><EvidenceCard mobile item={item}/></React.Fragment>)}
+            {group.map(({item,index}) => <React.Fragment key={`${item.label}-${index}`}><EvidenceCard mobile item={item}/></React.Fragment>)}
           </div>
-        </GroupPanel> :
+        </GroupPanel>)}</> :
         <dl className="space-y-2" aria-label="Key details">
           {immediate.map(({item,index}) => <EvidenceCard key={`${item.label}-${index}`} item={item} />)}
         </dl>

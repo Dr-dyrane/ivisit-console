@@ -67,6 +67,15 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const { isDesktop } = useBreakpoint();
   const { isContextPanelOpen, closeContextPanel } = useLayout();
   const location = useLocation();
+  const [todayRouteContext,setTodayRouteContext]=useState(null);
+  const todayRequest=todayRouteContext?.scope===principalKey?todayRouteContext.request:null;
+  useEffect(()=>{
+    if(location.pathname!=='/'){setTodayRouteContext(null);return;}
+    const receive=event=>setTodayRouteContext({scope:principalKey,request:event.detail?.copilotRequest||null});
+    window.addEventListener('todayRouteContextUpdated',receive);
+    window.dispatchEvent(new CustomEvent('requestTodayRouteContext'));
+    return ()=>{window.removeEventListener('todayRouteContextUpdated',receive);setTodayRouteContext(null);};
+  },[location.pathname,principalKey]);
 
   const canCreateHospital=canPreviewHospitalCreate(demoPreviewEnabled,profile)||(!demoPreviewEnabled&&canLiveHospitalCreate(liveHospitalCreateEnabled,profile));
   const guideTopics = useMemo(()=>getGuideTopics(profile,(p,path)=>checkRouteAccess(path.split('?')[0],p,can),canCreateHospital),[profile,can,canCreateHospital]);
@@ -75,6 +84,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const [archive,setArchive]=useState({scope:principalKey,threads:[]});
   const liveScope=useRef(principalKey);liveScope.current=principalKey;
   const sessionThreads=archive.scope===principalKey?archive.threads:[];
+  const clearSessionHistory=useCallback(()=>setArchive(previous=>previous.scope===principalKey?{scope:principalKey,threads:[]}:previous),[principalKey]);
   useEffect(()=>{setArchive({scope:principalKey,threads:[]});},[principalKey]);
   const saveThread=useCallback((id,snapshot)=>{
     if(liveScope.current!==principalKey||!snapshot?.turns?.length)return;
@@ -109,13 +119,14 @@ export const ConsoleCopilotProvider = ({ children }) => {
     if(action==='new')openGuide();else if(action==='close')close();
   },[guideBusy,isExecuting,discardRequested,openGuide,close]);
   const onOpenExistingHospital=useCallback(hospital=>{if(phase!=='guide'||!canCreateHospital||!guideTopics.some(t=>t.id==='add-hospital')||hospital?.action!=='existing'||!isValidUUID(hospital.id))return;close();navigate('/hospitals?id='+encodeURIComponent(hospital.id));},[phase,canCreateHospital,guideTopics,close,navigate]);
-  const guide=useMemo(()=>({sessionId:controller.sessionId,onSnapshot:saveThread,onDraftStateChange:setGuideDraftActive,draftActive:guideDraftActive,initialQuestion:controller.initialQuestion,contextReply:controller.contextReply,topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[controller.sessionId,saveThread,guideDraftActive,controller.initialQuestion,controller.contextReply,guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
-
   const openCopilot = useCallback((request) => {
     if (!canOpenFinalDomainRequest({request,pathname:location.pathname,profile,canReach:(p,path)=>canReachRoute(p,path,can)})) return null;
     closeContextPanel();
     return open(request);
   }, [closeContextPanel, open, location.pathname, profile, can]);
+
+  const reviewToday=useCallback(()=>{if(location.pathname==='/'&&todayRequest)openCopilot(todayRequest);},[location.pathname,todayRequest,openCopilot]);
+  const guide=useMemo(()=>({sessionId:controller.sessionId,onReviewToday:location.pathname==='/'&&todayRequest?reviewToday:undefined,onSnapshot:saveThread,onDraftStateChange:setGuideDraftActive,draftActive:guideDraftActive,initialQuestion:controller.initialQuestion,contextReply:controller.contextReply,topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[controller.sessionId,todayRequest,reviewToday,saveThread,guideDraftActive,controller.initialQuestion,controller.contextReply,guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
 
   useEffect(() => {
     if (isContextPanelOpen && isOpen) close();
@@ -127,7 +138,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
 
   const value = useMemo(() => ({
     available: true,
-    guideAvailable: guideTopics.length>0, sessionThreads, discardRequested, cancelDiscard, confirmDiscard,
+    guideAvailable: guideTopics.length>0, sessionThreads, clearSessionHistory, discardRequested, cancelDiscard, confirmDiscard,
     guide,
     openGuide,
     newGuideChat,
@@ -146,7 +157,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
     cancelCopilotAction: cancelAction,
     confirmCopilotAction: confirmAction,
   }), [
-    guideTopics.length, sessionThreads, discardRequested, cancelDiscard, confirmDiscard, requestClose,
+    guideTopics.length, sessionThreads, clearSessionHistory, discardRequested, cancelDiscard, confirmDiscard, requestClose,
     guide,
     openGuide,
     newGuideChat,

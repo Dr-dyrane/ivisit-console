@@ -32,20 +32,9 @@ const DynamicBottomBarContent = ({compact}) => {
     const { pageAction } = usePageActions();
     const location = useLocation();
     const copilot=useConsoleCopilot();
-    const [todayRequest,setTodayRequest]=useState(null);
-    useEffect(()=>{
-      if(location.pathname!=='/'){setTodayRequest(null);return;}
-      const receive=event=>setTodayRequest(event.detail?.copilotRequest||null);
-      window.addEventListener('todayRouteContextUpdated',receive);
-      window.dispatchEvent(new CustomEvent('requestTodayRouteContext'));
-      return ()=>window.removeEventListener('todayRouteContextUpdated',receive);
-    },[location.pathname]);
     const allowed=path=>checkRouteAccess(path,profile,can);
     const showDock=!isPhone||isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,allowed);
-    const openIvi=()=>{
-      if(location.pathname==='/'&&todayRequest)copilot.openCopilot(todayRequest);
-      else copilot.openGuide();
-    };
+    const openIvi=()=>copilot.openGuide();
     const userRole = profile?.role || 'viewer';
     const fleetParentPath=hospitalFleetParentPath(location,userRole);
     const routeOwnsAction = routeOwnsShellAction(location.pathname);
@@ -87,7 +76,7 @@ const DynamicBottomBarContent = ({compact}) => {
                     transition={reduceMotion?{duration:0}:mobileMotion.base}
                     className="w-full max-w-3xl flex items-center justify-center gap-2 pointer-events-none">
                     {/* One icon-only, role-aware navigation island on phone and tablet. */}
-                    <PhoneDock items={getStablePhoneItems(userRole,profile?.provider_type,allowed)} activePath={fleetParentPath?'/hospitals':location.pathname} reduceMotion={reduceMotion} tablet={!isPhone} onAskIvi={openIvi} iviUnavailable={!copilot.guideAvailable&&!todayRequest}/>
+                    <PhoneDock items={getStablePhoneItems(userRole,profile?.provider_type,allowed)} activePath={fleetParentPath?'/hospitals':location.pathname} reduceMotion={reduceMotion} tablet={!isPhone} onAskIvi={openIvi} iviUnavailable={!copilot.guideAvailable}/>
                 </motion.div>
 
             </div>}
