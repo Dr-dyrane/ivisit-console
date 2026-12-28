@@ -1,4 +1,4 @@
-import {resolveReviewIntent,buildReviewAnswer,sameReviewMembers,requestAgeText} from './requestConversation';
+import {resolveReviewIntent,isDirectReviewQuestion,buildReviewAnswer,sameReviewMembers,requestAgeText} from './requestConversation';
 
 const rows=[
   {id:'a',displayId:'R-104',status:'pending_approval',serviceType:'ambulance',createdAt:'2026-12-27T20:00:00Z',unitAssigned:false},
@@ -46,4 +46,12 @@ test('tie can be inspected by visible ordinal before a causal follow-up',()=>{
   expect(resolveReviewIntent('Tell me about the second one',{...prior,activeGroup:'requests'})).toMatchObject({action:'inspect',group:'requests',index:1});
   expect(buildReviewAnswer({action:'inspect',group:'requests',index:1},prior,evidence)).toMatchObject({selectedId:'b'});
   expect(buildReviewAnswer({action:'oldest',group:'approvals'},{groups:{requests:2}},evidence).title).toBe('Approvals unavailable');
+});
+
+test('only exact high-confidence review commands bypass language interpretation',()=>{
+  expect(isDirectReviewQuestion('Show the rest')).toBe(true);
+  expect(isDirectReviewQuestion('Which request came in first?')).toBe(true);
+  expect(isDirectReviewQuestion('Why is that one still pending?')).toBe(true);
+  expect(isDirectReviewQuestion('Which requests arrived before the others?')).toBe(false);
+  expect(isDirectReviewQuestion('Why is that one still pending and should I delete it?')).toBe(false);
 });

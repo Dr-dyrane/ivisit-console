@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {resolveReviewIntent,buildReviewAnswer} from '../requestConversation';
+import {resolveReviewIntent,isDirectReviewQuestion,buildReviewAnswer} from '../requestConversation';
 import {getReviewRequestEvidence} from '../../../services/emergencyService';
 import {iviLanguagePreview,interpretIviQuestion,reviewIntentFromModel} from '../services/iviIntentService';
 
@@ -63,9 +63,9 @@ export function useReviewConversation({principalKey,profile,orgId,canNavigate,na
   const start=useCallback((proposal,question)=>{
     const seed=todayReviewSeed(proposal);if(!seed)return false;
     const intent=resolveReviewIntent(question,seed);if(!intent&&!iviLanguagePreview)return false;
-    const scoped={...seed,scope:principalKey};update(scoped);if(iviLanguagePreview&&(!intent||!['open','clarify'].includes(intent.action)))void interpret(question,scoped,intent);else if(intent)void run(question,intent,scoped);return true;
+    const scoped={...seed,scope:principalKey};update(scoped);if(iviLanguagePreview&&(!intent||(!['open','clarify'].includes(intent.action)&&!isDirectReviewQuestion(question))))void interpret(question,scoped,intent);else if(intent)void run(question,intent,scoped);return true;
   },[principalKey,update,run,interpret]);
-  const ask=useCallback(question=>{const seed=state.current,intent=resolveReviewIntent(question,seed);if(iviLanguagePreview&&seed&&(!intent||!['open','clarify'].includes(intent.action))){void interpret(question,seed,intent);return true;}if(!intent)return false;void run(question,intent);return true;},[run,interpret]);
+  const ask=useCallback(question=>{const seed=state.current,intent=resolveReviewIntent(question,seed);if(iviLanguagePreview&&seed&&(!intent||(!['open','clarify'].includes(intent.action)&&!isDirectReviewQuestion(question)))){void interpret(question,seed,intent);return true;}if(!intent)return false;void run(question,intent);return true;},[run,interpret]);
   const choose=useCallback(group=>{const next=state.current?.clarification;if(next)void run(group,{...next,group});},[run]);
   const open=useCallback(id=>{
     const seed=state.current, index=seed?.visibleIds?.indexOf(id);

@@ -4,6 +4,13 @@ const numbers={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,te
 const ordinals={first:0,second:1,third:2,fourth:3,fifth:4};
 const normalized=question=>String(question||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 
+// Exact, high-confidence commands avoid an unnecessary model round trip.
+// The owning workflow still fetches fresh scoped evidence.
+export function isDirectReviewQuestion(question) {
+  const q=normalized(question);
+  return /^(?:please )?(?:show (?:me )?(?:the )?(?:rest|remaining requests|other requests)|which (?:request|one) (?:came in first|was created first|has been waiting longest)|which request is oldest|why is (?:that one|it) still pending|why is (?:that one|it) waiting)$/.test(q);
+}
+
 export function resolveReviewIntent(question,referent) {
   const q=normalized(question);
   if(!referent||!q)return null;
