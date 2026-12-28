@@ -1,3 +1,4 @@
+import { completedRideFollowup } from './requestConversation';
 import {resolveReviewIntent,isDirectReviewQuestion,buildReviewAnswer,sameReviewMembers,requestAgeText,isCompletedRideQuestion,buildCompletedRideAnswer} from './requestConversation';
 
 const rows=[
@@ -62,4 +63,19 @@ describe('natural completed ride queries',()=>{
  test.each(["How do I complete a ride?","What is the oldest request?","Add a hospital"])('does not misclassify %s',q=>expect(isCompletedRideQuestion(q)).toBe(false));
  it('does not invent an identity or recency',()=>{expect(buildCompletedRideAnswer({availability:'available',count:1,unrankable:true}).title).toBe('Completion time unavailable');expect(buildCompletedRideAnswer({availability:'denied'}).title).toBe('Access unavailable');});
  it('returns truthful latest scoped result and ties',()=>{const row={id:'a',patientName:'Synthetic Patient',completedAt:'2026-12-27T20:00:00Z'};expect(buildCompletedRideAnswer({availability:'available',count:1,rows:[row]})).toMatchObject({title:'Latest completed ride',rows:[row]});expect(buildCompletedRideAnswer({availability:'available',count:2,rows:[row,{...row,id:'b'}]}).title).toBe('Latest completed rides');});
+});
+
+describe('completed ride conversational references',()=>{
+ const evidence={availability:'available',rows:[{id:'a'},{id:'b'}]};
+ test('unique record can be opened by pronoun; ties require selection',()=>{
+  expect(completedRideFollowup('open it',{...evidence,rows:[evidence.rows[0]]})).toEqual({action:'openCompleted',recordId:'a'});
+  expect(completedRideFollowup('open it',evidence)).toEqual({action:'chooseCompleted'});
+  expect(completedRideFollowup('open it',{...evidence,rows:[evidence.rows[0]],moreTies:true})).toEqual({action:'chooseCompleted'});
+ });
+ test('ordinal selects displayed record only',()=>{
+  expect(completedRideFollowup('Please open the second one',evidence)).toEqual({action:'openCompleted',recordId:'b'});
+  expect(completedRideFollowup('open the fourth ride',evidence)).toEqual({action:'chooseCompleted'});
+  expect(completedRideFollowup('delete the second one',evidence)).toBeNull();
+  expect(completedRideFollowup('open it',{availability:'denied'})).toEqual({action:'chooseCompleted'});
+ });
 });

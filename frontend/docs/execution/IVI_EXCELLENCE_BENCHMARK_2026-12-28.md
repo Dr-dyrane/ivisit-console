@@ -30,3 +30,12 @@ ChatGPT-level conversational ease, plus domain-specific capabilities that a gene
 Use separate, labeled results: scenario pass rate, authority negative cases, UI rendered pass rate, latency, hosted receiver verification and user product review. Hard failure in authority/privacy or ambiguous record selection blocks release regardless of average. Do not treat 71 workflow descriptions as 71 completed actions or represent subjective comparison to ChatGPT as a measured score.
 
 Current bounded tests are synthetic. Hosted authorization, real device, durable approved model interpreter with PHI handling, cross-workspace scoped memory, and broader end-to-end workflow receipts are still required. This is an incremental improvement, not a claim that the requested 11/10 product outcome is complete.
+
+## Second capability increment: exact conversational follow-through
+
+- A completed-ride result can now be followed by “Open it” or an explicit displayed ordinal. Tied results require selection and only the displayed four are addressable conversationally. This is a bounded local intent, not a model-supplied record identifier.
+- The Console reuses `getCompletedRideEvidence` for fresh role, organization and facility scope, then checks exact record identity and recorded completion timestamp. Changed latest evidence, permission loss, cancellation and a changed principal cannot navigate to an old or substitute ride. The latest evidence becomes the next visible choice.
+- Source of truth remains App canonical `2d7f0571` (patient emergency lifecycle and recorded completion); Console owns the read and navigation only. No patient lifecycle, database, Edge, role or writer changes.
+- Focused tests: 99 assertions across agent, request intent, recheck, scoped reads, harness and mounted React conversation. Includes unique/open, ties, stale completion, lost authority and principal changes. All synthetic.
+
+Full synthetic regression: 3,294 tests in 476 suites passed.

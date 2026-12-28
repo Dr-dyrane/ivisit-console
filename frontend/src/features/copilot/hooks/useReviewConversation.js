@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {resolveReviewIntent,isDirectReviewQuestion,isCompletedRideQuestion} from '../requestConversation';
+import {resolveReviewIntent,isDirectReviewQuestion,isCompletedRideQuestion,completedRideFollowup} from '../requestConversation';
 import {runIviTurn,dispatchQuestion} from '../services/iviAgent';
 import {listIviOfferRequests,prepareIviResponderOffer} from '../../../services/emergencyResponseService';
 import {getReviewRequestEvidence,getCompletedRideEvidence} from '../../../services/emergencyService';
@@ -61,6 +61,7 @@ export function useReviewConversation({tools,principalKey,profile,orgId,canNavig
     if(answer.handoff&&!canNavigate(answer.handoff==='requests'?'/emergencies':'/verification')){answer={...answer,handoff:undefined};}
     if(seed.completedMode){
       append(answer,{completedEvidence:evidence,checkedAt:evidence?.observedAt});
+      if(answer.openId&&canNavigate('/emergencies')&&latestTools.current.canRead('completed'))navigateRecord(answer.openId);
       return true;
     }
     if(seed.dispatchMode){
@@ -123,7 +124,16 @@ export function useReviewConversation({tools,principalKey,profile,orgId,canNavig
       return factual(question);
     }
     if(factual(question))return true;
-    if(seed?.completedMode)return false;
+    if(seed?.completedMode){
+      const intent=completedRideFollowup(question,seed.completedEvidence);
+      if(!intent)return false;
+      if(intent.action==='chooseCompleted'){
+        if(!pending.current)update({...seed,turns:[...seed.turns,{question,answer:{title:'Which ride?',body:'Choose a completed ride from the results or check again.',rows:seed.completedEvidence?.rows||[]}}].slice(-8)});
+        return true;
+      }
+      void run(question,intent,seed);
+      return true;
+    }
     const intent=resolveReviewIntent(question,seed);
     if(iviLanguagePreview&&seed&&(!intent||(!['open','clarify','assign'].includes(intent.action)&&!isDirectReviewQuestion(question)))){
       void interpret(question,seed,intent);
@@ -132,7 +142,7 @@ export function useReviewConversation({tools,principalKey,profile,orgId,canNavig
     if(!intent)return false;
     void run(question,intent);
     return true;
-  },[run,interpret,factual]);
+  },[run,interpret,factual,update]);
   const choose=useCallback(group=>{const next=state.current?.clarification;if(next)void run(group,{...next,group});},[run]);
   const open=useCallback(id=>{
     const seed=state.current;
@@ -144,10 +154,10 @@ export function useReviewConversation({tools,principalKey,profile,orgId,canNavig
       }
       return;
     }
-    if(seed?.completedMode){if(seed.scope===scope.current&&seed.completedEvidence?.rows?.some(row=>row.id===id)&&canNavigate('/emergencies'))navigateRecord(id);return;}
+    if(seed?.completedMode){if(seed.completedEvidence?.rows?.some(row=>row.id===id))void run('Open request',{action:'openCompleted',recordId:id},seed);return;}
     const index=seed?.visibleIds?.indexOf(id);
     if(index>=0)void run('Open request',{action:'open',group:'requests',index});
-  },[run,canNavigate,navigateRecord]);
+  },[run]);
   const stop=useCallback(()=>{pending.current?.abort();pending.current=null;if(state.current)update({...state.current,pending:false,pendingQuestion:null,stage:null});},[update]);
   const handoff=useCallback(group=>{const path=group==='requests'?'/emergencies':'/verification';if(canNavigate(path))navigateQueue(path);},[canNavigate,navigateQueue]);
   return {review:current?.scope===principalKey?current:null,start,ask,choose,open,stop,handoff,clear};

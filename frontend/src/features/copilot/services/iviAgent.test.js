@@ -161,3 +161,49 @@ describe('Ivi dispatch conversational benchmark — safe intent and continuity',
   expect(input.readers.readiness.mock.calls.map(call=>call[1])).toEqual(['b','b']);
  });
 });
+
+describe('completed ride follow-through — fresh authority and exact identity',()=>{
+ const row={id:'completed-a',displayId:'Ride A',completedAt:'2026-12-28T09:00:00Z'};
+ const evidence={availability:'available',count:1,rows:[row]};
+ const setup=()=>{
+  const input=sample();
+  input.seed={completedMode:true,completedEvidence:evidence};
+  input.intent={action:'openCompleted',recordId:row.id};
+  input.readers.completed=jest.fn(async()=>evidence);
+  return input;
+ };
+ test('opens only the previously selected ride after a fresh scoped read',async()=>{
+  const input=setup();
+  const result=await runIviTurn(input);
+  expect(input.readers.completed).toHaveBeenCalledTimes(1);
+  expect(result.answer.openId).toBe(row.id);
+ });
+ test('never substitutes a newer ride or revised timestamp',async()=>{
+  const input=setup();
+  for(const fresh of [{...row,id:'completed-b'},{...row,completedAt:'2026-12-28T09:01:00Z'}]){
+   input.readers.completed.mockResolvedValueOnce({...evidence,rows:[fresh]});
+   const result=await runIviTurn(input);
+   expect(result.answer.title).toBe('Completed rides changed');
+   expect(result.answer.openId).toBeUndefined();
+   expect(result.answer.rows).toEqual([fresh]);
+  }
+ });
+ test('unrecognized record, revoked scope and inaccessible evidence never navigate',async()=>{
+  const input=setup();
+  const unselected=await runIviTurn({...input,intent:{action:'openCompleted',recordId:'injected'}});
+  expect(unselected.answer.openId).toBeUndefined();
+  expect(input.readers.completed).not.toHaveBeenCalled();
+  input.readers.completed.mockResolvedValueOnce({availability:'denied'});
+  expect((await runIviTurn(input)).answer.title).toBe('Access unavailable');
+  let readable=true;
+  input.readers.completed.mockImplementationOnce(async()=>{readable=false;return evidence;});
+  const result=await runIviTurn({...input,tools:{...input.tools,canRead:()=>readable}});
+  expect(result.answer.title).toBe('Access unavailable');
+  expect(result.answer.openId).toBeUndefined();
+ });
+ test('stopped or lost-principal read does not return a navigation target',async()=>{
+  const input=setup();let current=true;
+  input.readers.completed.mockImplementationOnce(async()=>{current=false;return evidence;});
+  await expect(runIviTurn({...input,isCurrent:()=>current})).rejects.toMatchObject({name:'AbortError'});
+ });
+});

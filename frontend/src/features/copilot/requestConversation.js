@@ -102,3 +102,21 @@ export function buildCompletedRideAnswer(evidence){
  return {title:tied?'Latest completed rides':'Latest completed ride',
  body:tied?'These rides share the latest recorded completion time.'+(evidence.moreTies?' More matching rides may exist.':''):'This is the most recently recorded ambulance completion in your scope.',rows:evidence.rows};
 }
+
+
+// The completed view shows at most four tied results. A contextual open may
+// only target one displayed record; an ambiguous pronoun never chooses one.
+export function completedRideFollowup(question,evidence){
+ const q=String(question||'').trim().toLowerCase().replace(/[.?!]+$/,'').replace(/\s+/g,' ');
+ const rows=evidence?.availability==='available'&&!evidence.unrankable?(evidence.rows||[]).slice(0,4):[];
+ const match=q.match(/^(?:please )?(?:open|view|show me) (?:the )?(first|second|third|fourth|1st|2nd|3rd|4th)(?: one| ride| request)?$/);
+ if(match){
+  const ordinal=['first','second','third','fourth'].indexOf(match[1]);
+  const row=rows[ordinal<0?Number(match[1][0])-1:ordinal];
+  return row?{action:'openCompleted',recordId:row.id}:{action:'chooseCompleted'};
+ }
+ if(/^(?:please )?(?:open|view|show me) (?:it|that one|this ride|the request|the ride)$/.test(q)){
+  return rows.length===1&&!evidence.moreTies?{action:'openCompleted',recordId:rows[0].id}:{action:'chooseCompleted'};
+ }
+ return null;
+}

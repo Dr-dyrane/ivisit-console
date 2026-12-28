@@ -91,9 +91,17 @@ export async function runIviTurn({intent,seed,tools,readers,signal,isCurrent,onS
     signal.addEventListener('abort',stop,{once:true});
     timer=setTimeout(stop,timeoutMs);
     if(['queue','checkRide','openRide'].includes(intent.action))return await dispatch();
-    if(intent.action==='completed'){
+    if(intent.action==='completed'||intent.action==='openCompleted'){
+      const opening=intent.action==='openCompleted';
+      const selected=opening&&seed.completedMode&&seed.completedEvidence?.availability==='available'
+        ? seed.completedEvidence.rows?.find(row=>row.id===intent.recordId):null;
+      if(opening&&!selected)return {answer:denied()};
       const evidence=await read('completed');
-      return {answer:buildCompletedRideAnswer(evidence),evidence};
+      const answer=buildCompletedRideAnswer(evidence);
+      if(!opening||evidence?.availability!=='available')return {answer,evidence};
+      const fresh=!evidence.unrankable&&evidence.rows?.find(row=>row.id===selected.id&&row.completedAt===selected.completedAt);
+      if(!fresh)return {answer:{...answer,title:'Completed rides changed',body:'The latest completion has changed. Review the updated result before opening a ride.'},evidence};
+      return {answer:{title:fresh.displayId||'Completed ride',body:'Opening this request.',openId:fresh.id},evidence};
     }
     if(!Object.hasOwn(seed.groups,intent.group)||!requestOps.has(intent.action)||!['requests','approvals'].includes(intent.group)||
        (intent.index!=null&&(!Number.isInteger(intent.index)||intent.index<0||intent.index>3)))return {answer:denied()};
