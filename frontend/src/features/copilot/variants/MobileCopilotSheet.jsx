@@ -25,6 +25,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
   const body=useRef(null);
   const [details,setDetails]=useState(false);
   const pending=workflowProps.pendingAction;
+  const inGuide=Boolean(guide);
   useEffect(()=>{if(!isOpen)setDetails(false);},[isOpen]);
   useEffect(()=>{
     if(!isOpen)return;
@@ -33,7 +34,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
       if(pending)body.current?.querySelector('[aria-label="Confirm Copilot action"] button')?.focus({preventScroll:true});
     });
     return ()=>cancelAnimationFrame(frame);
-  },[isOpen,pending,details]);
+  },[isOpen,pending,details,inGuide]);
   if(!isOpen)return null;
   const evidence=visibleEvidence(proposal),urgent=urgentEvidence(proposal);
   const actions=proposal?.suggestedActions||[];

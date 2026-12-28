@@ -27,6 +27,9 @@ export const DesktopCopilotRail = ({
   className = '',
 }) => {
   const body=useRef(null);
+  const content=useRef(null);
+  const inGuide=Boolean(guide);
+  useEffect(()=>{if(inGuide)content.current?.scrollTo({top:0,behavior:'instant'});},[inGuide]);
   useEffect(()=>{
     if(!isOpen||!pendingAction)return;
     const frame=requestAnimationFrame(()=>{
@@ -66,7 +69,7 @@ export const DesktopCopilotRail = ({
           <X className="h-4 w-4" />
         </Button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar">
+      <div ref={content} className="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar">
       {guide?<GroundedGuidePanel {...guide}/>:<ProposalSummary mobile
         proposal={proposal}
         isPreparing={isPreparing}
