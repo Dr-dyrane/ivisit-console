@@ -63,7 +63,10 @@
 .today-page-title[data-navbar-title="true"] { opacity:0; pointer-events:none; user-select:none; }
 .today-signal-eyebrow.today-signal-eyebrow.signal-eyebrow-quiet { font-size:13px; }
 .today-signal-eyebrow > span { width:7px; height:7px; }
-.today-hero-value.console-display-heading { display:flex; align-items:center; gap:11px; margin:8px 0 22px; line-height:1.02; }
+/* Keep the last line on the numeral baseline: label wraps upward, never
+   underneath. Redistribute the original title-row height as quiet space
+   around the headline so the primary card does not crowd it. */
+.today-hero-value.console-display-heading { display:flex; align-items:flex-end; align-items:last baseline; gap:11px; margin:18px 0 48px; line-height:1.02; }
 .today-hero-number { font-size:var(--ds-expressive-number-size); letter-spacing:var(--ds-expressive-number-tracking); line-height:.98; flex:none; }
 .today-hero-label { font-size:var(--ds-expressive-label-size); max-width:5.7em; min-width:0; font-weight:740; letter-spacing:var(--ds-expressive-label-tracking); line-height:1.04; overflow-wrap:normal; }
 .today-hero-solo { max-width:12em; font-size:34px; }
