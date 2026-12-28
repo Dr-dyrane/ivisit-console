@@ -12,6 +12,10 @@ test('guide reveals one step at a time and opens only on explicit action',async(
   const click=label=>{const button=[...element.querySelectorAll('button')].find(node=>node.textContent.trim()===label);expect(button).toBeDefined();button.click();};
   try{
     await act(async()=>root.render(<GroundedGuidePanel topics={getGuideTopics({id:'actor',role:'org_admin'},()=>true,true)} pathname="/hospitals" onOpenWorkflow={onOpenWorkflow}/>));
+    expect(element.textContent).not.toContain('Review payments');
+    await act(async()=>click('All guides'));
+    expect(element.textContent).toContain('Review payments');
+    await act(async()=>click('Show fewer guides'));
     await act(async()=>click('Add a hospital'));
     expect(element.textContent).toContain('Step 1 of 3');
     expect(element.textContent).not.toContain('Identify the hospital');
