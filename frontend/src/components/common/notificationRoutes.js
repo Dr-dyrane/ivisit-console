@@ -97,6 +97,18 @@ export const resolveNotificationDestination = (notification) => {
     return `/wallet?tab=payments&id=${encodeURIComponent(id)}&receipt=1`;
   }
 
+  // Only a canonical owner-scoped support lifecycle event opens a ticket.
+  if (notification.action_type === 'view_ticket') {
+    if (notification.type !== 'support' || typeof notification.event_key !== 'string') return null;
+    const match = /^support_ticket:([^:]+):status:(open|in_progress|resolved|closed):[0-9]+$/.exec(notification.event_key);
+    const id = notification.target_id;
+    if (!match || !isValidUUID(id) || match[1] !== id ||
+        notification.action_data?.id !== id || notification.action_data?.ticketId !== id ||
+        notification.metadata?.ticketId !== id || notification.metadata?.status !== match[2] ||
+        notification.metadata?.eventName !== 'support.status.' + match[2]) return null;
+    return '/support-tickets?id=' + encodeURIComponent(id) + '&notification=1';
+  }
+
   // App booking/transition producers target the scheduled-visit receiver.
   // Consult messages retain their existing read-only visit handoff; the
   // Console has no App-owned chat command. Never fallback to visit history.

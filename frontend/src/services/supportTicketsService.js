@@ -16,6 +16,7 @@ export {
 export {
   getOpenTicketsCount,
   getSupportTicket,
+  getOwnSupportTicket,
   getSupportTickets,
   getUserSupportTickets,
 } from './support-tickets/queries';

@@ -84,6 +84,19 @@ export async function getSupportTicket(ticketId) {
   }
 }
 
+// Notification handoffs resolve only the requesting account's own ticket.
+export async function getOwnSupportTicket(ticketId, actorId) {
+  if (!isValidUUID(ticketId) || !isValidUUID(actorId)) return null;
+  const actor = await getCurrentUser();
+  if (actor?.id !== actorId) return null;
+  return withRetry(async () => {
+    const { data, error } = await supabase.from(TABLE_NAME).select('*')
+      .eq('id', ticketId).eq('user_id', actorId).maybeSingle();
+    if (error) throw error;
+    return data?.id === ticketId && data?.user_id === actorId ? data : null;
+  });
+}
+
 export async function getUserSupportTickets(userId) {
   try {
     if (!isValidUUID(userId)) return [];

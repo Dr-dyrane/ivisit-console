@@ -19,6 +19,7 @@ import {
   hasActiveSupportFilters,
 } from './supportTicketsModel';
 import { useSupportTicketCommands } from './useSupportTicketCommands';
+import { useSupportNotificationHandoff } from './useSupportNotificationHandoff';
 
 const SUPPORT_FAQ_TILE_LIMIT = 5;
 
@@ -274,6 +275,8 @@ export const useSupportTicketsPageController = ({
     selectedIds,
     setFocused,
   });
+
+  useSupportNotificationHandoff({ actorId: profile?.id, allowed: canCreate, onOpen: handleView, onClear: () => setModalMode(null) });
 
   const fetchSupportTickets = useCallback(async () => {
     const result = await refetch();

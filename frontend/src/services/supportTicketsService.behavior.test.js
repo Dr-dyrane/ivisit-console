@@ -3,6 +3,7 @@ import {
   createSupportTicket,
   getOpenTicketsCount,
   getSupportTicket,
+  getOwnSupportTicket,
   getSupportTickets,
   getSupportTicketsAnalytics,
   getSupportTicketsPage,
@@ -580,5 +581,29 @@ describe('support ticket service behavior boundary', () => {
 
     cleanup();
     expect(supabase.removeChannel).toHaveBeenCalledWith(subscribedChannel);
+  });
+});
+
+describe('owner-scoped support notification receipt',()=>{
+  beforeEach(()=>{
+    jest.clearAllMocks();
+    isValidUUID.mockImplementation(value=>typeof value==='string'&&/^[0-9a-f-]{36}$/i.test(value));
+    withRetry.mockImplementation(operation=>operation());
+    getCurrentUser.mockResolvedValue({id:USER_UUID,role:'admin'});
+  });
+  it('queries exact owner and record even for an administrator',async()=>{
+    const row={id:TICKET_UUID,user_id:USER_UUID};
+    const builders=installReceivers([{data:row,error:null}]);
+    await expect(getOwnSupportTicket(TICKET_UUID,USER_UUID)).resolves.toEqual(row);
+    expect(builders[0].eq.mock.calls).toEqual([['id',TICKET_UUID],['user_id',USER_UUID]]);
+  });
+  it('does not query a different actor or malformed ID',async()=>{
+    await expect(getOwnSupportTicket(TICKET_UUID,AGENT_UUID)).resolves.toBeNull();
+    await expect(getOwnSupportTicket('wrong',USER_UUID)).resolves.toBeNull();
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+  it('rejects a returned row with a different owner',async()=>{
+    installReceivers([{data:{id:TICKET_UUID,user_id:AGENT_UUID},error:null}]);
+    await expect(getOwnSupportTicket(TICKET_UUID,USER_UUID)).resolves.toBeNull();
   });
 });

@@ -166,3 +166,28 @@ test('canonical booked or transitioned scheduled visit opens exact scheduled-onl
   expect(filterNotificationDestination(expected,{role:'provider',provider_type:'driver'})).toBeNull();
   expect(resolveNotificationDestination({type:'system',action_type:'view_driver_assignment',event_key:`ambulance_staffing:${eventId}:assigned`,target_id:visitId})).toBeNull();
 });
+
+describe('canonical support lifecycle notification', () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  const other = '22222222-2222-4222-8222-222222222222';
+  const event = { type:'support', action_type:'view_ticket', target_id:id,
+    event_key:'support_ticket:' + id + ':status:resolved:123456',
+    action_data:{id,ticketId:id},
+    metadata:{ticketId:id,status:'resolved',eventName:'support.status.resolved'} };
+  it('opens its exact ticket, only for an allowed route', () => {
+    const route = '/support-tickets?id='+id+'&notification=1';
+    expect(resolveNotificationDestination(event)).toBe(route);
+    expect(filterNotificationDestination(route,{role:'admin'})).toBe(route);
+    expect(filterNotificationDestination(route,{role:'patient'})).toBeNull();
+  });
+  it.each([
+    {...event,target_id:other},
+    {...event,event_key:null},
+    {...event,action_data:{id,ticketId:other}},
+    {...event,metadata:{...event.metadata,status:'closed'}},
+    {...event,metadata:{...event.metadata,ticketId:other}},
+    {...event,event_key:'support_ticket:'+id+':status:pending:123456'},
+  ])('rejects inconsistent or noncanonical records', invalid => {
+    expect(resolveNotificationDestination(invalid)).toBeNull();
+  });
+});

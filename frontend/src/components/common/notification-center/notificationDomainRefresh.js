@@ -14,6 +14,7 @@ export function getNotificationRefreshDomains(payload, recipientId, profile) {
         ['admin', 'org_admin'].includes(profile.role)) domains.push('payments');
     return domains;
   }
+  if (destination.startsWith('/support-tickets?')) return ['support'];
   if (destination.startsWith('/wallet?')) return ['payments'];
   if (destination.startsWith('/visits?') && row.action_type === 'view_scheduled_visit') return ['visits'];
   return [];
@@ -29,5 +30,6 @@ export function refreshNotificationRelationships(payload, recipientId, profile, 
   if (refreshedEvents.size > 100) refreshedEvents.delete(refreshedEvents.values().next().value);
   if (domains.includes('emergency')) void queryClient.invalidateQueries({ queryKey: ['emergency'] });
   if (domains.includes('visits')) void queryClient.invalidateQueries({ queryKey: ['visits','navigation-count'] });
+  if (domains.includes('support')) void queryClient.invalidateQueries({ queryKey: ['support'] });
   if (domains.includes('payments')) window.dispatchEvent(new CustomEvent('paymentsDataChanged'));
 }
