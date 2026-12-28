@@ -7,9 +7,10 @@ import { MobileCopilotSheet } from '../variants/MobileCopilotSheet';
  * Presentation-only responsive adapter. It owns no route data, writes, query
  * state, or navigation; callers provide the controller's ephemeral state.
  */
-export const ConsoleCopilotOrchestrator = ({ controller }) => {
+export const ConsoleCopilotOrchestrator = ({ controller, guide }) => {
   const { isPhone, isTablet, isDesktop } = useBreakpoint();
   const sharedProps = {
+    guide,
     isOpen: controller.isOpen,
     onClose: controller.close,
     proposal: controller.proposal,

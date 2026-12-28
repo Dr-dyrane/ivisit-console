@@ -3,6 +3,7 @@ import { Sparkles, Loader2 } from 'lucide-react';
 import { MobileDetailSheet } from '../../../components/mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../../../components/mobile/canon/WorkflowSheetNavigation';
 import { WorkflowGroup, WorkflowRow, WorkflowPrimary } from '../../../components/modals/hospital/HospitalWorkflowLayout';
+import { GroundedGuidePanel } from '../components/GroundedGuidePanel';
 import { ProposalSummary, EvidenceCard } from '../components/ProposalSummary';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
 import { bedIdentity, facilityIdentity, fleetIdentity, requestIdentity } from '../../../constants/recordIdentity';
@@ -18,7 +19,7 @@ const visibleEvidence=proposal=>(proposal?.evidence||[]).filter(item=>!(item.lab
 const urgentEvidence=proposal=>visibleEvidence(proposal).filter(item=>['critical','blocked','attention'].includes(item.status)&&item.label!=='Next available action');
 const guidanceText=proposal=>!/^\d+ details? to review\.$/.test(proposal?.summary||'')?proposal?.summary:null;
 
-export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,...workflowProps}) => {
+export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,guide,...workflowProps}) => {
   const body=useRef(null);
   const [details,setDetails]=useState(false);
   const pending=workflowProps.pendingAction;
@@ -42,7 +43,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,..
     workflow={<>
       <WorkflowSheetHeader title={title} subtitle={subtitle} onBack={back} backDisabled={workflowProps.isExecuting}/>
       <div ref={body} data-copilot-mobile-body className="space-y-3 pb-5">
-        {isPreparing||error||!proposal?<ProposalSummary mobile proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>:
+        {guide?<GroundedGuidePanel {...guide}/>:isPreparing||error||!proposal?<ProposalSummary mobile proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>:
           pending?<section aria-label="Confirm Copilot action" className="space-y-3">
             <div className="surface-card rounded-card p-4">
               <WorkflowRow embedded label={pending.label} detail="Review and open this workflow. No changes are made here." {...actionIdentity(pending)}/>

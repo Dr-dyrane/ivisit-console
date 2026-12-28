@@ -87,6 +87,13 @@ export const useConsoleCopilotController = ({ executeCommand } = {}) => {
     setState(INITIAL_STATE);
   }, []);
 
+  const openGuide = useCallback(() => {
+    requestSequenceRef.current += 1;
+    executionLockRef.current = false;
+    lastRequestRef.current = null;
+    setState({...INITIAL_STATE, phase: 'guide', isOpen: true});
+  }, []);
+
   const retry = useCallback(() => {
     if (!lastRequestRef.current) return null;
     return open(lastRequestRef.current);
@@ -171,6 +178,7 @@ export const useConsoleCopilotController = ({ executeCommand } = {}) => {
 
   return {
     ...state,
+    openGuide,
     open,
     close,
     retry,

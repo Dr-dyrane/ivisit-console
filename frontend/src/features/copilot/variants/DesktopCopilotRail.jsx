@@ -1,6 +1,7 @@
 import React, {useEffect,useRef} from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
+import { GroundedGuidePanel } from '../components/GroundedGuidePanel';
 import { ProposalSummary } from '../components/ProposalSummary';
 
 /**
@@ -9,6 +10,7 @@ import { ProposalSummary } from '../components/ProposalSummary';
  */
 export const DesktopCopilotRail = ({
   isOpen,
+  guide,
   onClose,
   proposal,
   isPreparing,
@@ -48,7 +50,7 @@ export const DesktopCopilotRail = ({
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-foreground">Copilot</p>
-            <p className="truncate text-xs text-muted-foreground">Quick insights</p>
+            <p className="truncate text-xs text-muted-foreground">{guide?'Guided help':'Quick insights'}</p>
           </div>
         </div>
         <Button
@@ -61,7 +63,7 @@ export const DesktopCopilotRail = ({
           <X className="h-4 w-4" />
         </Button>
       </div>
-      <ProposalSummary mobile
+      {guide?<GroundedGuidePanel {...guide}/>:<ProposalSummary mobile
         proposal={proposal}
         isPreparing={isPreparing}
         error={error}
@@ -72,7 +74,7 @@ export const DesktopCopilotRail = ({
         onPrepareAction={onPrepareAction}
         onCancelAction={onCancelAction}
         onConfirmAction={onConfirmAction}
-      />
+      />}
     </section>
   );
 };

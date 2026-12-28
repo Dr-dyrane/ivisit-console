@@ -7,10 +7,15 @@ import { ConsoleCopilotOrchestrator } from './components/ConsoleCopilotOrchestra
 import { useConsoleCopilotController } from './hooks/useConsoleCopilotController';
 import { canReachRoute } from '../../config/mobileRouteActions';
 import { canOpenFinalDomainRequest } from './finalDomainRequests';
+import { getGuideTopics, getGuideCommand } from './groundedGuide';
+import { canPreviewHospitalCreate } from '../../components/pages/hospitals/hospitalCreateModel';
+import { canLiveHospitalCreate, liveHospitalCreateEnabled } from '../../components/pages/hospitals/hospitalCreateLiveService';
+import { demoPreviewEnabled } from '../../lib/supabase';
 import { executeCopilotCommand } from './services/consoleCopilotExecutionService';
 
 const UNAVAILABLE_COPILOT = Object.freeze({
   available: false,
+  guideAvailable: false,
   phase: 'idle',
   isOpen: false,
   isPreparing: false,
@@ -61,6 +66,24 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const { isContextPanelOpen, closeContextPanel } = useLayout();
   const location = useLocation();
 
+  const guideTopics = useMemo(()=>getGuideTopics(profile,(p,path)=>canReachRoute(p,path,can),
+    canPreviewHospitalCreate(demoPreviewEnabled,profile)||(!demoPreviewEnabled&&canLiveHospitalCreate(liveHospitalCreateEnabled,profile))),[profile,can]);
+  const {openGuide:openGuideMode}=controller;
+  const openGuide=useCallback(()=>{
+    if(!guideTopics.length)return;
+    closeContextPanel();
+    openGuideMode();
+  },[guideTopics.length,closeContextPanel,openGuideMode]);
+  const openGuideWorkflow=useCallback(async topicId=>{
+    if(phase!=='guide')return null;
+    const command=getGuideCommand(topicId,guideTopics);
+    if(!command)return null;
+    const receipt=await runCommand(command.command,{actionId:command.actionId});
+    close();
+    return receipt;
+  },[phase,guideTopics,runCommand,close]);
+  const guide=useMemo(()=>({topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow}),[guideTopics,location.pathname,openGuideWorkflow]);
+
   const openCopilot = useCallback((request) => {
     if (!canOpenFinalDomainRequest({request,pathname:location.pathname,profile,canReach:(p,path)=>canReachRoute(p,path,can)})) return null;
     closeContextPanel();
@@ -77,6 +100,9 @@ export const ConsoleCopilotProvider = ({ children }) => {
 
   const value = useMemo(() => ({
     available: true,
+    guideAvailable: guideTopics.length>0,
+    guide,
+    openGuide,
     phase,
     isOpen,
     isPreparing,
@@ -92,6 +118,9 @@ export const ConsoleCopilotProvider = ({ children }) => {
     cancelCopilotAction: cancelAction,
     confirmCopilotAction: confirmAction,
   }), [
+    guideTopics.length,
+    guide,
+    openGuide,
     cancelAction,
     close,
     confirmAction,
@@ -111,7 +140,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
   return (
     <ConsoleCopilotContext.Provider value={value}>
       {children}
-      {!isDesktop && <ConsoleCopilotOrchestrator controller={controller} />}
+      {!isDesktop && <ConsoleCopilotOrchestrator controller={controller} guide={phase==="guide"?guide:null} />}
     </ConsoleCopilotContext.Provider>
   );
 };
