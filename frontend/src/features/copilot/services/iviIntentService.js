@@ -3,7 +3,7 @@ import {localReviewEnabled} from '../../../lib/supabase';
 // No path to this service in hosted or live Console. The loopback companion
 // owns provider credentials. No record data, scope IDs, or session tokens cross.
 export const iviLanguagePreview = localReviewEnabled && process.env.REACT_APP_IVI_LANGUAGE_PREVIEW === 'true';
-const topics=['add-hospital','beds','pricing','fleet','schedules','approvals','visits','support','payments','settings','requests','map'];
+const topics=['add-hospital','beds','pricing','fleet','schedules','approvals','visits','support','payments','settings','requests','dispatch','map'];
 const actions=['oldest','wait','why','rest','inspect','open','assign'];
 const groups=['requests','approvals','auto'];
 export function validateIviIntent(value){

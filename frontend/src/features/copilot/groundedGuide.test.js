@@ -57,3 +57,15 @@ test('session history preserves verified phrases and removes freeform sensitive 
   expect(safeArchiveQuestion('add hospital patient 123 Jane Doe')).toBe('Add a hospital');
   expect(safeArchiveQuestion('a private message with an identifier 123')).toBe('Unrecognized question');
 });
+
+test('dispatch guidance privileges the canonical writer and refuses unsupported roles or scope',()=>{
+ const dispatcher={id:'dispatcher',role:'dispatcher',organization_id:'org'};
+ const topics=getGuideTopics(dispatcher,()=>true,false);
+ expect(findGuideTopics('How do I dispatch an ambulance?',topics).map(x=>x.id)).toEqual(['dispatch']);
+ expect(getGuideCommand('dispatch',topics)).toMatchObject({actionId:'review.requests'});
+ expect(topics.find(x=>x.id==='dispatch').steps[2].body).toContain('An offer is not an accepted ride');
+ const provider={id:'provider',role:'provider',organization_id:'org'};
+ expect(getGuideCommand('dispatch',getGuideTopics(provider,()=>true,false))).toBeNull();
+ expect(getGuideAccessAdvice('dispatch an ambulance',provider,getGuideTopics(provider,()=>true,false))[0].detail).toContain('dispatchers');
+ expect(getGuideAccessAdvice('dispatch an ambulance',{id:'dispatcher',role:'dispatcher'},[])[0].detail).toContain('scope is unavailable');
+});

@@ -63,6 +63,11 @@ const GUIDE_TOPICS = Object.freeze([
     {title:'Open the record',body:'Review the current status, patient and assigned service details shown in your scope.'},
     {title:'Follow the available action',body:'The request sheet shows the next action allowed for your role and the current status.'},
   ]),
+  topic('dispatch','Dispatch an ambulance',['admin','org_admin','dispatcher'],['dispatch an ambulance','dispatch ambulance','assign an ambulance','assign a responder','send a responder','dispatch a unit','dispatching','dispatch request'],C.OPEN_REQUESTS,'review.requests',[
+    {title:'Choose the request',body:'Open Requests and select the exact ambulance request in your authorized workspace.'},
+    {title:'Check readiness',body:'Review the request status and payment confirmation. The dispatch service checks eligible staffed units, fresh location and organization scope.'},
+    {title:'Confirm the dispatch',body:'Use the request’s available dispatch action. An offer is not an accepted ride; track the responder’s response in Requests or Live Map.'},
+  ]),
   topic('map','Track a live ride',['admin','org_admin','provider','dispatcher'],['live map','track ride','tracking','track ambulance','track a ride','track a live ride'],C.OPEN_LIVE_MAP,'track.live',[
     {title:'Open Live Map',body:'The map shows operational locations you are permitted to see.'},
     {title:'Select a ride',body:'Choose the request or assigned ambulance to focus the map.'},
@@ -75,7 +80,8 @@ export const getGuideTopics = (profile, canReach, canCreateHospital) => !profile
     canReach(profile,getCopilotCommand(entry.commandId)?.destination) &&
     (entry.id !== 'add-hospital' || canCreateHospital === true) &&
     (!['beds','pricing','fleet'].includes(entry.id) || Boolean(getHospitalOperatorScope(profile))) &&
-    (entry.id !== 'schedules' || scheduledCareRelease.scheduleReads));
+    (entry.id !== 'schedules' || scheduledCareRelease.scheduleReads) &&
+    (entry.id !== 'dispatch' || profile.role === 'admin' || Boolean(profile.organization_id)));
 
 const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 export const findGuideTopics = (question, topics) => {
@@ -109,6 +115,7 @@ export const getGuideAccessAdvice=(question,profile,allowedTopics=[])=>{
       else if(profile.organization_scope?.verificationStatus!=='verified'||!['complete','completed'].includes(profile.onboarding_status))detail='Hospital registration requires completed onboarding and a verified organization. Finish the available verification steps before registration.';
       else detail='Hospital registration is not currently available in this workspace.';
     }else if(!topic.roles.includes(profile.role))detail=topic.id==='support'?'Only platform administrators, organization administrators and providers can create support requests here. Your current role cannot submit one.':'This workflow is available to '+listedRoles(topic.roles)+'. Your current role does not have access.';
+    else if(topic.id==='dispatch'&&profile.role!=='admin'&&!profile.organization_id)detail='Dispatch requires an authorized organization workspace. Your current dispatch scope is unavailable.';
     else if(['beds','pricing','fleet'].includes(topic.id)&&!getHospitalOperatorScope(profile))detail='This workflow requires a hospital assigned to an authorized organization workspace. Your current facility scope is unavailable.';
     else detail='Your role may use this workflow, but it is not currently available within your authorized workspace.';
     return {id:topic.id,title:topic.title,detail};
