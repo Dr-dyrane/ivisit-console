@@ -94,6 +94,8 @@ export const ContextPanelShell = () => {
       closePanel();
     };
     const handleModalOpened = () => {
+      // Resizing exchanges Ivi’s rail for its own sheet, not another modal.
+      if(isCopilotPanel&&document.querySelector("[data-copilot-mobile-body]"))return;
       closePanel();
     };
 
@@ -111,7 +113,7 @@ export const ContextPanelShell = () => {
       window.removeEventListener('modal-opened', handleModalOpened);
       document.body.style.overflow = '';
     };
-  }, [isPanelActive, closePanel]);
+  }, [isPanelActive, closePanel,isCopilotPanel]);
 
   // Compact-window quick actions live in the avatar account sheet.
   if (usesCompactNavigation) {

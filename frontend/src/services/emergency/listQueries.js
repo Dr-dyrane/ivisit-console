@@ -99,6 +99,53 @@ export async function getEmergencyPageExactCount(filter = {}, user, abortSignal)
   });
 }
 
+// Ivi's review evidence uses exactly the Today pending-approval predicate and
+// existing request scope. No patient snapshot, location, names, or payment data.
+export async function getReviewRequestEvidence({ expectedScope, abortSignal } = {}) {
+  throwIfQueryAborted(abortSignal);
+  const user = await getCurrentUser({ force: true, quiet: true });
+  throwIfQueryAborted(abortSignal);
+  const permitted = ['admin', 'org_admin', 'provider', 'dispatcher'];
+  if (!user?.id || !permitted.includes(user.role) ||
+      user.id !== expectedScope?.id || user.role !== expectedScope?.role ||
+      (user.organization_id || null) !== (expectedScope?.organization_id || null)) {
+    return { availability: 'denied' };
+  }
+  if (ORGANIZATION_OPERATOR_ROLES.has(user.role) &&
+      (!isValidUUID(user.organization_id) || !Array.isArray(user.hospital_ids))) {
+    return { availability: 'denied' };
+  }
+  let query = supabase.from(TABLE_NAME)
+    .select('id,display_id,service_type,status,created_at,ambulance_id,responder_id', { count: 'exact' });
+  query = applyEmergencyRequestScope(query, user);
+  query = applyEmergencyListFilters(query, { status: 'pending_approval' });
+  query = query.order('created_at', { ascending: true, nullsFirst: false }).order('id', { ascending: true }).limit(100);
+  query = applyQueryAbortSignal(query, abortSignal);
+  const { data, count, error } = await query;
+  throwIfQueryAborted(abortSignal);
+  if (error) {
+    if (String(error.code) === '42501' || [401, 403].includes(Number(error.status))) return { availability: 'denied' };
+    throw error;
+  }
+  if (!Number.isSafeInteger(count) || count < 0 || !Array.isArray(data)) throw new Error('Review queue unavailable');
+  // The response could be partial. A count matching the row count is not enough
+  // unless every row has the same predicate, a unique UUID, and allowed identity.
+  const rows = data.filter(row => row?.status === 'pending_approval' && isValidUUID(row.id)).map(row => ({
+    id: row.id,
+    displayId: typeof row.display_id === 'string' && /^[A-Za-z0-9-]{1,48}$/.test(row.display_id) ? row.display_id : null,
+    serviceType: SUPPORTED_REVIEW_TYPES.has(row.service_type) ? row.service_type : null,
+    status: row.status,
+    createdAt: row.created_at,
+    unitAssigned: Boolean(row.ambulance_id),
+    responderAssigned: Boolean(row.responder_id),
+  }));
+  const complete = count === rows.length && rows.length === data.length &&
+    new Set(rows.map(row => row.id)).size === rows.length;
+  return { availability: 'available', count, complete, rows, observedAt: new Date().toISOString() };
+}
+
+const SUPPORTED_REVIEW_TYPES = new Set(['ambulance', 'bed', 'booking']);
+
 export async function getEmergencyRequestsPageStats(filter = {}, user, quiet = false, abortSignal) {
   try {
     throwIfQueryAborted(abortSignal);

@@ -8,6 +8,7 @@ export {
   getEmergencyRequests,
   getEmergencyRequestsPage,
   getEmergencyRequestsPageStats,
+  getReviewRequestEvidence,
 } from './emergency/listQueries';
 export {
   getEmergencyRequest,

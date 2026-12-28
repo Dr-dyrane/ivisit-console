@@ -14,7 +14,11 @@ import {IviMark} from './IviMark';
 import {CopilotComposer} from './CopilotComposer';
 import { findGuideTopics, getGuideAccessAdvice, safeArchiveQuestion } from '../groundedGuide';
 
-export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion='',contextReply=null,onDraftStateChange,sessionId,archiveId,restoredSnapshot,onResumeRecent,onSnapshot,onReviewToday}) => {
+import {ReviewConversationPanel} from "./ReviewConversationPanel";
+
+export const GroundedGuidePanel = props=>props.review?<ReviewConversationPanel review={props.review} onAsk={props.onReviewAsk} onChoose={props.onReviewChoose} onOpen={props.onReviewOpen} onStop={props.onReviewStop} onHandoff={props.onReviewHandoff}/>:<GuideContent {...props}/>;
+
+const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion='',contextReply=null,onDraftStateChange,sessionId,archiveId,restoredSnapshot,onResumeRecent,onSnapshot,onReviewToday}) => {
   const direct=(question,entry)=>entry?.id==='add-hospital'&&canCreateHospital&&/^(?:(?:i (?:want|need) to|please) +)?(?:add|register|claim)(?: +a| +an)?(?: +new)? +hospital[.!]?$/i.test(question.trim())||entry?.id==='support'&&canSubmitSupportRequest(profile)&&/^(?:(?:i (?:want|need) to|please) +)?(?:create|submit|open|raise)(?: +a| +an| +new)? +support (?:request|ticket)[.!]?$/i.test(question.trim());
   const firstMatches=initialQuestion?findGuideTopics(initialQuestion,topics):null;
   const firstSelected=firstMatches?.length===1?firstMatches[0]:null;

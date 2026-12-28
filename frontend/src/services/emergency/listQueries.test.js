@@ -1,6 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import { applyAuthFilter, getCurrentUser } from '../authService';
-import { getEmergencyRequests, getEmergencyRequestsPageStats, searchEmergencyRequestRows } from './listQueries';
+import { getEmergencyRequests, getEmergencyRequestsPageStats, getReviewRequestEvidence, searchEmergencyRequestRows } from './listQueries';
 
 jest.mock('../../lib/supabase', () => ({
   supabase: {
@@ -187,4 +187,39 @@ test('Search request projection propagates query failure for partial-result reco
   getCurrentUser.mockResolvedValue({id:'operator',role:'org_admin',organization_id:ORGANIZATION_ID,hospital_ids:[HOSPITAL_ID]});
   supabase.from.mockImplementation(() => createQueryBuilder({data:null,error:failure}));
   await expect(searchEmergencyRequestRows('bed',50)).rejects.toBe(failure);
+});
+
+describe('Ivi review queue evidence', () => {
+  const actor={id:'actor',role:'org_admin',organization_id:ORGANIZATION_ID,hospital_ids:[HOSPITAL_ID]};
+  const row={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',display_id:'R-104',status:'pending_approval',service_type:'ambulance',created_at:'2026-12-27T20:00:00Z',patient_snapshot:{full_name:'Never projected'},ambulance_id:null,responder_id:null};
+  beforeEach(()=>jest.clearAllMocks());
+  it('reads the exact scoped pending queue with minimal projection, never patient data',async()=>{
+    getCurrentUser.mockResolvedValue(actor);
+    const builder=createQueryBuilder({data:[row],count:1,error:null});
+    supabase.from.mockReturnValue(builder);
+    const evidence=await getReviewRequestEvidence({expectedScope:actor});
+    expect(evidence).toMatchObject({availability:'available',count:1,complete:true,rows:[{id:row.id,displayId:'R-104',serviceType:'ambulance',status:'pending_approval',unitAssigned:false,responderAssigned:false}]});
+    expect(evidence.rows[0]).not.toHaveProperty('patient_snapshot');
+    expect(builder.select).toHaveBeenCalledWith('id,display_id,service_type,status,created_at,ambulance_id,responder_id',{count:'exact'});
+    expect(builder.or).toHaveBeenCalledWith(`hospital_id.in.(${HOSPITAL_ID}),${DISPATCH_SCOPE}`);
+    expect(builder.eq).toHaveBeenCalledWith('status','pending_approval');
+    expect(builder.limit).toHaveBeenCalledWith(100);
+  });
+  it('denies a stale principal before querying',async()=>{
+    getCurrentUser.mockResolvedValue({...actor,role:'viewer'});
+    expect(await getReviewRequestEvidence({expectedScope:actor})).toEqual({availability:'denied'});
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+  it('never labels a partial or unexpected result complete',async()=>{
+    getCurrentUser.mockResolvedValue(actor);
+    supabase.from.mockReturnValue(createQueryBuilder({data:[row],count:2,error:null}));
+    expect(await getReviewRequestEvidence({expectedScope:actor})).toMatchObject({count:2,complete:false});
+    supabase.from.mockReturnValue(createQueryBuilder({data:[{...row,status:'accepted'}],count:1,error:null}));
+    expect(await getReviewRequestEvidence({expectedScope:actor})).toMatchObject({count:1,complete:false,rows:[]});
+  });
+  it('does not treat an unavailable count as zero',async()=>{
+    getCurrentUser.mockResolvedValue(actor);
+    supabase.from.mockReturnValue(createQueryBuilder({data:[],count:null,error:null}));
+    await expect(getReviewRequestEvidence({expectedScope:actor})).rejects.toThrow('Review queue unavailable');
+  });
 });

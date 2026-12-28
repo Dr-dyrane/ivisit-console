@@ -1,0 +1,49 @@
+import {resolveReviewIntent,buildReviewAnswer,sameReviewMembers,requestAgeText} from './requestConversation';
+
+const rows=[
+  {id:'a',displayId:'R-104',status:'pending_approval',serviceType:'ambulance',createdAt:'2026-12-27T20:00:00Z',unitAssigned:false},
+  {id:'b',displayId:'R-105',status:'pending_approval',createdAt:'2026-12-27T20:10:00Z'},
+  {id:'c',displayId:'R-106',status:'pending_approval',createdAt:'2026-12-27T20:15:00Z'},
+];
+const evidence={availability:'available',count:3,complete:true,rows,observedAt:'2026-12-27T20:18:00Z'};
+const referent={groups:{requests:3,approvals:4}};
+test('resolves prior groups, paraphrases, ambiguity and ordinal references',()=>{
+  expect(resolveReviewIntent('Which of those three has been waiting longest?',referent)).toMatchObject({action:'wait',group:'requests'});
+  expect(resolveReviewIntent('Which one came in first?',{...referent,activeGroup:'requests'})).toMatchObject({action:'oldest',group:'requests'});
+  expect(resolveReviewIntent('Which of those three has been waiting longest?',{groups:{requests:3,approvals:3}})).toMatchObject({action:'clarify',choices:['requests','approvals']});
+  expect(resolveReviewIntent('Open the second one',{...referent,activeGroup:'requests'})).toMatchObject({action:'open',group:'requests',index:1});
+  expect(resolveReviewIntent('How do I add a hospital?',referent)).toBeNull();
+});
+test('does not invent wait semantics, causal explanation or urgency',()=>{
+  const result=buildReviewAnswer({action:'wait',group:'requests'},referent,evidence);
+  expect(result.title).toBe('R-104 was created first');
+  expect(result.body).toContain('cannot verify when');
+  expect(result.selectedId).toBe('a');
+  expect(requestAgeText(rows[0],evidence.observedAt)).toBe('Created 18 min ago');
+  const why=buildReviewAnswer({action:'why',group:'requests'},{...referent,evidence,selectedId:'a'},evidence);
+  expect(why.body).toContain('No unit is assigned.');
+  expect(why.body).toContain('does not explain why');
+});
+test('order refers to last visible list, not new query order',()=>{
+  const prior={...referent,evidence,selectedId:'a',visibleIds:['b','c']};
+  expect(buildReviewAnswer({action:'rest',group:'requests'},prior,evidence).rows).toEqual(rows.slice(1));
+  expect(buildReviewAnswer({action:'open',group:'requests',index:1},prior,{...evidence,rows:[...rows].reverse()}).openId).toBe('c');
+  expect(buildReviewAnswer({action:'open',group:'requests',index:1},prior,{...evidence,rows:[rows[0],rows[1],{...rows[2],id:'d'}]})).toMatchObject({changed:true});
+});
+test('partial, denied, empty and invalid timestamps are separate outcomes',()=>{
+  expect(buildReviewAnswer({action:'wait',group:'requests'},referent,{...evidence,complete:false}).title).toBe('Partial coverage');
+  expect(buildReviewAnswer({action:'wait',group:'requests'},referent,{availability:'denied'}).title).toBe('Access unavailable');
+  expect(buildReviewAnswer({action:'wait',group:'requests'},referent,{...evidence,count:0,rows:[]}).title).toBe('Queue clear');
+  expect(buildReviewAnswer({action:'wait',group:'requests'},referent,{...evidence,rows:rows.map(row=>({...row,createdAt:'2099-01-01T00:00:00Z'}))}).title).toBe('Time unavailable');
+});
+test('ties retain both records without a fabricated unique selection',()=>{
+  const tied={...evidence,rows:[rows[0],{...rows[1],createdAt:rows[0].createdAt},rows[2]]};
+  expect(buildReviewAnswer({action:'wait',group:'requests'},referent,tied)).toMatchObject({title:'Earliest-created requests (tied)',selectedId:null,rows:tied.rows.slice(0,2)});
+  expect(sameReviewMembers(evidence,tied)).toBe(true);
+});
+test('tie can be inspected by visible ordinal before a causal follow-up',()=>{
+  const prior={...referent,evidence,visibleIds:['a','b']};
+  expect(resolveReviewIntent('Tell me about the second one',{...prior,activeGroup:'requests'})).toMatchObject({action:'inspect',group:'requests',index:1});
+  expect(buildReviewAnswer({action:'inspect',group:'requests',index:1},prior,evidence)).toMatchObject({selectedId:'b'});
+  expect(buildReviewAnswer({action:'oldest',group:'approvals'},{groups:{requests:2}},evidence).title).toBe('Approvals unavailable');
+});

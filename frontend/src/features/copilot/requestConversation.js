@@ -1,0 +1,76 @@
+// Bounded deterministic intent resolution. This is not a language model.
+// Active record references are ephemeral, never stored in the guide archive.
+const numbers={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+const ordinals={first:0,second:1,third:2,fourth:3,fifth:4};
+const normalized=question=>String(question||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+
+export function resolveReviewIntent(question,referent) {
+  const q=normalized(question);
+  if(!referent||!q)return null;
+  const wait=/\b(waiting longest|waited longest|longest wait|longest waiting|been waiting longest|how long has it waited|how long.*waiting)\b/.test(q);
+  const oldest=/\b(oldest|came in first|created first|submitted first|arrived first)\b/.test(q);
+  const rest=/\b(other|others|rest|remaining)\b/.test(q)&&/\b(show|what|about|list|see|others|rest)\b/.test(q);
+  const why=/^(why|why is (it|that)|what happened|why is (it|that) waiting)\b/.test(q);
+  const open=q.match(/^(?:please )?open (?:the )?(first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)?)\b/);
+  const inspect=q.match(/^(?:please )?(?:tell me about|inspect|select|show) (?:the )?(first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)?)\b/);
+  const selected=/^(?:please )?open (?:that one|it|this request|request)$/.test(q);
+  const assign=/\b(assign|dispatch) (?:a |the )?(unit|ambulance|responder)\b/.test(q);
+  if(!wait&&!oldest&&!rest&&!why&&!open&&!inspect&&!selected&&!assign)return null;
+  const action=wait?'wait':oldest?'oldest':rest?'rest':why?'why':open||selected?'open':inspect?'inspect':'assign';
+  const explicitGroup=/\bapprovals?\b/.test(q)?'approvals':/\brequests?\b/.test(q)?'requests':null;
+  const referenced=q.match(/\b(?:those|the|of) (\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/);
+  const count=referenced?(numbers[referenced[1]]??Number(referenced[1])):null;
+  const groups=Object.entries(referent.groups||{}).filter(([,n])=>Number.isSafeInteger(n));
+  const possible=count!=null?groups.filter(([,n])=>n===count).map(([name])=>name):groups.map(([name])=>name);
+  const group=explicitGroup||(count!=null&&action!=='rest'?(possible.length===1?possible[0]:null):(referent.activeGroup||(possible.length===1?possible[0]:null)));
+  if(!group&&possible.length>1)return {action:'clarify',choices:possible,next:{action,index:(open||inspect)?(ordinals[(open||inspect)[1]]??Number.parseInt((open||inspect)[1],10)-1):null}};
+  if(!group&&count!=null&&groups.length)return {action:'clarify',choices:groups.map(([name])=>name),next:{action,index:(open||inspect)?(ordinals[(open||inspect)[1]]??Number.parseInt((open||inspect)[1],10)-1):null}};
+  if(!group)return {action:'unresolved'};
+  return {action,group,index:(open||inspect)?(ordinals[(open||inspect)[1]]??Number.parseInt((open||inspect)[1],10)-1):null};
+}
+
+export const sameReviewMembers=(a,b)=>Boolean(a?.complete&&b?.complete&&a.count===b.count&&a.rows.length===b.rows.length&&
+  a.rows.every(row=>b.rows.some(next=>row.id===next.id)));
+
+const label=row=>row.displayId||'Request';
+const validCreated=(row,observed)=>typeof row.createdAt==='string'&&Number.isFinite(Date.parse(row.createdAt))&&Date.parse(row.createdAt)<=observed;
+const byAge=(a,b)=>Date.parse(a.createdAt)-Date.parse(b.createdAt)||a.id.localeCompare(b.id);
+export const requestAgeText=(row,observedAt)=>{
+  const observed=Date.parse(observedAt);
+  if(!validCreated(row,observed))return 'Creation time unavailable';
+  const minutes=Math.floor((observed-Date.parse(row.createdAt))/60000);
+  return minutes<1?'Created just now':minutes<60?'Created '+minutes+' min ago':minutes<1440?'Created '+Math.floor(minutes/60)+' hr ago':'Created '+Math.floor(minutes/1440)+' d ago';
+};
+
+export function buildReviewAnswer(intent,previous,evidence) {
+  const output=(title,body,extra={})=>({title,body,...extra});
+  if(intent.group==='approvals')return Number.isSafeInteger(previous?.groups?.approvals)?output('Approvals','I can see the approval count, but do not have comparable approval record evidence here.',{handoff:'approvals'}):output('Approvals unavailable','No authorized approval count was included in Today.');
+  if(evidence?.availability==='denied')return output('Access unavailable','Your current role or organization cannot review these records.');
+  if(evidence?.availability!=='available')return output('Review unavailable','I could not check the request queue. Try again.');
+  if(!evidence.complete)return output('Partial coverage','I can see '+evidence.count+' requests to review, but cannot compare a complete set here.',{handoff:'requests'});
+  if(!evidence.count)return output('Queue clear','No requests are waiting for review in your current scope.');
+  if(previous?.evidence&&!sameReviewMembers(previous.evidence,evidence))return output('The queue changed','The review group has changed. Here is the current queue; choose again.',{rows:evidence.rows,changed:true});
+  if(!previous?.evidence&&Number.isSafeInteger(previous?.groups?.requests)&&previous.groups.requests!==evidence.count)return output('The queue changed','Today showed '+previous.groups.requests+'; the current queue contains '+evidence.count+'. Choose from the updated list.',{rows:evidence.rows,changed:true});
+  const selected=evidence.rows.find(row=>row.id===previous?.selectedId);
+  if(intent.action==='open'||intent.action==='inspect'){
+    const id=intent.index==null?previous?.selectedId:previous?.visibleIds?.[intent.index];
+    const row=evidence.rows.find(item=>item.id===id);
+    return row?(intent.action==='inspect'?output(label(row),'Selected from the current review queue.',{rows:[row],selectedId:row.id}):output('Open '+label(row),'Opening the exact request in its authorized workflow.',{openId:row.id})):output('Choose a request','I cannot resolve that selection. Choose one of the current records.',{rows:evidence.rows});
+  }
+  if(intent.action==='assign')return output('Dispatch workflow','Unit assignment belongs to the authorized request workflow; no assignment has been made.',{handoff:'requests',...(selected?{rows:[selected]}:{})});
+  if(intent.action==='why'){
+    if(!selected)return output('Choose a request','Which request would you like to inspect?',{rows:evidence.rows});
+    const assignment=selected.serviceType==='ambulance'&&!selected.unitAssigned?'No unit is assigned. ':selected.serviceType==='ambulance'&&selected.unitAssigned?'A unit is assigned. ':'';
+    return output(label(selected),assignment+'The recorded pending-review state does not explain why it is waiting.',{rows:[selected],selectedId:selected.id});
+  }
+  if(intent.action==='rest'){
+    const rows=evidence.rows.filter(row=>row.id!==previous?.selectedId);
+    return output(rows.length?rows.length+' other request'+(rows.length===1?'':'s'):'No other requests','Current pending-review records in your authorized scope.',{rows});
+  }
+  const observed=Date.parse(evidence.observedAt);
+  if(!Number.isFinite(observed)||evidence.rows.some(row=>!validCreated(row,observed)))return output('Time unavailable','A request has a missing or invalid creation time, so I cannot compare all records.',{handoff:'requests'});
+  const sorted=[...evidence.rows].sort(byAge);
+  const oldest=sorted.filter(row=>Date.parse(row.createdAt)===Date.parse(sorted[0].createdAt));
+  const prefix=intent.action==='wait'?'I cannot verify when each request entered review. ':'';
+  return output(oldest.length>1?'Earliest-created requests (tied)':label(oldest[0])+' was created first',prefix+'Creation time is not the time spent waiting or a clinical priority.',{rows:oldest,selectedId:oldest.length===1?oldest[0].id:null});
+}
