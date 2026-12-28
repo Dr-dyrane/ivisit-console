@@ -77,6 +77,7 @@ export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,on
       <WorkflowPrimary onClick={open} disabled={opening}>{opening?'Opening…':getCopilotCommand(selected.commandId)?.label}<ArrowRight size={16} className="ml-2" aria-hidden="true"/></WorkflowPrimary>
     </section>);
   }
+  if(denied.length&&!matches?.length)return conversation(null);
   const visible=matches?.length?topics.filter(entry=>matches.includes(entry.id)):showAll?suggestions:suggestions.slice(0,3);
   const identity=entry=>({beds:bedIdentity('all'),pricing:facilityIdentity.price_range,fleet:fleetIdentity.unit}[entry.id]||navigationIdentity(getCopilotCommand(entry.commandId).destination.split('?')[0]));
   return conversation(<section aria-label="Ask Copilot" className="space-y-4">
