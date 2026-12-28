@@ -38,8 +38,9 @@ test('a contextual initial question lands directly on role-scoped guide or safe 
    expect(el.textContent).toContain('Step 1 of 3');
    expect(el.textContent).toContain('Start here');
    expect(onOpenWorkflow).not.toHaveBeenCalled();
-   await act(async()=>root.render(<GroundedGuidePanel key="denied" topics={getGuideTopics({id:'dispatcher',role:'dispatcher'},()=>true,false)} initialQuestion="I want to add a hospital" pathname="/" onOpenWorkflow={onOpenWorkflow}/>));
-   expect(el.textContent).toContain('No verified guide matched.');
+   await act(async()=>root.render(<GroundedGuidePanel key="denied" profile={{id:'dispatcher',role:'dispatcher'}} topics={getGuideTopics({id:'dispatcher',role:'dispatcher'},()=>true,false)} initialQuestion="I want to add a hospital" pathname="/" onOpenWorkflow={onOpenWorkflow}/>));
+   expect(el.textContent).toContain('Your current role cannot submit on their behalf.');
+   expect(el.textContent).not.toContain('No verified guide matched.');
    expect(el.textContent).not.toContain('Start here');
    expect(onOpenWorkflow).not.toHaveBeenCalled();
  }finally{await act(async()=>root.unmount());el.remove();globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}

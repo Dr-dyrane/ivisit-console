@@ -1,4 +1,4 @@
-import {getGuideTopics,findGuideTopics,getGuideCommand} from './groundedGuide';
+import {getGuideTopics,findGuideTopics,getGuideCommand,getGuideAccessAdvice} from './groundedGuide';
 import {executeCopilotCommand} from './services/consoleCopilotExecutionService';
 
 test('guidance is scoped to the current role, route and actual hospital-create capability',()=>{
@@ -28,4 +28,25 @@ test('legacy capability gaps do not change actual route admission, while subtype
   expect(dispatcher.map(x=>x.id)).toEqual(['settings','requests','map']);
   expect(getGuideCommand('support',dispatcher)).toBeNull();
   expect(findGuideTopics('approve someone else’s insurance claim',dispatcher)).toEqual([]);
+});
+
+test('recognized unavailable intents explain authority without command or bypass',()=>{
+ const ask=(q,p,cap=false)=>getGuideAccessAdvice(q,p,getGuideTopics(p,()=>true,cap));
+ for(const role of ['admin','dispatcher','provider']){
+   const profile={id:role,role};
+   expect(ask('I want to add a hospital',profile)).toEqual([{id:'add-hospital',title:'Add a hospital',detail:expect.stringContaining('Your current role cannot submit')}]);
+   expect(getGuideCommand('add-hospital',getGuideTopics(profile,()=>true,true))).toBeNull();
+ }
+ const org={id:'org-admin',role:'org_admin',organization_id:'org',onboarding_status:'complete',is_active:true};
+ expect(ask('register a hospital',org)[0].detail).toContain('organization scope is unavailable');
+ expect(ask('manage bed capacity',org)[0].detail).toContain('facility scope is unavailable');
+ const verifiedOrg={...org,organization_scope:{state:'ready',organizationId:'org',verificationStatus:'verified'}};
+ expect(ask('add a hospital',verifiedOrg)[0].detail).toBe('Hospital registration is not currently available in this workspace.');
+ expect(ask('add a hospital',verifiedOrg,true)).toEqual([]);
+ expect(ask('add a hospital',{...verifiedOrg,is_active:false},true)[0].detail).toContain('active, authorized account');
+ expect(ask('create support request',{id:'d',role:'dispatcher'})[0].detail).toContain('cannot submit one');
+ expect(ask('review payments',{id:'d',role:'dispatcher'})[0].detail).toContain('organization administrators');
+ expect(ask('delete every patient',{id:'d',role:'dispatcher'})).toEqual([]);
+ const routeDenied={id:'admin',role:'admin'};
+ expect(getGuideAccessAdvice('create a support request',routeDenied,getGuideTopics(routeDenied,()=>false,false))[0].detail).toContain('not currently available within your authorized workspace');
 });

@@ -8,7 +8,7 @@ const topic = (id,title,roles,keywords,commandId,actionId,steps) => Object.freez
 });
 
 const GUIDE_TOPICS = Object.freeze([
-  topic('add-hospital','Add a hospital',['org_admin'],['add hospital','register hospital','new hospital','claim hospital','add a hospital'],C.OPEN_FACILITIES,'organization.facilities',[
+  topic('add-hospital','Add a hospital',['org_admin'],['add hospital','register hospital','new hospital','claim hospital','add a hospital','register a hospital','claim a hospital','add new hospital'],C.OPEN_FACILITIES,'organization.facilities',[
     {title:'Open Hospitals',body:'Select Add hospital to begin.'},
     {title:'Identify the hospital',body:'Search the existing directory first. Follow the existing listing or new hospital path, then confirm its location.'},
     {title:'Review and submit',body:'Add the required evidence when prompted and review your submission. Verification is a separate approval, not automatic.'},
@@ -90,4 +90,27 @@ export const getGuideCommand = (topicId,topics) => {
   const registered = getCopilotCommand(entry.commandId);
   if (!registered || !registered.actionIds.includes(entry.actionId)) return null;
   return {command:{id:entry.commandId},actionId:entry.actionId};
+};
+
+
+// The public workflow catalogue describes capabilities, not access to records.
+// A recognized but unauthorized intent gets truthful guidance, never a route
+// or mutation command. Only getGuideTopics/getGuideCommand grant navigation.
+const roleNames={admin:'platform administrators',org_admin:'organization administrators',provider:'providers',dispatcher:'dispatchers',sponsor:'sponsors',viewer:'viewers'};
+const listedRoles=roles=>roles.map(role=>roleNames[role]||role).join(', ');
+export const getGuideAccessAdvice=(question,profile,allowedTopics=[])=>{
+  const available=new Set(allowedTopics.map(topic=>topic.id));
+  return findGuideTopics(question,GUIDE_TOPICS).filter(topic=>!available.has(topic.id)).map(topic=>{
+    let detail;
+    if(!profile?.id||profile.is_active===false)detail='This workflow requires an active, authorized account.';
+    else if(topic.id==='add-hospital'){
+      if(profile.role!=='org_admin')detail='A verified organization administrator must register the hospital for their organization. Your current role cannot submit on their behalf. Direct the organization administrator to Hospitals > Add hospital.';
+      else if(!profile.organization_id||profile.organization_scope?.state!=='ready'||profile.organization_scope?.organizationId!==profile.organization_id)detail='Hospital registration requires an authorized organization workspace. Your current organization scope is unavailable; complete or resolve workspace setup before trying again.';
+      else if(profile.organization_scope?.verificationStatus!=='verified'||!['complete','completed'].includes(profile.onboarding_status))detail='Hospital registration requires completed onboarding and a verified organization. Finish the available verification steps before registration.';
+      else detail='Hospital registration is not currently available in this workspace.';
+    }else if(!topic.roles.includes(profile.role))detail=topic.id==='support'?'Only platform administrators, organization administrators and providers can create support requests here. Your current role cannot submit one.':'This workflow is available to '+listedRoles(topic.roles)+'. Your current role does not have access.';
+    else if(['beds','pricing','fleet'].includes(topic.id)&&!getHospitalOperatorScope(profile))detail='This workflow requires a hospital assigned to an authorized organization workspace. Your current facility scope is unavailable.';
+    else detail='Your role may use this workflow, but it is not currently available within your authorized workspace.';
+    return {id:topic.id,title:topic.title,detail};
+  });
 };
