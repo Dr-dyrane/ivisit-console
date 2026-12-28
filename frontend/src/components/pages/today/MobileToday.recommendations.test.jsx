@@ -64,11 +64,13 @@ describe('mobile Today expandable recommendations',()=>{
     await act(async()=>root.render(<MobileToday today={next} live/>));
     expect(host.querySelectorAll('h1')).toHaveLength(1);
     expect(host.querySelector('h1').textContent).toBe('Today');
+    expect(host.querySelector('h1').hasAttribute('data-navbar-title')).toBe(false);
     expect(host.querySelector('h2').className).toContain('console-display-heading');
     expect(host.querySelector('h2').className).not.toContain('md:text-5xl');
     await act(async()=>root.render(<MobileToday today={next} live desktop adaptiveTablet/>));
     expect(host.querySelectorAll('h1')).toHaveLength(1);
     expect(host.querySelector('h1').textContent).toBe('Today');
+    expect(host.querySelector('h1').getAttribute('data-navbar-title')).toBe('true');
     expect(host.querySelector('h2').className).toContain('console-display-heading');
     expect(host.querySelector('h2').className).not.toContain('md:text-5xl');
     expect(host.querySelector('[data-actionable-signal]').className).toContain('signal-eyebrow-quiet');

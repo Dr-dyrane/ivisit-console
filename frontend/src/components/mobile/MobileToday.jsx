@@ -296,7 +296,7 @@ export const MobileToday = ({
                                             so its appearance never shifts layout. */}
                                         {isFetching && <UpdatingPill />}
                                         </div>
-                                        <h1 data-today-page-title className={`today-page-title ${COMPACT_DISPLAY_HEADLINE}`}>Today</h1>
+                                        <h1 data-today-page-title data-navbar-title={desktop ? "true" : undefined} className={`today-page-title ${COMPACT_DISPLAY_HEADLINE}`}>Today</h1>
                                     </div>
                                     <h2 aria-label={hero.headline} className={"today-hero-value " + (desktop ? DESKTOP_DISPLAY_HEADLINE : COMPACT_DISPLAY_HEADLINE)}>
                                         {headline.count !== null ? <><ExpressiveNumber data-today-hero-number data-count-digits={headline.count.length} className={`today-hero-number ${signalInk}`} value={headline.count}/><span className="today-hero-label">{headline.label}</span></> : <span className="today-hero-label today-hero-solo">{headline.label}</span>}
