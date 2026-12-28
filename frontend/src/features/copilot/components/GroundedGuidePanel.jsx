@@ -12,7 +12,7 @@ import {motion,useReducedMotion} from 'framer-motion';
 import {DetailRailActions} from '../../../components/console/WorkspaceStage';
 import {IviMark} from './IviMark';
 import {CopilotComposer} from './CopilotComposer';
-import { findGuideTopics, getGuideAccessAdvice, safeArchiveQuestion, getGuideTopicTitle } from '../groundedGuide';
+import { findGuideTopics, getGuideAccessAdvice, safeArchiveQuestion, getGuideTopicTitle, getGuideContextTopic, getGuideCapabilityReply } from '../groundedGuide';
 
 import {iviLanguagePreview,interpretIviQuestion} from '../services/iviIntentService';
 import {ReviewConversationPanel} from "./ReviewConversationPanel";
@@ -44,6 +44,8 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   const [languageStage,setLanguageStage]=useState(null);
   const [languageTopic,setLanguageTopic]=useState(initialTopic);
   const [languageUnavailable,setLanguageUnavailable]=useState(false);
+  const [capabilityReply,setCapabilityReply]=useState(()=>getGuideCapabilityReply(initialQuestion,null,profile,topics));
+  const contextTopic=useRef(initialTopic||getGuideContextTopic(initialQuestion)||restoredTopic?.id||getGuideContextTopic(restoredTurns.at(-1)?.question));
   const languagePending=useRef(null);
   useEffect(()=>()=>languagePending.current?.abort(),[]);
   const resolveLanguage=async(question,activeTopic)=>{
@@ -56,12 +58,12 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
     if(languagePending.current!==controller||controller.signal.aborted)return;
     languagePending.current=null;setLanguageStage(null);
     if(result?.kind==='guide'){
-      setLanguageTopic(result.topic);const topic=topics.find(entry=>entry.id===result.topic);
+      setLanguageTopic(result.topic);contextTopic.current=result.topic;const topic=topics.find(entry=>entry.id===result.topic);
       if(topic){setMatches([topic.id]);setSelectedId(topic.id);setStep(0);}
     }else if(!result)setLanguageUnavailable(true);
   };
   useEffect(()=>{
-    if(initialQuestion&&!initialTopic&&!firstMatches?.length&&!restoredSnapshot)void resolveLanguage(initialQuestion);
+    if(initialQuestion&&!initialTopic&&!firstMatches?.length&&!restoredSnapshot&&!capabilityReply&&!getGuideContextTopic(initialQuestion))void resolveLanguage(initialQuestion);
     // Initial composer handoff only; subsequent turns use ask().
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[]);
@@ -69,7 +71,7 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   const selected=topics.find(topic=>topic.id===selectedId);
   const denied=getGuideAccessAdvice(languageTopic?getGuideTopicTitle(languageTopic):turn,profile,topics);
   useEffect(()=>{if(!turn)return;const frame=requestAnimationFrame(()=>activeTurn.current?.scrollIntoView?.({block:'start',behavior:reduceMotion?'instant':'smooth'}));return ()=>cancelAnimationFrame(frame);},[turn,reduceMotion]);
-  const currentReply=selected?{title:creating?(selected.id==='add-hospital'?'Hospital registration workflow':'Support submission workflow'):selected.steps[step]?.title,body:creating?(settled==='confirmed'?'Submission confirmed.':settled==='uncertain'?'Submission could not be confirmed. Check the owning workspace before retrying.':'Draft opened. Submission is not implied.'):selected.steps[step]?.body}:denied.length?{title:'Access unavailable',body:denied.map(item=>item.detail).join(' ')}:{title:matches?.length?'Choose a workflow.':'No verified guide matched.'};
+  const currentReply=capabilityReply?{title:capabilityReply.title,body:capabilityReply.body}:selected?{title:creating?(selected.id==='add-hospital'?'Hospital registration workflow':'Support submission workflow'):selected.steps[step]?.title,body:creating?(settled==='confirmed'?'Submission confirmed.':settled==='uncertain'?'Submission could not be confirmed. Check the owning workspace before retrying.':'Draft opened. Submission is not implied.'):selected.steps[step]?.body}:denied.length?{title:'Access unavailable',body:denied.map(item=>item.detail).join(' ')}:{title:matches?.length?'Choose a workflow.':'No verified guide matched.'};
   const snapshot=JSON.stringify({turns:(turn?[...history,{question:turn,response:currentReply}].slice(-7):history).map(entry=>({...entry,question:safeArchiveQuestion(entry.question)})),guideState:selected&&!creating&&!settled?{topicId:selected.id,step}:undefined});
   useEffect(()=>{if(!languageStage)onSnapshot?.(archiveId??sessionId,JSON.parse(snapshot));},[onSnapshot,sessionId,archiveId,snapshot,languageStage]);
   const archive=()=>{if(turn)setHistory(previous=>[...previous,{question:turn,response:currentReply}].slice(-6));};
@@ -77,14 +79,19 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   const priority=['add-hospital','requests','map','support','settings'];
   const rank=entry=>getCopilotCommand(entry.commandId)?.destination?.split('?')[0]===pathname?-10:priority.includes(entry.id)?priority.indexOf(entry.id):10;
   const suggestions=[...topics].sort((a,b)=>rank(a)-rank(b));
-  const choose=(entry,keepTurn=false)=>{if(!turn&&!keepTurn)setTurn(entry.title);setSelectedId(entry.id);setStep(0);setError(false);};
+  const choose=(entry,keepTurn=false)=>{if(!turn&&!keepTurn)setTurn(entry.title);setSelectedId(entry.id);contextTopic.current=entry.id;setCapabilityReply(null);setStep(0);setError(false);};
   const ask=question=>{
     if(languageStage)return;
     if(/^(?:continue (?:my |the )?previous guide|continue (?:my |the )?last guide|what was i doing)[?.!]?$/i.test(question.trim())&&onResumeRecent?.())return;
     archive();setLanguageTopic(null);setLanguageUnavailable(false);setTurn(question);setSelectedId(null);setCreating(false);setSettled(null);setStep(0);setError(false);setShowAll(false);
+    const active=selectedId||languageTopic||contextTopic.current;
+    const capability=getGuideCapabilityReply(question,active,profile,topics);
+    setCapabilityReply(capability);
+    if(capability){setMatches(capability.topicIds);setSubmitted(true);return;}
+    const mentioned=getGuideContextTopic(question);if(mentioned)contextTopic.current=mentioned;
     const found=findGuideTopics(question,topics);
     setMatches(found.map(entry=>entry.id));setSubmitted(true);
-    if(found.length===1){choose(found[0],true);if(direct(question,found[0]))setCreating(true);}else if(!found.length)void resolveLanguage(question,selectedId);
+    if(found.length===1){choose(found[0],true);if(direct(question,found[0]))setCreating(true);}else if(!found.length&&!mentioned)void resolveLanguage(question,active);
   };
   const open=async()=>{
     if(opening||!selected)return;
@@ -118,17 +125,20 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
       {error&&<p role="alert" className="text-sm text-destructive px-2">This workflow could not be opened. Try again.</p>}
       {selected.id==="add-hospital"&&canCreateHospital&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>Start here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
       {selected.id==="support"&&canSubmitSupportRequest(profile)&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>Create here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
-      <WorkflowPrimary onClick={open} disabled={opening}>{opening?'Opening…':getCopilotCommand(selected.commandId)?.label}<ArrowRight size={16} className="ml-2" aria-hidden="true"/></WorkflowPrimary>
+      {(selected.id==='add-hospital'&&canCreateHospital)||(selected.id==='support'&&canSubmitSupportRequest(profile))?
+        <TapButton data-visual-role="workflow-secondary" className="min-h-12 w-full flex items-center justify-center gap-2 rounded-button text-sm font-medium text-foreground hover:bg-foreground/5" onClick={open} disabled={opening}>{opening?'Opening…':getCopilotCommand(selected.commandId)?.label}<ChevronRight size={16} aria-hidden="true"/></TapButton>:
+        <WorkflowPrimary onClick={open} disabled={opening}>{opening?'Opening…':getCopilotCommand(selected.commandId)?.label}<ArrowRight size={16} className="ml-2" aria-hidden="true"/></WorkflowPrimary>}
     </section>);
   }
   if(denied.length&&!matches?.length)return conversation(null);
-  const candidates=matches?.length?topics.filter(entry=>matches.includes(entry.id)):suggestions;
+  const candidates=capabilityReply?capabilityReply.topicIds.map(id=>topics.find(entry=>entry.id===id)).filter(Boolean):matches?.length?topics.filter(entry=>matches.includes(entry.id)):suggestions;
   const visible=showAll?candidates:candidates.slice(0,4);
   const groups=Array.from({length:Math.ceil(visible.length/4)},(_,index)=>visible.slice(index*4,index*4+4));
   const identity=entry=>({beds:bedIdentity('all'),pricing:facilityIdentity.price_range,fleet:fleetIdentity.unit}[entry.id]||navigationIdentity(getCopilotCommand(entry.commandId).destination.split('?')[0]));
   return conversation(<section aria-label="Ask Ivi" className="space-y-4">
     {!submitted&&<div className="min-h-[min(42vh,320px)] flex flex-col items-center justify-center text-center space-y-5 px-4"><IviMark size={64}/><h2 className="text-2xl font-semibold tracking-tight text-foreground">What would you like to do?</h2><div className="flex flex-wrap items-center justify-center gap-x-3">{onReviewToday&&<TapButton className="min-h-11 text-sm text-muted-foreground flex items-center gap-1" onClick={onReviewToday}>Review today<ChevronRight size={16}/></TapButton>}<TapButton className="min-h-11 text-sm text-muted-foreground flex items-center gap-1" onClick={()=>setBrowse(!browse)}>{browse?"Hide guides":"Browse guides"}<ChevronRight size={16}/></TapButton></div></div>}
-    {submitted&&turn&&!denied.length&&<p role="status" className="px-1 text-sm text-muted-foreground">{matches?.length?'Choose the workflow you meant.':languageUnavailable?'Language assistance is unavailable. Choose a verified guide below.':'No verified guide matched. Choose an available topic below.'}</p>}
-    {((submitted&&turn)||browse)&&(visible.length>0?<><p className="px-1 text-xs font-semibold text-muted-foreground">{showAll||matches?.length?'Available guides':'Suggested guides'}</p><>{groups.map((group,index)=><WorkflowGroup key={index} family="navigation" iconRows>{group.map(entry=><WorkflowRow key={entry.id} label={entry.title} {...identity(entry)} onClick={()=>choose(entry)}/>)}</WorkflowGroup>)}</>{candidates.length>4&&<WorkflowRow label={showAll?'Show fewer':'See more ('+(candidates.length-4)+')'} icon={MoreHorizontal} tone='muted' onClick={()=>setShowAll(value=>!value)}/>}</>:<p className="surface-card rounded-card p-4 text-sm text-muted-foreground">There are no verified guides for your current role yet.</p>)}
+    {capabilityReply&&<div role="status" className="px-1 space-y-1"><p className="text-sm font-semibold">{capabilityReply.title}</p><p className="text-sm text-muted-foreground">{capabilityReply.body}</p></div>}
+    {submitted&&turn&&!denied.length&&!capabilityReply&&<p role="status" className="px-1 text-sm text-muted-foreground">{matches?.length?'Choose the workflow you meant.':languageUnavailable?'Language assistance is unavailable. Choose a verified guide below.':'No verified guide matched. Choose an available topic below.'}</p>}
+    {((submitted&&turn)||browse)&&(visible.length>0?<><p className="px-1 text-xs font-semibold text-muted-foreground">{capabilityReply?'Available to you':showAll||matches?.length?'Available guides':'Suggested guides'}</p><>{groups.map((group,index)=><WorkflowGroup key={index} family="navigation" iconRows>{group.map(entry=><WorkflowRow key={entry.id} label={entry.title} {...identity(entry)} onClick={()=>choose(entry)}/>)}</WorkflowGroup>)}</>{candidates.length>4&&<WorkflowRow label={showAll?'Show fewer':'See more ('+(candidates.length-4)+')'} icon={MoreHorizontal} tone='muted' onClick={()=>setShowAll(value=>!value)}/>}</>:<p className="surface-card rounded-card p-4 text-sm text-muted-foreground">There are no verified guides for your current role yet.</p>)}
   </section>);
 };

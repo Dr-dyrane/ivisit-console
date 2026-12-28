@@ -23,9 +23,9 @@ const GUIDE_TOPICS = Object.freeze([
     {title:'Find the service',body:'Review the existing service or room category and current rate. A listed rate is not a patient payment.'},
     {title:'Review the permitted controls',body:'Use the pricing sheet if change controls are available. Review the actual currency and rate before saving.'},
   ]),
-  topic('fleet','Review hospital ambulances',['org_admin'],['manage ambulances','hospital fleet','fleet availability'],C.OPEN_HOSPITAL_FLEET,'manage.hospital_fleet',[
+  topic('fleet','Review hospital ambulances',['org_admin'],['manage ambulances','hospital fleet','fleet availability','add ambulance','add an ambulance','register ambulance','register an ambulance','add a new ambulance'],C.OPEN_HOSPITAL_FLEET,'manage.hospital_fleet',[
     {title:'Choose a hospital',body:'Open its fleet within your assigned facility scope.'},
-    {title:'Inspect a vehicle',body:'Review its availability, assignment and operational details.'},
+    {title:'Inspect a vehicle',body:'Review its availability, assignment and operational details. If Add ambulance is available, use the existing facility registration workflow.'},
     {title:'Keep active work visible',body:'Follow the available actions in its record. An active assignment is not the same as readiness for a new dispatch.'},
   ]),
   topic('schedules','Review staff schedules',['admin','org_admin'],['staff schedule','add shift','staff roster','schedule shift'],C.OPEN_SCHEDULES,'prepare.schedules',[
@@ -128,7 +128,7 @@ export const getGuideAccessAdvice=(question,profile,allowedTopics=[])=>{
 const safePhrases=new Set(GUIDE_TOPICS.flatMap(topic=>[topic.title,...topic.keywords]).flatMap(phrase=>[
   phrase,'How do I '+phrase,'I want to '+phrase,'I need to '+phrase,'Please '+phrase,
 ]).map(normalize));
-['How do I find account settings?','How do I view requests?','I want to create a support ticket','I want to add a hospital'].forEach(phrase=>safePhrases.add(normalize(phrase)));
+['How do I find account settings?','How do I view requests?','I want to create a support ticket','I want to add a hospital','What can I do?','What can I do instead?','What else can I do?','What are my options?'].forEach(phrase=>safePhrases.add(normalize(phrase)));
 export const safeArchiveQuestion=(question)=>{
   const value=String(question||'').trim();
   if(/^[a-zA-Z .?!'-]{1,100}$/.test(value)&&safePhrases.has(normalize(value)))return value;
@@ -137,3 +137,29 @@ export const safeArchiveQuestion=(question)=>{
 };
 
 export const getGuideTopicTitle = id => GUIDE_TOPICS.find(entry=>entry.id===id)?.title || "";
+
+// Capability questions are answered from the current authorized catalogue, not
+// guessed by the interpreter. The prior topic is a public identifier only.
+export const getGuideContextTopic = question => {
+  const found=findGuideTopics(question,GUIDE_TOPICS);
+  return found.length===1?found[0].id:null;
+};
+const relatedTopics={
+  fleet:['dispatch','map','requests'],dispatch:['requests','map','fleet'],map:['dispatch','requests','fleet'],
+  'add-hospital':['approvals','beds','pricing','fleet'],beds:['requests','visits','pricing'],pricing:['payments','beds'],
+  schedules:['visits','requests'],approvals:['add-hospital','settings'],visits:['schedules','requests'],
+  support:['settings'],payments:['approvals','pricing'],requests:['dispatch','map','visits'],settings:['support'],
+};
+export const getGuideCapabilityReply=(question,activeTopic,profile,topics=[])=>{
+  if(!/^(?:what (?:else )?(?:can|may|am i allowed to) i? ?(?:do|access)|what (?:are my|other) (?:options|permissions)|what can i do instead|how can i help|what do i have access to|what can my role do|what can i do with ambulances)[?.!]?$/i.test(String(question||'').trim()))return null;
+  if(/with ambulances/i.test(question))activeTopic='fleet';
+  const related=[activeTopic,...(relatedTopics[activeTopic]||[])];
+  const relevant=topics.filter(entry=>related.includes(entry.id)).sort((a,b)=>related.indexOf(a.id)-related.indexOf(b.id));
+  const candidates=relevant.length?relevant:topics;
+  const role={admin:'platform administrator',org_admin:'organization administrator',provider:'provider',dispatcher:'dispatcher',sponsor:'sponsor',viewer:'viewer'}[profile?.role];
+  const subject=activeTopic==='fleet'||activeTopic==='dispatch'||activeTopic==='map'?'ambulance operations':getGuideTopicTitle(activeTopic);
+  const body=!candidates.length?'There are no verified workflows available within your current access.':relevant.length?
+    `As a ${role||'user'}, you can use these verified workflows for ${subject||'this task'}.`:
+    `As a ${role||'user'}, you do not have an available workflow for ${subject||'that task'}. Here are the verified workflows you can use instead.`;
+  return {title:'What you can do',body:activeTopic?body:candidates.length?`As a ${role||'user'}, these are your available workflows.`:body,topicIds:candidates.map(entry=>entry.id)};
+};

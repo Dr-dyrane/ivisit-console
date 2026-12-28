@@ -37,6 +37,8 @@ test('a contextual initial question lands directly on role-scoped guide or safe 
    await act(async()=>root.render(<GroundedGuidePanel key="howto" topics={getGuideTopics({id:'actor',role:'org_admin'},()=>true,true)} canCreateHospital initialQuestion="How do I add a hospital?" pathname="/" onOpenWorkflow={onOpenWorkflow}/>));
    expect(el.textContent).toContain('Step 1 of 3');
    expect(el.textContent).toContain('Start here');
+   expect(el.querySelectorAll('[data-visual-role=workflow-primary]')).toHaveLength(1);
+   expect(el.querySelector('[data-visual-role=workflow-secondary]').textContent).toContain('Open facilities');
    expect(onOpenWorkflow).not.toHaveBeenCalled();
    await act(async()=>root.render(<GroundedGuidePanel key="denied" profile={{id:'dispatcher',role:'dispatcher'}} topics={getGuideTopics({id:'dispatcher',role:'dispatcher'},()=>true,false)} initialQuestion="I want to add a hospital" pathname="/" onOpenWorkflow={onOpenWorkflow}/>));
    expect(el.textContent).toContain('Your current role cannot submit on their behalf.');
@@ -66,6 +68,25 @@ test('restored action receipts remain inert and safe guides resume at their reco
    await act(async()=>root.render(<GroundedGuidePanel key="wrong-role" {...props} profile={{id:'dispatcher',role:'dispatcher'}} topics={getGuideTopics({id:'dispatcher',role:'dispatcher'},()=>true,false)} canCreateHospital={false} restoredSnapshot={guide}/>));
    expect(el.textContent).not.toContain('Start here');
    expect(el.querySelector('[aria-label="Search hospitals"]')).toBeNull();
+   expect(onOpenWorkflow).not.toHaveBeenCalled();
+ }finally{await act(async()=>root.unmount());el.remove();globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
+
+test('after ambulance access denial, broad followup displays only role-scoped related workflows',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const el=document.createElement('div');document.body.appendChild(el);const root=createRoot(el);
+ const profile={id:'dispatcher',role:'dispatcher',organization_id:'org'},topics=getGuideTopics(profile,()=>true,false),onOpenWorkflow=jest.fn();
+ try{
+   await act(async()=>root.render(<GroundedGuidePanel profile={profile} topics={topics} initialQuestion="I need to add an ambulance" pathname="/" onOpenWorkflow={onOpenWorkflow}/>));
+   expect(el.textContent).toContain('organization administrators');
+   const input=el.querySelector('textarea');
+   await act(async()=>{Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'what can i do?');input.dispatchEvent(new Event('input',{bubbles:true}));});
+   await act(async()=>el.querySelector('button[aria-label="Send message"]').click());
+   expect(el.textContent).toContain('What you can do');
+   expect(el.textContent).toContain('ambulance operations');
+   expect(el.textContent).toContain('Dispatch an ambulance');
+   expect(el.textContent).toContain('Track a live ride');
+   expect(el.textContent).not.toContain('Create a support request');
    expect(onOpenWorkflow).not.toHaveBeenCalled();
  }finally{await act(async()=>root.unmount());el.remove();globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 });
