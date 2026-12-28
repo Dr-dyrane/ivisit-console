@@ -158,6 +158,10 @@ code {
 		--ds-tracking-tight: -0.03em;
 		--ds-tracking-snug: -0.015em;
         --ds-expressive-number-tracking: -.095em;
+        --ds-expressive-number-size: clamp(64px,24cqw,108px);
+        --ds-expressive-label-size: clamp(25px,8cqw,40px);
+        --ds-expressive-number-small: 64px;
+        --ds-expressive-label-small: 25px;
         --ds-expressive-label-tracking: -.06em;
         --ds-expressive-danger: #c52e41;
         --ds-expressive-warning: #945900;

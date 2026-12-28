@@ -1,5 +1,6 @@
 import React from 'react';
-import { Hospital, Check, Clock3, Minus, CircleHelp } from 'lucide-react';
+import { Check, Clock3, Minus, CircleHelp } from 'lucide-react';
+import { HospitalSpatialGlyph } from '../../pages/hospitals/HospitalSpatialGlyph';
 import { MobileListRow } from '../canon';
 import { HospitalVerificationBadge } from './HospitalVerificationBadge';
 import { RowTrailingValue } from '../canon/GroupedList';
@@ -36,7 +37,9 @@ export const MobileHospitalRow = ({
       titleClassName="!text-sm"
       ariaLabel={ariaLabel || [model.title, model.verified ? 'Verified facility' : 'Not verified', statusLabel, showCity?model.city:null, !retired&&model.availableBeds!==null?model.availableBeds+' beds available':null].filter(Boolean).join(', ')}
       orbClass={model.orbClass}
-      icon={Hospital}
+      icon={HospitalSpatialGlyph}
+      iconSize={38}
+      spatialIdentity
       title={model.title}
       titleAdornment={<HospitalVerificationBadge verified={model.verified} decorative />}
       fadeOverflow

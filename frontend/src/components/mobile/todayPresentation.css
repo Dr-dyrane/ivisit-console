@@ -59,8 +59,8 @@
 .today-signal-eyebrow.today-signal-eyebrow.signal-eyebrow-quiet { font-size:13px; }
 .today-signal-eyebrow > span { width:7px; height:7px; }
 .today-hero-value.console-display-heading { display:flex; align-items:baseline; gap:11px; margin:8px 0 22px; line-height:1.02; }
-.today-hero-number { font-size:clamp(62px,20cqw,78px); letter-spacing:var(--ds-expressive-number-tracking); line-height:.98; flex:none; }
-.today-hero-label { font-size:clamp(25px,8.2cqw,32px); max-width:5.7em; font-weight:740; letter-spacing:var(--ds-expressive-label-tracking); line-height:1.04; overflow-wrap:normal; }
+.today-hero-number { font-size:var(--ds-expressive-number-size); letter-spacing:var(--ds-expressive-number-tracking); line-height:.98; flex:none; }
+.today-hero-label { font-size:var(--ds-expressive-label-size); max-width:10em; min-width:0; font-weight:740; letter-spacing:var(--ds-expressive-label-tracking); line-height:1.04; overflow-wrap:normal; }
 .today-hero-solo { max-width:12em; font-size:34px; }
 .today-primary-action { border-radius:30px; min-height:72px; }
 .today-primary-caption { font-size:15px; font-weight:650; letter-spacing:-.02em; }
@@ -98,16 +98,14 @@
 .dark [data-today-tone="success"] { --today-ink:var(--ds-expressive-success); }
 .today-hero-number,.today-signal-eyebrow.today-signal-eyebrow,.today-metric-number,.today-metric-text,.today-metric-label > span,.today-metric-bottom > svg { color:var(--today-ink,hsl(var(--muted-foreground))); }
 @container (min-width:720px) {
-  .today-hero-number { font-size:clamp(78px,10cqw,102px); }
-  .today-hero-label { font-size:clamp(33px,4cqw,42px); }
   .today-metric-number { font-size:43px; }
   .today-metric-tile.surface-card { min-height:116px; padding:16px; }
   [data-today-split] { column-gap:34px; grid-template-columns:minmax(0,1fr) minmax(0,.8fr); }
 }
 @container (max-width:340px) {
   [data-today-content-frame] [data-mobile-canvas-gutter] { padding-inline:16px; }
-  .today-hero-label { font-size:25px; }
-  .today-hero-number { font-size:62px; }
+  .today-hero-label { font-size:var(--ds-expressive-label-small); }
+  .today-hero-number { font-size:var(--ds-expressive-number-small); }
   .today-metric-label { font-size:12px; }
 }
 

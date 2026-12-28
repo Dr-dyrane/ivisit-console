@@ -10,8 +10,8 @@
 .hospital-disclosure-layer[data-visible="false"] { opacity:0; visibility:hidden; pointer-events:none; transition:opacity 130ms ease,visibility 0s 130ms; }
 .hospital-summary-layer { display:flex; flex-direction:column; justify-content:center; padding-block:13px; }
 .hospital-expressive-heading.console-display-heading { display:flex; margin:0; align-items:baseline; gap:12px; }
-.hospital-expressive-number { font-size:clamp(64px,24cqw,108px); font-weight:800; letter-spacing:var(--ds-expressive-number-tracking); line-height:.98; flex:none; font-variant-numeric:tabular-nums; color:var(--hospital-ink,hsl(var(--muted-foreground))); text-shadow:0 0 20px color-mix(in srgb,currentColor 20%,transparent); }
-.hospital-expressive-label { font-size:clamp(25px,8cqw,40px); max-width:10em; font-weight:740; letter-spacing:var(--ds-expressive-label-tracking); line-height:1.04; overflow-wrap:normal; }
+.hospital-expressive-number { font-size:var(--ds-expressive-number-size); font-weight:800; letter-spacing:var(--ds-expressive-number-tracking); line-height:.98; flex:none; font-variant-numeric:tabular-nums; color:var(--hospital-ink,hsl(var(--muted-foreground))); text-shadow:0 0 20px color-mix(in srgb,currentColor 20%,transparent); }
+.hospital-expressive-label { font-size:var(--ds-expressive-label-size); max-width:10em; font-weight:740; letter-spacing:var(--ds-expressive-label-tracking); line-height:1.04; overflow-wrap:normal; }
 .hospital-expressive-solo { max-width:15em; }
 .hospital-active-caption { margin-top:8px; font-size:12px; color:hsl(var(--muted-foreground)); }
 .hospital-tools-layer { display:flex; flex-direction:column; justify-content:center; gap:8px; padding-block:6px; }
@@ -19,8 +19,8 @@
 .hospital-tools-layer [data-kpi-strip] { padding-inline:0; padding-block:4px; position:relative; }
 .hospital-tools-layer [data-hospital-capacity-summary] { margin-top:0; }
 @container (max-width:340px) {
- .hospital-expressive-number { font-size:64px; }
- .hospital-expressive-label { font-size:25px; }
+ .hospital-expressive-number { font-size:var(--ds-expressive-number-small); }
+ .hospital-expressive-label { font-size:var(--ds-expressive-label-small); }
 }
 @media (prefers-reduced-motion:reduce) { .hospital-disclosure-layer,.hospital-disclosure-toggle { transition:none!important; } }
 

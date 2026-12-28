@@ -171,6 +171,7 @@ export const MobileListRow = ({
   orbClass,
   icon: Icon,
   iconSize = 20,
+  spatialIdentity = false,
   avatarUrl,
   avatarInitials,
   title,
@@ -278,7 +279,7 @@ export const MobileListRow = ({
       aria-haspopup={inlineDetail?undefined:"dialog"}
       aria-label={ariaLabel}
     >
-      <span className={`h-10 w-10 shrink-0 rounded-pill flex items-center justify-center relative identity-orb ${orbClass}`}>
+      <span className={`h-10 w-10 shrink-0 rounded-pill flex items-center justify-center relative ${spatialIdentity ? 'spatial-identity' : 'identity-orb'} ${orbClass}`} style={spatialIdentity ? {background: 'transparent'} : undefined}>
         {avatarUrl || avatarInitials ? <Avatar className="h-full w-full text-sm" aria-hidden="true">{avatarUrl && <AvatarImage src={avatarUrl}/>}<AvatarFallback>{avatarInitials || 'U'}</AvatarFallback></Avatar> : <Icon size={iconSize} />}
         {orbMarker && <span data-orb-status={orbMarker.status} title={orbMarker.label} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker ${orbMarker.className || "bg-inherit"}`}>
           {orbMarker.icon}
