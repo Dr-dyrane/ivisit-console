@@ -115,6 +115,75 @@ const uploadDocuments = async (documents, userId) => {
   }
 };
 
+const validEvidenceReceipt = (data, batch) => {
+  if (data?.outcome !== 'evidence_submitted' || data.organizationId !== batch.organizationId
+      || data.facilityId !== batch.facilityId || !Number.isInteger(data.insertedCount)
+      || data.insertedCount < 0 || data.insertedCount > batch.documents.length
+      || !Array.isArray(data.documents) || data.documents.length !== batch.documents.length) return false;
+  const paths = new Set(batch.documents.map(doc => doc.storagePath));
+  const ids = new Set();
+  for (const row of data.documents) {
+    if (!paths.delete(row?.storagePath) || typeof row.documentId !== 'string' || !row.documentId
+        || ids.has(row.documentId) || !['pending', 'changes_requested', 'accepted', 'rejected'].includes(row.reviewStatus)) return false;
+    ids.add(row.documentId);
+  }
+  return paths.size === 0;
+};
+
+const evidenceActor = async ({organizationId, facilityId}) => {
+  if (!organizationId || (facilityId !== null && (typeof facilityId !== 'string' || !facilityId)))
+    throw createOnboardingError('EVIDENCE_TARGET_REQUIRED', 'Choose the existing organization or facility.');
+  const {data, error} = await supabase.auth.getSession();
+  const userId = data?.session?.user?.id;
+  if (error || !userId) throw createOnboardingError('AUTH_REQUIRED', 'Sign in again.');
+  const projection = await loadIdentityProjection();
+  const scope = projection?.organizationScope;
+  const profile = projection?.profile;
+  if (profile?.id !== userId || profile?.role !== 'org_admin' || profile?.onboarding_status !== 'complete'
+      || scope?.state !== 'ready' || scope.organizationId !== organizationId || scope.verificationStatus !== 'verified'
+      || (facilityId !== null && !scope.facilityIds?.includes(facilityId)))
+    throw createOnboardingError('EVIDENCE_SCOPE_FORBIDDEN', 'Evidence upload is not available for this account or record.');
+  // This is a preflight, not authorization. The backend checks the live organization/facility
+  // lifecycle and attachment ownership atomically.
+  return userId;
+};
+
+// Source-only adapter. Do not enable any CTA until the hosted attachment/delete race,
+// approvals queue and consumer acceptance checks pass. Retain this exact batch on
+// uncertain receipt; don't replace it with a new upload or remove potentially linked files.
+export async function preparePostRegistrationEvidence(scope, documents) {
+  const actorId = await evidenceActor(scope);
+  if (!documents?.length) throw createOnboardingError('DOCUMENTS_INVALID', 'Choose verification evidence.');
+  const uploaded = await uploadDocuments(documents, actorId);
+  return Object.freeze({actorId, organizationId: scope.organizationId, facilityId: scope.facilityId,
+    documents: Object.freeze(uploaded.map(doc => Object.freeze(doc)))});
+}
+
+export async function submitPostRegistrationEvidence(batch) {
+  const uncertain = () => createOnboardingError('EVIDENCE_RECEIPT_UNCERTAIN',
+    'Evidence is retained. Check the record and retry the same submission to confirm the receipt.');
+  if (!batch?.actorId || !Array.isArray(batch.documents) || !batch.documents.length || batch.documents.length > MAX_DOCUMENTS
+      || new Set(batch.documents.map(doc => doc.storagePath)).size !== batch.documents.length
+      || !batch.documents.every(doc => doc.storagePath?.startsWith('onboarding/' + batch.actorId + '/'))) throw uncertain();
+  const actorId = await evidenceActor(batch);
+  if (actorId !== batch.actorId) throw uncertain();
+  const {data: current, error: currentError} = await supabase.auth.getSession();
+  if (currentError || current?.session?.user?.id !== actorId) throw uncertain();
+  // Never delete from this adapter: even a rejected retry may refer to an earlier
+  // committed attachment whose receipt was lost. A controlled reconciliation owns cleanup.
+  let response;
+  try {
+    response = await supabase.rpc('provision_console_organization', {p_payload:{
+      action: 'append_verification_evidence',
+      organizationId: batch.organizationId,
+      facilityId: batch.facilityId,
+      documents: batch.documents,
+    }});
+  } catch { throw uncertain(); }
+  if (response?.error || !validEvidenceReceipt(response?.data, batch)) throw uncertain();
+  return response.data;
+}
+
 export const onboardingService = {
   async createAdminAccount(formData) {
     const { data: sessionData } = await supabase.auth.getSession();
