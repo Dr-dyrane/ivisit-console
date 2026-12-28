@@ -8,6 +8,7 @@ import { ConsoleAtlasLayer } from '../../console/WorkspaceStage';
 import { HospitalPatientPhoto } from './HospitalPatientPhoto';
 import { RetirementRequestRow,HospitalRetirementRequestFlow } from './HospitalRetirementReview';
 import { useVerificationEvidence, VerificationEvidenceDocuments } from '../../common/VerificationEvidenceDocuments';
+import { useDemoEvidenceScope, PostRegistrationEvidenceReview } from '../../common/PostRegistrationEvidenceReview';
 import { HospitalOverview } from '../../modals/hospital/HospitalOverview';
 import { HospitalERWaitFlow } from '../../modals/hospital/HospitalERWaitFlow';
 import { RecoveredBedCapacityFlow as HospitalBedCapacityFlow, RecoveredBedWorkspace as HospitalBedWorkspace } from '../../modals/hospital/RecoveredBedManagement';
@@ -51,6 +52,9 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
   const [requestedSection,setSection] = useState(initialSection);
   const section = retired && !["overview","information","location","system"].includes(requestedSection) ? "overview" : requestedSection;
   const evidence=useVerificationEvidence({organizationId:section==='system'&&(isAdmin?.()||isOrgAdmin?.())?hospital.organization_id:null,facilityId:hospital.id});
+  const demoEvidence=useDemoEvidenceScope(hospital.organization_id,canManage&&['system','evidence-upload'].includes(section));
+  const [sampleEvidence,setSampleEvidence]=useState([]);
+  const [sampleEvidenceDraft,setSampleEvidenceDraft]=useState(null);
   const appliedIntent=useRef(intentKey);
   const [saving,setSaving] = useState(false);
   const busyPhoto=useRef(false);
@@ -112,6 +116,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
     if (saving || acting || capacityLocked || fleetLocked || waitLocked) return;
     if (section==='photo-review') {cancelPhoto();return;}
     if (section==='capacity') {setSection('beds');return;} if(section==='pricing'&&bedPriceIntent){setBedPriceIntent(null);setSection('beds');return;}
+    if (section==='evidence-upload'){setSection('system');return;}
     if (section==='location-edit') {setSection('location');return;}
     if (section==='overview') onClose();
     else {setBedReturnCategory(null);setBedPriceIntent(null);setSection('overview');}
@@ -165,6 +170,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
         <WorkflowGroup family="navigation" iconRows>{formData.address&&<WorkflowRow {...facilityIdentity.address} label="Copy address" copyValue={formData.address} copyLabel="Copy address"/>}<WorkflowRow {...facilityIdentity.maps} label="Open in Maps" detail={formData.address?undefined:'Address not reported'} onClick={formData.address?()=>window.open(mapsHref(record),'_blank','noopener,noreferrer'):undefined}/>{facts.phone&&<WorkflowRow {...facilityIdentity.call} label="Call facility" onClick={retired?undefined:()=>{window.location.href='tel:'+String(facts.phone).replace(/[\s-]/g,'');}}/>}</WorkflowGroup>
       </div>}
       {section==='location-edit'&&canManage&&hospitalLocationWriteEnabled&&<HospitalLocationEditor hospital={record} loadedHospitals={loadedHospitals} onBack={()=>setSection('location')} onSaved={acceptProfile} onSaving={setSaving} onUncertain={onRefresh}/>}
+      {section==='evidence-upload'&&demoEvidence&&<PostRegistrationEvidenceReview key={hospital.id} scope={demoEvidence} facility={hospital} savedDraft={sampleEvidenceDraft?.hospitalId===hospital.id&&sampleEvidenceDraft?.actorId===demoEvidence.actorId?sampleEvidenceDraft.draft:null} onClose={draft=>{setSampleEvidenceDraft(draft?{hospitalId:hospital.id,actorId:demoEvidence.actorId,draft}:null);setSection('system');}} onReceipt={receipt=>setSampleEvidence(previous=>[...previous,...receipt.documents.map(doc=>({facilityId:receipt.facilityId,row:{id:doc.documentId,name:doc.originalName,type:doc.documentType,status:'Demo pending',canOpen:false}}))])}/>}
       {section==='system' && <div className="mx-auto max-w-xl space-y-4">
         <WorkflowHeading title="Record and verification" subtitle={hospital.name}/>
         <WorkflowGroup iconRows><WorkflowRow {...facilityIdentity.verified} label="Verification" valueOnRight detail={formData.verified?'Verified':metadata.verificationKey==='rejected'?'Rejected':metadata.verificationKey==='suspended'?'Suspended':'Not verified'} disclosure={editDisclosure('verified','verification')} onClick={canManage&&isAdmin?.()&&onEditFacility?()=>onEditFacility('system','verified'):undefined}/>
@@ -176,7 +182,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
           {metadata.demo&&<WorkflowRow {...facilityIdentity.source} label="Demo record" valueOnRight detail="Synthetic"/>}
           <WorkflowRow {...facilityIdentity.recordUpdated} label="Record updated" valueOnRight detail={metadata.recordUpdatedValue}/>
         </WorkflowGroup>
-        <VerificationEvidenceDocuments organizationId={hospital.organization_id} facilityId={hospital.id} model={evidence}/>
+        <VerificationEvidenceDocuments organizationId={hospital.organization_id} facilityId={hospital.id} model={evidence} onAddEvidence={demoEvidence?()=>choose('evidence-upload'):undefined} sampleRows={demoEvidence?sampleEvidence.filter(item=>item.facilityId===hospital.id).map(item=>item.row):[]}/>
       </div>}
     </div>
   </div></WorkflowStepNavigationProvider>;

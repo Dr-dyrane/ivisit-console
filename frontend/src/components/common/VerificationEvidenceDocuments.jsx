@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {FileText,Lock} from 'lucide-react';
+import {FileText,Lock,Plus} from 'lucide-react';
 import {toast} from 'sonner';
 import {WorkflowGroup,WorkflowRow} from '../modals/hospital/HospitalWorkflowLayout';
 import {readVerificationEvidence,openVerificationEvidence} from '../../services/verificationEvidenceReader';
@@ -20,7 +20,7 @@ export function useVerificationEvidence({organizationId,facilityId}) {
   return {...current,loading:Boolean(organizationId&&state.key!==key),retry:()=>{setState({key:null,rows:null,error:false});setReload(v=>v+1);}};
 }
 
-export function VerificationEvidenceDocuments({organizationId,facilityId,model}) {
+export function VerificationEvidenceDocuments({organizationId,facilityId,model,onAddEvidence,sampleRows=[]}) {
   const [opening,setOpening]=useState(null);
   const view=async doc=>{
     if(opening||!doc.canOpen)return;
@@ -34,12 +34,12 @@ export function VerificationEvidenceDocuments({organizationId,facilityId,model})
     }catch{tab.close();toast.error('Document could not be opened.');}
     finally{setOpening(null);}
   };
-  if(!model.loading&&!model.error&&!model.rows)return null;
+  if(!model.loading&&!model.error&&!model.rows&&!onAddEvidence)return null;
   const heading=<h3 data-section-heading className="px-2">Verification documents</h3>;
   if(model.loading)return <section className="space-y-2" aria-label="Verification documents">{heading}<p role="status" className="px-2 py-3 text-sm text-muted-foreground">Loading documents…</p></section>;
   if(model.error)return <section className="space-y-2" aria-label="Verification documents">{heading}<WorkflowGroup family="action"><WorkflowRow icon={FileText} label="Could not load documents" detail="Retry" onClick={model.retry}/></WorkflowGroup></section>;
-  if(!model.rows.length)return <section className="space-y-2" aria-label="Verification documents">{heading}<p className="px-2 py-3 text-sm text-muted-foreground">No documents yet.</p></section>;
-  return <section className="space-y-2" aria-label="Verification documents">{heading}<WorkflowGroup family="action" iconRows>{model.rows.map(doc=><WorkflowRow key={doc.id}
+  const rows=[...(model.rows||[]),...sampleRows];
+  return <section className="space-y-2" aria-label="Verification documents">{heading}{!rows.length&&<p className="px-2 py-3 text-sm text-muted-foreground">No documents yet.</p>}{onAddEvidence&&<WorkflowGroup family="navigation"><WorkflowRow icon={Plus} label="Add evidence" detail="Demo preview" onClick={onAddEvidence}/></WorkflowGroup>}<WorkflowGroup family="action" iconRows>{rows.map(doc=><WorkflowRow key={doc.id}
     icon={doc.canOpen?FileText:Lock} label={doc.name||'Verification document'}
     detail={opening===doc.id?'Opening…':doc.status?String(doc.status).replace(/_/g,' '):'Not reviewed'}
     valueOnRight onClick={doc.canOpen?()=>view(doc):undefined} disabled={Boolean(opening)}/>)}</WorkflowGroup></section>;
