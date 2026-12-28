@@ -3,6 +3,7 @@ import {
   createSetupIntent,
   deletePaymentMethod,
   getFinanceAnalytics,
+  getOrganizationPayoutReceipt,
   getOrgStripeStatus,
   getProjectedRevenue,
   getWalletPageData,
@@ -33,6 +34,7 @@ const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111';
 const WALLET_ID = '22222222-2222-4222-8222-222222222222';
 const EMERGENCY_ID = '33333333-3333-4333-8333-333333333333';
 const PAYMENT_METHOD_ID = 'pm_wallet_123';
+const PAYOUT_REQUEST_ID = '44444444-4444-4444-8444-444444444444';
 const BUILDER_METHODS = ['select', 'eq', 'order', 'range', 'limit', 'maybeSingle', 'gte'];
 
 const makeBuilder = (response) => {
@@ -254,7 +256,7 @@ describe('wallet service preserved behavior', () => {
   });
 
   it('preserves payout, top-up, and cash receiver payloads and returns receiver truth unchanged', async () => {
-    const payoutResult = { id: 'payout-1', status: 'pending' };
+    const payoutResult = { success: true, requestId: PAYOUT_REQUEST_ID, payoutId: 'payout-1', status: 'pending' };
     const topUpResult = { paymentIntentId: 'pi_1', clientSecret: 'secret' };
     const cashResult = { success: true, payment_id: 'payment-1' };
     supabase.functions.invoke
@@ -262,7 +264,7 @@ describe('wallet service preserved behavior', () => {
       .mockResolvedValueOnce({ data: topUpResult, error: null });
     supabase.rpc.mockResolvedValueOnce({ data: cashResult, error: null });
 
-    await expect(withdrawFunds('12.50', 'Operations payout', ORGANIZATION_ID))
+    await expect(withdrawFunds('12.50', 'Operations payout', ORGANIZATION_ID, PAYOUT_REQUEST_ID))
       .resolves.toBe(payoutResult);
     await expect(topUpWallet('25', 'Wallet reserve', ORGANIZATION_ID))
       .resolves.toBe(topUpResult);
@@ -275,6 +277,7 @@ describe('wallet service preserved behavior', () => {
         organization_id: ORGANIZATION_ID,
         currency: 'usd',
         description: 'Operations payout',
+        request_id: PAYOUT_REQUEST_ID,
       },
     });
     expect(supabase.functions.invoke).toHaveBeenNthCalledWith(2, 'create-payment-intent', {
@@ -365,11 +368,23 @@ describe('wallet service preserved behavior', () => {
     });
   });
 
+  it('requires stable organization payout identity and reads exact status without mutating', async () => {
+    await expect(withdrawFunds(10, 'Payout', ORGANIZATION_ID)).rejects.toThrow('stable payout request ID');
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+    const receipt = { success: true, request_id: PAYOUT_REQUEST_ID, status: 'pending' };
+    supabase.rpc.mockResolvedValueOnce({ data: receipt, error: null });
+    await expect(getOrganizationPayoutReceipt(ORGANIZATION_ID, PAYOUT_REQUEST_ID)).resolves.toBe(receipt);
+    expect(supabase.rpc).toHaveBeenCalledWith('get_organization_payout_receipt', {
+      p_organization_id: ORGANIZATION_ID, p_request_id: PAYOUT_REQUEST_ID,
+    });
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+  });
+
   it('propagates receiver failures instead of manufacturing financial success', async () => {
     const edgeError = { code: 'EDGE_FAILED', message: 'payout rejected' };
     supabase.functions.invoke.mockResolvedValueOnce({ data: null, error: edgeError });
 
-    await expect(withdrawFunds(10, 'Rejected payout', ORGANIZATION_ID)).rejects.toBe(edgeError);
+    await expect(withdrawFunds(10, 'Rejected payout', ORGANIZATION_ID, PAYOUT_REQUEST_ID)).rejects.toBe(edgeError);
 
     supabase.rpc.mockResolvedValueOnce({
       data: { success: false, error: 'Cash settlement was not recorded' },

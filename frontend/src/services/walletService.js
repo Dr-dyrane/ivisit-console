@@ -15,6 +15,7 @@ export {
 } from './wallet/analytics';
 export {
     checkCashEligibility,
+    getOrganizationPayoutReceipt,
     processCashPayment,
     topUpWallet,
     withdrawFunds,

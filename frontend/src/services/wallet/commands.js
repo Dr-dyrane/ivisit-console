@@ -2,23 +2,42 @@ import { supabase } from '../../lib/supabase';
 import { isValidUUID } from '../../lib/utils';
 import { withAudit, withRetry } from '../supabaseHelpers';
 
-export const withdrawFunds = async (amount, description, organizationId = null) => {
+export const withdrawFunds = async (amount, description, organizationId = null, requestId = null) => {
+    const numericAmount = Number(amount);
+    if (organizationId && (!isValidUUID(organizationId) || !isValidUUID(requestId))) {
+        throw new Error('A stable payout request ID is required');
+    }
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0 ||
+        Math.abs(numericAmount * 100 - Math.round(numericAmount * 100)) > 0.000001) {
+        throw new Error('Invalid payout amount');
+    }
     return withAudit('wallet.withdraw', 'wallet', async () => {
         const { data, error } = await supabase.functions.invoke('create-payout', {
             body: {
                 amount: Number(amount),
                 organization_id: organizationId,
                 currency: 'usd',
-                description: description
+                description: description,
+                ...(organizationId ? { request_id: requestId } : {})
             }
         });
 
         if (error) throw error;
 
-        // The DB reflection is updated via webhooks when Stripe succeeds,
-        // or we might need to update a 'pending' state here.
+        // An accepted reservation is not bank completion. The receipt is authoritative.
+        if (organizationId && (data?.success !== true || data?.requestId !== requestId)) throw new Error('Payout receipt unavailable');
         return data;
     }, { amount: Number(amount), organization_id: organizationId });
+};
+
+export const getOrganizationPayoutReceipt = async (organizationId, requestId) => {
+    if (!isValidUUID(organizationId) || !isValidUUID(requestId)) throw new Error('Invalid payout receipt scope');
+    const { data, error } = await withRetry(() => supabase.rpc('get_organization_payout_receipt', {
+        p_organization_id: organizationId, p_request_id: requestId,
+    }));
+    if (error) throw error;
+    if (data?.success !== true || data?.request_id !== requestId) throw new Error(data?.error || 'Payout receipt unavailable');
+    return data;
 };
 
 export const topUpWallet = async (amount, description, organizationId = null) => {

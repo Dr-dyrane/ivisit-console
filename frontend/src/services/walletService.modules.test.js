@@ -8,6 +8,7 @@ import {
 } from './wallet/analytics';
 import {
   checkCashEligibility,
+  getOrganizationPayoutReceipt,
   processCashPayment,
   topUpWallet,
   withdrawFunds,
@@ -39,6 +40,7 @@ jest.mock('./supabaseHelpers', () => ({
 const expectedFacade = {
   buildLoadedLedgerCsv,
   checkCashEligibility,
+  getOrganizationPayoutReceipt,
   createSetupIntent,
   deletePaymentMethod,
   getFinanceAnalytics,
