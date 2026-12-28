@@ -12,6 +12,10 @@ import { useLayout } from '../contexts/LayoutContext';
 import { useNavigation } from '../contexts/NavigationContext';
 import { normalizeShellPath, shouldHideShellChrome } from './shellVisibility';
 import {useShellKeyboardViewport} from './useShellKeyboardViewport';
+import {useAuth} from '../contexts/AuthContext';
+import {checkRouteAccess} from '../config/routes';
+import {isStablePhoneRoot} from '../config/mobileNavigation';
+import {usePhoneStackScroll} from './usePhoneStackScroll';
 import './mobileShell.css';
 
 export const AppShell = ({ children, routeLocation }) => {
@@ -22,15 +26,18 @@ export const AppShell = ({ children, routeLocation }) => {
   const hideNav = shouldHideShellChrome(location.pathname);
   const isBleedPage = !hideNav && pageShellConfig?.bleed;
   const compactChrome=!hideNav&&isPhone;
+  const {profile,can,user}=useAuth();
+  const phoneStack=compactChrome&&!isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,path=>checkRouteAccess(path,profile,can));
   const todayCanvas=!hideNav&&location.pathname==='/';
   const mapCanvas=compactChrome&&location.pathname==='/map';
   const standaloneMap=normalizeShellPath(location.pathname)==='/map';
   useShellKeyboardViewport(compactChrome&&!standaloneMap,location.pathname);
+  const scrollPort=usePhoneStackScroll(compactChrome&&!standaloneMap&&!routeLocation,location,[user?.id,profile?.id,profile?.role,profile?.organization_id,profile?.provider_type].join('|'));
 
   if(standaloneMap) return <StandaloneMapScreen inactive={Boolean(routeLocation)}>{children}</StandaloneMapScreen>;
 
   const shell = (
-    <div data-shared-canvas={!hideNav?true:undefined} data-app-shell={compactChrome?'compact':'standard'} data-tablet-shell={isTablet?(usesCompactNavigation?'dock':'rail'):undefined} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">
+    <div data-shared-canvas={!hideNav?true:undefined} data-app-shell={compactChrome?'compact':'standard'} data-phone-stack={phoneStack?true:undefined} data-tablet-shell={isTablet?(usesCompactNavigation?'dock':'rail'):undefined} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">
       {!hideNav && <MobileTodayAtlasLayer today={todayCanvas} />}
       <a
         href="#main-content"
@@ -43,7 +50,7 @@ export const AppShell = ({ children, routeLocation }) => {
 
       <div className="flex-1 min-h-0 flex relative overflow-hidden">
         <main
-          id="main-content"
+          ref={scrollPort} id="main-content"
           data-today-foreground={todayCanvas?true:undefined}
           data-compact-scrollport={compactChrome&&!mapCanvas?'true':undefined}
           className={`flex-1 min-h-0 ${!hideNav ? "bg-transparent" : "bg-background dark:bg-background"} relative overflow-y-auto overflow-x-hidden scroll-smooth ${(isMobile || isBleedPage) ? 'no-scrollbar' : 'custom-scrollbar'} ${!hideNav && !isPhone ? (usesCompactNavigation ? "pt-12 md:pt-16" : "pt-16") : ""}`}

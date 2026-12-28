@@ -11,7 +11,7 @@ assert.ok(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin||'')&&output);fs.mkdirSync(o
  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  const role=async value=>{await p.getByRole('button',{name:'Demo controls'}).click();await p.locator('section.console-demo-panel select').first().selectOption(value);await p.waitForTimeout(800);if(await p.getByRole('button',{name:'Demo controls'}).getAttribute('aria-expanded')==='true')await p.getByRole('button',{name:'Demo controls'}).click();};
  const capture=async label=>{await p.waitForTimeout(350);await p.screenshot({path:output+'/'+width+'-'+theme+'-'+label+'.png'});};
- const reopen=async value=>{await p.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:120000});await role(value);await p.getByRole('button',{name:'Ask Ivi about today',exact:true}).first().click({timeout:20000});await p.getByLabel('Ask a question',{exact:true}).waitFor();};
+ const reopen=async value=>{await p.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:120000});await role(value);await p.getByRole('button',{name:width<768?'Ask Ivi':'Ask Ivi about today',exact:true}).first().click({timeout:20000});await p.getByLabel('Ask a question',{exact:true}).waitFor();};
  const ask=async q=>{await p.getByLabel('Ask a question',{exact:true}).fill(q);await p.getByRole('button',{name:'Send message'}).click();};
  try{
  await reopen('org_admin');await capture('context-composer');
@@ -36,4 +36,3 @@ assert.ok(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin||'')&&output);fs.mkdirSync(o
  finally{await c.close();fs.writeFileSync(output+'/report.json',JSON.stringify(results,null,2));}
  }await browser.close();if(results.some(x=>!x.pass))process.exitCode=1;
 })().catch(e=>{console.error(e);process.exit(1)});
-

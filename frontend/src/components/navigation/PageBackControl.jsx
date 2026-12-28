@@ -31,12 +31,13 @@ export const getRouteLabel = (pathname) => {
 
 
 // The same leading page-back affordance for dashboard and standalone routes.
-export function PageBackControl({ parentPath, parentLabel, className = '', desktop }) {
+export function PageBackControl({ parentPath, parentLabel, className = '', desktop, safeStack = false }) {
     const navigate = useNavigate();
     const previousPath = useRouteBackHistory();
-    const label = parentLabel || getRouteLabel(previousPath);
+    const safePrevious=safeStack&&['/unauthorized','/login','/register','/onboarding'].includes(previousPath)?null:previousPath;
+    const label = parentLabel || (safeStack&&(!safePrevious||safePrevious==='/')?'Today':getRouteLabel(safePrevious));
     return <TapButton
-      onClick={() => parentPath ? navigate(parentPath) : previousPath ? navigate(-1) : navigate('/')}
+      onClick={() => parentPath ? navigate(parentPath) : safePrevious ? navigate(-1) : navigate('/')}
       className={`min-h-[44px] min-w-[44px] max-w-[140px] inline-flex items-center gap-[2px] shrink text-[13px] font-medium text-[hsl(var(--spark)/0.9)] truncate ${className}`}
       aria-label="Go back"
       title={label}

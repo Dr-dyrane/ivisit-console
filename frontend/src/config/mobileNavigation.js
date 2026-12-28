@@ -137,3 +137,18 @@ export function getPhoneNavigationItems(role, providerType, currentPath, prefere
   const active=getMobileNavigationItems(role,providerType,currentPath).find(item=>item.path===currentPath||(item.path!=='/'&&currentPath?.startsWith(item.path+'/')));
   return active && allowed(active) ? [...resting.slice(0,-1),active] : resting;
 }
+
+// Phone-only stable workspace (founder 2026-12-28). The older adaptive slate
+// remains the desktop/tablet contract. Authorized role identity is fixed per
+// session, not a function of the current route or learned preferences.
+export function getStablePhoneWorkspace(role,providerType,allowed=()=>true){
+  return getMobileNavigationItems(role,providerType).find(item=>item.path!=='/'&&item.path!=='/map'&&allowed(item.path))||null;
+}
+export function getStablePhoneItems(role,providerType,allowed){
+  const workspace=getStablePhoneWorkspace(role,providerType,allowed);
+  return [workspace||{id:'workspace-unavailable',label:'Workspace unavailable',disabled:true},{id:'today',path:'/',label:'Today'},{id:'ivi',label:'Ask Ivi',action:'ivi'}];
+}
+export function isStablePhoneRoot(path,role,providerType,allowed){
+  const normalized=path?.replace(/\/$/,'')||'/';
+  return ['/', '/search','/notifications',getStablePhoneWorkspace(role,providerType,allowed)?.path].includes(normalized);
+}

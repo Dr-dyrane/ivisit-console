@@ -596,3 +596,6 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
 @media (any-pointer: coarse) {
   input[data-search-editor] { font-size: max(16px, 1rem); }
 }
+
+/* Phone stack screens do not reserve the hidden dock. */
+[data-phone-stack="true"] { --shell-bottom-clearance: calc(16px + var(--safe-bottom, 0px)); }

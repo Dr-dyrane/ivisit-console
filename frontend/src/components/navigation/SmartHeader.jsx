@@ -10,12 +10,14 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/
 import { MobileNavMenu } from './MobileNavMenu';
 import { TapButton } from '../mobile/canon/Tap';
 import { AccountOrb } from './AccountOrb';
-import { CopilotActionButton } from '../../features/copilot';
+import { CopilotActionButton,useConsoleCopilot } from '../../features/copilot';
 import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM, SHARED_MENU_SHEET_WIDTH } from '../mobile/canon/constants';
 import { getAccessibleNav, hospitalFleetParentPath } from '../../config/navigation';
-import { getPhoneNavigationItems } from '../../config/mobileNavigation';
+import { getPhoneNavigationItems,isStablePhoneRoot } from '../../config/mobileNavigation';
 import { PhoneDock } from './PhoneDock';
 import {PageBackControl} from './PageBackControl';
+import {checkRouteAccess} from '../../config/routes';
+import {IviMark} from '../../features/copilot/components/IviMark';
 
 const HeaderDivider = () => (
     <div className="mx-2 h-6 w-[2px] rounded-pill bg-foreground/[0.06]" aria-hidden="true" />
@@ -71,7 +73,9 @@ export const SmartHeader = () => {
     }, [navigate]);
 
 
+    const copilot=useConsoleCopilot();
     const isHome = location.pathname === '/';
+    const phoneStack=isPhone&&!isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,path=>checkRouteAccess(path,profile,can));
     const sharedTabletPage = isTablet && (isHome || ['/hospitals','/emergencies','/search','/notifications'].includes(location.pathname));
     const [todayCopilotRequest,setTodayCopilotRequest]=useState(null);
     useEffect(()=>{
@@ -99,7 +103,7 @@ export const SmartHeader = () => {
 
     // One shared back control, one destination, at the leading edge on every viewport.
     const backButton = !isHome && (
-        <PageBackControl parentPath={fleetParentPath} parentLabel={fleetParentPath ? 'Hospitals' : undefined} desktop={!usesCompactNavigation} />
+        <PageBackControl parentPath={fleetParentPath} parentLabel={fleetParentPath ? 'Hospitals' : undefined} desktop={!usesCompactNavigation} safeStack={phoneStack}/>
     );
 
     return (
@@ -166,8 +170,8 @@ export const SmartHeader = () => {
                         {/* RIGHT - search, notifications; account joins only on subpages
                             (on home it sits left). */}
                         <div className="flex items-center gap-[4px] shrink-0">
-                            {(isPhone||isTablet) && isHome && <CopilotActionButton iconOnly label="Ask Ivi about today" request={todayCopilotRequest}/>}
-                            {!isHome && accountButton}
+                            {isTablet && isHome && <CopilotActionButton iconOnly label="Ask Ivi about today" request={todayCopilotRequest}/>}
+                            {phoneStack?<TapButton onClick={()=>copilot.openGuide()} aria-label="Ask Ivi" aria-haspopup="dialog" disabled={!copilot.guideAvailable} className="flex h-[44px] w-[44px] items-center justify-center rounded-pill"><IviMark size={26}/></TapButton>:!isHome&&accountButton}
                         </div>
                     </div>
                 ) : (

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { mobileMotion } from '../mobile/mobileMotion';
 import { useNavigation } from '../../contexts/NavigationContext';
-import { getPhoneNavigationItems } from '../../config/mobileNavigation';
+import { getPhoneNavigationItems,getStablePhoneItems,isStablePhoneRoot } from '../../config/mobileNavigation';
 import { useLayout } from '../../contexts/LayoutContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePageActions } from '../../contexts/PageActionsContext';
@@ -12,6 +12,8 @@ import { EmergencyRequestModal } from '../modals/index';
 import { getRouteOwnedMobileAction } from '../../config/mobileRouteActions';
 import { routeOwnsShellAction } from '../../config/routeActionOwnership';
 import { hospitalFleetParentPath } from '../../config/navigation';
+import {checkRouteAccess} from '../../config/routes';
+import {useConsoleCopilot} from '../../features/copilot';
 
 // Route and role decisions live in mobileRouteActions so this component only owns
 // dock rendering, navigation, and the small set of locally hosted command modals.
@@ -29,6 +31,21 @@ const DynamicBottomBarContent = ({compact}) => {
     const { profile, can } = useAuth();
     const { pageAction } = usePageActions();
     const location = useLocation();
+    const copilot=useConsoleCopilot();
+    const [todayRequest,setTodayRequest]=useState(null);
+    useEffect(()=>{
+      if(location.pathname!=='/'){setTodayRequest(null);return;}
+      const receive=event=>setTodayRequest(event.detail?.copilotRequest||null);
+      window.addEventListener('todayRouteContextUpdated',receive);
+      window.dispatchEvent(new CustomEvent('requestTodayRouteContext'));
+      return ()=>window.removeEventListener('todayRouteContextUpdated',receive);
+    },[location.pathname]);
+    const allowed=path=>checkRouteAccess(path,profile,can);
+    const showDock=!isPhone||isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,allowed);
+    const openIvi=()=>{
+      if(location.pathname==='/'&&todayRequest)copilot.openCopilot(todayRequest);
+      else copilot.openGuide();
+    };
     const userRole = profile?.role || 'viewer';
     const fleetParentPath=hospitalFleetParentPath(location,userRole);
     const routeOwnsAction = routeOwnsShellAction(location.pathname);
@@ -56,7 +73,7 @@ const DynamicBottomBarContent = ({compact}) => {
 
     return (
         <>
-            {compact && <div
+            {compact && showDock && <div
                 id="dynamic-bottom-bar"
                 onFocusCapture={()=>setDockFocused(true)}
                 onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setDockFocused(false);}}
@@ -70,7 +87,7 @@ const DynamicBottomBarContent = ({compact}) => {
                     transition={reduceMotion?{duration:0}:mobileMotion.base}
                     className="w-full max-w-3xl flex items-center justify-center gap-2 pointer-events-none">
                     {/* One icon-only, role-aware navigation island on phone and tablet. */}
-                    <PhoneDock items={getPhoneNavigationItems(userRole,profile?.provider_type,fleetParentPath?'/hospitals':location.pathname,adaptiveNavigation)} activePath={fleetParentPath?'/hospitals':location.pathname} reduceMotion={reduceMotion} tablet={!isPhone}/>
+                    <PhoneDock items={isPhone?getStablePhoneItems(userRole,profile?.provider_type,allowed):getPhoneNavigationItems(userRole,profile?.provider_type,fleetParentPath?'/hospitals':location.pathname,adaptiveNavigation)} activePath={fleetParentPath?'/hospitals':location.pathname} reduceMotion={reduceMotion} tablet={!isPhone} onAskIvi={openIvi} iviUnavailable={!copilot.guideAvailable&&!todayRequest}/>
                 </motion.div>
 
             </div>}
