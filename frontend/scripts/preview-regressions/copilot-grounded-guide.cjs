@@ -17,7 +17,7 @@ for(const width of [390,820,1024,1280,1536])for(const theme of ['light','dark'])
     if(await p.getByRole('button',{name:'Demo controls'}).getAttribute('aria-expanded')==='true') await p.getByRole('button',{name:'Demo controls'}).click();await p.getByRole('button',{name:'Open account menu',exact:true}).first().click({timeout:15000});
     await p.getByRole('button',{name:'Ask Ivi',exact:true}).click({timeout:15000});
     await p.getByRole('heading',{name:'What would you like to do?'}).waitFor({timeout:15000});
-    await p.waitForTimeout(650);assert.equal(await p.getByRole('button',{name:'All guides',exact:true}).count(),1);result.topics=await p.locator('[aria-label="Ask Ivi"]').innerText();
+    await p.getByRole('button',{name:'Browse guides',exact:true}).click();await p.waitForTimeout(650);assert.equal(await p.getByRole('button',{name:/^See more/}).count(),1);result.topics=await p.locator('[aria-label="Ask Ivi"]').innerText();
     await p.screenshot({path:output+'/'+width+'-'+theme+'-guide.png'});
     await p.getByLabel('Ask a question',{exact:true}).fill('How do I add a hospital?');
     await p.getByRole('button',{name:'Send message'}).click();

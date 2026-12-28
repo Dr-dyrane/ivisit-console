@@ -57,7 +57,7 @@ assert.ok(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin||'')&&output);fs.mkdirSync(o
      assert.equal(await p.getByRole('button',{name:'Go back',exact:true}).textContent(),'');
      const title=p.locator('header').getByRole('heading',{name:'Requests',exact:true});await title.waitFor();await p.waitForTimeout(400);const titleBox=await title.boundingBox();assert.ok(Math.abs(titleBox.x+titleBox.width/2-width/2)<3,JSON.stringify(titleBox));const demoBox=await p.getByRole('button',{name:'Demo controls'}).boundingBox();assert.ok(titleBox.y>=demoBox.y+demoBox.height-1,JSON.stringify({titleBox,demoBox}));await capture('desktop-secondary');await p.getByRole('button',{name:'Go back',exact:true}).click();await p.waitForURL('**/');
     }else{
-     assert.equal(await dock.getByRole('button',{name:'Ask Ivi',exact:true}).count(),0);await capture('retained-dock');
+     assert.equal(await dock.getByRole('button',{name:'Ask Ivi',exact:true}).count(),1);await capture('stable-tablet-dock');
     }
    }
    assert.equal(errors.length,0);results.push({width,theme,pass:true});console.log(width,theme,'PASS');

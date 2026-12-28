@@ -113,7 +113,10 @@ const WorkflowActions = ({
   onCancelAction,
   onConfirmAction,
 }) => {
+  const [showMore,setShowMore]=useState(false);
   if (!actions?.length) return null;
+  const visible=showMore?actions:actions.slice(0,4);
+  const groups=Array.from({length:Math.ceil(visible.length/4)},(_,index)=>visible.slice(index*4,index*4+4));
 
   if (pendingAction) {
     return (
@@ -160,8 +163,8 @@ const WorkflowActions = ({
 
   if(mobile) return <section aria-label="Prepared actions" aria-busy={isExecuting}>
     {executionError&&<p role="alert" className="px-2 text-sm text-destructive">This workflow could not be opened. Try again.</p>}
-    <GroupPanel family="navigation" label="Next steps" count={null}>
-      {actions.map((action)=>{
+    {groups.map((group,index)=><GroupPanel key={index} family="navigation" label={index===0?"Next steps":undefined} count={null}>
+      {group.map((action)=>{
         const destination=getCopilotCommand(action.command?.id)?.destination?.split('?')[0];
         const hospitalIdentities={'manage.beds':bedIdentity('all'),'manage.hospital_pricing':facilityIdentity.price_range,'manage.hospital_fleet':fleetIdentity.unit};
         const identity=hospitalIdentities[action.id]||(destination?navigationIdentity(destination):{icon:Sparkles,tone:'muted'});
@@ -176,7 +179,7 @@ const WorkflowActions = ({
           </WorkflowTapButton>
         </React.Fragment>;
       })}
-    </GroupPanel>
+    </GroupPanel>)}{actions.length>4&&<Button type="button" variant="ghost" className="w-full min-h-11 text-sm" onClick={()=>setShowMore(!showMore)}>{showMore?'Show fewer':'See more ('+(actions.length-4)+')'}</Button>}
   </section>;
 
   return (
@@ -184,7 +187,7 @@ const WorkflowActions = ({
       <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
         Next steps
       </p>
-      {actions.map((action) => (
+      {visible.map((action) => (
         <button
           key={action.id}
           type="button"

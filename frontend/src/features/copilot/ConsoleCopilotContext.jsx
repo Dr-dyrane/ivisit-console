@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLayout } from '../../contexts/LayoutContext';
@@ -39,7 +39,7 @@ const ConsoleCopilotContext = createContext(UNAVAILABLE_COPILOT);
 export const ConsoleCopilotProvider = ({ children }) => {
   const navigate = useNavigate();
   const {profile,orgId,can}=useAuth();
-  const principalKey=JSON.stringify([profile?.id,profile?.role,profile?.organization_id||orgId,[...(profile?.hospital_ids||[])].sort(),[...(profile?.organization_scope?.facilityIds||[])].sort()]);
+  const principalKey=JSON.stringify([profile?.id,profile?.role,profile?.provider_type,profile?.is_active,profile?.status,profile?.organization_id||orgId,[...(profile?.hospital_ids||[])].sort(),[...(profile?.organization_scope?.facilityIds||[])].sort()]);
   const runCommand = useCallback(async (command, metadata) => {
     const receipt = await executeCopilotCommand(command, {
       ...metadata,
@@ -72,6 +72,20 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const guideTopics = useMemo(()=>getGuideTopics(profile,(p,path)=>checkRouteAccess(path.split('?')[0],p,can),canCreateHospital),[profile,can,canCreateHospital]);
   const {openGuide:openGuideMode}=controller;
   const [guideDraftActive,setGuideDraftActive]=useState(false);
+  const [archive,setArchive]=useState({scope:principalKey,threads:[]});
+  const liveScope=useRef(principalKey);liveScope.current=principalKey;
+  const sessionThreads=archive.scope===principalKey?archive.threads:[];
+  useEffect(()=>{setArchive({scope:principalKey,threads:[]});},[principalKey]);
+  const saveThread=useCallback((id,snapshot)=>{
+    if(liveScope.current!==principalKey||!snapshot?.turns?.length)return;
+    setArchive(previous=>{
+      if(previous.scope!==principalKey)return previous;
+      const existing=previous.threads.find(item=>item.id===id);
+      if(existing&&JSON.stringify(existing.snapshot)===JSON.stringify(snapshot))return previous;
+      return {scope:principalKey,threads:[{id,snapshot},...previous.threads.filter(item=>item.id!==id)].slice(0,8)};
+    });
+  },[principalKey]);
+  const [discardRequested,setDiscardRequested]=useState(null);
   const openGuide=useCallback((question='')=>{
     if(!guideTopics.length)return;
     closeContextPanel();
@@ -86,9 +100,16 @@ export const ConsoleCopilotProvider = ({ children }) => {
     return receipt;
   },[phase,guideTopics,runCommand,close]);
   const [guideBusy,setGuideBusy]=useState(false);
-  const newGuideChat=useCallback(()=>{if(!guideBusy&&!guideDraftActive)openGuide();},[guideBusy,guideDraftActive,openGuide]);
+  const newGuideChat=useCallback(()=>{if(guideBusy||isExecuting)return;if(guideDraftActive)setDiscardRequested('new');else openGuide();},[guideBusy,isExecuting,guideDraftActive,openGuide]);
+  const requestClose=useCallback(()=>{if(guideBusy||isExecuting)return;if(guideDraftActive)setDiscardRequested('close');else close();},[guideBusy,isExecuting,guideDraftActive,close]);
+  const cancelDiscard=useCallback(()=>setDiscardRequested(null),[]);
+  const confirmDiscard=useCallback(()=>{
+    if(guideBusy||isExecuting)return;
+    const action=discardRequested;setDiscardRequested(null);
+    if(action==='new')openGuide();else if(action==='close')close();
+  },[guideBusy,isExecuting,discardRequested,openGuide,close]);
   const onOpenExistingHospital=useCallback(hospital=>{if(phase!=='guide'||!canCreateHospital||!guideTopics.some(t=>t.id==='add-hospital')||hospital?.action!=='existing'||!isValidUUID(hospital.id))return;close();navigate('/hospitals?id='+encodeURIComponent(hospital.id));},[phase,canCreateHospital,guideTopics,close,navigate]);
-  const guide=useMemo(()=>({sessionId:controller.sessionId,onDraftStateChange:setGuideDraftActive,draftActive:guideDraftActive,initialQuestion:controller.initialQuestion,contextReply:controller.contextReply,topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[controller.sessionId,guideDraftActive,controller.initialQuestion,controller.contextReply,guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
+  const guide=useMemo(()=>({sessionId:controller.sessionId,onSnapshot:saveThread,onDraftStateChange:setGuideDraftActive,draftActive:guideDraftActive,initialQuestion:controller.initialQuestion,contextReply:controller.contextReply,topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[controller.sessionId,saveThread,guideDraftActive,controller.initialQuestion,controller.contextReply,guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
 
   const openCopilot = useCallback((request) => {
     if (!canOpenFinalDomainRequest({request,pathname:location.pathname,profile,canReach:(p,path)=>canReachRoute(p,path,can)})) return null;
@@ -101,12 +122,12 @@ export const ConsoleCopilotProvider = ({ children }) => {
   }, [close, isContextPanelOpen, isOpen]);
 
   useEffect(() => {
-    close();
+    setDiscardRequested(null);close();
   }, [close, location.hash, location.pathname, location.search, principalKey]);
 
   const value = useMemo(() => ({
     available: true,
-    guideAvailable: guideTopics.length>0,
+    guideAvailable: guideTopics.length>0, sessionThreads, discardRequested, cancelDiscard, confirmDiscard,
     guide,
     openGuide,
     newGuideChat,
@@ -120,12 +141,12 @@ export const ConsoleCopilotProvider = ({ children }) => {
     executionError,
     retryCopilot: retry,
     openCopilot,
-    closeCopilot: close,
+    closeCopilot: requestClose,
     prepareCopilotAction: selectAction,
     cancelCopilotAction: cancelAction,
     confirmCopilotAction: confirmAction,
   }), [
-    guideTopics.length,
+    guideTopics.length, sessionThreads, discardRequested, cancelDiscard, confirmDiscard, requestClose,
     guide,
     openGuide,
     newGuideChat,
@@ -148,7 +169,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
   return (
     <ConsoleCopilotContext.Provider value={value}>
       {children}
-      {!isDesktop && <ConsoleCopilotOrchestrator controller={controller} guide={phase==="guide"?guide:null} onAsk={guideTopics.length>0?openGuide:undefined} onNewChat={guideTopics.length>0?newGuideChat:undefined} />}
+      {!isDesktop && <ConsoleCopilotOrchestrator controller={{...controller,close:requestClose}} guide={phase==="guide"?guide:null} onAsk={guideTopics.length>0?openGuide:undefined} onNewChat={guideTopics.length>0?newGuideChat:undefined} />}
     </ConsoleCopilotContext.Provider>
   );
 };

@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/
 import { MobileNavMenu } from './MobileNavMenu';
 import { TapButton } from '../mobile/canon/Tap';
 import { AccountOrb } from './AccountOrb';
-import { CopilotActionButton,useConsoleCopilot } from '../../features/copilot';
+import { useConsoleCopilot } from '../../features/copilot';
 import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM, SHARED_MENU_SHEET_WIDTH } from '../mobile/canon/constants';
 import { hospitalFleetParentPath } from '../../config/navigation';
 import { getStablePhoneItems,isStablePhoneRoot } from '../../config/mobileNavigation';
@@ -170,7 +170,7 @@ export const SmartHeader = () => {
                         {/* RIGHT - search, notifications; account joins only on subpages
                             (on home it sits left). */}
                         <div className="flex items-center gap-[4px] shrink-0">
-                            {isTablet && isHome && <CopilotActionButton iconOnly label="Ask Ivi about today" request={todayCopilotRequest}/>}
+
                             {phoneStack?<TapButton onClick={()=>copilot.openGuide()} aria-label="Ask Ivi" aria-haspopup="dialog" disabled={!copilot.guideAvailable} className="flex h-[44px] w-[44px] items-center justify-center rounded-pill"><IviMark size={26}/></TapButton>:!isHome&&accountButton}
                         </div>
                     </div>

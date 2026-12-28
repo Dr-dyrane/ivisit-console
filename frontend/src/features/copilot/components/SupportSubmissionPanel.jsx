@@ -10,7 +10,7 @@ import {SUPPORT_CATEGORY_IDENTITY,SUPPORT_PRIORITY_TONES} from '../../../compone
 const empty={subject:'',message:'',category:'general',priority:'normal'};
 const labels=['Subject','Message','Category','Priority'];
 const title=value=>value.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-export function SupportSubmissionPanel({profile,onCancel,onOpenSupport,onBusy}) {
+export function SupportSubmissionPanel({profile,onCancel,onOpenSupport,onBusy,onSettlement}) {
   const [draft,setDraft]=useState(empty),[step,setStep]=useState(0),[phase,setPhase]=useState('draft'),[receipt,setReceipt]=useState(null);
   const [error,setError]=useState(null),[refreshFailed,setRefreshFailed]=useState(false);
   const lock=useRef(false),alive=useRef(false);
@@ -22,11 +22,11 @@ export function SupportSubmissionPanel({profile,onCancel,onOpenSupport,onBusy}) 
     lock.current=true;setPhase('sending');setError(null);onBusy?.(true);
     try{
       const row=await submit.mutateAsync(draft);
-      if(alive.current){setDraft(empty);setReceipt(row.id);setPhase('success');}
+      if(alive.current){setDraft(empty);setReceipt(row.id);setPhase('success');onSettlement?.('confirmed');}
     }catch(error){
       if(alive.current){
         if(error?.code==='SUPPORT_NOT_SENT'){setError('Request was not sent. Check your access and try again.');setPhase('draft');}
-        else {setDraft(empty);setPhase('uncertain');}
+        else {setDraft(empty);setPhase('uncertain');onSettlement?.('uncertain');}
       }
     }finally{lock.current=false;onBusy?.(false);}
   };

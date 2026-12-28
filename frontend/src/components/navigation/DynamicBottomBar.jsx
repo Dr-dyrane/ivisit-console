@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { mobileMotion } from '../mobile/mobileMotion';
 import { useNavigation } from '../../contexts/NavigationContext';
-import { getPhoneNavigationItems,getStablePhoneItems,isStablePhoneRoot } from '../../config/mobileNavigation';
+import { getStablePhoneItems,isStablePhoneRoot } from '../../config/mobileNavigation';
 import { useLayout } from '../../contexts/LayoutContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePageActions } from '../../contexts/PageActionsContext';
@@ -26,7 +26,7 @@ export const DynamicBottomBar = () => {
 };
 
 const DynamicBottomBarContent = ({compact}) => {
-    const { isPhone, adaptiveNavigation } = useNavigation();
+    const { isPhone } = useNavigation();
     const { isScrolledDown } = useLayout();
     const { profile, can } = useAuth();
     const { pageAction } = usePageActions();
@@ -87,7 +87,7 @@ const DynamicBottomBarContent = ({compact}) => {
                     transition={reduceMotion?{duration:0}:mobileMotion.base}
                     className="w-full max-w-3xl flex items-center justify-center gap-2 pointer-events-none">
                     {/* One icon-only, role-aware navigation island on phone and tablet. */}
-                    <PhoneDock items={isPhone?getStablePhoneItems(userRole,profile?.provider_type,allowed):getPhoneNavigationItems(userRole,profile?.provider_type,fleetParentPath?'/hospitals':location.pathname,adaptiveNavigation)} activePath={fleetParentPath?'/hospitals':location.pathname} reduceMotion={reduceMotion} tablet={!isPhone} onAskIvi={openIvi} iviUnavailable={!copilot.guideAvailable&&!todayRequest}/>
+                    <PhoneDock items={getStablePhoneItems(userRole,profile?.provider_type,allowed)} activePath={fleetParentPath?'/hospitals':location.pathname} reduceMotion={reduceMotion} tablet={!isPhone} onAskIvi={openIvi} iviUnavailable={!copilot.guideAvailable&&!todayRequest}/>
                 </motion.div>
 
             </div>}

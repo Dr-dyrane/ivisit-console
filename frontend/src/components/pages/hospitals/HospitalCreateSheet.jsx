@@ -16,7 +16,7 @@ import {evidenceKinds} from './additionalClaimCorrection';
 import { HospitalLocationEditor } from './HospitalLocationEditor';
 const liveAdapter=createHospitalLiveAdapter(supabase);
 
-export function HospitalCreateSheet({profile,onClose,onComplete,onOpenExisting,embedded=false,onBusy,onOpenFacilities}){
+export function HospitalCreateSheet({profile,onClose,onComplete,onOpenExisting,embedded=false,onBusy,onOpenFacilities,onSettlement}){
  const [step,setStep]=useState('search'),[query,setQuery]=useState(''),[searchResult,setSearchResult]=useState(null),[candidate,setCandidate]=useState(null);
  const [draft,setDraft]=useSearchDraft(query,setQuery);
  const [name,setName]=useState(''),[address,setAddress]=useState(''),[lat,setLat]=useState(''),[lon,setLon]=useState(''),[file,setFile]=useState(null),[point,setPoint]=useState(false);
@@ -40,10 +40,10 @@ export function HospitalCreateSheet({profile,onClose,onComplete,onOpenExisting,e
    (demoPreviewEnabled?previewHospitalSearch(profile,key):liveAdapter.search(profile,key)).then(rows=>{if(current)setSearchResult({key,rows});},()=>{if(current)setSearchResult({key,error:true});});
    return ()=>{current=false;};
  },[query,step,profile,authorized]);
- const submitOnce=async work=>{if(flight.current||!isCurrent())return;flight.current=true;setBusy(true);onBusy?.(true);setError('');try{await work();}catch(e){if(isCurrent()){setError(e.message);if(e.code==='SUBMISSION_UNCERTAIN'){setFile(null);setUncertain(true);}}}finally{flight.current=false;if(isCurrent())setBusy(false);onBusy?.(false);}};
+ const submitOnce=async work=>{if(flight.current||!isCurrent())return;flight.current=true;setBusy(true);onBusy?.(true);setError('');try{await work();}catch(e){if(isCurrent()){setError(e.message);if(e.code==='SUBMISSION_UNCERTAIN'){setFile(null);setUncertain(true);onSettlement?.('uncertain');}}}finally{flight.current=false;if(isCurrent())setBusy(false);onBusy?.(false);}};
  const confirmed=async result=>{
    if(!isCurrent())return;
-   setFile(null);setOutcome(result);setStep('done');
+   setFile(null);setOutcome(result);setStep('done');onSettlement?.('confirmed');
    try{await invalidateHospitals({throwOnError:true});}catch{if(isCurrent())setRefreshFailed(true);}
    if(isCurrent())onComplete?.();
  };

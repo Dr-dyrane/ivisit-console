@@ -26,9 +26,10 @@ const guidanceText=proposal=>!/^\d+ details? to review\.$/.test(proposal?.summar
 export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,guide,onAsk,onNewChat,...workflowProps}) => {
   const body=useRef(null);
   const [details,setDetails]=useState(false);
+  const [moreActions,setMoreActions]=useState(false);
   const pending=workflowProps.pendingAction;
   const inGuide=Boolean(guide);
-  useEffect(()=>{if(!isOpen)setDetails(false);},[isOpen]);
+  useEffect(()=>{if(!isOpen){setDetails(false);setMoreActions(false);}},[isOpen]);
   useEffect(()=>{
     if(!isOpen)return;
     const frame=requestAnimationFrame(()=>{
@@ -40,13 +41,15 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
   if(!isOpen)return null;
   const evidence=visibleEvidence(proposal),urgent=urgentEvidence(proposal);
   const actions=proposal?.suggestedActions||[];
+  const visibleActions=moreActions?actions:actions.slice(0,4);
+  const actionGroups=Array.from({length:Math.ceil(visibleActions.length/4)},(_,i)=>visibleActions.slice(i*4,i*4+4));
   const back=pending?workflowProps.onCancelAction:details?()=>setDetails(false):undefined;
   const title=pending?'Review action':details?'Overview':'Ivi';
   const subtitle=pending?proposal?.title:details?proposal?.title:undefined;
   return <MobileDetailSheet isOpen={isOpen} onClose={onClose} title="Ivi" workflowActive focusedMaterial
     onWorkflowClose={onClose} workflowCloseDisabled={workflowProps.isExecuting||guide?.busy}
     workflow={<>
-      {pending||details?<WorkflowSheetHeader title={title} subtitle={subtitle} onBack={back} backDisabled={workflowProps.isExecuting}/>:<IviHeader mobile onNewChat={onNewChat} newChatDisabled={guide?.draftActive} disabled={workflowProps.isExecuting||guide?.busy}/>}
+      {pending||details?<WorkflowSheetHeader title={title} subtitle={subtitle} onBack={back} backDisabled={workflowProps.isExecuting}/>:<IviHeader mobile onNewChat={onNewChat} disabled={workflowProps.isExecuting||guide?.busy}/>}
       <div ref={body} data-copilot-mobile-body className="space-y-3 pb-5">
         {guide?<GroundedGuidePanel key={guide.sessionId} {...guide}/>:isPreparing||error||!proposal?<ProposalSummary mobile proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>:
           pending?<section aria-label="Confirm Ivi action" className="space-y-3">
@@ -69,10 +72,10 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
             </div>
             {workflowProps.executionError&&<p role="alert" className="px-2 text-sm text-destructive">This workflow could not be opened. Try again.</p>}
             {actions.length>0&&<section aria-label="Next steps" className="space-y-2" aria-busy={workflowProps.isExecuting}>
-              <WorkflowGroup family="navigation" iconRows>{actions.map((action,index)=><WorkflowRow key={action.id} label={action.label}
+              {actionGroups.map((group,groupIndex)=><WorkflowGroup key={groupIndex} family="navigation" iconRows>{group.map((action,index)=><WorkflowRow key={action.id} label={action.label}
                 detail={action.availability==='available'?(index===0?action.description:undefined):action.reason}
-                {...actionIdentity(action)} suggested={index===0&&action.availability==='available'}
-                disabled={workflowProps.isExecuting||action.availability!=='available'} onClick={()=>workflowProps.onPrepareAction?.(action)}/>)}</WorkflowGroup>
+                {...actionIdentity(action)} suggested={groupIndex===0&&index===0&&action.availability==='available'}
+                disabled={workflowProps.isExecuting||action.availability!=='available'} onClick={()=>workflowProps.onPrepareAction?.(action)}/>)}</WorkflowGroup>)}{actions.length>4&&<WorkflowRow label={moreActions?'Show fewer':'See more ('+(actions.length-4)+')'} onClick={()=>setMoreActions(!moreActions)}/>}
             </section>}
             {urgent.length>0&&<section aria-label="Needs attention"><WorkflowGroup family="metric" iconRows>{urgent.map((item,index)=><EvidenceCard key={item.label+'-'+index} item={item} mobile/>)}</WorkflowGroup></section>}
             {evidence.length>0&&<WorkflowRow label="Overview" detail={evidence.length===1?'1 item':evidence.length+' items'} {...requestIdentity.details} onClick={()=>setDetails(true)}/>}

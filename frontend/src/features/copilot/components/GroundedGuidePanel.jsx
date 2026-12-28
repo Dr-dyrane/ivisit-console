@@ -14,7 +14,7 @@ import {IviMark} from './IviMark';
 import {CopilotComposer} from './CopilotComposer';
 import { findGuideTopics, getGuideAccessAdvice } from '../groundedGuide';
 
-export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion='',contextReply=null,onDraftStateChange}) => {
+export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion='',contextReply=null,onDraftStateChange,sessionId,onSnapshot}) => {
   const direct=(question,entry)=>entry?.id==='add-hospital'&&canCreateHospital&&/^(?:(?:i (?:want|need) to|please) +)?(?:add|register|claim)(?: +a| +an)?(?: +new)? +hospital[.!]?$/i.test(question.trim())||entry?.id==='support'&&canSubmitSupportRequest(profile)&&/^(?:(?:i (?:want|need) to|please) +)?(?:create|submit|open|raise)(?: +a| +an| +new)? +support (?:request|ticket)[.!]?$/i.test(question.trim());
   const firstMatches=initialQuestion?findGuideTopics(initialQuestion,topics):null;
   const firstSelected=firstMatches?.length===1?firstMatches[0]:null;
@@ -23,7 +23,8 @@ export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,on
   const activeTurn=useRef(null);
   const reduceMotion=useReducedMotion();
   const [creating,setCreating]=useState(()=>Boolean(initialQuestion&&direct(initialQuestion,firstSelected)));
-  useLayoutEffect(()=>{onDraftStateChange?.(creating);return ()=>onDraftStateChange?.(false);},[creating,onDraftStateChange]);
+  const [settled,setSettled]=useState(null);
+  useLayoutEffect(()=>{onDraftStateChange?.(creating&&!settled);return ()=>onDraftStateChange?.(false);},[creating,settled,onDraftStateChange]);
   const [matches,setMatches]=useState(()=>firstMatches?.map(entry=>entry.id)||null);
   const [selectedId,setSelectedId]=useState(()=>firstSelected?.id||null);
   const [step,setStep]=useState(0);
@@ -31,16 +32,20 @@ export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,on
   const [error,setError]=useState(false);
   const [submitted,setSubmitted]=useState(Boolean(initialQuestion));
   const [showAll,setShowAll]=useState(false);
+  const [browse,setBrowse]=useState(false);
   const selected=topics.find(topic=>topic.id===selectedId);
   const denied=getGuideAccessAdvice(turn,profile,topics);
   useEffect(()=>{if(!turn)return;const frame=requestAnimationFrame(()=>activeTurn.current?.scrollIntoView?.({block:'start',behavior:reduceMotion?'instant':'smooth'}));return ()=>cancelAnimationFrame(frame);},[turn,reduceMotion]);
-  const archive=()=>{if(turn)setHistory(previous=>[...previous,{question:turn,response:selected?{title:selected.steps[step]?.title,body:selected.steps[step]?.body}:denied.length?{title:'Access unavailable',body:denied.map(item=>item.detail).join(' ')}:{title:matches?.length?'Choose a workflow.':'No verified guide matched.'}}].slice(-6));};
+  const currentReply=selected?{title:creating?(selected.id==='add-hospital'?'Hospital registration workflow':'Support submission workflow'):selected.steps[step]?.title,body:creating?(settled==='confirmed'?'Submission confirmed.':settled==='uncertain'?'Submission could not be confirmed. Check the owning workspace before retrying.':'Draft opened. Submission is not implied.'):selected.steps[step]?.body}:denied.length?{title:'Access unavailable',body:denied.map(item=>item.detail).join(' ')}:{title:matches?.length?'Choose a workflow.':'No verified guide matched.'};
+  const snapshot=JSON.stringify({turns:turn?[...history,{question:turn,response:currentReply}]:history});
+  useEffect(()=>{onSnapshot?.(sessionId,JSON.parse(snapshot));},[onSnapshot,sessionId,snapshot]);
+  const archive=()=>{if(turn)setHistory(previous=>[...previous,{question:turn,response:currentReply}].slice(-6));};
   const priority=['add-hospital','requests','map','support','settings'];
   const rank=entry=>getCopilotCommand(entry.commandId)?.destination?.split('?')[0]===pathname?-10:priority.includes(entry.id)?priority.indexOf(entry.id):10;
   const suggestions=[...topics].sort((a,b)=>rank(a)-rank(b));
   const choose=(entry,keepTurn=false)=>{if(!turn&&!keepTurn)setTurn(entry.title);setSelectedId(entry.id);setStep(0);setError(false);};
   const ask=question=>{
-    archive();setTurn(question);setSelectedId(null);setCreating(false);setStep(0);setError(false);
+    archive();setTurn(question);setSelectedId(null);setCreating(false);setSettled(null);setStep(0);setError(false);setShowAll(false);
     const found=findGuideTopics(question,topics);
     setMatches(found.map(entry=>entry.id));setSubmitted(true);
     if(found.length===1){choose(found[0],true);if(direct(question,found[0]))setCreating(true);}
@@ -54,13 +59,13 @@ export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,on
     {contextReply&&<div className="flex items-start gap-2"><IviMark size={30}/><div className="min-w-0 flex-1 space-y-1"><p className="text-sm font-semibold">{contextReply.title}</p>{contextReply.summary&&<p className="text-sm text-muted-foreground">{contextReply.summary}</p>}</div></div>}
     {history.map((entry,index)=><div className="space-y-2" key={index}><p className="ml-auto max-w-[87%] w-fit surface-card rounded-card px-4 py-3 text-sm whitespace-pre-wrap break-words">{entry.question}</p><div className="flex items-start gap-2 text-sm"><IviMark size={24}/><div className="min-w-0 flex-1 space-y-1"><p className="font-medium">{entry.response.title}</p>{entry.response.body&&<p className="text-muted-foreground">{entry.response.body}</p>}</div></div></div>)}
     {turn&&<motion.p ref={activeTurn} key={turn} style={{scrollMarginTop:'var(--workflow-header-clearance,0px)'}} initial={reduceMotion?false:{opacity:0,y:4}} animate={{opacity:1,y:0}} transition={{duration:0.18}} className="ml-auto max-w-[87%] w-fit surface-card rounded-card px-4 py-3 text-sm whitespace-pre-wrap break-words">{turn}</motion.p>}
-    {turn&&<div className="flex items-center gap-2"><IviMark size={30}/><span className="text-sm font-semibold">Ivi</span></div>}
+    {turn&&<div className="flex items-center gap-2"><IviMark size={30}/></div>}
     {denied.length>0&&<div role="status" className="space-y-3 px-1"><p className="text-sm font-semibold">Access unavailable</p>{denied.map(item=><div key={item.id} className="space-y-1"><p className="text-sm font-medium">{item.title}</p><p className="text-sm leading-relaxed text-muted-foreground">{item.detail}</p></div>)}</div>}
     {reply}
     {!activeWorkflow&&<DetailRailActions><CopilotComposer onAsk={ask}/></DetailRailActions>}
   </section>;
-  if(creating&&selected?.id==="add-hospital"&&canCreateHospital)return conversation(<HospitalCreateSheet embedded profile={profile} onClose={()=>setCreating(false)} onBusy={onBusy} onOpenExisting={onOpenExistingHospital} onOpenFacilities={open}/>,true);
-  if(creating&&selected?.id==="support"&&canSubmitSupportRequest(profile))return conversation(<SupportSubmissionPanel profile={profile} onCancel={()=>setCreating(false)} onOpenSupport={open} onBusy={onBusy}/>,true);
+  if(creating&&selected?.id==="add-hospital"&&canCreateHospital)return conversation(<HospitalCreateSheet embedded profile={profile} onClose={()=>{setCreating(false);setSettled(null);}} onSettlement={setSettled} onBusy={onBusy} onOpenExisting={onOpenExistingHospital} onOpenFacilities={open}/>,true);
+  if(creating&&selected?.id==="support"&&canSubmitSupportRequest(profile))return conversation(<SupportSubmissionPanel profile={profile} onCancel={()=>{setCreating(false);setSettled(null);}} onSettlement={setSettled} onOpenSupport={open} onBusy={onBusy}/>,true);
   if(selected){
     const current=selected.steps[step],last=step===selected.steps.length-1;
     return conversation(<section aria-label="Workflow guide" className="space-y-3">
@@ -75,17 +80,19 @@ export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,on
         </div>
       </div>
       {error&&<p role="alert" className="text-sm text-destructive px-2">This workflow could not be opened. Try again.</p>}
-      {selected.id==="add-hospital"&&canCreateHospital&&<WorkflowPrimary onClick={()=>setCreating(true)}>Start here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
-      {selected.id==="support"&&canSubmitSupportRequest(profile)&&<WorkflowPrimary onClick={()=>setCreating(true)}>Create here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
+      {selected.id==="add-hospital"&&canCreateHospital&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>Start here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
+      {selected.id==="support"&&canSubmitSupportRequest(profile)&&<WorkflowPrimary onClick={()=>{setSettled(null);setCreating(true);}}>Create here<ArrowRight size={16} className="ml-2"/></WorkflowPrimary>}
       <WorkflowPrimary onClick={open} disabled={opening}>{opening?'Opening…':getCopilotCommand(selected.commandId)?.label}<ArrowRight size={16} className="ml-2" aria-hidden="true"/></WorkflowPrimary>
     </section>);
   }
   if(denied.length&&!matches?.length)return conversation(null);
-  const visible=matches?.length?topics.filter(entry=>matches.includes(entry.id)):showAll?suggestions:suggestions.slice(0,3);
+  const candidates=matches?.length?topics.filter(entry=>matches.includes(entry.id)):suggestions;
+  const visible=showAll?candidates:candidates.slice(0,4);
+  const groups=Array.from({length:Math.ceil(visible.length/4)},(_,index)=>visible.slice(index*4,index*4+4));
   const identity=entry=>({beds:bedIdentity('all'),pricing:facilityIdentity.price_range,fleet:fleetIdentity.unit}[entry.id]||navigationIdentity(getCopilotCommand(entry.commandId).destination.split('?')[0]));
   return conversation(<section aria-label="Ask Ivi" className="space-y-4">
-    {!submitted&&<div className="px-1 space-y-1"><h2 className="text-xl font-semibold text-foreground">What would you like to do?</h2><p className="text-sm text-muted-foreground">Find your next step in iVisit.</p></div>}
+    {!submitted&&<div className="min-h-[min(42vh,320px)] flex flex-col items-center justify-center text-center space-y-5 px-4"><IviMark size={64}/><h2 className="text-2xl font-semibold tracking-tight text-foreground">What would you like to do?</h2><TapButton className="min-h-11 text-sm text-muted-foreground flex items-center gap-1" onClick={()=>setBrowse(!browse)}>{browse?"Hide guides":"Browse guides"}<ChevronRight size={16}/></TapButton></div>}
     {submitted&&!denied.length&&<p role="status" className="px-1 text-sm text-muted-foreground">{matches?.length?'Choose the workflow you meant.':'No verified guide matched. Choose an available topic below.'}</p>}
-    {visible.length>0?<><p className="px-1 text-xs font-semibold text-muted-foreground">{showAll||matches?.length?'Available guides':'Suggested guides'}</p><WorkflowGroup family="navigation" iconRows>{visible.map(entry=><WorkflowRow key={entry.id} label={entry.title} {...identity(entry)} onClick={()=>choose(entry)}/>)}</WorkflowGroup>{!matches?.length&&suggestions.length>3&&<WorkflowRow label={showAll?'Show fewer guides':'All guides'} icon={MoreHorizontal} tone='muted' onClick={()=>setShowAll(value=>!value)}/>}</>:<p className="surface-card rounded-card p-4 text-sm text-muted-foreground">There are no verified guides for your current role yet.</p>}
+    {(submitted||browse)&&(visible.length>0?<><p className="px-1 text-xs font-semibold text-muted-foreground">{showAll||matches?.length?'Available guides':'Suggested guides'}</p><>{groups.map((group,index)=><WorkflowGroup key={index} family="navigation" iconRows>{group.map(entry=><WorkflowRow key={entry.id} label={entry.title} {...identity(entry)} onClick={()=>choose(entry)}/>)}</WorkflowGroup>)}</>{candidates.length>4&&<WorkflowRow label={showAll?'Show fewer':'See more ('+(candidates.length-4)+')'} icon={MoreHorizontal} tone='muted' onClick={()=>setShowAll(value=>!value)}/>}</>:<p className="surface-card rounded-card p-4 text-sm text-muted-foreground">There are no verified guides for your current role yet.</p>)}
   </section>);
 };

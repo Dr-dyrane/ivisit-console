@@ -9,13 +9,13 @@ test('guide reveals one step at a time and opens only on explicit action',async(
   const element=document.createElement('div');document.body.appendChild(element);
   const root=createRoot(element);
   const onOpenWorkflow=jest.fn().mockResolvedValue({ok:true});
-  const click=label=>{const button=[...element.querySelectorAll('button')].find(node=>node.textContent.trim()===label);expect(button).toBeDefined();button.click();};
+  const click=label=>{const button=[...element.querySelectorAll('button')].find(node=>label instanceof RegExp?label.test(node.textContent.trim()):node.textContent.trim()===label);expect(button).toBeDefined();button.click();};
   try{
     await act(async()=>root.render(<GroundedGuidePanel topics={getGuideTopics({id:'actor',role:'org_admin'},()=>true,true)} pathname="/hospitals" onOpenWorkflow={onOpenWorkflow}/>));
     expect(element.textContent).not.toContain('Review payments');
-    await act(async()=>click('All guides'));
+    await act(async()=>click('Browse guides')); await act(async()=>click(/^See more/));
     expect(element.textContent).toContain('Review payments');
-    await act(async()=>click('Show fewer guides'));
+    await act(async()=>click('Show fewer'));
     await act(async()=>click('Add a hospital'));
     expect(element.textContent).toContain('Step 1 of 3');
     expect(element.textContent).not.toContain('Identify the hospital');
