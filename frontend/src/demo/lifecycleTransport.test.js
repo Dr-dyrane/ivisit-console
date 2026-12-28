@@ -221,3 +221,18 @@ test('ordinary hosted Demo has scoped and reconcilable wallet analytics without 
  expect((await read(org,'wallet_ledger')).data).toHaveLength(0);
  expect((await read(org,'organization_wallets')).data).toHaveLength(1);
 });
+test('support submission demo receiver admits exact owner, denies mismatched scope and dispatcher',async()=>{
+ const scenario={};
+ const org=createIsolatedDemoStore('org_admin',{scenario,isolatePersonas:true});
+ const payload={subject:'Synthetic request',message:'Synthetic narrative',category:'general',priority:'normal',user_id:org.user.id,organization_id:org.profile.organization_id,assigned_to:null,status:'open'};
+ const post=async(store,row)=>store.fetchLocal(base+'support_tickets',{method:'POST',headers:{'Content-Type':'application/json',accept:'application/vnd.pgrst.object+json'},body:JSON.stringify([row])});
+ expect((await post(org,{...payload,user_id:'spoofed'})).status).not.toBe(201);
+ expect((await post(org,{...payload,organization_id:null})).status).not.toBe(201);
+ const saved=await post(org,payload);expect(saved.status).toBe(201);
+ expect(await saved.json()).toMatchObject(payload);
+ const admin=createIsolatedDemoStore('admin',{scenario,isolatePersonas:true});
+ expect((await read(admin,'support_tickets')).data).toHaveLength(1);
+ const dispatcher=createIsolatedDemoStore('dispatcher',{scenario,isolatePersonas:true});
+ expect((await post(dispatcher,{...payload,user_id:dispatcher.user.id,organization_id:dispatcher.profile.organization_id})).status).not.toBe(201);
+ expect((await read(dispatcher,'support_tickets')).data).toHaveLength(0);
+});

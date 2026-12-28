@@ -1266,6 +1266,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
   }
   if(u.role==="provider"&&u.provider_type==="driver")u.onboarding_status="complete";
   _ = scenario.tables || x();
+  _.support_tickets ||= [];
   scenario.tables = _;
   // Opt-in loopback notification receipt replay: these are preexisting synthetic
   // event rows, never a producer or database write. Their owner matches the payment
@@ -1500,6 +1501,19 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
         const e = n.pathname.split("/").pop(),
           l = _[e],
           c = (t.headers.get("accept") || "").includes("vnd.pgrst.object");
+        // Demo-only receiver: mirrors the canonical support create boundary.
+        if ("support_tickets" === e && "POST" === i) {
+          const row=Array.isArray(s)&&s.length===1?s[0]:s;
+          const fields=["subject","message","category","priority","user_id","organization_id","assigned_to","status"];
+          if(!row || Array.isArray(row) || !["admin","org_admin","provider"].includes(u.role) ||
+             Object.keys(row).length!==fields.length || Object.keys(row).some(key=>!fields.includes(key)) ||
+             row.user_id!==a || row.organization_id!==(u.organization_id||null) || row.assigned_to!==null || row.status!=="open" ||
+             !R(row.subject)||!row.subject.trim()||row.subject.length>160||!R(row.message)||!row.message.trim()||row.message.length>4000||
+             !["general","technical","billing","account","feature_request","bug_report","medical"].includes(row.category)||
+             !["low","normal","high","urgent"].includes(row.priority))return A(null);
+          const record={...row,id:crypto.randomUUID(),created_at:g(),updated_at:g()};
+          l.push(record);return j(null,201,c?record:[record]);
+        }
         if ("notifications" === e && "PATCH" === i) {
           const e = Object.keys(s),
             t = 1 === e.length && !0 === s.read,
@@ -1569,7 +1583,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
       if (n.pathname.startsWith("/rest/v1/") && ["GET", "HEAD"].includes(i)) {
         var l;
         const e = n.pathname.split("/").pop();
-        let r = k(((e, t) => t.filter(t => ["insurance_policies","subscribers","insurance_billing","ivisit_main_wallet","wallet_ledger"].includes(e) ? u.role === "admin" : "organization_wallets" === e ? u.role === "admin" || u.role === "org_admin" && t.organization_id === u.organization_id : "emergency_requests" === e ? N(t) : ["payments", "emergency_responder_assignments"].includes(e) ? N(E(t.emergency_request_id)) : ["notifications", "search_history", "search_selections"].includes(e) ? t.user_id === a : ["service_pricing", "room_pricing"].includes(e) ? null == t.hospital_id || f(_.hospitals.find(e => e.id === t.hospital_id)) : "visits" === e ? t.request_id ? N(E(t.request_id)) : scheduledDemoEnabled && canReadDemoScheduledVisit(t,u,_) : "doctors" === e ? f(_.hospitals.find(h => h.id === t.hospital_id)) : "doctor_schedules" === e ? f(_.hospitals.find(h => h.id === _.doctors.find(d => d.id === t.doctor_id)?.hospital_id)) : "admin" === u.role || !t.organization_id || t.organization_id === u.organization_id))(e, _[e] || []), n.searchParams);
+        let r = k(((e, t) => t.filter(t => ["insurance_policies","subscribers","insurance_billing","ivisit_main_wallet","wallet_ledger"].includes(e) ? u.role === "admin" : "organization_wallets" === e ? u.role === "admin" || u.role === "org_admin" && t.organization_id === u.organization_id : "support_tickets" === e ? u.role === "admin" || t.user_id === a : "emergency_requests" === e ? N(t) : ["payments", "emergency_responder_assignments"].includes(e) ? N(E(t.emergency_request_id)) : ["notifications", "search_history", "search_selections"].includes(e) ? t.user_id === a : ["service_pricing", "room_pricing"].includes(e) ? null == t.hospital_id || f(_.hospitals.find(e => e.id === t.hospital_id)) : "visits" === e ? t.request_id ? N(E(t.request_id)) : scheduledDemoEnabled && canReadDemoScheduledVisit(t,u,_) : "doctors" === e ? f(_.hospitals.find(h => h.id === t.hospital_id)) : "doctor_schedules" === e ? f(_.hospitals.find(h => h.id === _.doctors.find(d => d.id === t.doctor_id)?.hospital_id)) : "admin" === u.role || !t.organization_id || t.organization_id === u.organization_id))(e, _[e] || []), n.searchParams);
         ["notifications", "search_history"].includes(e) && null !== (l = n.searchParams.get("order")) && void 0 !== l && l.startsWith("created_at.desc") && r.sort((e, t) => Date.parse(t.created_at) - Date.parse(e.created_at));
         // Match production's request activity order before slicing a page.
         const requestOrder = n.searchParams.get("order");

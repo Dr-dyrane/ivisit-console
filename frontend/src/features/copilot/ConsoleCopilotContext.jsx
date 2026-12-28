@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLayout } from '../../contexts/LayoutContext';
@@ -83,7 +83,8 @@ export const ConsoleCopilotProvider = ({ children }) => {
     close();
     return receipt;
   },[phase,guideTopics,runCommand,close]);
-  const guide=useMemo(()=>({topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow}),[guideTopics,location.pathname,openGuideWorkflow]);
+  const [guideBusy,setGuideBusy]=useState(false);
+  const guide=useMemo(()=>({topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy}),[guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy]);
 
   const openCopilot = useCallback((request) => {
     if (!canOpenFinalDomainRequest({request,pathname:location.pathname,profile,canReach:(p,path)=>canReachRoute(p,path,can)})) return null;

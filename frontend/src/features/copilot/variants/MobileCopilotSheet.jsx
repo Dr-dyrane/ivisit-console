@@ -39,7 +39,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
   const title=pending?'Review action':details?'Overview':'Copilot';
   const subtitle=pending?proposal?.title:details?proposal?.title:undefined;
   return <MobileDetailSheet isOpen={isOpen} onClose={onClose} title="Copilot" workflowActive focusedMaterial
-    onWorkflowClose={onClose} workflowCloseDisabled={workflowProps.isExecuting}
+    onWorkflowClose={onClose} workflowCloseDisabled={workflowProps.isExecuting||guide?.busy}
     workflow={<>
       <WorkflowSheetHeader title={title} subtitle={subtitle} onBack={back} backDisabled={workflowProps.isExecuting}/>
       <div ref={body} data-copilot-mobile-body className="space-y-3 pb-5">

@@ -12,10 +12,15 @@ import {
   pickAllowedSupportTicketFields,
 } from './normalization';
 import { getSupportTicket } from './queries';
+import {canSubmitSupportRequest,supportPrincipalKey,supportSubmissionError,validateSupportDraft,supportReceiptMatches} from './submission';
 
-export async function createSupportTicket(input) {
+export async function createSupportTicket(input, submission) {
+  const strict=Boolean(submission);
+  let attempted=false;
   try {
-    const user = await getCurrentUser();
+    if(strict){validateSupportDraft(input);if(!submission.isCurrent()||!canSubmitSupportRequest(submission.actor))throw supportSubmissionError('SUPPORT_NOT_SENT');}
+    const user = await getCurrentUser(strict?{force:true,quiet:true}:undefined);
+    if(strict&&(!submission.isCurrent()||!canSubmitSupportRequest(user)||supportPrincipalKey(user)!==supportPrincipalKey(submission.actor)))throw supportSubmissionError('SUPPORT_NOT_SENT');
     const payload = pickAllowedSupportTicketFields(input, SUPPORT_TICKET_CREATE_FIELDS);
     payload.user_id = payload.user_id || user?.id || null;
     payload.organization_id = payload.organization_id || user?.organization_id || null;
@@ -26,35 +31,30 @@ export async function createSupportTicket(input) {
     payload.assigned_to = payload.assigned_to || null;
     payload.status = normalizeSupportTicketEnum('status', payload.status, 'open');
 
-    if (!payload.subject) {
-      throw new Error('Support ticket subject is required');
-    }
-    if (!payload.message) {
-      throw new Error('Support ticket message is required');
-    }
+    if (!payload.subject) throw new Error('Support ticket subject is required');
+    if (!payload.message) throw new Error('Support ticket message is required');
 
-    const data = await withAudit(
-      'support_ticket.create',
-      'support_ticket',
-      async () => {
-        const result = await supabase
-          .from(TABLE_NAME)
-          .insert([payload])
-          .select()
-          .single();
-        if (result.error) throw result.error;
+    return await withAudit('support_ticket.create','support_ticket',async()=>{
+      if(strict&&!submission.isCurrent())throw supportSubmissionError('SUPPORT_NOT_SENT');
+      attempted=true;
+      try{
+        const result=await supabase.from(TABLE_NAME).insert([payload]).select().single();
+        if(result.error)throw result.error;
+        if(strict&&!supportReceiptMatches(result.data,submission.actor,payload))throw supportSubmissionError('SUPPORT_UNCERTAIN');
         return result.data;
-      },
-      { category: payload.category, priority: payload.priority }
-    );
-
-    return data;
+      }catch(error){
+        // Audit logs include error.message. Never let a receiver error echo
+        // the request body for a confirmed support submission.
+        if(strict)throw supportSubmissionError('SUPPORT_UNCERTAIN');
+        throw error;
+      }
+    },{category:payload.category,priority:payload.priority});
   } catch (error) {
+    if(strict)throw supportSubmissionError(attempted?'SUPPORT_UNCERTAIN':'SUPPORT_NOT_SENT');
     console.error('Error creating support ticket:', error);
     throw error;
   }
 }
-
 export async function updateSupportTicket(ticketId, input) {
   try {
     const payload = pickAllowedSupportTicketFields(input, SUPPORT_TICKET_UPDATE_FIELDS);

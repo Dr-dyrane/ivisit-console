@@ -57,6 +57,7 @@ export const DesktopCopilotRail = ({
           type="button"
           variant="ghost"
           onClick={onClose}
+          disabled={guide?.busy}
           className="h-8 w-8 shrink-0 rounded-pill p-0 text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground active:bg-foreground/15"
           aria-label="Close Copilot"
         >

@@ -8,10 +8,10 @@ import {
 } from '../../../hooks/useSupportTicketsMutations';
 import {
   assignTicket,
-  createSupportTicket,
   deleteSupportTicket,
   updateSupportTicket,
 } from '../../../services/supportTicketsService';
+import { useSupportTicketSubmission } from '../../../hooks/useSupportTicketSubmission';
 import { handleApiError } from '../../../utils/errorHandler';
 
 export const useSupportTicketCommands = ({
@@ -89,9 +89,7 @@ export const useSupportTicketCommands = ({
     toast.warning('Request created, but the support list did not refresh.');
   }, []);
 
-  const createTicketMutation = useSupportTicketsMutations({
-    mutationFn: createSupportTicket,
-    applyCommitted: applyOptimisticUpsert,
+  const createTicketMutation = useSupportTicketSubmission({ profile,
     onConvergenceError: handleCreateConvergenceError,
     filter: queryFilter,
   });

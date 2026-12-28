@@ -141,16 +141,21 @@ export function buildSupportTicketsMutationOptions({
   onConvergenceError,
   invalidate,
   listKey = supportListKey(),
+  isCurrent = () => true,
+  gcTime,
 }) {
   return {
     mutationFn,
+    ...(gcTime!==undefined?{gcTime,retry:false}:{}),
 
     // Snapshot + optional optimistic write. The returned object is the mutation
     // "context" React Query threads into onError / onSettled.
     async onMutate(variables) {
       // Stop in-flight support refetches so they cannot overwrite the optimistic
       // value after we set it.
+      if(!isCurrent())return null;
       await queryClient.cancelQueries({ queryKey: SUPPORT_KEY_ROOT });
+      if(!isCurrent())return null;
 
       // Rollback token: the exact cache value before we touch it.
       const previous = queryClient.getQueryData(listKey);
@@ -165,7 +170,7 @@ export function buildSupportTicketsMutationOptions({
     // Roll the cache back to the pre-mutation snapshot. Restoring the exact
     // reference (including undefined, when nothing was cached) is intentional.
     onError(_error, _variables, context) {
-      if (context) {
+      if (context && isCurrent()) {
         queryClient.setQueryData(context.listKey, context.previous);
       }
     },
@@ -174,7 +179,7 @@ export function buildSupportTicketsMutationOptions({
     // active list before attempting refetch so a later convergence failure
     // cannot make a committed insert invisible.
     onSuccess(data, variables) {
-      if (typeof applyCommitted === 'function' && data !== undefined) {
+      if (isCurrent() && typeof applyCommitted === 'function' && data !== undefined) {
         queryClient.setQueryData(listKey, (current) => applyCommitted(current, data, variables));
       }
     },
@@ -183,6 +188,7 @@ export function buildSupportTicketsMutationOptions({
     // a committed mutation: callers receive the successful service result and a
     // separate degraded-convergence signal, never a false insert failure.
     async onSettled(data, error, variables, context) {
+      if(!isCurrent())return;
       try {
         if (typeof invalidate === 'function') {
           await invalidate({ throwOnError: true });
@@ -193,7 +199,7 @@ export function buildSupportTicketsMutationOptions({
           );
         }
       } catch (convergenceError) {
-        if (!error && typeof onConvergenceError === 'function') {
+        if (isCurrent() && !error && typeof onConvergenceError === 'function') {
           onConvergenceError(convergenceError, { data, variables, context });
         }
       }
@@ -224,6 +230,8 @@ export function useSupportTicketsMutations({
   applyCommitted,
   onConvergenceError,
   filter,
+  isCurrent,
+  gcTime,
 } = {}) {
   const queryClient = useQueryClient();
   const invalidateSupport = useInvalidateSupportTickets();
@@ -237,6 +245,8 @@ export function useSupportTicketsMutations({
       onConvergenceError,
       invalidate: invalidateSupport,
       listKey: supportListKey(filter),
+      isCurrent,
+      gcTime,
     })
   );
 }

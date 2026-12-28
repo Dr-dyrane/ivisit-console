@@ -109,7 +109,7 @@ export const SupportTicketModal=({isOpen=true,ticket,mode,onClose,onSave,priorit
         setStep(-1);
         toast.success('Support request updated');
       }
-    }catch(error){handleApiError(error,isCreate?'create':'update');}
+    }catch(error){if(isCreate&&error?.code==='SUPPORT_UNCERTAIN'){setFormData(DEFAULT_FORM);toast.warning(error.message);onClose?.();}else handleApiError(error,isCreate?'create':'update');}
     finally{setLoading(false);}
   };
   const header=isCreate?'New support request':guided?('Edit '+labels[step].toLowerCase()):view==='message'?'Message':view==='details'?'Request details':view==='assign'?'Assign request':'Support request';
