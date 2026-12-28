@@ -1,6 +1,7 @@
 import React, {useEffect,useRef} from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
+import {CopilotComposer} from '../components/CopilotComposer';
 import { GroundedGuidePanel } from '../components/GroundedGuidePanel';
 import { ProposalSummary } from '../components/ProposalSummary';
 
@@ -11,6 +12,7 @@ import { ProposalSummary } from '../components/ProposalSummary';
 export const DesktopCopilotRail = ({
   isOpen,
   guide,
+  onAsk,
   onClose,
   proposal,
   isPreparing,
@@ -39,7 +41,7 @@ export const DesktopCopilotRail = ({
   return (
     <section ref={body}
       aria-label="Copilot guidance"
-      className={`min-h-full ${className}`}
+      className={`h-full min-h-0 flex flex-col ${className}`}
       data-copilot-rail
       data-context-panel-content="true"
     >
@@ -64,6 +66,7 @@ export const DesktopCopilotRail = ({
           <X className="h-4 w-4" />
         </Button>
       </div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar">
       {guide?<GroundedGuidePanel {...guide}/>:<ProposalSummary mobile
         proposal={proposal}
         isPreparing={isPreparing}
@@ -76,6 +79,8 @@ export const DesktopCopilotRail = ({
         onCancelAction={onCancelAction}
         onConfirmAction={onConfirmAction}
       />}
+      </div>
+      {!guide&&!pendingAction&&!isExecuting&&onAsk&&<div className="shrink-0 pt-3"><CopilotComposer onAsk={onAsk}/></div>}
     </section>
   );
 };

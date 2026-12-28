@@ -71,10 +71,10 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const canCreateHospital=canPreviewHospitalCreate(demoPreviewEnabled,profile)||(!demoPreviewEnabled&&canLiveHospitalCreate(liveHospitalCreateEnabled,profile));
   const guideTopics = useMemo(()=>getGuideTopics(profile,(p,path)=>checkRouteAccess(path.split('?')[0],p,can),canCreateHospital),[profile,can,canCreateHospital]);
   const {openGuide:openGuideMode}=controller;
-  const openGuide=useCallback(()=>{
+  const openGuide=useCallback((question='')=>{
     if(!guideTopics.length)return;
     closeContextPanel();
-    openGuideMode();
+    openGuideMode(typeof question==='string'?question.slice(0,160):'');
   },[guideTopics.length,closeContextPanel,openGuideMode]);
   const openGuideWorkflow=useCallback(async topicId=>{
     if(phase!=='guide')return null;
@@ -86,7 +86,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
   },[phase,guideTopics,runCommand,close]);
   const [guideBusy,setGuideBusy]=useState(false);
   const onOpenExistingHospital=useCallback(hospital=>{if(phase!=='guide'||!canCreateHospital||!guideTopics.some(t=>t.id==='add-hospital')||hospital?.action!=='existing'||!isValidUUID(hospital.id))return;close();navigate('/hospitals?id='+encodeURIComponent(hospital.id));},[phase,canCreateHospital,guideTopics,close,navigate]);
-  const guide=useMemo(()=>({topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
+  const guide=useMemo(()=>({initialQuestion:controller.initialQuestion,topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[controller.initialQuestion,guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
 
   const openCopilot = useCallback((request) => {
     if (!canOpenFinalDomainRequest({request,pathname:location.pathname,profile,canReach:(p,path)=>canReachRoute(p,path,can)})) return null;
@@ -144,7 +144,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
   return (
     <ConsoleCopilotContext.Provider value={value}>
       {children}
-      {!isDesktop && <ConsoleCopilotOrchestrator controller={controller} guide={phase==="guide"?guide:null} />}
+      {!isDesktop && <ConsoleCopilotOrchestrator controller={controller} guide={phase==="guide"?guide:null} onAsk={guideTopics.length>0?openGuide:undefined} />}
     </ConsoleCopilotContext.Provider>
   );
 };

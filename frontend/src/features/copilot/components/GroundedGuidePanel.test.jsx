@@ -28,3 +28,19 @@ test('guide reveals one step at a time and opens only on explicit action',async(
     await act(async()=>root.unmount());element.remove();globalThis.IS_REACT_ACT_ENVIRONMENT=previous;
   }
 });
+
+test('a contextual initial question lands directly on role-scoped guide or safe unmatched response',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const el=document.createElement('div');document.body.appendChild(el);const root=createRoot(el);
+ const onOpenWorkflow=jest.fn();
+ try{
+   await act(async()=>root.render(<GroundedGuidePanel key="howto" topics={getGuideTopics({id:'actor',role:'org_admin'},()=>true,true)} canCreateHospital initialQuestion="How do I add a hospital?" pathname="/" onOpenWorkflow={onOpenWorkflow}/>));
+   expect(el.textContent).toContain('Step 1 of 3');
+   expect(el.textContent).toContain('Start here');
+   expect(onOpenWorkflow).not.toHaveBeenCalled();
+   await act(async()=>root.render(<GroundedGuidePanel key="denied" topics={getGuideTopics({id:'dispatcher',role:'dispatcher'},()=>true,false)} initialQuestion="I want to add a hospital" pathname="/" onOpenWorkflow={onOpenWorkflow}/>));
+   expect(el.textContent).toContain('No verified guide matched.');
+   expect(el.textContent).not.toContain('Start here');
+   expect(onOpenWorkflow).not.toHaveBeenCalled();
+ }finally{await act(async()=>root.unmount());el.remove();globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});

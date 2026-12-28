@@ -3,6 +3,8 @@ import { Sparkles, Loader2 } from 'lucide-react';
 import { MobileDetailSheet } from '../../../components/mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../../../components/mobile/canon/WorkflowSheetNavigation';
 import { WorkflowGroup, WorkflowRow, WorkflowPrimary } from '../../../components/modals/hospital/HospitalWorkflowLayout';
+import {DetailRailActions} from '../../../components/console/WorkspaceStage';
+import {CopilotComposer} from '../components/CopilotComposer';
 import { GroundedGuidePanel } from '../components/GroundedGuidePanel';
 import { ProposalSummary, EvidenceCard } from '../components/ProposalSummary';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
@@ -19,7 +21,7 @@ const visibleEvidence=proposal=>(proposal?.evidence||[]).filter(item=>!(item.lab
 const urgentEvidence=proposal=>visibleEvidence(proposal).filter(item=>['critical','blocked','attention'].includes(item.status)&&item.label!=='Next available action');
 const guidanceText=proposal=>!/^\d+ details? to review\.$/.test(proposal?.summary||'')?proposal?.summary:null;
 
-export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,guide,...workflowProps}) => {
+export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,guide,onAsk,...workflowProps}) => {
   const body=useRef(null);
   const [details,setDetails]=useState(false);
   const pending=workflowProps.pendingAction;
@@ -73,5 +75,6 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
             {evidence.length>0&&<WorkflowRow label="Overview" detail={evidence.length===1?'1 item':evidence.length+' items'} {...requestIdentity.details} onClick={()=>setDetails(true)}/>}
           </>}
       </div>
+      {!guide&&!pending&&!workflowProps.isExecuting&&onAsk&&<DetailRailActions><CopilotComposer onAsk={onAsk}/></DetailRailActions>}
     </>}/>;
 };

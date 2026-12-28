@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Search, MoreHorizontal } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { WorkflowGroup, WorkflowRow, WorkflowPrimary, WorkflowProgress } from '../../../components/modals/hospital/HospitalWorkflowLayout';
 import {TapButton} from '../../../components/mobile/canon/Tap';
 import {bedIdentity,facilityIdentity,fleetIdentity} from '../../../constants/recordIdentity';
@@ -8,32 +8,30 @@ import { getCopilotCommand } from '../registry/copilotCommandRegistry';
 import {HospitalCreateSheet} from '../../../components/pages/hospitals/HospitalCreateSheet';
 import {SupportSubmissionPanel} from './SupportSubmissionPanel';
 import {canSubmitSupportRequest} from '../../../services/support-tickets/submission';
+import {CopilotComposer} from './CopilotComposer';
 import { findGuideTopics } from '../groundedGuide';
 
-export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false}) => {
-  const [creating,setCreating]=useState(false);
-  const [question,setQuestion]=useState('');
-  const [matches,setMatches]=useState(null);
-  const [selectedId,setSelectedId]=useState(null);
+export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion=''}) => {
+  const direct=(question,entry)=>entry?.id==='add-hospital'&&canCreateHospital&&/^(?:(?:i (?:want|need) to|please) +)?(?:add|register|claim)(?: +a| +an| +new)? +hospital[.!]?$/i.test(question.trim())||entry?.id==='support'&&canSubmitSupportRequest(profile)&&/^(?:(?:i (?:want|need) to|please) +)?(?:create|submit|open|raise)(?: +a| +an| +new)? +support (?:request|ticket)[.!]?$/i.test(question.trim());
+  const firstMatches=initialQuestion?findGuideTopics(initialQuestion,topics):null;
+  const firstSelected=firstMatches?.length===1?firstMatches[0]:null;
+  const [creating,setCreating]=useState(()=>Boolean(initialQuestion&&direct(initialQuestion,firstSelected)));
+  const [matches,setMatches]=useState(()=>firstMatches?.map(entry=>entry.id)||null);
+  const [selectedId,setSelectedId]=useState(()=>firstSelected?.id||null);
   const [step,setStep]=useState(0);
   const [opening,setOpening]=useState(false);
   const [error,setError]=useState(false);
-  const [submitted,setSubmitted]=useState(false);
+  const [submitted,setSubmitted]=useState(Boolean(initialQuestion));
   const [showAll,setShowAll]=useState(false);
   const selected=topics.find(topic=>topic.id===selectedId);
   const priority=['add-hospital','requests','map','support','settings'];
   const rank=entry=>getCopilotCommand(entry.commandId)?.destination?.split('?')[0]===pathname?-10:priority.includes(entry.id)?priority.indexOf(entry.id):10;
   const suggestions=[...topics].sort((a,b)=>rank(a)-rank(b));
   const choose=entry=>{setSelectedId(entry.id);setStep(0);setError(false);};
-  const ask=event=>{
-    event.preventDefault();
+  const ask=question=>{
     const found=findGuideTopics(question,topics);
-    setMatches(found.map(entry=>entry.id));setSubmitted(true);setQuestion('');
-    if(found.length===1){
-      choose(found[0]);
-      const directHospital=/^(?:(?:i (?:want|need) to|please) +)?(?:add|register|claim)(?: +a| +an| +new)? +hospital[.!]?$/i.test(question.trim());
-      if(found[0].id==='add-hospital'&&canCreateHospital&&directHospital)setCreating(true);
-    }
+    setMatches(found.map(entry=>entry.id));setSubmitted(true);
+    if(found.length===1){choose(found[0]);if(direct(question,found[0]))setCreating(true);}
   };
   const open=async()=>{
     if(opening||!selected)return;
@@ -65,11 +63,7 @@ export const GroundedGuidePanel = ({topics=[],pathname,onOpenWorkflow,profile,on
   const identity=entry=>({beds:bedIdentity('all'),pricing:facilityIdentity.price_range,fleet:fleetIdentity.unit}[entry.id]||navigationIdentity(getCopilotCommand(entry.commandId).destination.split('?')[0]));
   return <section aria-label="Ask Copilot" className="space-y-4">
     <div className="px-1 space-y-1"><h2 className="text-xl font-semibold text-foreground">What would you like to do?</h2><p className="text-sm text-muted-foreground">Find your next step in iVisit.</p></div>
-    <form onSubmit={ask} className="surface-card rounded-card p-2 flex items-center gap-2">
-      <label htmlFor="copilot-question" className="sr-only">Ask a question</label>
-      <input id="copilot-question" value={question} onChange={event=>setQuestion(event.target.value)} maxLength={160} autoComplete="off" className="min-w-0 flex-1 min-h-[44px] bg-transparent px-2 text-sm focus-visible:bg-foreground/5 rounded-inner" placeholder="How do I…?"/>
-      <button type="submit" disabled={!question.trim()} aria-label="Find guidance" className="shrink-0 rounded-pill min-w-[44px] h-11 flex items-center justify-center bg-foreground text-background disabled:opacity-40"><Search size={18}/></button>
-    </form>
+    <CopilotComposer onAsk={ask}/>
     {submitted&&<p role="status" className="px-1 text-sm text-muted-foreground">{matches?.length?'Choose the workflow you meant.':'No verified guide matched. Choose an available topic below.'}</p>}
     {visible.length>0?<><p className="px-1 text-xs font-semibold text-muted-foreground">{showAll||matches?.length?'Available guides':'Suggested guides'}</p><WorkflowGroup family="navigation" iconRows>{visible.map(entry=><WorkflowRow key={entry.id} label={entry.title} {...identity(entry)} onClick={()=>choose(entry)}/>)}</WorkflowGroup>{!matches?.length&&suggestions.length>3&&<WorkflowRow label={showAll?'Show fewer guides':'All guides'} icon={MoreHorizontal} tone='muted' onClick={()=>setShowAll(value=>!value)}/>}</>:<p className="surface-card rounded-card p-4 text-sm text-muted-foreground">There are no verified guides for your current role yet.</p>}
   </section>;

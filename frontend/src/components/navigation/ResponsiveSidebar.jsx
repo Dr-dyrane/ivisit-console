@@ -155,6 +155,7 @@ export const ContextPanelShell = () => {
                   <DesktopCopilotRail
                     isOpen={copilot.isOpen}
                     guide={copilot.phase==='guide'?copilot.guide:null}
+                    onAsk={copilot.guideAvailable?copilot.openGuide:undefined}
                     onClose={copilot.closeCopilot}
                     proposal={copilot.proposal}
                       isPreparing={copilot.isPreparing}
