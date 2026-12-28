@@ -78,7 +78,7 @@ describe('wallet service modular facade', () => {
       .map((name) => path.join(modulesDirectory, name));
 
     expect(facadeSource.split(/\r?\n/).length).toBeLessThanOrEqual(40);
-    expect(modulePaths).toHaveLength(6);
+    expect(modulePaths.map((file) => path.basename(file)).sort()).toEqual(['analytics.js', 'commands.js', 'ledger.js', 'pageData.js', 'paymentMethods.js', 'payoutReadiness.js', 'query.js'].sort());
     modulePaths.forEach((modulePath) => {
       const source = fs.readFileSync(modulePath, 'utf8');
       expect(source.split(/\r?\n/).length).toBeLessThanOrEqual(300);

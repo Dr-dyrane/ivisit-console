@@ -57,4 +57,3 @@ export function LiveOrganizationPayoutReview({open,onClose,actorId,organizationI
  </section>;
  return <MobileDetailSheet isOpen={open} onClose={close} title="Withdraw" workflowActive workflow={content} onWorkflowClose={close} workflowCloseDisabled={busy}/>;
 }
-
