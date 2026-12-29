@@ -3,7 +3,7 @@ name: Console source and release preflight
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, reconcile-console-source-ci-20261229]
   workflow_dispatch:
 
 permissions:
