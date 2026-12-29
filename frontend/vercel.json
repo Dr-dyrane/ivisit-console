@@ -16,5 +16,10 @@
       "src": "/(.*)",
       "dest": "/index.html"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "reconcile-console-source-ci-20261229": false
+    }
+  }
 }

@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
 const {checkBuild}=require('./console-preflight.cjs');
 
 const root=resolve(__dirname,'../..');
-const build=join(root,'frontend/build');
+const build=process.env.BUILD_PATH?resolve(process.env.BUILD_PATH):join(root,'frontend/build');
 const manifest=JSON.parse(readFileSync(join(build,'asset-manifest.json'),'utf8'));
 const entry=manifest.files?.['main.js'];
 assert.match(entry,/^\/static\/js\/main\.[a-z0-9]+\.js$/);
