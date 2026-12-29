@@ -1,8 +1,12 @@
-import {localReviewEnabled} from '../../../lib/supabase';
+import {localReviewEnabled,demoPreviewEnabled,supabase} from '../../../lib/supabase';
+import {extractPublicGuideSignals} from './publicGuideSignals';
 
-// No path to this service in hosted or live Console. The loopback companion
-// owns provider credentials. No record data, scope IDs, or session tokens cross.
+// The loopback companion owns preview credentials. The independent live
+// guide path sends only public workflow signals to the App-owned receiver.
 export const iviLanguagePreview = localReviewEnabled && process.env.REACT_APP_IVI_LANGUAGE_PREVIEW === 'true';
+// Live guide interpretation remains separately disabled until hosted verification.
+export const iviLiveGuideEnabled = !demoPreviewEnabled && process.env.REACT_APP_IVI_LIVE_GUIDE_ENABLED === 'true';
+export const iviGuideLanguageEnabled = iviLanguagePreview || iviLiveGuideEnabled;
 const topics=['add-hospital','beds','pricing','fleet','schedules','approvals','visits','support','payments','settings','requests','dispatch','map'];
 const actions=['oldest','wait','why','rest','inspect','open','assign'];
 const groups=['requests','approvals','auto'];
@@ -16,14 +20,26 @@ export function validateIviIntent(value){
   return value;
 }
 export async function interpretIviQuestion(question,{context='guide',activeGroup='auto',activeTopic='none',signal,onProgress}={}){
-  if(!iviLanguagePreview||!question?.trim()||question.length>160)return null;
+  if(!iviLanguagePreview&&!(iviLiveGuideEnabled&&context==='guide'))return null;
+  if(!question?.trim()||question.length>160)return null;
+  const publicInput=iviLanguagePreview?null:extractPublicGuideSignals(question,activeTopic);
+  if(!iviLanguagePreview&&!publicInput)return null;
   // Must never send obvious personal identifiers; only synthetic test questions
   // should be typed in this explicitly labeled preview.
   if(/https?:\/\/|\b(?:[a-f0-9]{8}-[a-f0-9]{4}-|sk-[\w-]{8,}|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\d{7,})|\b(?:bearer|password|ssn)\b/i.test(question))return null;
   const timeout=new AbortController(),timer=setTimeout(()=>timeout.abort(),14000);
   const abort=()=>timeout.abort();signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)abort();
   try{
-    const response=await fetch('http://127.0.0.1:4901/ivi-intent',{method:'POST',headers:{'Content-Type':'application/json','x-ivi-preview':'synthetic'},body:JSON.stringify({question,context,activeGroup:groups.includes(activeGroup)?activeGroup:'auto',activeTopic:topics.includes(activeTopic)?activeTopic:'none'}),signal:timeout.signal,credentials:'omit',cache:'no-store'});
+    let response;
+    if(iviLanguagePreview){
+      response=await fetch('http://127.0.0.1:4901/ivi-intent',{method:'POST',headers:{'Content-Type':'application/json','x-ivi-preview':'synthetic'},body:JSON.stringify({question,context,activeGroup:groups.includes(activeGroup)?activeGroup:'auto',activeTopic:topics.includes(activeTopic)?activeTopic:'none'}),signal:timeout.signal,credentials:'omit',cache:'no-store'});
+    }else{
+      const endpoint=new URL('/functions/v1/ivi-intent',process.env.REACT_APP_SUPABASE_URL);
+      if(endpoint.protocol!=='https:'||endpoint.username||endpoint.password)return null;
+      const {data,error}=await supabase.auth.getSession();const accessToken=data?.session?.access_token;
+      if(error||!accessToken||timeout.signal.aborted)return null;
+      response=await fetch(endpoint.href,{method:'POST',headers:{'Content-Type':'application/json','x-ivi-preview':'live-guide',authorization:'Bearer '+accessToken,apikey:process.env.REACT_APP_SUPABASE_ANON_KEY},body:JSON.stringify(publicInput),signal:timeout.signal,credentials:'omit',cache:'no-store',redirect:'error'});
+    }
     if(!response.ok||!response.body||!response.headers.get('content-type')?.startsWith('application/x-ndjson'))return null;
     const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='',total=0,terminal=null,finished=false;
     try{
@@ -40,7 +56,7 @@ export async function interpretIviQuestion(question,{context='guide',activeGroup
           else return null;
         }
       }
-      return finished&&!buffer.trim()&&!timeout.signal.aborted?terminal:null;
+      return finished&&!buffer.trim()&&!timeout.signal.aborted&&(iviLanguagePreview||terminal?.kind==='guide'||terminal?.kind==='unsupported')?terminal:null;
     }finally{await reader.cancel().catch(()=>{});}
   }catch{return null;}
   finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}

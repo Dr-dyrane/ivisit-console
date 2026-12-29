@@ -4,13 +4,13 @@ const overlap = (a,b,margin=3) =>
   a.left < b.right + margin && a.right > b.left - margin &&
   a.top < b.bottom + margin && a.bottom > b.top - margin;
 
-export function getVisibleMarkerLabels(items, frame) {
+export function getVisibleMarkerLabels(items, frame, exclusions=[]) {
   const accepted=[];
   const visible=new Set();
   const inFrame=r=>r.left>=frame.left && r.right<=frame.right && r.top>=frame.top && r.bottom<=frame.bottom;
   const order=[...items].sort((a,b)=>Number(Boolean(b.selected))-Number(Boolean(a.selected))||Number(Boolean(b.attention))-Number(Boolean(a.attention))||a.order-b.order);
   for(const item of order) {
-    if(!item.label || !inFrame(item.label))continue;
+    if(!item.label || !inFrame(item.label)||exclusions.some(rect=>overlap(item.label,rect)))continue;
     if(items.some(other=>other!==item&&overlap(item.label,other.ball)))continue;
     if(accepted.some(label=>overlap(label,item.label)))continue;
     visible.add(item.order);
@@ -31,7 +31,9 @@ export function createProviderLabelLayout(element,subscribe) {
       return {order,marker,element:label,label:label?.getBoundingClientRect(),ball:marker.getBoundingClientRect(),
         selected:marker.classList.contains('provider-marker-selected'),attention:Boolean(marker.querySelector('.provider-marker-count'))};
     });
-    const visible=getVisibleMarkerLabels(items,element.getBoundingClientRect());
+    const root=element.closest('.app-map-mobile,.app-map-desktop');
+    const exclusions=[...(root?.querySelectorAll('[data-map-floating-controls],[data-app-map-sheet],.app-map-island-desktop,[data-map-ride-island]')||[])].map(node=>node.getBoundingClientRect()).filter(rect=>rect.width&&rect.height);
+    const visible=getVisibleMarkerLabels(items,element.getBoundingClientRect(),exclusions);
     items.forEach(item=>item.element?.setAttribute('data-label-hidden',String(!visible.has(item.order))));
   };
   const schedule=()=>{if(frame===null)frame=requestAnimationFrame(update);};
@@ -40,6 +42,7 @@ export function createProviderLabelLayout(element,subscribe) {
   const resize=typeof ResizeObserver!=='undefined'?new ResizeObserver(schedule):null;
   resize?.observe(element);
   const unsubscribe=subscribe?.(schedule);
+  window.addEventListener("app-map-sheet-settled",schedule);
   schedule();
-  return ()=>{observer.disconnect();resize?.disconnect();unsubscribe?.();if(frame!==null)cancelAnimationFrame(frame);};
+  return ()=>{window.removeEventListener("app-map-sheet-settled",schedule);observer.disconnect();resize?.disconnect();unsubscribe?.();if(frame!==null)cancelAnimationFrame(frame);};
 }

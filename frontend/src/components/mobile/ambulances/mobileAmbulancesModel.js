@@ -28,9 +28,9 @@ export const getMobileAmbulanceStation = (ambulance) => (
 
 export const getMobileFleetGrouping = rows => resolveAdaptiveGroups(rows,[
   {key:'station',assign:getMobileAmbulanceStation,orphanLabel:'Unassigned'},
-  {type:'coarse-recency',key:'freshness',getDate:unit=>unit.updated_at||unit.created_at},
+  {type:'coarse-recency',key:'freshness',getDate:unit=>unit.updated_at},
 ]);
-export const fleetRowStationMeta = (unit,showStation=false) => showStation?getMobileAmbulanceStation(unit):null;
+export const fleetRowStationMeta = (unit,showStation=false) => showStation?(getMobileAmbulanceStation(unit)||'No station'):null;
 
 export const getMobileAmbulanceStatus = (ambulance) => (
   getFleetStatus(ambulance)
@@ -151,7 +151,7 @@ export const getMobileAmbulanceRowModel = (ambulance) => {
     time: activeRun
       ? (ambulance.eta ? formatMobileAmbulanceEta(ambulance.eta) : 'En route')
       : formatRelativeTime(ambulance.updated_at),
-    availabilityLabel: getMobileAmbulanceAvailabilityLabel(status),
+    availabilityLabel: getAmbulanceStatusLabel(status, ambulance),
     orbClass: getMobileAmbulanceOrbClass(status),
   };
 };
@@ -175,7 +175,7 @@ export const getMobileAmbulanceDetailModel = (ambulance) => {
       || ambulance.license_plate
       || ambulance.vehicle_number
       || null,
-    availabilityLabel: getMobileAmbulanceAvailabilityLabel(status),
+    availabilityLabel: getAmbulanceStatusLabel(status, ambulance),
     etaLabel: ambulance.eta ? formatMobileAmbulanceEta(ambulance.eta) : 'Unknown',
     currentCallLabel: ambulance.current_call
       ? [

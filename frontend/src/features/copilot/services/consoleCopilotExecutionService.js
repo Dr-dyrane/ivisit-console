@@ -53,7 +53,10 @@ export const executeCopilotCommand = async (command, {
   const destination = parsed.id === COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL
     ? `${registered.destination}?id=${encodeURIComponent(parsed.requestId)}`
     : registered.destination;
-  navigate(destination);
+  if (parsed.id === COPILOT_COMMAND_IDS.OPEN_LIVE_MAP && parsed.requestId) {
+    if (actionId !== 'emergency.map') throw new Error('This Ivi action does not match the selected request.');
+    navigate(destination,{state:{iviMapRequestId:parsed.requestId}});
+  } else navigate(destination);
   writeAuditReceipt(storage, receipt);
   return receipt;
 };

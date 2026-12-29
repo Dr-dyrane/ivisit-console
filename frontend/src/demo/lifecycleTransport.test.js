@@ -60,7 +60,12 @@ test('provider approval native receiver changes only the exact provider and deni
  const platform=createIsolatedDemoStore('admin',{scenario,isolatePersonas:true});
  const candidates=(await read(platform,'profiles')).data.filter(p=>p.role==='provider'&&p.bvn_verified===false);
  expect(candidates.length).toBeGreaterThan(1);
- const [target, unrelated] = candidates;
+ const target=candidates.find(p=>p.full_name==='Ada Reed'),unrelated=candidates.find(p=>p.full_name==='Daniel Gray');
+ expect(target).toBeDefined();expect(unrelated).toBeDefined();
+ const fleet=(await read(platform,'ambulances')).data;
+ const a01=fleet.find(row=>row.call_sign==='A01'),a02=fleet.find(row=>row.call_sign==='A02');
+ expect(a01.profile_id).toBe(unrelated.id);expect(a02.profile_id).toBe(target.id);
+ expect((await rpc(platform,'get_ambulance_dispatch_readiness',{p_ambulance_id:a01.id,p_request_id:null})).data).toMatchObject({ready:true,staffed:true,responder_eligible:true});
  const args={target_user_id:target.id,profile_data:{bvn_verified:true}};
  expect((await rpc(platform,'update_profile_by_admin',args)).data).toMatchObject({success:true,id:target.id});
  expect((await read(platform,'profiles')).data.find(p=>p.id===target.id).bvn_verified).toBe(true);
@@ -81,7 +86,9 @@ test('synthetic staff roster has confirmed facility time and remains scoped', as
  const facility=(await read(admin,'hospitals')).data.find(h=>h.id===roster[0].hospital_id);
  expect(facility).toMatchObject({timezone:'Africa/Lagos',timezone_confirmation_source:'manual'});
  expect(facility.timezone_confirmed_at).toBeTruthy();
- expect(roster.every(d=>d.hospital_id===facility.id && d.profile_id===null)).toBe(true);
+ expect(roster.every(d=>d.hospital_id===facility.id)).toBe(true);
+ expect(roster[0].profile_id).toBeTruthy();
+ expect(roster[1].profile_id).toBeNull();
  const org=createIsolatedDemoStore('org_admin',{scenario,isolatePersonas:true});
  expect((await read(org,'doctors')).data).toEqual(roster);
  expect((await read(org,'doctor_schedules')).data).toEqual([]);
@@ -235,4 +242,188 @@ test('support submission demo receiver admits exact owner, denies mismatched sco
  const dispatcher=createIsolatedDemoStore('dispatcher',{scenario,isolatePersonas:true});
  expect((await post(dispatcher,{...payload,user_id:dispatcher.user.id,organization_id:dispatcher.profile.organization_id})).status).not.toBe(201);
  expect((await read(dispatcher,'support_tickets')).data).toHaveLength(0);
+});
+
+test('other-scope request resolves its own patient identity, never the default patient',async()=>{
+ const store=createIsolatedDemoStore('admin',{scenario:{},isolatePersonas:true});
+ const requests=(await read(store,'emergency_requests')).data;
+ const profiles=(await read(store,'profiles')).data;
+ const request=requests.find(row=>row.display_id==='REQ-OTHER');
+ expect(request.patient_name).toBe('Other Scope Patient');
+ expect(profiles.find(row=>row.id===request.user_id)?.full_name).toBe(request.patient_name);
+ expect(request.user_id).not.toBe(requests.find(row=>row.display_id==='REQ-CASH1')?.user_id);
+});
+
+test('synthetic clinician lookup connects only the actual doctor to their schedule',async()=>{
+ const scenario={};
+ const doctor=createIsolatedDemoStore('doctor',{fixtureScheduledVisits:true,scenario,isolatePersonas:true});
+ const doctors=(await read(doctor,'doctors')).data;
+ expect(doctors).toEqual(expect.arrayContaining([expect.objectContaining({profile_id:doctor.user.id})]));
+ expect((await read(doctor,'visits')).data).toHaveLength(10);
+ const clinic=createIsolatedDemoStore('clinic',{fixtureScheduledVisits:true,scenario,isolatePersonas:true});
+ expect((await read(clinic,'doctors')).data.some(row=>row.profile_id===clinic.user.id)).toBe(false);
+ expect((await read(clinic,'visits')).data).toEqual([]);
+});
+
+test('unassigned inventory is never a nearby or dispatch candidate until staffing and live prerequisites hold',async()=>{
+  const scenario={};
+  const as=role=>createIsolatedDemoStore(role,{scenario,isolatePersonas:true});
+  let store=as('org_admin');
+  const {organization_id,hospital_id}=scenario.tables.ambulances.find(row=>row.call_sign==='A01');
+  const ride=scenario.tables.emergency_requests.find(row=>row.display_id==='REQ-RIDE1');
+  const input={id:randomUUID(),organization_id,hospital_id,type:'BLS',call_sign:'TEST-04',license_plate:'SYNTHETIC-04',crew:[]};
+  const add=payload=>store.fetchLocal(base+'ambulances',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify([payload])});
+  const readiness=()=>rpc(store,'get_ambulance_dispatch_readiness',{p_ambulance_id:input.id,p_request_id:ride.id});
+  const nearby=async()=> (await rpc(store,'nearby_ambulances',{user_lat:6.5,user_lng:3.38})).data.map(row=>row.id);
+  const offer=()=>rpc(store,'console_dispatch_emergency',{p_request_id:ride.id,p_ambulance_id:input.id});
+  const staff=id=>rpc(store,'staff_ambulance_responder',{p_ambulance_id:input.id,p_responder_id:id});
+  const drivers=(await rpc(store,'get_eligible_ambulance_responders',{p_organization_id:organization_id})).data;
+  const driver=drivers.find(row=>!row.linked_ambulance_id).responder_id;
+  for(const denied of ['dispatcher','viewer','driver']){
+    store=as(denied);
+    expect((await add(input)).ok).toBe(false);
+  }
+  store=as('org_admin');
+  expect((await add({...input,profile_id:driver})).ok).toBe(false);
+  expect((await add({...input,organization_id:randomUUID()})).ok).toBe(false);
+  expect((await add(input)).status).toBe(201);
+  expect((await add(input)).ok).toBe(false);
+  const unit=scenario.tables.ambulances.find(row=>row.id===input.id);
+  expect(unit).toMatchObject({status:'available',profile_id:null,current_call:null});
+  expect((await readiness()).data).toMatchObject({ready:false,staffed:false,status_ready:true});
+  expect(await nearby()).not.toContain(unit.id);
+  expect((await offer()).status).toBe(403);
+  expect((await staff(drivers.find(row=>row.linked_ambulance_id).responder_id)).status).toBe(403);
+  store=as('dispatcher');
+  expect((await staff(driver)).status).toBe(403);
+  store=as('org_admin');
+  const candidate=scenario.tables.profiles.find(row=>row.id===driver);
+  candidate.onboarding_status='pending';
+  expect((await rpc(store,'get_eligible_ambulance_responders',{p_organization_id:organization_id})).data.map(row=>row.responder_id)).not.toContain(driver);
+  expect((await staff(driver)).status).toBe(403);
+  candidate.onboarding_status='complete';
+  expect((await staff(driver)).status).toBe(200);
+  expect((await readiness()).data).toMatchObject({ready:false,staffed:true,responder_eligible:true,telemetry_fresh:false});
+  expect(await nearby()).not.toContain(unit.id);
+  expect((await offer()).status).toBe(403);
+  expect(ride.current_responder_assignment_id).toBeFalsy();
+  // Supply fixture telemetry explicitly. Assignment must never grant location or readiness.
+  Object.assign(unit,{location:{type:'Point',coordinates:[3.37,6.53]},location_received_at:new Date().toISOString(),telemetry_lease_expires_at:new Date(Date.now()+45000).toISOString()});
+  const link=scenario.tables.ambulance_staff_assignments.find(row=>row.ambulance_id===unit.id);
+  link.status='ended';
+  expect((await offer()).status).toBe(403);
+  expect(await nearby()).not.toContain(unit.id);
+  link.status='active';
+  expect((await readiness()).data.ready).toBe(true);
+  expect(await nearby()).toContain(unit.id);
+  store=as('viewer');expect((await offer()).status).toBe(403);
+  store=as('dispatcher');expect((await offer()).data.success).toBe(true);
+  expect(ride.ambulance_id).toBe(unit.id);
+  expect(scenario.tables.emergency_responder_assignments.find(row=>row.id===ride.current_responder_assignment_id)).toMatchObject({responder_id:driver,status:'offered'});
+});
+
+describe('Prefilled doctor completion through the synthetic POST gate',()=>{
+ const enter=(scenario,role='doctor',options={})=>createIsolatedDemoStore(role,{
+   scenario,isolatePersonas:true,populateReviewVisits:true,localReviewEnabled:true,...options,
+ });
+ const transition=(store,id,args={})=>rpc(store,'transition_scheduled_visit',{
+   p_visit_id:id,p_action:'complete',...args,
+ });
+ const active=scenario=>scenario.tables.visits.find(row=>row.display_id==='APT-DEMO-8');
+ const setup=()=>{
+   const scenario={};
+   enter(scenario,'admin');
+   const store=enter(scenario);
+   return {scenario,world:scenario.tables,store,visit:active(scenario)};
+ };
+
+ test('one commit for concurrent confirmation and replay, unchanged unrelated rows',async()=>{
+   const {scenario,world,store,visit}=setup();
+   const others=()=>world.visits.filter(row=>row!==visit);
+   const before=JSON.stringify(others());
+   const response=await Promise.all([transition(store,visit.id),transition(store,visit.id)]);
+   expect(response.filter(r=>r.status===200)).toHaveLength(1);
+   expect((await transition(store,visit.id)).status).not.toBe(200);
+   const next=enter(scenario);
+   const reopened=(await read(next,'visits')).data.find(row=>row.id===visit.id);
+   expect(reopened).toMatchObject({display_id:'APT-DEMO-8',status:'completed',lifecycle_state:'completed'});
+   expect(JSON.stringify(others())).toEqual(before);
+ });
+
+ test('other actions remain blocked even when the existing receiver would accept timing',async()=>{
+   const {world,store,visit}=setup();
+   for(const [action,ref] of [['start',1],['no_show',7],['cancel',2],['reschedule',2]]){
+     const row=world.visits.find(v=>v.display_id==='APT-DEMO-'+ref);
+     expect((await transition(store,row.id,{p_action:action})).status).not.toBe(200);
+     expect(row.status).toBe('upcoming');
+   }
+   for(const args of [{p_scheduled_start_at:visit.scheduled_start_at},{p_reason:'a'.repeat(501)},
+     {p_reason:[]},{p_visit_id:visit.display_id},{p_action:'COMPLETE'},{p_action:null}]){
+     expect((await transition(store,visit.id,args)).status).not.toBe(200);
+   }
+   expect(visit.status).toBe('in_progress');
+   expect((await transition(store,visit.id,{p_reason:'Reviewed'})).status).toBe(200);
+ });
+
+ test.each([
+   ['inactive',({current})=>{current.is_active=false;}],
+   ['departed',({current})=>{current.staff_departed_at=new Date().toISOString();}],
+   ['wrong organization',({current})=>{current.organization_id=randomUUID();}],
+   ['wrong subtype',({current})=>{current.provider_type='clinic';}],
+   ['missing profile',({world,current})=>{world.profiles=world.profiles.filter(p=>p!==current);}],
+   ['replaced profile',({world,current})=>{world.profiles=world.profiles.map(p=>p===current?{...p}:p);}],
+   ['duplicate profile',({world,current})=>{world.profiles.push({...current});}],
+   ['unlinked doctor',({doctor})=>{doctor.profile_id=null;}],
+   ['stale visit projection',({visit})=>{visit.doctor_record={...visit.doctor_record,profile_id:null};}],
+   ['different real doctor',({world,visit,doctor})=>{
+     const other=world.doctors.find(row=>row.id!==doctor.id);
+     other.profile_id=randomUUID();
+     world.profiles.push({id:other.profile_id,role:'provider',provider_type:'doctor',is_active:true,organization_id:visit.organization_id});
+     visit.doctor_id=other.id;visit.doctor_record=other;
+   }],
+   ['wrong facility',({doctor})=>{doctor.hospital_id=randomUUID();}],
+   ['foreign visit',({visit})=>{visit.organization_id=randomUUID();}],
+   ['request backed',({visit})=>{visit.request_id=randomUUID();}],
+   ['legacy',({visit})=>{visit.care_mode=null;}],
+   ['async',({visit})=>{visit.care_mode='telemedicine_async';}],
+   ['missing window',({visit})=>{visit.scheduled_start_at=null;}],
+   ['already terminal',({visit})=>{visit.status='completed';}],
+   ['stale lifecycle',({visit})=>{visit.lifecycle_state='cancelled';}],
+   ['deactivated session',({store})=>store.deactivate()],
+   ['role switch',({scenario})=>enter(scenario,'viewer')],
+ ])('refuses %s without writing',async(_,change)=>{
+   const original=setup(),{store,world,visit}=original;
+   change({...original,current:world.profiles.find(p=>p.id===store.user.id),
+     doctor:world.doctors.find(row=>row.id===visit.doctor_id)});
+   const before=JSON.stringify(world.visits);
+   expect((await transition(store,visit.id)).status).not.toBe(200);
+   expect(JSON.stringify(world.visits)).toBe(before);
+ });
+
+ test('switching back cannot resurrect a departed clinician',async()=>{
+   const {scenario,world,store,visit}=setup();
+   enter(scenario,'admin');
+   const old=world.profiles.find(row=>row.id===store.user.id);
+   old.staff_departed_at=new Date().toISOString();
+   expect((await transition(enter(scenario),visit.id)).status).not.toBe(200);
+   expect(world.profiles).toContain(old);
+   expect(visit.status).toBe('in_progress');
+ });
+
+ test('non-local, fixture, Clean Start and out-of-role boundaries remain closed',async()=>{
+   const {visit}=setup();
+   for(const options of [{localReviewEnabled:undefined},{localReviewEnabled:false},{fixtureScheduledVisits:true},
+     {isolatePersonas:false},{populateReviewVisits:false}]){
+     expect((await transition(enter({},'doctor',options),visit.id)).status).not.toBe(200);
+   }
+   const clean=require('./cleanStart').createCleanStart();
+   expect((await transition(enter(clean),visit.id)).status).not.toBe(200);
+   expect(clean.tables.visits).toEqual([]);
+   for(const role of ['dispatcher','driver','clinic','ambulance','ambulance_service','paramedic','pharmacy','patient','sponsor','viewer','org_empty']){
+     expect((await transition(enter({},role),visit.id)).status).not.toBe(200);
+   }
+   for(const role of ['admin','org_admin']){
+     expect((await transition(enter({},role),visit.id)).status).toBe(200);
+   }
+ });
 });

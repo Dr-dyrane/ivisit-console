@@ -1,8 +1,9 @@
+import { DirectoryAddButton } from '../../console/DirectoryAdd';
 import React, { useRef, useState } from 'react';
 import {
   AlertTriangle,
   BadgeDollarSign,
-  Plus, ChartNoAxesCombined,
+  ChartNoAxesCombined,
 } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
@@ -123,6 +124,7 @@ export const PricingDesktopWorkspace = ({
     >
       <div className="px-3 shrink-0">
         <DirectoryDisclosure headline={loading?'Loading pricing':signal.headline}
+          addControl={canEdit && onOpenAdd && <DirectoryAddButton aria-label="Add price" onClick={() => onOpenAdd()} />}
           lead={loading?{label:'Loading',tone:'muted'}:signal}
           hasFilter={hasFilter}
           onSignalActivate={loading?undefined:failedEmpty?retry:active!=='all'?()=>setFilters(previous=>({...previous,...pricingFacetFilters('all')})):undefined}
@@ -144,7 +146,6 @@ export const PricingDesktopWorkspace = ({
             onRefresh={retry}
             refreshing={isFetching}
             refreshNoun="pricing rules"
-            preFilterSlot={canEdit&&onOpenAdd?<Button variant="ghost" size="icon" aria-label="Add price" title="Add price" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95" onClick={()=>onOpenAdd()}><Plus className="h-5 w-5"/></Button>:null}
             primarySlot={<Button variant="ghost" onClick={onOpenStats} aria-label="Pricing stats" aria-haspopup="dialog" aria-expanded={analyticsModalOpen} data-state={analyticsModalOpen ? 'open' : 'idle'} className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
             onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen} filtersActive={hasFilter}
           />

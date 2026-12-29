@@ -16,6 +16,7 @@ import {
   PINNED_AMBULANCE_STATE_IDS,
   ambulanceStateOptions,
 } from '../pages/ambulances/ambulancePresentation';
+import { formatDayTime } from '../../utils/dayTime';
 import { TabletCollectionPage, TABLET_FOCUS_RING } from './TabletCollectionPage';
 
 export const TabletAmbulances = ({
@@ -37,7 +38,8 @@ export const TabletAmbulances = ({
       title: unit.call_sign || unit.name || getAmbulanceVehicle(unit),
       subtitle: `${getAmbulanceVehicle(unit)} - ${getAmbulanceStation(unit)}`,
       meta: unit.crew?.name || unit.driver_name || unit.display_id,
-      statusLabel: getAmbulanceStatusLabel(status),
+      trailing: unit.updated_at && !Number.isNaN(new Date(unit.updated_at).getTime()) ? `Updated ${formatDayTime(unit.updated_at)}` : 'Update not reported',
+      statusLabel: getAmbulanceStatusLabel(status, unit),
       statusClass: getAmbulanceStatusToneClass(status),
       icon: Ambulance,
       iconClass: status === 'available'

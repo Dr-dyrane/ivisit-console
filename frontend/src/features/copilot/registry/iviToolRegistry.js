@@ -14,7 +14,10 @@ export const READ_TOOLS = Object.freeze({
 // Only the listed operation within a mixed journey has a draft receiver.
 // In particular, creating a shift is not editing a provider availability slot.
 const drafts = Object.freeze({
+  beds: {label:'Configure in chat', operation:'Configure capacity or existing bed availability', owner:'IviBedCapacityPanel', ids:['01A']},
   'add-hospital': {label:'Start here', operation:'Register or claim', owner:'HospitalCreateSheet', ids:['07A','08A']},
+  'invite-staff': {label:'Prepare invitation here', operation:'Invite staff', owner:'InviteUserModal', ids:[]},
+  'invite-driver': {label:'Prepare invitation here', operation:'Invite driver', owner:'InviteUserModal', ids:[]},
   support: {label:'Create here', operation:'Create ticket', owner:'SupportSubmissionPanel', ids:['27A']},
   dispatch: {label:'Prepare offer', operation:'Offer responder', owner:'IviDispatchPanel', ids:['05B']},
   schedules: {label:'Create here', operation:'Create staff shift', owner:'IviSchedulePanel', ids:[]},

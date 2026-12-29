@@ -21,13 +21,13 @@ export const DoctorsPanel = ({ staffContext }) => {
   const handoff = action => afterPanelClose(ref.current?.closest('[role="dialog"]'), action);
   const dispatch = (name, detail) => handoff(() => window.dispatchEvent(new CustomEvent(name, { detail })));
   return <div ref={ref} className="space-y-5 px-1" data-staff-quick-actions>
-    <GroupPanel label="Staff actions" frosted={false}>
-      {context.canManage === true && <Action icon={Plus} tone="success" label="Add staff" onClick={() => dispatch('openDoctorModal')} />}
+    <GroupPanel label="Roster actions" frosted={false}>
+      {context.canManage === true && <Action icon={Plus} tone="success" label="Add doctor" onClick={() => dispatch('openDoctorModal')} />}
       {context.canManageSchedules === true && <Action icon={CalendarClock} tone="primary" label="Schedules" onClick={() => dispatch('openStaffSchedules')} />}
       {staffContext && <><Action icon={BarChart3} label="Statistics" onClick={() => dispatch('openAnalyticsModal')} /><Action icon={Filter} label="Filters" onClick={() => dispatch('openFilters')} /></>}
-      {!staffContext && <p role="status" aria-live="polite" className="px-2 py-4 text-sm text-muted-foreground">Loading staff actions.</p>}
+      {!staffContext && <p role="status" aria-live="polite" className="px-2 py-4 text-sm text-muted-foreground">Loading roster actions.</p>}
     </GroupPanel>
-    {recent.length > 0 ? <OverviewGroup label="Recent staff" count={recent.length} items={recent} render={doctor => <MobileStaffRow doctor={doctor} onOpen={() => dispatch('openVisibleStaffRecord', { id: doctor.id })} />} /> :
-      <GroupPanel label="Recent staff" frosted={false}><p role="status" aria-live="polite" className="flex items-center gap-2 px-2 py-4 text-sm text-muted-foreground"><Stethoscope size={18} aria-hidden="true" />{loading ? 'Loading staff.' : 'No staff in the current view.'}</p></GroupPanel>}
+    {recent.length > 0 ? <OverviewGroup label="Recent doctors" count={recent.length} items={recent} render={doctor => <MobileStaffRow doctor={doctor} onOpen={() => dispatch('openVisibleStaffRecord', { id: doctor.id })} />} /> :
+      <GroupPanel label="Recent doctors" frosted={false}><p role="status" aria-live="polite" className="flex items-center gap-2 px-2 py-4 text-sm text-muted-foreground"><Stethoscope size={18} aria-hidden="true" />{loading ? 'Loading doctors.' : 'No doctors in this view.'}</p></GroupPanel>}
   </div>;
 };

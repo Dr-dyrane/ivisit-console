@@ -1,6 +1,5 @@
 import React from 'react';
 import { Button } from '../../ui/button';
-import { Plus } from 'lucide-react';
 import { ActivitySheet, SheetToolbar } from '../../console/ActivitySheet';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { ChartNoAxesCombined } from 'lucide-react';
@@ -23,7 +22,7 @@ export const SupportDesktopWorkspace = ({
   loadError,
   convergenceMessage,
   isProviderOnly,
-  canCreate,
+  createAction,
   canManage,
   canAssign,
   canEditTicket,
@@ -55,7 +54,6 @@ export const SupportDesktopWorkspace = ({
   onEdit,
   onDelete,
   onAssign,
-  onCreate,
   faqs,
   activeActionFeedback,
   moduleRailItems,
@@ -80,19 +78,17 @@ export const SupportDesktopWorkspace = ({
           canEdit={focusedTicket ? canEditTicket(focusedTicket) : false}
           canManage={canManage}
           canAssign={canAssign}
-          canCreate={canCreate}
           assignPending={assignPending}
           deletePending={deletePending}
           onView={onView}
           onEdit={onEdit}
           onDelete={onDelete}
           onAssign={onAssign}
-          onCreate={onCreate}
           faqs={faqs}
         />
       )}
     >
-      <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading support…' : signal.headline} lead={loading ? {label:'Loading',tone:'muted'} : signal} subhead="" hasFilter={hasFilter || Boolean(filters.search) || (kpiFilter && kpiFilter !== 'all')}>
+      <DirectoryDisclosure addControl={createAction} className="px-3 shrink-0" headline={loading ? 'Loading support…' : signal.headline} lead={loading ? {label:'Loading',tone:'muted'} : signal} subhead="" hasFilter={hasFilter || Boolean(filters.search) || (kpiFilter && kpiFilter !== 'all')}>
         <MobileKPIStrip kpis={SUPPORT_KPI_OPTIONS.map(option=>({...option,color:SUPPORT_KPI_COLORS[option.id],value:getSupportStateCount({id:option.id,stats,tickets:items})}))} activeKpi={kpiFilter||"all"} onKpiClick={setKpiFilter} loading={loading} animateOnMount={false} wrap={false}/>
           <SheetToolbar canvas
             searchValue={filters.search}
@@ -102,7 +98,6 @@ export const SupportDesktopWorkspace = ({
             onRefresh={onRetry}
             refreshing={isFetching}
             refreshNoun="support"
-            preFilterSlot={canCreate ? <Button variant="ghost" size="icon" aria-label="New ticket" title="New ticket" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95" onClick={onCreate}><Plus className="h-5 w-5"/></Button> : undefined}
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
@@ -122,7 +117,6 @@ export const SupportDesktopWorkspace = ({
           allSelected={allSelected}
           assignPending={assignPending}
           canAssign={canAssign}
-          canCreate={canCreate}
           canEditTicket={canEditTicket}
           canManage={canManage}
           convergenceMessage={convergenceMessage}
@@ -135,7 +129,6 @@ export const SupportDesktopWorkspace = ({
           loading={loading}
           onAssign={onAssign}
           onClearFilters={onClearFilters}
-          onCreate={onCreate}
           onDelete={onDelete}
           onEdit={onEdit}
           onRetry={onRetry}

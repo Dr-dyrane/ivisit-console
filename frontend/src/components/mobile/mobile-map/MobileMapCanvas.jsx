@@ -6,6 +6,7 @@ import {
   MapErrorBoundary,
   MapFallback,
 } from '../../map';
+import { GOOGLE_MAPS_API_KEY } from '../../map/MapRenderers/google-maps/presentation';
 import { useNavigation } from '../../../contexts/NavigationContext';
 
 export const MobileMapCanvas = ({
@@ -68,9 +69,8 @@ export const MobileMapCanvas = ({
           )}
           onError={() => {
             if (!isSwitchingMap) {
-              setIsSwitchingMap(true);
               setMapProvider(mapProvider === 'google' ? 'leaflet' : 'limited');
-              setTimeout(() => setIsSwitchingMap(false), 2000);
+              setIsSwitchingMap(false);
             }
           }}
         >
@@ -111,6 +111,7 @@ export const MobileMapCanvas = ({
             />
           ) : (
             <LeafletMapRenderer
+              onRetryPrimary={GOOGLE_MAPS_API_KEY ? () => setMapProvider('google') : undefined}
               selectedMarker={selectedMarker}
               center={focusLocation}
               zoom={12}

@@ -79,3 +79,32 @@ describe('completed ride conversational references',()=>{
   expect(completedRideFollowup('open it',{availability:'denied'})).toEqual({action:'chooseCompleted'});
  });
 });
+
+describe('context must not swallow a different or conflicting request',()=>{
+ const active={...referent,activeGroup:'requests'};
+ test.each([
+  "Don't open the second request",
+  "Open the second one and cancel it",
+  "Open the first hospital",
+  "Show the rest of the hospitals",
+  "Why is my hospital not verified?",
+  "Which hospital is oldest?",
+  "Which request came in first and then approve it",
+  "Do not assign a unit",
+  "How do I assign a unit?"
+ ])('does not route %s into the current request queue',q=>expect(resolveReviewIntent(q,active)).toBeNull());
+ test.each([
+  'Please open the second request',
+  'Tell me about the fourth ride',
+  'Show the rest',
+  'Why is that one still pending?',
+  'Which request is oldest?',
+  'Assign a unit'
+ ])('retains clear contextual intent: %s',q=>expect(resolveReviewIntent(q,active)).not.toBeNull());
+ test.each([
+  "Don't show the latest completed ride",
+  "Which ride completed last and cancel it",
+  "How do I change the latest completed ride?",
+  "Why was the last ride completed?"
+ ])('does not fetch completed rides for %s',q=>expect(isCompletedRideQuestion(q)).toBe(false));
+});

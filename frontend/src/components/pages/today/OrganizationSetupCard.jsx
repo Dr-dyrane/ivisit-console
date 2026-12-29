@@ -15,6 +15,7 @@ import {OverviewGroup} from '../../mobile/canon/GroupedList';
 import {WorkflowRow,WorkflowProgress,WorkflowInput,WorkflowPrimary,WorkflowBack,WorkflowActions} from '../../modals/hospital/HospitalWorkflowLayout';
 import {bedIdentity,facilityIdentity,fleetIdentity} from '../../../constants/recordIdentity';
 import {useWorkspaceGuide} from '../../../features/walkthrough/WalkthroughProvider';
+import {firstAmbulancePathway} from '../../../features/walkthrough/guideModel';
 import {useTodayInvitation} from '../../../features/walkthrough/todayInvitation';
 import {getSetupOrganizationScope,getSetupScope,buildHospitalSetup,buildRegistrationReview} from './hospitalSetupModel';
 import {buildWorkspaceSetup,getGuidedSetupField,isGuidedSetupValueValid,resolveSetupAction} from './workspaceSetupModel';
@@ -27,6 +28,7 @@ import {canActorEditHospital} from '../hospitals/hospitalPageModel';
 const icons={profile:facilityIdentity.name,location:facilityIdentity.address,services:facilityIdentity.service_types,
  beds:bedIdentity('all'),availability:bedIdentity('all'),fleet:fleetIdentity.unit,pricing:facilityIdentity.price_range,team:{icon:Users,tone:'primary'},verify:{icon:BadgeCheck,tone:'success'},
  'account-profile':{icon:UserRound,tone:'primary'},'account-contact':{icon:Smartphone,tone:'warning'},'account-security':{icon:Shield,tone:'success'},
+ 'setup-invite-driver':{icon:Users,tone:'primary'},'setup-register-unit':fleetIdentity.unit,'setup-fleet-base':facilityIdentity.name,
  guide:{icon:Compass,tone:'primary'},'facility-check':{icon:RefreshCw,tone:'muted'}};
 const allowed=(profile,path)=>{
   const nav=getAccessibleNav(profile);
@@ -36,7 +38,7 @@ const allowed=(profile,path)=>{
 const destination=(item,scope,profile)=>{
   if(item.path&&allowed(profile,item.path.split('?')[0]))return item.path;
   if(scope&&item.section&&allowed(profile,'/hospitals'))return '/hospitals?id='+encodeURIComponent(scope.hospitalId)+'&setup='+item.section;
-  if(item.id==='team'&&allowed(profile,'/doctors'))return '/doctors';
+  if(item.id==='team'&&allowed(profile,'/users'))return '/users';
   if(item.id==='verify'&&item.state==='todo')return '/onboarding';
   return null;
 };
@@ -84,7 +86,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  const facility=exact&&!hospital.isError?buildHospitalSetup({scope,hospital:effectiveHospital,pricing:pricing.isError?null:pricing.data,staffCount:live?staffCount:null,initialInventoryEnabled:isBedCategoryInventoryEnabled(),organization,actorId:profile.id}):null;
  const facilityExpected=Boolean(scope&&!effectiveHospital?.retired_at);
  const organizationReview=!facility&&organizationScope&&(organizationScope.verification||!facilityExpected)?buildRegistrationReview({scope:organizationScope,organization,actorId:profile.id}):null;
- const model=buildWorkspaceSetup({profile:effectiveProfile,hospitalItems:facility?.items,facilityExpected,facilityUnavailable:hospital.isError||Boolean(scope&&!hospital.isFetching&&!exact),organizationReview,guideState:guide.state,canOpenSettings:allowed(profile,'/settings')});
+ const model=buildWorkspaceSetup({profile:effectiveProfile,hospitalItems:facility?.items,facilityExpected,facilityUnavailable:hospital.isError||Boolean(scope&&!hospital.isFetching&&!exact),organizationReview,ambulancePathway:firstAmbulancePathway(profile,path=>allowed(profile,path),Boolean(auth.demoRoster)),guideState:guide.state,canOpenSettings:allowed(profile,'/settings')});
  const syncing=Boolean(scope&&(hospital.isFetching||pricing.isFetching))||correction.isFetching;
  const getAction=item=>resolveSetupAction(item,{destination:destination(item,editableFacility?scope:null,profile),canRetry:hospital.isError});
  const canAct=item=>Boolean(getAction(item));
@@ -160,7 +162,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
         <div className="px-2 space-y-1">
           <span className="text-xs font-medium text-muted-foreground">{model.groups.find(group=>group.items.includes(step))?.label}</span>
           <h3 className="text-xl font-semibold text-foreground">{field?(field.key==='phone'?'Add a contact number':field.entity==='facility'?'Name your facility':'Tell us your name'):step.detail}</h3>
-          <p className="text-sm text-muted-foreground">{field?(demo?'Use sample details. Changes are temporary.':'Save this detail to continue.'):step.id==='verify'?'Return to your registration to add the requested evidence.':step.id==='location'?'Check your address and map location.':step.id==='beds'?'Record capacity in your facility.':step.id==='pricing'?'Review rates for your facility services.':step.id==='fleet'?'Manage vehicles in your facility.':step.id==='team'?'Review your organization’s staff.':'Check your saved details.'}</p>
+          <p className="text-sm text-muted-foreground">{field?(demo?'Use sample details. Changes are temporary.':'Save this detail to continue.'):step.id==='verify'?'Return to your registration to add the requested evidence.':step.id==='location'?'Check your address and map location.':step.id==='beds'?'Record capacity in your facility.':step.id==='pricing'?'Review rates for your facility services.':step.id==='fleet'?auth.demoRoster?'Open Users to add a pending person or practice inviting a driver. Both are separate from driver eligibility.':'Invite a driver first if needed. The setup checklist shows the path from invitation to registration.':step.id==='team'?'Review your organization’s staff.':'Check your saved details.'}</p>
         </div>
         {field?<form id="guided-setup-field" onSubmit={save} className="space-y-3">
           <WorkflowInput key={fieldKey} data-setup-input label={field.label} type={field.key==='phone'?'tel':'text'} value={draft} onChange={event=>{setDraft(event.target.value);setError('');}} disabled={busy} maxLength={100} focusOnEntry autoComplete={field.entity==='account'?(field.key==='phone'?'tel':field.key==='first_name'?'given-name':'family-name'):'off'}/>
@@ -168,7 +170,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
         </form>:null}
       </section>:<div className="flex items-start gap-2 px-2 text-sm text-muted-foreground" role="status"><CircleCheck className="h-5 w-5 shrink-0 text-primary"/>{model.done?'Setup complete':syncing?'Checking saved details…':items.some(item=>item.id==='verify'&&item.state==='pending')?'Your registration is awaiting review. No action is needed right now.':items.some(item=>item.id==='verify'&&item.state==='blocked')?'The registration owner needs to respond to requested changes.':'No action needed right now. Check setup progress anytime.'}</div>}
       <WorkflowActions>
-        {field?<WorkflowPrimary type="submit" form="guided-setup-field" disabled={busy||!isGuidedSetupValueValid(field,draft)} aria-busy={busy||undefined}>{busy?'Saving…':demo?'Apply sample & continue':'Save & continue'}</WorkflowPrimary>:step?<WorkflowPrimary onClick={()=>activate(step)}>{step.id==='guide'?'Start walkthrough':step.id==='facility-check'?'Check again':step.id==='verify'?'Submit requested changes':step.id==='location'?'Confirm location':step.id==='beds'?'Set up beds':step.id==='pricing'?'Review rates':step.id==='fleet'?'Open fleet':step.id==='team'?'Open staff':'Continue'}</WorkflowPrimary>:null}
+        {field?<WorkflowPrimary type="submit" form="guided-setup-field" disabled={busy||!isGuidedSetupValueValid(field,draft)} aria-busy={busy||undefined}>{busy?'Saving…':demo?'Apply sample & continue':'Save & continue'}</WorkflowPrimary>:step?<WorkflowPrimary onClick={()=>activate(step)}>{step.id==='guide'?'Start walkthrough':step.id==='facility-check'?'Check again':step.id==='verify'?'Submit requested changes':step.id==='location'?'Confirm location':step.id==='beds'?'Set up beds':step.id==='pricing'?'Review rates':step.id==='fleet'?'Open fleet':step.id==='team'?'Open Users':'Continue'}</WorkflowPrimary>:null}
         <WorkflowBack disabled={busy} onClick={()=>{setShowChecklist(true);setSelected(null);}}>View setup checklist</WorkflowBack>
         <WorkflowBack disabled={busy} onClick={()=>{invitation.snooze();close();}}>Continue later</WorkflowBack>
       </WorkflowActions>

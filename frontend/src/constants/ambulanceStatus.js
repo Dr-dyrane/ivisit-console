@@ -15,7 +15,8 @@ export const ACTIVE_FLEET_STATUSES = new Set(['dispatched', 'on_trip', 'en_route
 
 export const getFleetStatus = (ambulance) => String(ambulance?.status || '').trim().toLowerCase() || 'unknown';
 
-export const getAmbulanceStatusLabel = (status) => {
+export const getAmbulanceStatusLabel = (status, unit) => {
+  if (status === 'available' && unit?.profile_id === null) return 'No driver';
   // Reported availability is not dispatch readiness. Readiness uses the authoritative scoped RPC.
   if (status === 'available') return 'Available';
   if (status === 'en_route' || status === 'on_route') return 'En route';

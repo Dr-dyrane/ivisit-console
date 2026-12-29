@@ -61,3 +61,11 @@ test('the same solid glyph can be sized locally without pulling dock-only stylin
   expect(hasDockGlyph('toString')).toBe(false);
   expect(glyphMarkup('unregistered')).toBe('');
 });
+
+test('Map is a solid rounded location identity in the original custom dock family', () => {
+  const markup = glyphMarkup('/map');
+  expect(markup).toBe(glyphMarkup('map'));
+  expect(markup).toContain('data-dock-glyph="map"');
+  expect(markup).toContain('M12 2C6.8 2 3 5.9 3 10.6');
+  expect(markup).toContain('a3.6 3.6 0 1 0 0 7.2');
+});

@@ -13,7 +13,7 @@ export const getHospitalMobileStats = (stats,rows=[]) => {
     ? total-statuses.reduce((a,b)=>a+b,0) : null;
   const list=Array.isArray(rows)?rows:[];
   const sumReported=key=>{
-    const counts=list.map(row=>reportedCount(row?.[key])).filter(v=>v!==null);
+    const counts=list.filter(row=>key!=='available_beds'||reportedCount(row?.total_beds)!==0).map(row=>reportedCount(row?.[key])).filter(v=>v!==null);
     return {value:counts.length?counts.reduce((a,b)=>a+b,0):null,reported:counts.length};
   };
   return {total,available,busy,full,other,verified,notVerified:total!==null&&verified!==null&&verified<=total?total-verified:null,
@@ -53,5 +53,5 @@ export const getHospitalHeadline = ({stats,loading=false,error=false}={}) => {
   const {total,available}=getHospitalMobileStats(stats);
   if(total===null||available===null||available>total) return 'Review facility availability';
   if(total===0) return 'No facilities registered';
-  return available+' of '+total+' '+(total===1?'facility':'facilities')+' available';
+  return available+' of '+total+' '+(total===1?'facility':'facilities')+' marked available';
 };

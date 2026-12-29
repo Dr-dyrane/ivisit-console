@@ -38,6 +38,7 @@ const INITIAL_FORM_DATA = {
   registrationNumber: '',
   contactEmail: '',
   phone: '',
+  country: '', district: '',
   address: '',
   city: '',
   state: '',
@@ -107,12 +108,12 @@ export function mergeOnboardingUpdates(current, updates) {
   const nameChanged = changed('organizationName') && String(current.organizationName).trim() !== String(updates.organizationName).trim();
   // A tab switch parks the other target's non-sensitive draft rather than
   // destroying it. Evidence and consent never travel to a different target.
-  const fields = ['organizationName','facilitySearch','existingFacilityId','existingFacilityName','existingFacilityAddress','address','city','state','registrationNumber','claimNote'];
+  const fields = ['organizationName','facilitySearch','existingFacilityId','existingFacilityName','existingFacilityAddress','country','district','address','city','state','registrationNumber','claimNote'];
   let drafts = {};
   try { drafts = JSON.parse(current.registrationDrafts || '{}') || {}; } catch {}
   const capture = data => Object.fromEntries(fields.map(key=>[key,typeof data[key]==='string'||data[key]===null?data[key]:INITIAL_FORM_DATA[key]]));
   let reset = targetChanged && (current.organizationType || current.existingFacilityId)
-    ? { organizationName:'', address:'', city:'', state:'', registrationNumber:'', claimNote:'', location:null, documents:[] }
+    ? { organizationName:'', country:'', district:'', address:'', city:'', state:'', registrationNumber:'', claimNote:'', location:null, documents:[] }
     : nameChanged && current.documents.length ? { documents:[] } : {};
   if (changed('organizationMode') && !changed('organizationType')) {
     drafts[current.organizationMode] = capture(current);

@@ -62,7 +62,7 @@ describe('mobile hospitals model characterization', () => {
       total_beds: 10,
       address: '12 Main Road',
       verified: true,
-      updated_at: new Date().toISOString(),
+      last_availability_update: new Date().toISOString(),
     });
 
     expect(row).toMatchObject({
@@ -103,4 +103,10 @@ describe('mobile hospitals model characterization', () => {
     expect(hasMobileHospitalFilters({ search: 'central' })).toBe(true);
     expect(hasMobileHospitalFilters({})).toBe(false);
   });
+});
+
+test('unconfigured, reported zero and missing capacity stay distinct',()=>{
+ expect(getMobileHospitalRowModel({total_beds:0,available_beds:0,updated_at:'2026-12-28T00:00:00Z'})).toMatchObject({capacityText:'No beds configured',availableBeds:null,freshness:null});
+ expect(getMobileHospitalRowModel({total_beds:10,available_beds:0})).toMatchObject({capacityText:'0 of 10 beds',availableBeds:0});
+ expect(getMobileHospitalRowModel({total_beds:null,available_beds:null})).toMatchObject({capacityText:null,availableBeds:null});
 });

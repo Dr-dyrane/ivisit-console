@@ -80,3 +80,14 @@ test('navigates only to the registered request receiver with a validated UUID', 
   expect(navigate).toHaveBeenCalledWith('/emergencies?id='+requestId);
   await expect(executeCopilotCommand({id:COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL,requestId},{actionId:'review.requests',navigate,storage:null})).rejects.toThrow();
 });
+
+test('selected Map handoff is an explicit allowlisted action, without record ID in URL',async()=>{
+ const navigate=jest.fn();
+ const requestId='12345678-1234-4234-a234-123456789abc';
+ const command={id:COPILOT_COMMAND_IDS.OPEN_LIVE_MAP,requestId};
+ await executeCopilotCommand(command,{actionId:'emergency.map',navigate,storage:null});
+ expect(navigate).toHaveBeenCalledWith('/map',{state:{iviMapRequestId:requestId}});
+ navigate.mockClear();
+ await expect(executeCopilotCommand(command,{actionId:'track.live',navigate,storage:null})).rejects.toThrow();
+ expect(navigate).not.toHaveBeenCalled();
+});

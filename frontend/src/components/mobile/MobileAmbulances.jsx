@@ -1,5 +1,6 @@
+import { DirectoryAddButton } from '../console/DirectoryAdd';
 import React from 'react';
-import { Ambulance, Plus, Trash2 } from 'lucide-react';
+import { Ambulance, Trash2 } from 'lucide-react';
 import {
   OverviewGroup,
   SearchRow,
@@ -7,7 +8,6 @@ import {
   UpdatingPillRow,
   useSkeletonWarmup,
 } from './canon';
-import { Button } from '../ui/button';
 import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
 import { getFleetDirectorySignal } from '../pages/ambulances/ambulancePageModel';
 import { resolveAmbulanceSignal } from '../pages/ambulances/ambulancePresentation';
@@ -87,7 +87,7 @@ export const MobileAmbulances = ({
     isBuffering,
     showTopSectionLoading,
     hasFilter,
-    fleetGroups,
+    fleetGroups, fleetGroupingFactor,
     armed,
     requestLoad,
   } = controller;
@@ -105,6 +105,7 @@ export const MobileAmbulances = ({
         <div data-canonical-content-frame className="relative z-10 space-y-4">
           <section data-mobile-canvas-gutter className="px-4">
             <DirectoryDisclosure headline={showTopSectionLoading?'Loading fleet':signal.headline}
+              addControl={canManage && onOpenAdd && <DirectoryAddButton aria-label="Add unit" onClick={onOpenAdd} />}
               lead={showTopSectionLoading?{label:'Loading',tone:'muted'}:signal}
               hasFilter={hasFilter} onSignalActivate={showTopSectionLoading?undefined:onSignalActivate}
               actionLabel={signal.iconKey==='error'?'Retry fleet':'Show all units'}>
@@ -127,7 +128,6 @@ export const MobileAmbulances = ({
               hasFilter={hasFilter}
               onOpenStats={canManage ? onViewAnalytics : null}
               statsOpen={analyticsOpen}
-              scopeControl={canManage&&onOpenAdd?<Button variant="navbar" size="icon" aria-label="Add unit" title="Add unit" onClick={onOpenAdd}><Plus className="h-4 w-4"/></Button>:null}
               statsLabel="Open fleet statistics"
             />
             </DirectoryDisclosure>
@@ -183,6 +183,7 @@ export const MobileAmbulances = ({
                   {fleetGroups.map((group) => (
                     <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={ambulance=>ambulance.id===activeRecordId||ambulance.id===activeAmbulance?.id||selectedIdSet.has(ambulance.id)} render={ambulance=>(<MobileAmbulanceRow
                             ambulance={ambulance}
+                            showStation={fleetGroupingFactor!=='station'}
                             onOpen={onSelectRecord || setActiveAmbulance}
                             active={activeRecordId===ambulance.id} inlineDetail={Boolean(onSelectRecord)}
                             selectionEnabled={selectionEnabled}

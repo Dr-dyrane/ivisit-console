@@ -53,7 +53,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor:providedDocto
   // Keep writes on the existing React Query mutation boundary. The exact list
   // filter preserves optimistic update ownership for DoctorsPage callers.
   const createDoctorMutation = useDoctorsMutations({
-    mutationFn: createDoctor,
+    mutationFn: payload => createDoctor(payload, {id:profile?.id,role:actorScope.role,organization_id:actorScope.organization_id}),
     filter: listFilter,
   });
   const updateDoctorMutation = useDoctorsMutations({
@@ -126,7 +126,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor:providedDocto
     && Boolean(formData.hospital_id)
     && !loadingFacilities
     && !selectedFacilityIsInScope;
-  const title = isCreate ? 'Add staff' : formData.name || 'Staff profile';
+  const title = isCreate ? 'Add doctor' : formData.name || 'Doctor profile';
   const subtitle = isCreate ? 'Create a directory record' : formData.specialization || 'Staff member';
 
   const closeModal = (shouldRefresh = false) => {
@@ -194,7 +194,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor:providedDocto
     try {
       if (isCreate) {
         await createDoctorMutation.mutateAsync(payload);
-        toast.success('Staff member added.');
+        toast.success('Doctor added.');
       } else if (isEdit && doctor?.id) {
         // The id is mutation metadata only; the adapter strips it before the
         // existing updateDoctor(id, changes) receiver is called.

@@ -31,6 +31,7 @@ export const HospitalBedWorkspace = ({ hospital, availability, activeReservation
     <WorkflowGroup family="record" iconRows>{categories.map(row=><WorkflowRow key={row.id} label={row.name} detail={describeBedCategory(row)} {...bedIdentity(row.id)} onClick={action && !wide ? undefined : ()=>open('category',row.id)}/>)}</WorkflowGroup>
     <WorkflowGroup iconRows><WorkflowRow {...bedFactIdentity.wait} label="ER wait" valueOnRight detail={hospital.emergency_wait_time_minutes==null?'Not reported':`${hospital.emergency_wait_time_minutes} min`} onClick={!action&&onConfigureWait?onConfigureWait:undefined}/>
     <WorkflowRow {...bedFactIdentity.reservations} label="Reservations" valueOnRight detail={count} onClick={action && !wide ? undefined : ()=>open('reservations')}/></WorkflowGroup>
+    {availability.total === 0 && availability.available === 0 && <p className="px-2 text-xs text-muted-foreground">No beds configured.</p>}
     <p className="px-2 text-xs font-normal text-muted-foreground">Last reported: {time}</p>
     {availability.inconsistent && <p role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">Bed counts disagree. Check availability before booking.</p>}
     {reservationError && <div role="alert" className="space-y-2 rounded-inner bg-amber-500/10 p-3 text-sm">{reservationError}<WorkflowBack onClick={loadBedData} disabled={loadingReservations}>Retry</WorkflowBack></div>}

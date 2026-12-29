@@ -1,7 +1,7 @@
 // Progress is guidance, not readiness or permission. Count only applicable
 // steps and never infer a completed task from visiting a page.
 const saved = value => typeof value === 'string' && Boolean(value.trim());
-export function buildWorkspaceSetup({profile, hospitalItems=[], facilityExpected=false, facilityUnavailable=false, organizationReview=null, guideState, canOpenSettings}) {
+export function buildWorkspaceSetup({profile, hospitalItems=[], facilityExpected=false, facilityUnavailable=false, organizationReview=null, ambulancePathway=[], guideState, canOpenSettings}) {
   const groups=[];
   if(canOpenSettings){
     const named=(saved(profile?.first_name)&&saved(profile?.last_name))||(!saved(profile?.first_name)&&!saved(profile?.last_name)&&saved(profile?.full_name));
@@ -15,6 +15,7 @@ export function buildWorkspaceSetup({profile, hospitalItems=[], facilityExpected
     {id:'facility-check',label:'Facility setup',state:'unknown',detail:facilityUnavailable?'Unable to check saved details':'Checking saved details'},
   ]});
   if(organizationReview)groups.push({id:'registration',label:'Your registration',items:[organizationReview]});
+  if(ambulancePathway.length)groups.push({id:'first-ambulance',label:'First ambulance · optional',items:ambulancePathway.map(({id,title,detail,summary,path})=>({id,label:title,detail:summary||detail,path,state:'optional'}))});
   if(guideState)groups.push({id:'guide',label:'Explore iVisit',items:[
     {id:'guide',label:'Workspace guide',detail:guideState.status==='done'?'Tour completed':guideState.status==='paused'?'Continue your tour':'Learn your workspace',state:guideState.status==='done'?'complete':guideState.quiet?'optional':'todo'},
   ]});

@@ -1,50 +1,37 @@
 import React from 'react';
-import { MapPin } from 'lucide-react';
-import { Skeleton } from '../ui/skeleton';
+import './MapLoadingState.css';
 
-const MarkerSkeleton = ({ className }) => (
-  <Skeleton className={`absolute h-10 w-10 rounded-pill shadow-e2 ${className}`} />
+export const isMapLoadingPath = pathname => /^\/map\/?$/.test(pathname || '');
+
+const MapPlaceholder = ({className = ''}) => (
+  <div className={`map-loading-block rounded-pill ${className}`} />
 );
 
 export const MapLoadingState = ({ mobile = false }) => (
   <div
-    className="absolute inset-0 z-[130] overflow-hidden bg-background"
+    className={`map-loading-state absolute inset-0 z-[130] overflow-hidden bg-background ${mobile ? 'map-loading-mobile' : ''}`}
     role="status"
     aria-live="polite"
     aria-label="Loading live map"
+    data-map-loading-state
   >
-    <div className="absolute inset-0 bg-muted/20" />
-    <div className="absolute inset-0 opacity-40 [background-size:4rem_4rem] [background-image:linear-gradient(to_right,hsl(var(--muted-foreground)/0.08)_0.0625rem,transparent_0.0625rem),linear-gradient(to_bottom,hsl(var(--muted-foreground)/0.08)_0.0625rem,transparent_0.0625rem)]" />
-
-    <MarkerSkeleton className="left-[24%] top-[36%]" />
-    <MarkerSkeleton className="left-[58%] top-[28%]" />
-    <MarkerSkeleton className="left-[68%] top-[56%]" />
-    <MarkerSkeleton className="left-[38%] top-[66%]" />
-
-    <div className={`absolute ${mobile ? 'left-3 right-3 top-[calc(env(safe-area-inset-top)+3.5rem)]' : 'left-6 top-6 w-[18rem]'} rounded-card bg-card/72 p-3 shadow-e3 backdrop-blur-xl`}>
-      <div className="flex items-center gap-2 text-xs font-semibold text-foreground/75">
-        <MapPin className="h-4 w-4" />
-        Loading live map
+    <svg aria-hidden="true" className="map-loading-streets absolute inset-0 h-full w-full" viewBox="0 0 1200 820" preserveAspectRatio="xMidYMid slice">
+      <path className="map-loading-side-streets" d="M-40 150 230 201 372 132 566 168 764 100 1025 126 1240 45M-40 298 196 328 369 251 528 287 712 220 908 249 1240 174M-40 511 245 472 407 527 663 446 878 481 1240 399M-40 685 227 614 449 665 598 599 840 638 1240 544M125-25 152 134 219 204 196 328 245 472 227 614 296 850M328-25 372 132 369 251 407 527 449 665 456 850M740-25 764 100 712 220 798 348 878 481 840 638 917 850M1042-25 1025 126 1012 218 1043 445 1002 594 1080 850" />
+      <path className="map-loading-main-street" d="M-40 593C144 574 258 412 425 388S709 441 883 333 1121 309 1240 333M507-30C497 120 556 232 548 376S457 594 524 850" />
+    </svg>
+    <div aria-hidden="true" className="map-loading-layout absolute inset-0 pointer-events-none">
+    <div className="app-map-sheet map-loading-sheet" data-map-loading-sheet>
+      <div className="app-map-sheet-handle"><span /></div>
+      <div className="map-loading-browse" data-map-loading-browse>
+        <MapPlaceholder className="h-4 w-24 map-loading-heading" />
+        <div className="map-loading-orbs">{[0,1,2,3,4].map(orb=><MapPlaceholder key={orb} className="map-loading-orb" />)}</div>
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        <Skeleton className="h-12 rounded-button" />
-        <Skeleton className="h-12 rounded-button" />
-        <Skeleton className="h-12 rounded-button" />
-      </div>
+
     </div>
-
-    {mobile ? (
-      <div className="absolute bottom-[calc(env(safe-area-inset-bottom)+5rem)] left-3 right-3 rounded-sheet bg-card/72 p-5 shadow-e3 backdrop-blur-xl">
-        <Skeleton className="mx-auto mb-5 h-1.5 w-12 rounded-pill" />
-        <Skeleton className="mb-3 h-5 w-2/5" />
-        <Skeleton className="mb-2 h-4 w-full" />
-        <Skeleton className="h-4 w-3/4" />
-      </div>
-    ) : (
-      <div className="absolute bottom-6 right-6 flex flex-col gap-3">
-        <Skeleton className="h-12 w-12 rounded-button shadow-e2" />
-        <Skeleton className="h-12 w-12 rounded-button shadow-e2" />
-      </div>
-    )}
+    <div className="map-loading-controls absolute right-4 flex gap-2">
+      <div className="chrome-glass size-11 rounded-pill" />
+      <div className="chrome-glass size-11 rounded-pill" />
+    </div>
+    </div>
   </div>
 );

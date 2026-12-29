@@ -73,6 +73,7 @@ export const extractCoordinatePair = (...values) => {
 };
 
 const formatMoneyLabel = (value, currency = 'USD') => {
+  if (value === null || value === undefined || (typeof value === 'string' && !value.trim())) return 'Unavailable';
   const amount = Number(value);
   if (!Number.isFinite(amount)) return 'Unavailable';
   return `${amount.toFixed(2)} ${currency || 'USD'}`;
@@ -255,8 +256,7 @@ export const buildEmergencyRenderProjection = (row, options = {}) => {
   const coordinatePair = extractCoordinatePair(
     { lat: row?.latitude, lng: row?.longitude },
     row?.patient_location,
-    row?.pickup_location,
-    row?.destination_location
+    row?.pickup_location
   );
   const paymentMethod = normalizePaymentMethod(
     pickFirstNonEmpty(row?.payment_method, row?.payment_method_id, paymentRecord?.payment_method)

@@ -272,8 +272,8 @@ export const MobileVisits = ({
                         {displayVisits.length === 0 && !loading && errorMessage && (
                             <MobileListEmpty
                                 icon={AlertCircle}
-                                label="Visits did not load"
-                                hint="Something went wrong loading visits."
+                                label={errorMessage.includes("No clinician identity") ? "Schedule unavailable" : "Visits did not load"}
+                                hint={errorMessage.includes("No clinician identity") ? errorMessage : "Something went wrong loading visits."}
                                 onRecover={onRetry || onRefresh}
                                 recoverLabel="Retry"
                                 labelTone="plain"

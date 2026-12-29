@@ -26,6 +26,7 @@ export const useEmergencyRequestModalController = ({
   const formId = 'emergency-request-form';
   const [formData, setFormData] = useState(() => createEmergencyRequestDraft(request));
   const [loading, setLoading] = useState(false);
+  const [manualPickup, setManualPickup] = useState(null);
   const [pickupNeedsConfirmation, setPickupNeedsConfirmation] = useState(false);
   const options = useEmergencyRequestOptions({
     isOpen,
@@ -37,6 +38,7 @@ export const useEmergencyRequestModalController = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    setManualPickup(null);
     setPickupNeedsConfirmation(false);
     setFormData(request
       ? mergeEmergencyRequestDraft(createEmergencyRequestDraft(), request)
@@ -62,6 +64,10 @@ export const useEmergencyRequestModalController = ({
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (manualPickup) {
+      toast.error('Use or cancel the manual pickup address first.');
+      return;
+    }
     const facilityRequiredForSubmit = isCreate && isOrgAdmin();
     if (facilityRequiredForSubmit && !formData.hospital_id) {
       toast.error('Select a facility in your organization before creating this request.');
@@ -115,7 +121,7 @@ export const useEmergencyRequestModalController = ({
   const submitLabel = loading ? 'Saving...' : isCreate ? 'Create request' : 'Save changes';
   const facilityRequired = isCreate && isOrgAdmin();
   const showFacilityControl = isCreate && (isAdmin() || isOrgAdmin());
-  const submitDisabled = loading || (
+  const submitDisabled = loading || Boolean(manualPickup) || (
     facilityRequired && (
       options.facilitiesLoading
       || Boolean(options.facilitiesError)
@@ -140,6 +146,7 @@ export const useEmergencyRequestModalController = ({
     facilityRequired,
     showFacilityControl,
     submitDisabled,
+    manualPickup, setManualPickup,
     pickupNeedsConfirmation,
     setPickupNeedsConfirmation,
     handleChange,

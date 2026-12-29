@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useCallback,useRef,useState} from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import {
@@ -39,6 +39,8 @@ export const MobileMapChrome = ({
   } = controller;
   const { showLayers } = mapData;
   const [expandedGroups,setExpandedGroups] = useState({});
+  const browseDetent = useRef("collapsed");
+  const rememberBrowseDetent = useCallback(next=>{browseDetent.current=next;},[]);
   const groups = [['emergency','Requests'],['hospital','Hospitals'],['ambulance','Ambulances']]
     .map(([type,label])=>({type,label,items:records.filter(record=>record.type===type)})).filter(group=>group.items.length);
 
@@ -47,7 +49,7 @@ export const MobileMapChrome = ({
       {showInitialLoading && <MapLoadingState mobile />}
 
       {!driverMode && !selectedMarker && (
-        <AppMapSheet title="Map operations" initial="half">
+        <AppMapSheet title="Map operations" initial={browseDetent.current} onDetentChange={rememberBrowseDetent} collapsedBrowse>
           <div className="space-y-3">
             <h2 className="text-xl font-semibold tracking-tight">Operations</h2>
             <div className="grid grid-cols-3 gap-2">
@@ -137,7 +139,7 @@ export const MobileMapChrome = ({
         <p className="sr-only" role="status" aria-live="polite">{mapNotice}</p>
       )}
 
-      <MapFloatingControls onRefresh={handleRefresh} onLocate={()=>window.dispatchEvent(new Event('mapRecenterRequested'))}
+      <MapFloatingControls demo={demo} onRefresh={handleRefresh} onLocate={()=>window.dispatchEvent(new Event('mapRecenterRequested'))}
         refreshing={loading || isRefreshing} locating={locationStatus === 'locating'} privateLocationView={privateLocationView}>
         {!driverMode && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
       </MapFloatingControls>

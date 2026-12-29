@@ -23,7 +23,7 @@ describe('mobile navigation canonical contract', () => {
     const withPath = (role, path, providerType) =>
       getMobileNavigationItems(role, providerType, path).map((item) => item.label);
     // Off-slate route: the last pill becomes the current page.
-    expect(withPath('admin', '/doctors')).toEqual(['Today', 'Hospitals', 'Requests', 'Staff']);
+    expect(withPath('admin', '/doctors')).toEqual(['Today', 'Hospitals', 'Requests', 'Roster']);
     expect(withPath('admin', '/settings')).toEqual(['Today', 'Hospitals', 'Requests', 'Settings']);
     expect(withPath('admin', '/wallet')).toEqual(['Today', 'Hospitals', 'Requests', 'Payments']);
     expect(withPath('admin', '/insurance')).toEqual(['Today', 'Hospitals', 'Requests', 'Insurance']);
@@ -38,7 +38,7 @@ describe('mobile navigation canonical contract', () => {
     // Unknown routes never morph.
     expect(withPath('admin', '/login')).toEqual(['Today', 'Hospitals', 'Requests', 'Map']);
     // Works for every slate: provider on /doctors swaps its last slot (Settings).
-    expect(withPath('provider', '/doctors')).toEqual(['Today', 'Requests', 'Visits', 'Staff']);
+    expect(withPath('provider', '/doctors')).toEqual(['Today', 'Requests', 'Visits', 'Roster']);
     // Responder slate morphs too (driver on /visits gets wayfinding back).
     expect(withPath('provider', '/visits', 'driver')).toEqual(['Today', 'Requests', 'Map', 'Visits']);
   });
@@ -49,7 +49,7 @@ describe('mobile navigation canonical contract', () => {
     expect(getMobileNavigationItems('org_admin', undefined, '/verification').map((item) => item.label))
       .toEqual(['Today', 'Hospitals', 'Requests', 'Approvals']);
     expect(getMobileNavigationItems('org_admin', undefined, '/doctors').map((item) => item.label))
-      .toEqual(['Today', 'Hospitals', 'Requests', 'Staff']);
+      .toEqual(['Today', 'Hospitals', 'Requests', 'Roster']);
   });
 
   it('keeps provider bottom island on requests and visits', () => {

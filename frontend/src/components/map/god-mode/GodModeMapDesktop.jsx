@@ -52,6 +52,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
     setSelectedMarker,
     showLayers,
     switchToBackupMap,
+    retryPrimaryMap,
     theme,
     toggleLayer,
     userLocation,
@@ -96,6 +97,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
             </MapErrorBoundary>
           ) : (
             <LeafletMapRenderer
+              onRetryPrimary={retryPrimaryMap}
               selectedMarker={selectedMarker}
               center={focusLocation || DEFAULT_MAP_CENTER}
               zoom={12}
@@ -128,7 +130,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
               onAssignmentAction={handleDriverAssignmentAction}
               hospitals={driverHospitals}
             />
-          ) : network ? <NetworkMapSheet network={network} units={networkUnits} visibility={networkVisibility} changeVisibility={changeVisibility} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/> : !selectedMarker && (
+          ) : network ? <NetworkMapSheet compactBrowse network={network} units={networkUnits} visibility={networkVisibility} changeVisibility={changeVisibility} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/> : !selectedMarker && (
             <MapViewportSummary
               lens={mapLens}
               locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
@@ -137,18 +139,21 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
             />
           )}
 
-          <MapFloatingControls onRefresh={refresh} onLocate={handleRouteRecenter} refreshing={loading} locating={locationStatus==='locating'} privateLocationView={privateLocationView}>
+          <MapFloatingControls demo={demo} onRefresh={refresh} onLocate={handleRouteRecenter} refreshing={loading} locating={locationStatus==='locating'} privateLocationView={privateLocationView}>
             {!isDriverMode && !network && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
           </MapFloatingControls>
         </div>
 
-        <MapRideMetricsIsland/>
-        <MarkerDetailPanel
-          selectedMarker={network && selectedMarker?.type==='hospital' ? null : selectedMarker}
-          setSelectedMarker={setSelectedMarker}
-          closeSelectedMarker={closeSelectedMarker}
-          onRefresh={refresh}
-        />
+        <div className="map-wide-detail-rail">
+          <MapRideMetricsIsland/>
+          <MarkerDetailPanel
+            replayRequestId={controller.replay?.requestId}
+            selectedMarker={network && selectedMarker?.type==='hospital' ? null : selectedMarker}
+            setSelectedMarker={setSelectedMarker}
+            closeSelectedMarker={closeSelectedMarker}
+            onRefresh={refresh}
+          />
+        </div>
       </div>
     </div>
   );

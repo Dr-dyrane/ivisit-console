@@ -206,3 +206,22 @@ describe('scheduled visit query contract', () => {
     expect(source).not.toContain('email.ilike');
   });
 });
+
+it('Today scheduled count reports a missing clinician identity instead of zero and uses the canonical doctor/day scope for linked clinicians', async()=>{
+ const {getScheduledVisitTodayCount}=require('./scheduledQueries');
+ const actor={id:'doctor-persona',role:'provider',provider_type:'doctor'};
+ const missing=createQueryBuilder({data:null,error:null});
+ supabase.from.mockReturnValueOnce(missing);
+ await expect(getScheduledVisitTodayCount(actor)).rejects.toThrow('No clinician identity is linked');
+ const doctor=createQueryBuilder({data:{id:DOCTOR_ID},error:null});
+ const today=createQueryBuilder({count:0,error:null});
+ supabase.from.mockReturnValueOnce(doctor).mockReturnValueOnce(today);
+ await expect(getScheduledVisitTodayCount(actor)).resolves.toBe(0);
+ expect(doctor.eq).toHaveBeenCalledWith('profile_id',actor.id);
+ expect(today.eq).toHaveBeenCalledWith('doctor_id',DOCTOR_ID);
+ expect(today.is).toHaveBeenCalledWith('request_id',null);
+ expect(today.gte).toHaveBeenCalledWith('scheduled_start_at',expect.any(String));
+ const missingCount=createQueryBuilder({count:null,error:null});
+ supabase.from.mockReturnValueOnce(doctor).mockReturnValueOnce(missingCount);
+ await expect(getScheduledVisitTodayCount(actor)).rejects.toThrow('Scheduled visit count unavailable');
+});

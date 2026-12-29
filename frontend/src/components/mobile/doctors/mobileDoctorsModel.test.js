@@ -45,7 +45,7 @@ describe('mobile staff model characterization', () => {
     expect(getFacility(doctor)).toBe('Central Hospital');
     expect(getMobileDoctorDetail(doctor)).toMatchObject({
       facility: 'Central Hospital',
-      name: 'Unknown staff',
+      name: 'Unknown doctor',
     });
     expect(doctor.id).toBe('doctor-uuid');
     expect(doctor.profile_id).toBe('profile-uuid');

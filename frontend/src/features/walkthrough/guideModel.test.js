@@ -33,3 +33,21 @@ test('inactive identities and unproved organization scope do not offer operation
  expect(guideSteps({role:'org_admin',organization_id:'org',organization_scope:{state:'missing_org',organizationId:'org'}}).map(s=>s.path)).toEqual(['/','/settings']);
  expect(guideSteps({role:'org_admin',organization_id:'org',organization_scope:{state:'ready',organizationId:'another'}}).map(s=>s.path)).toEqual(['/','/settings']);
 });
+
+test('the first-ambulance guide teaches staff before the vehicle and requires scoped routes',()=>{
+ const profile={role:'org_admin',organization_id:'org',organization_scope:{state:'ready',organizationId:'org',primaryFacilityId:'base',facilityIds:['base']}};
+ const steps=guideSteps(profile);
+ const pending=guideSteps(profile,true);
+ expect(pending.map(s=>s.path)).toEqual(steps.map(s=>s.path));
+ expect(pending.at(-2).detail).toMatch(/Add user.*pending person.*Invite user.*Provider → Driver.*Neither action makes a driver eligible/);
+ expect(guideSteps({...profile,role:'dispatcher'},true).map(s=>s.id)).not.toContain('setup-invite-driver');
+ expect(steps.slice(-2).map(s=>s.path)).toEqual(['/users','/ambulances']);
+ expect(steps.at(-2).detail).toMatch(/Invite user.*Provider → Driver.*duplicate invite/);
+ expect(steps.at(-1).detail).toMatch(/base station.*eligible, unassigned driver.*crew on duty.*readiness is checked separately/);
+ expect(guideSteps({...profile,role:'dispatcher'}).map(s=>s.id)).not.toContain('setup-invite-driver');
+ const noBase=guideSteps({...profile,organization_scope:{...profile.organization_scope,primaryFacilityId:null,facilityIds:[]}});
+ expect(noBase.map(s=>s.id)).not.toContain('setup-register-unit');
+ expect(noBase.at(-1)).toMatchObject({id:'setup-fleet-base',path:'/hospitals'});
+ const {firstAmbulancePathway}=require('./guideModel');
+ expect(firstAmbulancePathway(profile,path=>path==='/users')).toEqual([]);
+});

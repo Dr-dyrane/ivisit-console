@@ -472,14 +472,14 @@ describe('HospitalsPage admission audit contract', () => {
     // availability-freshness recency; the capacity factor keeps its labels.
     expect(mobile).toContain('resolveAdaptiveGroups');
     expect(mobile).toContain("'Reporting capacity'");
-    expect(mobile).toContain("'No capacity reported'");
+    expect(mobile).toContain("'Capacity not configured or reported'");
     expect(mobile).toContain("type: 'coarse-recency'");
     expect(mobile).toContain('const scopeCount = getHospitalScopeCount(hospitalTotals, activeStatusFilter)');
     expect(mobile).not.toContain('accumulatorRef');
     expect(page).toContain('compact: isMobile');
     expect(mobile).toContain('MobileHospitalsAtlasLayer');
     expect(mobile).toContain('SkeletonGroupPanel');
-    expect(mobile).toContain('formatRelativeTime(hospital?.last_availability_update || hospital?.updated_at)');
+    expect(mobile).toContain('formatRelativeTime(hospital.last_availability_update)');
     expect(mobile).toContain('hasMobileHospitalFilters');
     expect(mobile).toContain('activeStatusFilter');
     expect(mobile).toContain('handleStatusFilter');

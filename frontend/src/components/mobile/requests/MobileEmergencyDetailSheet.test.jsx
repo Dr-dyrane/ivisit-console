@@ -1,4 +1,5 @@
 import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { MobileEmergencyDetailSheet } from './MobileEmergencyDetailSheet';
 import { requestIdentity } from '../../../constants/recordIdentity';
 
@@ -62,7 +63,7 @@ describe('mobile request sheet lifecycle', () => {
     expect(React.Children.toArray(props.children).some(child => child.props.label === 'Request history')).toBe(false);
   });
 
-  it('keeps reported incident and triage in focused read-only Details with shared identity', () => {
+  it('keeps full reported incident and triage in Details and surfaces the minimum in first paint', () => {
     const { props } = present({
       ...ready,
       service_type: 'ambulance',
@@ -80,8 +81,31 @@ describe('mobile request sheet lifecycle', () => {
     ]);
     expect(props.secondaryFocus).toBe(true);
     expect(props.primary).toBeUndefined();
-    expect(React.Children.toArray(props.summaryActions.props.children).find(item=>item.props.iconRows).props.children.map(row => row.props.label)).not.toContain('Reported incident');
+    const context = React.Children.toArray(props.summaryActions.props.children).find(item=>item.props['data-request-ride-context'] !== undefined);
+    const markup = renderToStaticMarkup(context);
+    expect(markup).toContain('Reported incident');
+    expect(markup).toContain('Respiratory');
+    expect(markup).toContain('Urgent');
+    expect(markup).toContain('Patient reports difficulty breathing.');
+    expect(markup).toContain('No phone contact');
+    expect(markup).toContain('Location not available');
+    expect(markup).toContain('Not recorded');
+    expect(props.profileCentered).toBe(false);
     expect(present({ ...ready, service_type: 'ambulance', patient_snapshot: { priority: 'critical' } }).props.secondaryIslands.filter(item => item && item.label.startsWith('Reported'))).toEqual([]);
+  });
+
+  it('keeps actual pickup and destination distinct, including a destination-only record', () => {
+    const ride = {...ready, service_type:'ambulance', patient_phone:'+234 123456789', pickup_location:{address:'Pickup street'}, destination_location:{address:'Destination street',coordinates:[3.39,6.52]}};
+    const context = props => renderToStaticMarkup(React.Children.toArray(props.summaryActions.props.children).find(item=>item.props['data-request-ride-context']!==undefined));
+    const html = context(present(ride).props);
+    expect(html).toContain('Pickup street');
+    expect(html).toContain('Destination street');
+    expect(html).toContain('+234 123456789');
+    const destinationOnly = present({...ride,pickup_location:null}).props;
+    expect(context(destinationOnly)).toContain('Location not available');
+    const pickup = destinationOnly.secondaryIslands.find(item=>item?.label==='Pickup');
+    expect(pickup.href).toBeUndefined();
+    expect(React.Children.toArray(present({...ride,status:'completed'}).props.summaryActions.props.children).some(item=>item.props['data-request-ride-context']!==undefined)).toBe(false);
   });
 
   it('shows the next live ride milestone without exposing a privileged completion action', () => {

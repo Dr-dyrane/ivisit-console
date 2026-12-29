@@ -5,6 +5,7 @@ import { VISIT_MUTATION_UNAVAILABLE_REASON } from './visits/constants';
 import { getVisitsPageData } from './visits/pageQueries';
 import {
   getScheduledVisitById,
+  getScheduledVisitTodayCount,
   getScheduledVisitsPageData,
   SCHEDULED_VISIT_PAGE_SIZE,
 } from './visits/scheduledQueries';
@@ -59,6 +60,7 @@ const expectedFacade = {
   getDoctorVisits,
   getHospitalVisits,
   getScheduledVisitById,
+  getScheduledVisitTodayCount,
   getScheduledVisitsPageData,
   getUserCompletedVisits,
   getUserUpcomingVisits,

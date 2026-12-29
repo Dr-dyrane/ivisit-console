@@ -83,7 +83,9 @@ describe('onboarding edge cases', () => {
   it('rewinds a corrupt cursor instead of skipping missing required fields',()=>{
     expect(safeOnboardingCursor(draft({organizationType:'hospital'}),3,999,true)).toEqual({step:1,card:1});
     expect(safeOnboardingCursor(draft({organizationType:'hospital',organizationName:'Hospital'}),3,2,true)).toEqual({step:2,card:1});
-    expect(safeOnboardingCursor(draft({organizationType:'hospital',organizationName:'Hospital',address:'123 Test Street',city:'Lagos',state:'Lagos'}),3,2,true)).toEqual({step:3,card:0});
+    const location={organizationType:'hospital',organizationName:'Hospital',address:'123 Test Street',city:'Lagos',state:'Lagos'};
+    expect(safeOnboardingCursor(draft(location),3,2,true)).toEqual({step:2,card:1});
+    expect(safeOnboardingCursor(draft({...location,country:'NG'}),3,2,true)).toEqual({step:3,card:0});
   });
   it('releases prior facility evidence and consent when changing selection, but keeps operator contact',()=>{
     const current={...draft({organizationType:'hospital',organizationMode:'existing',existingFacilityId:'old',organizationName:'Old',registrationNumber:'old-number',claimNote:'old claim',address:'Old Street'}),documents:[{file:{name:'old.pdf'}}],termsAccepted:true};

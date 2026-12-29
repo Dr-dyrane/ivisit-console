@@ -44,7 +44,7 @@ export const getEffectiveStaffStatus = (staff) => {
   return status === 'available' && staff?.is_available === false ? 'unavailable' : status;
 };
 
-export const getInitials = (name = 'Staff') => {
+export const getInitials = (name = 'Doctors') => {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
   return `${parts[0]?.[0] || 'S'}${parts[1]?.[0] || ''}`.toUpperCase();
 };
@@ -72,11 +72,11 @@ export const STAFF_GRID_COLS = 'grid-cols-[minmax(150px,1.5fr)_minmax(110px,auto
 export const STAFF_GRID_COLS_SELECT = 'grid-cols-[28px_minmax(150px,1.5fr)_minmax(110px,auto)_minmax(110px,0.8fr)_minmax(120px,1fr)_minmax(92px,auto)_84px]';
 
 export const STAFF_EMPTY_HEADINGS = {
-  all: 'No staff yet',
-  available: 'No available staff',
-  on_call: 'No on-call staff',
-  busy: 'No busy staff',
-  off_duty: 'No away staff',
+  all: 'No doctors yet',
+  available: 'No available doctors',
+  on_call: 'No on-call doctors',
+  busy: 'No busy doctors',
+  off_duty: 'No doctors away',
 };
 
 export const STAFF_FILTER_SCHEMA = [
@@ -84,7 +84,7 @@ export const STAFF_FILTER_SCHEMA = [
     key: 'search',
     type: 'text',
     label: 'Search',
-    placeholder: 'Search staff...',
+    placeholder: 'Search doctors...',
   },
   {
     key: 'status',
@@ -184,7 +184,7 @@ export const getStaffIdentity = (staff) => ({
 });
 
 export const getStaffProjection = (staff) => ({
-  name: staff?.name || 'Unknown staff',
+  name: staff?.name || 'Unknown doctor',
   avatar: typeof staff?.image==='string' && staff.image.trim() ? staff.image : null,
   specialization: staff?.specialization || 'General',
   facility: staff?.hospitals?.name || staff?.organization?.name || 'No facility',
@@ -206,19 +206,19 @@ export const getStaffSignal = ({ stats, kpiFilter, loading=false, loadError, has
   const option = STAFF_KPI_OPTIONS.find((item) => item.id === activeId) || STAFF_KPI_OPTIONS[0];
   const count = getStaffKpiCount(option.id, stats);
 
-  if (loading && !hasAny) return { icon: Users, tone: 'muted', label: 'Loading', headline: 'Checking staff availability' };
+  if (loading && !hasAny) return { icon: Users, tone: 'muted', label: 'Loading', headline: 'Checking doctor availability' };
 
   if (loadError && !hasAny) {
-    return { icon: ShieldAlert, tone: 'danger', label: 'Load failed', headline: 'Staff did not load', subhead: 'Retry to load the directory.' };
+    return { icon: ShieldAlert, tone: 'danger', label: 'Load failed', headline: 'Doctors did not load', subhead: 'Retry to load the directory.' };
   }
 
   if (option.id === 'all') {
     return {
       icon: Users,
       tone: 'muted',
-      label: 'Staff',
-      headline: count == null ? 'Staff directory' : count > 0 ? `${count} staff member${count === 1 ? '' : 's'}` : 'No staff yet',
-      subhead: count > 0 ? 'Review the directory and keep facility assignments current.' : 'Staff you add will appear here.',
+      label: 'Roster',
+      headline: count == null ? 'Doctor directory' : count > 0 ? `${count} doctor${count === 1 ? '' : 's'}` : 'No doctors yet',
+      subhead: count > 0 ? 'Review the directory and keep facility assignments current.' : 'Doctors you add will appear here.',
     };
   }
 
@@ -228,8 +228,8 @@ export const getStaffSignal = ({ stats, kpiFilter, loading=false, loadError, has
     icon: option.icon,
     tone: toneById[option.id] || 'muted',
     label: option.label,
-    headline: count == null ? `${option.label} staff` : count > 0 ? `${count} ${noun} staff member${count === 1 ? '' : 's'}` : `No ${noun} staff`,
-    subhead: count > 0 ? 'Confirm availability before assigning care.' : `${option.label} staff will appear here.`,
+    headline: count == null ? `${option.label} doctors` : count > 0 ? `${count} ${noun} doctor${count === 1 ? '' : 's'}` : `No ${noun} doctors`,
+    subhead: count > 0 ? 'Confirm availability before assigning care.' : `${option.label} doctors will appear here.`,
   };
 };
 

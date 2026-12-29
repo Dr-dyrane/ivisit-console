@@ -114,7 +114,7 @@ describe('Navigation shell contract', () => {
     expect(getConsoleModuleRailItems('admin').map((item) => item.label)).toEqual([
       'Today',
       'Requests',
-      'Staff',
+      'Roster',
       'Payments',
       'Help',
     ]);
@@ -160,7 +160,7 @@ describe('Navigation shell contract', () => {
     expect(getAccessibleNav({ role: 'viewer' }).main.map((item) => item.label))
       .toEqual(['Today']);
     expect(mobileMenu).toContain("const [activeTab, setActiveTab] = useState(initialTab)");
-    expect(getMobileMenuNavigation(getAccessibleNav({role:'org_admin'})).primary.map(item=>item.label)).toEqual(['Today','Hospitals','Requests','Live Map','Stats','Staff']);
+    expect(getMobileMenuNavigation(getAccessibleNav({role:'org_admin'})).primary.map(item=>item.label)).toEqual(['Today','Hospitals','Requests','Live Map','Stats','Roster']);
     expect(mobileMenu).toContain('data-mobile-primary-navigation');
     expect(mobileMenu).toContain('aria-label="Primary pages"');
     expect(mobileMenu).toContain('{menuNavigation.primary.map((item,index) => renderLink(item,index))}');
@@ -179,7 +179,9 @@ describe('Navigation shell contract', () => {
     expect(fs.readFileSync('src/components/navigation/PageBackControl.jsx', 'utf8')).toContain("if (pathname.startsWith('/verification')) return 'Approvals';");
     expect(fs.readFileSync('src/components/navigation/PageBackControl.jsx', 'utf8')).not.toContain("if (pathname.startsWith('/verification')) return 'Verification';");
     expect(fs.readFileSync('src/components/navigation/PageBackControl.jsx', 'utf8')).toContain("if (pathname.startsWith('/subscriptions')) return 'Email Subscribers';");
-    expect(smartHeader).toContain('<MobileNavMenu onClose={() => setMenuOpen(false)} showClose closeLabel="Close menu" />');
+    expect(smartHeader).toContain('<ConsoleMenuSheet open={menuOpen} onOpenChange={setMenuOpen}');
+    expect(smartHeader).toContain('initialTab={compactStack ? "context" : "menu"}');
+    expect(smartHeader).toContain('useRouteIvi={compactStack}');
     expect(smartHeader).not.toContain('MenuIcon');
     expect(smartHeader).not.toContain('Hamburger');
     // provider_type is the second arg so responder providers get the driver slate.

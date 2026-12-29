@@ -1,12 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Building2, Mail, Send, Shield, Stethoscope } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
+import { consoleUserCreationEnabled, createPendingConsoleUser } from '../../services/consoleUserActivation';
 import { getOrganizationOptions } from '../../services/organizationsService';
 import { Input } from '../ui/input';
 import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
-import { WorkflowHeading, WorkflowField, WorkflowGroup, WorkflowRow, WorkflowProgress, WorkflowPrimary, workflowFieldControlClass } from './hospital/HospitalWorkflowLayout';
+import { WorkflowHeading, WorkflowField, WorkflowGroup, WorkflowRow, WorkflowProgress, WorkflowPrimary, WorkflowBack, workflowFieldControlClass } from './hospital/HospitalWorkflowLayout';
 
 const PROVIDER_TYPES = [
   { value: 'doctor', label: 'Doctor' },
@@ -27,8 +28,11 @@ const readFunctionError = async (error) => {
   return 'The invitation could not be sent. Try again.';
 };
 
-export const InviteUserModal = ({ isOpen, onClose, onInvited }) => {
-  const { isAdmin, isOrgAdmin, orgId } = useAuth();
+export const InviteUserModal = ({ isOpen, onClose, onInvited, onAddUser, preset, embedded = false, onBusy, onSettlement, create = false }) => {
+  const { isAdmin, isOrgAdmin, orgId, isIsolatedDemo } = useAuth();
+  const createMode = create && consoleUserCreationEnabled && !isIsolatedDemo;
+  const title = createMode ? 'Create user' : 'Invite user';
+  const submitLock = useRef(false);
   const [step, setStep] = useState(0);
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('viewer');
@@ -37,6 +41,7 @@ export const InviteUserModal = ({ isOpen, onClose, onInvited }) => {
   const [organizations, setOrganizations] = useState([]);
   const [loadingOrganizations, setLoadingOrganizations] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [outcome, setOutcome] = useState(null);
   const [formError, setFormError] = useState('');
 
   const platformAdmin = isAdmin();
@@ -62,11 +67,12 @@ export const InviteUserModal = ({ isOpen, onClose, onInvited }) => {
     if (!isOpen) return;
     setStep(0);
     setEmail('');
-    setRole('viewer');
-    setProviderType('');
+    setRole(preset === 'driver' ? 'provider' : 'viewer');
+    setProviderType(preset === 'driver' ? 'driver' : '');
+    setOutcome(null);
     setOrganizationId('');
     setFormError('');
-  }, [isOpen]);
+  }, [isOpen, preset]);
 
   useEffect(() => {
     if (!isOpen || !platformAdmin) return undefined;
@@ -92,28 +98,44 @@ export const InviteUserModal = ({ isOpen, onClose, onInvited }) => {
 
   const handleInvite = async (event) => {
     event.preventDefault();
-    if (loading) return;
+    if (loading || submitLock.current || (create && !createMode) || (!platformAdmin && !organizationAdmin)) return;
     setFormError('');
 
+    if (!roleOptions.some(option => option.value === role) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setFormError('Check the email and access role.');
+      return;
+    }
     if (!resolvedOrganizationId) {
       setFormError('Choose an organization.');
       return;
     }
-    if (role === 'provider' && !providerType) {
+    if (role === 'provider' && !PROVIDER_TYPES.some(option => option.value === providerType)) {
       setFormError('Choose a provider type.');
       return;
     }
 
+    if (isIsolatedDemo) {
+      setOutcome('demo');
+      onSettlement?.('rehearsed');
+      return;
+    }
+
+    submitLock.current = true;
     setLoading(true);
+    onBusy?.(true);
     try {
-      const { data, error } = await supabase.functions.invoke('invite-user', {
-        body: {
+      const body = {
           email: email.trim().toLowerCase(),
           role,
           provider_type: role === 'provider' ? providerType : null,
           organization_id: resolvedOrganizationId,
-        },
-      });
+      };
+      if (createMode) {
+        await createPendingConsoleUser(body);
+        setOutcome('created');
+        return;
+      }
+      const { data, error } = await supabase.functions.invoke('invite-user', { body });
 
       if (error) throw new Error(await readFunctionError(error));
       if (
@@ -127,11 +149,16 @@ export const InviteUserModal = ({ isOpen, onClose, onInvited }) => {
 
       toast.success('Invitation sent');
       await onInvited?.();
-      onClose();
+      if (embedded) {
+        setOutcome('sent');
+        onSettlement?.('confirmed');
+      } else onClose();
     } catch (error) {
       setFormError(error.message || 'The invitation could not be sent. Try again.');
     } finally {
+      submitLock.current = false;
       setLoading(false);
+      onBusy?.(false);
     }
   };
 
@@ -140,16 +167,29 @@ export const InviteUserModal = ({ isOpen, onClose, onInvited }) => {
   const valid = current==='email'?/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()):current==='role'?roleOptions.some(r=>r.value===role):current==='provider'?Boolean(providerType):current==='organization'?Boolean(organizationId):Boolean(resolvedOrganizationId);
   const select=(id,value,change,items)=> <select id={id} autoFocus className={`${workflowFieldControlClass} w-full text-base`} value={value} onChange={e=>change(e.target.value)} disabled={loading} required><option value="" disabled>Select an option</option>{items.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>;
   const advance=event=>{event.preventDefault();if(!valid||loading||(!platformAdmin&&!organizationAdmin))return;if(current==='review') return handleInvite(event);setStep(i=>i+1);};
-  const workflow=<form onSubmit={advance} className="min-w-0 space-y-3" data-invite-stage={current}>
-    <WorkflowHeading title="Invite user" onBack={step>0?()=>setStep(i=>i-1):undefined} backDisabled={loading}/>
+  const workflow=outcome ? <div className="space-y-3">
+    <WorkflowHeading title={outcome === 'demo' ? 'Demo review complete' : outcome === 'created' ? 'Pending verification' : 'Invitation sent'}/>
+    <p role="status" className="text-sm text-muted-foreground">{outcome === 'demo' ? 'No invitation was sent. No account or access was created.' : outcome === 'created' ? 'No invitation was sent. The recipient can request a verification link from the sign-in screen. They cannot access the Console until verified.' : 'The invitation was sent. The recipient still needs to accept and complete any required verification.'}</p>
+    <WorkflowPrimary type="button" onClick={onClose}>Done</WorkflowPrimary>
+  </div> : <form onSubmit={advance} className="min-w-0 space-y-3" data-invite-stage={current}>
+    <WorkflowHeading title={title} onBack={step>0?()=>setStep(i=>i-1):undefined} backDisabled={loading}/>
     <WorkflowProgress step={step+1} total={steps.length} variant="donut"/>
     {current==='email'&&<WorkflowField label="Email address" htmlFor="invite-email"><Input id="invite-email" type="email" key="email" autoFocus value={email} onChange={e=>setEmail(e.target.value)} placeholder="colleague@organization.com" className={workflowFieldControlClass} required/></WorkflowField>}
     {current==='role'&&<WorkflowField label="Access role" htmlFor="invite-role">{select('invite-role',role,setRole,roleOptions)}</WorkflowField>}
     {current==='provider'&&<WorkflowField label="Provider type" htmlFor="invite-provider">{select('invite-provider',providerType,setProviderType,PROVIDER_TYPES)}</WorkflowField>}
     {current==='organization'&&<WorkflowField label="Organization" htmlFor="invite-org">{loadingOrganizations?<p role="status" className="text-sm text-muted-foreground">Loading organizations…</p>:select('invite-org',organizationId,setOrganizationId,organizations.map(o=>({value:o.id,label:o.name})))}</WorkflowField>}
     {current==='review'&&<WorkflowGroup iconRows family="field"><WorkflowRow icon={Mail} label="Email" detail={email} valueOnRight/><WorkflowRow icon={Shield} label="Role" detail={roleOptions.find(o=>o.value===role)?.label} valueOnRight/>{role==='provider'&&<WorkflowRow icon={Stethoscope} label="Provider type" detail={PROVIDER_TYPES.find(o=>o.value===providerType)?.label} valueOnRight/>}<WorkflowRow icon={Building2} label="Organization" detail={platformAdmin?organizations.find(o=>o.id===organizationId)?.name:'Your organization'} valueOnRight/></WorkflowGroup>}
+    {current==='review'&&createMode&&<p className="text-sm text-muted-foreground">No invitation will be sent. The recipient can verify their email at first sign-in.</p>}
+    {current==='review'&&isIsolatedDemo&&<p className="text-sm text-muted-foreground">Practice only. No email or account changes.</p>}
     {formError&&<p role="alert" className="rounded-inner bg-destructive/10 px-3 py-2 text-sm text-destructive">{formError}</p>}
-    <WorkflowPrimary type="submit" disabled={!valid||loading||(!platformAdmin&&!organizationAdmin)} aria-busy={loading}>{loading?'Sending…':current==='review'?<><Send className="h-4 w-4"/> Send invitation</>:'Continue'}</WorkflowPrimary>
+    <WorkflowPrimary type="submit" disabled={!valid||loading||(!platformAdmin&&!organizationAdmin)} aria-busy={loading}>{loading?(createMode?'Creating…':'Sending…'):current==='review'?createMode?'Create user':isIsolatedDemo?'Confirm demo review':<><Send className="h-4 w-4"/> Send invitation</>:'Continue'}</WorkflowPrimary>
+    {isIsolatedDemo && onAddUser && current === 'email' && !email && (
+      <WorkflowBack onClick={onAddUser}>Add user without inviting</WorkflowBack>
+    )}
   </form>;
-  return <MobileDetailSheet isOpen={isOpen} onClose={onClose} title="Invite user" workflowActive workflowCloseDisabled={loading} onWorkflowClose={onClose} workflow={workflow}/>;
+  if (embedded) return <section aria-label="Invite staff with Ivi" aria-busy={loading} className="space-y-3">
+    {workflow}
+    {!outcome && <WorkflowBack onClick={onClose} disabled={loading}>Cancel invitation</WorkflowBack>}
+  </section>;
+  return <MobileDetailSheet isOpen={isOpen} onClose={onClose} title={title} workflowActive workflowCloseDisabled={loading} onWorkflowClose={onClose} workflow={workflow}/>;
 };

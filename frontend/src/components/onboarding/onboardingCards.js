@@ -1,3 +1,4 @@
+import { organizationAddressReady } from './organizationAddress';
 import { evidenceValid, evidenceGuidance } from './onboardingEvidence';
 // Presentation-only substeps. The four registration stages and the canonical
 // submit/provisioning receivers stay unchanged; no card confers authority.
@@ -15,7 +16,7 @@ export function onboardingCards(stage,data,correction=false) {
     ];
     case 'essentials': return [
       card('contact','How can we reach your organization?','Use an email your care team can access.',emailPattern.test(String(data.contactEmail||'').trim())),
-      card('location','Where is your organization?','Add its street address, city and state.',filled(data.address,4)&&filled(data.city,2)&&filled(data.state,2)),
+      card('location','Where is your organization?','Choose its country, then find or enter the address.',organizationAddressReady(data)),
       card('registration',existing?'Confirm the legal name':'Registration details',existing?'Confirm the legal name and add ownership context if you have it.':'Registration number is optional.',filled(data.organizationName,2)),
     ];
     case 'review': return [

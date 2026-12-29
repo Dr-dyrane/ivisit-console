@@ -85,13 +85,13 @@ import { getTodayRecommendationPresentation } from '../pages/today/todayRecommen
 // grid, sheet panel with CTA bar + row rhythm + hairline inset) so the real content
 // REPLACES it in place with zero layout jump — no entrance motion, the skeleton holds
 // the layout and content materializes where it already sat. Apple/iOS loading model.
-const MobileTodaySkeleton = ({adaptiveTablet=false}) => (
+const MobileTodaySkeleton = ({adaptiveTablet=false,desktop=false,weekdayTitle}) => (
     <div className={adaptiveTablet ? "tablet-today-layout" : "today-single-lane"} role="status" aria-label="Loading today" data-today-loading>
       <div className="today-single-lane" aria-hidden="true">
         <section data-mobile-canvas-gutter className="px-4" data-today-hero>
           <div className="today-heading-row">
             <span className="h-4 w-28 rounded-pill bg-muted/25 shimmer" />
-            <h1 data-today-page-title className={`today-page-title ${COMPACT_DISPLAY_HEADLINE}`}>Today</h1>
+            <h1 data-today-page-title data-navbar-title={desktop ? "true" : undefined} className={`today-page-title ${COMPACT_DISPLAY_HEADLINE}`}>{weekdayTitle}</h1>
           </div>
           <div className={`today-hero-value ${COMPACT_DISPLAY_HEADLINE}`}>
             <span className="today-hero-number rounded-inner bg-muted/25 shimmer" style={{width:'.62em',height:'.85em'}}/>
@@ -189,11 +189,13 @@ const MobileTodayActionRow = ({ row, expanded, onToggle, onNavigate, routingPath
 export const MobileToday = ({
     adaptiveTablet = false,
     desktop = false,
+    weekdayTitle,
     today,
     glanceItems = [],
     quickActions = [],
     invitationContent = null,
     rows = [],
+    readinessRecommendation = null,
     live = false,
     role,
     loading = false,
@@ -234,8 +236,9 @@ export const MobileToday = ({
     // Desktop parity: an expanded id that no longer exists in the recomputed rows
     // (role/live flip) silently collapses instead of pointing at a ghost row.
     const activeExpandedRow = useMemo(() => (
-        rows.some((row) => row.id === expandedRow) ? expandedRow : null
-    ), [expandedRow, rows]);
+        (rows.some((row) => row.id === expandedRow) || readinessRecommendation?.id===expandedRow) ? expandedRow : null
+    ), [expandedRow, rows, readinessRecommendation]);
+    React.useEffect(()=>{if(!readinessRecommendation && expandedRow==='ivi-staffing')setExpandedRow(null);},[readinessRecommendation,expandedRow]);
 
     const handleNavigate = useCallback((event, path, item) => {
         if (!path) return;
@@ -256,7 +259,7 @@ export const MobileToday = ({
     const primaryOpening = Boolean(hero.path) && routingPath === hero.path && (!routingIntent || routingIntent === 'primary');
     const openPrimary = () => hero.requestScope ? onAction?.(hero.path, {requestScope:hero.requestScope,source:'primary'}) : onAction?.(hero.path);
     const primaryLabel = hero.primaryAction === 'Review' && hero.path === '/emergencies' ? 'Review requests' : hero.primaryAction;
-    const presentation = getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems });
+    const presentation = getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems, readinessRecommendation });
     const primaryCard = (
         <TapButton
             onClick={openPrimary}
@@ -292,7 +295,7 @@ export const MobileToday = ({
                                             so its appearance never shifts layout. */}
                                         <span className="today-update-slot" data-updating={Boolean(isFetching || refreshing)}>{(isFetching || refreshing) && <UpdatingPill />}</span>
                                         </div>
-                                        <h1 data-today-page-title data-navbar-title={desktop ? "true" : undefined} className={`today-page-title ${COMPACT_DISPLAY_HEADLINE}`}>Today</h1>
+                                        <h1 data-today-page-title data-navbar-title={desktop ? "true" : undefined} aria-hidden={desktop ? true : undefined} className={`today-page-title ${COMPACT_DISPLAY_HEADLINE}`}>{weekdayTitle}</h1>
                                     </div>
                                     <h2 aria-label={hero.headline} className={"today-hero-value " + (desktop ? DESKTOP_DISPLAY_HEADLINE : COMPACT_DISPLAY_HEADLINE)}>
                                         {headline.count !== null ? <><ExpressiveNumber data-today-hero-number data-count-digits={headline.count.length} className={`today-hero-number ${signalInk}`} value={headline.count}/><span className="today-hero-label">{headline.label}</span></> : <span className="today-hero-label today-hero-solo">{headline.label}</span>}
@@ -308,7 +311,7 @@ export const MobileToday = ({
                                 </section>
     );
     const recommendationContent = (
-additionalCards > 0 && <section data-mobile-canvas-gutter className="px-4 today-recommendations" data-today-recommendations aria-label="Recommendations">
+(additionalCards > 0 || presentation.proactive) && <section data-mobile-canvas-gutter className="px-4 today-recommendations" data-today-recommendations aria-label="Recommendations">
                                     <div data-today-stack-face className={`relative isolate ${!recommendationsExpanded && additionalCards > 0 ? (additionalCards > 1 ? 'mb-4' : 'mb-2') : ''}`}>
                                         {/* Actual layered card silhouettes, not a detached stripe. Opaque
                                             bases keep the existing translucent card film from showing the
@@ -324,7 +327,10 @@ additionalCards > 0 && <section data-mobile-canvas-gutter className="px-4 today-
                                             </div>
                                         )}
                                         <div className="relative rounded-card surface-page-elevation today-recommendation-face">
-                                    <TapButton
+                                    {presentation.proactive && <div className="px-4 py-2" data-today-readiness-recommendation>
+                                        <MobileTodayActionRow row={presentation.proactive} expanded={activeExpandedRow === presentation.proactive.id} onToggle={handleToggleRow} onNavigate={onAction} routingPath={routingPath}/>
+                                    </div>}
+                                    {additionalCards > 0 && <><TapButton
                                         aria-expanded={recommendationsExpanded}
                                         aria-controls="today-recommendation-details"
                                         data-today-recommendation-toggle
@@ -358,7 +364,7 @@ additionalCards > 0 && <section data-mobile-canvas-gutter className="px-4 today-
                                                 </div>
                                             )}
                                         </div>
-                                    </motion.div>
+                                    </motion.div></>}
                                     </div></div>
                                 </section>
     );
@@ -391,7 +397,7 @@ presentation.glance.length > 0 && <section data-mobile-canvas-gutter className="
             >
                 <div ref={frameRef} data-today-content-frame className={adaptiveTablet?"relative z-10 tablet-today-container":"relative z-10"}>
                     {showSkeleton ? (
-                        <MobileTodaySkeleton adaptiveTablet={adaptiveTablet} />
+                        <MobileTodaySkeleton adaptiveTablet={adaptiveTablet} desktop={desktop} weekdayTitle={weekdayTitle} />
                     ) : (
                         <div className={adaptiveTablet?"tablet-today-layout":"space-y-8 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:space-y-0"}>
                             <div data-today-split={splitToday?true:undefined} className={adaptiveTablet?"tablet-today-content space-y-8":"space-y-8 md:space-y-6"}>

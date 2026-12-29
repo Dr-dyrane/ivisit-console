@@ -67,7 +67,7 @@ export const DoctorModalView = ({
     if(isCreate&&createStep<3){event.preventDefault();if(createStep===1?canAdvance:validExperience)setCreateStep(step=>step+1);return;}
     return handleSubmit(event);
   };
-  const heading=isCreate?['Add staff','Additional details','Review new staff'][createStep-1]:isView?({contact:'Contact and identity',professional:'Professional details',activity:'Activity',details:'View details'}[detailGroup]||'Staff details'):`Edit ${({name:'name',specialization:'specialty',email:'email',phone:'phone',license_number:'license',experience:'experience',about:'notes'})[editingField]||'staff'}`;
+  const heading=isCreate?['Add doctor','Additional details','Review new doctor'][createStep-1]:isView?({contact:'Contact and identity',professional:'Professional details',activity:'Activity',details:'View details'}[detailGroup]||'Doctor details'):`Edit ${({name:'name',specialization:'specialty',email:'email',phone:'phone',license_number:'license',experience:'experience',about:'notes'})[editingField]||'staff'}`;
   const back=isCreate?(createStep>1?()=>setCreateStep(step=>step-1):undefined):!isView?()=>setEditingField(null):detailGroup?()=>setDetailGroup(detailGroup==='details'?null:'details'):undefined;
   const projection = doctor ? getStaffProjection(doctor) : null;
   const workflow = <form onSubmit={submit} className="min-w-0 space-y-3" data-staff-workflow-stage={isCreate?'create-'+createStep:isView?detailGroup||'summary':'edit'}>
@@ -75,7 +75,7 @@ export const DoctorModalView = ({
       {isCreate&&<WorkflowProgress step={createStep} total={3}/>}
       {isView ? <>
         {!detailGroup&&<>
-        <ProfileIdentityHero centered name={formData.name || 'Staff member'} avatar={projection?.avatar} initials={getInitials(formData.name)} eyebrow={formData.specialization || undefined} statusPill={status}/>
+        <ProfileIdentityHero centered name={formData.name || 'Doctor'} avatar={projection?.avatar} initials={getInitials(formData.name)} eyebrow={formData.specialization || undefined} statusPill={status}/>
         <WorkflowGroup iconRows family="record">
           <WorkflowRow icon={Building2} label="Facility" detail={facilityName} valueOnRight/>
         </WorkflowGroup>
@@ -101,7 +101,7 @@ export const DoctorModalView = ({
           <WorkflowGroup iconRows family="field">
           <WorkflowRow icon={Mail} label="Email" detail={formData.email||'Not set'} valueOnRight {...fieldProps('email')}/>
           <WorkflowRow icon={Phone} label="Phone" detail={formData.phone||'Not set'} valueOnRight {...fieldProps('phone')}/>
-          {doctor?.id&&<WorkflowRow icon={IdCard} label="Staff ID" detail={doctor.id} copyValue={doctor.id}/>}
+          {doctor?.id&&<WorkflowRow icon={IdCard} label="Doctor ID" detail={doctor.id} copyValue={doctor.id}/>}
         </WorkflowGroup></>}
         {detailGroup==='professional'&&<WorkflowGroup iconRows family="field">
           <WorkflowRow icon={IdCard} label="License" detail={formData.license_number||'Not set'} valueOnRight {...fieldProps('license_number')}/>
@@ -118,7 +118,7 @@ export const DoctorModalView = ({
           {projection.ratingChip&&<WorkflowRow icon={Award} label="Rating" detail={projection.ratingChip} valueOnRight/>}
         </WorkflowGroup>}
       </> : isCreate&&createStep===3 ? (
-        <section aria-label="Review new staff" className="space-y-3">
+        <section aria-label="Review new doctor" className="space-y-3">
           <WorkflowGroup iconRows family="field">
             <WorkflowRow icon={UserRound} label="Full name" detail={formData.name} valueOnRight/>
             <WorkflowRow {...staffSpecialtyIdentity(formData.specialization)} label="Specialty" detail={formData.specialization} valueOnRight/>
@@ -132,7 +132,7 @@ export const DoctorModalView = ({
             {formData.about&&<WorkflowRow icon={FileText} label="Notes" detail={formData.about}/>}
             <WorkflowRow icon={CheckCircle2} label="Status" detail={status.label} valueOnRight/>
           </WorkflowGroup>
-          <p className="px-2 text-xs text-muted-foreground">This adds a staff directory record. It does not create a sign-in account.</p>
+          <p className="px-2 text-xs text-muted-foreground">Roster only. No account or access granted.</p>
         </section>
       ) : (
               <div className="grid gap-3">
@@ -253,11 +253,11 @@ export const DoctorModalView = ({
               </div>
       )}
       {!isView && <WorkflowPrimary type="submit" disabled={saving||!canManageStaff||facilityOutOfScope||(isCreate&&(createStep===1?!canAdvance:createStep===2?!validExperience:!canAdvance||!validExperience))}>
-          {saving?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:null}{saving?'Saving':isCreate?createStep<3?'Continue':'Add staff':'Save changes'}
+          {saving?<Loader2 className="mr-2 h-4 w-4 animate-spin"/>:null}{saving?'Saving':isCreate?createStep<3?'Continue':'Add doctor':'Save changes'}
         </WorkflowPrimary>}
       </form>;
   if (embedded) return workflow;
-  return <MobileDetailSheet isOpen={isOpen} onClose={()=>closeModal(false)} title={isCreate?'Add staff':title} workflowActive workflowCloseDisabled={saving} onWorkflowClose={()=>closeModal(false)} workflow={workflow}/>;
+  return <MobileDetailSheet isOpen={isOpen} onClose={()=>closeModal(false)} title={isCreate?'Add doctor':title} workflowActive workflowCloseDisabled={saving} onWorkflowClose={()=>closeModal(false)} workflow={workflow}/>;
 };
 
 // Filter only the already-authorized facility options; selection preserves the

@@ -1,6 +1,7 @@
+import { DirectoryAddButton } from '../../console/DirectoryAdd';
 import { HospitalVerificationBadge } from '../../mobile/hospitals/HospitalVerificationBadge';
 import React, { useRef } from 'react';
-import { Activity, Ambulance, Bed, Hospital, ChartNoAxesCombined, ChevronRight, Plus } from 'lucide-react';
+import { Activity, Ambulance, Bed, Hospital, ChartNoAxesCombined, ChevronRight } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
@@ -8,7 +9,7 @@ import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { HospitalDirectoryDisclosure } from './HospitalDirectoryDisclosure';
 import { GROUP_PANEL_FLAT, Hairline, ROW_TRAILING_META } from '../../mobile/canon/GroupedList';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
-import { getMobileHospitalKpis, getHospitalStatus } from '../../mobile/hospitals/mobileHospitalsModel';
+import { getMobileHospitalKpis, getHospitalStatus, getMobileHospitalRowModel } from '../../mobile/hospitals/mobileHospitalsModel';
 import { getHospitalMobileStats, reportedCount } from '../../mobile/hospitals/hospitalMobileStatsModel';
 import {
   ActivitySheet,
@@ -143,6 +144,7 @@ export const HospitalsDesktopWorkspace = ({
     >
       <div className="px-3 shrink-0">
         <HospitalDirectoryDisclosure headline={signal.headline} lead={signal}
+          addControl={onCreateHospital && <DirectoryAddButton aria-label="Add hospital" onClick={onCreateHospital} />}
           toneClass={hospitalToneClass[signal.tone]||hospitalToneClass.muted} loading={loading}
           hasFilter={hasFilter} onSignalActivate={signal.actionFilter?()=>setKpiFilter(signal.actionFilter):undefined}
           capacitySummary={(<div data-hospital-capacity-summary className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground" aria-live="polite">
@@ -177,7 +179,6 @@ export const HospitalsDesktopWorkspace = ({
             onRefresh={onRefresh}
             refreshing={isFetching}
             refreshNoun="hospitals"
-            preFilterSlot={onCreateHospital?<Button variant="ghost" size="icon" aria-label="Add hospital" title="Add hospital" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95" onClick={onCreateHospital}><Plus className="h-5 w-5"/></Button>:undefined}
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
@@ -363,14 +364,14 @@ const HospitalRow = ({
       </span>
 
       <span data-hospital-bed-meta className={ROW_TRAILING_META}>
-        {reportedCount(hospital.available_beds) ?? <span title="Not reported" aria-label="Beds not reported">—</span>}
+        {reportedCount(hospital.total_beds) === 0 && reportedCount(hospital.available_beds) === 0 ? <span className="text-xs">Not configured</span> : reportedCount(hospital.available_beds) ?? <span title="Not reported" aria-label="Beds not reported">—</span>}
       </span>
 
       <span className="text-sm tabular-nums text-muted-foreground">
         {formatHospitalWait(hospital.emergency_wait_time_minutes)}
       </span>
 
-      <TableTimestamp value={hospital.created_at} prefix="hospital"/>
+      <div><TableTimestamp value={hospital.created_at} prefix="hospital"/><span className="block text-[10px] text-muted-foreground" title="Availability report">{getMobileHospitalRowModel(hospital).freshness ? "Reported "+getMobileHospitalRowModel(hospital).freshness : "No availability update"}</span></div>
 
       <Button
         variant="ghost"

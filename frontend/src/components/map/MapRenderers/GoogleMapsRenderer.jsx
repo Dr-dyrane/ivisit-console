@@ -1,22 +1,21 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { APIProvider, Map } from '@vis.gl/react-google-maps';
+import { Map } from '@vis.gl/react-google-maps';
+import {GoogleReplayMotion} from './GoogleReplayMotion';
+import {useMapRouteNotice} from './useMapRouteNotice';
+import {GoogleMapProvider} from './google-maps/GoogleMapProviderGuard';
+import {startForegroundLoadWindow} from './google-maps/foregroundLoadWindow';
+import {groupIncludesSelection,providerMarkerRelevant} from '../MarkerIcons/providerMarkerGroups';
+import {useProviderMarkerGrouping} from '../MarkerIcons/useProviderMarkerGrouping';
+import {MapGroupChooser} from '../MarkerIcons/MapGroupChooser';
 import { MapPerspectiveControl } from './google-maps/MapPerspectiveControl';
 import { GoogleMapsMapRefiner } from '../MapRefiner/GoogleMapsRefiner';
 import { GoogleMapsSmartRoute } from '../MapRefiner/GoogleMapsSmartRoute';
 import {useMapRideMetricReporter} from '../MapRideMetrics';
 import {useRoutedCameraGeometry} from '../MapRefiner/useRoutedCameraGeometry';
 import {
-  AmbulanceMarkerLayer,
-  EmergencyMarkerLayer,
-  HospitalMarkerLayer,
-  UserLocationMarker,
+  AmbulanceMarkerLayer, ProviderGroupMarker, EmergencyMarkerLayer, HospitalMarkerLayer, UserLocationMarker,
 } from './google-maps/GoogleMapMarkerLayers';
-import {
-  GOOGLE_MAPS_API_KEY,
-  GOOGLE_MAP_ID,
-  LAGOS_CENTER,
-  getRouteStrokeOptions,
-} from './google-maps/presentation';
+import { GOOGLE_MAPS_API_KEY, GOOGLE_MAP_ID, LAGOS_CENTER, getRouteStrokeOptions } from './google-maps/presentation';
 export const GoogleMapsRenderer = ({
   theme,
   mapStyles,
@@ -31,22 +30,24 @@ export const GoogleMapsRenderer = ({
   hospitals,
   getPriorityColor,
   getStatusColor: _getStatusColor,
-  routePrimaryColor,
-  setSelectedMarker,
-  selectedMarker,
+  routePrimaryColor, setSelectedMarker, selectedMarker,
   fallback,
   onUnavailable,
 }) => {
-  const reportMetrics=useMapRideMetricReporter();
+  const useCloudMapStyling = Boolean(GOOGLE_MAP_ID), reportMetrics=useMapRideMetricReporter();
   const [tilesReady, setTilesReady] = useState(false);
+  const replayRoute=activeRoutes.find(route=>route.motion);
+  const {visible,groupIds,groups,singles,setGroupIds,closeGroup,onIdle,vehicle,arrivalGroup}=useProviderMarkerGrouping({requests:filteredRequests,ambulances,hospitals,showLayers,replay:replayRoute?.motion});
+  const isRelevant=(type,data)=>providerMarkerRelevant(type,data,selectedMarker,activeRoutes);
+  const selectMarker=marker=>{closeGroup();setSelectedMarker?.(marker);};
   const [routeStates,setRouteStates]=useState({});
   const {cameraRoutes,reportGeometry}=useRoutedCameraGeometry(activeRoutes);
   const reportRouteState=useCallback((id,state)=>setRouteStates(previous=>previous[id]===state?previous:{...previous,[id]:state}),[]);
-  const hasPreview=activeRoutes.some(route=>!route.routable || !['road','stale-road'].includes(routeStates[route.id]));
+  const hasPreview=activeRoutes.some(route=>!route.motion&&(!route.routable || !['road','stale-road'].includes(routeStates[route.id])));
   const hasStaleRoad=activeRoutes.some(route=>route.routable&&routeStates[route.id]==='stale-road');
   const hasPlannedRoad=activeRoutes.some(route=>route.routable&&route.state!=='active'&&routeStates[route.id]==='road');
-  const failed = useRef(false);
-  const unavailableRef = useRef(onUnavailable);
+  useMapRouteNotice(tilesReady?(hasPreview?"Direct connection · not a driving route":hasStaleRoad?"Last calculated route · refresh unavailable":hasPlannedRoad?"Road estimate · planned connection":null):null);
+  const failed = useRef(false), unavailableRef = useRef(onUnavailable);
   unavailableRef.current = onUnavailable;
   const fail = useCallback(() => {
     if (failed.current) return;
@@ -56,8 +57,7 @@ export const GoogleMapsRenderer = ({
   useEffect(() => {
     if (!GOOGLE_MAPS_API_KEY) { fail(); return; }
     if (tilesReady) return;
-    const timer = setTimeout(fail, 12000);
-    return () => clearTimeout(timer);
+    return startForegroundLoadWindow(fail);
   }, [fail, tilesReady]);
   if (!GOOGLE_MAPS_API_KEY) {
     return fallback || (
@@ -66,21 +66,22 @@ export const GoogleMapsRenderer = ({
       </div>
     );
   }
-  const useCloudMapStyling = Boolean(GOOGLE_MAP_ID);
   return (
     <div className="relative h-full w-full" data-google-basemap={tilesReady ? 'ready' : 'loading'}>
-    <APIProvider apiKey={GOOGLE_MAPS_API_KEY} libraries={useCloudMapStyling ? ['marker'] : []} onError={fail}>
+    <GoogleMapProvider apiKey={GOOGLE_MAPS_API_KEY} libraries={useCloudMapStyling ? ['marker'] : []} onUnavailable={fail}>
       <Map
         {...(GOOGLE_MAP_ID ? { mapId: GOOGLE_MAP_ID } : {})}
         defaultCenter={focusLocation || LAGOS_CENTER}
         defaultZoom={12}
+        onIdle={onIdle}
+        onDragstart={closeGroup}
         className="w-full h-full"
         gestureHandling="greedy"
         renderingType={useCloudMapStyling ? "VECTOR" : "RASTER"}
         onTilesLoaded={() => setTilesReady(true)}
         disableDefaultUI
         {...(useCloudMapStyling ? {} : { styles: mapStyles })}
-        backgroundColor={theme === 'dark' ? '#0b0f1a' : '#f8fafc'}
+        backgroundColor={theme === 'dark' ? '#141414' : '#F6F6F6'}
         defaultTilt={0}
       >
         {useCloudMapStyling && <MapPerspectiveControl />}
@@ -90,7 +91,9 @@ export const GoogleMapsRenderer = ({
           selection={selectedMarker?.type==="ambulance"?{...selectedMarker,data:ambulances?.find(unit=>unit.id===selectedMarker.data?.id)||selectedMarker.data}:selectedMarker} routes={cameraRoutes} points={[...(showLayers.emergencies?filteredRequests||[]:[]),...(showLayers.ambulances?ambulances||[]:[]),...(showLayers.hospitals?hospitals||[]:[])]}
           styles={useCloudMapStyling ? null : mapStyles}
         />
-        {activeRoutes.map((route) => (
+        {replayRoute&&<GoogleReplayMotion route={replayRoute} vehicle={vehicle?.data}
+          onSelect={()=>arrivalGroup?setGroupIds([vehicle.id,...arrivalGroup.members.map(point=>point.id)]):vehicle&&selectMarker({type:'ambulance',data:vehicle.data})}/>}
+        {activeRoutes.filter(route=>!route.motion).map((route) => (
           <GoogleMapsSmartRoute
             key={route.id}
             onRouteState={state=>reportRouteState(route.id,state)}
@@ -109,31 +112,32 @@ export const GoogleMapsRenderer = ({
           <EmergencyMarkerLayer
             canUseAdvancedMarkers={useCloudMapStyling}
             getPriorityColor={getPriorityColor}
-            requests={filteredRequests}
-            selectedMarker={selectedMarker}
-            setSelectedMarker={setSelectedMarker}
+            requests={singles.filter(marker=>marker.type==='emergency').map(marker=>marker.data)}
+            selectedMarker={selectedMarker} isRelevant={isRelevant}
+            setSelectedMarker={selectMarker}
           />
         )}
         {showLayers.ambulances && (
           <AmbulanceMarkerLayer
-            ambulances={ambulances}
+            ambulances={singles.filter(marker=>marker.type==='ambulance').map(marker=>marker.data)}
             canUseAdvancedMarkers={useCloudMapStyling}
-            selectedMarker={selectedMarker}
-            setSelectedMarker={setSelectedMarker}
+            selectedMarker={selectedMarker} isRelevant={isRelevant}
+            setSelectedMarker={selectMarker}
           />
         )}
         {showLayers.hospitals && (
           <HospitalMarkerLayer
             canUseAdvancedMarkers={useCloudMapStyling}
-            hospitals={hospitals}
-            selectedMarker={selectedMarker}
-            setSelectedMarker={setSelectedMarker}
+            hospitals={singles.filter(marker=>marker.type==='hospital').map(marker=>marker.data)}
+            selectedMarker={selectedMarker} isRelevant={isRelevant}
+            setSelectedMarker={selectMarker}
           />
         )}
+        {groups.filter(group=>group.members.length>1).map(group=><ProviderGroupMarker key={group.id} group={group} canUseAdvancedMarkers={useCloudMapStyling} selected={groupIncludesSelection(group,selectedMarker)} subdued={!group.members.some(member=>isRelevant(member.type,member.data))} onClick={()=>setGroupIds(group.members.map(marker=>marker.id))}/>)}
         <UserLocationMarker canUseAdvancedMarkers={useCloudMapStyling} userLocation={userLocation}/>
       </Map>
-    </APIProvider>
-    {(hasPreview||hasStaleRoad||hasPlannedRoad) && <div className="map-fallback-route-status absolute bottom-7 left-4 z-[3] rounded-button chrome-glass px-3 py-2 text-xs font-medium" role="status">{hasPreview?'Dotted line · direct connection':hasStaleRoad?'Last calculated route · refresh unavailable':'Road estimate · planned connection'}</div>}
+    </GoogleMapProvider>
+    <MapGroupChooser ids={groupIds} markers={visible} onClose={closeGroup} onSelect={(type,data)=>selectMarker({type,data})}/>
     </div>
   );
 };

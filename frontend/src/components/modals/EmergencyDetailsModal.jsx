@@ -374,8 +374,8 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
               <p className="text-sm text-muted-foreground">{combinedCash ? (activeRequest.service_type === 'bed' ? 'Approve cash and confirm the bed reservation together.' : 'Approve cash and send an offer to a ready responder.') : (activeRequest.service_type === 'bed' ? 'Confirm payment before accepting the bed request.' : 'Confirm payment before assigning a responder.')}</p>
               {paymentData && !canReviewCash && <p role="status" className="text-sm text-muted-foreground">Only the payment-owning organization can approve or decline this payment.</p>}
               <div className={compact ? "px-1 py-2" : "rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]"}>
-                {compact ? <WorkflowRow embedded {...requestIdentity.payment} label="Payment total" detail={renderProjection.paymentDisplay.amountLabel} valueOnRight/> : <>
-                  <p className="eyebrow">Payment total</p>
+                {compact ? <WorkflowRow embedded {...requestIdentity.payment} label="Recorded payment total" detail={renderProjection.paymentDisplay.amountLabel} valueOnRight/> : <>
+                  <p className="eyebrow">Recorded payment total</p>
                   <p className="mt-1 text-xl font-bold text-foreground">{renderProjection.paymentDisplay.amountLabel}</p>
                 </>}
                 <CostBreakdownLines breakdown={renderProjection.paymentDisplay.breakdown} />

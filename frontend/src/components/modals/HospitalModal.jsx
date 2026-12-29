@@ -1,3 +1,5 @@
+import { ProgressiveAddress } from '../address/ProgressiveAddress';
+import { addressReady, formatAddress } from '../address/addressModel';
 import { hospitalStatusIdentity } from '../../constants/hospitalStatusIdentity';
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -6,7 +8,7 @@ import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
-import { WorkflowInput, WorkflowTextarea, WorkflowField } from '../ui/workflow-field';
+import { WorkflowInput, WorkflowField } from '../ui/workflow-field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { ModalShell } from '../ui/ModalShell';
 import { DetailRailShell,DetailRailActions } from '../console/WorkspaceStage';
@@ -61,6 +63,8 @@ export const HospitalModal = ({ isOpen, onClose, hospital, mode, onSave, inline=
   const allowedInitial=['details','location'].includes(initialEditStage)||(initialEditStage==='system'&&canManageVerification)?initialEditStage:'choose';
   const field = isHospitalEditField(initialEditStage,initialField,canManageVerification) ? initialField : null;
   const initialStage=field?'field':allowedInitial;
+  const [addressDraft, setAddressDraft] = useState(null);
+  const addressIncomplete = addressDraft && !addressReady(addressDraft);
   const [editStage,setEditStage] = useState(initialStage);
   const [editOrigin,setEditOrigin] = useState('details');
   const [unconfirmed,setUnconfirmed] = useState(false);
@@ -81,7 +85,7 @@ export const HospitalModal = ({ isOpen, onClose, hospital, mode, onSave, inline=
 
   useEffect(() => {
     const next = buildInitialHospitalForm(hospital);
-    baseline.current = next;
+    baseline.current = next; setAddressDraft(null);
     setFormData(next); setEditStage(initialStage); setUnconfirmed(false); setReviewError('');
     // Preserve an in-progress draft when a same-record refresh changes the object.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -119,11 +123,17 @@ export const HospitalModal = ({ isOpen, onClose, hospital, mode, onSave, inline=
     }));
   };
 
+  const addressFields = <ProgressiveAddress prefix="metadata" original={baseline.current?.address}
+    value={addressDraft || {}} disabled={loading || editStage === 'review'}
+    onChange={next => {
+      setAddressDraft(next);
+      setFormData(current => ({...current, address: addressReady(next) ? formatAddress(next) : baseline.current.address}));
+    }} />;
   const proposedChanges = buildHospitalMetadataChanges(baseline.current, formData, canManageVerification);
   const changes = field ? Object.fromEntries(Object.entries(proposedChanges).filter(([key])=>key===field)) : proposedChanges;
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (isView || !canManageHospital || saveLock.current || unconfirmed || editStage==='confirmed') return;
+    if (addressIncomplete || isView || !canManageHospital || saveLock.current || unconfirmed || editStage==='confirmed') return;
     setReviewError('');
     if (!Object.keys(changes).length) { setReviewError('No changes to save.'); return; }
     if (('name' in changes && !changes.name) || ('address' in changes && !changes.address)) {
@@ -155,7 +165,15 @@ export const HospitalModal = ({ isOpen, onClose, hospital, mode, onSave, inline=
     }
   };
 
-  const stepBack = () => isView ? (section !== 'overview' ? setSection('overview') : onClose()) : unconfirmed ? onClose() : editStage!=='review'&&allowedInitial!=='choose' ? onClose() : setEditStage(editStage==='review' ? editOrigin : 'choose');
+  const stepBack = () => {
+    if (isView) return section !== 'overview' ? setSection('overview') : onClose();
+    if (unconfirmed) return onClose();
+    if (editStage === 'review') return setEditStage(editOrigin);
+    if (allowedInitial !== 'choose') return onClose();
+    // Incomplete edits already project the baseline address into formData.
+    if (editStage === 'location' && addressIncomplete) setAddressDraft(null);
+    setEditStage('choose');
+  };
   const sheetFieldStep=inlineSheet&&!isView&&field&&['field','review'].includes(editStage)&&!unconfirmed;
   const Shell=inlineSheet?HospitalSheetInlineShell:inline?HospitalInlineShell:ModalShell;
   return (
@@ -190,8 +208,7 @@ export const HospitalModal = ({ isOpen, onClose, hospital, mode, onSave, inline=
           {!sheetFieldStep&&<Button
             type="button"
             variant="ghost"
-            onClick={() => isView ? (section !== 'overview' ? setSection('overview') : onClose()) :
-              unconfirmed ? onClose() : editStage!=='review'&&allowedInitial!=='choose' ? onClose() : setEditStage(editStage==='review' ? editOrigin : 'choose')}
+            onClick={stepBack}
             className="h-12 rounded-button bg-muted/60 px-8 font-normal text-foreground hover:bg-foreground/[0.06] hover:text-foreground active:scale-[0.96]"
             disabled={loading || priceSaving}
           >
@@ -201,7 +218,7 @@ export const HospitalModal = ({ isOpen, onClose, hospital, mode, onSave, inline=
             <Button
               type="submit"
               form={HOSPITAL_FORM_ID}
-              disabled={loading || !canManageHospital || !Object.keys(changes).length}
+              disabled={loading || addressIncomplete || !canManageHospital || !Object.keys(changes).length}
               className="h-12 w-full rounded-button bg-foreground px-10 font-medium text-background shadow-none active:scale-[0.96] hover:bg-foreground/90"
             >
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -259,7 +276,7 @@ export const HospitalModal = ({ isOpen, onClose, hospital, mode, onSave, inline=
               ):field==='verified'?(
                 <label className="surface-card flex min-h-14 items-center gap-3 rounded-card px-4 py-3"><input id={field} type="checkbox" name={field} checked={formData.verified} onChange={handleChange} className="h-5 w-5 accent-primary"/>Verified partner</label>
               ):field==='address'?(
-                <WorkflowTextarea focusOnEntry={editStage==="field"} label={HOSPITAL_METADATA_LABELS[field]} placeholder={FACILITY_HINTS[field]} id={field} name={field} value={formData[field]||''} onChange={handleChange}/>
+                editStage==='review' ? <p className="break-words">{formData.address}</p> : addressFields
               ):(
                 <WorkflowInput focusOnEntry={editStage==="field"} label={HOSPITAL_METADATA_LABELS[field]} placeholder={FACILITY_HINTS[field]} id={field} name={field} type={field==='phone'?'tel':'text'} value={Array.isArray(formData[field])?formData[field].join(', '):formData[field]||''} onChange={event=>['specialties','features'].includes(field)?setFormData(current=>({...current,[field]:event.target.value.split(',').map(value=>value.trim())})):handleChange(event)} />
               )}
@@ -276,7 +293,7 @@ export const HospitalModal = ({ isOpen, onClose, hospital, mode, onSave, inline=
             setFormData={setFormData}
           />}
           {((!isView && editStage==='location') || (isView && section==='information')) &&
-          <HospitalLocationSection
+          <HospitalLocationSection addressFields={addressFields}
             formData={formData}
             handleChange={handleChange}
             isView={isView}

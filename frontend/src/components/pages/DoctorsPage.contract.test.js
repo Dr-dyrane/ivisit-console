@@ -54,11 +54,11 @@ describe('DoctorsPage Staff contract', () => {
   const hardgateSource = () => fs.readFileSync('scripts/check-ui-surface-hardgate.js', 'utf8');
   const gateSource = () => fs.readFileSync('docs/planning/PAGE_REVAMP_GATE.md', 'utf8');
 
-  it('surfaces the provider directory as Staff while preserving the /doctors route contract', () => {
+  it('surfaces the doctor directory as Roster while preserving the /doctors route contract', () => {
     expect(getRouteProtection('/doctors')).toEqual({
       minRole: 'org_admin',
       resource: 'doctors',
-      title: 'Staff',
+      title: 'Roster',
     });
 
     expect(getProtectedRoutesForRole('admin')).toContain('/doctors');
@@ -68,7 +68,7 @@ describe('DoctorsPage Staff contract', () => {
     expect(getProtectedRoutesForRole('viewer')).not.toContain('/doctors');
 
     expect(getAccessibleNav({ role: 'org_admin' }).ops.items.find((item) => item.path === '/doctors')?.label)
-      .toBe('Staff');
+      .toBe('Roster');
 
     const routes = routeSource();
     expect(routes).toContain("doctors: lazyNamedPage(() => import('../components/pages/DoctorsPage'), 'DoctorsPage')");
@@ -90,7 +90,7 @@ describe('DoctorsPage Staff contract', () => {
 
     expect(bottomBar).toContain('getRouteOwnedMobileAction(location.pathname, profile, pageAction, can)');
     expect(bottomBar).toContain("pathname.startsWith('/doctors')");
-    expect(bottomBar).toContain("label: 'Add staff'");
+    expect(bottomBar).toContain("label: 'Add doctor'");
     expect(bottomBar).toContain("color: 'staff'");
     expect(bottomBar).toContain('phoneRouteActionRequested');
     expect(bottomBar).toContain("action: dispatchWindowEvent('openDoctorModal')");
@@ -279,17 +279,22 @@ describe('DoctorsPage Staff contract', () => {
     expect(page).not.toContain('Paramedic');
   });
 
-  it('removes stale Staff mobile trend and Doctor-facing copy from the active surface', () => {
+  it('names the destination Roster while keeping doctor counts, search and creation specific', () => {
     const page = pageSource();
     const mobile = mobileSource();
     const activeStaffSource = `${page}\n${mobile}`;
 
-    expect(activeStaffSource).toContain("'Staff'");
-    expect(activeStaffSource).toContain('Search staff');
-    expect(activeStaffSource).toContain('No staff yet');
+    expect(page).toContain("usePageHeader('Roster',");
+    expect(page).toContain('aria-label="Filter doctors"');
+    expect(mobile).toContain('entityLabel="doctors"');
+    expect(mobile).toContain("label:'Doctors', value:totals.all");
+    for (const view of [page, mobile]) {
+      expect(view).toContain("label:'Add doctor', onSelect: onCreate");
+      expect(view).toContain('Search doctors...');
+    }
+    expect(activeStaffSource).toContain('No doctors yet');
     expect(activeStaffSource).not.toContain('Medical Staff');
     expect(activeStaffSource).not.toContain('ADD DOCTOR');
-    expect(activeStaffSource).not.toContain('Search doctors');
     expect(activeStaffSource).not.toContain('Staff Velocity');
     expect(activeStaffSource).not.toContain('Clinical Readiness');
     expect(activeStaffSource).not.toContain('Avg Rating');
@@ -324,14 +329,15 @@ describe('DoctorsPage Staff contract', () => {
     const panel = panelSource();
 
     expect(panel).toContain('export const DoctorsPanel = ({ staffContext }) =>');
-    expect(panel).toContain('label="Staff actions"');
-    expect(panel).toContain('label="Recent staff"');
+    expect(panel).toContain('label="Roster actions"');
+    expect(panel).toContain('label="Recent doctors"');
+    expect(panel).toContain('label="Add doctor"');
     expect(panel).toContain('context.canManage === true');
     expect(panel).toContain('context.canManageSchedules === true');
     expect(panel).toContain('<MobileStaffRow');
     expect(panel).toContain('openVisibleStaffRecord');
     expect(panel).toContain('afterPanelClose');
-    expect(panel).toContain('No staff in the current view.');
+    expect(panel).toContain('No doctors in this view.');
     expect(panel).toContain('role="status"');
     expect(panel).toContain('aria-live="polite"');
     expect(panel).toContain('label="Statistics"');
@@ -437,7 +443,7 @@ describe('DoctorsPage Staff contract', () => {
     expect(modal).toContain('if (!isOpen) return;');
     expect(modal).toContain('getHospitals({ quiet: true, limit: 500 })');
     expect(modal).toContain('toast.error(\'Select a facility first.\')');
-    expect(modal).toContain('toast.success(\'Staff member added.\')');
+    expect(modal).toContain('toast.success(\'Doctor added.\')');
     expect(modal).toContain('toast.success(\'Staff changes saved.\')');
     expect(modal).toContain('status: normalizeStaffDirectoryStatus(doctor?.status)');
     expect(modal).toContain('getDirectoryStatusIdentity');
@@ -450,8 +456,8 @@ describe('DoctorsPage Staff contract', () => {
     expect(modal).toContain('Synced from the linked account');
     expect(modal).not.toContain("updateField('status'");
     expect(modal).not.toContain('status: formData.status');
-    expect(modal).toContain('Staff profile');
-    expect(modal).toContain('Add staff');
+    expect(modal).toContain('Doctor profile');
+    expect(modal).toContain('Add doctor');
     expect(modal).toContain('Save changes');
 
     expect(modal).not.toContain("supabase.from('hospitals')");

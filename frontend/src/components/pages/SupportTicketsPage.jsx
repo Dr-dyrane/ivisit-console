@@ -1,6 +1,7 @@
+import { DirectoryAddButton } from '../console/DirectoryAdd';
 import React, { useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Filter, Plus, Trash2 } from 'lucide-react';
+import { Filter, Trash2 } from 'lucide-react';
 import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/LayoutContext';
 import { useNavigation } from '../../contexts/NavigationContext';
 import { SEOHead } from '../common/SEOHead';
@@ -89,17 +90,14 @@ export const SupportTicketsPage = () => {
     visibleModuleRail,
   } = controller;
 
-  const headerActions = useMemo(() => (
+  const createAction = useMemo(() => (
     canCreate ? (
-      <Button variant="ghost" size="icon" aria-label="New ticket" title="New ticket" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95"
-        type="button"
+      <DirectoryAddButton
+        aria-label="New ticket"
         onClick={handleCreate}
         data-state={activeActionFeedback === 'create' ? 'opening' : 'idle'}
         aria-busy={activeActionFeedback === 'create'}
-        
-      >
-        <Plus className="h-5 w-5" />
-      </Button>
+      />
     ) : null
   ), [activeActionFeedback, canCreate, handleCreate]);
 
@@ -164,7 +162,7 @@ export const SupportTicketsPage = () => {
       <div className="min-h-screen">
         <SEOHead title="Support" description="Track support requests and issue follow-up." />
         <MobileSupportTickets
-          createAction={headerActions}
+          createAction={createAction}
           tickets={ticketRows}
           stats={supportStats}
           filters={{ ...filters, kpiFilter }}
@@ -202,7 +200,7 @@ export const SupportTicketsPage = () => {
       <div>
         <SEOHead title="Support" description="Track support requests and issue follow-up." />
         <TabletSupport
-          createAction={headerActions}
+          createAction={createAction}
           tickets={ticketRows}
           stats={supportStats}
           loading={loading}
@@ -237,14 +235,12 @@ export const SupportTicketsPage = () => {
               canEdit={focusedTicket ? canEditTicket(focusedTicket) : false}
               canManage={canManageSupport}
               canAssign={canAssign}
-              canCreate={canCreate}
               assignPending={assignPending}
               deletePending={deletePending}
               onView={handleView}
               onEdit={handleEdit}
               onDelete={handleDelete}
               onAssign={handleAssign}
-              onCreate={handleCreate}
               faqs={supportFaqContext.faqs}
               embedded
             />
@@ -269,6 +265,7 @@ export const SupportTicketsPage = () => {
     <div className="min-h-screen text-foreground">
       <SEOHead title="Support" description="Track support requests and issue follow-up." />
       <SupportDesktopWorkspace
+        createAction={createAction}
         items={ticketRows}
         stats={supportStats}
         loading={loading}
@@ -276,7 +273,6 @@ export const SupportTicketsPage = () => {
         loadError={loadError}
         convergenceMessage={createConvergenceNotice?.message || null}
         isProviderOnly={isProviderOnly}
-        canCreate={canCreate}
         canManage={canManageSupport}
         canAssign={canAssign}
         canEditTicket={canEditTicket}
@@ -308,7 +304,6 @@ export const SupportTicketsPage = () => {
         onEdit={handleEdit}
         onDelete={handleDelete}
         onAssign={handleAssign}
-        onCreate={handleCreate}
         faqs={supportFaqContext.faqs}
         activeActionFeedback={activeActionFeedback}
         moduleRailItems={visibleModuleRail}

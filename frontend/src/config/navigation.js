@@ -45,7 +45,7 @@ export const NAV_CONFIG = {
             // Org Admin+ items (fleet/network management)
             { id: 'hospitals', path: '/hospitals', icon: navigationIdentity('/hospitals').icon, label: 'Hospitals', resource: 'hospitals', minRole: 'org_admin' },
             { id: 'ambulances', path: '/ambulances', icon: navigationIdentity('/ambulances').icon, label: 'Ambulances', resource: 'ambulances', minRole: 'org_admin' },
-            { id: 'doctors', path: '/doctors', icon: navigationIdentity('/doctors').icon, label: 'Staff', resource: 'doctors', minRole: 'org_admin' },
+            { id: 'doctors', path: '/doctors', icon: navigationIdentity('/doctors').icon, label: 'Roster', resource: 'doctors', minRole: 'org_admin' },
         ]
     },
     mgmt: {

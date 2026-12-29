@@ -28,7 +28,7 @@ function ScopedWalkthrough({scope,profile,children,location,navigate,demo}) {
   const setState=update=>setSaved(old=>({scope,state:typeof update==='function'?update(old.scope===scope?old.state:readGuide(scope)):update}));
   const [open,setOpen]=useState(false);
   if(saved.scope!==scope){setSaved({scope,state});setOpen(false);}
-  const steps=guideSteps(profile);
+  const steps=guideSteps(profile,Boolean(useAuth().demoRoster));
   const at=Math.min(state.at,Math.max(0,steps.length-1));
   const step=steps[at];
   const StepIcon=step?navigationIdentity(step.path).icon:Compass;
@@ -83,7 +83,7 @@ function ScopedWalkthrough({scope,profile,children,location,navigate,demo}) {
             <span>Workspace guide</span><span aria-hidden="true">·</span><span>{at+1} of {steps.length}</span>
           </div>
           <div role="progressbar" aria-label="Workspace guide progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={at+1}
-            className="flex gap-1">{steps.map((item,i)=><span key={item.path} aria-hidden="true" className={'h-1 flex-1 rounded-pill '+(i<=at?'bg-foreground':'bg-foreground/[0.08]')}/>)}</div>
+            className="flex gap-1">{steps.map((item,i)=><span key={item.id||item.path} aria-hidden="true" className={'h-1 flex-1 rounded-pill '+(i<=at?'bg-foreground':'bg-foreground/[0.08]')}/>)}</div>
         </header>
         <div className="min-w-0 space-y-3 py-3 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-icon identity-orb bg-foreground/[0.055] text-foreground dark:bg-white/[0.07]"><StepIcon className="h-6 w-6" aria-hidden="true"/></span>

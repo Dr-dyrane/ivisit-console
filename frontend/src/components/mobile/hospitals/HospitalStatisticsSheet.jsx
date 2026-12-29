@@ -30,12 +30,13 @@ export const HospitalStatisticsSheet=({open,onClose,stats,hospitals,profile,load
           {showUnknown&&<p className="mt-1 text-xs text-muted-foreground">{loading?'Updating statistics…':'Statistics unavailable. Try refreshing the hospital list.'}</p>}
         </div>
         <CopilotActionButton label="Explain these numbers" request={createHospitalStatisticsRequest({model,unavailable:showUnknown,profile})} onBeforeOpen={onClose}/>
-        <StatGroup label="Availability" rows={[
+        <StatGroup label="Operational status" rows={[
           {label:'Available',value:value('available'),icon:Hospital,tone:'success'},
           {label:'Busy',value:value('busy'),icon:Clock,tone:'warning'},
           {label:'Full',value:value('full'),icon:AlertCircle,tone:'danger'},
           ...(model.other>0?[{label:'Other status',value:value('other'),icon:Circle}]:[]),
         ]}/>
+        <p className="px-2 text-xs text-muted-foreground">Status is independent of bed counts. Busy facilities may still report available beds.</p>
         <StatGroup label="Listed hospitals" rows={[
           {label:'Available beds',value:showUnknown?null:model.beds.value,icon:Bed,tone:'warning',hint:capacityHint(model.beds)},
           {label:'Reported ambulances',value:showUnknown?null:model.fleet.value,icon:Ambulance,tone:'primary',hint:capacityHint(model.fleet)}

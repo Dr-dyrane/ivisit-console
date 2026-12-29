@@ -23,6 +23,11 @@ const QUICK_ACTIONS = {
     ['/visits', 'Visits', 'Scheduled care'],
     ['/support-tickets', 'Support', 'Get help'],
   ],
+  pharmacy: [
+    ['/emergencies', 'Requests', 'Review available requests'],
+    ['/support-tickets', 'Support', 'Get help'],
+    ['/settings', 'Settings', 'Your account'],
+  ],
   driver: [
     ['/emergencies', 'Requests', 'Your assigned work'],
     ['/map', 'Live map', 'Track reported locations'],
@@ -42,7 +47,7 @@ export function getTodayQuickActions(profile) {
   if (!profile?.role) return [];
   const role = profile.role;
   if (role === 'org_admin' && !profile.organization_id) return [];
-  const persona = role === 'provider' && RESPONDER_TYPES.has(profile.provider_type) ? 'driver' : role;
+  const persona = role === 'provider' && RESPONDER_TYPES.has(profile.provider_type) ? 'driver' : role === 'provider' && profile.provider_type === 'pharmacy' ? 'pharmacy' : role;
   const requested = QUICK_ACTIONS[persona] || [];
   const nav = getAccessibleNav(profile);
   const accessible = [...nav.main, ...[nav.ops, nav.mgmt, nav.finance, nav.user].flatMap(group => group?.items || [])];

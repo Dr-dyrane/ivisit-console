@@ -6,7 +6,7 @@ describe('primary destinations and layout',()=>{
   test('only the approved roles receive their existing care paths in the primary rail',()=>{
     const nav=getAccessibleNav({role:'org_admin'});
     const shown=projectIslandNavigation(nav);
-    expect(shown.main.map(i=>i.label)).toEqual(['Today','Hospitals','Requests','Live Map','Stats','Staff']);
+    expect(shown.main.map(i=>i.label)).toEqual(['Today','Hospitals','Requests','Live Map','Stats','Roster']);
     expect(shown.more.map(i=>i.label)).toEqual(expect.arrayContaining(['Visits','Ambulances']));
     expect(shown.more.some(i=>shown.main.some(main=>main.path===i.path))).toBe(false);
     expect(nav.ops.items.some(i=>i.path==='/hospitals')).toBe(true);

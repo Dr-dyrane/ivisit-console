@@ -8,18 +8,44 @@ import {canOfferIviDispatch,listIviOfferRequests,prepareIviResponderOffer,confir
 
 export const isDispatchDraftQuestion=q=>/^(?:(?:please|i (?:want|need) to) +)?(?:dispatch|assign|send) (?:an? |the )?(?:ambulance|responder|unit)[.!]?$/i.test(String(q||'').trim());
 
-export function IviDispatchPanel({profile,onCancel,onOpenRequests,onSettlement,onBusy}){
+// An in-memory selection from the latest conversational queue, not a model ID.
+export function matchingDispatchSelection(queue,selection){
+ return Boolean(selection&&queue?.availability==='available'&&Array.isArray(queue.rows)&&
+   Array.isArray(selection.refs)&&Number.isSafeInteger(queue.count)&&queue.count===selection.count&&
+   queue.count>=1&&queue.rows.length===Math.min(4,queue.count)&&queue.rows.length===selection.refs.length&&
+   new Set(selection.refs).size===selection.refs.length&&selection.refs.includes(selection.id)&&
+   queue.rows.every((row,i)=>row?.id===selection.refs[i]));
+}
+
+export function IviDispatchPanel({profile,onCancel,onOpenRequests,onSettlement,onBusy,initialSelection}){
  const queryClient=useQueryClient();
  const [phase,setPhase]=useState('loading'),[queue,setQueue]=useState(null),[draft,setDraft]=useState(null),[receipt,setReceipt]=useState(null),[note,setNote]=useState(null);
  const alive=useRef(false),lock=useRef(false),generation=useRef(0);
  const scope=useRef(profile);scope.current=profile;
  const scopeKey=JSON.stringify([profile?.id,profile?.role,profile?.organization_id,profile?.is_active,[...(profile?.hospital_ids||[])].sort(),[...(profile?.organization_scope?.facilityIds||[])].sort()]);
  const currentScopeKey=useRef(scopeKey);currentScopeKey.current=scopeKey;
+ const pendingSelection=useRef(initialSelection);
  const load=async(signal)=>{
    const key=scopeKey,version=++generation.current;
    setPhase('loading');setDraft(null);setNote(null);
-   try{const result=await listIviOfferRequests(profile,signal);if(alive.current&&version===generation.current&&key===currentScopeKey.current&&!signal?.aborted){setQueue(result);setPhase('choose');}}
-   catch{if(alive.current&&version===generation.current&&!signal?.aborted){setPhase('retry');setNote('Could not check the dispatch queue.');}}
+   const isCurrent=()=>alive.current&&version===generation.current&&key===currentScopeKey.current&&!signal?.aborted&&canOfferIviDispatch(scope.current);
+   try{
+     const selection=pendingSelection.current;pendingSelection.current=null;
+     if(!canOfferIviDispatch(profile))return;
+     const result=await listIviOfferRequests(profile,signal);
+     if(!isCurrent())return;
+     setQueue(result);
+     if(!selection||result?.availability==='denied'){setPhase('choose');return;}
+     if(!matchingDispatchSelection(result,selection)){
+       setPhase('choose');setNote('The queue changed. Choose from the updated requests. No offer was sent.');return;
+     }
+     setPhase('checking');
+     const fresh=await prepareIviResponderOffer(profile,selection.id,{signal,isCurrent});
+     if(!isCurrent())return;
+     if(fresh?.availability==='no_match'){setPhase('choose');setNote('No eligible unit was found in the checked fleet. No offer was sent.');return;}
+     if(fresh?.requestId!==selection.id||!fresh.ambulanceId)throw new Error('Invalid offer');
+     setDraft(fresh);setPhase('review');
+   }catch{if(isCurrent()){setPhase('retry');setNote('Could not verify the selected request. Check the queue again.');}}
  };
  useEffect(()=>{alive.current=true;const controller=new AbortController();void load(controller.signal);return()=>{alive.current=false;generation.current++;controller.abort();}; // eslint-disable-next-line react-hooks/exhaustive-deps
  },[scopeKey]);
@@ -46,7 +72,7 @@ export function IviDispatchPanel({profile,onCancel,onOpenRequests,onSettlement,o
      else{setPhase('retry');setNote('The request or ready ambulance changed. Check again before sending.');}
    }
    lock.current=false;
-   if(alive.current)onBusy?.(false);
+   onBusy?.(false);
  };
  if(!canOfferIviDispatch(profile))return <p role="alert">Dispatch preparation is unavailable for this role.</p>;
  const busy=['loading','checking','sending'].includes(phase);

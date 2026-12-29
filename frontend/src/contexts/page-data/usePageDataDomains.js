@@ -108,10 +108,10 @@ export const usePageDataDomains = ({
 
   const fetchVisitsData = useCallback(async () => runDomainLoad({
     domain: 'visits',
-    load: loadVisitsPageData,
+    load: () => loadVisitsPageData(profile),
     setData: setVisitsData,
     createFailureData: createNullFailureData,
-  }), [runDomainLoad]);
+  }), [runDomainLoad, profile]);
 
   const fetchAnalyticsData = useCallback(async () => runDomainLoad({
     domain: 'analytics',

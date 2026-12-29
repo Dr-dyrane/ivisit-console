@@ -27,6 +27,8 @@ import {
   searchService,
 } from '../../services/searchService';
 
+const resultLabel = category => category === 'Staff' ? 'Doctors' : category;
+
 const categoryColors = {
   'Staff': 'hsl(var(--primary))',
   'Doctors': 'hsl(var(--primary))',
@@ -81,7 +83,7 @@ function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,v
       {showResults&&!loading&&!searchError&&visibleSearchIssues.length>0&&<div role="status" className="rounded-inner bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-100">Some result groups could not be loaded. The results shown are still available.</div>}
       {showResults&&!loading&&!searchError&&visibleResults.map(group=>{
         const [Icon,tone]=phoneIdentity[group.category]||[Search,'muted'];
-        return <OverviewGroup key={query+group.category} label={group.category} items={group.items} count={group.items.length} hairlineInset={['Hospitals','Requests','Ambulances'].includes(group.category)?62:56}
+        return <OverviewGroup key={query+group.category} label={resultLabel(group.category)} items={group.items} count={group.items.length} hairlineInset={['Hospitals','Requests','Ambulances'].includes(group.category)?62:56}
           render={item=>item.type==='doctor'&&item.doctor?<MobileStaffRow doctor={item.doctor} onOpen={()=>onSelect(item)}/>:item.type==='ambulance'&&item.ambulance?<MobileAmbulanceRow showStation ambulance={item.ambulance} onOpen={()=>onSelect(item)}/>:item.type==='hospital'&&item.hospital?<MobileHospitalRow hospital={item.hospital} onOpen={()=>onSelect(item)}/>:item.type==='emergency'&&item.request?<PhoneSearchRequestRow item={item} onClick={()=>onSelect(item)}/>:item.type==='user'&&item.user?<MobileUserRow dataAttr="data-search-user-row" user={item.user} onOpen={()=>onSelect(item)}/>:item.type==='visit'?<SearchVisitLocator item={item} onClick={()=>onSelect(item)}/>:<PhoneSearchRow title={item.title||'Untitled'} subtitle={item.subtitle} Icon={Icon} tone={tone} avatar={item.avatar} rating={item.rating} onClick={()=>onSelect(item)}/>}/>;
       })}
       {!page&&showResults&&!loading&&!searchError&&visibleResults.length>0&&<CopilotActionButton label="Ask Ivi about these results" compact request={copilotRequest} onBeforeOpen={onClose}/>}
@@ -382,7 +384,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                           />
                         )}
                         <SectionHeading>
-                          {category.category}
+                          {resultLabel(category.category)}
                         </SectionHeading>
                         <span className="text-xs font-medium text-muted-foreground/60">
                           {category.items.length}

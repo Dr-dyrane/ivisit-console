@@ -167,6 +167,10 @@ export const getVisitSignal = ({ stats, visits, kpiFilter, loadError, viewMode =
   const option = visitStateOptions.find((item) => item.id === activeId) || visitStateOptions[0];
   const count = scopedCount ?? getVisitStateCount({ id: option.id, stats, visits });
 
+  if (loadError && visits.length === 0 && String(loadError).includes('No clinician identity')) {
+    return { icon: AlertCircle, tone: 'warning', label: 'Unavailable', headline: 'Schedule unavailable', subhead: 'Ask your administrator to link your clinician identity.' };
+  }
+
   if (loadError && count === 0 && visits.length === 0) {
     return {
       icon: AlertCircle,

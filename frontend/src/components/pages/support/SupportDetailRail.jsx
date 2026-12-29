@@ -1,8 +1,7 @@
 import React from 'react';
-import { Headphones, Plus } from 'lucide-react';
+import { Headphones } from 'lucide-react';
 import { DetailRailShell } from '../../console/WorkspaceStage';
 import { Shimmer } from '../../console/primitives';
-import { Button } from '../../ui/button';
 import { SupportRequestOverview } from './SupportRequestOverview';
 
 export const SupportDetailRail = ({
@@ -11,13 +10,11 @@ export const SupportDetailRail = ({
   hasFilter,
   canManage,
   canAssign,
-  canCreate,
   assignPending,
   deletePending,
   onView,
   onDelete,
   onAssign,
-  onCreate,
   faqs = [],
   embedded = false,
 }) => {
@@ -51,15 +48,6 @@ export const SupportDetailRail = ({
           <p className="mt-2 max-w-[260px] text-sm text-muted-foreground">
             {hasFilter ? 'Requests that match your filters will appear here.' : 'Select a request to see its details here.'}
           </p>
-          {canCreate && (
-            <Button
-              onClick={onCreate}
-              className="mt-5 h-11 rounded-button bg-foreground px-5 text-sm font-semibold text-background transition-all hover:bg-foreground/90 active:scale-95"
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              New ticket
-            </Button>
-          )}
         </div>
       </DetailRailShell>
     );

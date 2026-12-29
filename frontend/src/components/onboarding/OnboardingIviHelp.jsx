@@ -1,3 +1,4 @@
+import {readinessReply} from '../../features/copilot/iviReadiness';
 import React,{useEffect,useRef,useState} from 'react';
 import {ChevronLeft} from 'lucide-react';
 import {IviMark} from '../../features/copilot/components/IviMark';
@@ -8,7 +9,7 @@ export function OnboardingIviHelp({card,profile,organizationType,organizationMod
  const [reply,setReply]=useState(null),heading=useRef(null);
  useEffect(()=>heading.current?.focus({preventScroll:true}),[]);
  const ask=question=>{
-  const match=getIviOnboardingKnowledge(question,{profile,organizationType,organizationMode,correctionMode});
+  const match=readinessReply(question,reply)||getIviOnboardingKnowledge(question,{profile,organizationType,organizationMode,correctionMode});
   setReply(match||{title:card.title,body:'You are on this step. '+card.detail+' I can explain registration requirements and saved progress, but cannot verify details or submit registration for you.'});
  };
  return <section aria-labelledby="onboarding-ivi-title" className="space-y-5">

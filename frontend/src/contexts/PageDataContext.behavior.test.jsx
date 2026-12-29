@@ -14,6 +14,7 @@ const mockGetEmergencyRequests = jest.fn();
 const mockGetEmergencyRequestsPageStats = jest.fn();
 const mockGetDoctors = jest.fn();
 const mockGetVisitsPageData = jest.fn();
+const mockGetScheduledVisitTodayCount = jest.fn();
 const mockGetAnalyticsData = jest.fn();
 const mockGetVerificationStats = jest.fn();
 const mockGetWalletContextData = jest.fn();
@@ -53,6 +54,7 @@ jest.mock('../services/doctorsService', () => ({
 
 jest.mock('../services/visitsService', () => ({
   getVisitsPageData: (...args) => mockGetVisitsPageData(...args),
+  getScheduledVisitTodayCount: (...args) => mockGetScheduledVisitTodayCount(...args),
 }));
 
 jest.mock('../services/analyticsService', () => ({
@@ -156,6 +158,7 @@ describe('PageDataContext public behavior', () => {
         { id: 'doctor-2', status: 'on_call' },
       ],
     });
+    mockGetScheduledVisitTodayCount.mockResolvedValue(1);
     mockGetVisitsPageData.mockResolvedValue({
       stats: { total: 1 },
       visits: [{ id: 'visit-1' }],
@@ -395,7 +398,7 @@ describe('PageDataContext public behavior', () => {
       isAdmin,
     });
     mockGetEmergencyRequestsPageStats.mockRejectedValue(new Error('Requests unavailable'));
-    mockGetVisitsPageData.mockRejectedValue(new Error('Visits unavailable'));
+    mockGetScheduledVisitTodayCount.mockRejectedValue(new Error('Visits unavailable'));
 
     renderProvider();
     await act(flushPromises);
@@ -410,17 +413,13 @@ describe('PageDataContext public behavior', () => {
     expect(latestValue.domainLoading).toMatchObject({ emergency: false, visits: false });
 
     expect(channels.find(({ name }) => name === 'visit_changes')).toBeUndefined();
-    mockGetVisitsPageData.mockResolvedValue({ stats: { total: 1 }, visits: [] });
+    mockGetScheduledVisitTodayCount.mockResolvedValue(1);
     await act(async () => {
       window.dispatchEvent(new Event('focus'));
       await flushPromises();
     });
-    expect(mockGetVisitsPageData).toHaveBeenLastCalledWith({
-      quiet: true,
-      range: { start: 0, end: 4 },
-      sortConfig: { key: 'date', direction: 'desc' },
-    });
-    expect(latestValue.visitsData).toEqual({ stats: { total: 1 }, recent: [] });
+    expect(mockGetScheduledVisitTodayCount).toHaveBeenLastCalledWith({ id: 'provider-1', role: 'provider', provider_type: 'doctor' });
+    expect(latestValue.visitsData).toEqual({ stats: { today: 1 }, recent: [] });
     expect(latestValue.domainErrors).toEqual({ emergency: 'Requests unavailable' });
   });
 
@@ -507,7 +506,7 @@ describe('PageDataContext public behavior', () => {
 
     expect(mockGetEmergencyRequestsPageStats).toHaveBeenCalledTimes(2);
     expect(mockGetEmergencyRequests).toHaveBeenCalledTimes(2);
-    expect(mockGetVisitsPageData).toHaveBeenCalledTimes(2);
+    expect(mockGetScheduledVisitTodayCount).toHaveBeenCalledTimes(2);
     expect(mockGetAnalyticsData).not.toHaveBeenCalled();
     expect(mockGetVerificationStats).not.toHaveBeenCalled();
     expect(mockGetDoctors).not.toHaveBeenCalled();

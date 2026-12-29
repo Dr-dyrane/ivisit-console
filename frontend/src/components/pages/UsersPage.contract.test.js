@@ -18,6 +18,7 @@ describe('Users Page 14 identity contract', () => {
     read('src/components/pages/users/UsersDetailRail.jsx'),
     read('src/components/modals/UserModal.jsx'),
     read('src/components/pages/users/UsersPageOverlays.jsx'),
+    read('src/components/pages/users/useUsersAddActions.js'),
   ].join('\n');
 
   it('keeps PAGE-08 identity orchestration modular', () => {
@@ -97,7 +98,7 @@ describe('Users Page 14 identity contract', () => {
     expect(mobile).toContain('<MobileSelectionBar');
   });
 
-  it('routes every create-labelled entry point to the proved invitation command', () => {
+  it('keeps legacy invitation routes and gates separate roster actions on the isolated Demo', () => {
     const gate = read('docs/planning/PAGE_REVAMP_GATE.md');
     const page = pageSource();
     const contextAction = read('src/hooks/useContextAction.js');
@@ -108,12 +109,26 @@ describe('Users Page 14 identity contract', () => {
 
     expect(gate).toContain('Invitation command: admitted for platform and organization administrators within receiver scope.');
     expect(page).toContain("setModalMode('invite');");
-    expect(page).toContain('const handleCreate = handleInvite;');
-    expect(page).toContain("if (params.get('add') === 'true') handleCreate();");
+    expect(page).toContain('const roster = canManage && isIsolatedDemo ? demoRoster : null;');
+    expect(page).toContain("roster ? [{ label: 'Add user', onSelect: () => openPending('roster-add')");
+    expect(page).toContain("label: 'Pending people', onSelect: () => openPending('roster')");
+    expect(page).toContain("window.addEventListener('openPendingPerson', addPending)");
+    expect(page).toContain("window.addEventListener('openPendingPeople', listPending)");
+    expect(page).toContain("label: 'Invite user', onSelect: handleInvite");
+    expect(page).toContain('const addActions = canManage && !canCreate');
+    expect(page).toContain('aria-label="Create user" onClick={openCreate}');
+    expect(page).toContain('aria-label="Invite user"');
+    expect(page).toContain('secondaryControl={inviteControl}');
+    expect(page).toContain("if (params.get('add') === 'true') handleInvite(params.get('invite'));");
     expect(page).toContain("window.addEventListener('openUserModal', handleOpenModal)");
     expect(page).toContain("window.addEventListener('openInviteUserModal', handleOpenInviteModal)");
-    expect(page).toContain('aria-label="Invite user"');
-    expect(page).toContain('<InviteUserModal isOpen={modalMode === \'invite\'}');
+    for (const path of ['src/components/mobile/MobileUsers.jsx','src/components/tablet/TabletUsers.jsx','src/components/pages/users/UsersDesktopWorkspace.jsx']) {
+      const directory = read(path);
+      expect(directory).toContain('addActions={addActions}');
+      expect(directory).toContain('addControl={addControl}');
+      expect(directory).toContain('secondaryControl={secondaryControl}');
+    }
+    expect(page).toContain('isOpen={modalMode === \'invite\'}');
     expect(page).not.toContain('createProfile(');
     expect(page).not.toContain("supabase.rpc('delete_user_by_admin'");
     expect(page).not.toContain('console.error(');
@@ -142,7 +157,8 @@ describe('Users Page 14 identity contract', () => {
       expect(invite).toContain(`data?.delivery?.${consequence} !== true`);
     }
     expect(invite).toContain("toast.success('Invitation sent')");
-    expect(invite).toContain("title=\"Invite user\"");
+    expect(invite).toContain("const title = createMode ? 'Create user' : 'Invite user';");
+    expect(invite).toContain("title={title}");
     expect(invite).toContain('aria-busy={loading}');
 
     expect(userModal).toContain("getOrganizationOptions({ limit: 200 })");

@@ -69,3 +69,45 @@ test('dispatch guidance privileges the canonical writer and refuses unsupported 
  expect(getGuideAccessAdvice('dispatch an ambulance',provider,getGuideTopics(provider,()=>true,false))[0].detail).toContain('dispatchers');
  expect(getGuideAccessAdvice('dispatch an ambulance',{id:'dispatcher',role:'dispatcher'},[])[0].detail).toContain('scope is unavailable');
 });
+
+describe('safe creation handoffs from Ivi',()=>{
+ const actor={id:'operator',role:'org_admin',organization_id:'own',organization_scope:{state:'ready',organizationId:'own'}};
+ const examples=[
+  ['How can I add a staff member?', 'invite-staff', '/users?add=true'],
+  ['I need to onboard a driver', 'invite-driver', '/users?add=true&invite=driver'],
+  ['I want to register an ambulance', 'register-unit', '/ambulances?add=true'],
+ ];
+ test.each(examples)('%s opens only its allowlisted form', async(question,id,path)=>{
+  const topics=getGuideTopics(actor,()=>true,false);
+  expect(findGuideTopics(question,topics).map(t=>t.id)).toEqual([id]);
+  const guide=getGuideCommand(id,topics);
+  const navigate=jest.fn();
+  await executeCopilotCommand(guide.command,{...guide,navigate,storage:null});
+  expect(navigate).toHaveBeenCalledTimes(1);
+  expect(navigate).toHaveBeenCalledWith(path);
+ });
+ test.each(examples)('%s cannot open the form across a missing role, scope or route', (question,id)=>{
+  const denied=[
+   [{...actor,role:'dispatcher'},()=>true],
+   [{...actor,is_active:false},()=>true],
+   [{...actor,organization_scope:{state:'ready',organizationId:'foreign'}},()=>true],
+   [actor,()=>false],
+  ];
+  for(const [profile,canReach] of denied) {
+   const topics=getGuideTopics(profile,canReach,false);
+   expect(getGuideCommand(id,topics)).toBeNull();
+   expect(getGuideAccessAdvice(question,profile,topics).map(t=>t.id)).toContain(id);
+  }
+ });
+});
+
+test('friendly conversational openings stay local, bounded and inert',()=>{
+ const {getIviSocialReply,safeArchiveQuestion}=require('./groundedGuide');
+ for(const input of ['hi ivi','Hi, Ivi!','hey','good morning ivi','hello','how are you ivi','thanks ivi','who are you?']){
+   expect(getIviSocialReply(input)).toMatchObject({kind:'social',topicIds:[]});
+   expect(safeArchiveQuestion(input)).toBe(input);
+ }
+ for(const input of ['hi ivi add a hospital','hey send an ambulance','hello delete every patient','hi ivi patient John Smith']){
+   expect(getIviSocialReply(input)).toBeNull();
+ }
+});

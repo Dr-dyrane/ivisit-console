@@ -121,7 +121,7 @@ export const getMobileHospitalRowModel = (hospital) => {
   const beds = toReportedNonNegativeNumber(hospital?.available_beds);
   const totalBeds = toReportedNonNegativeNumber(hospital?.total_beds);
   const fleet = toReportedNonNegativeNumber(hospital?.ambulances_count);
-  const capacityText = totalBeds > 0
+  const capacityText = totalBeds === 0 && beds === 0 ? "No beds configured" : totalBeds > 0
     ? `${beds ?? 'Unknown'} of ${totalBeds} beds`
     : beds !== null
       ? `${beds} beds`
@@ -136,9 +136,9 @@ export const getMobileHospitalRowModel = (hospital) => {
     title: hospital?.name || 'Unnamed Hospital',
     meta: address,
     capacityText,
-    availableBeds: beds,
+    availableBeds: totalBeds === 0 && beds === 0 ? null : beds,
     city: hospital?.city || hospital?.state || null,
-    freshness: formatRelativeTime(hospital?.last_availability_update || hospital?.updated_at),
+    freshness: hospital?.last_availability_update && Number.isFinite(Date.parse(hospital.last_availability_update)) ? formatRelativeTime(hospital.last_availability_update) : null,
     verified: hospital?.verified === true,
   };
 };

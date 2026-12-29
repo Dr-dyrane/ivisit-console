@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Ambulance, Bed, Clock3, ChevronDown, Hospital, MapPin, Phone, ShieldAlert, Truck } from 'lucide-react';
+import { SpatialRecordGlyph } from '../console/SpatialRecordGlyph';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { GroupPanel, MetricRow } from '../mobile/canon/GroupedList';
 import { LocationCell } from '../ui/LocationCell';
 import { getStandardizedPatient } from '../../utils/patientUtils';
+import { MapTripStatus } from './MapTripStatus';
 import {getRequestTracking} from './mapViewModel';
 import {PROVIDER_MAP_TONES} from './MarkerIcons/providerMarker';
 import { statusLabel, formatRequestTime } from '../mobile/mobile-map/mobileMapPresentation';
@@ -20,17 +22,29 @@ const identityFor = { ambulance: [Ambulance, 'ambulance'], hospital: [Hospital, 
 
 // Compact map overlays are not independent CRUD receivers. Share the selected
 // record's read overview; exact record links own full edit workflows.
-export function MapRecordIdentity({ marker, children, spatial = false, showTracking = false }) {
+export function MapRecordIdentity({ marker, children, leading, spatial = false, showTracking = false, showRequestRef = false, recordedStatus = false, solidServiceGlyph = false, centeredHeading = false }) {
   const data = marker.data;
   const patient = marker.type === 'emergency' ? getStandardizedPatient(data) : null;
   const [Icon, tone] = identityFor[marker.type] || [MapPin, 'muted'];
+  const requestRef=showRequestRef&&marker.type==='emergency'?[
+    data.service_type==='ambulance'?'Ambulance ride':data.service_type==='bed'?'Bed request':'Request',
+    data.display_id,
+  ].filter(Boolean).join(' · '):null;
+  const tripLabel = statusLabel(data.status, 'Status not recorded');
+  const isRide = marker.type === 'emergency' && data.service_type === 'ambulance';
   const title = patient?.name || data.name || data.call_sign || 'Map record';
-  return <header data-map-record-identity className={`flex items-center gap-3 ${spatial?'map-record-spatial-identity':''}`}>
-    {patient ? <Avatar className={spatial?'h-10 w-10 shrink-0':'h-12 w-12 shrink-0'}><AvatarImage src={patient.avatar || undefined}/><AvatarFallback>{patient.initials}</AvatarFallback></Avatar> :
-      <span data-map-identity-tone={tone} className={`provider-sheet-identity surface-control flex shrink-0 items-center justify-center rounded-pill ${spatial?'h-10 w-10':'h-12 w-12'}`} style={PROVIDER_MAP_TONES[tone]?{'--marker-tone':PROVIDER_MAP_TONES[tone]}:undefined}><Icon className="h-5 w-5" aria-hidden="true"/></span>}
+  return <header data-map-record-identity className={centeredHeading ? 'map-sheet-heading' : `flex items-center gap-3 ${spatial?'map-record-spatial-identity':''}`}>
+    {leading}
+    {!centeredHeading && (patient ? <Avatar className={spatial?'h-10 w-10 shrink-0':'h-12 w-12 shrink-0'}><AvatarImage src={patient.avatar || undefined}/><AvatarFallback>{patient.initials}</AvatarFallback></Avatar> :
+      <span data-map-identity-tone={tone} className={`provider-sheet-identity flex shrink-0 items-center justify-center rounded-pill ${solidServiceGlyph ? 'map-sheet-service-glyph' : 'surface-control'} ${spatial?'h-10 w-10':'h-12 w-12'}`} style={PROVIDER_MAP_TONES[tone]?{'--marker-tone':PROVIDER_MAP_TONES[tone]}:undefined}>{solidServiceGlyph ? <SpatialRecordGlyph kind={tone} icon={Icon} size={34}/> : <Icon className="h-5 w-5" aria-hidden="true"/>}</span>)}
     <div className="min-w-0 flex-1">
       <h3 className={spatial?'map-record-title text-sm font-semibold leading-tight':'text-base font-semibold leading-tight [overflow-wrap:anywhere]'}>{title}</h3>
-      <p className={spatial?'mt-0.5 text-xs font-normal text-muted-foreground':'mt-1 text-xs font-normal text-muted-foreground'}>{recordType[marker.type] || 'Record'} · {statusLabel(data.status, 'Status not recorded')}{showTracking&&marker.type==='emergency'&&data.service_type==='ambulance'&&(data.ambulance_id||data.responder_id)&&<MapRecordInlineTracking data={data}/>}</p>
+      <p className={spatial?'mt-0.5 text-xs font-normal text-muted-foreground':'mt-1 text-xs font-normal text-muted-foreground'}>
+        {recordedStatus ? 'Recorded request status: ' : (recordType[marker.type] || 'Record') + ' · '}
+        {isRide ? <MapTripStatus status={data.status}>{tripLabel}</MapTripStatus> : tripLabel}
+        {showTracking && isRide && (data.ambulance_id || data.responder_id) && <MapRecordInlineTracking data={data}/>}
+      </p>
+      {requestRef&&<p data-map-request-reference className="mt-0.5 text-xs text-muted-foreground tabular-nums">{requestRef}</p>}
     </div>{children}
   </header>;
 }

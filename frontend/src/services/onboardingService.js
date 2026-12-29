@@ -1,3 +1,4 @@
+import { streetLine } from '../components/address/addressModel';
 import { supabase } from '../lib/supabase';
 import { evidenceFileError } from '../components/onboarding/onboardingEvidence';
 import { getOnboardingCorrectionDraft } from './orgVerificationService';
@@ -317,7 +318,7 @@ export const onboardingService = {
       registrationNumber: String(formData.registrationNumber || '').trim() || null,
       contactEmail: String(formData.contactEmail || session.user.email || '').trim(),
       phone: String(formData.phone || '').trim() || null,
-      address: String(formData.address || '').trim(),
+      address: streetLine(formData),
       city: String(formData.city || '').trim(),
       state: String(formData.state || '').trim(),
       latitude: formData.location?.lat ?? null,

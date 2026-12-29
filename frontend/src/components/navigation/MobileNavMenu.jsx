@@ -24,17 +24,17 @@ import { usePageActions } from '../../contexts/PageActionsContext';
 import { getRouteOwnedMobileAction } from '../../config/mobileRouteActions';
 import { routeOwnsShellAction } from '../../config/routeActionOwnership';
 
-export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false, closeLabel = 'Close quick actions panel' }) => {
+export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = false, showClose = false, closeLabel = 'Close quick actions panel' }) => {
     const navigate = useNavigate();
     const copilot=useConsoleCopilot();
     const reduceMotion = useReducedMotion();
     const location = useLocation();
-    const { signOut, can, profile, user } = useAuth();
+    const { signOut, can, profile, user, demoRoster } = useAuth();
     const { theme, toggleTheme } = useTheme();
     const { headerConfig } = useLayout();
     const {isPhone,isTablet,adaptiveNavigation,adaptiveScope,navigationCounts={}}=useNavigation();
     const {pageAction}=usePageActions();
-    const contextOwnsActions=['/pricing','/wallet','/insurance','/subscriptions','/support-tickets','/health-news','/analytics','/map','/god-mode'].some(path=>location.pathname===path || location.pathname.startsWith(path+'/'));
+    const contextOwnsActions=(demoRoster && location.pathname.startsWith('/users')) || ['/pricing','/wallet','/insurance','/subscriptions','/support-tickets','/health-news','/analytics','/map','/god-mode'].some(path=>location.pathname===path || location.pathname.startsWith(path+'/'));
     const contextAction=(isPhone||isTablet)&&!contextOwnsActions&&location.pathname!=='/hospitals'&&!location.pathname.startsWith('/emergencies')&&!location.pathname.startsWith('/ambulances')&&!location.pathname.startsWith('/doctors')&&!location.pathname.startsWith('/visits')?getRouteOwnedMobileAction(location.pathname,profile,pageAction,can):null;
     const [activeTab, setActiveTab] = useState(initialTab); // 'menu' | 'context'
     const accountName = profile?.full_name || profile?.username || 'User';
@@ -189,7 +189,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', showClose = false,
 
             {/* 2. MAIN CONTENT AREA */}
             <div ref={menuScrollRef} data-scroll-edge-fade data-menu-scrollport className="absolute inset-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-2 no-scrollbar">
-                {copilot.guideAvailable&&<TapCard onClick={()=>{onClose();copilot.openGuide();}} className={rowClass+' surface-card rounded-card mb-3'}>
+                {(useRouteIvi ? copilot.routeIviAvailable : copilot.guideAvailable)&&<TapCard onClick={()=>{onClose();if(useRouteIvi) copilot.openRouteIvi();else copilot.openGuide();}} className={rowClass+' surface-card rounded-card mb-3'}>
                     <span className="h-9 w-9 flex shrink-0 items-center justify-center"><IviMark size={28}/></span>
                     <span className="flex-1 min-w-0 text-sm md:text-base font-medium">Ask Ivi</span>
                 </TapCard>}

@@ -1,3 +1,5 @@
+import { ProgressiveAddress } from '../address/ProgressiveAddress';
+import { addressReady, formatAddress } from '../address/addressModel';
 import React, { useEffect, useState } from 'react';
 import { Ambulance, Building2, Calendar, Check, Clock, CreditCard, Hash, Mail, MapPin, Phone, Shield, UserRound, UserRoundMinus, Users } from 'lucide-react';
 import { toast } from 'sonner';
@@ -32,7 +34,7 @@ export const UserRecordWorkflow = ({isOpen=true,onClose,user,mode,onSave,onDepar
   useEffect(()=>{setRecord(user||{});setGroup(null);setEditing(null);setDeparture(null);setDepartureError('');},[isOpen,user?.id]);
   useEffect(()=>{if(!isOpen||!admin)return;let active=true;setOrgError(false);getOrganizationOptions({ limit: 200 }).then(r=>{if(active)setOrganizations(r||[]);}).catch(()=>{if(active)setOrgError(true);});return()=>{active=false;};},[isOpen,admin]);
   const editable=field=>Boolean(onSave)&&canEditUserField({admin,orgAdmin,orgId:auth.orgId,actorId:auth.user?.id,target:record,field});
-  const edit=field=>{if(!editable(field))return;setDraft(field==='bvn_verified'?String(Boolean(record[field])):(record[field]??''));setNextType(record.provider_type||'');setNextOrg(record.organization_id||'');setEditing(field);};
+  const edit=field=>{if(!editable(field))return;setDraft(field==='address'?{}:field==='bvn_verified'?String(Boolean(record[field])):(record[field]??''));setNextType(record.provider_type||'');setNextOrg(record.organization_id||'');setEditing(field);};
   const name=record.full_name||record.username||'Unnamed user';
   const role=record.role||record.profile_role||'unknown';
   const projection=getUsersProjection(record);
@@ -41,9 +43,14 @@ export const UserRecordWorkflow = ({isOpen=true,onClose,user,mode,onSave,onDepar
   const roleChange=editing==='role';
   const needProvider=roleChange&&draft==='provider';
   const needOrg=roleChange&&['provider','org_admin'].includes(draft)&&!record.organization_id;
+  const clearingAddress = editing === 'address' && Boolean(record.address) && draft?.clear === true;
+  const incompleteAddress = editing === 'address' && !clearingAddress && !addressReady(draft);
   const save=async event=>{
     event.preventDefault();if(saving||!editing||!editable(editing))return;
-    const value=typeof draft==='string'?draft.trim():draft;
+    if(incompleteAddress)return;
+    const value = editing === 'address'
+      ? (clearingAddress ? '' : formatAddress(draft))
+      : typeof draft === 'string' ? draft.trim() : draft;
     if(editing==='full_name'&&!value){toast.error('Full name is required');return;}
     if(roleChange&&(!(admin?allRoles:orgRoles).includes(value)||needProvider&&!types.includes(nextType)||needOrg&&(!admin||!organizations.some(o=>o.id===nextOrg))))return;
     if(editing==='provider_type'&&!types.includes(value))return;
@@ -80,13 +87,23 @@ export const UserRecordWorkflow = ({isOpen=true,onClose,user,mode,onSave,onDepar
       {departureError&&<p role="alert" className="text-sm text-destructive">{departureError}</p>}
       <WorkflowPrimary disabled={saving||!canDepart} onClick={confirmDeparture}>{saving?'Removing access…':'Remove access'}</WorkflowPrimary>
     </>:mode==='create'?<p className="text-sm text-muted-foreground">Use Invite user to create authorized account access.</p>:editing?<>
+      {editing==='address' ? <>
+        {clearingAddress
+          ? <p role="status" className="break-words text-sm">Saving will remove the current address · {record.address}</p>
+          : <ProgressiveAddress prefix="user" focus original={record.address} disabled={saving}
+              value={draft} onChange={setDraft}/>}
+        {record.address && <button type="button" disabled={saving} className="min-h-11 text-sm underline"
+          onClick={()=>setDraft(current=>({...current, clear: !clearingAddress}))}>
+          {clearingAddress ? 'Undo removal' : 'Remove address'}
+        </button>}
+      </> :
       <WorkflowField label={fields[editing][0]} htmlFor="user-field">
       {editing==='role'?select('user-field',draft,setDraft,(admin?allRoles:orgRoles).map(v=>({value:v,label:getRoleMeta(v).label}))):editing==='provider_type'?select('user-field',draft,setDraft,types.map(v=>({value:v,label:label(v)}))):editing==='organization_id'?select('user-field',draft,setDraft,organizations.map(o=>({value:o.id,label:o.name}))):editing==='bvn_verified'?select('user-field',draft,setDraft,[{value:'true',label:'Verified'},{value:'false',label:'Unverified'}]):<Input id="user-field" autoFocus type={editing==='date_of_birth'?'date':editing==='phone'?'tel':'text'} value={draft} onChange={e=>setDraft(e.target.value)} className={workflowFieldControlClass} disabled={saving}/>}
-      </WorkflowField>
+      </WorkflowField>}
       {needProvider&&<WorkflowField label="Provider type" htmlFor="user-provider">{select('user-provider',nextType,setNextType,types.map(v=>({value:v,label:label(v)})))}</WorkflowField>}
       {needOrg&&admin&&<WorkflowField label="Organization" htmlFor="user-organization">{select('user-organization',nextOrg,setNextOrg,organizations.map(o=>({value:o.id,label:o.name})))}</WorkflowField>}
       {orgError&&(editing==='organization_id'||needOrg)&&<p role="alert" className="text-sm text-destructive">Organizations are unavailable. Close and try again.</p>}
-      <WorkflowPrimary type="submit" disabled={saving||needOrg&&!nextOrg||needProvider&&!nextType}>{saving?'Saving…':<><Check className="h-4 w-4"/> Save changes</>}</WorkflowPrimary>
+      <WorkflowPrimary type="submit" disabled={saving||incompleteAddress||needOrg&&!nextOrg||needProvider&&!nextType}>{saving?'Saving…':<><Check className="h-4 w-4"/> Save changes</>}</WorkflowPrimary>
     </>:!group?<>
       <ProfileIdentityHero centered name={name} avatar={(record.avatar_url||record.image_uri||undefined)} initials={getUserInitials(name)} eyebrow={getRoleMeta(role).label} statusPill={status}/>
       {projection.onboardingMeta&&<div className="text-center text-xs font-normal text-muted-foreground">{projection.onboardingMeta.label}</div>}

@@ -82,6 +82,8 @@ export const LoginPage = () => {
                     onForgotPassword={controller.handleForgotPassword}
                     onPasswordChange={controller.setPassword}
                     onSetupLink={controller.handleSetupLink}
+                    onVerificationLink={controller.handleVerificationLink}
+                    verificationRequested={controller.verificationRequested}
                     onSubmit={controller.handlePasswordSubmit}
                     onTogglePassword={() => controller.setShowPassword((visible) => !visible)}
                     password={controller.password}

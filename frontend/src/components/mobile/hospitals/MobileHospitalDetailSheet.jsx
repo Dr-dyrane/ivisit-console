@@ -75,7 +75,7 @@ export const MobileHospitalDetailSheet = ({
           label: 'Beds',
           tone: 'brand',
           onPress: !retired&&onOpenSection ? () => onOpenSection(activeHospital, 'beds') : undefined,
-          value: retired?'Historical record':model.beds === null
+          value: retired?'Historical record':model.totalBeds === 0 && model.beds === 0 ? 'No beds configured' : model.beds === null
             ? 'Not reported'
             : model.totalBeds > 0
             ? `${model.beds} of ${model.totalBeds} available`

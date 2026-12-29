@@ -2,12 +2,12 @@ import {candidateAction,validCoordinates} from '../components/pages/hospitals/ho
 const norm=value=>String(value||'').trim().toLowerCase().replace(/\s+/g,' ');
 export const CLAIM_FIXTURE={id:'00000000-1111-4000-8000-000000000998',name:'Riverside Hospital',address:'18 Demo Riverside Road',organization_id:null,verified:false,verification_status:'pending',status:'offline',booking_eligible:false,dispatch_eligible:false,provider_type:'hospital',total_beds:0,available_beds:0,icu_beds_available:0,ambulances_count:0,bed_availability:{total:0,available:0},emergency_eligible:false,management_activation_pending:true};
 const denied=()=>{throw Error('Denied or stale facility selection');};
-export function handleDemoHospitalCreate(command,p,profile,store,uuid=()=>crypto.randomUUID()){
+export function handleDemoHospitalCreate(command,p,profile,store,uuid=()=>crypto.randomUUID(),includeClaimFixture=true){
  if(profile.role!=='org_admin'||profile.is_active!==true||!profile.organization_id||p.p_organization_id!==profile.organization_id) return denied();
  const org=store.organizations.find(o=>o.id===profile.organization_id);
  if(!org||org.verification_status!=='verified'||org.is_active!==true)return denied();
  const orgId=profile.organization_id;
- const directory=()=>[...store.hospitals,...(store.hospitals.some(h=>h.id===CLAIM_FIXTURE.id)?[]:[CLAIM_FIXTURE])];
+ const directory=()=>[...store.hospitals,...(!includeClaimFixture||store.hospitals.some(h=>h.id===CLAIM_FIXTURE.id)?[]:[CLAIM_FIXTURE])];
  if(command==='get_demo_hospital_create_candidates'){
    const q=norm(p.p_query);if(q.length<2)return [];
    return directory().filter(h=>h.provider_type==='hospital'&&(norm(h.name).includes(q)||norm(h.address).includes(q))).map(h=>({id:h.id,name:h.name,address:h.address,organization_id:h.organization_id?(h.organization_id===orgId?orgId:'unavailable'):null,verified:h.verified,status:h.status,dispatch_eligible:h.dispatch_eligible,retired_at:h.retired_at}));
@@ -42,7 +42,7 @@ export function handleDemoHospitalCreate(command,p,profile,store,uuid=()=>crypto
   return {outcome:'claim_review',facilityId:h.id,claimId:prev.id,claimStatus:prev.status,verificationStatus:h.verification_status};
  }
  const newFacility=!h;
- h=h||{id:uuid(),name:p.p_name,address:p.p_address,latitude:p.p_latitude,longitude:p.p_longitude,organization_id:orgId,provider_type:'hospital',provider_source:'manual_seed',verified:false,verification_status:'pending',management_activation_pending:true,status:'offline',booking_eligible:false,dispatch_eligible:false,emergency_eligible:false,total_beds:0,available_beds:0,icu_beds_available:0,ambulances_count:0,bed_availability:{total:0,available:0},created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+ h=h||{id:uuid(),name:p.p_name,address:p.p_address,latitude:p.p_latitude,longitude:p.p_longitude,organization_id:orgId,provider_type:'hospital',provider_source:'manual_seed',verified:false,verification_status:'pending',management_activation_pending:true,status:'offline',booking_eligible:false,dispatch_eligible:false,emergency_eligible:false,total_beds:0,available_beds:0,icu_beds_available:0,ambulances_count:0,bed_availability:{standard:0,icu:0,total:0,available:0},created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
  if(!store.hospitals.some(row=>row.id===h.id))store.hospitals.push({...h});
  store.organization_facility_claims ||= [];
  store.organization_verification_documents ||= [];
@@ -67,7 +67,8 @@ export function handleDemoFacilityReview(command,p,actor,world){
   const status=({accept:'accepted',reject:'rejected',request_changes:'changes_requested'})[p.p_decision];
   if(!document||!status)return denied();
   Object.assign(document,{review_status:status,rejection_reason:status==='accepted'?null:note,reviewed_at:now,reviewed_by:actor.id});
-  return {success:true,documentId:document.id,status};
+  return {success:true,documentId:document.id,status,organizationId:document.organization_id,
+    facilityClaimId:document.facility_claim_id??null,reviewedBy:document.reviewed_by,reviewedAt:document.reviewed_at};
  }
  if(command!=='review_console_facility_claim')return denied();
  const claim=(world.organization_facility_claims||[]).find(c=>c.id===p.p_claim_id);

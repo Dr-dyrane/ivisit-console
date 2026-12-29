@@ -137,6 +137,14 @@ export const useDoctorsPageController = () => {
     setModalMode('create');
   }, [canManageStaff]);
 
+  useEffect(()=>{
+    const query=new URLSearchParams(location.search);
+    if(query.get('ivi')!=='add-doctor')return;
+    query.delete('ivi');
+    navigate({pathname:location.pathname,search:query.toString()},{replace:true});
+    if(canManageStaff&&profile?.id&&profile.is_active!==false&&(profile.role==='admin'||(profile.role==='org_admin'&&profile.organization_id)))handleCreate();
+  },[location.pathname,location.search,navigate,canManageStaff,profile,handleCreate]);
+
   const handleOpenFilters = useCallback(() => {
     setFilterSheetOpen(true);
   }, []);

@@ -12,7 +12,7 @@ it.each([false,true])('shows the platform admin facts once (expanded=%s)',expand
   expect(result.subhead).toBeNull();
   expect(result.recommendations.map(row=>row.id)).toEqual(['staff','organizations']);
   expect(result.shortcuts.map(row=>row.path)).toEqual(['/hospitals']);
-  expect(result.glance.map(row=>row.label)).toEqual(['Active requests','Approvals']);
+  expect(result.glance.map(row=>row.label)).toEqual(['Active requests','Approvals','Roster']);
 });
 it.each(['admin','org_admin','dispatcher','provider','driver','sponsor','viewer'])('preserves unique actionable routes for %s',roleKind=>{
   const f={...fixture,roleKind,roleCopy:ROLE_COPY[roleKind]};

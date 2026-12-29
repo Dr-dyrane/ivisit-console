@@ -46,7 +46,7 @@ export function getPageDataStartupDomainsForRole(role, pathname = '', providerTy
   if (routeOwnsStartupDomains(pathname)) return [];
 
   const userRole = role || 'viewer';
-  if (userRole === 'provider' && RESPONDER_PROVIDER_TYPES.has(providerType)) {
+  if (userRole === 'provider' && (RESPONDER_PROVIDER_TYPES.has(providerType) || providerType === 'pharmacy')) {
     return ['emergency'];
   }
 

@@ -1,3 +1,4 @@
+import { SearchAdd } from '../console/DirectoryAdd';
 import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
 import { SpatialRecordGlyph } from '../console/SpatialRecordGlyph';
 import { FadingText } from '../ui/FadingText';
@@ -198,6 +199,7 @@ const TabletSearchToolbar = ({
           </button>
         )}
       </label>
+      <SearchAdd />
       {scopeControl}
       {onRefresh && (
         <TabletIconButton label={refreshing ? 'Refreshing' : 'Refresh'} onClick={onRefresh} disabled={refreshing}>
@@ -358,6 +360,9 @@ export const TabletCollectionPage = ({
   toolbarSlot = null,
   kpiWrap = true,
   compactIdentity = false,
+  addActions,
+  addControl,
+  secondaryControl,
   scopeControlBelow = false,
   scopeControl = null,
   canvas = false,
@@ -537,7 +542,7 @@ export const TabletCollectionPage = ({
       <div className="flex h-full min-h-0 flex-col gap-3">
         {headingSlot}
         {toolbarSlot}
-        {directorySignal ? <DirectoryDisclosure headline={loading ? 'Loading…' : directorySignal.headline}
+        {directorySignal ? <DirectoryDisclosure addActions={addActions} addControl={addControl} secondaryControl={secondaryControl} headline={loading ? 'Loading…' : directorySignal.headline}
           lead={loading ? {label:'Loading',tone:'muted'} : directorySignal}
           subhead={directorySignal.tone === 'danger' ? directorySignal.subhead : ''}
           hasFilter={filtersActive || Boolean(searchValue)}>{directoryControls}</DirectoryDisclosure> : directoryControls}

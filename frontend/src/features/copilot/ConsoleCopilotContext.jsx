@@ -1,3 +1,6 @@
+import {getCurrentUser} from '../../services/authService';
+import {canLaunchDoctorCreate} from './iviDoctorCreateIntent';
+import {readinessReply} from './iviReadiness';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -44,13 +47,21 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const navigate = useNavigate();
   const {profile,orgId,can}=useAuth();
   const principalKey=JSON.stringify([profile?.id,profile?.role,profile?.provider_type,profile?.is_active,profile?.status,profile?.organization_id||orgId,[...(profile?.hospital_ids||[])].sort(),[...(profile?.organization_scope?.facilityIds||[])].sort()]);
+  const latestPrincipal=useRef(principalKey);latestPrincipal.current=principalKey;
   const runCommand = useCallback(async (command, metadata) => {
+    if (metadata?.actionId==='emergency.map' && command?.requestId && !canReachRoute(profile,'/map',can)) {
+      throw new Error('Live Map is unavailable for your current role.');
+    }
+    if(command?.id==='workflow.open_doctor_create'){
+      const current=await getCurrentUser({force:true,quiet:true});
+      if(latestPrincipal.current!==principalKey||!canReachRoute(profile,'/doctors',can)||!canLaunchDoctorCreate(profile,current))throw new Error('Doctor creation is unavailable in your current workspace.');
+    }
     const receipt = await executeCopilotCommand(command, {
       ...metadata,
       navigate,
     });
     return receipt;
-  }, [navigate]);
+  }, [navigate,profile,can,principalKey]);
   const controller = useConsoleCopilotController({ executeCommand: runCommand });
   const {
     close,
@@ -72,6 +83,8 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const { isContextPanelOpen, closeContextPanel } = useLayout();
   const location = useLocation();
   const [pageIviContext,setPageIviContext]=useState(null);
+  const [inlineMapGuide,setInlineMapGuide]=useState(null);
+  const inlineMapActive=inlineMapGuide===principalKey&&location.pathname==='/map'&&phase==='guide'&&isOpen;
   const registerPageContext=useCallback((owner,request)=>{setPageIviContext({owner,scope:principalKey,path:location.pathname,request});return ()=>setPageIviContext(current=>current?.owner===owner?null:current);},[principalKey,location.pathname]);
   const [todayRouteContext,setTodayRouteContext]=useState(null);
   const todayRequest=todayRouteContext?.scope===principalKey?todayRouteContext.request:null;
@@ -113,7 +126,13 @@ export const ConsoleCopilotProvider = ({ children }) => {
     reviewReturn.current={scope:principalKey,from:location.pathname,detail:'/emergencies?id='+encodeURIComponent(id)};
     navigate(reviewReturn.current.detail);
   },[principalKey,location.pathname,navigate,canNavigateReview]);
-  const reviewChat=useReviewConversation({tools:readTools,principalKey,profile,orgId,canNavigate:canNavigateReview,navigateRecord:navigateReviewRecord,navigateQueue:navigate,onGuideIntent:openGuideMode});
+  const openReviewMap=useCallback(action=>{
+    if(liveScope.current!==principalKey||!canNavigateReview('/emergencies')||!canNavigateReview('/map')){
+      return Promise.reject(new Error('Live Map is unavailable.'));
+    }
+    return runCommand(action.command,{actionId:action.id});
+  },[canNavigateReview,principalKey,runCommand]);
+  const reviewChat=useReviewConversation({tools:readTools,principalKey,profile,orgId,canNavigate:canNavigateReview,navigateRecord:navigateReviewRecord,navigateQueue:navigate,openRecordMap:openReviewMap,onGuideIntent:openGuideMode});
   const openGuide=useCallback((question='')=>{
     if(!guideTopics.length)return;
     closeContextPanel();
@@ -123,6 +142,12 @@ export const ConsoleCopilotProvider = ({ children }) => {
     if(q&&reviewChat.start(proposal,q)){openGuideMode('');return;}
     openGuideMode(q);
   },[guideTopics.length,closeContextPanel,openGuideMode,proposal,reviewChat]);
+  const abandonMapGuide=useCallback(()=>{setInlineMapGuide(null);setDiscardRequested(null);reviewChat.clear();close();},[close,reviewChat.clear]);
+  useEffect(()=>{if(!isOpen)setInlineMapGuide(null);},[isOpen]);
+  const openMapGuide=useCallback(question=>{
+    if(location.pathname!=='/map'||!guideTopics.length||isExecuting||guideBusyRef.current)return false;
+    setInlineMapGuide(principalKey);openGuide(question);return true;
+  },[location.pathname,principalKey,guideTopics.length,isExecuting,openGuide]);
   const openGuideWorkflow=useCallback(async topicId=>{
     if(phase!=='guide')return null;
     const command=readTools.command(topicId);
@@ -132,6 +157,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
     return receipt;
   },[phase,readTools,runCommand,close]);
   const [guideBusy,setGuideBusy]=useState(false);
+  const guideBusyRef=useRef(false);guideBusyRef.current=guideBusy;
   const restoreThread=useCallback(id=>{
     const thread=sessionThreads.find(item=>item.id===id);
     if(!thread||guideBusy||isExecuting||pendingAction||!guideTopics.length)return false;
@@ -161,14 +187,21 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const routeIviAvailable=guideTopics.length>0||Boolean(currentPageRequest&&canOpenFinalDomainRequest({request:currentPageRequest,pathname:location.pathname,profile,canReach:(p,path)=>canReachRoute(p,path,can)}));
   const resumeRecentGuide=useCallback(()=>{const recent=sessionThreads.find(thread=>thread.id!==(restored?.id??controller.sessionId)&&guideTopics.some(topic=>topic.id===thread.snapshot.guideState?.topicId));if(!recent)return false;resumeGuideChat(recent.id);return true;},[sessionThreads,restored,controller.sessionId,guideTopics,resumeGuideChat]);
   const reviewToday=useCallback(()=>{if(location.pathname==='/'&&todayRequest)openCopilot(todayRequest);},[location.pathname,todayRequest,openCopilot]);
-  const guide=useMemo(()=>({review:reviewChat.review,onFactualAsk:q=>reviewChat.start(null,q),onReviewAsk:q=>{if(!reviewChat.ask(q)){reviewChat.clear();openGuideMode(q);}},onReviewChoose:reviewChat.choose,onReviewOpen:reviewChat.open,onReviewStop:reviewChat.stop,onReviewHandoff:reviewChat.handoff,sessionId:controller.sessionId,archiveId:restored?.id,restoredSnapshot:restored?.snapshot,onResumeRecent:resumeRecentGuide,onReviewToday:location.pathname==='/'&&todayRequest?reviewToday:undefined,onSnapshot:saveThread,onDraftStateChange:setGuideDraftActive,draftActive:guideDraftActive,initialQuestion:controller.initialQuestion,initialTopic:controller.initialTopic,contextReply:controller.contextReply,topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[reviewChat,openGuideMode,controller.sessionId,restored,resumeRecentGuide,todayRequest,reviewToday,saveThread,guideDraftActive,controller.initialQuestion,controller.initialTopic,controller.contextReply,guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
+  const onReviewAsk=useCallback(question=>{
+    if(reviewChat.ask(question))return;
+    // A new lesson gets its own thread. Leave the saved review available for Check now.
+    if(readinessReply(question))setRestoredThread(null);
+    reviewChat.clear();
+    openGuideMode(question);
+  },[reviewChat,openGuideMode]);
+  const guide=useMemo(()=>({review:reviewChat.review,onFactualAsk:q=>reviewChat.start(null,q),onReviewAsk,onReviewChoose:reviewChat.choose,onReviewOpen:reviewChat.open,onReviewStop:reviewChat.stop,onReviewHandoff:reviewChat.handoff,sessionId:controller.sessionId,archiveId:restored?.id,restoredSnapshot:restored?.snapshot,onResumeRecent:resumeRecentGuide,onReviewToday:location.pathname==='/'&&todayRequest?reviewToday:undefined,onSnapshot:saveThread,onDraftStateChange:setGuideDraftActive,draftActive:guideDraftActive,initialQuestion:controller.initialQuestion,initialTopic:controller.initialTopic,contextReply:readinessReply(controller.initialQuestion)?null:controller.contextReply,topics:guideTopics,pathname:location.pathname,onOpenWorkflow:openGuideWorkflow,profile,onBusy:setGuideBusy,busy:guideBusy,onOpenExistingHospital,canCreateHospital}),[reviewChat,onReviewAsk,controller.sessionId,restored,resumeRecentGuide,todayRequest,reviewToday,saveThread,guideDraftActive,controller.initialQuestion,controller.initialTopic,controller.contextReply,guideTopics,location.pathname,openGuideWorkflow,profile,guideBusy,onOpenExistingHospital,canCreateHospital]);
 
   useEffect(() => {
     if (isContextPanelOpen && isOpen) close();
   }, [close, isContextPanelOpen, isOpen]);
 
   useEffect(() => {
-    setDiscardRequested(null);setRestoredThread(null);
+    setDiscardRequested(null);setRestoredThread(null);setInlineMapGuide(null);
     const returning=reviewReturn.current;
     if(returning?.scope===principalKey){
       if(location.pathname+location.search===returning.detail){close();return;}
@@ -180,7 +213,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const value = useMemo(() => ({
     available: true,
     guideAvailable: guideTopics.length>0, routeIviAvailable, openRouteIvi, registerPageContext, sessionThreads, clearSessionHistory, deleteSessionThread, resumeGuideChat, discardRequested, cancelDiscard, confirmDiscard,
-    guide,
+    guide, inlineMapActive, openMapGuide, abandonMapGuide,
     openGuide,
     newGuideChat,
     phase,
@@ -199,7 +232,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
     confirmCopilotAction: confirmAction,
   }), [
     guideTopics.length, routeIviAvailable, openRouteIvi, registerPageContext, sessionThreads, clearSessionHistory, deleteSessionThread, resumeGuideChat, discardRequested, cancelDiscard, confirmDiscard, requestClose,
-    guide,
+    guide, inlineMapActive, openMapGuide, abandonMapGuide,
     openGuide,
     newGuideChat,
     cancelAction,
@@ -221,7 +254,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
   return (
     <ConsoleCopilotContext.Provider value={value}>
       {children}
-      {!isDesktop && <ConsoleCopilotOrchestrator controller={{...controller,close:requestClose}} guide={phase==="guide"?guide:null} onAsk={guideTopics.length>0?openGuide:undefined} onNewChat={guideTopics.length>0?newGuideChat:undefined} />}
+      {!isDesktop && !inlineMapActive && <ConsoleCopilotOrchestrator controller={{...controller,close:requestClose}} guide={phase==="guide"?guide:null} onAsk={guideTopics.length>0?openGuide:undefined} onNewChat={guideTopics.length>0?newGuideChat:undefined} />}
     </ConsoleCopilotContext.Provider>
   );
 };

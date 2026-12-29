@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { CalendarClock, Filter, Plus } from 'lucide-react';
+import { CalendarClock, Filter } from 'lucide-react';
 import { usePageFooter, usePageHeader, usePageShell } from '../../../contexts/LayoutContext';
 import { Button } from '../../ui/button';
 import { hasActiveStaffFilters } from './staffPageModel';
 
 export const useDoctorsPageChrome = (controller) => {
   const { role, state, actions } = controller;
-  const { handleCreate, handleOpenFilters, handleSchedule } = actions;
+  const { handleOpenFilters, handleSchedule } = actions;
 
   const filterButtonComponent = useMemo(() => (
     <Button
@@ -14,7 +14,7 @@ export const useDoctorsPageChrome = (controller) => {
       size="icon"
       onClick={handleOpenFilters}
       className="squircle h-9 w-9 bg-muted/20 text-muted-foreground transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95"
-      aria-label="Filter staff"
+      aria-label="Filter doctors"
       aria-haspopup="dialog"
       aria-expanded={state.filterSheetOpen}
     >
@@ -36,25 +36,17 @@ export const useDoctorsPageChrome = (controller) => {
             size="icon"
             onClick={() => handleSchedule(null)}
             className="h-9 w-9 rounded-pill bg-muted/25 text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
-            aria-label="Open staff schedules"
-            title="Staff schedules"
+            aria-label="Open doctor schedules"
+            title="Doctor schedules"
           >
             <CalendarClock className="h-4 w-4" />
           </Button>
         )}
-        <Button variant="navbar"
-          onClick={handleCreate}
-          
-          aria-label="Add staff"
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Add staff
-        </Button>
       </div>
     );
-  }, [handleCreate, handleSchedule, role.canManageSchedules, role.canManageStaff]);
+  }, [handleSchedule, role.canManageSchedules, role.canManageStaff]);
 
-  usePageHeader('Staff', headerActions, null, filterButtonComponent);
+  usePageHeader('Roster', headerActions, null, filterButtonComponent);
   usePageFooter(null, 'status', false);
   usePageShell({ bleed: true, hideFab: true });
 };

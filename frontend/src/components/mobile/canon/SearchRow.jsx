@@ -3,6 +3,7 @@
 // context-aware: data-state open/filtered/idle. Both triggers render only when the
 // page wires a surface for them -- a trigger with no sheet is a dead tap (found by
 // the MobilePricing Wave-2 pass: tabs + KPI chips are its only filter grammar).
+import { SearchAdd } from '../../console/DirectoryAdd';
 import React from 'react';
 import { Search, X, Filter, BarChart3 } from 'lucide-react';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
@@ -67,6 +68,7 @@ export const SearchRow = ({
           </button>
         )}
       </div>
+      <SearchAdd />
       {scopeControl}
       {onOpenFilters && (
         <TapButton

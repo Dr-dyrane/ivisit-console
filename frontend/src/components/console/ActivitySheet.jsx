@@ -7,6 +7,7 @@
 //   - rows: min-h-[80px] canonical grid rows with focus/open/keyboard/context-menu
 //     semantics; selected = e2-strong raise, rest = hairline hover lift; NO entrance
 //     stagger ever (replace-in-place canon)
+import { SearchAdd } from './DirectoryAdd';
 import React from 'react';
 import { SHEET_MATERIAL } from '../mobile/canon/constants';
 import { useSearchDraft } from '../../hooks/useSearchDraft';
@@ -71,7 +72,6 @@ export const SheetToolbar = ({
   onOpenFilters,
   filterSheetOpen = false,
   filtersActive = false,
-  preFilterSlot = null,
   primarySlot = null,
   canvas = false,
 }) => {
@@ -91,6 +91,7 @@ export const SheetToolbar = ({
           data-testid={searchTestId}
         />
       </div>
+      <SearchAdd />
       <Button
         variant="ghost"
         size="icon"
@@ -102,7 +103,6 @@ export const SheetToolbar = ({
       >
         <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
       </Button>
-      {preFilterSlot}
       <Button
         variant="ghost"
         onClick={onOpenFilters}

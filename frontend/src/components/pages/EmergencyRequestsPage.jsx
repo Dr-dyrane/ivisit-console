@@ -1,5 +1,6 @@
+import { DirectoryAddButton } from '../console/DirectoryAdd';
 import React, { useMemo, useState } from 'react';
-import { Plus, Filter as FilterIcon, Trash2 } from 'lucide-react';
+import { Filter as FilterIcon, Trash2 } from 'lucide-react';
 import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/LayoutContext';
 import { Button } from '../ui/button';
 import { BulkActionBar } from '../common/BulkActionBar';
@@ -90,21 +91,15 @@ export const EmergencyRequestsPage = () => {
   const canCreate = currentUser.isAdmin() || currentUser.isOrgAdmin();
   const createAction = useMemo(() => (
     canCreate ? (
-      <Button
-        variant="ghost"
-        className={compact ? "h-9 w-9 shrink-0 rounded-button surface-control p-0 text-muted-foreground hover:bg-foreground/10 hover:text-foreground" : "h-11 shrink-0 gap-2 rounded-pill surface-control px-3 text-xs font-medium text-muted-foreground hover:bg-foreground/10 hover:text-foreground"}
+      <DirectoryAddButton
+        aria-label="Create new request"
         onClick={handleCreateEmergency}
         data-state={isEmergencyModalOpen ? 'open' : 'idle'}
-        
-        aria-label="Create new request"
         aria-haspopup="dialog"
         aria-expanded={isEmergencyModalOpen}
-      >
-        <Plus className="h-4 w-4" aria-hidden="true" />
-        {!compact && "New request"}
-      </Button>
+      />
     ) : null
-  ), [canCreate, compact, handleCreateEmergency, isEmergencyModalOpen]);
+  ), [canCreate, handleCreateEmergency, isEmergencyModalOpen]);
 
   const filterButtonComponent = useMemo(() => (
     <Button

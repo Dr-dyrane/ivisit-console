@@ -10,26 +10,27 @@ import { driverManagementService } from '../../../services/driverManagementServi
 import { handleApiError } from '../../../utils/errorHandler';
 import { PROVIDER_MAP_STYLES as MAP_STYLES } from '../../../constants/appMapStyles';
 import {
-  MAP_VIEW_RADIUS_KM,
-  buildRoutePreview,
+  MAP_VIEW_RADIUS_KM, buildRoutePreview,
   filterMapEntitiesByRadius,
   getMapFocus,
   getMapLensSummary,
   resolveMapEntityLocation,
 } from '../mapViewModel';
 import { operatorLocationCopy, useOperatorLocation } from '../useOperatorLocation';
+import { supportsMappedDemoCorridor } from '../../../demo/osm/lagosDemoMap';
 import { demoPreviewEnabled } from '../../../lib/supabase';
+import { useDemoMapReplay, projectDemoUnits, selectMapBasemap } from './useDemoMapReplay';
 import { GOOGLE_MAPS_API_KEY } from '../MapRenderers/google-maps/presentation';
 import {
-  DRIVER_STATUS_COPY,
-  getPriorityColor,
+  DRIVER_STATUS_COPY, getPriorityColor,
   getRoutePrimaryColor,
   getStatusColor,
 } from './mapPresentation';
 import { useDriverLocationTracking } from './useDriverLocationTracking';
+import { decorateLiveDispatchVehicle, getLiveDispatchVehicle } from './liveDispatchVehicle';
+import { useMapAttention } from './useMapAttention';
 import { useDriverDispatchFeed } from './useDriverDispatchFeed';
-import { buildNetworkMapModel, projectScopedNetwork, initialNetworkVisibility, setNetworkVisibility, visibleNetworkProjection } from './networkMapModel';
-
+import { buildNetworkMapModel, projectScopedNetwork, initialNetworkVisibility, setNetworkVisibility, visibleNetworkProjection, projectNetworkAttention } from './networkMapModel';
 const isDriverProvider = (profile) => profile?.role === 'provider'
   && ['driver', 'paramedic', 'ambulance', 'ambulance_service'].includes(profile?.provider_type);
 
@@ -179,24 +180,47 @@ export function useGodModeMapController() {
   const routeEmergency = selectedMarker?.type === 'emergency'
     ? processedEmergencies.find(record=>record.id===selectedMarker.data?.id)||selectedMarker.data
     : driverMapEmergency;
-  const activeRoutes = useMemo(() => buildRoutePreview({
+  const canonicalRoutes = useMemo(() => buildRoutePreview({
     emergency: routeEmergency,
     selectedUnit: selectedMarker?.type === 'ambulance' ? mappedAmbulances.find(unit=>unit.id===selectedMarker.data?.id) : null,
     ambulances: mappedAmbulances,
     hospitals: mappedHospitals,
     color: routePrimaryColor,
   }), [mappedAmbulances, mappedHospitals, routeEmergency, routePrimaryColor, selectedMarker]);
+  const {replay,offlineReplay,activeRoutes,practiceMotion}=useDemoMapReplay({privateLocationView,loading,error,mapData,roleKind,emergencyRequests,routeEmergency,driverAssignment,user,profile,mappedAmbulances,mappedHospitals,routePrimaryColor,canonicalRoutes});
+  const demoOsmScene=supportsMappedDemoCorridor({demo,privateView:privateLocationView,replay,focus:focusLocation,
+    selection:selectedMarker,facilityId:routeEmergency?.hospital_id});
   const network = useMemo(() => !isDriverMode ? buildNetworkMapModel({
     hospitals, emergencies: emergencyRequests, sourceState: mapData.sourceState, role: roleKind,
   }) : null, [roleKind, isDriverMode, hospitals, emergencyRequests, mapData.sourceState]);
+  const {attentionOnly,setAttentionOnly}=useMapAttention({user,profile,roleKind,demo,privateLocationView,network});
   const networkMarkers=useMemo(()=>{
     if(!network)return null;
     const base=projectScopedNetwork({network,selectedMarker,ambulances,mappedAmbulances,mappedHospitals,processedEmergencies,processedHospitals,filteredRequests,processedAmbulances});
-    return visibleNetworkProjection({base,network,visibility:networkVisibility,selectedMarker,mappedHospitals,mappedAmbulances,processedEmergencies,processedHospitals});
-  },[network,networkVisibility,selectedMarker,ambulances,mappedAmbulances,mappedHospitals,processedEmergencies,processedHospitals,filteredRequests,processedAmbulances]);
+    const visible=visibleNetworkProjection({base,network,visibility:networkVisibility,selectedMarker,mappedHospitals,mappedAmbulances,processedEmergencies,processedHospitals});
+    return attentionOnly ? projectNetworkAttention(visible,network,processedEmergencies,selectedMarker) : visible;
+  },[attentionOnly,network,networkVisibility,selectedMarker,ambulances,mappedAmbulances,mappedHospitals,processedEmergencies,processedHospitals,filteredRequests,processedAmbulances]);
+  const visibleUnits=networkMarkers?.ambulances||processedAmbulances;
+  // Read the current, scope-owned row, not a previously selected copy or the
+  // merged driver card. Unmount the live artwork at expiry even without a poll.
+  const [telemetryClockTick,setTelemetryClockTick]=useState(0);
+  const liveRequest=emergencyRequests.find(row=>row.id===routeEmergency?.id);
+  const liveUnit=visibleUnits.find(unit=>unit.id===liveRequest?.ambulance_id);
+  const liveFix=getLiveDispatchVehicle({request:liveRequest,unit:liveUnit,role:roleKind,actor:user?.id,
+    assignment:driverFeed.currentAssignment,enabled:process.env.REACT_APP_IVISIT_LIVE_TELEMETRY_ART==='true'&&
+      !demo&&!privateLocationView&&!loading&&!error&&profile?.id===user?.id&&profile?.is_active===true&&
+      mapData.sourceState?.emergencies?.ready===true&&mapData.sourceState?.ambulances?.ready===true&&
+      (selectedMarker?.type==='emergency'||(isDriverMode&&!selectedMarker))});
+  useEffect(()=>{
+    const refresh=()=>setTelemetryClockTick(tick=>tick+1);
+    const expires=liveFix?.expiresAt;
+    if(!expires)return undefined;
+    const timer=setTimeout(refresh,Math.max(1,expires-Date.now()));
+    document.addEventListener('visibilitychange',refresh);
+    return()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',refresh);};
+  },[liveFix?.expiresAt,telemetryClockTick]);
+  const replayUnits=projectDemoUnits(decorateLiveDispatchVehicle(visibleUnits,liveFix),replay);
   const networkLayers=networkMarkers?{hospitals:true,emergencies:networkMarkers.requests.length>0,ambulances:networkMarkers.ambulances.length>0}:null;
-  const hasMapPoints = allMarkers.length > 0;
-
   const handleDriverAssignmentAction = useCallback(async (action, reason = null) => {
     if (!driverAssignment?.request_id || !driverAssignment?.assignment_id) {
       toast.warning('No active assignment to update');
@@ -337,16 +361,14 @@ export function useGodModeMapController() {
     window.addEventListener('mapRecenterRequested', handleRouteRecenter);
     return () => window.removeEventListener('mapRecenterRequested', handleRouteRecenter);
   }, [handleRouteRecenter]);
-
   useEffect(() => {
     if (error) handleApiError(error, 'fetch');
   }, [error]);
-
   return {
-    activeRoutes, routeEmergency,
+    activeRoutes, routeEmergency, replay, offlineReplay,
     closeSelectedMarker,
-    allMarkers: networkMarkers ? [...networkMarkers.hospitals,...networkMarkers.requests,...networkMarkers.ambulances] : allMarkers,
-    network, networkUnits: ambulances, networkVisibility, changeVisibility,
+    allMarkers: networkMarkers ? [...networkMarkers.hospitals,...networkMarkers.requests,...replayUnits] : allMarkers,
+    network, networkUnits: ambulances, networkVisibility, changeVisibility, attentionOnly, setAttentionOnly,
     assignedAmbulance,
     driverAction,
     driverAssignment,
@@ -365,7 +387,7 @@ export function useGodModeMapController() {
     handleEnableAssignmentAlerts,
     handleRailNavigate,
     handleRouteRecenter,
-    hasMapPoints,
+    hasMapPoints: allMarkers.length > 0,
     isDriverMode,
     isMobile,
     isSwitchingMap,
@@ -373,14 +395,15 @@ export function useGodModeMapController() {
     locationStatus,
     mapData: network ? {...mapData, showLayers:networkLayers} : mapData,
     mapLens,
-    mapProvider: privateLocationView ? 'private' : mapProvider,
+    demoOsmScene,
+    mapProvider: selectMapBasemap(privateLocationView, demoOsmScene || Boolean(replay?.frame), mapProvider, practiceMotion),
     demo,
     privateLocationView,
     privateLocation: demo && privateLocationView ? userLocation : null,
     mapStyles,
     moduleRailItems,
     notificationPermission,
-    processedAmbulances: networkMarkers?.ambulances || processedAmbulances,
+    processedAmbulances: replayUnits,
     processedHospitals: networkMarkers?.hospitals || processedHospitals,
     refresh,
     routePrimaryColor,
@@ -392,6 +415,7 @@ export function useGodModeMapController() {
     setSelectedMarker,
     showLayers: networkLayers || showLayers,
     switchToBackupMap,
+    retryPrimaryMap: GOOGLE_MAPS_API_KEY ? () => setMapProvider('google') : undefined,
     theme,
     toggleLayer,
     userLocation: demo ? null : userLocation,

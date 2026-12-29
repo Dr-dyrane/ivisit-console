@@ -3,7 +3,7 @@ import { WorkflowGroup, WorkflowRow } from './HospitalWorkflowLayout';
 
 export const HospitalOverview = ({availability, fleet, canManage, onSelect, onFleet,hideHeading=false,hospital=null}) => {
   canManage = canManage && !hospital?.retired_at;
-  const beds = availability.available == null ? 'Not reported' : `${availability.available} available`;
+  const beds = availability.total === 0 && availability.available === 0 ? 'No beds configured' : availability.available == null ? 'Not reported' : `${availability.available} available`;
   const rows = [
     !hospital?.retired_at && {id:'beds',label:'Bed availability',value:beds,...bedIdentity('all'),action:()=>onSelect('beds')},
     canManage && {id:'fleet',label:'Ambulances',value:fleet == null ? 'Not reported' : String(fleet),...fleetIdentity.unit,action:onFleet},

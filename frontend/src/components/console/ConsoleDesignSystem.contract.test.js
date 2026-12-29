@@ -597,7 +597,7 @@ describe('Console design system contract', () => {
       { name: 'hospitals', navPath: '/hospitals', title: 'Hospitals' },
       { name: 'ambulances', navPath: '/ambulances', title: 'Ambulances' },
       { name: 'verificationQueue', navPath: '/verification', title: 'Approvals' },
-      { name: 'doctors', navPath: '/doctors', title: 'Staff' },
+      { name: 'doctors', navPath: '/doctors', title: 'Roster' },
       { name: 'users', navPath: '/users', title: 'Users' },
       { name: 'support', navPath: '/support-tickets', title: 'Support' },
       { name: 'news', navPath: '/health-news', title: 'Health News' },

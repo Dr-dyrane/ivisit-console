@@ -8,6 +8,9 @@ const tier = value => {
   if (/(^|_)(ambulance|basic|standard|bls)(_|$)/.test(key)) return 'basic';
   return key;
 };
+export const eligibleDemoDriver = (driver, orgId) =>
+  driver?.role === 'provider' && driver.provider_type === 'driver' &&
+  ['complete', 'skipped'].includes(driver.onboarding_status) && driver.organization_id === orgId;
 export function evaluateDemoFleetReadiness(world, unit, requestId = null, now = Date.now()) {
   const station=world.hospitals.find(h=>h.id===unit.hospital_id);
   const orgId=unit.organization_id||station?.organization_id||null;
@@ -21,7 +24,7 @@ export function evaluateDemoFleetReadiness(world, unit, requestId = null, now = 
   const flags={
     status_ready:!unit.retired_at&&(unit.status==='available'||requestMatch&&['dispatched','on_trip'].includes(unit.status)),
     staffed,
-    responder_eligible:staffed&&driver?.role==='provider'&&driver?.provider_type==='driver'&&['complete','skipped'].includes(driver?.onboarding_status)&&driver.organization_id===orgId,
+    responder_eligible:staffed&&eligibleDemoDriver(driver,orgId),
     organization_ready:organization?.is_active===true&&organization.verification_status==='verified',
     facility_ready:((!unit.hospital_id&&organization?.type==='ambulance_service')||station?.dispatch_eligible===true)&&(!requestId||destination?.dispatch_eligible===true),
     organization_match:!requestId||Boolean(request&&orgId&&(request.dispatch_organization_id||destination?.organization_id)===orgId),

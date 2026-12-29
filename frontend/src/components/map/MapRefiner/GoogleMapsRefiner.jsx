@@ -52,6 +52,14 @@ export const GoogleMapsMapRefiner = ({focusLocation,radiusKm=MAP_VIEW_RADIUS_KM,
   fit:(bounds,padding)=>{if(!camera?.fit(bounds,padding))map.fitBounds(bounds,padding);},
   pan:(point,padding)=>camera?.pan(point,padding),
   cancelMotion:()=>camera?.cancel(),
+  readView:()=>{const center=map?.getCenter(),zoom=map?.getZoom();return center&&Number.isFinite(zoom)?{center:{lat:center.lat(),lng:center.lng()},zoom}:null;},
+  adjustView:action=>{
+    if(!map)return false;
+    if(action==='zoom-in'||action==='zoom-out'){const current=map.getZoom(),next=Math.max(3,Math.min(19,current+(action==='zoom-in'?1:-1)));if(!Number.isFinite(current)||current===next)return false;map.setZoom(next);return true;}
+    const offsets={'pan-north':[0,-100],'pan-south':[0,100],'pan-east':[100,0],'pan-west':[-100,0]};
+    if(!offsets[action])return false;map.panBy(...offsets[action]);return true;
+  },
+  restoreView:view=>{if(!camera?.restore(view))map?.moveCamera({center:view.center,zoom:view.zoom});},
   subscribeManual:callback=>{
    const drag=map.addListener('dragstart',callback);
    const elm=map.getDiv();elm.addEventListener('wheel',callback,{passive:true});elm.addEventListener('touchmove',callback,{passive:true});

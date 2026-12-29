@@ -2,19 +2,20 @@ import fs from 'fs';
 const read = path => fs.readFileSync('src/components/' + path, 'utf8');
 
 describe('Requests create entry and pickup canon', () => {
-  test('authorized create moves into search row before filter on compact and desktop', () => {
+  test('authorized create follows the disclosure on compact and desktop', () => {
     const page = read('pages/EmergencyRequestsPage.jsx');
     expect(page).toContain('const canCreate = currentUser.isAdmin() || currentUser.isOrgAdmin();');
     expect(page).toContain('canCreate ? (');
     expect(page).toContain('aria-label="Create new request"');
     expect(page.match(/createAction=\{createAction\}/g)).toHaveLength(2);
     expect(page).not.toContain('headerActions, null');
-    expect(read('mobile/MobileEmergency.jsx')).toContain('createAction={createAction}');
-    expect(read('mobile/requests/MobileEmergencyList.jsx')).toContain('scopeControl={createAction}');
+    expect(read('mobile/MobileEmergency.jsx')).toContain('addControl={createAction}');
+    expect(read('mobile/requests/MobileEmergencyList.jsx')).not.toContain('createAction');
     const search = read('mobile/canon/SearchRow.jsx');
-    expect(search.indexOf('{scopeControl}')).toBeLessThan(search.indexOf('{onOpenFilters && ('));
-    expect(read('pages/requests/RequestsDesktopWorkspace.jsx')).toContain('createAction={createAction}');
-    expect(read('pages/requests/RequestsDesktopList.jsx')).toContain('preFilterSlot={createAction}');
+    expect(search).toMatch(/<SearchAdd \/>[\s\S]*?\{onOpenFilters && \(/);
+    expect(read('console/ActivitySheet.jsx')).toMatch(/<SearchAdd \/>[\s\S]*?onClick=\{onOpenFilters\}/);
+    expect(read('pages/requests/RequestsDesktopWorkspace.jsx')).toContain('addControl={createAction}');
+    expect(read('pages/requests/RequestsDesktopList.jsx')).not.toContain('createAction');
     expect(read('pages/requests/useEmergencyRequestsController.js')).toContain('if (!currentUser.isAdmin() && !currentUser.isOrgAdmin()) return;');
     expect(read('pages/requests/useEmergencyRequestsChrome.js')).toContain("window.addEventListener('openEmergencyModal'");
   });

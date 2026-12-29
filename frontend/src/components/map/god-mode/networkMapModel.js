@@ -87,3 +87,45 @@ export function visibleNetworkProjection({base,network,visibility,selectedMarker
     ambulances:merge(mappedAmbulances,'ambulance',selectedMarker?base.ambulances:[]),
   };
 }
+
+// Overlay only: never mutate the operator's manual visibility preferences.
+export function projectNetworkAttention(projection, network, mappedRequests, selectedMarker) {
+  const ids = new Set(network.attention.map(request => request.id));
+  const requests = new Map(mappedRequests.filter(request => ids.has(request.id)).map(request => [request.id,request]));
+  if (selectedMarker?.type === 'emergency') {
+    const selected = projection.requests.find(request => request.id === selectedMarker.data.id);
+    if (selected) requests.set(selected.id, selected);
+  }
+  return {...projection, requests:[...requests.values()]};
+}
+
+// Rank shortcuts using only the records already authorized for this view.
+// Rank by the highest-priority observed state, not the size of a busy queue.
+export function rankNetworkShortcuts(network, units = []) {
+  const role = network.role;
+  const baseOrder = role==='provider' ? ['beds','rides','facilities'] :
+    role==='dispatcher' ? ['rides','fleet','beds','facilities','need'] :
+      ['facilities','rides','beds','fleet','need'];
+  const requests = network.requestsReady ? (network.active || []) : [];
+  const attention = requests.filter(needsNetworkAttention);
+  const operational = requests.filter(r=>!needsNetworkAttention(r));
+  const support = group => requests.filter(r=>r.service_type===group);
+  const requestScore = group => support(group).some(needsNetworkAttention) ? 3 :
+    operational.some(r=>r.service_type===group) ? 2 : 0;
+  const assignedUnit = operational.some(r=>r.service_type==='ambulance' && units.some(unit=>matchesAssignedUnit(r,unit)));
+  const scopedFacility = r=>(network.facilities || []).some(f=>f.hospital.id===r.hospital_id);
+  const scoring = {
+    need: attention.length ? 5 : -1,
+    rides: requestScore('ambulance'),
+    beds: requestScore('bed'),
+    facilities: network.hospitalsReady && attention.some(scopedFacility) ? 2 :
+      network.hospitalsReady && network.facilities?.length ? 1 : 0,
+    fleet: assignedUnit ? 2 : 0,
+  };
+  const ranked = [...baseOrder].sort((a,b)=>scoring[b]-scoring[a]);
+  let importance = 0;
+  return ranked.map(target=>{
+    if(target==='need' && scoring.need>0)return {target,emphasis:'attention',count:attention.length};
+    return {target,emphasis:scoring[target]>0 ? (['high','normal','low'][Math.min(importance++,2)]) : 'quiet'};
+  });
+}

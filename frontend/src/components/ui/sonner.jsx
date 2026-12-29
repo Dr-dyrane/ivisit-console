@@ -1,28 +1,30 @@
-import { useTheme } from "next-themes"
 import { Toaster as Sonner, toast } from "sonner"
+import { useTheme } from "../../contexts/ThemeContext"
+import "./consoleToast.css"
 
-const Toaster = ({
-  ...props
-}) => {
-  const { theme = "system" } = useTheme()
+const safeEdge = (edge, gap) => `max(${gap}px, env(safe-area-inset-${edge}, 0px))`
+const offsets = (gap) => ({
+  top: `calc(var(--console-toast-top-clearance, 0px) + env(safe-area-inset-top, 0px) + ${gap}px)`,
+  right: safeEdge("right", gap),
+  left: safeEdge("left", gap),
+  bottom: safeEdge("bottom", gap),
+})
+
+const Toaster = (props) => {
+  const { theme } = useTheme()
 
   return (
     <Sonner
       theme={theme}
-      className="toaster group"
-      toastOptions={{
-        classNames: {
-          toast:
-            "group toast group-[.toaster]:border-0 group-[.toaster]:bg-card/95 group-[.toaster]:text-foreground group-[.toaster]:shadow-[0_12px_32px_rgb(0_0_0/0.10)] group-[.toaster]:backdrop-blur-2xl",
-          description: "group-[.toast]:text-muted-foreground",
-          actionButton:
-            "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
-          cancelButton:
-            "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
-        },
-      }}
-      {...props} />
-  );
+      className="console-toaster"
+      duration={3500}
+      visibleToasts={2}
+      gap={8}
+      offset={offsets(20)}
+      mobileOffset={offsets(12)}
+      {...props}
+    />
+  )
 }
 
 export { Toaster, toast }

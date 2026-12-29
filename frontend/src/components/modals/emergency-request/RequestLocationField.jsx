@@ -1,5 +1,8 @@
+import { ProgressiveAddress } from '../../address/ProgressiveAddress';
+import { addressReady, formatAddress, scopedQuery, resultCountry } from '../../address/addressModel';
 import React, { useEffect, useRef, useState } from 'react';
 import { APIProvider, Map, Marker, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
+import { GoogleMapProviderGuard } from '../../map/MapRenderers/google-maps/GoogleMapProviderGuard';
 import { Input } from '../../ui/input';
 import { Button } from '../../ui/button';
 import { getRequestCoordinates, requestFieldClassName } from './requestModel';
@@ -22,7 +25,7 @@ export function PickupMap({ coordinates, onPick }) {
 
 // Places is opt-in: never send the existing patient address merely by opening a
 // request. Search address text only; no patient names, clinical details or IDs.
-export function PickupSearch({ onPick, coordinates, revision }) {
+export function PickupSearch({ onPick, coordinates, revision, geography }) {
   const places = useMapsLibrary('places');
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
@@ -51,7 +54,9 @@ export function PickupSearch({ onPick, coordinates, revision }) {
         setMessage('Searching addresses…');
         session.current ||= new places.AutocompleteSessionToken();
         const result = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
-          input: query.trim(), sessionToken: session.current,
+          input: scopedQuery(query, geography),
+          ...(geography?.country ? { includedRegionCodes: [geography.country.toLowerCase()] } : {}),
+          sessionToken: session.current,
         });
         if (generation.current !== request) return;
         const predictions = result.suggestions.map((item) => item.placePrediction).filter(Boolean);
@@ -64,7 +69,7 @@ export function PickupSearch({ onPick, coordinates, revision }) {
       }
     }, 400);
     return () => { clearTimeout(timer); };
-  }, [active, places, query]);
+  }, [active, places, query, geography]);
 
   const choose = async (prediction) => {
     const request = ++generation.current;
@@ -73,8 +78,9 @@ export function PickupSearch({ onPick, coordinates, revision }) {
     setMessage('Resolving selected address…');
     try {
       const place = prediction.toPlace();
-      await place.fetchFields({ fields: ['formattedAddress', 'location'] });
+      await place.fetchFields({ fields: ['formattedAddress', 'location', 'addressComponents'] });
       if (generation.current !== request) return;
+      if (geography?.country && resultCountry(place) !== geography.country) throw new Error('Country mismatch');
       if (!place.location || !place.formattedAddress) throw new Error('Incomplete place');
       session.current = null;
       onPick(place.formattedAddress, place.location.lat(), place.location.lng());
@@ -91,7 +97,7 @@ export function PickupSearch({ onPick, coordinates, revision }) {
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted-foreground">Search uses Google Maps. Enter an address only, not names or clinical information.</p>
+      <p className="text-xs text-muted-foreground">Search sends your query and selected area to Google Maps. Omit names and clinical details.</p>
       <Input autoFocus aria-label="Search pickup address" placeholder="Search street or place" value={query}
         className={requestFieldClassName}
         onChange={(event) => {
@@ -132,9 +138,10 @@ export function PickupSearch({ onPick, coordinates, revision }) {
 }
 
 export function RequestLocationField({ controller }) {
-  const { formData, handleChange, isView, setFormData, setPickupNeedsConfirmation } = controller;
+  const { formData, manualPickup, setManualPickup, isCreate, isEdit, isView, setFormData, setPickupNeedsConfirmation } = controller;
   const [searchOpen, setSearchOpen] = useState(false);
   const [locationStatus, setLocationStatus] = useState('');
+  const mapUnavailable=React.useCallback(()=>{setSearchOpen(false);setLocationStatus('Map could not load. Enter a pickup address or use current location.');},[]);
   const [locating, setLocating] = useState(false);
   const [revision, setRevision] = useState(0);
   const generation = useRef(0);
@@ -142,11 +149,34 @@ export function RequestLocationField({ controller }) {
   const pair = getRequestCoordinates(formData);
   const coordinates = pair.isValid && pair.hasLatitude ? { lat: pair.latitude, lng: pair.longitude } : null;
 
+  // A newer manual edit or cancellation supersedes both GPS callbacks.
+  // Leave the applied pickup and its confirmation state alone.
+  const updateManualPickup = (draft) => {
+    generation.current += 1;
+    setLocating(false);
+    setLocationStatus('');
+    setSearchOpen(false);
+    setManualPickup(draft);
+  };
+
+  // Manual input and unlocated creation never inherit an earlier GPS or pin.
+  const useTextPickup = (location) => {
+    if (!isCreate) return;
+    generation.current += 1;
+    setLocating(false);
+    setSearchOpen(false);
+    setManualPickup(null);
+    setFormData(previous => ({ ...previous, location, latitude: null, longitude: null }));
+    setPickupNeedsConfirmation(false);
+    setLocationStatus(location ? 'Address only. No pickup coordinates selected.' : 'Pickup cleared.');
+  };
+
   const applyPickup = (address, lat, lng) => {
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
     generation.current += 1;
     setLocating(false);
     setLocationStatus('');
+    setManualPickup(null);
     setFormData((previous) => ({ ...previous, location: address, latitude: lat, longitude: lng }));
     setPickupNeedsConfirmation(false);
   };
@@ -176,26 +206,35 @@ export function RequestLocationField({ controller }) {
 
   return (
     <div className="space-y-2">
-      <Input aria-label="Pickup address" value={formData.location || ''} onChange={(event) => {
-        generation.current += 1;
-        setLocating(false);
-        setLocationStatus('');
-        setRevision((current) => current + 1);
-        handleChange(event);
-      }} name="location" disabled={isView} placeholder="Pickup address..." className={requestFieldClassName} />
-      {!isView && (
+      {formData.location && <p className="break-words text-sm">Pickup · {formData.location}</p>}
+      {isEdit && <p className="text-sm text-muted-foreground">This request cannot save a replacement pickup.</p>}
+      {isCreate && !isView && !isEdit && (
         <>
+          {manualPickup ? <>
+            <ProgressiveAddress prefix="pickup" focus value={manualPickup} onChange={updateManualPickup}/>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" disabled={!addressReady(manualPickup)}
+                onClick={()=>useTextPickup(formatAddress(manualPickup))}>Use address only</Button>
+              <Button type="button" variant="ghost" onClick={() => updateManualPickup(null)}>Cancel</Button>
+            </div>
+          </> : <Button type="button" variant="outline" onClick={() => updateManualPickup({})}>
+            Enter pickup address
+          </Button>}
           <div className="flex flex-wrap gap-2">
-            {availableMaps && <Button type="button" variant="outline" size="sm" onClick={() => setSearchOpen((open) => !open)} aria-expanded={searchOpen}>
+            {!manualPickup && (formData.location || pair.hasLatitude || pair.hasLongitude || locating) &&
+              <Button type="button" variant="ghost" size="sm" onClick={()=>useTextPickup('')}>Clear pickup</Button>}
+            {availableMaps && <Button type="button" variant="outline" size="sm" onClick={() => { generation.current += 1; setLocating(false); setLocationStatus(''); setSearchOpen((open) => !open); }} aria-expanded={searchOpen}>
               {searchOpen ? 'Hide map search' : 'Find address / map'}
             </Button>}
-            <Button type="button" variant="outline" size="sm" onClick={useCurrentLocation} disabled={locating}>{locating ? 'Finding location…' : 'Use current location'}</Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => {setSearchOpen(false); useCurrentLocation();}} disabled={locating}>{locating ? 'Finding location…' : 'Use current location'}</Button>
           </div>
           {!availableMaps && <p className="text-xs text-muted-foreground">Address search is not configured. Enter a pickup address or use current location.</p>}
           {locationStatus && <p role="status" className="text-xs text-muted-foreground">{locationStatus}</p>}
           {availableMaps && searchOpen && (
-            <APIProvider apiKey={mapsKey} onError={() => setLocationStatus('Map could not load. Enter a pickup address or use current location.')}>
-              <PickupSearch onPick={applyPickup} coordinates={coordinates} revision={`${revision}:${formData.latitude}:${formData.longitude}`} />
+            <APIProvider apiKey={mapsKey} onError={mapUnavailable}>
+              <GoogleMapProviderGuard onUnavailable={mapUnavailable}>
+              <PickupSearch geography={manualPickup} onPick={applyPickup} coordinates={coordinates} revision={`${revision}:${formData.latitude}:${formData.longitude}`} />
+              </GoogleMapProviderGuard>
             </APIProvider>
           )}
         </>

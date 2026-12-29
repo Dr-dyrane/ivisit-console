@@ -64,7 +64,7 @@ export const buildMobileDoctorTotals = ({ statistics, sourceDoctors }) => ({
 });
 
 export const buildMobileDoctorKpis = (totals) => [
-  { id:'all', label:'Staff', value:totals.all, color:'hsl(var(--muted-foreground))', icon:Users },
+  { id:'all', label:'Doctors', value:totals.all, color:'hsl(var(--muted-foreground))', icon:Users },
   ...[['available','available'],['on_call','onCall'],['busy','busy'],['off_duty','offDuty']].map(([id,key])=>{
     const meta=getStaffStatusMeta(id);
     return {id,label:meta.label,value:totals[key],color:meta.color,icon:meta.icon};
@@ -87,7 +87,7 @@ export const getMobileDoctorGroups = (doctors) => resolveAdaptiveGroups(doctors,
 ]).groups;
 
 export const getMobileDoctorDetail = (doctor) => ({
-  name: doctor?.name || 'Unknown staff',
+  name: doctor?.name || 'Unknown doctor',
   specialty: doctor?.specialization || 'General',
   facility: getFacility(doctor) || 'No facility',
   phone: doctor?.phone || 'No phone',

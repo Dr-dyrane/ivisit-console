@@ -1,4 +1,4 @@
-import { IVI_WORKFLOW_KNOWLEDGE, getIviOnboardingKnowledge, lookupIviWorkflowKnowledge } from './iviWorkflowKnowledge';
+import { IVI_WORKFLOW_KNOWLEDGE, getIviOnboardingKnowledge, lookupIviWorkflowKnowledge, lookupSpecificIviHowTo } from './iviWorkflowKnowledge';
 
 const originalIds=[
  '01A','01B','01C','01D','01E','01F','02A','02B','02C','02D','03A','03B','03C','03D','03E','03F','04A','04B','04C','04D','04E','04F','04G','04H','05A','05B','05C','05D','05E','06A','06B','06C','06D','07A','07B','08A','09A','09B','10A','10B','10C','11A','11B','12A','12B','13A','14A','15A','15B','16A','17A','17B','17C','18A','18B','19A','20A','21A','22A','23A','23B','24A','25A','26A','27A','28A','29A','30A','31A','31B','32A',
@@ -22,7 +22,8 @@ describe('Ivi source-backed journey knowledge',()=>{
   expect(lookupIviWorkflowKnowledge('How do I admit patient?',{allowedTopics:[{id:'requests'}]})).toMatchObject({id:'04D',navigationTopic:null});
  });
  it('preserves distinct gated lifecycle semantics',()=>{
-  expect(lookupIviWorkflowKnowledge('How do I record discharge?').body).toMatch(/not substitute request completion/i);
+  expect(lookupIviWorkflowKnowledge('How do I record discharge?',{allowedTopics:[{id:'requests'}]})).toMatchObject({id:'04E',navigationTopic:'requests',body:expect.stringMatching(/returns the reserved capacity automatically/)});
+  expect(lookupIviWorkflowKnowledge('How do I record discharge?').body).toMatch(/Do not manually add the beds back/);
   expect(lookupIviWorkflowKnowledge('How do I book appointment for patient?').body).toMatch(/Patient identity, consent and actor attribution/);
   expect(lookupIviWorkflowKnowledge('How do I issue refund?').body).toMatch(/not an instruction to initiate/i);
   expect(lookupIviWorkflowKnowledge('How do I reassign active request?').body).toMatch(/still-current assignment/);
@@ -76,3 +77,12 @@ describe('Ivi onboarding guidance based on actual wizard contract',()=>{
   expect(lookup('verification pending').body).toContain('does not automatically');
  });
 });
+
+ describe('specific how-to routing',()=>{
+ it.each(IVI_WORKFLOW_KNOWLEDGE.map(record=>[record.id,record.title]))('keeps specific how-to %s ahead of generic guides',(id,title)=>{
+  expect(lookupSpecificIviHowTo('How do I '+title+'?')).toMatchObject({id});
+ });
+ it.each(['add a hospital','dispatch an ambulance','How do I retire ambulance and add a hospital?','How do I show the payment history?'])('leaves direct or ambiguous requests unchanged: %s',question=>{
+  expect(lookupSpecificIviHowTo(question)).toBeNull();
+ });
+ });

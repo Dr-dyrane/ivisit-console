@@ -247,7 +247,7 @@ export const LegacyBentoOperationsCards = ({
     {(isAdmin() || isOrgAdmin()) && [
       { id: 'hospitals', icon: Hospital, label: 'Hospitals', sub: analyticsData?.activeHospitals != null ? `${analyticsData.activeHospitals}` : '\u2014', color: 'primary', path: '/hospitals' },
       { id: 'ambulances', icon: Ambulance, label: 'Fleet', sub: appStats.availableAmbulances != null ? `${appStats.availableAmbulances}` : '\u2014', color: 'success', path: '/ambulances' },
-      { id: 'doctors', icon: Stethoscope, label: 'Doctors', sub: doctorsStats?.totalDoctors != null ? `${doctorsStats.totalDoctors}` : '\u2014', color: 'info', path: '/doctors' },
+      { id: 'doctors', icon: Stethoscope, label: 'Roster', sub: doctorsStats?.totalDoctors != null ? `${doctorsStats.totalDoctors}` : '\u2014', color: 'info', path: '/doctors' },
       { id: 'users', icon: Users, label: 'Users', sub: `${appStats.totalUsers}`, color: 'secondary', path: '/users', minRole: 'admin' },
     ].filter((item) => !item.minRole || hasMinRole(item.minRole)).map((item, index) => (
       <LegacyQuickActionCard key={item.id} item={item} index={index} testId />

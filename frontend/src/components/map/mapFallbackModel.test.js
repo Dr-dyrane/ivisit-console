@@ -38,3 +38,38 @@ test('limited-map connections require actual finite in-bounds endpoints and neve
   ];
   expect(projectVisibleRouteSegments(routes,bounds)).toEqual([{id:'visible',points:[{x:.3,y:.8},{x:.9,y:1-.8}],dashed:true}]);
 });
+
+describe('schematic ride marker hit areas', () => {
+  const request = { id: 'request', lat: .50, lng: .5 };
+  const hospital = { id: 'hospital', lat: .52, lng: .55 };
+  const unit = { id: 'unit', lat: .53, lng: .44, data: { simulatedVehicle: true } };
+
+  test('keeps the cluster and route coordinates while separating the delayed unit button', () => {
+    const size = 313;
+    const [group, replay] = groupFallbackMarkers([request, unit, hospital], bounds, size, size);
+    expect(group).toEqual({ id: request.id, point: projectFallbackMarker(request, bounds), members: [request, hospital] });
+    expect(replay.members).toEqual([unit]);
+    expect(replay.point).toEqual(projectFallbackMarker(unit, bounds));
+    const hitX = replay.point.x * size + replay.offsetX;
+    expect(group.point.x * size - hitX).toBeGreaterThanOrEqual(82);
+    expect(hitX).toBeGreaterThanOrEqual(22);
+    expect(groupFallbackMarkers([request, hospital], bounds, size, size)).toEqual([group]);
+  });
+
+  test('leaves a separated unit in place and chooses the open side near an edge', () => {
+    const left = { ...request, lng: .08 };
+    const near = { ...unit, lng: .07 };
+    const [fixed, offset] = groupFallbackMarkers([left, near], bounds, 320, 400);
+    expect(offset.offsetX).toBeGreaterThan(0);
+    const [same, separate] = groupFallbackMarkers([left, unit], bounds, 320, 400);
+    expect(same).toEqual(fixed);
+    expect(separate).toEqual({ id: unit.id, members: [unit], point: projectFallbackMarker(unit, bounds) });
+  });
+
+  test('a crowded row keeps the unit reachable once in the nearest chooser', () => {
+    const left = { ...request, lng: .2 };
+    const right = { ...hospital, lng: .8 };
+    const groups = groupFallbackMarkers([left, right, unit], bounds, 220, 400);
+    expect(groups.map(g => g.members)).toEqual([[left, unit], [right]]);
+  });
+});

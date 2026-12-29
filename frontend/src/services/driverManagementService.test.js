@@ -94,3 +94,14 @@ it('reads only the active staffing row through the existing RLS receiver',async(
   expect(supabase.from).toHaveBeenCalledWith('ambulance_staff_assignments');
   expect(query.eq.mock.calls).toEqual([['ambulance_id','unit'],['organization_id','org'],['status','active']]);
 });
+
+test('strict roster reads reject invalid envelopes without changing the legacy fallback', async () => {
+  for (const data of [null, {}, '[]', false]) {
+    supabase.rpc.mockResolvedValueOnce({ data }).mockResolvedValueOnce({ data });
+    await expect(driverManagementService.getEligibleResponders('own', { requireArray: true })).rejects.toThrow();
+    await expect(driverManagementService.getEligibleResponders('own')).resolves.toEqual([]);
+  }
+  supabase.rpc.mockResolvedValueOnce({ data: [], error: new Error('Denied') });
+  await expect(driverManagementService.getEligibleResponders('own', { requireArray: true })).rejects.toThrow('Denied');
+  expect(supabase.rpc).toHaveBeenLastCalledWith('get_eligible_ambulance_responders', { p_organization_id: 'own' });
+});

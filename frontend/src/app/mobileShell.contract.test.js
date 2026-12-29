@@ -48,6 +48,14 @@ test('phone and tablet use the same role-aware icon-only dock identities',()=>{
  expect(shared).not.toContain('title={vertical?undefined:item.label}');
 });
 
+test('compact stack routes hide the dock and do not reserve its clearance',()=>{
+ const dock=read('src/components/navigation/DynamicBottomBar.jsx');
+ expect(dock).toContain('const showDock=isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,allowed)');
+ expect(dock).not.toContain('!isPhone||isStablePhoneRoot');
+ expect(read('src/app/AppShell.jsx')).toContain('data-compact-stack={compactStack?true:undefined}');
+ expect(read('src/app/mobileShell.css')).toContain('[data-compact-stack="true"] { --shell-bottom-clearance: calc(16px + var(--safe-bottom, 0px)); }');
+});
+
 test('tablet dock adapts size but shares the same material and centered position',()=>{
  const css=read('src/app/mobileShell.css'),dock=read('src/components/navigation/DynamicBottomBar.jsx'),shared=read('src/components/navigation/PhoneDock.jsx');
  expect(dock).toContain('justify-center');

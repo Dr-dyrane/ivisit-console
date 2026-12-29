@@ -76,3 +76,16 @@ test('operator pins are independent of temporary focused records and group toggl
  visibility=setNetworkVisibility(visibility,[markers[1]],true);
  expect(render().ambulances).toEqual([units[1]]);
 });
+
+test('attention projection only adds mapped pending records, preserving selection and manual projection',()=>{
+ const {projectNetworkAttention,buildNetworkMapModel}=require('./networkMapModel');
+ const selected={id:'selected',status:'in_progress'},other={id:'other',status:'in_progress'};
+ const pending={id:'pending',status:'pending_approval'}, unplaced={id:'unplaced',status:'pending_approval'};
+ const baseline={hospitals:[{id:'h'}],ambulances:[{id:'a'}],requests:[selected,other]};
+ const network=buildNetworkMapModel({emergencies:[selected,other,pending,unplaced]});
+ const result=projectNetworkAttention(baseline,network,[selected,other,pending],{type:'emergency',data:selected});
+ expect(result.requests).toEqual([pending,selected]);
+ expect(result.hospitals).toBe(baseline.hospitals);
+ expect(result.ambulances).toBe(baseline.ambulances);
+ expect(baseline.requests).toEqual([selected,other]);
+});

@@ -100,7 +100,7 @@ describe('VisitsPage admission contract', () => {
 
     const pageData = pageDataSource();
     expect(pageData).toContain('const fetchVisitsData = useCallback(async () => runDomainLoad({');
-    expect(pageData).toContain('export const loadVisitsPageData = async () => {');
+    expect(pageData).toContain('export const loadVisitsPageData = async (actor) => {');
     expect(pageData).toContain('stats: page?.stats || null');
     expect(pageData).toContain("if (!user || !startupDomains.includes('visits')) return;");
 

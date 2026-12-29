@@ -149,11 +149,12 @@ export const driverManagementService = {
     return data;
   },
 
-  async getEligibleResponders(organizationId = null) {
+  async getEligibleResponders(organizationId = null, { requireArray = false } = {}) {
     const { data, error } = await supabase.rpc('get_eligible_ambulance_responders', {
       p_organization_id: organizationId,
     });
     if (error) throw error;
+    if (requireArray && !Array.isArray(data)) throw Object.assign(new Error('Invalid responder list'), { code: 'INVALID_RESPONDER_LIST' });
     return Array.isArray(data) ? data : [];
   },
 

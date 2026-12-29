@@ -87,16 +87,21 @@ describe('mobile Today expandable recommendations',()=>{
     expect(host.querySelector('[data-today-primary-action]')).toBeNull();
   });
   it('uses the shared Hospital display scale on desktop while keeping phone and tablet compact',async()=>{
-    await act(async()=>root.render(<MobileToday today={next} live/>));
+    await act(async()=>root.render(<MobileToday today={next} live weekdayTitle="Wednesday"/>));
     expect(host.querySelectorAll('h1')).toHaveLength(1);
-    expect(host.querySelector('h1').textContent).toBe('Today');
+    expect(host.querySelector('h1').textContent).toBe('Wednesday');
     expect(host.querySelector('h1').hasAttribute('data-navbar-title')).toBe(false);
     expect(host.querySelector('h2').className).toContain('console-display-heading');
     expect(host.querySelector('h2').className).not.toContain('md:text-5xl');
-    await act(async()=>root.render(<MobileToday today={next} live desktop adaptiveTablet/>));
+    await act(async()=>root.render(<MobileToday today={next} live desktop adaptiveTablet weekdayTitle="Wednesday"/>));
     expect(host.querySelectorAll('h1')).toHaveLength(1);
-    expect(host.querySelector('h1').textContent).toBe('Today');
+    expect(host.querySelector('h1').textContent).toBe('Wednesday');
     expect(host.querySelector('h1').getAttribute('data-navbar-title')).toBe('true');
+    expect(host.querySelector('h1').getAttribute('aria-hidden')).toBe('true');
+    await act(async()=>root.render(<MobileToday today={next} weekdayTitle="Wednesday" desktop adaptiveTablet loading/>));
+    expect(host.querySelector('[data-today-loading] h1').textContent).toBe('Wednesday');
+    expect(host.querySelector('[data-today-loading] h1').getAttribute('data-navbar-title')).toBe('true');
+    await act(async()=>root.render(<MobileToday today={next} live desktop adaptiveTablet weekdayTitle="Wednesday"/>));
     expect(host.querySelector('h2').className).toContain('console-display-heading');
     expect(host.querySelector('h2').className).not.toContain('md:text-5xl');
     expect(host.querySelector('[data-actionable-signal]').className).toContain('signal-eyebrow-quiet');
@@ -123,4 +128,18 @@ describe('mobile Today expandable recommendations',()=>{
     expect(details.contains(host.querySelector('[data-today-guide-entry]'))).toBe(false);
   });
 
+  it('shows one proactive recommendation without a duplicate or extra panel',async()=>{
+    const onAction=jest.fn(),fleet={id:'fleet',icon:Activity,path:'/ambulances',label:'Ambulances'};
+    const readinessRecommendation={id:'ivi-staffing',label:'An ambulance needs a driver',meta:'Staffing',detail:'Review one vehicle.',actionLabel:'Review fleet',path:'/ambulances',tone:'warning'};
+    await act(async()=>root.render(<MobileToday today={next} quickActions={[fleet]} rows={rows} readinessRecommendation={readinessRecommendation} live onAction={onAction}/>));
+    expect(host.querySelectorAll('[data-today-recommendations]')).toHaveLength(1);
+    expect(host.querySelector('[data-today-readiness-recommendation]').textContent).toContain(readinessRecommendation.label);
+    expect(host.querySelector('button[aria-label="Ambulances"]')).toBeNull();
+    await act(async()=>host.querySelector('[data-mobile-today-row="ivi-staffing"] button').click());
+    await act(async()=>host.querySelector('button[aria-label="Review fleet"]').click());
+    expect(onAction).toHaveBeenCalledWith('/ambulances');
+    await act(async()=>root.render(<MobileToday today={next} quickActions={[fleet]} rows={rows} live onAction={onAction}/>));
+    expect(host.querySelector('[data-today-readiness-recommendation]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Ambulances"]')).not.toBeNull();
+  });
 });

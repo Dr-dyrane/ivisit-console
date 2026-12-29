@@ -92,8 +92,8 @@ export const MobileMap = ({
         ]}
         onSelectRecord={setSelectedMarker}
       />
-      <MapRideMetricsIsland/>
-      {network && <NetworkMapSheet network={network} units={networkUnits} visibility={networkVisibility} changeVisibility={changeVisibility} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/>}
+      <MapRideMetricsIsland compactDriverFallback={isDriverMode}/>
+      {network && <NetworkMapSheet compactBrowse network={network} units={networkUnits} visibility={networkVisibility} changeVisibility={changeVisibility} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/>}
       {isDriverMode ? (
         <MobileDriverAssignmentSheet
           assignedAmbulance={assignedAmbulance}

@@ -72,6 +72,14 @@ export const emergencyStatusIdentity = status => {
   return { ...meta, color: meta.hex, text: meta.pill.split(' ').filter(part=>part.includes('text-')).join(' '), orb: meta.pill };
 };
 
+// Active Map tracking treats arrival as an achieved milestone, without changing
+// the Requests catalog or interpreting arrival as a healthy location signal.
+export const rideTrackingStatusIdentity = status => {
+  if (canonicalizeEmergencyStatus(status, 'unknown') !== 'arrived') return emergencyStatusIdentity(status);
+  const meta = TONES.emerald;
+  return { ...meta, text: meta.pill.split(' ').filter(part => part.startsWith('text-')).join(' ') };
+};
+
 const norm = (value) => String(value ?? '').trim().toLowerCase();
 
 const titleCase = (value) =>

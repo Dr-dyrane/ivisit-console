@@ -147,3 +147,10 @@ describe('exact Staff search deep link authority', () => {
     expect(supabase.from).not.toHaveBeenCalled();
   });
 });
+
+test('creation rejects changed identity before insertion and refreshes scope',async()=>{
+  jest.clearAllMocks();getCurrentUser.mockResolvedValue({...orgAdmin,id:'changed'});
+  await expect(createDoctor({hospital_id:FACILITY_ID,name:'Synthetic'}, {...orgAdmin,id:'original'})).rejects.toThrow('Your workspace changed');
+  expect(getCurrentUser).toHaveBeenCalledWith({force:true});
+  expect(supabase.from).not.toHaveBeenCalled();
+});

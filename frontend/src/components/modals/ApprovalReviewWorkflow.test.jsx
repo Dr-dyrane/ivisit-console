@@ -46,7 +46,10 @@ describe('Progressive approval workflow',()=>{
  it('keeps provider verification approve-only',async()=>{
    const onVerify=jest.fn().mockResolvedValue(true);
    open({provider:{id:'provider-1',full_name:'Example operator',provider_type:'doctor',bvn_verified:false},isFacility:false,onVerify});
-   expect(button('Reject facility')).toBeUndefined();await click('Approve provider');await click('Confirm approval');
+   expect(host.textContent).toContain('Pending review');
+   expect(button('Reject facility')).toBeUndefined();await click('Approve provider');
+   expect(onVerify).not.toHaveBeenCalled();expect(host.textContent).toContain('independently verifying');expect(host.textContent).toContain('dispatch eligibility is separate');
+   await click('Confirm approval');
    expect(onVerify).toHaveBeenCalledWith('provider-1',true);
    expect(host.querySelector('[data-approval-confirmed="decision"]')).not.toBeNull();
  });

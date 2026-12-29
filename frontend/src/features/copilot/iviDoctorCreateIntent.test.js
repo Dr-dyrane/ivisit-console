@@ -1,0 +1,10 @@
+import {canLaunchDoctorCreate,isDoctorCreateQuestion} from './iviDoctorCreateIntent';
+import {getGuideTopics,findGuideTopics,getGuideCommand} from './groundedGuide';
+import {validateCopilotCommand} from './model/copilotContracts';
+const admin={id:'a',role:'admin',is_active:true};
+const org={id:'o',role:'org_admin',organization_id:'org',is_active:true,hospital_ids:['facility']};
+const check=(p)=>getGuideTopics(p,()=>true,true);
+test.each(['add doctor','Please add a doctor','I need to create a new doctor'])('exact launch intent %s',q=>expect(isDoctorCreateQuestion(q)).toBe(true));
+test.each(['how do I add a doctor','add doctor Alice','add doctor and invite a driver','do not add doctor','delete doctor','add doctor at hospital B'])('no inferred action %s',q=>expect(isDoctorCreateQuestion(q)).toBe(false));
+test('scope is current and narrowly bound',()=>{expect(canLaunchDoctorCreate(admin,admin)).toBe(true);expect(canLaunchDoctorCreate(org,org)).toBe(true);for(const changed of [null,{...org,id:'x'},{...org,role:'provider'},{...org,organization_id:'other'},{...org,hospital_ids:[]}])expect(canLaunchDoctorCreate(org,changed)).toBe(false);expect(canLaunchDoctorCreate({...org,is_active:false},org)).toBe(false);});
+test('role gate and strict typed command',()=>{expect(findGuideTopics('add doctor',check(admin)).map(t=>t.id)).toEqual(['add-doctor']);expect(findGuideTopics('add doctor',check({...org,role:'provider'}))).toEqual([]);expect(findGuideTopics('add doctor',check({...org,organization_id:null}))).toEqual([]);const command=getGuideCommand('add-doctor',check(org));expect(command).toEqual({actionId:'roster.create_doctor',command:{id:'workflow.open_doctor_create'}});expect(()=>validateCopilotCommand({...command.command,name:'Alice'})).toThrow();});

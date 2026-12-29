@@ -259,10 +259,10 @@ describe('TodayHome role contract', () => {
     const labelsFor = (role) => getTodayModuleRailItems(role).map((item) => item.label);
     const pathsFor = (role) => getTodayModuleRailItems(role).map((item) => item.path);
 
-    expect(labelsFor('admin')).toEqual(['Today', 'Requests', 'Staff', 'Payments', 'Help']);
+    expect(labelsFor('admin')).toEqual(['Today', 'Requests', 'Roster', 'Payments', 'Help']);
     expect(pathsFor('admin')).toEqual(['/', '/emergencies', '/doctors', '/wallet', '/support-tickets']);
 
-    expect(labelsFor('org_admin')).toEqual(['Today', 'Requests', 'Staff', 'Payments', 'Help']);
+    expect(labelsFor('org_admin')).toEqual(['Today', 'Requests', 'Roster', 'Payments', 'Help']);
     expect(pathsFor('org_admin')).toEqual(['/', '/emergencies', '/doctors', '/wallet', '/support-tickets']);
 
     expect(labelsFor('provider')).toEqual(['Today', 'Requests', 'Help']);
@@ -343,7 +343,7 @@ describe('TodayHome role contract', () => {
     expect(glanceItems.map((item) => [item.label, item.path])).toEqual([
       ['Requests', '/emergencies'],
       ['Approvals', '/verification'],
-      ['Staff', '/doctors'],
+      ['Roster', '/doctors'],
     ]);
     expect(rows.map((row) => row.id)).toEqual([
       'requests',
@@ -403,9 +403,8 @@ describe('TodayHome role contract', () => {
       userData: { statistics: { roleDistribution: { provider: 268 } } },
     });
 
-    expect(adminHtml).toContain('Check staff records');
-    expect(adminHtml).toContain('Check staff records: 268 records');
-    expect(adminHtml).toContain('268 records');
+    expect(adminHtml).toContain('Manage staff access');
+    expect(adminHtml).not.toContain('268 records');
     expect(adminHtml).not.toContain('Staff: Check staff');
     expect(adminHtml).not.toContain('No staff count yet');
   });
@@ -430,12 +429,12 @@ describe('TodayHome role contract', () => {
     expect(glanceItems.map((item) => [item.label, item.path])).toEqual([
       ['Requests', '/emergencies'],
       ['Facilities', '/hospitals'],
-      ['Staff', '/doctors'],
+      ['Roster', '/doctors'],
     ]);
     expect(rows.map((row) => row.path)).toEqual([
       '/hospitals',
       '/emergencies',
-      '/doctors',
+      '/users',
       '/wallet',
     ]);
   });
@@ -662,7 +661,7 @@ describe('TodayHome role contract', () => {
     expect(source).toContain('<MobileToday {...props} desktop />');
     expect(source).toContain('<OrganizationSetupCard');
     expect(source).toContain('getTodayRecommendationPresentation');
-    expect(source).toContain('getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems })');
+    expect(source).toContain('getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems, readinessRecommendation })');
     expect(source).toContain('data-today-left-pane');
     expect(source).toContain('data-today-right-pane');
     expect(source).toContain('<MobileGlanceTile');
@@ -710,7 +709,8 @@ describe('TodayHome role contract', () => {
 
     expect(source).toContain("import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/LayoutContext';");
     expect(source).not.toContain("import { ConsoleModuleRail } from '../../common/ConsoleModuleRail';");
-    expect(source).toContain("usePageHeader('Today', headerAction);");
+    expect(source).toContain("usePageHeader(weekdayTitle, headerAction);");
+    expect(source).toContain("const weekdayTitle = useTodayWeekday();");
     expect(source).toContain("usePageFooter(null, 'status', false);");
     expect(source).toContain('usePageShell({ bleed: true, hideFab: true });');
   });
@@ -815,4 +815,15 @@ describe('TodayHome role contract', () => {
     expect(dashboardPanel).not.toContain('System Backup');
     expect(hardgate).toContain('src/components/context/DashboardPanel.jsx');
   });
+});
+
+test('linked visit read failures render schedule unavailable rather than falsely clear, without hiding healthy request data',()=>{
+ const html=renderTodayRole('provider',{
+   visitsStats:undefined,
+   domainErrors:{visits:'No clinician identity is linked to this account.'},
+   emergencyStats:{active:2,pending_approval:0},
+ });
+ expect(html).toContain('Schedule unavailable');
+ expect(html).not.toContain('No visits right now');
+ expect(html).toContain('2 active');
 });

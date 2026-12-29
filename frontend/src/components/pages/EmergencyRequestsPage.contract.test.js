@@ -208,8 +208,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mapperSource).toContain('paymentRecord?.ivisit_fee_amount');
     expect(mapperSource).toContain('breakdown: buildCostBreakdownLines(row, paymentRecord, currency)');
     expect(detailsModalSource).toContain('{renderProjection.paymentDisplay.amountLabel}');
-    expect(detailsModalSource).toContain('requestIdentity.payment} label="Payment total"');
-    expect(detailsModalSource).toContain('>Payment total</p>');
+    expect(detailsModalSource).toContain('requestIdentity.payment} label="Recorded payment total"');
+    expect(detailsModalSource).toContain('>Recorded payment total</p>');
     expect(detailsModalSource).not.toContain('Fee amount');
     expect(detailsModalSource).toContain('<CostBreakdownLines breakdown={renderProjection.paymentDisplay.breakdown} />');
     expect(sectionsSource).toContain('export const CostBreakdownLines = ({ breakdown }) =>');

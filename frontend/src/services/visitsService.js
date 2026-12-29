@@ -8,6 +8,7 @@ export { VISIT_MUTATION_UNAVAILABLE_REASON } from './visits/constants';
 export { getVisitsPageData } from './visits/pageQueries';
 export {
   getScheduledVisitById,
+  getScheduledVisitTodayCount,
   getScheduledVisitsPageData,
   SCHEDULED_VISIT_PAGE_SIZE,
 } from './visits/scheduledQueries';

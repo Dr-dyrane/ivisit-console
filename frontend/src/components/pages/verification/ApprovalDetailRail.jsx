@@ -65,7 +65,7 @@ export const ApprovalDetailRail = ({item,queueType,canApprove,loading,hasFilter,
     </div>}
     <WorkflowGroup family="record">
       <WorkflowRow icon={Clock} label="Applied" trailingValue={formatAppliedDate(item.created_at)} metaValue/>
-      {isProviders?<WorkflowRow icon={Shield} label="BVN verification" trailingValue={item.bvn_verified?'Verified':'Pending'}/>:<WorkflowRow icon={Shield} label="Evidence readiness" trailingValue={gates.canApproveFacility?'Ready':'Review required'}/>}
+      {isProviders?<WorkflowRow icon={Shield} label="BVN verification" trailingValue={item.bvn_verified?'Verified':'Pending review'}/>:<WorkflowRow icon={Shield} label="Evidence readiness" trailingValue={gates.canApproveFacility?'Ready':'Review required'}/>}
     </WorkflowGroup>
     {!isProviders&&<WorkflowGroup family="record"><WorkflowRow icon={FileText} label="Verification evidence" trailingValue={gates.verificationDocuments.length}/></WorkflowGroup>}
     <CopilotActionButton label="Explain review status" request={createApprovalRecordRequest({queueType,status,canApprove})}/>

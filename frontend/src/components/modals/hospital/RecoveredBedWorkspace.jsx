@@ -74,7 +74,7 @@ export const RecoveredBedWorkspace = e => {
     return I(!1), T(!1), D(!1), v && x && (0, isBedCategoryInventoryEnabled)() && (0, loadBedCapacity)(l.id).then(t => {
       if (e) {
         const e = (0, isInitialBedInventory)(t);
-        I(!0 === t.categoryInventorySupported && !e), D(!0 === t.categoryRetirementSupported && !e), T(e && !0 === t.initialInventorySupported && !0 === t.categoryInventorySupported);
+        I(!0 === t.categoryInventorySupported && !e), D(!0 === t.categoryRetirementSupported && !e), T(e && !0 === t.initialInventorySupported);
       }
     }).catch(() => {}), () => {
       e = !1;

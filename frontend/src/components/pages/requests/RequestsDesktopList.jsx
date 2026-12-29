@@ -41,7 +41,6 @@ export const RequestsDesktopList = ({
   setFocusedRequestId,
   onView,
   onViewAnalytics,
-  createAction,
   pagination,
   openFilters,
   filterSheetOpen,
@@ -91,7 +90,6 @@ export const RequestsDesktopList = ({
           onRefresh={onRetry}
           refreshing={isFetching}
           refreshNoun="requests"
-          preFilterSlot={createAction}
           onOpenFilters={openFilters}
           filterSheetOpen={filterSheetOpen}
           filtersActive={hasFilter}
@@ -294,6 +292,8 @@ const RequestRow = ({
         </div>
         <div className="min-w-0 flex-1">
           <FadingText as="div" className="text-sm font-medium text-foreground" title={patientName}>{patientName}</FadingText>
+          <FadingText as="div" className="text-xs text-muted-foreground" title={facilityName}>{facilityName}</FadingText>
+          {!lifecycle.status.terminal && <span className="text-xs text-muted-foreground">{reportedUrgency ? "Reported "+reportedUrgency : "Urgency not reported"}</span>}
         </div>
       </div>
 

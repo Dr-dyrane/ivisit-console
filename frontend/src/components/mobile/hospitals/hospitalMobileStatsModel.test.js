@@ -32,8 +32,8 @@ test('full and busy signals prioritize actual scoped status, and explicit filter
 
 test('summary never invents availability from incomplete, filtered or failed data',()=>{
   const stats={exactCounts:true,total:6,available:3};
-  expect(getHospitalHeadline({stats})).toBe('3 of 6 facilities available');
-  expect(getHospitalHeadline({stats:{exactCounts:true,total:1,available:1}})).toBe('1 of 1 facility available');
+  expect(getHospitalHeadline({stats})).toBe('3 of 6 facilities marked available');
+  expect(getHospitalHeadline({stats:{exactCounts:true,total:1,available:1}})).toBe('1 of 1 facility marked available');
   expect(getHospitalHeadline({stats:{exactCounts:true,total:0,available:0}})).toBe('No facilities registered');
   expect(getHospitalHeadline({stats:{...stats,exactCounts:false}})).toBe('Review facility availability');
   expect(getHospitalHeadline({stats:{...stats,available:7}})).toBe('Review facility availability');

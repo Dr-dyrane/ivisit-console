@@ -6,7 +6,7 @@ import {
   ShieldCheck,
   Stethoscope,
 } from 'lucide-react';
-import { ROLE_COPY, pluralize } from './todayRoleModel';
+import { getTodayRoleCopy, pluralize } from './todayRoleModel';
 
 export function buildToday({
   roleKind,
@@ -16,11 +16,13 @@ export function buildToday({
   emergencyActiveCount = emergencyCount,
   approvalCount,
   visitCount,
+  providerType,
+  visitUnavailableReason,
   providerCount,
   skippedOnboarding = false,
   orgUnlinked = false,
 }) {
-  const role = ROLE_COPY[roleKind] || ROLE_COPY.viewer;
+  const role = getTodayRoleCopy(roleKind, providerType);
   const requestReviewCount = Number(emergencyReviewCount) || 0;
   const requestActiveCount = Number(emergencyActiveCount) || 0;
   const isDispatchOperator = ['admin', 'org_admin', 'dispatcher'].includes(roleKind);
@@ -116,7 +118,21 @@ export function buildToday({
     };
   }
 
+  if (roleKind === 'provider' && providerType === 'pharmacy') {
+    return {
+      headline: 'Pharmacy workspace', subhead: 'Open requests to review work available to your account.',
+      sheetTitle: 'Your requests', sheetHint: 'Review requests in your scope.',
+      status: 'Request access', primaryAction: 'Open requests', path: '/emergencies',
+      icon: ClipboardList, tone: 'muted',
+    };
+  }
+
   if (roleKind === 'provider') {
+    if (visitCount == null) return {
+      headline: 'Schedule unavailable', subhead: visitUnavailableReason || 'Your assigned schedule could not be checked.',
+      sheetTitle: 'Your visits', sheetHint: 'Open visits to check schedule access.', status: 'Unavailable',
+      primaryAction: 'Open visits', path: '/visits', icon: Stethoscope, tone: 'warning',
+    };
     return {
       headline: visitCount > 0 ? `${visitCount} visit ${pluralize(visitCount, 'item')}` : 'No visits right now',
       subhead: visitCount > 0 ? 'Open visits and start with the next care item.' : 'Keep Today open; assigned visits will appear here.',
@@ -160,7 +176,7 @@ export function buildToday({
     }
     return {
       headline: 'Activation needed',
-      subhead: 'Open settings, confirm your profile, then ask an admin for access.',
+      subhead: 'Your account has viewer access. Confirm your profile in Settings, then ask your organization administrator to assign the correct role.',
       sheetTitle: 'Account setup',
       sheetHint: 'Start with your profile.',
       status: 'Limited access',

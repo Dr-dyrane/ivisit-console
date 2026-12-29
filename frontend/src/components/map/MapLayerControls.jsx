@@ -20,7 +20,7 @@ export const MapLayerControls = ({ showLayers, setShowLayers }) => {
 		<div className="flex items-center justify-end">
 			<motion.div
 				initial={false}
-				className="flex flex-row-reverse items-center rounded-pill chrome-glass p-1"
+				className="flex flex-row-reverse items-center rounded-pill map-matched-chrome p-1"
 			>
 				<button
 					type="button"

@@ -131,8 +131,9 @@ describe('GodModeMap Live Map contract', () => {
     expect(page).toContain('loading && !hasMapPoints && !isSwitchingMap && <MapLoadingState />');
     expect(mobile).toContain('showInitialLoading && <MapLoadingState mobile />');
     expect(loading).toContain('aria-label="Loading live map"');
-    expect(loading).toContain("mobile ? 'left-3 right-3 top-[calc(env(safe-area-inset-top)+3.5rem)]' : 'left-6 top-6 w-[18rem]'");
-    expect(loading).toContain('bottom-[calc(env(safe-area-inset-bottom)+5rem)]');
+    expect(loading).toContain('app-map-sheet map-loading-sheet');
+    expect(loading).toContain('map-loading-streets');
+    expect(loading).not.toContain('animate-pulse');
   });
 
   it('keeps map reads and subscriptions behind the map service boundary', () => {
@@ -448,14 +449,15 @@ describe('GodModeMap Live Map contract', () => {
     expect(mountedMapSurfaces).not.toMatch(/Session ID|NODE-|PENDING\.\.\./);
   });
 
-  it('uses icon close controls and ASCII marker separators in active map details', () => {
+  it('uses local Back on mobile details and retains the panel close affordance on wider Map', () => {
     const mobile = mobileSource();
     const marker = markerSource();
 
     expect(mobile).toContain("import {");
-    expect(mobile).toContain('X');
-    expect(mobile).toContain('aria-label="Close details"');
-    expect(overviewSource()).toContain("{statusLabel(data.status, 'Status not recorded')}");
+    expect(mobile).toContain('onBack={close} backLabel="Back to map list"');
+    expect(mobile).not.toContain('aria-label="Close details"');
+    expect(overviewSource()).toContain("const tripLabel = statusLabel(data.status, 'Status not recorded');");
+    expect(overviewSource()).toContain('<MapTripStatus status={data.status}>{tripLabel}</MapTripStatus> : tripLabel');
     expect(mobile).not.toContain('\u00d7');
     expect(mobile).not.toContain('\u2022');
     expect(marker).toContain('CheckCheck, X');

@@ -78,7 +78,7 @@ const MORPH_ROUTE_SLOTS = [
   { prefix: '/emergencies', id: 'emergencies', path: '/emergencies', label: 'Requests' },
   { prefix: '/map', id: 'map', path: '/map', label: 'Map' },
   { prefix: '/verification', id: 'approvals', path: '/verification', label: 'Approvals' },
-  { prefix: '/doctors', id: 'staff', path: '/doctors', label: 'Staff' },
+  { prefix: '/doctors', id: 'staff', path: '/doctors', label: 'Roster' },
   { prefix: '/visits', id: 'visits', path: '/visits', label: 'Visits' },
   { prefix: '/settings', id: 'settings', path: '/settings', label: 'Settings' },
   { prefix: '/analytics', id: 'statistics', path: '/analytics', label: 'Stats' },
@@ -142,11 +142,11 @@ export function getPhoneNavigationItems(role, providerType, currentPath, prefere
 // remains the desktop/tablet contract. Authorized role identity is fixed per
 // session, not a function of the current route or learned preferences.
 export function getStablePhoneWorkspace(role,providerType,allowed=()=>true){
-  return getMobileNavigationItems(role,providerType).find(item=>item.path!=='/'&&item.path!=='/map'&&allowed(item.path))||null;
+  return allowed('/map')?{id:'map',path:'/map',label:'Map'}:null;
 }
 export function getStablePhoneItems(role,providerType,allowed){
   const workspace=getStablePhoneWorkspace(role,providerType,allowed);
-  return [workspace||{id:'workspace-unavailable',label:'Workspace unavailable',disabled:true},{id:'today',path:'/',label:'Today'},{id:'ivi',label:'Ask Ivi',action:'ivi'}];
+  return [workspace||{id:'map-unavailable',label:'Map unavailable',disabled:true},{id:'today',path:'/',label:'Today'},{id:'ivi',label:'Ask Ivi',action:'ivi'}];
 }
 export function isStablePhoneRoot(path,role,providerType,allowed){
   const normalized=path?.replace(/\/$/,'')||'/';

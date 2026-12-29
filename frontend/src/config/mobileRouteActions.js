@@ -128,7 +128,7 @@ export const getRouteOwnedMobileAction = (
   if (pathname.startsWith('/doctors') && canReach('/doctors') && canCommand('/doctors')) {
     return {
       icon: Stethoscope,
-      label: 'Add staff',
+      label: 'Add doctor',
       color: 'staff',
       action: dispatchWindowEvent('openDoctorModal'),
     };

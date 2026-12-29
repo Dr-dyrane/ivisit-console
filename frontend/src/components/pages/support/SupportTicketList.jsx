@@ -7,7 +7,6 @@ import {
   Headphones,
   Loader2,
   MessageSquare,
-  Plus,
   Trash2,
   UserPlus,
 } from 'lucide-react';
@@ -32,7 +31,6 @@ export const SupportTicketList = ({
   allSelected,
   assignPending,
   canAssign,
-  canCreate,
   canEditTicket,
   canManage,
   convergenceMessage,
@@ -45,7 +43,6 @@ export const SupportTicketList = ({
   loading,
   onAssign,
   onClearFilters,
-  onCreate,
   onDelete,
   onEdit,
   onRetry,
@@ -125,7 +122,7 @@ export const SupportTicketList = ({
             heading={hasFilter ? 'No matching requests' : (SUPPORT_EMPTY_HEADINGS[kpiFilter] || 'No support requests')}
             body={hasFilter ? 'Change filters or search again.' : 'Support requests for this scope will appear here.'}
           >
-            {hasFilter ? (
+            {hasFilter && (
               <Button
                 variant="ghost"
                 onClick={onClearFilters}
@@ -133,15 +130,7 @@ export const SupportTicketList = ({
               >
                 Show all requests
               </Button>
-            ) : (canCreate && (
-              <Button
-                onClick={onCreate}
-                className="rounded-pill bg-foreground px-5 font-semibold text-background transition-all hover:bg-foreground/90 active:scale-95"
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                New ticket
-              </Button>
-            ))}
+            )}
           </EmptyState>
         )}
 

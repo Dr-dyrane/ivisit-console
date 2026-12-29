@@ -1,4 +1,4 @@
-import { ROLE_COPY, pluralize } from './todayRoleModel';
+import { getTodayRoleCopy } from './todayRoleModel';
 
 export function buildGlanceItems({
   roleKind,
@@ -8,11 +8,11 @@ export function buildGlanceItems({
   emergencyActiveCount = emergencyCount,
   approvalCount,
   visitCount,
-  providerCount,
+  providerType,
   skippedOnboarding = false,
   orgUnlinked = false,
 }) {
-  const role = ROLE_COPY[roleKind] || ROLE_COPY.viewer;
+  const role = getTodayRoleCopy(roleKind, providerType);
   const requestReviewCount = Number(emergencyReviewCount) || 0;
   const requestActiveCount = Number(emergencyActiveCount) || 0;
   const requestValue = requestReviewCount > 0
@@ -41,7 +41,7 @@ export function buildGlanceItems({
     return [
       { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone, requestScope: requestReviewCount > 0 ? 'pending' : requestActiveCount > 0 ? 'active' : 'all', activeMetric },
       { label: 'Approvals', value: approvalCount > 0 ? `${approvalCount} waiting` : approvalCount == null ? 'Unavailable' : 'Clear', path: '/verification', tone: approvalCount == null ? 'muted' : approvalCount > 0 ? 'warning' : 'success' },
-      { label: 'Staff', value: providerCount > 0 ? `${providerCount} ${pluralize(providerCount, 'record')}` : 'Check staff', path: '/doctors', tone: providerCount > 0 ? 'primary' : 'muted' },
+      { label: 'Roster', value: 'Doctors', path: '/doctors', tone: 'muted' },
     ];
   }
 
@@ -56,7 +56,7 @@ export function buildGlanceItems({
     return [
       { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone, requestScope: requestReviewCount > 0 ? 'pending' : requestActiveCount > 0 ? 'active' : 'all', activeMetric },
       { label: 'Facilities', value: 'Review', path: '/hospitals', tone: 'muted' },
-      { label: 'Staff', value: providerCount > 0 ? `${providerCount} ${pluralize(providerCount, 'record')}` : 'Check staff', path: '/doctors', tone: providerCount > 0 ? 'primary' : 'muted' },
+      { label: 'Roster', value: 'Doctors', path: '/doctors', tone: 'muted' },
     ];
   }
 
@@ -76,9 +76,17 @@ export function buildGlanceItems({
     ];
   }
 
+  if (roleKind === 'provider' && providerType === 'pharmacy') {
+    return [
+      { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone },
+      { label: 'Help', value: 'Available', path: '/support-tickets', tone: 'muted' },
+      { label: 'Account', value: role.label, path: '/settings', tone: 'muted' },
+    ];
+  }
+
   if (roleKind === 'provider') {
     return [
-      { label: 'Visits', value: visitCount > 0 ? `${visitCount} today` : 'Clear', path: '/visits', tone: visitCount > 0 ? 'primary' : 'muted' },
+      { label: 'Visits', value: visitCount == null ? 'Unavailable' : visitCount > 0 ? `${visitCount} today` : 'Clear', path: '/visits', tone: visitCount == null ? 'warning' : visitCount > 0 ? 'primary' : 'muted' },
       { label: 'Requests', value: requestValue, path: '/emergencies', tone: requestTone, requestScope: requestReviewCount > 0 ? 'pending' : requestActiveCount > 0 ? 'active' : 'all', activeMetric },
       { label: 'Help', value: 'Available', path: '/support-tickets', tone: 'muted' },
     ];

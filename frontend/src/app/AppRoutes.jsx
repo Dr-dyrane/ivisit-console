@@ -8,6 +8,7 @@ import { PreviewDemoProvider } from '../demo/PreviewDemoProvider';
 import { AppLayout } from './AppLayout';
 import { APP_ROUTE_METADATA } from './appRouteMetadata';
 import { RouteLoadingState } from './RouteLoadingState';
+import { isMapLoadingPath, MapLoadingState } from '../components/map/MapLoadingState';
 import { finishDemoArrival } from '../demo/demoTransition';
 import {getMapRecordReturn} from './mapRecordReturn';
 import {RouteBackHistoryProvider} from './RouteBackHistory';
@@ -69,7 +70,7 @@ export function AppRoutes() {
   const location = useLocation();
   const drill=getMapRecordReturn(location);
   const routes=(routeLocation)=>(
-        <React.Suspense fallback={<RouteLoadingState />}>
+        <React.Suspense fallback={isMapLoadingPath(routeLocation.pathname) ? <MapLoadingState /> : <RouteLoadingState />}>
           <Routes location={routeLocation}>
             {APP_ROUTE_METADATA.map((route) => (
               <Route

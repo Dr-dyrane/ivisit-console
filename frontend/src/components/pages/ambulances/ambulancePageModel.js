@@ -284,7 +284,7 @@ export const buildAmbulanceRouteContext = ({
       type: unit.type,
       updated_at: unit.updated_at, created_at: unit.created_at, station_name: getAmbulanceStation(unit),
       status: getFleetStatus(unit),
-      statusLabel: getAmbulanceStatusLabel(getFleetStatus(unit)),
+      statusLabel: getAmbulanceStatusLabel(getFleetStatus(unit), unit),
       station: getAmbulanceStation(unit),
     })),
   };

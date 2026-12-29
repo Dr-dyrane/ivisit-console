@@ -89,7 +89,7 @@ describe('APP-01 composition contract', () => {
     expect(routes).toContain('if (minRole || additionalRoles) {');
     expect(routes).toContain("<ProtectedRoute minRole={minRole || 'viewer'} additionalRoles={additionalRoles}>");
     expect(routes).toContain('<AuthProvider pathname={location.pathname}>');
-    expect(routes).toContain('<React.Suspense fallback={<RouteLoadingState />}>');
+    expect(routes).toContain('<React.Suspense fallback={isMapLoadingPath(routeLocation.pathname) ? <MapLoadingState /> : <RouteLoadingState />}>');
     expect(routes).toContain('{APP_ROUTE_METADATA.map((route) => (');
   });
 

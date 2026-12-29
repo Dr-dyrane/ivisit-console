@@ -1,8 +1,11 @@
 'use client';
 
-import React, { useEffect } from 'react';
-import { Building2, Hash, Mail, MapPin, Phone } from 'lucide-react';
+import { ProgressiveAddress } from '../address/ProgressiveAddress';
+import React, { useEffect, useState } from 'react';
+import { Building2, Hash, Mail, Phone } from 'lucide-react';
 import { useOnboarding } from '../../contexts/OnboardingContext';
+import { organizationAddressReady } from './organizationAddress';
+import { canSearchOrganizationAddress, OrganizationAddressSearch } from './OrganizationAddressSearch';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -19,11 +22,10 @@ const Field = ({ id, icon: Icon, label, ...inputProps }) => (
 export const OrganizationDetailsStep = ({ card = null }) => {
   const { formData, updateFormData, setStepValid } = useOnboarding();
 
+  const [lookupOpen, setLookupOpen] = useState(false);
   const isValid = (
     formData.organizationName.trim().length >= 2
-    && formData.address.trim().length >= 4
-    && formData.city.trim().length >= 2
-    && formData.state.trim().length >= 2
+    && organizationAddressReady(formData)
     && emailPattern.test(formData.contactEmail.trim())
   );
 
@@ -91,40 +93,25 @@ export const OrganizationDetailsStep = ({ card = null }) => {
       </>}
 
       {(!card || card === "location") && <>
-      <Field
-        id="organization-address" maxLength={240}
-        autoFocus
-        icon={Building2}
-        label="Street address"
-        type="text"
-        value={formData.address}
-        onChange={(event) => updateFormData({ address: event.target.value })}
-        placeholder="Street address"
-        autoComplete="street-address"
-      />
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field
-          id="organization-city" maxLength={80}
-          icon={MapPin}
-          label="City"
-          type="text"
-          value={formData.city}
-          onChange={(event) => updateFormData({ city: event.target.value })}
-          placeholder="City"
-          autoComplete="address-level2"
-        />
-        <Field
-          id="organization-state" maxLength={80}
-          icon={MapPin}
-          label="State"
-          type="text"
-          value={formData.state}
-          onChange={(event) => updateFormData({ state: event.target.value })}
-          placeholder="State"
-          autoComplete="address-level1"
-        />
-      </div>
+      <ProgressiveAddress prefix="organization" organization value={formData}
+        onChange={(next, field) => {
+          setLookupOpen(false);
+          const { country, state, city, district, address } = next;
+          // A legacy draft can acquire its first country without losing its text.
+          updateFormData(field === 'country' && !formData.country
+            ? { country, location: null }
+            : { country, state, city, district, address, location: null });
+        }}
+        hideStreet={lookupOpen}
+        beforeStreet={lookupOpen ? <OrganizationAddressSearch
+          country={formData.country} geography={formData}
+          onSelect={place => {
+            updateFormData({ address: place.address, location: null });
+            setLookupOpen(false);
+          }}
+          onManual={() => setLookupOpen(false)} /> :
+          canSearchOrganizationAddress && <button type="button" className="min-h-11 text-sm font-medium underline underline-offset-4"
+            onClick={() => setLookupOpen(true)}>Find an address</button>} />
       </>}
 
       {(!card || card === "registration") && formData.organizationMode === 'existing' && (

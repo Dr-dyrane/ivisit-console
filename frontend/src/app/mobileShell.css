@@ -597,8 +597,8 @@ body:has([data-tablet-shell]) [data-modal-shell]:has([data-copilot-mobile-body])
   input[data-search-editor] { font-size: max(16px, 1rem); }
 }
 
-/* Phone stack screens do not reserve the hidden dock. */
-[data-phone-stack="true"] { --shell-bottom-clearance: calc(16px + var(--safe-bottom, 0px)); }
+/* Compact stack screens do not reserve the hidden dock. */
+[data-compact-stack="true"] { --shell-bottom-clearance: calc(16px + var(--safe-bottom, 0px)); }
 
 /* History is a focused view, not a second conversation stacked over the first.
    Visibility retains the active guide, draft and autosizing composer state. */

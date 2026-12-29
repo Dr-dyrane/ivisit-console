@@ -1,5 +1,6 @@
+import { DirectoryAddButton } from '../../console/DirectoryAdd';
 import React, { useRef } from 'react';
-import { Ambulance, Plus, ChartNoAxesCombined } from 'lucide-react';
+import { Ambulance, ChartNoAxesCombined } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
@@ -102,6 +103,7 @@ export const AmbulancesDesktopWorkspace = ({
     >
       <div className="px-3 shrink-0">
         <DirectoryDisclosure headline={loading?'Loading fleet':signal.headline}
+          addControl={canManageFleet && onOpenAdd && <DirectoryAddButton aria-label="Add unit" onClick={onOpenAdd} />}
           lead={loading?{label:'Loading',tone:'muted'}:signal}
           hasFilter={hasFilter}
           onSignalActivate={loading?undefined:failedEmpty?onRetry:hasFilter||kpiFilter!=='all'?onClearFilters:undefined}
@@ -117,7 +119,6 @@ export const AmbulancesDesktopWorkspace = ({
             onRefresh={onRefresh}
             refreshing={isFetching}
             refreshNoun="ambulances"
-            preFilterSlot={canManageFleet&&onOpenAdd?<Button variant="ghost" size="icon" aria-label="Add unit" title="Add unit" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95" onClick={onOpenAdd}><Plus className="h-5 w-5"/></Button>:null}
             primarySlot={<Button variant="ghost" onClick={onOpenStats} aria-label="Fleet stats" aria-haspopup="dialog" aria-expanded={analyticsModalOpen} className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}

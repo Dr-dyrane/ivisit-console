@@ -19,7 +19,7 @@ test('App-style countdown is anchored to the latest route and does not change re
 });
 test('confirmed pickup changes the leg and elapsed time is anchored to the actual acknowledgement',()=>{
  const r={...request,status:'arrived',patient_acknowledged_arrival_at:new Date(now-125000).toISOString()};
- const f=getRideMetrics(r,ctx,now);expect(f.leg).toBe('To facility');expect(f.elapsed).toBe(125000);expect(f.arrival).toBeNull();
+ const f=getRideMetrics({...r,hospital_id:'h'},{...ctx,hospitals:[{id:'h',name:'Northside Hospital'}]},now);expect(f.leg).toBe('To Northside Hospital');expect(f.elapsed).toBe(125000);expect(f.arrival).toBeNull();
  expect(getRideMetrics({...r,patient_acknowledged_arrival_at:null},ctx,now).leg).toBe('At pickup');
  expect(getRideMetrics({...r,status:'completed'},ctx,now)).toBeNull();
  expect(getRideMetrics({...r,service_type:'bed'},ctx,now)).toBeNull();
@@ -47,4 +47,62 @@ test('one route-owned island clears on private lens, request completion and scop
  act(()=>render({...request,status:'completed'}));expect(host.querySelector('[data-map-ride-island]')).toBeNull();
  act(()=>render(request));act(()=>render(null));expect(host.querySelector('[data-map-ride-island]')).toBeNull();}
  finally{act(()=>root.unmount());host.remove();jest.useRealTimers();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});
+
+test('missing road estimates preserve all three metric slots',()=>{
+ jest.useFakeTimers().setSystemTime(now);globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const host=document.createElement('div'),root=createRoot(host);
+ try{act(()=>root.render(<MapRideMetricsProvider routes={[route]} request={request} provider="leaflet"><MapRideMetricsIsland/></MapRideMetricsProvider>));
+ expect(host.querySelector('[data-ride-status-only]')).not.toBeNull();expect(host.querySelector('[data-ride-metric=eta] strong').textContent).toBe('—');
+ expect(host.textContent).toContain('Awaiting route');
+ act(()=>root.render(<MapRideMetricsProvider routes={[route]} request={{...request,status:'arrived'}} provider="leaflet"><MapRideMetricsIsland/></MapRideMetricsProvider>));
+ expect(host.textContent).toContain('At pickup');expect(host.querySelectorAll('[data-ride-metric]')).toHaveLength(3);}
+ finally{act(()=>root.unmount());jest.useRealTimers();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});
+
+test('compact Driver island prioritizes the leg without estimates and retains credible metrics when supplied',()=>{
+ jest.useFakeTimers().setSystemTime(now);globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const host=document.createElement('div'),root=createRoot(host);
+ let report;function Reporter(){report=useMapRideMetricReporter();return null;}
+ const drive={...request,responder_location:null};
+ const render=(provider,compactDriverFallback)=>root.render(<MapRideMetricsProvider routes={[route]} request={drive} provider={provider} demo><Reporter/><MapRideMetricsIsland compactDriverFallback={compactDriverFallback}/></MapRideMetricsProvider>);
+ try{
+  act(()=>render('leaflet',true));
+  const strip=host.querySelector('[data-map-driver-compact-tracking]');
+  expect(strip.querySelector('.map-ride-identity').textContent).toBe('To patient');
+  expect(strip.querySelector('[data-ride-signal]').textContent).toBe('No signal');
+  expect(strip.querySelector('.map-ride-caption > span').textContent).toBe('Road estimate unavailable');
+  expect(strip.querySelectorAll('[data-ride-metric]')).toHaveLength(3);
+  act(()=>render('leaflet',false));expect(host.querySelector('[data-map-driver-compact-tracking]')).toBeNull();
+  act(()=>render('google',true));act(()=>report(route.id,metric));
+  expect(host.querySelector('[data-map-driver-compact-tracking]')).toBeNull();
+  expect(host.querySelector('.map-ride-values').textContent).toContain('2.1 km');
+  expect(host.textContent).toContain('Demo road estimate');
+ } finally {act(()=>root.unmount());jest.useRealTimers();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});
+test('demo playback is separate from its tracker, with no fictional signal estimates',()=>{
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const host=document.createElement('div'),root=createRoot(host);
+ const toggle=jest.fn(),reset=jest.fn();
+ const render=(frame,playing=false)=>root.render(<MapRideMetricsProvider replay={{frame,playing,toggle,reset}}><MapRideMetricsIsland/></MapRideMetricsProvider>);
+ try{
+  act(()=>render(null));
+  expect(host.querySelector('.map-demo-readout button')).toBeNull();
+  expect(host.querySelector('[aria-label="Demo playback"]').textContent).not.toContain('Simulated');
+  expect(host.querySelector('[aria-label="Simulated ride tracking"]')).not.toBeNull();
+  expect(host.textContent).not.toContain('Practice ride');
+  expect(host.textContent).not.toContain('From pickup. Record unchanged.');
+  expect(host.querySelector('.map-ride-values').textContent).toBe('ETA—Distance—Elapsed0 min');
+  expect(host.querySelector('[aria-label="Play simulation"]').textContent).toBe('');
+  act(()=>host.querySelector('[aria-label="Play simulation"]').click());expect(toggle).toHaveBeenCalledTimes(1);
+  act(()=>render({signal:'Signal delayed',delayed:true,minutesRemaining:null,distanceRemaining:null,elapsedMinutes:3},true));
+  expect(host.querySelector('.map-ride-values').textContent).toBe('ETA—Distance—Elapsed3 min');
+  expect(host.textContent).toContain('Signal delayed');
+  expect(host.querySelector('[aria-label="Pause simulation"]').textContent).toBe('');
+  act(()=>host.querySelector('[aria-label="Pause simulation"]').click());expect(toggle).toHaveBeenCalledTimes(2);
+  act(()=>host.querySelector('[aria-label="Reset simulation"]').click());expect(reset).toHaveBeenCalledTimes(1);
+  act(()=>render({signal:'Practice route complete',arrived:true,minutesRemaining:0,distanceRemaining:0,elapsedMinutes:8}));
+  expect(host.querySelector('[aria-label="Replay simulation"]')).not.toBeNull();
+  expect(host.querySelector('.map-ride-values').textContent).toContain('0 min');
+ } finally {act(()=>root.unmount());delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });

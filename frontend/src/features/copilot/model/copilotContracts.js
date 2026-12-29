@@ -45,7 +45,11 @@ export const COPILOT_COMMAND_IDS = Object.freeze({
   OPEN_HOSPITAL_PRICING: 'workflow.open_hospital_pricing',
   OPEN_HOSPITAL_FLEET: 'workflow.open_hospital_fleet',
   OPEN_PROVIDERS: 'workflow.open_providers',
+  OPEN_STAFF_INVITE: 'workflow.open_staff_invite',
+  OPEN_DRIVER_INVITE: 'workflow.open_driver_invite',
+  OPEN_FLEET_REGISTRATION: 'workflow.open_fleet_registration',
   OPEN_STAFF: 'workflow.open_staff',
+  OPEN_DOCTOR_CREATE: 'workflow.open_doctor_create',
   OPEN_SCHEDULES: 'workflow.open_schedules',
   OPEN_FINANCE: 'workflow.open_finance',
   OPEN_VISITS: 'workflow.open_visits',
@@ -56,10 +60,11 @@ export const COPILOT_COMMAND_IDS = Object.freeze({
 const text = z.string().trim().min(1).max(280);
 const commandId = z.enum(Object.values(COPILOT_COMMAND_IDS).filter(id => id !== COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL));
 
-// One bounded, read-only record link. The Requests receiver rechecks scope;
+// Bounded, read-only record links. Receiving routes recheck scope;
 // no arbitrary path, operation, or object payload is accepted.
 export const copilotCommandSchema = z.union([
   z.object({ id: commandId }).strict(),
+  z.object({ id: z.literal(COPILOT_COMMAND_IDS.OPEN_LIVE_MAP), requestId: z.string().uuid() }).strict(),
   z.object({ id: z.literal(COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL), requestId: z.string().uuid() }).strict(),
 ]);
 

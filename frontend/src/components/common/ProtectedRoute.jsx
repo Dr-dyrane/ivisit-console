@@ -333,6 +333,7 @@ export const UnauthorizedPage = () => {
 
 					{/* Actions */}
 					<div className="space-y-3">
+                        {isPatient && <a href="https://app.ivisit.ng" className="flex w-full h-12 items-center justify-center rounded-button bg-foreground text-background font-semibold transition-colors hover:bg-foreground/90">Open iVisit app</a>}
 						<button
 							onClick={handleBack}
 							disabled={Boolean(pendingAction)}
@@ -367,7 +368,7 @@ export const UnauthorizedPage = () => {
 									onClick={handleSignOut}
 									disabled={Boolean(pendingAction)}
 									aria-busy={pendingAction === 'signout'}
-									className="flex-1 h-12 rounded-button bg-foreground hover:bg-foreground/90 text-background font-semibold transition-colors active:scale-[0.98]"
+									className={`flex-1 h-12 rounded-button font-semibold transition-colors active:scale-[0.98] ${isPatient ? "bg-muted/50 text-foreground hover:bg-muted" : "bg-foreground hover:bg-foreground/90 text-background"}`}
 								>
 									{pendingAction === 'signout' ? 'Signing out...' : 'Sign out'}
 								</button>

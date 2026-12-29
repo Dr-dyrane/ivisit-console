@@ -106,7 +106,7 @@ export const MobileSupportTickets = ({
         <MobileSupportAtlasLayer />
         <div className="relative z-10 space-y-3">
           <section className="px-4" data-mobile-canvas-gutter>
-            <DirectoryDisclosure headline={showTopSectionLoading ? 'Loading support…' : lead.headline} lead={showTopSectionLoading ? {label:'Loading',tone:'muted'} : lead} subhead="" hasFilter={hasFilter || Boolean(filters?.search) || activeKpi !== 'all'}>
+            <DirectoryDisclosure addControl={createAction} headline={showTopSectionLoading ? 'Loading support…' : lead.headline} lead={showTopSectionLoading ? {label:'Loading',tone:'muted'} : lead} subhead="" hasFilter={hasFilter || Boolean(filters?.search) || activeKpi !== 'all'}>
           <MobileKPIStrip
             loading={showTopSectionLoading}
             kpis={ticketKPIs}
@@ -115,7 +115,6 @@ export const MobileSupportTickets = ({
           />
 
             <SearchRow
-              scopeControl={createAction}
               placeholder="Search support"
               search={filters?.search || ''}
               onSearchCommit={(value) => setFilters((prev) => ({ ...prev, search: value }))}

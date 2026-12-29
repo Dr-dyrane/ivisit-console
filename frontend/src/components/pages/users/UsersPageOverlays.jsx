@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { AnalyticsModal } from '../../modals/AnalyticsModal';
 import { ConfirmationModal } from '../../modals/ConfirmationModal';
 import { InviteUserModal } from '../../modals/InviteUserModal';
+import { DemoRosterSheet } from './DemoRosterSheet';
 import { UserModal } from '../../modals/UserModal';
 import { FilterSheet } from '../../common/FilterSheet';
 import { BulkActionBar } from '../../common/BulkActionBar';
@@ -31,6 +32,11 @@ export const UsersPageDialogs = ({
   onClose,
   onSave,
   onInvited,
+  canCreate,
+  roster,
+  onAddUser,
+  invitePreset,
+  inviteScopeKey,
   filterSheetOpen,
   setFilterSheetOpen,
   filterSchema,
@@ -51,7 +57,13 @@ export const UsersPageDialogs = ({
       onSave={onSave}
       onDeparted={onInvited}
     />
-    <InviteUserModal isOpen={modalMode === 'invite'} onClose={onClose} onInvited={onInvited} />
+    {roster && (modalMode === 'roster-add' || modalMode === 'roster') && (
+      <DemoRosterSheet key={`${modalMode}-${inviteScopeKey}`} roster={roster} preset={invitePreset} adding={modalMode === 'roster-add'} onClose={onClose} />
+    )}
+    <InviteUserModal key={inviteScopeKey} preset={invitePreset} onAddUser={onAddUser} isOpen={modalMode === 'invite'} onClose={onClose} onInvited={onInvited} />
+    {canCreate && modalMode === 'create-account' && (
+      <InviteUserModal key={`create-${inviteScopeKey}`} create isOpen onClose={onClose} />
+    )}
     <FilterSheet
       isOpen={filterSheetOpen}
       onOpenChange={setFilterSheetOpen}

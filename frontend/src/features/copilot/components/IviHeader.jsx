@@ -11,7 +11,7 @@ import {TapButton} from '../../../components/mobile/canon/Tap';
 import {useConsoleCopilot} from '../ConsoleCopilotContext';
 
 const control='flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-foreground hover:bg-foreground/10 focus-visible:bg-foreground/10 disabled:opacity-35';
-export const IviHeader=({onClose,onNewChat,disabled=false,newChatDisabled=false,mobile=false})=>{
+export const IviHeader=({onClose,onNewChat,disabled=false,newChatDisabled=false,mobile=false,hideHistory=false})=>{
   const sheet=useWorkflowSheetNavigation(),copilot=useConsoleCopilot(),reduceMotion=useReducedMotion(),location=useLocation();
   const [historyOpen,setHistoryOpen]=useState(false),[showAll,setShowAll]=useState(false),[deleteRequested,setDeleteRequested]=useState(null);
   const close=onClose||sheet?.onClose,blocked=disabled||sheet?.closeDisabled;
@@ -23,12 +23,12 @@ export const IviHeader=({onClose,onNewChat,disabled=false,newChatDisabled=false,
   const leaveHistory=()=>{setHistoryOpen(false);setDeleteRequested(null);};
   const enterHistory=()=>{setHistoryOpen(true);setDeleteRequested(null);setShowAll(false);};
   const remove=()=>{if(deleteRequested?.all)copilot.clearSessionHistory?.();else if(deleteRequested)copilot.deleteSessionThread?.(deleteRequested.id);setDeleteRequested(null);};
-  const historyFocused=historyOpen&&!copilot.discardRequested;
+  const historyFocused=!hideHistory&&historyOpen&&!copilot.discardRequested;
   const header=<header data-ivi-header data-ivi-history-open={historyFocused?true:undefined} data-workflow-sheet-header={mobile?true:undefined} className="relative space-y-2">
-    <div className="relative flex min-h-[52px] items-center justify-between gap-2">
-      {historyFocused?<><TapButton className={control+" text-[hsl(var(--spark)/0.9)]"} aria-label="Back to chat" onClick={leaveHistory}><PageBackGlyph/></TapButton><h2 className="absolute left-1/2 -translate-x-1/2 text-lg font-semibold">History</h2></>:<TapButton className="inline-flex h-11 items-center gap-2 rounded-pill surface-card px-4 text-sm font-semibold" aria-label="History" aria-expanded={false} onClick={enterHistory}><History size={16} aria-hidden="true"/>History</TapButton>}
+    {(!hideHistory||close)&&<div className="relative flex min-h-[52px] items-center justify-between gap-2">
+      {historyFocused?<><TapButton className={control+" text-[hsl(var(--spark)/0.9)]"} aria-label="Back to chat" onClick={leaveHistory}><PageBackGlyph/></TapButton><h2 className="absolute left-1/2 -translate-x-1/2 text-lg font-semibold">History</h2></>:!hideHistory&&<TapButton className="inline-flex h-11 items-center gap-2 rounded-pill surface-card px-4 text-sm font-semibold" aria-label="History" aria-expanded={false} onClick={enterHistory}><History size={16} aria-hidden="true"/>History</TapButton>}
       {close&&<TapButton className={control} disabled={blocked} aria-label="Close Ivi" onClick={close}><X size={21} aria-hidden="true"/></TapButton>}
-    </div>
+    </div>}
     {!historyFocused&&!today&&copilot.phase!=='guide'&&copilot.proposal&&<p data-ivi-context-label className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground"><span className={"h-1.5 w-1.5 rounded-pill "+contextDot}/> {getRouteLabel(location.pathname)}</p>}
     {copilot.discardRequested?<section aria-label="Discard unfinished draft?" className="surface-card rounded-card p-4 space-y-3" role="alert">
       <p className="text-sm font-semibold">Discard unfinished draft?</p><p className="text-sm text-muted-foreground">Your unsent changes will be lost.</p>

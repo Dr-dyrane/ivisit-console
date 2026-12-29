@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
+import { IviMapHandoffNotice } from '../map/god-mode/useIviMapHandoff';
 import { LocateFixed } from 'lucide-react';
 import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/LayoutContext';
 import { useNavigation } from '../../contexts/NavigationContext';
 import { MobileMap } from '../mobile/MobileMap';
 import { TabletMap } from '../tablet/TabletMap';
+import {MapIviProvider} from '../map/MapIvi';
 import {MapRideMetricsProvider} from '../map/MapRideMetrics';
 import { MapFallback } from '../map';
 import { MAP_VIEW_RADIUS_KM } from '../map/mapViewModel';
@@ -12,8 +14,7 @@ import { useGodModeMapController } from '../map/god-mode/useGodModeMapController
 import { Button } from '../ui/button';
 const GodModeMapContent = ({controller}) => {
   const {
-    activeRoutes, closeSelectedMarker,
-    allMarkers,
+    activeRoutes, closeSelectedMarker, allMarkers,
     network, networkUnits, networkVisibility, changeVisibility,
     assignedAmbulance,
     driverAction,
@@ -33,7 +34,7 @@ const GodModeMapContent = ({controller}) => {
     handleEnableAssignmentAlerts,
     isDriverMode,
     isSwitchingMap,
-    locationStatus, demo, privateLocationView, privateLocation,
+    locationStatus, demo, privateLocationView, privateLocation, offlineReplay, replay, demoOsmScene,
     mapData,
     mapLens,
     mapProvider,
@@ -71,10 +72,16 @@ const GodModeMapContent = ({controller}) => {
     <MapFallback userLocation={privateLocation} focusLocation={privateLocation} privateLocation />
   ) : (
     <MapFallback
+      simulationPreview={offlineReplay || Boolean(replay?.frame)}
+      demoBasemap={demoOsmScene}
+      demoReplay={demoOsmScene ? replay : null}
+      theme={theme}
       filteredRequests={filteredRequests}
       ambulances={processedAmbulances}
       hospitals={processedHospitals}
-      activeRoutes={activeRoutes}
+      activeRoutes={activeRoutes.flatMap(route=>route.motion&&replay?.frame
+        ?replay.frame.arrived?[]:[{...route,positions:replay.frame.positions}]
+        :[route])}
       showLayers={showLayers}
       userLocation={userLocation}
       focusLocation={focusLocation}
@@ -128,12 +135,10 @@ const GodModeMapContent = ({controller}) => {
       />
     );
   }
-  if (isTablet) {
-    return <TabletMap controller={controller} fallbackMap={fallbackMap} />;
-  }
+  if (isTablet) return <TabletMap controller={controller} fallbackMap={fallbackMap} />;
   return <GodModeMapDesktop controller={controller} fallbackMap={fallbackMap} />;
 };
 export const GodModeMap = () => {
   const controller=useGodModeMapController();
-  return <MapRideMetricsProvider routes={controller.activeRoutes} request={controller.routeEmergency} provider={controller.mapProvider} demo={controller.demo}><GodModeMapContent controller={controller}/></MapRideMetricsProvider>;
+  return <MapRideMetricsProvider routes={controller.activeRoutes} request={controller.routeEmergency} provider={controller.mapProvider} demo={controller.demo} replay={controller.replay} hospitals={controller.processedHospitals}><MapIviProvider controller={controller}><IviMapHandoffNotice controller={controller}/><GodModeMapContent controller={controller}/></MapIviProvider></MapRideMetricsProvider>;
 };

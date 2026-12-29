@@ -1,0 +1,67 @@
+/* Start below the two 44px Map controls at safe-area + 16px. This
+   reserves real space without moving the sheet, Back, or Demo. */
+body:has([data-standalone-map]) .console-toaster {
+  --console-toast-top-clearance: 60px;
+}
+
+.console-toaster[data-sonner-toaster] {
+  pointer-events: none;
+  --console-toast-success: #116847;
+  --console-toast-warning: #81510c;
+  --console-toast-error: #a3253c;
+}
+.console-toaster[data-sonner-theme="dark"] {
+  --console-toast-success: #6ed5a4;
+  --console-toast-warning: #f3c477;
+  --console-toast-error: #ff96aa;
+}
+
+.console-toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  --toast-accent: hsl(var(--foreground));
+  border: 0;
+  border-radius: var(--radius-card, 18px);
+  padding: 10px 12px;
+  min-height: 44px;
+  gap: 10px;
+  pointer-events: auto;
+  color: hsl(var(--foreground));
+  background: hsl(var(--surface-raised, var(--card)) / .97);
+  box-shadow: 0 5px 18px rgb(0 0 0 / .16);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.console-toaster[data-sonner-toaster] [data-sonner-toast][data-type="success"] { --toast-accent: var(--console-toast-success); }
+.console-toaster[data-sonner-toaster] [data-sonner-toast][data-type="warning"] { --toast-accent: var(--console-toast-warning); }
+.console-toaster[data-sonner-toaster] [data-sonner-toast][data-type="error"] { --toast-accent: var(--console-toast-error); }
+.console-toaster[data-sonner-toaster] [data-sonner-toast] [data-icon] { color: var(--toast-accent); }
+.console-toaster[data-sonner-toaster] [data-sonner-toast] [data-title] { font-weight: 650; overflow-wrap: anywhere; }
+.console-toaster[data-sonner-toaster] [data-sonner-toast] [data-description] { color: hsl(var(--muted-foreground)); }
+.console-toaster[data-sonner-toaster] [data-sonner-toast] [data-button] {
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: var(--radius-button, 12px);
+  color: hsl(var(--foreground));
+  background: hsl(var(--foreground) / .08);
+  font-weight: 650;
+}
+.console-toaster[data-sonner-toaster] [data-sonner-toast] [data-button]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console-toaster[data-sonner-toaster] [data-sonner-toast] {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .console-toaster[data-sonner-toaster] {
+    width: auto;
+    inset-inline: var(--mobile-offset-left) var(--mobile-offset-right);
+  }
+  .console-toaster[data-sonner-toaster] [data-sonner-toast] {
+    width: 100%;
+  }
+}

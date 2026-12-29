@@ -50,6 +50,11 @@ export function createGoogleCameraMotion(map,maps,{raf=requestAnimationFrame,caf
       if(!size.width||!size.height)return false;
       return move(projectedFit(nw,se,size,padding,map.get('minZoom')??0,map.get('maxZoom')??20));
     },
+    restore(view){
+      const center=project(view.center);
+      if(!center||!Number.isFinite(view.zoom))return false;
+      return move({x:center.x,y:center.y,zoom:view.zoom});
+    },
     pan(point,padding){
       const center=project(point),zoom=map.getZoom();
       if(!center||!Number.isFinite(zoom))return false;

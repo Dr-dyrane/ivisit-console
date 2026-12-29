@@ -66,11 +66,11 @@ export function ApprovalReviewWorkflow({provider,isFacility,onClose,onVerify,onR
    {identity}
    {isFacility?<WorkflowGroup family="record"><Fact icon={Shield} label="Evidence readiness" value={g.canApproveFacility?'Ready':'Review required'}/></WorkflowGroup>:<Section label="Application">
      <Fact icon={Clock} label="Applied" value={formatAppliedDate(provider.created_at)} metaValue/>
-     <Fact icon={Shield} label="BVN verification" value={provider.bvn_verified?'Verified':'Pending'}/>
+     <Fact icon={Shield} label="BVN verification" value={provider.bvn_verified?'Verified':'Pending review'}/>
    </Section>}
    <WorkflowGroup iconRows family="navigation"><WorkflowRow icon={FileText} tone="primary" label="View details" onClick={()=>go(isFacility?'details':'information')}/></WorkflowGroup>
    {canDecide&&<Section label="Actions" family="action">
-     {isFacility?<><WorkflowRow icon={BadgeCheck} tone="success" label="Approve facility" disabled={!g.canApproveFacility} onClick={()=>chooseFacility(true)}/><WorkflowRow icon={Ban} tone="danger" label="Reject facility" onClick={()=>chooseFacility(false)}/></>:<WorkflowRow icon={CheckCircle} tone="success" label="Approve provider" onClick={()=>choose({label:'Approve provider',detail:'Confirm provider identity verification.',result:'Provider approved',run:()=>onVerify(provider.id,true)})}/>}
+     {isFacility?<><WorkflowRow icon={BadgeCheck} tone="success" label="Approve facility" disabled={!g.canApproveFacility} onClick={()=>chooseFacility(true)}/><WorkflowRow icon={Ban} tone="danger" label="Reject facility" onClick={()=>chooseFacility(false)}/></>:<WorkflowRow icon={CheckCircle} tone="success" label="Approve provider" onClick={()=>choose({label:'Approve provider',detail:'Approve only after independently verifying the provider’s identity and BVN. This records manual verification; dispatch eligibility is separate.',result:'Provider approved',run:()=>onVerify(provider.id,true)})}/>}
    </Section>}
    <CopilotActionButton label="Explain review status" request={createApprovalRecordRequest({queueType,status,canApprove:Boolean(onVerify)})} onBeforeOpen={close}/>
  </>;

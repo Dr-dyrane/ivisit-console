@@ -1,0 +1,51 @@
+name: Console source and release preflight
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: console-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      GENERATE_SOURCEMAP: "false"
+      REACT_APP_SUPABASE_URL: https://fixture.invalid
+      REACT_APP_SUPABASE_ANON_KEY: fixture-no-network
+      REACT_APP_CONSOLE_CREATE_USER: "true"
+      REACT_APP_IVISIT_LIVE_TELEMETRY_ART: "true"
+      REACT_APP_IVI_LIVE_GUIDE_ENABLED: "false"
+      REACT_APP_IVI_LANGUAGE_PREVIEW: "false"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.18.0'
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            tools/release-preflight/package-lock.json
+      - name: Test artifact and offline SQL preflight
+        working-directory: tools/release-preflight
+        run: |
+          npm ci --ignore-scripts
+          node --test preflight.test.cjs
+      - name: Build Console without production credentials
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Verify exact build revision, version, and compiled flags
+        run: node tools/release-preflight/check-console-build.cjs

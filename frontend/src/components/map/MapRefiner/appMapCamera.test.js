@@ -63,3 +63,18 @@ test('top record sheet and bottom tracking island reserve separate camera edges'
  const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>true},closest:()=>({}),getBoundingClientRect:()=>box,querySelectorAll:()=>[top,ride]})};
  expect(getMapFramePadding(element)).toEqual({top:230,bottom:164,left:24,right:24});
 });
+
+test('bottom record sheet and top tracking summary leave a visible camera corridor',()=>{
+ const box={top:0,bottom:844,left:0,right:390,width:390,height:844};
+ const detail={getBoundingClientRect:()=>({top:520,bottom:825,left:2,right:388,width:386,height:305})};
+ const ride={hasAttribute:k=>k==='data-map-ride-island',getBoundingClientRect:()=>({top:66,bottom:172,left:12,right:378,width:366,height:106})};
+ const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>true},querySelectorAll:()=>[detail,ride]})};
+ expect(getMapFramePadding(element)).toEqual({top:192,bottom:344,left:24,right:24});
+});
+
+test('wide tracker reserves map space to its right, not below it',()=>{
+ const box={top:0,bottom:900,left:0,right:834,width:834,height:900};
+ const tracker={hasAttribute:key=>key==='data-map-ride-island',getBoundingClientRect:()=>({top:66,bottom:225,left:14,right:398,width:384,height:159})};
+ const element={getBoundingClientRect:()=>box,closest:()=>({classList:{contains:()=>false},querySelectorAll:()=>[tracker]})};
+ expect(getMapFramePadding(element)).toEqual({top:24,bottom:24,left:418,right:24});
+});

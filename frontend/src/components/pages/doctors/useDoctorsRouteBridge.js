@@ -35,7 +35,7 @@ export const useDoctorsRouteBridge = ({
         const now = Date.now();
         if (now - lastInsertToastAtRef.current < 10000) return;
         lastInsertToastAtRef.current = now;
-        toast('New staff added', payload?.new?.name ? { description: payload.new.name } : undefined);
+        toast('Doctor added', payload?.new?.name ? { description: payload.new.name } : undefined);
       })
       .subscribe();
 

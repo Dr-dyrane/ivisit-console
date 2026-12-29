@@ -19,7 +19,7 @@ export const ReadinessChecks=({record,readiness})=><>
           readiness.no_conflicting_call?'No conflicting run':'Active conflicting run'
         ].join(' · ')}/>
         <WorkflowRow summary {...fleetIdentity.responder} label="Responder and location" detail={[
-          readiness.staffed&&readiness.responder_eligible?'Linked and eligible':!readiness.staffed?'No active responder':'Responder not eligible',
+          readiness.staffed&&readiness.responder_eligible?'Linked, dispatch-eligible':!readiness.staffed?'No active responder':'Responder not eligible',
           readiness.located&&readiness.telemetry_fresh?'Location current':!readiness.located?'Location missing':'Location needs refreshing'
         ].join(' · ')}/>
         <WorkflowRow summary {...fleetIdentity.facility} label="Hospital and organization" detail={readiness.organization_ready&&readiness.organization_match&&readiness.facility_ready?'Verified for dispatch':[
@@ -27,19 +27,19 @@ export const ReadinessChecks=({record,readiness})=><>
           !readiness.organization_match?'Organization mismatch':null,
           !readiness.facility_ready?'Hospital not eligible':null
         ].filter(Boolean).join(' · ')}/>
-        <p className="text-xs text-muted-foreground">Readiness reflects current dispatch checks, not an equipment inspection.</p>
+        <p className="text-xs text-muted-foreground">Dispatch readiness is separate from identity review and equipment inspection.</p>
 </>;
 
 export const HospitalFleetOperationsPanel=({ops,record,wide,name,embedded=false})=>{
   const {phase,selection,roster,readiness,error,loading,busy}=ops;
   if(!ops.panelOpen)return null;
-  const title=({ 'staff-choose':'Choose responder','staff-assignment':'Review assignment','staff-review':'Review changes','staff-saving':'Saving','staff-uncertain':'Check assignment',readiness:'Dispatch readiness'})[phase];
+  const title=({ 'staff-choose':record.profile_id?'Change responder':'Choose responder','staff-assignment':'Review assignment','staff-review':'Review changes','staff-saving':'Saving','staff-uncertain':'Check assignment',readiness:'Dispatch readiness'})[phase];
   return <WorkFlowPanel wide={wide} embedded={embedded} onBack={ops.back} backDisabled={busy} stepKey={phase}>
     <WorkflowHeading title={title} subtitle={name}/>
     {error&&<div role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">{error}</div>}
     {phase==='staff-choose'&&<>
       <WorkflowProgress step={1} total={2}/>
-      <p className="text-sm font-normal">Choose an eligible driver in this organization.</p>
+      <p className="text-sm font-normal">{record.profile_id?'The current driver stays assigned until you confirm a replacement.':'Choose an eligible driver in this organization.'}</p>
       {loading?<p role="status" className="text-sm text-muted-foreground">Checking responders…</p>:roster.length?<>
         <WorkflowField label="Responder" htmlFor="fleet-responder-select">
           <Select value={selection?.responder_id||''} onValueChange={ops.select}>

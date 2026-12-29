@@ -19,7 +19,7 @@ describe('ambulance progressive disclosure',()=>{
     globalThis.IS_REACT_ACT_ENVIRONMENT=true;host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);
     props={formData:{call_sign:'Unit 1',type:'BLS',license_plate:'DEMO-001',crew:'Ada',vehicle_number:'123'}, stationName:'Northside',
       isCreate:true,isOpen:true,isView:false,canSubmit:true,loading:false,loadingHospitals:false,stationOutOfScope:false,
-      status:'available',staffingReady:true,closeModal:jest.fn(),handleSubmit:jest.fn(e=>e.preventDefault())};
+      status:'available',registrationStationReady:true,driver:{full_name:'Alex'},staffingReady:true,closeModal:jest.fn(),handleSubmit:jest.fn(e=>e.preventDefault())};
   });
   afterEach(async()=>{await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
   test('creation reveals one section at a time, preserves context, and submits only after review',async()=>{
@@ -40,6 +40,17 @@ describe('ambulance progressive disclosure',()=>{
     await click('Continue');expect(host.textContent).toContain('Review changes');
     await click('Back');expect(host.textContent).toContain('What would you like to change?');
     expect(props.handleSubmit).not.toHaveBeenCalled();
+  });
+  test('Assign later explicitly reviews an unstaffed unit before any write',async()=>{
+    const deferDriver=jest.fn();
+    await render({driver:null,staffingReady:false,canDeferDriver:true,deferDriver,canSubmit:false});
+    await click('Continue');await click('Continue');await click('Assign later');
+    expect(deferDriver).toHaveBeenCalledTimes(1);
+    await render({assignLater:true,canSubmit:true});
+    expect(host.textContent).toContain('Not assigned');
+    expect(host.textContent).toContain('cannot be dispatched');
+    expect(props.handleSubmit).not.toHaveBeenCalled();
+    await click('Add unit');expect(props.handleSubmit).toHaveBeenCalledTimes(1);
   });
   test('an unauthorized station cannot proceed',async()=>{
     await render({stationOutOfScope:true});await click('Continue');

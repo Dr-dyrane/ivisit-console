@@ -6,11 +6,12 @@ describe('Hospital directory two-state presentation',()=>{
  beforeEach(()=>{globalThis.IS_REACT_ACT_ENVIRONMENT=true;host=document.createElement('div');document.body.append(host);root=createRoot(host)});
  afterEach(async()=>{await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT});
  it('keeps the tools inert when closed, preserves draft, and returns focus after Escape',async()=>{
-  await act(async()=>root.render(<HospitalDirectoryDisclosure headline="2 of 5 facilities available" lead={{label:'1 hospital full',tone:'danger'}} hasFilter>
+  await act(async()=>root.render(<HospitalDirectoryDisclosure headline="2 of 5 facilities marked available" lead={{label:'1 hospital full',tone:'danger'}} hasFilter>
    <input aria-label="Search hospitals" defaultValue="Hemet"/><button>Filter</button>
   </HospitalDirectoryDisclosure>));
   const tools=host.querySelector('.hospital-tools-layer'),summary=host.querySelector('.hospital-summary-layer'),toggle=host.querySelector('.hospital-disclosure-toggle');
   expect(tools.hasAttribute('inert')).toBe(true);expect(summary.querySelector('.hospital-expressive-number').textContent).toBe('2');
+  expect(summary.querySelector('.hospital-expressive-label').textContent).toBe('of 5 facilities marked available');
   await act(async()=>toggle.click());expect(tools.hasAttribute('inert')).toBe(false);expect(summary.hasAttribute('inert')).toBe(true);
   const input=tools.querySelector('input');input.value='Cedar';
   await act(async()=>input.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));

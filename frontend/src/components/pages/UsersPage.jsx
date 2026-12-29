@@ -1,6 +1,8 @@
+import { useUsersAddActions } from './users/useUsersAddActions';
+import { DirectoryAddButton } from '../console/DirectoryAdd';
 import { usePublishNavigationCount } from '../../hooks/usePublishNavigationCount';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Filter, Plus } from 'lucide-react';
+import { Filter } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { supabase } from '../../lib/supabase';
@@ -32,22 +34,18 @@ import {
   USERS_FILTER_SCHEMA,
 } from './users/usersPageModel';
 export const UsersPage = () => {
-  const { isAdmin, isOrgAdmin, profile, orgId } = useAuth();
+  const { isAdmin, isOrgAdmin, profile, orgId, isIsolatedDemo, demoRoster } = useAuth();
   const { isMobile, isPhone, isTablet } = useNavigation();
   const location = useLocation();
   const [selectedUser, setSelectedUser] = useState(null);
-  const [modalMode, setModalMode] = useState(null);
+  const [modalMode, setModalMode] = useState(null), [invitePreset, setInvitePreset] = useState(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [filters, setFilters] = useState({ kpiFilter: 'all' });
   const [analyticsModalOpen, setAnalyticsModalOpen] = useState(false);
   const [sortConfig, setSortConfig] = useState({ key: 'created_at', direction: 'desc' });
   const [confirmationModal, setConfirmationModal] = useState({
-    isOpen: false,
-    isLoading: false,
-    title: '',
-    description: '',
-    onConfirm: () => {},
-    variant: 'default',
+    isOpen: false, isLoading: false, title: '', description: '',
+    onConfirm: () => {}, variant: 'default',
   });
   const pagination = usePagination(20);
   const {
@@ -124,7 +122,6 @@ export const UsersPage = () => {
   useEffect(() => {
     if (Number.isFinite(count)) setUsersTotalCount(count);
   }, [count, setUsersTotalCount]);
-
   useEffect(() => {
     resetUsersPagination();
     clearSelection();
@@ -163,13 +160,22 @@ export const UsersPage = () => {
     toast.info(USER_DELETE_UNAVAILABLE_MESSAGE);
     return false;
   }, []);
-  const handleInvite = useCallback(() => {
+  const handleInvite = useCallback((preset) => {
     if (!canManage) return false;
-    setSelectedUser(null);
+    setSelectedUser(null); setInvitePreset(preset === 'driver' ? 'driver' : null);
     setModalMode('invite');
     return true;
   }, [canManage]);
-  const handleCreate = handleInvite;
+  const roster = canManage && isIsolatedDemo ? demoRoster : null;
+  const openPending = useCallback((mode, preset = null) => {
+    if (!roster?.organizations().length) return;
+    setSelectedUser(null); setInvitePreset(preset === 'driver' ? 'driver' : null);
+    setModalMode(mode);
+  }, [roster]);
+  const { canCreate, openCreate, addActions } = useUsersAddActions({ canManage, isIsolatedDemo, modalMode, roster, openPending, handleInvite,
+    setSelectedUser, setInvitePreset, setModalMode });
+  const addControl = canCreate ? <DirectoryAddButton aria-label="Create user" onClick={openCreate} /> : null;
+  const inviteControl = canCreate ? <button type="button" aria-label="Invite user" className="hospital-disclosure-toggle surface-control rounded-pill focus-visible:ring-2 focus-visible:ring-current" onClick={()=>handleInvite()}>Invite</button> : null;
   const confirmDelete = useCallback(() => handleDeleteUnavailable(), [handleDeleteUnavailable]);
   const handleBulkDelete = useCallback(() => handleDeleteUnavailable(), [handleDeleteUnavailable]);
   const handleView = useCallback((user) => {
@@ -224,16 +230,17 @@ export const UsersPage = () => {
   const setSearchFilter = useCallback((search) => {
     setFilters((previous) => ({ ...previous, search }));
   }, []);
-
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    if (params.get('add') === 'true') handleCreate();
-  }, [handleCreate, location.search]);
-
+    if (params.get('add') === 'true') handleInvite(params.get('invite'));
+  }, [handleInvite, location.search]);
   useEffect(() => {
-    const handleOpenModal = () => handleCreate();
+    const handleOpenModal = () => handleInvite(), handleOpenInviteModal = handleOpenModal;
+    const addPending = () => openPending('roster-add');
+    const listPending = () => openPending('roster');
+    window.addEventListener('openPendingPerson', addPending);
+    window.addEventListener('openPendingPeople', listPending);
     const handleOpenUserRecord = event => { const match=userRows.find(row=>row.id===event.detail?.id); if(match)handleView(match); };
-    const handleOpenInviteModal = () => handleInvite();
     const handleOpenFilters = () => setFilterSheetOpen(true);
     const handleOpenUserAnalytics = () => handleViewAnalytics();
     window.addEventListener('openUserModal', handleOpenModal); window.addEventListener('openUserRecord',handleOpenUserRecord);
@@ -243,10 +250,12 @@ export const UsersPage = () => {
     return () => {
       window.removeEventListener('openUserModal', handleOpenModal); window.removeEventListener('openUserRecord',handleOpenUserRecord);
       window.removeEventListener('openInviteUserModal', handleOpenInviteModal);
+      window.removeEventListener('openPendingPerson', addPending);
+      window.removeEventListener('openPendingPeople', listPending);
       window.removeEventListener('openFilters', handleOpenFilters);
       window.removeEventListener('openUserAnalytics', handleOpenUserAnalytics);
     };
-  }, [handleCreate, handleInvite, handleViewAnalytics, handleView, userRows]);
+  }, [handleInvite, handleViewAnalytics, handleView, openPending, userRows]);
   const filterButtonComponent = useMemo(() => (
     <Button
       variant="ghost"
@@ -261,21 +270,7 @@ export const UsersPage = () => {
       {hasFilter && <span className="absolute right-2 top-2 h-2 w-2 rounded-pill bg-destructive" />}
     </Button>
   ), [filterSheetOpen, hasFilter]);
-  const headerActions = useMemo(() => (
-    canManage ? (
-      <Button variant="navbar"
-        onClick={handleInvite}
-        
-        aria-label="Invite user"
-        data-state="ready"
-      >
-        <Plus className="mr-2 h-4 w-4" />
-        Invite user
-      </Button>
-    ) : null
-  ), [canManage, handleInvite]);
-
-  usePageHeader('Users', headerActions, null, filterButtonComponent);
+  usePageHeader('Users', null, null, filterButtonComponent);
   usePageFooter(null, 'status', false);
   usePageShell({ bleed: true, hideFab: true });
   const usersRouteContext = useMemo(() => ({
@@ -286,8 +281,8 @@ export const UsersPage = () => {
     users: userRows.slice(0, 25),
     count: Number.isFinite(count) ? count : null,
     loading: loading || Boolean(statisticsError || loadError),
-    canManage,
-  }), [canManage, count, derivedStats, focusedUser, loadError, loading, statisticsError, userRows]);
+    canManage, canAddPending: Boolean(roster),
+  }), [canManage, roster, count, derivedStats, focusedUser, loadError, loading, statisticsError, userRows]);
   const publishUsersRouteContext = useCallback(() => {
     if (typeof window === 'undefined') return;
     window.dispatchEvent(new CustomEvent('usersRouteContextUpdated', { detail: usersRouteContext }));
@@ -307,6 +302,11 @@ export const UsersPage = () => {
       onClose={handleModalClose}
       onSave={handleSaveUser}
       onInvited={fetchUsers}
+      canCreate={canCreate}
+      roster={roster}
+      onAddUser={roster ? () => openPending('roster-add', invitePreset) : undefined}
+      invitePreset={invitePreset}
+      inviteScopeKey={JSON.stringify([profile?.id, profile?.role, orgId])}
       filterSheetOpen={filterSheetOpen}
       setFilterSheetOpen={setFilterSheetOpen}
       filterSchema={USERS_FILTER_SCHEMA}
@@ -336,7 +336,7 @@ export const UsersPage = () => {
           loading={loading}
           statistics={derivedStats}
           exactCount={count}
-          onInvite={canManage ? handleInvite : null}
+          addActions={addActions} addControl={addControl} secondaryControl={inviteControl}
           statisticsError={statisticsError}
           filters={filters}
           setFilters={setFilters}
@@ -372,7 +372,7 @@ export const UsersPage = () => {
       <div className="min-h-screen text-foreground">
         <SEOHead title="Users" description="Manage user profiles, roles, and verifications." />
         <TabletUsers
-          users={userRows} statistics={derivedStats} statisticsError={statisticsError} onInvite={canManage ? handleInvite : null}
+          users={userRows} statistics={derivedStats} statisticsError={statisticsError} addActions={addActions} addControl={addControl} secondaryControl={inviteControl}
           loading={loading} isFetching={isFetching} errorMessage={loadError}
           filters={filters} kpiFilter={activeUsersFilter} setKpiFilter={setKpiFilter}
           focusedUser={focusedUser} onFocus={setFocused} onView={handleView}
@@ -412,7 +412,7 @@ export const UsersPage = () => {
         isFetching={isFetching}
         loadError={loadError}
         canManage={canManage}
-        onInvite={canManage ? handleInvite : null}
+        addActions={addActions} addControl={addControl} secondaryControl={inviteControl}
         focusedUser={focusedUser}
         setFocused={setFocused}
         filters={filters}

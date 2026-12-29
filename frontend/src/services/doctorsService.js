@@ -320,9 +320,12 @@ export async function getDoctor(doctorId, { directoryScope = false, abortSignal 
 /**
  * Create new doctor
  */
-export async function createDoctor(input) {
+export async function createDoctor(input, expectedActor) {
   try {
-    const actor = await getCurrentUser();
+    const actor = await getCurrentUser({force:true});
+    if(expectedActor && (!expectedActor.id || actor?.id!==expectedActor.id || actor.role!==expectedActor.role || (actor.organization_id||null)!==(expectedActor.organization_id||null))) {
+      throw createDoctorScopeError('Your workspace changed. Reopen Add doctor to continue.');
+    }
     assertDoctorWriteScope(input, actor, { requireFacility: actor?.role === 'org_admin' });
     assertDoctorWritableFields(input);
 

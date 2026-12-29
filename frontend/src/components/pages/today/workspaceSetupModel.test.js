@@ -42,3 +42,16 @@ test('pending, blocked and unsupported steps have no continuation; saved profile
  expect(registration.groups.map(group=>group.id)).toEqual(['account','registration','guide']);
  expect(registration).toMatchObject({completed:2,total:3,done:false});
 });
+
+test('the first-ambulance pathway is navigable guidance and never increases completion',()=>{
+ const {resolveSetupAction}=require('./workspaceSetupModel');
+ const model=buildWorkspaceSetup({profile:{},ambulancePathway:[
+  {id:'setup-invite-driver',title:'Invite your staff',path:'/users'},
+  {id:'setup-register-unit',title:'Register your first ambulance',path:'/ambulances'},
+ ]});
+ expect(model.total).toBe(0);
+ const [invite,unit]=model.groups[0].items;
+ expect([invite.state,unit.state]).toEqual(['optional','optional']);
+ expect(resolveSetupAction(invite,{destination:'/users'})).toBe('review');
+ expect(resolveSetupAction(unit)).toBeNull();
+});

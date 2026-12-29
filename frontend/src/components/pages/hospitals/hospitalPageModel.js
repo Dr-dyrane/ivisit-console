@@ -304,7 +304,7 @@ export const getHospitalRailModel = (hospital, activeActionFeedback) => {
     organizationId: hospital.organization_id || null,
     organizationName: String(hospital.organization_name || '').trim() || null,
     facilityName: hospital.name || 'Unnamed hospital',
-    bedsValue: availableBeds === null ? 'Not reported' : Number.isFinite(totalBeds) && totalBeds > 0
+    bedsValue: totalBeds === 0 && availableBeds === 0 ? 'No beds configured' : availableBeds === null ? 'Not reported' : Number.isFinite(totalBeds) && totalBeds > 0
       ? `${availableBeds} of ${totalBeds} available${Number.isFinite(icuBeds) ? ` \u00b7 ICU ${icuBeds}` : ''}`
       : `${availableBeds}${Number.isFinite(icuBeds) ? ` \u00b7 ICU ${icuBeds}` : ''}`,
     erWaitValue: Number.isFinite(waitMinutes) && waitMinutes > 0

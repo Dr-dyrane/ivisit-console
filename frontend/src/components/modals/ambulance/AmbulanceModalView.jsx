@@ -1,4 +1,6 @@
 import React, {useEffect, useState} from 'react';
+import { DemoRosterSheet } from '../../pages/users/DemoRosterSheet';
+import { InviteUserModal } from '../InviteUserModal';
 import { Ambulance, Loader2 } from 'lucide-react';
 import { WorkflowRow, WorkflowGroup, WorkflowProgress } from '../hospital/HospitalWorkflowLayout';
 
@@ -32,6 +34,7 @@ export const AmbulanceModalView = ({
   handleSubmit,
   hospitals,
   isAdminRole,
+  showDriverInviteHint = false, pendingPeople, isIsolatedDemo = false,
   isCreate,
   isOpen,
   isView,
@@ -44,18 +47,21 @@ export const AmbulanceModalView = ({
   status,
   tripOwnedStatus,
   updateField, roster=[], rosterLoading=false, rosterError='', driver, selectDriver, reloadRoster, staffingReady=false,
+  assignLater, deferDriver, canDeferDriver, registrationStationReady,
   registrationError, unconfirmed, checkRegistration, finishRegistration,
   editScopeReady=true,canEditField=()=>true,editStations=hospitals,editPatch={},editValid=true,editReceipt,editNeedsRefresh,checkEdit,editOriginal={},
 }) => {
   const [stage, setStage] = useState(isCreate ? 'unit' : 'choose');
+  const [peopleAction, setPeopleAction] = useState(null);
   const order = ['unit', 'station', 'readiness', 'review'];
   const stageIndex = order.indexOf(stage);
   useEffect(() => {
+    setPeopleAction(null);
     if (isOpen) setStage(isCreate ? 'unit' : 'choose');
   }, [isOpen, isCreate, ambulance?.id]);
   const stepAllowed = !loading && (!isCreate?editScopeReady&&editValid&&!editReceipt&&!editNeedsRefresh: (
     stage === 'unit' ? Boolean(formData.call_sign?.trim() && formData.type && formData.license_plate?.trim()) :
-    stage === 'station' ? !stationOutOfScope && !loadingHospitals :
+    stage === 'station' ? !stationOutOfScope && !loadingHospitals && registrationStationReady :
     stage === 'readiness' ? (!isCreate || staffingReady) : false
   ));
   const continueFlow = () => {
@@ -95,6 +101,16 @@ export const AmbulanceModalView = ({
     </Badge>
   );
 
+  // Keep the unit draft mounted in its controller. These two local-only
+  // choices never select a responder or submit the registration form.
+  const canPractice = isOpen && isCreate && stage === 'readiness' && showDriverInviteHint &&
+    pendingPeople && registrationStationReady && !stationOutOfScope && !loadingHospitals &&
+    !loading && !unconfirmed && !rosterLoading && !rosterError && !roster.length;
+  if (canPractice && peopleAction === 'add') return <DemoRosterSheet {...pendingPeople}
+    adding preset="driver" onClose={() => setPeopleAction(null)}/>;
+  if (canPractice && peopleAction === 'invite') return <InviteUserModal isOpen preset="driver"
+    onClose={() => setPeopleAction(null)}/>;
+
   return (
     <ModalShell
       isOpen={isOpen}
@@ -125,9 +141,15 @@ export const AmbulanceModalView = ({
               {loading ? 'Saving...' : isCreate ? 'Add unit' : 'Save changes'}
             </Button>
           )}
-          {!unconfirmed && !editReceipt && !editNeedsRefresh && !isView && !['choose','review'].includes(stage) && (
+          {!unconfirmed && !editReceipt && !editNeedsRefresh && !isView && !['choose','review'].includes(stage) && !(isCreate && stage==='readiness' && !driver) && (
             <Button type="button" className="h-11 rounded-button bg-foreground text-background hover:bg-foreground/90"
               onClick={continueFlow} disabled={!stepAllowed}>Continue</Button>
+          )}
+          {isCreate && stage==='readiness' && !unconfirmed && (
+            <Button type="button" variant={driver?'ghost':'default'} className="h-11 rounded-button"
+              disabled={!canDeferDriver} onClick={()=>{deferDriver();setStage('review');}}>
+              Assign later
+            </Button>
           )}
           {(!isCreate||unconfirmed)&&<Button type="button" variant="ghost"
             onClick={unconfirmed||editReceipt||editNeedsRefresh||isView || stage === 'choose' ? () => closeModal(Boolean(editReceipt||editNeedsRefresh)) : goBack}
@@ -139,6 +161,8 @@ export const AmbulanceModalView = ({
     >
       <div className="p-2 pt-1 md:p-8 md:pt-2">
         <form id={formId} onSubmit={submitStep} className={isView ? 'space-y-6' : 'mx-auto max-w-xl space-y-4'}>
+          {isIsolatedDemo && isCreate && stage === 'review' && rosterError && !assignLater && !unconfirmed &&
+            <p role="alert">Drivers could not be verified. Go back and retry.</p>}
           {registrationError&&<p role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">{registrationError}</p>}
           {!isView && isCreate && (
             <WorkflowProgress step={stageIndex+1} total={order.length}/>
@@ -163,9 +187,10 @@ export const AmbulanceModalView = ({
                   ['call_sign','Unit label',formData.call_sign],['type','Care level',TYPE_OPTIONS.find(option=>option.value===formData.type)?.label||formatAmbulanceLabel(formData.type)],
                   ['vehicle_number','Vehicle number',formData.vehicle_number],['license_plate','Registration',formData.license_plate],
                   ['facility','Base station',stationName],['status','Reported status','Set by system'],
-                  ['responder','Driver',driver?.full_name||driver?.display_id],['crew','Crew on duty',formData.crew],
+                  ['responder','Driver',assignLater?'Not assigned':driver?.full_name||driver?.display_id],['crew','Crew notes',formData.crew.trim()||'None'],
                 ].map(([identity,label,value]) => <WorkflowRow key={label} {...fleetIdentity[identity]} label={label} detail={value||'Not set'} valueOnRight metaValue={!value||identity==='status'} summary/>)}
               </WorkflowGroup>
+              {assignLater && <p className="text-sm text-muted-foreground">This unit cannot be dispatched. Open the saved unit and choose Responder to assign a driver.</p>}
               {stationOutOfScope && <p role="alert" className="text-sm text-muted-foreground">Choose a station in your organization before saving.</p>}
             </section>
           )}
@@ -195,8 +220,12 @@ export const AmbulanceModalView = ({
             {rosterLoading?<p role="status">Checking drivers…</p>:rosterError?<><p role="alert">{rosterError}</p><Button type="button" variant="ghost" onClick={reloadRoster}>Retry</Button></>:<WorkflowField label="Driver" htmlFor="registration-driver">
               <Select value={driver?.responder_id||''} onValueChange={selectDriver}><SelectTrigger id="registration-driver" aria-label="Driver" className={workflowFieldControlClass}><SelectValue placeholder="Choose available driver"/></SelectTrigger><SelectContent>{roster.map(row=><SelectItem key={row.responder_id} value={row.responder_id}>{row.full_name||row.display_id||'Driver'}</SelectItem>)}</SelectContent></Select>
             </WorkflowField>}
-            {!rosterLoading&&!rosterError&&!roster.length&&<p className="text-xs text-muted-foreground">No unassigned drivers are available.</p>}
-            <p className="text-xs text-muted-foreground">Confirm the crew on duty. Dispatch readiness is checked separately.</p>
+            {!rosterLoading&&!rosterError&&!roster.length&&<p className="text-xs text-muted-foreground">No eligible, unassigned drivers are available.{showDriverInviteHint && !canPractice && ' To invite a driver, open Users → Add (+) → Invite user. Choose Provider, then Driver.'}</p>}
+            {canPractice && <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" onClick={()=>setPeopleAction('add')}>Add user</Button>
+              <Button type="button" variant="outline" onClick={()=>setPeopleAction('invite')}>Invite user</Button>
+            </div>}
+            <p className="text-xs text-muted-foreground">{!driver&&'You can save without a driver or crew. Dispatch requires an eligible driver.'}</p>
           </div>}
           {(isView || stage === 'readiness') && <AmbulanceStatusSection
             formData={formData}

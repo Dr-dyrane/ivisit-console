@@ -189,6 +189,7 @@ export const RequestsDesktopWorkspace = ({
         renderDirectoryControls={(toolbar) => (
           <div className="px-3 shrink-0">
             <DirectoryDisclosure headline={signal.headline} lead={signal}
+              addControl={createAction}
               hasFilter={hasFilter}
               onSignalActivate={loading?undefined:loadError ? onRetry : signalTarget ? () => setKpiFilter(signalTarget) : undefined}
               actionLabel={loadError ? "Retry requests" : signalTarget === "all" ? "Show all requests" : "Show this request scope"}>
@@ -208,7 +209,6 @@ export const RequestsDesktopWorkspace = ({
         )}
 
         onViewAnalytics={onViewAnalytics}
-        createAction={createAction}
         requests={loading ? requests : sortConfig?.key === "updated_at" ? sortRequestsByActivity(controller.requestItems, sortConfig.direction) : controller.requestItems}
         followedOutsidePageId={controller.followedOutsidePageId}
         loading={loading}

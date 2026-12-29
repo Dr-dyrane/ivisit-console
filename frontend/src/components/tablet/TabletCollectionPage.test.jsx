@@ -212,6 +212,28 @@ describe('TabletCollectionPage behavior', () => {
     });
   };
 
+  it('moves Add from Find to search, restores it on Done and hides it when unauthorized', () => {
+    const directorySignal = {label: 'Directory', headline: '2 users'};
+    const onSelect = jest.fn();
+    render({directorySignal, addActions: [{label: 'Invite user', onSelect}]});
+    const add = () => container.querySelectorAll('[aria-label="Add"]');
+    expect(add()).toHaveLength(1);
+    expect(add()[0].previousElementSibling.textContent).toBe('Find');
+    act(() => add()[0].previousElementSibling.click());
+    expect(add()).toHaveLength(1);
+    const done = container.querySelector('[aria-label="Hide search and filters"]');
+    expect(done.nextElementSibling).toBeNull();
+    expect(add()[0].previousElementSibling.querySelector('input')).toBeTruthy();
+    act(() => done.click());
+    expect(add()).toHaveLength(1);
+    expect(add()[0].previousElementSibling.textContent).toBe('Find');
+    expect(onSelect).not.toHaveBeenCalled();
+    render({directorySignal});
+    expect(add()).toHaveLength(0);
+    act(() => container.querySelector('[aria-label="Show search and filters"]').click());
+    expect(add()).toHaveLength(0);
+  });
+
   it('keeps grouped tablet records free of decorative separators', () => {
     render();
     expect(container.textContent).toContain('Row one');

@@ -24,6 +24,33 @@ export function canReadDemoScheduledVisit(visit,actor,world){
  const facility=world.hospitals.find(h=>h.id===visit.hospital_id), doctor=world.doctors.find(d=>d.id===visit.doctor_id);
  return Boolean(facility&&doctor&&!visit.request_id&&visit.care_mode&&visit.scheduled_start_at&&(actor.role==='admin'||(actor.role==='org_admin'&&actor.organization_id&&actor.organization_id===facility.organization_id)||(actor.role==='provider'&&actor.id===doctor.profile_id)||(actor.role==='patient'&&actor.id===visit.user_id)));
 }
+// The local Prefilled exception is narrower than general scheduled care.
+export function activeDemoDoctor(world, id, organizationId) {
+  const matches = world.profiles.filter(profile => profile.id === id);
+  const profile = matches[0];
+  return matches.length === 1 && id && organizationId && profile.organization_id === organizationId &&
+    profile.role === 'provider' && profile.provider_type === 'doctor' && profile.is_active === true &&
+    profile.staff_departed_at == null ? profile : null;
+}
+
+export function canCompletePrefilledVisit(args, actor, world) {
+  if (args?.p_action !== 'complete' || !args.p_visit_id ||
+      Object.keys(args).some(key => !['p_action', 'p_visit_id', 'p_reason'].includes(key)) ||
+      (args.p_reason != null && typeof args.p_reason !== 'string')) return false;
+  // A replaced profile invalidates the old session, even if the UUID is unchanged.
+  if (activeDemoDoctor(world, actor.id, actor.organization_id) !== actor) return false;
+  const visit = world.visits.find(row => row.id === args.p_visit_id);
+  if (!visit || visit.request_id !== null || visit.care_mode !== 'in_person' ||
+      visit.status !== 'in_progress' || visit.lifecycle_state !== 'in_progress' ||
+      !visit.scheduled_start_at || !Number.isFinite(Date.parse(visit.scheduled_start_at)) ||
+      visit.organization_id !== actor.organization_id) return false;
+  const doctor = world.doctors.find(row => row.id === visit.doctor_id);
+  const hospital = world.hospitals.find(row => row.id === visit.hospital_id);
+  return Boolean(doctor && hospital && doctor.profile_id === actor.id &&
+    doctor.hospital_id === hospital.id && hospital.organization_id === actor.organization_id &&
+    visit.doctor_record?.id === doctor.id && visit.doctor_record.profile_id === actor.id);
+}
+
 export function transitionDemoScheduledVisit(p,actor,world,now=new Date()){
  const visit=world.visits.find(v=>v.id===p.p_visit_id);
  if(!visit||!canReadDemoScheduledVisit(visit,actor,world))throw Error('Unauthorized: scheduled visit outside actor scope');

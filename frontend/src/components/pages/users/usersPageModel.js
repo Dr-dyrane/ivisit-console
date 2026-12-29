@@ -64,6 +64,11 @@ export const formatLastSignIn = (value) => {
 // ADOPT-46: the driver persona vocabulary the fleet chip and the provider-type
 // icon share. Mirrors the existing icon predicate (driver/ambulance/paramedic
 // substring family) so the chip never claims a fleet persona the icon denies.
+export const staffRecordFreshness = value => {
+  const date = value ? new Date(value) : null;
+  return date && Number.isFinite(date.getTime()) ? 'Updated '+date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : 'No update recorded';
+};
+
 export const isFleetProviderType = (providerType) => {
   const type = String(providerType || '').toLowerCase();
   return type.includes('driver') || type.includes('ambulance') || type.includes('paramedic');

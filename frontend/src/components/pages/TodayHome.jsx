@@ -12,14 +12,16 @@ import { routeFeedbackMs } from '../console/WorkspaceStage';
 import { MobileToday } from '../mobile/MobileToday';
 import { TodayDesktopView } from './today/TodayDesktopView';
 import {
-  ROLE_COPY,
   buildActionRows,
   buildGlanceItems,
   buildToday,
   countOrNull,
   resolveTodayProviderCount,
 } from './today/todayModel';
+import { getTodayRoleCopy } from './today/todayRoleModel';
 import { useTodayRoleKind } from './today/useTodayRoleKind';
+import { useTodayReadiness } from './today/useTodayReadiness';
+import { useTodayWeekday } from './today/useTodayWeekday';
 import { OrganizationSetupCard } from './today/OrganizationSetupCard';
 import {TodayInvitationDeck} from '../../features/walkthrough/WalkthroughProvider';
 import { getTodayQuickActions } from './today/todayQuickActionsModel';
@@ -40,10 +42,12 @@ export const TodayHome = ({ role }) => {
   const navigate = useNavigate();
   const { registerPageAction } = usePageActions();
   const roleKind = useTodayRoleKind(role);
+  const weekdayTitle = useTodayWeekday();
   // Profile-derived honesty signals (same flow as the driver lens: read the profile
   // once here, hand the builders plain params). isSkippedOnboarding is optional so
   // bare renders without an AuthContext provider stay on the plain-viewer copy.
-  const { profile, isSkippedOnboarding } = useAuth();
+  const { profile, isSkippedOnboarding, demoRoster, isIsolatedDemo } = useAuth();
+  const providerType = profile?.provider_type;
   const quickActions = useMemo(() => getTodayQuickActions(profile), [profile]);
   const skippedOnboarding = roleKind === 'viewer' && Boolean(isSkippedOnboarding?.());
   const orgUnlinked = roleKind === 'org_admin' && Boolean(profile) && !profile.organization_id;
@@ -94,9 +98,10 @@ export const TodayHome = ({ role }) => {
     sponsor: ['analytics'],
     viewer: [],
   };
-  const todayDomains = todayDomainErrors[roleKind] || todayDomainErrors.viewer;
+  const todayDomains = roleKind === 'provider' && providerType === 'pharmacy'
+    ? ['emergency'] : todayDomainErrors[roleKind] || todayDomainErrors.viewer;
   const hasTodayDataError = todayDomains
-    .some((domain) => Boolean(domainErrors?.[domain]));
+    .some((domain) => domain !== 'visits' && Boolean(domainErrors?.[domain]));
   // C1 loading truth: domainLoading is PageData's per-domain first-load map (fetching
   // with nothing renderable yet). The legacy coarse loading-map clause stays alive so
   // existing consumers of that map keep driving the same not-live fold.
@@ -111,7 +116,8 @@ export const TodayHome = ({ role }) => {
   // Background refetch signal (drives the mobile Updating pill; desktop adds no new
   // chrome for it -- the header refresh affordance already owns that surface).
   const isFetching = !hasTodayLoading && todayDomains.some((domain) => Boolean(domainFetching?.[domain]));
-  const roleCopy = ROLE_COPY[roleKind] || ROLE_COPY.viewer;
+  const roleCopy = getTodayRoleCopy(roleKind, providerType);
+  const readinessRecommendation = useTodayReadiness(profile, live && !isFetching && !isIsolatedDemo && quickActions.some(item=>item.path==='/ambulances'));
 
   const emergencyReviewCount = countOrNull(emergencyStats?.pending_approval ?? emergencyStats?.pending, live) ?? 0;
   const reportedActiveCount = countOrNull(
@@ -120,7 +126,9 @@ export const TodayHome = ({ role }) => {
   );
   const emergencyActiveCount = reportedActiveCount ?? 0;
   const approvalCount = roleKind === 'admin' && verificationData?.pending != null ? countOrNull(verificationData.pending, live) : null;
-  const visitCount = countOrNull(visitsStats?.today, live) ?? 0;
+  const visitCount = domainErrors?.visits ? null : countOrNull(visitsStats?.today, live);
+  const visitUnavailableReason = domainErrors?.visits?.includes('No clinician identity')
+    ? 'No clinician identity is linked to this account. Ask your administrator to link it.' : null;
   const providerCount = resolveTodayProviderCount({ doctorsStats, userData, live });
 
   const today = useMemo(() => {
@@ -131,6 +139,8 @@ export const TodayHome = ({ role }) => {
       emergencyActiveCount,
       approvalCount,
       visitCount,
+      providerType,
+      visitUnavailableReason,
       providerCount,
       skippedOnboarding,
       orgUnlinked,
@@ -138,7 +148,7 @@ export const TodayHome = ({ role }) => {
     // T3 honest first load: keep the not-live layout, speak "loading" not "retry".
     if (!isTodayInitialLoading) return built;
     return { ...built, status: 'Loading today', tone: 'muted' };
-  }, [approvalCount, emergencyActiveCount, emergencyReviewCount, isTodayInitialLoading, live, orgUnlinked, providerCount, roleKind, skippedOnboarding, visitCount]);
+  }, [approvalCount, emergencyActiveCount, emergencyReviewCount, isTodayInitialLoading, live, orgUnlinked, providerCount, roleKind, skippedOnboarding, visitCount, providerType, visitUnavailableReason]);
 
   const glanceItems = useMemo(() => {
     const built = buildGlanceItems({
@@ -148,6 +158,8 @@ export const TodayHome = ({ role }) => {
       emergencyActiveCount: reportedActiveCount,
       approvalCount,
       visitCount,
+      providerType,
+      visitUnavailableReason,
       providerCount,
       skippedOnboarding,
       orgUnlinked,
@@ -156,7 +168,7 @@ export const TodayHome = ({ role }) => {
     // muted tone instead of the retry voice.
     if (!isTodayInitialLoading) return built;
     return built.map((item) => ({ ...item, value: '\u2014', tone: 'muted' }));
-  }, [approvalCount, reportedActiveCount, emergencyReviewCount, isTodayInitialLoading, live, orgUnlinked, providerCount, roleKind, skippedOnboarding, visitCount]);
+  }, [approvalCount, reportedActiveCount, emergencyReviewCount, isTodayInitialLoading, live, orgUnlinked, providerCount, roleKind, skippedOnboarding, visitCount, providerType, visitUnavailableReason]);
 
   const headerAction = useMemo(() => (
     <span className="hidden md:inline-flex items-center gap-2">
@@ -173,18 +185,21 @@ export const TodayHome = ({ role }) => {
     </span>
   ), [handleRefresh, pageRefreshing]);
 
-  usePageHeader('Today', headerAction);
+  usePageHeader(weekdayTitle, headerAction);
   usePageFooter(null, 'status', false);
   usePageShell({ bleed: true, hideFab: true });
 
   const rows = useMemo(() => {
     const built = buildActionRows({
+      canAddPending: Boolean(demoRoster),
       roleKind,
       live,
       emergencyReviewCount,
       emergencyActiveCount,
       approvalCount,
       visitCount,
+      providerType,
+      visitUnavailableReason,
       providerCount,
       roleCopy,
       loading,
@@ -195,7 +210,7 @@ export const TodayHome = ({ role }) => {
     // while the first fetch is genuinely still in flight.
     if (!isTodayInitialLoading) return built;
     return built.map((row) => (row.id === 'open-role-page' ? { ...row, loading: true } : row));
-  }, [approvalCount, emergencyActiveCount, emergencyReviewCount, isTodayInitialLoading, live, loading, orgUnlinked, providerCount, roleCopy, roleKind, skippedOnboarding, visitCount]);
+  }, [approvalCount, emergencyActiveCount, emergencyReviewCount, isTodayInitialLoading, live, loading, orgUnlinked, providerCount, roleCopy, roleKind, skippedOnboarding, visitCount, providerType, visitUnavailableReason, demoRoster]);
 
   const routeTimerRef = useRef(null);
   const handleAction = useCallback((path, intent) => {
@@ -315,8 +330,8 @@ export const TodayHome = ({ role }) => {
     <OrganizationSetupCard profile={profile} live={live} staffCount={live&&(providerCount>0||[doctorsStats?.totalDoctors,doctorsStats?.total,userData?.statistics?.roleDistribution?.provider].some(value=>value!=null&&value!==''&&countOrNull(value,live)===0))?providerCount:null} onAction={handleAction}>
       {(setupContent,onDeferSetup)=>{
         const props = {
-          adaptiveTablet: adaptiveView,
-          today, glanceItems, quickActions, invitationContent:<TodayInvitationDeck setupContent={setupContent}/>, onDeferSetup, rows, live,
+          adaptiveTablet: adaptiveView, weekdayTitle,
+          today, glanceItems, quickActions, invitationContent:<TodayInvitationDeck setupContent={setupContent}/>, onDeferSetup, rows, readinessRecommendation, live,
           role: roleCopy, loading: isPhone || isTablet ? hasTodayInitialLoading : isTodayInitialLoading, isFetching,
           routingPath, routingIntent, refreshing: pageRefreshing, onAction: handleAction, onRefresh: handleRefresh,
         };

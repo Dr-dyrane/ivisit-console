@@ -1,5 +1,9 @@
+import {readinessReply} from '../iviReadiness';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {resolveReviewIntent,isDirectReviewQuestion,isCompletedRideQuestion,completedRideFollowup} from '../requestConversation';
+import {resolveRequestRecordTurn} from '../requestRecordTurn';
+import {needsSelectionHelp} from '../conversationLanguage';
+import {getIviSocialReply} from '../groundedGuide';
 import {runIviTurn,dispatchQuestion} from '../services/iviAgent';
 import {listIviOfferRequests,prepareIviResponderOffer} from '../../../services/emergencyResponseService';
 import {getReviewRequestEvidence,getCompletedRideEvidence} from '../../../services/emergencyService';
@@ -16,7 +20,7 @@ export function todayReviewSeed(proposal){
   return Object.keys(groups).length?{groups,observedAt:new Date().toISOString(),turns:[]}:null;
 }
 
-export function useReviewConversation({tools,principalKey,profile,orgId,canNavigate,navigateRecord,navigateQueue,onGuideIntent}){
+export function useReviewConversation({tools,principalKey,profile,orgId,canNavigate,navigateRecord,navigateQueue,openRecordMap,onGuideIntent}){
   const [current,setCurrent]=useState(null);
   const state=useRef(null),pending=useRef(null),scope=useRef(principalKey);
   scope.current=principalKey;
@@ -110,18 +114,57 @@ export function useReviewConversation({tools,principalKey,profile,orgId,canNavig
     update({...seed,pending:false,pendingQuestion:null,stage:null,turns:[...seed.turns,{question,answer:{title:result?'Choose a workflow':'Ivi is using verified guidance',body:result?'I cannot connect that question to this review. Ask about the request queue, or open a new chat for a different workflow.':'Language assistance is unavailable. Try “Which request came in first?” or “Show the rest”.'}}].slice(-8)});
     return true;
   },[run,update,onGuideIntent]);
+  const recordTurn=useCallback((question,proposal,seed)=>{
+    if(pending.current||!canNavigate('/emergencies'))return false;
+    if(seed&&seed.scope!==scope.current)return false;
+    const turn=resolveRequestRecordTurn(question,proposal,{previousPayment:seed?.turns.at(-1)?.answer?.title==='Recorded payment'});
+    if(!turn)return false;
+    const base=seed||{scope:principalKey,groups:{},recordMode:true,recordProposal:proposal,turns:[]};
+    const append=answer=>{if(base.scope===scope.current)update({...base,turns:[...base.turns,{question,answer}].slice(-8)});};
+    if(turn.answer){append(turn.answer);return true;}
+    if(!canNavigate('/map')||!openRecordMap){
+      append({title:'Live Map unavailable',body:'Your current role cannot open Live Map for this request.'});
+      return true;
+    }
+    // Only an explicit read-only navigation uses the already-scoped command.
+    // Mutations still go through the owning draft and confirmation flow.
+    const beforeNavigation=state.current;
+    void Promise.resolve(openRecordMap(turn.mapAction)).catch(()=>{
+      if(state.current!==beforeNavigation)return;
+      append({title:'Live Map unavailable',body:'I couldn’t open this request on the map. The request is still here.'});
+    });
+    return true;
+  },[canNavigate,openRecordMap,principalKey,update]);
   const start=useCallback((proposal,question)=>{
+    if(readinessReply(question))return false;
+    if(recordTurn(question,proposal))return true;
     if(factual(question))return true;
     const seed=todayReviewSeed(proposal);if(!seed)return false;
     const intent=resolveReviewIntent(question,seed);if(!intent&&!iviLanguagePreview)return false;
     const scoped={...seed,scope:principalKey};update(scoped);if(iviLanguagePreview&&(!intent||(!['open','clarify','assign'].includes(intent.action)&&!isDirectReviewQuestion(question))))void interpret(question,scoped,intent);else if(intent)void run(question,intent,scoped);return true;
-  },[principalKey,update,run,interpret,factual]);
+  },[principalKey,update,run,interpret,factual,recordTurn]);
   const ask=useCallback(question=>{
     const seed=state.current;
+    if(!pending.current&&readinessReply(question))return false;
+    const social=getIviSocialReply(question);
+    if(social&&seed&&!pending.current){update({...seed,turns:[...seed.turns,{question,answer:social}].slice(-8)});return true;}
+    const clarifySelection=()=>{
+      if(!seed||seed.scope!==scope.current||pending.current||!needsSelectionHelp(question))return false;
+      const readKey=seed.dispatchMode?'dispatchQueue':'review';
+      if(!latestTools.current.canRead(readKey)){
+        update({...seed,refs:[],visibleIds:[],selectedId:null,turns:[{question,answer:{title:'Access unavailable',body:'This check isn’t available in your current workspace.'}}]});
+        return true;
+      }
+      const last=seed.turns.at(-1);
+      const answer={title:seed.dispatchMode?'Which ride?':'Which request?',body:seed.dispatchMode?'Choose a ride below or ask “Show dispatch queue” to refresh the list.':'Use a position like “Show the first one” or ask “Which request came in first?”',rows:last?.answer?.rows};
+      update({...seed,turns:[...seed.turns,{question,answer,observedAt:last?.observedAt}].slice(-8)});
+      return true;
+    };
+    if(seed?.recordMode&&recordTurn(question,seed.recordProposal,seed))return true;
     if(seed?.dispatchMode){
       const dispatch=dispatchQuestion(question,true);
       if(dispatch){void run(question,dispatch);return true;}
-      return factual(question);
+      return factual(question)||clarifySelection();
     }
     if(factual(question))return true;
     if(seed?.completedMode){
@@ -134,7 +177,9 @@ export function useReviewConversation({tools,principalKey,profile,orgId,canNavig
       void run(question,intent,seed);
       return true;
     }
+    if(seed?.recordMode)return false;
     const intent=resolveReviewIntent(question,seed);
+    if(!intent&&clarifySelection())return true;
     if(iviLanguagePreview&&seed&&(!intent||(!['open','clarify','assign'].includes(intent.action)&&!isDirectReviewQuestion(question)))){
       void interpret(question,seed,intent);
       return true;
@@ -142,12 +187,12 @@ export function useReviewConversation({tools,principalKey,profile,orgId,canNavig
     if(!intent)return false;
     void run(question,intent);
     return true;
-  },[run,interpret,factual,update]);
+  },[run,interpret,factual,update,recordTurn]);
   const choose=useCallback(group=>{const next=state.current?.clarification;if(next)void run(group,{...next,group});},[run]);
   const open=useCallback(id=>{
     const seed=state.current;
     if(seed?.dispatchMode){
-      const index=seed.refs?.indexOf(id);
+      const index=(seed.selectedId?[seed.selectedId]:seed.refs)?.indexOf(id);
       if(index>=0){
         const open=seed.selectedId===id;
         void run(open?'Open request':'Check readiness',{action:open?'openRide':'checkRide',index});

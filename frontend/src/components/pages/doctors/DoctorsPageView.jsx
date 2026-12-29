@@ -63,7 +63,7 @@ export const DoctorsPageView = ({ controller }) => {
   if (isPhone) {
     return (
       <div className="min-h-screen">
-        <SEOHead title="Staff" description="Review and update staff directory records." />
+        <SEOHead title="Roster" description="Review and update clinical directory records." />
 
         {directory(actions.handleView)}
 
@@ -115,9 +115,9 @@ export const DoctorsPageView = ({ controller }) => {
   if (isTablet) {
     return (
       <div className="min-h-screen">
-        <SEOHead title="Staff" description="Review and update staff directory records." />
+        <SEOHead title="Roster" description="Review and update clinical directory records." />
 
-        <CanonicalDirectoryLayout name="Staff" records={data.staffRows} focused={state.focusedStaff} onFocus={actions.setFocused} renderDirectory={directory}
+        <CanonicalDirectoryLayout name="Doctor" records={data.staffRows} focused={state.focusedStaff} onFocus={actions.setFocused} renderDirectory={directory}
           renderDetail={(staff, layout)=>staff?<DoctorModal specialtyRows={data.staffRows} key={staff.id} doctor={staff} isOpen embedded listFilter={queryFilter} onSchedule={role.canManageSchedules ? actions.handleSchedule : undefined}/>:<StaffDetailRail staff={staff} loading={data.loading} hasFilter={state.hasFilter} canManage={role.canManageStaff} onView={actions.handleView} onEdit={actions.handleEdit} onSchedule={actions.handleSchedule} scheduleEnabled={role.canManageSchedules} {...layout}/>}/>
 
 
@@ -170,7 +170,7 @@ export const DoctorsPageView = ({ controller }) => {
 
   return (
     <div className="min-h-screen text-foreground">
-      <SEOHead title="Staff" description="Review and update staff directory records." />
+      <SEOHead title="Roster" description="Review and update clinical directory records." />
 
       <StaffDesktopWorkspace
         items={data.staffRows}

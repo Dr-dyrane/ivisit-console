@@ -1,4 +1,4 @@
-import { supabase } from '../../lib/supabase';
+import { demoPreviewEnabled, supabase } from '../../lib/supabase';
 import { isValidUUID } from '../../lib/utils';
 import { getCurrentUser } from '../authService';
 import {
@@ -9,6 +9,7 @@ import {
 import { ACTIVE_AMBULANCE_STATUSES, TABLE_NAME } from './constants';
 import { applyAmbulancePageFilters, applyAmbulancePageSort } from './filters';
 import { applyAmbulancePageAuth } from './scope';
+import { confirmedDriverBatch, openDriverKey } from './driverReadback';
 
 async function readAmbulanceCount(query) {
   const { count, error } = await query;
@@ -69,8 +70,11 @@ async function resolveAmbulanceContextMaps(rows, abortSignal) {
     const failed = [profilesResult, callsResult].find((result) => result?.error);
     if (failed) throw failed.error;
 
+    const confirmed = demoPreviewEnabled === false && confirmedDriverBatch(profilesResult,profileIds);
     (profilesResult.data || []).forEach((profile) => {
       if (profile?.id) {
+        if (demoPreviewEnabled === false && !confirmed &&
+            profilesResult.data.filter(row => row?.id === profile.id).length !== 1) return;
         driverById.set(profile.id, {
           name: toDriverDisplayName(profile),
           phone: String(profile.phone || '').trim() || null,
@@ -85,6 +89,7 @@ async function resolveAmbulanceContextMaps(rows, abortSignal) {
         });
       }
     });
+    if (confirmed) return { driverById, callById, readbackCalls:callsResult };
   } catch (error) {
     throwIfQueryAborted(abortSignal);
     console.error('Error resolving ambulance driver/call context:', error);
@@ -93,7 +98,7 @@ async function resolveAmbulanceContextMaps(rows, abortSignal) {
   return { driverById, callById };
 }
 
-async function enrichAmbulanceRowsForPage(rows, abortSignal) {
+async function enrichAmbulanceRowsForPage(rows, abortSignal, actor) {
   if (!Array.isArray(rows) || rows.length === 0) return [];
 
   const hospitalIds = [...new Set(rows.map((row) => row.hospital_id).filter(isValidUUID))];
@@ -113,12 +118,14 @@ async function enrichAmbulanceRowsForPage(rows, abortSignal) {
     hospitalNameById = new Map((data || []).map((hospital) => [hospital.id, hospital.name]));
   }
 
-  const { driverById, callById } = await resolveAmbulanceContextMaps(rows, abortSignal);
+  const { driverById, callById, readbackCalls } = await resolveAmbulanceContextMaps(rows, abortSignal);
 
   return rows.map((ambulance) => {
     const stationName = hospitalNameById.get(ambulance.hospital_id) || ambulance.hospital || null;
     const driver = ambulance.profile_id ? driverById.get(ambulance.profile_id) : null;
     const activeCall = ambulance.current_call ? callById.get(ambulance.current_call) : null;
+    // Decide per linked driver, not by whether another profile was readable.
+    const readback = readbackCalls && !driver?.name && openDriverKey(ambulance, actor, rows, readbackCalls);
 
     return {
       ...ambulance,
@@ -129,6 +136,7 @@ async function enrichAmbulanceRowsForPage(rows, abortSignal) {
         || ambulance.call_sign
         || null,
       driver_name: driver?.name || null,
+      ...(readback ? { driverNameReadback:readback } : {}),
       driver_phone: driver?.phone || null,
       active_call_display_id: activeCall?.display_id || null,
       active_call_status: activeCall?.status || null,
@@ -234,7 +242,7 @@ export async function getAmbulancesPageData({
 
     if (pageResult.error) throw pageResult.error;
 
-    const rows = await enrichAmbulanceRowsForPage(pageResult.data || [], request.signal);
+    const rows = await enrichAmbulanceRowsForPage(pageResult.data || [], request.signal, user);
     request.throwIfAborted();
 
     return {

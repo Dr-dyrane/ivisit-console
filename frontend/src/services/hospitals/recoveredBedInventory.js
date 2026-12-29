@@ -1,7 +1,8 @@
 // Restored from verified V260 module 26854. The production contract is still
 // server-capability gated and rechecks counts/commitments before any mutation.
 // This is an editable recovery reference until integrated and reverified.
-import {supabase} from '../../lib/supabase';
+import {initialApprovalRequired,CAPACITY_REVIEW_VERSION,canReviewCapacity,capacityReview,sameCapacityReview,confirmedCapacityReceipt,isCapacityReviewBlocked} from './bedCapacityReview';
+import {supabase,demoPreviewEnabled} from '../../lib/supabase';
 import {getCurrentUser} from '../authService';
 import {withAudit} from '../supabaseHelpers';
 const a={A:(target,...sources)=>Object.assign(target,...sources)};
@@ -27,7 +28,9 @@ const l = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
   },
   y = e => "number" === typeof e && Number.isInteger(e) && e >= 0 && e <= d;
 function validateCapacityChange(e, t, i, a) {
+  if (e?.capacityReviewSupported===null) return "Capacity review support could not be verified. Reload before saving.";
   if (!e || !y(e.total) || !y(e.available) || !y(e.icu) || e.total < e.available || e.available < e.icu) return "The bed counts are missing or do not agree. Check them before changing capacity.";
+  if (isInitialBedInventory(e) && e.approvalRequired) return "Platform approval is required before setting up beds for this hospital.";
   const o = parseCapacity(t);
   if (null === o) return "Enter a whole number of zero or more.";
   if (o === e.total) return "Enter a different total.";
@@ -35,7 +38,7 @@ function validateCapacityChange(e, t, i, a) {
     if (!e.initialInventorySupported) return "Initial availability cannot be updated right now.";
     const t = parseCapacity(i);
     if (null === t || t > o) return "Enter the actual number of available beds, from zero to the new total.";
-    if (void 0 !== a && (!e.categoryInventorySupported || null === parseCapacity(a) || parseCapacity(a) > t)) return "Enter the ICU beds included in the available count, from zero to the available total.";
+    if (void 0 !== a && (!e.initialInventorySupported || null === parseCapacity(a) || parseCapacity(a) > t)) return "Enter the ICU beds included in the available count, from zero to the available total.";
     if (!e.updatedAt || 0 !== e.activeCommitments || 0 !== e.commitmentCount || !e.bedAvailability) return "The current bed counts could not be checked. Reload before saving.";
   } else if (void 0 !== i || void 0 !== a) return "Initial availability is only for an unconfigured hospital.";
   if (o < e.total) {
@@ -60,7 +63,7 @@ async function loadBedCapacity(e) {
   });
   if (null === r || void 0 === r || !r.id || (d = r.role, !["admin", "org_admin"].includes(d)) || "org_admin" === r.role && !r.organization_id) throw m("facility_denied", "You do not have permission to configure this hospital.");
   var d;
-  let h = o.ND.from("hospitals").select("id,name,organization_id,total_beds,available_beds,icu_beds_available,updated_at,provider_type,provider_source,bed_availability").eq("id", e);
+  let h = o.ND.from("hospitals").select("id,name,organization_id,total_beds,available_beds,icu_beds_available,updated_at,provider_type,provider_source,bed_availability,status,verified,verification_status,management_activation_pending,emergency_eligible,booking_eligible,dispatch_eligible").eq("id", e);
   "org_admin" === r.role && (h = h.eq("organization_id", r.organization_id));
   const {
     data: _,
@@ -109,6 +112,10 @@ async function loadBedCapacity(e) {
       updatedAt: null !== (i = _.updated_at) && void 0 !== i ? i : null,
       providerType: _.provider_type,
       providerSource: _.provider_source,
+      approvalRequired: initialApprovalRequired(_),
+      offline: _.status === 'offline',
+      bookingEligible: _.booking_eligible,
+      dispatchEligible: _.dispatch_eligible,
       bedAvailability: _.bed_availability
     });
   if (isBedCategoryInventoryEnabled()) {
@@ -119,17 +126,17 @@ async function loadBedCapacity(e) {
           data: e,
           error: t
         } = await o.ND.rpc("get_console_identity_projection");
-        return t ? {} : (null === e || void 0 === e ? void 0 : e.capabilities) || {};
+        return t ? null : (null === e || void 0 === e ? void 0 : e.capabilities) || {};
       } catch (e) {
-        return {};
+        return null;
       }
     })();
-    I.categoryInventorySupported = e.bedCategoryInventory === s, I.categoryRetirementSupported = I.categoryInventorySupported && e.bedCategoryRetirement === c, isInitialBedInventory(I) && (I.initialInventorySupported = e.initialBedInventory === u);
+    I.capacityReviewSupported = e===null?null:e.bedCapacityReview===CAPACITY_REVIEW_VERSION, I.categoryInventorySupported = e?.bedCategoryInventory === s, I.categoryRetirementSupported = I.categoryInventorySupported && e?.bedCategoryRetirement === c, isInitialBedInventory(I) && (I.initialInventorySupported = e?.initialBedInventory === u);
   } else isInitialBedInventory(I) && (I.initialInventorySupported = !1);
   return I;
 }
 const w = (e, t) => ["hospitalId", "organizationId", "actorId", "role"].every(i => e[i] === t[i]),
-  A = (e, t, i) => w(e, t) && ["total", "available", "icu", "updatedAt"].every(i => e[i] === t[i]) && (!i || ["activeCommitments", "commitmentCount", "commitmentsKey"].every(i => e[i] === t[i]));
+  A = (e, t, i) => w(e, t) && ["total", "available", "icu", "updatedAt", "approvalRequired", "offline", "bookingEligible", "dispatchEligible"].every(i => e[i] === t[i]) && (!i || ["activeCommitments", "commitmentCount", "commitmentsKey"].every(i => e[i] === t[i]));
 async function checkBedCapacity(e) {
   var t, i, a;
   let {
@@ -144,9 +151,11 @@ async function checkBedCapacity(e) {
     c = s < o.total,
     u = y(d.total) && y(d.available) && y(d.icu) && d.total >= d.available && d.available >= d.icu,
     v = !c || y(d.activeCommitments) && d.total >= d.available + d.activeCommitments,
-    p = !isInitialBedInventory(o) || d.available === parseCapacity(r) && d.icu === (void 0 === l ? 0 : parseCapacity(l)) && (null === (t = d.bedAvailability) || void 0 === t ? void 0 : t.standard) === d.available - d.icu && (null === (i = d.bedAvailability) || void 0 === i ? void 0 : i.available) === d.available && (null === (a = d.bedAvailability) || void 0 === a ? void 0 : a.total) === d.total;
+    p = !isInitialBedInventory(o) || d.available === parseCapacity(r) && d.icu === (void 0 === l ? 0 : parseCapacity(l)) && d.bedAvailability?.icu === d.icu && (null === (t = d.bedAvailability) || void 0 === t ? void 0 : t.standard) === d.available - d.icu && (null === (i = d.bedAvailability) || void 0 === i ? void 0 : i.available) === d.available && (null === (a = d.bedAvailability) || void 0 === a ? void 0 : a.total) === d.total;
+  const stayedOffline = !isInitialBedInventory(o) || !o.offline ||
+    (d.offline && !d.approvalRequired && d.bookingEligible === false && d.dispatchEligible === false);
   return {
-    confirmed: d.total === s && u && v && p && !validateCapacityChange(o, n, r, l),
+    confirmed: stayedOffline && d.total === s && u && v && p && !validateCapacityChange(o, n, r, l),
     latest: d
   };
 }
@@ -170,7 +179,7 @@ async function changeBedCapacity(e) {
     throw m("stale_capacity", "Current hospital counts could not be verified. Reload before saving.");
   }
   const y = isInitialBedInventory(t);
-  if (!A(t, p, v) || validateCapacityChange(p, i, l, d) || y && JSON.stringify(t.bedAvailability) !== JSON.stringify(p.bedAvailability)) throw m("stale_capacity", "The bed counts or reservations changed. Reload and review the latest counts.");
+  if (!A(t, p, v) || !sameCapacityReview(t,p) || validateCapacityChange(p, i, l, d) || y && JSON.stringify(t.bedAvailability) !== JSON.stringify(p.bedAvailability)) throw m("stale_capacity", "The bed counts or reservations changed. Reload and review the latest counts.");
   const g = y ? (0, a.A)((0, a.A)({
     total_beds: c,
     available_beds: parseCapacity(l)
@@ -185,6 +194,10 @@ async function changeBedCapacity(e) {
   }) : {
     total_beds: c
   };
+  if (!y && p.capacityReviewSupported) {
+    if (!canReviewCapacity(t)) throw m("stale_capacity","The current bed inventory could not be verified. Reload before saving.");
+    g.bed_capacity_review=capacityReview(t,n);
+  }
   if (y && !p.initialInventorySupported) throw m("invalid_capacity", "Initial availability cannot be updated right now.");
   try {
     return {
@@ -197,6 +210,9 @@ async function changeBedCapacity(e) {
           target_hospital_id: t.hospitalId,
           payload: g
         });
+        if (isCapacityReviewBlocked(i)) throw m("stale_capacity","Bed inventory or access changed. Reload and review the latest counts.");
+        if (!y && p.capacityReviewSupported && (e?.bedCapacityReview!==CAPACITY_REVIEW_VERSION || !confirmedCapacityReceipt(e,t,c))) throw m("unknown_receipt","Reviewed capacity receipt was not confirmed.");
+        if (y && !demoPreviewEnabled && !confirmedCapacityReceipt(e,t,c,parseCapacity(l),d===undefined?0:parseCapacity(d))) throw m("unknown_receipt","Initial capacity receipt was not confirmed.");
         if (i || !0 !== (null === e || void 0 === e ? void 0 : e.success) || (null === e || void 0 === e ? void 0 : e.id) !== t.hospitalId || y && (null === e || void 0 === e ? void 0 : e.initialBedInventory) !== u) throw m("unknown_receipt", "Save was not confirmed.");
         const n = await checkBedCapacity({
           snapshot: t,
@@ -220,6 +236,7 @@ async function changeBedCapacity(e) {
       } : {}))
     };
   } catch (w) {
+    if (w?.code==="stale_capacity") throw w;
     throw m("save_unconfirmed", "The save could not be confirmed. Check the current capacity before making another change.");
   }
 }

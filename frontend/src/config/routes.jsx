@@ -70,7 +70,7 @@ export const ROUTE_PROTECTION = {
   '/doctors': {
     minRole: 'org_admin',
     resource: 'doctors',
-    title: 'Staff'
+    title: 'Roster'
   },
 
   // Admin routes

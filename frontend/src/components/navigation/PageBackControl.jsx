@@ -12,7 +12,7 @@ export const getRouteLabel = (pathname) => {
         if (pathname.startsWith('/analytics')) return 'Analytics';
         if (pathname.startsWith('/hospitals')) return 'Hospitals';
         if (pathname.startsWith('/ambulances')) return 'Ambulances';
-        if (pathname.startsWith('/doctors')) return 'Staff';
+        if (pathname.startsWith('/doctors')) return 'Roster';
         if (pathname.startsWith('/visits')) return 'Visits';
         if (pathname.startsWith('/emergencies')) return 'Requests';
         if (pathname.startsWith('/verification')) return 'Approvals';
@@ -39,12 +39,12 @@ export function PageBackGlyph({ size = 20, className = '' }) {
 }
 
 // The same leading page-back affordance for dashboard and standalone routes.
-export function PageBackControl({ parentPath, className = '', desktop, safeStack = false }) {
+export function PageBackControl({ parentPath, className = '', desktop, safeStack = false, beforeBack }) {
     const navigate = useNavigate();
     const previousPath = useRouteBackHistory();
     const safePrevious=safeStack&&['/unauthorized','/login','/register','/onboarding'].includes(previousPath)?null:previousPath;
     return <TapButton
-      onClick={() => parentPath ? navigate(parentPath) : safePrevious ? navigate(-1) : navigate('/')}
+      onClick={event => { if(beforeBack?.(event))return; parentPath ? navigate(parentPath) : safePrevious ? navigate(-1) : navigate('/'); }}
       className={`h-[44px] w-[44px] inline-flex items-center justify-center shrink-0 text-[hsl(var(--spark)/0.9)] ${className}`}
       aria-label="Go back"
       title="Back"

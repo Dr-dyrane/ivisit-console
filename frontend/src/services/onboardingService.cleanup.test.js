@@ -49,6 +49,16 @@ describe('onboarding document cleanup', () => {
     });
   });
 
+  it('keeps the selected country in the draft and sends only supported address fields', async () => {
+    const draft = { ...makeFormData(), country: 'NG', district: 'Test District' };
+    await expect(onboardingService.submitOnboarding(draft)).rejects.toMatchObject({code:'ORGANIZATION_NAME_INVALID'});
+    const { p_payload: payload } = supabase.rpc.mock.calls[0][1];
+    expect(payload).toMatchObject({ address:'1 Test Street, Test District', city:'Test City', state:'Test State',
+      latitude:null, longitude:null });
+    expect(payload).not.toHaveProperty('country');
+    expect(payload).not.toHaveProperty('district');
+  });
+
   it('preserves the provisioning failure when uploaded evidence is removed', async () => {
     await expect(onboardingService.submitOnboarding(makeFormData())).rejects.toMatchObject({
       code: 'ORGANIZATION_NAME_INVALID',

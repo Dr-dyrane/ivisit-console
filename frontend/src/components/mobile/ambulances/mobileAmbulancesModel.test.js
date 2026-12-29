@@ -105,7 +105,7 @@ describe('mobile ambulances model characterization', () => {
   });
 });
 
-test('fleet directory and Quick Actions leave station out of CLC metadata, even with recency grouping; Search opts in',()=>{
+test('fleet row station metadata omits header duplication and supports explicit station when ungrouped',()=>{
   const rows=['North','North','South','South'].map((station_name,i)=>({id:String(i),station_name,updated_at:new Date().toISOString()}));
   const station=getMobileFleetGrouping(rows);
   expect(station.factorKey).toBe('station');
@@ -114,4 +114,12 @@ test('fleet directory and Quick Actions leave station out of CLC metadata, even 
   expect(freshness.factorKey).toBe('freshness');
   expect(fleetRowStationMeta(rows[0])).toBeNull();
   expect(fleetRowStationMeta(rows[0],true)).toBe('North');
+  expect(fleetRowStationMeta({},true)).toBe('No station');
+});
+
+it('distinguishes vehicle status counts from an unassigned driver and readiness',()=>{
+  const unstaffed={id:'new',status:'available',profile_id:null};
+  expect(getMobileFleetTotals(null,[unstaffed]).available).toBe(1);
+  expect(getMobileAmbulanceRowModel(unstaffed).availabilityLabel).toBe('No driver');
+  expect(getMobileAmbulanceRowModel({...unstaffed, status:'offline'}).availabilityLabel).toBe('Offline');
 });

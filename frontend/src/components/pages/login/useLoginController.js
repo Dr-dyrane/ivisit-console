@@ -1,3 +1,4 @@
+import { consoleUserCreationEnabled, requestConsoleVerification } from '../../../services/consoleUserActivation';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -14,6 +15,7 @@ export function useLoginController() {
     signIn,
     signOut,
     loading: authLoading,
+    authError,
     user,
     profile,
     assuranceState,
@@ -32,6 +34,7 @@ export function useLoginController() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [verificationRequested, setVerificationRequested] = useState(false);
   const [setupLinkSent, setSetupLinkSent] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
 
@@ -78,6 +81,7 @@ export function useLoginController() {
   const moveTo = (nextStep, nextDirection = 1) => {
     setDirection(nextDirection);
     setError('');
+    setVerificationRequested(false);
     setStep(nextStep);
   };
 
@@ -101,6 +105,18 @@ export function useLoginController() {
       moveTo("password");
     } catch (caught) {
       setError(caught instanceof z.ZodError ? caught.errors[0].message : 'Enter a valid email address.');
+    } finally {
+      finish();
+    }
+  };
+
+  const handleVerificationLink = async () => {
+    if (!consoleUserCreationEnabled || verificationRequested || !begin()) return;
+    try {
+      await requestConsoleVerification(emailSchema.parse(email.trim().toLowerCase()));
+      setVerificationRequested(true);
+    } catch {
+      setError('We could not request verification. Try again later.');
     } finally {
       finish();
     }
@@ -258,7 +274,8 @@ export function useLoginController() {
     }
   };
 
-  const assuranceLookupFailed = assuranceStatus === ASSURANCE_STATUS.ERROR || Boolean(
+  const profileUnavailable = Boolean(user && !profile && !authLoading && authError);
+  const assuranceLookupFailed = profileUnavailable || assuranceStatus === ASSURANCE_STATUS.ERROR || Boolean(
     user
     && ![
       ASSURANCE_STATUS.CHECKING,
@@ -273,10 +290,10 @@ export function useLoginController() {
       assuranceStatus === ASSURANCE_STATUS.CHECKING
       || mfaChallenge?.status === 'starting'
       || mfaChallenge?.status === 'verifying'
-      || (assuranceStatus === ASSURANCE_STATUS.SATISFIED && (authLoading || !profile))
+      || (assuranceStatus === ASSURANCE_STATUS.SATISFIED && (authLoading || (!profile && !profileUnavailable)))
     )
   );
-  const securityError = error || mfaChallenge?.error || assuranceState?.error || '';
+  const securityError = error || mfaChallenge?.error || assuranceState?.error || authError?.message || '';
   const stepTitle = activeStep === 'email'
     ? 'Sign in'
     : activeStep === 'password'
@@ -312,6 +329,8 @@ export function useLoginController() {
     handleRetryAssurance,
     handleRetryChallenge,
     handleSetupLink,
+    handleVerificationLink: consoleUserCreationEnabled ? handleVerificationLink : undefined,
+    verificationRequested,
     handleUseAnotherAccount,
     isLoading,
     mfaChallenge,

@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
-import { Check, X, Plus } from 'lucide-react';
-import { Button } from '../ui/button';
+import { Check, X } from 'lucide-react';
 import { formatRelativeTime } from '../../utils/activityUtils';
 import {
   getProviderTypeIcon,
@@ -19,7 +18,9 @@ import { TabletPaginationFooter } from './TabletCollectionControls';
 export const TabletUsers = ({
   users = [],
   statistics,
-  onInvite,
+  addActions,
+  addControl,
+  secondaryControl,
   statisticsError,
   loading = false,
   isFetching = false,
@@ -82,7 +83,7 @@ export const TabletUsers = ({
       canvas
       compactIdentity
       directorySignal={{label:statisticsError?"Totals unavailable":"Directory",tone:errorMessage?"danger":statisticsError?"warning":"muted",headline:errorMessage?"Users did not load":statisticsError?"User totals unavailable":Number.isFinite(totalCount)?`${totalCount} ${totalCount===1?"user":"users"}`:"User count unavailable"}}
-      scopeControl={onInvite?<Button variant="navbar" size="icon" aria-label="Invite user" title="Invite user" onClick={onInvite}><Plus className="h-4 w-4"/></Button>:null}
+      addActions={addActions} addControl={addControl} secondaryControl={secondaryControl}
       kpis={kpis}
       activeKpi={kpiFilter}
       onKpiChange={setKpiFilter}

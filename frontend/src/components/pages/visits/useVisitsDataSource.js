@@ -5,6 +5,7 @@ import { getVisitQueryScopeKey } from '../../../services/visits/pageProjection';
 import { getScheduledVisitsPageData, getVisitsPageData } from '../../../services/visitsService';
 import { handleApiError } from '../../../utils/errorHandler';
 import { readCombinedVisitPage } from '../../../services/visits/combinedPage';
+import { CLINICIAN_IDENTITY_UNLINKED } from '../../../services/visits/scheduledQueries';
 import { getDefaultVisitKpi } from './visitPageModel';
 
 const VISIT_REALTIME_REFRESH_DEBOUNCE_MS = 250;
@@ -99,10 +100,13 @@ export const useVisitsDataSource = ({ filters, kpiFilter, pagination, sortConfig
       if (!isMountedRef.current || fetchRequestRef.current !== requestId) return;
 
       setErrorSource(viewMode);
-      setVisitPageError(viewMode === 'scheduled'
+      const noClinicianIdentity = error?.message === CLINICIAN_IDENTITY_UNLINKED;
+      if (noClinicianIdentity) {
+        setVisitPageError('No clinician identity is linked to this account. Ask your administrator to link it.');
+      } else setVisitPageError(viewMode === 'scheduled'
         ? 'Scheduled visits could not load. Try again.'
         : 'Visits could not load. Try again.');
-      handleApiError(error, 'fetch');
+      if (!noClinicianIdentity) handleApiError(error, 'fetch');
     } finally {
       if (fetchAbortControllerRef.current === requestController) {
         fetchAbortControllerRef.current = null;

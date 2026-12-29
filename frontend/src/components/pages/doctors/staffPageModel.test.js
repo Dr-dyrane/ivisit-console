@@ -146,7 +146,9 @@ describe('staff page model characterization', () => {
   });
 
   it('keeps failed-empty and route-panel projections honest', () => {
-    expect(getStaffSignal({stats:{total:0},loading:true,hasAny:false})).toMatchObject({label:'Loading',headline:'Checking staff availability'});
+    expect(getStaffSignal({stats:{total:1}})).toMatchObject({label:'Roster',headline:'1 doctor'});
+    expect(getStaffSignal({stats:{total:12}})).toMatchObject({label:'Roster',headline:'12 doctors'});
+    expect(getStaffSignal({stats:{total:0},loading:true,hasAny:false})).toMatchObject({label:'Loading',headline:'Checking doctor availability'});
     expect(getStaffSignal({
       stats: { total: 0 },
       kpiFilter: 'all',
@@ -155,7 +157,7 @@ describe('staff page model characterization', () => {
     })).toMatchObject({
       tone: 'danger',
       label: 'Load failed',
-      headline: 'Staff did not load',
+      headline: 'Doctors did not load',
     });
 
     const rows = [1, 2, 3, 4, 5].map((index) => ({ id: `doctor-${index}` }));

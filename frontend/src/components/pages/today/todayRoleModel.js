@@ -51,8 +51,12 @@ export const ROLE_COPY = {
   },
 };
 
+export const getTodayRoleCopy = (roleKind, providerType) => (roleKind === 'provider' && providerType === 'pharmacy'
+  ? { label: 'Pharmacy', primaryAction: 'Open requests', path: '/emergencies', icon: ClipboardList }
+  : ROLE_COPY[roleKind] || ROLE_COPY.viewer);
+
 export const countOrNull = (value, live) => {
-  if (!live) return null;
+  if (!live || value == null || value === '') return null;
   const numberValue = Number(value);
   return Number.isFinite(numberValue) ? numberValue : null;
 };

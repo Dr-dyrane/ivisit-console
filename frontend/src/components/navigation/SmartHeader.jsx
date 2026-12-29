@@ -5,19 +5,16 @@ import { useLayout } from '../../contexts/LayoutContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { PanelRightOpen } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '../ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
-import { MobileNavMenu } from './MobileNavMenu';
+import { ConsoleMenuSheet } from './ConsoleMenuSheet';
 import { TapButton } from '../mobile/canon/Tap';
 import { AccountOrb } from './AccountOrb';
 import { useConsoleCopilot } from '../../features/copilot';
-import { MOBILE_SHEET_MATERIAL, MOBILE_SHEET_SCRIM, SHARED_MENU_SHEET_WIDTH } from '../mobile/canon/constants';
 import { hospitalFleetParentPath } from '../../config/navigation';
 import { getStablePhoneItems,isStablePhoneRoot } from '../../config/mobileNavigation';
 import { PhoneDock } from './PhoneDock';
 import {PageBackControl,getRouteLabel} from './PageBackControl';
 import {checkRouteAccess} from '../../config/routes';
-import {IviMark} from '../../features/copilot/components/IviMark';
 
 const HeaderDivider = () => (
     <div className="mx-2 h-6 w-[2px] rounded-pill bg-foreground/[0.06]" aria-hidden="true" />
@@ -74,6 +71,7 @@ export const SmartHeader = () => {
     const isHome = location.pathname === '/';
     const secondary=!isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,allowed);
     const phoneStack=isPhone&&secondary;
+    const compactStack=usesCompactNavigation&&secondary;
     const desktopStack=!usesCompactNavigation&&secondary;
     const desktopTitle=desktopStack?getRouteLabel(location.pathname):headerConfig.title;
     const sharedTabletPage = isTablet && (isHome || ['/hospitals','/emergencies','/search','/notifications'].includes(location.pathname));
@@ -158,11 +156,9 @@ export const SmartHeader = () => {
                             null
                         )}
 
-                        {/* RIGHT - search, notifications; account joins only on subpages
-                            (on home it sits left). */}
+                        {/* On subpages the one avatar opens the shared Quick Panel. */}
                         <div className="flex items-center gap-[4px] shrink-0">
-
-                            {phoneStack?<TapButton onClick={()=>copilot.openRouteIvi()} aria-label="Ask Ivi" aria-haspopup="dialog" disabled={!copilot.routeIviAvailable} className="flex h-[44px] w-[44px] items-center justify-center rounded-pill"><IviMark size={26}/></TapButton>:!isHome&&accountButton}
+                            {!isHome && accountButton}
                         </div>
                     </div>
                 ) : (
@@ -239,21 +235,8 @@ export const SmartHeader = () => {
 
             {!usesCompactNavigation && <PhoneDock items={desktopDockItems} activePath={activeDockPath} reduceMotion={reduceMotion} vertical onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen} profile={profile} user={user} onAskIvi={()=>copilot.openRouteIvi()} iviUnavailable={!copilot.routeIviAvailable}/>}
             {/* Shared account Menu (Left to Right). */}
-            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-                <SheetContent
-                    side="left"
-                    hideCloseButton
-                    data-mobile-sheet="true"
-                    overlayClassName={MOBILE_SHEET_SCRIM}
-                    className={`${SHARED_MENU_SHEET_WIDTH} p-0 ${MOBILE_SHEET_MATERIAL} rounded-r-sheet overflow-hidden`}
-                >
-                    <SheetTitle className="sr-only">Navigation</SheetTitle>
-                    <SheetDescription className="sr-only">
-                        Open pages, quick actions, account, and theme controls.
-                    </SheetDescription>
-                    <MobileNavMenu onClose={() => setMenuOpen(false)} showClose closeLabel="Close menu" />
-                </SheetContent>
-            </Sheet>
+            <ConsoleMenuSheet open={menuOpen} onOpenChange={setMenuOpen}
+                initialTab={compactStack ? "context" : "menu"} useRouteIvi={compactStack} />
 
         </>
     );

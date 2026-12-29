@@ -87,6 +87,8 @@ export function PasswordLoginStep({
   onForgotPassword,
   onPasswordChange,
   onSetupLink,
+  onVerificationLink,
+  verificationRequested,
   onSubmit,
   onTogglePassword,
   password,
@@ -126,6 +128,17 @@ export function PasswordLoginStep({
           Sign in <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </PrimaryButton>
       </form>
+      {onVerificationLink && (
+        <div className="mt-5 text-sm text-muted-foreground">
+          {verificationRequested ? (
+            <p role="status">If this email can be verified, a link will arrive shortly.</p>
+          ) : (
+            <button type="button" className="font-semibold underline underline-offset-4" onClick={onVerificationLink} disabled={isLoading}>
+              Verify email for first sign-in
+            </button>
+          )}
+        </div>
+      )}
       {setupLinkSent ? (
         <div role="status" className="mt-5 flex items-start gap-3 rounded-inner bg-emerald-500/10 p-4 text-emerald-800 dark:text-emerald-200">
           <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />

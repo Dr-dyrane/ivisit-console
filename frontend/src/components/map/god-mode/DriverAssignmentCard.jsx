@@ -23,6 +23,7 @@ import {
   getDriverNextAction,
   getDriverUnitLabel,
 } from './driverAssignmentModel';
+import { MapTripStatus } from '../MapTripStatus';
 import { statusLabel } from './mapPresentation';
 
 const trackingCopy = (tracking, locationRecorded) => {
@@ -156,7 +157,7 @@ export function DriverAssignmentCard({
                 {isExpiredOffer ? 'Offer expired' : 'Emergency request'}
               </h2>
               <p className="text-xs text-muted-foreground">
-                #{driverAssignment.display_id || driverAssignment.request_id?.slice(-6)} - {statusLabel(driverAssignment.assignment_status, 'Assigned')}
+                #{driverAssignment.display_id || driverAssignment.request_id?.slice(-6)} · <MapTripStatus status={driverAssignment.assignment_status}>{statusLabel(driverAssignment.assignment_status, 'Assigned')}</MapTripStatus>
               </p>
               {isOffer && offerCopy && <p className="mt-1 text-[11px] font-medium text-amber-700 dark:text-amber-200">{offerCopy}</p>}
               {isExpiredOffer && <p className="mt-1 text-[11px] text-muted-foreground">This offer has closed. Wait for the next assignment.</p>}

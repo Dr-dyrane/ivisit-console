@@ -1,0 +1,124 @@
+/* A compact route-owned surface. The parent shell retains positioning/material. */
+.map-tracking-surface.map-ride-island {
+  gap: 5px;
+  padding: 8px 14px;
+}
+.map-tracking-surface .map-ride-heading {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.map-tracking-surface .map-ride-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.map-tracking-surface .map-ride-heading > span {
+  font-size: 11px;
+  text-align: end;
+  justify-content: flex-end;
+}
+.map-tracking-surface .map-ride-heading i {
+  flex: 0 0 6px;
+}
+.map-tracking-surface.map-ride-metrics .map-ride-values {
+  text-align: start;
+  gap: 10px;
+  padding: 1px 0;
+}
+.map-tracking-surface.map-ride-metrics .map-ride-values > div {
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 0;
+}
+.map-tracking-surface.map-ride-metrics .map-ride-values > div strong {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.map-tracking-surface .map-ride-caption {
+  line-height: 1.3;
+  font-size: 11px;
+}
+.map-tracking-surface .map-tracking-replay-footer {
+  flex-wrap: nowrap;
+}
+.map-tracking-surface .map-tracking-replay-controls {
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+.map-tracking-surface .map-tracking-replay-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  color: hsl(var(--foreground));
+}
+@media (max-width: 360px) {
+  .map-tracking-surface.map-ride-island { padding-inline: 10px; }
+  .map-tracking-surface .map-ride-identity { font-size: 13px; }
+}
+
+/* Preserve the tracker anchor and width, but give playback its own glass. */
+.map-tracking-surface.map-ride-island.map-demo-tracker {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.map-ride-island.map-demo-tracker::before { content: none; }
+.map-demo-readout { --map-chrome-corner:var(--map-tracker-radius); border-radius:var(--map-tracker-radius); display: grid; gap: 5px; padding: 8px 14px; }
+.map-demo-readout .map-ride-heading > span { text-align: start; justify-content: flex-start; }
+.map-demo-controls { width: fit-content; }
+
+.map-tracking-surface.map-demo-tracker { gap: 0; }
+.map-demo-tracker :is(.map-demo-readout,.map-demo-controls button).map-matched-chrome {
+  box-shadow: none;
+}
+.map-demo-tracker .map-demo-controls {
+  margin-block-start: 14px;
+  margin-inline-start: 6px;
+  padding-inline: 0;
+  font-size: 10px;
+}
+.map-demo-controls .map-tracking-replay-controls { gap: 8px; }
+.map-demo-controls .map-tracking-replay-controls svg { width: 14px; height: 14px; }
+
+/* Let the values carry the trip color, not the labels or the chrome. */
+.map-trip-readout { --map-metric-ink: hsl(var(--foreground)); }
+.map-trip-readout[data-trip-tone="en-route"] { --map-metric-ink: light-dark(#224c91,#a6c8ff); }
+.map-trip-readout[data-trip-tone="delayed"] { --map-metric-ink: light-dark(#9a590e,#fcd34d); }
+.map-trip-readout[data-trip-tone="arrived"] { --map-metric-ink: light-dark(#187348,#6ee7b7); }
+.map-trip-readout .map-ride-heading > :is([role="status"],[data-ride-signal]) { color: var(--map-metric-ink); }
+:is(.map-ride-island.map-ride-metrics.map-trip-readout,.map-ride-island.map-ride-metrics .map-trip-readout) .map-ride-values {
+  display: grid;
+  width: 100%;
+  padding: 2px 0 3px;
+}
+:is(.map-ride-island.map-ride-metrics.map-trip-readout,.map-ride-island.map-ride-metrics .map-trip-readout) .map-ride-values > [data-ride-metric="elapsed"] {
+  margin-inline-start: auto;
+  align-items: flex-end;
+  text-align: end;
+}
+:is(.map-ride-island.map-ride-metrics.map-trip-readout,.map-ride-island.map-ride-metrics .map-trip-readout) .map-ride-values > div strong {
+  font-size: clamp(24px, 6vw, 32px);
+  font-weight: 760;
+  line-height: 1.06;
+  color: var(--map-metric-ink);
+}
+.map-trip-readout .map-ride-values small { font-size: 11px; }
+
+.map-trip-readout .map-ride-heading .map-ride-identity > span {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.map-trip-readout .map-ride-heading > [data-ride-signal] { flex-shrink: 0; }
+.map-tracking-surface .map-trip-readout .map-ride-values > [data-ride-metric="distance"],
+.map-tracking-surface.map-trip-readout .map-ride-values > [data-ride-metric="distance"] {
+  align-items: center; padding-inline: 0;
+}

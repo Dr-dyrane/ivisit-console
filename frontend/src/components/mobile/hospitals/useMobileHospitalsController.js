@@ -70,13 +70,13 @@ export const useMobileHospitalsController = ({
     {
       key: 'capacity',
       assign: (hospital) => (hasCapacitySignal(hospital) ? 'reporting' : 'silent'),
-      labelFor: (key) => (key === 'reporting' ? 'Reporting capacity' : 'No capacity reported'),
+      labelFor: (key) => (key === 'reporting' ? 'Reporting capacity' : 'Capacity not configured or reported'),
       order: (keys) => ['reporting', 'silent'].filter((key) => keys.includes(key)),
     },
     {
       type: 'coarse-recency',
       key: 'freshness',
-      getDate: (hospital) => hospital.last_availability_update || hospital.updated_at,
+      getDate: (hospital) => hospital.last_availability_update,
     },
   ]).groups, [displayHospitals]);
 

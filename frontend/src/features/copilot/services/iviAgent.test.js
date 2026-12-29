@@ -207,3 +207,16 @@ describe('completed ride follow-through — fresh authority and exact identity',
   await expect(runIviTurn({...input,isCurrent:()=>current})).rejects.toMatchObject({name:'AbortError'});
  });
 });
+
+test('ordinal after selecting ride B targets the displayed single row, never hidden ride A',async()=>{
+ const input=sample();
+ const focused=await runIviTurn(input);
+ expect(focused.selectedId).toBe('b');
+ const followup={...input,seed:{...input.seed,...focused},intent:dispatchQuestion('Open the first one',true)};
+ const result=await runIviTurn(followup);
+ expect(result.answer.openId).toBe('b');
+ input.readers.dispatchQueue.mockResolvedValueOnce({...queue,rows:[...queue.rows].reverse()});
+ expect((await runIviTurn(followup)).answer.title).toBe('The queue changed');
+ const gated={...followup,tools:{...tools,canRead:()=>false}};
+ expect((await runIviTurn(gated)).answer.title).toBe('Access unavailable');
+});

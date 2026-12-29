@@ -309,7 +309,7 @@ export const MobileDashboard = ({
                         { icon: MapIcon, label: 'Live Map', color: 'hsl(var(--primary))', path: '/map' },
                         { icon: BarChart3, label: 'Analytics', color: 'hsl(var(--info))', path: '/analytics' },
                         { icon: Newspaper, label: 'News Feed', color: 'hsl(var(--success))', path: '/health-news' },
-                        { icon: Stethoscope, label: 'Doctors', color: 'hsl(var(--secondary))', path: '/doctors' },
+                        { icon: Stethoscope, label: 'Roster', color: 'hsl(var(--secondary))', path: '/doctors' },
                         ...(isAdmin || isOrgAdmin ? [
                             { icon: Hospital, label: 'Hospitals', color: 'hsl(var(--info))', path: '/hospitals' },
                             { icon: Ambulance, label: 'Ambulances', color: 'hsl(var(--destructive))', path: '/ambulances' },

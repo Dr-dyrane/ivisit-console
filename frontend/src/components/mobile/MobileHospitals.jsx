@@ -1,14 +1,14 @@
 // grammar:heading=HospitalDirectoryDisclosure owns the accessible page headline and exact scope summary in both states
 // grammar:loadmore-append=useHospitalsPageController growing server prefix (20,40,60...)
+import { DirectoryAddButton } from '../console/DirectoryAdd';
 import React, {useEffect} from 'react';
-import { Hospital, Trash2, Plus } from 'lucide-react';
+import { Hospital, Trash2 } from 'lucide-react';
 import {
   OverviewGroup,
   SearchRow,
   SkeletonGroupPanel,
   UpdatingPill,
 } from './canon';
-import { Button } from '../ui/button';
 import { MobileKPIStrip } from './MobileKPIStrip';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import { PullToRefresh } from './PullToRefresh';
@@ -97,8 +97,8 @@ export const MobileHospitals = ({
         <MobileHospitalsAtlasLayer />
         <div data-hospital-content-frame className="relative z-10 space-y-4">
           <section data-mobile-canvas-gutter className="px-4">
-            <HospitalDirectoryDisclosure
-              headline={getHospitalHeadline({stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage)})}
+            <HospitalDirectoryDisclosure headline={getHospitalHeadline({stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage)})}
+              addControl={onCreateHospital && <DirectoryAddButton aria-label="Add hospital" onClick={onCreateHospital} />}
               lead={lead}
               toneClass={ROW_IDENTITY_TONES[lead.tone]||ROW_IDENTITY_TONES.primary}
               loading={controller.showTopSectionLoading}
@@ -112,7 +112,6 @@ export const MobileHospitals = ({
               search={filters?.search || ''}
               onSearchCommit={(value) => setFilters((previous) => ({ ...previous, search: value }))}
               entityLabel="hospitals"
-              scopeControl={onCreateHospital ? <Button variant="navbar" size="icon" aria-label="Add hospital" title="Add hospital" onClick={onCreateHospital}><Plus className="h-4 w-4"/></Button> : null}
               onOpenFilters={onOpenFilters}
               onOpenStats={onOpenStats}
               statsOpen={statsOpen}

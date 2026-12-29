@@ -37,7 +37,7 @@ export const AmbulancesPageView = ({ controller }) => {
   const onRecordLock=useCallback((record,locked)=>setLockedRecord(previous=>locked?record:previous?.id===record?.id?null:previous),[]);
   const renderCanonical=(record,desktop=false)=>{
     if(!record||!role.canManageFleet)return null;
-    return <StandaloneFleetUnitSheet key={record.id} ambulance={record} embedded desktop={desktop}
+    return <StandaloneFleetUnitSheet key={record.id} ambulance={record} latestProjection={data.ambulances.find(row=>row.id===record.id)} embedded desktop={desktop}
       queryFilter={queryFilter} refreshFleet={data.fetchAmbulances}
       onRecordLock={onRecordLock}/>;
   };

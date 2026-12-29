@@ -23,7 +23,28 @@ const byRole={
   sponsor:[step('/analytics','Impact reporting','Review the reporting available to your sponsor account.')],
   viewer:[],
 };
-export function guideSteps(profile) {
+// The first-unit pathway is opt-in guidance, not completion evidence. Both
+// destinations must be reachable for the prerequisite chain to be useful.
+const firstAmbulance = [
+  {id:'setup-invite-driver',summary:'Users → Add (+) → Invite user. Choose Provider → Driver.',...step('/users','Invite your staff','Open Users → Add (+) → Invite user. For an ambulance driver, choose Provider → Driver. If they already have an account, check their record rather than sending a duplicate invite.')},
+  {id:'setup-register-unit',summary:'Ambulances → Add unit. Choose a base and staff the unit now or select Assign later.',...step('/ambulances','Register your first ambulance','Start a new unit, enter the unit details and select an in-scope base station. Under Driver and crew, pick an eligible, unassigned driver and add the crew on duty, or choose Assign later. Review and save. To assign later, open the unit and choose Responder. Dispatch readiness is checked separately.')},
+];
+const hasMatchingOrganization=profile=>profile?.role==='org_admin'&&profile.organization_scope?.state==='ready'&&
+  Boolean(profile.organization_id)&&profile.organization_scope.organizationId===profile.organization_id;
+export function firstAmbulancePathway(profile,canOpen,canAddPending=false) {
+  const steps = canAddPending ? [{
+    ...firstAmbulance[0], title:'Add or invite staff',
+    summary:'Users → Add (+) → Add user or Invite user.',
+    detail:'Check Users for an existing account first. Choose Add (+) → Add user for a pending person or Invite user for practice. Choose Provider → Driver. Neither action makes a driver eligible.',
+  }, firstAmbulance[1]] : firstAmbulance;
+  const scope=profile?.organization_scope;
+  if(!hasMatchingOrganization(profile)||!firstAmbulance.every(item=>canOpen(item.path)))return [];
+  if(Array.isArray(scope.facilityIds)&&scope.facilityIds.some(Boolean))return steps;
+  const base={id:'setup-fleet-base',summary:'Link a hospital in your organization before registering an ambulance.',
+    ...step('/hospitals','Set up a base station','Your organization has no linked base available in this view. Open Hospitals and use the existing add or claim flow. Once a base is available in your scope, return here to register an ambulance.')};
+  return canOpen(base.path)?[steps[0],base]:[steps[0]];
+}
+export function guideSteps(profile,canAddPending=false) {
   const nav=getAccessibleNav(profile);
   const allowed=new Set([...nav.main,...['ops','mgmt','finance','user'].flatMap(key=>nav[key]?.items||[])].map(item=>item.path));
   const role=profile?.role;
@@ -32,7 +53,9 @@ export function guideSteps(profile) {
   const roleSteps=role==='provider'&&['driver','paramedic','ambulance','ambulance_service'].includes(profile.provider_type)
     ? byRole.dispatcher : extras;
   const protectedRoutes=new Set(getProtectedRoutesForRole(role));
-  return [common[0],...roleSteps,common[1]].filter(item=>allowed.has(item.path)&&protectedRoutes.has(item.path));
+  const canOpen=path=>allowed.has(path)&&protectedRoutes.has(path);
+  // Append so an existing tour saved by index still resumes on the same step.
+  return [common[0],...roleSteps,common[1],...firstAmbulancePathway(profile,canOpen,canAddPending)].filter(item=>canOpen(item.path));
 }
 const storage = scope=>JSON.parse(scope)[0]==='demo'?window.sessionStorage:window.localStorage;
 const key=scope=>'ivisit:guide:v1:'+scope;

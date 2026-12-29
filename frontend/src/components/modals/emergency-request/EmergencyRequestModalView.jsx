@@ -34,7 +34,7 @@ export const EmergencyRequestModalView = ({ isOpen, onClose, controller }) => {
   const readable = value => value ? value.charAt(0).toUpperCase() + value.slice(1) : '';
   const coordinates = getRequestCoordinates(formData);
   const nextDisabled = step === 0 ? !formData.user_id || controller.usersLoading || Boolean(controller.usersError)
-    : step === 1 ? !coordinates.isValid || controller.pickupNeedsConfirmation || (controller.facilityRequired && !formData.hospital_id) : false;
+    : step === 1 ? Boolean(controller.manualPickup) || !coordinates.isValid || controller.pickupNeedsConfirmation || (controller.facilityRequired && !formData.hospital_id) : false;
   if (guided) return <MobileDetailSheet isOpen={isOpen} title={modalTitle}
     onClose={() => { if (!controller.loading) onClose(false); }} workflowActive onWorkflowClose={() => { if (!controller.loading) onClose(false); }} workflowCloseDisabled={controller.loading}
     workflow={<>

@@ -18,7 +18,7 @@ export const IVI_WORKFLOW_KNOWLEDGE=Object.freeze([
  e('02B','Edit a service price','S','pricing',['edit service price','change a service price','update a price'],'Review the facility, service, unit and currency before using the permitted pricing editor. Existing accepted quotes must remain intact.'),
  e('02C','Disable a service offer','L','pricing',['disable service offer','retire service offer','remove service price'],'Review the exact offer and use its retirement control when authorized. Do not delete a historical accepted quote.'),
  e('02D','Add an ambulance service','S','pricing',['add ambulance service','ambulance service pricing'],'Set the ambulance service rate in the pricing workflow. Fleet registration and service pricing are separate.'),
- e('03A','Add ambulance','S','fleet',['register ambulance','add an ambulance','register an ambulance'],'Choose a facility and its fleet registration control. Verify the saved unit and identifier; registration does not imply dispatch eligibility.'),
+ e('03A','Add ambulance','S','register-unit',['register ambulance','add an ambulance','register an ambulance'],'Choose a facility and its fleet registration control. Verify the saved unit and identifier; registration does not imply dispatch eligibility.'),
  e('03B','View ambulance details','S','fleet',['view ambulance details','inspect ambulance'],'Open the assigned fleet and select the unit. Review its identity, assigned crew and availability; stale tracking is not a current position.'),
  e('03C','Edit ambulance details','S','fleet',['edit ambulance details','update ambulance information'],'Use the fleet record editor for an authorized unit. Preserve its identity and prior rides when changing details.'),
  e('03D','Assign ambulance crew','L','fleet',['assign ambulance crew','staff an ambulance','assign driver to ambulance'],'Open the eligible ambulance’s staffing controls. Confirm the proposed staff identity and check qualifications and existing assignments.'),
@@ -28,7 +28,7 @@ export const IVI_WORKFLOW_KNOWLEDGE=Object.freeze([
  e('04B','Accept and reserve bed','L','requests',['accept bed request','reserve a bed request'],'Review payment and the available category in the owning request flow. Verify the reservation outcome; an accepted request is not a confirmed admission.'),
  e('04C','Decline or route bed request','S','requests',['decline bed request','route bed request'],'Use the permitted decision on the exact request. Verify the outcome and do not assume the patient has been notified or handed off.'),
  e('04D','Confirm patient admission','M',null,['confirm patient admission','admit patient'],'There is no independently verified admission-specific workflow in the ledger. Generic request completion is not an admission receipt.'),
- e('04E','Record discharge and release bed','M',null,['record discharge','release bed after discharge'],'Discharge, capacity release and cleaning readiness are distinct. Do not substitute request completion for a verified discharge/release operation.'),
+ e('04E','Record discharge and release bed','M','requests',['record discharge','release bed after discharge'],'After actual discharge or the end of the bed reservation, open the authorized bed request and use Complete when available. The canonical bed completion returns the reserved capacity automatically; verify the completed request and updated inventory. Do not manually add the beds back. Separate cleaning readiness is not established.'),
  e('04F','Mark released bed ready','G',null,['mark bed ready','mark released bed ready'],'A released bed is not automatically cleaned and ready. The separate readiness command is not established in this ledger.'),
  e('04G','Record authorized internal transfer','G',null,['internal transfer','transfer patient internally'],'An internal bed transfer requires a verified atomic ownership and capacity change. No substitute editing of existing reservations is established.'),
  e('04H','Monitor automatic bed match','S','requests',['monitor automatic bed match','automatic bed matching'],'Review the request and actual reservation status. Matching is not proof of admission or available capacity.'),
@@ -46,7 +46,7 @@ export const IVI_WORKFLOW_KNOWLEDGE=Object.freeze([
  e('08A','Claim an existing facility','L','add-hospital',['claim existing facility','claim a hospital','claim existing hospital'],'Search and select the correct unclaimed hospital or clinic listing. Supply evidence connecting your organization to it. Do not claim an already-owned facility through a new listing.'),
  e('09A','Review and decide facility verification','L','approvals',['decide facility verification','approve facility verification'],'Open the authorized approval record and inspect its evidence. Verification and patient-facing activation are separate decisions.'),
  e('09B','Request correction or reject claim','S','approvals',['request correction','reject claim'],'Use the authorized review decision on the exact application with the actual reason. The claimant follows the correction flow; evidence and review history must remain intact.'),
- e('10A','Invite facility staff','S',null,['invite staff','invite facility staff'],'Open Users in an authorized organization. Use the invitation flow and choose a permitted role; invitation is not active membership.'),
+ e('10A','Invite facility staff','S','invite-staff',['invite staff','invite facility staff'],'Open Users in an authorized organization. Use the invitation flow and choose a permitted role; invitation is not active membership.'),
  e('10B','View and change staff responsibilities','L',null,['change staff responsibilities','change staff role'],'Review the staff member in the authorized organization. The existing role and continuity guards protect linked identities and elevated roles.'),
  e('10C','Revoke invitation or staff access','G',null,['revoke invitation','revoke staff access'],'Revoking an invitation, suspending access and retiring staff are distinct. Do not delete an account or its history to revoke organization access.'),
  e('11A','View and configure organization','S',null,['configure organization','view organization details'],'Use the authorized organization or setup view and only its actual edit controls. Facility verification and organization financial readiness are separate.'),
@@ -134,4 +134,19 @@ export function lookupIviWorkflowKnowledge(question,{allowedTopics=[],...context
  return {kind:'knowledge',id:record.id,title:record.title,body:record.body,
    ledgerGrade:record.ledgerGrade,
    navigationTopic:record.topic&&allowedTopics.some(topic=>(typeof topic==='string'?topic:topic.id)===record.topic)?record.topic:null};
+}
+
+// Explicit, specific how-to questions should not be swallowed by a broader
+// guide keyword. Exact aliases only; direct draft and conversational actions
+// continue to belong to their existing handlers.
+export function lookupSpecificIviHowTo(question,context={}){
+ const match=norm(question).match(/^(?:how (?:do|can|should) i|how to) (.+)$/);
+ if(!match)return null;
+ const records=IVI_WORKFLOW_KNOWLEDGE.filter(record=>[record.title,...record.aliases].some(phrase=>norm(phrase)===match[1]));
+ if(records.length!==1)return null;
+ const answer=lookupIviWorkflowKnowledge(question,context);
+ // These exact how-tos now have dedicated setup guides. Let the authorized
+ // guide show its steps and explicit handoff, without opening a draft on send.
+ if (['register-unit', 'invite-staff'].includes(answer?.navigationTopic)) return null;
+ return answer?.id===records[0].id?answer:null;
 }

@@ -194,7 +194,6 @@ export const MobileEmergency = ({
           canCompleteRequest={canCompleteRequest}
           onOpenFilters={onOpenFilters}
           onViewAnalytics={onViewAnalytics}
-          createAction={createAction}
           filterSheetOpen={filterSheetOpen}
           analyticsOpen={analyticsOpen}
           selectionEnabled={selectionEnabled}
@@ -205,7 +204,7 @@ export const MobileEmergency = ({
           onRetry={onRetry}
           hasMore={hasMore}
           heading={(controls) => (
-            <DirectoryDisclosure headline={lead.headline} lead={lead}
+            <DirectoryDisclosure addControl={createAction} headline={lead.headline} lead={lead}
               hasFilter={hasActiveRequestFilters(filters)}
               onSignalActivate={showSkeleton ? undefined : loadError ? onRetry : signalTarget ? () => setKpiFilter?.(signalTarget) : undefined}
               actionLabel={loadError ? 'Retry requests' : signalTarget === 'all' ? 'Show all requests' : 'Show this request scope'}>

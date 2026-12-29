@@ -1,15 +1,22 @@
-import React from 'react';
-import {Moon, Sun} from 'lucide-react';
+import React, {useState} from 'react';
 import '../components/map/AppMapSheet.css';
-import {useTheme} from '../contexts/ThemeContext';
+import {useAuth} from '../contexts/AuthContext';
+import {AccountOrb} from '../components/navigation/AccountOrb';
+import {ConsoleMenuSheet} from '../components/navigation/ConsoleMenuSheet';
+import {MAP_IVI_BACK_EVENT} from '../components/map/MapIvi';
 import {PageBackControl} from '../components/navigation/PageBackControl';
 
 // App MapScreen / MapTopLeftControl: independent stack; no application chrome.
 export function StandaloneMapScreen({children,inactive=false}) {
-  const {theme,toggle}=useTheme();
-  return <main id={inactive?undefined:"main-content"} data-standalone-map data-map-sheet-edge="top" className="standalone-map relative h-[100dvh] w-full overflow-hidden bg-background text-foreground">
+  const [menuOpen,setMenuOpen]=useState(false);
+  const {profile,user}=useAuth();
+  return <main id={inactive?undefined:"main-content"} data-standalone-map data-map-sheet-edge="bottom" className="standalone-map relative h-[100dvh] w-full overflow-hidden bg-background text-foreground">
     {children}
-    <button type="button" onClick={toggle} className="app-map-theme chrome-glass focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50" aria-label={theme==='dark'?'Switch to light theme':'Switch to dark theme'}>{theme==='dark'?<Sun size={21}/>:<Moon size={21}/>}</button>
-    <PageBackControl className="app-map-back" />
+    <ConsoleMenuSheet open={!inactive&&menuOpen} onOpenChange={setMenuOpen} trigger={
+      <button type="button" className="app-map-theme chrome-glass focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50" aria-label="Open account menu">
+        <AccountOrb profile={profile} user={user}/>
+      </button>
+    } overMap />
+    <PageBackControl className="app-map-back" beforeBack={event=>{const map=event.currentTarget.closest('[data-standalone-map]');return map?!map.dispatchEvent(new Event(MAP_IVI_BACK_EVENT,{cancelable:true})):false;}} />
   </main>;
 }

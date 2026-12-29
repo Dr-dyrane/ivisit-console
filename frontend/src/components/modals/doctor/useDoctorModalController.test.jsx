@@ -131,7 +131,7 @@ describe('useDoctorModalController', () => {
     );
     expect(latest.facilities).toEqual([facility]);
     expect(latest.formData.hospital_id).toBe(facility.id);
-    expect(latest.title).toBe('Add staff');
+    expect(latest.title).toBe('Add doctor');
     expect(latest.facilityOutOfScope).toBe(false);
   });
 
@@ -183,7 +183,7 @@ describe('useDoctorModalController', () => {
       }),
       { requireFacility: true }
     );
-    expect(toast.success).toHaveBeenCalledWith('Staff member added.');
+    expect(toast.success).toHaveBeenCalledWith('Doctor added.');
     expect(onClose).toHaveBeenCalledWith(true);
     expect(latest.saving).toBe(false);
   });

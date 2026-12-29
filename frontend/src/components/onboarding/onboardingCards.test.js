@@ -5,7 +5,7 @@ test('only the relevant decision is enabled; final stage still requires full can
  expect(onboardingCards('organization',{...data,organizationMode:'existing'})[1].ready).toBe(false);
  expect(onboardingCards('organization',{...data,organizationMode:'existing',existingFacilityId:'sample',organizationType:'ambulance_service'})[1].ready).toBe(false);
  expect(onboardingCards('essentials',data).map(x=>x.ready)).toEqual([false,false,true]);
- expect(onboardingCards('essentials',{...data,contactEmail:'org@example.invalid',address:'12 Sample',city:'Lagos',state:'Lagos'}).map(x=>x.ready)).toEqual([true,true,true]);
+ expect(onboardingCards('essentials',{...data,contactEmail:'org@example.invalid',country:'NG',address:'12 Sample',city:'Lagos',state:'Lagos'}).map(x=>x.ready)).toEqual([true,true,true]);
  expect(onboardingCards('review',data).map(x=>x.id)).toEqual(['summary','evidence-intro','evidence','consent']);
  expect(onboardingCards('review',data)[2].ready).toBe(false);
 });

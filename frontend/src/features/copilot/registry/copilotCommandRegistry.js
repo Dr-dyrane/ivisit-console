@@ -1,6 +1,14 @@
 import { COPILOT_COMMAND_IDS } from '../model/copilotContracts';
 
+const route = (id, label, destination, action) => Object.freeze({
+  id, label, destination, actionIds: Object.freeze([action]), authority: 'route-navigation', idempotent: true,
+});
+
 export const COPILOT_COMMAND_REGISTRY = Object.freeze({
+  [COPILOT_COMMAND_IDS.OPEN_DOCTOR_CREATE]: route(COPILOT_COMMAND_IDS.OPEN_DOCTOR_CREATE, 'Open Add doctor', '/doctors?ivi=add-doctor', 'roster.create_doctor'),
+  [COPILOT_COMMAND_IDS.OPEN_STAFF_INVITE]: route(COPILOT_COMMAND_IDS.OPEN_STAFF_INVITE, 'Open staff invitation', '/users?add=true', 'setup.invite_staff'),
+  [COPILOT_COMMAND_IDS.OPEN_DRIVER_INVITE]: route(COPILOT_COMMAND_IDS.OPEN_DRIVER_INVITE, 'Open driver invitation', '/users?add=true&invite=driver', 'setup.invite_driver'),
+  [COPILOT_COMMAND_IDS.OPEN_FLEET_REGISTRATION]: route(COPILOT_COMMAND_IDS.OPEN_FLEET_REGISTRATION, 'Open unit registration', '/ambulances?add=true', 'setup.register_unit'),
   [COPILOT_COMMAND_IDS.OPEN_REQUESTS]: Object.freeze({
     id: COPILOT_COMMAND_IDS.OPEN_REQUESTS,
     label: 'Open requests',

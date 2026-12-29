@@ -20,7 +20,12 @@ const setup = () => {
       select: jest.fn(() => chain),
       eq: jest.fn((key,value) => {record.filters.push([key,value]); return chain;}),
       or: jest.fn(value => {record.or=value; return chain;}),
-      not:jest.fn(()=>chain),order:jest.fn(()=>chain),
+      not:jest.fn((...args)=>{record.not=args;return chain;}),
+      order:jest.fn(key=>{record.order=[...(record.order||[]),key];return chain;}),
+      range:jest.fn(async (start,end) => {
+        record.range=[start,end];
+        return {data:tables[table].filter(row=>row.organization_id && record.filters.every(([key,val])=>row[key]===val)).slice(start,end+1),error:null};
+      }),
       limit: jest.fn(async () => {const data=tables[table].filter(row=>record.filters.every(([key,val])=>row[key]===val));return {data,count:data.length,error:null};}),
       single: jest.fn(async () => ({data:tables[table].find(row => record.filters.every(([key,val]) => row[key]===val)),error:null})),
     };
@@ -75,10 +80,32 @@ describe('facility pricing', () => {
   });
   test('facility picker lists only authorized organization and denies provider role',async()=>{
     tables.hospitals.push({id:otherId,organization_id:'other-org',name:'Other'});
-    expect(await listPricingFacilities()).toEqual([expect.objectContaining({id:hospitalId})]);
+    expect(await listPricingFacilities()).toEqual({rows:[expect.objectContaining({id:hospitalId})],hasMore:false});
     expect(queries[0].filters).toEqual([['organization_id',org]]);
     getCurrentUser.mockResolvedValue({role:'provider',organization_id:org});
     await expect(listPricingFacilities()).rejects.toMatchObject({code:'facility_denied'});
+  });
+  test('bounds platform results and searches beyond the first page without changing permissions', async () => {
+    getCurrentUser.mockResolvedValue({role:'admin'});
+    tables.hospitals = Array.from({length:12}, (_,index)=>({
+      id:'00000000-1111-4000-8000-'+String(index+1).padStart(12,'0'),
+      organization_id:org,name:'Northside',address:'City '+index
+    }));
+    const first=await listPricingFacilities();
+    const next=await listPricingFacilities({search:'Northside',page:1});
+    expect(first).toMatchObject({hasMore:true});
+    expect(first.rows).toHaveLength(8);
+    expect(next).toMatchObject({hasMore:false});
+    expect(next.rows[0].address).toBe('City 8');
+    expect(queries[1]).toMatchObject({range:[8,16],order:['name','id'],not:['organization_id','is',null],
+      or:'name.ilike.%Northside%,address.ilike.%Northside%,display_id.ilike.%Northside%'});
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+  test('keeps scope filtering when searching and rejects empty punctuation searches', async () => {
+    await listPricingFacilities({search:'New,(Town)'});
+    expect(queries[0]).toMatchObject({filters:[['organization_id',org]],or:'name.ilike.%New Town%,address.ilike.%New Town%,display_id.ilike.%New Town%'});
+    expect(await listPricingFacilities({search:'%_,'})).toEqual({rows:[],hasMore:false});
+    expect(queries).toHaveLength(1);
   });
   test('known bed categories and ambulance types preserve configurable rates with quote precedence',async()=>{
     tables.hospitals[0].bed_availability={pediatric:{available:1},icu:{available:1,price:200}};

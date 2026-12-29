@@ -1,5 +1,8 @@
+import {initialApprovalRequired,pendingOfflineInventory} from '../services/hospitals/bedCapacityReview';
+import {cleanOrganization, cleanScope, cleanSetup, cleanRows, demoActorId} from './cleanStart';
 import {GENERIC_VISIT_SOURCE_FILTER} from '../services/visits/pageProjection';
-import {createDemoScheduledVisits,canReadDemoScheduledVisit,transitionDemoScheduledVisit} from './scheduledVisitFixture';
+import {scheduledCareRelease} from '../config/scheduledCareRelease';
+import {createDemoScheduledVisits,canReadDemoScheduledVisit,transitionDemoScheduledVisit,activeDemoDoctor,canCompletePrefilledVisit} from './scheduledVisitFixture';
 import {handleDemoStaffSchedule,schedulingCommands} from './staffSchedulingFixture';
 import {retireDemoAmbulance} from './ambulanceRetirementFixture';
 import {departDemoStaff} from './staffDepartureFixture';
@@ -8,7 +11,7 @@ import {handleDemoPriceRemoval,resolveDemoFacilityQuote} from './pricingRemovalF
 import {createDemoRequestIntent} from './requestCreateFixture';
 import {CLAIM_FIXTURE,handleDemoHospitalCreate,handleDemoFacilityReview,hasAcceptedFacilityEvidence} from './hospitalCreateFixture';
 import {sortRequestsByActivity} from '../utils/requestDisplay';
-import {evaluateDemoFleetReadiness,tickDemoFleetTelemetry} from './fleetReadinessFixture';
+import {eligibleDemoDriver,evaluateDemoFleetReadiness,tickDemoFleetTelemetry} from './fleetReadinessFixture';
 // Recovered from the user-owned, SHA-256 verified V260 build (webpack module 47012).
 // Synthetic fixture store only. This module never makes a network call, and is not yet wired to live authentication.
 // Preserve behavior while restoring editable source; named helper refactoring is intentionally separate.
@@ -34,14 +37,22 @@ const w = (e, t, n, r) => e.some(e => {
   var i;
   return !a || !r.includes(a) || a === n;
 });
-export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, fixtureOwnRequest = false, fixtureHospitalPaging = false, fixtureStaffPaging = false, fixtureScheduledVisits = false, fixtureVisitPaging = false, fixtureFinancialCount = null, fixtureNotificationReceipt = false, populateReviewVisits = false, scenario = {}, isolatePersonas = false } = {}) {
-  const scheduledDemoEnabled = fixtureScheduledVisits || populateReviewVisits;
+export function createIsolatedDemoStore(role, { localReviewEnabled = false, fixtureClaimCorrection = false, fixtureOwnRequest = false, fixtureHospitalPaging = false, fixtureStaffPaging = false, fixtureScheduledVisits = false, fixtureVisitPaging = false, fixtureFinancialCount = null, fixtureNotificationReceipt = false, populateReviewVisits = false, scenario = {}, isolatePersonas = false } = {}) {
+  const clean = scenario.cleanStart === true;
+  if (clean && (fixtureClaimCorrection || fixtureOwnRequest || fixtureHospitalPaging || fixtureStaffPaging ||
+      fixtureScheduledVisits || fixtureVisitPaging || fixtureFinancialCount !== null || fixtureNotificationReceipt)) {
+    throw new Error("Clean start cannot load review fixtures.");
+  }
+  const scheduledDemoEnabled = !clean && (fixtureScheduledVisits || populateReviewVisits);
+  const localDoctor = localReviewEnabled === true && role === 'doctor' && !clean &&
+    isolatePersonas && populateReviewVisits && !fixtureScheduledVisits && !fixtureVisitPaging &&
+    scheduledCareRelease.scheduledVisitReads && scheduledCareRelease.scheduledVisitActions;
   const owner = {};
   scenario.owner = owner;
   const active = () => scenario.owner === owner;
   const t = window.location.origin,
     n = e => "00000000-1111-4000-8000-" + String(e).padStart(12, "0"),
-    a = role === "onboarding_fresh" ? n(2013) : isolatePersonas ? n(({admin:1,org_admin:2001,org_unlinked:2002,org_empty:2003,dispatcher:2004,doctor:2005,driver:52,paramedic:2006,ambulance:2007,ambulance_service:2008,pharmacy:2009,clinic:2010,sponsor:2011,viewer:2012,patient:70})[role]) : n(1),
+    a = clean ? demoActorId(scenario, role) : role === "onboarding_fresh" ? n(2013) : isolatePersonas ? n(({admin:1,org_admin:2001,org_unlinked:2002,org_empty:2003,dispatcher:2004,doctor:2005,driver:52,paramedic:2006,ambulance:2007,ambulance_service:2008,pharmacy:2009,clinic:2010,sponsor:2011,viewer:2012,patient:70})[role]) : n(1),
     i = n(2),
     s = n(3),
     o = n(92),
@@ -98,6 +109,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
         organization_id: i
       },
       doctor: {
+        full_name: "Demo Dr. Ada",
         role: "provider",
         provider_type: "doctor",
         organization_id: i
@@ -145,7 +157,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
         organization_id: null
       }
     },
-    m = () => ({
+    m = () => clean ? cleanScope(scenario, u) : ({
       state: u.organization_id ? "ready" : "missing_org",
       organizationId: u.organization_id,
       organizationDisplayId: u.organization_id ? "ORG-FIXTURE" : null,
@@ -347,6 +359,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
     }), (0, r.A)((0, r.A)({}, v), {}, {
       id: n(101),
       display_id: "REQ-OTHER",
+      user_id: n(109),
       patient_location: {...v.patient_location,coordinates:[3.3972,6.5383]},
       destination_location: {...v.destination_location,coordinates:[3.3922,6.5363],address:"Other District Road"},
       payment_id: n(102),
@@ -543,6 +556,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
         emergency_eligible: !0,
         dispatch_eligible: !1,
         booking_eligible: !1,
+        last_availability_update: null,
         total_beds: 0,
         available_beds: 0,
         icu_beds_available: 0,
@@ -562,7 +576,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
         verification_status: "verified",
         is_active: !0
       }],
-      profiles: [u, ...h, {
+      profiles: [u, ...h, ...(a===n(2005)||role==="doctor"?[]:[{id:n(2005),role:"provider",provider_type:"doctor",organization_id:i,full_name:"Demo Dr. Ada",email:"demo-clinician@example.invalid",onboarding_status:"complete",is_active:true,created_at:d,updated_at:d}]), {
         id: n(70),
         role: "patient",
         organization_id: i,
@@ -583,9 +597,15 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
         full_name: "Demo Cash Rider",
         email: "cash-rider@example.invalid",
         image_uri: t + "/demo-patient.svg"
+      }, {
+        id: n(109),
+        role: "patient",
+        organization_id: o,
+        full_name: "Other Scope Patient",
+        email: "other-scope@example.invalid"
       }],
       doctors: [
-        {id:n(2102), hospital_id:s, name:"Demo Dr. Ada", profile_id:null, specialization:"Emergency Medicine", status:"available", current_patients:2, max_patients:10},
+        {id:n(2102), hospital_id:s, name:"Demo Dr. Ada", profile_id:role==="doctor" ? a : n(2005), specialization:"Emergency Medicine", status:"available", current_patients:2, max_patients:10},
         {id:n(2103), hospital_id:s, name:"Demo Dr. Sam", profile_id:null, specialization:"General Practice", status:"available", current_patients:0, max_patients:10}
       ],
       doctor_schedules: [],
@@ -607,7 +627,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
         accepted_at: d,
         arrived_at: d
       }],
-      visits: scheduledDemoEnabled ? createDemoScheduledVisits({paging:fixtureVisitPaging,id:n,facility:e,organizationId:i,doctor:{id:n(2102),hospital_id:s,name:"Demo Dr. Ada",profile_id:null,specialization:"Emergency Medicine"},patient:{id:n(70),full_name:"Demo Patient"}}) : [],
+      visits: scheduledDemoEnabled ? createDemoScheduledVisits({paging:fixtureVisitPaging,id:n,facility:e,organizationId:i,doctor:{id:n(2102),hospital_id:s,name:"Demo Dr. Ada",profile_id:role==="doctor"?a:n(2005),specialization:"Emergency Medicine"},patient:{id:n(70),full_name:"Demo Patient"}}) : [],
       notifications: k,
       search_history: A,
       search_selections: []
@@ -805,7 +825,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
       catch (error) { return A(n,error.message); }
     }
     if (["get_demo_hospital_create_candidates","request_additional_hospital"].includes(e)) {
-      try { return j(n,200,handleDemoHospitalCreate(e,t,u,_)); }
+      try { return j(n,200,handleDemoHospitalCreate(e,t,u,_,undefined,!clean)); }
       catch { return A(n,"Hospital selection is not available."); }
     }
     if ("get_trending_searches" === e) {
@@ -841,7 +861,13 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
           s = t.available_beds,
           o = null !== (r = t.icu_beds_available) && void 0 !== r ? r : 0,
           l = _.organizations.find(t => t.id === e.organization_id);
-        if (!L(t, ["total_beds", "available_beds", "initial_bed_inventory", ...(Object.hasOwn(t, "icu_beds_available") ? ["icu_beds_available"] : [])]) || !L(a, ["version", "expected_updated_at", "expected_bed_availability"]) || a.version !== O || !f(e) || !0 !== (null === l || void 0 === l ? void 0 : l.is_active) || "hospital" !== e.provider_type || "manual_seed" !== e.provider_source || !["available", "full"].includes(e.status) || !["pending", "verified", "changes_requested"].includes(e.verification_status) || 0 !== e.total_beds || 0 !== e.available_beds || 0 !== e.icu_beds_available || !e.bed_availability || a.expected_updated_at !== e.updated_at || M(a.expected_bed_availability) !== M(e.bed_availability) || _.emergency_requests.some(t => t.hospital_id === e.id && "bed" === t.service_type) || !Number.isInteger(i) || i < 1 || i > 2147483647 || !Number.isInteger(s) || s < 0 || s > i || !Number.isInteger(o) || o < 0 || o > s) return A(n, "Initial bed stock is not eligible or changed.");
+        const offline = e.status === 'offline';
+        if (initialApprovalRequired(e) || (offline && !pendingOfflineInventory(e) && !hasAcceptedFacilityEvidence(_,e))) {
+          return A(n, "INITIAL_BED_INVENTORY_APPROVAL_REQUIRED");
+        }
+        const blank = M(e.bed_availability) === M({}) ||
+          M(e.bed_availability) === M({standard:0,icu:0,available:0,total:0});
+        if (!blank || u.is_active !== true || !L(t, ["total_beds", "available_beds", "initial_bed_inventory", ...(Object.hasOwn(t, "icu_beds_available") ? ["icu_beds_available"] : [])]) || !L(a, ["version", "expected_updated_at", "expected_bed_availability"]) || a.version !== O || !f(e) || !0 !== (null === l || void 0 === l ? void 0 : l.is_active) || (offline && l.verification_status !== "verified") || "hospital" !== e.provider_type || "manual_seed" !== e.provider_source || !["available", "full", "offline"].includes(e.status) || !["pending", "verified", "changes_requested"].includes(e.verification_status) || 0 !== e.total_beds || 0 !== e.available_beds || 0 !== e.icu_beds_available || !e.bed_availability || a.expected_updated_at !== e.updated_at || M(a.expected_bed_availability) !== M(e.bed_availability) || _.emergency_requests.some(t => t.hospital_id === e.id && "bed" === t.service_type) || !Number.isInteger(i) || i < 1 || i > 2147483647 || !Number.isInteger(s) || s < 0 || s > i || !Number.isInteger(o) || o < 0 || o > s) return A(n, "Initial bed stock is not eligible or changed.");
         const c = g(),
           d = s > 0 && "full" === e.status ? "available" : e.status;
         return Object.assign(e, {
@@ -855,8 +881,8 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
             total: i
           },
           status: d,
-          booking_eligible: s > 0,
-          dispatch_eligible: !0 === e.emergency_eligible && s > 0 && "verified" === e.verification_status,
+          booking_eligible: !offline && s > 0,
+          dispatch_eligible: !offline && !0 === e.emergency_eligible && s > 0 && "verified" === e.verification_status,
           updated_at: c,
           last_availability_update: c
         }), j(n, 200, {
@@ -967,7 +993,12 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
         bedCategoryRetirement: I
       }
     });
-    if ("get_eligible_ambulance_responders" === e && t.p_organization_id === i && ["admin", "org_admin"].includes(u.role) && ("admin" === u.role || u.organization_id === i)) return j(n, 200, _.profiles.filter(e => "provider" === e.role && "driver" === e.provider_type && e.organization_id === i).map(e => {
+    const rosterOrg = clean ? t.p_organization_id : i;
+    const rosterAllowed = ["admin", "org_admin"].includes(u.role) &&
+      ("admin" === u.role || u.organization_id === rosterOrg) &&
+      (!clean || _.organizations.some(org => org.id === rosterOrg));
+    if (e === "get_eligible_ambulance_responders" && clean && !rosterAllowed) return A(n);
+    if ("get_eligible_ambulance_responders" === e && t.p_organization_id === rosterOrg && rosterAllowed) return j(n, 200, _.profiles.filter(e => eligibleDemoDriver(e, rosterOrg)).map(e => {
       var t;
       return {
         responder_id: e.id,
@@ -982,19 +1013,20 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
       const e = C(t.p_ambulance_id);
       return !e || "admin" !== u.role && e.organization_id !== u.organization_id ? A(n) : j(n, 200, P(e, t.p_request_id));
     }
-    if ("nearby_ambulances" === e) return j(n, 200, _.ambulances.filter(e => ("admin" === u.role || e.organization_id === u.organization_id) && "available" === e.status).map((e, t) => ({
+    if ("nearby_ambulances" === e && !["admin","org_admin","dispatcher"].includes(u.role)) return A(n);
+    if ("nearby_ambulances" === e) return j(n, 200, _.ambulances.filter(e => ("admin" === u.role || e.organization_id === u.organization_id) && P(e, null).ready).map((e, t) => ({
       id: e.id,
       distance: 2 + t
     })));
     if ("staff_ambulance_responder" === e) {
       const e = C(t.p_ambulance_id),
         r = _.profiles.find(e => e.id === t.p_responder_id && "provider" === e.role);
-      if (!e || e.retired_at || !f(_.hospitals.find(t => t.id === e.hospital_id)) || !r || r.organization_id !== e.organization_id || "driver" !== r.provider_type || e.current_call || _.ambulances.some(t => t.id !== e.id && t.profile_id === r.id)) return A(n);
+      if (!e || e.retired_at || !f(_.hospitals.find(t => t.id === e.hospital_id)) || !eligibleDemoDriver(r, e.organization_id) || e.current_call || _.ambulances.some(t => t.id !== e.id && t.profile_id === r.id)) return A(n);
       const a = {
         id: crypto.randomUUID(),
         ambulance_id: e.id,
         responder_id: r.id,
-        organization_id: i,
+        organization_id: clean ? e.organization_id : i,
         duty_role: "driver",
         status: "active",
         starts_at: g(),
@@ -1265,6 +1297,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
     v.user_metadata = { full_name: u.full_name };
   }
   if(u.role==="provider"&&u.provider_type==="driver")u.onboarding_status="complete";
+  if (clean) u.organization_id = cleanOrganization(scenario, u)?.id || null;
   _ = scenario.tables || x();
   _.support_tickets ||= [];
   scenario.tables = _;
@@ -1304,7 +1337,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
   // Hosted Demo is a separate local scenario, not a live ledger. The ordinary
   // Demo path must have the same read contracts as the loopback QA fixture,
   // including real wallet IDs/currency and signed, dated synthetic entries.
-  if (isolatePersonas && fixtureFinancialCount === null && !scenario.financeSeeded) {
+  if (!clean && isolatePersonas && fixtureFinancialCount === null && !scenario.financeSeeded) {
     const platformId = n(4500);
     const organizationId = n(4501);
     const entries = Array.from({length: 12}, (_, index) => {
@@ -1349,7 +1382,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
     _.wallet_ledger = Array.from({length:count},(_,x)=>({id:n(4600+x),wallet_id:n(4500),amount:10,transaction_type:x%2?'debit':'credit',description:'Synthetic ledger entry '+(x+1),created_at:timestamp(x)}));
     scenario.financeSeeded = true;
   }
-  if (populateReviewVisits && !scenario.reviewVisitsSeeded) {
+  if (!clean && populateReviewVisits && !scenario.reviewVisitsSeeded) {
     // Populate history from synthetic requests only, preserving their real demo timestamps.
     for (const request of _.emergency_requests || []) {
       if (_.visits.some(visit => visit.request_id === request.id)) continue;
@@ -1399,7 +1432,10 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
     scenario.staffPagingSeeded = true;
   }
   u.hospital_ids = m().facilityIds;
-  _.profiles = [u, ..._.profiles.filter(profile => profile.id !== a)];
+  // Revisiting a persona must not recreate a missing, inactive or departed doctor.
+  if (!localDoctor || activeDemoDoctor(_, a, u.organization_id)) {
+    _.profiles = [u, ..._.profiles.filter(profile => profile.id !== a)];
+  }
   const W = e => {
     if ("ambulance" !== e.service_type || !S(e)) return null;
     const t = _.emergency_responder_assignments.find(t => t.id === e.current_responder_assignment_id && t.emergency_request_id === e.id);
@@ -1411,6 +1447,7 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
       organization_scope: m()
     }),
     user: v,
+    setup: clean ? cleanSetup(scenario, u, active) : undefined,
     deactivate: () => { if(active()) scenario.owner = null; },
     fixtureRemoveHospital: fixtureHospitalPaging ? id => {
       if (!active()) return false;
@@ -1495,6 +1532,11 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
       if (!active()) return A(null);
       if (n.pathname.startsWith("/rest/v1/rpc/") && "POST" === i) {
         const e = n.pathname.split("/").pop();
+        if (localDoctor && e === "transition_scheduled_visit") {
+          if (n.pathname !== "/rest/v1/rpc/transition_scheduled_visit" || scenario.tables !== _ ||
+              scenario.cleanStart || v.id !== a || u.id !== a || !canCompletePrefilledVisit(s, u, _)) return A(null);
+          return H(e, s, null);
+        }
         return ("dispatcher" !== u.role || e.startsWith("get_") || e.startsWith("resolve_") || ["nearby_ambulances", "console_dispatch_emergency", "dispatcher_release_responder_assignment", "console_accept_bed_emergency", "console_complete_emergency", "console_cancel_emergency", "console_approve_cash_and_fulfill", "approve_cash_payment", "decline_cash_payment"].includes(e)) && (e.startsWith("get_") || e.startsWith("resolve_") || ["nearby_ambulances", "responder_complete_emergency"].includes(e) || ["admin", "org_admin", "dispatcher"].includes(u.role)) ? H(e, s, null) : A(null);
       }
       if (n.pathname.startsWith("/rest/v1/") && !["GET", "HEAD"].includes(i)) {
@@ -1583,7 +1625,8 @@ export function createIsolatedDemoStore(role, { fixtureClaimCorrection = false, 
       if (n.pathname.startsWith("/rest/v1/") && ["GET", "HEAD"].includes(i)) {
         var l;
         const e = n.pathname.split("/").pop();
-        let r = k(((e, t) => t.filter(t => ["insurance_policies","subscribers","insurance_billing","ivisit_main_wallet","wallet_ledger"].includes(e) ? u.role === "admin" : "organization_wallets" === e ? u.role === "admin" || u.role === "org_admin" && t.organization_id === u.organization_id : "support_tickets" === e ? u.role === "admin" || t.user_id === a : "emergency_requests" === e ? N(t) : ["payments", "emergency_responder_assignments"].includes(e) ? N(E(t.emergency_request_id)) : ["notifications", "search_history", "search_selections"].includes(e) ? t.user_id === a : ["service_pricing", "room_pricing"].includes(e) ? null == t.hospital_id || f(_.hospitals.find(e => e.id === t.hospital_id)) : "visits" === e ? t.request_id ? N(E(t.request_id)) : scheduledDemoEnabled && canReadDemoScheduledVisit(t,u,_) : "doctors" === e ? f(_.hospitals.find(h => h.id === t.hospital_id)) : "doctor_schedules" === e ? f(_.hospitals.find(h => h.id === _.doctors.find(d => d.id === t.doctor_id)?.hospital_id)) : "admin" === u.role || !t.organization_id || t.organization_id === u.organization_id))(e, _[e] || []), n.searchParams);
+        const rows = clean ? cleanRows(e, _[e] || [], u) : _[e] || [];
+        let r = k(((e, t) => t.filter(t => ["insurance_policies","subscribers","insurance_billing","ivisit_main_wallet","wallet_ledger"].includes(e) ? u.role === "admin" : "organization_wallets" === e ? u.role === "admin" || u.role === "org_admin" && t.organization_id === u.organization_id : "support_tickets" === e ? u.role === "admin" || t.user_id === a : "emergency_requests" === e ? N(t) : ["payments", "emergency_responder_assignments"].includes(e) ? N(E(t.emergency_request_id)) : ["notifications", "search_history", "search_selections"].includes(e) ? t.user_id === a : ["service_pricing", "room_pricing"].includes(e) ? null == t.hospital_id || f(_.hospitals.find(e => e.id === t.hospital_id)) : "visits" === e ? t.request_id ? N(E(t.request_id)) : scheduledDemoEnabled && canReadDemoScheduledVisit(t,u,_) : "doctors" === e ? (u.role==="provider" && t.profile_id===a || f(_.hospitals.find(h => h.id === t.hospital_id))) : "doctor_schedules" === e ? f(_.hospitals.find(h => h.id === _.doctors.find(d => d.id === t.doctor_id)?.hospital_id)) : "admin" === u.role || !t.organization_id || t.organization_id === u.organization_id))(e, rows), n.searchParams);
         ["notifications", "search_history"].includes(e) && null !== (l = n.searchParams.get("order")) && void 0 !== l && l.startsWith("created_at.desc") && r.sort((e, t) => Date.parse(t.created_at) - Date.parse(e.created_at));
         // Match production's request activity order before slicing a page.
         const requestOrder = n.searchParams.get("order");

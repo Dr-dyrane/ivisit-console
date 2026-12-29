@@ -155,6 +155,7 @@ describe('UnauthorizedPage Go back recovery', () => {
       can: jest.fn(() => false),
     });
     act(() => root.render(<UnauthorizedPage />));
+    expect(container.querySelector('a[href="https://app.ivisit.ng"]')?.textContent).toBe('Open iVisit app');
     window.history.replaceState({ idx: 0 }, '', '/unauthorized');
 
     click(getBackButton());

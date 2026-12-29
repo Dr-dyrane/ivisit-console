@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from '../../ui/avatar';
 import {
-  Edit, Plus,
+  Edit,
   Eye,
   RefreshCw,
   Shield,
@@ -29,6 +29,7 @@ import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
 import {
   formatJoinedDate,
+  staffRecordFreshness,
   getProviderTypeIcon,
   getUserInitials,
   getUsersKpiCount,
@@ -78,7 +79,9 @@ export const UsersDesktopWorkspace = ({
   isFetching,
   loadError,
   canManage,
-  onInvite,
+  addActions,
+  addControl,
+  secondaryControl,
   focusedUser,
   setFocused,
   filters,
@@ -137,7 +140,7 @@ export const UsersDesktopWorkspace = ({
         />
       )}
     >
-      <DirectoryDisclosure headline={loading ? "Loading users..." : signal.headline} lead={signal} hasFilter={hasFilter || kpiFilter !== "all"} subhead="">
+      <DirectoryDisclosure addActions={addActions} addControl={addControl} secondaryControl={secondaryControl} headline={loading ? "Loading users..." : signal.headline} lead={signal} hasFilter={hasFilter || kpiFilter !== "all"} subhead="">
         {!loadError && !statisticsError && (
           <KpiStrip
             options={USERS_KPI_OPTIONS}
@@ -163,7 +166,6 @@ export const UsersDesktopWorkspace = ({
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
-            preFilterSlot={onInvite?<Button variant="navbar" size="icon" aria-label="Invite user" title="Invite user" onClick={onInvite}><Plus className="h-4 w-4"/></Button>:null}
           />
       </DirectoryDisclosure>
       {!loadError && statisticsError && (
@@ -337,7 +339,7 @@ const UserRow = ({
       </div>
 
       <div className="min-w-0 truncate text-sm text-muted-foreground" title={projection.organization}>{projection.organization}</div>
-      <div className="text-xs font-normal text-muted-foreground">{formatJoinedDate(projection.joined)}</div>
+      <div className="text-xs font-normal text-muted-foreground">{formatJoinedDate(projection.joined)}<span className="block mt-0.5 text-[10px]">{staffRecordFreshness(user.updated_at)}</span></div>
 
       <div className="flex items-center justify-end gap-1.5">
         <Button

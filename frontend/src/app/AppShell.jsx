@@ -27,7 +27,7 @@ export const AppShell = ({ children, routeLocation }) => {
   const isBleedPage = !hideNav && pageShellConfig?.bleed;
   const compactChrome=!hideNav&&isPhone;
   const {profile,can,user}=useAuth();
-  const phoneStack=compactChrome&&!isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,path=>checkRouteAccess(path,profile,can));
+  const compactStack=!hideNav&&usesCompactNavigation&&!isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,path=>checkRouteAccess(path,profile,can));
   const todayCanvas=!hideNav&&location.pathname==='/';
   const mapCanvas=compactChrome&&location.pathname==='/map';
   const standaloneMap=normalizeShellPath(location.pathname)==='/map';
@@ -37,7 +37,7 @@ export const AppShell = ({ children, routeLocation }) => {
   if(standaloneMap) return <StandaloneMapScreen inactive={Boolean(routeLocation)}>{children}</StandaloneMapScreen>;
 
   const shell = (
-    <div data-shared-canvas={!hideNav?true:undefined} data-app-shell={compactChrome?'compact':'standard'} data-phone-stack={phoneStack?true:undefined} data-tablet-shell={isTablet?(usesCompactNavigation?'dock':'rail'):undefined} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">
+    <div data-shared-canvas={!hideNav?true:undefined} data-app-shell={compactChrome?'compact':'standard'} data-phone-stack={compactChrome&&compactStack?true:undefined} data-compact-stack={compactStack?true:undefined} data-tablet-shell={isTablet?(usesCompactNavigation?'dock':'rail'):undefined} className="relative h-screen w-full text-foreground overflow-hidden flex flex-col">
       {!hideNav && <MobileTodayAtlasLayer today={todayCanvas} />}
       <a
         href="#main-content"

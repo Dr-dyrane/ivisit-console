@@ -1,6 +1,6 @@
+import { DirectoryAddButton } from '../console/DirectoryAdd';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { LockKeyhole, Plus } from 'lucide-react';
-import { Button } from '../ui/button';
+import { LockKeyhole } from 'lucide-react';
 import {
   SearchRow,
   UpdatingPillRow,
@@ -107,6 +107,7 @@ export const MobilePricing = ({
         <div data-canonical-content-frame className="relative z-10 space-y-4">
           <section data-mobile-canvas-gutter className="px-4">
             <DirectoryDisclosure headline={showLoading?'Loading pricing':signal.headline}
+              addControl={canEdit && onOpenAdd && <DirectoryAddButton aria-label="Add price" onClick={() => onOpenAdd()} />}
               lead={showLoading?{label:'Loading',tone:'muted'}:signal} subhead={false}
               hasFilter={hasFilter} onSignalActivate={showLoading?undefined:failedEmpty?onRefresh:facet!=='all'?()=>chooseFacet('all'):undefined}
               actionLabel={failedEmpty?'Retry pricing':'Show all pricing rules'}>
@@ -126,7 +127,6 @@ export const MobilePricing = ({
               entityLabel="pricing"
               onOpenStats={onViewAnalytics}
               onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen} hasFilter={hasFilter}
-              scopeControl={canEdit&&onOpenAdd?<Button variant="navbar" size="icon" aria-label="Add price" title="Add price" onClick={()=>onOpenAdd()}><Plus className="h-4 w-4"/></Button>:null}
               statsLabel="Open analytics"
             />
             </DirectoryDisclosure>

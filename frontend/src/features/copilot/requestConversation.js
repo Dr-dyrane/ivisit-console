@@ -1,8 +1,14 @@
+import {readWords} from './conversationLanguage';
 // Bounded deterministic intent resolution. This is not a language model.
 // Active record references are ephemeral, never stored in the guide archive.
 const numbers={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
 const ordinals={first:0,second:1,third:2,fourth:3,fifth:4};
 const normalized=question=>String(question||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+
+// Do not convert negated or compound mutation requests into local reads or
+// navigation. The dedicated workflow guide can explain these instead.
+const conflictingReviewQuestion=q=>/\b(?:don t|do not|dont|never|not now|instead of|without opening|without checking)\b/.test(q)||
+  /\b(?:and|then|also) (?:please |can you |should i |should we )?(?:cancel|delete|remove|retire|refund|approve|reject|submit|send|assign|dispatch|open|edit|change|update|add|create|book|pay)\b/.test(q);
 
 // Exact, high-confidence commands avoid an unnecessary model round trip.
 // The owning workflow still fetches fresh scoped evidence.
@@ -12,17 +18,21 @@ export function isDirectReviewQuestion(question) {
 }
 
 export function resolveReviewIntent(question,referent) {
-  const q=normalized(question);
-  if(!referent||!q)return null;
+  const raw=normalized(question);
+  const q=readWords(question);
+  if(!referent||!q||conflictingReviewQuestion(raw)||conflictingReviewQuestion(q))return null;
   const wait=/\b(waiting longest|waited longest|longest wait|longest waiting|been waiting longest|how long has it waited|how long.*waiting)\b/.test(q);
-  const oldest=/\b(oldest|came in first|created first|submitted first|arrived first)\b/.test(q);
-  const rest=/\b(other|others|rest|remaining)\b/.test(q)&&/\b(show|what|about|list|see|others|rest)\b/.test(q);
-  const why=/^(why|why is (it|that)|what happened|why is (it|that) waiting)\b/.test(q);
-  const open=q.match(/^(?:please )?open (?:the )?(first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)?)\b/);
-  const inspect=q.match(/^(?:please )?(?:tell me about|inspect|select|show) (?:the )?(first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)?)\b/);
+  const earliest=/^(?:which|what) (?:came in first|was (?:received|created|submitted|logged) earliest|is the earliest request here|has the earliest timestamp)$/.test(q);
+  const oldest=earliest||/\b(oldest|came in first|created first|submitted first|arrived first)\b/.test(q);
+  const rest=/^(?:what else was on this list|show everyone else|anything besides that one|who else is in that queue|list everyone except that one)$/.test(q)||/^(?:please )?(?:(?:show|list|let me see)(?: me)? (?:the )?(?:other requests|other approvals|other rides|others|rest|remaining(?: requests| approvals| rides)?)|what about (?:the )?(?:others|rest|remaining requests))$/.test(q);
+  const why=/^(?:please )?(?:why|why not|why (?:is|was) (?:it|that one|this request|the selected request) (?:still )?(?:pending|waiting|unassigned|not approved)|what happened(?: to (?:it|that one|this request))?)$/.test(q);
+  const open=raw.match(/^(?:please )?open (?:the )?(first|second|third|fourth|1st|2nd|3rd|4th|[1-4])(?: one| request| ride| approval)?(?: please)?$/);
+  const inspect=q.match(/^(?:please )?(?:tell me about|inspect|select|show) (?:the )?(first|second|third|fourth|1st|2nd|3rd|4th|[1-4])(?: one| request| ride| approval)?(?: please)?$/);
   const selected=/^(?:please )?open (?:that one|it|this request|request)$/.test(q);
-  const assign=/\b(assign|dispatch) (?:a |the )?(unit|ambulance|responder)\b/.test(q)||/^(?:can (?:we|i) dispatch (?:it|this|that one|this request)|is (?:it|this|that one) ready for dispatch|check dispatch readiness for (?:it|this request))$/.test(q);
+  const assign=/^(?:please )?(?:assign|dispatch) (?:a |the )?(?:unit|ambulance|responder)(?: (?:to|for) (?:it|this request|that one))?$/.test(q)||/^(?:can (?:we|i) dispatch (?:it|this|that one|this request)|is (?:it|this|that one) ready for dispatch|check dispatch readiness for (?:it|this request))$/.test(q);
   if(!wait&&!oldest&&!rest&&!why&&!open&&!inspect&&!selected&&!assign)return null;
+  if((wait||oldest)&&!earliest&&!/\b(?:request|requests|approval|approvals|ride|rides|one|ones|those|these|it|which|who)\b/.test(q))return null;
+  if((wait||oldest)&&/\b(?:hospitals?|staff|users?|payments?|wallet|insurance|articles?|tickets?|appointments?|shifts?)\b/.test(q))return null;
   const action=wait?'wait':oldest?'oldest':rest?'rest':why?'why':open||selected?'open':inspect?'inspect':'assign';
   const explicitGroup=/\bapprovals?\b/.test(q)?'approvals':/\brequests?\b/.test(q)?'requests':null;
   const referenced=q.match(/\b(?:those|the|of) (\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/);
@@ -91,7 +101,7 @@ export function buildReviewAnswer(intent,previous,evidence) {
 // High-confidence factual intent works even without a language provider.
 export function isCompletedRideQuestion(question){
  const q=normalized(question);
- return /\b(ride|rides|ambulance|transport)\b/.test(q)&&/\b(completed|complete|finished|ended)\b/.test(q)&&/\b(who|whos|whose|which|latest|last|recent|recently|just)\b/.test(q);
+ return !conflictingReviewQuestion(q)&&!/\b(?:cancel|delete|remove|retire|refund|approve|reject|submit|send|assign|dispatch|edit|change|update|add|create|book|pay)\b/.test(q)&&/\b(ride|rides|ambulance|transport)\b/.test(q)&&/\b(completed|complete|finished|ended)\b/.test(q)&&/^(?:(?:please|ivi|hey ivi) )*(?:who|whos|whose|which|what|latest|last|recent|most recent|show|list|check|view|tell me|can you|could you)\b/.test(q)&&/\b(who|whos|whose|which|latest|last|recent|recently|just)\b/.test(q);
 }
 export function buildCompletedRideAnswer(evidence){
  if(evidence?.availability==='denied')return {title:'Access unavailable',body:'Your role cannot review completed rides.'};

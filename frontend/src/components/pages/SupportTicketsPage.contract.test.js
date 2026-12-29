@@ -243,16 +243,20 @@ describe('SupportTicketsPage canonical source contract', () => {
         'h-4 w-4',
         'mt-1 truncate text-[11px] font-medium text-muted-foreground',
         'text-[11px] font-medium text-muted-foreground/70',
-        'h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95',
-        'h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground active:scale-95',
       ],
       'data-testid': [],
-      'aria-label': ['New ticket', 'New ticket', 'Support stats'],
+      'aria-label': ['New ticket', 'Support stats'],
     };
 
-    // Approved global navbar treatment replaces the old private inverted fill.
+    // One directory trigger replaces the navbar, empty list and unselected rail buttons.
+    const retiredTicketClasses = [
+      'rounded-pill bg-foreground px-5 font-semibold text-background transition-all hover:bg-foreground/90 active:scale-95',
+      'mt-5 h-11 rounded-button bg-foreground px-5 text-sm font-semibold text-background transition-all hover:bg-foreground/90 active:scale-95',
+    ];
     const LEGACY_NAVBAR_FILL = 'h-9 rounded-pill bg-foreground px-4 text-[12px] font-semibold text-background shadow-e2-strong transition-all hover:scale-[1.02] hover:bg-foreground/90 active:scale-95';
-    expect(currentPage).toMatch(/<Button variant="ghost" size="icon" aria-label="New ticket"[\s\S]*?onClick=\{handleCreate\}/);
+    expect(currentPage).toMatch(/<DirectoryAddButton\s+aria-label="New ticket"[\s\S]*?onClick=\{handleCreate\}/);
+    expect(pageSource().match(/createAction=\{createAction\}/g)).toHaveLength(3);
+    expect(ticketListSource() + detailRailSource()).not.toContain('New ticket');
     const sharedButton = fs.readFileSync('src/components/ui/button.jsx', 'utf8');
     expect(sharedButton).toContain('navbar: "h-9 rounded-pill surface-control');
     ['className', 'data-testid', 'aria-label'].forEach((attribute) => {
@@ -264,10 +268,13 @@ describe('SupportTicketsPage canonical source contract', () => {
         .concat(literalAttributeValues(oldRail.slice(oldRail.indexOf('  const statusMeta =')),attribute));
       const baseline=literalAttributeValues(oldPage,attribute)
         .filter(value=>attribute!=='className'||(value!==LEGACY_NAVBAR_FILL&&value!=='mt-1 text-sm leading-6 text-muted-foreground'));
-      const expected=[...baseline,...(attribute==='className'?['h-5 w-5','h-5 w-5']:[]),...DESKTOP_ADOPTION_ADDITIONS[attribute]];
+      if (attribute === 'className') {
+        removed.push(...retiredTicketClasses, ...Array(3).fill('mr-2 h-4 w-4'));
+      }
+      const expected=[...baseline,...DESKTOP_ADOPTION_ADDITIONS[attribute]];
       removed.forEach(value=>{const index=expected.indexOf(value);if(index>=0)expected.splice(index,1);});
       expect(literalAttributeValues(currentPage, attribute))
-        .toEqual(expected.sort().filter((value,index,array) => attribute !== 'className' || value !== 'mr-2 h-4 w-4' || index !== array.indexOf(value)));
+        .toEqual(expected.sort());
       const progressiveMessageClasses = [
         'h-3.5 w-3.5',
         'mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground/70',

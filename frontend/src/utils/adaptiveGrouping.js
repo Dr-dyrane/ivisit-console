@@ -69,18 +69,19 @@ const COARSE_FRESHNESS = [
   { key: 'earlier', label: 'Updated earlier', maxDays: 180 },
   { key: 'stale', label: 'Not updated recently', maxDays: Infinity },
 ];
-const buildCoarseRecencyGroups = (rows, getDate) => {
+const buildCoarseRecencyGroups = (rows, getDate, unknownLabel, labelFor) => {
   const nowMs = Date.now();
-  const byTier = { recent: [], earlier: [], stale: [] };
+  const byTier = { recent: [], earlier: [], stale: [], unknown: [] };
   rows.forEach((item) => {
     const raw = getDate(item);
     const t = raw ? new Date(raw).getTime() : NaN;
+    if (Number.isNaN(t) && unknownLabel) { byTier.unknown.push(item); return; }
     const ageDays = Number.isNaN(t) ? Infinity : (nowMs - t) / 86400000;
     const tier = COARSE_FRESHNESS.find((f) => ageDays <= f.maxDays) || COARSE_FRESHNESS[COARSE_FRESHNESS.length - 1];
     byTier[tier.key].push(item);
   });
-  return COARSE_FRESHNESS
-    .map((f) => ({ key: f.key, label: f.label, items: byTier[f.key] }))
+  return [...COARSE_FRESHNESS, ...(unknownLabel ? [{key:"unknown",label:unknownLabel}] : [])]
+    .map((f) => ({ key: f.key, label: labelFor?.(f.key) || f.label, items: byTier[f.key] }))
     .filter((g) => g.items.length > 0);
 };
 
@@ -102,7 +103,7 @@ export const resolveAdaptiveGroups = (items, factors) => {
 
   for (const factor of factors) {
     if (factor.type === 'coarse-recency') {
-      return { factorKey: factor.key, groups: buildCoarseRecencyGroups(rows, factor.getDate), score: null };
+      return { factorKey: factor.key, groups: buildCoarseRecencyGroups(rows, factor.getDate, factor.unknownLabel, factor.labelFor), score: null };
     }
     if (factor.type === 'recency') {
       return { factorKey: factor.key, groups: buildRecencyGroups(rows, factor.getDate), score: null };

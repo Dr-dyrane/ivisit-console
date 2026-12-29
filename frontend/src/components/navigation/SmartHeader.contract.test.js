@@ -13,15 +13,28 @@ describe('SmartHeader shell chrome contract', () => {
     expect(header).toContain('aria-label="Open account menu"');
     expect(header).toContain('aria-expanded={menuOpen}');
     expect(header).toContain('aria-haspopup="dialog"');
-    expect(header).toContain('<Sheet open={menuOpen} onOpenChange={setMenuOpen}>');
-    expect(header).toContain('<SheetTitle className="sr-only">Navigation</SheetTitle>');
-    expect(header).toContain('<SheetDescription className="sr-only">');
-    expect(header).toContain('MobileNavMenu onClose={() => setMenuOpen(false)}');
+    const sharedMenu=fs.readFileSync('src/components/navigation/ConsoleMenuSheet.jsx','utf8');
+    const map=fs.readFileSync('src/app/StandaloneMapScreen.jsx','utf8');
+    expect(header).toContain('<ConsoleMenuSheet open={menuOpen} onOpenChange={setMenuOpen}');
+    expect(map).toContain('<ConsoleMenuSheet open={!inactive&&menuOpen} onOpenChange={setMenuOpen} trigger={');
+    expect(map).not.toContain('DropdownMenu');
+    expect(sharedMenu).toContain('<SheetTitle className="sr-only">Navigation</SheetTitle>');
+    expect(sharedMenu).toContain('<SheetDescription className="sr-only">');
+    expect(sharedMenu).toContain('MobileNavMenu onClose={() => onOpenChange(false)}');
     expect(header).toContain('const { isPhone, isTablet, usesCompactNavigation } = useNavigation();');
     expect(header).toContain('isTablet && !sharedTabletPage && headerConfig.title');
     expect(header).toContain('{headerConfig.title}');
     expect(header).not.toContain("import { Search, Menu");
     expect(header).not.toContain('bottomMenuButton');
+  });
+
+  it('opens Quick Actions from one trailing avatar on compact stack pages', () => {
+    const header = source();
+    expect(header).toContain('const compactStack=usesCompactNavigation&&secondary;');
+    expect(header).toContain('{isHome ? accountButton : backButton}');
+    expect(header).toContain('{!isHome && accountButton}');
+    expect(header).toContain('initialTab={compactStack ? "context" : "menu"}');
+    expect(header).not.toContain('aria-label="Ask Ivi"');
   });
 
   it('keeps shared header actions stateful, quiet, and in the active hardgate', () => {
@@ -46,7 +59,7 @@ describe('SmartHeader shell chrome contract', () => {
     expect(header).toContain('<TooltipContent side="bottom">');
     expect(header).toContain('{isContextPanelOpen ? "Close quick actions panel" : "Quick Actions"}');
     expect(back).toContain("if (pathname.startsWith('/emergencies')) return 'Requests';");
-    expect(back).toContain("if (pathname.startsWith('/doctors')) return 'Staff';");
+    expect(back).toContain("if (pathname.startsWith('/doctors')) return 'Roster';");
     expect(back).toContain("if (pathname.startsWith('/verification')) return 'Approvals';");
     expect(back).not.toContain("if (pathname.startsWith('/verification')) return 'Verification';");
     expect(back).toContain("if (pathname.startsWith('/wallet')) return 'Payments';");

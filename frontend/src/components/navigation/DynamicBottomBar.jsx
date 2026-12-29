@@ -33,7 +33,7 @@ const DynamicBottomBarContent = ({compact}) => {
     const location = useLocation();
     const copilot=useConsoleCopilot();
     const allowed=path=>checkRouteAccess(path,profile,can);
-    const showDock=!isPhone||isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,allowed);
+    const showDock=isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,allowed);
     const openIvi=()=>copilot.openRouteIvi();
     const userRole = profile?.role || 'viewer';
     const fleetParentPath=hospitalFleetParentPath(location,userRole);

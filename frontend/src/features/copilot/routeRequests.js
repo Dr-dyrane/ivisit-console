@@ -217,7 +217,10 @@ export const createEmergencyNextActionRequest = ({
         ],
         suggestedActions: [
           requestAction,
-          ...(serviceType === 'ambulance' ? [workflowAction('emergency.map', 'Open live map', 'Review responder and route tracking.', COPILOT_COMMAND_IDS.OPEN_LIVE_MAP)] : []),
+          ...(serviceType === 'ambulance' ? [{
+            ...workflowAction('emergency.map', 'Open live map', 'Review responder and route tracking.', COPILOT_COMMAND_IDS.OPEN_LIVE_MAP),
+            ...(validRequestId ? {command:{id:COPILOT_COMMAND_IDS.OPEN_LIVE_MAP,requestId}} : {}),
+          }] : []),
           ...(needsFinance
             ? [workflowAction('emergency.finance', 'Open Finance', 'Review payment records and available finance actions.', COPILOT_COMMAND_IDS.OPEN_FINANCE)]
             : []),

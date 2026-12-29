@@ -1,3 +1,4 @@
+import { activatePendingConsoleUser } from '../../services/consoleUserActivation';
 import { useCallback } from 'react';
 import { clearCurrentUserCache, primeCurrentUserCache } from '../../services/authService';
 import { loadValidatedProfile } from './authIdentityProjection';
@@ -34,8 +35,14 @@ export const useAuthProfileLoader = ({
   try {
     activeFetchRef.current = request;
     setAuthError(null);
-    const data = await withAuthTimeout(loadValidatedProfile(userId));
+    let data = await withAuthTimeout(loadValidatedProfile(userId));
     if (!isCurrent()) return undefined;
+    if (data?.id === userId && await withAuthTimeout(activatePendingConsoleUser(sessionUser, data))) {
+      if (!isCurrent()) return undefined;
+      data = await withAuthTimeout(loadValidatedProfile(userId));
+      if (!isCurrent()) return undefined;
+      if (!data || data.role === 'patient' || !data.organization_id) throw new Error('Activation not confirmed');
+    }
 
     if (data && data.id !== userId) throw new Error('Profile principal mismatch');
     if (data) {

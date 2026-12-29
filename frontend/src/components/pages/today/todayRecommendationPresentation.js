@@ -1,6 +1,6 @@
 // The approved HTML separates the urgent action, outcome tiles, quick actions
 // and optional recommendations. Keep each visible fact stable when expanding.
-export function getTodayRecommendationPresentation({ hero, rows = [], quickActions = [], glanceItems = [] }) {
+export function getTodayRecommendationPresentation({ hero, rows = [], quickActions = [], glanceItems = [], readinessRecommendation = null }) {
   const used = new Set(hero?.path ? [hero.path] : []);
   const glance = [];
   for (const item of glanceItems) {
@@ -19,6 +19,8 @@ export function getTodayRecommendationPresentation({ hero, rows = [], quickActio
     used.add(item.path);
     glance.push(item);
   }
+  const proactive = readinessRecommendation?.path && !used.has(readinessRecommendation.path) ? readinessRecommendation : null;
+  if(proactive) used.add(proactive.path);
   const shortcuts = quickActions.filter(item => {
     if (!item.path || used.has(item.path)) return false;
     used.add(item.path);
@@ -31,5 +33,5 @@ export function getTodayRecommendationPresentation({ hero, rows = [], quickActio
     return true;
   });
   const needsGuidance = ['Not linked', 'Limited access', 'Setup incomplete'].includes(hero?.status);
-  return { recommendations, shortcuts, glance, subhead: needsGuidance ? hero?.subhead : null };
+  return { proactive, recommendations, shortcuts, glance, subhead: needsGuidance ? hero?.subhead : null };
 }

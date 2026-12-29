@@ -11,6 +11,7 @@ import { useWorkflowSheetNavigation } from '../../mobile/canon/WorkflowSheetNavi
 import { AmbulanceAvatar } from './AmbulanceList';
 import { ambulanceServicePriceRule, getAmbulanceRailModel } from './ambulancePageModel';
 import { useFleetReadinessSummary } from './useFleetReadinessSummary';
+import { useFleetDriverName } from './useFleetDriverName';
 import { formatDayTime } from '../../../utils/dayTime';
 import { getAmbulanceStatusIcon, getAmbulanceStatusLabel, getAmbulanceStatusRowTone, getFleetStatus } from '../../../constants/ambulanceStatus';
 import { facilityIdentity, fleetIdentity } from '../../../constants/recordIdentity';
@@ -37,11 +38,12 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
   const {record,notice}=unit;
   const editing=unit.editing||ops?.panelOpen;
   const staffNotice=ops?.notice;
+  const linkedName=useFleetDriverName(unit,projection,directContext&&!editing&&section==='overview');
   const liveReadiness=useFleetReadinessSummary(unit,Boolean(record&&!record.retired_at&&!editing&&section==="overview"));
   const readiness=record?.retired_at?"not-ready":liveReadiness;
   const inspect=kind=>contextInspect?()=>contextInspect(kind):undefined;
   if(!record)return null;
-  const facts=getAmbulanceRailModel({...record,...(projection?.profile_id===record.profile_id&&record.profile_id?{driver_name:projection.driver_name,driver_phone:projection.driver_phone}: {})});
+  const facts=getAmbulanceRailModel({...record,...(projection?.profile_id===record.profile_id&&record.profile_id?{driver_name:projection.driver_name||linkedName,driver_phone:projection.driver_phone}: {})});
   const copilotRequest=createFleetUnitRequest({name:fleetUnitLabel(record),capability:fleetCapability(record),status:fleetReportedStatus(record),readiness,staffed:Boolean(record.profile_id),currentRun:Boolean(record.current_call),station:unit.station?.name||(!record.hospital_id?'Organization fleet':name)});
   if(directContext){
     const onSectionBack=()=>onSectionChange?.(section==='details'?'overview':'details');

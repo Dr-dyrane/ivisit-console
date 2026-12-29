@@ -321,3 +321,8 @@ test('filtered empty is not an empty organization',()=>{
   expect(getRequestDirectorySignal({stats:{total:0,pending:0},kpiFilter:'all',filters:{search:'unknown'}})).toMatchObject({headline:'No matching requests',label:'Filtered',target:null});
   expect(getRequestDirectorySignal({stats:{total:0,pending:0},kpiFilter:'all'})).toMatchObject({headline:'No requests yet'});
 });
+test('an unrecorded request amount does not read as zero in the UI or Ivi context',()=>{
+ const request={service_type:'ambulance',payment_method:'cash',payment_status:'pending'};
+ expect(buildEmergencyRenderProjection(request).paymentDisplay.amountLabel).toBe('Unavailable');
+ expect(buildEmergencyRenderProjection({...request,total_cost:0}).paymentDisplay.amountLabel).toBe('0.00 USD');
+});

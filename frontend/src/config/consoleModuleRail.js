@@ -13,7 +13,7 @@ import {
 export const consoleModuleRailItems = {
   today: { id: 'today', icon: navigationIdentity('/').icon, label: 'Today', path: '/' },
   requests: { id: 'requests', icon: navigationIdentity('/emergencies').icon, label: 'Requests', path: '/emergencies' },
-  staff: { id: 'staff', icon: navigationIdentity('/doctors').icon, label: 'Staff', path: '/doctors' },
+  staff: { id: 'staff', icon: navigationIdentity('/doctors').icon, label: 'Roster', path: '/doctors' },
   payments: { id: 'payments', icon: navigationIdentity('/wallet').icon, label: 'Payments', path: '/wallet' },
   help: { id: 'help', icon: navigationIdentity('/support-tickets').icon, label: 'Help', path: '/support-tickets' },
   map: { id: 'map', icon: navigationIdentity('/map').icon, label: 'Live Map', path: '/map' },

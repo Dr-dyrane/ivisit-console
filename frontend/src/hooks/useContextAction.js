@@ -67,7 +67,7 @@ export const useContextAction = (openModal) => {
     } else if (currentPath.includes('/doctors')) {
         return {
             icon: Stethoscope,
-            label: 'Add Staff',
+            label: 'Add doctor',
             color: 'info',
             action: () => {
                 window.dispatchEvent(new CustomEvent('openDoctorModal'));

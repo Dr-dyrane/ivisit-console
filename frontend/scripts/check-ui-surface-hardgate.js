@@ -299,7 +299,7 @@ const requiredSnippets = {
     "userRole === 'sponsor'",
     "{ id: 'statistics', path: '/analytics', label: 'Stats' }",
     "{ prefix: '/verification', id: 'approvals', path: '/verification', label: 'Approvals' }",
-    "{ prefix: '/doctors', id: 'staff', path: '/doctors', label: 'Staff' }",
+    "{ prefix: '/doctors', id: 'staff', path: '/doctors', label: 'Roster' }",
   ],
 };
 

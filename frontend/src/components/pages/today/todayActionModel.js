@@ -6,11 +6,13 @@ export function buildActionRows({
   emergencyActiveCount = emergencyCount,
   approvalCount,
   visitCount,
-  providerCount,
+  providerType,
+  visitUnavailableReason,
   roleCopy,
   loading,
   skippedOnboarding = false,
   orgUnlinked = false,
+  canAddPending = false,
 }) {
   const requestReviewCount = Number(emergencyReviewCount) || 0;
   const requestActiveCount = Number(emergencyActiveCount) || 0;
@@ -76,27 +78,26 @@ export function buildActionRows({
 
   const staffRow = {
     id: 'staff',
-    label: 'Check staff records',
-    trailingValue: providerCount == null ? undefined : `${providerCount} records`,
-    meta: providerCount > 0 ? `${providerCount} records` : 'No staff count yet',
-    detail: 'Open Staff before making access, schedule, or care-team changes.',
-    actionLabel: 'Open staff',
-    path: '/doctors',
-    done: providerCount > 0,
-    tone: providerCount > 0 ? 'primary' : 'muted',
+    label: 'Manage staff access',
+    meta: 'Users',
+    detail: canAddPending ? 'In Users, choose Add user for a pending person or Invite user for practice. Clinical records are in Roster.' : 'Review access or invite a driver in Users.',
+    actionLabel: 'Open Users',
+    path: '/users',
+    done: false,
+    tone: 'muted',
   };
 
   const visitsRow = {
     id: 'visits',
     label: 'Open today\'s visits',
-    meta: visitCount > 0 ? `${visitCount} today` : 'No visits right now',
-    detail: visitCount > 0
+    meta: visitCount == null ? 'Schedule unavailable' : visitCount > 0 ? `${visitCount} today` : 'No visits right now',
+    detail: visitCount == null ? (visitUnavailableReason || 'Your assigned schedule could not be checked.') : visitCount > 0
       ? 'Open Visits and start with the next assigned care item.'
       : 'Open Visits if an assignment is missing or delayed.',
     actionLabel: 'Open visits',
     path: '/visits',
     done: visitCount > 0,
-    tone: visitCount > 0 ? 'primary' : 'muted',
+    tone: visitCount == null ? 'warning' : visitCount > 0 ? 'primary' : 'muted',
   };
 
   const supportRow = {
@@ -203,6 +204,8 @@ export function buildActionRows({
       settingsRow,
     ];
   }
+
+  if (roleKind === 'provider' && providerType === 'pharmacy') return [requestsRow, supportRow, settingsRow];
 
   if (roleKind === 'provider') {
     return [visitsRow, requestsRow, supportRow, settingsRow];

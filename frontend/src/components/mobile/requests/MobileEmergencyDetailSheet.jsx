@@ -146,6 +146,18 @@ export const MobileEmergencyDetailSheet = ({
     canOpenFinance,
   });
 
+  // The same scoped record supplies the responder and dispatcher overview.
+  // These are patient-reported values, not a clinical assessment or a new
+  // permission check. Distinguish missing pickup from a known destination.
+  const showRideContext = isAmbulanceService && !lifecycle.status.terminal;
+  const reported = projection.reportedIncidentDisplay;
+  const pickupLabel = activeLocationLabel || (location === 'Location shared' && !coordinates ? 'Location not available' : location);
+  const destinationLabel = projection.destinationDisplay.hasDestination
+    ? activeDestinationLabel || projection.destinationDisplay.label
+    : 'Not recorded';
+  const contactLabel = phoneHref ? phone : phone && phone !== 'No contact'
+    ? 'Phone not usable' : 'No phone contact';
+
   const summaryFacts = [
         { ...requestIdentity.facility, label: 'Facility', value: facility },
         lifecycle.service.isBed && bedParts.length > 0 && { ...bedRequestIdentity(activeRequest), label: 'Bed', value: bedParts.join(' \u00b7 ') },
@@ -164,7 +176,7 @@ export const MobileEmergencyDetailSheet = ({
       collapseLabel={collapseAsClose ? "Close request details" : "Collapse request details"}
       summaryWorkflow
       profileHero
-      profileCentered
+      profileCentered={!showRideContext}
       compactSummary
       secondaryFocus
       secondaryIdentity={requestIdentity.details}
@@ -215,8 +227,8 @@ export const MobileEmergencyDetailSheet = ({
         },
         {
           ...requestIdentity.pickup,
-          label: 'Location',
-          value: activeLocationLabel || location,
+          label: isAmbulanceService ? 'Pickup' : 'Location',
+          value: isAmbulanceService ? pickupLabel : activeLocationLabel || location,
           href: projection.locationDisplay.canOpenExternalMap && coordinates
             ? `https://maps.google.com/?q=${coordinates.lat},${coordinates.lng}`
             : undefined,
@@ -250,6 +262,16 @@ export const MobileEmergencyDetailSheet = ({
       disclosureChildren={<EmergencyDetailsModal inlineMode="history" isOpen request={activeRequest} onClose={()=>setActiveRequestId(null)}/>}
       primary={primaryAction}
       summaryActions={<>
+        {showRideContext && <dl aria-label="Ride context" data-request-ride-context className="surface-card rounded-card space-y-2 px-3 py-3 text-xs">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="min-w-0"><dt className="text-muted-foreground">Reported urgency</dt><dd className={`mt-0.5 break-words font-semibold ${reported.triageUrgency ? 'text-foreground' : 'text-muted-foreground'}`}>{reported.triageUrgency || 'Not reported'}</dd></div>
+            <div className="min-w-0"><dt className="text-muted-foreground">Reported incident</dt><dd className="mt-0.5 break-words font-medium">{reported.incident || 'Not reported'}</dd></div>
+          </div>
+          {reported.description && <div><dt className="sr-only">Reported description</dt><dd className="line-clamp-2 break-words text-muted-foreground">{reported.description}</dd></div>}
+          <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-2"><dt className="text-muted-foreground">Pickup</dt><dd className="break-words font-medium">{pickupLabel}</dd></div>
+          <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-2"><dt className="text-muted-foreground">Destination</dt><dd className="break-words font-medium">{destinationLabel}</dd></div>
+          <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-2"><dt className="text-muted-foreground">Patient phone</dt><dd className="break-words font-medium">{contactLabel}</dd></div>
+        </dl>}
         {actionBusy && <div data-request-command-pending role="status" className="flex min-h-14 items-center gap-3 rounded-inner bg-sky-500/10 px-3 py-2 text-sm text-foreground"><Loader2 className="h-5 w-5 motion-safe:animate-spin text-sky-500" aria-hidden="true"/>{feedback.pending}</div>}
         {inlineDispatch?.phase==='confirmed' && <ConfirmedActionCard title={feedback.title} detail={feedback.detail} celebrate={!feedback.quiet} tone={feedback.tone} icon={feedback.icon} onDismiss={dismissInlineDispatch}/>}
         {inlineDispatch?.phase==='error' || inlineDispatch?.phase==='notice' || actionUncertain ? <div role="status" data-request-command-message className="space-y-1 rounded-inner bg-amber-500/10 px-3 py-2 text-sm text-foreground"><p>{inlineDispatch.message}</p>{actionUncertain && <button type="button" className="min-h-11 text-sm font-medium underline" onClick={refreshInlineDispatch}>Refresh request</button>}</div> : null}

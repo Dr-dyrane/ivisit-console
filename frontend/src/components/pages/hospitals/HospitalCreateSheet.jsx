@@ -1,4 +1,7 @@
+import { ProgressiveAddress } from '../../address/ProgressiveAddress';
+import { addressReady, formatAddress } from '../../address/addressModel';
 import React,{useEffect,useRef,useState} from 'react';
+import {toast} from 'sonner';
 import { Upload,ChevronLeft } from 'lucide-react';
 import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
 import { MobileHospitalRow } from '../../mobile/hospitals/MobileHospitalRow';
@@ -6,6 +9,7 @@ import { WorkflowActions,WorkflowGroup,WorkflowHeading,WorkflowRow,WorkflowPrima
 import {WorkflowSheetNavigationProvider} from '../../mobile/canon/WorkflowSheetNavigation';
 import {DetailRailActionHost} from '../../console/WorkspaceStage';
 import {TapButton} from '../../mobile/canon/Tap';
+import {useAuth} from '../../../contexts/AuthContext';
 import {useInvalidateHospitals} from '../../../hooks/useHospitalsQuery';
 import { useSearchDraft } from '../../../hooks/useSearchDraft';
 import { canPreviewHospitalCreate,candidateAction,validCoordinates,validEvidence,buildHospitalCreateCommand,getHospitalCreateSearchState,hospitalCandidateMeta } from './hospitalCreateModel';
@@ -20,6 +24,13 @@ export function HospitalCreateSheet({profile,onClose,onComplete,onOpenExisting,e
  const [step,setStep]=useState('search'),[query,setQuery]=useState(''),[searchResult,setSearchResult]=useState(null),[candidate,setCandidate]=useState(null);
  const [draft,setDraft]=useSearchDraft(query,setQuery);
  const [name,setName]=useState(''),[address,setAddress]=useState(''),[lat,setLat]=useState(''),[lon,setLon]=useState(''),[file,setFile]=useState(null),[point,setPoint]=useState(false);
+ const [addressDraft,setAddressDraft]=useState({});
+ const addressFields=<ProgressiveAddress prefix="create" focus={embedded} value={addressDraft}
+   onChange={next=>{
+     setAddressDraft(next);
+     setAddress(addressReady(next)?formatAddress(next):'');
+     setLat('');setLon('');setPoint(false);
+   }}/>;
  const [documentType,setDocumentType]=useState('registration');
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[outcome,setOutcome]=useState(null),[uncertain,setUncertain]=useState(false);
  const flight=useRef(false), input=useRef(null),alive=useRef(false);
@@ -27,6 +38,7 @@ export function HospitalCreateSheet({profile,onClose,onComplete,onOpenExisting,e
  const current=useRef(principal);current.current=principal;
  const authorized=canPreviewHospitalCreate(demoPreviewEnabled,profile)||(!demoPreviewEnabled&&canLiveHospitalCreate(liveHospitalCreateEnabled,profile));
  const isCurrent=()=>alive.current&&current.current===principal&&authorized;
+ const {refreshProfile}=useAuth();
  const invalidateHospitals=useInvalidateHospitals();
  const [refreshFailed,setRefreshFailed]=useState(false);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;onBusy?.(false);};},[onBusy]);
@@ -41,13 +53,36 @@ export function HospitalCreateSheet({profile,onClose,onComplete,onOpenExisting,e
    return ()=>{current=false;};
  },[query,step,profile,authorized]);
  const submitOnce=async work=>{if(flight.current||!isCurrent())return;flight.current=true;setBusy(true);onBusy?.(true);setError('');try{await work();}catch(e){if(isCurrent()){setError(e.message);if(e.code==='SUBMISSION_UNCERTAIN'){setFile(null);setUncertain(true);onSettlement?.('uncertain');}}}finally{flight.current=false;if(isCurrent())setBusy(false);onBusy?.(false);}};
+ // Refreshing permissions changes Ivi's security boundary and dismisses its
+ // session. Keep the receipt visible until the embedded workflow exits.
+ const refreshOnExit=useRef(null);
+ useEffect(()=>()=>{const refresh=refreshOnExit.current;refreshOnExit.current=null;void refresh?.();},[]);
  const confirmed=async result=>{
    if(!isCurrent())return;
    setFile(null);setOutcome(result);setStep('done');onSettlement?.('confirmed');
+   // A claim does not convey ownership. Never append a facility from the receipt.
+   if(result.outcome==='verification_pending'||result.outcome==='existing'){
+     const readScope=async()=>{
+       if(current.current!==principal)return;
+       try{
+         const fresh=await refreshProfile();
+         if(fresh?.id===profile.id && fresh.organization_id===profile.organization_id &&
+           fresh.role===profile.role && fresh.organization_scope?.state==='ready' &&
+           fresh.organization_scope.organizationId===profile.organization_id &&
+           fresh.hospital_ids?.includes(result.facilityId))return;
+       }catch{ /* A failed scope read must not resubmit a confirmed registration. */ }
+       if(current.current!==principal)return;
+       if(embedded)toast.warning('Hospital submitted. Reopen Hospitals to check your access.');
+       else if(isCurrent())setRefreshFailed(true);
+     };
+     if(embedded)refreshOnExit.current=readScope;
+     else await readScope();
+   }
+   if(!isCurrent())return;
    try{await invalidateHospitals({throwOnError:true});}catch{if(isCurrent())setRefreshFailed(true);}
    if(isCurrent())onComplete?.();
  };
- const reset=()=>{setCandidate(null);setFile(null);setDocumentType('registration');setPoint(false);setStep('search');setError('');};
+ const reset=()=>{setAddressDraft({});setAddress('');setLat('');setLon('');setCandidate(null);setFile(null);setDocumentType('registration');setPoint(false);setStep('search');setError('');};
  const choose=item=>{if(!isCurrent()||search.status!=='ready')return;const action=candidateAction(item,profile.organization_id);if(action==='existing'){onOpenExisting(item);return;}if(action==='unavailable')return;setCandidate(item);setFile(null);setDocumentType('registration');setStep(item.additionalClaim?'document-type':'evidence');};
  const submit=()=>submitOnce(async()=>{
    if(step!=='review'||uncertain||!isCurrent())return;
@@ -78,13 +113,13 @@ export function HospitalCreateSheet({profile,onClose,onComplete,onOpenExisting,e
    </>}
    {step==='identity'&&<>
      <WorkflowInput focusOnEntry label="Legal hospital name" id="create-name" value={name} onChange={e=>setName(e.target.value)}/>
-     {embedded&&demoPreviewEnabled?<WorkflowActions><WorkflowPrimary disabled={!name.trim()} onClick={()=>setStep('address')}>Continue</WorkflowPrimary></WorkflowActions>:demoPreviewEnabled?<><WorkflowInput label="Address" id="create-address" value={address} onChange={e=>{setAddress(e.target.value);setPoint(false);}}/>
+     {embedded&&demoPreviewEnabled?<WorkflowActions><WorkflowPrimary disabled={!name.trim()} onClick={()=>setStep('address')}>Continue</WorkflowPrimary></WorkflowActions>:demoPreviewEnabled?<>{addressFields}
      <div className="grid grid-cols-2 gap-3"><WorkflowInput label="Latitude" id="create-latitude" inputMode="decimal" value={lat} onChange={e=>{setLat(e.target.value);setPoint(false);}}/><WorkflowInput label="Longitude" id="create-longitude" inputMode="decimal" value={lon} onChange={e=>{setLon(e.target.value);setPoint(false);}}/></div>
      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={point} onChange={e=>setPoint(e.target.checked)}/>I confirm the location coordinates for this demo.</label>
      <WorkflowActions><WorkflowPrimary disabled={!name.trim()||!address.trim()||!validCoordinates(lat,lon)||!point} onClick={()=>setStep('evidence')}>Continue</WorkflowPrimary></WorkflowActions></>:<WorkflowActions><WorkflowPrimary disabled={!name.trim()} onClick={()=>setStep('location')}>Choose location</WorkflowPrimary></WorkflowActions>}
    </>}
    {embedded&&step==='address'&&<>
-     <WorkflowInput focusOnEntry label="Address" id="create-address" value={address} onChange={e=>{setAddress(e.target.value);setPoint(false);}}/>
+     {addressFields}
      <WorkflowActions><WorkflowPrimary disabled={!address.trim()} onClick={()=>setStep('coordinates')}>Continue</WorkflowPrimary></WorkflowActions>
    </>}
    {embedded&&step==='coordinates'&&<>

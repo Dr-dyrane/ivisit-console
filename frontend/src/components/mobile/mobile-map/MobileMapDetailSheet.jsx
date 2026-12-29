@@ -1,14 +1,12 @@
+import {useRecordedReplayStatus} from '../../map/MapRideMetrics';
 import { MapRecordLink } from '../../map/MapRecordLink';
 import { MapRecordIdentity, MapRecordOverview, MapRecordQuickFacts } from '../../map/MapRecordOverview';
-import {CopilotActionButton} from '../../../features/copilot';
-import {createMapRecordRequest} from '../../../features/copilot/finalDomainRequests';
 import React from 'react';
 import {
   CheckCheck,
   ChevronDown,
   RefreshCw,
   Send,
-  X,
 } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { AppMapSheet } from '../../map/AppMapSheet';
@@ -27,16 +25,15 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker, closeSelec
     selectedMarker,
   } = controller;
 
+  const recordedStatus=useRecordedReplayStatus(selectedMarker?.data?.id);
   if (!selectedMarker) return null;
   const close=closeSelectedMarker || (() => setSelectedMarker(null));
-  const identity = (showTracking=false) => <MapRecordIdentity marker={selectedMarker} spatial showTracking={showTracking}>
-    <button type="button" onClick={close} className="map-record-close chrome-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-foreground" aria-label="Close details"><X className="h-5 w-5" aria-hidden="true"/></button>
-  </MapRecordIdentity>;
+  const identity = () => <MapRecordIdentity marker={selectedMarker} spatial centeredHeading recordedStatus={recordedStatus}/>;
   // The selected relationship stays active in all three detents. Collapsing
   // is a camera/viewport decision, unlike closing the selected record.
   return (
-    <AppMapSheet key={`${selectedMarker.type}:${selectedMarker.data.id}`} title="Map record" detail collapsedContent={identity()} className="app-map-sheet-detail pointer-events-auto">
-      {({detent,setDetent})=><div className="map-record-body">
+    <AppMapSheet key={`${selectedMarker.type}:${selectedMarker.data.id}`} title="Map record" onBack={close} backLabel="Back to map list" detail collapsedContent={identity()} className="app-map-sheet-detail pointer-events-auto">
+      {({detent,setDetent,explainRecord})=><div className="map-record-body">
         {identity()}
         {detent!=='expanded'&&<MapRecordQuickFacts marker={selectedMarker} hideRideTracking/>}
         <div className="map-record-actions">
@@ -53,7 +50,7 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker, closeSelec
                     {mapCommand === 'send'
                       ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
                       : <Send className="mr-2 h-4 w-4" />}
-                    {mapCommand === 'send' ? 'Sending' : 'Send unit'}
+                    {mapCommand === 'send' ? 'Sending' : emergencyActionState.isBedFlow ? 'Accept bed request' : 'Offer responder'}
                   </Button>
                 )}
                 {canCompleteFromMap && (
@@ -84,7 +81,7 @@ export const MobileMapDetailSheet = ({ controller, setSelectedMarker, closeSelec
           </div>
           {detent==='expanded' && <>
             <MapRecordOverview marker={selectedMarker} hideRideTracking/>
-            <CopilotActionButton compact label="Explain this record" request={createMapRecordRequest({marker:selectedMarker})} onBeforeOpen={()=>setSelectedMarker(null)}/>
+            {explainRecord && <Button variant="ghost" onClick={explainRecord}>Explain this record</Button>}
           </>}
         </div>
       </div> }

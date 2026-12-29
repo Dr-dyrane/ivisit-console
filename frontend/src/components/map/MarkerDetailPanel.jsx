@@ -1,6 +1,5 @@
-import {CopilotActionButton} from '../../features/copilot';
-import {createMapRecordRequest} from '../../features/copilot/finalDomainRequests';
-import React, { useEffect, useState } from 'react';
+import {MapIviConversation,useMapIvi} from './MapIvi';
+import React, { useEffect, useId, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../ui/button';
 import { Phone, Send, CheckCheck, X, RefreshCw } from 'lucide-react';
@@ -12,7 +11,9 @@ import { MapRecordLink } from './MapRecordLink';
 import { MapRecordIdentity, MapRecordDisclosure } from './MapRecordOverview';
 import { FOCUSED_SHEET_MATERIAL } from '../mobile/canon/constants';
 
-export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSelectedMarker, onRefresh }) => {
+export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSelectedMarker, onRefresh, replayRequestId }) => {
+	const ivi=useMapIvi(), sheetId=useId();
+	const chatting=ivi?.active===sheetId;
 	const { canOperateDispatch } = useAuth();
 	const canManageRequests = Boolean(canOperateDispatch?.());
 	const [mapCommand, setMapCommand] = useState(null);
@@ -54,6 +55,7 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSele
 	return (
 		<AnimatePresence>
 			<motion.div
+                data-map-record-detail
 				initial={{ opacity: 0, x: 8 }}
 				animate={{ opacity: 1, x: 0 }}
 				exit={{ opacity: 0, x: 8 }}
@@ -61,9 +63,11 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSele
 			>
 				<div className={`app-map-island-desktop relative overflow-hidden ${FOCUSED_SHEET_MATERIAL}`}>
 					<div className="space-y-3 max-h-[min(83dvh,46rem)] overflow-y-auto p-5 overscroll-contain">
-                        <MapRecordIdentity marker={selectedMarker}>
+                        <MapRecordIdentity leading={!chatting&&<span data-map-location-slot/>} marker={selectedMarker} recordedStatus={selectedMarker.data.id===replayRequestId}>
                             <button type="button" onClick={closeSelectedMarker || (() => setSelectedMarker(null))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill chrome-glass text-foreground" aria-label="Close details"><X className="h-4 w-4" /></button>
                         </MapRecordIdentity>
+                        {ivi?.attentionOnly && <Button variant="ghost" onClick={ivi.clearAttention}>Clear Needs attention filter</Button>}
+                        {chatting ? <><Button variant="ghost" onClick={()=>ivi.requestBrowse(sheetId)}>Back to map details</Button><MapIviConversation/></> : <>
                         {selectedMarker.type === "emergency" && (canManageRequests && emergencyActionState?.canDispatch || canCompleteFromMap) && (
 								<div className="flex gap-2">
 									{/* Send unit for unassigned emergencies */}
@@ -88,7 +92,7 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSele
 												}}
 											>
 												{mapCommand === "send" ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <Send className="h-4 w-4 mr-2" />}
-												{mapCommand === "send" ? "Sending" : "Send unit"}
+												{mapCommand === "send" ? "Sending" : emergencyActionState.isBedFlow ? "Accept bed request" : "Offer responder"}
 											</Button>
 										)}
 
@@ -131,7 +135,8 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSele
                                 <a href={`tel:${selectedMarker.data.phone}`}><Phone className="mr-2 h-4 w-4"/>Call facility</a>
                             </Button>
                         )}
-                        <CopilotActionButton compact label="Explain this record" request={createMapRecordRequest({marker:selectedMarker})} onBeforeOpen={()=>setSelectedMarker(null)}/>
+                        {ivi && <Button variant="ghost" onClick={()=>ivi.open(sheetId,"Explain this record")}>Explain this record</Button>}
+                        </>}
 					</div>
 				</div>
 			</motion.div>

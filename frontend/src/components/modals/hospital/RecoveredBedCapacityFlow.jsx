@@ -54,7 +54,7 @@ export function RecoveredBedCapacityFlow(e) {
   }, [C, c]);
   const P = (0, isInitialBedInventory)(p),
     I = P ? g : void 0,
-    L = P && null !== p && void 0 !== p && p.categoryInventorySupported ? x : void 0,
+    L = P && null !== p && void 0 !== p && p.initialInventorySupported ? x : void 0,
     T = (0, validateCapacityChange)(p, m, I, L),
     K = !!p && null !== (0, parseCapacity)(m) && (0, parseCapacity)(m) < p.total,
     D = e => {

@@ -24,3 +24,17 @@ test('compact standalone bottom surface bleeds to the edges without touching des
   expect(css).toContain('bottom:var(--map-visible-inset,var(--total-bottom-clearance))!important');
   expect(css).toContain('.network-map-sheet{inset-inline:14px auto;bottom:14px');
 });
+
+test('Map sheets use a smaller continuous corner with a rounded fallback, without changing shared glass or tracking radius', () => {
+  expect(css).toMatch(/\.app-map-sheet,\.app-map-island-desktop\s*\{\s*--map-sheet-corner:28px;/);
+  expect(css.match(/border-radius:var\(--map-sheet-shape-radius\)!important/g)).toHaveLength(2);
+  expect(css).toContain('@supports (corner-shape: squircle)');
+  expect(css).toMatch(/\.app-map-sheet::before,\.app-map-island-desktop::before\s*\{\s*corner-shape:squircle/);
+  expect(css).not.toMatch(/\.map-ride-island[^{}]*\{[^}]*--map-sheet-corner/);
+});
+
+test('standalone map back glyph keeps high-contrast foreground without a filled wrapper', () => {
+  expect(css).toContain('.standalone-map .app-map-back{color:hsl(var(--foreground))}');
+  expect(css).toContain('drop-shadow(0 0 1px hsl(var(--background)/.85))');
+  expect(css).not.toMatch(/\.standalone-map \.app-map-back\{[^}]*background:/);
+});

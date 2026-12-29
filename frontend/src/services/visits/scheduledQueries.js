@@ -4,6 +4,7 @@ import { applyQueryAbortSignal, throwIfQueryAborted } from '../queryAbort';
 import { normalizeVisitForUI } from './normalization';
 
 export const SCHEDULED_VISIT_PAGE_SIZE = 20;
+export const CLINICIAN_IDENTITY_UNLINKED = 'No clinician identity is linked to this account.';
 // ADOPT-30: the scheduled lane feeds the same VisitsDetailRail as generic
 // history (lifecycle_state carries rating_pending/rated), so it adopts the
 // same numeric/financial outcome columns. Patient-authored rating_comment and
@@ -86,7 +87,7 @@ const resolveScheduledVisitScope = async (authoritativeActor) => {
     .eq('profile_id', actor.id)
     .maybeSingle();
   if (error) throw error;
-  if (!data?.id) throw new Error('No clinician identity is linked to this account.');
+  if (!data?.id) throw new Error(CLINICIAN_IDENTITY_UNLINKED);
   return { actor, doctorId: data.id };
 };
 
@@ -177,7 +178,7 @@ const countScheduledRows = async ({ scope, filters, status, kpi = 'all', abortSi
 
 // Strict unfiltered exact count for navigation. Reuse the page's disjoint
 // scheduled lane and its resolved clinician identity; missing is not zero.
-export async function getScheduledVisitExactCount(actor, abortSignal) {
+export async function getScheduledVisitExactCount(actor, abortSignal, kpi = "all") {
   throwIfQueryAborted(abortSignal);
   if (!actor || (actor.role === 'org_admin' && (!actor.organization_id || !Array.isArray(actor.hospital_ids))) ||
       (actor.role === 'provider' && ['driver','paramedic','ambulance','ambulance_service'].includes(actor.provider_type))) {
@@ -185,13 +186,17 @@ export async function getScheduledVisitExactCount(actor, abortSignal) {
   }
   const scope = await resolveScheduledVisitScope(actor);
   throwIfQueryAborted(abortSignal);
-  const query = applySourceScope(supabase.from('visits').select('id',{count:'exact',head:true}),scope);
+  const query = applyScheduledFilters(applySourceScope(supabase.from('visits').select('id',{count:'exact',head:true}),scope), {}, kpi);
   const {count,error} = await applyQueryAbortSignal(query,abortSignal);
   throwIfQueryAborted(abortSignal);
   if (error) throw error;
   if (!Number.isSafeInteger(count) || count < 0) throw new Error('Scheduled visit count unavailable');
   return count;
 }
+
+// Today uses the exact same identity, source and UTC day as the scheduled lane.
+// A missing identity or count is an unavailable schedule, never zero.
+export const getScheduledVisitTodayCount = actor => getScheduledVisitExactCount(actor, undefined, "today");
 
 export async function getScheduledVisitsPageData({
   filters = {},

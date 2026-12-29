@@ -224,7 +224,7 @@ export const VisitsDesktopWorkspace = ({
           {loading && <SkeletonRows />}
 
           {!loading && failedEmpty && (
-            <LoadErrorState title="Visits did not load" message={loadError} onRetry={onRetry} />
+            String(loadError).includes("No clinician identity") ? <LoadErrorState title="Schedule unavailable" message={loadError} onRetry={onRetry} /> : <LoadErrorState title="Visits did not load" message={loadError} onRetry={onRetry} />
           )}
 
           {!loading && !failedEmpty && (

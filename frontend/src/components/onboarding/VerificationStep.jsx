@@ -1,5 +1,6 @@
 'use client';
 
+import { formatAddress } from '../address/addressModel';
 import React, { useEffect, useRef, useState } from 'react';
 import { BadgeCheck, Building2, FileText, IdCard, Mail, MapPin, Phone, Plus, Trash2, Upload } from 'lucide-react';
 import { DOCUMENT_RULES as ONBOARDING_DOCUMENT_RULES, evidenceValid, evidenceFileError, evidenceKey, evidenceGuidance, EVIDENCE_TYPES } from './onboardingEvidence';
@@ -43,7 +44,7 @@ export const VerificationStep = ({ card = null }) => {
     email: formData.contactEmail,
     phone: formData.phone, registration: formData.registrationNumber,
     claim: formData.organizationMode==='existing' ? [formData.existingFacilityName || 'Selected listing',formData.existingFacilityAddress,formData.claimNote].filter(Boolean).join(' · ') : '',
-    address: [formData.address, formData.city, formData.state].filter(Boolean).join(', '),
+    address: formatAddress(formData),
   };
 
   const handleFiles = (event) => {

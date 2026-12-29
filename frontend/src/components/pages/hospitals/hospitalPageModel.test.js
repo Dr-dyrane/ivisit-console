@@ -107,7 +107,7 @@ describe('hospital page model characterization', () => {
       iconKey: 'verified',
       tone: 'primary',
       label: '3 hospitals verified',
-      headline: '3 of 3 facilities available',
+      headline: '3 of 3 facilities marked available',
       actionFilter:'all',
     });
 
@@ -116,7 +116,7 @@ describe('hospital page model characterization', () => {
       hospitals: [],
       kpiFilter: 'verified',
       loadError: null,
-    })).toMatchObject({ label: 'No verified hospitals', headline:'3 of 3 facilities available' });
+    })).toMatchObject({ label: 'No verified hospitals', headline:'3 of 3 facilities marked available' });
   });
 
   it('uses the same live availability eyebrow as mobile rather than the page title', () => {
@@ -154,7 +154,7 @@ describe('hospital page model characterization', () => {
       iconKey: 'busy',
       tone: 'warning',
       label: '2 hospitals busy',
-      headline: '0 of 2 facilities available',
+      headline: '0 of 2 facilities marked available',
       actionFilter:'all',
     });
   });

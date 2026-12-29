@@ -46,7 +46,6 @@ export const MobileEmergencyList = ({
   canOpenStatistics = false,
   onOpenFilters,
   onViewAnalytics,
-  createAction,
   filterSheetOpen,
   analyticsOpen,
   selectionEnabled,
@@ -88,7 +87,7 @@ export const MobileEmergencyList = ({
 
           <SearchRow placeholder="Search ID or facility" searchAriaLabel="Search by request ID, facility, responder, or service" search={filters?.search || ''}
             onSearchCommit={(value) => setFilters?.(previous => ({ ...previous, search: value }))}
-            entityLabel="requests" scopeControl={createAction} onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen}
+            entityLabel="requests" onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen}
             hasFilter={hasMobileRequestFilters(filters)}
             onOpenStats={canOpenStatistics ? onViewAnalytics : undefined}
             statsOpen={analyticsOpen} statsLabel="Open request statistics" />

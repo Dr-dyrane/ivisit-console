@@ -11,7 +11,6 @@ import {
   Info,
   Mail,
   Phone,
-  Plus,
   Star,
   Stethoscope,
   UserRound,
@@ -123,7 +122,7 @@ export const StaffDesktopWorkspace = ({
       activePath="/doctors"
       routingPath={routingPath}
       onRailNavigate={onRailNavigate}
-      rail={collapsed?null:recordWorkflow ? <DetailRailShell canvas workflow><WorkflowSheetNavigationProvider onCollapse={()=>setCollapsed(true)} collapseLabel="Collapse staff details">{recordWorkflow}</WorkflowSheetNavigationProvider></DetailRailShell> : (
+      rail={collapsed?null:recordWorkflow ? <DetailRailShell canvas workflow><WorkflowSheetNavigationProvider onCollapse={()=>setCollapsed(true)} collapseLabel="Collapse doctor details">{recordWorkflow}</WorkflowSheetNavigationProvider></DetailRailShell> : (
         <StaffDetailRail
           staff={focusedStaff}
           loading={loading}
@@ -137,20 +136,19 @@ export const StaffDesktopWorkspace = ({
       )}
     >
       <div className="px-3 shrink-0">
-        <DirectoryDisclosure headline={signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters.search)}>
+        <DirectoryDisclosure addActions={canManage && onCreate ? [{label:'Add doctor', onSelect: onCreate}] : undefined} headline={signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters.search)}>
         <MobileKPIStrip kpis={buildMobileDoctorKpis(buildMobileDoctorTotals({statistics:stats,sourceDoctors:items}))} activeKpi={kpiFilter} onKpiClick={setKpiFilter} loading={loading} animateOnMount={false} wrap={false} dataAttr="data-staff-state" />
 
 
           <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
-            searchPlaceholder="Search staff..."
+            searchPlaceholder="Search doctors..."
             searchTestId="staff-sheet-search"
             onRefresh={onRetry}
             refreshing={isFetching}
-            refreshNoun="staff"
-            preFilterSlot={canManage && onCreate ? <Button variant="ghost" size="icon" aria-label="Add staff" title="Add staff" className="h-12 w-12 rounded-button bg-muted/30 text-muted-foreground shadow-sm hover:bg-foreground/10 hover:text-foreground" onClick={onCreate}><Plus className="h-5 w-5"/></Button>:null}
-            primarySlot={canManage && onOpenStats ? <Button variant="ghost" onClick={onOpenStats} aria-label="Staff stats" aria-haspopup="dialog" aria-expanded={analyticsOpen} className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>:null}
+            refreshNoun="doctors"
+            primarySlot={canManage && onOpenStats ? <Button variant="ghost" onClick={onOpenStats} aria-label="Doctor statistics" aria-haspopup="dialog" aria-expanded={analyticsOpen} className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>:null}
             onOpenFilters={openFilters}
             filterSheetOpen={filterSheetOpen}
             filtersActive={hasFilter}
@@ -163,7 +161,7 @@ export const StaffDesktopWorkspace = ({
         isFetching={isFetching}
         failedEmpty={failedEmpty}
         pagination={pagination}
-        itemNoun="staff"
+        itemNoun="doctors"
 
       >
         <div
@@ -171,7 +169,7 @@ export const StaffDesktopWorkspace = ({
           tabIndex={0}
           role="region"
           onKeyDown={handleListKeyDown}
-          aria-label="Staff list"
+          aria-label="Doctors list"
           style={{ outline: 'none' }}
           className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
         >
@@ -188,14 +186,14 @@ export const StaffDesktopWorkspace = ({
           {loading && <SkeletonRows />}
 
           {!loading && loadError && items.length === 0 && (
-            <LoadErrorState title="Staff did not load" message={loadError} onRetry={onRetry} />
+            <LoadErrorState title="Doctors did not load" message={loadError} onRetry={onRetry} />
           )}
 
           {!loading && !loadError && Number(pagination.totalCount) === 0 && (
             <EmptyState
               icon={Stethoscope}
-              heading={hasFilter ? 'No matching staff' : (STAFF_EMPTY_HEADINGS[kpiFilter] || 'No staff yet')}
-              body={hasFilter ? 'Change filters or search again.' : 'Staff you add will appear here.'}
+              heading={hasFilter ? 'No matching doctors' : (STAFF_EMPTY_HEADINGS[kpiFilter] || 'No doctors yet')}
+              body={hasFilter ? 'Change filters or search again.' : 'Doctors you add will appear here.'}
             >
               {hasFilter && (
                 <Button
@@ -204,16 +202,6 @@ export const StaffDesktopWorkspace = ({
                   className="rounded-pill bg-muted/30 px-5 font-semibold transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95"
                 >
                   Show all staff
-                </Button>
-              )}
-              {!hasFilter && canManage && (
-                <Button
-                  onClick={onCreate}
-                  className="rounded-pill bg-foreground px-5 font-semibold text-background transition-all hover:bg-foreground/90 active:scale-95"
-                  data-testid="add-first-doctor-btn"
-                >
-                  <Plus className="mr-2 h-4 w-4" />
-                  Add staff
                 </Button>
               )}
             </EmptyState>
@@ -250,7 +238,7 @@ const StaffListHeader = ({ selectable, allSelected, someSelected, onSelectAll, s
         checked={someSelected ? 'indeterminate' : allSelected}
         onCheckedChange={onSelectAll}
         onClick={(event) => event.stopPropagation()}
-        aria-label={allSelected ? 'Clear selection' : 'Select all staff'}
+        aria-label={allSelected ? 'Clear selection' : 'Select all doctors'}
         className="h-4 w-4"
       />
     )}
@@ -390,9 +378,9 @@ export const StaffDetailRail = ({
       <DetailRailShell embedded={embedded}>
         <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
           <UserRound className="mb-4 h-10 w-10 text-muted-foreground/60" />
-          <h2 className="text-xl font-semibold">No staff member selected</h2>
+          <h2 className="text-xl font-semibold">No doctor selected</h2>
           <p className="mt-2 max-w-[260px] text-sm text-muted-foreground">
-            {hasFilter ? 'Staff that match your filters will appear here.' : 'Select a staff member to see their details here.'}
+            {hasFilter ? 'Doctors that match your filters will appear here.' : 'Select a doctor to see their details here.'}
           </p>
         </div>
       </DetailRailShell>
@@ -407,11 +395,11 @@ export const StaffDetailRail = ({
       <RailInsetHero>
         <div className="mb-4 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="text-xl font-semibold tracking-tight">Staff details</h2>
+            <h2 className="text-xl font-semibold tracking-tight">Doctor details</h2>
             {projection.displayId && (
               <div className="mt-1 flex min-w-0 items-center gap-1">
                 <p className="truncate font-mono text-[11px] font-medium tracking-wide text-muted-foreground" title={projection.displayId}>{projection.displayId}</p>
-                <CopyChip value={projection.displayId} label="Copy staff ID" />
+                <CopyChip value={projection.displayId} label="Copy doctor ID" />
               </div>
             )}
             <div className={`mt-4 inline-flex items-center gap-2 rounded-pill px-3 py-1 text-xs font-semibold ${projection.statusMeta.tone}`}>
@@ -424,7 +412,7 @@ export const StaffDetailRail = ({
             size="icon"
             className="h-9 w-9 rounded-pill bg-muted/30 text-muted-foreground transition-all hover:bg-muted/45 hover:text-foreground active:scale-95"
             onClick={() => onView(staff)}
-            aria-label="Open full staff details"
+            aria-label="Open full doctor details"
           >
             <Info className="h-4 w-4" />
           </Button>

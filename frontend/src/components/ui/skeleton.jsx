@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { isMapLoadingPath, MapLoadingState } from "../map/MapLoadingState"
 
 const isMobileViewport = () => {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
@@ -185,25 +186,8 @@ export const TableLayoutSkeleton = () => {
   );
 };
 
-export const MapLayoutSkeleton = () => {
-  return (
-    <div className="min-h-screen bg-background overflow-hidden">
-      <div className="relative z-10 w-full h-full flex flex-col">
-        <div className="pt-20 px-4 sm:px-6 lg:px-8 pb-4">
-          <div className="max-w-7xl mx-auto">
-            <Skeleton className="h-10 w-40 mb-3" />
-            <Skeleton className="h-5 w-60" />
-          </div>
-        </div>
-        <div className="flex-1">
-          <Skeleton className="w-full h-full" />
-        </div>
-      </div>
-    </div>
-  );
-};
-
 export const DynamicAuthSkeleton = ({ pathname = "/" }) => {
+  if (isMapLoadingPath(pathname)) return <MapLoadingState />;
   const MobileAppSplash = () => (
     <div className="min-h-screen bg-background overflow-hidden">
       <div className="fixed inset-0 pointer-events-none">
@@ -274,10 +258,6 @@ export const DynamicAuthSkeleton = ({ pathname = "/" }) => {
 
     if (pathname === "/" || pathname === "/analytics") {
       return <DashboardLayoutSkeleton />;
-    }
-
-    if (pathname === "/map") {
-      return <MapLayoutSkeleton />;
     }
 
     if (

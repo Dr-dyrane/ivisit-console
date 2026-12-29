@@ -147,15 +147,19 @@ describe('Console Copilot independent harness', () => {
     getProductionSources().forEach((absolutePath) => {
       const relative = path.relative(COPILOT_ROOT, absolutePath);
       const raw = fs.readFileSync(absolutePath, 'utf8');
-      // Only the two exact preview-mode booleans, never a database client.
+      // Allow only preview flags and the exact session accessor in Ivi's transport; no database ownership.
       const flags = {
         'ConsoleCopilotContext.jsx': /import\s*\{\s*demoPreviewEnabled\s*\}\s*from\s*['"]\.\.\/\.\.\/lib\/supabase['"];?/,
-        'services/iviIntentService.js': /import\s*\{\s*localReviewEnabled\s*\}\s*from\s*['"]\.\.\/\.\.\/\.\.\/lib\/supabase['"];?/,
+        'services/iviIntentService.js': /import\s*\{\s*localReviewEnabled,demoPreviewEnabled,supabase\s*\}\s*from\s*['"]\.\.\/\.\.\/\.\.\/lib\/supabase['"];?/,
       };
-      const source = (flags[relative] ? raw.replace(flags[relative], '') : raw).replace(/\bArray\.from\s*\(/g, 'ArrayFrom(');
+      const source = (flags[relative] ? raw.replace(flags[relative], '') : raw).replace(relative === 'services/iviIntentService.js' ? 'supabase.auth.getSession()' : /$^/, 'getSession()').replace(/\bArray\.from\s*\(/g, 'ArrayFrom(');
       if (relative === 'services/iviIntentService.js') {
-        expect((source.match(/\bfetch\s*\(/g) || [])).toHaveLength(1);
+        expect((source.match(/\bfetch\s*\(/g) || [])).toHaveLength(2);
         expect(source).toContain("fetch('http://127.0.0.1:4901/ivi-intent'");
+        expect(source).toContain("new URL('/functions/v1/ivi-intent',process.env.REACT_APP_SUPABASE_URL)");
+        expect(source).toContain("body:JSON.stringify(publicInput)");
+        expect(source).toContain("redirect:'error'");
+        expect(source).toContain("context==='guide'");
         expect(source).toContain("credentials:'omit'");
         expect(source).toContain("cache:'no-store'");
         expect(source).toContain("if(!iviLanguagePreview");
@@ -188,7 +192,7 @@ describe('Console Copilot independent harness', () => {
     expect((appLayout.match(/<ConsoleCopilotProvider>/g) || [])).toHaveLength(1);
     expect(appLayout).toContain('<ConsoleCopilotProvider>');
     expect(appLayout).toContain('</ConsoleCopilotProvider>');
-    expect(provider).toContain('{!isDesktop && <ConsoleCopilotOrchestrator controller={{...controller,close:requestClose}}');
+    expect(provider).toContain('{!isDesktop && !inlineMapActive && <ConsoleCopilotOrchestrator controller={{...controller,close:requestClose}}');
     expect(contextPanelShell).toContain("import { useConsoleCopilot } from '../../features/copilot';");
     expect(contextPanelShell).toContain('const isCopilotPanel = copilot.isOpen && isDesktop;');
     expect(contextPanelShell).toContain("data-context-panel-mode={isCopilotPanel ? 'copilot' : 'route'}");
@@ -212,8 +216,11 @@ describe('Console Copilot independent harness', () => {
     expect(requestRail).toContain('embedded');
 
     const mobileHeader=fs.readFileSync(path.resolve(COPILOT_ROOT,'../../components/navigation/SmartHeader.jsx'),'utf8');
-    expect(mobileHeader).toContain('phoneStack?<TapButton onClick={()=>copilot.openRouteIvi()}');
-    expect(mobileHeader).toContain('disabled={!copilot.routeIviAvailable}');
+    const quickPanel=fs.readFileSync(path.resolve(COPILOT_ROOT,'../../components/navigation/MobileNavMenu.jsx'),'utf8');
+    expect(mobileHeader).toContain('useRouteIvi={compactStack}');
+    expect(mobileHeader).not.toContain('aria-label="Ask Ivi"');
+    expect(quickPanel).toContain('useRouteIvi ? copilot.routeIviAvailable : copilot.guideAvailable');
+    expect(quickPanel).toContain('if(useRouteIvi) copilot.openRouteIvi();else copilot.openGuide();');
     expect(fs.readFileSync(path.resolve(COPILOT_ROOT,'../../components/pages/today/TodayDesktopView.jsx'),'utf8')).not.toContain('<CopilotActionButton');
     expect(provider).toContain("window.dispatchEvent(new CustomEvent('requestTodayRouteContext'))");
     expect(fs.readFileSync(path.resolve(COPILOT_ROOT,'../../components/mobile/MobileToday.jsx'),'utf8')).not.toContain('<CopilotActionButton');
@@ -260,7 +267,7 @@ describe('Console Copilot independent harness', () => {
     expect(proposalService).not.toMatch(/This response explains only|evidence passed from the current screen/i);
   });
 
-  it('keeps Ivi in the authorized dock and stack header without a duplicate route, FAB or context shell', () => {
+  it('keeps Ivi in the authorized dock and stack Quick Panel without a duplicate route, FAB or context shell', () => {
     [
       '../../app/AppRoutes.jsx',
       '../../config/mobileRouteActions.js',
@@ -280,7 +287,8 @@ describe('Console Copilot independent harness', () => {
     expect(dock).toContain('disabled={iviUnavailable}');
     expect(bottomBar).toContain('const openIvi=()=>copilot.openRouteIvi()');
     expect(bottomBar).toContain('iviUnavailable={!copilot.routeIviAvailable}');
-    expect(header).toContain('disabled={!copilot.routeIviAvailable}');
+    expect(header).toContain('iviUnavailable={!copilot.routeIviAvailable}');
+    expect(read('../../components/navigation/MobileNavMenu.jsx')).toContain('useRouteIvi ? copilot.routeIviAvailable : copilot.guideAvailable');
   });
 
 

@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   BadgeCheck,
-  Plus,
   CalendarClock,
   Clock,
   Edit,
@@ -21,7 +20,6 @@ import {
 import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { RowTrailingValue } from '../canon/GroupedList';
 import { getStaffCaseCount, getStaffProjection, getInitials, getStaffStatusMeta, getStaffSignal } from '../../pages/doctors/staffPageModel';
-import { Button } from '../../ui/button';
 import { MobileKPIStrip } from '../MobileKPIStrip';
 import { MobileDetailSheet } from '../MobileDetailSheet';
 import { MobileSelectionBar } from '../MobileSelectionBar';
@@ -124,7 +122,7 @@ export const MobileDoctorsView = ({
         <MobileDoctorsAtlasLayer />
         <div data-canonical-content-frame className="relative z-10 space-y-4">
           <section data-mobile-canvas-gutter className="px-4">
-            <DirectoryDisclosure headline={signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters?.search)}>
+            <DirectoryDisclosure addActions={canManage && onCreate ? [{label:'Add doctor', onSelect: onCreate}] : undefined} headline={signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters?.search)}>
 
           <MobileKPIStrip
             loading={showTopSectionLoading}
@@ -136,17 +134,16 @@ export const MobileDoctorsView = ({
 
 
             <SearchRow
-              placeholder="Search staff..."
+              placeholder="Search doctors..."
               search={filters?.search || ''}
               onSearchCommit={(value) => setFilters?.((previous) => ({ ...previous, search: value }))}
-              entityLabel="staff"
-              scopeControl={canManage&&onCreate?<Button variant="navbar" size="icon" aria-label="Add staff" title="Add staff" onClick={onCreate}><Plus className="h-4 w-4"/></Button>:null}
+              entityLabel="doctors"
               onOpenFilters={onOpenFilters}
               filterSheetOpen={filterSheetOpen}
               hasFilter={hasFilter}
               onOpenStats={canManage ? onViewAnalytics : null}
               statsOpen={analyticsOpen}
-              statsLabel="Open staff statistics"
+              statsLabel="Open doctor statistics"
             />
 
             </DirectoryDisclosure>
@@ -168,8 +165,8 @@ export const MobileDoctorsView = ({
                   className="rounded-card bg-destructive/10 p-4 text-destructive"
                   data-testid="mobile-doctors-degraded-state"
                 >
-                  <p className="text-sm font-semibold">Staff did not refresh</p>
-                  <p className="mt-1 text-xs text-destructive/75">Showing the last loaded staff rows.</p>
+                  <p className="text-sm font-semibold">Doctors did not refresh</p>
+                  <p className="mt-1 text-xs text-destructive/75">Showing previously loaded doctors.</p>
                   {onRetry && (
                     <button
                       type="button"
@@ -200,22 +197,22 @@ export const MobileDoctorsView = ({
                   <MobileListLoadMore armed={armed} onRequest={requestLoad} labelTone="plain" />
                 )}
                 {!loading && !hasMore && displayDoctors.length > 0 && (
-                  <MobileListEnd label="End of staff list" />
+                  <MobileListEnd label="End of roster" />
                 )}
               </div>
 
               {displayDoctors.length === 0 && !loading && !showDirectoryLoading && (
                 <MobileListEmpty
                   icon={Stethoscope}
-                  label={errorMessage ? 'Staff did not load' : 'No staff found'}
+                  label={errorMessage ? 'Doctors did not load' : 'No doctors found'}
                   reason={filters?.search ? 'search' : hasFilter ? 'filtered' : 'empty'}
                   hint={errorMessage
                     ? 'Try again before treating the directory as empty.'
                     : filters?.search
-                      ? `No staff match "${filters.search}".`
+                      ? `No doctors match "${filters.search}".`
                       : hasFilter
                         ? 'Try clearing filters to see the full directory.'
-                        : 'Staff will appear here once added.'}
+                        : 'Doctors will appear here once added.'}
                   onRecover={!errorMessage && (filters?.search || hasFilter)
                     ? () => setFilters?.((previous) => ({ ...previous, search: '', kpiFilter: 'all', status: [], specialization: [], created_at: null }))
                     : undefined}
@@ -262,12 +259,12 @@ export const MobileStaffRow = ({doctor,onOpen,activeRecordId,canSelect=false,sel
         dataAttr="data-mobile-doctor-row"
         onOpen={onOpen}
         current={doctor.id===activeRecordId}
-        ariaLabel={[doctor.name || 'Unknown staff',statusLabel,specialty,caseLabel].filter(Boolean).join(', ')}
+        ariaLabel={[doctor.name || 'Unknown doctor',statusLabel,specialty,caseLabel].filter(Boolean).join(', ')}
         orbClass={orbClassFor(status)}
         icon={Stethoscope}
         avatarUrl={person.avatar}
         avatarInitials={getInitials(person.name)}
-        title={doctor.name || 'Unknown staff'}
+        title={doctor.name || 'Unknown doctor'}
         meta={specialty || null}
         trailing={<RowTrailingValue primary label={caseLabel||undefined}>{caseLabel}</RowTrailingValue>}
         roomy
@@ -306,7 +303,7 @@ const MobileDoctorDetailSheet = ({
         : status === 'off_duty' || status === 'unavailable'
           ? 'hsl(var(--muted-foreground))'
           : 'hsl(199 89% 48%)'}
-      eyebrow="Staff member"
+      eyebrow="Doctor"
       title={name}
       statusPill={getDoctorStatusPill(doctor)}
       islands={[

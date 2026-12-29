@@ -1,0 +1,76 @@
+.map-loading-state {
+  --map-loading-floor: env(safe-area-inset-bottom,0px);
+}
+.map-loading-streets {
+  fill:none;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+  color:hsl(var(--muted-foreground));
+}
+.map-loading-side-streets {stroke:currentColor;stroke-width:2;opacity:.13}
+.map-loading-main-street {stroke:currentColor;stroke-width:4;opacity:.19}
+.map-loading-block {background:hsl(var(--foreground)/.13)}
+.map-loading-row {background:hsl(var(--foreground)/.04)}
+.map-loading-state .map-loading-sheet {
+  --map-sheet-footer:var(--map-loading-floor);
+  inset-inline:14px auto;
+  bottom:14px;
+  width:min(380px,calc(100% - 28px));
+  margin:0;
+  height:auto;
+  pointer-events:none;
+  transition:none;
+}
+.map-loading-controls {bottom:24px;pointer-events:none}
+@media (max-width:767px) {
+  .map-loading-state .map-loading-sheet {
+    inset-inline:2px;
+    bottom:calc(max(17px,var(--map-loading-floor)) + 2px);
+    width:calc(100% - 4px);
+    max-width:none;
+    height:96px;
+    padding-bottom:0;
+    border-radius:var(--radius-sheet);
+    box-shadow:var(--chrome-float);
+  }
+  .map-loading-state .map-loading-sheet::before {
+    border-radius:var(--radius-sheet);
+  }
+  .map-loading-controls {bottom:calc(130px + var(--map-loading-floor))}
+}
+
+.map-loading-state .map-loading-sheet .app-map-sheet-handle {
+  align-self:center;
+  margin-inline:auto;
+  cursor:default;
+}
+@media (max-width:767px) {
+  .map-loading-layout {display:block}
+  .map-loading-state .map-loading-sheet {position:absolute}
+  .map-loading-controls {position:absolute;flex-direction:column;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(147px + var(--map-loading-floor))}
+}
+
+.map-loading-state .map-loading-sheet .app-map-sheet-handle{height:44px}
+.map-loading-browse{display:flex;min-height:48px;align-items:center;justify-content:center;gap:10px;padding-bottom:8px}
+
+@media(max-width:767px){.map-loading-wide{display:none}}
+@media(min-width:768px){.map-loading-browse{display:none}}
+
+/* Cold paint follows the same collapsed sheet and orb footprint at each width. */
+.map-loading-state .map-loading-sheet{height:136px;width:min(410px,calc(100% - 28px))}
+.map-loading-state .map-loading-browse{display:flex;flex-direction:column;justify-content:flex-start;gap:5px;padding:0 0 10px}
+.map-loading-state .map-loading-browse > :first-child{width:64px;height:64px}
+.map-loading-state .map-loading-controls{bottom:164px}
+@media(max-width:767px){
+  .map-loading-state .map-loading-sheet{inset-inline:12px;bottom:14px;margin-inline:auto;width:auto;max-width:520px}
+}
+@media(min-width:768px) and (max-width:1023px){
+  .map-loading-state .map-loading-sheet{inset-inline:14px;width:auto;max-width:550px;margin-inline:auto}
+}
+
+.map-loading-state .map-loading-sheet{height:190px}
+.map-loading-state .map-loading-browse{gap:14px;padding-inline:14px}
+.map-loading-state .map-loading-browse > .map-loading-heading{width:84px;height:12px}
+.map-loading-orbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;justify-items:center;width:100%}
+.map-loading-orb{width:min(100%,66px);aspect-ratio:1}
+.map-loading-state .map-loading-controls{bottom:218px}

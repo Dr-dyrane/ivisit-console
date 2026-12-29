@@ -23,13 +23,22 @@ const verifyFacility=async hospitalId=>{
   if(error||!data?.organization_id||data.id!==hospitalId||(user.role==='org_admin'&&data.organization_id!==user.organization_id))throw fail('facility_denied');
   return data;
 };
-export const listPricingFacilities=async()=>{
-  const user=await actor();
-  let query=supabase.from('hospitals').select('id,name',{count:'exact'}).not('organization_id','is',null);
-  if(user.role==='org_admin')query=query.eq('organization_id',user.organization_id);
-  const {data,error,count}=await query.order('name').limit(1000);
-  if(error||!Array.isArray(data)||data.length!==count||data.some(row=>!UUID.test(row.id)||!row.name))throw fail('incomplete_facilities');
-  return data;
+const facilityPageSize = 8;
+export const listPricingFacilities = async ({search = '', page = 0} = {}) => {
+  if (!Number.isSafeInteger(page) || page < 0 || page > 100000) throw fail('invalid_facility_page');
+  const user = await actor();
+  // Only plain search text may enter PostgREST's filter expression.
+  const term = String(search).slice(0,100).replace(/[^\p{L}\p{M}\p{N}\s'&-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (String(search).trim() && !term) return {rows:[],hasMore:false};
+  let query = supabase.from('hospitals').select('id,name,address,display_id,organization_id').not('organization_id','is',null);
+  if (user.role === 'org_admin') query = query.eq('organization_id', user.organization_id);
+  if (term) query = query.or(['name','address','display_id'].map(field => field + '.ilike.%' + term + '%').join(','));
+  const offset = page * facilityPageSize;
+  const {data,error} = await query.order('name').order('id').range(offset, offset + facilityPageSize);
+  if (error || !Array.isArray(data) || data.length > facilityPageSize + 1 || data.some(row =>
+    !UUID.test(row.id) || !row.name || !row.organization_id ||
+    (user.role === 'org_admin' && row.organization_id !== user.organization_id))) throw fail('incomplete_facilities');
+  return {rows:data.slice(0,facilityPageSize), hasMore:data.length > facilityPageSize};
 };
 const validAmount=value=>(typeof value==='number'||(typeof value==='string'&&value.trim()!==''))&&Number.isFinite(Number(value))&&Number(value)>=0;
 const normalizeType=value=>String(value??'').trim().toLowerCase();

@@ -9,7 +9,7 @@ import {
     UserRound,
     User,
     Trash2,
-    RefreshCw, Plus, X, Check
+    RefreshCw, X, Check
 } from 'lucide-react';
 // LIST-type page, DIRECTORY expression (MOBILE_DESIGN_SYSTEM §5) — rebuilt to canon
 // 2026-07-10 following the desktop admission (Users Phase B/C). Off the billboard +
@@ -23,7 +23,6 @@ import {
 // Users surfaces).
 import { SearchRow, useSkeletonWarmup, UpdatingPillRow, OverviewGroup, MobileListRow, SkeletonGroupPanel } from './canon';
 import { MobileKPIStrip } from './MobileKPIStrip';
-import { Button } from '../ui/button';
 import { MobileUserRow } from './users/MobileUserRow';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import { PullToRefresh } from './PullToRefresh';
@@ -115,7 +114,9 @@ export const MobileUsers = ({
     loading,
     statistics,
     exactCount,
-    onInvite,
+    addActions,
+  addControl,
+  secondaryControl,
     statisticsError = null,
     filters,
     setFilters,
@@ -228,7 +229,7 @@ export const MobileUsers = ({
     // coarse join-recency (always buckets). Decided per-render from the actual rows.
     const { groups: userGroups, factorKey: groupFactor } = useMemo(() => resolveAdaptiveGroups(displayUsers, [
         { key: 'role', assign: (u) => u.role || null, labelFor: (k) => roleLabel(k), orphanLabel: 'Other' },
-        { type: 'coarse-recency', key: 'joined', getDate: (u) => u.created_at },
+        { type: 'coarse-recency', key: 'updated', getDate: (u) => u.updated_at, unknownLabel:'Update date unavailable', labelFor:key=>({recent:'Updated within 30 days',earlier:'Updated 31–180 days ago',stale:'Updated over 180 days ago'})[key] },
     ]), [displayUsers]);
 
     const renderUserRow = (user,groupKey) => <MobileUserRow user={user} onOpen={onView} groupFactor={groupFactor} groupKey={groupKey}
@@ -244,7 +245,7 @@ export const MobileUsers = ({
             >
                 <MobileUsersAtlasLayer />
                 <div className="relative z-10 space-y-3">
-                    <DirectoryDisclosure className="px-4" headline={showTopSectionLoading ? "Loading users..." : errorMessage ? "Users did not load" : statisticsError ? "User totals unavailable" : scopeCount === null ? "User count unavailable" : `${scopeCount} ${scopeCount === 1 ? "user" : "users"}`} lead={{label: statisticsError ? "Totals unavailable" : errorMessage ? "Refresh failed" : "Directory",tone: statisticsError ? "warning" : errorMessage ? "danger" : "muted"}} hasFilter={hasFilter || activeKpi !== "all"} subhead="">
+                    <DirectoryDisclosure className="px-4" addActions={addActions} addControl={addControl} secondaryControl={secondaryControl} headline={showTopSectionLoading ? "Loading users..." : errorMessage ? "Users did not load" : statisticsError ? "User totals unavailable" : scopeCount === null ? "User count unavailable" : `${scopeCount} ${scopeCount === 1 ? "user" : "users"}`} lead={{label: statisticsError ? "Totals unavailable" : errorMessage ? "Refresh failed" : "Directory",tone: statisticsError ? "warning" : errorMessage ? "danger" : "muted"}} hasFilter={hasFilter || activeKpi !== "all"} subhead="">
 
                     {!statisticsError && !errorMessage && (
                         <MobileKPIStrip
@@ -261,8 +262,6 @@ export const MobileUsers = ({
                             search={filters?.search || ''}
                             onSearchCommit={(value) => setFilters(prev => ({ ...prev, search: value }))}
                             entityLabel="users"
-                            scopeControl={onInvite?<Button variant="navbar" size="icon" aria-label="Invite user" title="Invite user" onClick={onInvite}><Plus className="h-4 w-4"/>
-</Button>:null}
                             onOpenFilters={onOpenFilters}
                             filterSheetOpen={filterSheetOpen}
                             hasFilter={hasFilter}

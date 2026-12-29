@@ -1,3 +1,4 @@
+import {readWords} from '../conversationLanguage';
 import { READ_TOOLS } from '../registry/iviToolRegistry';
 import { buildReviewAnswer, buildCompletedRideAnswer } from '../requestConversation';
 
@@ -13,6 +14,8 @@ const cancelled = () => new DOMException('Stopped','AbortError');
 export function dispatchQuestion(question, inQueue=false) {
   const q=String(question||'').trim().toLowerCase().replace(/[.?!]+$/,'').replace(/[,]/g,' ').replace(/\s+/g,' ')
     .replace(/^(?:please |hey ivi |ivi )+/,'').replace(/ please$/,'');
+  if (/^(?:show|list|check|review)(?: me)? (?:the )?dispatch queue$/.test(readWords(q).replace(/\bdispatch que$/,'dispatch queue')))return {action:'queue'};
+  if (/^(?:what (?:can|could) (?:i|we) dispatch(?: right now| now)?|(?:any|show|list) paid (?:rides|requests) without (?:a |an )?(?:unit|responder))$/.test(q))return {action:'queue'};
   if (/^(?:(?:can|could|would) you )?(?:show|list|check|review|which|what)(?: me)? (?:the )?(?:dispatch queue|dispatch readiness|(?:rides|requests) (?:are )?ready (?:to dispatch|for dispatch)|paid unassigned rides)$/.test(q) ||
       /^(?:which|what) (?:rides|requests) (?:can (?:we|i) dispatch|need (?:a )?responder|are awaiting dispatch)$/.test(q)) {
     return {action:'queue'};
@@ -20,6 +23,13 @@ export function dispatchQuestion(question, inQueue=false) {
   if (inQueue) {
     if (/^(?:refresh|reload|show|list|review)(?: the)? (?:queue|rides|requests)(?: again)?$/.test(q) || /^(?:refresh|show all|show the rest|back to (?:the )?queue)$/.test(q)) return {action:'queue'};
     const position=q.match(/^(?:(?:can|could) you )?(?:(check|inspect|open|show|review)(?: readiness for)? |what about |how about |let's check )?(?:the )?(first|second|third|fourth|1st|2nd|3rd|4th)(?: one| ride| request)?$/);
+    // Codex phrasing: additional exact read-only requests, never repaired open/navigation.
+    const readPosition=q.match(/^(?:no |actually )?(?:please )?(?:(?:check|inspect|show|how about|what about|select) (?:the )?(?:number |ride |request )?(first|second|third|fourth|one|two|three|four|1st|2nd|3rd|4th|[1-4])(?: one| ride| request)?(?: instead)?|is (?:the )?(first|second|third|fourth) (?:one|ride|request) ready|can we try (?:the )?(first|second|third|fourth) (?:one|ride|request))$/);
+    if(readPosition && !position){
+      const value=readPosition.slice(1).find(Boolean);
+      const index=[['first','one','1','1st'],['second','two','2','2nd'],['third','three','3','3rd'],['fourth','four','4','4th']].findIndex(words=>words.includes(value));
+      return {action:'checkRide',index};
+    }
     if(position){
       const ordinal=['first','second','third','fourth'].indexOf(position[2]);
       return {action:position[1]==='open'?'openRide':'checkRide',index:ordinal<0?Number(position[2][0])-1:ordinal};
@@ -74,7 +84,10 @@ export async function runIviTurn({intent,seed,tools,readers,signal,isCurrent,onS
     if((Number.isSafeInteger(seed.queueCount)&&queue.count!==seed.queueCount) || refs.length!==seed.refs?.length || refs.some((id,i)=>id!==seed.refs[i])){
       return list('The queue changed','Choose from the updated list before continuing.');
     }
-    const id=intent.index==null?seed.selectedId:seed.refs[intent.index];
+    // Ordinals refer to the currently shown result, not a hidden queue row.
+    // The full original queue stays pinned for the freshness check above.
+    const visible=seed.selectedId?[seed.selectedId]:seed.refs;
+    const id=intent.index==null?seed.selectedId:visible[intent.index];
     const row=rows.find(item=>item.id===id);
     if(!row)return list('Which ride?','Select a ride to check readiness.');
     if(intent.action==='openRide')return {answer:{title:row.displayId,body:'Opening this request.',openId:id},refs,queueCount:queue.count,selectedId:id,observedAt};
@@ -82,7 +95,7 @@ export async function runIviTurn({intent,seed,tools,readers,signal,isCurrent,onS
     if(match?.availability==='denied')return {answer:denied()};
     if(match?.availability==='no_match'&&match.requestId===id)return {answer:{title:'No ready responder found',body:'No eligible unit was found in the checked fleet. No offer was sent. Review fleet readiness or retry when availability changes.',rows:[row],handoff:'requests'},selectedId:id,refs,queueCount:queue.count,observedAt};
     if(match?.requestId!==id||!match.ambulanceId||!match.ambulanceLabel||!Number.isFinite(Date.parse(match.checkedAt)))throw new Error('Unverified match');
-    return {answer:{title:row.displayId,body:match.ambulanceLabel+' passed the readiness check. No offer was sent. Open the request to review dispatch.',rows:[row],ready:true},
+    return {answer:{title:row.displayId,body:match.ambulanceLabel+' passed the readiness check. No offer was sent. Prepare an offer or open the request.',rows:[row],ready:true},
       selectedId:id,refs,queueCount:queue.count,observedAt:match.checkedAt};
   }
 

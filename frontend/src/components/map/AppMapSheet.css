@@ -1,24 +1,26 @@
 /* Map-only liquid glass: composite the canonical canvas layers first, then
    apply a single opacity to that material, not the content or each gradient. */
-.app-map-sheet,.app-map-island-desktop,.map-ride-island {
+.app-map-sheet,.app-map-island-desktop,.map-ride-island,.map-matched-chrome {
   --map-island-opacity:.6528;
+  --map-tracker-radius:calc(var(--radius-inner) + 2px);
   --map-island-blur:4px;
+  --map-sheet-material-color:hsl(var(--background));
   isolation:isolate;
 }
-.dark :is(.app-map-sheet,.app-map-island-desktop,.map-ride-island){--map-island-opacity:.5952}
-.app-map-sheet::before,.app-map-island-desktop::before,.map-ride-island::before{
+.dark :is(.app-map-sheet,.app-map-island-desktop,.map-ride-island,.map-matched-chrome){--map-island-opacity:.5952}
+.app-map-sheet::before,.app-map-island-desktop::before,.map-ride-island::before,.map-matched-chrome::before{
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   border-radius:var(--radius-sheet);
-  background:hsl(var(--background));
+  background:var(--map-sheet-material-color);
   background-image:var(--canvas-wash-image),var(--canvas-ground-image);
   opacity:var(--map-island-opacity);
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
-  .app-map-sheet,.app-map-island-desktop,.map-ride-island{
+  .app-map-sheet,.app-map-island-desktop,.map-ride-island,.map-matched-chrome{
     --map-island-opacity:1;
     --map-island-blur:0px;
   }
-  .app-map-sheet::before,.app-map-island-desktop::before,.map-ride-island::before{background-image:none}
+  .app-map-sheet::before,.app-map-island-desktop::before,.map-ride-island::before,.map-matched-chrome::before{background-image:none}
 }
 .app-map-sheet {
   position:absolute; inset-inline:8px; bottom:calc(var(--total-bottom-clearance) + 22px);
@@ -55,6 +57,9 @@
    The map (including credits) extends to the viewport, not the old dock. */
 .standalone-map{--total-bottom-clearance:env(safe-area-inset-bottom,0px)}
 .app-map-back{position:absolute;z-index:500;top:calc(env(safe-area-inset-top,0px) + 16px);left:calc(env(safe-area-inset-left,0px) + 16px);height:44px;max-width:min(140px,calc(100vw - 100px))}
+/* Unwrapped shared return glyph must read against pale/dark cartography. */
+.standalone-map .app-map-back{color:hsl(var(--foreground))}
+.standalone-map .app-map-back [data-page-back-glyph]{filter:drop-shadow(0 0 1px hsl(var(--background)/.85))}
 .standalone-map .app-map-mobile{position:absolute}
 /* Compact standalone Map is a true bottom surface. Resize the provider's
    viewport to the leading sheet edge: its native logo and legal links stay
@@ -105,6 +110,9 @@
 @media(min-width:768px){
   .network-map-sheet{inset-inline:14px auto;bottom:14px;width:min(380px,calc(100% - 28px));margin:0}
 }
+/* Breathe around the root group without growing every map detail surface. */
+.app-map-mobile [data-map-network-overview]{padding-bottom:16px}
+.app-map-mobile [data-map-network-overview] > .map-sheet-heading{padding-bottom:16px}
 .driver-map-sheet{z-index:110}
 .driver-map-sheet[data-detent=half]{max-height:min(70dvh,560px)}
 
@@ -199,9 +207,6 @@
 }
 .standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet-handle{order:2}
 .standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet-scroll{padding-bottom:4px}
-.standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet-detail button[aria-label="Close details"]{
-  top:calc(var(--map-top-header) - 4px);
-}
 .standalone-map[data-map-sheet-edge=top] .app-map-mobile:has([data-app-map-sheet][data-detent=expanded]) .app-map-controls{visibility:visible;pointer-events:auto}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
   .standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet::before{background-image:none}
@@ -303,13 +308,363 @@
   -webkit-backdrop-filter:blur(var(--map-island-blur)) saturate(1.08);box-shadow:var(--chrome-float);
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.map-ride-island{backdrop-filter:none;-webkit-backdrop-filter:none}.map-ride-island::before{opacity:1;background-image:none}}
-.app-map-mobile:has([data-map-ride-island]) [data-map-floating-controls]{bottom:calc(env(safe-area-inset-bottom,0px) + 158px)!important}
-.app-map-mobile:has([data-map-ride-island]) .map-fallback-route-status{bottom:calc(env(safe-area-inset-bottom,0px) + 207px)!important}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile:not([data-map-manual-focus="true"]):not([data-map-location-setup="open"]):has([data-map-ride-island]) [data-map-floating-controls]{bottom:calc(env(safe-area-inset-bottom,0px) + 158px)!important}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile:not([data-map-manual-focus="true"]):not([data-map-location-setup="open"]):has([data-map-ride-island]) .map-fallback-route-status{bottom:calc(env(safe-area-inset-bottom,0px) + 207px)!important}
 @media(max-width:360px){.map-ride-island{padding:10px 14px;gap:6px}.map-ride-caption{font-size:10px}}
-@media(min-width:768px){.app-map-desktop:has([data-map-ride-island]) .map-fallback-route-status{bottom:calc(env(safe-area-inset-bottom,0px) + 158px)!important}}
-.standalone-map[data-map-sheet-edge=top] .app-map-mobile:has([data-map-ride-island]) .app-map-sheet[data-detent=expanded]{
+@media(min-width:768px){.app-map-desktop:not([data-map-manual-focus="true"]):not([data-map-location-setup="open"]):has([data-map-ride-island]) .map-fallback-route-status{bottom:calc(env(safe-area-inset-bottom,0px) + 158px)!important}}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile:not([data-map-manual-focus="true"]):not([data-map-location-setup="open"]):has([data-map-ride-island]) .app-map-sheet[data-detent=expanded]{
   max-height:min(calc(70dvh - var(--map-top-header)),calc(100dvh - var(--map-top-header) - var(--total-bottom-clearance) - 250px));
 }
-@media(min-width:768px){
-  .app-map-desktop .map-ride-island{left:max(400px,calc(46% + 16px));right:16px;width:auto;max-width:430px}
+.app-map-desktop .map-wide-detail-rail {
+  position:absolute;top:calc(env(safe-area-inset-top,0px) + 66px);
+  bottom:14px;inset-inline-start:14px;width:min(410px,46%);
+  display:flex;flex-direction:column;gap:12px;z-index:400;pointer-events:none;
 }
+.app-map-desktop .map-wide-detail-rail > :is(.map-ride-island,[data-map-record-detail]){
+  position:relative;inset:auto;margin:0;width:100%;max-width:none;pointer-events:auto;
+}
+.app-map-desktop .map-wide-detail-rail > .map-ride-island{flex:none}
+.app-map-desktop .map-wide-detail-rail > [data-map-record-detail]{min-height:0;overflow:auto;border-radius:var(--radius-sheet)}
+
+/* Float over the full canvas. Reserve the provider's own credit line plus
+   the same 2px reveal used along both sides. */
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile{
+  --map-reveal:2px;
+  --map-credit-height:26px;
+  --map-sheet-footer:calc(max(var(--map-credit-height),var(--total-bottom-clearance)) + var(--map-reveal));
+  --map-sheet-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px));
+  background-image:var(--canvas-wash-image),var(--canvas-ground-image);
+  background-size:cover;
+}
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile:has(.leaflet-control-attribution){--map-credit-height:17px}
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile .app-map-canvas{bottom:0!important}
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile .app-map-sheet{
+  inset-inline:var(--map-reveal);width:auto;bottom:var(--map-sheet-footer);
+  padding:0;border-radius:var(--radius-sheet);box-shadow:var(--chrome-float);
+}
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile .app-map-sheet::before{
+  border-radius:var(--radius-sheet);background-image:none;
+}
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile :is(.app-map-sheet-summary,.app-map-sheet-scroll){
+  padding:0 0 8px;padding-inline:var(--map-sheet-inline);
+}
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile .map-record-body{padding:0;gap:6px}
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile .map-ride-island{
+  top:calc(env(safe-area-inset-top,0px) + 66px);bottom:auto;
+}
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile:not([data-map-manual-focus="true"]):not([data-map-location-setup="open"]):has([data-map-ride-island]) .app-map-sheet{
+  max-height:min(58dvh,calc(100dvh - var(--map-sheet-footer) - 250px));
+}
+
+
+
+/* Prioritize a real ETA; when unavailable, show a meaningful lifecycle state. */
+.map-ride-values [data-primary-metric] strong{font-size:clamp(25px,6.4vw,32px)}
+.map-ride-status{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.map-ride-status strong{font-size:clamp(20px,5vw,27px);line-height:1.15;font-weight:650}
+.map-ride-status span{font-size:11px;color:hsl(var(--muted-foreground))}
+
+/* Real geographic clusters share the existing borderless glass material. */
+.provider-marker-group{--marker-tone:light-dark(#243757,#a6b9d9)}
+.provider-marker-group .provider-marker-ball{border-radius:var(--radius-pill);width:44px;height:44px}
+.provider-marker-group-number{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}
+.provider-group-chooser{position:absolute;z-index:50;left:50%;top:55%;transform:translate(-50%,-50%);
+  width:min(310px,calc(100% - 28px));max-height:min(40dvh,330px);display:flex;flex-direction:column;padding:14px;
+  border-radius:var(--radius-card);background:var(--chrome-glass-strong);box-shadow:var(--chrome-float);backdrop-filter:blur(4px);color:hsl(var(--foreground))}
+.provider-group-chooser header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.provider-group-chooser h2{font-size:14px;font-weight:650}
+.provider-group-chooser header button{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--radius-pill)}
+.provider-group-rows{overflow:auto;min-height:0}
+.provider-group-rows button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;text-align:left;padding:4px;border-radius:var(--radius-card)}
+.provider-group-rows button:hover,.provider-group-rows button:focus-visible{background:hsl(var(--foreground)/.06)}
+.provider-group-name{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.provider-group-name strong{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.provider-group-name small{font-size:11px;color:hsl(var(--muted-foreground))}
+.provider-group-glyph .provider-marker-label,.provider-group-glyph .provider-marker-vector,.provider-group-glyph .provider-marker-count{display:none}
+@media(min-width:768px){.provider-group-chooser{left:72%;top:50%}}
+
+.provider-marker-receded{opacity:.68;transition:opacity 180ms ease}
+@media(prefers-reduced-motion:reduce){.provider-marker-receded{transition:none}}
+
+/* Ivi changes the sheet content, not the map or the closed canvas. */
+.app-map-sheet-detents{position:relative}
+.map-ivi-trigger{position:absolute;right:8px;top:0;width:44px;height:44px;display:grid;place-items:center;border-radius:var(--radius-pill)}
+.map-ivi-trigger:focus-visible{box-shadow:inset 0 0 0 2px hsl(var(--foreground))}
+.map-ivi-conversation{display:flex;flex-direction:column;gap:12px;min-height:170px;padding:0 4px 2px}
+.map-ivi-turns{display:flex;flex-direction:column;gap:12px;overflow:auto;overscroll-behavior:contain;max-height:clamp(110px,24dvh,260px);min-height:90px;padding:4px 0}
+.app-map-sheet[data-ivi-chat=true][data-detent=expanded] .map-ivi-turns{max-height:40dvh}
+/* Wrapped starting chips use the existing sheet scroll, not the reply cap. */
+.app-map-sheet[data-ivi-chat=true] .map-ivi-turns:has(>[data-map-ivi-empty]){max-height:none}
+
+/* Map-only rounded corners. Keep the shared application radius, the
+   tracking island and the approved glass material unchanged. */
+.app-map-sheet,.app-map-island-desktop{
+  --map-sheet-corner:34px;
+  --map-sheet-shape-radius:var(--map-sheet-corner);
+  border-radius:var(--map-sheet-shape-radius)!important;
+}
+.app-map-sheet::before,.app-map-island-desktop::before{
+  border-radius:var(--map-sheet-shape-radius)!important;
+}
+.standalone-map[data-map-sheet-edge=top] .app-map-mobile .app-map-sheet{
+  --map-sheet-shape-radius:var(--map-attached-edge-radius) var(--map-attached-edge-radius) var(--map-sheet-corner) var(--map-sheet-corner);
+}
+@supports (corner-shape: squircle){
+  .app-map-sheet,.app-map-island-desktop,
+  .app-map-sheet::before,.app-map-island-desktop::before{
+    corner-shape:round;
+  }
+}
+
+/* The full Console guide shares the same draggable map sheet. Keep manual browsing visible. */
+.map-ivi-inline{min-height:0;padding:0 4px 4px}
+.map-ivi-inline:has([data-ivi-history-open="true"]) [data-ivi-conversation-body]{display:none}
+
+/* Compact request rows only; keep marker visibility a separate target. */
+/* Compact Map rows only: separate secondary copy without changing its type. */
+[data-network-map-sheet] button[data-map-stage-target] > span > span + span,
+[data-network-map-sheet] .map-request-clc > span > span + span,
+[data-network-map-sheet] button[data-map-stage-target] [data-map-record-identity] h3 + p{
+  margin-block-start:.25rem;
+}
+.map-request-clc:hover{background:hsl(var(--foreground)/.055)}
+.map-request-clc[aria-current=true]{background:hsl(var(--foreground)/.09)}
+/* Preserve the map's distinct bed/ride/facility hues while deepening solid
+   sheet glyphs only. Neutral requests without a service keep neutral ink. */
+.map-sheet-service-glyph{
+  color:light-dark(
+    color-mix(in srgb,var(--marker-tone,#586b87) 66%,#102237),
+    color-mix(in srgb,var(--marker-tone,#849bbc) 83%,#d9edf5)
+  );
+}
+.map-sheet-service-glyph :is([data-spatial-record-glyph],[data-spatial-destination-glyph],[data-hospital-spatial-glyph]) > defs > linearGradient:first-of-type > stop:first-child{
+  stop-color:color-mix(in srgb,currentColor 84%,white);
+}
+.map-request-visibility[aria-pressed=true]{color:hsl(var(--foreground)/.78)}
+
+/* Phone map only: keep the location pair on one right-hand axis. Other
+   controls stay alongside the lower button rather than above the pair. */
+.app-map-mobile [data-map-floating-controls]{align-items:flex-end;right:max(16px,env(safe-area-inset-right,0px))}
+.app-map-mobile .map-floating-pair{flex-direction:column}
+
+.map-driver-unit{border-radius:var(--radius-icon)}
+@supports (corner-shape: squircle){
+  .map-driver-unit{border-radius:var(--radius-button);corner-shape:squircle}
+}
+
+.map-active-call-indicator {
+  position:absolute;z-index:1;pointer-events:none;
+  top:18px;left:26px;
+  width:8px;height:8px;border-radius:var(--radius-pill);
+  background:hsl(var(--destructive));
+  box-shadow:0 0 0 2px hsl(var(--background)/.85);
+}
+.map-active-call-indicator::after {
+  content:"";position:absolute;inset:-2px;border-radius:var(--radius-pill);
+  background:hsl(var(--destructive)/.20);opacity:0;
+}
+@media(prefers-reduced-motion:no-preference){
+  .map-active-call-indicator::after{animation:map-active-call-pulse 2.8s ease-out infinite}
+}
+@keyframes map-active-call-pulse{
+  0%{transform:scale(.85);opacity:.72}
+  65%,100%{transform:scale(1.75);opacity:0}
+}
+
+/* Map-native heading chrome. The grip stays centered and Ivi keeps its slot. */
+.app-map-sheet-detents .map-sheet-back{position:absolute;top:0;left:8px;color:hsl(var(--foreground))}
+.app-map-sheet-detents .map-sheet-back-right{left:auto;right:8px}
+.map-sheet-heading{position:relative;width:100%;text-align:center;padding-inline:44px}
+.map-sheet-heading-visibility{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.map-driver-heading{display:grid;grid-template-columns:minmax(48px,1fr) minmax(0,auto) minmax(48px,1fr);align-items:start;gap:6px}
+.map-driver-heading-title{grid-column:2}
+.map-driver-unit{grid-column:3;justify-self:end}
+.map-ride-island,.map-ride-island::before{border-radius:var(--map-tracker-radius)}
+.app-map-mobile > .provider-group-chooser{z-index:140}
+
+/* The fallback chooser stays centered over the usable viewport on phones,
+   so a tall group cannot remain trapped against the collapsed bottom sheet. */
+@media(max-width:767px){
+  [data-radix-popper-content-wrapper]:has([data-map-fallback-group]){
+    left:50%!important;top:50%!important;
+    transform:translate3d(-50%,-50%,0)!important;
+  }
+}
+
+
+/* Trip identity is spatial; the operational readout remains quiet and flat. */
+[data-map-active-ride-readout] .map-ride-identity{display:inline-flex;align-items:center;gap:8px}
+[data-map-active-ride-readout] .map-ride-values{text-align:start;padding-block:1px}
+[data-map-active-ride-readout] .map-ride-values>div{align-items:flex-start;justify-content:flex-end}
+[data-map-active-ride-readout] .map-ride-values>div+div{padding-inline-start:8px}
+[data-map-active-ride-readout] .map-ride-values>div:not([data-primary-metric]) strong{font-size:clamp(17px,4.7vw,24px)}
+[data-map-active-ride-readout] .map-ride-caption{gap:5px 8px}
+
+/* Active phone Driver without provider estimates: prioritize the leg, not
+   the signal warning. Other tracking islands keep their usual layout. */
+.map-ride-island[data-map-driver-compact-tracking]{padding:8px 14px;gap:4px}
+
+
+/* The bounded OSM Demo puts attribution at the top. Its compact request
+   island meets the bottom edge without an extra credit or home-indicator gap. */
+@media(max-width:767px) {
+  .standalone-map[data-map-sheet-edge=bottom] .app-map-mobile:has([data-osm-demo-attribution]) .app-map-sheet-detail {
+    bottom:0;
+  }
+}
+
+/* Apple-reference compact browse is part of the live sheet, not an extra
+   floating control. Keep the same glass layer, grip and provider credits. */
+.app-map-sheet[data-map-browse-compact=true][data-has-summary][data-detent=collapsed]{
+  height:96px;
+}
+.app-map-browse-orb{
+  min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;
+  align-self:center;min-width:132px;padding:2px 16px 8px;border-radius:var(--radius-pill);
+  font-size:14px;font-weight:600;color:hsl(var(--foreground));
+}
+.app-map-browse-glyph,.map-browse-shortcut-icon{
+  width:40px;height:40px;display:grid;place-items:center;flex:none;
+  border-radius:var(--radius-pill);background:hsl(var(--background)/.52);
+  color:hsl(var(--foreground));box-shadow:0 1px 8px hsl(var(--foreground)/.06);
+}
+.app-map-browse-orb:focus-visible,.map-browse-shortcut:focus-visible{box-shadow:inset 0 0 0 2px hsl(var(--foreground))}
+.map-browse-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px;padding:6px 0 8px;}
+.map-browse-shortcut{min-width:0;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:var(--radius-card);font-size:11px;font-weight:600;text-align:center;}
+.map-browse-shortcut-icon{width:44px;height:44px;color:var(--marker-tone,hsl(var(--foreground)))}
+.map-browse-shortcut:hover,.app-map-browse-orb:hover{background:hsl(var(--foreground)/.06)}
+.app-map-mobile [data-map-network-overview]:has(.map-browse-shortcuts){padding-bottom:0}
+.app-map-mobile [data-map-network-overview]:has(.map-browse-shortcuts) > .map-sheet-heading{padding-bottom:4px}
+
+/* Standard Console icon wells; only the glyph carries the action color. */
+.app-map-sheet[data-map-browse-compact=true][data-has-summary][data-detent=collapsed]{height:136px}
+.app-map-browse-orb,.map-browse-shortcut{
+  background:transparent;justify-content:flex-start;
+  padding:0;color:hsl(var(--foreground));font-size:12px;font-weight:650
+}
+.app-map-browse-orb{display:flex;flex-direction:column;gap:5px;padding:0 12px 10px}
+.app-map-browse-orb:hover,.map-browse-shortcut:hover{background:transparent}
+.app-map-browse-orb:focus-visible,.map-browse-shortcut:focus-visible{box-shadow:none}
+:is(.app-map-browse-orb,.map-browse-shortcut):focus-visible > :first-child{box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--foreground))}
+.app-map-browse-glyph,.map-browse-shortcut-icon{
+  --orb-tone:var(--marker-tone,#53617f);
+
+
+  width:var(--map-orb-size,clamp(54px,16vw,80px));height:var(--map-orb-size,clamp(54px,16vw,80px));
+  color:light-dark(color-mix(in srgb,var(--orb-tone) 82%,#19253a),color-mix(in srgb,var(--orb-tone) 54%,#f2f5ff));
+  position:relative;box-shadow:none;
+  transition:transform 180ms cubic-bezier(.2,.72,.28,1)
+}
+.app-map-browse-glyph{--map-orb-size:64px}
+.map-browse-shortcut-icon svg{width:47%;height:47%}
+.map-browse-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:12px 0 10px}
+/* Size the well to its own grid cell, not the wider tablet viewport.
+   The inset keeps hover and focus treatments clear of neighboring wells. */
+.map-browse-shortcut-icon{
+  width:min(calc(100% - 6px),var(--map-orb-size,clamp(54px,16vw,80px)));
+  height:auto;aspect-ratio:1;
+}
+.map-browse-shortcut{height:auto;min-height:0;gap:7px;overflow-wrap:anywhere}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  :is(.app-map-browse-orb,.map-browse-shortcut):hover > :first-child{transform:translateY(-4px) scale(1.055)}
+}
+@media(prefers-reduced-motion:no-preference){
+  :is(.app-map-browse-orb,.map-browse-shortcut):active > :first-child{transform:scale(.95)}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-map-browse-glyph,.map-browse-shortcut-icon{transition:none}
+}
+
+/* Give the floating sheet one even reveal, without a second safe-area spacer. */
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile{
+  --map-reveal:12px;--map-sheet-footer:14px;
+}
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile .app-map-sheet{
+  max-width:520px;margin-inline:auto;
+}
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile :is(.app-map-sheet-summary,.app-map-sheet-scroll){
+  padding-inline:14px;
+}
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile .app-map-sheet-detail{bottom:var(--map-sheet-footer)}
+.standalone-map .app-map-mobile .leaflet-control-attribution{font-size:9px;line-height:12px}
+.app-map-desktop .network-map-sheet{
+  --map-orb-size:clamp(56px,7vw,68px);
+  inset-inline:14px auto;bottom:14px;width:min(410px,calc(100% - 28px));margin:0;
+}
+.app-map-desktop .leaflet-bottom.leaflet-left{left:auto;right:0}
+.app-map-desktop .leaflet-bottom.leaflet-left .leaflet-control-attribution{float:right}
+[data-tablet-map] .network-map-sheet{
+  --map-orb-size:clamp(64px,9.5vw,86px);
+  inset-inline:14px auto;bottom:14px;width:min(410px,46%);max-width:none;margin:0;
+}
+@media(max-width:355px){.map-browse-shortcuts{gap:2px}.map-browse-shortcut{font-size:11px}}
+
+/* Priority changes glyph contrast, not the icon well or hit surface. */
+.map-browse-shortcut-icon{position:relative}
+.map-browse-shortcut[data-map-orb-emphasis=attention] .map-browse-shortcut-icon{
+  color:light-dark(#b52b47,#ff8da3);
+}
+.map-browse-shortcut[data-map-orb-emphasis=quiet] .map-browse-shortcut-icon{
+  color:light-dark(#687486,#8793a9);
+}
+.map-orb-count{
+  position:absolute;inset:1px 0 auto auto;min-width:19px;height:19px;padding-inline:4px;
+  display:grid;place-items:center;border-radius:var(--radius-pill);
+  color:light-dark(#810e2b,#ffc0c8);
+  background:color-mix(in srgb,var(--ds-identity-well) 72%,hsl(var(--foreground)/.26));
+  font-size:10px;font-weight:750;
+}
+.map-browse-shortcut[data-map-orb-emphasis=low] .map-browse-shortcut-icon{
+  color:light-dark(color-mix(in srgb,var(--orb-tone) 24%,#596476),color-mix(in srgb,var(--orb-tone) 25%,#8d99ae));
+}
+
+/* Keep an opaque fallback in increased-contrast modes. */
+@media(prefers-contrast:more){
+  :is(.app-map-browse-glyph,.map-browse-shortcut-icon){background:hsl(var(--background))}
+  .map-orb-count{background:var(--map-sheet-material-color);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
+@media(prefers-reduced-transparency:reduce){
+  .map-orb-count{background:var(--map-sheet-material-color);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
+.map-browse-shortcut[data-map-orb-emphasis=normal] .map-browse-shortcut-icon{
+  color:light-dark(color-mix(in srgb,var(--orb-tone) 52%,#344158),color-mix(in srgb,var(--orb-tone) 42%,#a7b1c5));
+}
+
+/* Lower only the material opacity; the glyph, hit target and badge stay intact. */
+.network-map-sheet .map-browse-shortcut-icon.identity-orb{
+  background:color-mix(in srgb,var(--ds-identity-well) 64%,transparent)
+}
+@media(prefers-contrast:more),(prefers-reduced-transparency:reduce){
+  .network-map-sheet .map-browse-shortcut-icon.identity-orb{background:hsl(var(--background))}
+}
+
+/* A compact, shared visibility control. The hit target stays 44 × 44. */
+.map-visibility-toggle.map-request-visibility:hover{background:transparent}
+.map-visibility-toggle:not(:disabled):hover .map-visibility-icon{background:hsl(var(--foreground)/.065)}
+.map-visibility-toggle:focus-visible .map-visibility-icon{box-shadow:0 0 0 1px hsl(var(--background)),0 0 0 3px hsl(var(--foreground))}
+
+/* Floating Map tools share the actual sheet film, but keep their pill profile. */
+.map-matched-chrome{
+  position:relative;background:transparent;
+  backdrop-filter:blur(var(--map-island-blur)) saturate(1.08);
+  -webkit-backdrop-filter:blur(var(--map-island-blur)) saturate(1.08);
+  box-shadow:var(--chrome-float);
+}
+.map-matched-chrome::before{border-radius:var(--map-chrome-corner,var(--radius-pill))}
+.standalone-map[data-map-sheet-edge=bottom] .app-map-mobile .map-matched-chrome::before{background-image:none}
+
+/* Quiet the refresh surface while preserving the 44px button. */
+.map-matched-chrome.map-floating-refresh {
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  box-shadow:none;
+}
+.map-matched-chrome.map-floating-refresh::before {
+  inset:4px;
+  box-shadow:var(--chrome-float);
+}
+.standalone-map .app-map-desktop .map-wide-detail-rail .app-map-island-desktop{top:auto}
+
+.app-map-sheet[data-detent="collapsed"] .map-driver-unit-label{display:none}

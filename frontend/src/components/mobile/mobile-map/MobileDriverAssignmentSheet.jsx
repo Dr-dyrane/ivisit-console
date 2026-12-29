@@ -24,6 +24,7 @@ import {
   getDriverNextAction,
   getDriverUnitLabel,
 } from '../../map/god-mode/driverAssignmentModel';
+import { MapTripStatus } from '../../map/MapTripStatus';
 import { statusLabel } from '../../map/god-mode/mapPresentation';
 import { formatEmergencyLocation } from '../../../utils/locationUtils';
 
@@ -60,6 +61,7 @@ export function MobileDriverAssignmentSheet({
   const unitLabel = getDriverUnitLabel({ ambulance: assignedAmbulance, emergency: driverAssignment });
   const isOffer = driverAssignment?.assignment_status === 'offered';
   const isExpiredOffer = driverAssignment?.assignment_status === 'expired';
+  const activeCall = Boolean(driverAssignment && !isOffer && !isExpiredOffer);
   const primaryPending = Boolean(
     nextAction?.action
     && (
@@ -137,7 +139,7 @@ export function MobileDriverAssignmentSheet({
           : driverTracking.isActive
             ? <Radio className="mr-1.5 h-3.5 w-3.5" />
             : <LocateFixed className="mr-1.5 h-3.5 w-3.5" />}
-        {driverTracking.isActive ? 'Stop' : 'Go live'}
+        {driverTracking.isActive ? 'Stop' : 'Share location'}
       </Button>
     </div>
   );
@@ -155,8 +157,29 @@ export function MobileDriverAssignmentSheet({
     </Button>
   );
 
+  const requestStatus = driverAssignment ? <>
+    #{requestLabel} · <MapTripStatus status={driverAssignment.assignment_status}>{statusLabel(driverAssignment.assignment_status, 'Assigned')}</MapTripStatus>
+  </> : null;
+  const assignmentHeader = driverAssignment && (
+    <header className="map-driver-heading w-full" data-driver-assignment-heading>
+      <div className="map-driver-heading-title min-w-0 text-center">
+        {!activeCall && <div className="mb-1 flex items-center justify-center gap-2 text-[11px] font-semibold text-destructive"><Radio className="h-3.5 w-3.5" />{isOffer ? 'New offer' : 'Offer closed'}</div>}
+        <h2 className="text-base font-semibold leading-tight">{isExpiredOffer ? 'Offer expired' : 'Emergency request'}</h2>
+        <p className="mt-0.5 text-xs font-medium text-muted-foreground">{requestStatus}</p>
+        {isOffer && offerCopy && <p className="mt-1 text-[11px] font-medium text-amber-700 dark:text-amber-200">{offerCopy}</p>}
+        {isExpiredOffer && <p className="mt-1 text-[11px] text-muted-foreground">This offer has closed. Wait for the next assignment.</p>}
+      </div>
+      <div className="map-driver-unit shrink-0 bg-foreground/[0.06] px-3 py-1.5 text-right">
+        <p className="map-driver-unit-label text-[10px] font-medium text-muted-foreground">Unit</p>
+        <p className="max-w-24 truncate text-xs font-semibold">{unitLabel || 'Unavailable'}</p>
+      </div>
+    </header>
+  );
+
   return (
-    <AppMapSheet title="Driver assignment" className="network-map-sheet driver-map-sheet rounded-sheet" collapsedContent={<div className="map-network-summary"><span className="text-sm font-semibold">{driverAssignment?(isOffer?'New offer':isExpiredOffer?'Offer closed':'Active call'):assignedAmbulance?'Ready for offers':'Driver assignment'}</span>{driverAssignment&&<span className="text-xs text-muted-foreground">#{requestLabel} · {statusLabel(driverAssignment.assignment_status,'Assigned')}</span>}</div>}>
+    <AppMapSheet title="Driver assignment" leadingStatus={activeCall && <span className="map-active-call-indicator" data-map-active-call>
+      <span className="sr-only">Active call</span>
+    </span>} className="network-map-sheet driver-map-sheet rounded-sheet" collapsedContent={activeCall ? assignmentHeader : <div className="map-network-summary"><span className="text-sm font-semibold">{driverAssignment?(isOffer?'New offer':'Offer closed'):assignedAmbulance?'Ready for offers':'Driver assignment'}</span>{driverAssignment&&<span className="text-xs text-muted-foreground">{requestStatus}</span>}</div>}>
       <div>
         {driverFeedLoading && !driverAssignment ? (
           <div className="space-y-3 pb-2 pt-2" aria-label="Loading driver assignments">
@@ -167,24 +190,15 @@ export function MobileDriverAssignmentSheet({
         ) : driverFeedError && !driverAssignment ? (
           <div className="pb-2 pt-2"><h2 className="text-base font-semibold">Assignments unavailable</h2><p className="mt-1 text-xs text-muted-foreground">{driverFeedError}</p></div>
         ) : driverAssignment ? (
-          <div className="pb-2 pt-2">
-            <header className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="mb-1 flex items-center gap-2 text-[11px] font-semibold text-destructive"><Radio className="h-3.5 w-3.5" />{isOffer ? 'New offer' : isExpiredOffer ? 'Offer closed' : 'Active call'}</div>
-                <h2 className="truncate text-lg font-semibold">{isExpiredOffer ? 'Offer expired' : 'Emergency request'}</h2>
-                <p className="text-xs font-medium text-muted-foreground">#{requestLabel} - {statusLabel(driverAssignment.assignment_status, 'Assigned')}</p>
-                {isOffer && offerCopy && <p className="mt-1 text-[11px] font-medium text-amber-700 dark:text-amber-200">{offerCopy}</p>}
-                {isExpiredOffer && <p className="mt-1 text-[11px] text-muted-foreground">This offer has closed. Wait for the next assignment.</p>}
-              </div>
-              <div className="rounded-inner bg-foreground/[0.06] px-3 py-2 text-right"><p className="text-[10px] font-medium text-muted-foreground">Unit</p><p className="max-w-28 truncate text-xs font-semibold">{unitLabel || 'Unavailable'}</p></div>
-            </header>
+          <div className={activeCall ? 'pb-2' : 'pb-2 pt-2'}>
+            {assignmentHeader}
 
-            <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
-              <div className="min-w-0 space-y-2 rounded-inner bg-muted/35 p-3">
-                <div className="flex min-w-0 items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-destructive" /><div className="min-w-0"><p className="text-[10px] font-semibold text-muted-foreground">Pickup</p><p className="line-clamp-2 text-xs font-medium">{pickupLabel}</p></div></div>
-                <div className="flex min-w-0 items-start gap-2.5"><Hospital className="mt-0.5 h-4 w-4 shrink-0 provider-sheet-identity" style={{'--marker-tone':PROVIDER_MAP_TONES.hospital}} /><div className="min-w-0"><p className="text-[10px] font-semibold text-muted-foreground">Destination</p><p className="truncate text-xs font-medium">{destination?.label || 'Not assigned'}</p></div></div>
+            <div className="relative mt-3 min-w-0 rounded-inner bg-muted/35 p-3 pe-16" data-driver-route-card>
+              <div className="min-w-0 space-y-2">
+                <div className="flex min-w-0 items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-destructive" /><div className="min-w-0"><p className="text-[10px] font-semibold text-muted-foreground">Pickup</p><p className="break-words text-xs font-medium">{pickupLabel}</p></div></div>
+                <div className="flex min-w-0 items-start gap-2.5"><Hospital className="mt-0.5 h-4 w-4 shrink-0 provider-sheet-identity" style={{'--marker-tone':PROVIDER_MAP_TONES.hospital}} /><div className="min-w-0"><p className="text-[10px] font-semibold text-muted-foreground">Destination</p><p className="break-words text-xs font-medium">{destination?.label || 'Not assigned'}</p></div></div>
               </div>
-              <Button type="button" variant="ghost" onClick={handleNavigate} className="h-11 w-11 rounded-button bg-foreground/[0.07] p-0" aria-label={destination?.kind === 'hospital' ? 'Navigate to hospital' : 'Navigate to pickup'}><Navigation className="h-4 w-4" /></Button>
+              <Button type="button" variant="ghost" onClick={handleNavigate} className="absolute end-2 top-2 h-11 w-11 rounded-button bg-foreground/[0.07] p-0" aria-label={destination?.kind === 'hospital' ? 'Navigate to hospital' : 'Navigate to pickup'}><Navigation className="h-4 w-4" /></Button>
             </div>
 
             {trackingControl}

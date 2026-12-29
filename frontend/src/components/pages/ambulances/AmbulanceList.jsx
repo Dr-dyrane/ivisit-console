@@ -113,14 +113,14 @@ export const AmbulanceRow = ({
         <StatusPill
           compact
           icon={StatusIcon}
-          label={getAmbulanceStatusLabel(status)}
+          label={getAmbulanceStatusLabel(status, ambulance)}
           className={getAmbulanceStatusToneClass(status)}
         />
       </span>
 
       <span className="truncate text-sm text-muted-foreground" title={station}>{station}</span>
       <span className="truncate text-sm tabular-nums text-foreground/85" title={vehicle}>{vehicle}</span>
-      <TableTimestamp value={ambulance.updated_at||ambulance.created_at} prefix="ambulance"/>
+      <TableTimestamp value={ambulance.updated_at} prefix="ambulance"/>
 
       <span className="flex items-center justify-end gap-1">
         <Button

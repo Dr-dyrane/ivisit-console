@@ -4,7 +4,6 @@ import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { Label } from '../../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
-import { Textarea } from '../../ui/textarea';
 import {
   HOSPITAL_FIELD_CLASS,
   HOSPITAL_SELECT_CONTENT_CLASS,
@@ -143,25 +142,14 @@ export const HospitalFacilityDetailsSection = ({
   </HospitalSection>
 );
 
-export const HospitalLocationSection = ({ formData, handleChange, isView }) => (
+export const HospitalLocationSection = ({ formData, handleChange, isView, addressFields }) => (
   <HospitalSection icon={<MapPin />} title="Location & Contact">
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div className="col-span-1 space-y-2 md:col-span-2">
-        <Label htmlFor="address" className="px-1 text-xs font-semibold uppercase text-muted-foreground">Address</Label>
-        {isView ? (
+        {isView ? <>
+          <Label className="px-1 text-xs font-semibold uppercase text-muted-foreground">Address</Label>
           <ReadOnlyField value={formData.address} icon={<MapPin className="h-4 w-4" />} multiline />
-        ) : (
-          <div className="relative">
-            <MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Textarea
-              id="address"
-              name="address"
-              value={formData.address}
-              onChange={handleChange}
-              className={`${HOSPITAL_FIELD_CLASS} min-h-[80px] resize-none pl-10 pt-3 font-normal`}
-            />
-          </div>
-        )}
+        </> : addressFields}
       </div>
       <div className="space-y-2">
         <Label htmlFor="phone" className="px-1 text-xs font-semibold uppercase text-muted-foreground">Phone</Label>

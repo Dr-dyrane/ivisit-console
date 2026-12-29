@@ -1,4 +1,6 @@
 import L from 'leaflet';
+import {liveDispatchVehicleHtml} from '../MapRenderers/replayVehicleArt';
+import '../MapRenderers/LeafletReplayMotion.css';
 import { getProviderMarkerHtml } from './providerMarker';
 
 // Service type color mapping for emergency markers
@@ -72,12 +74,13 @@ export const getMapMarkerHtml = (type, data, getStatusColor, selected = false) =
 	return html;
 };
 
-export const createMarkerIcon = (type, data, getPriorityColor, getStatusColor, selected = false) => {
-    const providerHtml = getProviderMarkerHtml(type, data, selected);
+export const createMarkerIcon = (type, data, getPriorityColor, getStatusColor, selected = false, subdued = false) => {
+    const confirmed=type==='ambulance'&&data?.liveDispatchVehicle;
+    const providerHtml = liveDispatchVehicleHtml(confirmed)||getProviderMarkerHtml(type, data, selected);
     const size = providerHtml ? [44,44] : getAppMarkerSize(type, selected);
     return L.divIcon({
         html: providerHtml || getMapMarkerHtml(type, data, getStatusColor, selected),
-        className: "bg-transparent border-0",
+        className: "bg-transparent border-0" + (subdued&&!confirmed ? " provider-marker-receded" : ""),
         iconSize: size,
         iconAnchor: [size[0] / 2, size[1] / 2],
     });

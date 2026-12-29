@@ -56,7 +56,7 @@ test('recorded urgency remains accessible without repetitive scan subtext',()=>{
   const request={id:'r1',patient_name:'Demo Patient',hospital_name:'Northside Hospital',service_type:'ambulance',status:'in_progress',patient_snapshot:{triage:{progress:{severityBand:'urgent'}}}};
   try{
     act(()=>root.render(<MobileRequestRow request={request} onOpen={()=>{}}/>));
-    expect(host.textContent).not.toContain('Reported urgent');
+    expect(host.textContent).not.toMatch(/reported urgent/i);
     expect(host.querySelector('[data-mobile-request-row]').getAttribute('aria-label')).toContain('reported Urgent');
     act(()=>root.render(<MobileRequestRow request={{...request,status:'completed'}} onOpen={()=>{}}/>));
     expect(host.textContent).not.toContain('Reported urgent');
