@@ -10,7 +10,7 @@ import { FacilityPriceEditor } from './FacilityPriceEditor';
 import {WorkflowSheetHeader} from '../../mobile/canon/WorkflowSheetNavigation';
 import { useResolvedPricePreview } from './useResolvedPricePreview';
 
-export const PricingDetailRail = ({ price, loading, hasFilter, canEdit, onPriceConfirmed, embedded = false, canvas = false }) => {
+export const PricingDetailRail = ({ price, loading, canEdit, onPriceConfirmed, embedded = false, canvas = false }) => {
   const resolvedPreview = useResolvedPricePreview(price);
   const [editingId,setEditingId]=useState(null);
   const [detailsId,setDetailsId]=useState(null);
@@ -37,12 +37,7 @@ export const PricingDetailRail = ({ price, loading, hasFilter, canEdit, onPriceC
       <DetailRailShell embedded={embedded} canvas={canvas}>
         <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
           <BadgeDollarSign className="mb-4 h-10 w-10 text-muted-foreground/60" />
-          <h2 className="text-xl font-semibold">No rule selected</h2>
-          <p className="mt-2 max-w-[260px] text-sm text-muted-foreground">
-            {hasFilter
-              ? 'Rules matching the current filters will appear here.'
-              : 'Select a pricing rule to view its details.'}
-          </p>
+          <h2 className="text-xl font-semibold">Select a pricing rule</h2>
         </div>
       </DetailRailShell>
     );

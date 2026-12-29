@@ -257,19 +257,21 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(currentPage).toMatch(/<DirectoryAddButton\s+aria-label="New ticket"[\s\S]*?onClick=\{handleCreate\}/);
     expect(pageSource().match(/createAction=\{createAction\}/g)).toHaveLength(3);
     expect(ticketListSource() + detailRailSource()).not.toContain('New ticket');
+    expect(detailRailSource()).toContain('Select a support request</h2>');
+    expect(detailRailSource()).not.toContain('Select a request to see its details here.');
     const sharedButton = fs.readFileSync('src/components/ui/button.jsx', 'utf8');
     expect(sharedButton).toContain('navbar: "h-9 rounded-pill surface-control');
     ['className', 'data-testid', 'aria-label'].forEach((attribute) => {
       // Founder compact-decision correction: retire only the former populated
-      // rail's exact literals. The skeleton, empty state, directory and shell
-      // remain pinned; the replacement is tested as a shared workflow.
+      // rail's exact literals and the approved duplicate empty-state paragraph.
+      // The remaining skeleton, directory and shell stay pinned.
       const oldRail=execFileSync('git',['show','153fde8d:frontend/src/components/pages/support/SupportDetailRail.jsx'],{encoding:'utf8'});
       const removed=literalAttributeValues(oldRail.slice(0,oldRail.indexOf('export const SupportDetailRail')),attribute)
         .concat(literalAttributeValues(oldRail.slice(oldRail.indexOf('  const statusMeta =')),attribute));
       const baseline=literalAttributeValues(oldPage,attribute)
         .filter(value=>attribute!=='className'||(value!==LEGACY_NAVBAR_FILL&&value!=='mt-1 text-sm leading-6 text-muted-foreground'));
       if (attribute === 'className') {
-        removed.push(...retiredTicketClasses, ...Array(3).fill('mr-2 h-4 w-4'));
+        removed.push(...retiredTicketClasses, ...Array(3).fill('mr-2 h-4 w-4'), 'mt-2 max-w-[260px] text-sm text-muted-foreground');
       }
       const expected=[...baseline,...DESKTOP_ADOPTION_ADDITIONS[attribute]];
       removed.forEach(value=>{const index=expected.indexOf(value);if(index>=0)expected.splice(index,1);});

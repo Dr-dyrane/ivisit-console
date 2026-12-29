@@ -36,23 +36,18 @@ const ApprovalRailSkeleton = ({ embedded = false, canvas = true }) => (
   </DetailRailShell>
 );
 
-const ApprovalRailEmpty = ({ hasFilter, embedded = false, canvas = true }) => (
+const ApprovalRailEmpty = ({ embedded = false, canvas = true }) => (
   <DetailRailShell embedded={embedded} canvas={canvas}>
     <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
       <FileCheck className="mb-4 h-10 w-10 text-muted-foreground/60" />
-      <h2 className="text-xl font-semibold">No application selected</h2>
-      <p className="mt-2 max-w-[260px] text-sm text-muted-foreground">
-        {hasFilter
-          ? 'Applications that match your filters will appear here.'
-          : 'Select an application to review its details here.'}
-      </p>
+      <h2 className="text-xl font-semibold">Select an application</h2>
     </div>
   </DetailRailShell>
 );
 
-export const ApprovalDetailRail = ({item,queueType,canApprove,loading,hasFilter,onOpen,embedded=false,canvas=true})=>{
+export const ApprovalDetailRail = ({item,queueType,canApprove,loading,onOpen,embedded=false,canvas=true})=>{
  if(loading)return <ApprovalRailSkeleton embedded={embedded}/>;
- if(!item)return <ApprovalRailEmpty hasFilter={hasFilter} embedded={embedded}/>;
+ if(!item)return <ApprovalRailEmpty embedded={embedded}/>;
  const projection=getApprovalProjection(item,queueType),isProviders=queueType==='providers';
  const gates=isProviders?null:getFacilityReviewGates(item);
  const status=isProviders?getApprovalLabel(projection.statusKey):getFacilityStatusPresentation(item.verification_status)?.label||'Not recorded';

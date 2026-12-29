@@ -5,6 +5,7 @@ import {useMapRouteNotice} from './useMapRouteNotice';
 import {GoogleMapProvider} from './google-maps/GoogleMapProviderGuard';
 import {startForegroundLoadWindow} from './google-maps/foregroundLoadWindow';
 import {groupIncludesSelection,providerMarkerRelevant} from '../MarkerIcons/providerMarkerGroups';
+import {usePickupCollision} from '../MarkerIcons/usePickupCollision';
 import {useProviderMarkerGrouping} from '../MarkerIcons/useProviderMarkerGrouping';
 import {MapGroupChooser} from '../MarkerIcons/MapGroupChooser';
 import { MapPerspectiveControl } from './google-maps/MapPerspectiveControl';
@@ -38,6 +39,11 @@ export const GoogleMapsRenderer = ({
   const [tilesReady, setTilesReady] = useState(false);
   const replayRoute=activeRoutes.find(route=>route.motion);
   const {visible,groupIds,groups,singles,setGroupIds,closeGroup,onIdle,vehicle,arrivalGroup}=useProviderMarkerGrouping({requests:filteredRequests,ambulances,hospitals,showLayers,replay:replayRoute?.motion});
+  const collisionRoot=useRef(null);
+  const livePickupId=ambulances?.find(unit=>unit.liveDispatchVehicle)?.current_call;
+  const replayPickupId=replayRoute&&!replayRoute.motion.preview?replayRoute.motion.requestId:null;
+  const pickupId=replayPickupId||livePickupId;
+  usePickupCollision(collisionRoot,pickupId,showLayers.ambulances&&showLayers.emergencies);
   const isRelevant=(type,data)=>providerMarkerRelevant(type,data,selectedMarker,activeRoutes);
   const selectMarker=marker=>{closeGroup();setSelectedMarker?.(marker);};
   const [routeStates,setRouteStates]=useState({});
@@ -67,7 +73,7 @@ export const GoogleMapsRenderer = ({
     );
   }
   return (
-    <div className="relative h-full w-full" data-google-basemap={tilesReady ? 'ready' : 'loading'}>
+    <div ref={collisionRoot} className="relative h-full w-full" data-google-basemap={tilesReady ? 'ready' : 'loading'}>
     <GoogleMapProvider apiKey={GOOGLE_MAPS_API_KEY} libraries={useCloudMapStyling ? ['marker'] : []} onUnavailable={fail}>
       <Map
         {...(GOOGLE_MAP_ID ? { mapId: GOOGLE_MAP_ID } : {})}

@@ -21,5 +21,6 @@
     "deploymentEnabled": {
       "reconcile-console-source-ci-20261229": false
     }
-  }
+  },
+  "ignoreCommand": "sh scripts/ignore-synced-vercel-build.sh"
 }

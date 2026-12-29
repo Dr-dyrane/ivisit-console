@@ -4,7 +4,7 @@ import { InsuranceRecordWorkflow } from '../../modals/InsuranceModal';
 import { DetailRailShell } from '../../console/WorkspaceStage';
 import { Shimmer } from '../../console/primitives';
 
-export const InsuranceDetailRail = ({ policy, denied, loading, hasFilter, onView, embedded = false }) => {
+export const InsuranceDetailRail = ({ policy, denied, loading, onView, embedded = false }) => {
   if (loading && !policy) {
     return (
       <DetailRailShell embedded={embedded}>
@@ -37,12 +37,7 @@ export const InsuranceDetailRail = ({ policy, denied, loading, hasFilter, onView
       <DetailRailShell embedded={embedded}>
         <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
           <Shield className="mb-4 h-10 w-10 text-muted-foreground/60" />
-          <h2 className="text-xl font-semibold">No policy selected</h2>
-          <p className="mt-2 max-w-[260px] text-sm text-muted-foreground">
-            {hasFilter
-              ? 'Policies matching the current filters will appear here.'
-              : 'Select a policy to view its details.'}
-          </p>
+          <h2 className="text-xl font-semibold">Select a policy</h2>
         </div>
       </DetailRailShell>
     );

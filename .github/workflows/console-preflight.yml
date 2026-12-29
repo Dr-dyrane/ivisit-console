@@ -41,7 +41,7 @@ jobs:
         working-directory: tools/release-preflight
         run: |
           npm ci --ignore-scripts
-          node --test preflight.test.cjs
+          node --test preflight.test.cjs vercel-skip.test.cjs
       - name: Build Console without production credentials
         working-directory: frontend
         run: |

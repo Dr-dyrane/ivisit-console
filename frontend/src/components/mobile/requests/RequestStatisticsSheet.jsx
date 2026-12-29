@@ -19,7 +19,7 @@ export const RequestStatisticsSheet = ({ open, onClose, stats, loading, error })
   const value = key => unavailable ? null : reportedCount(stats[key]);
   return <MobileDetailSheet isOpen onClose={onClose} title="Request statistics" workflowActive onWorkflowClose={onClose}
     workflow={<>
-      <WorkflowSheetHeader title="Request statistics" subtitle="Current snapshot" />
+      <WorkflowSheetHeader title="Request statistics" />
       <div className="space-y-5 pb-5" data-request-statistics>
         <div className="px-2 pt-2">
           <p className="text-xs font-medium text-muted-foreground">Matching requests · all statuses</p>

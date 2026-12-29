@@ -16,12 +16,11 @@ const RailFacts=({organization,onView})=>{
     <WorkflowRow icon={identity.icon} label="Open full details" onClick={()=>onView(organization)}/>
   </>;
 };
-export const OrganizationDetailRail=({organization,loading,hasFilter,onView,embedded=false})=>(
+export const OrganizationDetailRail=({organization,loading,onView,embedded=false})=>(
   <DetailRailShell embedded={embedded}>
     {loading&&!organization?<Shimmer className="h-32 rounded-modal"/>:organization?<RailFacts key={organization.id} organization={organization} onView={onView}/>:<div className="flex min-h-[360px] flex-col items-center justify-center text-center">
       <Building2 className="mb-4 h-10 w-10 text-muted-foreground/60"/>
-      <h2 className="text-xl font-semibold">No organization selected</h2>
-      <p className="mt-2 text-sm text-muted-foreground">{hasFilter ? 'Organizations that match your filters will appear here.' : 'Select an organization to see its details here.'}</p>
+      <h2 className="text-xl font-semibold">Select an organization</h2>
     </div>}
   </DetailRailShell>
 );

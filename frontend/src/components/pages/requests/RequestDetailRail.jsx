@@ -11,7 +11,6 @@ export const RequestDetailRail = ({
   controller,
   currentUser,
   loading,
-  hasFilter = false,
   onView,
   onDelete,
   onDispatch,
@@ -56,10 +55,7 @@ export const RequestDetailRail = ({
       ) : (
         <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
           <Info className="mb-4 h-10 w-10 text-muted-foreground/60" aria-hidden="true"/>
-          <h2 className="text-xl font-semibold">No request selected</h2>
-          <p className="mt-2 max-w-[260px] text-sm text-muted-foreground">
-            {hasFilter ? 'Requests that match your filters will appear here.' : 'Select a request to see its details here.'}
-          </p>
+          <h2 className="text-xl font-semibold">Select a request</h2>
         </div>
       )}
     </DetailRailShell>

@@ -35,7 +35,7 @@ export function useDemoMapReplay({privateLocationView,loading,error,mapData,role
   const activeRoutes=practiceMotion?[{
     id:'simulation-'+replay.requestId,kind:'destination',state:'simulated',simulated:true,
     routable:false,color:routePrimaryColor,positions:replay.mappedRoadPositions,
-    motion:{preview:!frame,second:frame?.time??0,playing:replay.playing,unitId:replay.unitId,arrived:Boolean(frame?.arrived),
+    motion:{requestId:replay.requestId,preview:!frame,second:frame?.time??0,playing:replay.playing,unitId:replay.unitId,arrived:Boolean(frame?.arrived),
       facilityId:routeEmergency?.hospital_id,close:Boolean(frame&&!frame.arrived&&frame.distanceRemaining!==null&&frame.distanceRemaining<=250)},
   }]:frame?.arrived?[]:!frame&&!mappedPreview?canonicalRoutes:[{
     id:'simulation-'+replay.requestId,kind:'destination',state:'simulated',simulated:true,

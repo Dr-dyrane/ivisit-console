@@ -156,9 +156,9 @@ const SubscriberRow = ({ subscriber, focused, onFocus, onView, selectable, check
   );
 };
 
-export const SubscriberDetailRail = ({ subscriber, denied, loading, hasFilter, onView, embedded = false }) => {
+export const SubscriberDetailRail = ({ subscriber, denied, loading, onView, embedded = false }) => {
   if (loading && !subscriber) return <DetailRailShell embedded={embedded}><Shimmer className="h-32 rounded-modal" /><div className="mt-4 space-y-2">{[0, 1, 2, 3].map((i) => <Shimmer key={i} className="h-[52px] rounded-inner" />)}</div></DetailRailShell>;
   if (denied) return <DetailRailShell embedded={embedded}><div className="flex min-h-[360px] flex-col items-center justify-center text-center"><Users className="mb-4 h-10 w-10 text-muted-foreground/60" /><h2 className="text-xl font-semibold">Subscriber access unavailable</h2><p className="mt-2 max-w-[260px] text-sm text-muted-foreground">This account does not have access to subscriber records.</p></div></DetailRailShell>;
-  if (!subscriber) return <DetailRailShell embedded={embedded}><div className="flex min-h-[360px] flex-col items-center justify-center text-center"><Users className="mb-4 h-10 w-10 text-muted-foreground/60" /><h2 className="text-xl font-semibold">No subscriber selected</h2><p className="mt-2 max-w-[260px] text-sm text-muted-foreground">{hasFilter ? 'Subscribers matching the current filters will appear here.' : 'Select a subscriber to view details.'}</p></div></DetailRailShell>;
+  if (!subscriber) return <DetailRailShell embedded={embedded}><div className="flex min-h-[360px] flex-col items-center justify-center text-center"><Users className="mb-4 h-10 w-10 text-muted-foreground/60" /><h2 className="text-xl font-semibold">Select a subscriber</h2></div></DetailRailShell>;
   return <DetailRailShell embedded={embedded}><SubscriberRecordWorkflow key={subscriber.id} subscriber={subscriber}/></DetailRailShell>;
 };

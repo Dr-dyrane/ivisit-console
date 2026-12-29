@@ -7,7 +7,6 @@ import { HealthNewsRecordWorkflow } from '../../modals/HealthNewsModal';
 export const HealthNewsDetailRail = ({
   news,
   loading,
-  hasFilter,
   onView,
   activeActionFeedback,
   relatedEntries = [],
@@ -41,10 +40,7 @@ export const HealthNewsDetailRail = ({
       <DetailRailShell embedded={embedded}>
         <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
           <Newspaper className="mb-4 h-10 w-10 text-muted-foreground/60" />
-          <h2 className="text-xl font-semibold">No article selected</h2>
-          <p className="mt-2 max-w-[260px] text-sm text-muted-foreground">
-            {hasFilter ? 'Articles that match your filters will appear here.' : 'Select an article to see its details here.'}
-          </p>
+          <h2 className="text-xl font-semibold">Select an article</h2>
         </div>
       </DetailRailShell>
     );

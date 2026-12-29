@@ -22,7 +22,7 @@ export const HospitalStatisticsSheet=({open,onClose,stats,hospitals,profile,load
   if(!open)return null;
   return <MobileDetailSheet isOpen onClose={onClose} title="Hospital statistics" workflowActive onWorkflowClose={onClose}
     workflow={<>
-      <WorkflowSheetHeader title="Hospital statistics" subtitle="Current snapshot"/>
+      <WorkflowSheetHeader title="Hospital statistics"/>
       <div className="space-y-5 pb-5" data-hospital-statistics>
         <div className="px-2 pt-2">
           <p className="text-xs font-medium text-muted-foreground">Matching hospitals · all statuses</p>

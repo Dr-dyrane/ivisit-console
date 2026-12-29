@@ -1,8 +1,9 @@
-import React, { useState, useCallback, useLayoutEffect } from 'react';
+import React, { useState, useCallback, useLayoutEffect, useRef } from 'react';
 import 'leaflet/dist/leaflet.css';
 import {useMapRouteNotice} from './useMapRouteNotice';
 import L from 'leaflet';
 import {visibleProviderMarkers,groupProviderMarkers,markerGroupHtml,groupIncludesSelection,providerMarkerRelevant} from '../MarkerIcons/providerMarkerGroups';
+import {usePickupCollision} from '../MarkerIcons/usePickupCollision';
 import {MapGroupChooser} from '../MarkerIcons/MapGroupChooser';
 import {
 	MapContainer,
@@ -49,9 +50,14 @@ const LeafletBasemap = ({center,zoom,emergencies,ambulances,hospitals,routes,use
     const closeGroup=useCallback(()=>setGroupIds(null),[]);
     const movingRoute=routes?.find(route=>route.motion);
     const movingVehicle=!movingRoute?.motion.preview&&showLayers.ambulances&&ambulances?.find(unit=>unit.id===movingRoute?.motion.unitId);
+    const collisionRoot=useRef(null);
+    const livePickupId=ambulances?.find(unit=>unit.liveDispatchVehicle)?.current_call;
+    const replayPickupId=movingRoute&&!movingRoute.motion.preview?movingRoute.motion.requestId:null;
+    const pickupId=replayPickupId||livePickupId;
+    usePickupCollision(collisionRoot,pickupId,showLayers.ambulances&&showLayers.emergencies);
     const visible=visibleProviderMarkers({requests:emergencies,ambulances,hospitals,showLayers});
     useMapRouteNotice(hasTiles?(movingRoute ? null : routes?.length ? "Direct connection · not a driving route" : onRetryPrimary ? "Using backup map" : null):tileError?"Map tiles unavailable":null,onRetryPrimary);
-    return (<div className={`relative isolate h-full w-full ivisit-osm-${theme}`} data-geographic-basemap={hasTiles ? 'ready' : 'unavailable'} data-map-provider="openstreetmap" data-map-tile-mode={hasTiles?tileMode:tileMode==='vector'?'loading-vector':tileError?'limited':'loading-raster'}>
+    return (<div ref={collisionRoot} className={`relative isolate h-full w-full ivisit-osm-${theme}`} data-geographic-basemap={hasTiles ? 'ready' : 'unavailable'} data-map-provider="openstreetmap" data-map-tile-mode={hasTiles?tileMode:tileMode==='vector'?'loading-vector':tileError?'limited':'loading-raster'}>
         <style>{'.ivisit-osm-light .leaflet-tile-pane{filter:grayscale(.52) saturate(.55) contrast(.83) brightness(1.08)} .ivisit-osm-dark .leaflet-tile-pane{filter:grayscale(.80) invert(.96) contrast(.85) brightness(.69) saturate(.35)}'}</style>
         {!hasTiles && <div className="absolute inset-0 z-[2]">{fallback}</div>}
         <div className="absolute inset-0 z-[1]" style={{visibility: hasTiles ? 'visible' : 'hidden'}} aria-hidden={!hasTiles}>

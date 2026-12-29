@@ -43,3 +43,9 @@
 .map-live-dispatch-art{
   position:relative;display:grid;place-items:center;width:44px;height:44px;
 }
+
+/* Quiet just the visual badge where it crosses its own ambulance artwork. */
+.provider-map-marker[data-map-pickup-overlap] .provider-marker-ball{opacity:.42}
+@media(prefers-contrast:more){
+  .provider-map-marker[data-map-pickup-overlap] .provider-marker-ball{opacity:.72}
+}

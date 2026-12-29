@@ -4,7 +4,7 @@ import { DetailRailShell } from '../../console/WorkspaceStage';
 import { Shimmer } from '../../console/primitives';
 import { UserRecordWorkflow } from '../../modals/UserModal';
 
-export const UsersDetailRail = ({ user, loading, hasFilter, canManage, onSave, onDeparted, embedded = false }) => {
+export const UsersDetailRail = ({ user, loading, canManage, onSave, onDeparted, embedded = false }) => {
   if (loading) {
     return (
       <DetailRailShell embedded={embedded}>
@@ -36,10 +36,7 @@ export const UsersDetailRail = ({ user, loading, hasFilter, canManage, onSave, o
       <DetailRailShell embedded={embedded}>
         <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
           <Users className="mb-4 h-10 w-10 text-muted-foreground/60" />
-          <h2 className="text-xl font-semibold">No user selected</h2>
-          <p className="mt-2 max-w-[260px] text-sm text-muted-foreground">
-            {hasFilter ? 'Users that match your filters will appear here.' : 'Select a user to see their details here.'}
-          </p>
+          <h2 className="text-xl font-semibold">Select a user</h2>
         </div>
       </DetailRailShell>
     );

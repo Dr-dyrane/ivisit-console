@@ -16,7 +16,7 @@ export const OrganizationStatisticsSheet=({open,onClose,stats,loading,error})=>{
       {label:'Payout gap',value:count('payout_gap')??'Unavailable',description:'Operational organizations without positive balance; not a verification or dispatch readiness measure'},
     ]}}};
   return <MobileDetailSheet isOpen onClose={onClose} title="Organization statistics" workflowActive onWorkflowClose={onClose}
-    workflow={<><WorkflowSheetHeader title="Organization statistics" subtitle="Current snapshot"/><div className="space-y-5 pb-5" data-organization-statistics>
+    workflow={<><WorkflowSheetHeader title="Organization statistics"/><div className="space-y-5 pb-5" data-organization-statistics>
       <div className="px-2 pt-2"><p className="text-xs font-medium text-muted-foreground">Matching organizations · all statuses</p><p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-foreground">{count('all')??'—'}</p></div>
       {(loading||error)&&<p role="status" className="text-xs text-muted-foreground">{loading?'Updating statistics…':'Statistics unavailable. Refresh the registry.'}</p>}
       <CopilotActionButton label="Explain these numbers" request={copilotRequest} onBeforeOpen={onClose}/>

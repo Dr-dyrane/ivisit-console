@@ -7,7 +7,6 @@ import { SupportRequestOverview } from './SupportRequestOverview';
 export const SupportDetailRail = ({
   ticket,
   loading,
-  hasFilter,
   canManage,
   canAssign,
   assignPending,
@@ -44,10 +43,7 @@ export const SupportDetailRail = ({
       <DetailRailShell embedded={embedded}>
         <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
           <Headphones className="mb-4 h-10 w-10 text-muted-foreground/60" />
-          <h2 className="text-xl font-semibold">No request selected</h2>
-          <p className="mt-2 max-w-[260px] text-sm text-muted-foreground">
-            {hasFilter ? 'Requests that match your filters will appear here.' : 'Select a request to see its details here.'}
-          </p>
+          <h2 className="text-xl font-semibold">Select a support request</h2>
         </div>
       </DetailRailShell>
     );
