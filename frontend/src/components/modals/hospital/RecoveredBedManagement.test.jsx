@@ -1,6 +1,8 @@
 import React,{act} from 'react';
+import {revealDisclosure} from '../../../utils/revealDisclosure';
+jest.mock('../../../utils/revealDisclosure',()=>({revealDisclosure:jest.fn()}));
 import {createRoot} from 'react-dom/client';
-import {RecoveredBedCapacityFlow,RecoveredBedCategoryFlow,RecoveredBedRetirementFlow} from './RecoveredBedManagement';
+import {RecoveredBedWorkspace,RecoveredBedCapacityFlow,RecoveredBedCategoryFlow,RecoveredBedRetirementFlow} from './RecoveredBedManagement';
 import * as service from '../../../services/hospitals/recoveredBedInventory';
 jest.mock('../../../lib/supabase',()=>({supabase:{from:jest.fn(),rpc:jest.fn()}}));
 jest.mock('../../../services/authService',()=>({getCurrentUser:jest.fn()}));
@@ -19,3 +21,32 @@ test('initial setup includes available beds and ICU, with explicit confirmation 
 test('initial counts cannot exceed capacity',async()=>{service.loadBedCapacity.mockResolvedValue(initial);await render(<RecoveredBedCapacityFlow hospital={hospital}/>);await enter('new-total-beds','12');await enter('initial-available-beds','13');expect(button('Review').disabled).toBe(true);expect(service.changeBedCapacity).not.toHaveBeenCalled()});
 test('uncertain capacity result does not resend a write',async()=>{const snapshot={...initial,total:12,available:4,icu:1,bedAvailability:{available:4,standard:3,icu:1}};service.loadBedCapacity.mockResolvedValue(snapshot);service.changeBedCapacity.mockRejectedValue(new Error('Not confirmed'));service.checkBedCapacity.mockResolvedValue({confirmed:true,latest:{...snapshot,total:16}});await render(<RecoveredBedCapacityFlow hospital={hospital}/>);await enter('new-total-beds','16');await click('Review');await click('Confirm capacity');await click('Check current capacity');expect(service.changeBedCapacity).toHaveBeenCalledTimes(1);expect(service.checkBedCapacity).toHaveBeenCalledTimes(1)});
 test('bed-category receiver reports existing counts without a write',async()=>{service.loadBedCapacity.mockResolvedValue({...initial,total:12,available:4,icu:1,bedAvailability:{available:4,standard:3,icu:1}});await render(<RecoveredBedCategoryFlow hospitalId={hospital.id} category="icu"/>);expect(host.querySelector('#category-available-beds')?.value).toBe('1');expect(service.changeBedCategory).not.toHaveBeenCalled()});
+test('zero inventory explains the fallback setup entry only for managers', async()=>{
+  const configure=jest.fn();
+  const props={hospital,availability:{total:0,available:0},activeReservations:[]};
+  await render(<RecoveredBedWorkspace {...props}/>);
+  expect(host.textContent).not.toContain('Set up capacity');
+  await render(<RecoveredBedWorkspace {...props} onConfigure={configure}/>);
+  const entry=Array.from(host.querySelectorAll('button')).find(node=>node.textContent.includes('Set up capacity'));
+  expect(entry.textContent).toContain('Total capacity');
+  await act(async()=>entry.click());
+  expect(configure).toHaveBeenCalledTimes(1);
+});
+test('invalid capacity is described and review receives focus without confirming',async()=>{
+  service.loadBedCapacity.mockResolvedValue({...initial,total:12,available:4,icu:1,bedAvailability:{available:4,standard:3,icu:1}});
+  await render(<RecoveredBedCapacityFlow hospital={hospital}/>);
+  await enter('new-total-beds','1');
+  const input=host.querySelector('#new-total-beds');
+  const warning=host.querySelector('[role="alert"]');
+  expect(warning.id).toBe('capacity-warning');
+  expect(input.getAttribute('aria-describedby')).toContain(warning.id);
+  expect(revealDisclosure).toHaveBeenLastCalledWith(warning);
+  expect(input.getAttribute('aria-invalid')).toBe('true');
+  expect(button('Review').disabled).toBe(true);
+  await enter('new-total-beds','14');
+  expect(input.hasAttribute('aria-invalid')).toBe(false);
+  await click('Review');
+  expect(document.activeElement.textContent).toBe('Review capacity change');
+  expect(button('Confirm capacity').disabled).toBe(false);
+  expect(service.changeBedCapacity).not.toHaveBeenCalled();
+});

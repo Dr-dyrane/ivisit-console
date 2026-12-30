@@ -6,4 +6,12 @@ if [ "${VERCEL_GIT_COMMIT_REF-}" = main ] && [ "$commit_subject" = "$sync_subjec
   printf '%s\n' 'Skip duplicate Git build for the manually promoted Console reconciliation.'
   exit 0
 fi
+# A separate one-off source sync for the already verified v1.0.81 release.
+# Must be used with the reviewed single-parent, full-tree commit, never a merge
+# that can add content. Vercel's ignore worker can run without .git on disk.
+series_sync_subject='Reconcile public Console source with verified v1.0.81 [ivisit-sync-d8557362]'
+if [ "${VERCEL_GIT_COMMIT_REF-}" = main ] && [ "$commit_subject" = "$series_sync_subject" ]; then
+  printf '%s\n' 'Skip duplicate Git build for the manually promoted Console v1.0.81 source reconciliation.'
+  exit 0
+fi
 exit 1

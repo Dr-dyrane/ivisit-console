@@ -1,20 +1,22 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Eye, EyeOff, Lock, Mail, UserRound } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const AdminAccountStep = () => {
+export const AdminAccountStep = ({ authPending = false }) => {
   const {
     formData,
     updateFormData,
     setStepValid,
     confirmationRequired,
     signInWithGoogle,
+    createAdminAccount,
     isSubmitting,
+    isCurrentStepValid,
   } = useOnboarding();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -45,8 +47,14 @@ export const AdminAccountStep = () => {
     );
   }
 
+  const canContinue = !authPending && !isSubmitting && isCurrentStepValid && isValid;
+  const submitAccount = (event) => {
+    event.preventDefault();
+    if (canContinue) createAdminAccount();
+  };
+
   return (
-    <div className="space-y-4">
+    <form className="space-y-4" onSubmit={submitAccount}>
       <label className="block">
         <span className="mb-2 block text-sm font-medium text-muted-foreground">Full name</span>
         <span className="relative block rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
@@ -104,6 +112,12 @@ export const AdminAccountStep = () => {
         </span>
       </label>
 
+      <button type="submit" disabled={!canContinue} aria-busy={isSubmitting}
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50">
+        {isSubmitting ? 'Please wait' : 'Continue'}
+        {isSubmitting ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+      </button>
+
       <div className="flex items-center gap-3 py-2 text-xs text-muted-foreground" aria-hidden="true">
         <span className="h-px flex-1 bg-[hsl(var(--muted-foreground)/0.08)]" />
         or
@@ -120,11 +134,7 @@ export const AdminAccountStep = () => {
         Continue with Google
       </button>
 
-      <p className="pt-2 text-center text-sm text-muted-foreground">
-        Already registered?{' '}
-        <Link to="/login" className="font-semibold text-foreground underline underline-offset-4">Sign in</Link>
-      </p>
-    </div>
+    </form>
   );
 };
 

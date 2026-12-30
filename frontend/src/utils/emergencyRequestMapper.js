@@ -316,7 +316,7 @@ export const buildEmergencyRenderProjection = (row, options = {}) => {
     facilityDisplay: {
       hospitalId: row?.hospital_id || null,
       organizationId: row?.organization_id || null,
-      name: row?.hospital_name || row?.hospital?.name || 'Not assigned',
+      name: row?.hospital_name || row?.hospital?.name || (row?.hospital_id ? 'Assigned facility' : 'Not assigned'),
       assignmentState: row?.hospital_id ? 'assigned' : 'unassigned',
     },
     paymentDisplay: {

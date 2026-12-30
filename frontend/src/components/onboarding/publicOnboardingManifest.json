@@ -1,0 +1,131 @@
+[
+  {
+    "id": "console-organization-onboarding",
+    "topic": "create-admin-account",
+    "title": "Create your admin account",
+    "version": "844e8460c9f2b853",
+    "surface": "console",
+    "series": "Onboarding",
+    "batch_order": 1,
+    "duration_ms": 33200,
+    "role": "public",
+    "bucket": "support-onboarding-public",
+    "status": "review",
+    "assets": [
+      {
+        "filename": "video.mp4",
+        "path": "console/create-admin-account/844e8460c9f2b853/video.mp4",
+        "mime": "video/mp4",
+        "bytes": 2284671,
+        "sha256": "844e8460c9f2b853e5895014847ae2cb43af496ee0be38da8765115adf15115c"
+      },
+      {
+        "filename": "captions.en.vtt",
+        "path": "console/create-admin-account/844e8460c9f2b853/captions.en.vtt",
+        "mime": "text/vtt",
+        "bytes": 614,
+        "sha256": "9fae74a8fa90c394f1e1495155b759359a9d48bd3014f96fef7f54af6b2132ce"
+      },
+      {
+        "filename": "poster.jpg",
+        "path": "console/create-admin-account/844e8460c9f2b853/poster.jpg",
+        "mime": "image/jpeg",
+        "bytes": 76854,
+        "sha256": "f51ad1962677d3a7149d7fb77a7d847d7ce727a10a548f3446123b945b428959"
+      },
+      {
+        "filename": "thumbnail.jpg",
+        "path": "console/create-admin-account/844e8460c9f2b853/thumbnail.jpg",
+        "mime": "image/jpeg",
+        "bytes": 44424,
+        "sha256": "323b64f704574a6837604a5f41396384a86dab20745939ef7647496bf6bd8227"
+      }
+    ]
+  },
+  {
+    "id": "console-organization-details",
+    "topic": "organization-details",
+    "title": "Add your organization details",
+    "version": "4724dde3bb846644",
+    "surface": "console",
+    "series": "Onboarding",
+    "batch_order": 2,
+    "duration_ms": 39200,
+    "role": "public",
+    "bucket": "support-onboarding-public",
+    "status": "review",
+    "assets": [
+      {
+        "filename": "video.mp4",
+        "path": "console/organization-details/4724dde3bb846644/video.mp4",
+        "mime": "video/mp4",
+        "bytes": 3257096,
+        "sha256": "4724dde3bb846644542d68595a4ba0d9d57d8e2fdb153303f0770f0493fc6010"
+      },
+      {
+        "filename": "captions.en.vtt",
+        "path": "console/organization-details/4724dde3bb846644/captions.en.vtt",
+        "mime": "text/vtt",
+        "bytes": 770,
+        "sha256": "002db2aba526c8656f877500593b29a9b2228afcc4fc994098f0ec3086af703d"
+      },
+      {
+        "filename": "poster.jpg",
+        "path": "console/organization-details/4724dde3bb846644/poster.jpg",
+        "mime": "image/jpeg",
+        "bytes": 77344,
+        "sha256": "312e3281a780191dccc225d038964166e2078634fadd2b3d2caf41893ab37b7b"
+      },
+      {
+        "filename": "thumbnail.jpg",
+        "path": "console/organization-details/4724dde3bb846644/thumbnail.jpg",
+        "mime": "image/jpeg",
+        "bytes": 43106,
+        "sha256": "7294135797a1fdba6a0deb28f10cae63e549ac10dccf3d42698bb86bf3ff0670"
+      }
+    ]
+  },
+  {
+    "id": "console-organization-verification",
+    "topic": "organization-verification",
+    "title": "Prepare your verification documents",
+    "version": "9d568fa2b665664f",
+    "surface": "console",
+    "series": "Onboarding",
+    "batch_order": 3,
+    "duration_ms": 40000,
+    "role": "public",
+    "bucket": "support-onboarding-public",
+    "status": "review",
+    "assets": [
+      {
+        "filename": "video.mp4",
+        "path": "console/organization-verification/9d568fa2b665664f/video.mp4",
+        "mime": "video/mp4",
+        "bytes": 3294953,
+        "sha256": "9d568fa2b665664f62b5196bdaaf8c8e79b44567b06635482ce687c9324f43c8"
+      },
+      {
+        "filename": "captions.en.vtt",
+        "path": "console/organization-verification/9d568fa2b665664f/captions.en.vtt",
+        "mime": "text/vtt",
+        "bytes": 805,
+        "sha256": "4c65f7bd67d29dc839247c68ef72da99de594e0b227b76c5ee4f5be60e1808ef"
+      },
+      {
+        "filename": "poster.jpg",
+        "path": "console/organization-verification/9d568fa2b665664f/poster.jpg",
+        "mime": "image/jpeg",
+        "bytes": 81355,
+        "sha256": "62165d1e7a31c03065d6b6ae1d3e8462d67ead96fb73b2c6199b88a029587cbb"
+      },
+      {
+        "filename": "thumbnail.jpg",
+        "path": "console/organization-verification/9d568fa2b665664f/thumbnail.jpg",
+        "mime": "image/jpeg",
+        "bytes": 43780,
+        "sha256": "d6f0236c709f50f7f9c6cad7d22c76d93c8fd59e509b4cba90569ab78566ff50"
+      }
+    ]
+  }
+]

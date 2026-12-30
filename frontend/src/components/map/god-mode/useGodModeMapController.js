@@ -18,6 +18,8 @@ import {
 } from '../mapViewModel';
 import { operatorLocationCopy, useOperatorLocation } from '../useOperatorLocation';
 import { supportsMappedDemoCorridor } from '../../../demo/osm/lagosDemoMap';
+import { canPreviewHospitalCreate } from '../../pages/hospitals/hospitalCreateModel';
+import { canLiveHospitalCreate, liveHospitalCreateEnabled } from '../../pages/hospitals/hospitalCreateLiveService';
 import { demoPreviewEnabled } from '../../../lib/supabase';
 import { useDemoMapReplay, projectDemoUnits, selectMapBasemap } from './useDemoMapReplay';
 import { GOOGLE_MAPS_API_KEY } from '../MapRenderers/google-maps/presentation';
@@ -192,7 +194,11 @@ export function useGodModeMapController() {
     selection:selectedMarker,facilityId:routeEmergency?.hospital_id});
   const network = useMemo(() => !isDriverMode ? buildNetworkMapModel({
     hospitals, emergencies: emergencyRequests, sourceState: mapData.sourceState, role: roleKind,
-  }) : null, [roleKind, isDriverMode, hospitals, emergencyRequests, mapData.sourceState]);
+    directoryCreate: { facilities: canPreviewHospitalCreate(demoPreviewEnabled,profile) || (!demoPreviewEnabled && canLiveHospitalCreate(liveHospitalCreateEnabled,profile)),
+      fleet: roleKind==='admin' || roleKind==='org_admin' },
+    directoryActorId: !demo&&profile?.role==='admin'&&profile?.id===user?.id ? user?.id : undefined,
+    scopeKey: JSON.stringify([user?.id, profile?.organization_id, profile?.role, demo]),
+  }) : null, [roleKind, isDriverMode, hospitals, emergencyRequests, mapData.sourceState, user?.id, profile, demo]);
   const {attentionOnly,setAttentionOnly}=useMapAttention({user,profile,roleKind,demo,privateLocationView,network});
   const networkMarkers=useMemo(()=>{
     if(!network)return null;

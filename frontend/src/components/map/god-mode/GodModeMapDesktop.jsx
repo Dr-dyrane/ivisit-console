@@ -1,4 +1,5 @@
 import {MapRideMetricsIsland} from '../MapRideMetrics';
+import { MobileMapDetailSheet } from '../../mobile/mobile-map/MobileMapDetailSheet';
 import { NetworkMapSheet } from './NetworkMapSheet';
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
@@ -130,7 +131,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
               onAssignmentAction={handleDriverAssignmentAction}
               hospitals={driverHospitals}
             />
-          ) : network ? <NetworkMapSheet compactBrowse network={network} units={networkUnits} visibility={networkVisibility} changeVisibility={changeVisibility} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/> : !selectedMarker && (
+          ) : network ? <NetworkMapSheet refresh={refresh} key={network.scopeKey} compactBrowse network={network} units={networkUnits} visibility={networkVisibility} changeVisibility={changeVisibility} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/> : !selectedMarker && (
             <MapViewportSummary
               lens={mapLens}
               locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
@@ -139,16 +140,18 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
             />
           )}
 
+          {network && selectedMarker && selectedMarker.type!=='hospital' && <MobileMapDetailSheet networkDetail controller={controller}
+            setSelectedMarker={setSelectedMarker} closeSelectedMarker={closeSelectedMarker}/>}
           <MapFloatingControls demo={demo} onRefresh={refresh} onLocate={handleRouteRecenter} refreshing={loading} locating={locationStatus==='locating'} privateLocationView={privateLocationView}>
             {!isDriverMode && !network && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
           </MapFloatingControls>
         </div>
 
         <div className="map-wide-detail-rail">
-          <MapRideMetricsIsland/>
+          <MapRideMetricsIsland compactDriverFallback={isDriverMode}/>
           <MarkerDetailPanel
             replayRequestId={controller.replay?.requestId}
-            selectedMarker={network && selectedMarker?.type==='hospital' ? null : selectedMarker}
+            selectedMarker={network ? null : selectedMarker}
             setSelectedMarker={setSelectedMarker}
             closeSelectedMarker={closeSelectedMarker}
             onRefresh={refresh}

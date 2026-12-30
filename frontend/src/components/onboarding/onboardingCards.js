@@ -9,7 +9,7 @@ export function onboardingCards(stage,data,correction=false) {
   const card=(id,title,detail,ready=true,centered=false)=>({id,title,detail,ready,centered});
   const guidance=evidenceGuidance(data,correction);
   switch(stage){
-    case 'account': return [card('account','Create your administrator account','Use your work email or continue with Google.')];
+    case 'account': return [card('account','Create your admin account','Use your work email or continue with Google.')];
     case 'organization': return [
       card('type','Tell us who you represent','Choose the kind of organization you manage.',Boolean(data.organizationType)),
       card('name','Find your organization','Register a new organization or find an existing facility.',existing?Boolean(data.existingFacilityId)&&['hospital','clinic'].includes(data.organizationType):filled(data.organizationName,2)),

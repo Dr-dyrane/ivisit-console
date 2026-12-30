@@ -19,6 +19,14 @@ import {
 } from '../../mobile/requests/mobileEmergencyModel';
 
 describe('Requests page model', () => {
+  it('does not call a linked, unnamed bed facility unassigned', () => {
+    const bed = { id: 'request-1', service_type: 'bed', status: 'in_progress', hospital_name: null };
+    expect(buildEmergencyRenderProjection({ ...bed, hospital_id: 'hospital-1' }).facilityDisplay)
+      .toMatchObject({ name: 'Assigned facility', assignmentState: 'assigned' });
+    expect(buildEmergencyRenderProjection(bed).facilityDisplay)
+      .toMatchObject({ name: 'Not assigned', assignmentState: 'unassigned' });
+  });
+
   it('uses the same lifecycle marker and color in status filters', () => {
     const options=REQUEST_FILTER_SCHEMA.find(field=>field.key==='status').options;
     expect(options.map(o=>o.value)).toEqual(['pending_approval','in_progress','accepted','arrived','completed','cancelled','payment_declined']);

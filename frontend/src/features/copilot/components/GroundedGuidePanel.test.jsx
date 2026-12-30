@@ -123,6 +123,13 @@ test('conversational dispatch steps and a handoff do not imply a dispatch',async
    expect(el.textContent).toContain('Choose the request');
    await ask('What should I do next?');
    expect(el.querySelector('[aria-label="Workflow guide"]').textContent).toContain('Check readiness');
+   await ask('What if there’s no driver?');
+   expect(el.querySelector('[aria-label="Workflow guide"]').textContent).toContain('Check readiness');
+   expect(el.querySelector('[aria-label="Workflow guide"]').textContent).toContain('ask your organization’s fleet administrator');
+   await ask('And what if no units are available?');
+   expect(el.querySelector('[aria-label="Workflow guide"]').textContent).toContain('Check readiness');
+   expect(el.querySelector('[aria-label="Workflow guide"]').textContent).toContain('check availability and staffing');
+   expect([...el.querySelectorAll('[aria-label="Workflow guide"] button')].some(button=>button.textContent==='Open requests')).toBe(true);
    await ask('Go back a step');
    expect(el.querySelector('[aria-label="Workflow guide"]').textContent).toContain('Choose the request');
    await ask('Can you do it for me?');

@@ -11,8 +11,10 @@ import { VerificationStep } from './VerificationStep';
 import {OnboardingIviHelp} from './OnboardingIviHelp';
 import {IviMark} from '../../features/copilot/components/IviMark';
 import { onboardingCards } from './onboardingCards';
+import {OnboardingGuideTrigger,OnboardingGuidePlayer} from './OnboardingGuide';
+import {publicOnboardingChapter} from './publicOnboardingMedia';
 
-const StepContent = ({ card, onContinue }) => {
+const StepContent = ({ card, onContinue, authPending }) => {
   const { currentStepConfig, direction } = useOnboarding();
   const reduced = useReducedMotion();
   const components = {
@@ -33,7 +35,7 @@ const StepContent = ({ card, onContinue }) => {
         exit={{ opacity: 0, x: reduced ? 0 : direction >= 0 ? -18 : 18 }}
         transition={{ duration: reduced ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
       >
-        <ActiveStep card={card.id} onContinue={onContinue} />
+        <ActiveStep card={card.id} onContinue={onContinue} authPending={authPending} />
       </motion.div>
     </AnimatePresence>
   );
@@ -48,7 +50,6 @@ const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards,
     isLastStep,
     isSubmitting, submissionUncertain,
     goPrev,
-    createAdminAccount,
     submitOnboarding,
     goNext, reviewEdit, finishReviewEdit,
     user,
@@ -60,6 +61,7 @@ const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards,
   const finalCard = cardIndex === cards.length - 1;
   const enabled = cards[cardIndex].ready && (!finalCard || isCurrentStepValid);
   const isSubmit = isLastStep && finalCard;
+  const isAccount = currentStepConfig.id === 'account';
   const handleBack = () => {
     if (!canGoBack || isSubmitting || submissionUncertain) return;
     if(cardIndex>0){setCardIndex(cardIndex-1);return;}
@@ -71,13 +73,15 @@ const Navigation = ({ authPending, cards, cardIndex, completedCards, totalCards,
     if (authPending || !enabled || isSubmitting || submissionUncertain) return;
     if (reviewEdit && finishReviewEdit?.()) return;
     if (!finalCard) return setCardIndex(cardIndex+1);
-    if (currentStepConfig.id === 'account') return createAdminAccount();
     if (isLastStep) return submitOnboarding();
     return goNext();
   };
 
   if (confirmationRequired && currentStepConfig.id === "account") return null;
   const actionLabel = reviewEdit ? 'Done' : isSubmit ? (correctionMode ? 'Submit changes' : 'Submit registration') : 'Continue';
+  if (isAccount) return (
+    <div className="mb-4 px-1 text-xs font-semibold text-muted-foreground" data-onboarding-navigation>Account setup</div>
+  );
   return (
     <nav aria-label="Registration navigation" className="mb-6 grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-3" data-onboarding-navigation>
       <button type="button" onClick={handleBack} disabled={!canGoBack || isSubmitting || submissionUncertain} aria-label="Back" title="Back"
@@ -109,7 +113,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
     currentStep,
     currentStepConfig,
     formData, cardIndex, setCardIndex, resumeSaved, user, profile,
-    flowError, submissionUncertain,
+    flowError, submissionUncertain, confirmationRequired,
     isPreparingCorrection,
     correctionLoadFailed,
     correctionAccessDenied,
@@ -123,6 +127,13 @@ export const OnboardingWizard = ({ authPending = false }) => {
   const headingRef = useRef(null);
   const [paused,setPaused] = useState(false);
   const [helpOpen,setHelpOpen]=useState(false);
+  const [openGuideKey,setOpenGuideKey]=useState(null);
+  const guideTrigger=useRef(null);
+  const guideMedia=publicOnboardingChapter({cardId:card.id,user,profile,correctionMode,confirmationRequired,reviewEdit,busy:authPending||isSubmitting||submissionUncertain});
+  const guideKey=guideMedia?JSON.stringify([guideMedia.id,user?.id||null,guideMedia.src]):null;
+  const watchingGuide=Boolean(guideKey&&openGuideKey===guideKey&&!helpOpen);
+  useEffect(()=>{setOpenGuideKey(null);},[guideKey]);
+  const closeGuide=()=>{setOpenGuideKey(null);requestAnimationFrame(()=>guideTrigger.current?.focus({preventScroll:true}));};
   const pauseHeadingRef = useRef(null);
   const hadPaused=useRef(false);
   useEffect(()=>{if(paused){hadPaused.current=true;pauseHeadingRef.current?.focus();}else if(hadPaused.current){headingRef.current?.focus({preventScroll:true});hadPaused.current=false;}},[paused]);
@@ -181,12 +192,13 @@ export const OnboardingWizard = ({ authPending = false }) => {
 
   return (
     <div className="mx-auto w-full max-w-[560px]">
-      <section className="min-w-0" aria-labelledby={helpOpen?"onboarding-ivi-title":"onboarding-step-title"}>
-        {!helpOpen&&<Navigation authPending={authPending} cards={cards} cardIndex={activeIndex} completedCards={completedCards} totalCards={totalCards} journeyProgress={journeyProgress} />}
+      <section className="min-w-0" aria-labelledby={watchingGuide?"onboarding-guide-title":helpOpen?"onboarding-ivi-title":"onboarding-step-title"}>
+        {!helpOpen&&!watchingGuide&&<Navigation authPending={authPending} cards={cards} cardIndex={activeIndex} completedCards={completedCards} totalCards={totalCards} journeyProgress={journeyProgress} />}
         <div data-onboarding-card={card.id} className={`surface-group rounded-card p-4 sm:p-7 ${card.centered ? "min-h-[min(440px,58dvh)] flex flex-col justify-center" : ""}`}>
-          {helpOpen?<OnboardingIviHelp card={card} profile={profile} organizationType={formData.organizationType} organizationMode={formData.organizationMode} correctionMode={correctionMode} onClose={()=>{setHelpOpen(false);requestAnimationFrame(()=>headingRef.current?.focus({preventScroll:true}));}}/>:null}<div hidden={helpOpen}><header className={card.centered ? "mb-5 text-center" : "mb-6"}>
+          {helpOpen?<OnboardingIviHelp card={card} profile={profile} organizationType={formData.organizationType} organizationMode={formData.organizationMode} correctionMode={correctionMode} onClose={()=>{setHelpOpen(false);requestAnimationFrame(()=>headingRef.current?.focus({preventScroll:true}));}}/>:null}{watchingGuide&&<OnboardingGuidePlayer media={guideMedia} onClose={closeGuide}/>}<div hidden={helpOpen||watchingGuide}><header className={card.centered ? "mb-5 text-center" : "mb-6"}>
             <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title" className="console-display-heading text-foreground [overflow-wrap:anywhere]">{card.title}</h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{card.detail}</p>
+            {guideMedia&&<OnboardingGuideTrigger ref={guideTrigger} media={guideMedia} onClick={()=>setOpenGuideKey(guideKey)}/>}
           </header>
         {flowError && (
           <div role="alert" className="mb-5 flex items-start gap-3 rounded-inner bg-destructive/10 p-4 text-sm text-destructive">
@@ -196,7 +208,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
         )}
 
         {submissionUncertain && <a href="/" className="mb-4 flex h-11 items-center justify-center rounded-button surface-card text-sm font-semibold">Check registration status</a>}
-        {!submissionUncertain && <StepContent card={card} onContinue={() => {
+        {!submissionUncertain && <StepContent card={card} authPending={authPending} onContinue={() => {
           if(authPending || isSubmitting || !isCurrentStepValid || currentStepConfig.id!=='organization' || card.id!=='name') return;
           if(reviewEdit && finishReviewEdit?.()) return;
           goNext();
@@ -204,11 +216,11 @@ export const OnboardingWizard = ({ authPending = false }) => {
 
         </div>
         </div>
-        {!helpOpen&&!authPending&&!isSubmitting&&!submissionUncertain&&<button type="button" onClick={()=>setHelpOpen(true)} className="mx-auto min-h-11 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground"><IviMark size={24}/>Ask Ivi</button>}
-        {!helpOpen&&(card.id === 'evidence-intro' || card.id === 'evidence') && !correctionMode && (demo || (user && resumeSaved)) && !isSubmitting && !submissionUncertain && (
+        {!helpOpen&&!watchingGuide&&!authPending&&!isSubmitting&&!submissionUncertain&&<button type="button" onClick={()=>setHelpOpen(true)} className="mx-auto min-h-11 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground"><IviMark size={24}/>Ask Ivi</button>}
+        {!helpOpen&&!watchingGuide&&(card.id === 'evidence-intro' || card.id === 'evidence') && !correctionMode && (demo || (user && resumeSaved)) && !isSubmitting && !submissionUncertain && (
           <button type="button" onClick={()=>setPaused(true)} className="mx-auto mt-2 flex h-11 items-center justify-center gap-2 rounded-button px-4 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground">Upload later</button>
         )}
-        {!helpOpen&&user && !correctionMode && <p className="mt-4 text-center text-xs text-muted-foreground" role="status">{resumeSaved ? 'Progress saved. Return on this device while signed in. Documents must be reattached.' : 'You can return to this registration while this session is open.'}</p>}
+        {!helpOpen&&!watchingGuide&&user && !correctionMode && <p className="mt-4 text-center text-xs text-muted-foreground" role="status">{resumeSaved ? 'Progress saved. Return on this device while signed in. Documents must be reattached.' : 'You can return to this registration while this session is open.'}</p>}
       </section>
     </div>
   );

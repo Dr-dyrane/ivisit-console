@@ -184,8 +184,8 @@ export const AmbulanceModalView = ({
               <h3 className="sr-only">Review new unit</h3>
               <WorkflowGroup iconRows>
                 {[
-                  ['call_sign','Unit label',formData.call_sign],['type','Care level',TYPE_OPTIONS.find(option=>option.value===formData.type)?.label||formatAmbulanceLabel(formData.type)],
-                  ['vehicle_number','Vehicle number',formData.vehicle_number],['license_plate','Registration',formData.license_plate],
+                  ['call_sign','Call sign',formData.call_sign],['type','Care level',TYPE_OPTIONS.find(option=>option.value===formData.type)?.label||formatAmbulanceLabel(formData.type)],
+                  ['vehicle_number','Vehicle number',formData.vehicle_number],['license_plate','Plate',formData.license_plate],
                   ['facility','Base station',stationName],['status','Reported status','Set by system'],
                   ['responder','Driver',assignLater?'Not assigned':driver?.full_name||driver?.display_id],['crew','Crew notes',formData.crew.trim()||'None'],
                 ].map(([identity,label,value]) => <WorkflowRow key={label} {...fleetIdentity[identity]} label={label} detail={value||'Not set'} valueOnRight metaValue={!value||identity==='status'} summary/>)}

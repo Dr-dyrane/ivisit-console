@@ -15,7 +15,7 @@ import { getHospitalCopilotIntent } from '../../../features/copilot/hospitalInte
 import { useAuth } from '../../../contexts/AuthContext';
 import { useFocusedRecord } from '../../../contexts/FocusedRecordContext';
 import { useRowSelection } from '../../../hooks/useRowSelection';
-import { createNotification, NotificationActions, NotificationTypes } from '../../../services/notificationService';
+import { saveHospitalRecord } from './saveHospitalRecord';
 import { getHospital, updateHospital } from '../../../services/hospitalsService';
 import { isQueryAbortError } from '../../../services/queryAbort';
 import { handleApiError } from '../../../utils/errorHandler';
@@ -423,38 +423,10 @@ export const useHospitalsPageController = () => {
     filter: queryFilter,
   });
 
-  const handleSave = useCallback(async (formData, {quietReceipt=false}={}) => {
-    try {
-      if (modalMode !== 'edit' || !selectedHospital?.id) {
-        throw new Error('Facility edit requires a selected facility');
-      }
-
-      const updatedHospital = await updateHospitalMutation.mutateAsync({ ...formData, id: selectedHospital.id });
-      if (updatedHospital?.id !== selectedHospital.id ||
-        Object.entries(formData).some(([key,value]) => JSON.stringify(updatedHospital[key]) !== JSON.stringify(value))) {
-        throw new Error('Facility update not confirmed in returned record');
-      }
-      const updatedHospitalName = formData.name || selectedHospital.name || 'Facility';
-
-      try {
-        await createNotification(
-          NotificationTypes.HOSPITAL,
-          NotificationActions.UPDATED,
-          updatedHospital?.id || selectedHospital.id,
-          { message: `${updatedHospitalName} has been updated` }
-        );
-      } catch (notifyError) {
-        console.warn('Save succeeded but notification failed:', notifyError);
-      }
-
-      if(!quietReceipt)toast.success('Facility updated');
-      return true;
-    } catch (error) {
-      console.error('Error saving hospital:', error);
-      toast.error('Facility update could not be confirmed. Refresh the facility before trying again.');
-      throw error;
-    }
-  }, [modalMode, selectedHospital, updateHospitalMutation, hospitals]);
+  const handleSave = useCallback(async (formData, options) => {
+    await saveHospitalRecord(modalMode === 'edit' ? selectedHospital : null, formData, updateHospitalMutation.mutateAsync, options);
+    return true;
+  }, [modalMode, selectedHospital, updateHospitalMutation]);
 
   const handleModalClose = useCallback(() => {
     setModalMode(null);

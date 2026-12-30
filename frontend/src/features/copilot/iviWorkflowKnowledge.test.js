@@ -86,3 +86,62 @@ describe('Ivi onboarding guidance based on actual wizard contract',()=>{
   expect(lookupSpecificIviHowTo(question)).toBeNull();
  });
  });
+
+describe('returning account operational how-tos are explanatory rather than commands',()=>{
+ const profile={id:'synthetic-admin',role:'org_admin',organization_id:'synthetic-org'};
+ const ask=(question,actor=profile)=>lookupIviWorkflowKnowledge(question,{profile:actor,allowedTopics:['beds','requests','invite-driver','invite-staff']});
+ it('explains both authorized cash branches without approving, claiming payment or giving a stale record',()=>{
+  const answer=ask('How do I approve cash payment for a bed request?');expect(answer.id).toBe('request-cash-review');
+  expect(answer.body).toMatch(/Approve cash & accept bed or Approve cash & dispatch/);expect(answer.body).toMatch(/otherwise Approve cash/);expect(answer.navigationTopic).toBeNull();
+  expect(ask('How to approve cash payment',{...profile,role:'provider'}).body).toMatch(/cannot approve cash/);
+  expect(ask('How to approve cash payment',{...profile,organization_id:null}).body).toMatch(/scope cannot approve cash/);
+  expect(ask('Approve cash now')).toBeNull();expect(ask('How many cash payments arrived today?')).toBeNull();
+ });
+});
+
+describe('ADM-UX-03 conditional bed capacity guidance',()=>{
+ it.each([
+  'If I increase total beds to 14, will those beds be available?',
+  'Does increasing bed capacity automatically make new beds available?',
+  'Will available beds increase if we raise our total beds by 2?',
+ ])('answers the existing capacity question without a navigation or mutation: %s',question=>{
+  const answer=lookupIviWorkflowKnowledge(question,{allowedTopics:['beds']});
+  expect(answer).toMatchObject({id:'bed-capacity-availability',navigationTopic:null,body:expect.stringMatching(/leaves reported available beds unchanged/)});
+  expect(answer.body).toMatch(/First-time inventory setup is different/);
+  expect(answer.body).toMatch(/not your hospital’s current count or a saved change/);
+  expect(answer).not.toHaveProperty('command');
+ });
+ it.each(['How many beds are available now?','Increase total beds to 14','Do we have 14 beds?','Will those beds be available?'])('does not claim current facts or consume a direct edit request: %s',question=>{
+  expect(lookupIviWorkflowKnowledge(question)?.id).not.toBe('bed-capacity-availability');
+ });
+});
+
+describe('ADM-UX-06 organization wallet cash fee knowledge',()=>{
+ const profile={id:'synthetic-admin',role:'org_admin',organization_id:'synthetic-org'};
+ const ask=(question,actor=profile)=>lookupIviWorkflowKnowledge(question,{profile:actor,allowedTopics:['payments','requests']});
+ it.each([
+  'What happens if my organization wallet cannot cover the cash service fee?',
+  'What if our organisation wallet can’t pay the platform fee?',
+  'How do I fund the organization wallet?',
+  'Can we top up our organization wallet?',
+  'How can I add funds to the organization wallet?',
+ ])('explains the canonical funding and coverage rule without action: %s',question=>{
+  const answer=ask(question);
+  expect(answer).toMatchObject({id:'cash-wallet-coverage',navigationTopic:null,body:expect.stringMatching(/approval cannot complete/)});
+  expect(answer.body).toMatch(/Eligible completed noncash service payments linked to the organization/);
+  expect(answer.body).toMatch(/net proceeds/);
+  expect(answer.body).toMatch(/Direct top-up is not available/);
+  expect(answer.body).toMatch(/Review the authorized wallet and ledger in Payments/);
+  expect(answer.body).toMatch(/not your current balance/);
+  expect(answer).not.toHaveProperty('command');
+ });
+ it.each([{role:'dispatcher'},{role:'provider'},{organization_id:null},{is_active:false}])('does not imply finance permissions: %j',override=>{
+  const answer=ask('How do I fund the organization wallet?',{...profile,...override});
+  expect(answer.body).toMatch(/authorized finance contact/);
+  expect(answer.body).not.toMatch(/Review the authorized wallet and ledger in Payments/);
+  expect(answer.navigationTopic).toBeNull();
+ });
+ it.each(['Fund the organization wallet','Top up our organization wallet','What is our organization wallet balance now?','Approve cash now'])('does not consume a direct instruction or factual balance query: %s',question=>{
+  expect(ask(question)?.id).not.toBe('cash-wallet-coverage');
+ });
+});

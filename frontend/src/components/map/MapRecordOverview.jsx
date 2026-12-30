@@ -22,7 +22,7 @@ const identityFor = { ambulance: [Ambulance, 'ambulance'], hospital: [Hospital, 
 
 // Compact map overlays are not independent CRUD receivers. Share the selected
 // record's read overview; exact record links own full edit workflows.
-export function MapRecordIdentity({ marker, children, leading, spatial = false, showTracking = false, showRequestRef = false, recordedStatus = false, solidServiceGlyph = false, centeredHeading = false }) {
+export function MapRecordIdentity({ marker, children, leading, spatial = false, showTracking = false, showRequestRef = false, recordedStatus = false, solidServiceGlyph = false, centeredHeading = false, directoryRef }) {
   const data = marker.data;
   const patient = marker.type === 'emergency' ? getStandardizedPatient(data) : null;
   const [Icon, tone] = identityFor[marker.type] || [MapPin, 'muted'];
@@ -38,12 +38,13 @@ export function MapRecordIdentity({ marker, children, leading, spatial = false, 
     {!centeredHeading && (patient ? <Avatar className={spatial?'h-10 w-10 shrink-0':'h-12 w-12 shrink-0'}><AvatarImage src={patient.avatar || undefined}/><AvatarFallback>{patient.initials}</AvatarFallback></Avatar> :
       <span data-map-identity-tone={tone} className={`provider-sheet-identity flex shrink-0 items-center justify-center rounded-pill ${solidServiceGlyph ? 'map-sheet-service-glyph' : 'surface-control'} ${spatial?'h-10 w-10':'h-12 w-12'}`} style={PROVIDER_MAP_TONES[tone]?{'--marker-tone':PROVIDER_MAP_TONES[tone]}:undefined}>{solidServiceGlyph ? <SpatialRecordGlyph kind={tone} icon={Icon} size={34}/> : <Icon className="h-5 w-5" aria-hidden="true"/>}</span>)}
     <div className="min-w-0 flex-1">
-      <h3 className={spatial?'map-record-title text-sm font-semibold leading-tight':'text-base font-semibold leading-tight [overflow-wrap:anywhere]'}>{title}</h3>
+      <h3 className={spatial&&!directoryRef?'map-record-title text-sm font-semibold leading-tight':'text-base font-semibold leading-tight [overflow-wrap:anywhere]'}>{title}</h3>
       <p className={spatial?'mt-0.5 text-xs font-normal text-muted-foreground':'mt-1 text-xs font-normal text-muted-foreground'}>
         {recordedStatus ? 'Recorded request status: ' : (recordType[marker.type] || 'Record') + ' · '}
         {isRide ? <MapTripStatus status={data.status}>{tripLabel}</MapTripStatus> : tripLabel}
         {showTracking && isRide && (data.ambulance_id || data.responder_id) && <MapRecordInlineTracking data={data}/>}
       </p>
+      {directoryRef&&<p className="mt-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">{directoryRef}</p>}
       {requestRef&&<p data-map-request-reference className="mt-0.5 text-xs text-muted-foreground tabular-nums">{requestRef}</p>}
     </div>{children}
   </header>;

@@ -93,7 +93,7 @@ export const MobileMap = ({
         onSelectRecord={setSelectedMarker}
       />
       <MapRideMetricsIsland compactDriverFallback={isDriverMode}/>
-      {network && <NetworkMapSheet compactBrowse network={network} units={networkUnits} visibility={networkVisibility} changeVisibility={changeVisibility} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/>}
+      {network && <NetworkMapSheet refresh={refresh} key={network.scopeKey} compactBrowse network={network} units={networkUnits} visibility={networkVisibility} changeVisibility={changeVisibility} selectedMarker={selectedMarker} select={setSelectedMarker} privateLocationView={privateLocationView}/>}
       {isDriverMode ? (
         <MobileDriverAssignmentSheet
           assignedAmbulance={assignedAmbulance}
@@ -109,7 +109,7 @@ export const MobileMap = ({
           hospitals={driverHospitals}
         />
       ) : (
-        <MobileMapDetailSheet
+        <MobileMapDetailSheet networkDetail={Boolean(network)}
           controller={network && selectedMarker?.type==='hospital' ? {...controller,selectedMarker:null} : controller}
           setSelectedMarker={setSelectedMarker} closeSelectedMarker={closeSelectedMarker}
         />

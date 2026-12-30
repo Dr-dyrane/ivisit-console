@@ -22,6 +22,23 @@ describe('ambulance progressive disclosure',()=>{
       status:'available',registrationStationReady:true,driver:{full_name:'Alex'},staffingReady:true,closeModal:jest.fn(),handleSubmit:jest.fn(e=>e.preventDefault())};
   });
   afterEach(async()=>{await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
+  test('creation identifies required fields and explains the optional vehicle number',async()=>{
+    const {AmbulanceUnitSection}=jest.requireActual('./AmbulanceModalSections');
+    await act(async()=>root.render(<AmbulanceUnitSection isCreate formData={props.formData} handleChange={jest.fn()} updateField={jest.fn()}/>));
+    expect(host.textContent).toContain('Vehicle number is optional');
+    for (const id of ['call-sign','care-level','license-plate']) {
+      expect(host.querySelector('#ambulance-'+id).getAttribute('aria-required')).toBe('true');
+    }
+    expect(host.querySelector('#ambulance-vehicle-number').hasAttribute('aria-required')).toBe(false);
+  });
+  test('registration requires a plate but permits a blank vehicle number', async()=>{
+    const formData={...props.formData,vehicle_number:''};
+    const next=()=>Array.from(host.querySelectorAll('button')).find(b=>b.textContent==='Continue');
+    await render({formData:{...formData,license_plate:' '}});
+    expect(next().disabled).toBe(true);
+    await render({formData});
+    expect(next().disabled).toBe(false);
+  });
   test('creation reveals one section at a time, preserves context, and submits only after review',async()=>{
     await render();
     expect(host.querySelector('[data-sheet-material]').dataset.sheetMaterial).toBe('standard');
@@ -29,6 +46,10 @@ describe('ambulance progressive disclosure',()=>{
     await click('Continue');expect(host.textContent).toContain('Station inputs');expect(host.textContent).not.toContain('Unit inputs');
     await click('Continue');expect(host.textContent).toContain('Crew inputs');
     await click('Continue');expect(host.textContent).toContain('Review new unit');expect(host.textContent).toContain('Northside');
+    expect(host.textContent).toContain('Call sign');
+    expect(host.textContent).toContain('Plate');
+    expect(host.textContent).not.toContain('Unit label');
+    expect(host.textContent).not.toContain('Registration');
     expect(props.handleSubmit).not.toHaveBeenCalled();
     await click('Add unit');expect(props.handleSubmit).toHaveBeenCalledTimes(1);
   });

@@ -1,9 +1,13 @@
 import { SettingsGuideEntry, useWorkspaceGuide } from '../../../features/walkthrough/WalkthroughProvider';
-import React, { useId, useState } from 'react';
-import { ClipboardList, CreditCard, HelpCircle, KeyRound, LogOut, Mail, Moon, Navigation, Shield, Smartphone, Stethoscope, Sun, UserRound } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { ClipboardList, CreditCard, HelpCircle, KeyRound, LogOut, Mail, Moon, Navigation, PlayCircle, Shield, Smartphone, Stethoscope, Sun, UserRound } from 'lucide-react';
 import { RowGroupDivider, GROUP_PANEL_FLAT } from '../canon/GroupedList';
 import { TapCard } from '../canon/Tap';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
+import { useAuth } from '../../../contexts/AuthContext';
+import { FirstBedsTopicSheet } from '../../tutorials/FirstBedsGuide';
+import {usePrivateGuideCatalog} from '../../tutorials/usePrivateGuideMedia';
+import {publicOnboardingReplays} from '../../onboarding/publicOnboardingMedia';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import { SettingsActionRow, SettingsAccountIdRow, SettingsInfoRow, SettingsSection } from './MobileSettingsPrimitives';
 import { SettingsDemoSection } from './SettingsDemoSection';
@@ -51,6 +55,18 @@ export const SettingsGroupedContent = ({
 }) => {
   const { resetAdaptiveNavigation } = useNavigation();
   const guide=useWorkspaceGuide();
+  const {isIsolatedDemo}=useAuth();
+  const canOpenGuides=!isIsolatedDemo&&(canOpenSupport||profile?.role==='dispatcher');
+  const privateMedia=usePrivateGuideCatalog(profile,canOpenGuides);
+  const replays=canOpenGuides?publicOnboardingReplays(profile):[];
+  const replayIds=new Set(replays.map(item=>item.id));
+  const combined=[...replays,...(privateMedia||[]).filter(item=>!replayIds.has(item.id))];
+  const media=combined.length?combined:null;
+  const [watchOpen,setWatchOpen]=useState(false);
+  const triggerRef=useRef(null);
+  useEffect(()=>setWatchOpen(false),[profile?.id,profile?.organization_id,profile?.role,isIsolatedDemo]);
+  useEffect(()=>{if(!media)setWatchOpen(false);},[Boolean(media)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const closeWatch=()=>{setWatchOpen(false);requestAnimationFrame(()=>triggerRef.current?.querySelector('button,[role="button"]')?.focus());};
   return <div className="space-y-5" data-settings-grouped-content>
     <SettingsDisclosure title="Account" icon={UserRound} toneClass={SETTINGS_ACTIONS.profile.toneClass}>
       <SettingsActionRow {...SETTINGS_ACTIONS.profile} onClick={onEditProfile} />
@@ -72,7 +88,9 @@ export const SettingsGroupedContent = ({
         disabled={!doctorProfileLoading && !hasDoctorProfile}/></>}
       <Divider/>
       <SettingsActionRow {...SETTINGS_ACTIONS.support} value={canOpenSupport ? undefined : 'Unavailable'} valuePrimary={false} disabled={!canOpenSupport} onClick={onOpenSupport}/>
+      {media&&canOpenGuides&&<><Divider/><div ref={triggerRef}><SettingsActionRow icon={PlayCircle} title="Watch guides" onClick={()=>setWatchOpen(true)}/></div></>}
     </SettingsDisclosure>
+    <FirstBedsTopicSheet open={watchOpen} onClose={closeWatch} media={media}/>
     {resetAdaptiveNavigation && <SettingsDisclosure title="Navigation" icon={Navigation}><SettingsNavigationSection embedded /></SettingsDisclosure>}
     <SettingsSection label="Session">
       <SettingsDemoSection embedded />

@@ -1,0 +1,85 @@
+/* Ivi gets room to read and reply without changing the Map browse detents. */
+.standalone-map :is(.app-map-mobile,.app-map-desktop) .app-map-sheet[data-ivi-chat="true"][data-dragging="false"]:is([data-detent="half"],[data-detent="expanded"]) {
+  --ivi-map-height: 66dvh;
+  height: var(--ivi-map-height);
+  max-height: min(78dvh, calc(100dvh - var(--total-bottom-clearance, 0px) - 126px));
+}
+.standalone-map :is(.app-map-mobile,.app-map-desktop) .app-map-sheet[data-ivi-chat="true"][data-dragging="false"][data-detent="expanded"] {
+  --ivi-map-height: 78dvh;
+}
+.standalone-map[data-map-sheet-edge="top"] .app-map-mobile .app-map-sheet[data-ivi-chat="true"][data-dragging="false"]:not([data-detent="collapsed"]) {
+  max-height: min(78dvh, calc(100dvh - var(--map-top-header, 0px) - var(--total-bottom-clearance, 0px) - 100px));
+}
+.standalone-map .app-map-desktop .network-map-sheet[data-ivi-chat="true"]:not([data-detent="collapsed"]) {
+  width: min(470px, calc(100% - 28px));
+}
+.standalone-map .app-map-sheet[data-ivi-chat="true"]:not([data-detent="collapsed"]) .map-ivi-turns:not(:has(>[data-map-ivi-empty])) {
+  max-height: 45dvh;
+}
+
+/* ivi-map-welcome: reserve an airy hero without enlarging action or reply icons. */
+.standalone-map [data-map-ivi-empty] { padding-block: clamp(8px, 3dvh, 28px) 14px; }
+.standalone-map [data-map-ivi-empty] > :first-child { gap: 12px; }
+.standalone-map [data-map-ivi-empty] svg[data-ivi-mark] {
+  width: clamp(64px, 12dvh, 96px); height: clamp(64px, 12dvh, 96px);
+}
+
+
+/* ivi-composer-bottom: only the map chat content fills the sheet. */
+.standalone-map .app-map-sheet[data-ivi-chat="true"]:not([data-detent="collapsed"]) .app-map-sheet-content:has(> div:not([hidden]) > .map-ivi-conversation) {
+  height: 100%;
+}
+.standalone-map .app-map-sheet[data-ivi-chat="true"] .app-map-sheet-content > div:not([hidden]):has(> .map-ivi-conversation),
+.standalone-map .map-ivi-conversation {
+  height: 100%;
+  min-height: 0;
+}
+.standalone-map .map-ivi-conversation .map-ivi-turns {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none !important;
+}
+.standalone-map .map-ivi-conversation > [data-copilot-composer] {
+  flex: 0 0 auto;
+  order: 2;
+}
+.standalone-map .map-ivi-conversation > button {
+  flex: 0 0 auto;
+  order: 1;
+}
+
+/* A quiet secondary action, distinct from the message composer. */
+.standalone-map .map-ivi-conversation {
+  gap: 12px;
+  padding-inline: 4px;
+}
+.standalone-map .map-ivi-conversation > button {
+  align-self: center;
+  width: fit-content;
+  min-height: 44px;
+  padding-inline: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: var(--radius-pill);
+  font-weight: 500;
+  text-align: center;
+  color: hsl(var(--muted-foreground));
+}
+.standalone-map .map-ivi-conversation > button::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-top: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.standalone-map .map-ivi-conversation > button:hover {
+  background: hsl(var(--foreground) / .045);
+  color: hsl(var(--foreground));
+}
+.standalone-map .map-ivi-conversation > button:focus-visible {
+  outline: 2px solid hsl(var(--foreground) / .7);
+  outline-offset: 2px;
+}

@@ -3,11 +3,13 @@ import {useAuth} from '../../contexts/AuthContext';
 import {getOperationalReadScope} from '../../utils/operationalReadScope';
 import {CopilotComposer} from '../../features/copilot/components/CopilotComposer';
 import {IviMark} from '../../features/copilot/components/IviMark';
+import '../../features/copilot/components/iviBloomEntrance.css';
 import {useConsoleCopilot} from '../../features/copilot/ConsoleCopilotContext';
 import {GroundedGuidePanel} from '../../features/copilot/components/GroundedGuidePanel';
 import {IviHeader} from '../../features/copilot/components/IviHeader';
 
 import {explainSelectedMapRecord} from './mapIviRecord';
+import {getMapIviSuggestions,mapIviScene,mapIviSceneAnswer} from './mapIviScene';
 import {MapRecordLink} from './MapRecordLink';
 import {answerMapServiceIntent,resolveMapServiceChoice,resolveMapServiceIntent,scopedRecord} from './mapIviService';
 
@@ -117,6 +119,10 @@ export function summarizeMapIvi(controller,kind='summary'){
  return [label('emergencies',controller.filteredRequests,'requests'),label('ambulances',controller.processedAmbulances,'ambulances'),label('hospitals',controller.processedHospitals,'facilities')].join(', ')+'. These are loaded map records, not organization-wide totals.';
 }
 export function mapIviTurn(question,controller,origin,camera=requestMapCamera,previousAction=null,previousService=null){
+ const sceneAnswer=mapIviSceneAnswer(question,controller,controller.iviScene);
+ if(sceneAnswer)return result(sceneAnswer);
+ if(/^unit status[?.!]?$/i.test(String(question).trim())&&controller.selectedMarker?.type==='ambulance')
+  return result(scopedRecord(controller,'ambulance') ? explainSelectedMapRecord(controller,'explain-record') : 'The selected unit is unavailable in this map view.');
  let intent=parseMapIviIntent(question);
  if(intent==='repeat'){
   if(!repeatableCamera(previousAction))return result('Which map movement would you like me to repeat? Try “Zoom in” or “Pan left”.');
@@ -166,7 +172,13 @@ export function MapIviProvider({controller,children}){
  const current=session.scope===scope?session:{scope,active:null,turns:[]};
  useEffect(()=>{setSession(s=>s.scope===scope?s:{scope,active:null,turns:[]});},[scope]);
  const change=fn=>setSession(previous=>fn(previous.scope===scope?previous:{scope,active:null,turns:[]}));
- const open=(id,question)=>change(s=>({...s,active:id,turns:question?[{question,...mapIviTurn(question,controller)}]:s.turns}));
+ const scene=mapIviScene(current.scene);
+ const sceneController={...controller,iviScene:scene};
+ const open=(id,question,nextScene)=>{
+  const next=mapIviScene(nextScene);
+  change(s=>({...s,active:id,scene:next,turns:question?[{question,...mapIviTurn(question,{...controller,iviScene:next})}]:mapIviScene(s.scene)===next?s.turns:[]}));
+ };
+ const suggestions=getMapIviSuggestions(sceneController,scene);
  const close=id=>change(s=>s.active===id?{...s,active:null}:s);
  const openGuide=question=>!controller.privateLocationView&&copilot.openMapGuide?.(question)===true;
  // Keep the canonical draft's own confirmation guard when leaving the sheet.
@@ -177,9 +189,9 @@ export function MapIviProvider({controller,children}){
  useEffect(()=>{if(closingGuide&&!copilot.inlineMapActive){close(closingGuide);setClosingGuide(null);}else if(closingGuide&&copilot.inlineMapActive&&!copilot.discardRequested&&copilot.guide?.draftActive)setClosingGuide(null);},[closingGuide,copilot.inlineMapActive,copilot.discardRequested,copilot.guide?.draftActive,scope]); // eslint-disable-line react-hooks/exhaustive-deps
  useEffect(()=>{if(controller.privateLocationView&&copilot.inlineMapActive)copilot.abandonMapGuide?.();},[controller.privateLocationView,copilot.inlineMapActive]); // eslint-disable-line react-hooks/exhaustive-deps
  const previousService=current.turns.at(-1)?.serviceIntent;
- const handlesLocal=(question,prior=previousService)=>Boolean(parseMapIviIntent(question)||resolveMapServiceIntent(question,controller,prior));
+ const handlesLocal=(question,prior=previousService)=>Boolean(mapIviSceneAnswer(question,sceneController,scene)||(/^unit status[?.!]?$/i.test(String(question).trim())&&controller.selectedMarker?.type==='ambulance')||parseMapIviIntent(question)||resolveMapServiceIntent(question,sceneController,prior));
  const localAsk=(question,origin,prior=previousService)=>{
-  const turn=mapIviTurn(question,controller,origin,requestMapCamera,current.turns.at(-1)?.cameraAction,prior);
+  const turn=mapIviTurn(question,sceneController,origin,requestMapCamera,current.turns.at(-1)?.cameraAction,prior);
   change(s=>({...s,turns:[...s.turns,{question,...turn}].slice(-12)}));return turn.answer;
  };
  const ask=(question,origin)=>{if(!handlesLocal(question)&&openGuide(question))return;localAsk(question,origin);};
@@ -197,7 +209,7 @@ export function MapIviProvider({controller,children}){
   change(s=>({...s,turns:[...s.turns,{question:'Open request on the map',...result('This request is no longer in the current list. Ask for an updated list or return to Browse.'),serviceIntent:latest.serviceIntent}].slice(-12)}));
  };
  const requestMarker=latest?.requestLink?answerMapServiceIntent(latest.serviceIntent,controller).marker:null;
- return <Context.Provider value={{attentionOnly:controller.attentionOnly,clearAttention:()=>controller.setAttentionOnly?.(false),active:current.active,scope,turns:current.turns,open,close,requestBrowse,ask,localAsk,handlesLocal,askInline,choose,requestMarker,inlineGuide,guide:copilot.guide,guideAvailable:!controller.privateLocationView&&copilot.guideAvailable,openGuide,newGuideChat:copilot.newGuideChat,closeGuide:copilot.closeCopilot,hasRoute:!controller.privateLocationView&&Boolean(controller.activeRoutes?.length)}}>{children}</Context.Provider>;
+ return <Context.Provider value={{attentionOnly:controller.attentionOnly,clearAttention:()=>controller.setAttentionOnly?.(false),active:current.active,scope:JSON.stringify([scope,scene]),suggestions,turns:current.turns,open,close,requestBrowse,ask,localAsk,handlesLocal,askInline,choose,requestMarker,inlineGuide,guide:copilot.guide,guideAvailable:!controller.privateLocationView&&copilot.guideAvailable,openGuide,newGuideChat:copilot.newGuideChat,closeGuide:copilot.closeCopilot,hasRoute:!controller.privateLocationView&&Boolean(controller.activeRoutes?.length)}}>{children}</Context.Provider>;
 }
 export function MapIviConversation(){
  const ivi=useMapIvi(),host=useRef(null),end=useRef(null);
@@ -210,13 +222,13 @@ export function MapIviConversation(){
    <div className="map-ivi-turns" role="log" aria-label="Map conversation" aria-live="polite">
      {!turns.length?<div data-map-ivi-empty className="w-full min-w-0 space-y-3 px-2 text-center">
        <div className="flex flex-col items-center gap-1"><IviMark size={30}/><span className="font-semibold text-lg">What would you like to see?</span></div>
-       <div data-map-ivi-suggestions className="flex flex-wrap justify-center gap-2">{['Map summary','Hospitals with requests',ivi.hasRoute?'Frame the route':'Active rides','Zoom in'].map(q=><button key={q} type="button" className="surface-control max-w-full rounded-pill px-3 min-h-10 text-sm font-medium" onClick={()=>ask(q)}>{q}</button>)}</div>
+       <div data-map-ivi-suggestions className="flex flex-wrap justify-center gap-2">{ivi.suggestions.map(q=><button key={q} type="button" className="surface-control max-w-full rounded-pill px-3 min-h-10 text-sm font-medium" onClick={()=>ask(q)}>{q}</button>)}</div>
      </div>:turns.map((turn,i)=><div key={i} data-map-ivi-turn={i} tabIndex={-1} className="space-y-2"><p className="ml-auto w-fit max-w-[88%] rounded-card surface-control px-3 py-2 text-sm break-words">{turn.question}</p><div className="flex items-start gap-2 text-sm leading-relaxed"><IviMark size={21}/><p className="whitespace-pre-line">{turn.answer}</p></div></div>)}
      {Boolean(turns.at(-1)?.choices?.length)&&<ul aria-label="Requests in this facility" className="grid gap-2">{turns.at(-1).choices.map(choice=><li key={choice.id}><button type="button" className="surface-control rounded-card px-3 py-2 min-h-11 w-full text-sm font-medium text-left" onClick={()=>ivi.choose(choice.id)}>View {choice.label}</button></li>)}</ul>}
    {ivi.requestMarker&&<MapRecordLink marker={ivi.requestMarker}/>}
    <div ref={end}/>
    </div>
-   <CopilotComposer onAsk={ask}/>
    {ivi.guideAvailable&&<button type="button" className="min-h-10 text-sm text-muted-foreground font-medium text-left px-2" onClick={()=>ivi.openGuide('')}>Explore console workflows</button>}
+   <CopilotComposer onAsk={ask}/>
  </div>;
 }

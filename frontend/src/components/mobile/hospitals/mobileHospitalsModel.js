@@ -37,6 +37,9 @@ export const hasCapacitySignal = (hospital) => (
 
 export const getHospitalStatus = (hospital) => {
   const status = String(hospital?.status ?? '').trim().toLowerCase();
+  // A zero inventory cannot establish that all configured beds are occupied.
+  if (status === 'full' && toReportedNonNegativeNumber(hospital.total_beds) === 0 &&
+      toReportedNonNegativeNumber(hospital.available_beds) === 0) return 'unknown';
   return ['available', 'busy', 'full'].includes(status) ? status : 'unknown';
 };
 

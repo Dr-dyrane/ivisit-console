@@ -6,14 +6,15 @@ import { canonicalizeEmergencyStatus, isActiveEmergencyStatus, isTerminalEmergen
 export const needsNetworkAttention = request =>
   canonicalizeEmergencyStatus(request?.status) === 'pending_approval';
 
-export function buildNetworkMapModel({ hospitals = [], emergencies = [], sourceState = {}, role = 'admin' } = {}) {
+export function buildNetworkMapModel({ hospitals = [], emergencies = [], sourceState = {}, role = 'admin', scopeKey, directoryActorId, directoryCreate } = {}) {
   const active = emergencies.filter(r => isActiveEmergencyStatus(r.status));
   const attention = active.filter(needsNetworkAttention);
   const requestsReady = sourceState.emergencies?.ready === true;
   const requestsPartial = sourceState.emergencies?.partial !== false;
   const hospitalsReady = sourceState.hospitals?.ready === true;
   const hospitalsPartial = sourceState.hospitals?.partial !== false;
-  const exact = requestsReady && !requestsPartial && hospitalsReady && !hospitalsPartial;
+  const requestsExact = requestsReady && !requestsPartial;
+  const exact = requestsExact && hospitalsReady && !hospitalsPartial;
   const facilities = hospitals.map(hospital => {
     const requests = active.filter(r => r.hospital_id === hospital.id);
     return {
@@ -21,7 +22,7 @@ export function buildNetworkMapModel({ hospitals = [], emergencies = [], sourceS
       attention: requestsReady ? requests.filter(needsNetworkAttention).length : null,
     };
   });
-  return {active, attention, facilities, exact, requestsReady, hospitalsReady, role,
+  return {active, attention, facilities, exact, requestsReady, requestsExact, hospitalsReady, role, scopeKey, directoryActorId, directoryCreate, directorySources: { facilities: sourceState.hospitals, fleet: sourceState.ambulances },
     unassigned: attention.filter(r => !facilities.some(f => f.hospital.id === r.hospital_id)),
   };
 }

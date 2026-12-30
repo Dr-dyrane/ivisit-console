@@ -89,6 +89,7 @@ export function useEmergencyRequestQuery(requestId, { enabled = true } = {}) {
     loading: query.isLoading,
     isFetching: query.isFetching,
     isSuccess: query.isSuccess,
+    fetchedAfterMount: query.isFetchedAfterMount,
     error: query.error,
     refetch: query.refetch,
   };

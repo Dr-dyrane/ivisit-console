@@ -111,3 +111,16 @@ test('friendly conversational openings stay local, bounded and inert',()=>{
    expect(getIviSocialReply(input)).toBeNull();
  }
 });
+
+test('first-inventory setup points scoped staff to the real Beds workflow without inventing authority',()=>{
+ const profile={id:'actor',role:'org_admin',organization_id:'org',organization_scope:{state:'ready',organizationId:'org',facilityIds:['hospital']}};
+ const tops=getGuideTopics(profile,()=>true,true);
+ for(const q of ['How do I set up the first beds?','Help me initialize bed inventory','I need first bed setup']){
+  const [guide]=findGuideTopics(q,tops);expect(guide?.id).toBe('beds');
+  expect(JSON.stringify(guide)).toContain('Set up capacity first');
+  expect(JSON.stringify(guide)).toContain('Confirm capacity');
+ }
+ expect(getGuideCommand('beds',tops)).not.toBeNull();
+ expect(findGuideTopics('set up initial beds',getGuideTopics({...profile,role:'viewer'},()=>true,true))).toEqual([]);
+ expect(getGuideCommand('beds',getGuideTopics({...profile,organization_scope:null},()=>true,true))).toBeNull();
+});

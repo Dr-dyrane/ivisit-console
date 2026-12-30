@@ -50,3 +50,13 @@ test('no session, aborted and rejected text fail closed',async()=>{
   mockGetSession.mockResolvedValue({data:{session:null}});
   expect(await interpretIviQuestion('Find ambulance')).toBeNull();expect(global.fetch).not.toHaveBeenCalled();
 });
+
+test('a session switch before terminal guidance discards the stale reply',async()=>{
+  const {interpretIviQuestion}=setup();
+  global.fetch.mockImplementation(async()=>{
+    mockGetSession.mockResolvedValue({data:{session:{access_token:'different-session'}}});
+    return response();
+  });
+  expect(await interpretIviQuestion('Find ambulance')).toBeNull();
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});

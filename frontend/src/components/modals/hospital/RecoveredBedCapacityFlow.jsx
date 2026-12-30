@@ -1,6 +1,7 @@
 // Recovered mechanically from preserved V260 browser artifact (module 75473).
 // Decision states, mutation guards, review, readback and recovery branches are retained.
-import {useState,useRef,useEffect} from "react";
+import {revealDisclosure} from "../../../utils/revealDisclosure";
+import {useState,useRef,useEffect,useLayoutEffect} from "react";
 import {jsx,jsxs,Fragment} from 'react/jsx-runtime';
 import {ChevronLeft} from "lucide-react";
 import {Button} from '../../ui/button';
@@ -88,9 +89,33 @@ export function RecoveredBedCapacityFlow(e) {
       }
     },
     U = "review" === c ? "Review capacity change" : "result" === c ? "Capacity saved" : "uncertain" === c ? "Check capacity" : "Configure total beds";
+  const flow = useRef(null);
+  const summary = p && (0, jsx)("p", {
+    className: "text-sm",
+    children: "Current total " + display(p.total) + " · Reported available " + display(p.available)
+  });
+  const warning = T && (c === "review" || (c === "change" && (P || m !== String(p.total))));
+  useLayoutEffect(() => {
+    if (c !== "review") return;
+    const heading = (d?.headerHost || flow.current)?.querySelector('[data-visual-role="workflow-title"]');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+    }
+    flow.current?.scrollIntoView?.({block:"start", container:"nearest"});
+  }, [c, d?.headerHost]);
+  useLayoutEffect(() => {
+    if (c !== "change" && c !== "review") return;
+    // The initial form has several fields. Keep its focused input in view while counts are incomplete.
+    const target = warning && !P ? '[role="alert"]' : '#new-total-beds';
+    if (!P || flow.current?.querySelector(target) === document.activeElement) {
+      revealDisclosure(flow.current?.querySelector(target));
+    }
+  }, [c, warning, P, T]);
   return (0, jsxs)("section", {
+    ref: flow,
     "data-bed-capacity-flow": !0,
-    className: "flex min-w-0 flex-col gap-3",
+    className: "flex min-w-0 flex-col gap-2",
     children: [!d && "result" !== c && "uncertain" !== c && (0, jsxs)(Button, {
       type: "button",
       variant: "ghost",
@@ -131,20 +156,15 @@ export function RecoveredBedCapacityFlow(e) {
         step: 1,
         total: 2,
         label: "Capacity \xb7 1 of 2"
-      }), (0, jsx)(RecoveredPropertyRow, (0, objectSpread)((0, objectSpread)({}, bedFactIdentity.total), {}, {
-        label: "Current total",
-        value: display(p.total)
-      })), (0, jsx)(RecoveredPropertyRow, (0, objectSpread)((0, objectSpread)({}, bedFactIdentity.available), {}, {
-        label: "Reported available",
-        value: display(p.available)
-      })), (0, jsx)(RecoveredStepper, {
+      }), summary, (0, jsx)(RecoveredStepper, {
         focusOnEntry: !0,
         label: "New total beds",
         id: "new-total-beds",
         min: M,
         value: m,
         onValueChange: D,
-        "aria-describedby": "capacity-guidance"
+        "aria-invalid": !P && warning ? true : undefined,
+        "aria-describedby": !P && warning ? "capacity-guidance capacity-warning" : "capacity-guidance"
       }), P && (0, jsx)(RecoveredStepper, {
         label: "Available beds",
         id: "initial-available-beds",
@@ -164,7 +184,8 @@ export function RecoveredBedCapacityFlow(e) {
         id: "capacity-guidance",
         className: "text-xs text-muted-foreground",
         children: P ? void 0 !== L ? "Count beds that are free now." : "Count general beds that are free now." : "Increasing capacity does not make beds available. Only remove beds that are free of patient commitments."
-      }), T && (P || m !== String(p.total)) && (0, jsx)("p", {
+      }), warning && (0, jsx)("p", {
+        id: "capacity-warning",
         role: "alert",
         className: "text-sm text-muted-foreground",
         children: T
@@ -180,23 +201,19 @@ export function RecoveredBedCapacityFlow(e) {
         step: 2,
         total: 2,
         label: "Capacity \xb7 2 of 2"
-      }), (0, jsx)(RecoveredPropertyRow, (0, objectSpread)((0, objectSpread)({}, bedFactIdentity.total), {}, {
-        label: "Current total",
-        value: display(p.total)
-      })), (0, jsx)(RecoveredStepper, {
+      }), summary, (0, jsx)(RecoveredStepper, {
         label: "New total beds",
         id: "new-total-beds",
         min: M,
         value: m,
         onValueChange: D,
+        "aria-invalid": !P && warning ? true : undefined,
+        "aria-describedby": !P && warning ? "capacity-warning" : undefined,
         disabled: C
       }), (0, jsxs)("p", {
         className: "text-xs text-muted-foreground",
         children: [p.total, " \u2192 ", null !== (a = (0, parseCapacity)(m)) && void 0 !== a ? a : "\u2014"]
-      }), (0, jsx)(RecoveredPropertyRow, (0, objectSpread)((0, objectSpread)({}, bedFactIdentity.available), {}, {
-        label: "Reported available",
-        value: null == p.available ? "Not reported" : "".concat(p.available, " at review")
-      })), P && (0, jsx)(RecoveredStepper, {
+      }), P && (0, jsx)(RecoveredStepper, {
         label: "Available beds",
         id: "initial-available-beds",
         max: (0, parseCapacity)(m),
@@ -217,6 +234,7 @@ export function RecoveredBedCapacityFlow(e) {
         className: "text-xs text-muted-foreground",
         children: P ? "Confirm the beds currently available." : "Only total capacity changes. Reservations and availability remain unchanged."
       }), T && (0, jsx)("p", {
+        id: "capacity-warning",
         role: "alert",
         className: "text-sm text-muted-foreground",
         children: T

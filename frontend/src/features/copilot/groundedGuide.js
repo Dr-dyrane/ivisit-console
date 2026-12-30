@@ -1,5 +1,6 @@
 import {isDoctorCreateQuestion} from './iviDoctorCreateIntent';
 import {isBedCapacityQuestion} from './iviBedIntent';
+import {isIviBedRecommendationQuestion,getIviBedRecommendationReply} from './iviBedRecommendation';
 import {guideAliases,guideStepDirection} from './conversationLanguage';
 import {lookupIviWorkflowKnowledge} from './iviWorkflowKnowledge';
 import { COPILOT_COMMAND_IDS as C } from './model/copilotContracts';
@@ -23,7 +24,7 @@ const GUIDE_TOPICS = Object.freeze([
     {title:'Wait until they qualify',body:'An invitation does not mean the driver has joined, been verified, or can be assigned. Select them on the unit only when they appear as eligible.'},
   ]),
   topic('invite-staff','Invite a staff member',['admin','org_admin'],['add staff','add a staff member','add a team member','create user','create a user','create staff','create a staff account','invite staff','invite facility staff','invite user','invite a user','invite a teammate','invite a staff member'],C.OPEN_STAFF_INVITE,'setup.invite_staff',[
-    {title:'Check Users first',body:'Review an existing account before inviting the person again. Direct account creation is not available.'},
+    {title:'Check Users first',body:'Review an existing account before inviting the person again. Use the invitation when the person should accept their own access.'},
     {title:'Review the invitation',body:'Enter their email and choose the appropriate access role. Review the role and organization in the invitation sheet before sending.'},
   ]),
   topic('register-unit','Register an ambulance',['admin','org_admin'],['add ambulance','add an ambulance','create ambulance','create an ambulance','register ambulance','register an ambulance','add a new ambulance','register a unit','add a unit','first ambulance'],C.OPEN_FLEET_REGISTRATION,'setup.register_unit',[
@@ -35,10 +36,10 @@ const GUIDE_TOPICS = Object.freeze([
     {title:'Identify the hospital',body:'Search the existing directory first. Follow the existing listing or new hospital path, then confirm its location.'},
     {title:'Review and submit',body:'Add the required evidence when prompted and review your submission. Verification is a separate approval, not automatic.'},
   ]),
-  topic('beds','Manage bed capacity',['org_admin'],['bed capacity','available beds','update beds','manage beds','bed availability'],C.OPEN_HOSPITAL_BEDS,'manage.beds',[
+  topic('beds','Manage bed capacity',['org_admin'],['bed capacity','available beds','update beds','manage beds','bed availability','set up initial beds','set up the first beds','initialize bed inventory','first bed setup','first bed inventory'],C.OPEN_HOSPITAL_BEDS,'manage.beds',[
     {title:'Find the facility',body:'Choose the hospital within your assigned scope.'},
-    {title:'Review bed capacity',body:'Open the bed capacity view. Check the current availability before changing anything.'},
-    {title:'Use the facility controls',body:'Only the available controls can update capacity; review the change there before saving.'},
+    {title:'Find the right capacity action',body:'In Beds, choose Add bed → Set up capacity first if shown. If Add bed is not shown, open Total capacity and check whether Console offers first-time setup. A missing report is not zero.'},
+    {title:'Confirm and check the saved counts',body:'Increasing an existing total leaves reported availability unchanged. First-time inventory setup separately records the total, free beds and ICU beds included in that free count. Review before choosing Confirm capacity; then check the confirmation and reopen Beds to verify. Ivi does not save changes.'},
   ]),
   topic('pricing','Review service pricing',['org_admin'],['service pricing','hospital pricing','update a price','room prices'],C.OPEN_HOSPITAL_PRICING,'manage.hospital_pricing',[
     {title:'Choose a hospital',body:'Open the assigned hospital pricing workflow.'},
@@ -114,7 +115,7 @@ export const getGuideTopics = (profile, canReach, canCreateHospital) => !profile
 const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 export const findGuideTopics = (question, topics) => {
   const query = ' ' + normalize(question) + ' ';
-  if (!normalize(question)) return [];
+  if (!normalize(question) || isIviBedRecommendationQuestion(question)) return [];
   if (isDoctorCreateQuestion(question)) return topics.filter(entry=>entry.id==='add-doctor');
   if (isBedCapacityQuestion(question)) return topics.filter(entry=>entry.id==='beds');
   const exact=GUIDE_TOPICS.filter(entry => entry.id!=='add-doctor' && [entry.title,...entry.keywords].some(keyword=>query.includes(' '+normalize(keyword)+' ')));
@@ -207,6 +208,7 @@ const relatedTopics={
 };
 export const getGuideCapabilityReply=(question,activeTopic,profile,topics=[])=>{
   const social=getIviSocialReply(question);if(social)return social;
+  const bedRecommendation=getIviBedRecommendationReply(question,topics);if(bedRecommendation)return bedRecommendation;
   if(!/^(?:what (?:else )?(?:can|may|am i allowed to) i? ?(?:do|access)|what (?:are my|other) (?:options|permissions)|what can i do instead|how can i help|what do i have access to|what can my role do|what can i do with ambulances|what can i do here|what am i able to do|what can you help me with|what are my available actions)[?.!]?$/i.test(String(question||'').trim()))return null;
   if(/with ambulances/i.test(question))activeTopic='fleet';
   const related=[activeTopic,...(relatedTopics[activeTopic]||[])];
@@ -229,5 +231,16 @@ export const getGuideFollowup = (question,activeTopic) => {
   const direction=guideStepDirection(q);
   if(direction)return direction;
   if(/^(?:do it here|can you do it here|can you do it for me|help me do it|let s do it|start here|create it here|start the draft)$/.test(q))return 'draft';
+  return null;
+};
+
+/** Conditional guidance only: this never reads or claims current dispatch state. */
+export const getDispatchBlockerFollowup = question => {
+  const q=normalize(question);
+  const condition=q.replace(/^(?:what (?:if|about)|and(?: what if)?|but(?: what if)?|suppose) /,'');
+  if(/^(?:(?:there s|there is|we have|i see) )?no (?:eligible |available |assigned )?drivers?(?: (?:is |are )?(?:assigned|available|listed))?$/.test(condition))
+    return 'Use a dispatch-ready unit with an eligible driver. If none is available, ask your organization’s fleet administrator to check staffing before you offer the ride.';
+  if(/^(?:(?:there s|there is|we have|i see) )?no (?:eligible |available )?(?:ambulances?|vehicles?|units?)(?: (?:is |are )?(?:available|listed))?$/.test(condition))
+    return 'If the request shows no eligible unit, check availability and staffing with your organization before offering the ride. A unit being listed does not make it dispatch-ready.';
   return null;
 };

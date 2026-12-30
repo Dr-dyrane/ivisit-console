@@ -86,7 +86,8 @@ export const MobileWalletActivityRow = ({
   const isLedger = activeTab === 'ledger';
   const presentation = getWalletActivityPresentation({item,isLedger,walletCurrency:wallet?.currency,formatCurrency});
   const {status:paymentStatus,label:signedAmount,orbClass,icon:Icon,amountTone} = presentation;
-  const ledgerType = normalizedValue(item.transaction_type);
+  const title = isLedger ? (item.description || 'Transaction') : getPaymentDescription(item);
+  const direction = isLedger ? normalizedValue(item.transaction_type) : presentation.direction;
   const timestamp = item.created_at && Number.isFinite(Date.parse(item.created_at)) ? formatRelativeTime(item.created_at) : null;
   const PaymentMarker = ({completed:Check,pending:Clock,failed:X,declined:X,refunded:RotateCcw})[paymentStatus] || CircleHelp;
   const statusLabel = paymentStatus ? paymentStatus.replace(/_/g, ' ') : 'Status unavailable';
@@ -96,7 +97,7 @@ export const MobileWalletActivityRow = ({
       item={item}
       dataAttr="data-mobile-payment-row"
       onOpen={onOpen}
-      ariaLabel={[isLedger ? 'Transaction' : 'Patient payment', signedAmount, isLedger ? ledgerType : presentation.direction || paymentStatus, paymentStatus, timestamp].filter(Boolean).join(', ')}
+      ariaLabel={[title, signedAmount, direction, statusLabel, timestamp].filter(Boolean).join(', ')}
       roomy
       titleClassName="!text-sm"
       showStatusRail={false}
@@ -104,7 +105,7 @@ export const MobileWalletActivityRow = ({
       orbClass={orbClass}
       iconNode={<span className="relative inline-flex"><SpatialRecordGlyph kind={isLedger ? 'wallet' : 'payment'} icon={Icon} size={38}/><Icon size={14} strokeWidth={3} className="absolute left-0 top-0 text-current bg-background rounded-pill" aria-hidden="true"/></span>} spatialIdentity iconSize={38}
       orbMarker={!isLedger ? {status:paymentStatus||'unknown',label:statusLabel,icon:<PaymentMarker size={11} strokeWidth={2.7}/>,className:`bg-inherit ${getPaymentMarkerTone(paymentStatus)}`} : null}
-      title={isLedger ? (item.description || 'Transaction') : getPaymentDescription(item)}
+      title={title}
       meta={timestamp}
       trailing={<RowTrailingValue primary={signedAmount !== 'Unavailable'}><span className={signedAmount === 'Unavailable' ? undefined : amountTone}>{signedAmount}</span></RowTrailingValue>}
       selectable
@@ -114,6 +115,16 @@ export const MobileWalletActivityRow = ({
       onLongPress={onLongPress}
     />
   );
+};
+
+const activityHeadline = (tab, {activityBlocked, items}) => {
+  const ledger = tab === 'ledger';
+  if (activityBlocked) return ledger ? 'Transactions unavailable' : 'Patient payments unavailable';
+  // A single receipt and its fee can produce two visible activity entries.
+  const count = items.length;
+  const noun = ledger ? (count === 1 ? 'transaction' : 'transactions')
+    : (count === 1 ? 'payment activity entry' : 'payment activity entries');
+  return count + ' loaded ' + noun;
 };
 
 export const MobileWalletActivity = ({
@@ -140,7 +151,7 @@ export const MobileWalletActivity = ({
   <section className="px-4">
     {tabs}
     <DirectoryDisclosure
-      headline={controller.activityBlocked ? (activeTab === 'ledger' ? 'Transactions unavailable' : 'Patient payments unavailable') : `${controller.items.length} loaded ${activeTab === 'ledger' ? 'transactions' : 'payment records'}`}
+      headline={activityHeadline(activeTab, controller)}
       lead={{label:'Payment activity',tone:controller.activityBlocked ? 'muted' : 'primary'}}
       hasFilter={controller.hasFilter || Boolean(search)} subhead="">
     <SearchRow

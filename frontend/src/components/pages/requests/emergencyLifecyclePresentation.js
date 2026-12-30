@@ -53,15 +53,13 @@ const getPaymentEvidence = (request) => {
   const paymentId = clean(request?.payment_id);
   const status = normalized(request?.payment_status);
   const method = normalized(request?.payment_method);
+  const settled = Boolean(paymentId && PAYMENT_READY_STATUSES.has(status));
   return {
+    settled,
     paymentId: paymentId || null,
     status: status || null,
     method: method || null,
-    ready: Boolean(
-      paymentId
-      && PAYMENT_READY_STATUSES.has(status)
-      && PAYMENT_READY_METHODS.has(method)
-    ),
+    ready: settled && PAYMENT_READY_METHODS.has(method),
   };
 };
 
@@ -88,7 +86,7 @@ const getStatusLabel = ({ status, service, assignment, payment, request, arrival
   if (status === 'in_progress') {
     if (service.isAmbulance && assignment.hasOffer) return 'Awaiting responder';
     if (assignment.hasAny) return 'Assignment pending';
-    if (!payment.ready) return 'Awaiting payment';
+    if (!payment.ready) return payment.settled ? 'Payment recorded' : 'Awaiting payment';
     if (service.isBed && !hasValue(request?.hospital_id)) return 'Facility needed';
     if (service.isAmbulance) return 'Ready to dispatch';
     if (service.isBed) return 'Ready to accept';
@@ -125,7 +123,9 @@ const getDispatchReason = ({
   if (!service.dispatchReceiver) return 'This service cannot be dispatched here.';
   if (status !== 'in_progress') return 'This request is not awaiting dispatch.';
   if (assignment.hasAny) return 'A responder assignment is already active or unresolved.';
-  if (!payment.ready) return 'Waiting for payment confirmation.';
+  if (!payment.ready) return payment.settled
+    ? 'Payment is recorded, but dispatch readiness could not be verified.'
+    : 'Waiting for payment confirmation.';
   if (service.isBed && !hasValue(request?.hospital_id)) return 'A facility is required before accepting this bed request.';
   if (!actionState.canDispatch) return 'This request is not ready for dispatch.';
   return null;

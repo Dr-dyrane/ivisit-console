@@ -110,3 +110,11 @@ test('unconfigured, reported zero and missing capacity stay distinct',()=>{
  expect(getMobileHospitalRowModel({total_beds:10,available_beds:0})).toMatchObject({capacityText:'0 of 10 beds',availableBeds:0});
  expect(getMobileHospitalRowModel({total_beds:null,available_beds:null})).toMatchObject({capacityText:null,availableBeds:null});
 });
+
+test('zero inventory suppresses Full without changing an occupied facility or other reported states', () => {
+  const empty = {status:'full', total_beds:0, available_beds:0};
+  expect(getMobileHospitalRowModel(empty)).toMatchObject({status:'unknown',capacityText:'No beds configured'});
+  expect(getMobileHospitalDetailModel(empty).status).toBe('unknown');
+  expect(getMobileHospitalRowModel({...empty,total_beds:12}).status).toBe('full');
+  expect(getMobileHospitalRowModel({...empty,status:'busy'}).status).toBe('busy');
+});

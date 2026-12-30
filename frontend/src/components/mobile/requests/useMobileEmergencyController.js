@@ -1,10 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { canonicalizeEmergencyStatus } from '../../../utils/emergencyStatus';
-import { useFeedback } from '../../../hooks/useFeedback';
-import { useEmergencyRequestQuery } from '../../../hooks/useEmergencyQuery';
-import { useReadableLocation } from '../../../hooks/useReadableLocation';
-import { fetchRequestVisitIdentity } from '../../../utils/visitContextUtils';
-import { buildEmergencyRenderProjection } from '../../../utils/emergencyRequestMapper';
+import { useSelectedEmergencyDetail } from './useSelectedEmergencyDetail';
 import { useStableList } from '../useStableList';
 import { useLoadMoreControl } from '../useLoadMoreControl';
 import { LOAD_MORE_ROOT_MARGIN } from '../canon/constants';
@@ -59,12 +54,6 @@ export const useMobileEmergencyController = ({
 }) => {
   const observerTarget = useRef(null);
   const [activeRequestId, setActiveRequestId] = useState(null);
-  const [inlineDispatch, setInlineDispatch] = useState(null);
-  const dispatchLock = useRef(null);
-  const activeIdRef = useRef(activeRequestId);
-  activeIdRef.current = activeRequestId;
-  useEffect(()=>{setInlineDispatch(previous=>previous?.id===activeRequestId ? previous : null);},[activeRequestId]);
-  const { triggerFromEvent } = useFeedback();
   const selectedIdSet = useMemo(() => new Set(selectedIds || []), [selectedIds]);
   const selectionMode = selectionEnabled && selectedIdSet.size > 0;
   const accumulatorRef = useRef([]);
@@ -87,13 +76,10 @@ export const useMobileEmergencyController = ({
   }
   if (accumulatedActiveRequest) retainedSelection.current = { id: activeRequestId, scope: selectionScope };
   const retainedInScope = Boolean(retainedSelection.current);
-  const activeRequestQuery = useEmergencyRequestQuery(activeRequestId);
-  const serverActiveRequest = activeRequestQuery.request?.id === activeRequestId
-    ? activeRequestQuery.request
-    : null;
-  const activeRequest = activeRequestQuery.isSuccess
-    ? serverActiveRequest
-    : accumulatedActiveRequest;
+  const { activeRequestQuery, serverActiveRequest, activeRequest, identityProjection,
+    activeLocationLabel, activeDestinationLabel, triggerFromEvent, inlineDispatch,
+    runInlineDispatch, refreshInlineDispatch, dismissInlineDispatch } =
+    useSelectedEmergencyDetail(activeRequestId, accumulatedActiveRequest);
   const previousStatus = useRef(null);
   const [followed, setFollowed] = useState(null);
   useEffect(() => {
@@ -110,68 +96,6 @@ export const useMobileEmergencyController = ({
     }
   }, [activeRequestQuery.isSuccess, serverActiveRequest, kpiFilter, filters?.status, scopeIntentRevision, onFollowRequestStatus]);
   const following = followed?.id === activeRequestId && followed?.scopeIntentRevision === scopeIntentRevision;
-  // The selected record remains mounted while the real command and scoped
-  // readback settle. Never move the lifecycle from an optimistic UI guess.
-  const runInlineDispatch = async (request, command, kind = request?.service_type==='bed' ? 'accept' : 'offer') => {
-    if (!request?.id || dispatchLock.current || typeof command !== 'function') return;
-    const id=request.id;
-    const isBed=request.service_type==='bed';
-    dispatchLock.current=id;
-    setInlineDispatch({id,phase:'pending',isBed,kind});
-    let result;
-    try {
-      result=await command(request,{inlineFeedback:true});
-    } catch(error) {
-      result={success:false,message:error?.message || 'Request could not be confirmed.'};
-    }
-    let snapshot;
-    try {
-      const readback=await activeRequestQuery.refetch({throwOnError:true});
-      snapshot=readback.data?.id===id ? readback.data : null;
-    } catch { snapshot=null; }
-    if(activeIdRef.current===id){
-      const status=canonicalizeEmergencyStatus(snapshot?.status,null);
-      const paid = ['paid','completed'].includes(snapshot?.payment_status);
-      const reached = kind==='approve_accept' ? paid && ['accepted','arrived','completed'].includes(status)
-        : kind==='approve_offer' ? paid && Boolean(snapshot?.current_responder_assignment_id) && ['in_progress','accepted','arrived','completed'].includes(status)
-        : kind==='accept' ? ['accepted','arrived','completed'].includes(status)
-        : kind==='offer' ? Boolean(snapshot?.current_responder_assignment_id) && status!=='cancelled'
-        : kind==='approve' ? ['paid','completed'].includes(snapshot?.payment_status) && ['in_progress','accepted','arrived','completed'].includes(status)
-        : kind==='decline' ? status==='payment_declined'
-        : kind==='complete' ? status==='completed'
-        : kind==='cancel' ? status==='cancelled' : false;
-      if(result?.success && reached){
-        setInlineDispatch({id,phase:'confirmed',isBed,kind});
-      } else if(!snapshot || (result?.success && !reached)){
-        setInlineDispatch({id,phase:'uncertain',isBed,kind,message:'The request could not be verified. Refresh before taking another action.'});
-      } else if(reached){
-        setInlineDispatch({id,phase:'notice',isBed,kind,message:'The request has changed. Review its current status.'});
-      } else {
-        setInlineDispatch({id,phase:'error',isBed,kind,message:result?.message || 'The action was not confirmed. Try again when ready.'});
-      }
-    }
-    dispatchLock.current=null;
-  };
-  const refreshInlineDispatch=async()=>{
-    try{
-      const readback=await activeRequestQuery.refetch({throwOnError:true});
-      if(readback.data?.id===activeRequestId)setInlineDispatch(null);
-    }catch{/* Keep the uncertainty visible instead of enabling another write. */}
-  };
-  const [identityContext, setIdentityContext] = useState(null);
-  // Only resolve a linked profile after the scoped request query authorizes this record.
-  useEffect(() => {
-    if (!activeRequestQuery.isSuccess || !serverActiveRequest?.user_id) return undefined;
-    let current = true;
-    fetchRequestVisitIdentity({ request: serverActiveRequest }).then(context => {
-      if (current) setIdentityContext({ request: serverActiveRequest, identity: context.identity });
-    }).catch(() => {
-      if (current) setIdentityContext(null);
-    });
-    return () => { current = false; };
-  }, [activeRequestQuery.isSuccess, serverActiveRequest]);
-  const identityProjection = activeRequestQuery.isSuccess && identityContext?.request === serverActiveRequest
-    ? identityContext.identity : null;
   const accumulatedRequests = accumulatorRef.current;
   const requestItems = useMemo(() => {
     if (!activeRequestId || !activeRequestQuery.isSuccess) return accumulatedRequests;
@@ -205,9 +129,7 @@ export const useMobileEmergencyController = ({
   const { displayItems } = useStableList(requestItems, loading);
   const { armed, requestLoad, triggerLoad } = useLoadMoreControl({ hasMore, loading, onLoadMore });
   const showSkeleton = warmingUp || (isPlaceholderData && currentPage === 1) || (loading && displayItems.length === 0);
-  const activeProjection=useMemo(()=>activeRequest ? buildEmergencyRenderProjection(activeRequest) : null,[activeRequest]);
-  const activeLocationLabel=useReadableLocation(activeProjection?.locationDisplay);
-  const activeDestinationLabel=useReadableLocation(activeProjection?.destinationDisplay);
+
 
   useEffect(() => {
     if (!hasMore) return undefined;
@@ -239,10 +161,10 @@ export const useMobileEmergencyController = ({
     observerTarget,
     activeRequestId,
     activeRequest,
-    inlineDispatch: inlineDispatch?.id===activeRequestId ? inlineDispatch : null,
+    inlineDispatch,
     runInlineDispatch,
     refreshInlineDispatch,
-    dismissInlineDispatch:()=>setInlineDispatch(null),
+    dismissInlineDispatch,
     identityProjection,
     setActiveRequestId,
     activeLocationLabel,

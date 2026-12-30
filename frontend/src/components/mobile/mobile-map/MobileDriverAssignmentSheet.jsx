@@ -1,3 +1,4 @@
+import { FadingText } from '../../ui/FadingText';
 import {PROVIDER_MAP_TONES} from '../../map/MarkerIcons/providerMarker';
 import React, { useEffect, useState } from 'react';
 import {
@@ -53,8 +54,9 @@ export function MobileDriverAssignmentSheet({
   const destination = getDriverDestination({ emergency: driverAssignment, hospitals });
   const directionsUrl = buildDriverDirectionsUrl(destination?.coordinates);
   const pickupLabel = driverAssignment
-    ? formatEmergencyLocation(driverAssignment.patient_location)
+    ? formatEmergencyLocation(driverAssignment.patient_location, driverAssignment.pickup_location)
     : null;
+  const pickupDisplay = /^[-+]?\d+(?:\.\d+)?\s*,\s*[-+]?\d+(?:\.\d+)?$/.test(pickupLabel || '') || pickupLabel === 'GPS Coordinates' ? 'Pinned on map' : pickupLabel;
   const requestLabel = driverAssignment?.display_id
     || driverAssignment?.request_id?.slice(-6)
     || 'Current';
@@ -162,16 +164,16 @@ export function MobileDriverAssignmentSheet({
   </> : null;
   const assignmentHeader = driverAssignment && (
     <header className="map-driver-heading w-full" data-driver-assignment-heading>
-      <div className="map-driver-heading-title min-w-0 text-center">
-        {!activeCall && <div className="mb-1 flex items-center justify-center gap-2 text-[11px] font-semibold text-destructive"><Radio className="h-3.5 w-3.5" />{isOffer ? 'New offer' : 'Offer closed'}</div>}
+      <div className="map-driver-heading-title min-w-0">
+        {!activeCall && <div className="mb-1 flex items-center gap-2 text-[11px] font-semibold text-destructive"><Radio className="h-3.5 w-3.5" />{isOffer ? 'New offer' : 'Offer closed'}</div>}
         <h2 className="text-base font-semibold leading-tight">{isExpiredOffer ? 'Offer expired' : 'Emergency request'}</h2>
-        <p className="mt-0.5 text-xs font-medium text-muted-foreground">{requestStatus}</p>
+        <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground"><FadingText className="min-w-0" title={'#'+requestLabel}>#{requestLabel}</FadingText><span aria-hidden="true">·</span><MapTripStatus status={driverAssignment.assignment_status}>{statusLabel(driverAssignment.assignment_status, 'Assigned')}</MapTripStatus></div>
         {isOffer && offerCopy && <p className="mt-1 text-[11px] font-medium text-amber-700 dark:text-amber-200">{offerCopy}</p>}
         {isExpiredOffer && <p className="mt-1 text-[11px] text-muted-foreground">This offer has closed. Wait for the next assignment.</p>}
       </div>
       <div className="map-driver-unit shrink-0 bg-foreground/[0.06] px-3 py-1.5 text-right">
         <p className="map-driver-unit-label text-[10px] font-medium text-muted-foreground">Unit</p>
-        <p className="max-w-24 truncate text-xs font-semibold">{unitLabel || 'Unavailable'}</p>
+        <FadingText className="max-w-24 text-xs font-semibold" title={unitLabel || 'Unavailable'}>{unitLabel || 'Unavailable'}</FadingText>
       </div>
     </header>
   );
@@ -195,8 +197,8 @@ export function MobileDriverAssignmentSheet({
 
             <div className="relative mt-3 min-w-0 rounded-inner bg-muted/35 p-3 pe-16" data-driver-route-card>
               <div className="min-w-0 space-y-2">
-                <div className="flex min-w-0 items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-destructive" /><div className="min-w-0"><p className="text-[10px] font-semibold text-muted-foreground">Pickup</p><p className="break-words text-xs font-medium">{pickupLabel}</p></div></div>
-                <div className="flex min-w-0 items-start gap-2.5"><Hospital className="mt-0.5 h-4 w-4 shrink-0 provider-sheet-identity" style={{'--marker-tone':PROVIDER_MAP_TONES.hospital}} /><div className="min-w-0"><p className="text-[10px] font-semibold text-muted-foreground">Destination</p><p className="break-words text-xs font-medium">{destination?.label || 'Not assigned'}</p></div></div>
+                <div className="flex min-w-0 items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-destructive" /><div className="min-w-0 flex-1"><p className="text-[10px] font-semibold text-muted-foreground">Pickup</p><FadingText className="text-xs font-medium" title={pickupDisplay}>{pickupDisplay}</FadingText></div></div>
+                <div className="flex min-w-0 items-start gap-2.5"><Hospital className="mt-0.5 h-4 w-4 shrink-0 provider-sheet-identity" style={{'--marker-tone':PROVIDER_MAP_TONES.hospital}} /><div className="min-w-0 flex-1"><p className="text-[10px] font-semibold text-muted-foreground">Destination</p><FadingText className="text-xs font-medium" title={destination?.label || 'Not assigned'}>{destination?.label || 'Not assigned'}</FadingText></div></div>
               </div>
               <Button type="button" variant="ghost" onClick={handleNavigate} className="absolute end-2 top-2 h-11 w-11 rounded-button bg-foreground/[0.07] p-0" aria-label={destination?.kind === 'hospital' ? 'Navigate to hospital' : 'Navigate to pickup'}><Navigation className="h-4 w-4" /></Button>
             </div>

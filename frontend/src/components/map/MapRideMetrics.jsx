@@ -72,17 +72,19 @@ export function MapRideMetrics({request, island=false, compactDriverFallback=fal
   const tone=signal.state==='live'?'en-route':['delayed','lost'].includes(signal.state)?'delayed':'idle';
   const received=Date.parse(current?.responder_location_received_at);
   const lastUpdate=Number.isFinite(received)&&received<=now?new Date(received).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):null;
-  const statusOnly=facts.atPickup?'At pickup':facts.tracking.state!=='live'?facts.tracking.label:'Awaiting route';
-  const compact=island&&compactDriverFallback&&!hasEstimate;
+
+  const driverIsland=island&&compactDriverFallback;
+  const shownValues=driverIsland?values.filter(([,value])=>value!=='—'):values;
+  const compact=driverIsland&&!shownValues.length;
   return <section className={island?"map-ride-metrics map-ride-island map-tracking-surface map-trip-readout":"map-ride-metrics map-tracking-surface"} data-map-ride-island={island?true:undefined} data-map-ride-metrics data-map-active-ride-readout data-trip-tone={island?tone:undefined} data-map-driver-compact-tracking={compact?true:undefined} aria-label="Active ride tracking">
     <div className="map-ride-heading">
       <strong className="map-ride-identity">{island&&<SpatialRecordGlyph kind="ambulance" icon={Ambulance} size={22}/>}<span title={facts.leg}>{facts.leg}</span></strong>
       <span data-ride-signal={signal.state}><i aria-hidden="true"/>{signal.label}</span>
     </div>
-    <TrackingValues values={values}/>
+    <TrackingValues values={shownValues}/>
     <div className="map-ride-caption">
       <span data-ride-status-only={!hasEstimate?true:undefined}>{hasEstimate?(facts.demoEstimate?'Demo road estimate':'Route estimate'):'Road estimate unavailable'}</span>
-      {!hasEstimate&&!facts.atPickup&&facts.tracking.state==='live'&&<span>{statusOnly}</span>}
+      {!driverIsland&&!hasEstimate&&!facts.atPickup&&facts.tracking.state==='live'&&<span>Awaiting route</span>}
       {lastUpdate&&facts.tracking.state!=='live'&&<span>Last update {lastUpdate}</span>}
     </div>
   </section>;

@@ -1,0 +1,112 @@
+import React, {act} from 'react';
+import {createRoot} from 'react-dom/client';
+import {MemoryRouter} from 'react-router-dom';
+import {OnboardingWizard} from './OnboardingWizard';
+import {publicOnboardingChapter} from './publicOnboardingMedia';
+
+jest.mock('./publicOnboardingMedia',()=>({publicOnboardingChapter:jest.fn()}));
+
+const mockCreate = jest.fn();
+const mockGoogle = jest.fn();
+const mockSetValid = jest.fn();
+const mockState = {
+  currentStep: 0,
+  currentStepConfig: {id:'account', title:'Account'},
+  steps: [{id:'account'}],
+  direction: 1,
+  cardIndex: 0,
+  isCurrentStepValid: true,
+  createAdminAccount: mockCreate,
+  signInWithGoogle: mockGoogle,
+  setStepValid: mockSetValid,
+};
+jest.mock('../../contexts/OnboardingContext', () => ({useOnboarding: () => mockState}));
+jest.mock('framer-motion', () => {
+  const React = require('react');
+  return {
+    AnimatePresence: ({children}) => children,
+    motion: {div: React.forwardRef(({initial, animate, exit, transition, custom, ...props}, ref) => <div {...props} ref={ref} />)},
+    useReducedMotion: () => true,
+  };
+});
+
+test('account has one Continue after the fields, preserves Google and scopes Ivi to the current task', async () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  mockState.formData = {adminFullName:'', adminEmail:'', adminPassword:''};
+  const host = document.createElement('div');
+  document.body.append(host);
+  const root = createRoot(host);
+  const render = async (authPending = false) => act(async () => root.render(
+    <MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><OnboardingWizard authPending={authPending} /></MemoryRouter>,
+  ));
+  const buttons = (name) => [...host.querySelectorAll('button')].filter(button => (button.getAttribute('aria-label') || button.textContent.trim()) === name);
+  const submit = async () => act(async () => host.querySelector('form').dispatchEvent(new Event('submit', {bubbles:true, cancelable:true})));
+  try {
+    await render();
+    expect(host.querySelector('h1').textContent).toBe('Create your admin account');
+    expect(host.textContent).not.toMatch(/Step 1 of/);
+    expect(buttons('Continue')).toHaveLength(1);
+    const cta = buttons('Continue')[0];
+    const password = host.querySelector('[autocomplete="new-password"]');
+    expect(password.compareDocumentPosition(cta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(cta.disabled).toBe(true);
+    expect(host.querySelector('button[type=submit]')).toBe(cta);
+    const google = [...host.querySelectorAll('button')].find(button => button.textContent.includes('Continue with Google'));
+    expect(google.type).toBe('button');
+    await act(async () => google.click());
+    expect(mockGoogle).toHaveBeenCalledTimes(1);
+    await submit();
+    expect(mockCreate).not.toHaveBeenCalled();
+
+    mockState.formData = {adminFullName:'Sample Admin', adminEmail:'admin@example.invalid',adminPassword:'fixture-only-value'};
+    await render(true);
+    await submit();
+    expect(mockCreate).not.toHaveBeenCalled();
+    await render();
+    expect(cta.disabled).toBe(false);
+    await act(async () => cta.click());
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+
+    await act(async () => buttons('Ask Ivi')[0].click());
+    expect(host.textContent).not.toMatch(/Why verification|What documents do I need|Can I upload later/);
+    await act(async () => buttons('Which email should I use?')[0].click());
+    expect(host.querySelector('[aria-live="polite"]').textContent).toContain('Use your work email');
+    await act(async () => buttons('Return to registration')[0].click());
+    expect(host.querySelector('[autocomplete="new-password"]').value).toBe('fixture-only-value');
+  } finally {
+    await act(async () => root.unmount());
+    host.remove();
+    delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+  }
+});
+
+
+test('the optional guide mounts no video until requested and returns to the same form and focus',async()=>{
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const media={id:'review-fixture',title:'Create your admin account',chapter:1,duration:'0:33',publicOnboarding:true,src:'https://media.example.invalid/version/video.mp4',poster:'https://media.example.invalid/version/poster.jpg',thumbnail:'https://media.example.invalid/version/thumbnail.jpg',captions:'https://media.example.invalid/version/captions.en.vtt'};
+ publicOnboardingChapter.mockReturnValue(media);
+ mockState.formData={adminFullName:'Sample',adminEmail:'fixture@example.invalid',adminPassword:'test-only-input'};
+ const host=document.createElement('div');document.body.append(host);
+ const root=createRoot(host);
+ try{
+   await act(async()=>root.render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><OnboardingWizard/></MemoryRouter>));
+   const trigger=host.querySelector('[data-onboarding-guide]'),field=host.querySelector('[autocomplete="new-password"]');
+   expect(host.querySelector('video')).toBeNull();
+   await act(async()=>trigger.click());
+   const player=host.querySelector('video');
+   expect(player.getAttribute('src')).toBe(media.src);
+   expect(player.autoplay).toBe(false);
+   expect(player.preload).toBe('none');
+   expect(player.crossOrigin).toBe('anonymous');
+   expect(field.closest('[hidden]')).not.toBeNull();
+   expect(host.querySelector('[autocomplete="new-password"]')).toBe(field);
+   const back=[...host.querySelectorAll('button')].find(button=>button.textContent.trim()==='Continue registration');
+   await act(async()=>{back.click();await new Promise(resolve=>setTimeout(resolve,50));});
+   expect(host.querySelector('video')).toBeNull();
+   expect(field.closest('[hidden]')).toBeNull();
+   expect(field.value).toBe('test-only-input');
+   expect(document.activeElement).toBe(trigger);
+ }finally{
+   publicOnboardingChapter.mockReset();await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+ }
+});

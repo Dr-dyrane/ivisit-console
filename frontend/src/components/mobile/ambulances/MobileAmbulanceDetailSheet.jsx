@@ -22,6 +22,7 @@ export const MobileAmbulanceDetailSheet = ({
   onClose,
   onView,
   onEdit,
+  hostScroll = false,
 }) => {
   const { triggerFromEvent } = useFeedback();
   const model = getMobileAmbulanceDetailModel(ambulance);
@@ -30,6 +31,8 @@ export const MobileAmbulanceDetailSheet = ({
   return (
     <MobileDetailSheet
       isOpen={!!ambulance}
+      hostScroll={hostScroll}
+      hostFlush={hostScroll}
       onClose={onClose}
       icon={Ambulance}
       iconTone={model.color}
@@ -61,15 +64,15 @@ export const MobileAmbulanceDetailSheet = ({
           },
         },
       ]}
-      primary={{
+      primary={onView ? {
         label: 'Details',
         icon: Eye,
         onClick: () => {
-          onClose();
+          onClose?.();
           onView(ambulance);
         },
-      }}
-      secondary={canManage ? {
+      } : undefined}
+      secondary={canManage && onEdit ? {
         icon: Edit,
         onClick: () => {
           onClose();

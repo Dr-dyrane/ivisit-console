@@ -16,8 +16,9 @@ test('fleet spatial identity remains separate from care-level differentiation an
       expect(row.querySelector('[data-spatial-record-glyph=ambulance]')).not.toBeNull();
       expect(row.querySelector('.spatial-identity').style.background).toBe('transparent');
       expect(row.querySelector('[data-orb-status=available]')).not.toBeNull();
-      expect(row.querySelector('[data-fleet-status]').textContent).toBe('Available');
-      expect(row.querySelector('[data-fleet-timestamp]').textContent).toBe('Update not reported');
+      expect(row.getAttribute('aria-label')).toContain('Available');
+      expect(row.textContent).not.toContain('Available');
+      expect(row.querySelector('[data-fleet-timestamp]')).toBeNull();
     }
     expect(rows[0].querySelector('[data-ambulance-classification=basic]')).not.toBeNull();
     expect(rows[1].querySelector('[data-ambulance-classification=advanced]')).not.toBeNull();
@@ -32,10 +33,13 @@ test('fleet row explicitly exposes station and actual record update, never a cre
   const unit={id:'a',status:'en_route',call_sign:'A-1',station_name:'North Station',created_at:'2026-12-24T08:00:00Z',updated_at:'2026-12-27T08:00:00Z'};
   try {
     act(()=>root.render(<MobileAmbulanceRow ambulance={unit} showStation onOpen={()=>{}}/>));
-    expect(host.querySelector('[data-fleet-station]').textContent).toBe('North Station');
-    expect(host.querySelector('[data-fleet-status]').textContent).toBe('En route');
-    expect(host.querySelector('[data-fleet-timestamp]').textContent).toMatch(/^Updated /);
+    const row=host.querySelector('[data-mobile-ambulance-row]');
+    expect(row.getAttribute('aria-label')).toContain('En route');
+    expect(row.textContent).not.toContain('En route');
+    expect(host.querySelector('[data-fleet-timestamp]').textContent).toMatch(/^North Station · .+ · .+$/);
+    expect(row.textContent).not.toContain('Updated');
     act(()=>root.render(<MobileAmbulanceRow ambulance={{...unit,updated_at:null}} showStation onOpen={()=>{}}/>));
-    expect(host.querySelector('[data-fleet-timestamp]').textContent).toBe('Update not reported');
+    expect(host.querySelector('[data-fleet-timestamp]').textContent).toBe('North Station');
+    expect(host.querySelector('[data-mobile-ambulance-row]').getAttribute('aria-label')).toContain('Update not reported');
   } finally {act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });

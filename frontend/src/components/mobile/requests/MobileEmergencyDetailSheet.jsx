@@ -33,6 +33,7 @@ const MOBILE_ACTION_META = {
 export const MobileEmergencyDetailSheet = ({
   controller,
   embedded = false,
+  hostScroll = false,
   onClose,
   collapse = false,
   collapseAsClose = false,
@@ -64,7 +65,7 @@ export const MobileEmergencyDetailSheet = ({
     canManage: Boolean(canManageRequests),
     canComplete: Boolean(canCompleteRequest?.(activeRequest)),
     receivers: {
-      details: typeof onView === 'function',
+      details: hostScroll || typeof onView === 'function',
       dispatch: typeof onDispatch === 'function',
       complete: typeof onComplete === 'function',
       retryPayment: false,
@@ -99,7 +100,8 @@ export const MobileEmergencyDetailSheet = ({
   });
   const toMobileAction = (action) => {
     const callback = callbacks[action?.kind];
-    if (!action?.available || typeof callback !== 'function') return undefined;
+    const inlineReview = hostScroll && action?.kind === 'review';
+    if (!action?.available || !inlineReview && typeof callback !== 'function') return undefined;
     const meta = MOBILE_ACTION_META[action.kind] || {};
     return {
       label: action.label,
@@ -170,6 +172,7 @@ export const MobileEmergencyDetailSheet = ({
       key={activeRequest.id}
       isOpen
       embedded={embedded}
+      hostScroll={hostScroll}
       initialFocusedDetails={initialFocusedDetails}
       onCollapse={collapse ? onClose : undefined}
       collapseAsClose={collapseAsClose}
@@ -181,7 +184,7 @@ export const MobileEmergencyDetailSheet = ({
       secondaryFocus
       secondaryIdentity={requestIdentity.details}
       workflowDisclosure
-      onClose={onClose || (() => {if(!actionBusy)setActiveRequestId(null);})}
+      onClose={hostScroll ? undefined : onClose || (() => {if(!actionBusy)setActiveRequestId(null);})}
       summaryCloseDisabled={actionBusy}
       icon={requestServiceIdentity(activeRequest).icon}
       iconTone={lifecycle.progress.tone}
@@ -274,9 +277,9 @@ export const MobileEmergencyDetailSheet = ({
         </dl>}
         {actionBusy && <div data-request-command-pending role="status" className="flex min-h-14 items-center gap-3 rounded-inner bg-sky-500/10 px-3 py-2 text-sm text-foreground"><Loader2 className="h-5 w-5 motion-safe:animate-spin text-sky-500" aria-hidden="true"/>{feedback.pending}</div>}
         {inlineDispatch?.phase==='confirmed' && <ConfirmedActionCard title={feedback.title} detail={feedback.detail} celebrate={!feedback.quiet} tone={feedback.tone} icon={feedback.icon} onDismiss={dismissInlineDispatch}/>}
-        {inlineDispatch?.phase==='error' || inlineDispatch?.phase==='notice' || actionUncertain ? <div role="status" data-request-command-message className="space-y-1 rounded-inner bg-amber-500/10 px-3 py-2 text-sm text-foreground"><p>{inlineDispatch.message}</p>{actionUncertain && <button type="button" className="min-h-11 text-sm font-medium underline" onClick={refreshInlineDispatch}>Refresh request</button>}</div> : null}
+        {inlineDispatch?.phase==='error' || inlineDispatch?.phase==='notice' || actionUncertain ? <div role="status" data-request-command-message className={`space-y-1 rounded-inner ${inlineDispatch.receipt ? 'bg-sky-500/10' : 'bg-amber-500/10'} px-3 py-2 text-sm text-foreground`}><p>{inlineDispatch.message}</p>{actionUncertain && <button type="button" className="min-h-11 text-sm font-medium underline" onClick={refreshInlineDispatch}>Refresh request</button>}</div> : null}
         {!actionBlocked && primaryAction && (isReview ? <InfoDisclosure label={primaryAction.label} icon={primaryAction.icon} suggested groupedContent lazy>
-          <EmergencyDetailsModal inlineMode="review" isOpen request={activeRequest} onClose={()=>{}} onInlinePayment={(kind,command)=>runInlineDispatch?.(activeRequest,async()=>{const result=await command();try{await onRefresh?.();}catch{}return result;},kind)}/>
+          <EmergencyDetailsModal inlineMode="review" isOpen request={activeRequest} onClose={()=>{}} onInlinePayment={(kind,command,paymentId)=>runInlineDispatch?.(activeRequest,async()=>{const result=await command();try{await onRefresh?.();}catch{}return result;},kind,paymentId)}/>
         </InfoDisclosure> : <WorkflowRow label={primaryAction.label} icon={primaryAction.icon} tone={primaryAction.tone} suggested onClick={primaryAction.onClick}/>)}
         {!actionBlocked && !primaryAction && nextMilestone && <div role="status" data-request-next-milestone><WorkflowRow {...requestIdentity[nextMilestone.identity]} label={nextMilestone.label} detail={nextMilestone.detail} summary/></div>}
         <WorkflowGroup iconRows>

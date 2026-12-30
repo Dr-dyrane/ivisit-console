@@ -36,6 +36,23 @@ const present = (request, overrides = {}) => {
 };
 
 describe('mobile request sheet lifecycle', () => {
+
+  it('leaves hosted Map closure to its owning surface, preserving standalone dismissal and pending guard', () => {
+    const row = { ...ready, service_type: 'bed' };
+    const normal = present(row);
+    normal.props.onClose();
+    expect(normal.onClose).toHaveBeenCalledWith(null);
+    const explicit = jest.fn();
+    expect(present(row, {onClose: explicit}).props.onClose).toBe(explicit);
+    expect(present(row, {hostScroll: true, onClose: explicit}).props.onClose).toBeUndefined();
+    expect(explicit).not.toHaveBeenCalled();
+    const busyClose = jest.fn();
+    const busy = present(row, {controller: {activeRequest: row, setActiveRequestId: busyClose, inlineDispatch:{phase:'pending'}}});
+    expect(busy.props.summaryCloseDisabled).toBe(true);
+    busy.props.onClose();
+    expect(busyClose).not.toHaveBeenCalled();
+  });
+
   it('accepts beds without suggesting an ambulance responder', () => {
     const row = { ...ready, service_type: 'bed', bed_category: 'icu' };
     const { props, onDispatch, onClose } = present(row);

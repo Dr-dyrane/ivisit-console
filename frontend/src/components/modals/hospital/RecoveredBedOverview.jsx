@@ -34,13 +34,17 @@ export const renderRecoveredBedOverview = ({l,A,_,C,j,w,V,z,L,u,H,v,$,oe,P,y,ne,
           detail: "Set up capacity first",
           addAction: !0,
           onClick: !_ || u && !H ? v : void 0
-        })), $.map(e => (0, jsx)(RecoveredPropertyRow, (0, objectSpread)((0, objectSpread)({
+        })), $.map(e => {
+          // Without the separate Add bed shortcut, make the existing authorized entry explicit.
+          const setup = !L && v && e.id === 'all' && e.total === 0 && e.available === 0;
+          return (0, jsx)(RecoveredPropertyRow, (0, objectSpread)((0, objectSpread)({
           label: "all" === e.id && v ? "Total capacity" : e.name,
-          detail: null == e.total ? void 0 : "".concat(e.total, " total"),
-          value: null == e.total ? (0, describeBedCategory)(e) : null == e.available ? "Not reported" : "".concat(e.available, " available")
+          detail: setup ? "Set up capacity" : null == e.total ? void 0 : "".concat(e.total, " total"),
+          value: setup ? undefined : null == e.total ? (0, describeBedCategory)(e) : null == e.available ? "Not reported" : "".concat(e.available, " available")
         }, (0, bedIdentity)(e.id)), {}, {
           onClick: !_ || u && !H ? "all" === e.id && v ? v : () => oe("category", e.id) : void 0
-        }), e.id)), P && (0, jsx)(RecoveredPropertyRow, (0, objectSpread)((0, objectSpread)({}, (0, bedIdentity)("standard")), {}, {
+        }), e.id);
+        }), P && (0, jsx)(RecoveredPropertyRow, (0, objectSpread)((0, objectSpread)({}, (0, bedIdentity)("standard")), {}, {
           label: "Add bed",
           addAction: !0,
           onClick: !_ || u && !H ? () => oe("add-category") : void 0

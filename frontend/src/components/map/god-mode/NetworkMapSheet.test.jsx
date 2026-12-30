@@ -1,8 +1,11 @@
 import React,{act} from 'react';
+jest.mock('../MapSelectedDirectoryRecord',()=>({
+  MapSelectedDirectoryRecord: ({row}) => <section data-canonical-directory={row.id}>{row.name||row.call_sign}</section>,
+}));
 import {createRoot} from 'react-dom/client';
 import { NetworkMapSheet } from './NetworkMapSheet';
 import { buildNetworkMapModel, rankNetworkShortcuts } from './networkMapModel';
-jest.mock('../MapRecordOverview',()=>({MapRecordIdentity:({marker})=><span>{marker.data.name}</span>}));
+jest.mock('../MapRecordOverview',()=>({MapRecordIdentity:({marker})=><span>{marker.data.name}</span>,MapRecordOverview:()=><section data-map-record-overview />}));
 jest.mock('../MapRecordLink',()=>({MapRecordLink:()=>null}));
 const hospitals=[{id:'h1',name:'Facility A'}];
 const emergencies=[{id:'r1',name:'Request A',patient_name:'Request A',hospital_id:'h1',status:'pending_approval'}];
@@ -44,7 +47,7 @@ test('visibility buttons do not select or zoom and row tap does not change visib
   click('Demo Unit visibility');
   expect(changeVisibility).toHaveBeenLastCalledWith([{type:'ambulance',data:units[0]}],true,undefined);
   expect(select).not.toHaveBeenCalled();
-  click('Demo Unit');
+  act(()=>host.querySelector('[data-map-stage-target="unit:u1"]').click());
   expect(select).toHaveBeenCalledWith({type:'ambulance',data:units[0]});
   expect(changeVisibility).toHaveBeenCalledTimes(2);
  }finally{act(()=>root.unmount());delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
@@ -70,15 +73,18 @@ test('compact Map opens on its information; facility opens Middle, expands and r
  try{
   render(null);
   expect(host.querySelectorAll('[data-map-browse-orb]')).toHaveLength(0);
-  expect(host.textContent).not.toContain('Facility A');
+  expect(host.querySelector('[aria-label="Facilities preview"]')).toBeNull();
+  expect(host.querySelector('[aria-label="Active requests"]')).not.toBeNull();
   expect(host.querySelector('[data-map-orb-emphasis="attention"]').textContent).toContain('Attention');
   expect(sheet().dataset.detent).toBe('half');
   expect(host.querySelectorAll('[data-map-shortcut]').length).toBeGreaterThan(1);
   act(()=>host.querySelector('[data-map-stage-target="facilities"]').click());
   act(()=>host.querySelector('[data-map-stage-target="facility:h1"]').click());
   expect(sheet().dataset.detent).toBe('half');
-  expect(host.textContent).not.toContain('Request A');
-  act(()=>[...host.querySelectorAll('button')].find(b=>b.textContent.includes('View facility requests')).click());
+  expect(host.textContent).toContain('Request A');
+  expect(host.querySelector('[data-canonical-directory]')).not.toBeNull();
+  expect(host.textContent).not.toContain('View facility requests');
+  act(()=>host.querySelector('[aria-label="Show more details"]').click());
   expect(sheet().dataset.detent).toBe('expanded');
   expect(host.textContent).toContain('Request A');
   act(()=>host.querySelector('[aria-label="Back to previous map sheet"]').click());
@@ -99,3 +105,67 @@ test('urgency drives presentation without inventing issues or widening role scop
  expect(unknown.some(x=>x.emphasis==='attention')).toBe(false);
  expect(unknown.at(-1)).toEqual({target:'need',emphasis:'quiet'});
 });
+
+test.each([['rides','ambulance'],['beds','bed'],['need','ambulance']])('bounds %s to honest four-record pages without adding search', (stage, type)=>{
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const host=document.createElement('div'),root=createRoot(host);
+ const rows=Array.from({length:9},(_,i)=>({id:'scoped-'+i,patient_name:'Patient '+i,service_type:type,status:'pending_approval'}));
+ const network=buildNetworkMapModel({hospitals,emergencies:rows,sourceState:state});
+ const rendered=()=>[...host.querySelectorAll('[data-map-request-row]')].map(e=>e.dataset.mapRequestRow);
+ const action=text=>[...host.querySelectorAll('button')].find(e=> e.textContent.trim()===text);
+ try{
+   act(()=>root.render(<NetworkMapSheet compactBrowse network={network} select={()=>{}}/>));
+   act(()=>host.querySelector('[data-map-stage-target="'+stage+'"]').click());
+   expect(rendered()).toEqual(rows.slice(0,4).map(e=>e.id));
+   expect(host.querySelector('[data-search-editor]')).toBeNull();
+   expect(host.querySelector('[data-app-map-sheet]').dataset.detent).toBe('half');
+   act(()=>action('Load more').click());
+   expect(rendered()).toEqual(rows.slice(4,8).map(e=>e.id));
+   act(()=>action('Load more').click());
+   expect(rendered()).toEqual(['scoped-8']);
+   expect(action('Load more')).toBeUndefined();
+   act(()=>action('Previous').click());
+   expect(rendered()).toEqual(rows.slice(4,8).map(e=>e.id));
+   expect(host.querySelector('[data-app-map-sheet]').dataset.detent).toBe('half');
+ }finally{act(()=>root.unmount());delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});
+
+test.each([['provider',false],['dispatcher',true],['org_admin',true]])('shows Active requests continuation only when scoped %s rows exist', (role, hasRequests)=>{
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const host=document.createElement('div'),root=createRoot(host);
+ const network=buildNetworkMapModel({hospitals,emergencies:hasRequests?emergencies:[],sourceState:state,role});
+ try{
+   act(()=>root.render(<NetworkMapSheet compactBrowse network={network} select={()=>{}}/>));
+   expect(host.querySelector('[aria-label="Active requests"]')).not.toBeNull();
+   expect(Boolean(host.querySelector('[data-map-stage-target="active-view-more"]'))).toBe(hasRequests);
+   if(role==='provider')expect([...host.querySelectorAll('[data-map-shortcut]')].map(node=>node.dataset.mapStageTarget).sort()).toEqual(['beds','facilities','rides']);
+ }finally{act(()=>root.unmount());delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});
+
+test.each([[0,false,null],[1,false,'View'],[2,false,'View'],[3,false,'View'],[4,false,'View more'],[1,true,'View more']])(
+ 'labels scoped Active request continuation with %s loaded rows and partial=%s', (count,partial,label)=>{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.body.appendChild(document.createElement('div')),root=createRoot(host);
+  const direct=count===1&&!partial;
+  const select=jest.fn(marker=>render(marker));
+  const rows=Array.from({length:count},(_,i)=>({id:'scoped-off-map-'+i,patient_name:'Fixture '+i,service_type:'bed',status:'pending_approval'}));
+  const network=buildNetworkMapModel({hospitals:[],emergencies:rows,sourceState:{emergencies:{ready:true,partial},hospitals:{ready:false}},role:'provider'});
+  const render=marker=>act(()=>root.render(<NetworkMapSheet compactBrowse network={network} selectedMarker={marker} select={select}/>));
+  try{
+   render(null);
+   const action=host.querySelector('[data-map-stage-target="active-view-more"]');
+   expect(action?.textContent??null).toBe(label);
+   if(action){
+    expect(action.getAttribute('aria-label')).toBe(direct?'View active request':label+' active requests');
+    act(()=>action.click());
+    if(direct){
+     expect(select).toHaveBeenCalledWith({type:'emergency',data:rows[0]});
+     render(null);
+     expect(document.activeElement).toBe(host.querySelector('[data-map-stage-target="active-view-more"]'));
+    }else{
+     expect(select).not.toHaveBeenCalled();
+     expect(host.querySelectorAll('[data-map-request-row]').length).toBe(count);
+    }
+   }
+  }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+ });

@@ -443,7 +443,9 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(mobileSource).toContain('hasFilter={hasMobileRequestFilters(filters)}');
     expect(pageSource).toContain('workflowPresentation={true}');
     expect(mobileSource).toContain('<MobileDetailSheet');
-    expect(mobileSource).toContain('onClose={onClose || (() => {if(!actionBusy)setActiveRequestId(null);})}');
+    // Map owns the close affordance for hosted details; standalone Requests retains
+    // the explicit callback and guarded default dismissal.
+    expect(mobileSource).toContain('onClose={hostScroll ? undefined : onClose || (() => {if(!actionBusy)setActiveRequestId(null);})}');
   });
 
   it('uses the approved Hospital workflow components across all phone request states', () => {

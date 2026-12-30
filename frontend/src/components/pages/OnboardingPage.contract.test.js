@@ -58,7 +58,7 @@ describe('Onboarding Page 21 receiver contract', () => {
     expect(context).not.toContain('skipOnboarding');
     expect(wizard).not.toContain('InitialSetupStep');
     expect(wizard).not.toContain('Skip');
-    expect(wizard).toContain("if (currentStepConfig.id === 'account') return createAdminAccount();");
+    expect(read('src/components/onboarding/AdminAccountStep.jsx')).toContain('if (canContinue) createAdminAccount();');
     expect(wizard).toContain('if (isLastStep) return submitOnboarding();');
   });
 

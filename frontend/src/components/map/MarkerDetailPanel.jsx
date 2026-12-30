@@ -1,12 +1,11 @@
 import {MapIviConversation,useMapIvi} from './MapIvi';
-import React, { useEffect, useId, useState } from 'react';
+import React, { useId, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../ui/button';
-import { Phone, Send, CheckCheck, X, RefreshCw } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
-import { dispatchEmergency, completeEmergency } from '../../services/emergencyResponseService';
-import { getEmergencyActionState } from '../../utils/emergencyActions';
-import { toast } from 'sonner';
+import { X } from 'lucide-react';
+import { IviMark } from '../../features/copilot/components/IviMark';
+import { MapSelectedDirectoryRecord } from './MapSelectedDirectoryRecord';
+import { MapSelectedRequest } from './MapSelectedRequest';
 import { MapRecordLink } from './MapRecordLink';
 import { MapRecordIdentity, MapRecordDisclosure } from './MapRecordOverview';
 import { FOCUSED_SHEET_MATERIAL } from '../mobile/canon/constants';
@@ -14,43 +13,12 @@ import { FOCUSED_SHEET_MATERIAL } from '../mobile/canon/constants';
 export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSelectedMarker, onRefresh, replayRequestId }) => {
 	const ivi=useMapIvi(), sheetId=useId();
 	const chatting=ivi?.active===sheetId;
-	const { canOperateDispatch } = useAuth();
-	const canManageRequests = Boolean(canOperateDispatch?.());
-	const [mapCommand, setMapCommand] = useState(null);
-	const [confirmClose, setConfirmClose] = useState(false);
-
-	useEffect(() => {
-		setMapCommand(null);
-		setConfirmClose(false);
-	}, [selectedMarker?.type, selectedMarker?.data?.id]);
-
+	const [requestPending,setRequestPending]=useState(false);
 	if (!selectedMarker) return null;
-
-	const emergencyActionState = selectedMarker.type === "emergency"
-		? getEmergencyActionState(selectedMarker.data)
-		: null;
-	const commandBusy = mapCommand !== null;
-	const canCompleteFromMap = Boolean(
-		canManageRequests &&
-		emergencyActionState?.canComplete &&
-		emergencyActionState?.isBedFlow
-	);
-
-	const runMapCommand = async (command, loadingCopy, successCopy, fallbackCopy, action) => {
-		const toastId = `map-marker-${command}`;
-		setMapCommand(command);
-		toast.loading(loadingCopy, { id: toastId });
-		try {
-			const result = await action();
-			toast.success(typeof successCopy === 'function' ? successCopy(result) : successCopy, { id: toastId });
-			try { await onRefresh?.(); }
-			catch { toast.warning('Action confirmed; map refresh failed. Refresh before taking another action.'); }
-		} catch (error) {
-			toast.error(error?.message || fallbackCopy, { id: toastId });
-		} finally {
-			setMapCommand(null);
-		}
-	};
+	const isRequest = selectedMarker.type === 'emergency';
+	const isDirectory = ['hospital','ambulance'].includes(selectedMarker.type);
+	const close = closeSelectedMarker || (() => setSelectedMarker(null));
+	const closeControl = <button type="button" onClick={close} disabled={requestPending} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill chrome-glass text-foreground" aria-label="Close details"><X className="h-4 w-4" /></button>;
 
 	return (
 		<AnimatePresence>
@@ -62,79 +30,16 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSele
 				className="absolute top-[14px] left-[14px] z-[400] w-[min(382px,46%)] max-w-[calc(100%_-_2rem)]"
 			>
 				<div className={`app-map-island-desktop relative overflow-hidden ${FOCUSED_SHEET_MATERIAL}`}>
-					<div className="space-y-3 max-h-[min(83dvh,46rem)] overflow-y-auto p-5 overscroll-contain">
-                        <MapRecordIdentity leading={!chatting&&<span data-map-location-slot/>} marker={selectedMarker} recordedStatus={selectedMarker.data.id===replayRequestId}>
-                            <button type="button" onClick={closeSelectedMarker || (() => setSelectedMarker(null))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill chrome-glass text-foreground" aria-label="Close details"><X className="h-4 w-4" /></button>
-                        </MapRecordIdentity>
+					<div className="space-y-3 max-h-[min(83dvh,46rem)] overflow-y-auto p-5 overscroll-contain" data-map-request-scrollport={isRequest||isDirectory||undefined}>
+                        {isRequest||isDirectory
+                          ? <div className="flex items-center gap-2"><span data-map-location-slot/><span className="flex-1"/>
+                            {ivi&&!chatting&&<button type="button" className="h-11 w-11 rounded-pill" aria-label="Ask Ivi about this map" onClick={()=>ivi.open(sheetId)}><IviMark size={29}/></button>}{closeControl}</div>
+                          : <MapRecordIdentity leading={!chatting&&<span data-map-location-slot/>} marker={selectedMarker} recordedStatus={selectedMarker.data.id===replayRequestId}>{closeControl}</MapRecordIdentity>}
                         {ivi?.attentionOnly && <Button variant="ghost" onClick={ivi.clearAttention}>Clear Needs attention filter</Button>}
-                        {chatting ? <><Button variant="ghost" onClick={()=>ivi.requestBrowse(sheetId)}>Back to map details</Button><MapIviConversation/></> : <>
-                        {selectedMarker.type === "emergency" && (canManageRequests && emergencyActionState?.canDispatch || canCompleteFromMap) && (
-								<div className="flex gap-2">
-									{/* Send unit for unassigned emergencies */}
-									{canManageRequests && emergencyActionState?.canDispatch && (
-											<Button
-										variant="ghost" className="h-14 flex-1 rounded-button map-spatial-cta font-semibold"
-												size="lg"
-												disabled={commandBusy}
-												aria-busy={mapCommand === "send"}
-												onClick={async () => {
-											if (!canManageRequests || !emergencyActionState?.canDispatch || commandBusy || !selectedMarker?.data?.id) return;
-										await runMapCommand("send", "Sending responder offer...", (result) => (
-												result?.outcome === 'bed_accepted' ? 'Bed request accepted' : 'Responder offer sent'
-											), "Could not send responder offer", async () => {
-												const result = await dispatchEmergency(selectedMarker.data.id, selectedMarker.data);
-												if (result?.assignments?.ambulance?.type) {
-													toast.info('Awaiting responder acceptance');
-												}
-												setSelectedMarker(null);
-												return result;
-											});
-												}}
-											>
-												{mapCommand === "send" ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <Send className="h-4 w-4 mr-2" />}
-												{mapCommand === "send" ? "Sending" : emergencyActionState.isBedFlow ? "Accept bed request" : "Offer responder"}
-											</Button>
-										)}
-
-									{/* Close completed emergencies */}
-									{canCompleteFromMap && (
-											<Button
-										variant="ghost" className="h-14 flex-1 rounded-button map-spatial-cta font-semibold"
-												size="lg"
-												disabled={commandBusy}
-												aria-busy={mapCommand === "close"}
-												data-confirming={confirmClose ? "true" : "false"}
-											onClick={async () => {
-												if (commandBusy || !selectedMarker?.data?.id) return;
-										if (!canCompleteFromMap) {
-													toast.info("Assigned responders complete ambulance requests.");
-													return;
-												}
-												if (!confirmClose) {
-														setConfirmClose(true);
-														toast.info("Confirm close to finish");
-														return;
-													}
-
-													await runMapCommand("close", "Closing request...", "Request closed", "Could not close request", async () => {
-																await completeEmergency(selectedMarker.data.id, selectedMarker.data);
-														setSelectedMarker(null);
-													});
-												}}
-											>
-												{mapCommand === "close" ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <CheckCheck className="h-4 w-4 mr-2" />}
-												{mapCommand === "close" ? "Closing" : confirmClose ? "Confirm close" : "Close request"}
-											</Button>
-										)}
-                                </div>
-                        )}
+                        {chatting && <><Button variant="ghost" onClick={()=>ivi.requestBrowse(sheetId)}>Back to map details</Button><MapIviConversation/></>}
+                        {isRequest ? <div hidden={chatting}><MapSelectedRequest requestId={selectedMarker.data.id} refresh={onRefresh} onPendingChange={setRequestPending}/></div> : isDirectory ? <div hidden={chatting}><MapSelectedDirectoryRecord type={selectedMarker.type} row={selectedMarker.data} refresh={onRefresh} onLockChange={setRequestPending}/></div> : !chatting && <>
                         <MapRecordLink marker={selectedMarker}/>
                         <MapRecordDisclosure key={`${selectedMarker.type}:${selectedMarker.data.id}`} marker={selectedMarker} hideRideTracking/>
-                        {selectedMarker.type === "hospital" && selectedMarker.data.phone && (
-                            <Button asChild variant="ghost" className="w-full rounded-button surface-control font-semibold" size="sm">
-                                <a href={`tel:${selectedMarker.data.phone}`}><Phone className="mr-2 h-4 w-4"/>Call facility</a>
-                            </Button>
-                        )}
                         {ivi && <Button variant="ghost" onClick={()=>ivi.open(sheetId,"Explain this record")}>Explain this record</Button>}
                         </>}
 					</div>

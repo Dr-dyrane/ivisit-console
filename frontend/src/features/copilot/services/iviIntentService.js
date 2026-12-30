@@ -30,7 +30,7 @@ export async function interpretIviQuestion(question,{context='guide',activeGroup
   const timeout=new AbortController(),timer=setTimeout(()=>timeout.abort(),14000);
   const abort=()=>timeout.abort();signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)abort();
   try{
-    let response;
+    let response, guideToken;
     if(iviLanguagePreview){
       response=await fetch('http://127.0.0.1:4901/ivi-intent',{method:'POST',headers:{'Content-Type':'application/json','x-ivi-preview':'synthetic'},body:JSON.stringify({question,context,activeGroup:groups.includes(activeGroup)?activeGroup:'auto',activeTopic:topics.includes(activeTopic)?activeTopic:'none'}),signal:timeout.signal,credentials:'omit',cache:'no-store'});
     }else{
@@ -38,6 +38,7 @@ export async function interpretIviQuestion(question,{context='guide',activeGroup
       if(endpoint.protocol!=='https:'||endpoint.username||endpoint.password)return null;
       const {data,error}=await supabase.auth.getSession();const accessToken=data?.session?.access_token;
       if(error||!accessToken||timeout.signal.aborted)return null;
+      guideToken=accessToken;
       response=await fetch(endpoint.href,{method:'POST',headers:{'Content-Type':'application/json','x-ivi-preview':'live-guide',authorization:'Bearer '+accessToken,apikey:process.env.REACT_APP_SUPABASE_ANON_KEY},body:JSON.stringify(publicInput),signal:timeout.signal,credentials:'omit',cache:'no-store',redirect:'error'});
     }
     if(!response.ok||!response.body||!response.headers.get('content-type')?.startsWith('application/x-ndjson'))return null;
@@ -55,6 +56,10 @@ export async function interpretIviQuestion(question,{context='guide',activeGroup
           else if(event.type==='unavailable'){finished=true;}
           else return null;
         }
+      }
+      if(guideToken){
+        const current=await supabase.auth.getSession();
+        if(current.error||current.data?.session?.access_token!==guideToken)return null;
       }
       return finished&&!buffer.trim()&&!timeout.signal.aborted&&(iviLanguagePreview||terminal?.kind==='guide'||terminal?.kind==='unsupported')?terminal:null;
     }finally{await reader.cancel().catch(()=>{});}

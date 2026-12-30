@@ -25,8 +25,9 @@ import {canSubmitSupportRequest} from '../../../services/support-tickets/submiss
 import {motion,useReducedMotion} from 'framer-motion';
 import {DetailRailActions} from '../../../components/console/WorkspaceStage';
 import {IviMark} from './IviMark';
+import './iviBloomEntrance.css';
 import {CopilotComposer} from './CopilotComposer';
-import { findGuideTopics, getGuideAccessAdvice, safeArchiveQuestion, getGuideTopicTitle, getGuideContextTopic, getGuideCapabilityReply, getGuideFollowup } from '../groundedGuide';
+import { findGuideTopics, getGuideAccessAdvice, safeArchiveQuestion, getGuideTopicTitle, getGuideContextTopic, getGuideCapabilityReply, getGuideFollowup, getDispatchBlockerFollowup } from '../groundedGuide';
 
 import {iviLanguagePreview,iviGuideLanguageEnabled,interpretIviQuestion} from '../services/iviIntentService';
 import {getReviewMemory,canResumeReview} from '../reviewMemory';
@@ -86,11 +87,12 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   const [capabilityReply,setCapabilityReply]=useState(()=>getGuideCapabilityReply(initialQuestion,null,profile,topics));
   const contextTopic=useRef(initialTopic||getGuideContextTopic(initialQuestion)||restoredTopic?.id||[...restoredTurns].reverse().map(entry=>getGuideContextTopic(entry.question)).find(Boolean));
   const languagePending=useRef(null);
-  useEffect(()=>()=>languagePending.current?.abort(),[]);
+  useEffect(()=>()=>{languagePending.current?.abort();languagePending.current=null;},[profile?.id,profile?.organization_id,profile?.role,profile?.staff_departed_at]);
   const resolveLanguage=async(question,activeTopic)=>{
     if(!iviGuideLanguageEnabled)return;
     languagePending.current?.abort();const controller=new AbortController();languagePending.current=controller;
-    setLanguageUnavailable(false);setLanguageStage('Understanding your question');
+    setLanguageUnavailable(false);
+    setLanguageStage('Understanding your question');
     const result=await interpretIviQuestion(question,{activeTopic,signal:controller.signal,onProgress:stage=>{
       if(languagePending.current===controller&&!controller.signal.aborted)setLanguageStage(stage==='fallback'?'Trying another interpreter':'Understanding your question');
     }});
@@ -99,7 +101,7 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
     if(result?.kind==='guide'){
       setLanguageTopic(result.topic);const topic=topics.find(entry=>entry.id===result.topic);
       if(topic){setMatches([topic.id]);if(iviLanguagePreview){contextTopic.current=topic.id;setSelectedId(topic.id);setStep(0);}}
-    }else if(!result)setLanguageUnavailable(true);
+    }else if(!result&&iviLanguagePreview)setLanguageUnavailable(true);
   };
   useEffect(()=>{
     if(initialQuestion&&!initialTopic&&!firstMatches?.length&&!restoredSnapshot&&!capabilityReply&&!knowledge&&!getGuideContextTopic(initialQuestion))void resolveLanguage(initialQuestion);
@@ -148,6 +150,7 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
     if(/^(?:continue (?:my |the )?previous guide|continue (?:my |the )?last guide|what was i doing)[?.!]?$/i.test(question.trim())&&onResumeRecent?.())return;
     const active=selectedId||(iviLanguagePreview?languageTopic:null)||contextTopic.current;
     const followup=getGuideFollowup(question,active);
+    const blocker=selectedId==='dispatch'&&topics.some(topic=>topic.id==='dispatch')?getDispatchBlockerFollowup(question):null;
     const previousStep=step;
     archive();setKnowledge(null);setFollowupNote(null);setLanguageTopic(null);setLanguageUnavailable(false);setTurn(question);setSelectedId(null);setCreating(false);setSettled(null);setStep(0);setError(false);setShowAll(false);
     if(isDoctorCreateQuestion(question)||isBedCapacityQuestion(question)){
@@ -155,6 +158,11 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
       const topic=topics.find(entry=>entry.id===id);
       setCapabilityReply(null);setMatches(topic?[id]:[]);setSubmitted(true);
       if(topic){choose(topic,true);if(direct(question,topic))setCreating(true);}
+      return;
+    }
+    if(blocker){
+      setCapabilityReply(null);setMatches([active]);choose(topics.find(topic=>topic.id===active),true);
+      setStep(previousStep);setFollowupNote(blocker);setSubmitted(true);
       return;
     }
     if(followup){
@@ -191,7 +199,7 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
     {contextReply&&<div className="flex items-start gap-2"><IviMark size={30}/><div className="min-w-0 flex-1 space-y-1"><p className="text-sm font-semibold">{contextReply.title}</p>{contextReply.summary&&<p className="text-sm text-muted-foreground">{contextReply.summary}</p>}</div></div>}
     {history.map((entry,index)=><div className="space-y-2" key={index}><p className="ml-auto max-w-[87%] w-fit surface-card rounded-card px-4 py-3 text-sm whitespace-pre-wrap break-words">{entry.question}</p><div className="flex items-start gap-2 text-sm"><IviMark size={24}/><div className="min-w-0 flex-1 space-y-1"><p className="font-medium">{entry.response.title}</p>{entry.response.body&&<p className="text-muted-foreground">{entry.response.body}</p>}</div></div></div>)}
     {turn&&<motion.p ref={activeTurn} key={turn} style={{scrollMarginTop:'var(--workflow-header-clearance,0px)'}} initial={reduceMotion?false:{opacity:0,y:4}} animate={{opacity:1,y:0}} transition={{duration:0.18}} className="ml-auto max-w-[87%] w-fit surface-card rounded-card px-4 py-3 text-sm whitespace-pre-wrap break-words">{turn}</motion.p>}
-    {turn&&<div className="flex items-center gap-2"><IviMark size={30}/></div>}
+    {turn&&<div key={"reply:"+turn} data-ivi-reply-mark data-ivi-thinking={Boolean(languageStage)} className="flex items-center gap-2"><IviMark size={30}/></div>}
     {denied.length>0&&<div role="status" className="space-y-3 px-1"><p className="text-sm font-semibold">Access unavailable</p>{denied.map(item=><div key={item.id} className="space-y-1"><p className="text-sm font-medium">{item.title}</p><p className="text-sm leading-relaxed text-muted-foreground">{item.detail}</p></div>)}</div>}
     {languageStage?<div role="status" className="flex items-center justify-between text-sm text-muted-foreground px-1">{languageStage}<TapButton className="min-h-11 px-2" onClick={stopLanguage}>Stop</TapButton></div>:reply}
     {!activeWorkflow&&<DetailRailActions>{iviLanguagePreview&&<p className="text-xs text-muted-foreground text-center mb-2">AI preview · Use fictional examples only</p>}<CopilotComposer onAsk={ask} disabled={Boolean(languageStage)}/></DetailRailActions>}
@@ -243,6 +251,6 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
     {!submitted&&<div className="min-h-[min(42vh,320px)] flex flex-col items-center justify-center text-center space-y-5 px-4"><IviMark size={64}/><h2 className="text-2xl font-semibold tracking-tight text-foreground">What would you like to do?</h2><div className="flex flex-wrap items-center justify-center gap-x-3">{onReviewToday&&<TapButton className="min-h-11 text-sm text-muted-foreground flex items-center gap-1" onClick={onReviewToday}>Review today<ChevronRight size={16}/></TapButton>}<TapButton className="min-h-11 text-sm text-muted-foreground flex items-center gap-1" onClick={()=>setBrowse(!browse)}>{browse?"Hide guides":"Browse guides"}<ChevronRight size={16}/></TapButton></div></div>}
     {capabilityReply&&<div role="status" className="px-1 space-y-1"><p className="text-sm font-semibold">{capabilityReply.title}</p><p className="text-sm text-muted-foreground whitespace-pre-line">{capabilityReply.body}</p></div>}
     {submitted&&turn&&!denied.length&&!capabilityReply&&<p role="status" className="px-1 text-sm text-muted-foreground">{matches?.length?'Choose the workflow you meant.':languageUnavailable?'Language assistance is unavailable. Choose a verified guide below.':'No verified guide matched. Choose an available topic below.'}</p>}
-    {capabilityReply?.kind!=='social'&&((submitted&&turn)||browse)&&(visible.length>0?<>{!capabilityReply&&<p className="px-1 text-xs font-semibold text-muted-foreground">{showAll||matches?.length?'Available guides':'Suggested guides'}</p>}<>{groups.map((group,index)=><WorkflowGroup key={index} family="navigation" iconRows>{group.map(entry=><WorkflowRow key={entry.id} label={entry.title} {...identity(entry)} onClick={()=>choose(entry)}/>)}</WorkflowGroup>)}</>{candidates.length>4&&<WorkflowRow label={showAll?'Show fewer':'See more ('+(candidates.length-4)+')'} icon={MoreHorizontal} tone='muted' onClick={()=>setShowAll(value=>!value)}/>}</>:<p className="surface-card rounded-card p-4 text-sm text-muted-foreground">There are no verified guides for your current role yet.</p>)}
+    {capabilityReply?.kind!=='social'&&!(capabilityReply?.kind==='bed-recommendation'&&!candidates.length)&&((submitted&&turn)||browse)&&(visible.length>0?<>{!capabilityReply&&<p className="px-1 text-xs font-semibold text-muted-foreground">{showAll||matches?.length?'Available guides':'Suggested guides'}</p>}<>{groups.map((group,index)=><WorkflowGroup key={index} family="navigation" iconRows>{group.map(entry=><WorkflowRow key={entry.id} label={entry.title} {...identity(entry)} onClick={()=>choose(entry)}/>)}</WorkflowGroup>)}</>{candidates.length>4&&<WorkflowRow label={showAll?'Show fewer':'See more ('+(candidates.length-4)+')'} icon={MoreHorizontal} tone='muted' onClick={()=>setShowAll(value=>!value)}/>}</>:<p className="surface-card rounded-card p-4 text-sm text-muted-foreground">There are no verified guides for your current role yet.</p>)}
   </section>);
 };

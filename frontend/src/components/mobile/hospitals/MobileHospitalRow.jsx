@@ -21,6 +21,7 @@ export const MobileHospitalRow = ({
   trailingValue,
   disabled=false,
   ariaLabel,
+  mapStageTarget,
 }) => {
   const model = getMobileHospitalRowModel(hospital);
   const StatusIcon = ({available: Check, busy: Clock3, full: Minus})[model.status] || CircleHelp;
@@ -35,7 +36,8 @@ export const MobileHospitalRow = ({
   return (
     <MobileListRow
       item={hospital}
-      dataAttr="data-mobile-hospital-row"
+      dataAttr={mapStageTarget ? "data-map-directory-result" : "data-mobile-hospital-row"}
+      mapStageTarget={mapStageTarget}
       onOpen={onOpen}
       disabled={disabled}
       roomy
@@ -46,10 +48,10 @@ export const MobileHospitalRow = ({
       iconSize={38}
       spatialIdentity
       title={model.title}
-      titleAdornment={<HospitalVerificationBadge verified={model.verified} decorative />}
+      titleAdornment={!mapStageTarget && <HospitalVerificationBadge verified={model.verified} decorative />}
       fadeOverflow
       meta={showAddress?model.meta:showCity?model.city:null}
-      trailing={<RowTrailingValue primary={isCapacityRow && model.availableBeds!==null} label={retired?'Retired':trailingValue!==undefined?undefined:model.availableBeds!==null?model.availableBeds+' beds available':missingCapacity}>{retired?'Retired':trailingValue!==undefined?trailingValue:model.availableBeds??missingCapacity}</RowTrailingValue>}
+      trailing={!mapStageTarget && <RowTrailingValue primary={isCapacityRow && model.availableBeds!==null} label={retired?'Retired':trailingValue!==undefined?undefined:model.availableBeds!==null?model.availableBeds+' beds available':missingCapacity}>{retired?'Retired':trailingValue!==undefined?trailingValue:model.availableBeds??missingCapacity}</RowTrailingValue>}
       orbMarker={{ status: model.status, label: statusLabel, icon: <StatusIcon size={11} strokeWidth={2.7} /> }}
       selectable={selectionEnabled}
       selected={selected}

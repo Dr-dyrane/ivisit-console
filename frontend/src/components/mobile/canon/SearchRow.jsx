@@ -27,6 +27,8 @@ export const SearchRow = ({
   search,
   onSearchCommit,
   searchTestId = undefined,
+  onSearchFocus,
+  compactMapSheet = false,
   searchAriaLabel = undefined,
   entityLabel = 'items',
   onOpenFilters,
@@ -52,8 +54,9 @@ export const SearchRow = ({
           inputMode="search"
           placeholder={placeholder}
           value={searchDraft}
+          onFocus={onSearchFocus}
           onChange={(e) => setSearchDraft(e.target.value)}
-          className="h-9 w-full rounded-inner surface-control pl-10 pr-10 text-[13px] font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/50 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] dark:bg-white/[0.06]"
+          className={`w-full rounded-inner surface-control pl-10 pr-10 font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/50 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] dark:bg-white/[0.06] ${compactMapSheet?"h-11 text-base":"h-9 text-[13px]"}`}
           data-testid={searchTestId}
           aria-label={searchAriaLabel}
         />
@@ -68,7 +71,7 @@ export const SearchRow = ({
           </button>
         )}
       </div>
-      <SearchAdd />
+      {!compactMapSheet && <SearchAdd />}
       {scopeControl}
       {onOpenFilters && (
         <TapButton

@@ -199,3 +199,60 @@ test('the rendered Map sheet updates replay answers as the panel frame changes',
   expect(host.textContent).toContain('Ride details');
  }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
+
+test('history from collapsed Ivi reveals its body, focuses the heading, and Back restores collapsed chat',()=>{
+ const old=mockAuth;mockAuth={user:{id:'history'},profile:{id:'history',role:'provider'}};
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const host=document.createElement('main');host.dataset.standaloneMap='';document.body.appendChild(host);
+ const root=createRoot(host);
+ const button=label=>host.querySelector(`button[aria-label="${label}"]`);
+ const sheet=()=>host.querySelector('[data-app-map-sheet]');
+ try{
+  act(()=>root.render(<MapIviProvider controller={{activeRoutes:[]}}><AppMapSheet title="Network" initial="collapsed"/></MapIviProvider>));
+  act(()=>button('Ask Ivi about this map').click());
+  act(()=>button('Show more map').click());
+  expect(sheet().dataset.detent).toBe('collapsed');
+  act(()=>button('History').click());
+  const heading=host.querySelector('[data-map-ivi-history-pane] h2');
+  expect(sheet().dataset.detent).toBe('half');
+  expect(heading.closest('.app-map-sheet-scroll').style.display).toBe('');
+  expect(document.activeElement).toBe(heading);
+  act(()=>button('Back to chat').click());
+  expect(sheet().dataset.detent).toBe('collapsed');
+  expect(document.activeElement).toBe(button('History'));
+ }finally{act(()=>root.unmount());host.remove();mockAuth=old;delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});
+
+test('scene suggestions reset across the actual sheet stage and preserve its prior scroll and detent',()=>{
+ const old=mockAuth;mockAuth={user:{id:'admin'},profile:{id:'admin',role:'admin'}};
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const host=document.createElement('div');document.body.appendChild(host);
+ const root=createRoot(host);
+ const network={role:'admin',requestsReady:true,active:[{service_type:'ambulance'},{service_type:'bed'},{service_type:'bed'}]};
+ const render=scene=>act(()=>root.render(<MapIviProvider controller={{network}}>
+  <AppMapSheet title="Map list" initial="expanded" iviScene={scene}><button>Record</button></AppMapSheet>
+ </MapIviProvider>));
+ const open=()=>act(()=>host.querySelector('[aria-label="Ask Ivi about this map"]').click());
+ const back=()=>act(()=>host.querySelector('[aria-label="Back to map details"]').click());
+ const click=label=>act(()=>[...host.querySelectorAll('[data-map-ivi-suggestions] button')].find(b=>b.textContent===label).click());
+ try{
+  render('beds');
+  const viewport=host.querySelector('.app-map-sheet-scroll');
+  viewport.scrollTop=164;
+  open();
+  expect(host.textContent).toContain('Bed requests in this list');
+  expect(host.textContent).not.toContain('Ambulance calls in this list');
+  click('Bed requests in this list');
+  expect(host.textContent).toContain('2 loaded in this map view');
+  viewport.scrollTop=0;
+  back();
+  expect(viewport.scrollTop).toBe(164);
+  expect(host.querySelector('[data-app-map-sheet]').dataset.detent).toBe('expanded');
+  render('rides');
+  open();
+  expect(host.textContent).toContain('Ambulance calls in this list');
+  expect(host.textContent).not.toContain('2 loaded in this map view');
+  click('Ambulance calls in this list');
+  expect(host.textContent).toContain('1 loaded in this map view');
+ }finally{act(()=>root.unmount());host.remove();mockAuth=old;delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});

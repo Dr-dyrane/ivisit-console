@@ -166,6 +166,7 @@ export const RowTrailingValue = ({children, label, primary=false}) => children==
 export const MobileListRow = ({
   item,
   dataAttr = 'data-mobile-row',
+  mapStageTarget,
   onOpen,
   ariaLabel,
   orbClass,
@@ -275,6 +276,7 @@ export const MobileListRow = ({
       className={`group/row w-full flex items-center ${compactTrailing ? 'gap-2 px-1' : 'gap-3 px-2'} ${roomy?"min-h-[72px] py-4":"py-3"} text-left rounded-inner transition-colors hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06] active:bg-foreground/[0.06] dark:active:bg-white/[0.08]${selected || current ? ' bg-foreground/[0.06] dark:bg-white/[0.08]' : ''}`}
       style={selectable ? { WebkitTouchCallout: 'none' } : undefined}
       {...{ [dataAttr]: item.id }}
+      data-map-stage-target={mapStageTarget}
       {...selectionHandlers}
       aria-current={current?'true':undefined}
       aria-haspopup={inlineDetail?undefined:"dialog"}

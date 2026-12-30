@@ -107,6 +107,8 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
   const canReviewCash = canOperateDispatch() && isEmergencyCashPaymentPair(activeRequest, paymentData) && (isAdmin() || (Boolean(profile?.organization_id) && paymentData?.organization_id === profile.organization_id));
   const isCashPayment = String(paymentData?.payment_method || activeRequest?.payment_method || "").toLowerCase() === "cash";
   const combinedCash = shouldCombineEmergencyCashApproval(activeRequest, cashFulfillmentEnabled, demoPreviewEnabled);
+  const recordedFee = Number(paymentData?.ivisit_fee_amount);
+  const showWalletRequirement = canReviewCash && Number.isFinite(recordedFee) && recordedFee > 0;
   const cashApprovalLabel = combinedCash ? (activeRequest?.service_type === 'bed' ? 'Approve cash & accept bed' : 'Approve cash & dispatch') : 'Approve cash';
   const showCashApprovalCard = canOperateDispatch() && isCashPayment && isApprovalPending && (
     activeRequest?.status === 'pending_approval' ||
@@ -163,7 +165,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
       return;
     }
     if (inlineMode === 'review' && onInlinePayment) {
-      return onInlinePayment(combinedCash ? (activeRequest.service_type === 'bed' ? 'approve_accept' : 'approve_offer') : 'approve', () => combinedCash ? approveCashAndFulfill(paymentData.id, activeRequest.id) : approveCashPayment(paymentData.id, activeRequest.id));
+      return onInlinePayment(combinedCash ? (activeRequest.service_type === 'bed' ? 'approve_accept' : 'approve_offer') : 'approve', () => combinedCash ? approveCashAndFulfill(paymentData.id, activeRequest.id) : approveCashPayment(paymentData.id, activeRequest.id), paymentData.id);
     }
     setIsProcessingApproval(true);
     try {
@@ -379,6 +381,14 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
                   <p className="mt-1 text-xl font-bold text-foreground">{renderProjection.paymentDisplay.amountLabel}</p>
                 </>}
                 <CostBreakdownLines breakdown={renderProjection.paymentDisplay.breakdown} />
+                {showWalletRequirement && (
+                  <div className="mt-2 space-y-1 text-sm">
+                    <p>The organization’s wallet must cover the iVisit fee, which is deducted on approval.</p>
+                    <InfoDisclosure label="How to cover the fee" groupedContent lazy>
+                      <p>Eligible noncash payments can fund the wallet once they settle. Top-ups are unavailable. If you’re unsure of the balance, check with your finance team before approving.</p>
+                    </InfoDisclosure>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row">

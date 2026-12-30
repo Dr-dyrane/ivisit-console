@@ -203,7 +203,7 @@ describe('emergency lifecycle presentation', () => {
     [
       'missing settlement method',
       { payment_id: 'payment-1', payment_status: 'completed' },
-      'Awaiting payment',
+      'Payment recorded',
     ],
     [
       'partial assignment evidence',

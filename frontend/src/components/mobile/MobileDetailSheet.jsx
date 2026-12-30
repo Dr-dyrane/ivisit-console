@@ -27,6 +27,10 @@ const EmbeddedDetailSurface = ({isOpen, headerSlot, footer, children}) => {
   </div>;
 };
 
+// Map supplies the detent chrome and the scrollport for this canonical body.
+const HostDetailSurface = ({isOpen, headerSlot, footer, children}) =>
+  isOpen ? <div className="min-w-0">{headerSlot}{children}{footer}</div> : null;
+
 /**
  * MobileDetailSheet - the canonical mobile record-detail bottom sheet.
  *
@@ -60,6 +64,8 @@ export const MobileDetailSheet = ({
   isOpen,
   onClose,
   embedded = false,
+  hostScroll = false,
+  hostFlush = false,
   onCollapse,
   collapseAsClose = false,
   collapseLabel,
@@ -102,17 +108,17 @@ export const MobileDetailSheet = ({
   const summaryScroll=useRef(0);
   const returning=useRef(false);
   const openDetails=()=>{
-    summaryScroll.current=summaryRef.current?.closest('[data-workflow-scrollport]')?.scrollTop||0;
+    summaryScroll.current=summaryRef.current?.closest(hostScroll ? '[data-workflow-scrollport],.app-map-sheet-scroll,[data-map-request-scrollport]' : '[data-workflow-scrollport]')?.scrollTop||0;
     setFocusedDetails(true);
   };
   const backToSummary=()=>{returning.current=true;setFocusedDetails(false);};
   useLayoutEffect(()=>{
     if(focusedDetails){
-      detailsRef.current?.closest('[data-workflow-scrollport]')?.scrollTo?.({top:0,behavior:'instant'});
+      detailsRef.current?.closest(hostScroll ? '[data-workflow-scrollport],.app-map-sheet-scroll,[data-map-request-scrollport]' : '[data-workflow-scrollport]')?.scrollTo?.({top:0,behavior:'instant'});
       workflowHeaderHost?.querySelector('[data-sheet-back]')?.focus({preventScroll:true});
     } else if(returning.current){
       returning.current=false;
-      summaryRef.current?.closest('[data-workflow-scrollport]')?.scrollTo?.({top:summaryScroll.current,behavior:'instant'});
+      summaryRef.current?.closest(hostScroll ? '[data-workflow-scrollport],.app-map-sheet-scroll,[data-map-request-scrollport]' : '[data-workflow-scrollport]')?.scrollTo?.({top:summaryScroll.current,behavior:'instant'});
       summaryRef.current?.querySelector('[data-request-details-trigger] button')?.focus({preventScroll:true});
     }
   // The header host is established before a user can enter the focused view.
@@ -136,7 +142,7 @@ export const MobileDetailSheet = ({
   useLayoutEffect(()=>{
     const host=workflowHeaderHost;
     const chrome=host?.closest('[data-workflow-chrome]');
-    const port=chrome?.closest('[data-workflow-scrollport]');
+    const port=chrome?.closest(hostScroll ? '[data-workflow-scrollport],.app-map-sheet-scroll,[data-map-request-scrollport]' : '[data-workflow-scrollport]');
     if(!port)return;
     const measure=()=>port.style.setProperty('--workflow-header-clearance',chrome.offsetHeight+'px');
     measure();
@@ -151,7 +157,8 @@ export const MobileDetailSheet = ({
     if (!content?.contains(document.activeElement)) content?.querySelector('button:not([disabled])')?.focus?.();
   },[workflowActive]);
   const secondaryContent = workflowDisclosure ? <WorkflowGroup iconRows>{secondaryIslands.filter(Boolean).map(({label,value,icon,tone,href,onPress,valueOnRight}) => <WorkflowRow key={label} label={label} detail={value} valueOnRight={valueOnRight} icon={icon} tone={tone} href={href} onClick={onPress} summary={!href&&!onPress}/>)}</WorkflowGroup> : <MobileDetailIslands items={secondaryIslands} withinGroup/>;
-  const Surface = embedded ? EmbeddedDetailSurface : ModalShell;
+  const bodyGutter = hostScroll ? '' : 'px-4 md:px-6';
+  const Surface = hostScroll ? HostDetailSurface : embedded ? EmbeddedDetailSurface : ModalShell;
   return (
   <Surface
     isOpen={isOpen}
@@ -162,10 +169,10 @@ export const MobileDetailSheet = ({
     detailSheet
     focusedMaterial={focusedMaterial}
     ariaLabel={focusedDetails ? secondaryLabel : typeof title === 'string' ? title : (eyebrow || 'Details')}
-    headerSlot={workflowActive || summaryWorkflow?<div ref={setWorkflowHeaderHost} data-workflow-header-host className="relative px-4 pt-2 md:px-6"/>:null}
+    headerSlot={workflowActive || summaryWorkflow?<div ref={setWorkflowHeaderHost} data-workflow-header-host className={`relative pt-2 ${bodyGutter}`}/>:null}
     footer={workflowActive?<div ref={setWorkflowHost} data-hospital-sheet-workflow-footer className="space-y-1"/>:(!summaryActions && (primary || secondary || extras.length > 0)) ? <MobileSheetActions primary={primary} secondary={secondary} extras={extras} /> : null}
   >
-    {workflowActive?<DetailRailActionHost host={workflowHost}><WorkflowSheetNavigationProvider onClose={onWorkflowClose} closeDisabled={workflowCloseDisabled} headerHost={workflowHeaderHost} onHeadingChange={onHeadingChange}><motion.div animate={pageMotion} ref={workflowBodyRef} data-hospital-sheet-workflow className="min-w-0 px-4 py-2 md:px-6">{workflow}</motion.div></WorkflowSheetNavigationProvider></DetailRailActionHost>:<WorkflowSheetNavigationProvider onClose={onCollapse ? undefined : onClose} onCollapse={onCollapse} collapseAsClose={collapseAsClose} collapseLabel={collapseLabel} collapseDisabled={summaryCloseDisabled} headerHost={summaryWorkflow ? workflowHeaderHost : null} closeDisabled={summaryCloseDisabled} onHeadingChange={secondaryFocus ? onHeadingChange : undefined}><div ref={summaryRef} hidden={focusedDetails} data-compact-record-overview={compactSummary ? true : undefined} className={`${compactSummary ? "space-y-2.5" : "space-y-4"} px-4 pt-1 pb-4 md:px-6`}><WorkflowHeaderScope hidden={focusedDetails}>
+    {workflowActive?<DetailRailActionHost host={workflowHost}><WorkflowSheetNavigationProvider onClose={onWorkflowClose} closeDisabled={workflowCloseDisabled} headerHost={workflowHeaderHost} onHeadingChange={onHeadingChange}><motion.div animate={pageMotion} ref={workflowBodyRef} data-hospital-sheet-workflow className={`min-w-0 py-2 ${bodyGutter}`}>{workflow}</motion.div></WorkflowSheetNavigationProvider></DetailRailActionHost>:<WorkflowSheetNavigationProvider onClose={onCollapse ? undefined : onClose} onCollapse={onCollapse} collapseAsClose={collapseAsClose} collapseLabel={collapseLabel} collapseDisabled={summaryCloseDisabled} headerHost={summaryWorkflow ? workflowHeaderHost : null} closeDisabled={summaryCloseDisabled} onHeadingChange={secondaryFocus ? onHeadingChange : undefined}><div ref={summaryRef} hidden={focusedDetails} data-compact-record-overview={compactSummary ? true : undefined} className={`${compactSummary ? "space-y-2.5" : "space-y-4"} pt-1 pb-4 ${bodyGutter}`}><WorkflowHeaderScope hidden={focusedDetails}>
       {summaryWorkflow && workflowHeaderHost && <WorkflowSheetHeader title={profileHero ? eyebrow : title} subtitle={profileHero ? profileSubtitle : eyebrow}/>}
       {profileHero ? <ProfileIdentityHero name={title} avatar={avatarUrl} initials={avatarInitials} statusPill={statusPill} centered={profileCentered}/> : <div className="flex items-start gap-3">
         {(avatarUrl || avatarInitials) ? <Avatar className="h-12 w-12 text-[15px]">
@@ -194,7 +201,7 @@ export const MobileDetailSheet = ({
             </span>
           )}
         </div>
-        {!summaryWorkflow && <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close details" className="h-[44px] w-[44px] shrink-0 rounded-pill bg-muted/35 text-foreground"><X className="h-5 w-5" aria-hidden="true"/></Button>}
+        {!summaryWorkflow && onClose && <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close details" className="h-[44px] w-[44px] shrink-0 rounded-pill bg-muted/35 text-foreground"><X className="h-5 w-5" aria-hidden="true"/></Button>}
       </div>}
 
       {vital && (
@@ -216,7 +223,7 @@ export const MobileDetailSheet = ({
         : <InfoDisclosure label={secondaryLabel} groupedContent={workflowDisclosure}>{secondaryContent}{disclosureChildren}</InfoDisclosure>)}
 
       {children}
-    </WorkflowHeaderScope></div>{focusedDetails && <motion.div ref={detailsRef} animate={pageMotion} data-request-details-focus className="min-w-0 space-y-3 px-4 pt-1 pb-4 md:px-6">
+    </WorkflowHeaderScope></div>{focusedDetails && <motion.div ref={detailsRef} animate={pageMotion} data-request-details-focus className={`min-w-0 space-y-3 pt-1 pb-4 ${bodyGutter}`}>
       <WorkflowSheetHeader title={secondaryLabel} subtitle={title} onBack={backToSummary}/>
       {secondaryContent}{disclosureChildren}
     </motion.div>}</WorkflowSheetNavigationProvider>}

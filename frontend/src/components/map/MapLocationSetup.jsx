@@ -33,8 +33,8 @@ export function MapLocationSetup({host, initialCanvas, demo, fromAddress=false, 
   useLayoutEffect(()=>{heading.current?.focus({preventScroll:true});},[phase]);
   const beginPin=(withAddress=false)=>{
     const surface=(canvas?.isConnected&&pinActive.current)?canvas:requestDriverMapPin(host,'begin')?.element;
-    if(!surface?.isConnected){setMessage('The map is still loading. Try again shortly.');return;}
-    pinActive.current=true;setAttachAddress(withAddress===true);setCanvas(surface);setMessage('');setPhase('pin');
+    if(!surface?.isConnected){setMessage('The map is still loading. Try again shortly.');return false;}
+    pinActive.current=true;setAttachAddress(withAddress===true);setCanvas(surface);setMessage('');setPhase('pin');return true;
   };
   const confirmPin=()=>{
     const point=requestDriverMapPin(host,'confirm');
@@ -61,8 +61,9 @@ export function MapLocationSetup({host, initialCanvas, demo, fromAddress=false, 
   return <>
     {phase==='pin'&&canvas?.isConnected&&createPortal(
       <span className="map-location-reticle pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full" aria-hidden="true"><MapPin size={38}/></span>,canvas)}
-    <AppMapSheet key={phase} initial={phase==='address'?'expanded':'half'} title="Set location" backLabel={phase==='pin'?(fromAddress?'Back to address':'Back to location options'):'Back to map'} onBack={back}
-      className="map-location-setup" collapsedContent={<button className={optionClass} type="button" onClick={back}>Back to map</button>}>
+    <AppMapSheet fixedDetents initial={fromAddress?'expanded':'half'} title="Set location" backLabel={phase==='pin'?(fromAddress?'Back to address':'Back to location options'):'Back to map'} onBack={back}
+      className="map-location-setup" collapsedContent={({setDetent})=><button className={optionClass} type="button"
+        onClick={()=>{if(phase==='pin'||beginPin(false))setDetent('half');}}><MapPin aria-hidden="true" size={18}/>Choose on map</button>}>
       <div className="space-y-2 pb-2" data-map-location-panel>
         <header className="map-sheet-heading pb-1">
           <h2 ref={heading} tabIndex={-1} className="text-base font-semibold leading-tight [overflow-wrap:anywhere]">{phase==='pin'?'Adjust the pin':phase==='address'?'Set map location':'Set location'}</h2>

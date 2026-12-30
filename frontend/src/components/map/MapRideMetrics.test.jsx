@@ -72,7 +72,8 @@ test('compact Driver island prioritizes the leg without estimates and retains cr
   expect(strip.querySelector('.map-ride-identity').textContent).toBe('To patient');
   expect(strip.querySelector('[data-ride-signal]').textContent).toBe('No signal');
   expect(strip.querySelector('.map-ride-caption > span').textContent).toBe('Road estimate unavailable');
-  expect(strip.querySelectorAll('[data-ride-metric]')).toHaveLength(3);
+  expect(strip.querySelectorAll('[data-ride-metric]')).toHaveLength(0);
+  expect(strip.textContent).not.toContain('Awaiting route');
   act(()=>render('leaflet',false));expect(host.querySelector('[data-map-driver-compact-tracking]')).toBeNull();
   act(()=>render('google',true));act(()=>report(route.id,metric));
   expect(host.querySelector('[data-map-driver-compact-tracking]')).toBeNull();

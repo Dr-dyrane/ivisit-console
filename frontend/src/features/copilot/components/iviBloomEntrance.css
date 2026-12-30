@@ -1,0 +1,80 @@
+/* Only the welcome bloom moves. Keep the launcher and replies still. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(section[aria-label="Ask Ivi"] svg[data-ivi-mark][width="64"], [data-map-ivi-empty] svg[data-ivi-mark]) {
+    transform-origin: center;
+    animation: ivi-bloom-entrance 640ms both;
+  }
+}
+
+@keyframes ivi-bloom-entrance {
+  0%, 12% {
+    transform: perspective(220px) rotateY(-32deg) rotateZ(-42deg) scale(.84);
+    animation-timing-function: cubic-bezier(.30,0,.24,1);
+  }
+  65% {
+    transform: perspective(220px) rotateY(9deg) rotateZ(12deg) scale(1.05);
+    animation-timing-function: cubic-bezier(.32,0,.35,1);
+  }
+  100% { transform: perspective(220px) rotateY(0deg) rotateZ(0deg) scale(1); }
+}
+
+/* Catch the light once on the raised petal faces, not behind the mark. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(section[aria-label="Ask Ivi"] svg[data-ivi-mark][width="64"], [data-map-ivi-empty] svg[data-ivi-mark]) > g {
+    animation: ivi-petal-light 640ms ease-in-out both;
+  }
+}
+
+@keyframes ivi-petal-light {
+  0%, 15%, 100% { filter: brightness(1); }
+  57% { filter: brightness(1.16); }
+}
+
+/* One welcome-mark scale and dimensional contact shadow on both surfaces. */
+:is(section[aria-label="Ask Ivi"] svg[data-ivi-mark][width="64"], [data-map-ivi-empty] svg[data-ivi-mark]) {
+  width: clamp(64px, 12dvh, 96px);
+  height: clamp(64px, 12dvh, 96px);
+  filter: drop-shadow(0 4px 6px rgb(92 34 58 / .15));
+}
+.dark :is(section[aria-label="Ask Ivi"] svg[data-ivi-mark][width="64"], [data-map-ivi-empty] svg[data-ivi-mark]) {
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / .32));
+}
+
+/* Same welcome typography on compact, tablet and desktop surfaces. */
+:is(section[aria-label="Ask Ivi"] > div > h2, [data-map-ivi-empty] > :first-child > span, [data-map-ivi-empty] > :first-child > h2) {
+  font-family: inherit;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  color: hsl(var(--foreground));
+}
+
+/* The desktop rail is deliberately narrow; scale the hero against its own column. */
+#quick-actions-panel[data-context-panel-mode="copilot"] section[aria-label="Ask Ivi"] svg[data-ivi-mark][width="64"] {
+  width: clamp(64px, 24%, 80px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* Short acknowledgment for instant replies; keep genuine pending motion separate. */
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-ivi-reply-mark], section[aria-label="Ivi conversation"] > div:has(> svg[data-ivi-mark][width="30"]:only-child)) > svg[data-ivi-mark],
+  [data-map-ivi-turn]:not(:has(~ [data-map-ivi-turn])) svg[data-ivi-mark] {
+    transform-origin: center;
+    animation: ivi-reply-arrival 480ms ease-out both;
+  }
+  [data-ivi-thinking="true"] > svg[data-ivi-mark],
+  section[aria-label="Ivi conversation"] > div:has(> svg[data-ivi-mark][width="30"]:only-child):has(+ div[role="status"] button) > svg[data-ivi-mark] {
+    animation: ivi-thinking 1.55s ease-in-out infinite;
+  }
+}
+@keyframes ivi-reply-arrival {
+  0% { transform: rotate(-28deg) scale(.88); }
+  65% { transform: rotate(7deg) scale(1.04); }
+  100% { transform: rotate(0) scale(1); }
+}
+@keyframes ivi-thinking {
+  0%, 100% { transform: perspective(140px) rotateY(-14deg) rotateZ(-16deg) scale(.94); }
+  50% { transform: perspective(140px) rotateY(14deg) rotateZ(16deg) scale(1.04); }
+}

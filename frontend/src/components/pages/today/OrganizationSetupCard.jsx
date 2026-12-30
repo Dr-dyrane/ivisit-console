@@ -20,7 +20,9 @@ import {useTodayInvitation} from '../../../features/walkthrough/todayInvitation'
 import {getSetupOrganizationScope,getSetupScope,buildHospitalSetup,buildRegistrationReview} from './hospitalSetupModel';
 import {buildWorkspaceSetup,getGuidedSetupField,isGuidedSetupValueValid,resolveSetupAction} from './workspaceSetupModel';
 
+import {FIRST_BEDS_TOPIC,GuidesWorkflow,FirstBedsWatchAction} from '../../tutorials/FirstBedsGuide';
 import {useAuth} from '../../../contexts/AuthContext';
+import {usePrivateGuideCatalog} from '../../tutorials/usePrivateGuideMedia';
 import {getProfile} from '../../../services/profiles/profileReads';
 import {updateProfile} from '../../../services/profiles/profileMutations';
 import {canActorEditHospital} from '../hospitals/hospitalPageModel';
@@ -52,6 +54,8 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  const location=useLocation(),routerNavigate=useNavigate();
  const requested=new URLSearchParams(location.search).get('setup')==='1';
  const [open,setOpen]=useState(requested);
+ const [watchOpen,setWatchOpen]=useState(false);
+ const watchWasOpen=useRef(false);
  const [startGuide,setStartGuide]=useState(false);
  const [showChecklist,setShowChecklist]=useState(false);
  const [selected,setSelected]=useState(null);
@@ -71,7 +75,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  const cardRef=useRef(null);
  useEffect(()=>{if(requested)openGuide();},[requested]);
  useEffect(()=>{if(startGuide&&!open){setStartGuide(false);guide.begin({currentTarget:cardRef.current});}},[startGuide,open,guide]);
- const close=()=>{if(saving.current)return;setOpen(false);setShowChecklist(false);setSelected(null);setDraft('');setError('');if(requested){const params=new URLSearchParams(location.search);params.delete('setup');routerNavigate({pathname:location.pathname,search:params.toString()},{replace:true});}};
+ const close=()=>{if(saving.current)return;setOpen(false);setWatchOpen(false);setShowChecklist(false);setSelected(null);setDraft('');setError('');if(requested){const params=new URLSearchParams(location.search);params.delete('setup');routerNavigate({pathname:location.pathname,search:params.toString()},{replace:true});}};
  const organizationScope=getSetupOrganizationScope(profile);
  const correction=useQuery({queryKey:['organizations','registration-owner',profile.id,organizationScope?.organizationId],
    queryFn:()=>getOrganization(organizationScope.organizationId),enabled:organizationScope?.verification==='changes_requested',staleTime:0});
@@ -97,6 +101,11 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  const invitation=useTodayInvitation(guide.scope,'setup',Boolean(!model.done&&next&&getAction(next)==='continue'),requirements);
  const step=items.find(item=>item.id===selected&&canContinue(item))||next;
  const field=getGuidedSetupField(step,effectiveProfile,editableFacility?effectiveHospital:null);
+ const bedsGuideAvailable=Boolean(editableFacility&&step?.id==='beds'&&!showChecklist);
+ const guides=usePrivateGuideCatalog(profile,!demo&&open&&bedsGuideAvailable);
+ const media=guides?.some(item=>item.id===FIRST_BEDS_TOPIC.id)?guides:null;
+ useEffect(()=>{if(!open||!media)setWatchOpen(false);},[open,Boolean(media)]); // eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(()=>{if(watchWasOpen.current&&!watchOpen&&open&&media)requestAnimationFrame(()=>document.querySelector('[data-first-beds-watch]')?.focus());watchWasOpen.current=watchOpen;},[watchOpen,open,Boolean(media)]); // eslint-disable-line react-hooks/exhaustive-deps
  const fieldKey=field?field.entity+':'+field.key:'';
  useEffect(()=>{setDraft(field?.value||'');setError('');},[open,fieldKey,field?.value]); // eslint-disable-line react-hooks/exhaustive-deps
  const save=async event=>{
@@ -151,6 +160,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  return <>
   {children?children(card,invitation.snooze):card&&<div className="px-4">{card}</div>}
   {open&&<MobileDetailSheet isOpen onClose={close} title="Get started" focusedMaterial workflowActive workflowCloseDisabled={busy} onWorkflowClose={close} workflow={<>
+   {watchOpen&&media?<GuidesWorkflow media={media} pinnedId={FIRST_BEDS_TOPIC.id} onBack={()=>setWatchOpen(false)}/>:<>
    <WorkflowSheetHeader title={showChecklist?'Setup checklist':'Get started'} onBack={showChecklist?()=>{setSelected(null);setShowChecklist(false);}:undefined} backDisabled={busy}/>
    <div className="space-y-4 pb-5" data-organization-setup-sheet>
     <div className="px-2"><WorkflowProgress variant="donut" step={model.completed} total={model.total||1} label={model.completed+' of '+model.total+' complete'}/></div>
@@ -164,6 +174,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
           <h3 className="text-xl font-semibold text-foreground">{field?(field.key==='phone'?'Add a contact number':field.entity==='facility'?'Name your facility':'Tell us your name'):step.detail}</h3>
           <p className="text-sm text-muted-foreground">{field?(demo?'Use sample details. Changes are temporary.':'Save this detail to continue.'):step.id==='verify'?'Return to your registration to add the requested evidence.':step.id==='location'?'Check your address and map location.':step.id==='beds'?'Record capacity in your facility.':step.id==='pricing'?'Review rates for your facility services.':step.id==='fleet'?auth.demoRoster?'Open Users to add a pending person or practice inviting a driver. Both are separate from driver eligibility.':'Invite a driver first if needed. The setup checklist shows the path from invitation to registration.':step.id==='team'?'Review your organization’s staff.':'Check your saved details.'}</p>
         </div>
+        {media&&<FirstBedsWatchAction onClick={()=>setWatchOpen(true)}/>}
         {field?<form id="guided-setup-field" onSubmit={save} className="space-y-3">
           <WorkflowInput key={fieldKey} data-setup-input label={field.label} type={field.key==='phone'?'tel':'text'} value={draft} onChange={event=>{setDraft(event.target.value);setError('');}} disabled={busy} maxLength={100} focusOnEntry autoComplete={field.entity==='account'?(field.key==='phone'?'tel':field.key==='first_name'?'given-name':'family-name'):'off'}/>
           {error&&<p role="alert" className="px-2 text-sm text-destructive">{error}</p>}
@@ -176,6 +187,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
       </WorkflowActions>
     </>}
    </div>
+   </>}
   </>}/>}
  </>;
 }

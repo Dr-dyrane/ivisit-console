@@ -8,7 +8,7 @@ const entry = (id,title,grade,topic,aliases,body) => Object.freeze({
 });
 const e=entry;
 export const IVI_WORKFLOW_KNOWLEDGE=Object.freeze([
- e('01A','Add bed inventory','S','beds',['add bed inventory','add beds','increase bed capacity'],'Open the facility’s bed capacity controls. Review the category and total, then use the authorized capacity action. Availability is not the same as total inventory.'),
+ e('01A','Add bed inventory','S','beds',['add bed inventory','add beds','increase bed capacity'],'Open the facility’s bed capacity controls. Review the category and total, then use the authorized capacity action. Increasing an existing total does not increase reported available beds. First-time setup separately records the total, currently available beds and included ICU beds when supported.'),
  e('01B','View bed inventory','S','beds',['view bed inventory','view bed capacity'],'Open the assigned facility’s bed capacity view. Read the category and availability separately; missing or stale capacity is not zero.'),
  e('01C','Reconcile bed availability','G','beds',['reconcile bed availability','reconcile bed count'],'Review the capacity and existing reservations. Do not overwrite counters: reconciliation needs an authorized reason and a safe concurrency contract.'),
  e('01D','Edit bed inventory details','G','beds',['edit bed inventory details','rename bed group'],'Review the existing inventory categories; a generic label change is not a verified operation.'),
@@ -86,9 +86,53 @@ const contains=(question,phrase)=>question===phrase||(' '+question+' ').includes
 
 // Public registration answers contain no private facts. Never infer evidence
 // requirements from the role, location, or untrusted free text.
+// Explicit cash how-to only: explanatory, never an operator command or a
+// statement about the current payment. The owning request validates authority.
+export function getIviCashReviewKnowledge(question,context={}){
+ const q=norm(question),profile=context.profile;
+ if(!/^(?:how (?:do|can|should) i|how to|why can t i) (?:approve|confirm|review|accept) (?:the |a )?cash(?: payment| approval)?(?: (?:for|on) (?:a |an |the )?(?:bed|ambulance|emergency|ride) request)?$/.test(q))return null;
+ const allowed=!profile||Boolean(profile.id&&profile.is_active!==false&&!profile.staff_departed_at&&(profile.role==='admin'||(['org_admin','dispatcher'].includes(profile.role)&&profile.organization_id)));
+
+ return {id:'request-cash-review',title:'Review cash on a request',topic:null,body:allowed?
+   'Open Requests and select the correct incoming request. Open Review payment and check the linked pending cash payment, amount and scope. A positive platform fee requires sufficient organization wallet balance; ask your authorized finance contact if coverage is unavailable. If the authorized request offers Approve cash & accept bed or Approve cash & dispatch, review the reservation or eligible responder before confirming; otherwise Approve cash confirms payment separately and the request still needs its next available action. Do not assume payment, bed reservation or dispatch succeeded until the owning record confirms it. If approval is unavailable or the result uncertain, refresh Details rather than repeat a financial action. Payment history is not the approval control.':
+   'Cash review belongs to the authorized request operator. Your current role or organization scope cannot approve cash. Ask the organization’s authorized operator to review payment on the exact request.'};
+}
+
+// Funding and insufficient-fee questions are policy explanations, not current
+// balance lookups, top-up actions, or permission to fabricate a settlement.
+export function getIviCashWalletKnowledge(question,context={}){
+ const q=norm(question),profile=context.profile;
+ const wallet='(?:my |our |the )?organi[sz]ation(?: s)? wallet';
+ const funding=new RegExp('^(?:(?:how (?:do|can|should) (?:i|we)|how to) (?:fund|top up|add funds to|deposit funds into) '+wallet+'|can (?:i|we) (?:fund|top up) '+wallet+')$');
+ const insufficient=new RegExp('^(?:what happens if|what (?:do|should) (?:i|we) do if|what if) '+wallet+' (?:cannot|can not|can t|does not|doesn t) (?:cover|pay|afford) (?:the |a )?(?:cash (?:service |platform )?fee|platform fee|service fee)(?: for (?:a |the )?cash (?:payment|request))?$');
+ if(!funding.test(q)&&!insufficient.test(q))return null;
+ const canReview=Boolean(profile?.id&&profile.is_active!==false&&!profile.staff_departed_at&&(profile.role==='admin'||(profile.role==='org_admin'&&profile.organization_id)));
+ return {id:'cash-wallet-coverage',title:'Cash fees and organization wallet',topic:null,body:
+   'Cash approval requires sufficient organization wallet balance to cover a positive platform fee. If the balance is insufficient, approval cannot complete; do not retry blindly or assume payment or fulfillment succeeded. Eligible completed noncash service payments linked to the organization credit its wallet with net proceeds and credit the platform with its fee. Cash itself does not credit the organization wallet. Direct top-up is not available in this workflow. '+(canReview?'Review the authorized wallet and ledger in Payments, or contact your organization’s finance contact if coverage cannot be verified.':'Ask your organization’s authorized finance contact to review wallet coverage; this answer does not grant finance access.')+' This explains the settlement rule, not your current balance.'};
+}
+
+// Conditional policy explanation only: do not read, infer or change a count.
+// In the existing-capacity flow a revised total leaves availability untouched;
+// initial setup is a different receiver contract.
+export function getIviBedAvailabilityKnowledge(question){
+ const q=norm(question);
+ const existingIncrease='(?:increase|raise|add to) (?:the |my |our )?(?:total beds|total bed capacity|bed capacity|bed total)(?: (?:to|by) \\d{1,10})?';
+ const outcome='(?:will|would|does|do) (?:those |these |the |my |our |new |extra |additional )?(?:beds|bed availability|availability|available beds)(?: (?:become|be|increase|go up|change|automatically become|automatically be))?(?: (?:available|automatically))?';
+ const conditional=new RegExp('^(?:if (?:i|we) '+existingIncrease+' '+outcome+'|'+outcome+' (?:if|when) (?:i|we) '+existingIncrease+'|(?:does|will|would) (?:increasing|raising) (?:the |my |our )?(?:total beds|total bed capacity|bed capacity|bed total)(?: (?:to|by) \\d{1,10})? (?:automatically )?(?:increase (?:bed )?availability|increase (?:the )?available beds|make (?:new |extra |those |additional )?beds available))$');
+ if(!conditional.test(q))return null;
+ return {id:'bed-capacity-availability',title:'Total capacity and available beds',topic:null,
+   body:'No. Increasing an existing total bed count leaves reported available beds unchanged. Review actual availability separately using the authorized capacity controls. First-time inventory setup is different: when available, it records total beds, currently free beds and ICU beds included in that free count. Check the saved counts after confirmation. This explains the rule, not your hospital’s current count or a saved change.'};
+}
+
 export function getIviOnboardingKnowledge(question,context={}){
  const q=norm(question);
  if(!q)return null;
+ const cashWallet=getIviCashWalletKnowledge(question,context);
+ if(cashWallet)return cashWallet;
+ const cash=getIviCashReviewKnowledge(question,context);
+ if(cash)return cash;
+ const bedAvailability=getIviBedAvailabilityKnowledge(question);
+ if(bedAvailability)return bedAvailability;
  const {profile,organizationType,organizationMode,correctionMode=false}=context;
  const correction=Boolean(correctionMode && profile?.is_active!==false && profile?.role==='org_admin' && profile?.organization_id &&
   profile?.organization_scope?.verificationStatus==='changes_requested');
