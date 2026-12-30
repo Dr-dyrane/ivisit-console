@@ -154,7 +154,7 @@ export const getHospitalSignal = ({ stats, hospitals, kpiFilter, loadError, filt
   const statusFilter=option.id==='all'?(filters.status||'all'):option.id;
   const scopedCount=Array.isArray(statusFilter)&&statusFilter.length>1&&stats?.exactCounts
     ?statusFilter.reduce((sum,key)=>sum+(reportedCount(stats[key])??0),0):count;
-  const lead=getHospitalLead({stats,error:Boolean(loadError),scopeCount:scopedCount,statusFilter});
+  const lead=getHospitalLead({rows:sourceHospitals,stats,error:Boolean(loadError),scopeCount:scopedCount,statusFilter});
   return {
     iconKey: lead.tone==='success'?'available':lead.tone==='danger'?'full':lead.tone==='warning'?'busy':lead.tone==='primary'?'verified':'all',
     tone: lead.tone==='success'?'clear':lead.tone,

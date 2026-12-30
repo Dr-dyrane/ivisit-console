@@ -86,7 +86,7 @@ export const MobileHospitals = ({
     }
   },[loading,controller.showTopSectionLoading,controller.isBuffering,controller.refetching,controller.settledRows,controller.displayHospitals,firstVisibleHospital,onInitialHospital,errorMessage]);
 
-  const lead=getHospitalLead({stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage),scopeCount:controller.scopeCount,statusFilter:filters?.verified?'verified':(filters?.status||'all')});
+  const lead=getHospitalLead({rows:hospitals,stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage),scopeCount:controller.scopeCount,statusFilter:filters?.verified?'verified':(filters?.status||'all')});
 
   return (
     <PullToRefresh onRefresh={onRefresh}>

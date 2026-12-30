@@ -147,7 +147,7 @@ export function getIviOnboardingKnowledge(question,context={}){
    return {id:'onboarding-resume',title:'Continue registration',body:correction?
     'Return to the requested correction and provide the review team’s evidence. Correction submission must use the existing review workflow.':
     ['complete','completed'].includes(profile?.onboarding_status)?'Your registration is marked complete. Open Get Started for the remaining workspace setup or review your verification status in the owning workspace.':
-    'If Upload later is available, pause and return on the same device while signed in. Saved progress can restore the unfinished permitted card. Passwords, consent and evidence files are not restored; reattach documents when prompted.',topic:null};
+    'If Upload later is available, choose it to pause. Sign in on this device to resume from your last saved step. Passwords, consent and evidence files are not restored. Reattach your documents when prompted.',topic:null};
  }
  if(/\b(what documents|which documents|what verification documents|which verification documents|what registration documents|which registration documents|documents needed|required documents|registration documents|proof of ownership|how many documents)\b/.test(q)||/^(?:what evidence|file size|document types|file types)$/.test(q)||/\b(?:what|which) (?:verification )?evidence (?:do i need|is needed|should i submit|should i upload)\b/.test(q)||((context.pathname==='/onboarding'||organizationType)&&/\b(verification evidence|verification files|file size|document types|file types)\b/.test(q))){
    const guidance=evidenceGuidance({organizationType,organizationMode},correction);

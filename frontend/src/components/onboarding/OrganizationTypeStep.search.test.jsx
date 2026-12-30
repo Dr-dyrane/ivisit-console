@@ -112,3 +112,25 @@ it('allows explicit claim review from a new-name match but never selects a manag
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
   }
 });
+
+it('explains optional lookup only for new registration and validates the new name without searching', async () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  mockSearch.mockClear();
+  const host = document.createElement('div');
+  const root = createRoot(host);
+  try {
+    await act(async () => root.render(<Harness />));
+    expect(host.textContent).not.toContain('Check name is optional');
+    await act(async () => [...host.querySelectorAll('button')].find(b => b.textContent === 'Register new').click());
+    expect(host.textContent).toContain('Check name is optional');
+    const input = host.querySelector('input');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'Synthetic F01');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(mockValid).toHaveBeenLastCalledWith('organization', true);
+    expect(mockSearch).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => root.unmount());
+  }
+});

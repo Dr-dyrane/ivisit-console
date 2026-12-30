@@ -61,6 +61,7 @@ describe('Ivi onboarding guidance based on actual wizard contract',()=>{
  it('does not promise saved documents or permit a correction pause',()=>{
   const resume=lookup('Can I upload later?');
   expect(resume.body).toMatch(/If Upload later is available/);
+  expect(resume.body).toMatch(/resume from your last saved step/);
   expect(resume.body).toMatch(/evidence files are not restored/);
   expect(lookup('resume registration',{profile:{onboarding_status:'complete'}}).body).toMatch(/marked complete/);
   const profile={role:'org_admin',organization_id:'org',organization_scope:{verificationStatus:'changes_requested'}};

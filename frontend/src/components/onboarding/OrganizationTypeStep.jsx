@@ -190,7 +190,7 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
           </button>
         </div>
         <p className="mt-2 px-1 text-xs text-muted-foreground">
-          {isExistingMode ? 'Search by name or address.' : 'Check for an existing listing.'}
+          {isExistingMode ? 'Search by name or address.' : 'Enter the new name to continue. Check name is optional and looks for existing listings.'}
         </p>
         {searchError && <p role="alert" className="mt-2 px-1 text-xs font-medium text-destructive">{searchError}</p>}
       </div>

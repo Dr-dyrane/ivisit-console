@@ -26,6 +26,16 @@ describe('hospital price editor', () => {
     await act(async()=>root.render(<HospitalPricingSection hospitalId="facility-a" />));
   });
   afterEach(async()=>{await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
+  test('an unconfigured bed does not promise a default rate',async()=>{
+    loadFacilityPricing.mockResolvedValueOnce({...fixture,rows:[{
+      family:'room',type:'standard',name:'Standard Bed',amount:null,source:'unconfigured',hospitalId:'facility-a',
+    }]});
+    await act(async()=>root.render(<HospitalPricingSection key="workspace" hospitalId="facility-a" workspace startOpen />));
+    await click('Standard Bed');
+    expect(host.textContent).toContain('Set a price for this hospital.');
+    expect(host.textContent).not.toContain('Uses the default rate.');
+    expect(changeFacilityPrice).not.toHaveBeenCalled();
+  });
   test('loads only after opening and requires explicit review before the save command',async()=>{
     expect(loadFacilityPricing).not.toHaveBeenCalled();
     await click('View hospital prices');

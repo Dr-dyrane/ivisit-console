@@ -40,3 +40,10 @@ test('summary never invents availability from incomplete, filtered or failed dat
   expect(getHospitalHeadline({stats,error:true})).toBe('Refresh facility availability');
   expect(getHospitalHeadline({stats,loading:true})).toBe('Checking facility availability');
 });
+test('a single empty inventory is different from occupied capacity or a partial page',()=>{
+  const stats={total:1,available:0,busy:0,full:1,verified:1,exactCounts:true};
+  const rows=[{total_beds:0,available_beds:0}];
+  expect(getHospitalLead({stats,rows}).label).toBe('Bed capacity not set');
+  expect(getHospitalLead({stats,rows:[{total_beds:2,available_beds:0}]}).label).toBe('1 hospital full');
+  expect(getHospitalLead({stats:{...stats,total:2,full:2},rows}).label).toBe('2 hospitals full');
+});

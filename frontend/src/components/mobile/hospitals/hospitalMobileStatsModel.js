@@ -19,7 +19,7 @@ export const getHospitalMobileStats = (stats,rows=[]) => {
   return {total,available,busy,full,other,verified,notVerified:total!==null&&verified!==null&&verified<=total?total-verified:null,
     visibleCount:list.length,beds:sumReported('available_beds'),fleet:sumReported('ambulances_count')};
 };
-export const getHospitalLead = ({stats,loading=false,error=false,scopeCount=null,statusFilter='all'}={})=>{
+export const getHospitalLead = ({stats,rows=[],loading=false,error=false,scopeCount=null,statusFilter='all'}={})=>{
   const {total,available,busy,full,other,verified}=getHospitalMobileStats(stats);
   const counts={available,busy,full,verified};
   const active=Array.isArray(statusFilter)?statusFilter.filter(key=>['available','busy','full'].includes(key)):[statusFilter];
@@ -31,6 +31,10 @@ export const getHospitalLead = ({stats,loading=false,error=false,scopeCount=null
   if(loading)return result('Loading');
   if(error)return result('Refresh needed');
   if(total===null||available===null||other===null)return result('Availability unknown');
+  // Only label the scope when the complete, single-facility inventory is known.
+  if(!restricted && total===1 && full===1 && rows?.length===1 &&
+    reportedCount(rows[0]?.total_beds)===0 && reportedCount(rows[0]?.available_beds)===0)
+    return result('Bed capacity not set');
   const label=(n,state)=>n===0?`No ${state} hospitals`:`${n} hospital${n===1?'':'s'} ${state}`;
   if(selected&&counts[selected]!==undefined&&counts[selected]!==null){
     const tone=selected==='full'?'danger':selected==='busy'?'warning':selected==='available'?'success':'primary';

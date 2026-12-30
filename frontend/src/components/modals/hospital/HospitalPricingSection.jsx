@@ -106,7 +106,7 @@ export function HospitalPricingSection({hospitalId,initialPrice=null,initialRule
       {snapshot && orderedRows.length===0 && <p role="status" className="text-sm text-muted-foreground">{scopeRule?'No exact canonical rate for this care level could be verified. Review this facility in Pricing.':'No prices are configured.'}</p>}
       {scopeRule&&snapshot&&orderedRows.length>0&&<p className="text-xs text-muted-foreground">Applies to the care level at {facility}, not just this unit.</p>}
       {['room','service'].map(family=><WorkflowGroup key={family} family="record" iconRows>{orderedRows.filter(row=>row.family===family).map(row=><WorkflowRow key={row.family+':'+row.type} label={row.name} {...rateIdentity(row)}
-        detail={`${money(row)} · ${sourceLabel(row)}`} disclosure={!selected&&!choosing?{description:row.source==='facility'?'Applies to this hospital.':'Uses the default rate.',actionLabel:'Edit price'}:undefined}
+        detail={`${money(row)} · ${sourceLabel(row)}`} disclosure={!selected&&!choosing?{description:displayedPrice(row)==null?'Set a price for this hospital.':sourceLabel(row)==='Hospital price'?'Applies to this hospital.':'Uses the default rate.',actionLabel:'Edit price'}:undefined}
         onClick={state==='saving'?undefined:selected?(wide?()=>setInspection(row):undefined):choosing&&!wide?undefined:()=>choose(row)}/>)}</WorkflowGroup>)}
       {confirmedChange && <ConfirmedActionCard title="Price updated." detail={`${confirmedChange.name} · ${money(confirmedChange)}`} onDismiss={()=>setConfirmedChange(null)}/>}
       {!embedded && !selected && !choosing && allRows(snapshot).length>0 && <WorkflowActions><WorkflowPrimary onClick={()=>setChoosing(true)}>Edit a service price</WorkflowPrimary></WorkflowActions>}
