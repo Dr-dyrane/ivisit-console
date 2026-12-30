@@ -2,9 +2,13 @@ export const GUIDE_GROUPS=Object.freeze(['Onboarding','Setup','Operations','Paym
 const categoryById=Object.freeze({
  'console-first-beds':'Setup',
  'console-setup-pricing':'Setup',
+ 'console-setup-facility':'Setup',
+ 'console-register-ambulance':'Setup',
  'console-cash-bed-request':'Operations',
+ 'console-map-hospital':'Operations',
  'console-ambulance-dispatch':'Operations',
  'console-payment-activity':'Payments',
+ 'console-payment-withdrawal-review':'Payments',
 });
 export const DISPATCH_GUIDE_ID='console-ambulance-dispatch';
 // Presentation / least access. Database and Storage RLS independently authorize.

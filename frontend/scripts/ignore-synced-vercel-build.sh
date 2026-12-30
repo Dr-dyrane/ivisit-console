@@ -14,4 +14,12 @@ if [ "${VERCEL_GIT_COMMIT_REF-}" = main ] && [ "$commit_subject" = "$series_sync
   printf '%s\n' 'Skip duplicate Git build for the manually promoted Console v1.0.81 source reconciliation.'
   exit 0
 fi
+
+# One source reconciliation for the already verified v1.0.82 release.
+# Keep the previous two exact-subject exceptions and do not assume .git exists.
+series_category_subject='Reconcile public Console source with verified v1.0.82 [ivisit-sync-15f1823f]'
+if [ "${VERCEL_GIT_COMMIT_REF-}" = main ] && [ "$commit_subject" = "$series_category_subject" ]; then
+  printf '%s\n' 'Skip duplicate Git build for the manually promoted Console v1.0.82 source reconciliation.'
+  exit 0
+fi
 exit 1
