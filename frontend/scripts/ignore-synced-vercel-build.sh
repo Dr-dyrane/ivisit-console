@@ -22,4 +22,11 @@ if [ "${VERCEL_GIT_COMMIT_REF-}" = main ] && [ "$commit_subject" = "$series_cate
   printf '%s\n' 'Skip duplicate Git build for the manually promoted Console v1.0.82 source reconciliation.'
   exit 0
 fi
+
+# Exact source reconciliation for the manually promoted v1.0.83 notice.
+notice_subject='Reconcile public Console source with verified v1.0.83 [ivisit-sync-c239e22d]'
+if [ "${VERCEL_GIT_COMMIT_REF-}" = main ] && [ "$commit_subject" = "$notice_subject" ]; then
+  printf '%s\n' 'Skip duplicate Git build for the manually promoted Console v1.0.83 source reconciliation.'
+  exit 0
+fi
 exit 1

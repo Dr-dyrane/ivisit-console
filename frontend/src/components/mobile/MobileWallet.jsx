@@ -1,3 +1,4 @@
+import {CardPaymentNotice} from '../pages/wallet/CardPaymentNotice';
 import { SignalEyebrow } from '../console/SignalPanel';
 import React from 'react';
 import { PayoutReviewEntry } from '../pages/wallet/OrganizationPayoutReview';
@@ -141,6 +142,7 @@ export const MobileWallet = ({
                 {controller.ledgerScopeLabel}
               </p>
 
+              <CardPaymentNotice/>
               <PayoutReviewEntry onOpen={onOpenPayout} detail={payoutEntryLabel}/>
               <MobileWalletActivity
                 activeTab={activeTab}

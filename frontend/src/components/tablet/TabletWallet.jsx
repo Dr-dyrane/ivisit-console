@@ -1,3 +1,4 @@
+import {CardPaymentNotice} from '../pages/wallet/CardPaymentNotice';
 import { SignalPanel } from '../console/SignalPanel';
 import React, { useMemo, useState } from 'react';
 import { PayoutReviewEntry } from '../pages/wallet/OrganizationPayoutReview';
@@ -236,6 +237,7 @@ export const TabletWallet = ({ controller, onOpenPayout,payoutEntryLabel }) => {
               onToggleBalance={() => setShowBalance((current) => !current)}
             />
             <p className="px-1 text-[10px] font-medium text-muted-foreground">{totals.scopeLabel}</p>
+            <CardPaymentNotice/>
             <PayoutReviewEntry onOpen={onOpenPayout} detail={payoutEntryLabel}/>
             {controller.canReadLedger && <TabletWalletTabs activeTab={controller.activeTab} onChange={workspace.handleTabChange} />}
             {controller.loadError && controller.hasLoaded && (

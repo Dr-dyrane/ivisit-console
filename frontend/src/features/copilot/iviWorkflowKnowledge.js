@@ -1,3 +1,4 @@
+import {cardPaymentGuidance} from './cardPaymentGuidance';
 // Source-backed, bounded how-to knowledge. This catalog is NOT an action registry.
 // The ledger grades describe evidence at its dated checkpoint, not production
 // readiness. A route owner still controls access, reads, writes and confirmation.
@@ -127,6 +128,12 @@ export function getIviBedAvailabilityKnowledge(question){
 export function getIviOnboardingKnowledge(question,context={}){
  const q=norm(question);
  if(!q)return null;
+ if(/\b(stripe connect|accept card payments|enable card payments|set up card payments|card payments unavailable)\b/.test(q)){
+   const actor=context.profile;
+   const canAsk=actor?.role==='org_admin'&&actor.organization_id&&actor.is_active!==false&&!actor.staff_departed_at;
+   return {id:'card-recipient-readiness',title:'Accept card payments',topic:null,body:canAsk?'Card payments require an active Stripe Connect account. '+cardPaymentGuidance:
+    'Card payments require Stripe Connect. Ask the organization administrator to check setup with iVisit support.'};
+ }
  const cashWallet=getIviCashWalletKnowledge(question,context);
  if(cashWallet)return cashWallet;
  const cash=getIviCashReviewKnowledge(question,context);

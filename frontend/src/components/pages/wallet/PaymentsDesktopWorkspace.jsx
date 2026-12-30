@@ -1,3 +1,4 @@
+import {CardPaymentNotice} from './CardPaymentNotice';
 import { getOrganizationPaymentGroup } from './organizationPaymentActivity';
 import React, { useMemo } from 'react';
 import { PayoutReviewEntry } from './OrganizationPayoutReview';
@@ -101,6 +102,7 @@ export const PaymentsDesktopWorkspace = ({
             financeMetrics={financeMetrics}
             financeMetricsStale={financeMetricsStale}
           />
+        <CardPaymentNotice/>
         <PayoutReviewEntry onOpen={onOpenPayout} detail={payoutEntryLabel}/>
         <PaymentsActivityTabs activeTab={activeTab} canReadLedger={roleKind === 'admin'} setActiveTab={workspace.handleTabChange}/>
         <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading payment records…' : workspace.activeUnavailable ? (activeTab === 'ledger' ? 'Transactions unavailable' : 'Patient payments unavailable') : signal.headline}

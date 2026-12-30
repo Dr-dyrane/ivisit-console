@@ -1,3 +1,4 @@
+import {useMissingConnect} from '../wallet/useMissingConnect';
 import React,{useEffect,useRef,useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useLocation,useNavigate} from 'react-router-dom';
@@ -100,6 +101,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  const requirements=Object.fromEntries(model.groups.filter(group=>group.id!=='guide').flatMap(group=>group.items.filter(item=>['complete','optional','pending','todo'].includes(item.state)&& (item.state!=='todo'||canContinue(item))).map(item=>[(group.id==='facility'?scope?.hospitalId+':':group.id==='registration'?organizationScope?.organizationId+':':'account:')+item.id,item.state])));
  const invitation=useTodayInvitation(guide.scope,'setup',Boolean(!model.done&&next&&getAction(next)==='continue'),requirements);
  const step=items.find(item=>item.id===selected&&canContinue(item))||next;
+ const showConnectHint=useMissingConnect(live&&!demo&&open&&!showChecklist&&step?.id==='pricing'&&exact,auth.user?.id,profile);
  const field=getGuidedSetupField(step,effectiveProfile,editableFacility?effectiveHospital:null);
  const bedsGuideAvailable=Boolean(editableFacility&&step?.id==='beds'&&!showChecklist);
  const guides=usePrivateGuideCatalog(profile,!demo&&open&&bedsGuideAvailable);
@@ -173,6 +175,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
           <span className="text-xs font-medium text-muted-foreground">{model.groups.find(group=>group.items.includes(step))?.label}</span>
           <h3 className="text-xl font-semibold text-foreground">{field?(field.key==='phone'?'Add a contact number':field.entity==='facility'?'Name your facility':'Tell us your name'):step.detail}</h3>
           <p className="text-sm text-muted-foreground">{field?(demo?'Use sample details. Changes are temporary.':'Save this detail to continue.'):step.id==='verify'?'Return to your registration to add the requested evidence.':step.id==='location'?'Check your address and map location.':step.id==='beds'?'Record capacity in your facility.':step.id==='pricing'?'Review rates for your facility services.':step.id==='fleet'?auth.demoRoster?'Open Users to add a pending person or practice inviting a driver. Both are separate from driver eligibility.':'Invite a driver first if needed. The setup checklist shows the path from invitation to registration.':step.id==='team'?'Review your organization’s staff.':'Check your saved details.'}</p>
+          {showConnectHint&&<p className="px-3 py-2 text-sm">Card payments require Stripe Connect. Contact iVisit support for setup.</p>}
         </div>
         {media&&<FirstBedsWatchAction onClick={()=>setWatchOpen(true)}/>}
         {field?<form id="guided-setup-field" onSubmit={save} className="space-y-3">
