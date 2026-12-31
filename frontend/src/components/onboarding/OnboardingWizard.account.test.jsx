@@ -186,3 +186,40 @@ test('the optional account guide is absent on first paint and available after er
    mockState.flowError = ''; publicOnboardingChapter.mockReset();await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;
  }
 });
+
+test('pause receipt confirms only actual saved progress and warns only about attached files', async () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const original = {...mockState};
+  Object.assign(mockState,{currentStep:3,currentStepConfig:{id:'review',title:'Review'},cardIndex:1,
+    formData:{organizationType:'hospital',organizationName:'Sample Hospital',documents:[]},
+    demo:true,resumeSaved:false,user:{id:'fixture'},flowError:'',isSubmitting:false});
+  const host=document.createElement('div');document.body.append(host);
+  const root=createRoot(host);
+  const render=()=>act(async()=>root.render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><OnboardingWizard /></MemoryRouter>));
+  const click=label=>act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent.trim()===label).click());
+  try {
+    await render();
+    await click('Save and finish later');
+    expect(host.querySelector('h1').textContent).toBe('Registration paused');
+    expect(host.textContent).toContain('Keep this page open.');
+    expect(host.textContent).not.toMatch(/Add at least one document|add your files again/);
+    expect(host.querySelector('h1').closest('section').classList.contains('surface-group')).toBe(false);
+    await click('Resume registration');
+    expect(host.querySelector('h1').textContent).toBe('Verify your hospital');
+    mockState.demo=false;mockState.resumeSaved=true;
+    mockState.formData={...mockState.formData,documents:[{file:new File(['fixture'],'sample.pdf',{type:'application/pdf'}),documentType:'registration'}]};
+    await render();
+    await click('Save and finish later');
+    expect(host.querySelector('h1').textContent).toBe('Progress saved');
+    expect(host.textContent).toContain('Resume on this device while signed in.');
+    expect(host.textContent).toContain("If you close or refresh, you'll need to add your files again.");
+    expect(host.textContent).not.toContain('Add at least one document before submitting.');
+    await click('Resume registration');
+    expect(mockState.formData.documents).toHaveLength(1);
+  } finally {
+    await act(async()=>root.unmount());host.remove();
+    for(const key of Object.keys(mockState))if(!(key in original))delete mockState[key];
+    Object.assign(mockState,original);
+    delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+  }
+});
