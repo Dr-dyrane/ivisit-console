@@ -21,3 +21,15 @@ test('final private guides appear in existing categories with organization-only 
  expect(isRoleGuide('org_admin','console-ambulance-dispatch')).toBe(false);
  expect(privateGuideGroup('console-first-beds')).toBe('Setup');
 });
+
+test('Driver Mission goes only to exact driver subtype without broadening the existing guide catalog',()=>{
+ const mission='console-driver-mission';
+ expect(isRoleGuide('provider',mission,'driver')).toBe(true);
+ expect(isRoleGuide('provider',mission,'paramedic')).toBe(false);
+ expect(isRoleGuide('provider',mission)).toBe(false);
+ for(const role of ['admin','platform_admin','patient','org_admin','dispatcher',null])expect(isRoleGuide(role,mission,'driver')).toBe(false);
+ expect(isRoleGuide('provider','console-first-beds','driver')).toBe(false);
+ expect(isRoleGuide('provider','console-ambulance-dispatch','driver')).toBe(false);
+ expect(isRoleGuide('dispatcher','console-ambulance-dispatch')).toBe(true);
+ expect(isRoleGuide('org_admin','console-first-beds')).toBe(true);
+});

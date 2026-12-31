@@ -7,12 +7,17 @@ const categoryById=Object.freeze({
  'console-cash-bed-request':'Operations',
  'console-map-hospital':'Operations',
  'console-ambulance-dispatch':'Operations',
+ 'console-driver-mission':'Operations',
  'console-payment-activity':'Payments',
  'console-payment-withdrawal-review':'Payments',
 });
 export const DISPATCH_GUIDE_ID='console-ambulance-dispatch';
+export const DRIVER_GUIDE_ID='console-driver-mission';
+export const isDriverGuideAudience=(role,providerType)=>role==='provider'&&providerType==='driver';
+export const isPrivateGuideAudience=(role,providerType)=>role==='org_admin'||role==='dispatcher'||isDriverGuideAudience(role,providerType);
 // Presentation / least access. Database and Storage RLS independently authorize.
-export function isRoleGuide(role,id){
+export function isRoleGuide(role,id,providerType){
+ if(id===DRIVER_GUIDE_ID)return isDriverGuideAudience(role,providerType);
  if(role==='dispatcher')return id===DISPATCH_GUIDE_ID;
  if(role==='org_admin')return id!==DISPATCH_GUIDE_ID;
  return false;

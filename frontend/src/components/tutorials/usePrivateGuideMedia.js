@@ -1,31 +1,55 @@
 import {useEffect,useState} from 'react';
 import {downloadGuideAsset,readSupportGuideCatalog,supportGuidesEnabled} from '../../services/supportGuideMedia';
-import {privateGuideGroup,isRoleGuide} from './guideSeries';
+import {privateGuideGroup,isPrivateGuideAudience,isRoleGuide} from './guideSeries';
 
-const scopeKey=scope=>JSON.stringify([scope?.actorId,scope?.organizationId,scope?.role]);
+const scopeKey=scope=>JSON.stringify([scope?.actorId,scope?.organizationId,scope?.role,scope?.providerType]);
 const remaining=row=>Date.parse(row?.expires_at)-Date.now();
-export function usePrivateGuideCatalog(profile,enabled){
- const key=scopeKey({actorId:profile?.id,organizationId:profile?.organization_id,role:profile?.role});
+const DRIVER_GUIDE_RECHECK_MS=10000;
+export function usePrivateGuideCatalog(profile,enabled,guideOpen=false){
+ const key=scopeKey({actorId:profile?.id,organizationId:profile?.organization_id,role:profile?.role,providerType:profile?.role==='provider'?profile?.provider_type:undefined});
  const [state,setState]=useState(null);
- const allowed=Boolean(enabled&&profile?.id&&profile?.organization_id&&['org_admin','dispatcher'].includes(profile?.role)&&profile?.is_active!==false&&!profile?.staff_departed_at&&supportGuidesEnabled());
+ const monitorDriver=profile?.role==='provider'&&profile?.provider_type==='driver';
+ const monitorWhileOpen=monitorDriver&&guideOpen;
+ const allowed=Boolean(enabled&&profile?.id&&profile?.organization_id&&isPrivateGuideAudience(profile?.role,profile?.provider_type)&&profile?.is_active!==false&&!profile?.staff_departed_at&&supportGuidesEnabled());
+ useEffect(()=>{setState(null);},[key,allowed]);
  useEffect(()=>{
    if(!allowed)return;
-   const [actorId,organizationId,role]=JSON.parse(key);
-   const scope={actorId,organizationId,role};
-   let active=true,timer;
-   readSupportGuideCatalog(scope).then(rows=>{
-     if(!active||!rows?.length)return;
-     let media=rows.filter(row=>remaining(row)>0&&isRoleGuide(role,row.id)).map(row=>({id:row.id,group:privateGuideGroup(row.id),title:row.title,duration:Math.floor(row.duration_ms/60000)+':'+String(Math.floor(row.duration_ms/1000)%60).padStart(2,'0'),status:'Approved',privateGuide:{row,scope}}));
-     const publish=()=>{
+   const [actorId,organizationId,role,providerType]=JSON.parse(key);
+   const scope={actorId,organizationId,role,...(role==='provider'?{providerType}:{})};
+   let active=true,timer,interval,inFlight=false;
+   const verify=()=>{
+     if(!active||inFlight)return;
+     inFlight=true;
+     readSupportGuideCatalog(scope).then(rows=>{
        if(!active)return;
-       media=media.filter(item=>remaining(item.privateGuide.row)>0);
-       setState(media.length?{key,media}:null);
-       if(media.length)timer=setTimeout(publish,Math.min(...media.map(item=>remaining(item.privateGuide.row)),2147483647));
-     };
-     publish();
-   }).catch(()=>{/* Optional help: retain the existing manual workflow. */});
-   return()=>{active=false;clearTimeout(timer);setState(null);};
- },[key,allowed]);
+       clearTimeout(timer);
+       let media=(rows||[]).filter(row=>remaining(row)>0&&isRoleGuide(role,row.id,providerType)).map(row=>({id:row.id,group:privateGuideGroup(row.id),title:row.title,duration:Math.floor(row.duration_ms/60000)+':'+String(Math.floor(row.duration_ms/1000)%60).padStart(2,'0'),status:'Approved',privateGuide:{row,scope}}));
+       const publish=()=>{
+         if(!active)return;
+         media=media.filter(item=>remaining(item.privateGuide.row)>0);
+         setState(media.length?{key,media}:null);
+         if(media.length)timer=setTimeout(publish,Math.min(...media.map(item=>remaining(item.privateGuide.row)),2147483647));
+       };
+       publish();
+     }).catch(()=>{
+       if(active){clearTimeout(timer);setState(null);}
+     }).finally(()=>{inFlight=false;});
+   };
+   const verifyVisible=()=>{if(document.visibilityState!=='hidden')verify();};
+   verify();
+   if(monitorDriver){
+     window.addEventListener('focus',verifyVisible);
+     document.addEventListener('visibilitychange',verifyVisible);
+     if(monitorWhileOpen)interval=setInterval(verifyVisible,DRIVER_GUIDE_RECHECK_MS);
+   }
+   return()=>{
+     active=false;clearTimeout(timer);clearInterval(interval);
+     if(monitorDriver){
+       window.removeEventListener('focus',verifyVisible);
+       document.removeEventListener('visibilitychange',verifyVisible);
+     }
+   };
+ },[key,allowed,monitorDriver,monitorWhileOpen]);
  return allowed&&state?.key===key?state.media:null;
 }
 

@@ -6,6 +6,7 @@ import { TapCard } from '../canon/Tap';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
 import { useAuth } from '../../../contexts/AuthContext';
 import { FirstBedsTopicSheet } from '../../tutorials/FirstBedsGuide';
+import {isDriverGuideAudience} from '../../tutorials/guideSeries';
 import {usePrivateGuideCatalog} from '../../tutorials/usePrivateGuideMedia';
 import {publicOnboardingReplays} from '../../onboarding/publicOnboardingMedia';
 import { useNavigation } from '../../../contexts/NavigationContext';
@@ -57,14 +58,15 @@ export const SettingsGroupedContent = ({
   const guide=useWorkspaceGuide();
   const {isIsolatedDemo}=useAuth();
   const canOpenGuides=!isIsolatedDemo&&(canOpenSupport||profile?.role==='dispatcher');
-  const privateMedia=usePrivateGuideCatalog(profile,canOpenGuides);
+  const canOpenPrivateGuides=!isIsolatedDemo&&(canOpenGuides||isDriverGuideAudience(profile?.role,profile?.provider_type));
+  const [watchOpen,setWatchOpen]=useState(false);
+  const privateMedia=usePrivateGuideCatalog(profile,canOpenPrivateGuides,watchOpen);
   const replays=canOpenGuides?publicOnboardingReplays(profile):[];
   const replayIds=new Set(replays.map(item=>item.id));
   const combined=[...replays,...(privateMedia||[]).filter(item=>!replayIds.has(item.id))];
   const media=combined.length?combined:null;
-  const [watchOpen,setWatchOpen]=useState(false);
   const triggerRef=useRef(null);
-  useEffect(()=>setWatchOpen(false),[profile?.id,profile?.organization_id,profile?.role,isIsolatedDemo]);
+  useEffect(()=>setWatchOpen(false),[profile?.id,profile?.organization_id,profile?.role,profile?.provider_type,isIsolatedDemo]);
   useEffect(()=>{if(!media)setWatchOpen(false);},[Boolean(media)]); // eslint-disable-line react-hooks/exhaustive-deps
   const closeWatch=()=>{setWatchOpen(false);requestAnimationFrame(()=>triggerRef.current?.querySelector('button,[role="button"]')?.focus());};
   return <div className="space-y-5" data-settings-grouped-content>
@@ -88,7 +90,7 @@ export const SettingsGroupedContent = ({
         disabled={!doctorProfileLoading && !hasDoctorProfile}/></>}
       <Divider/>
       <SettingsActionRow {...SETTINGS_ACTIONS.support} value={canOpenSupport ? undefined : 'Unavailable'} valuePrimary={false} disabled={!canOpenSupport} onClick={onOpenSupport}/>
-      {media&&canOpenGuides&&<><Divider/><div ref={triggerRef}><SettingsActionRow icon={PlayCircle} title="Watch guides" onClick={()=>setWatchOpen(true)}/></div></>}
+      {media&&canOpenPrivateGuides&&<><Divider/><div ref={triggerRef}><SettingsActionRow icon={PlayCircle} title="Watch guides" onClick={()=>setWatchOpen(true)}/></div></>}
     </SettingsDisclosure>
     <FirstBedsTopicSheet open={watchOpen} onClose={closeWatch} media={media}/>
     {resetAdaptiveNavigation && <SettingsDisclosure title="Navigation" icon={Navigation}><SettingsNavigationSection embedded /></SettingsDisclosure>}

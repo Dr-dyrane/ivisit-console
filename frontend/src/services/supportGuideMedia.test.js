@@ -55,3 +55,42 @@ it('lists all current Console entries from the RLS catalog and validates indepen
  supabase.from().limit.mockResolvedValue({data:[row,next,{...next,surface:'app'}]});
  expect(await readSupportGuideCatalog(scope)).toEqual([row,next]);expect(supabase.from().eq).toHaveBeenCalledWith('surface','console');expect(download).not.toHaveBeenCalled();
 });
+
+const driverScope={...scope,role:'provider',providerType:'driver'};
+const driverActor={...actor,role:'provider',provider_type:'driver'};
+const driverRow=Object.fromEntries(Object.entries({...row,id:'console-driver-mission',topic:'driver-mission'}).map(([k,v])=>[k,typeof v==='string'?v.replace('/first-beds/','/driver-mission/'):v]));
+it('queries and downloads only exact mission episode for a revalidated driver identity',async()=>{
+ getCurrentUser.mockResolvedValue(driverActor);
+ supabase.from().limit.mockResolvedValue({data:[row,driverRow]});
+ expect(await readSupportGuideCatalog(driverScope)).toEqual([driverRow]);
+ expect(supabase.from().eq).toHaveBeenCalledWith('id','console-driver-mission');
+ await expect(readSupportGuide(driverScope,row)).rejects.toThrow('Guide unavailable');
+});
+it.each([null,'paramedic','doctor','ambulance'])('rejects a stale or forged driver scope after subtype change to %p',async(provider_type)=>{
+ getCurrentUser.mockResolvedValue({...driverActor,provider_type});
+ await expect(readSupportGuideCatalog(driverScope)).rejects.toThrow('Guide unavailable');
+ await expect(downloadGuideAsset(driverScope,driverRow,'thumbnail')).rejects.toThrow('Guide unavailable');
+ expect(supabase.from).not.toHaveBeenCalled();expect(download).not.toHaveBeenCalled();
+});
+it('does not permit admin to read driver media even when a row is already known',async()=>{
+ await expect(readSupportGuide(scope,driverRow)).rejects.toThrow('Guide unavailable');
+ expect(supabase.from).not.toHaveBeenCalled();
+});
+
+it('uses canonical private SDK downloads and denies an in-flight change to the same actor’s subtype',async()=>{
+ getCurrentUser.mockResolvedValue(driverActor);
+ maybeSingle.mockResolvedValue({data:driverRow});
+ const thumbnail=new Blob(['driver'],{type:'image/jpeg'});
+ expect(await downloadGuideAsset(driverScope,driverRow,'thumbnail')).toBeInstanceOf(Blob);
+ expect(download).toHaveBeenCalledWith(driverRow.thumbnail_path);
+ let captured,finish;
+ const started=new Promise(resolve=>{captured=resolve;});
+ download.mockImplementationOnce(()=>{captured();return new Promise(resolve=>{finish=resolve;});});
+ const pending=downloadGuideAsset(driverScope,driverRow,'thumbnail');
+ await started;
+ getCurrentUser.mockResolvedValue({...driverActor,provider_type:'paramedic'});
+ finish({data:thumbnail});
+ await expect(pending).rejects.toThrow('Guide unavailable');
+ await expect(downloadGuideAsset(driverScope,driverRow,'thumbnail')).rejects.toThrow('Guide unavailable');
+ expect(download).toHaveBeenCalledTimes(2);
+});

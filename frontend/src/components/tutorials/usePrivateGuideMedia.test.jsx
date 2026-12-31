@@ -57,3 +57,55 @@ test('expiry revokes current assets and hides media',async()=>{
   act(()=>jest.advanceTimersByTime(1001));expect(result.current.error).toBe(true);expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local');
  }finally{jest.useRealTimers();}
 });
+
+test('driver-only catalog and subtype change invalidate pending and cached rows',async()=>{
+ const driver={...profile,role:'provider',provider_type:'driver'};
+ const mission={...guide().row,id:'console-driver-mission'};
+ readSupportGuideCatalog.mockResolvedValue([guide().row,mission]);
+ const {result,render}=renderHook(p=>usePrivateGuideCatalog(p.profile,true),{profile:driver});
+ await flush();
+ expect(result.current.map(entry=>entry.id)).toEqual([mission.id]);
+ expect(readSupportGuideCatalog).toHaveBeenCalledWith({...scope,role:'provider',providerType:'driver'});
+ render({profile:{...driver,provider_type:'paramedic'}});
+ expect(result.current).toBeNull();
+});
+
+const driverProfile={...profile,role:'provider',provider_type:'driver'};
+const missionRow=()=>({...guide().row,id:'console-driver-mission'});
+test('same actor loses library and ready player URLs on an authoritative focus denial, with no stale reopen',async()=>{
+ readSupportGuideCatalog.mockResolvedValue([missionRow()]);
+ downloadGuideAsset.mockResolvedValue(new Blob(['video']));
+ const current=p=>{
+   const media=usePrivateGuideCatalog(driverProfile,true,p.open);
+   const assets=usePrivateGuideAssets(p.open?media?.[0]?.privateGuide:null,['video']);
+   return {media,assets};
+ };
+ const {result,render}=renderHook(current,{open:true});
+ await flush();expect(result.current.assets.urls?.video).toBe('blob:local');
+ readSupportGuideCatalog.mockRejectedValue(new Error('Guide unavailable'));
+ act(()=>window.dispatchEvent(new Event('focus')));await flush();
+ expect(result.current.media).toBeNull();
+ expect(result.current.assets.urls).toBeUndefined();
+ expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local');
+ render({open:false});await flush();render({open:true});await flush();
+ expect(result.current.media).toBeNull();
+ expect(downloadGuideAsset).toHaveBeenCalledTimes(1);
+});
+test('while the sheet is open, periodic denial drops late pending bytes and nothing polls after close',async()=>{
+ jest.useFakeTimers();
+ try{
+  const wait=deferred();readSupportGuideCatalog.mockResolvedValue([missionRow()]);downloadGuideAsset.mockReturnValue(wait.promise);
+  const current=p=>{
+    const media=usePrivateGuideCatalog(driverProfile,true,p.open);
+    return {media,assets:usePrivateGuideAssets(p.open?media?.[0]?.privateGuide:null,['video'])};
+  };
+  const {result,render}=renderHook(current,{open:true});await flush();expect(downloadGuideAsset).toHaveBeenCalledTimes(1);
+  readSupportGuideCatalog.mockResolvedValue([]);
+  act(()=>jest.advanceTimersByTime(10000));await flush();expect(result.current.media).toBeNull();
+  wait.resolve(new Blob(['late']));await flush();expect(URL.createObjectURL).not.toHaveBeenCalled();
+  render({open:false});await flush();
+  const checked=readSupportGuideCatalog.mock.calls.length;
+  act(()=>jest.advanceTimersByTime(25000));await flush();
+  expect(readSupportGuideCatalog).toHaveBeenCalledTimes(checked);
+ }finally{jest.useRealTimers();}
+});
