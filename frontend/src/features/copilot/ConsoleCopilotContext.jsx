@@ -1,7 +1,7 @@
 import {getCurrentUser} from '../../services/authService';
 import {canLaunchDoctorCreate} from './iviDoctorCreateIntent';
 import {readinessReply} from './iviReadiness';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLayout } from '../../contexts/LayoutContext';
@@ -20,6 +20,7 @@ import {bindIviTools} from './registry/iviToolRegistry';
 import {canOfferIviDispatch} from '../../services/emergencyResponseService';
 import {useReviewConversation} from './hooks/useReviewConversation';
 import { executeCopilotCommand } from './services/consoleCopilotExecutionService';
+import {iviSessionScope,createIviMemory,rememberIviThread,forgetIviThreads,setIviMemoryEnabled} from './iviSessionMemory';
 
 const UNAVAILABLE_COPILOT = Object.freeze({
   available: false,
@@ -43,12 +44,17 @@ const UNAVAILABLE_COPILOT = Object.freeze({
 
 const ConsoleCopilotContext = createContext(UNAVAILABLE_COPILOT);
 
-export const ConsoleCopilotProvider = ({ children }) => {
+export const ConsoleCopilotProvider = ({children})=>{
+  const principalKey=iviSessionScope(useAuth());
+  return <ScopedConsoleCopilotProvider key={principalKey} principalKey={principalKey}>{children}</ScopedConsoleCopilotProvider>;
+};
+
+const ScopedConsoleCopilotProvider = ({ children, principalKey }) => {
   const navigate = useNavigate();
   const {profile,orgId,can}=useAuth();
-  const principalKey=JSON.stringify([profile?.id,profile?.role,profile?.provider_type,profile?.is_active,profile?.status,profile?.organization_id||orgId,[...(profile?.hospital_ids||[])].sort(),[...(profile?.organization_scope?.facilityIds||[])].sort()]);
   const latestPrincipal=useRef(principalKey);latestPrincipal.current=principalKey;
   const runCommand = useCallback(async (command, metadata) => {
+    if(latestPrincipal.current!==principalKey)throw new Error('Your workspace changed. Open the workflow again.');
     if (metadata?.actionId==='emergency.map' && command?.requestId && !canReachRoute(profile,'/map',can)) {
       throw new Error('Live Map is unavailable for your current role.');
     }
@@ -101,24 +107,23 @@ export const ConsoleCopilotProvider = ({ children }) => {
   const readTools=useMemo(()=>bindIviTools(guideTopics,{dispatch:canOfferIviDispatch(profile)}),[guideTopics,profile]);
   const {openGuide:openGuideMode}=controller;
   const [guideDraftActive,setGuideDraftActive]=useState(false);
-  const [archive,setArchive]=useState({scope:principalKey,threads:[]});
+  const [archive,setArchive]=useState(()=>createIviMemory(principalKey));
   const liveScope=useRef(principalKey);liveScope.current=principalKey;
+  useLayoutEffect(()=>{liveScope.current=latestPrincipal.current=principalKey;return ()=>{liveScope.current=latestPrincipal.current=null;};},[principalKey]);
   const sessionThreads=archive.scope===principalKey?archive.threads:[];
-  const deleteSessionThread=useCallback(id=>setArchive(previous=>previous.scope===principalKey?{scope:principalKey,threads:previous.threads.filter(item=>item.id!==id)}:previous),[principalKey]);
-  const clearSessionHistory=useCallback(()=>setArchive(previous=>previous.scope===principalKey?{scope:principalKey,threads:[]}:previous),[principalKey]);
-  useEffect(()=>{setArchive({scope:principalKey,threads:[]});},[principalKey]);
-  const saveThread=useCallback((id,snapshot)=>{
-    if(liveScope.current!==principalKey||!snapshot?.turns?.length)return;
-    setArchive(previous=>{
-      if(previous.scope!==principalKey)return previous;
-      const existing=previous.threads.find(item=>item.id===id);
-      if(existing&&JSON.stringify(existing.snapshot)===JSON.stringify(snapshot))return previous;
-      return {scope:principalKey,threads:[{id,snapshot},...previous.threads.filter(item=>item.id!==id)].slice(0,8)};
-    });
-  },[principalKey]);
   const [discardRequested,setDiscardRequested]=useState(null);
   const [restoredThread,setRestoredThread]=useState(null);
   const restored=restoredThread?.scope===principalKey?restoredThread:null;
+  const currentArchiveId=restored?.id??controller.sessionId;
+  const deleteSessionThread=useCallback(id=>setArchive(previous=>forgetIviThreads(previous,principalKey,[id])),[principalKey]);
+  const clearSessionHistory=useCallback(()=>setArchive(previous=>forgetIviThreads(previous,principalKey,[...previous.threads.map(item=>item.id),currentArchiveId])),[principalKey,currentArchiveId]);
+  // Opt-out preserves already saved guides and the current draft, but stops
+  // recording the current and subsequent conversations until re-enabled.
+  const setMemoryEnabled=useCallback(enabled=>setArchive(previous=>setIviMemoryEnabled(previous,principalKey,enabled,currentArchiveId)),[principalKey,currentArchiveId]);
+  const saveThread=useCallback((id,snapshot)=>{
+    if(liveScope.current!==principalKey)return;
+    setArchive(previous=>rememberIviThread(previous,principalKey,id,snapshot));
+  },[principalKey]);
   const reviewReturn=useRef(null);
   const canNavigateReview=useCallback(path=>canReachRoute(profile,path,can),[profile,can]);
   const navigateReviewRecord=useCallback(id=>{
@@ -212,7 +217,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
 
   const value = useMemo(() => ({
     available: true,
-    guideAvailable: guideTopics.length>0, routeIviAvailable, openRouteIvi, registerPageContext, sessionThreads, clearSessionHistory, deleteSessionThread, resumeGuideChat, discardRequested, cancelDiscard, confirmDiscard,
+    guideAvailable: guideTopics.length>0, routeIviAvailable, openRouteIvi, registerPageContext, sessionThreads, memoryEnabled:archive.enabled, setMemoryEnabled, clearSessionHistory, deleteSessionThread, resumeGuideChat, discardRequested, cancelDiscard, confirmDiscard,
     guide, inlineMapActive, openMapGuide, abandonMapGuide,
     openGuide,
     newGuideChat,
@@ -231,7 +236,7 @@ export const ConsoleCopilotProvider = ({ children }) => {
     cancelCopilotAction: cancelAction,
     confirmCopilotAction: confirmAction,
   }), [
-    guideTopics.length, routeIviAvailable, openRouteIvi, registerPageContext, sessionThreads, clearSessionHistory, deleteSessionThread, resumeGuideChat, discardRequested, cancelDiscard, confirmDiscard, requestClose,
+    guideTopics.length, routeIviAvailable, openRouteIvi, registerPageContext, sessionThreads, archive.enabled, setMemoryEnabled, clearSessionHistory, deleteSessionThread, resumeGuideChat, discardRequested, cancelDiscard, confirmDiscard, requestClose,
     guide, inlineMapActive, openMapGuide, abandonMapGuide,
     openGuide,
     newGuideChat,

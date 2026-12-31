@@ -42,6 +42,7 @@ export const IviHeader=({onClose,onNewChat,disabled=false,newChatDisabled=false,
           <span className="text-xs text-muted-foreground">Return to chat</span>
         </TapButton>
       </div>}
+      {copilot.setMemoryEnabled&&<div className="flex items-center justify-between gap-2 px-1"><span className="text-xs text-muted-foreground">Remember new guides this session</span><TapButton role="switch" aria-checked={copilot.memoryEnabled!==false} aria-label="Remember new guides this session" className="min-h-11 px-2 text-sm font-medium" onClick={()=>copilot.setMemoryEnabled(copilot.memoryEnabled===false)}>{copilot.memoryEnabled===false?'Off':'On'}</TapButton></div>}
       {history.length===0?<p className="py-8 text-center text-sm text-muted-foreground">No saved chats yet.</p>:<div className="space-y-3">
         <div className="flex items-center justify-between px-1"><p className="text-xs font-medium text-muted-foreground">This session only</p>{!deleteRequested&&<TapButton className="min-h-11 px-2 text-xs text-muted-foreground" onClick={()=>setDeleteRequested({all:true})}>Clear history</TapButton>}</div>
         {Array.from({length:Math.ceil(visible.length/4)},(_,i)=><div key={i} className="surface-card rounded-card overflow-hidden">{visible.slice(i*4,i*4+4).map(thread=><div key={thread.id} className="flex items-center min-h-14">

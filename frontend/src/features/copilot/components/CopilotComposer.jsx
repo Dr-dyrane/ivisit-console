@@ -1,5 +1,8 @@
 import React, { useCallback, useLayoutEffect, useRef, useState, useId } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Mic, Square } from 'lucide-react';
+import {useAuth} from '../../../contexts/AuthContext';
+import {iviSessionScope} from '../iviSessionMemory';
+import {useIviVoiceInput} from '../hooks/useIviVoiceInput';
 
 const LIMIT = 160;
 
@@ -8,6 +11,13 @@ export const CopilotComposer = ({ onAsk, disabled = false }) => {
   const [question, setQuestion] = useState('');
   const [expanded, setExpanded] = useState(false);
   const textarea = useRef(null);
+  const auth=useAuth();
+  const scope=iviSessionScope(auth);
+  const voice=useIviVoiceInput({disabled,scope,onText:text=>{
+    setQuestion(previous=>[previous,text].filter(Boolean).join(' ').slice(0,LIMIT));
+    textarea.current?.focus({preventScroll:true});
+  }});
+  useLayoutEffect(()=>setQuestion(''),[scope]);
   const remaining = LIMIT - question.length;
 
   const resize = useCallback(() => {
@@ -30,6 +40,7 @@ export const CopilotComposer = ({ onAsk, disabled = false }) => {
     event.preventDefault();
     if (disabled || !question.trim()) return;
     const intent = question.trim();
+    voice.stop();
     setQuestion('');
     textarea.current.blur();
     onAsk(intent);
@@ -51,10 +62,16 @@ export const CopilotComposer = ({ onAsk, disabled = false }) => {
           }}
           className="block w-full min-h-[44px] max-h-[132px] resize-none overflow-y-auto bg-transparent pl-3 pr-2 py-2.5 text-base leading-6 focus:outline-none focus-visible:ring-0"
           placeholder="Ask Ivi…"/>
+        {voice.message&&<p role="status" className="pl-3 pb-1 text-xs text-muted-foreground">{voice.message}</p>}
+        {voice.state!=='idle'&&<p role="status" className="pl-3 pb-1 text-xs text-muted-foreground">{voice.state==='listening'?'Listening on this device…':'Checking on-device voice input…'}</p>}
         {remaining <= 20 && <p id={remainingId} className="pl-3 pb-1 text-xs text-muted-foreground" role="status">
           {remaining === 0 ? '160 character limit reached' : remaining+' characters left'}
         </p>}
       </div>
+      <button type="button" disabled={disabled} aria-label={voice.state==='idle'?'Dictate question':'Stop dictation'} aria-pressed={voice.state!=='idle'} onClick={voice.toggle}
+        className="shrink-0 rounded-pill w-11 h-11 flex items-center justify-center text-foreground hover:bg-foreground/10 disabled:opacity-40">
+        {voice.state==='idle'?<Mic size={20} aria-hidden="true"/>:<Square size={18} aria-hidden="true"/>}
+      </button>
       <button type="submit" disabled={disabled || !question.trim()} aria-label="Send message"
         className="shrink-0 rounded-pill w-11 h-11 flex items-center justify-center bg-foreground text-background disabled:opacity-40">
         <ArrowUp size={20}/>
