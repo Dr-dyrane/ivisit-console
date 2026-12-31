@@ -237,3 +237,22 @@
 
 /* The chapter back button is independent of the centered title. */
 .entry-setup-account-back { position:fixed; top:max(8px,env(safe-area-inset-top,0px)); left:max(8px,env(safe-area-inset-left,0px)); width:44px; height:44px; z-index:10; }
+
+/* Keep the entry centerline stable: on roomy screens the chapter chrome is
+   independent of the centered Login rhythm. The muted footer reserves the
+   same two-row footprint; compact/short viewports keep natural document flow. */
+@media (min-height: 50rem) and (min-width: 24rem) {
+  .entry-journey:has([data-onboarding-card="account"]):not(:has(.entry-overlay)) {
+    position:relative;
+  }
+  .entry-journey:has([data-onboarding-card="account"]):not(:has(.entry-overlay)) > .entry-setup-chrome {
+    position:absolute;
+    inset-inline:0;
+    top:0;
+    margin-inline:auto;
+  }
+  .entry-journey:has([data-onboarding-card="account"]) .entry-account-help {
+    min-height:88px;
+    align-content:flex-start;
+  }
+}
