@@ -183,7 +183,7 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
                 void runSearch();
               }
             }}
-            placeholder={isExistingMode ? 'Name or address' : 'Organization name'}
+            placeholder={isExistingMode ? 'Name or address' : ({hospital:'Hospital name', clinic:'Clinic name', ambulance_service:'Ambulance service name'}[formData.organizationType] || 'Organization name')}
             className="h-14 w-full rounded-inner bg-transparent pl-12 pr-28 text-base placeholder:text-muted-foreground/60"
           />
           <button type="button" onClick={runSearch} disabled={query.length < 3 || searching}

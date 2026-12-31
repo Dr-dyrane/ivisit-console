@@ -8,11 +8,13 @@ export function onboardingCards(stage,data,correction=false) {
   const existing=data.organizationMode==='existing';
   const card=(id,title,detail,ready=true,centered=false)=>({id,title,detail,ready,centered});
   const guidance=evidenceGuidance(data,correction);
+  const organizationNameTitle = { hospital:'Find your hospital', clinic:'Find your clinic', ambulance_service:'Name your ambulance service' }[data.organizationType] || 'Find your organization';
+  const organizationNameDetail = data.organizationType === 'ambulance_service' ? 'Let’s get your team set up.' : 'You might already be on iVisit.';
   switch(stage){
     case 'account': return [card('account','Create your admin account','Use your work email or continue with Google.')];
     case 'organization': return [
       card('type','What type of organization?','Choose the kind of organization you manage.',Boolean(data.organizationType)),
-      card('name','Find your organization','Register a new organization or find an existing facility.',existing?Boolean(data.existingFacilityId)&&['hospital','clinic'].includes(data.organizationType):filled(data.organizationName,2)),
+      card('name',organizationNameTitle,organizationNameDetail,existing?Boolean(data.existingFacilityId)&&['hospital','clinic'].includes(data.organizationType):filled(data.organizationName,2)),
     ];
     case 'essentials': return [
       card('contact','How can we reach your organization?','Use an email your care team can access.',emailPattern.test(String(data.contactEmail||'').trim())),

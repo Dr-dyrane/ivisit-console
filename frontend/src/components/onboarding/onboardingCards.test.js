@@ -16,3 +16,9 @@ test('verification guidance follows organization and claim pathway without inven
  expect(onboardingCards('review',{...data,organizationMode:'existing'})[1].title).toBe('Show your connection to this facility');
  expect(onboardingCards('review',data,true)[1].title).toBe('Prepare your updated evidence');
 });
+
+test('name step speaks to the selected organization without implying ambulance claims',()=>{
+ expect(onboardingCards('organization',data)[1]).toMatchObject({title:'Find your hospital',detail:'You might already be on iVisit.'});
+ expect(onboardingCards('organization',{...data,organizationType:'clinic'})[1].title).toBe('Find your clinic');
+ expect(onboardingCards('organization',{...data,organizationType:'ambulance_service'})[1]).toMatchObject({title:'Name your ambulance service',detail:'Let’s get your team set up.'});
+});
