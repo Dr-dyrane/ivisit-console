@@ -24,3 +24,23 @@ describe('Hospital directory two-state presentation',()=>{
   expect(host.querySelector('.hospital-summary-layer h1').textContent).toBe('Review facility availability');
  });
 });
+
+describe('Focused Find navigation',()=>{
+ it('keeps Stats and Add independent, places filter by Done and preserves draft',async()=>{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+  const filter=jest.fn(),stats=jest.fn(),add=jest.fn();
+  try{
+   await act(async()=>root.render(<HospitalDirectoryDisclosure headline="2 of 5 facilities marked available" lead={{label:'1 hospital full',tone:'danger'}} onOpenFilters={filter} filtersActive onOpenStats={stats} addControl={<button onClick={add}>Add hospital</button>}>
+    <input aria-label="Search hospitals" defaultValue="Cedar"/><div data-kpi-strip/>
+   </HospitalDirectoryDisclosure>));
+   const get=label=>host.querySelector('[aria-label="'+label+'"]');
+   expect(get('Filter hospitals')).toBeNull();await act(async()=>get('Hospital stats').click());expect(stats).toHaveBeenCalledTimes(1);
+   await act(async()=>host.querySelector('.hospital-disclosure-toggle').click());
+   expect(get('Hospital stats')).toBeNull();expect(get('Filter hospitals').parentElement.contains(host.querySelector('.hospital-disclosure-toggle'))).toBe(true);
+   expect(get('Filter hospitals').dataset.state).toBe('filtered');await act(async()=>get('Filter hospitals').click());expect(filter).toHaveBeenCalledTimes(1);
+   expect(host.querySelector('input').nextElementSibling.hasAttribute('data-kpi-strip')).toBe(true);
+   await act(async()=>host.querySelector('.hospital-disclosure-toggle').click());await act(async()=>host.querySelector('.hospital-disclosure-toggle').click());
+   expect(host.querySelector('input').value).toBe('Cedar');
+  }finally{await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+ });
+});

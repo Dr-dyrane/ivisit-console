@@ -1,7 +1,7 @@
 import { DirectoryAddButton } from '../../console/DirectoryAdd';
 import { HospitalVerificationBadge } from '../../mobile/hospitals/HospitalVerificationBadge';
 import React, { useRef } from 'react';
-import { Activity, Ambulance, Bed, Hospital, ChartNoAxesCombined, ChevronRight } from 'lucide-react';
+import { Activity, Ambulance, Bed, Hospital, ChevronRight } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
@@ -9,12 +9,12 @@ import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { HospitalDirectoryDisclosure } from './HospitalDirectoryDisclosure';
 import { GROUP_PANEL_PAGE_CANVAS, Hairline, ROW_TRAILING_META } from '../../mobile/canon/GroupedList';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
+import { SearchRow } from '../../mobile/canon/SearchRow';
 import { getMobileHospitalKpis, getHospitalStatus, getMobileHospitalRowModel } from '../../mobile/hospitals/mobileHospitalsModel';
 import { getHospitalMobileStats, reportedCount } from '../../mobile/hospitals/hospitalMobileStatsModel';
 import {
   ActivitySheet,
   ListRowShell,
-  SheetToolbar,
   SortableColumnHeader,
 } from '../../console/ActivitySheet';
 import {
@@ -147,6 +147,8 @@ export const HospitalsDesktopWorkspace = ({
           addControl={onCreateHospital && <DirectoryAddButton aria-label="Add hospital" onClick={onCreateHospital} />}
           toneClass={hospitalToneClass[signal.tone]||hospitalToneClass.muted} loading={loading}
           hasFilter={hasFilter} onSignalActivate={signal.actionFilter?()=>setKpiFilter(signal.actionFilter):undefined}
+          onOpenFilters={openFilters} filterOpen={filterSheetOpen} filtersActive={hasActiveHospitalFilters({...filters,search:''})}
+          onOpenStats={openStats} onRefresh={onRefresh} refreshing={isFetching}
           capacitySummary={(<div data-hospital-capacity-summary className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground" aria-live="polite">
           {loading ? (
             <>
@@ -169,21 +171,14 @@ export const HospitalsDesktopWorkspace = ({
             </>
           )}
         </div>)}>
-        <MobileKPIStrip kpis={statusChips} activeKpi={kpiFilter||'all'} onKpiClick={setKpiFilter}
-          loading={loading} loadingCount={5} animateOnMount={false} wrap={false} />
-          <SheetToolbar canvas
-            searchValue={filters.search}
+          <SearchRow focusedDirectory
+            search={filters.search}
             onSearchCommit={(value) => setFilters((prev) => ({ ...prev, search: value }))}
-            searchPlaceholder="Search hospitals"
+            placeholder="Search hospitals" searchAriaLabel="Search hospitals"
             searchTestId="hospitals-sheet-search"
-            onRefresh={onRefresh}
-            refreshing={isFetching}
-            refreshNoun="hospitals"
-            onOpenFilters={openFilters}
-            filterSheetOpen={filterSheetOpen}
-            filtersActive={hasFilter}
-            primarySlot={<Button variant="ghost" onClick={openStats} aria-label="Hospital stats" className="h-11 gap-2 rounded-pill surface-control px-3 text-xs font-medium"><ChartNoAxesCombined className="h-4 w-4"/>Stats</Button>}
           />
+          <MobileKPIStrip kpis={statusChips} activeKpi={kpiFilter||'all'} onKpiClick={setKpiFilter}
+            loading={loading} loadingCount={5} animateOnMount={false} wrap={false}/>
         </HospitalDirectoryDisclosure>
       </div>
 

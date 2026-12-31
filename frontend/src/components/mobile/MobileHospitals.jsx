@@ -23,6 +23,7 @@ import { MobileHospitalsAtlasLayer } from './hospitals/MobileHospitalsAtlasLayer
 import { MobileHospitalRow } from './hospitals/MobileHospitalRow';
 import { MobileHospitalDetailSheet } from './hospitals/MobileHospitalDetailSheet';
 import { useMobileHospitalsController } from './hospitals/useMobileHospitalsController';
+import { hasMobileHospitalFilters } from "./hospitals/mobileHospitalsModel";
 import { getHospitalLead, getHospitalHeadline } from './hospitals/hospitalMobileStatsModel';
 import { ROW_IDENTITY_TONES } from './canon/GroupedList';
 import { HospitalDirectoryDisclosure } from '../pages/hospitals/HospitalDirectoryDisclosure';
@@ -105,21 +106,14 @@ export const MobileHospitals = ({
               loading={controller.showTopSectionLoading}
               hasFilter={controller.hasFilter||Boolean(filters?.search)}
               onSignalActivate={lead.actionFilter?()=>controller.handleStatusFilter(lead.actionFilter):undefined}
+              onOpenFilters={onOpenFilters} filterOpen={filterSheetOpen} filtersActive={hasMobileHospitalFilters({...filters,search:''})}
+              onOpenStats={onOpenStats} statsOpen={statsOpen}
             >
+              <SearchRow focusedDirectory placeholder="Search hospitals" searchAriaLabel="Search hospitals"
+                search={filters?.search || ''}
+                onSearchCommit={(value) => setFilters((previous) => ({ ...previous, search: value }))}/>
               <MobileKPIStrip loading={controller.showTopSectionLoading} wrap={false} kpis={controller.kpis}
                 activeKpi={controller.activeStatusFilter} onKpiClick={controller.handleStatusFilter} animateOnMount={false}/>
-              <SearchRow
-              placeholder="Search hospitals..."
-              search={filters?.search || ''}
-              onSearchCommit={(value) => setFilters((previous) => ({ ...previous, search: value }))}
-              entityLabel="hospitals"
-              onOpenFilters={onOpenFilters}
-              onOpenStats={onOpenStats}
-              statsOpen={statsOpen}
-              statsLabel="Hospital stats"
-              filterSheetOpen={filterSheetOpen}
-              hasFilter={controller.hasFilter}
-              />
             </HospitalDirectoryDisclosure>
           </section>
           <section data-mobile-canvas-gutter className="px-4">

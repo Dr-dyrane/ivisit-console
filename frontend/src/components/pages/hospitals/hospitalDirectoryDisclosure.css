@@ -31,3 +31,13 @@
 [data-hospital-tone="success"] { --hospital-ink:var(--ds-expressive-success); }
 .hospital-expressive-number[data-count-digits="4"] { font-size:clamp(44px,15cqw,78px); }
 .hospital-expressive-number:is([data-count-digits="5"],[data-count-digits="6"],[data-count-digits="7"]) { font-size:clamp(30px,10cqw,62px); }
+
+
+/* Find is a focused native directory state, not a mini toolbar. */
+.hospital-find-title { min-width:0; font-size:clamp(19px,5.5cqw,25px); font-weight:700; line-height:1.2; letter-spacing:var(--ds-tracking-tight); }
+.hospital-find-action { position:relative; width:44px; height:44px; flex:none; display:grid; place-items:center; border-radius:var(--radius-pill); color:hsl(var(--foreground)); transition:background 160ms ease; }
+.hospital-find-action:hover,.hospital-find-action[aria-expanded="true"] { background:hsl(var(--foreground) / .06); }
+.hospital-find-action:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
+.hospital-find-action .hospital-disclosure-active { position:absolute; top:8px; right:8px; }
+[data-hospital-directory-disclosure][data-expanded="true"] .hospital-disclosure-toggle { background:transparent; color:hsl(var(--foreground)); }
+[data-hospital-directory-disclosure][data-expanded="true"] .hospital-tools-layer { gap:8px; padding-block:8px; justify-content:flex-start; }

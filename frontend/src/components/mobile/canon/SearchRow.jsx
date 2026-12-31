@@ -29,6 +29,7 @@ export const SearchRow = ({
   searchTestId = undefined,
   onSearchFocus,
   compactMapSheet = false,
+  focusedDirectory = false,
   searchAriaLabel = undefined,
   entityLabel = 'items',
   onOpenFilters,
@@ -45,7 +46,7 @@ export const SearchRow = ({
   const [searchDraft, setSearchDraft] = useSearchDraft(search, onSearchCommit);
 
   return (
-    <div className="flex min-w-0 items-center gap-2">
+    <div data-directory-search={focusedDirectory||undefined} className="flex min-w-0 items-center gap-2">
       <div className="relative min-w-0 flex-1">
         <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
         <input
@@ -56,7 +57,7 @@ export const SearchRow = ({
           value={searchDraft}
           onFocus={onSearchFocus}
           onChange={(e) => setSearchDraft(e.target.value)}
-          className={`w-full rounded-inner surface-control pl-10 pr-10 font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/50 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] dark:bg-white/[0.06] ${compactMapSheet?"h-11 text-base":"h-9 text-[13px]"}`}
+          className={focusedDirectory ? "h-12 w-full rounded-inner surface-control pl-10 pr-12 text-base font-medium text-foreground placeholder:text-muted-foreground/60 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)]" : `w-full rounded-inner surface-control pl-10 pr-10 font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/50 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] dark:bg-white/[0.06] ${compactMapSheet?"h-11 text-base":"h-9 text-[13px]"}`}
           data-testid={searchTestId}
           aria-label={searchAriaLabel}
         />
@@ -65,13 +66,13 @@ export const SearchRow = ({
             type="button"
             data-clear-control="row" aria-label="Clear search"
             onClick={() => { setSearchDraft(''); onSearchCommit(''); }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-pill bg-foreground/10 text-muted-foreground transition-colors hover:bg-foreground/15 active:scale-95"
+            className={focusedDirectory ? "absolute right-1 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground transition-colors hover:bg-foreground/15 active:scale-95" : "absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-pill bg-foreground/10 text-muted-foreground transition-colors hover:bg-foreground/15 active:scale-95"}
           >
             <X size={12} />
           </button>
         )}
       </div>
-      {!compactMapSheet && <SearchAdd />}
+      {!compactMapSheet && !focusedDirectory && <SearchAdd />}
       {scopeControl}
       {onOpenFilters && (
         <TapButton

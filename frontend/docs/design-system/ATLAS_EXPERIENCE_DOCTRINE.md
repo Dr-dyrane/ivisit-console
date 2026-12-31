@@ -198,3 +198,12 @@ Keep the same neutral liquid-glass tint and blur for both pinned controls. On
 the header, feather the actual tint as well as the blur, so the saturated
 Atlas wash is not cut off by a hard horizontal boundary. Leave the approved
 footer untouched; maintain measured clearance and accessibility overrides.
+
+### Focused Find (Hospitals prototype; review pending)
+A directory's Find action replaces the expressive summary with a focused
+native search state in the same content plane: short title and quiet filter
+beside Done, single full-width 48px search input followed by scope chips.
+Canonical advanced-filter sheet, actual applied indicator and results remain.
+Done/Escape restore the summary without discarding search/filter state; Add
+and Stats are independent summary actions, and desktop refresh remains a
+header action. This is a Hospital-only candidate prior to estate-wide adoption.

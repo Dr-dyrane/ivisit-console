@@ -364,7 +364,9 @@ describe('HospitalsPage admission audit contract', () => {
     expect(page).toContain("from '../../console/ActivitySheet'");
     expect(page).toContain('<ActivitySheet');
     expect(page).toContain('itemNoun="hospitals"');
-    expect(page).toContain('<SheetToolbar');
+    expect(page).toContain('<SearchRow focusedDirectory');
+    expect(page).toContain('onOpenFilters={openFilters}');
+    expect(page).toContain('onOpenStats={openStats}');
     expect(page).toContain('isFetching={isFetching}');
     expect(page).toContain('refreshing={isFetching}');
     expect(page).toContain('<ErrorBanner');
