@@ -151,13 +151,14 @@ it('groups the three organization types on one painted surface, keeps selection 
     expect(group.querySelectorAll('.surface-group, .surface-card')).toHaveLength(0);
 
     const rows = [...group.children];
-    expect(rows.map(row => row.getAttribute('aria-label'))).toEqual(['Hospital', 'Clinic', 'Ambulance']);
+    expect(rows.map(row => row.getAttribute('aria-label'))).toEqual(['Hospital', 'Clinic', 'Ambulance service']);
     expect(rows.map(row => row.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
     expect(rows.every(row => row.matches('button.bg-transparent') && !row.className.includes('bg-foreground/[0.10]'))).toBe(true);
     expect(rows[0].querySelector('[data-hospital-spatial-glyph]')).not.toBeNull();
     expect(rows[1].querySelector('[data-spatial-destination-glyph="clinic"]')).not.toBeNull();
     expect(rows[2].querySelector('[data-spatial-destination-glyph="/ambulances"]')).not.toBeNull();
     expect(rows.map(row => row.querySelector('[data-spatial-material-tone]').getAttribute('data-spatial-material-tone'))).toEqual(['success','primary','success']);
+    expect(rows.every(row => group.querySelector('#' + row.getAttribute('aria-describedby')).classList.contains('sr-only'))).toBe(true);
     expect(rows.map(row => group.querySelector('#' + row.getAttribute('aria-describedby')).textContent)).toEqual([
       'Hospital or inpatient care', 'Outpatient or specialist care', 'Emergency medical transport',
     ]);

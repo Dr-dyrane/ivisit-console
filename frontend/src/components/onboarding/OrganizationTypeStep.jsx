@@ -12,7 +12,7 @@ import { navigationIdentity } from '../../config/navigationIdentity';
 const ORGANIZATION_TYPES = [
   { value: 'hospital', label: 'Hospital', icon: Hospital, path: '/hospitals', detail: 'Hospital or inpatient care' },
   { value: 'clinic', label: 'Clinic', icon: Stethoscope, path: '/doctors', detail: 'Outpatient or specialist care' },
-  { value: 'ambulance_service', label: 'Ambulance', icon: Ambulance, path: '/ambulances', detail: 'Emergency medical transport' },
+  { value: 'ambulance_service', label: 'Ambulance service', icon: Ambulance, path: '/ambulances', detail: 'Emergency medical transport' },
 ];
 
 const normalizeName = value => String(value || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
@@ -124,7 +124,7 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
               className="flex min-h-16 w-full min-w-0 items-center gap-3 rounded-inner bg-transparent px-2 py-2.5 text-left transition-colors hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span data-spatial-material-tone={tone} className={`flex h-10 w-10 shrink-0 items-center justify-center ${ROW_IDENTITY_TONES[tone]}`} style={{background: 'transparent'}}><SpatialDestinationGlyph path={value === 'clinic' ? 'clinic' : path} fallback={Icon} size={40} /></span>
-              <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">{label}</span><span id={`organization-type-${value}-detail`} className="block text-xs leading-5 text-muted-foreground">{detail}</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">{label}</span><span id={`organization-type-${value}-detail`} className="sr-only">{detail}</span></span>
               <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-pill ${selected ? 'bg-foreground text-background' : 'bg-foreground/[0.06]'}`}>{selected && <Check className="h-3.5 w-3.5" />}</span>
             </button>
           );
