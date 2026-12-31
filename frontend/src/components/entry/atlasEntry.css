@@ -87,6 +87,21 @@
 .entry-task.entry-login-task { padding: 0; }
 .entry-login-secondary { margin-top: var(--ds-layout-focus-gap, 2.5rem); }
 .entry-login-utilities { display:flex; align-items:center; justify-content:center; gap:var(--ds-space-2, .5rem); flex-wrap:wrap; }
+/* Balance the accessory with an empty, non-interactive column so the label
+   itself stays on the form's centerline, including narrow layouts. */
+.entry-login-centered {
+  display: grid;
+  grid-template-columns: 44px minmax(0, max-content) 44px;
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--ds-space-2, .5rem);
+  max-width: 100%;
+  margin-inline: auto;
+  width: fit-content;
+}
+.entry-login-centered::before { content: ""; }
+.entry-login-centered > svg { justify-self: center; }
+
 .entry-registration { flex: 1 0 auto; display: flex; flex-direction: column; padding-top: 1rem; }
 .entry-journey { flex: 1; display: flex; flex-direction: column; }
 .entry-progress { margin: 0 auto; text-align: center; width: min(100%,21rem); }

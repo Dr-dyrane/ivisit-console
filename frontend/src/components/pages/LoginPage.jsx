@@ -95,21 +95,24 @@ export const LoginPage = () => {
           </div>
           <div className="entry-login-secondary">
             {welcome && (
-              <div className="entry-login-utilities">
+              <div className="entry-login-centered">
                 <p className="text-center text-sm text-muted-foreground">New to iVisit?</p>
                 <ThemeToggle size="lg" variant="canvas" />
               </div>
             )}
-            <div className="entry-login-utilities">
-              {welcome && <Link to="/onboarding" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
-                Register your organization <ArrowRight size={16} aria-hidden="true" />
-              </Link>}
+            {welcome && (
+              <Link to="/onboarding" className="entry-login-centered min-h-11 text-center text-sm font-semibold">
+                <span>Register your organization</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            )}
+            {(!welcome || controller.error) && <div className="entry-login-utilities">
               {!welcome && <ThemeToggle size="lg" variant="canvas" />}
-              {(!welcome || controller.error) && <a href="https://www.ivisit.ng/support" target="_blank" rel="noopener noreferrer"
+              <a href="https://www.ivisit.ng/support" target="_blank" rel="noopener noreferrer"
                 className="entry-setup-control" aria-label="Trouble signing in? Contact support">
                 <CircleHelp size={20} aria-hidden="true" />
-              </a>}
-            </div>
+              </a>
+            </div>}
           </div>
         </section>
       </main>

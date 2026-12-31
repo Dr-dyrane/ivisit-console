@@ -108,6 +108,11 @@ describe('Login Page 19 admission contract', () => {
     expect(page).toContain('Care team console');
     expect(page).toContain('Care team access');
     expect(page).toContain('entry-task entry-login-task');
+    const entryStyles = read('src/components/entry/atlasEntry.css');
+    expect(page).toContain('className="entry-login-centered"');
+    expect(page).toContain('entry-login-centered min-h-11');
+    expect(entryStyles).toContain('grid-template-columns: 44px minmax(0, max-content) 44px');
+    expect(entryStyles).toContain('.entry-login-centered::before { content: ""; }');
     expect(page).toMatch(/New to iVisit\?<\/p>\s*<ThemeToggle size="lg" variant="canvas" \/>\s*<\/div>/);
     expect(page).toContain('{!welcome && <ThemeToggle size="lg" variant="canvas" />}');
     expect(page).not.toContain('entry-task surface-group rounded-card');
