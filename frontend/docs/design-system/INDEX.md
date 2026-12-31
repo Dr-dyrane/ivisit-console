@@ -15,6 +15,8 @@ Tokens, patterns, and rules extracted directly from ivisit-app's map/sheet UI. T
 
 ##### **[ATLAS_EXPERIENCE_DOCTRINE.md](./ATLAS_EXPERIENCE_DOCTRINE.md)** — founder-approved canvas-first experience, seven Cash App reference lessons, responsive and functional review laws.
 
+##### **[ATLAS_NATIVE_MOTION_LANGUAGE.md](./ATLAS_NATIVE_MOTION_LANGUAGE.md)** — shared native navigation, gesture, focus, motion and state preservation laws.
+
 ##### **[FRESH_EYES_CHANGE_CATALOGUE_2026-12-31.md](./FRESH_EYES_CHANGE_CATALOGUE_2026-12-31.md)** — full studio change inventory, settled design laws, evidence, and explicit release holds.
 
 ##### **[ONBOARDING_ENTRY_CANON.md](./ONBOARDING_ENTRY_CANON.md)** — immersive Atlas, chapter chrome, purposeful surfaces, selection and progress material.

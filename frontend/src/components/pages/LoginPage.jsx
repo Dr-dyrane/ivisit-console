@@ -11,12 +11,7 @@ import {
 } from './login/LoginSteps';
 import { useLoginController } from './login/useLoginController';
 import { LoginIviHelp } from './login/LoginIviHelp';
-
-const stepMotion = {
-  enter: (direction) => ({ x: direction > 0 ? 16 : -16, opacity: 0 }),
-  center: { x: 0, opacity: 1 },
-  exit: (direction) => ({ x: direction < 0 ? 16 : -16, opacity: 0 }),
-};
+import {nativeEntryVariants} from '../mobile/nativeInteractionMotion';
 
 export const LoginPage = () => {
   const controller = useLoginController();
@@ -41,11 +36,10 @@ export const LoginPage = () => {
               <motion.div
                 key={controller.activeStep}
                 custom={controller.direction}
-                variants={stepMotion}
+                variants={nativeEntryVariants(reduced)}
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: reduced ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
               >
                 {controller.activeStep === 'email' && (
                   <EmailLoginStep

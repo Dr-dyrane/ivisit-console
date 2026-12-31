@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, UserRound } from 'lu
 import { Link } from 'react-router-dom';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 import { EntryActionRail, PrimaryButton } from '../pages/login/LoginPrimitives';
+import {nativeSceneArrival,runNativeArrival} from '../mobile/nativeInteractionMotion';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -23,12 +24,15 @@ export const AdminAccountStep = ({ authPending = false, accountQuestion = 0, set
   } = useOnboarding();
   const [showPassword, setShowPassword] = useState(false);
   const fieldsRef = useRef([]);
+  const questionsRef = useRef([]);
   const previousQuestion = useRef(accountQuestion);
   useEffect(() => {
     if (previousQuestion.current !== accountQuestion) {
+      const direction = accountQuestion > previousQuestion.current ? 1 : -1;
       previousQuestion.current = accountQuestion;
       setShowPassword(false);
       fieldsRef.current[accountQuestion]?.focus({ preventScroll: true });
+      return runNativeArrival(questionsRef.current[accountQuestion],nativeSceneArrival(direction*18));
     }
   }, [accountQuestion]);
 
@@ -72,7 +76,7 @@ export const AdminAccountStep = ({ authPending = false, accountQuestion = 0, set
   return (
     <>
       <form className="space-y-4" noValidate onSubmit={submitAccount}>
-      <div hidden={accountQuestion !== 0}>
+      <div ref={node=>{questionsRef.current[0]=node;}} data-native-account-question={0} hidden={accountQuestion !== 0}>
         <label htmlFor="admin-full-name" className="sr-only">Full name</label>
         <span className="relative block rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
           <UserRound className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -91,7 +95,7 @@ export const AdminAccountStep = ({ authPending = false, accountQuestion = 0, set
         </span>
       </div>
 
-      <div hidden={accountQuestion !== 1}>
+      <div ref={node=>{questionsRef.current[1]=node;}} data-native-account-question={1} hidden={accountQuestion !== 1}>
         <label htmlFor="admin-work-email" className="sr-only">Work email</label>
         <span className="relative block rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
           <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -110,7 +114,7 @@ export const AdminAccountStep = ({ authPending = false, accountQuestion = 0, set
         </span>
       </div>
 
-      <div hidden={accountQuestion !== 2}>
+      <div ref={node=>{questionsRef.current[2]=node;}} data-native-account-question={2} hidden={accountQuestion !== 2}>
         <label htmlFor="admin-password" className="sr-only">Password (at least 8 characters)</label>
         <span className="relative block rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
           <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useDragControls, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { Button } from './button';
 import { MOBILE_SHEET_MATERIAL, MOBILE_FOCUSED_SHEET_MATERIAL, MOBILE_SHEET_SCRIM } from '../mobile/canon/constants';
@@ -9,9 +9,11 @@ import { useModalChromeSuppression } from '../../hooks/useModalChromeSuppression
 import { useFeedback } from '../../hooks/useFeedback';
 import { FEEDBACK_TYPES } from '../../contexts/FeedbackContext';
 import './modalStackPresentation.css';
+import {mobileMotion} from '../mobile/mobileMotion';
+import {nativeSheetSettle,shouldDismissNativeSheet} from '../mobile/nativeInteractionMotion';
 
-const modalBackdropTransition = { duration: 0.18, ease: [0.21, 0.47, 0.32, 0.98] };
-const modalShellTransition = { duration: 0.22, ease: [0.21, 0.47, 0.32, 0.98] };
+const modalBackdropTransition = mobileMotion.base;
+const modalShellTransition = mobileMotion.reveal;
 
 const FOCUSABLE_SELECTOR = [
     'a[href]',
@@ -99,7 +101,7 @@ export const useFocusTrap = (containerRef, active, onEscape) => {
             const target = containerRef.current;
             if (!target) return;
             const focusable = getFocusable(target);
-            if (!target.contains(document.activeElement)) (focusable[0] ?? target).focus();
+            if (!target.contains(document.activeElement)) (focusable[0] ?? target).focus({preventScroll:true});
         });
 
         document.addEventListener('keydown', handleKeyDown);
@@ -110,7 +112,7 @@ export const useFocusTrap = (containerRef, active, onEscape) => {
 
             const toRestore = restoreRef.current;
             if (toRestore && typeof toRestore.focus === 'function' && document.contains(toRestore)) {
-                toRestore.focus();
+                toRestore.focus({preventScroll:true});
             }
             restoreRef.current = null;
         };
@@ -199,6 +201,7 @@ export const ModalShell = ({
     const stack = mobileStack && isPhone;
     // Respect prefers-reduced-motion: fade only, no slide / scale.
     const reduceMotion = useReducedMotion();
+    const dragControls = useDragControls();
 
     // Keyboard accessibility: Escape-to-close, focus trap, autofocus, focus restore.
     useFocusTrap(containerRef, isOpen, onClose);
@@ -239,13 +242,18 @@ export const ModalShell = ({
 
     // Swipe-down-to-dismiss (mobile only): close once dragged past a threshold or
     // released with enough downward velocity. Desktop never receives drag props.
-    const dragProps = (isMobile && !stack && !reduceMotion && !workflowSheet)
+    const canHandleDrag = isMobile && !stack && !reduceMotion && !workflowSheet && typeof onClose === 'function';
+    const dragProps = canHandleDrag
         ? {
             drag: 'y',
+            dragControls,
+            dragListener: false,
+            dragMomentum: false,
+            dragTransition: nativeSheetSettle,
             dragConstraints: { top: 0, bottom: 0 },
             dragElastic: { top: 0, bottom: 0.6 },
             onDragEnd: (_event, info) => {
-                if (info.offset.y > 120 || info.velocity.y > 700) {
+                if (shouldDismissNativeSheet(info.offset.y,info.velocity.y)) {
                     onClose();
                 }
             },
@@ -265,7 +273,7 @@ export const ModalShell = ({
                 key="modal-shell-backdrop"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={modalBackdropTransition}
+                transition={reduceMotion?{duration:0}:modalBackdropTransition}
                 data-modal-backdrop="true"
                 className={`absolute inset-0 ${MOBILE_SHEET_SCRIM}`}
                 onClick={() => onClose()}
@@ -288,7 +296,7 @@ export const ModalShell = ({
                 data-mobile-stack={stack ? "true" : undefined}
                 initial={surfaceInitial}
                 animate={surfaceAnimate}
-                transition={modalShellTransition}
+                transition={reduceMotion?{duration:0}:modalShellTransition}
                 {...dragProps}
                 className={`relative z-10 flex flex-col overflow-hidden ${focusedMaterial ? MOBILE_FOCUSED_SHEET_MATERIAL : MOBILE_SHEET_MATERIAL} ${
                     stack
@@ -309,7 +317,7 @@ export const ModalShell = ({
             >
                 {/* Mobile grab handle — visual affordance + swipe-to-dismiss target */}
                 {isMobile && !stack && !workflowSheet && (
-                    <div className="shrink-0 pt-2 pb-1">
+                    <div data-native-sheet-handle={canHandleDrag?true:undefined} onPointerDown={canHandleDrag?event=>{if(event.button===0)dragControls.start(event);}:undefined} className="shrink-0 pt-2 pb-1" style={canHandleDrag?{touchAction:"none",cursor:"grab"}:undefined}>
                         <div className="mx-auto h-1.5 w-[42px] rounded-pill bg-foreground/20" />
                     </div>
                 )}

@@ -34,7 +34,7 @@ export const AppShell = ({ children, routeLocation }) => {
   const standaloneMap=normalizeShellPath(location.pathname)==='/map';
   useShellKeyboardViewport(compactChrome&&!standaloneMap,location.pathname);
   const sceneScope=[user?.id,profile?.id,profile?.role,profile?.organization_id,profile?.provider_type].join('|');
-  const scrollPort=usePhoneStackScroll(compactChrome&&!standaloneMap&&!routeLocation,location,sceneScope);
+  const scrollPort=usePhoneStackScroll(compactChrome&&!standaloneMap&&!routeLocation,location,sceneScope,!compactStack&&!["/search","/notifications"].includes(location.pathname));
   const scene=useNativeRouteMotion(compactChrome&&!standaloneMap&&!routeLocation,location,compactStack,sceneScope);
 
   if(standaloneMap) return <StandaloneMapScreen inactive={Boolean(routeLocation)}>{children}</StandaloneMapScreen>;

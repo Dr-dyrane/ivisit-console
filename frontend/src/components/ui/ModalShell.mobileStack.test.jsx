@@ -73,3 +73,22 @@ it('does not turn a short sheet or embedded detail into a standalone stack',()=>
     act(()=>root.unmount());host.remove();
   }
 });
+
+it('only the compact dismissible grab affordance owns drag; body and guarded workflows remain scrollable',()=>{
+  const host=document.createElement('div');document.body.appendChild(host);
+  const root=createRoot(host),onClose=jest.fn();
+  try {
+    act(()=>root.render(<ModalShell isOpen title="Read-only summary" onClose={onClose}><div>Scrollable facts</div></ModalShell>));
+    const dialog=document.querySelector('[role="dialog"]');
+    const grab=dialog.querySelector('[data-native-sheet-handle]');
+    expect(grab).not.toBeNull();
+    expect(grab.style.touchAction).toBe('none');
+    expect(dialog.style.touchAction).not.toBe('pan-x');
+    act(()=>root.render(<ModalShell isOpen title="Guarded workflow" workflowSheet onClose={onClose}><input aria-label="Draft"/></ModalShell>));
+    expect(dialog.querySelector('[data-native-sheet-handle]')).toBeNull();
+    expect(dialog.querySelector('[data-workflow-grab]')).not.toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+  } finally {
+    act(()=>root.unmount());host.remove();
+  }
+});
