@@ -9,6 +9,8 @@ export function iviVoiceAmplitude(clip,time){
   const position=time/envelopes.step, index=Math.floor(position), fraction=position-index;
   return ((values[index]||0)*(1-fraction)+(values[index+1]||0)*fraction)/100;
 }
+const welcome='Hi, I’m Ivi. What’s your name?';
+const arrivalClip='/ivi-narration/arrival.m4a';
 const unavailable='Ivi voice is unavailable. Continue using the visible prompts.';
 export function iviPromptClip(prompt){return Object.prototype.hasOwnProperty.call(narration,prompt)?`/ivi-narration/${narration[prompt]}.m4a`:null;}
 
@@ -16,7 +18,7 @@ export function iviPromptClip(prompt){return Object.prototype.hasOwnProperty.cal
 // play; form values, personal subtitles and credential screens never speak.
 export function useIviPromptVoice({scope,promptKey,prompt,blocked,autoEntry=false}){
   const [enabled,setEnabled]=useState(false),[speaking,setSpeaking]=useState(false),[message,setMessage]=useState('');
-  const on=useRef(false),current=useRef(null),seen=useRef(new Set());
+  const on=useRef(false),current=useRef(null),seen=useRef(new Set()),arrivalPlayed=useRef(false);
   const stop=()=>{
     const item=current.current;if(!item)return;
     current.current=null;clearTimeout(item.timer);item.media.onended=item.media.onerror=item.media.onplaying=item.media.onpause=item.media.onwaiting=null;
@@ -29,15 +31,28 @@ export function useIviPromptVoice({scope,promptKey,prompt,blocked,autoEntry=fals
     try{
       const clip=iviPromptClip(text);
       if(!clip||typeof window.Audio!=='function'){setMessage(unavailable);return false;}
-      const media=new window.Audio(clip);media.preload='none';media.volume=.88;media.loop=false;
-      const item={media,clip:narration[text],timer:null};current.current=item;
+      const arrival=text===welcome&&!arrivalPlayed.current;
+      const media=new window.Audio(arrival?arrivalClip:clip);media.preload='auto';media.volume=.88;media.loop=false;
+      const item={media,clip:arrival?null:narration[text],timer:null};current.current=item;
       const settle=note=>{if(current.current!==item)return;current.current=null;clearTimeout(item.timer);media.onended=media.onerror=media.onplaying=media.onpause=media.onwaiting=null;setSpeaking(false);if(note){try{media.pause();}catch{}setMessage(note);end();}};
-      media.onplaying=()=>{if(current.current===item)setSpeaking(true);};
+      const play=()=>{try{media.play()?.catch?.(()=>settle(unavailable));}catch{settle(unavailable);}};
+      const beginVoice=()=>{
+        if(current.current!==item||!on.current||document.hidden)return;
+        item.clip=narration[text];
+        media.src=clip;
+        media.onended=()=>settle('');
+        media.onerror=()=>settle(unavailable);
+        play();
+      };
+      media.onplaying=()=>{if(current.current===item){if(item.clip)setSpeaking(true);else arrivalPlayed.current=true;}};
       media.onpause=media.onwaiting=()=>{if(current.current===item)setSpeaking(false);};
-      media.onended=()=>settle('');media.onerror=()=>settle(unavailable);
+      // Same media element preserves its playback permission. The cue ends
+      // entirely before the greeting’s existing 200ms of leading silence.
+      media.onended=()=>{if(current.current!==item)return;if(arrival){beginVoice();}else settle('');};
+      media.onerror=()=>settle(unavailable);
       item.timer=setTimeout(()=>{if(current.current===item){end();setMessage('Voice playback ended.');}},45000);
       seen.current.add(key);setMessage('');
-      const playing=media.play();playing?.catch?.(()=>settle(unavailable));return true;
+      play();return true;
     }catch{stop();setSpeaking(false);setMessage(unavailable);return false;}
   };
   const toggle=()=>{
@@ -46,7 +61,7 @@ export function useIviPromptVoice({scope,promptKey,prompt,blocked,autoEntry=fals
     setIviVoiceMuted(false);on.current=true;seen.current.clear();
     if(speak(prompt,promptKey))setEnabled(true);else end();
   };
-  useLayoutEffect(()=>{end();seen.current.clear();setMessage('');return ()=>{on.current=false;stop();};},[scope]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(()=>{end();seen.current.clear();arrivalPlayed.current=false;setMessage('');return ()=>{on.current=false;stop();};},[scope]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(()=>{
     if(blocked){end();return;}
     // A real in-app Register gesture can carry the one-shot greeting into

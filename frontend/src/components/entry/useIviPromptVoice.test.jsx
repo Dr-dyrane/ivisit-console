@@ -10,7 +10,8 @@ const click=async()=>act(async()=>host.querySelector('button').click());
 beforeEach(()=>{globalThis.IS_REACT_ACT_ENVIRONMENT=true;last=null;clips.length=0;previous=window.Audio;window.Audio=LocalAudio;host=document.createElement('div');document.body.append(host);root=createRoot(host);});
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();window.Audio=previous;});
 test('no mount audio; explicit coral starts exact Kelvin-style clip and unseen question follows once',async()=>{
- await render({promptKey:1,prompt:'Hi, I’m Ivi. What’s your name?'});expect(clips).toHaveLength(0);await click();expect(last.src).toBe('/ivi-narration/welcome.m4a');expect(last.play).toHaveBeenCalledTimes(1);expect(last.loop).toBe(false);
+ await render({promptKey:1,prompt:'Hi, I’m Ivi. What’s your name?'});expect(clips).toHaveLength(0);await click();expect(last.src).toBe('/ivi-narration/arrival.m4a');expect(last.play).toHaveBeenCalledTimes(1);expect(last.loop).toBe(false);
+ await act(async()=>last.onended());expect(last.src).toBe('/ivi-narration/welcome.m4a');expect(last.play).toHaveBeenCalledTimes(2);
  await act(async()=>last.onended());await render({promptKey:2,prompt:'What’s your work email?'});expect(last.src).toBe('/ivi-narration/work-email.m4a');expect(clips).toHaveLength(2);
  await render({promptKey:1,prompt:'Hi, I’m Ivi. What’s your name?'});expect(clips).toHaveLength(2);expect(last.pause).toHaveBeenCalled();
 });
@@ -26,9 +27,13 @@ test('never produces media path for unknown prompt, private value or unscripted 
 test('actual welcome amplitude follows its decoded silence and speech; no active clip returns zero',async()=>{
  await render({promptKey:1,prompt:'Hi, I’m Ivi. What’s your name?'});
  await click();
- expect(last.src).toBe('/ivi-narration/welcome.m4a');
+ expect(last.src).toBe('/ivi-narration/arrival.m4a');await act(async()=>last.onended());expect(last.src).toBe('/ivi-narration/welcome.m4a');
  expect(iviVoiceAmplitude('welcome',0)).toBe(0);
  expect(Math.max(...Array.from({length:80},(_,i)=>iviVoiceAmplitude('welcome',i*.025)))).toBeGreaterThan(.5);
  expect(iviVoiceAmplitude('welcome',100)).toBe(0);
  expect(iviVoiceAmplitude('unknown',1)).toBe(0);
+});
+
+test('stopping during the arrival prevents the greeting, even if an ended event was pending',async()=>{
+ await render({promptKey:1,prompt:'Hi, I’m Ivi. What’s your name?'});await click();const stale=last.onended;await click();await act(async()=>stale());expect(last.src).toBe('/ivi-narration/arrival.m4a');expect(last.play).toHaveBeenCalledTimes(1);expect(last.pause).toHaveBeenCalled();
 });
