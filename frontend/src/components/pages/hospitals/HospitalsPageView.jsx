@@ -22,6 +22,10 @@ import { HospitalRecordWorkspace } from './HospitalRecordWorkspace';
 import { HospitalsDesktopWorkspace } from './HospitalsDesktopWorkspace';
 import {OPEN_SCOPED_HOSPITAL_FROM_PANEL,openScopedHospitalFromPanel} from './hospitalPanelNavigation';
 
+// Reported by the retained record workspace (never a second workflow state).
+// Compact review/summary and the existing map host do not opt into this plane.
+const deepHospitalSections=new Set(['beds','capacity','erwait','pricing','fleet','location-edit','retirement','evidence-upload']);
+
 export const HospitalsPageView = ({ controller }) => {
   const { isPhone, isTablet, usesCompactNavigation } = useNavigation();
   const location=useLocation(); const navigate=useNavigate();
@@ -40,6 +44,7 @@ export const HospitalsPageView = ({ controller }) => {
   const [editSection,setEditSection]=useState('choose');
   const [editField,setEditField]=useState(null);
   const [workspaceSection,setWorkspaceSection]=useState('overview');
+  const [activeWorkspaceSection,setActiveWorkspaceSection]=useState('overview');
   const {triggerFromEvent}=useFeedback();
   const {
     isMobile,
@@ -76,15 +81,15 @@ export const HospitalsPageView = ({ controller }) => {
     directoryReturn.current=null;
     if(port.isConnected)port.scrollTo({top,behavior:'instant'});
   },[recordOpen,editingRecord]);
-  const openRecord = useCallback((hospital,section='overview')=>{if(recordLocked||dismissLocked||editingRecord)return false;captureDirectory();if(!isPhone)setDetailCollapsed(false);if(!wide)setCompactSelection(hospital);setWorkspaceSection(['beds','fleet'].includes(section)&&(section!=='fleet'||role.canEditHospital(hospital))?section:'overview');actions.handleView(hospital);return true;},[isPhone,recordLocked,dismissLocked,editingRecord,wide,actions.handleView,role.canEditHospital,captureDirectory]);
+  const openRecord = useCallback((hospital,section='overview')=>{if(recordLocked||dismissLocked||editingRecord)return false;captureDirectory();if(!isPhone)setDetailCollapsed(false);if(!wide)setCompactSelection(hospital);const destination=['beds','fleet'].includes(section)&&(section!=='fleet'||role.canEditHospital(hospital))?section:'overview';setWorkspaceSection(destination);setActiveWorkspaceSection(destination);actions.handleView(hospital);return true;},[isPhone,recordLocked,dismissLocked,editingRecord,wide,actions.handleView,role.canEditHospital,captureDirectory]);
   useEffect(()=>{if(!wide&&record)setCompactSelection(previous=>previous?.id===record.id?previous:record);},[wide,record]);
   useEffect(()=>{
     const openFromPanel=event=>openScopedHospitalFromPanel(event,{hospitals:data.hospitals,locked:recordLocked||editingRecord,loading:data.loading,onOpen:openRecord});
     window.addEventListener(OPEN_SCOPED_HOSPITAL_FROM_PANEL,openFromPanel);
     return()=>window.removeEventListener(OPEN_SCOPED_HOSPITAL_FROM_PANEL,openFromPanel);
   },[data.hospitals,data.loading,recordLocked,editingRecord,openRecord]);
-  const closeRecord = () => {if(!recordLocked){if(returnToMap?.())return;setWorkspaceSection('overview');setCompactSelection(null);actions.handleModalClose();}};
-  const closeWorkflow=()=>{if(!dismissLocked){if(returnToMap?.())return;setWorkspaceSection('overview');setCompactSelection(null);actions.handleModalClose();}};
+  const closeRecord = () => {if(!recordLocked){if(returnToMap?.())return;setWorkspaceSection('overview');setActiveWorkspaceSection('overview');setCompactSelection(null);actions.handleModalClose();}};
+  const closeWorkflow=()=>{if(!dismissLocked){if(returnToMap?.())return;setWorkspaceSection('overview');setActiveWorkspaceSection('overview');setCompactSelection(null);actions.handleModalClose();}};
   const editFacility = (section,field=null) => {if(!recordLocked&&!editingRecord&&record&&role.canEditHospital(record)&&['details','location','system'].includes(section)){
     if(section==='system'&&!role.admin)return;
     if(field&&!isHospitalEditField(section,field,role.admin))return;
@@ -111,14 +116,14 @@ export const HospitalsPageView = ({ controller }) => {
     // change explicit deep links, active edits, or a deliberately collapsed pane.
     if(isTablet&&tabletMode==='split'&&!detailCollapsed&&!explicitHospital&&!editingRecord&&!recordLocked&&!dismissLocked&&recordOpen&&!pagination.hasNextPage&&!visibleRows.some(row=>row.id===record?.id)){
       if(hospital)openRecord(hospital);
-      else{setWorkspaceSection('overview');setCompactSelection(null);actions.handleModalClose();}
+      else{setWorkspaceSection('overview');setActiveWorkspaceSection('overview');setCompactSelection(null);actions.handleModalClose();}
     }
   },[autoSelect,openRecord,isTablet,tabletMode,detailCollapsed,explicitHospital,editingRecord,recordLocked,dismissLocked,recordOpen,pagination.hasNextPage,record?.id,actions.handleModalClose]);
   const closeCompact=()=>{if(!recordLocked&&!recordOpen&&!editingRecord)setCompactSelection(null);};
   const compactHospital=!wide&&(record||data.hospitals.find(item=>item.id===compactSelection?.id)||compactSelection);
   const recordWorkflow=(recordOpen||editingRecord)&&record?<>
     <div hidden={editingRecord}><WorkflowHeaderScope hidden={editingRecord}><DetailRailActionHost disabled={editingRecord}>
-      <HospitalRecordWorkspace key={record.id} hospital={record} loadedHospitals={data.hospitals} canManage={role.canEditHospital(record)} onClose={closeRecord} onEditFacility={editFacility} initialSection={initialSection} intentSection={scopedIntent?intentSection:null} intentKey={workspaceIntentKey} embedded onLockChange={setRecordLocked} onDismissLockChange={setDismissLocked} onRefresh={data.fetchHospitals} onOpenRequest={id=>navigate("/emergencies?id="+encodeURIComponent(id))}/>
+      <HospitalRecordWorkspace key={record.id} hospital={record} loadedHospitals={data.hospitals} canManage={role.canEditHospital(record)} onClose={closeRecord} onEditFacility={editFacility} initialSection={initialSection} intentSection={scopedIntent?intentSection:null} intentKey={workspaceIntentKey} embedded onSectionChange={isPhone?setActiveWorkspaceSection:undefined} onLockChange={setRecordLocked} onDismissLockChange={setDismissLocked} onRefresh={data.fetchHospitals} onOpenRequest={id=>navigate("/emergencies?id="+encodeURIComponent(id))}/>
     </DetailRailActionHost></WorkflowHeaderScope></div>
     {editingRecord&&<HospitalModal inlineSheet isOpen hospital={record} mode="edit" initialEditStage={editSection} initialField={editField} onClose={returnFromEdit} onSave={payload=>actions.handleSave(payload,{quietReceipt:Boolean(editField)})}/>}
   </>:null;
@@ -231,7 +236,7 @@ export const HospitalsPageView = ({ controller }) => {
 
       {isPhone&&compactHospital&&<MobileHospitalDetailSheet controlled activeHospital={compactHospital} setActiveHospital={closeCompact}
         canManage={role.canEditHospital(compactHospital)} triggerFromEvent={triggerFromEvent} onView={openRecord} onOpenSection={openRecord}
-        workflowActive={recordOpen||editingRecord} onWorkflowClose={closeWorkflow} workflowCloseDisabled={dismissLocked} workflow={recordWorkflow}/>}
+        workflowActive={recordOpen||editingRecord} mobileStack={editingRecord||(recordOpen&&deepHospitalSections.has(activeWorkspaceSection))} onWorkflowClose={closeWorkflow} workflowCloseDisabled={dismissLocked} workflow={recordWorkflow}/>}
 
 
       {!compact && role.admin && (

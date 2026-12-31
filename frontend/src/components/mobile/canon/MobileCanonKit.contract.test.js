@@ -115,8 +115,8 @@ describe('Mobile canon kit contract', () => {
     expect(src).toContain("0: 'h-px bg-[hsl(var(--muted-foreground)/0.08)] ml-2'");
     expect(src).toContain("data-canon-hairline");
     expect(src).toContain("HAIRLINE_INSET[62]");
-    // Group header: sentence-case bold + tabular count (never all-caps).
-    expect(src).toContain('<SectionHeading>{label}</SectionHeading>');
+    // Group header: quiet sentence-case label + tabular count (never all-caps).
+    expect(src).toContain('<SectionHeading variant="group">{label}</SectionHeading>');
     expect(read('src/components/ui/SectionHeading.jsx')).toContain('text-base font-bold text-foreground');
     expect(src).toContain('text-xs font-medium text-muted-foreground tabular-nums');
     // Bucket rhythm + render-only grouping.

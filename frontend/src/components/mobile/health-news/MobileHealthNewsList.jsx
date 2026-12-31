@@ -23,21 +23,22 @@ import {
   categoryLabel,
 } from './mobileHealthNewsModel';
 
-const MobileHealthNewsRow = ({ article, onOpen }) => {
+export const MobileHealthNewsRow = ({ article, onOpen }) => {
   const category = article.category || 'general';
   const identity = getNewsCompactIdentity(category);
+  const published = article.created_at && Number.isFinite(Date.parse(article.created_at)) ? article.created_at : null;
 
   return (
     <MobileListRow
       item={article}
       dataAttr="data-mobile-health-news-row"
       onOpen={onOpen}
-      ariaLabel={`${article.title || 'Untitled article'}, ${categoryLabel(category)}`}
+      ariaLabel={[article.title || 'Untitled article',categoryLabel(category),published?'Published '+new Date(published).toLocaleString():null].filter(Boolean).join(', ')}
       orbClass={ROW_IDENTITY_TONES[identity.tone]}
       iconNode={<SpatialRecordGlyph kind="news" icon={identity.icon} size={38}/>} spatialIdentity iconSize={38}
       title={article.title || 'Untitled article'}
       roomy fadeOverflow titleClassName="!text-sm"
-      trailing={<RowTrailingValue label="Article age">{formatRelativeTime(article.created_at)}</RowTrailingValue>}
+      trailing={<RowTrailingValue label={published ? `Published ${new Date(published).toLocaleString()}` : undefined}>{published ? formatRelativeTime(published) : null}</RowTrailingValue>}
       showStatusRail={false}
     />
   );

@@ -1,0 +1,13 @@
+/* Deep mobile destinations use the same opaque Atlas plane as short sheets,
+   but occupy the full usable viewport. The shell's existing keyboard inset
+   still positions its fixed parent; the stack fills that adjusted parent. */
+html[data-shell-keyboard-open] [data-modal-shell][data-mobile-stack="true"] {
+  max-height: 100% !important;
+}
+
+/* Audited deep hospital workflow groups already sit on the Atlas plane.
+   Retain each row's own hit-area padding; remove only the redundant group
+   gutter inside the workflow's existing 16px page gutter. */
+[data-mobile-stack="true"] :is([data-hospital-record-workspace], [data-hospital-create-workflow]) [data-workflow-group] {
+  padding-inline: 0;
+}

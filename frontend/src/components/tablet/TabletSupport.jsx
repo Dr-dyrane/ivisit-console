@@ -54,7 +54,8 @@ export const TabletSupport = ({
 
   const records = useMemo(() => tickets.map((ticket) => {
     const identity = getSupportCompactIdentity(ticket);
-    const age = formatRelativeTime(ticket.updated_at || ticket.created_at);
+    const activityDate = [ticket.updated_at,ticket.created_at].find(value=>value && Number.isFinite(Date.parse(value)));
+    const age = activityDate ? formatRelativeTime(activityDate) : null;
 
     return {
       id: ticket.id,

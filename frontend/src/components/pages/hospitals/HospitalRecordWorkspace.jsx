@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { HospitalLocationEditor } from './HospitalLocationEditor';
 import { hospitalPhotoWriteEnabled, hospitalLocationWriteEnabled, replaceHospitalPhoto, validateHospitalPhoto } from '../../../services/hospitals/profileMediaLocation';
@@ -42,7 +42,7 @@ const FACILITY_DISCLOSURE = {
 const editDisclosure=(field,label)=>field?{description:FACILITY_DISCLOSURE[field],actionLabel:`Edit ${label.toLowerCase()}`}:undefined;
 const displayFact = value => Array.isArray(value) ? value.filter(Boolean).join(', ') || 'Not reported' : value===null||value===undefined||value==='' ? 'Not reported' : String(value);
 
-export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManage, onClose, onEditFacility, initialSection="overview", intentSection=null, intentKey=null, embedded=false, onLockChange, onDismissLockChange, onRefresh, onOpenRequest }) => {
+export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManage, onClose, onEditFacility, initialSection="overview", intentSection=null, intentKey=null, embedded=false, onLockChange, onDismissLockChange, onRefresh, onOpenRequest, onSectionChange }) => {
   const retired = Boolean(hospital?.retired_at);
   canManage = canManage && !retired;
   const sheet=useWorkflowSheetNavigation();
@@ -52,6 +52,7 @@ export const HospitalRecordWorkspace = ({ hospital, loadedHospitals=[], canManag
   const wide = !embedded&&(isDesktop || (isTablet && tabletLayout==='split'));
   const [requestedSection,setSection] = useState(initialSection);
   const section = retired && !["overview","information","location","system"].includes(requestedSection) ? "overview" : requestedSection;
+  useLayoutEffect(()=>{onSectionChange?.(section);},[onSectionChange,section]);
   const evidence=useVerificationEvidence({organizationId:section==='system'&&(isAdmin?.()||isOrgAdmin?.())?hospital.organization_id:null,facilityId:hospital.id});
   const demoEvidence=useDemoEvidenceScope(hospital.organization_id,canManage&&['system','evidence-upload'].includes(section));
   const liveEvidence=useLiveEvidenceScope(hospital.organization_id,canManage&&hospital.verified===true&&hospital.verification_status==='verified'&&['system','evidence-upload'].includes(section));

@@ -339,7 +339,7 @@ const UserRow = ({
       </div>
 
       <div className="min-w-0 truncate text-sm text-muted-foreground" title={projection.organization}>{projection.organization}</div>
-      <div className="text-xs font-normal text-muted-foreground">{formatJoinedDate(projection.joined)}<span className="block mt-0.5 text-[10px]">{staffRecordFreshness(user.updated_at)}</span></div>
+      <div className="text-xs font-normal text-muted-foreground" aria-label={`Joined ${formatJoinedDate(projection.joined)}, ${staffRecordFreshness(user.updated_at)}`}>{formatJoinedDate(projection.joined)}</div>
 
       <div className="flex items-center justify-end gap-1.5">
         <Button

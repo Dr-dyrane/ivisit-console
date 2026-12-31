@@ -100,6 +100,7 @@ export const MobileDetailSheet = ({
   onWorkflowClose,
   workflowCloseDisabled = false,
   focusedMaterial = false,
+  mobileStack = false,
   children,
 }) => {
   const [focusedDetails,setFocusedDetails]=useState(initialFocusedDetails);
@@ -130,13 +131,27 @@ export const MobileDetailSheet = ({
   const pageMotion=useAnimationControls();
   const reduceMotion=useReducedMotion();
   const previousHeading=useRef(null);
+  // A pushed step may replace the focused body control. Only recover lost
+  // focus inside an actual phone stack; never steal a field's autofocus.
+  const recoverStackFocus=useCallback(()=>{
+    const dialog=workflowHeaderHost?.closest('[data-mobile-stack="true"]');
+    if (!dialog?.isConnected || document.activeElement!==document.body) return;
+    (dialog.querySelector('[data-sheet-back]:enabled') ||
+      dialog.querySelector('[data-sheet-close]:enabled') || dialog).focus({preventScroll:true});
+  },[workflowHeaderHost]);
+  useLayoutEffect(()=>{
+    if(!mobileStack)return;
+    const frame=requestAnimationFrame(recoverStackFocus);
+    return ()=>cancelAnimationFrame(frame);
+  },[mobileStack,recoverStackFocus]);
   const onHeadingChange=useCallback(title=>{
     if(previousHeading.current===title)return;
     const prior=previousHeading.current;previousHeading.current=title;
+    if(prior&&mobileStack)requestAnimationFrame(recoverStackFocus);
     if(!prior||reduceMotion)return;
     const stage=mobileMotion.pageStage({distance:4,delayBase:0});
     pageMotion.set(stage.initial);pageMotion.start({...stage.animate,transition:stage.transition});
-  },[pageMotion,reduceMotion]);
+  },[pageMotion,reduceMotion,mobileStack,recoverStackFocus]);
   // Keep scroll/focus targets clear of the measured sticky chrome, including
   // wrapping titles and the patient-profile artwork. No hard-coded clearance.
   useLayoutEffect(()=>{
@@ -168,6 +183,7 @@ export const MobileDetailSheet = ({
     workflowSheet={workflowActive || summaryWorkflow}
     detailSheet
     focusedMaterial={focusedMaterial}
+    mobileStack={mobileStack}
     ariaLabel={focusedDetails ? secondaryLabel : typeof title === 'string' ? title : (eyebrow || 'Details')}
     headerSlot={workflowActive || summaryWorkflow?<div ref={setWorkflowHeaderHost} data-workflow-header-host className={`relative pt-2 ${bodyGutter}`}/>:null}
     footer={workflowActive?<div ref={setWorkflowHost} data-hospital-sheet-workflow-footer className="space-y-1"/>:(!summaryActions && (primary || secondary || extras.length > 0)) ? <MobileSheetActions primary={primary} secondary={secondary} extras={extras} /> : null}

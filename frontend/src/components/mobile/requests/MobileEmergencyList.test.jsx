@@ -95,3 +95,21 @@ test('a supplied patient photo takes precedence over the decorative glyph and re
     expect(row.querySelector('[data-orb-status=accepted]')).not.toBeNull();
   } finally {act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
+
+test('only the same actual local-day group suppresses the repeated day, with full accessible timestamp',()=>{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+  const today=new Date();today.setHours(13,32,0,0);
+  const request={id:'grouped',patient_name:'Grouped Patient',status:'completed',service_type:'bed',created_at:today.toISOString()};
+  try{
+    act(()=>root.render(<MobileRequestRow request={request} groupDay="Today" onOpen={()=>{}}/>));
+    const row=host.querySelector('[data-mobile-request-row]');
+    expect(row.querySelector('[data-request-day]')).toBeNull();
+    expect(row.querySelector('[data-request-timestamp]').textContent).toBe('13:32');
+    expect(row.getAttribute('aria-label')).toContain(today.toLocaleString());
+    act(()=>root.render(<MobileRequestRow request={request} groupDay="Yesterday" onOpen={()=>{}}/>));
+    expect(row.querySelector('[data-request-day]').textContent).toBe('Today');
+    act(()=>root.render(<MobileRequestRow request={request} onOpen={()=>{}}/>));
+    expect(row.querySelector('[data-request-day]').textContent).toBe('Today');
+  }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});

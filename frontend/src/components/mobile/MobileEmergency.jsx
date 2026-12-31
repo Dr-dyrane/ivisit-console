@@ -150,7 +150,9 @@ export const MobileEmergency = ({
   },[adaptiveTablet, tabletMode, detailCollapsed, incomingRequestId, busy, showSkeleton, loading, isFetching, isPlaceholderData, loadError, scopeIntentRevision, activeId, displayItems, setActiveRequestId, controller.inlineDispatch, hasMore, linkUnconsumed]);
   const showDetail = Boolean(controller.activeRequest) && !detailCollapsed && !detailBlocked;
   const lastVisibleRequest=useRef(null);
-  const visibleOrder = groupByRecency(displayItems, getRequestActivityTimestamp, item=>canonicalizeEmergencyStatus(item.status,null)).flatMap(group=>group.items);
+  const requestGroups = groupByRecency(displayItems, getRequestActivityTimestamp, item=>canonicalizeEmergencyStatus(item.status,null));
+  const requestGroupDay = new Map(requestGroups.flatMap(group=>group.items.map(item=>[item.id,group.key==='today'?'Today':group.key==='yesterday'?'Yesterday':null])));
+  const visibleOrder = requestGroups.flatMap(group=>group.items);
   const visibleIndex = visibleOrder.findIndex(item=>item.id===(activeId || lastVisibleRequest.current));
   const activeActivity = getRequestActivityTimestamp(controller.activeRequest);
   useEffect(()=>{
@@ -220,10 +222,12 @@ export const MobileEmergency = ({
               items={displayItems}
               isPinned={request=>request.id===activeId||request.id===controller.followedOutsidePageId||selectedIdSet.has(request.id)}
               getDate={getRequestActivityTimestamp}
+              resolveGroups={()=>requestGroups}
               getStatus={(request) => canonicalizeEmergencyStatus(request.status, null)}
               renderRow={(request) => (
                 <MobileRequestRow
                   request={request}
+                  groupDay={requestGroupDay.get(request.id)}
                   onOpen={handleOpenRequest}
                   current={adaptiveTablet && showDetail && request.id === activeId}
                   inlineDetail={adaptiveTablet}

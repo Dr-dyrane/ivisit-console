@@ -145,7 +145,7 @@ export const FilterSheet = ({
     // (for example an insurance plan type) are separate filters and must survive
     // the move from the legacy desktop dialog to the workflow at every width.
     if (canonicalPhone && type==='text' && key!=='search') return (
-      <GroupPanel label={label} frosted={false} family="filter">
+      <GroupPanel label={label} frosted={false} family="filter" surface="page">
         <div className="relative px-2 py-2.5">
           <input id={`${key}-text-filter`} aria-label={label}
             type="text" value={currentValue || ''}
@@ -159,7 +159,7 @@ export const FilterSheet = ({
     );
     if (canonicalPhone && type==='select') return (
       <div role="radiogroup" aria-label={label}>
-        <GroupPanel label={label} frosted={false} family="filter">
+        <GroupPanel label={label} frosted={false} family="filter" surface="page">
           {(options||[]).map(option=>{
             const selected=currentValue===option.value;
             return <Fragment key={option.value}>
@@ -178,7 +178,7 @@ export const FilterSheet = ({
     if (canonicalPhone && type==='multiselect') {
       const selectedValues=Array.isArray(currentValue)?currentValue:currentValue==null||currentValue===''?[]:[currentValue];
       return (
-      <GroupPanel label={label} frosted={false} family="filter">
+      <GroupPanel label={label} frosted={false} family="filter" surface="page">
         {(options||[]).map(option=>{
           const selected=selectedValues.includes(option.value);
           return <Fragment key={option.value}>
@@ -194,7 +194,7 @@ export const FilterSheet = ({
       );
     }
     if (canonicalPhone && type==='date') return (
-      <GroupPanel label={label==='Registered On'?'Registered on':label} frosted={false}>
+      <GroupPanel label={label==='Registered On'?'Registered on':label} frosted={false} surface="page">
         <div className="px-2 py-2.5 space-y-2">
           {[['Start date','start'],['End date','end']].map(([name,part])=><div className="flex items-center gap-2 min-w-0" key={part}>
             <Label htmlFor={`${key}-${part}-date`} className="text-sm text-muted-foreground shrink-0">{name}</Label>

@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import '../../console/spatialGlyphMaterial.css';
 
 // Single sculpted facility silhouette. All color is inherited from the established
 // availability identity; the separate status marker still says what the state means.

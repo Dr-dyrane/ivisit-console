@@ -35,20 +35,21 @@ export const MobileSupportAtlasLayer = () => (
 export const MobileSupportTicketRow = ({ ticket, onOpen }) => {
   const identity = getSupportCompactIdentity(ticket);
   const Marker = identity.marker;
-  const age = formatRelativeTime(ticket.updated_at || ticket.created_at);
+  const activityDate = [ticket.updated_at,ticket.created_at].find(value=>value && Number.isFinite(Date.parse(value)));
+  const age = activityDate ? formatRelativeTime(activityDate) : null;
 
   return (
     <MobileListRow
       item={ticket}
       dataAttr="data-mobile-support-row"
       onOpen={onOpen}
-      ariaLabel={[ticket.subject || 'Support request', categoryLabel(ticket.category), identity.status, identity.elevatedPriority].filter(Boolean).join(', ')}
+      ariaLabel={[ticket.subject || 'Support request', categoryLabel(ticket.category), identity.status, identity.elevatedPriority, activityDate ? 'Ticket activity '+new Date(activityDate).toLocaleString() : null].filter(Boolean).join(', ')}
       orbClass={ROW_IDENTITY_TONES[identity.category.tone]}
       iconNode={<SpatialRecordGlyph kind="support" icon={identity.category.icon} size={38}/>} spatialIdentity iconSize={38}
       orbMarker={{status: identity.markerKey, label: identity.markerLabel, className: ROW_IDENTITY_TONES[identity.markerTone], icon: <Marker size={11} strokeWidth={2.7}/>}}
       title={ticket.subject || `Ticket ${String(ticket.id || '').slice(0, 8)}`}
       roomy fadeOverflow titleClassName="!text-sm"
-      trailing={<RowTrailingValue label="Ticket age">{age}</RowTrailingValue>}
+      trailing={<RowTrailingValue label={activityDate ? `Ticket activity ${new Date(activityDate).toLocaleString()}` : undefined}>{age}</RowTrailingValue>}
       showStatusRail={false}
     />
   );

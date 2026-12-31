@@ -40,6 +40,7 @@ export const MobileHospitalDetailSheet = ({
   workflowActive=false,
   onWorkflowClose, workflowCloseDisabled=false,
   controlled=false,
+  mobileStack=false,
 }) => {
   if (!activeHospital) return null;
 
@@ -58,6 +59,7 @@ export const MobileHospitalDetailSheet = ({
       statusPill={{label: retired?'Retired':hospitalStatusIdentity(model.status).label, className: hospitalStatusIdentity(model.status).pill}}
       workflow={workflow}
       workflowActive={workflowActive}
+      mobileStack={mobileStack}
       onWorkflowClose={onWorkflowClose}
       workflowCloseDisabled={workflowCloseDisabled}
       islands={[

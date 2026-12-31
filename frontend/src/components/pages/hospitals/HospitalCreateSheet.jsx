@@ -161,6 +161,6 @@ export function HospitalCreateSheet({profile,onClose,onComplete,onOpenExisting,e
  </section>;
  // The very same ModalShell, sticky workflow header, body, transition, and footer
  // host used by MobileHospitalDetailSheet for HospitalRecordWorkspace.
- return <MobileDetailSheet isOpen onClose={close} title={titles[step]} workflowActive
+ return <MobileDetailSheet isOpen onClose={close} title={titles[step]} workflowActive mobileStack
    onWorkflowClose={close} workflowCloseDisabled={busy} workflow={workflow}/>;
 }

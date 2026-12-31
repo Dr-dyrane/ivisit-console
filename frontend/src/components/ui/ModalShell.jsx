@@ -8,6 +8,7 @@ import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useModalChromeSuppression } from '../../hooks/useModalChromeSuppression';
 import { useFeedback } from '../../hooks/useFeedback';
 import { FEEDBACK_TYPES } from '../../contexts/FeedbackContext';
+import './modalStackPresentation.css';
 
 const modalBackdropTransition = { duration: 0.18, ease: [0.21, 0.47, 0.32, 0.98] };
 const modalShellTransition = { duration: 0.22, ease: [0.21, 0.47, 0.32, 0.98] };
@@ -172,6 +173,7 @@ export const ModalShell = ({
     workflowSheet = false,
     detailSheet = false,
     focusedMaterial = false,
+    mobileStack = false,
     children,
 }) => {
     const labelId = useId();
@@ -191,7 +193,10 @@ export const ModalShell = ({
     };
 
     // Mobile (< 768px) gets a bottom-anchored sheet; desktop keeps the centered dialog.
-    const { isMobile, isTablet } = useBreakpoint();
+    const { isMobile, isTablet, isPhone } = useBreakpoint();
+    // Only opt-in deep phone journeys fill the canvas. The existing portal,
+    // focus session and workflow children remain mounted as presentation changes.
+    const stack = mobileStack && isPhone;
     // Respect prefers-reduced-motion: fade only, no slide / scale.
     const reduceMotion = useReducedMotion();
 
@@ -219,20 +224,22 @@ export const ModalShell = ({
     // Reduced motion: fade only in both cases (no slide / scale).
     const surfaceInitial = reduceMotion
         ? { opacity: 0 }
+        : stack
+            ? { opacity: 1, x: '100%' }
         : isMobile
             ? { opacity: 1, y: '100%' }
             : { opacity: 0, scale: 0.96, y: 16 };
     const surfaceAnimate = reduceMotion
         ? { opacity: 1 }
         : isMobile
-            ? { opacity: 1, y: 0 }
+            ? { opacity: 1, y: 0, x: 0 }
             : { opacity: 1, scale: 1, y: 0 };
     // No exit animation: the shell has no framer presence wrapper, so it unmounts
     // via `if (!isOpen) return null` — exit props would be dead code.
 
     // Swipe-down-to-dismiss (mobile only): close once dragged past a threshold or
     // released with enough downward velocity. Desktop never receives drag props.
-    const dragProps = (isMobile && !reduceMotion && !workflowSheet)
+    const dragProps = (isMobile && !stack && !reduceMotion && !workflowSheet)
         ? {
             drag: 'y',
             dragConstraints: { top: 0, bottom: 0 },
@@ -254,7 +261,7 @@ export const ModalShell = ({
             }}
         >
             {/* Backdrop */}
-            <motion.div
+            {!stack && <motion.div
                 key="modal-shell-backdrop"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -262,7 +269,7 @@ export const ModalShell = ({
                 data-modal-backdrop="true"
                 className={`absolute inset-0 ${MOBILE_SHEET_SCRIM}`}
                 onClick={() => onClose()}
-            />
+            />}
 
             {/* Container */}
             <motion.div
@@ -277,13 +284,16 @@ export const ModalShell = ({
                 onClickCapture={workflowSheet?event=>onWorkflowUtilityClick(event):undefined}
                 onPointerDownCapture={workflowSheet?event=>onWorkflowUtilityClick(event,true):undefined}
                 data-mobile-sheet={isMobile ? "true" : undefined}
-                data-sheet-detail={isMobile && detailSheet ? "true" : undefined}
+                data-sheet-detail={isMobile && detailSheet && !stack ? "true" : undefined}
+                data-mobile-stack={stack ? "true" : undefined}
                 initial={surfaceInitial}
                 animate={surfaceAnimate}
                 transition={modalShellTransition}
                 {...dragProps}
                 className={`relative z-10 flex flex-col overflow-hidden ${focusedMaterial ? MOBILE_FOCUSED_SHEET_MATERIAL : MOBILE_SHEET_MATERIAL} ${
-                    isMobile
+                    stack
+                        ? `w-full h-full rounded-none`
+                        : isMobile
                         ? `w-full rounded-t-sheet ${isTablet ? 'max-w-3xl' : ''}`
                         : `w-full ${maxWidthClass} rounded-modal`
                 } ${className}`}
@@ -292,12 +302,13 @@ export const ModalShell = ({
                     // Apple-HIG safe-area cap (single value for sheet + dialog); keeps the
                     // surface clear of the top notch and the bottom home-indicator.
                     maxHeight: 'calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 24px)',
+                    ...(stack ? {maxHeight: '100%', paddingTop:'var(--safe-top, 0px)'} : {}),
                     // Keep the sheet body clear of the home-indicator / bottom safe inset.
                     paddingBottom: isMobile ? 'var(--safe-bottom, 0px)' : undefined,
                 }}
             >
                 {/* Mobile grab handle — visual affordance + swipe-to-dismiss target */}
-                {isMobile && !workflowSheet && (
+                {isMobile && !stack && !workflowSheet && (
                     <div className="shrink-0 pt-2 pb-1">
                         <div className="mx-auto h-1.5 w-[42px] rounded-pill bg-foreground/20" />
                     </div>
@@ -362,7 +373,7 @@ export const ModalShell = ({
                         <div data-detail-rail-body={workflowSheet?'true':undefined} data-workflow-scrollport={workflowSheet?'true':undefined} className="flex-1 overflow-y-auto min-h-0 no-scrollbar" onScroll={workflowSheet?event=>{const node=event.currentTarget;node.toggleAttribute('data-workflow-scrolled',node.scrollTop>1);}:undefined}>
                             {workflowSheet && <div data-workflow-chrome className="sticky top-0 z-20">
                                 <div data-workflow-edge-wash aria-hidden="true"/>
-                                {isMobile&&<div data-workflow-grab className="relative shrink-0 pt-2 pb-1"><div className="mx-auto h-1.5 w-[42px] rounded-pill bg-foreground/20"/></div>}
+                                {isMobile&&!stack&&<div data-workflow-grab className="relative shrink-0 pt-2 pb-1"><div className="mx-auto h-1.5 w-[42px] rounded-pill bg-foreground/20"/></div>}
                                 {headerSlot}
                             </div>}
                             {children}

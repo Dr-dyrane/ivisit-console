@@ -60,14 +60,14 @@ export const Hairline = ({ inset = 62 }) => (
 export const RowGroupDivider = ({family, needed=false, inset=62}) =>
   ROW_SEMANTICS[family]?.hairline === 'when-needed' && needed ? <Hairline inset={inset}/> : null;
 
-// Group header: sentence-case BOLD + tabular count (never all-caps).
+// Group header: quiet sentence-case label + tabular count (never all-caps).
 export const GroupPanel = ({ label, count, action, frosted = true, family = 'record', surface = 'grouped', children }) => {
   const onAtlasPlane = React.useContext(AtlasGroupPlane);
   const groupSurface = onAtlasPlane ? 'page' : surface;
   return (
   <div data-row-family={family}>
     <div className="flex items-center justify-between px-1 pb-2.5">
-      <SectionHeading>{label}</SectionHeading>
+      <SectionHeading variant="group">{label}</SectionHeading>
       {action || <span className="text-xs font-medium text-muted-foreground tabular-nums">{count}</span>}
     </div>
     <div data-group-surface={groupSurface} className={groupSurface === "page" ? GROUP_PANEL_PAGE_CANVAS : groupSurface === "canvas" ? GROUP_PANEL_CANVAS : frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>

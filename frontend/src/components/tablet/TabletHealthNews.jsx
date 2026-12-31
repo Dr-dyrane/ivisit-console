@@ -58,7 +58,7 @@ export const TabletHealthNews = ({
       id: article.id,
       source: article,
       title: article.title || 'Untitled article',
-      trailing: formatRelativeTime(article.created_at),
+      trailing: article.created_at && Number.isFinite(Date.parse(article.created_at)) ? formatRelativeTime(article.created_at) : null,
       trailingPrimary: false,
       groupLabel: categoryLabel(category),
       icon: identity.icon,

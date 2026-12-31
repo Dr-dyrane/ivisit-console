@@ -1305,6 +1305,14 @@ html, body { font-family: var(--ds-font-sans); }
   font-weight: var(--ds-weight-semibold);
   letter-spacing: var(--ds-tracking-snug);
 }
+/* A group label organizes records, never competes with the primary row title.
+   Use the existing muted foreground token for both themes, not opacity. */
+[data-section-heading="group"] {
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-medium);
+  letter-spacing: normal;
+  color: hsl(var(--muted-foreground));
+}
 .text-identity { font-size: var(--ds-text-sm); }
 .text-meta { font-size: var(--ds-text-2xs); font-weight: var(--ds-weight-regular); color: var(--ds-text-muted); }
 .console-display-heading {
@@ -1424,7 +1432,8 @@ html, body { font-family: var(--ds-font-sans); }
   /* Requests and Hospitals explicitly pin the shared CLC title with Tailwind's !text-sm. */
   [data-compact-list-card] .text-identity.\!text-sm { font-size: var(--compact-identity) !important; }
   [data-compact-list-card] [data-clc-subtext] { font-size: var(--compact-meta); }
-  [data-section-heading].text-base { font-size: var(--compact-section); }
+  [data-section-heading].text-base:not([data-section-heading="group"]) { font-size: var(--compact-section); }
+  [data-section-heading="group"] { font-size: var(--ds-text-2xs); }
   [data-workflow-sheet-header] [data-visual-role="workflow-title"].text-lg { font-size: var(--compact-sheet-title); }
   [data-profile-identity] h3.text-xl { font-size: var(--compact-profile); }
   [data-row-trailing-value].text-sm { font-size: var(--compact-identity); overflow-wrap: anywhere; }
@@ -1466,7 +1475,7 @@ html, body { font-family: var(--ds-font-sans); }
     font-size: var(--compact-display);
     overflow-wrap: anywhere;
   }
-  :is([data-mobile-page-content], [data-utility-page], [data-analytics-experience], [data-filter-sheet-shell]) [data-section-heading],
+  :is([data-mobile-page-content], [data-utility-page], [data-analytics-experience], [data-filter-sheet-shell]) [data-section-heading]:not([data-section-heading="group"]),
   [data-modal-shell] h2.text-base { font-size: var(--compact-section); }
   [data-settings-grouped-content] .text-\[15px\] { font-size: var(--compact-body); }
   [data-utility-page] h3.text-sm,

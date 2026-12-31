@@ -183,6 +183,7 @@ export const MobileEmergencyList = ({
 
 export const MobileRequestRow = ({
   request,
+  groupDay,
   onOpen,
   selectable,
   selected,
@@ -203,9 +204,12 @@ export const MobileRequestRow = ({
   const paymentIdentity = cash ? requestIdentity.cashMethod : method === 'card' ? requestIdentity.cardMethod : method === 'wallet' ? requestIdentity.walletMethod : null;
   const PaymentIcon = paymentIdentity?.icon;
   const paymentLabel = cash ? (isUnsettledCashRequest(request) ? 'Cash · unsettled' : 'Cash') : method === 'card' ? 'Card' : method === 'wallet' ? 'Wallet' : null;
-  const stamp = formatRequestListTimestamp(getRequestActivityTimestamp(request));
+  const activityTimestamp = getRequestActivityTimestamp(request);
+  const stamp = formatRequestListTimestamp(activityTimestamp);
   const StatusIcon = requestStatusMarker(lifecycle.status.key);
-  const time = formatRequestDayTime(getRequestActivityTimestamp(request));
+  const time = formatRequestDayTime(activityTimestamp);
+  const accessibleTime = activityTimestamp && Number.isFinite(new Date(activityTimestamp).getTime()) ? new Date(activityTimestamp).toLocaleString() : time;
+  const hideDay = (groupDay==='Today' || groupDay==='Yesterday') && stamp.day===groupDay;
   const reportedUrgency = !lifecycle.status.terminal && projection.reportedIncidentDisplay.triageUrgency;
 
   return (
@@ -217,7 +221,7 @@ export const MobileRequestRow = ({
       current={current}
       inlineDetail={inlineDetail}
       onOpen={() => onOpen(request)}
-      ariaLabel={`Open ${name}, ${lifecycle.status.label}, ${time}; ${getMobileRequestServiceLabel(request)}, ${projection.facilityDisplay.name}${reportedUrgency ? `, reported ${reportedUrgency}` : ""}${paymentLabel ? `, ${paymentLabel}` : ''}`}
+      ariaLabel={`Open ${name}, ${lifecycle.status.label}, ${accessibleTime}; ${getMobileRequestServiceLabel(request)}, ${projection.facilityDisplay.name}${reportedUrgency ? `, reported ${reportedUrgency}` : ""}${paymentLabel ? `, ${paymentLabel}` : ''}`}
       orbClass={avatarClass}
       icon={getSpatialIcon(TypeIcon)}
       iconSize={38}
@@ -226,7 +230,7 @@ export const MobileRequestRow = ({
       title={name}
       titleClassName="!text-sm"
       fadeOverflow
-      meta={<span data-request-timestamp title={time}><span data-request-day>{stamp.day}</span>, <span data-request-time>{stamp.time}</span></span>}
+      meta={<span data-request-timestamp title={time}>{!hideDay && <><span data-request-day>{stamp.day}</span>, </>}<span data-request-time>{stamp.time}</span></span>}
       metaTitle={time}
       compactTrailing
       trailing={<>

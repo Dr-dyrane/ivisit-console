@@ -1,6 +1,7 @@
 import React, {useId} from 'react';
 import {Ambulance,Bed,BedDouble,BedSingle,HeartPulse,DoorClosed,Baby,Stethoscope,Shield,Shapes,CircleDollarSign,Hospital,ClipboardCheck,CalendarClock,Newspaper,FlaskConical,Siren,Mail,Crown,Ticket,Wrench,Wallet,User,Lightbulb,Bug,Building2} from 'lucide-react';
 import {SpatialDestinationGlyph} from './SpatialDestinationGlyph';
+import './spatialGlyphMaterial.css';
 
 // Material donor: the approved Today destination art and Hospital facility.
 // Each glyph is a filled object with a readable silhouette and a visible side,
