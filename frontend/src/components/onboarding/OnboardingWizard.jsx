@@ -211,8 +211,8 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
     <section className="mx-auto w-full max-w-[560px] surface-group rounded-card p-4 text-center sm:p-7">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-foreground/[0.06]"><Check className="h-6 w-6" aria-hidden="true" /></span>
       <h1 ref={pauseHeadingRef} tabIndex={-1} className="mt-5 console-display-heading">Continue when you're ready</h1>
-      <p className="mt-3 text-sm leading-6 text-muted-foreground">{demo ? 'This is practice. Resume here in this tab.' : 'Saved on this device. Stay signed in to resume.'}</p>
-      <p className="mt-2 text-sm leading-6 text-muted-foreground">Closing or reloading clears files. Attach at least one before submitting.</p>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">{demo ? 'Keep this page open to continue later.' : 'Your progress is saved here. Stay signed in.'}</p>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">Add at least one document before submitting. If you close or refresh this page, add your files again.</p>
       <button type="button" onClick={()=>setPaused(false)} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background">Resume registration <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
     </section>
   );
@@ -280,10 +280,9 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
               )}
               {taskVisible && appearanceControl}
             </div>
-            {user && !correctionMode && (
+            {formData.documents?.length > 0 && ['evidence', 'consent'].includes(card.id) && (
               <p className="mt-4 text-center text-xs text-muted-foreground" role="status">
-                {resumeSaved ? 'Saved on this device while signed in.' : 'Resume only while this session stays open.'}
-                {(['evidence', 'consent'].includes(card.id) || formData.documents?.length > 0) && ' Reattach files after closing or reloading.'}
+                If you close or refresh, you'll need to add your files again.
               </p>
             )}
           </div>

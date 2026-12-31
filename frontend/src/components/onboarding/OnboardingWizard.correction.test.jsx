@@ -84,12 +84,14 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     expect(button('Continue').disabled).toBe(true);
     expect(host.textContent).not.toContain('stale.pdf');
     expect(host.querySelector('input[type=file]')).toBeNull();
+    expect(host.textContent).not.toContain("you'll need to add your files again");
     await click('License');
     expect(host.querySelector('input[type=file][aria-label="Add file"]').disabled).toBe(false);
     const input = host.querySelector('input[type=file]');
     Object.defineProperty(input, 'files', { value: [new File(['valid'], 'fresh.pdf', { type: 'application/pdf' })] });
     await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
     expect(button('Continue').disabled).toBe(false);
+    expect(host.textContent).toContain("you'll need to add your files again");
     await click('Continue');
     expect(activeCard()).toBe('consent');
     expect(host.querySelector('input[type=checkbox]').checked).toBe(false);

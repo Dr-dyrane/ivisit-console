@@ -40,3 +40,5 @@ No enclosing painted container. New organization uses its name as subtitle and a
 Review registration: the editable summary is a flat group directly on Atlas, with neither enclosing surface nor individually painted rows. Preserve row actions, actual values, and the correction notice/locked authority. This opt-in does not alter operational workflow groups.
 
 The shared entry hero-to-task gap applies through Review, Documents and consent (responsive 16–32px, 32px on standard-height mobile; compact short-height fallback). Individual card padding is independent. The approved organization-type chooser retains its deliberate compact composition.
+
+Document steps use a concise title and subtitle, flat progressive type selection, and an actual native file control only after type selection. Documents is a three-step local label (brief, add documents, final consent); preserve true journey progress and correction counts. Show file-loss guidance in plain language only when files are selected, and explain resuming at the explicit Upload later decision rather than repeating session jargon.
