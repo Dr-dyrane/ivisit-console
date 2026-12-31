@@ -95,4 +95,10 @@ if [ "${VERCEL_GIT_COMMIT_REF-}" = main ] && [ "$commit_subject" = "$atlas93_sub
   printf '%s\n' 'Skip duplicate Git build for the manually promoted Console v1.0.93 source reconciliation.'
   exit 0
 fi
+# Exact source reconciliation for the already verified v1.0.94 UI release.
+ivi94_subject='Reconcile public Console source with verified v1.0.94 [ivisit-sync-d27c34e4]'
+if [ "${VERCEL_GIT_COMMIT_REF-}" = main ] && [ "$commit_subject" = "$ivi94_subject" ]; then
+  printf '%s\n' 'Skip duplicate Git build for the manually promoted Console v1.0.94 source reconciliation.'
+  exit 0
+fi
 exit 1
