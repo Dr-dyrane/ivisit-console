@@ -26,17 +26,17 @@
   57% { filter: brightness(1.16); }
 }
 
-/* A decorative lub-dub at 80 BPM: one 750ms cycle, two unequal peaks.
+/* A decorative lub-dub at 60 BPM: one 1000ms cycle, two unequal peaks.
    The existing bloom itself provides an accessible pause/resume control;
    no extra visual chrome. Reduced Motion leaves the mark still. */
 @media (prefers-reduced-motion: no-preference) {
   .entry-heartbeat-control[data-paused="false"] > svg[data-ivi-mark] {
     transform-origin: center;
-    animation: ivi-entry-heartbeat 750ms 640ms ease-in-out infinite;
+    animation: ivi-entry-heartbeat 1000ms 640ms ease-in-out infinite;
   }
 }
 @keyframes ivi-entry-heartbeat {
-  0%, 28%, 60%, 100% { transform: scale(1); }
-  13% { transform: scale(1.06); }
-  43% { transform: scale(1.035); }
+  0%, 21%, 45%, 100% { transform: scale(1); }
+  10% { transform: scale(1.06); }
+  32% { transform: scale(1.035); }
 }
