@@ -119,7 +119,7 @@ export const TabletSupport = ({
       emptyTitle={hasFilter ? 'No matching requests' : 'No support requests'}
       emptyBody={hasFilter
         ? 'Change the current filters or search again.'
-        : 'Support requests in this scope will appear here.'}
+        : null}
       countLabel={`${Number.isFinite(totalCount) ? totalCount : tickets.length} requests`}
       toolbarSlot={convergenceMessage ? (
         <p className="truncate text-xs font-medium text-amber-700 dark:text-amber-200">

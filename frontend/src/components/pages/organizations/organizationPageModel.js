@@ -23,7 +23,7 @@ export const ORGANIZATION_FILTER_SCHEMA = Object.freeze([
     key: 'search',
     type: 'text',
     label: 'Search',
-    placeholder: 'Search registry by name, email or Stripe ID',
+    placeholder: 'Search by name, email or Stripe ID',
   },
   {key:'kpiFilter',type:'select',label:'Payout position',options:[
     {value:'all',label:'Registry',tone:'primary',color:'hsl(var(--muted-foreground))'},

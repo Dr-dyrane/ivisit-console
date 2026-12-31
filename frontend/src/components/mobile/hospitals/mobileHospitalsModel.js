@@ -81,7 +81,7 @@ export const getMobileHospitalKpis = (totals) => [
   },
   {
     id: 'full',
-    label: 'Marked full',
+    label: 'Full',
     value: totals.full,
     color: hospitalStatusIdentity('full').accent,
   },

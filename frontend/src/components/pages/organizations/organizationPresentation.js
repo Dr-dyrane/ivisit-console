@@ -31,7 +31,7 @@ export const getOrganizationSignal = ({ stats, organizations, kpiFilter, loadErr
       tone: 'danger',
       label: 'Load failed',
       headline: 'Organizations did not load',
-      subhead: 'Retry to load the organization registry.',
+      subhead: 'Try again to load organizations.',
     };
   }
 
@@ -39,7 +39,7 @@ export const getOrganizationSignal = ({ stats, organizations, kpiFilter, loadErr
     || ORGANIZATION_KPI_OPTIONS[0];
   const count = getOrganizationStateCount({ id: option.id, stats, organizations });
 
-  if(count===null) return {icon:option.icon,tone:'muted',label:option.label,headline:'Organization count unavailable',subhead:'Refresh to verify registry totals.'};
+  if(count===null) return {icon:option.icon,tone:'muted',label:option.label,headline:'Organization count unavailable',subhead:'Refresh to check organization totals.'};
 
   if (option.id === 'funded') {
     return {

@@ -253,11 +253,11 @@ export const getPricingScopeLabel = (row = {}) => isGlobalPricingRule(row)
 export const getPricingDesktopScope = (row = {}) => {
   const keys = [row.hospital_id, row.hospitalId].filter(value => value !== undefined);
   if (row.scopeKnown === false || !keys.length || keys.some(value => value !== keys[0])) {
-    return { kind: 'unknown', label: 'Scope unavailable' };
+    return { kind: 'unknown', label: 'Coverage unknown' };
   }
   if (keys[0] === null) return { kind: 'platform', label: 'Platform fallback' };
   if (typeof keys[0] !== 'string' || !keys[0].trim()) {
-    return { kind: 'unknown', label: 'Scope unavailable' };
+    return { kind: 'unknown', label: 'Coverage unknown' };
   }
   const name = getPricingFacilityName(row);
   return {

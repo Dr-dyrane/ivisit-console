@@ -106,8 +106,8 @@ describe('hospital page model characterization', () => {
     })).toMatchObject({
       iconKey: 'verified',
       tone: 'primary',
-      label: '3 hospitals verified',
-      headline: '3 of 3 facilities marked available',
+      label: '3 hospitals are verified',
+      headline: '3 of 3 facilities are available',
       actionFilter:'all',
     });
 
@@ -116,15 +116,15 @@ describe('hospital page model characterization', () => {
       hospitals: [],
       kpiFilter: 'verified',
       loadError: null,
-    })).toMatchObject({ label: 'No verified hospitals', headline:'3 of 3 facilities marked available' });
+    })).toMatchObject({ label: 'No verified hospitals', headline:'3 of 3 facilities are available' });
   });
 
   it('uses the same live availability eyebrow as mobile rather than the page title', () => {
     const base = { exactCounts: true, total: 2, full: 0, busy: 0, available: 2 };
     const signal = stats => getHospitalSignal({ stats, hospitals: [], kpiFilter: 'all' });
     expect(signal(base)).toMatchObject({ label: 'All available', tone: 'clear' });
-    expect(signal({...base, available: 1, busy: 1})).toMatchObject({ label: '1 hospital busy', tone: 'warning', actionFilter:'busy' });
-    expect(signal({...base, available: 0, full: 2})).toMatchObject({ label: '2 hospitals marked full', tone: 'danger', actionFilter:'full' });
+    expect(signal({...base, available: 1, busy: 1})).toMatchObject({ label: '1 hospital is busy', tone: 'warning', actionFilter:'busy' });
+    expect(signal({...base, available: 0, full: 2})).toMatchObject({ label: '2 hospitals are full', tone: 'danger', actionFilter:'full' });
     expect(signal({...base, total: 0, available: 0})).toMatchObject({ label: 'No hospitals' });
     expect(signal({...base, exactCounts: false})).toMatchObject({ label: 'Availability unknown' });
   });
@@ -153,8 +153,8 @@ describe('hospital page model characterization', () => {
     })).toMatchObject({
       iconKey: 'busy',
       tone: 'warning',
-      label: '2 hospitals busy',
-      headline: '0 of 2 facilities marked available',
+      label: '2 hospitals are busy',
+      headline: '0 of 2 facilities are available',
       actionFilter:'all',
     });
   });

@@ -166,7 +166,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain("new URLSearchParams(location.search).get('id')");
     expect(pageSource).toContain('getEmergencyRequest(requestId)');
     expect(pageSource).toContain("request.id === requestId || request.display_id === requestId");
-    expect(pageSource).toContain("toast.info('Request is unavailable in your current scope.')");
+    expect(pageSource).toContain("toast.info('This request is unavailable to your account.')");
     expect(pageSource).not.toContain('deep-link excluded by decision:');
   });
 
@@ -1121,7 +1121,7 @@ test('linked request history never fabricates clinical authorship from privacy-l
 
 it('does not claim missing terminal clinical records when scope and absence are indistinguishable', () => {
   const modal = require('fs').readFileSync(require('path').resolve(__dirname, '../modals/EmergencyDetailsModal.jsx'), 'utf8');
-  expect(modal).toContain('No linked visit is available in your current scope.');
+  expect(modal).toContain('No linked visit is available to your account.');
   expect(modal).not.toContain('No linked visit found');
   expect(modal).not.toContain('This emergency is terminal, but no linked visit record was found.');
 });

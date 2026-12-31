@@ -91,7 +91,7 @@ export const useSettingsPageController = () => {
   }, [canManageProfessionalProfile, doctorProfile, doctorProfileLoading]);
   const handleOpenSupport = useCallback(() => {
     if (!isAdmin() && !isOrgAdmin() && !isProvider()) {
-      toast.info('Support is unavailable for this role');
+      toast.info('Your account does not have access to support.');
       return;
     }
 

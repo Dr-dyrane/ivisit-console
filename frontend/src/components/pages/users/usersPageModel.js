@@ -316,7 +316,7 @@ export const getUsersSignal = ({ stats, kpiFilter, loadError, statisticsError, h
       tone: 'warning',
       label: 'Totals unavailable',
       headline: 'User totals need a retry',
-      subhead: hasAny ? 'Directory rows are available without KPI totals.' : 'Retry to load exact user totals.',
+      subhead: hasAny ? 'You can still view the loaded users.' : 'Refresh to see user totals.',
     };
   }
 
@@ -330,7 +330,7 @@ export const getUsersSignal = ({ stats, kpiFilter, loadError, statisticsError, h
       headline: count > 0 ? `${count} user${count === 1 ? '' : 's'}` : 'No users yet',
       subhead: count > 0
         ? `${verified} verified. Invitations are available.`
-        : 'User records for this scope will appear here.',
+        : null,
     };
   }
 
@@ -343,9 +343,7 @@ export const getUsersSignal = ({ stats, kpiFilter, loadError, statisticsError, h
     headline: count > 0
       ? `${count} ${count === 1 ? noun : option.label.toLowerCase()}`
       : `No ${option.label.toLowerCase()}`,
-    subhead: count > 0
-      ? 'Review identity, role, and verification records.'
-      : `${option.label} for this scope will appear here.`,
+    subhead: null,
   };
 };
 

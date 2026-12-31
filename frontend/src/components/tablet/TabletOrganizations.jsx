@@ -65,7 +65,7 @@ export const TabletOrganizations = ({
       selectable={selectable} selectedIds={selectedIds} onToggleSelect={onToggleSelect}
       onSelectClick={onSelectClick}
       onSelectAll={onSelectAll} allSelected={allSelected} someSelected={someSelected}
-      emptyTitle="No organizations found" emptyBody="Organizations in this scope will appear here."
+      emptyTitle="No organizations found" emptyBody={null}
       countLabel={getOrganizationStateCount({id:kpiFilter,stats}) == null ? 'Count unavailable' : `${getOrganizationStateCount({id:kpiFilter,stats})} organizations`}
       scrollResetKey={pagination?.accumulates ? pagination.scopeRevision : pagination?.currentPage}
       footer={pagination?.totalPages > 1

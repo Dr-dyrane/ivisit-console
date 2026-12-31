@@ -473,8 +473,8 @@ describe('HospitalsPage admission audit contract', () => {
     // network (98% report), so resolveAdaptiveGroups scores it and falls to
     // availability-freshness recency; the capacity factor keeps its labels.
     expect(mobile).toContain('resolveAdaptiveGroups');
-    expect(mobile).toContain("'Reporting capacity'");
-    expect(mobile).toContain("'Capacity not configured or reported'");
+    expect(mobile).toContain("'Capacity listed'");
+    expect(mobile).toContain("'No capacity listed'");
     expect(mobile).toContain("type: 'coarse-recency'");
     expect(mobile).toContain('const scopeCount = getHospitalScopeCount(hospitalTotals, activeStatusFilter)');
     expect(mobile).not.toContain('accumulatorRef');

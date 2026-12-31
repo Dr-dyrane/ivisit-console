@@ -203,12 +203,12 @@ export const MobileOrganizations = ({
                   label={errorMessage ? 'Organizations did not load' : 'No organizations found'}
                   reason={filters.search ? 'search' : hasFilter ? 'filtered' : 'empty'}
                   hint={errorMessage
-                    ? 'Try again before treating the registry as empty.'
+                    ? 'Try again to load organizations.'
                     : filters.search
                       ? `No organizations match "${filters.search}".`
                       : hasFilter
                         ? 'Try another filter.'
-                        : 'Organizations will appear here when available.'}
+                        : null}
                   onRecover={errorMessage
                     ? onRetry
                     : hasFilter

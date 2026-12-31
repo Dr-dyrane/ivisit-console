@@ -54,7 +54,7 @@ test('retired record still opens historical detail but never advertises bed capa
 });
 
 test.each([
-  [{total_beds:0,available_beds:0},'Not configured','No beds configured'],
+  [{total_beds:0,available_beds:0},'No beds set','No beds configured'],
   [{},'Not reported','Capacity not reported'],
   [{total_beds:10,available_beds:0},'0','0 of 10 beds'],
 ])('capacity row keeps unknown, unconfigured and known zero distinct', (capacity, visible, description) => {

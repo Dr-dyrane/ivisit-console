@@ -135,7 +135,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
       const projection = await getEmergencyDetailProjection(targetRequestId);
       if (!isCurrentRefresh()) return null;
       if (!projection.request) {
-        throw new Error('Request is no longer available in your current scope.');
+        throw new Error('This request is no longer available to your account.');
       }
       setDetailRequest(projection.request);
       setPaymentData(projection.latestPayment || null);
@@ -326,7 +326,7 @@ export const EmergencyDetailsModal = ({ isOpen, onClose, request, onRetryPayment
             ) : (normalizedStatus === 'completed' || normalizedStatus === 'cancelled') ? (
               <div className="space-y-2 rounded-inner bg-foreground/[0.04] p-4 dark:bg-white/[0.05]">
                 <p className="text-sm font-medium text-foreground">Linked visit</p>
-                <p className="text-xs text-muted-foreground">No linked visit is available in your current scope.</p>
+                <p className="text-xs text-muted-foreground">No linked visit is available to your account.</p>
               </div>
             ) : null}
 

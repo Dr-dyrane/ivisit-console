@@ -147,7 +147,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor:providedDocto
 
     if (isView) return;
     if (!canManageStaff) {
-      toast.error('This role cannot change staff.');
+      toast.error('Your account cannot edit staff.');
       return;
     }
 

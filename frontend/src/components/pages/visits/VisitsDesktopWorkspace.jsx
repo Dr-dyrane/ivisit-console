@@ -243,7 +243,7 @@ export const VisitsDesktopWorkspace = ({
                 <EmptyState
                   icon={Calendar}
                   heading={hasFilter ? 'No matching visits' : (VISIT_EMPTY_HEADINGS[kpiFilter] || 'No visits yet')}
-                  body={hasFilter ? 'Change filters or search again.' : 'No visit records are available in this scope.'}
+                  body={hasFilter ? 'Change filters or search again.' : null}
                 >
                   {hasFilter && (
                     <Button

@@ -234,9 +234,7 @@ export const MobileInsurance = ({
                       ? `No policies match "${filters.search}".`
                       : controller.hasFilter
                         ? 'Try another filter.'
-                        : controller.kpiEmptyCause
-                          ? `No policies in the ${controller.activeKpiLabel} scope.`
-                          : 'Policy records for this scope will appear here.'}
+                        : null}
                     onRecover={filters?.search
                       ? () => setFilters((previous) => ({ ...previous, search: '' }))
                       : controller.hasFilter

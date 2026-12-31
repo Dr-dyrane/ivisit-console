@@ -168,7 +168,7 @@ export const TabletSubscriptions = ({
       emptyTitle={denied ? 'Subscriber access unavailable' : 'No subscribers found'}
       emptyBody={denied
         ? 'This account does not have access to subscriber records.'
-        : 'Subscribers in this scope will appear here.'}
+        : null}
       countLabel={`${subscriberCount ?? subscribers.length} subscribers`}
       footer={footer}
       toolbarSlot={(

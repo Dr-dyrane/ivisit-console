@@ -58,7 +58,7 @@ export const TabletHospitals = ({
       selectable={selectionEnabled} selectedIds={selectedIds} onToggleSelect={onSelect}
       onSelectClick={onSelectClick}
       onSelectAll={onSelectAll} allSelected={allSelected} someSelected={someSelected}
-      emptyTitle="No hospitals found" emptyBody="Facilities in this scope will appear here."
+      emptyTitle="No hospitals found" emptyBody={null}
       countLabel={`${statistics?.total ?? hospitals.length} hospitals`}
       scrollResetKey={pagination?.accumulates ? pagination.scopeRevision : pagination?.currentPage}
       footer={pagination?.totalPages > 1

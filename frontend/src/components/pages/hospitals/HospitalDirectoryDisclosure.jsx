@@ -14,7 +14,7 @@ export function HospitalDirectoryDisclosure({headline, lead, toneClass, hasFilte
   const active=Boolean(hasFilter);
   const showControls=()=>setExpanded(true);
   const handleSignal=onSignalActivate?()=>{showControls();onSignalActivate();}:undefined;
-  const parts=/^(\d+) (of \d+ facilit(?:y|ies) (?:marked )?available)$/.exec(headline);
+  const parts=/^(\d+) (of \d+ facilit(?:y is|ies are) available)$/.exec(headline);
   const tone=parts?Number(parts[1])===0?'danger':'success':'muted';
   return (
     <section data-hospital-directory-disclosure data-expanded={expanded} onKeyDown={event=>{

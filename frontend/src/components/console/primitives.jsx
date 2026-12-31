@@ -109,7 +109,7 @@ export const EmptyState = ({ icon: Icon, heading, body, children }) => (
   <div className="flex min-h-[360px] flex-col items-center justify-center rounded-card bg-muted/16 p-10 text-center">
     <Icon className="mb-4 h-12 w-12 text-muted-foreground/65" />
     <h3 className="text-xl font-semibold">{heading}</h3>
-    <p className="mt-2 max-w-md text-sm text-muted-foreground">{body}</p>
+    {body && <p className="mt-2 max-w-md text-sm text-muted-foreground">{body}</p>}
     {children && <div className="mt-5 flex items-center gap-2">{children}</div>}
   </div>
 );
@@ -120,7 +120,7 @@ export const LoadErrorState = ({ title, message, onRetry }) => (
   <div className="flex min-h-[360px] flex-col items-center justify-center rounded-card bg-destructive/10 p-10 text-center shadow-e2">
     <AlertCircle className="mb-4 h-12 w-12 text-destructive/75" />
     <h3 className="text-xl font-semibold">{title}</h3>
-    <p className="mt-2 max-w-md text-sm text-muted-foreground">{message || 'Try again to refresh this list.'}</p>
+    {message && <p className="mt-2 max-w-md text-sm text-muted-foreground">{message}</p>}
     <Button
       type="button"
       onClick={onRetry}

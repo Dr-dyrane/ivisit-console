@@ -248,7 +248,7 @@ export const OrganizationsDesktopWorkspace = ({
           <SheetToolbar canvas
             searchValue={filters.search}
             onSearchCommit={setSearchFilter}
-            searchPlaceholder="Search registry by name, email, or Stripe ID..."
+            searchPlaceholder="Search by name, email or Stripe ID..."
             searchTestId="organizations-sheet-search"
             onRefresh={onRetry}
             refreshing={isFetching}

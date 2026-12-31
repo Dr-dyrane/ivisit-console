@@ -25,7 +25,7 @@ export const useSupportNotificationHandoff = ({ actorId, allowed, onOpen, onClea
     getOwnSupportTicket(ticketId, actorId).then(ticket => {
       if (!active) return;
       if (ticket?.id === ticketId && ticket?.user_id === actorId) actions.current.onOpen(ticket);
-      else toast.info('This support request is unavailable in your current workspace.');
+      else toast.info('This support request is unavailable to your account.');
       consume();
     }).catch(() => {
       if (!active) return;

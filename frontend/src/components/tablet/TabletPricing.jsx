@@ -116,7 +116,7 @@ export const TabletPricing = ({
       allSelected={allSelected}
       someSelected={someSelected}
       emptyTitle="No pricing rules found"
-      emptyBody="Pricing rules in this scope will appear here."
+      emptyBody={null}
       countLabel={`${totalCount || pricing.length} pricing rules`}
       footer={footer}
       toolbarSlot={actionNotice ? <p className="rounded-inner bg-muted/25 px-3 py-2 text-xs text-muted-foreground" role="status">{actionNotice}</p> : null}

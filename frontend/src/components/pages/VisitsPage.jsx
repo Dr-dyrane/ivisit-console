@@ -458,7 +458,7 @@ export const VisitsPage = () => {
   if (isPhone || isTablet) {
     return (
       <div className="min-h-screen">
-        <SEOHead title="Visits" description="Review visit records in your current scope." />
+        <SEOHead title="Visits" description="Review visits you can access." />
         <VisitDeepLinkNotice state={deepLinkState} onRetry={retryDeepLinkedVisit} />
         {isPhone ? (
         <MobileVisits
@@ -575,7 +575,7 @@ export const VisitsPage = () => {
 
   return (
     <div className="min-h-screen text-foreground">
-      <SEOHead title="Visits" description="Review visit records in your current scope." />
+      <SEOHead title="Visits" description="Review visits you can access." />
       <VisitDeepLinkNotice state={deepLinkState} onRetry={retryDeepLinkedVisit} />
 
       <VisitsDesktopWorkspace

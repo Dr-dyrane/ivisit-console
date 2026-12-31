@@ -81,7 +81,7 @@ export const useInsurancePageData = ({
       setInsurancePage(page);
       setTotalCount(page.count || 0);
       if (page.denied) {
-        setError('Insurance access is not available for this role.');
+        setError('Your account does not have access to insurance.');
       }
     } catch (fetchError) {
       if (!canUpdateRouteState()) return;

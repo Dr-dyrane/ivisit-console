@@ -350,7 +350,7 @@ export const TabletCollectionPage = ({
   allSelected,
   someSelected,
   emptyTitle = 'Nothing here yet',
-  emptyBody = 'Records will appear here when they are available.',
+  emptyBody = null,
   emptyAction = null,
   countLabel,
   scrollResetKey,
@@ -613,7 +613,7 @@ export const TabletCollectionPage = ({
             ) : records.length === 0 ? (
               <div className="flex min-h-[260px] flex-col items-center justify-center px-8 text-center">
                 <p className="text-sm font-semibold text-foreground">{emptyTitle}</p>
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">{emptyBody}</p>
+                {emptyBody && <p className="mt-1 text-xs leading-5 text-muted-foreground">{emptyBody}</p>}
                 {resolvedEmptyAction && (
                   <button
                     type="button"
