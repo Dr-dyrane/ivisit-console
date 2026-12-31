@@ -65,7 +65,7 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     await click('Continue');
     expect(activeCard()).toBe('evidence-intro');
     expect(host.querySelector('.entry-setup-center').textContent).toContain('Documents');
-    expect(button('Upload later')).toBeUndefined();
+    expect(button('Save and finish later')).toBeUndefined();
     expect(button('Back').disabled).toBe(false);
     expect(host.querySelector('[data-onboarding-navigation] button[aria-label="Back"]')).toBeNull();
     expect(host.querySelector('.entry-setup-center').textContent).toMatch(/Step \d+ of \d+/);

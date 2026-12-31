@@ -8,7 +8,7 @@ const accountPrompts = [
   {question: 'Already invited?', title: 'Use your invitation', body: 'Open your team’s invitation. Already have a Console account? Choose Sign in.'},
   {question: 'Can I use Google?', title: 'Continue with Google', body: 'You can use Continue with Google instead of entering a password here. Choose the Google account you use for work.'},
 ];
-const documentPrompts = ['Why verification?', 'What documents do I need?', 'Can I upload later?'];
+const documentPrompts = ['Why verification?', 'What documents do I need?', 'Can I finish later?'];
 const showDocumentHelp = (id) => ['evidence-intro', 'evidence', 'consent'].includes(id);
 
 export function OnboardingIviHelp({card,profile,organizationType,organizationMode,correctionMode,onClose}){

@@ -138,7 +138,7 @@ test('account progresses one field at a time with guarded final submit and optio
     expect(buttons('Use dark theme')).toHaveLength(1);
     expect(buttons('Use dark theme')[0].closest('[hidden]')).toBeNull();
     expect(buttons('Exit setup')).toHaveLength(1);
-    expect(host.textContent).not.toMatch(/Why verification|What documents do I need|Can I upload later/);
+    expect(host.textContent).not.toMatch(/Why verification|What documents do I need|Can I finish later/);
     await act(async () => buttons('Which email should I use?')[0].click());
     expect(host.querySelector('[aria-live="polite"]').textContent).toContain('Use your work email');
     await act(async () => buttons('Close sheet')[0].click());

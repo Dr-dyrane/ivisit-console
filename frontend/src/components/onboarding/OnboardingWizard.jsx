@@ -267,7 +267,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
                 && (demo || (user && resumeSaved)) && !isSubmitting && !submissionUncertain && (
                 <button type="button" onClick={() => setPaused(true)}
                   className="mx-auto mt-2 flex h-11 items-center justify-center gap-2 rounded-button px-4 text-sm font-semibold text-foreground hover:bg-foreground/[0.05]">
-                  Upload later
+                  Save and finish later
                 </button>
               )}
             <div className={(guideMedia ? "entry-extras entry-help" : "entry-extras") + (card.id === "account" ? " entry-account-help" : "") + (balancedHelp ? " entry-login-centered" : "")}>
