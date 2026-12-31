@@ -28,6 +28,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
   const body=useRef(null);
   const [details,setDetails]=useState(false);
   const [moreActions,setMoreActions]=useState(false);
+  const [deepGuide,setDeepGuide]=useState(false);
   const pending=workflowProps.pendingAction;
   const inGuide=Boolean(guide);
   useEffect(()=>{if(!isOpen){setDetails(false);setMoreActions(false);}},[isOpen]);
@@ -49,12 +50,12 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
   const back=pending?workflowProps.onCancelAction:details?()=>setDetails(false):undefined;
   const title=pending?'Review action':details?'Overview':'Ivi';
   const subtitle=pending?proposal?.title:details?proposal?.title:undefined;
-  return <MobileDetailSheet isOpen={isOpen} onClose={onClose} title="Ivi" workflowActive focusedMaterial
+  return <MobileDetailSheet isOpen={isOpen} onClose={onClose} title="Ivi" workflowActive focusedMaterial mobileStack={inGuide&&Boolean(guide?.review||guide?.draftActive||deepGuide)}
     onWorkflowClose={onClose} workflowCloseDisabled={workflowProps.isExecuting||guide?.busy}
     workflow={<>
       {pending||details?<WorkflowSheetHeader title={title} subtitle={subtitle} onBack={back} backDisabled={workflowProps.isExecuting}/>:<IviHeader mobile onNewChat={onNewChat} disabled={workflowProps.isExecuting||guide?.busy}/>}
       <div ref={body} data-copilot-mobile-body className="space-y-3 pb-5">
-        {guide?<GroundedGuidePanel key={guide.sessionId} {...guide}/>:isPreparing||error||!proposal||(!pending&&proposal.actionId===COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN)?<ProposalSummary mobile onHideReview={onAsk} proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>:
+        {guide?<GroundedGuidePanel key={guide.sessionId} {...guide} onPresentationChange={setDeepGuide}/>:isPreparing||error||!proposal||(!pending&&proposal.actionId===COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN)?<ProposalSummary mobile onHideReview={onAsk} proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>:
           pending?<section aria-label="Confirm Ivi action" className="space-y-3">
             <div className="surface-card rounded-card p-4">
               <WorkflowRow embedded label={pending.label} detail="Review and open this workflow. No changes are made here." {...actionIdentity(pending)}/>

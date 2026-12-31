@@ -95,6 +95,9 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
     </WorkflowSheetNavigationProvider>;
     return desktop?<DetailRailShell workflow canvas edgeFade>{body}</DetailRailShell>:body;
   }
-  return <MobileDetailSheet isOpen onClose={back} title={fleetUnitLabel(ambulance)} eyebrow="Fleet unit" workflowActive focusedMaterial
+  // Readiness and record summaries remain local; only sustained writes,
+  // transfer and pricing/retirement workflows become phone pages.
+  const mobileStack=unit.editing||transfer||section==='pricing'||section==='retirement'||(ops.panelOpen&&ops.phase.startsWith('staff-'));
+  return <MobileDetailSheet isOpen onClose={back} title={fleetUnitLabel(ambulance)} eyebrow="Fleet unit" workflowActive focusedMaterial mobileStack={mobileStack}
     workflowCloseDisabled={blocked} onWorkflowClose={back} workflow={content}/>;
 };

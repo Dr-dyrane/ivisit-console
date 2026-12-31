@@ -40,7 +40,7 @@ export const MobileVisitRow = ({
   const orbClass=visitStatusPillClass[row.statusKey==='no_show'?'cancelled':row.statusKey]||'bg-muted/34 text-muted-foreground';
   const isEmergency = String(visit?.visit_type || visit?.type || '').includes('emergency');
   const scheduled = visit?.sourceKind === 'scheduled_visit';
-  const {subtitle,trailing,trailingPrimary,stamp,assignedDriver}=getCompactVisitFields(visit,row);
+  const {subtitle,trailing,trailingPrimary,stamp,assignedDriver,serviceLabel}=getCompactVisitFields(visit,row);
   const Marker = identity.icon;
   const hasPatientIdentity = Boolean(row.patientAvatar || (row.patientName && !['Unknown Patient','No patient','Linked patient'].includes(row.patientName)));
   const TypeIcon = isEmergency ? Siren : scheduled ? CalendarClock : Stethoscope;
@@ -50,7 +50,7 @@ export const MobileVisitRow = ({
       item={visit}
       dataAttr="data-mobile-visit-row"
       onOpen={() => onOpen(visit)}
-      ariaLabel={['Open '+row.patientName,row.statusLabel,assignedDriver,stamp,scheduled?visit.careModeLabel:null].filter(Boolean).join(', ')}
+      ariaLabel={['Open '+row.patientName,row.statusLabel,assignedDriver||serviceLabel,stamp,scheduled?visit.careModeLabel:null].filter(Boolean).join(', ')}
       orbClass={orbClass}
       icon={hasPatientIdentity ? TypeIcon : VisitRecordGlyph}
       spatialIdentity={!hasPatientIdentity} iconSize={hasPatientIdentity ? 20 : 38}

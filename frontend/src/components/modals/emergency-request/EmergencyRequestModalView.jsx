@@ -35,7 +35,7 @@ export const EmergencyRequestModalView = ({ isOpen, onClose, controller }) => {
   const coordinates = getRequestCoordinates(formData);
   const nextDisabled = step === 0 ? !formData.user_id || controller.usersLoading || Boolean(controller.usersError)
     : step === 1 ? Boolean(controller.manualPickup) || !coordinates.isValid || controller.pickupNeedsConfirmation || (controller.facilityRequired && !formData.hospital_id) : false;
-  if (guided) return <MobileDetailSheet isOpen={isOpen} title={modalTitle}
+  if (guided) return <MobileDetailSheet isOpen={isOpen} title={modalTitle} mobileStack
     onClose={() => { if (!controller.loading) onClose(false); }} workflowActive onWorkflowClose={() => { if (!controller.loading) onClose(false); }} workflowCloseDisabled={controller.loading}
     workflow={<>
       <WorkflowSheetHeader title={steps[step]} subtitle="New request" onBack={step > 0 ? () => setStep(value => value - 1) : undefined} backDisabled={controller.loading}/>

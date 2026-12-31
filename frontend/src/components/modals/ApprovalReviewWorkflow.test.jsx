@@ -2,7 +2,7 @@ import React, {act} from 'react';
 import { createRoot } from 'react-dom/client';
 import { ApprovalReviewWorkflow } from './ApprovalReviewWorkflow';
 
-jest.mock('../mobile/MobileDetailSheet',()=>({MobileDetailSheet:({workflow})=><div>{workflow}</div>}));
+jest.mock('../mobile/MobileDetailSheet',()=>({MobileDetailSheet:({workflow,mobileStack})=><div data-stack={String(Boolean(mobileStack))}>{workflow}</div>}));
 jest.mock('../mobile/canon/WorkflowSheetNavigation',()=>({WorkflowSheetHeader:({title,onBack,backDisabled})=><header>{title}{onBack&&<button disabled={backDisabled} onClick={onBack}>Back</button>}</header>}));
 jest.mock('./hospital/HospitalWorkflowLayout',()=>({WorkflowGroup:({children})=><div>{children}</div>,WorkflowActions:({children})=><div>{children}</div>,WorkflowPrimary:({children,...props})=><button {...props}>{children}</button>,WorkflowRow:({label,detail,trailingValue,onClick,disabled})=>onClick?<button disabled={disabled} onClick={onClick}>{label}</button>:<div>{label}: {detail||trailingValue}</div>}));
 jest.mock('../../features/copilot',()=>({CopilotActionButton:()=>null}));
@@ -19,9 +19,9 @@ describe('Progressive approval workflow',()=>{
  afterEach(()=>{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
  it('keeps detailed information behind a deliberate step and awards a seal only after confirmed approval',async()=>{
    const onVerify=jest.fn().mockResolvedValue(true);open({onVerify});
-   expect(host.textContent).not.toContain('Private address');
-   await click('View details');await click('Facility information');expect(host.textContent).toContain('Private address');
-   await click('Back');await click('Back');await click('Approve facility');
+   expect(host.textContent).not.toContain('Private address');expect(host.querySelector('[data-stack]').dataset.stack).toBe('false');
+   await click('View details');expect(host.querySelector('[data-stack]').dataset.stack).toBe('true');await click('Facility information');expect(host.textContent).toContain('Private address');
+   expect(host.querySelector('[data-stack]').dataset.stack).toBe('true');await click('Back');await click('Back');expect(host.querySelector('[data-stack]').dataset.stack).toBe('false');await click('Approve facility');expect(host.querySelector('[data-stack]').dataset.stack).toBe('false');
    expect(onVerify).not.toHaveBeenCalled();expect(host.querySelector('[aria-label="Verified facility"]')).toBeNull();
    await click('Confirm approval');expect(onVerify).toHaveBeenCalledWith('facility-1',true);
    expect(host.querySelector('[data-approval-confirmed="facility-seal"]')).not.toBeNull();
@@ -42,6 +42,13 @@ describe('Progressive approval workflow',()=>{
    open({provider:{...facility,onboarding_organization:{verification_status:'pending'}},onVerify:jest.fn()});
    expect(button('Approve facility').disabled).toBe(true);
    open({onVerify:null});expect(button('Approve facility')).toBeUndefined();expect(button('Reject facility')).toBeUndefined();
+ });
+ it('returns from a document to its evidence list, keeping the review in the same deep presentation',async()=>{
+   open({provider:{...facility,verification_documents:[{id:'doc-1',original_name:'Registration.pdf',document_type:'registration',review_status:'pending'}]}});
+   await click('View details');await click('Verification evidence');
+   await click('Registration.pdf');expect(host.querySelector('[data-stack]').dataset.stack).toBe('true');
+   await click('Back');expect(button('Registration.pdf')).toBeTruthy();
+   expect(host.querySelector('[data-stack]').dataset.stack).toBe('true');
  });
  it('keeps provider verification approve-only',async()=>{
    const onVerify=jest.fn().mockResolvedValue(true);

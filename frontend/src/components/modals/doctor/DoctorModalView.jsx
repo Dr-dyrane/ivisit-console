@@ -257,7 +257,7 @@ export const DoctorModalView = ({
         </WorkflowPrimary>}
       </form>;
   if (embedded) return workflow;
-  return <MobileDetailSheet isOpen={isOpen} onClose={()=>closeModal(false)} title={isCreate?'Add doctor':title} workflowActive workflowCloseDisabled={saving} onWorkflowClose={()=>closeModal(false)} workflow={workflow}/>;
+  return <MobileDetailSheet isOpen={isOpen} onClose={()=>closeModal(false)} title={isCreate?'Add doctor':title} workflowActive mobileStack={isCreate} workflowCloseDisabled={saving} onWorkflowClose={()=>closeModal(false)} workflow={workflow}/>;
 };
 
 // Filter only the already-authorized facility options; selection preserves the

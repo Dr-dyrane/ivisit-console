@@ -36,7 +36,7 @@ import {ReviewConversationPanel} from "./ReviewConversationPanel";
 
 export const GroundedGuidePanel = props=>props.review?<ReviewConversationPanel key={props.review.scope} review={props.review} allowOffer={props.topics?.some(topic=>topic.id==='dispatch')} onAsk={props.onReviewAsk} onChoose={props.onReviewChoose} onOpen={props.onReviewOpen} onStop={props.onReviewStop} onHandoff={props.onReviewHandoff} profile={props.profile} onBusy={props.onBusy} onDraftStateChange={props.onDraftStateChange} onSnapshot={props.onSnapshot} sessionId={props.sessionId} archiveId={props.archiveId}/>:<GuideContent {...props}/>;
 
-const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion='',initialTopic=null,contextReply=null,onDraftStateChange,sessionId,archiveId,restoredSnapshot,onResumeRecent,onSnapshot,onReviewToday,onFactualAsk,onLocalMapAsk}) => {
+const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenExistingHospital,canCreateHospital=false,initialQuestion='',initialTopic=null,contextReply=null,onDraftStateChange,sessionId,archiveId,restoredSnapshot,onResumeRecent,onSnapshot,onReviewToday,onFactualAsk,onLocalMapAsk,onPresentationChange}) => {
   const tools=bindIviTools(topics,{
     'add-hospital':canCreateHospital,
     'invite-staff':true,
@@ -111,6 +111,19 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   },[]);
   const stopLanguage=()=>{languagePending.current?.abort();languagePending.current=null;setLanguageStage(null);setLanguageUnavailable(true);};
   const selected=topics.find(topic=>topic.id===selectedId);
+  const deepGuide=Boolean(creating||(!knowledge&&!capabilityReply&&selected?.steps?.length>1));
+  useLayoutEffect(()=>{onPresentationChange?.(deepGuide);return()=>onPresentationChange?.(false);},[deepGuide,onPresentationChange]);
+  // Standalone mobile guide steps have their own controls rather than the
+  // workflow header. Restore only lost focus after replacing those controls.
+  useLayoutEffect(()=>{
+    if(!onPresentationChange||!deepGuide)return;
+    const frame=requestAnimationFrame(()=>{
+      const stack=activeTurn.current?.closest('[data-mobile-stack="true"]');
+      if(!stack?.isConnected||document.activeElement!==document.body)return;
+      (stack.querySelector('[data-ivi-guide-next]:enabled')||stack.querySelector('[data-ivi-guide-back]:enabled')||stack.querySelector('[aria-label="Close Ivi"]:enabled')||stack).focus({preventScroll:true});
+    });
+    return()=>cancelAnimationFrame(frame);
+  },[deepGuide,onPresentationChange,selectedId,step]);
   const draft=tools.draft(selectedId);
   const knowledgeTopic=knowledge && tools.workflow(knowledge.id)?.topic;
   // A scoped Map answer is already resolved. Its words are not a workflow request.
@@ -228,8 +241,8 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
             ? 'Check Users first. Add user saves a pending person. Invite user rehearses an invitation. Neither grants access.'
             : current.body}</p></div>
         <div className="flex items-center justify-between gap-2">
-          {step>0?<TapButton className="min-h-[44px] flex items-center gap-1 text-sm font-medium rounded-pill px-2" onClick={()=>{setFollowupNote(null);setStep(step-1);}}><ChevronLeft size={16}/>Back</TapButton>:<span/>}
-          {!last&&<TapButton className="min-h-[44px] flex items-center gap-1 text-sm font-semibold rounded-pill px-2 text-foreground" onClick={()=>{setFollowupNote(null);setStep(step+1);}}>Continue<ChevronRight size={16}/></TapButton>}
+          {step>0?<TapButton data-ivi-guide-back className="min-h-[44px] flex items-center gap-1 text-sm font-medium rounded-pill px-2" onClick={()=>{setFollowupNote(null);setStep(step-1);}}><ChevronLeft size={16}/>Back</TapButton>:<span/>}
+          {!last&&<TapButton data-ivi-guide-next className="min-h-[44px] flex items-center gap-1 text-sm font-semibold rounded-pill px-2 text-foreground" onClick={()=>{setFollowupNote(null);setStep(step+1);}}>Continue<ChevronRight size={16}/></TapButton>}
         </div>
       </div>
       {error&&<p role="alert" className="text-sm text-destructive px-2">This workflow could not be opened. Try again.</p>}

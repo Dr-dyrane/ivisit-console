@@ -8,7 +8,7 @@ export const StaffSchedulingModalView = ({ controller, isOpen, onClose }) => {
   const { activeTab, loadError, notice, readsEnabled, refreshing, mutationPending } = controller;
   const editing = activeTab !== 'overview';
   return <MobileDetailSheet isOpen={isOpen} onClose={onClose} title="Staff schedules"
-    workflowActive workflowCloseDisabled={mutationPending} onWorkflowClose={onClose}
+    workflowActive mobileStack={editing} workflowCloseDisabled={mutationPending} onWorkflowClose={onClose}
     workflow={<div className="space-y-3">
       {!editing && <WorkflowHeading title="Staff schedules" backDisabled={mutationPending}/>}
       {!readsEnabled && <p className="text-sm text-muted-foreground" role="status">Staff schedules are not available right now.</p>}

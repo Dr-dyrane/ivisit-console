@@ -8,16 +8,19 @@ test('guide reveals one step at a time and opens only on explicit action',async(
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
   const element=document.createElement('div');document.body.appendChild(element);
   const root=createRoot(element);
-  const onOpenWorkflow=jest.fn().mockResolvedValue({ok:true});
+  const onOpenWorkflow=jest.fn().mockResolvedValue({ok:true}),onPresentationChange=jest.fn();
   const click=label=>{const button=[...element.querySelectorAll('button')].find(node=>label instanceof RegExp?label.test(node.textContent.trim()):node.textContent.trim()===label);expect(button).toBeDefined();button.click();};
   try{
-    await act(async()=>root.render(<GroundedGuidePanel topics={getGuideTopics({id:'actor',role:'org_admin'},()=>true,true)} pathname="/hospitals" onOpenWorkflow={onOpenWorkflow}/>));
+    await act(async()=>root.render(<GroundedGuidePanel topics={getGuideTopics({id:'actor',role:'org_admin'},()=>true,true)} pathname="/hospitals" onOpenWorkflow={onOpenWorkflow} onPresentationChange={onPresentationChange}/>));
     expect(element.textContent).not.toContain('Review payments');
+    expect(onPresentationChange).toHaveBeenLastCalledWith(false);
     await act(async()=>click('Browse guides')); await act(async()=>click(/^See more/));
     expect(element.textContent).toContain('Review payments');
+    expect(onPresentationChange).toHaveBeenLastCalledWith(false);
     await act(async()=>click('Show fewer'));
     await act(async()=>click('Add a hospital'));
     expect(element.textContent).toContain('Step 1 of 3');
+    expect(onPresentationChange).toHaveBeenLastCalledWith(true);
     expect(element.textContent).not.toContain('Identify the hospital');
     await act(async()=>click('Continue'));
     expect(element.textContent).toContain('Identify the hospital');

@@ -4,7 +4,7 @@ import {FacilityPricingWorkflow} from './FacilityPricingWorkflow';
 import {listPricingFacilities} from '../../../services/pricing/facilityPricing';
 
 jest.mock('../../../services/pricing/facilityPricing', () => ({listPricingFacilities: jest.fn()}));
-jest.mock('../../mobile/MobileDetailSheet', () => ({MobileDetailSheet: ({workflow}) => <div>{workflow}</div>}));
+jest.mock('../../mobile/MobileDetailSheet', () => ({MobileDetailSheet: ({workflow,mobileStack}) => <div data-stack={String(Boolean(mobileStack))}>{workflow}</div>}));
 jest.mock('./FacilityPriceEditor', () => ({FacilityPriceEditor: ({hospitalId,onBack}) => <button onClick={onBack}>Editing {hospitalId}</button>}));
 
 let host, root;
@@ -41,6 +41,7 @@ test('suggests matches while typing without losing focus and opens the exact fac
     .mockResolvedValue({rows:[{id:'b',name:'Northside',address:'East Road',display_id:'H-12'}],hasMore:false});
   await mount();
   const input = field();
+  expect(host.querySelector('[data-stack]').dataset.stack).toBe('true');
   input.focus();
   expect(input.placeholder).toBe('e.g. Northside Hospital');
   expect(button('Find')).toBeUndefined();

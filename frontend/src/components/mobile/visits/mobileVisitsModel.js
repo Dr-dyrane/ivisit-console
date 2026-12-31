@@ -4,6 +4,7 @@ import { visitOccursToday } from '../../../services/visits/pageProjection';
 import { formatRequestDayTime } from '../../../utils/requestDisplay';
 import { formatVisitInFacilityTimezone } from '../../../services/visits/normalization';
 import { getVisitStatusKey } from '../../../utils/visitRowProjection';
+import { groupByRecency } from '../../../utils/groupByRecency';
 
 export const countNumber = (value, fallback = 0) => {
   const parsed = Number(value);
@@ -52,8 +53,28 @@ export const getCompactVisitFields = (visit,row) => {
   const stamp=scheduled?formatVisitInFacilityTimezone(visit):formatRequestDayTime(visitWhen(visit));
   const assignedDriver=row.careTeam.kind==='responder'&&row.careTeam.name&&row.careTeam.name!=='Unassigned'?'Driver: '+row.careTeam.name:null;
   const mode=scheduled&&visit.careModeLabel?visit.careModeLabel:null;
-  return {subtitle:mode?stamp:assignedDriver,trailing:mode||(stamp==='No time'?null:stamp),trailingPrimary:Boolean(mode),stamp,assignedDriver};
+  // An avatar can hide the service glyph. Preserve meaningful recorded care
+  // identity when the patient and activity time alone cannot distinguish visits.
+  const serviceLabel=!scheduled && row.serviceType && row.serviceType.toLowerCase()!=='visit' ? row.serviceType : null;
+  return {subtitle:mode?stamp:assignedDriver||serviceLabel,trailing:mode||(stamp==='No time'?null:stamp),trailingPrimary:Boolean(mode),stamp,assignedDriver,serviceLabel};
 };
+
+// Historical appointments are grouped by recorded activity, while their row
+// displays the original appointment slot in the facility timezone. Clarify
+// that calendar heading without changing a record's date, status or ordering.
+const activityLabels = {
+  today: 'Activity today', yesterday: 'Activity yesterday', this_week: 'Activity this week',
+  last_week: 'Activity last week', this_month: 'Activity this month',
+  last_month: 'Activity last month', older: 'Earlier activity',
+};
+export const getCompactVisitGroups = (items, {project=item=>item, upcomingFirst=false, now=new Date()}={}) =>
+  groupByRecency(items,item=>visitWhen(project(item)),item=>getVisitStatusKey(project(item)?.status),now,{upcomingFirst}).map(group=>{
+    const rows=group.items.map(project);
+    const hasHistoricalAppointment=rows.some(visit=>visit?.sourceKind==='scheduled_visit' && getVisitStatusKey(visit?.status)!=='scheduled');
+    if(!activityLabels[group.key]||!hasHistoricalAppointment)return group;
+    const hasScheduledAppointment=rows.some(visit=>visit?.sourceKind==='scheduled_visit' && getVisitStatusKey(visit?.status)==='scheduled');
+    return {...group,label:hasScheduledAppointment?`${group.label} · activity and appointments`:activityLabels[group.key]};
+  });
 
 
 export const getCompactVisitHeading = ({viewMode, activeKpi, count, loading, failed}) => {

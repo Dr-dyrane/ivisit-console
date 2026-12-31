@@ -40,33 +40,38 @@ const fill = async (id,value) => {
 const row = label => [...document.querySelectorAll('button')].find(b => b.querySelector('[data-visual-role="workflow-row-label"]')?.textContent===label);
 
 describe('Settings security workflow', () => {
- let root, container, onClose;
+ let root, container, onClose, previousWidth;
  beforeEach(async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   jest.resetAllMocks();
   mockDemo = false;
+  previousWidth=window.innerWidth;window.innerWidth=390;
   mockList.mockResolvedValue({data:{all:[]}});
   container=document.createElement('div');document.body.appendChild(container);root=createRoot(container);
   onClose=jest.fn();
   mockStatus.mockResolvedValue({data:{currentLevel:'aal1',nextLevel:'aal1'}});
   await act(async () => root.render(<SecurityModal isOpen onClose={onClose}/>));
  });
- afterEach(async () => {await act(async () => root.unmount());container.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
+ afterEach(async () => {await act(async () => root.unmount());container.remove();window.innerWidth=previousWidth;delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
 
  it('mounts the shared grouped row identities and lazily enters MFA',async () => {
   expect(document.querySelector('[role="dialog"] [data-workflow-group]')).not.toBeNull();
   expect(row('Change password').querySelector('[data-row-identity]')).not.toBeNull();
   expect(row('Two-factor authentication').querySelector('[data-row-identity]')).not.toBeNull();
   expect(mockStatus).not.toHaveBeenCalled();
+  expect(document.querySelector('[role=dialog]').getAttribute('data-mobile-stack')).toBeNull();
   await click(row('Two-factor authentication'));
+  expect(document.querySelector('[role=dialog]').getAttribute('data-mobile-stack')).toBe('true');
   expect(document.querySelector('[data-visual-role="workflow-title"]').textContent).toBe('Two-factor authentication');
   expect(mockStatus).toHaveBeenCalledTimes(1);
   await click(document.querySelector('[aria-label="Back to previous step"]'));
   expect(row('Change password')).toBeTruthy();
+  expect(document.querySelector('[role=dialog]').getAttribute('data-mobile-stack')).toBeNull();
   expect(mockStatus).toHaveBeenCalledTimes(1);
  });
  it('validates password entry and reflects pending save through the actual shared CTA',async () => {
   await click(row('Change password'));
+  expect(document.querySelector('[role=dialog]').getAttribute('data-mobile-stack')).toBe('true');
   const save=document.querySelector('[data-visual-role="workflow-primary"]');
   expect(save.type).toBe('submit');
   expect(save.textContent.trim()).toBe('Update Password');
@@ -108,6 +113,7 @@ describe('Settings security workflow', () => {
   await act(async () => root.render(<SecurityModal isOpen onClose={onClose}/>));
   await click(row('Two-factor authentication'));
   expect(document.body.textContent).toContain('Security status and authenticator changes are unavailable in Demo mode.');
+  expect(document.querySelector('[role=dialog]').getAttribute('data-mobile-stack')).toBeNull();
   expect(mockStatus).not.toHaveBeenCalled();
   expect(mockList).not.toHaveBeenCalled();
   await click(document.querySelector('[aria-label="Back to previous step"]'));

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import { DemoRosterSheet } from '../../pages/users/DemoRosterSheet';
 import { InviteUserModal } from '../InviteUserModal';
 import { Ambulance, Loader2 } from 'lucide-react';
@@ -53,6 +53,16 @@ export const AmbulanceModalView = ({
 }) => {
   const [stage, setStage] = useState(isCreate ? 'unit' : 'choose');
   const [peopleAction, setPeopleAction] = useState(null);
+  const formRef=useRef(null);
+  useLayoutEffect(()=>{
+    if(!isOpen||!isCreate||peopleAction)return;
+    const frame=requestAnimationFrame(()=>{
+      const stack=formRef.current?.closest('[data-mobile-stack="true"]');
+      if(!stack?.isConnected||document.activeElement!==document.body)return;
+      (stack.querySelector('[data-sheet-back]:enabled')||stack.querySelector('[data-sheet-close]:enabled')||stack).focus({preventScroll:true});
+    });
+    return()=>cancelAnimationFrame(frame);
+  },[isOpen,isCreate,stage,peopleAction]);
   const order = ['unit', 'station', 'readiness', 'review'];
   const stageIndex = order.indexOf(stage);
   useEffect(() => {
@@ -122,6 +132,7 @@ export const AmbulanceModalView = ({
       badge={isCreate?undefined:statusBadge}
       size="lg"
       workflowSheet={isCreate}
+      mobileStack={isCreate}
       hideClose={isCreate}
       headerSlot={isCreate?<WorkflowSheetNavigationProvider onClose={()=>{if(!loading)closeModal(false);}} closeDisabled={loading}><div className="px-4 pt-2 md:px-6"><WorkflowSheetHeader title={['Register ambulance','Base station','Driver and crew','Review new unit'][stageIndex]} onBack={stageIndex>0&&!unconfirmed?goBack:undefined} backDisabled={loading}/></div></WorkflowSheetNavigationProvider>:undefined}
       footer={(
@@ -160,7 +171,7 @@ export const AmbulanceModalView = ({
       )}
     >
       <div className="p-2 pt-1 md:p-8 md:pt-2">
-        <form id={formId} onSubmit={submitStep} className={isView ? 'space-y-6' : 'mx-auto max-w-xl space-y-4'}>
+        <form ref={formRef} id={formId} onSubmit={submitStep} className={isView ? 'space-y-6' : 'mx-auto max-w-xl space-y-4'}>
           {isIsolatedDemo && isCreate && stage === 'review' && rosterError && !assignLater && !unconfirmed &&
             <p role="alert">Drivers could not be verified. Go back and retry.</p>}
           {registrationError&&<p role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">{registrationError}</p>}

@@ -39,3 +39,7 @@ Evidence: exact synthetic build digest d212c9b2792952b9880f941bfebbed514a5b78f62
 - CLC copy: Users single clearly labeled date, provider subtype retained, no missing update filler; Requests day omitted only when exact group repeats it; Support/News optional missing/malformed timestamps omitted on compact phone/tablet.
 - Hospital deep-workflow pilot: phone full-screen for deeper steps, short record overview/filters/Stats intact; exact record focus restoration on close. No generic focus rewrite. Non-hospital CRUD, sustained Ivi, Profile/Security and other deep review/evidence flows still require per-journey acceptance.
 - Menu first vs contextual first on compact subpage avatar: discussion only, not changed by this candidate. Actual route-level Quick Actions remain available.
+
+## Menu checkpoint 2ca7ed45
+Menu-first on account/avatar open, dedicated Quick Actions unchanged. Wallet full-bleed balance ledger rail aligned to the outer gutter; phone 390 x=12, tablet metric grid x=16. All six targeted runtime observations passed. Prior cumulative whitespace gate repaired.
+Independent directory review exercised 57 page/role/breakpoint/theme cases with enriched synthetic Insurance, Subscribers, Support, News and Visits, no overflow/page errors; ten populated Find interactions passed. New review changes clarify Requests generic empty state and Visits service/time grouping; other pages preserved based on evidence. Secure durable prereview document storage remains held for a shared backend contract/rehearsal, not a cosmetic warning removal.

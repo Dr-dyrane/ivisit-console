@@ -61,5 +61,5 @@ export function FacilityPricingWorkflow({entry, onClose, onConfirmed}) {
           {result.data.hasMore && <Button type="button" variant="ghost" onClick={() => changePage(request.page + 1)}>Next</Button>}
         </nav>}
     </div>;
-  return <MobileDetailSheet isOpen onClose={close} title="Add price" workflowActive workflowCloseDisabled={saving} onWorkflowClose={close} workflow={workflow}/>;
+  return <MobileDetailSheet isOpen onClose={close} title="Add price" workflowActive mobileStack workflowCloseDisabled={saving} onWorkflowClose={close} workflow={workflow}/>;
 }

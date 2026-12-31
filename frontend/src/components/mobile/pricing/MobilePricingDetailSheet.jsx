@@ -20,7 +20,7 @@ export const MobilePricingDetailSheet = ({ activeItem, onClose, canEdit, onPrice
   return (
     <MobileDetailSheet isOpen onClose={close}
       title={getMobilePricingTitle(activeItem)}
-      summaryWorkflow workflowActive={editing||removing||details} workflowCloseDisabled={saving} onWorkflowClose={close}
+      summaryWorkflow workflowActive={editing||removing||details} mobileStack={editing} workflowCloseDisabled={saving} onWorkflowClose={close}
       workflow={removing?<FacilityPriceRemoval hospitalId={hospitalId} price={activeItem} onBack={()=>setRemoving(false)} onSavingChange={setSaving} onConfirmed={row=>{setRemoving(false);onPriceConfirmed?.(row);}}/>:editing?<FacilityPriceEditor hospitalId={hospitalId} price={activeItem} onBack={()=>setEditing(false)} onSavingChange={setSaving} onConfirmed={row=>{setEditing(false);onPriceConfirmed?.(row);}}/>:details?<><WorkflowSheetHeader title="View details" onBack={()=>setDetails(false)}/><PricingRuleFacts price={activeItem} resolvedPreview={resolvedPreview} details/></>:null}
     >
       <PricingRuleFacts price={activeItem} resolvedPreview={resolvedPreview} onDetails={()=>setDetails(true)} onRemovePrice={canEdit&&canRemoveFacilityPrice(activeItem)?()=>setRemoving(true):undefined} onEditPrice={canEdit&&hospitalId?()=>setEditing(true):undefined} />

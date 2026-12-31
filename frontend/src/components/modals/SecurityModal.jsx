@@ -330,7 +330,7 @@ export const SecurityModal = ({isOpen, onClose}) => {
 
     return (
         <WorkflowSheetNavigationProvider onClose={close} closeLabel="Close security settings" closeDisabled={busy}>
-            <ModalShell isOpen={isOpen} ariaLabel={title} onClose={close} size="sm" hideClose workflowSheet
+            <ModalShell isOpen={isOpen} ariaLabel={title} onClose={close} size="sm" hideClose workflowSheet mobileStack={Boolean(step)&&!demo}
                     headerSlot={<div className="px-4 pt-3 md:px-6"><WorkflowSheetHeader title={title} onBack={step ? back : undefined} backDisabled={busy}/></div>}>
                 <div ref={contentRef} data-settings-crud-surface className="space-y-4 px-4 pb-5 md:px-6">
                     {!step && <>

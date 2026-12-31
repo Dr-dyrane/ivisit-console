@@ -40,6 +40,7 @@ import {
     hasMobileVisitFilters,
     mobileVisitStates,
     visitWhen,
+    getCompactVisitGroups,
 } from './visits/mobileVisitsModel';
 import { MobileVisitErrorBanner, MobileVisitRow } from './visits/MobileVisitRows';
 import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
@@ -243,6 +244,7 @@ export const MobileVisits = ({
                                 isPinned={visit=>selectedIdSet.has(visit.id)}
                                 upcomingFirst={viewMode !== "all"}
                                 getDate={visitWhen}
+                                resolveGroups={items=>getCompactVisitGroups(items,{upcomingFirst:viewMode!=="all"})}
                                 getStatus={(visit) => getVisitStatusKey(visit?.status)}
                                 renderRow={(visit) => (
                                     <MobileVisitRow

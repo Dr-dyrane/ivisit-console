@@ -13,7 +13,7 @@ import {
   visitStatusPillClass,
 } from '../pages/visits/visitPageModel';
 import { visitRowProjection, getVisitStatusKey } from '../../utils/visitRowProjection';
-import { visitWhen, getCompactVisitFields } from '../mobile/visits/mobileVisitsModel';
+import { visitWhen, getCompactVisitFields, getCompactVisitGroups } from '../mobile/visits/mobileVisitsModel';
 import { resolveVital } from '../../constants/vitalTracks';
 import { CanonicalDirectoryLayout } from './CanonicalDirectoryLayout';
 import { TabletCollectionPage, TABLET_FOCUS_RING } from './TabletCollectionPage';
@@ -94,7 +94,7 @@ export const TabletVisits = ({
       directorySignal={signal} spatialKind="visit"
       kpiWrap={false} compactIdentity scopeControlBelow
       records={records}
-      groupRecords={{ getDate: record => visitWhen(record.source), getStatus: record => getVisitStatusKey(record.source.status), upcomingFirst: viewMode !== "all" }}
+      groupRecords={{ getDate: record => visitWhen(record.source), getStatus: record => getVisitStatusKey(record.source.status), upcomingFirst: viewMode !== "all", resolveGroups: items => getCompactVisitGroups(items,{project:record=>record.source,upcomingFirst:viewMode!=="all"}) }}
       kpis={kpis}
       activeKpi={activeKpi}
       onKpiChange={onKpiChange}

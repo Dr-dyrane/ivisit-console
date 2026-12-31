@@ -160,7 +160,7 @@ export const MobileEmergencyList = ({
                 icon={ClipboardCheck}
                 label="No requests found"
                 reason={filters?.search ? 'search' : hasMobileRequestFilters(filters) ? 'filtered' : kpiEmptyCause ? 'filtered' : 'empty'}
-                hint={filters?.search ? "Search by request ID, facility, responder, or service." : kpiEmptyCause ? `No requests in the ${kpiEmptyLabel} scope.` : undefined}
+                hint={filters?.search ? "Search by request ID, facility, responder, or service." : kpiEmptyCause ? `No requests in the ${kpiEmptyLabel} scope.` : hasMobileRequestFilters(filters) ? undefined : 'New requests will appear here.'}
                 onRecover={
                   filters?.search
                     ? () => setFilters?.((previous) => ({ ...previous, search: '' }))

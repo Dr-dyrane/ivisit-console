@@ -1,6 +1,6 @@
 import React, {act} from 'react';
 import {createRoot} from 'react-dom/client';
-import {MobileRequestRow} from './MobileEmergencyList';
+import {MobileRequestRow, MobileEmergencyList} from './MobileEmergencyList';
 import {formatRequestListTimestamp} from '../../../utils/requestDisplay';
 jest.mock('../../../hooks/useFeedback',()=>({useFeedback:()=>({triggerFromEvent:jest.fn()})}));
 
@@ -111,5 +111,22 @@ test('only the same actual local-day group suppresses the repeated day, with ful
     expect(row.querySelector('[data-request-day]').textContent).toBe('Today');
     act(()=>root.render(<MobileRequestRow request={request} onOpen={()=>{}}/>));
     expect(row.querySelector('[data-request-day]').textContent).toBe('Today');
+  }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});
+
+test('successful empty requests distinguish absence from a load failure and filter exclusion',()=>{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+  const base={controller:{selectedIdSet:new Set(),displayItems:[],kpis:[]},heading:()=>null,groupedList:null,loading:false,kpiFilter:'all',filters:{}};
+  try{
+    act(()=>root.render(<MobileEmergencyList {...base}/>));
+    expect(host.textContent).toContain('New requests will appear here.');
+    expect(host.textContent).not.toContain('No data available right now.');
+    act(()=>root.render(<MobileEmergencyList {...base} loadError="synthetic failure"/>));
+    expect(host.textContent).toContain('Requests did not load');
+    expect(host.textContent).not.toContain('New requests will appear here.');
+    act(()=>root.render(<MobileEmergencyList {...base} filters={{search:'nothing'}}/>));
+    expect(host.textContent).toContain('Clear Search');
+    expect(host.textContent).not.toContain('New requests will appear here.');
   }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
