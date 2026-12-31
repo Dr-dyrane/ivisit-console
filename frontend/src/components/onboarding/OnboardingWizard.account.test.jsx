@@ -59,6 +59,11 @@ test('account has one Continue after the fields, preserves Google and scopes Ivi
     const cta = buttons('Continue')[0];
     const password = host.querySelector('[autocomplete="new-password"]');
     expect(password.compareDocumentPosition(cta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const field of host.querySelectorAll('form input')) {
+      expect(field.classList.contains('h-14')).toBe(true);
+      expect(field.placeholder).toBeTruthy();
+      expect(host.querySelector('label[for="' + field.id + '"]').classList.contains('sr-only')).toBe(true);
+    }
     expect(cta.disabled).toBe(true);
     expect(host.querySelector('button[type=submit]')).toBe(cta);
     mockState.isSubmitting = true;
