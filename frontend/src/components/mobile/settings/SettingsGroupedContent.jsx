@@ -1,7 +1,7 @@
 import { SettingsGuideEntry, useWorkspaceGuide } from '../../../features/walkthrough/WalkthroughProvider';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ClipboardList, CreditCard, HelpCircle, KeyRound, LogOut, Mail, Moon, Navigation, PlayCircle, Shield, Smartphone, Stethoscope, Sun, UserRound } from 'lucide-react';
-import { RowGroupDivider, GROUP_PANEL_FLAT } from '../canon/GroupedList';
+import { RowGroupDivider, GROUP_PANEL_FLAT, GROUP_PANEL_PAGE_CANVAS } from '../canon/GroupedList';
 import { TapCard } from '../canon/Tap';
 import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -22,10 +22,10 @@ export const SETTINGS_ACTIONS = {
 };
 const Divider = () => <RowGroupDivider family="setting" needed inset={56} />;
 
-const SettingsDisclosure = ({ title, icon, toneClass, children }) => {
+const SettingsDisclosure = ({ title, icon, toneClass, children, surface = "grouped" }) => {
   const [expanded, setExpanded] = useState(false);
   const controls = useId();
-  return <section data-settings-group={title} data-row-family="setting" className={GROUP_PANEL_FLAT}>
+  return <section data-settings-group={title} data-row-family="setting" className={surface==="page"?GROUP_PANEL_PAGE_CANVAS:GROUP_PANEL_FLAT}>
     <SettingsActionRow title={title} icon={icon} toneClass={toneClass}
       expanded={expanded} controls={controls} onClick={() => setExpanded(value => !value)} />
     <div id={controls} hidden={!expanded}>
@@ -50,6 +50,7 @@ export const SettingsThemeRow = ({ darkMode, onThemeChange }) => (
 // One disclosure hierarchy for all responsive surfaces. Theme and session actions
 // remain immediate; deeper account/security/navigation information opens in place.
 export const SettingsGroupedContent = ({
+  surface = "grouped",
   profile, displayId, accountEmail, hasAccountEmail, phone, darkMode, onThemeChange,
   onEditProfile, onOpenSecurity, onOpenSupport, canOpenSupport = false,
   onSignOut, isSigningOut, isProvider, hasDoctorProfile, doctorProfileLoading, onOpenDoctor,
@@ -70,7 +71,7 @@ export const SettingsGroupedContent = ({
   useEffect(()=>{if(!media)setWatchOpen(false);},[Boolean(media)]); // eslint-disable-line react-hooks/exhaustive-deps
   const closeWatch=()=>{setWatchOpen(false);requestAnimationFrame(()=>triggerRef.current?.querySelector('button,[role="button"]')?.focus());};
   return <div className="space-y-5" data-settings-grouped-content>
-    <SettingsDisclosure title="Account" icon={UserRound} toneClass={SETTINGS_ACTIONS.profile.toneClass}>
+    <SettingsDisclosure surface={surface} title="Account" icon={UserRound} toneClass={SETTINGS_ACTIONS.profile.toneClass}>
       <SettingsActionRow {...SETTINGS_ACTIONS.profile} onClick={onEditProfile} />
       <Divider />
       <SettingsInfoRow icon={Mail} title="Email" value={accountEmail} valuePrimary={hasAccountEmail} toneClass="bg-cyan-500/10 text-cyan-700 dark:text-cyan-200" />
@@ -80,9 +81,9 @@ export const SettingsGroupedContent = ({
       <SettingsInfoRow icon={CreditCard} title="Billing" value="Plan unavailable" valuePrimary={false} toneClass="bg-muted/40 text-muted-foreground" />
       {(displayId || profile?.id) && <><Divider /><SettingsAccountIdRow displayId={displayId} profileId={profile?.id}/></>}
     </SettingsDisclosure>
-    {guide && <SettingsSection label="Get started"><SettingsActionRow icon={ClipboardList} title="Setup checklist" onClick={guide.openSetup}/><SettingsGuideEntry embedded/></SettingsSection>}
-    <SettingsSection label="Preferences"><SettingsThemeRow darkMode={darkMode} onThemeChange={onThemeChange}/></SettingsSection>
-    <SettingsDisclosure title="Security and help" icon={Shield} toneClass={SETTINGS_ACTIONS.security.toneClass}>
+    {guide && <SettingsSection surface={surface} label="Get started"><SettingsActionRow icon={ClipboardList} title="Setup checklist" onClick={guide.openSetup}/><SettingsGuideEntry embedded/></SettingsSection>}
+    <SettingsSection surface={surface} label="Preferences"><SettingsThemeRow darkMode={darkMode} onThemeChange={onThemeChange}/></SettingsSection>
+    <SettingsDisclosure surface={surface} title="Security and help" icon={Shield} toneClass={SETTINGS_ACTIONS.security.toneClass}>
       <SettingsActionRow {...SETTINGS_ACTIONS.security} onClick={onOpenSecurity}/>
       {isProvider && <><Divider/><SettingsActionRow {...SETTINGS_ACTIONS.doctor}
         detail={doctorProfileLoading && !hasDoctorProfile ? 'Checking provider details' : hasDoctorProfile ? undefined : 'No professional profile is available'}
@@ -93,8 +94,8 @@ export const SettingsGroupedContent = ({
       {media&&canOpenPrivateGuides&&<><Divider/><div ref={triggerRef}><SettingsActionRow icon={PlayCircle} title="Watch guides" onClick={()=>setWatchOpen(true)}/></div></>}
     </SettingsDisclosure>
     <FirstBedsTopicSheet open={watchOpen} onClose={closeWatch} media={media}/>
-    {resetAdaptiveNavigation && <SettingsDisclosure title="Navigation" icon={Navigation}><SettingsNavigationSection embedded /></SettingsDisclosure>}
-    <SettingsSection label="Session">
+    {resetAdaptiveNavigation && <SettingsDisclosure surface={surface} title="Navigation" icon={Navigation}><SettingsNavigationSection embedded /></SettingsDisclosure>}
+    <SettingsSection surface={surface} label="Session">
       <SettingsDemoSection embedded />
       <SettingsActionRow icon={LogOut} title={isSigningOut ? 'Signing out' : 'Sign out'} onClick={onSignOut} pending={isSigningOut}
         destructive toneClass="bg-destructive/10 text-destructive"/>

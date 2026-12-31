@@ -44,7 +44,7 @@ describe('dedicated tablet presentation ownership', () => {
         .replace("import { MobileKPIStrip } from '../mobile/MobileKPIStrip';", '')
         .replace("import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';", '')
         .replace("import { GROUP_PANEL_FLAT } from '../mobile/canon/GroupedList';", '')
-        .replace("import { GROUP_PANEL_FLAT, GroupedList, RowTrailingValue } from '../mobile/canon/GroupedList';", '')
+        .replace("import { GROUP_PANEL_PAGE_CANVAS, GroupedList, RowTrailingValue } from '../mobile/canon/GroupedList';", '')
         // SearchRow is a shared control, not a phone page/layout.
         .replace("import { SearchRow } from '../mobile/canon/SearchRow';", '')
         .replace("import { visitWhen, getCompactVisitFields } from '../mobile/visits/mobileVisitsModel';", '')

@@ -165,7 +165,7 @@ export const MobileOrganizations = ({
               ) : (
                 <div className="space-y-[18px]">
                   {organizationGroups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted isPinned={organization=>organization.id===activeOrganization?.id||selectedIdSet.has(organization.id)} render={organization=>(<MobileOrganizationRow
+                    <OverviewGroup surface="page" key={group.key} label={group.label} count={group.items.length} items={group.items} frosted isPinned={organization=>organization.id===activeOrganization?.id||selectedIdSet.has(organization.id)} render={organization=>(<MobileOrganizationRow
                             organization={organization}
                             selectionEnabled={selectionEnabled}
                             selectedIdSet={selectedIdSet}

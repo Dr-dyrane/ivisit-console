@@ -155,7 +155,7 @@ export const MobileInsurance = ({
               ) : !denied ? (
                 <div className="space-y-[18px]">
                   {controller.policyGroups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={policy=>policy.id===controller.activePolicy?.id||controller.selectedIdSet.has(policy.id)} render={policy=>(<MobileInsuranceRow
+                    <OverviewGroup surface="page" key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={policy=>policy.id===controller.activePolicy?.id||controller.selectedIdSet.has(policy.id)} render={policy=>(<MobileInsuranceRow
                             policy={policy}
                             onOpen={handleOpenPolicy}
                             selectionActive={controller.selectionActive}

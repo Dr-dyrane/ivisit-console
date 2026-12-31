@@ -3,6 +3,9 @@ import { SHEET_MATERIAL, FOCUSED_SHEET_MATERIAL, MOBILE_SHEET_MATERIAL, MOBILE_F
 const source = path => fs.readFileSync(`src/components/${path}`, 'utf8');
 it('keeps one material vocabulary across modal, directory, rail, context, filter and notifications', () => {
   expect(MOBILE_SHEET_MATERIAL).toBe(SHEET_MATERIAL);
+  expect(SHEET_MATERIAL).toContain("console-sheet-canvas");
+  expect(FOCUSED_SHEET_MATERIAL).toBe(SHEET_MATERIAL);
+  expect(SHEET_MATERIAL).not.toMatch(/bg-background\//);
   expect(MOBILE_FOCUSED_SHEET_MATERIAL).toBe(FOCUSED_SHEET_MATERIAL);
   expect(source('ui/ModalShell.jsx')).toContain('focusedMaterial ? MOBILE_FOCUSED_SHEET_MATERIAL : MOBILE_SHEET_MATERIAL');
   expect(source('ui/ModalShell.jsx')).not.toContain('bg-card/90 backdrop-blur-2xl');
@@ -21,7 +24,7 @@ it('keeps picker record groups distinct from editable field groups', () => {
   expect(source('pages/hospitals/HospitalLocationEditor.jsx')).toContain('<WorkflowGroup family="record" iconRows>{results.map');
   expect(source('pages/ambulances/HospitalFleetWorkspace.jsx')).toContain('<WorkflowGroup family="record" iconRows>{units.map');
   const retirement = source('pages/hospitals/HospitalRetirementLiveReview.jsx');
-  expect(retirement).toContain('<OverviewGroup label="Retirement requests"');
+  expect(retirement).toContain('<OverviewGroup surface="page" label="Retirement requests"');
   expect(retirement).toContain('<MobileListRow');
   expect(retirement).not.toContain('<WorkflowGroup family="record">{queue.items.map');
 });

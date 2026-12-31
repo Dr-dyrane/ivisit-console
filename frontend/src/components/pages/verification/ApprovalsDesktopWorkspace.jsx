@@ -4,7 +4,7 @@ import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { buildMobileVerificationSummary } from '../../mobile/verification/mobileVerificationModel';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
-import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
+import { GROUP_PANEL_PAGE_CANVAS, Hairline } from '../../mobile/canon/GroupedList';
 import { TableTimestamp } from '../../console/TableTimestamp';
 import { ActivitySheet, ListRowShell, SheetToolbar } from '../../console/ActivitySheet';
 import {
@@ -256,7 +256,7 @@ export const ApprovalsDesktopWorkspace = ({
           style={{ outline: 'none' }}
           className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
         >
-          <div data-desktop-approval-group className={GROUP_PANEL_FLAT}>
+          <div data-desktop-approval-group className={GROUP_PANEL_PAGE_CANVAS}>
           <ApprovalListHeader
             queueType={queueType}
             selectable={selectable}

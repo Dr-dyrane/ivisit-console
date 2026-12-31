@@ -166,7 +166,7 @@ export const MobileWallet = ({
               >
                 <div className="space-y-[18px]">
                   {controller.activityGroups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={item=>item.id===controller.activeEntry?.item?.id||controller.selectedIdSet.has(item.id)} render={item=>(<MobileWalletActivityRow
+                    <OverviewGroup surface="page" key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={item=>item.id===controller.activeEntry?.item?.id||controller.selectedIdSet.has(item.id)} render={item=>(<MobileWalletActivityRow
                             item={item}
                             activeTab={activeTab}
                             wallet={wallet}

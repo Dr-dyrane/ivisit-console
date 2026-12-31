@@ -184,7 +184,7 @@ export const MobileDoctorsView = ({
               ) : (
                 <div className="space-y-[18px]">
                   {doctorGroups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={doctor=>doctor.id===activeRecordId||doctor.id===activeDoctor?.id||selectedIdSet.has(doctor.id)} render={doctor=>(renderDoctorRow(doctor))}/>
+                    <OverviewGroup surface="page" key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={doctor=>doctor.id===activeRecordId||doctor.id===activeDoctor?.id||selectedIdSet.has(doctor.id)} render={doctor=>(renderDoctorRow(doctor))}/>
                   ))}
                 </div>
               )}

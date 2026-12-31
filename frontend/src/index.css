@@ -1196,6 +1196,8 @@ code {
 }
 /* Public registration uses the existing ground/wash tokens; sign-in stays unchanged. */
 .console-entry-canvas { background-image: var(--canvas-wash-image), var(--canvas-ground-image); }
+/* A content sheet is a new foreground canvas, not a translucent copy of the page. */
+.console-sheet-canvas { background-color: hsl(var(--background)); background-image: var(--canvas-wash-image), var(--canvas-ground-image); backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 [data-shared-canvas] .console-atlas-ground {
 	display: none;

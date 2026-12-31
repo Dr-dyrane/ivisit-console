@@ -6,7 +6,7 @@ import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { getMobileFleetKpis, getMobileFleetTotals } from '../../mobile/ambulances/mobileAmbulancesModel';
-import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
+import { GROUP_PANEL_PAGE_CANVAS, Hairline } from '../../mobile/canon/GroupedList';
 import { ActivitySheet, SheetToolbar } from '../../console/ActivitySheet';
 import {
   EmptyState,
@@ -151,7 +151,7 @@ export const AmbulancesDesktopWorkspace = ({
           style={{ outline: 'none' }}
           className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
         >
-          <div data-desktop-ambulance-group className={GROUP_PANEL_FLAT}>
+          <div data-desktop-ambulance-group className={GROUP_PANEL_PAGE_CANVAS}>
           {loading && <SkeletonRows />}
 
           {!loading && failedEmpty && (

@@ -145,7 +145,7 @@ export const MobileSupportTickets = ({
               ) : (
                 <div className="space-y-[18px]">
                   {ticketGroups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={ticket=>ticket.id===activeTicket?.id} render={ticket=>(<MobileSupportTicketRow ticket={ticket} onOpen={onView} />)}/>
+                    <OverviewGroup surface="page" key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={ticket=>ticket.id===activeTicket?.id} render={ticket=>(<MobileSupportTicketRow ticket={ticket} onOpen={onView} />)}/>
                   ))}
                 </div>
               )}

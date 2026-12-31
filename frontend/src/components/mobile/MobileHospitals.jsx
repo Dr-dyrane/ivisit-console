@@ -172,7 +172,7 @@ export const MobileHospitals = ({
               ) : (
                 <div className="space-y-[18px]">
                   {controller.hospitalGroups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={hospital=>hospital.id===activeHospitalId||hospital.id===controller.activeHospital?.id||controller.selectedIdSet.has(hospital.id)} render={hospital=>(<MobileHospitalRow
+                    <OverviewGroup surface="page" key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={hospital=>hospital.id===activeHospitalId||hospital.id===controller.activeHospital?.id||controller.selectedIdSet.has(hospital.id)} render={hospital=>(<MobileHospitalRow
                             hospital={hospital}
                             onOpen={onSelectHospital||controller.setActiveHospital}
                             selectionEnabled={selectionEnabled}

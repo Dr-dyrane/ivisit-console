@@ -212,7 +212,7 @@ export const MobileVerification = ({
               ) : (
                 <div className="space-y-[18px]">
                   {groups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={item=>item.id===(activeRecordId || activeItem?.id)||selectedIdSet.has(item.id)} render={item=>(renderRow(item))}/>
+                    <OverviewGroup surface="page" key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={item=>item.id===(activeRecordId || activeItem?.id)||selectedIdSet.has(item.id)} render={item=>(renderRow(item))}/>
                   ))}
                 </div>
               )}

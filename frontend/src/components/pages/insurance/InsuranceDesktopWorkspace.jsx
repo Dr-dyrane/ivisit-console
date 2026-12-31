@@ -145,7 +145,7 @@ export const InsuranceDesktopWorkspace = ({
           onKeyDown={onKeyDown}
           aria-label="Insurance policies list"
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto p-3 no-scrollbar"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto py-3 no-scrollbar"
           data-testid="insurance-list"
         >
           <div className={`grid ${selectable ? SELECTABLE_INSURANCE_GRID : INSURANCE_GRID} items-center gap-2 px-4 pb-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground`}>

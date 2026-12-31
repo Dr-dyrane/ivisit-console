@@ -190,7 +190,7 @@ export const UsersDesktopWorkspace = ({
           onKeyDown={handleListKeyDown}
           aria-label="Users list"
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto p-3 no-scrollbar"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto py-3 no-scrollbar"
         >
           <UsersListHeader
             selectable={selectable}

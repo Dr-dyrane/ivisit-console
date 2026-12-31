@@ -125,7 +125,7 @@ export const MobileHealthNewsList = ({
         ) : (
           <div className="space-y-[18px]">
             {articleGroups.map((group) => (
-              <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={article=>article.id===activeArticle?.id} render={article=>(<MobileHealthNewsRow article={article} onOpen={setActiveArticle} />)}/>
+              <OverviewGroup surface="page" key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={article=>article.id===activeArticle?.id} render={article=>(<MobileHealthNewsRow article={article} onOpen={setActiveArticle} />)}/>
             ))}
           </div>
         )}

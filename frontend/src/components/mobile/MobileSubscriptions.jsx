@@ -208,7 +208,7 @@ export const MobileSubscriptions = ({
               ) : (
                 <div className="space-y-[18px]">
                   {controller.subscriberGroups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={subscriber=>subscriber.id===controller.activeSubscriber?.id||controller.selectedIdSet.has(subscriber.id)} render={subscriber=>(renderSubscriberRow(subscriber))}/>
+                    <OverviewGroup surface="page" key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={subscriber=>subscriber.id===controller.activeSubscriber?.id||controller.selectedIdSet.has(subscriber.id)} render={subscriber=>(renderSubscriberRow(subscriber))}/>
                   ))}
                 </div>
               )}

@@ -1043,3 +1043,17 @@ an instruction to copy its identity. Synthesize the following into iVisit:
 - Maintain our Atlas, semantic palette, typography, accessibility, safety,
   loading/error/offline and role-specific behavior. Never borrow the donor's
   banking data, app assets, logos, or copy.
+
+### Full-page groups and sheet navigation refinement (08:40 PT)
+
+Ordinary page group films are now superseded: keep semantic grouping, row
+targets and vertical rhythm but remove the decorative group and its redundant
+horizontal inset. Use GROUP_PANEL_PAGE_CANVAS for page records and matching
+loading states; context actions use their intentional inset, true sheets may
+retain grouped content when the boundary earns it. A content sheet reuses opaque
+Atlas via shared canvas ground/wash, not blurred/translucent page content;
+floating chrome is distinct. Prefer stack pages for deep destinations, adaptive
+master/detail on tablet, proper workspace on desktop, and sheets only for local
+short choices or confirmation. See ATLAS_EXPERIENCE_DOCTRINE.md for the full
+reference study and breakpoint/return-state law. Navigation restructuring is a
+separate workflow-by-workflow review, not an automatic visual patch.

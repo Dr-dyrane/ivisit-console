@@ -9,6 +9,7 @@ import { groupNotificationsByDay } from './notificationPresentation';
 
 export const NotificationGroupList = ({
   notifications,
+  surface = "grouped",
   onDismiss,
   onMarkRead,
   onOpenNotification,
@@ -29,24 +30,24 @@ export const NotificationGroupList = ({
 
   return (
     <div className="space-y-5">
-      {groups.map(group=><NotificationDayGroup key={group.key} {...{group,now,onDismiss,onMarkRead,onOpenNotification}}/>)}
+      {groups.map(group=><NotificationDayGroup key={group.key} {...{group,now,onDismiss,onMarkRead,onOpenNotification,surface}}/>)}
     </div>
   );
 };
 
-const NotificationDayGroup=({group,now,onDismiss,onMarkRead,onOpenNotification})=>{
+const NotificationDayGroup=({group,now,onDismiss,onMarkRead,onOpenNotification,surface})=>{
   const panel=useRef(null);
   const disclosure=useOverviewDisclosure({items:group.items,getFirstExtra:index=>panel.current?.children[index]});
   const grouped=group.items.length>1;
   const cards=<AnimatePresence initial={false} mode="popLayout">
-    {disclosure.shown.map((notification)=><NotificationCard key={notification.id} {...{notification,now,onDismiss,onMarkRead,onOpenNotification,grouped}} showDivider={false}/>)}
+    {disclosure.shown.map((notification)=><NotificationCard key={notification.id} {...{notification,now,onDismiss,onMarkRead,onOpenNotification,grouped:surface==="page"||grouped}} showDivider={false}/>)}
   </AnimatePresence>;
   return <section className="space-y-2">
     <div className="mb-2 flex items-center justify-between px-1">
       <SectionHeading as="h4">{group.label}</SectionHeading>
       <button type="button" data-clear-control="group" onClick={()=>onDismiss(group.items.map((notification) => notification.id))} className="rounded-pill px-1 text-xs font-semibold text-destructive transition-opacity hover:opacity-70">Clear</button>
     </div>
-    {grouped?<div ref={panel} className="overflow-visible rounded-card surface-card surface-page-elevation">
+    {grouped?<div ref={panel} className={surface==="page"?"overflow-visible":"overflow-visible rounded-card surface-card surface-page-elevation"}>
       {cards}
       <OverviewDisclosureButton label={group.label} disclosure={disclosure}/>
     </div>:cards}
@@ -89,7 +90,7 @@ export const NotificationInlineError = ({ message, onRetry }) => (
   </div>
 );
 
-export const NotificationListState = ({ controller }) => {
+export const NotificationListState = ({ controller, surface = "grouped" }) => {
   const {
     handleDismiss,
     handleMarkRead,
@@ -124,6 +125,7 @@ export const NotificationListState = ({ controller }) => {
   } else {
     content = (
       <NotificationGroupList
+        surface={surface}
         notifications={notifications}
         onDismiss={handleDismiss}
         onMarkRead={handleMarkRead}

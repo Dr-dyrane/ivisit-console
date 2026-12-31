@@ -406,7 +406,7 @@ export const FilterSheet = ({
         animate={{ opacity: 1 }}
         transition={filterBackdropTransition}
         onClick={() => onOpenChange(false)}
-        className="fixed inset-0 z-[60] bg-black/[0.46] backdrop-blur-sm"
+        className="fixed inset-0 z-[60] bg-black/[0.46] backdrop-blur-none"
       />
 
       <motion.div

@@ -8,7 +8,7 @@ import { MapSelectedDirectoryRecord } from './MapSelectedDirectoryRecord';
 import { MapSelectedRequest } from './MapSelectedRequest';
 import { MapRecordLink } from './MapRecordLink';
 import { MapRecordIdentity, MapRecordDisclosure } from './MapRecordOverview';
-import { FOCUSED_SHEET_MATERIAL } from '../mobile/canon/constants';
+import { MAP_FOCUSED_SHEET_MATERIAL } from '../mobile/canon/constants';
 
 export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSelectedMarker, onRefresh, replayRequestId }) => {
 	const ivi=useMapIvi(), sheetId=useId();
@@ -29,7 +29,7 @@ export const MarkerDetailPanel = ({ selectedMarker, setSelectedMarker, closeSele
 				exit={{ opacity: 0, x: 8 }}
 				className="absolute top-[14px] left-[14px] z-[400] w-[min(382px,46%)] max-w-[calc(100%_-_2rem)]"
 			>
-				<div className={`app-map-island-desktop relative overflow-hidden ${FOCUSED_SHEET_MATERIAL}`}>
+				<div className={`app-map-island-desktop relative overflow-hidden ${MAP_FOCUSED_SHEET_MATERIAL}`}>
 					<div className="space-y-3 max-h-[min(83dvh,46rem)] overflow-y-auto p-5 overscroll-contain" data-map-request-scrollport={isRequest||isDirectory||undefined}>
                         {isRequest||isDirectory
                           ? <div className="flex items-center gap-2"><span data-map-location-slot/><span className="flex-1"/>

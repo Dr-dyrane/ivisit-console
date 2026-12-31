@@ -26,7 +26,7 @@ import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { buildMobileDoctorKpis,buildMobileDoctorTotals } from '../../mobile/doctors/mobileDoctorsModel';
 import { WorkflowSheetNavigationProvider } from '../../mobile/canon/WorkflowSheetNavigation';
-import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
+import { GROUP_PANEL_PAGE_CANVAS, Hairline } from '../../mobile/canon/GroupedList';
 import {
   ActivitySheet,
   ListRowShell,
@@ -173,7 +173,7 @@ export const StaffDesktopWorkspace = ({
           style={{ outline: 'none' }}
           className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
         >
-          <div data-desktop-staff-group className={GROUP_PANEL_FLAT}>
+          <div data-desktop-staff-group className={GROUP_PANEL_PAGE_CANVAS}>
           <StaffListHeader
             selectable={selectable}
             allSelected={allSelected}

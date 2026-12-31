@@ -7,7 +7,7 @@
 //     it with zero jump. aria-hidden always.
 import React, { useEffect, useState } from 'react';
 import { SKELETON_WARMUP_MS } from './constants';
-import { GROUP_PANEL_FROSTED, GROUP_PANEL_FLAT } from './GroupedList';
+import { GROUP_PANEL_FROSTED, GROUP_PANEL_FLAT, GROUP_PANEL_PAGE_CANVAS } from './GroupedList';
 
 export const useSkeletonWarmup = () => {
   const [warmingUp, setWarmingUp] = useState(true);
@@ -40,13 +40,13 @@ const ORB_SKELETON = {
 // and the trailing column are VERBATIM from the donors; trailing variants:
 // 'timePill' (Visits donor: time bar over pill) | 'pill' (Emergency donor:
 // single pill bar) -- the scaffold must mirror ITS page's real trailing column.
-export const SkeletonGroupPanel = ({ rows = 3, orbSize = 40, frosted = true, trailing = 'timePill' }) => (
+export const SkeletonGroupPanel = ({ rows = 3, orbSize = 40, frosted = true, trailing = 'timePill', surface = 'page' }) => (
   <div aria-hidden="true">
     <div className="flex items-center justify-between px-1 pb-2.5">
       <span className="h-[13px] w-24 rounded-pill bg-muted/25 shimmer" />
       <span className="h-[13px] w-5 rounded-pill bg-muted/20 shimmer" />
     </div>
-    <div data-row-family="record" className={frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
+    <div data-row-family="record" className={surface === "page" ? GROUP_PANEL_PAGE_CANVAS : frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
       {Array.from({ length: rows }).map((_, index) => (
         <React.Fragment key={index}>
           <div className="flex items-center gap-3 px-2 py-3">
@@ -71,7 +71,7 @@ export const SkeletonGroupPanel = ({ rows = 3, orbSize = 40, frosted = true, tra
 );
 
 // Full list scaffold: N groups with a natural row distribution.
-export const SkeletonGroupList = ({ groups = 2, rowsPerGroup = [3, 2], orbSize = 40, frosted = true, trailing = 'timePill' }) => (
+export const SkeletonGroupList = ({ groups = 2, rowsPerGroup = [3, 2], orbSize = 40, frosted = true, trailing = 'timePill', surface = 'page' }) => (
   <div className="space-y-[18px]" aria-hidden="true">
     {Array.from({ length: groups }).map((_, index) => (
       <SkeletonGroupPanel
@@ -79,6 +79,7 @@ export const SkeletonGroupList = ({ groups = 2, rowsPerGroup = [3, 2], orbSize =
         rows={rowsPerGroup[index] ?? rowsPerGroup[rowsPerGroup.length - 1] ?? 3}
         orbSize={orbSize}
         frosted={frosted}
+        surface={surface}
         trailing={trailing}
       />
     ))}

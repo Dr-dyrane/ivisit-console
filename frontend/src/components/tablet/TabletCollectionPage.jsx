@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { MobileKPIStrip } from '../mobile/MobileKPIStrip';
-import { GROUP_PANEL_FLAT, GroupedList, RowTrailingValue } from '../mobile/canon/GroupedList';
+import { GROUP_PANEL_PAGE_CANVAS, GroupedList, RowTrailingValue } from '../mobile/canon/GroupedList';
 import { SearchRow } from '../mobile/canon/SearchRow';
 import { selectPrimaryKpis } from '../console/KpiStrip';
 import { useSearchDraft } from '../../hooks/useSearchDraft';
@@ -255,7 +255,7 @@ const TabletRecordRow = ({
       data-state={focused ? 'focused' : 'idle'}
       className={`group flex ${standalone ? "rounded-inner" : ""} ${compact ? (compactIdentity ? "min-h-[65px] rounded-inner" : "min-h-[60px] rounded-inner") : "min-h-[72px]"} items-center ${canonicalCompact ? "gap-2 px-1 py-3" : "gap-3 px-3 py-2.5"} transition-colors ${focused
         ? 'bg-foreground/[0.055] dark:bg-white/[0.06]'
-        : standalone ? 'surface-card hover:bg-foreground/[0.035] dark:hover:bg-white/[0.04]' : 'hover:bg-foreground/[0.035] dark:hover:bg-white/[0.04]'
+        : 'hover:bg-foreground/[0.035] dark:hover:bg-white/[0.04]'
       }`}
     >
       {selectable && (
@@ -636,7 +636,7 @@ export const TabletCollectionPage = ({
                   isPinned={record => record.id === focusedId || selectedSet.has(record.id)}
                   renderRow={renderRecord}
                 />
-              ) : records.length === 1 ? renderRecord(records[0]) : <div className={GROUP_PANEL_FLAT} data-atlas-record-group>{records.map(record => <React.Fragment key={record.id}>{renderRecord(record)}</React.Fragment>)}</div>
+              ) : records.length === 1 ? renderRecord(records[0]) : <div className={GROUP_PANEL_PAGE_CANVAS} data-atlas-record-group>{records.map(record => <React.Fragment key={record.id}>{renderRecord(record)}</React.Fragment>)}</div>
             )}
           </div>
           {footer && <div className="shrink-0 px-3 pb-3 pt-2">{footer}</div>}

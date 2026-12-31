@@ -73,7 +73,7 @@ function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,v
   return <div data-phone-search-canon className="space-y-5">
     <SearchRow placeholder="Search iVisit" search={query} onSearchCommit={onSearch} searchAriaLabel="Search query" entityLabel="records"/>
     <div aria-busy={loading||suggestionsLoading&&showPlaceholder} className="space-y-5">
-      {loading&&<><span className="sr-only" role="status">Searching</span><SkeletonGroupPanel rows={3}/></>}
+      {loading&&<><span className="sr-only" role="status">Searching</span><SkeletonGroupPanel rows={3} surface={page?"page":"grouped"}/></>}
       {showResults&&!loading&&searchError&&<div role="alert" className="rounded-inner surface-card p-4 text-center">
         <AlertCircle className="mx-auto mb-2 h-6 w-6 text-destructive"/><p className="text-sm font-medium">Search unavailable</p>{retry(()=>onSearch(query))}
       </div>}
@@ -83,17 +83,17 @@ function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,v
       {showResults&&!loading&&!searchError&&visibleSearchIssues.length>0&&<div role="status" className="rounded-inner bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-100">Some result groups could not be loaded. The results shown are still available.</div>}
       {showResults&&!loading&&!searchError&&visibleResults.map(group=>{
         const [Icon,tone]=phoneIdentity[group.category]||[Search,'muted'];
-        return <OverviewGroup key={query+group.category} label={resultLabel(group.category)} items={group.items} count={group.items.length} hairlineInset={['Hospitals','Requests','Ambulances'].includes(group.category)?62:56}
+        return <OverviewGroup surface={page?"page":"grouped"} key={query+group.category} label={resultLabel(group.category)} items={group.items} count={group.items.length} hairlineInset={['Hospitals','Requests','Ambulances'].includes(group.category)?62:56}
           render={item=>item.type==='doctor'&&item.doctor?<MobileStaffRow doctor={item.doctor} onOpen={()=>onSelect(item)}/>:item.type==='ambulance'&&item.ambulance?<MobileAmbulanceRow showStation ambulance={item.ambulance} onOpen={()=>onSelect(item)}/>:item.type==='hospital'&&item.hospital?<MobileHospitalRow hospital={item.hospital} onOpen={()=>onSelect(item)}/>:item.type==='emergency'&&item.request?<PhoneSearchRequestRow item={item} onClick={()=>onSelect(item)}/>:item.type==='user'&&item.user?<MobileUserRow dataAttr="data-search-user-row" user={item.user} onOpen={()=>onSelect(item)}/>:item.type==='visit'?<SearchVisitLocator item={item} onClick={()=>onSelect(item)}/>:<PhoneSearchRow title={item.title||'Untitled'} subtitle={item.subtitle} Icon={Icon} tone={tone} avatar={item.avatar} rating={item.rating} onClick={()=>onSelect(item)}/>}/>;
       })}
       {!page&&showResults&&!loading&&!searchError&&visibleResults.length>0&&<CopilotActionButton label="Ask Ivi about these results" compact request={copilotRequest} onBeforeOpen={onClose}/>}
       {showPlaceholder&&!loading&&<>
-        {suggestionsLoading&&<SkeletonGroupPanel rows={3}/>}
+        {suggestionsLoading&&<SkeletonGroupPanel rows={3} surface={page?"page":"grouped"}/>}
         {!suggestionsLoading&&suggestionsError&&<div role="status" className="rounded-inner surface-card p-4 text-center"><p className="text-sm text-muted-foreground">Search suggestions are unavailable right now. You can still search.</p>{retry(onRetrySuggestions)}</div>}
         {!suggestionsLoading&&!suggestionsError&&recentSearches.length===0&&trendingSearches.length===0&&<div className="py-10 text-center text-muted-foreground"><Search className="mx-auto mb-3 h-7 w-7 opacity-50"/><p className="text-sm font-medium">Search the Console</p><p className="mt-1 text-xs">Enter at least two characters.</p></div>}
         {clearRecentsMessage&&<p role="status" className="text-xs text-muted-foreground px-1">{clearRecentsMessage}</p>}
-        <OverviewGroup label="Recent searches" items={uniqueRecentSearches} action={<TapButton onClick={onClearRecents} disabled={clearingRecents||suggestionsLoading} className="min-h-[44px] px-2 rounded-inner text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05] disabled:opacity-50">{clearingRecents?'Clearing…':'Clear'}</TapButton>} render={item=><PhoneSearchRow title={item.query} Icon={Clock} onClick={()=>onSearch(item.query)}/>}/>
-        <OverviewGroup label="Trending this week" items={trendingSearches} render={item=><PhoneSearchRow title={item.query} subtitle={`${item.count} searches`} Icon={TrendingUp} tone="primary" onClick={()=>onSearch(item.query)}/>}/>
+        <OverviewGroup surface={page?"page":"grouped"} label="Recent searches" items={uniqueRecentSearches} action={<TapButton onClick={onClearRecents} disabled={clearingRecents||suggestionsLoading} className="min-h-[44px] px-2 rounded-inner text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05] disabled:opacity-50">{clearingRecents?'Clearing…':'Clear'}</TapButton>} render={item=><PhoneSearchRow title={item.query} Icon={Clock} onClick={()=>onSearch(item.query)}/>}/>
+        <OverviewGroup surface={page?"page":"grouped"} label="Trending this week" items={trendingSearches} render={item=><PhoneSearchRow title={item.query} subtitle={`${item.count} searches`} Icon={TrendingUp} tone="primary" onClick={()=>onSearch(item.query)}/>}/>
       </>}
     </div>
   </div>;

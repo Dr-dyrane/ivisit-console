@@ -7,7 +7,7 @@ import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
 import { HospitalDirectoryDisclosure } from './HospitalDirectoryDisclosure';
-import { GROUP_PANEL_FLAT, Hairline, ROW_TRAILING_META } from '../../mobile/canon/GroupedList';
+import { GROUP_PANEL_PAGE_CANVAS, Hairline, ROW_TRAILING_META } from '../../mobile/canon/GroupedList';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
 import { getMobileHospitalKpis, getHospitalStatus, getMobileHospitalRowModel } from '../../mobile/hospitals/mobileHospitalsModel';
 import { getHospitalMobileStats, reportedCount } from '../../mobile/hospitals/hospitalMobileStatsModel';
@@ -212,7 +212,7 @@ export const HospitalsDesktopWorkspace = ({
           style={{ outline: 'none' }}
           className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
         >
-          <div data-desktop-hospital-group className={GROUP_PANEL_FLAT}>
+          <div data-desktop-hospital-group className={GROUP_PANEL_PAGE_CANVAS}>
           {loading && <SkeletonRows />}
 
           {!loading && failedEmpty && (

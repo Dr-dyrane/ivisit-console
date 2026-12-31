@@ -27,7 +27,7 @@ import {
 } from '../../console/WorkspaceStage';
 import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { MobileKPIStrip } from '../../mobile/MobileKPIStrip';
-import { GROUP_PANEL_FLAT, Hairline } from '../../mobile/canon/GroupedList';
+import { GROUP_PANEL_PAGE_CANVAS, Hairline } from '../../mobile/canon/GroupedList';
 import { mobileVisitStates } from '../../mobile/visits/mobileVisitsModel';
 import {
   ActivitySheet,
@@ -220,7 +220,7 @@ export const VisitsDesktopWorkspace = ({
           style={{ outline: 'none' }}
           className="mt-3 min-h-0 flex-1 overflow-y-auto no-scrollbar"
         >
-          <div data-desktop-visit-group className={GROUP_PANEL_FLAT}>
+          <div data-desktop-visit-group className={GROUP_PANEL_PAGE_CANVAS}>
           {loading && <SkeletonRows />}
 
           {!loading && failedEmpty && (

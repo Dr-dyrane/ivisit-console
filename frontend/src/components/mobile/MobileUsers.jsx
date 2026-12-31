@@ -344,7 +344,7 @@ export const MobileUsers = ({
                             ) : (
                                 <div className="space-y-[18px]">
                                     {userGroups.map((group) => (
-                                        <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted={false} isPinned={user=>selectedIdSet.has(user.id)} render={user=>renderUserRow(user,group.key)}/>
+                                        <OverviewGroup surface="page" key={group.key} label={group.label} count={group.items.length} items={group.items} frosted={false} isPinned={user=>selectedIdSet.has(user.id)} render={user=>renderUserRow(user,group.key)}/>
                                     ))}
                                 </div>
                             )}

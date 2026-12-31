@@ -27,6 +27,8 @@ export const GROUP_PANEL_FROSTED = 'rounded-inner surface-group surface-page-ele
 export const GROUP_PANEL_FLAT = 'rounded-inner surface-group surface-page-elevation px-3 py-1.5';
 // Action-only groups share Atlas instead of adding a painted enclosure.
 export const GROUP_PANEL_CANVAS = 'px-3 py-1.5';
+// Full-page groups use the existing page gutter and row padding; no second horizontal inset.
+export const GROUP_PANEL_PAGE_CANVAS = 'py-1.5';
 
 // Hairline whisper: /0.08 alpha, h-px, inset past the orb + gap (62px for 40px
 // orbs, 56px for 36px orbs). The shared group supplies the trailing inset.
@@ -62,7 +64,7 @@ export const GroupPanel = ({ label, count, action, frosted = true, family = 'rec
       <SectionHeading>{label}</SectionHeading>
       {action || <span className="text-xs font-medium text-muted-foreground tabular-nums">{count}</span>}
     </div>
-    <div data-group-surface={surface} className={surface === "canvas" ? GROUP_PANEL_CANVAS : frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
+    <div data-group-surface={surface} className={surface === "page" ? GROUP_PANEL_PAGE_CANVAS : surface === "canvas" ? GROUP_PANEL_CANVAS : frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
       {children}
     </div>
   </div>
@@ -113,12 +115,12 @@ export const OverviewDisclosureButton=({label,disclosure})=>{
 
 // Mixed overview and directory groups reveal only the remaining loaded
 // records. Full directories own filtering and pagination independently.
-export const OverviewGroup = ({label,items,render,count,action,limit=5,frosted=false,hairlineInset=56,isPinned}) => {
+export const OverviewGroup = ({label,items,render,count,action,limit=5,frosted=false,hairlineInset=56,isPinned,surface="grouped"}) => {
   const disclosure=useOverviewDisclosure({items,limit,isPinned});
   const {shown,hidden,firstExtra}=disclosure;
   if (!items.length) return null;
   return <section aria-label={label} data-overview-group={label}>
-    <GroupPanel label={label} count={count} action={action} frosted={frosted}>
+    <GroupPanel label={label} count={count} action={action} frosted={frosted} surface={surface}>
       {shown.map((item)=><div key={item.id||item.query+'-'+items.indexOf(item)} ref={item===hidden[0]?firstExtra:undefined} data-overview-row>
         {render(item)}
       </div>)}
@@ -148,10 +150,10 @@ export const MetricRow = ({label,value,hint,icon:Icon,tone='muted',status,trend,
 
 // Recency-bucketed list: buckets from groupByRecency (active_now..older, newest
 // first, empty buckets dropped); rows render via the page's renderRow.
-export const GroupedList = ({ items, getDate, getStatus, renderRow, frosted = true, hairlineInset = 62, groupLabel, isPinned, upcomingFirst = false, resolveGroups }) => (
+export const GroupedList = ({ items, getDate, getStatus, renderRow, frosted = true, hairlineInset = 62, groupLabel, isPinned, upcomingFirst = false, resolveGroups, surface = "page" }) => (
   <div className="space-y-[18px]">
     {(resolveGroups ? resolveGroups(items) : groupByRecency(items, getDate, getStatus, undefined, { upcomingFirst })).map(({ key, label, items: groupItems }) => (
-      <OverviewGroup key={key} label={groupLabel?.(key,label) || label} count={groupItems.length} items={groupItems} render={renderRow} frosted={frosted} hairlineInset={hairlineInset} isPinned={isPinned}/>
+      <OverviewGroup key={key} label={groupLabel?.(key,label) || label} count={groupItems.length} items={groupItems} render={renderRow} frosted={frosted} surface={surface} hairlineInset={hairlineInset} isPinned={isPinned}/>
     ))}
   </div>
 );

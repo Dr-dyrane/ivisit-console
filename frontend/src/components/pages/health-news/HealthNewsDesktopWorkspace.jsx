@@ -125,7 +125,7 @@ export const HealthNewsDesktopWorkspace = ({
           onKeyDown={handleListKeyDown}
           aria-label="Health news list"
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto p-3 no-scrollbar"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto py-3 no-scrollbar"
           data-testid="health-news-list"
         >
           <HealthNewsListHeader sortConfig={sortConfig} onSort={onSort} />

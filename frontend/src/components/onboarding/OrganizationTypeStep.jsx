@@ -199,10 +199,10 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
       </div>
 
       {isExistingMode && formData.existingFacilityId ? (
-        <OverviewGroup label="Selected facility" frosted={false} items={[{id:formData.existingFacilityId,name:formData.existingFacilityName,address:formData.existingFacilityAddress,provider_type:formData.organizationType}]}
+        <OverviewGroup surface="page" label="Selected facility" frosted={false} items={[{id:formData.existingFacilityId,name:formData.existingFacilityName,address:formData.existingFacilityAddress,provider_type:formData.organizationType}]}
           render={facility=><FacilityLookupRow facility={facility} selected/>}/>
       ) : completedSearch && <div className="space-y-3" aria-live="polite">
-        {available.length>0 && <OverviewGroup label="Available" count={available.length} items={available} frosted={false}
+        {available.length>0 && <OverviewGroup surface="page" label="Available" count={available.length} items={available} frosted={false}
           render={facility=><FacilityLookupRow facility={facility} onSelect={()=>updateFormData({
             organizationMode:'existing',facilitySearch:query,existingFacilityId:facility.id,
             existingFacilityName:facility.name,existingFacilityAddress:facility.address,

@@ -23,7 +23,7 @@ import {
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
 import { FadingText } from '../../ui/FadingText';
-import { GROUP_PANEL_FLAT, Hairline, ROW_IDENTITY_TONES, ROW_TRAILING_VALUE } from '../../mobile/canon/GroupedList';
+import { GROUP_PANEL_PAGE_CANVAS, Hairline, ROW_IDENTITY_TONES, ROW_TRAILING_VALUE } from '../../mobile/canon/GroupedList';
 import {
   useListKeyboardNav,
   useScrollResetOnPage,
@@ -173,7 +173,7 @@ export const PricingDesktopWorkspace = ({
           style={{ outline: 'none' }}
           className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
         >
-          <div data-desktop-pricing-group className={GROUP_PANEL_FLAT}>
+          <div data-desktop-pricing-group className={GROUP_PANEL_PAGE_CANVAS}>
           <div className={`grid ${grid} items-center gap-2 px-4 pb-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground`}>
             {selectable && (
               <Checkbox

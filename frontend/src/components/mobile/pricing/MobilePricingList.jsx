@@ -56,7 +56,7 @@ export const MobilePricingList = ({
       {showLoading ? (
         <SkeletonGroupList groups={2} rowsPerGroup={[3, 2]} trailing="pill" />
       ) : groups.map((group) => (
-        <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={item=>item.id===activeRecordId||selectedIdSet.has(item.id)} render={item=>{
+        <OverviewGroup surface="page" key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={item=>item.id===activeRecordId||selectedIdSet.has(item.id)} render={item=>{
             const rate = getPricingRateIdentity(item);
             const source = getPricingSourceIdentity(item);
             const SourceIcon = source.icon;

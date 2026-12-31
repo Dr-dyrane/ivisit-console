@@ -4,7 +4,7 @@ import {createMapStatisticsRequest} from '../../features/copilot/finalDomainRequ
 import { operatorLocationCopy } from './useOperatorLocation';
 import { LocateFixed, MapPin } from 'lucide-react';
 import { COMPACT_DISPLAY_HEADLINE } from '../console/SignalPanel';
-import { SHEET_MATERIAL } from '../mobile/canon/constants';
+import { MAP_SHEET_MATERIAL } from '../mobile/canon/constants';
 import './AppMapSheet.css';
 
 const getLensLabel = (locationStatus, focusSource, radiusKm) => {
@@ -55,7 +55,7 @@ export const MapViewportSummary = ({
   ];
 
   return (
-    <section className={`app-map-island-desktop absolute left-[14px] top-[14px] z-[120] w-[min(382px,46%)] p-5 ${SHEET_MATERIAL}`} aria-label="Map area summary">
+    <section className={`app-map-island-desktop absolute left-[14px] top-[14px] z-[120] w-[min(382px,46%)] p-5 ${MAP_SHEET_MATERIAL}`} aria-label="Map area summary">
       <div className="mb-1 flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <LocationIcon className="h-3.5 w-3.5" />
         {label}

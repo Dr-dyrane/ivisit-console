@@ -5,7 +5,7 @@ import { FadingText } from '../../ui/FadingText';
 import { Checkbox } from '../../ui/checkbox';
 import { ActivitySheet, SheetToolbar, SortableColumnHeader, ListRowShell } from '../../console/ActivitySheet';
 import { TableTimestamp } from '../../console/TableTimestamp';
-import { GROUP_PANEL_FLAT } from '../../mobile/canon/GroupedList';
+import { GROUP_PANEL_PAGE_CANVAS } from '../../mobile/canon/GroupedList';
 import { EmptyState, SkeletonRows, StatusPill } from '../../console/primitives';
 import { useScrollEdgeFade } from '../../../hooks/useScrollEdgeFade';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
@@ -117,7 +117,7 @@ export const RequestsDesktopList = ({
         style={{ outline: 'none' }}
         className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
       >
-        <div className={GROUP_PANEL_FLAT}>
+        <div className={GROUP_PANEL_PAGE_CANVAS}>
         <RequestListHeader
           selectable={selectable}
           allSelected={allSelected}

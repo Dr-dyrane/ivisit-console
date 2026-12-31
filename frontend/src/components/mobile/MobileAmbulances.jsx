@@ -181,7 +181,7 @@ export const MobileAmbulances = ({
               ) : (
                 <div className="space-y-[18px]">
                   {fleetGroups.map((group) => (
-                    <OverviewGroup key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={ambulance=>ambulance.id===activeRecordId||ambulance.id===activeAmbulance?.id||selectedIdSet.has(ambulance.id)} render={ambulance=>(<MobileAmbulanceRow
+                    <OverviewGroup surface="page" key={group.key} label={group.label} count={group.items.length} items={group.items} frosted hairlineInset={62} isPinned={ambulance=>ambulance.id===activeRecordId||ambulance.id===activeAmbulance?.id||selectedIdSet.has(ambulance.id)} render={ambulance=>(<MobileAmbulanceRow
                             ambulance={ambulance}
                             onOpen={onSelectRecord || setActiveAmbulance}
                             active={activeRecordId===ambulance.id} inlineDetail={Boolean(onSelectRecord)}

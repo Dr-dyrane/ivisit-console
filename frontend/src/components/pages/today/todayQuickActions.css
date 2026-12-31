@@ -2,7 +2,7 @@
 
 /* Atlas-first comparison: keep the exact grouped row geometry and controls,
    but let the canvas carry their background. */
-[data-today-quick-grid].today-quick-panel { display:flex; flex-direction:column; padding:6px 12px; background:transparent; }
+[data-today-quick-grid].today-quick-panel { display:flex; flex-direction:column; padding:6px 0; background:transparent; }
 .today-section-title { font-size:16px; letter-spacing:-.025em; font-weight:650; margin:0 0 12px; }
 .today-quick-row { min-height:62px; padding:9px 3px; border-radius:18px; }
 .today-quick-caption { font-size:15px; font-weight:650; letter-spacing:-.02em; }

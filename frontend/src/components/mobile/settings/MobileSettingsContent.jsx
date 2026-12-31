@@ -60,7 +60,7 @@ export const MobileSettingsContent = ({
       </div>
     </section>
 
-    <SettingsGroupedContent {...{profile, displayId, darkMode, accountEmail, hasAccountEmail, phone, onThemeChange,
+    <SettingsGroupedContent surface="page" {...{profile, displayId, darkMode, accountEmail, hasAccountEmail, phone, onThemeChange,
       onEditProfile, onOpenSecurity, onOpenSupport, canOpenSupport, onSignOut, isSigningOut,
       isProvider, hasDoctorProfile, doctorProfileLoading, onOpenDoctor}} />
   </div>

@@ -26,10 +26,10 @@ const MobileNotificationSheet = ({ controller }) => {
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetOverlay className="bg-black/[0.46] backdrop-blur-sm" />
+      <SheetOverlay className="bg-black/[0.46] backdrop-blur-none" />
       <SheetContent
         side="right"
-        className="flex flex-col w-[88%] max-w-[385px] px-2 pt-4 pb-0 bg-card/90 dark:bg-card/85 backdrop-blur-2xl backdrop-saturate-150 rounded-l-sheet overflow-hidden shadow-[0_12px_32px_rgb(0_0_0/0.10)]"
+        className={`flex flex-col w-[88%] max-w-[385px] px-2 pt-4 pb-0 ${FOCUSED_SHEET_MATERIAL} rounded-l-sheet overflow-hidden`}
       >
         <div className="shrink-0 px-1 pb-3">
           <NotificationPanelHeader unreadCount={unreadCount} unreadCountExact={unreadCountExact} />
@@ -40,7 +40,7 @@ const MobileNotificationSheet = ({ controller }) => {
         </div>
 
         {controller.notifications.length > 0 && (
-          <div className="shrink-0 px-1 py-2.5 bg-card/40 backdrop-blur-xl">
+          <div className="shrink-0 px-1 py-2.5 bg-transparent">
             <MarkAllReadButton controller={controller} />
           </div>
         )}
@@ -67,7 +67,7 @@ const DesktopNotificationDropdown = ({ controller }) => {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="absolute top-full right-0 mt-2 w-96 max-h-[600px] z-50 backdrop-blur-sm"
+            className="absolute top-full right-0 mt-2 w-96 max-h-[600px] z-50"
           >
             <div className={`flex flex-col overflow-hidden rounded-card ${FOCUSED_SHEET_MATERIAL}`}>
               <div className="flex items-center justify-between px-3 pt-4 pb-3">

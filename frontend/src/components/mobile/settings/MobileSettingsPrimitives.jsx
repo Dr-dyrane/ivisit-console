@@ -7,9 +7,9 @@ import { FEEDBACK_TYPES } from '../../../contexts/FeedbackContext';
 import { TapCard } from '../canon/Tap';
 import { GroupPanel, RowTrailingValue } from '../canon/GroupedList';
 
-export const SettingsSection = ({ label, children }) => (
+export const SettingsSection = ({ label, children, surface = "grouped" }) => (
   <section>
-    <GroupPanel label={label} frosted={false} family="setting">{children}</GroupPanel>
+    <GroupPanel label={label} frosted={false} family="setting" surface={surface}>{children}</GroupPanel>
   </section>
 );
 

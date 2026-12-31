@@ -13,7 +13,7 @@ describe('Atlas-first page surface law', () => {
     const files = ['users/UsersDesktopWorkspace.jsx','insurance/InsuranceDesktopWorkspace.jsx','subscriptions/SubscriptionsDesktopWorkspace.jsx','wallet/PaymentsDesktopWorkspace.jsx','health-news/HealthNewsDesktopWorkspace.jsx','organizations/OrganizationsDesktopWorkspace.jsx'];
     for (const file of files) {
       const source = read('src/components/pages/'+file);
-      expect(source).toContain('mt-3 min-h-0 flex-1 overflow-y-auto p-3 no-scrollbar');
+      expect(source).toContain('mt-3 min-h-0 flex-1 overflow-y-auto py-3 no-scrollbar');
       expect(source).not.toContain('overflow-y-auto rounded-card bg-background/30');
       expect(source).not.toContain('overflow-y-auto rounded-card surface-group');
     }
@@ -22,7 +22,7 @@ describe('Atlas-first page surface law', () => {
     const source = read('src/components/tablet/TabletCollectionPage.jsx');
     expect(source).toContain('data-atlas-plane="canvas" className="flex min-h-0 flex-1 flex-col overflow-hidden"');
     expect(source).toContain('records.length === 1 ? renderRecord(records[0])');
-    expect(source).toContain('className={GROUP_PANEL_FLAT} data-atlas-record-group');
+    expect(source).toContain('className={GROUP_PANEL_PAGE_CANVAS} data-atlas-record-group');
     expect(source).toContain('standalone={!groupRecords && records.length === 1}');
     expect(source).not.toContain('rounded-card bg-card/68 shadow-e2 backdrop-blur-xl');
   });

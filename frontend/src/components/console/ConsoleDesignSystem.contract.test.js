@@ -268,7 +268,7 @@ describe('Console design system contract', () => {
     const avatar = read('src/components/pages/hospitals/HospitalAvatar.jsx');
     expect(desktop).toContain('<ActivitySheet canvas');
     expect(desktop).toContain('<SheetToolbar canvas');
-    expect(desktop).toContain('data-desktop-hospital-group className={GROUP_PANEL_FLAT}');
+    expect(desktop).toContain('data-desktop-hospital-group className={GROUP_PANEL_PAGE_CANVAS}');
     expect(desktop).toContain('<ListRowShell grouped');
     expect(rail).toContain('<DetailRailShell workflow canvas>');
     expect(avatar).toContain('orbClassFor(getHospitalStatus(hospital))');

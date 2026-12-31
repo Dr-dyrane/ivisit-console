@@ -246,10 +246,10 @@ describe('Settings Page 16 intake contract', () => {
     expect(mobile).toContain('export const MobileSettingsSkeleton = () =>');
     expect(mobile).toContain('export const SettingsActionRow = ({');
     expect(mobile).toContain('export const SettingsInfoRow = ({ icon: Icon, title, value, toneClass, valuePrimary');
-    expect(mobile).toContain('<SettingsDisclosure title="Account"');
-    expect(mobile).toContain('<SettingsSection label="Preferences">');
-    expect(mobile).toContain('<SettingsDisclosure title="Security and help"');
-    expect(mobile).toContain('<SettingsSection label="Session">');
+    expect(mobile).toContain('<SettingsDisclosure surface={surface} title="Account"');
+    expect(mobile).toContain('<SettingsSection surface={surface} label="Preferences">');
+    expect(mobile).toContain('<SettingsDisclosure surface={surface} title="Security and help"');
+    expect(mobile).toContain('<SettingsSection surface={surface} label="Session">');
     expect(mobile).toContain("title: 'Edit profile'");
     expect(mobile).toContain('Dark mode');
     expect(mobile).toContain("title: 'Password and authentication'");

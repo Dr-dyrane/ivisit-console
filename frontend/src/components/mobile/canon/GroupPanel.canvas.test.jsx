@@ -8,12 +8,14 @@ test('canvas actions keep group geometry and labels while record groups stay pai
   const host = document.createElement('div');
   host.innerHTML = renderToStaticMarkup(<>
     <GroupPanel label="Actions" surface="canvas" frosted={false}><button>Open</button></GroupPanel>
+    <GroupPanel label="Page records" surface="page"><div>Page record</div></GroupPanel>
     <GroupPanel label="Records" frosted={false}><div>Hospital</div></GroupPanel>
     <GroupPanel label="Frosted records"><div>Another hospital</div></GroupPanel>
   </>);
   const canvas = host.querySelector('[data-group-surface="canvas"]');
   const groups = [...host.querySelectorAll('[data-group-surface="grouped"]')];
   expect(canvas.className).toBe('px-3 py-1.5');
+  expect(host.querySelector('[data-group-surface="page"]').className).toBe('py-1.5');
   expect(canvas.querySelector('button').textContent).toBe('Open');
   expect(groups[0].className).toContain('surface-group surface-page-elevation px-3 py-1.5');
   expect(groups[1].className).toContain('backdrop-blur-xl');

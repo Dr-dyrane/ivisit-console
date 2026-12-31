@@ -142,7 +142,7 @@ export const PaymentsDesktopWorkspace = ({
             onKeyDown={workspace.handleListKeyDown}
             aria-label={activeTab === 'ledger' ? 'Transaction history list' : 'Patient payments list'}
             style={{ outline: 'none' }}
-            className="mt-3 min-h-0 flex-1 overflow-y-auto p-3 no-scrollbar"
+            className="mt-3 min-h-0 flex-1 overflow-y-auto py-3 no-scrollbar"
           >
             {loading && <SkeletonRows />}
             {!loading && workspace.failedEmpty && (
