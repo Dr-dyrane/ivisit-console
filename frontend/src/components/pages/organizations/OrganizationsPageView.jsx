@@ -110,6 +110,7 @@ export const OrganizationsPageView = ({ controller }) => {
         <OrganizationCommandNotice message={organizationCommandNotice} mobile />
 
         <MobileOrganizations
+          sourceIsPrefix
           organizations={organizations}
           statistics={orgStats}
           filters={mobileFilters}

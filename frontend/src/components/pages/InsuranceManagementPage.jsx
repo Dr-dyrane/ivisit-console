@@ -49,7 +49,7 @@ const ScopedInsurancePage = () => {
   const [sortConfig, setSortConfig] = useState({ key: 'created_at', direction: 'desc' });
   const [filters, setFilters] = useState(EMPTY_INSURANCE_FILTERS);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
-  const pagination = usePagination(20);
+  const pagination = usePagination(20,{accumulates:true});
 
   const hasActiveFilters = useMemo(
     () => hasActiveInsuranceFilters(filters),
@@ -68,7 +68,7 @@ const ScopedInsurancePage = () => {
   const { routingPath, handleRailNavigate } = useWayfindingNav();
   const data = useInsurancePageData({
     filters,
-    isMobile,
+    isMobile:true,
     pagination,
     sortConfig,
     isAdmin,

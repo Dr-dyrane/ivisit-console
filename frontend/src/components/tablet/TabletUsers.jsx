@@ -109,13 +109,13 @@ export const TabletUsers = ({
       onToggleSelect={onToggleSelect}
       onSelectClick={onSelectClick}
       onSelectAll={onSelectAll}
-      scrollResetKey={pagination?.currentPage}
+      scrollResetKey={pagination?.accumulates ? pagination.scopeRevision : pagination?.currentPage}
       allSelected={allSelected}
       someSelected={someSelected}
       emptyTitle={hasFilter ? 'No matching users' : 'No users yet'}
       emptyBody={hasFilter
         ? 'Change the current filters or search again.'
-        : 'Users in this scope will appear here.'}
+        : null}
       countLabel={Number.isFinite(totalCount) ? `${totalCount} users` : "Users"}
       toolbarSlot={statisticsError ? (
         <p className="truncate text-xs font-medium text-amber-700 dark:text-amber-200">

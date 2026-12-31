@@ -31,13 +31,13 @@ describe('ModalShell chrome contract', () => {
     expect(modalShell).toContain('useModalChromeSuppression(isOpen);');
     expect(modalShell).toContain('return createPortal(');
     expect(modalShell).toContain('document.body,');
-    expect(modalShell).toContain('const modalBackdropTransition = { duration: 0.18');
-    expect(modalShell).toContain('const modalShellTransition = { duration: 0.22');
+    expect(modalShell).toContain('const modalBackdropTransition = mobileMotion.base');
+    expect(modalShell).toContain('const modalShellTransition = mobileMotion.reveal');
     expect(modalShell).toContain('if (!isOpen) return null;');
     expect(modalShell).toContain('key="modal-shell-backdrop"');
     expect(modalShell).toContain('key="modal-shell-surface"');
-    expect(modalShell).toContain('transition={modalBackdropTransition}');
-    expect(modalShell).toContain('transition={modalShellTransition}');
+    expect(modalShell).toContain('transition={reduceMotion?{duration:0}:modalBackdropTransition}');
+    expect(modalShell).toContain('transition={reduceMotion?{duration:0}:modalShellTransition}');
     expect(chromeSuppression).toContain('data-modal-chrome="true"], #dynamic-bottom-bar');
     expect(chromeSuppression).toContain("window.dispatchEvent(new Event('modal-opened'))");
     expect(filterSheet).toContain("window.dispatchEvent(new Event('modal-opened'))");
@@ -47,6 +47,10 @@ describe('ModalShell chrome contract', () => {
     expect(chromeSuppression).toContain("node.setAttribute('aria-hidden', 'true')");
     expect(modalShell).toContain('onClick={() => onClose()}');
     expect(modalShell).toContain('aria-label="Close"');
+    expect(modalShell).toContain('dragListener: false');
+    expect(modalShell).toContain('dragMomentum: false');
+    expect(modalShell).toContain('data-native-sheet-handle');
+    expect(modalShell).toContain('shouldDismissNativeSheet(info.offset.y,info.velocity.y)');
     expect(modalShell).toContain('maxHeight: \'calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 24px)\'');
     expect(modalShell).toContain('text-xs leading-snug text-muted-foreground whitespace-normal md:text-sm md:truncate');
     // Footer blends with the sheet surface (no bg band / inset-shadow seam) — matches the app mock.

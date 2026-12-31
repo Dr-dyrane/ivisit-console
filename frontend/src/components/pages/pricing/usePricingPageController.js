@@ -37,7 +37,7 @@ export const usePricingPageController = ({
   const [actionNotice, setActionNotice] = useState('');
   const [mobileLoadingMore, setMobileLoadingMore] = useState(false);
   const [loadedProjection, setPricingProjection] = useState(EMPTY_PRICING_PROJECTION);
-  const pagination = usePagination(12);
+  const pagination = usePagination(12,{accumulates:true});
   const {
     currentPage,
     hasNextPage,
@@ -109,7 +109,7 @@ export const usePricingPageController = ({
           searchTerm,
           kpiFilter,
           sortDirection: sortConfig.direction,
-          isMobile,
+          isMobile:true,
           currentPage,
           itemsPerPage,
         }),

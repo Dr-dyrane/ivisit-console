@@ -70,7 +70,7 @@ export const useMobileHospitalsController = ({
     {
       key: 'capacity',
       assign: (hospital) => (hasCapacitySignal(hospital) ? 'reporting' : 'silent'),
-      labelFor: (key) => (key === 'reporting' ? 'Reporting capacity' : 'Capacity not configured or reported'),
+      labelFor: (key) => (key === 'reporting' ? 'Capacity listed' : 'No capacity listed'),
       order: (keys) => ['reporting', 'silent'].filter((key) => keys.includes(key)),
     },
     {

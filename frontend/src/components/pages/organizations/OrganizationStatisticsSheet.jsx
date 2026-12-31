@@ -18,7 +18,7 @@ export const OrganizationStatisticsSheet=({open,onClose,stats,loading,error})=>{
   return <MobileDetailSheet isOpen onClose={onClose} title="Organization statistics" workflowActive onWorkflowClose={onClose}
     workflow={<><WorkflowSheetHeader title="Organization statistics"/><div className="space-y-5 pb-5" data-organization-statistics>
       <div className="px-2 pt-2"><p className="text-xs font-medium text-muted-foreground">Matching organizations · all statuses</p><p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-foreground">{count('all')??'—'}</p></div>
-      {(loading||error)&&<p role="status" className="text-xs text-muted-foreground">{loading?'Updating statistics…':'Statistics unavailable. Refresh the registry.'}</p>}
+      {(loading||error)&&<p role="status" className="text-xs text-muted-foreground">{loading?'Updating statistics…':'Statistics unavailable. Try refreshing.'}</p>}
       <CopilotActionButton label="Explain these numbers" request={copilotRequest} onBeforeOpen={onClose}/>
       <GroupPanel label="Payout position" family="metric" count={null}>
         <MetricRow label="Funded" icon={Wallet} tone="success" value={count('funded')}/>

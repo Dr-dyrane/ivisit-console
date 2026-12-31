@@ -98,7 +98,7 @@ export const TabletHealthNews = ({
       focusedId={focusedNews?.id}
       onFocus={onFocus}
       onOpen={onView}
-      scrollResetKey={pagination?.currentPage}
+      scrollResetKey={pagination?.accumulates ? pagination.scopeRevision : pagination?.currentPage}
       emptyTitle={hasAppliedFilters(filters, kpiFilter) ? 'No matching articles' : 'No published articles'}
       emptyBody={hasAppliedFilters(filters, kpiFilter)
         ? 'Change the current filters or search a different source.'

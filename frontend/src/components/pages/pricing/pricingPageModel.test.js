@@ -23,7 +23,7 @@ import {
 
 describe('pricingPageModel', () => {
   it('does not portray unknown normalized provenance as a platform rule', () => {
-    expect(getPricingDesktopScope({ hospital_id:null, hospitalId:null, scopeKnown:false })).toEqual({kind:'unknown', label:'Scope unavailable'});
+    expect(getPricingDesktopScope({ hospital_id:null, hospitalId:null, scopeKnown:false })).toEqual({kind:'unknown', label:'Coverage unknown'});
   });
 
   it('normalizes projection shape without inventing rows or aggregate truth', () => {
@@ -133,7 +133,7 @@ describe('pricingPageModel', () => {
     expect(getPricingDesktopScope({ hospital_id: 'a', facilityName: null })).toEqual({ kind: 'facility', label: 'Facility unavailable' });
     expect(getPricingDesktopScope({ hospital_id: 'a', facility_name: ' West Hospital ' })).toEqual({ kind: 'facility', label: 'West Hospital' });
     for (const row of [{}, {hospital_id: ''}, {hospital_id: 3}, {hospital_id:'a', hospitalId:'b'}, {hospital_id:null,hospitalId:'a'}, {facilityName:'unverified'}]) {
-      expect(getPricingDesktopScope(row)).toEqual({ kind: 'unknown', label: 'Scope unavailable' });
+      expect(getPricingDesktopScope(row)).toEqual({ kind: 'unknown', label: 'Coverage unknown' });
     }
   });
 

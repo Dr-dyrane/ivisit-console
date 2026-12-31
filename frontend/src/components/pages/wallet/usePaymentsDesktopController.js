@@ -15,6 +15,7 @@ export const usePaymentsDesktopController = ({
   search,
   filters,
   onPaymentOpen,
+  hasMore=false, loadingMore=false, onLoadMore,
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [sortConfig, setSortConfig] = useState({ key: 'created_at', direction: 'desc' });
@@ -41,12 +42,13 @@ export const usePaymentsDesktopController = ({
     currentPage: 1,
     totalPages: 1,
     totalCount: activeItems.length,
+    accumulates:true, hasMore, loadingMore, loadMore:onLoadMore,
     itemsPerPage: Math.max(activeItems.length, 1),
     prevPage: () => {},
     nextPage: () => {},
     hasPrevPage: false,
     hasNextPage: false,
-  }), [activeItems.length]);
+  }), [activeItems.length,hasMore,loadingMore,onLoadMore]);
   const {
     selectedIds,
     handleSelectClick,

@@ -146,7 +146,7 @@ describe('Settings Page 16 intake contract', () => {
     expect(page).not.toContain("import { SupportModal }");
     expect(page).not.toContain('<SupportModal');
     expect(page).toContain('const handleOpenSupport = useCallback(() => {');
-    expect(page).toContain("toast.info('Support is unavailable for this role')");
+    expect(page).toContain("toast.info('Your account does not have access to support.')");
     expect(page).toContain("navigate('/support-tickets?add=true&from=settings')");
     expect(page).toContain('onOpenSupport: handleOpenSupport');
     expect(workspace).toContain('onClick={onOpenSupport}');

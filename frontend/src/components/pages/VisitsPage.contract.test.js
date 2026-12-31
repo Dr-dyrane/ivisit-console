@@ -886,7 +886,7 @@ describe('VisitsPage admission contract', () => {
     expect(mobile).toContain('useStableList(visitRows, loading)');
     expect(mobile).toContain('const visitRows = visits;');
     expect(mobile).not.toContain('mergeMobileVisitPageSnapshot');
-    expect(page).toContain('compact: isPhone || isTablet');
+    expect(page).toContain('compact: true');
     expect(mobile).not.toContain('byId: new Map()');
     expect(mobile).toContain("id: 'in_progress'");
     expect(mobile).toContain('onKpiClick={handleKpiChange}');

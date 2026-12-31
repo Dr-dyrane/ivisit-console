@@ -111,7 +111,7 @@ export const HospitalsDesktopWorkspace = ({
   statusChips[0] = {...statusChips[0],label:'All'};
   statusChips.push({id:'verified',label:'Verified',value:count('verified'),color:'#0284c7'});
 
-  useScrollResetOnPage(listScrollRef, pagination.currentPage);
+  useScrollResetOnPage(listScrollRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
     items: hospitals,
     focusedItem: focusedHospital,
@@ -359,7 +359,7 @@ const HospitalRow = ({
       </span>
 
       <span data-hospital-bed-meta className={ROW_TRAILING_META}>
-        {reportedCount(hospital.total_beds) === 0 && reportedCount(hospital.available_beds) === 0 ? <span className="text-xs">Not configured</span> : reportedCount(hospital.available_beds) ?? <span title="Not reported" aria-label="Beds not reported">—</span>}
+        {reportedCount(hospital.total_beds) === 0 && reportedCount(hospital.available_beds) === 0 ? <span className="text-xs">No beds set</span> : reportedCount(hospital.available_beds) ?? <span title="Not reported" aria-label="Beds not reported">—</span>}
       </span>
 
       <span className="text-sm tabular-nums text-muted-foreground">

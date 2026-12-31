@@ -12,7 +12,7 @@ import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
 import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
 import { getApprovalSignal } from '../pages/verification/approvalPresentation';
-import { PaginationControls } from '../ui/PaginationControls';
+import {DirectoryLoadMore} from '../console/DirectoryLoadMore';
 import { MobileListEmpty } from './MobileListStates';
 import { ApprovalCompactRow } from './verification/ApprovalCompactRow';
 import { useMobileVerificationController } from './verification/useMobileVerificationController';
@@ -225,20 +225,20 @@ export const MobileVerification = ({
                   hint={filters?.search
                     ? `No ${queueType === 'providers' ? 'providers' : 'facilities'} match "${filters.search}".`
                     : hasFilter
-                      ? 'Try clearing status filters to recover queue visibility.'
+                      ? 'Try another filter.'
                       : canReview
-                        ? 'New verification items will appear here as they arrive.'
-                        : 'Approval items are not visible for this role.'}
+                        ? 'New applications will appear here.'
+                        : 'Your account doesn’t have access to these approvals.'}
                   onRecover={hasFilter
                     ? () => setFilters((current) => ({ ...current, search: '', status: 'all' }))
                     : undefined}
-                  recoverLabel={filters?.search ? 'Clear Search' : hasFilter ? 'Reset Filters' : undefined}
+                  recoverLabel={filters?.search ? 'Clear search' : hasFilter ? 'Reset filters' : undefined}
                   labelTone="plain"
                 />
               )}
             </div>
             {retirementEntry&&<div className="mt-4">{retirementEntry}</div>}
-            {pagination?.totalPages > 1 && <PaginationControls currentPage={pagination.currentPage} totalPages={pagination.totalPages} onPrevPage={pagination.prevPage} onNextPage={pagination.nextPage} hasPrevPage={pagination.hasPrevPage} hasNextPage={pagination.hasNextPage} loading={loading}/>}
+            <DirectoryLoadMore hasMore={pagination?.hasMore} loading={loading||isFetching||pagination?.loadingMore} retry={pagination?.retryMore} onLoadMore={pagination?.loadMore}/>
           </section>
         </div>
 

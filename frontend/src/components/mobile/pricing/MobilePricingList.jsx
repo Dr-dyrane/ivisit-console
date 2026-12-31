@@ -116,8 +116,8 @@ export const MobilePricingList = ({
         hint={errorMessage || (searchTerm
           ? `No pricing matches "${searchTerm}".`
           : hasFilter
-            ? 'Reset filters to view all pricing rules.'
-            : 'Pricing rules for this scope will appear here.')}
+            ? 'Try another filter.'
+            : null)}
         onRecover={errorMessage ? onRefresh : hasFilter ? onResetFilters : undefined}
         recoverLabel={errorMessage
           ? 'Try Again'

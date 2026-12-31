@@ -64,7 +64,7 @@ export const TabletAmbulances = ({
       selectable={selectionEnabled} selectedIds={selectedIds} onToggleSelect={onSelect}
       onSelectClick={onSelectClick}
       onSelectAll={onSelectAll} allSelected={allSelected} someSelected={someSelected}
-      emptyTitle="No ambulances found" emptyBody="Fleet units in this scope will appear here."
+      emptyTitle="No ambulances found" emptyBody={null}
       countLabel={`${statistics?.total ?? ambulances.length} ambulances`}
       footer={pagination?.hasNextPage ? (
         // This feed genuinely accumulates on tablet (ambulancePageModel widens the

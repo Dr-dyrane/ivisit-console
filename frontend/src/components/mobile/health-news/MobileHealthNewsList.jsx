@@ -149,7 +149,7 @@ export const MobileHealthNewsList = ({
               icon={Newspaper}
               label="Health news could not load"
               reason="empty"
-              hint="Try again before treating the published feed as clear."
+              hint="Try again to see the latest articles."
               onRecover={onRetry}
               recoverLabel="Try again"
               labelTone="plain"
@@ -165,7 +165,7 @@ export const MobileHealthNewsList = ({
             hint={filters?.search
               ? `No articles match "${filters.search}".`
               : hasFilter
-                ? 'Try clearing filters to see the full feed.'
+                ? 'Try another filter.'
                 : 'Published health news will appear here when available.'}
             onRecover={(filters?.search || hasFilter)
               ? () => setFilters((previous) => ({ ...previous, search: '', kpiFilter: 'all' }))

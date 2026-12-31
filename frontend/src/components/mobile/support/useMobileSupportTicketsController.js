@@ -24,6 +24,7 @@ export const useMobileSupportTicketsController = ({
   isFetching,
   onLoadMore,
   currentPage,
+  sourceIsPrefix=false,
   confirmedDeletedTicketIds,
 }) => {
   const observerTarget = useRef(null);
@@ -56,11 +57,11 @@ export const useMobileSupportTicketsController = ({
   const accumulatorRef = useRef(createMobileSupportAccumulator());
   const ticketRows = useMemo(() => reconcileMobileSupportAccumulator({
     accumulator: accumulatorRef.current,
-    signature: filterSignature,
-    pageKey: currentPage,
+    signature: JSON.stringify([filterSignature,sourceIsPrefix]),
+    pageKey: sourceIsPrefix?1:currentPage,
     sourceTickets,
     confirmedDeletedTicketIds,
-  }), [confirmedDeletedTicketIds, currentPage, filterSignature, sourceTickets]);
+  }), [confirmedDeletedTicketIds, currentPage, filterSignature, sourceTickets,sourceIsPrefix]);
   const confirmedDeletedIds = useMemo(
     () => deletedTicketIdSet(confirmedDeletedTicketIds),
     [confirmedDeletedTicketIds]

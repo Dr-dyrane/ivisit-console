@@ -86,10 +86,10 @@ export const EmergencyRequestFields = ({ controller, section = "all" }) => {
                   <p className="text-xs font-medium text-destructive">{usersError}</p>
                 )}
                 {!usersLoading && !usersError && users.length === 0 && (
-                  <p className="text-xs text-muted-foreground">No patients are available in your current scope.</p>
+                  <p className="text-xs text-muted-foreground">No patients available to your account.</p>
                 )}
                 {usersPartial && (
-                  <p className="text-xs text-muted-foreground">Showing the first 100 patients in your current scope.</p>
+                  <p className="text-xs text-muted-foreground">Showing the first 100 patients you can access.</p>
                 )}
               </>
             ) : (
@@ -142,10 +142,10 @@ export const EmergencyRequestFields = ({ controller, section = "all" }) => {
                   <p className="text-xs font-medium text-destructive">{facilitiesError}</p>
                 )}
                 {!facilitiesLoading && !facilitiesError && facilities.length === 0 && (
-                  <p className="text-xs text-muted-foreground">No facilities are available in your current scope.</p>
+                  <p className="text-xs text-muted-foreground">No facilities available to your account.</p>
                 )}
                 {facilitiesPartial && (
-                  <p className="text-xs text-muted-foreground">Showing the first 100 facilities in your current scope.</p>
+                  <p className="text-xs text-muted-foreground">Showing the first 100 facilities you can access.</p>
                 )}
               </div>
             )}

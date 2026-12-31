@@ -184,7 +184,7 @@ describe('Organizations Page 15 revamp contract', () => {
     expect(mobile).toContain('animatePageLoad={false}');
     expect(mobile).toContain('const accumulatorRef = useRef');
     expect(mobile).toContain('if (!isPlaceholderData)');
-    expect(mobile).toContain('if (page === 1) reset();');
+    expect(mobile).toContain('if (sourceIsPrefix || page === 1) reset();');
     expect(mobile).toContain('Bulk organization changes are not available');
     expect(read('src/components/pages/organizations/OrganizationFacts.jsx')).toContain('label="Organization ID"');
     expect(read('src/components/pages/organizations/OrganizationFacts.jsx')).toContain('copyValue={copy?detail:undefined}');

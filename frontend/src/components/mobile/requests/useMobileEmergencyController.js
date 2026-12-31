@@ -43,6 +43,7 @@ export const useMobileEmergencyController = ({
   hasMore,
   onLoadMore,
   currentPage,
+  sourceIsPrefix=false,
   kpiFilter,
   selectionEnabled,
   selectedIds,
@@ -58,7 +59,7 @@ export const useMobileEmergencyController = ({
   const selectionMode = selectionEnabled && selectedIdSet.size > 0;
   const accumulatorRef = useRef([]);
   if (!loading && !isPlaceholderData && Array.isArray(emergencies)) {
-    if (currentPage <= 1) {
+    if (sourceIsPrefix || currentPage <= 1) {
       accumulatorRef.current = emergencies;
     } else {
       accumulatorRef.current = mergeEmergencyPage(accumulatorRef.current, emergencies);

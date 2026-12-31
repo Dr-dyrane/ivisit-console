@@ -35,7 +35,7 @@ export const getHospitalLead = ({searching=false,stats,rows=[],loading=false,err
   if(!restricted && total===1 && full===1 && rows?.length===1 &&
     reportedCount(rows[0]?.total_beds)===0 && reportedCount(rows[0]?.available_beds)===0)
     return result('Bed capacity not set');
-  const label=(n,state)=>state==='full' ? (n===0 ? 'No hospitals marked full' : `${n} hospital${n===1?'':'s'} marked full`) : n===0?`No ${state} hospitals`:`${n} hospital${n===1?'':'s'} ${state}`;
+  const label=(n,state)=>n===0?`No ${state} hospitals`:`${n} hospital${n===1?' is':'s are'} ${state}`;
   if(selected&&counts[selected]!==undefined&&counts[selected]!==null){
     const tone=selected==='full'?'danger':selected==='busy'?'warning':selected==='available'?'success':'primary';
     return result(label(counts[selected],selected),counts[selected]===0?'muted':tone,'all');
@@ -57,5 +57,5 @@ export const getHospitalHeadline = ({searching=false,stats,loading=false,error=f
   const {total,available}=getHospitalMobileStats(stats);
   if(total===null||available===null||available>total) return 'Review facility availability';
   if(total===0) return searching?'No matching hospitals':'No facilities registered';
-  return available+' of '+total+' '+(total===1?'facility':'facilities')+' marked available';
+  return available+' of '+total+' '+(total===1?'facility is':'facilities are')+' available';
 };

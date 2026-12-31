@@ -14,6 +14,7 @@ import {
   verifyOrganization,
 } from '../../../services/orgVerificationService';
 import { usePagination } from '../../../hooks/usePagination';
+import {fetchApprovalPrefix} from './approvalPrefix';
 import { toast } from 'sonner';
 import { handleApiError } from '../../../utils/errorHandler';
 import {
@@ -26,6 +27,8 @@ import {
   sortVerificationItems,
   toVerificationServiceStatus,
 } from './verificationQueueModel';
+
+const EMPTY_APPROVAL_ROWS=Object.freeze([]);
 
 export const useVerificationQueueController = ({
   canReview,
@@ -45,6 +48,9 @@ export const useVerificationQueueController = ({
   const [filters, setFilters] = useState({ search: '', status: 'pending' });
   const [sortConfig, setSortConfig] = useState({ key: 'created_at', direction: 'desc' });
   const [queueType, setQueueTypeState] = useState(initialQueueType);
+  const scopeKey=JSON.stringify([queueType,filters.search,filters.status,filters.created_at,sortConfig.direction,providerTypeFilter,canApprove,canReview]);
+  const activeScopeRef=useRef(scopeKey);activeScopeRef.current=scopeKey;
+  const [resultScope,setResultScope]=useState(null);
   const setQueueType = useCallback((type) => {
     if (type === 'providers' && !canApprove) return;
     setQueueTypeState(type);
@@ -53,14 +59,14 @@ export const useVerificationQueueController = ({
   const providerRequestSeqRef = useRef(0);
   const facilityRequestSeqRef = useRef(0);
   const loadedQueuesRef = useRef({ providers: false, organizations: false });
-  const pagination = usePagination(12);
+  const pagination = usePagination(12,{accumulates:true});
   const {
     currentPage,
     itemsPerPage,
     setTotalCount,
   } = pagination;
 
-  const activeItems = queueType === 'providers' ? providers : organizations;
+  const activeItems = resultScope===scopeKey?(queueType === 'providers' ? providers : organizations):EMPTY_APPROVAL_ROWS;
   const activeStats = useMemo(
     () => normalizeActiveStats(queueType, stats, orgStats),
     [queueType, stats, orgStats],
@@ -79,6 +85,7 @@ export const useVerificationQueueController = ({
   }, [canReview]);
 
   const fetchVerificationData = useCallback(async () => {
+    if (activeScopeRef.current!==scopeKey) return;
     if (!canReview || !canApprove) {
       setLoading(false);
       return;
@@ -90,29 +97,28 @@ export const useVerificationQueueController = ({
     setIsFetching(true);
 
     try {
-      const result = await getVerificationQueue({
+      const result = await fetchApprovalPrefix(getVerificationQueue,{
         status: filters.status,
         search: filters.search,
         created_at: filters.created_at,
         providerType: providerTypeFilter || undefined,
-        page: currentPage,
-        limit: itemsPerPage,
+        orderDirection:sortConfig.direction,
         quiet: true,
-      });
+      },currentPage,itemsPerPage);
 
-      if (requestSeq !== providerRequestSeqRef.current) return;
-      setProviders(result.data);
+      if (requestSeq !== providerRequestSeqRef.current || activeScopeRef.current!==scopeKey) return;
+      setProviders(result.data);setResultScope(scopeKey);
       setStats(result.stats);
       setLoadError(null);
       loadedQueuesRef.current.providers = true;
       setTotalCount(result.pagination.total);
     } catch (error) {
-      if (requestSeq !== providerRequestSeqRef.current || isTransientVerificationRefreshError(error)) return;
+      if (requestSeq !== providerRequestSeqRef.current || activeScopeRef.current!==scopeKey || isTransientVerificationRefreshError(error)) return;
       setStats({ pending: null, approved: null, rejected: 0, total: null });
       setLoadError('Check your connection and try again.');
       handleApiError(error, 'fetch');
     } finally {
-      if (requestSeq === providerRequestSeqRef.current) {
+      if (requestSeq === providerRequestSeqRef.current && activeScopeRef.current===scopeKey) {
         setLoading(false);
         setIsFetching(false);
       }
@@ -126,10 +132,11 @@ export const useVerificationQueueController = ({
     currentPage,
     itemsPerPage,
     setTotalCount,
-    providerTypeFilter,
+    providerTypeFilter,sortConfig.direction,scopeKey,
   ]);
 
   const fetchOrgVerificationData = useCallback(async () => {
+    if (activeScopeRef.current!==scopeKey) return;
     if (!canReview) {
       setLoading(false);
       return;
@@ -141,28 +148,27 @@ export const useVerificationQueueController = ({
     setIsFetching(true);
 
     try {
-      const result = await getOrgVerificationQueue({
+      const result = await fetchApprovalPrefix(getOrgVerificationQueue,{
         status: toVerificationServiceStatus('organizations', filters.status),
         search: filters.search,
         created_at: filters.created_at,
-        page: currentPage,
-        limit: itemsPerPage,
-        quiet: true,
-      });
+        orderDirection:sortConfig.direction,
+        quiet:true,
+      },currentPage,itemsPerPage);
 
-      if (requestSeq !== facilityRequestSeqRef.current) return;
-      setOrganizations(result.data);
+      if (requestSeq !== facilityRequestSeqRef.current || activeScopeRef.current!==scopeKey) return;
+      setOrganizations(result.data);setResultScope(scopeKey);
       setOrgStats(result.stats);
       setLoadError(null);
       loadedQueuesRef.current.organizations = true;
       setTotalCount(result.pagination.total);
     } catch (error) {
-      if (requestSeq !== facilityRequestSeqRef.current || isTransientVerificationRefreshError(error)) return;
+      if (requestSeq !== facilityRequestSeqRef.current || activeScopeRef.current!==scopeKey || isTransientVerificationRefreshError(error)) return;
       setOrgStats({ pending: null, verified: null, rejected: null, total: null });
       setLoadError('Check your connection and try again.');
       handleApiError(error, 'fetch');
     } finally {
-      if (requestSeq === facilityRequestSeqRef.current) {
+      if (requestSeq === facilityRequestSeqRef.current && activeScopeRef.current===scopeKey) {
         setLoading(false);
         setIsFetching(false);
       }
@@ -174,7 +180,7 @@ export const useVerificationQueueController = ({
     filters.status,
     currentPage,
     itemsPerPage,
-    setTotalCount,
+    setTotalCount,sortConfig.direction,scopeKey,
   ]);
 
   const refetchActive = useCallback(
@@ -197,6 +203,7 @@ export const useVerificationQueueController = ({
     }
 
     return () => {
+      providerRequestSeqRef.current++;facilityRequestSeqRef.current++;
       unsubscribeProviders?.();
       unsubscribeOrganizations?.();
     };
@@ -222,18 +229,19 @@ export const useVerificationQueueController = ({
       key,
       direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc',
     }));
-  }, []);
+    pagination.resetPagination();
+  }, [pagination.resetPagination]);
 
   const handleVerify = useCallback(async (providerId, approved) => {
     if (!canApprove) {
-      toast.error('Admin approval required');
+      toast.error('Only platform admins can approve applications.');
       return false;
     }
 
     setActionLoading(true);
     try {
       await verifyProvider(providerId, approved);
-      toast.success(approved ? 'Provider approved successfully!' : 'Provider verification rejected');
+      toast.success('Provider approved');
       onProviderVerified?.();
       await fetchVerificationData();
       return true;
@@ -250,7 +258,7 @@ export const useVerificationQueueController = ({
   // itself is unchanged: verifyOrganization -> hospitals.verification_status.
   const handleVerifyOrg = useCallback(async (hospitalId, approved) => {
     if (!canApprove) {
-      toast.error('Admin approval required');
+      toast.error('Only platform admins can approve applications.');
       return false;
     }
 
@@ -263,7 +271,7 @@ export const useVerificationQueueController = ({
     try {
       const confirmed = await verifyOrganization(hospitalId, approved);
       if (confirmed?.id !== hospitalId || confirmed.verified !== approved || confirmed.verification_status !== (approved ? 'verified' : 'rejected')) {
-        toast.error('Verification could not be confirmed. Refresh the application before reviewing again.');
+        toast.error('We couldn’t confirm this decision. Refresh to check before trying again.');
         await fetchOrgVerificationData();
         return false;
       }
@@ -280,7 +288,7 @@ export const useVerificationQueueController = ({
 
   const runOnboardingReviewCommand = useCallback(async (command, successMessage) => {
     if (!canApprove) {
-      toast.error('Admin approval required');
+      toast.error('Only platform admins can approve applications.');
       return false;
     }
 
@@ -299,7 +307,7 @@ export const useVerificationQueueController = ({
   }, [canApprove, fetchOrgVerificationData]);
 
   const handleViewEvidence = useCallback((documentId, facilityId) => {
-    if (!canApprove) throw new Error('Platform admin access required.');
+    if (!canApprove) throw new Error('Only platform admins can view these documents.');
     return getPrivateVerificationDocumentUrl(documentId, facilityId);
   }, [canApprove]);
   const handleReviewEvidence = useCallback(
@@ -328,7 +336,7 @@ export const useVerificationQueueController = ({
 
   const handleBulkAction = useCallback(async (ids, approved, clearSelection) => {
     if (!canApprove) {
-      toast.error('Admin approval required');
+      toast.error('Only platform admins can approve applications.');
       return;
     }
     if (!Array.isArray(ids) || ids.length === 0) return;
@@ -336,7 +344,7 @@ export const useVerificationQueueController = ({
     if (queueType === 'organizations' && approved && organizations.some((item) =>
       ids.includes(item.id) && item.management_activation_pending === true && !getFacilityReviewGates(item).canApproveFacility
     )) {
-      toast.error('Accept the facility evidence before approving the selection.');
+      toast.error('Accept each facility’s documents before approving them.');
       return;
     }
     setActionLoading(true);
@@ -359,6 +367,14 @@ export const useVerificationQueueController = ({
     }
   }, [canApprove, queueType, refetchActive, organizations]);
 
+  const loadMore = useCallback(()=>{
+    if(!canReview||loading||isFetching||resultScope!==scopeKey)return;
+    if(loadError){void refetchActive();return;}
+    if(pagination.hasNextPage)pagination.goToPage(currentPage+1);
+  },[canReview,loading,isFetching,resultScope,scopeKey,loadError,refetchActive,pagination,currentPage]);
+  const loadedPagination = {...pagination,accumulates:true,loadedCount:sortedItems.length,
+    hasMore:resultScope===scopeKey && sortedItems.length<pagination.totalCount,
+    loadingMore:isFetching&&!loading, retryMore:Boolean(loadError&&sortedItems.length),loadMore,scopeKey};
   return {
     providers,
     organizations,
@@ -367,7 +383,7 @@ export const useVerificationQueueController = ({
     activeItems,
     activeStats,
     sortedItems,
-    loading,
+    loading: loading || (isFetching && resultScope!==scopeKey),
     isFetching,
     loadError,
     actionLoading,
@@ -376,7 +392,7 @@ export const useVerificationQueueController = ({
     sortConfig,
     queueType,
     setQueueType,
-    pagination,
+    pagination:loadedPagination,
     refetchActive,
     handleApplyFilters,
     setStatusFilter,

@@ -129,6 +129,7 @@ export const EmergencyRequestsPage = () => {
 
       {compact ? (
         <MobileEmergency
+          sourceIsPrefix
           createAction={createAction}
           adaptiveTablet={isTablet}
           onFocusedRequestIdChange={setFocusedRequestId}

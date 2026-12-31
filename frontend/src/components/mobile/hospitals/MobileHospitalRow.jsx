@@ -29,7 +29,7 @@ export const MobileHospitalRow = ({
   const statusLabel = retired ? 'Retired' : statusPill(model.status).label;
 
   const isCapacityRow = !retired && trailingValue === undefined;
-  const missingCapacity = model.capacityText === 'No beds configured' ? 'Not configured' : 'Not reported';
+  const missingCapacity = model.capacityText === 'No beds configured' ? 'No beds set' : 'Not reported';
   const capacityLabel = model.capacityText || 'Capacity not reported';
   const freshnessLabel = model.freshness ? 'Reported ' + model.freshness : 'No availability update';
 

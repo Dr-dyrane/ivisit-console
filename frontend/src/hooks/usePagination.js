@@ -5,9 +5,10 @@ import { useState, useCallback, useEffect, useMemo } from 'react';
  * @param {number} itemsPerPage - Number of items to display per page (default: 20)
  * @returns {Object} Pagination state and controls
  */
-export const usePagination = (itemsPerPage = 20) => {
+export const usePagination = (itemsPerPage = 20, {accumulates=false} = {}) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalCount, setTotalCount] = useState(0);
+    const [scopeRevision,setScopeRevision]=useState(0);
 
     // Calculate total pages
     const totalPages = useMemo(() => {
@@ -59,11 +60,17 @@ export const usePagination = (itemsPerPage = 20) => {
 
     const resetPagination = useCallback(() => {
         setCurrentPage(1);
-    }, []);
+        if(accumulates)setScopeRevision(value=>value+1);
+    }, [accumulates]);
 
     // Memoize the return object to ensure stable reference
     return useMemo(() => ({
         currentPage: clampedPage,
+        accumulates,
+        scopeRevision,
+        loadLimit: clampedPage * itemsPerPage,
+        loadMore: ()=>goToPage(clampedPage+1),
+        hasMore: clampedPage < totalPages,
         totalPages,
         totalCount,
         itemsPerPage,
@@ -75,5 +82,5 @@ export const usePagination = (itemsPerPage = 20) => {
         resetPagination,
         hasNextPage: clampedPage < totalPages,
         hasPrevPage: clampedPage > 1,
-    }), [clampedPage, totalPages, totalCount, itemsPerPage, paginationRange, setTotalCountStable, goToPage, nextPage, prevPage, resetPagination]);
+    }), [clampedPage, totalPages, totalCount, itemsPerPage, accumulates, scopeRevision, paginationRange, setTotalCountStable, goToPage, nextPage, prevPage, resetPagination]);
 };

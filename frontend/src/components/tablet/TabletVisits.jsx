@@ -124,7 +124,7 @@ export const TabletVisits = ({
       allSelected={allSelected}
       someSelected={someSelected}
       emptyTitle={activeKpi === 'scheduled' ? 'No scheduled visits' : 'No visits found'}
-      emptyBody="Visits in this scope will appear here."
+      emptyBody={null}
       countLabel={`${count ?? visits.length} ${viewMode === "scheduled" ? "appointments" : "visits"}`}
       footer={footer}
     />}/>

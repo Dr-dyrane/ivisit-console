@@ -14,6 +14,7 @@ import {EntryHero, EntrySetupChrome} from '../entry/AtlasEntry';
 import { onboardingCards } from './onboardingCards';
 import {OnboardingGuideTrigger,OnboardingGuidePlayer} from './OnboardingGuide';
 import {publicOnboardingChapter} from './publicOnboardingMedia';
+import {nativeEntryVariants} from '../mobile/nativeInteractionMotion';
 
 const StepContent = ({ card, onContinue, authPending, accountQuestion, setAccountQuestion }) => {
   const { currentStepConfig, direction } = useOnboarding();
@@ -31,10 +32,10 @@ const StepContent = ({ card, onContinue, authPending, accountQuestion, setAccoun
       <motion.div
         key={currentStepConfig.id + ":" + card.id}
         custom={direction}
-        initial={{ opacity: 0, x: reduced ? 0 : direction >= 0 ? 18 : -18 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: reduced ? 0 : direction >= 0 ? -18 : 18 }}
-        transition={{ duration: reduced ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
+        variants={nativeEntryVariants(reduced)}
+        initial="enter"
+        animate="center"
+        exit="exit"
       >
         <ActiveStep card={card.id} onContinue={onContinue} authPending={authPending} accountQuestion={accountQuestion} setAccountQuestion={setAccountQuestion} />
       </motion.div>
@@ -169,7 +170,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
     if (lastStep.current !== activeKey) {
       lastStep.current = activeKey;
       headingRef.current?.focus({ preventScroll: true });
-      headingRef.current?.scrollIntoView?.({ block: 'nearest' });
+      headingRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
     }
   }, [activeKey]);
   useEffect(()=>{if(activeIndex!==cardIndex)setCardIndex(activeIndex);},[activeIndex,cardIndex,setCardIndex]);

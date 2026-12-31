@@ -82,7 +82,7 @@ export const DoctorModalView = ({
         <WorkflowGroup iconRows family="navigation"><WorkflowRow icon={FileText} label="View details" onClick={()=>setDetailGroup('details')}/></WorkflowGroup>
         {onSchedule && <WorkflowGroup family="field"><WorkflowRow icon={CalendarClock} label="Schedule" onClick={()=>{closeModal(false);onSchedule(doctor);}}/></WorkflowGroup>}
         <CopilotActionButton label="Explain staff status" request={createStaffRecordRequest({status:status.label,canManage:canManageStaff&&!facilityOutOfScope,canSchedule:!!onSchedule})} onBeforeOpen={embedded?undefined:()=>closeModal(false)}/>
-        {!canManageStaff&&<p className="text-xs text-muted-foreground px-2">This role can view staff but cannot change records.</p>}
+        {!canManageStaff&&<p className="text-xs text-muted-foreground px-2">You can view staff, but not edit them.</p>}
         </>}
         {detailGroup==='details'&&<>
         <WorkflowGroup iconRows family="field">

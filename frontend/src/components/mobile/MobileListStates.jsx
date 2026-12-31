@@ -85,7 +85,7 @@ export const MobileListEnd = ({ label = 'End of list' }) => (
 
 export const MobileListEmpty = ({
     icon: Icon,
-    label = 'No records found',
+    label = 'Nothing here yet',
     reason = 'empty', // empty | filtered | search
     hint,
     onRecover,
@@ -95,13 +95,13 @@ export const MobileListEmpty = ({
     const { triggerFromEvent } = useFeedback();
 
     const reasonCopy = {
-        empty: 'No data available right now.',
-        filtered: 'Filters narrowed this view to zero results.',
-        search: 'No results match your current search.'
+        empty: null,
+        filtered: 'Try changing your filters.',
+        search: 'Try a different search.'
     };
 
-    const fallbackRecoverLabel = reason === 'filtered' ? 'Clear Filters' : reason === 'search' ? 'Clear Search' : 'Reload';
-    const helperText = hint || reasonCopy[reason] || reasonCopy.empty;
+    const fallbackRecoverLabel = reason === 'filtered' ? 'Clear filters' : reason === 'search' ? 'Clear search' : 'Try again';
+    const helperText = hint !== undefined ? hint : (typeof onRecover === 'function' ? null : reasonCopy[reason]);
     const labelClassName = labelTone === 'plain'
         ? 'text-sm font-medium normal-case tracking-normal text-muted-foreground/65 opacity-90'
         : 'eyebrow opacity-30';
@@ -119,9 +119,7 @@ export const MobileListEmpty = ({
             <p className={labelClassName}>
                 {label}
             </p>
-            <p className={helperClassName}>
-                {helperText}
-            </p>
+            {helperText && <p className={helperClassName}>{helperText}</p>}
             {typeof onRecover === 'function' && (
                 <motion.button
                     whileTap={mobileMotion.press.control}

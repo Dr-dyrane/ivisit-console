@@ -123,7 +123,7 @@ export const TabletInsurance = ({
       emptyTitle={denied ? 'Insurance access unavailable' : 'No policies found'}
       emptyBody={denied
         ? 'This account does not have access to policy records.'
-        : 'Policies in this scope will appear here.'}
+        : null}
       countLabel={`${count ?? policies.length} policies`}
       footer={footer}
     />

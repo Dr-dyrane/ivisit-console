@@ -211,7 +211,7 @@ export const MobileDoctorsView = ({
                     : filters?.search
                       ? `No doctors match "${filters.search}".`
                       : hasFilter
-                        ? 'Try clearing filters to see the full directory.'
+                        ? 'Try another filter.'
                         : 'Doctors will appear here once added.'}
                   onRecover={!errorMessage && (filters?.search || hasFilter)
                     ? () => setFilters?.((previous) => ({ ...previous, search: '', kpiFilter: 'all', status: [], specialization: [], created_at: null }))

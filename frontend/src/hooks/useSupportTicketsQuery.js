@@ -1,3 +1,4 @@
+import {readDirectoryPrefix} from './readDirectoryPrefix';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSupportTicketsPage } from '../services/supportTicketsService';
 
@@ -25,7 +26,7 @@ import { getSupportTicketsPage } from '../services/supportTicketsService';
 export function useSupportTicketsQuery(filter = {}) {
   const query = useQuery({
     queryKey: ['support', filter],
-    queryFn: ({ signal }) => getSupportTicketsPage({ ...filter, abortSignal: signal }),
+    queryFn: ({ signal }) => readDirectoryPrefix(getSupportTicketsPage,{ ...filter, abortSignal: signal }),
     staleTime: 30_000,
     // v5 equivalent of keepPreviousData - avoids a flash to empty while refetching
     // (e.g. when the KPI/status filter or page offset changes).

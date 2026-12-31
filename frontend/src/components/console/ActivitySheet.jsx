@@ -18,6 +18,7 @@ import { ChevronDown, ChevronsUpDown, ChevronUp, Filter, Plus, RefreshCw, Search
 import { Button } from '../ui/button';
 import { ActionTooltip } from '../ui/ActionTooltip';
 import { PaginationControls } from '../ui/PaginationControls';
+import {DirectoryLoadMore} from './DirectoryLoadMore';
 import { UpdatingPill } from './primitives';
 
 export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, itemNoun = 'items', loadingLabel, toolbar, errorBanner, children, hideCountWhenSinglePage = false, canvas = true }) => (
@@ -30,11 +31,11 @@ export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, it
     {!canvas && <div className="mx-auto mb-3 h-1.5 w-[42px] rounded-pill bg-foreground/20" />}
     {toolbar}
 
-    {(!hideCountWhenSinglePage || loading || failedEmpty || isFetching || pagination.totalPages > 1) && <div data-activity-count className="mt-3 flex items-center justify-between px-2 text-xs font-semibold text-muted-foreground">
+    {pagination && (!hideCountWhenSinglePage || loading || failedEmpty || isFetching || pagination.totalPages > 1) && <div data-activity-count className="mt-3 flex items-center justify-between px-2 text-xs font-semibold text-muted-foreground">
       <span>{loading ? (loadingLabel || `Loading ${itemNoun}`) : failedEmpty ? "Couldn't load" : `${pagination.totalCount} ${itemNoun}`}</span>
       <span className="flex items-center gap-2">
         {isFetching && !loading && <UpdatingPill />}
-        <span>{loading ? 'One moment' : failedEmpty ? 'Retry below' : `Page ${pagination.currentPage} of ${pagination.totalPages}`}</span>
+        {!pagination.accumulates && pagination.totalPages>1 && <span>{loading ? 'One moment' : failedEmpty ? 'Retry below' : `Page ${pagination.currentPage} of ${pagination.totalPages}`}</span>}
       </span>
     </div>}
 
@@ -42,7 +43,7 @@ export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, it
 
     {children}
 
-    <PaginationControls
+    {pagination?.accumulates ? <DirectoryLoadMore hasMore={pagination.hasMore} loading={loading||pagination.loadingMore||isFetching} retry={pagination.retryMore} onLoadMore={pagination.loadMore}/> : pagination?.totalPages>1 && <PaginationControls
       currentPage={pagination.currentPage}
       totalPages={pagination.totalPages}
       totalCount={pagination.totalCount}
@@ -52,7 +53,7 @@ export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, it
       hasPrevPage={pagination.hasPrevPage}
       hasNextPage={pagination.hasNextPage}
       loading={loading}
-    />
+    />}
   </section>
 );
 

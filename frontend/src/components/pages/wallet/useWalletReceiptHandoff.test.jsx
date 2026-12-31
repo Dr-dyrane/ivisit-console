@@ -35,7 +35,7 @@ test('unavailable payment never falls back to another record', async () => {
   getWalletPaymentById.mockResolvedValue(null);
   await render(route(first));
   expect(host.textContent).toBe('payments:none');
-  expect(toast.info).toHaveBeenCalledWith('This payment is unavailable in your current workspace.');
+  expect(toast.info).toHaveBeenCalledWith('This payment is unavailable to your account.');
 });
 test('late result from previous hint cannot replace latest receipt', async () => {
   let oldResolve;

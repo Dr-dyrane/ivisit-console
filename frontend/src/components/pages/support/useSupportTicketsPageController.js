@@ -48,7 +48,7 @@ export const useSupportTicketsPageController = ({
   const [analyticsModalOpen, setAnalyticsModalOpen] = useState(false);
   const [activeActionFeedback, setActiveActionFeedback] = useState(null);
   const [confirmedDeletedTicketIds, setConfirmedDeletedTicketIds] = useState([]);
-  const pagination = usePagination(20);
+  const pagination = usePagination(20,{accumulates:true});
   const { resetPagination, setTotalCount } = pagination;
   const { routingPath, handleRailNavigate } = useWayfindingNav();
   const isMountedRef = useRef(false);
@@ -63,13 +63,14 @@ export const useSupportTicketsPageController = ({
   const queryFilter = useMemo(() => buildSupportQueryFilter({
     filters,
     kpiFilter,
-    limit: pagination.itemsPerPage,
-    offset: pagination.paginationRange.start,
+    limit:pagination.loadLimit,
+    offset:0,
     sortConfig,
     viewerId: profile?.id || null,
   }), [
     filters,
     kpiFilter,
+    pagination.loadLimit,
     pagination.itemsPerPage,
     pagination.paginationRange.start,
     profile?.id,

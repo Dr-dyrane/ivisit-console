@@ -52,7 +52,7 @@ export const TabletStaff = ({
       selectable={selectable} selectedIds={selectedIds} onToggleSelect={onToggleSelect}
       onSelectClick={onSelectClick}
       onSelectAll={onSelectAll} allSelected={allSelected} someSelected={someSelected}
-      emptyTitle="No staff found" emptyBody="Staff in this scope will appear here."
+      emptyTitle="No staff found" emptyBody={null}
       countLabel={`${stats?.total ?? staff.length} staff`}
       footer={pagination?.hasNextPage ? (
         // This feed genuinely accumulates on tablet (staffPageModel widens the

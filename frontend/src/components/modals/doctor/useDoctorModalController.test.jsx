@@ -231,7 +231,7 @@ describe('useDoctorModalController', () => {
       await latest.handleSubmit({ preventDefault: jest.fn() });
     });
 
-    expect(toast.error).toHaveBeenCalledWith('This role cannot change staff.');
+    expect(toast.error).toHaveBeenCalledWith('Your account cannot edit staff.');
     expect(assertDoctorWriteScope).not.toHaveBeenCalled();
     expect(mockCreateMutateAsync).not.toHaveBeenCalled();
     expect(mockUpdateMutateAsync).not.toHaveBeenCalled();

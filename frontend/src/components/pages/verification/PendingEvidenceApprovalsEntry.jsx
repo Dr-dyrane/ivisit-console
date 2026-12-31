@@ -46,7 +46,7 @@ function PendingEvidenceQueue({actorId}){
     {!selected&&!receipt&&<>
       {queue.loading&&<p role="status" className="text-sm text-muted-foreground">Checking evidence.</p>}
       {queue.error?<><p role="alert" className="text-sm text-muted-foreground">Evidence could not be loaded.</p><WorkflowPrimary onClick={()=>load()}>Retry</WorkflowPrimary></>:!queue.loading&&!queue.items.length&&!queue.unavailable?<p className="text-sm text-muted-foreground">No evidence awaiting review.</p>:<WorkflowGroup iconRows family="navigation">{queue.items.map(row=><WorkflowRow key={row.id} icon={FileText} label={row.original_name||'Verification document'} detail={row.facility?.name||row.organization.name} onClick={()=>{setSelected(row);setError('');}}/>)}</WorkflowGroup>}
-      {queue.unavailable>0&&<p role="alert" className="text-sm text-muted-foreground">Some records have an unresolved scope and cannot be reviewed.</p>}
+      {queue.unavailable>0&&<p role="alert" className="text-sm text-muted-foreground">Some documents can’t be reviewed until we confirm who they belong to.</p>}
       {queue.hasMore&&<WorkflowBack onClick={()=>load(queue.page+1)} disabled={queue.loading}>Load more</WorkflowBack>}
     </>}
     {selected&&!receipt&&<>

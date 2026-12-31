@@ -59,7 +59,7 @@ export const SupportTicketList = ({
   sortConfig,
 }) => {
   const listScrollRef = useRef(null);
-  useScrollResetOnPage(listScrollRef, pagination.currentPage);
+  useScrollResetOnPage(listScrollRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
     items,
     focusedItem: focusedTicket,
@@ -120,7 +120,7 @@ export const SupportTicketList = ({
           <EmptyState
             icon={Headphones}
             heading={hasFilter ? 'No matching requests' : (SUPPORT_EMPTY_HEADINGS[kpiFilter] || 'No support requests')}
-            body={hasFilter ? 'Change filters or search again.' : 'Support requests for this scope will appear here.'}
+            body={hasFilter ? 'Change filters or search again.' : null}
           >
             {hasFilter && (
               <Button

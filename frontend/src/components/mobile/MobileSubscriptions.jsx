@@ -242,7 +242,7 @@ export const MobileSubscriptions = ({
                     : filters?.search
                       ? `No subscribers match "${filters.search}".`
                       : controller.hasFilter
-                        ? 'Try clearing filters to see every subscriber.'
+                        ? 'Try another filter.'
                         : controller.kpiEmptyCause
                           ? `No subscribers in the ${controller.activeKpiLabel} scope.`
                           : 'Subscribers will appear here once they register.'}

@@ -106,7 +106,7 @@ export const StaffDesktopWorkspace = ({
   const hasAny = items.length > 0;
   const signal = getStaffSignal({ stats:{...stats,total:exactCount ?? stats.total,[kpiFilter]:exactCount ?? stats[kpiFilter]}, kpiFilter, loading, loadError, hasAny });
 
-  useScrollResetOnPage(listScrollRef, pagination.currentPage);
+  useScrollResetOnPage(listScrollRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
     items,
     focusedItem: focusedStaff,

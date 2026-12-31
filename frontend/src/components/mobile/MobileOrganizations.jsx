@@ -44,6 +44,7 @@ export const MobileOrganizations = ({
   hasMore = false,
   onLoadMore,
   page = 1,
+  sourceIsPrefix=false,
 }) => {
   const warmingUp = useSkeletonWarmup();
   const controller = useMobileOrganizationsController({
@@ -54,6 +55,7 @@ export const MobileOrganizations = ({
     hasMore,
     onLoadMore,
     page,
+    sourceIsPrefix,
     loading,
     isFetching,
     isPlaceholderData,
@@ -201,12 +203,12 @@ export const MobileOrganizations = ({
                   label={errorMessage ? 'Organizations did not load' : 'No organizations found'}
                   reason={filters.search ? 'search' : hasFilter ? 'filtered' : 'empty'}
                   hint={errorMessage
-                    ? 'Try again before treating the registry as empty.'
+                    ? 'Try again to load organizations.'
                     : filters.search
                       ? `No organizations match "${filters.search}".`
                       : hasFilter
-                        ? 'Try clearing filters to see the full registry.'
-                        : 'Organizations will appear here when available.'}
+                        ? 'Try another filter.'
+                        : null}
                   onRecover={errorMessage
                     ? onRetry
                     : hasFilter

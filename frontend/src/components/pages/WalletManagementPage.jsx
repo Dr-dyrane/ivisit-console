@@ -153,6 +153,9 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin, demo }) =>
         loadError={controller.loadError}
         hasLoaded={controller.hasLoaded}
         isFetching={controller.isFetching}
+        hasMore={Boolean(controller.hasMore?.[controller.activeTab])}
+        loadingMore={controller.loadingMore}
+        onLoadMore={controller.handleLoadMore}
         roleKind={admin ? 'admin' : 'org_admin'}
         activeTab={controller.activeTab}
         setActiveTab={controller.setActiveTab}
@@ -172,6 +175,5 @@ const ScopedWalletManagementPage = ({ user, profile, admin, orgAdmin, demo }) =>
     </div>
   );
 };
-
 export { PaymentReceiptDialog } from './wallet/PaymentReceiptDialog';
 export { PaymentsDesktopWorkspace } from './wallet/PaymentsDesktopWorkspace';

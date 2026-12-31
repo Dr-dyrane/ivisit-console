@@ -63,12 +63,12 @@ export const useHospitalsPageController = () => {
   const [activeActionFeedback, setActiveActionFeedback] = useState(null);
   const [sortConfig, setSortConfig] = useState(HOSPITAL_DEFAULT_SORT);
 
-  const pagination = usePagination(HOSPITAL_PAGE_SIZE);
+  const pagination = usePagination(HOSPITAL_PAGE_SIZE,{accumulates:true});
   const { resetPagination, setTotalCount } = pagination;
   // Actor identity belongs to the query cache as well as its RLS filter.
   // Switching actor or window/prefix mode starts at page one before any child commits.
   const actorScope = JSON.stringify([profile?.id || null, admin, orgAdmin, provider, driver, organizationScopeId]);
-  const pagingScope = JSON.stringify([actorScope, isMobile]);
+  const pagingScope = JSON.stringify([actorScope]);
   const [previousPagingScope, setPreviousPagingScope] = useState(pagingScope);
   if (previousPagingScope !== pagingScope) {
     if (JSON.parse(previousPagingScope)[0] !== actorScope) {
@@ -111,10 +111,10 @@ export const useHospitalsPageController = () => {
       itemsPerPage: pagination.itemsPerPage,
       offset: pagination.paginationRange.start,
       sortConfig,
-      compact: isMobile,
+      compact: true,
       currentPage: pagination.currentPage,
     });
-    const scopedFilter = { ...nextFilter, actorScope, compact: isMobile };
+    const scopedFilter = { ...nextFilter, actorScope, compact: true };
 
     if (admin) return scopedFilter;
 
@@ -189,7 +189,7 @@ export const useHospitalsPageController = () => {
   useEffect(() => {
     if (loading || isPlaceholderData || queryError) return;
     const lastPage = Math.max(1, Math.ceil(count / pagination.itemsPerPage));
-    if (isMobile && pagination.currentPage > lastPage) {
+    if (pagination.currentPage > lastPage) {
       // The refreshed prefix already contains the authoritative smaller set.
       // Seed the exact clamped cache key before its render; do not resurrect a
       // previous page or briefly erase rows after a retirement.

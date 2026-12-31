@@ -22,7 +22,7 @@ export const useWalletReceiptHandoff = ({ actorId, allowed, setActiveTab, setSel
     getWalletPaymentById(paymentId, actorId).then(payment => {
       if (!active) return;
       if (payment) setSelectedPayment(payment);
-      else toast.info('This payment is unavailable in your current workspace.');
+      else toast.info('This payment is unavailable to your account.');
       clearReceipt();
     }).catch(() => {
       if (!active) return;

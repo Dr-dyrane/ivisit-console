@@ -111,6 +111,7 @@ const hasActiveUserFilters = (filters = {}) => Boolean(
  */
 export const MobileUsers = ({
     users,
+    sourceIsPrefix=false,
     loading,
     statistics,
     exactCount,
@@ -175,6 +176,7 @@ export const MobileUsers = ({
     });
     const accumulatorRef = useRef({ signature: null, order: [], byId: new Map(), lastSource: null });
     const userRows = useMemo(() => {
+        if(sourceIsPrefix)return sourceUsers;
         const store = accumulatorRef.current;
         const reset = () => { store.order = []; store.byId = new Map(); };
         const absorb = (row) => {
@@ -194,7 +196,7 @@ export const MobileUsers = ({
             else sourceUsers.forEach(absorb);
         }
         return store.order.map((id) => store.byId.get(id));
-    }, [sourceUsers, filterSignature]);
+    }, [sourceUsers, filterSignature,sourceIsPrefix]);
 
     const { displayItems: displayUsers, isBuffering } = useStableList(userRows, loading);
     const warmingUp = useSkeletonWarmup();
@@ -365,7 +367,7 @@ export const MobileUsers = ({
                                         : filters?.search
                                             ? `No users match "${filters.search}".`
                                             : hasFilter
-                                                ? 'Try clearing filters to see the full directory.'
+                                                ? 'Try another filter.'
                                                 : 'Users will appear here once registered.'}
                                     onRecover={!errorMessage && (filters?.search || hasFilter)
                                         ? () => setFilters(prev => ({ ...prev, search: '', kpiFilter: 'all' }))

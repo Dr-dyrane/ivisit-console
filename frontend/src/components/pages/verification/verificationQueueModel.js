@@ -118,12 +118,12 @@ export const createVerificationFilterSchema = (queueType, canApprove = false, ca
 export const getVerificationEmptyState = ({ queueType, canApprove, hasFilter }) => {
   const noun = queueType === 'providers' ? 'providers' : 'facilities';
   return {
-    heading: hasFilter ? `No matching ${noun}` : (canApprove ? 'All clear' : `No visible ${noun}`),
+    heading: hasFilter ? `No matching ${noun}` : (canApprove ? 'All clear' : `No ${noun} to review`),
     body: hasFilter
-      ? 'Change filters or search again.'
+      ? 'Try a different search or filter.'
       : (canApprove
         ? `No ${noun} awaiting review.`
-        : `${queueType === 'providers' ? 'Provider' : 'Facility'} applications are not visible for this role.`),
+        : `New applications will appear here.`),
   };
 };
 

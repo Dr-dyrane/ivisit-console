@@ -114,7 +114,7 @@ export const UsersDesktopWorkspace = ({
   const hasAny = items.length > 0;
   const signal = getUsersSignal({ stats, kpiFilter, loadError, statisticsError, hasAny });
 
-  useScrollResetOnPage(listScrollRef, pagination.currentPage);
+  useScrollResetOnPage(listScrollRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
     items,
     focusedItem: focusedUser,
@@ -211,7 +211,7 @@ export const UsersDesktopWorkspace = ({
             <EmptyState
               icon={Users}
               heading={hasFilter ? 'No matching users' : (USERS_EMPTY_HEADINGS[kpiFilter] || 'No users yet')}
-              body={hasFilter ? 'Change filters or search again.' : 'User records for this scope will appear here.'}
+              body={hasFilter ? 'Try another search or filter.' : null}
             >
               {hasFilter && (
                 <Button

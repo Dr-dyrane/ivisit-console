@@ -214,7 +214,7 @@ export const useEmergencyRequestsController = () => {
         openedDeepLinkRef.current = deepLinkKey;
         setDeepLinkResolution({key: deepLinkKey, id: request?.id || null, record: request || null});
         if (!request) {
-          toast.info('Request is unavailable in your current scope.');
+          toast.info('This request is unavailable to your account.');
           return;
         }
         handleViewDetails(request);

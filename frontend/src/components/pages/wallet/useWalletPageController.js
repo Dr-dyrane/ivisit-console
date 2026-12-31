@@ -29,7 +29,7 @@ export const useWalletPageController = ({ profile, isAdmin, isOrgAdmin, isMobile
   const [search, setSearch] = useState('');
   const [filtersByTab, setFiltersByTab] = useState(createWalletFilters);
   const [mobileLoadingMore, setMobileLoadingMore] = useState(false);
-  const [mobileLimit, setMobileLimit] = useState(20);
+  const [mobileLimit, setMobileLimit] = useState(() => isMobile ? 20 : 50);
   const hasLoadedRef = useRef(false);
   const isMountedRef = useRef(false);
   const fetchRequestRef = useRef(0);
@@ -60,7 +60,7 @@ export const useWalletPageController = ({ profile, isAdmin, isOrgAdmin, isMobile
         profile,
         isAdmin,
         isOrgAdmin,
-        limit: isMobile ? mobileLimit : 50,
+        limit: mobileLimit,
       });
 
       if (!canUpdateRouteState()) return;
@@ -81,7 +81,7 @@ export const useWalletPageController = ({ profile, isAdmin, isOrgAdmin, isMobile
         setMobileLoadingMore(false);
       }
     }
-  }, [isAdmin, isMobile, isOrgAdmin, mobileLimit, profile]);
+  }, [isAdmin, isOrgAdmin, mobileLimit, profile]);
 
   useEffect(() => {
     fetchData();

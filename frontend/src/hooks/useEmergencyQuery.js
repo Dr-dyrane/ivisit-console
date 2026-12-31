@@ -1,3 +1,4 @@
+import {readDirectoryPrefix} from './readDirectoryPrefix';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getEmergencyRequest,
@@ -43,7 +44,7 @@ const getEmergencyRequestSnapshot = async (requestId) => {
 export function useEmergencyQuery(filter = {}, { enabled = true } = {}) {
   const query = useQuery({
     queryKey: ['emergency', filter],
-    queryFn: ({ signal }) => getEmergencyRequestsPage({ ...filter, abortSignal: signal }),
+    queryFn: ({ signal }) => readDirectoryPrefix(getEmergencyRequestsPage,{ ...filter, abortSignal: signal }),
     enabled,
     staleTime: 30_000,
     // v5 equivalent of keepPreviousData - avoids a flash to empty while refetching

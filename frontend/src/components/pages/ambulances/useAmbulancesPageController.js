@@ -47,7 +47,7 @@ export const useAmbulancesPageController = () => {
   const selectionVersion = useRef(0);
   const actor=useMemo(()=>({role:admin?'admin':orgAdmin?'org_admin':profile?.role,organization_id:profile?.organization_id||orgId||null,hospital_ids:profile?.hospital_ids||[],organization_scope:profile?.organization_scope||null}),[admin,orgAdmin,profile,orgId]);
 
-  const pagination = usePagination(AMBULANCE_PAGE_SIZE);
+  const pagination = usePagination(AMBULANCE_PAGE_SIZE,{accumulates:true});
   const {
     currentPage,
     itemsPerPage,
@@ -69,7 +69,7 @@ export const useAmbulancesPageController = () => {
     filters,
     kpiFilter,
     sortConfig,
-    isMobile,
+    isMobile:true,
     currentPage,
     itemsPerPage,
     offset: paginationRange.start,

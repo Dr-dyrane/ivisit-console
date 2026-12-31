@@ -16,6 +16,7 @@ import {useAuth} from '../contexts/AuthContext';
 import {checkRouteAccess} from '../config/routes';
 import {isStablePhoneRoot} from '../config/mobileNavigation';
 import {usePhoneStackScroll} from './usePhoneStackScroll';
+import {useNativeRouteMotion} from './useNativeRouteMotion';
 import './mobileShell.css';
 
 export const AppShell = ({ children, routeLocation }) => {
@@ -32,7 +33,9 @@ export const AppShell = ({ children, routeLocation }) => {
   const mapCanvas=compactChrome&&location.pathname==='/map';
   const standaloneMap=normalizeShellPath(location.pathname)==='/map';
   useShellKeyboardViewport(compactChrome&&!standaloneMap,location.pathname);
-  const scrollPort=usePhoneStackScroll(compactChrome&&!standaloneMap&&!routeLocation,location,[user?.id,profile?.id,profile?.role,profile?.organization_id,profile?.provider_type].join('|'));
+  const sceneScope=[user?.id,profile?.id,profile?.role,profile?.organization_id,profile?.provider_type].join('|');
+  const scrollPort=usePhoneStackScroll(compactChrome&&!standaloneMap&&!routeLocation,location,sceneScope,!compactStack&&!["/search","/notifications"].includes(location.pathname));
+  const scene=useNativeRouteMotion(compactChrome&&!standaloneMap&&!routeLocation,location,compactStack,sceneScope);
 
   if(standaloneMap) return <StandaloneMapScreen inactive={Boolean(routeLocation)}>{children}</StandaloneMapScreen>;
 
@@ -53,7 +56,7 @@ export const AppShell = ({ children, routeLocation }) => {
           ref={scrollPort} id="main-content"
           data-today-foreground={todayCanvas?true:undefined}
           data-compact-scrollport={compactChrome&&!mapCanvas?'true':undefined}
-          className={`flex-1 min-h-0 ${!hideNav ? "bg-transparent" : "bg-background dark:bg-background"} relative overflow-y-auto overflow-x-hidden scroll-smooth ${(isMobile || isBleedPage) ? 'no-scrollbar' : 'custom-scrollbar'} ${!hideNav && !isPhone ? (usesCompactNavigation ? "pt-12 md:pt-16" : "pt-16") : ""}`}
+          className={`flex-1 min-h-0 ${!hideNav ? "bg-transparent" : "bg-background dark:bg-background"} relative overflow-y-auto overflow-x-hidden ${compactChrome ? "scroll-auto" : "scroll-smooth"} ${(isMobile || isBleedPage) ? 'no-scrollbar' : 'custom-scrollbar'} ${!hideNav && !isPhone ? (usesCompactNavigation ? "pt-12 md:pt-16" : "pt-16") : ""}`}
         >
           <div
             data-shell-content
@@ -65,7 +68,7 @@ export const AppShell = ({ children, routeLocation }) => {
             }}
             className="relative z-10"
           >
-            <div data-compact-scroll-content={compactChrome&&!mapCanvas?'true':undefined} className={(hideNav || isBleedPage || usesCompactNavigation) ? "" : "md:p-6"}>
+            <div ref={scene} data-native-route-scene={compactChrome&&!mapCanvas?true:undefined} data-compact-scroll-content={compactChrome&&!mapCanvas?'true':undefined} className={(hideNav || isBleedPage || usesCompactNavigation) ? "" : "md:p-6"}>
               {children}
             </div>
           </div>
