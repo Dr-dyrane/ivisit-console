@@ -71,25 +71,6 @@
 .today-hero-solo { max-width:12em; font-size:34px; }
 .today-primary-action { border-radius:30px; min-height:72px; }
 .today-primary-caption { font-size:15px; font-weight:650; letter-spacing:-.02em; }
-/* The whole collapsed card is the action; neutral shared material, no navy
-   stack face and no nested hover geometry. Expanded rows retain their own area. */
-.today-recommendation-face {
-  padding:0;
-  border-radius:30px;
-  background:var(--ds-surface-3);
-  overflow:hidden;
-}
-.today-recommendation-toggle {
-  min-height:60px;
-  padding:14px;
-  border-radius:inherit;
-  transition:background-color 150ms ease;
-}
-.today-recommendation-toggle:is(:hover,:focus-visible) { background:var(--ds-surface-input); }
-.today-recommendation-toggle:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
-@media (prefers-reduced-transparency:reduce), (prefers-contrast:more) {
-  .today-recommendation-face { background:color-mix(in srgb,hsl(var(--foreground)) 10%,hsl(var(--background))); }
-}
 .today-metric-tile.surface-card { min-height:108px; border-radius:22px; padding:13px; position:relative; overflow:hidden; }
 .today-metric-label { font-size:13px; font-weight:550; line-height:1.28; }
 .today-metric-number { font-size:38px; line-height:1.15; letter-spacing:-.06em; margin:8px 0 3px; }

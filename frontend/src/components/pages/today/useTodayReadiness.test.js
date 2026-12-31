@@ -20,9 +20,9 @@ test('active row and stale read suppressed',async()=>{
  expect(await readTodayStaffing(profile,d)).toBeNull();
  const times=[0,16000];expect(await readTodayStaffing(profile,fixture(),()=>times.shift())).toBeNull();
 });
-test('recommendation owns route without duplicate shortcut or hero collision',()=>{
+test('recommendation owns shortcut but verified fact survives hero route',()=>{
  const readinessRecommendation={id:'ivi-staffing',path:'/ambulances'};
  const quickActions=[{id:'fleet',path:'/ambulances'},{id:'pricing',path:'/pricing'}];
  expect(getTodayRecommendationPresentation({hero:{path:'/emergencies'},quickActions,readinessRecommendation})).toMatchObject({proactive:readinessRecommendation,shortcuts:[quickActions[1]]});
- expect(getTodayRecommendationPresentation({hero:{path:'/ambulances'},quickActions,readinessRecommendation}).proactive).toBeNull();
+ expect(getTodayRecommendationPresentation({hero:{path:'/ambulances'},quickActions,readinessRecommendation}).proactive).toEqual(readinessRecommendation);
 });

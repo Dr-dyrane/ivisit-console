@@ -15,29 +15,27 @@ describe('mobile Today expandable recommendations',()=>{
   const rows=[{id:'staff',label:'Check staff',meta:'3 records',detail:'Check staff records',actionLabel:'Open staff',path:'/doctors'}];
   beforeEach(()=>{globalThis.IS_REACT_ACT_ENVIRONMENT=true;host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);});
   afterEach(async()=>{await act(async()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
-  it('keeps urgent review accessible immediately, expands all scoped recommendations and collapses without dropping setup',async()=>{
+  it('keeps urgent review, routine shortcuts and setup without a fake recommendation section',async()=>{
     const onAction=jest.fn();
     await act(async()=>root.render(<MobileToday today={next} invitationContent={<section data-today-invitation-stack>{setup}</section>} quickActions={quickActions} rows={rows} live onAction={onAction}/>));
-    const toggle=host.querySelector('[data-today-recommendation-toggle]');
-    const details=host.querySelector('#today-recommendation-details');
-    expect(toggle.textContent).toContain('More recommendations');
-    expect(toggle.textContent).not.toContain('Get started');
-    expect(details.hasAttribute('inert')).toBe(true);
-    expect(host.querySelectorAll('[data-today-stack-layer]')).toHaveLength(1);
-    expect(details.contains(host.querySelector('[data-today-quick-section]'))).toBe(false);
-    expect(host.querySelector('[data-today-hero]').contains(host.querySelector('[data-today-primary-action]'))).toBe(true);
-    expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(false);
-    await act(async()=>host.querySelector('button[data-today-primary-action][aria-label="Review requests"]').click());
-    expect(onAction).toHaveBeenCalledWith('/emergencies');
-    await act(async()=>toggle.click());
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(details.hasAttribute('inert')).toBe(false);
+    expect(host.querySelector('[data-today-recommendations]')).toBeNull();
     expect(host.querySelectorAll('[data-today-stack-layer]')).toHaveLength(0);
+    await act(async()=>host.querySelector('[data-today-primary-action]').click());
+    expect(onAction).toHaveBeenCalledWith('/emergencies');
     await act(async()=>host.querySelector('button[aria-label="Hospitals"]').click());
     expect(onAction).toHaveBeenCalledWith('/hospitals');
-    await act(async()=>toggle.click());
-    expect(details.hasAttribute('inert')).toBe(true);
     expect(host.querySelectorAll('[data-organization-setup-card]')).toHaveLength(1);
+  });
+  it('shows one real blocker and additional genuine blockers on explicit disclosure',async()=>{
+    const blocked=[{id:'link',label:'Link needed',disabled:true,disabledReason:'Ask your admin.'},{id:'access',label:'Access needed',disabled:true,disabledReason:'An admin must assign the role.'}];
+    await act(async()=>root.render(<MobileToday today={next} rows={[...rows,...blocked]} live/>));
+    const toggle=host.querySelector('[data-today-recommendation-toggle]');
+    expect(toggle.textContent).toContain('See all (2)');
+    expect(host.querySelector('[data-mobile-today-row="link"]')).toBeTruthy();
+    expect(host.querySelector('#today-recommendation-details').hidden).toBe(true);
+    await act(async()=>toggle.click());
+    expect(host.querySelector('#today-recommendation-details').hidden).toBe(false);
+    expect(host.querySelector('[data-mobile-today-row="staff"]')).toBeNull();
   });
   it('only replaces the forward arrow during a pending primary navigation',async()=>{
     const onAction=jest.fn();
@@ -136,28 +134,13 @@ describe('mobile Today expandable recommendations',()=>{
     expect(host.querySelector('h2').className).not.toContain('md:text-5xl');
     expect(host.querySelector('[data-actionable-signal]').className).toContain('signal-eyebrow-quiet');
   });
-  it('keeps routine work primary and setup separate without duplication',async()=>{
-    await act(async()=>root.render(<MobileToday today={{...next,tone:'success'}} invitationContent={<section data-today-invitation-stack>{setup}</section>} quickActions={quickActions} rows={rows} live/>));
-    const details=host.querySelector('#today-recommendation-details');
-    expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(false);
-    expect(details.contains(host.querySelector('button[data-today-primary-action][aria-label="Review requests"]'))).toBe(false);
-    expect(host.querySelector('[data-today-invitation-stack]').contains(host.querySelector('[data-organization-setup-card]'))).toBe(true);
-    expect(host.querySelectorAll('[data-organization-setup-card]')).toHaveLength(1);
-    expect(host.querySelector('button[aria-label="Defer setup for now"]')).toBeNull();
-    expect(details.contains(host.querySelector('[data-organization-setup-card]'))).toBe(false);
-    await act(async()=>host.querySelector('[data-today-recommendation-toggle]').click());
-    expect(details.hasAttribute('inert')).toBe(false);
-    expect(host.querySelectorAll('[data-organization-setup-card]')).toHaveLength(1);
-  });
-  it('keeps workspace guide outside operational recommendation disclosure',async()=>{
+  it('keeps setup and workspace guide separate from recommendations',async()=>{
     const guide=<div data-today-guide-entry>Workspace guide</div>;
     await act(async()=>root.render(<MobileToday today={next} invitationContent={<section data-today-invitation-stack>{setup}{guide}</section>} quickActions={quickActions} rows={rows} live/>));
-    const details=host.querySelector('#today-recommendation-details');
-    expect(details.contains(host.querySelector('[data-today-guide-entry]'))).toBe(false);
-    await act(async()=>host.querySelector('[data-today-recommendation-toggle]').click());
-    expect(details.contains(host.querySelector('[data-today-guide-entry]'))).toBe(false);
+    expect(host.querySelector('[data-today-recommendations]')).toBeNull();
+    expect(host.querySelector('[data-today-invitation-stack]').contains(host.querySelector('[data-today-guide-entry]'))).toBe(true);
+    expect(host.querySelectorAll('[data-organization-setup-card]')).toHaveLength(1);
   });
-
   it('shows one proactive recommendation without a duplicate or extra panel',async()=>{
     const onAction=jest.fn(),fleet={id:'fleet',icon:Activity,path:'/ambulances',label:'Ambulances'};
     const readinessRecommendation={id:'ivi-staffing',label:'An ambulance needs a driver',meta:'Staffing',detail:'Review one vehicle.',actionLabel:'Review fleet',path:'/ambulances',tone:'warning'};
@@ -165,7 +148,6 @@ describe('mobile Today expandable recommendations',()=>{
     expect(host.querySelectorAll('[data-today-recommendations]')).toHaveLength(1);
     expect(host.querySelector('[data-today-readiness-recommendation]').textContent).toContain(readinessRecommendation.label);
     expect(host.querySelector('button[aria-label="Ambulances"]')).toBeNull();
-    await act(async()=>host.querySelector('[data-mobile-today-row="ivi-staffing"] button').click());
     await act(async()=>host.querySelector('button[aria-label="Review fleet"]').click());
     expect(onAction).toHaveBeenCalledWith('/ambulances');
     await act(async()=>root.render(<MobileToday today={next} quickActions={[fleet]} rows={rows} live onAction={onAction}/>));

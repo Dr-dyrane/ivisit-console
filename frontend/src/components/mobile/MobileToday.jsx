@@ -1,15 +1,10 @@
 import { ExpressiveNumber } from '../console/ExpressiveNumber';
 import { SpatialDestinationGlyph } from '../console/SpatialDestinationGlyph';
 import { SignalEyebrow, COMPACT_DISPLAY_HEADLINE, DESKTOP_DISPLAY_HEADLINE } from '../console/SignalPanel';
-import React, { useCallback, useMemo, useState, useLayoutEffect, useRef } from 'react';
-import { revealDisclosure } from '../../utils/revealDisclosure';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useCallback, useState, useLayoutEffect, useRef } from 'react';
 import {
     Activity,
     ArrowRight,
-    CheckCircle2,
-    ChevronRight,
-    CircleDashed,
     ChevronDown,
     Loader2,
     LockKeyhole,
@@ -18,7 +13,6 @@ import { PullToRefresh } from './PullToRefresh';
 import { MobilePageShell } from './MobilePageShell';
 import { useFeedback } from '../../hooks/useFeedback';
 import { FEEDBACK_TYPES } from '../../contexts/FeedbackContext';
-import { mobileEasing } from './mobileMotion';
 // Mobile canon kit: the loading truth (forced warm-up + Updating pill), the
 // hairline whisper, and the control press primitive live in shared components
 // (extraction source: CANON_COMPONENT_SPECS.md). This page keeps its DOMAIN -
@@ -119,71 +113,21 @@ const MobileTodaySkeleton = ({adaptiveTablet=false,desktop=false,weekdayTitle}) 
     </div>
 );
 
-// Action row — expand-in-place disclosure (desktop DetailRow in mobile grammar; NOT a
-// detail sheet — dashboards do not open record sheets). Row press is card-grade
-// (0.988) and stays page-local (INFO feedback on onClick, not TapCard's pointerdown);
-// the revealed action pill is the canon TapButton (control 0.96, CLICK feedback baked)
-// with the same Loader2 + 'Opening...' feedback as every other route action.
-// onNavigate takes the raw path; the pill only renders when the path exists.
-const MobileTodayActionRow = ({ row, expanded, onToggle, onNavigate, routingPath }) => {
-    const StatusIcon = row.loading ? Loader2 : row.disabled ? LockKeyhole : row.done ? CheckCircle2 : CircleDashed;
+// One verified recommendation = one visible row and one direct action.
+// A permission blocker remains readable, without offering a dead button.
+const MobileTodayActionRow = ({ row, onNavigate, routingPath }) => {
+    const Icon = row.disabled ? LockKeyhole : Activity;
     const isOpening = Boolean(row.path) && routingPath === row.path;
-    const rowState = row.disabled ? 'unavailable' : isOpening ? 'opening' : expanded ? 'expanded' : 'idle';
-    const tone = toneClass[row.tone] || toneClass.muted;
-
-    return (
-        <div
-            data-mobile-today-row={row.id}
-            data-state={rowState}
-            aria-disabled={row.disabled ? 'true' : undefined}
-            className={row.disabled ? 'opacity-70' : undefined}
-        >
-            <motion.button
-                type="button"
-                whileTap={{ scale: 0.988 }}
-                data-interactive-row
-                onClick={(event) => onToggle(event, row.id)}
-                aria-expanded={expanded}
-                aria-label={`${row.label}: ${row.meta}${row.disabledReason ? `. ${row.disabledReason}` : ''}`}
-                className="flex w-full items-center gap-3 rounded-inner px-2 py-3 text-left transition-colors active:bg-foreground/[0.06] dark:active:bg-white/[0.08]"
-            >
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill identity-orb ${tone}`}>
-                    <StatusIcon className={`h-4 w-4 ${row.loading ? 'animate-spin' : ''}`} />
-                </span>
-                <span className="min-w-0 flex-1">
-                    <span className="block break-words text-[15px] font-medium leading-5 text-foreground">{row.label}</span>
-                    <span className="text-meta mt-0.5 block break-words text-muted-foreground">{row.meta}</span>
-                </span>
-                <ChevronRight
-                    className={`h-4 w-4 shrink-0 text-muted-foreground/60 transition-transform ${expanded ? 'rotate-90' : ''}`}
-                />
-            </motion.button>
-            {expanded && (
-                <motion.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.18, ease: mobileEasing }}
-                    className="px-2 pb-3 pl-14"
-                >
-                    <p className="text-xs leading-5 text-foreground/80">{row.detail}</p>
-                    {row.disabledReason && (
-                        <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{row.disabledReason}</p>
-                    )}
-                    {row.path && row.actionLabel && !row.disabled && (
-                        <TapButton
-                            onClick={() => onNavigate?.(row.path)}
-                            data-state={isOpening ? 'opening' : 'idle'}
-                            aria-label={`${row.actionLabel}${isOpening ? ', opening' : ''}`}
-                            className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-pill bg-foreground/[0.08] px-4 text-xs font-semibold text-foreground transition-colors active:bg-foreground/[0.12] dark:bg-white/[0.10] dark:active:bg-white/[0.14]"
-                        >
-                            {isOpening ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
-                            {isOpening ? 'Opening...' : row.actionLabel}
-                        </TapButton>
-                    )}
-                </motion.div>
-            )}
-        </div>
-    );
+    const inner = <><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-pill identity-orb ${toneClass[row.tone] || toneClass.muted}`}><Icon className="h-4 w-4" aria-hidden="true"/></span>
+      <span className="min-w-0 flex-1"><span className="block break-words text-[15px] font-medium leading-5 text-foreground">{row.label}</span>
+      {row.disabled && <span className="text-meta mt-1 block break-words text-muted-foreground">{row.disabledReason}</span>}</span></>;
+    return <div data-mobile-today-row={row.id} data-state={row.disabled?'unavailable':isOpening?'opening':'idle'} aria-disabled={row.disabled ? 'true' : undefined}>
+      {row.disabled ? <div role="status" className="flex min-h-[62px] items-center gap-3 py-2">{inner}</div>
+       : <TapButton onClick={()=>onNavigate?.(row.path)} disabled={Boolean(routingPath)} aria-busy={isOpening||undefined}
+           aria-label={row.actionLabel||row.label} className="flex min-h-[62px] w-full items-center gap-3 rounded-inner py-2 text-left hover:bg-foreground/[0.05]">
+           {inner}<span className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-pill bg-foreground/[0.08] px-3 text-xs font-semibold">{isOpening?<Loader2 className="h-3.5 w-3.5 animate-spin"/>:null}{row.actionLabel||'Review'}</span>
+         </TapButton>}
+    </div>;
 };
 
 export const MobileToday = ({
@@ -210,10 +154,8 @@ export const MobileToday = ({
     // Forced skeleton on every mount (canon useSkeletonWarmup): guarantees a
     // skeleton-first load on cached bottom-nav navigation, not just on refresh.
     const warmingUp = useSkeletonWarmup();
-    const [expandedRow, setExpandedRow] = useState(null);
     const [recommendationsExpanded, setRecommendationsExpanded] = useState(false);
     const frameRef = useRef(null);
-    const recommendationDetails = useRef(null);
     const [splitWidth, setSplitWidth] = useState(desktop);
     useLayoutEffect(() => {
         if (!adaptiveTablet || !frameRef.current) { setSplitWidth(false); return; }
@@ -226,20 +168,12 @@ export const MobileToday = ({
         return () => { observer?.disconnect(); window.removeEventListener('resize', sync); };
     }, [adaptiveTablet]);
     const splitToday = adaptiveTablet && splitWidth;
-    const reduceMotion = useReducedMotion();
     const { triggerFromEvent } = useFeedback({optional:desktop});
 
     // Skeleton while warming up OR while the parent's live data is still pending.
     // When it clears, the whole dashboard swaps in a single commit — no top-to-bottom
     // assemble, no entrance motion; the skeleton already held the exact layout.
     const showSkeleton = (!desktop && warmingUp) || Boolean(loading) || !today;
-
-    // Desktop parity: an expanded id that no longer exists in the recomputed rows
-    // (role/live flip) silently collapses instead of pointing at a ghost row.
-    const activeExpandedRow = useMemo(() => (
-        (rows.some((row) => row.id === expandedRow) || readinessRecommendation?.id===expandedRow) ? expandedRow : null
-    ), [expandedRow, rows, readinessRecommendation]);
-    React.useEffect(()=>{if(!readinessRecommendation && expandedRow==='ivi-staffing')setExpandedRow(null);},[readinessRecommendation,expandedRow]);
 
     const handleNavigate = useCallback((event, path, item) => {
         if (!path) return;
@@ -248,11 +182,6 @@ export const MobileToday = ({
         else onAction?.(path);
     }, [onAction, triggerFromEvent]);
 
-    const handleToggleRow = useCallback((event, rowId) => {
-        triggerFromEvent(event, { variant: FEEDBACK_TYPES.INFO, color: 'hsl(var(--foreground))', haptic: true, sound: true });
-        setExpandedRow((current) => (current === rowId ? null : rowId));
-    }, [triggerFromEvent]);
-
     const hero = today || {};
     const HeroIcon = hero.icon || Activity;
     const headline = splitTodayCount(hero.headline);
@@ -260,7 +189,7 @@ export const MobileToday = ({
     const primaryOpening = Boolean(hero.path) && routingPath === hero.path && (!routingIntent || routingIntent === 'primary');
     const openPrimary = () => hero.requestScope ? onAction?.(hero.path, {requestScope:hero.requestScope,source:'primary'}) : onAction?.(hero.path);
     const primaryLabel = hero.primaryAction === 'Review' && hero.path === '/emergencies' ? 'Review requests' : hero.primaryAction;
-    const presentation = getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems, readinessRecommendation });
+    const presentation = getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems, metricCards, readinessRecommendation });
     const primaryCard = (
         <TapButton
             onClick={openPrimary}
@@ -282,7 +211,7 @@ export const MobileToday = ({
         </TapButton>
     );
     const extraActions = presentation.shortcuts;
-    const additionalCards = presentation.recommendations.length;
+    const recommendedRows = [presentation.proactive, ...presentation.recommendations].filter(Boolean);
 
     const heroContent = (
 <section data-mobile-canvas-gutter className="px-4" data-today-hero data-today-tone={hero.tone}>
@@ -311,66 +240,25 @@ export const MobileToday = ({
                                     {primaryCard}
                                 </section>
     );
-    const recommendationContent = (
-(additionalCards > 0 || presentation.proactive) && <section data-mobile-canvas-gutter className="px-4 today-recommendations" data-today-recommendations aria-label="Recommendations">
-                                    <div data-today-stack-face className={`relative isolate ${!recommendationsExpanded && additionalCards > 0 ? (additionalCards > 1 ? 'mb-4' : 'mb-2') : ''}`}>
-                                        {/* Actual layered card silhouettes, not a detached stripe. Opaque
-                                            bases keep the existing translucent card film from showing the
-                                            next layer through its face. Two restrained, inset steps at most. */}
-                                        {!recommendationsExpanded && additionalCards > 1 && (
-                                            <div data-today-stack-layer aria-hidden="true" className="pointer-events-none absolute inset-x-5 top-4 -bottom-4 rounded-card bg-background">
-                                                <div className="h-full rounded-card bg-foreground/[0.045] dark:bg-white/[0.045]" />
-                                            </div>
-                                        )}
-                                        {!recommendationsExpanded && additionalCards > 0 && (
-                                            <div data-today-stack-layer aria-hidden="true" className="pointer-events-none absolute inset-x-2.5 top-2 -bottom-2 rounded-card bg-background">
-                                                <div className="h-full rounded-card bg-foreground/[0.075] dark:bg-white/[0.10]" />
-                                            </div>
-                                        )}
-                                        <div className="relative rounded-card surface-page-elevation today-recommendation-face">
-                                    {presentation.proactive && <div className="px-4 py-2" data-today-readiness-recommendation>
-                                        <MobileTodayActionRow row={presentation.proactive} expanded={activeExpandedRow === presentation.proactive.id} onToggle={handleToggleRow} onNavigate={onAction} routingPath={routingPath}/>
-                                    </div>}
-                                    {additionalCards > 0 && <><TapButton
-                                        aria-expanded={recommendationsExpanded}
-                                        aria-controls="today-recommendation-details"
-                                        data-today-recommendation-toggle
-                                        onClick={() => setRecommendationsExpanded(value => !value)}
-                                        className="today-recommendation-toggle flex w-full items-center gap-2 text-sm font-semibold text-foreground"
-                                    >
-                                        {recommendationsExpanded ? 'Show less' : 'More recommendations'}
-                                        {!recommendationsExpanded && additionalCards > 0 && <span className="tabular-nums text-muted-foreground">{additionalCards}</span>}
-                                        <ChevronDown aria-hidden="true" className={`ml-auto h-4 w-4 transition-transform ${recommendationsExpanded ? 'rotate-180' : ''}`} />
-                                    </TapButton>
-
-                                    <motion.div
-                                        id="today-recommendation-details"
-                                        ref={recommendationDetails}
-                                        onAnimationComplete={()=>{if(recommendationsExpanded) revealDisclosure(recommendationDetails.current);}}
-                                        initial={false}
-                                        animate={{height: recommendationsExpanded ? 'auto' : 0, opacity: recommendationsExpanded ? 1 : 0}}
-                                        transition={{duration: reduceMotion ? 0 : 0.23, ease: mobileEasing}}
-                                        aria-hidden={!recommendationsExpanded}
-                                        inert={!recommendationsExpanded}
-                                        className="overflow-hidden"
-                                    >
-                                        <div className="space-y-3 px-3 pb-1 pt-1">
-                                            {presentation.recommendations.length > 0 && (
-                                                <div className="px-1 py-1">
-                                                    {presentation.recommendations.map((row) => (
-                                                        <React.Fragment key={row.id}>
-                                                            <MobileTodayActionRow row={row} expanded={activeExpandedRow === row.id} onToggle={handleToggleRow} onNavigate={onAction} routingPath={routingPath} />
-                                                        </React.Fragment>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </motion.div></>}
-                                    </div></div>
-                                </section>
+    const recommendationContent = recommendedRows.length > 0 && (
+        <section data-mobile-canvas-gutter className="px-4 today-recommendations" data-today-recommendations aria-label="Recommendations">
+          <div data-today-readiness-recommendation={recommendedRows[0].id==='ivi-staffing'?true:undefined}>
+            <MobileTodayActionRow row={recommendedRows[0]} onNavigate={onAction} routingPath={routingPath}/>
+          </div>
+          {recommendedRows.length > 1 && <>
+            <TapButton aria-expanded={recommendationsExpanded} aria-controls="today-recommendation-details" data-today-recommendation-toggle
+                onClick={()=>setRecommendationsExpanded(value=>!value)}
+                className="flex min-h-11 w-full items-center gap-2 rounded-inner py-2 text-sm font-semibold hover:bg-foreground/[0.05]">
+              {recommendationsExpanded ? 'Show less' : `See all (${recommendedRows.length})`}<ChevronDown aria-hidden="true" className={`ml-auto h-4 w-4 transition-transform ${recommendationsExpanded?'rotate-180':''}`}/>
+            </TapButton>
+            <div id="today-recommendation-details" hidden={!recommendationsExpanded} inert={!recommendationsExpanded}>
+                {recommendedRows.slice(1).map(row=><MobileTodayActionRow key={row.id} row={row} onNavigate={onAction} routingPath={routingPath}/>)}
+            </div>
+          </>}
+        </section>
     );
 
-    const visibleCards = (metricCards ?? presentation.glance).slice(0,2);
+    const visibleCards = presentation.glance;
     const glanceContent = (
 visibleCards.length > 0 && <section data-mobile-canvas-gutter className={`px-4 ${!adaptiveTablet ? "ds-focus-section" : ""}`} data-today-glance>
                                     <div className="grid grid-cols-2 ds-related-grid">

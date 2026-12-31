@@ -97,8 +97,8 @@ describe('Mobile canon kit contract', () => {
     expect(css).toContain(`${elevationSelector} {\n\t\tbox-shadow: var(--surface-page-shadow);`);
     expect(css).toContain('.surface-raised {\n\t\tbackground: hsl(var(--surface-raised));\n\t\tbox-shadow: var(--shadow-sm);');
     expect(groupedList()).not.toContain('rounded-inner bg-foreground/[0.06] dark:bg-white/[0.08]');
-    expect(read('src/components/mobile/MobileToday.jsx')).toContain('rounded-card surface-page-elevation today-recommendation-face');
-    expect(read('src/components/mobile/todayPresentation.css')).toMatch(/\.today-recommendation-face\s*\{[^}]*background:var\(--ds-surface-3\)/);
+    expect(read('src/components/mobile/MobileToday.jsx')).not.toContain('today-recommendation-face');
+    expect(read('src/components/mobile/todayPresentation.css')).not.toContain('today-recommendation-face');
     expect(read('src/components/common/notification-center/NotificationContent.jsx')).toContain('rounded-card surface-card surface-page-elevation');
     expect(read('src/components/common/NotificationCard.jsx')).toContain('rounded-card surface-page-elevation ${standaloneSurface}');
   });

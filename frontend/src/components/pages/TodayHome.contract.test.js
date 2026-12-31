@@ -296,7 +296,7 @@ describe('TodayHome role contract', () => {
     const adminHtml = renderTodayRole('admin');
     expect(adminHtml).toContain('3 requests to review');
     expect(adminHtml).toContain('Review requests');
-    expect(adminHtml).toContain('Review organizations');
+    expect(adminHtml).not.toContain('Review organizations');
 
     const orgAdminHtml = renderTodayRole('org_admin', {
       emergencyStats: { active: 0 },
@@ -304,7 +304,7 @@ describe('TodayHome role contract', () => {
     });
     expect(orgAdminHtml).not.toContain('12 pending approvals');
     expect(orgAdminHtml).toContain('Review facilities');
-    expect(orgAdminHtml).toContain('Check payments');
+    expect(orgAdminHtml).not.toContain('Check payments');
 
     const providerHtml = renderTodayRole('provider');
     expect(providerHtml).toContain('2 visit items');
@@ -314,8 +314,8 @@ describe('TodayHome role contract', () => {
     const sponsorHtml = renderTodayRole('sponsor');
     expect(sponsorHtml).toContain('Impact is ready to review');
     expect(sponsorHtml).toContain('Read only');
-    expect(sponsorHtml).toContain('Review request activity');
-    expect(sponsorHtml).toContain('In impact');
+    expect(sponsorHtml).not.toContain('Review request activity');
+    expect(sponsorHtml).not.toContain('In impact');
     // The DS shadow token + active-state utility pair ('...shadow-e3 active:...')
     // carries the bare substring '3 active' inside class attributes, so this guard
     // pins the rendered copy forms instead: text nodes and aria-label values.
@@ -328,7 +328,7 @@ describe('TodayHome role contract', () => {
     const viewerHtml = renderTodayRole('viewer');
     expect(viewerHtml).toContain('Activation needed');
     expect(viewerHtml).toContain('Ask admin');
-    expect(viewerHtml).toContain('Role assignment needed');
+    expect(viewerHtml).toContain('An admin needs to assign your role before this action is available.');
     expect(viewerHtml).not.toContain('Review requests');
   });
 
@@ -403,7 +403,7 @@ describe('TodayHome role contract', () => {
       userData: { statistics: { roleDistribution: { provider: 268 } } },
     });
 
-    expect(adminHtml).toContain('Manage staff access');
+    expect(adminHtml).not.toContain('Manage staff access');
     expect(adminHtml).not.toContain('268 records');
     expect(adminHtml).not.toContain('Staff: Check staff');
     expect(adminHtml).not.toContain('No staff count yet');
@@ -661,12 +661,12 @@ describe('TodayHome role contract', () => {
     expect(source).toContain('<MobileToday {...props} desktop />');
     expect(source).toContain('<OrganizationSetupCard');
     expect(source).toContain('getTodayRecommendationPresentation');
-    expect(source).toContain('getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems, readinessRecommendation })');
+    expect(source).toContain('getTodayRecommendationPresentation({ hero, rows, quickActions, glanceItems, metricCards, readinessRecommendation })');
     expect(source).toContain('data-today-left-pane');
     expect(source).toContain('data-today-right-pane');
     expect(source).toContain('<MobileGlanceTile');
     expect(source).toContain('data-today-recommendation-toggle');
-    expect(source).toContain('data-today-stack-layer');
+    expect(source).not.toContain('data-today-stack-layer');
     expect(source).toContain('inert={!recommendationsExpanded}');
     expect(source).toContain('data-mobile-today-row={row.id}');
     expect(source).not.toContain('<ConsoleModuleRail');
@@ -722,13 +722,14 @@ describe('TodayHome role contract', () => {
     expect(source).toContain("value: 'Retry needed'");
     expect(source).toContain("meta: 'Live details not ready'");
     expect(source).toContain('const live = !useMockData && !hasTodayDataError && !hasTodayLoading;');
-    expect(source).toContain("const rowState = row.disabled ? 'unavailable' : isOpening ? 'opening' : expanded ? 'expanded' : 'idle';");
-    expect(source).toContain('aria-disabled={row.disabled ? \'true\' : undefined}');
-    expect(source).toContain('aria-expanded={expanded}');
-    expect(source).toContain("aria-label={`${row.label}: ${row.meta}${row.disabledReason ? `. ${row.disabledReason}` : ''}`}");
+    expect(source).toContain("data-state={row.disabled?'unavailable':isOpening?'opening':'idle'}");
+    expect(source).toContain("aria-disabled={row.disabled ? 'true' : undefined}");
+    expect(source).toContain('aria-expanded={recommendationsExpanded}');
+    expect(source).toContain('row.disabledReason');
     expect(source).toContain("data-state={primaryOpening ? 'opening' : 'idle'}");
-    expect(source).toContain("data-state={isOpening ? 'opening' : 'idle'}");
-    expect(source).toContain("{isOpening ? 'Opening...' : row.actionLabel}");
+    expect(source).toContain("aria-busy={isOpening||undefined}");
+    expect(source).not.toContain('More recommendations');
+
 
     const notReadyHtml = renderTodayRole('admin', {
       loading: { emergency: true },

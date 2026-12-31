@@ -194,3 +194,35 @@ Atlas, Ivi, semantic colors and role-safe workflow. Private reference
 screenshots are not included in source control. Recommendations remain a
 separate functional decision; no copy, branding, financial data or imagery
 was imported.
+
+### Global page flattening, horizontal room, and sheet material (08:38–08:42 PT)
+
+Ordinary page groups (mobile, tablet, desktop directories, onboarding lookup,
+page Search/Notifications/Settings) now have no decorative film or redundant
+group horizontal inset. Page gutter and safe row targets remain. Matching
+skeletons follow the same plane. Desktop legacy directories lose their extra
+12px inset on each side. Existing context and genuine sheet groups are
+distinguished; selection/status and purposeful standalone cards remain.
+Shared content sheet material is the opaque Atlas ground/wash with no background
+blur; overlay dimming, focus and interaction behavior remain. Map geographic
+islands retain their established material. See ATLAS_EXPERIENCE_DOCTRINE.md for
+all eleven supplied Cash App reference lessons and responsive stack-page law.
+Deeper navigation migration requires deliberate workflow testing; existing
+adaptive stack/rail paths preserved for this visual candidate.
+148 of 152 focused checks passed; four pre-existing source assertions on
+unchanged SearchRow, TabletMap, SmartHeader and FacilityPricingWorkflow are
+release holds. Optimized production-safe preview compiled and passed hardgates.
+
+### Today recommendations and genuine setup invitation (08:43–08:45 PT)
+
+Founder accepted Vale's recommendation critique. No generic leftover navigation
+or decorative recommendations stack; one direct actionable verified readiness
+row or real blocked access reason, multiple actual needs reveal via See all (n),
+zero hides the section. Actual visible two-card deck now owns deduplication,
+so driver/provider Help remains reachable through Quick Actions. A verified
+readiness condition survives destination collisions. Guide/setup remains
+separate. One coherent Get started with Ivi card, enlarged static coral and
+actual progress donut; no decorative rear plate, switch dots or second card.
+Optional workspace guide remains directly available, including resume/dismiss;
+on setup completion guide can be the one invitation. 83 focused Today/guide
+checks passed. No production, App, backend or real record changes.

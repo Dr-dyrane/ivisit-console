@@ -130,21 +130,16 @@ export function TodayGuideEntry(){
 }
 export function TodayInvitationDeck({setupContent}){
   const {guide,invitation}=useGuideInvitation();
-  const [selection,setSelection]=useState({scope:guide?.scope,card:'setup'});
-  const both=Boolean(setupContent&&invitation.visible);
-  const active=setupContent&&(!invitation.visible||selection.scope!==guide?.scope||selection.card==='setup')?'setup':'guide';
   if(!setupContent&&!invitation.visible)return null;
   return <section data-today-invitation-stack data-mobile-canvas-gutter className="px-4" aria-label="Getting started">
-    <div data-today-invitation-deck data-stacked={both?'true':'false'}>
-      <div data-today-invitation-face-stack className="relative isolate">
-        {both&&<div data-today-invitation-back aria-hidden="true"/>}
-        <div data-today-invitation-front={active} className="relative z-10">
-          {active==='setup'?setupContent:<GuideInvitationFace {...{guide,invitation}}/>}
-        </div>
-      </div>
-      {both&&<TapButton data-today-invitation-switch aria-label={active==='setup'?'Show workspace guide':'Show get started'} onClick={()=>setSelection({scope:guide?.scope,card:active==='setup'?'guide':'setup'})}>
-        <span aria-hidden="true" data-current={active==='setup'}/><span aria-hidden="true" data-current={active==='guide'}/>
-      </TapButton>}
+    <div data-today-invitation-deck className="space-y-2">
+      {setupContent || <GuideInvitationFace {...{guide,invitation}}/>}
+      {setupContent&&invitation.visible&&<div className="flex items-center gap-1">
+        <TapButton data-today-guide-action onClick={guide.begin} aria-label={guide.state.status==='paused'?'Resume workspace guide':'Explore your workspace'} className="flex min-h-11 flex-1 items-center gap-2 rounded-inner px-2 text-sm font-medium hover:bg-foreground/[0.05]">
+          <Compass className="h-4 w-4 shrink-0" aria-hidden="true"/>{guide.state.status==='paused'?'Resume workspace guide':'Workspace guide'}<ArrowRight className="ml-auto h-4 w-4" aria-hidden="true"/>
+        </TapButton>
+        <TapButton onClick={invitation.dismiss} aria-label="Dismiss workspace guide" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-muted-foreground hover:text-foreground"><X className="h-4 w-4" aria-hidden="true"/></TapButton>
+      </div>}
     </div>
   </section>;
 }
