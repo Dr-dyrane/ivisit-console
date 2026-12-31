@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { mobileMotion } from '../mobile/mobileMotion';
 import { useNavigation } from '../../contexts/NavigationContext';
@@ -34,7 +34,39 @@ const DynamicBottomBarContent = ({compact}) => {
     const copilot=useConsoleCopilot();
     const allowed=path=>checkRouteAccess(path,profile,can);
     const showDock=isStablePhoneRoot(location.pathname,profile?.role,profile?.provider_type,allowed);
-    const openIvi=()=>copilot.openRouteIvi();
+    const iviInvoker=useRef(null);
+    const openIvi=event=>{
+        // The sheet may move focus before its passive trap records the opener.
+        const target=event.currentTarget;
+        if(!copilot.isOpen&&(event.detail===0||target===document.activeElement)){
+            iviInvoker.current={target,route:location.key};
+        }
+        copilot.openRouteIvi();
+    };
+    useEffect(()=>{
+        if(copilot.isOpen)return;
+        const opener=iviInvoker.current;
+        iviInvoker.current=null;
+        if(!opener||opener.route!==location.key)return;
+
+        // Modal close restores the dock after trap cleanup; wait for rendered
+        // visibility, not a fixed delay. Never compete with a new focus owner.
+        const {target}=opener;
+        const deadline=performance.now()+500;
+        let frame;
+        const restore=()=>{
+            if(!target.isConnected||target.disabled||document.activeElement!==document.body||
+                document.querySelector('[role="dialog"][aria-modal="true"]'))return;
+            if(target.getClientRects().length&&getComputedStyle(target).visibility==='visible'&&
+                !target.closest('[inert],[aria-hidden="true"]')){
+                target.focus({preventScroll:true});
+            }else if(performance.now()<deadline){
+                frame=requestAnimationFrame(restore);
+            }
+        };
+        frame=requestAnimationFrame(restore);
+        return ()=>cancelAnimationFrame(frame);
+    },[copilot.isOpen,location.key]);
     const userRole = profile?.role || 'viewer';
     const fleetParentPath=hospitalFleetParentPath(location,userRole);
     const routeOwnsAction = routeOwnsShellAction(location.pathname);

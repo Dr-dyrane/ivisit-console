@@ -285,7 +285,8 @@ describe('Console Copilot independent harness', () => {
     expect(dock).toContain("item.action==='ivi'");
     expect(dock).toContain('onClick={onAskIvi}');
     expect(dock).toContain('disabled={iviUnavailable}');
-    expect(bottomBar).toContain('const openIvi=()=>copilot.openRouteIvi()');
+    expect(bottomBar).toContain('onAskIvi={openIvi}');
+    expect(bottomBar).toContain('copilot.openRouteIvi()');
     expect(bottomBar).toContain('iviUnavailable={!copilot.routeIviAvailable}');
     expect(header).toContain('iviUnavailable={!copilot.routeIviAvailable}');
     expect(read('../../components/navigation/MobileNavMenu.jsx')).toContain('useRouteIvi ? copilot.routeIviAvailable : copilot.guideAvailable');
