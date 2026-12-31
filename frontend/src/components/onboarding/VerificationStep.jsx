@@ -159,18 +159,15 @@ export const VerificationStep = ({ card = null }) => {
       </section>}
 
       {(!card || card === "consent") && <>
-      <div className="text-center">
-        <p className="text-base font-semibold">{count} document{count===1?'':'s'} ready for review</p>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">Submission starts review only. No approval or service activation yet.</p>
-      </div>
-      <label className="flex cursor-pointer items-start gap-3 rounded-inner bg-foreground/[0.035] p-4 dark:bg-white/[0.05]">
+      <p className="text-center text-sm font-semibold" role="status">{count} document{count===1?'':'s'} added</p>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 px-1 py-2">
         <input
           type="checkbox"
           checked={formData.termsAccepted}
           onChange={(event) => updateFormData({ termsAccepted: event.target.checked })}
-          className="mt-0.5 h-4 w-4 accent-foreground"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-foreground"
         />
-        <span className="text-sm leading-5 text-muted-foreground">
+        <span className="text-sm leading-6 text-muted-foreground">
           I confirm these details are accurate and accept the{' '}
           <a href="https://www.ivisit.ng/terms" target="_blank" rel="noreferrer" className="font-semibold text-foreground underline underline-offset-4">terms</a>
           {' '}and{' '}

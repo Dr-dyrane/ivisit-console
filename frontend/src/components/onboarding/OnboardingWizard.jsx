@@ -229,11 +229,11 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
             {card.id === 'account' && accountSubtitle && <p>{accountSubtitle}</p>}
             {card.id === 'name' && <p>{card.detail}</p>}
             {(card.id === 'contact' || card.id === 'location' || (card.id === 'summary' && !correctionMode) || (card.id === 'registration' && formData.organizationMode !== 'existing') || card.id === 'evidence' ||
-              card.id === 'evidence-intro') && <p>{card.detail}</p>}
+              card.id === 'evidence-intro' || card.id === 'consent') && <p>{card.detail}</p>}
           </EntryHero>
         </div>
         <div>
-          <div data-onboarding-card={card.id} className={taskVisible && card.id === 'type' ? 'entry-task entry-choices' : taskVisible && ['account', 'name', 'contact', 'location', 'registration', 'summary', 'evidence'].includes(card.id) ? 'entry-task entry-login-task' : 'entry-task surface-group rounded-card'}>
+          <div data-onboarding-card={card.id} className={taskVisible && card.id === 'type' ? 'entry-task entry-choices' : taskVisible && ['account', 'name', 'contact', 'location', 'registration', 'summary', 'evidence', 'consent'].includes(card.id) ? 'entry-task entry-login-task' : 'entry-task surface-group rounded-card'}>
             {helpOpen && (
               <OnboardingIviHelp card={card} profile={profile} organizationType={formData.organizationType}
                 organizationMode={formData.organizationMode} correctionMode={correctionMode}

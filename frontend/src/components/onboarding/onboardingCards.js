@@ -27,7 +27,7 @@ export function onboardingCards(stage,data,correction=false) {
       card('summary',correction?'Review the requested changes':'Review your registration',correction?'Check the requested changes.':'Select any detail to make changes.'),
       card('evidence-intro',guidance.title,guidance.detail,true,true),
       card('evidence','Add documents','Choose a document type.',evidenceValid(data.documents)),
-      card('consent',correction?'Submit requested changes':'Ready to submit?','Confirm your details and accept the terms.'),
+      card('consent',correction?'Submit requested changes':'Ready to submit?',correction?'We’ll review your changes first.':'We’ll review it before you go live.'),
     ];
     default:return [];
   }

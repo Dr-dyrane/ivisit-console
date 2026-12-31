@@ -98,6 +98,8 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     expect(host.querySelector('[aria-label="Choose document type"]').querySelectorAll('button')).toHaveLength(4);
     await click('Continue');
     expect(activeCard()).toBe('consent');
+    expect(host.querySelector('[data-onboarding-card=consent]').classList.contains('surface-group')).toBe(false);
+    expect(host.querySelector('.entry-hero p').textContent).toContain('We’ll review your changes first.');
     expect(host.querySelector('input[type=checkbox]').checked).toBe(false);
     expect(button('Submit changes').disabled).toBe(true);
     await act(async () => host.querySelector('input[type=checkbox]').click());
