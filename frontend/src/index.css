@@ -1310,7 +1310,7 @@ html, body { font-family: var(--ds-font-sans); }
 [data-section-heading="group"] {
   font-size: var(--ds-text-xs);
   font-weight: var(--ds-weight-medium);
-  letter-spacing: normal;
+  letter-spacing: 0;
   color: hsl(var(--muted-foreground));
 }
 .text-identity { font-size: var(--ds-text-sm); }
