@@ -151,11 +151,23 @@
   .entry-choices [role="group"] > button { min-height: 4rem; }
   .entry-journey .entry-grid:has(.entry-choices) { gap: .75rem; padding-block: .5rem; }
 }
-.atlas-entry .onboarding-action-rail { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; }
+.atlas-entry .onboarding-action-rail {
+  --entry-back-width: 48px;
+  --entry-action-gap: .75rem;
+  display: flex; align-items: center; gap: var(--entry-action-gap); margin-top: 1rem;
+}
 .entry-journey .onboarding-action-rail .onboarding-forward,
 .atlas-entry .entry-account-action-rail > button[type="submit"] { flex: 1; min-width: 0; }
-.atlas-entry .onboarding-back { flex: 0 0 48px; width: 48px; height: 48px; }
+/* Balance the left Back slot with matching invisible right padding inside
+   the primary action. Its label stays on the full form's centerline. */
+.atlas-entry .onboarding-action-rail:has(> .onboarding-back) > :is(.onboarding-forward,button[type="submit"]) {
+  padding-inline: .625rem calc(.625rem + var(--entry-back-width) + var(--entry-action-gap));
+  text-align: center;
+  white-space: normal;
+}
+.atlas-entry .onboarding-back { flex: 0 0 var(--entry-back-width); width: var(--entry-back-width); height: 48px; }
 .entry-extras { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.entry-journey .entry-extras.entry-login-centered { display:grid; column-gap:var(--ds-space-2,.5rem); }
 .entry-extras button { margin-block: 0; padding-inline: .5rem; }
 .entry-extras [data-onboarding-guide] { flex: 1 1 13rem; }
 @media (max-width: 47.99rem) {

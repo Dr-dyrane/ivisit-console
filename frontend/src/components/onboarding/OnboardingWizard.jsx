@@ -218,6 +218,8 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
   );
 
   const taskVisible = !watchingGuide;
+  const showHelp = !authPending && !isSubmitting && !submissionUncertain;
+  const balancedHelp = showHelp && appearanceControl && !guideMedia;
   const navigation = { authPending, cards, cardIndex: activeIndex, completedCards, totalCards, journeyProgress, exitControl: currentExitControl, accountQuestion, setAccountQuestion };
   return (
     <section className="entry-journey" aria-labelledby={watchingGuide?"onboarding-guide-title":"onboarding-step-title"}>
@@ -268,11 +270,11 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
                   Upload later
                 </button>
               )}
-            <div className={(guideMedia ? "entry-extras entry-help" : "entry-extras") + (card.id === "account" ? " entry-account-help" + (!guideMedia ? " entry-login-centered" : "") : "")}>
+            <div className={(guideMedia ? "entry-extras entry-help" : "entry-extras") + (card.id === "account" ? " entry-account-help" : "") + (balancedHelp ? " entry-login-centered" : "")}>
               {guideMedia && (
                 <OnboardingGuideTrigger ref={guideTrigger} media={guideMedia} onClick={() => setOpenGuideKey(guideKey)} />
               )}
-              {!authPending && !isSubmitting && !submissionUncertain && (
+              {showHelp && (
                 <button type="button" ref={helpTrigger} onClick={() => setHelpOpen(true)}
                   className="min-h-11 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground">
                   Ask Ivi
