@@ -43,7 +43,7 @@
    no extra visual chrome. Reduced Motion leaves the mark still. */
 @media (prefers-reduced-motion: no-preference) {
   .ivi-presence-control[data-obscured="true"] { animation-play-state: paused; }
-  .ivi-presence-control[data-paused="false"][data-obscured="false"] > svg[data-ivi-mark] {
+  .ivi-presence-control[data-paused="false"][data-obscured="false"]:not([data-speaking="true"]) > svg[data-ivi-mark] {
     transform-origin: center;
     animation: ivi-entry-heartbeat 1333.333ms 640ms ease-in-out infinite;
   }
@@ -52,4 +52,15 @@
   0%, 15.75%, 39.75%, 100% { transform: scale(1); }
   7.5% { transform: scale(1.06); }
   30% { transform: scale(1.035); }
+}
+
+/* Narration follows the decoded audio level, not a second periodic heartbeat.
+   No geometry changes, glow-only fallback or reaction to unrelated sounds. */
+@media (prefers-reduced-motion: no-preference) {
+  .ivi-presence-control[data-speaking="true"][data-voiced-envelope="true"][data-paused="false"][data-obscured="false"] > svg[data-ivi-mark] {
+    animation: none;
+    transform-origin: center;
+    transform: scale(var(--ivi-voice-scale, 1));
+    filter: brightness(var(--ivi-voice-light, 1));
+  }
 }

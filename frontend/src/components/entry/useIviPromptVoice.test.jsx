@@ -1,6 +1,6 @@
 import React,{act} from 'react';
 import {createRoot} from 'react-dom/client';
-import {useIviPromptVoice,iviPromptClip} from './useIviPromptVoice';
+import {useIviPromptVoice,iviPromptClip,iviVoiceAmplitude} from './useIviPromptVoice';
 let host,root,last,previous;
 const clips=[];
 class LocalAudio{constructor(src){last=this;this.src=src;this.play=jest.fn(async()=>{this.onplaying?.();});this.pause=jest.fn();clips.push(this);}}
@@ -22,4 +22,13 @@ test('credential step, help, scope and tab blur stop; new opt-in required',async
 });
 test('never produces media path for unknown prompt, private value or unscripted credential',()=>{
  expect(iviPromptClip('private@example.invalid')).toBeNull();expect(iviPromptClip('Choose a password.')).toBeNull();expect(iviPromptClip('__proto__')).toBeNull();
+});
+test('actual welcome amplitude follows its decoded silence and speech; no active clip returns zero',async()=>{
+ await render({promptKey:1,prompt:'Hi, I’m Ivi. What’s your name?'});
+ await click();
+ expect(last.src).toBe('/ivi-narration/welcome.m4a');
+ expect(iviVoiceAmplitude('welcome',0)).toBe(0);
+ expect(Math.max(...Array.from({length:80},(_,i)=>iviVoiceAmplitude('welcome',i*.025)))).toBeGreaterThan(.5);
+ expect(iviVoiceAmplitude('welcome',100)).toBe(0);
+ expect(iviVoiceAmplitude('unknown',1)).toBe(0);
 });

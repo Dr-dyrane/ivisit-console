@@ -367,7 +367,4 @@
   justify-content: center;
 }
 
-/* The coral itself is the voice control; speaking adds no layout chrome. */
-@media(prefers-reduced-motion:no-preference){
-  .entry-hero[data-ivi-speaking="true"] > :is([data-ivi-mark],.entry-heartbeat-control) { filter: drop-shadow(0 0 12px rgba(245,135,154,.35)); }
-}
+/* Voice-responsive motion is owned by the shared IviPresence. */
