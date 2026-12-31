@@ -106,7 +106,7 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
       : isLastStep ? 'Final step' : `Step ${currentStep + 1} of ${steps.length}`;
   const visibleProgress = isAccount ? Math.round(accountQuestion * 100 / 3) : journeyProgress;
   return (
-    <EntrySetupChrome exit={exitControl} title={currentStepConfig.title} caption={caption}
+    <EntrySetupChrome exit={exitControl} title={isAccount ? ["Name", "Email", "Password"][accountQuestion] : currentStepConfig.title} caption={caption}
       back={isAccount && accountQuestion > 0 ? <button type="button" onClick={() => setAccountQuestion(accountQuestion - 1)}
         aria-label="Back" disabled={isSubmitting || authPending} className="entry-setup-control disabled:opacity-30">
         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
@@ -143,12 +143,12 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
     "What’s your work email?",
     "Choose a password.",
   ][accountQuestion];
-  const accountHelpNeeded = card.id !== 'account' || Boolean(flowError);
+  const accountGuideNeeded = card.id !== 'account' || Boolean(flowError);
   const [paused,setPaused] = useState(false);
   const [helpOpen,setHelpOpen]=useState(false);
   const [openGuideKey,setOpenGuideKey]=useState(null);
   const guideTrigger=useRef(null);
-  const guideMedia=accountHelpNeeded ? publicOnboardingChapter({cardId:card.id,user,profile,correctionMode,confirmationRequired,reviewEdit,busy:authPending||isSubmitting||submissionUncertain}) : null;
+  const guideMedia=accountGuideNeeded ? publicOnboardingChapter({cardId:card.id,user,profile,correctionMode,confirmationRequired,reviewEdit,busy:authPending||isSubmitting||submissionUncertain}) : null;
   const guideKey=guideMedia?JSON.stringify([guideMedia.id,user?.id||null,guideMedia.src]):null;
   const watchingGuide=Boolean(guideKey&&openGuideKey===guideKey&&!helpOpen);
   useEffect(()=>{setOpenGuideKey(null);},[guideKey]);
@@ -266,7 +266,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
               {guideMedia && (
                 <OnboardingGuideTrigger ref={guideTrigger} media={guideMedia} onClick={() => setOpenGuideKey(guideKey)} />
               )}
-              {accountHelpNeeded && !authPending && !isSubmitting && !submissionUncertain && (
+              {!authPending && !isSubmitting && !submissionUncertain && (
                 <button type="button" onClick={() => setHelpOpen(true)}
                   className="min-h-11 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground">
                   Ask Ivi
