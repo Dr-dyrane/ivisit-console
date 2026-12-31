@@ -126,7 +126,7 @@ export const VerificationStep = ({ card = null }) => {
             </div>
             <button type="button" onClick={()=>setSelectedType(null)} className="min-h-11 shrink-0 rounded-button px-2 text-xs font-semibold">Change</button>
           </div>}
-          {selectedType && <label className="relative flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-button bg-foreground/[0.075] px-3 text-sm font-semibold hover:bg-foreground/[0.09] focus-within:ring-2 focus-within:ring-ring">
+          {selectedType && <label className="relative flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-button bg-foreground/[0.075] px-3 text-sm font-semibold hover:bg-foreground/[0.09] focus-within:bg-foreground/20">
             {count ? <Plus className="h-4 w-4" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />} <span>Add file</span>
             <input type="file" aria-label="Add file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
               onChange={handleFiles} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
