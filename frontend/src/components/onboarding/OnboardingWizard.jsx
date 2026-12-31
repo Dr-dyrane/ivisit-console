@@ -96,15 +96,14 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
       </button>
     </div>
   );
-  if (isAccount) return (
-    <EntrySetupChrome exit={exitControl} title="Account setup">
-      <div className="entry-track" aria-hidden="true">
-        <span className="block h-full rounded-pill bg-foreground/70" style={{width: `${100 / steps.length}%`}}/>
-      </div>
-    </EntrySetupChrome>
-  );
+  // Count the existing registration chapters, not every micro-screen. The
+  // bar still tracks actual completed cards, including within a chapter.
+  // A correction is its own short journey; keep its local step count.
+  const caption = correctionMode
+    ? `Step ${completedCards + 1} of ${totalCards}`
+    : isLastStep ? 'Final step' : `Step ${currentStep + 1} of ${steps.length}`;
   return (
-    <EntrySetupChrome exit={exitControl} title={currentStepConfig.title} caption={`Step ${completedCards + 1} of ${totalCards}`}>
+    <EntrySetupChrome exit={exitControl} title={isAccount ? 'Account setup' : currentStepConfig.title} caption={caption}>
       <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress} className="entry-track">
         <motion.div className="h-full rounded-pill bg-foreground/70" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
       </div>

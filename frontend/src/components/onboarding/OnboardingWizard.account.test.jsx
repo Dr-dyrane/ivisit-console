@@ -12,7 +12,7 @@ const mockSetValid = jest.fn();
 const mockState = {
   currentStep: 0,
   currentStepConfig: {id:'account', title:'Account'},
-  steps: [{id:'account'}],
+  steps: [{id:'account'}, {id:'organization'}, {id:'essentials'}, {id:'review'}],
   direction: 1,
   cardIndex: 0,
   isCurrentStepValid: true,
@@ -44,13 +44,14 @@ test('account has one Continue after the fields, preserves Google and scopes Ivi
   try {
     await render();
     expect(host.querySelector('h1').textContent).toBe('Create your admin account');
-    expect(host.textContent).not.toMatch(/Step 1 of/);
+    expect(host.textContent).toContain('Step 1 of 4');
     expect(buttons('Exit setup')).toHaveLength(1);
     const navigation = host.querySelector('[data-onboarding-navigation]');
     expect(navigation.firstElementChild.children).toHaveLength(0);
     expect(navigation.children[2].contains(buttons('Exit setup')[0])).toBe(true);
     expect(buttons('Exit setup')[0].parentElement.classList.contains('entry-setup-exit')).toBe(true);
-    expect(navigation.querySelector('.entry-setup-center').textContent).toBe('Account setup');
+    expect(navigation.querySelector('.entry-setup-center').textContent).toBe('Account setupStep 1 of 4');
+    expect(navigation.querySelector('[role=progressbar]').getAttribute('aria-valuenow')).toBe('0');
     expect(navigation.querySelector('.entry-setup-progress .entry-track')).not.toBeNull();
     expect(buttons('Back')).toHaveLength(0);
     expect(buttons('Use dark theme')[0].closest('.entry-extras')).not.toBeNull();
