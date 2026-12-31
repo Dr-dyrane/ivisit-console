@@ -38,11 +38,21 @@
 /* Preserve the same title-to-form rhythm across progressive auth questions.
    Empty subtitle space is layout only, never filler text or hidden content. */
 .entry-hero-reserve-subtitle:not(:has(> p)) { padding-block-end: calc(var(--entry-subtitle-gap) + var(--entry-subtitle-size) * var(--entry-subtitle-line)); }
-.entry-hero [data-ivi-mark] {
+.entry-hero > :is([data-ivi-mark], .entry-heartbeat-control) {
   width: clamp(5.5rem,17dvh,9rem);
   height: auto;
   margin: 0 auto .75rem;
 }
+.entry-heartbeat-control {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.entry-heartbeat-control > svg { display: block; width: 100%; height: auto; }
+.entry-heartbeat-control:focus-visible { outline: 2px solid hsl(var(--foreground)/.6); outline-offset: 3px; }
 .entry-hero h1 {
   font-size: clamp(1.75rem,8vw,2.25rem);
   line-height: 1.09;
@@ -187,7 +197,7 @@
     grid-template-columns: minmax(0,1fr) minmax(0,min(49%,var(--entry-pane)));
     gap: clamp(1.875rem,5vw,5rem);
   }
-  .entry-hero [data-ivi-mark] { width: clamp(8rem,14vw,12.5rem); margin-bottom: 1.5rem; }
+  .entry-hero > :is([data-ivi-mark], .entry-heartbeat-control) { width: clamp(8rem,14vw,12.5rem); margin-bottom: 1.5rem; }
   .entry-hero h1 { font-size: clamp(2.25rem,3.65vw,3.375rem); }
   .entry-hero { --entry-subtitle-size: 1.125rem; }
   .entry-register { margin-top: 1.75rem; }
@@ -196,7 +206,7 @@
 @media (max-height: 35rem) {
   .atlas-entry { padding-block: .5rem; }
   .entry-grid { padding-block: .75rem; gap: .875rem; }
-  .entry-grid .entry-hero [data-ivi-mark] { width: 4rem; margin-bottom: .25rem; }
+  .entry-grid .entry-hero > :is([data-ivi-mark], .entry-heartbeat-control) { width: 4rem; margin-bottom: .25rem; }
 }
 @media (max-width: 19rem) {
   .entry-providers { grid-template-columns: minmax(0,1fr); }

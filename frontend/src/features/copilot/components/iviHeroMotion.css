@@ -1,10 +1,10 @@
 /* Decorative hero marks only. Restore the unfiltered SVG when settled. */
 @media (prefers-reduced-motion: no-preference) {
-  :is(.entry-hero, .setup-host) > svg[data-ivi-mark] {
+  :is(.entry-hero, .setup-host) > svg[data-ivi-mark], .entry-heartbeat-control {
     transform-origin: center;
     animation: ivi-bloom-entrance 640ms;
   }
-  :is(.entry-hero, .setup-host) > svg[data-ivi-mark] > g {
+  :is(.entry-hero, .setup-host) > svg[data-ivi-mark] > g, .entry-heartbeat-control > svg[data-ivi-mark] > g {
     animation: ivi-petal-light 640ms ease-in-out;
   }
 }
@@ -26,14 +26,17 @@
   57% { filter: brightness(1.16); }
 }
 
-/* Entry Ivi acknowledges arrival and takes one quiet breath, then rests.
-   Keep the whole automatic movement under five seconds; no layout shift. */
+/* A decorative lub-dub at 80 BPM: one 750ms cycle, two unequal peaks.
+   The existing bloom itself provides an accessible pause/resume control;
+   no extra visual chrome. Reduced Motion leaves the mark still. */
 @media (prefers-reduced-motion: no-preference) {
-  .entry-hero > svg[data-ivi-mark] {
-    animation: ivi-bloom-entrance 640ms, ivi-entry-breath 4s 640ms ease-in-out;
+  .entry-heartbeat-control[data-paused="false"] > svg[data-ivi-mark] {
+    transform-origin: center;
+    animation: ivi-entry-heartbeat 750ms 640ms ease-in-out infinite;
   }
 }
-@keyframes ivi-entry-breath {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.02); }
+@keyframes ivi-entry-heartbeat {
+  0%, 28%, 60%, 100% { transform: scale(1); }
+  13% { transform: scale(1.06); }
+  43% { transform: scale(1.035); }
 }
