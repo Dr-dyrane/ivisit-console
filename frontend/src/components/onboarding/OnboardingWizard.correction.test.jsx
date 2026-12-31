@@ -59,9 +59,10 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     expect(activeCard()).toBe('summary');
     expect(host.textContent).toContain('Canonical Facility');
     expect(host.textContent).toContain('Provide a current operating license.');
-    expect(button('Back').disabled).toBe(true);
+    expect(button('Back')).toBeUndefined();
     await click('Continue');
     expect(activeCard()).toBe('evidence-intro');
+    expect(button('Back').disabled).toBe(false);
     await click('Continue');
     expect(activeCard()).toBe('evidence');
     expect(button('Continue').disabled).toBe(true);

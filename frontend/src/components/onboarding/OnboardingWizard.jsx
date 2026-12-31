@@ -9,7 +9,7 @@ import { OrganizationTypeStep } from './OrganizationTypeStep';
 import { OrganizationDetailsStep } from './OrganizationDetailsStep';
 import { VerificationStep } from './VerificationStep';
 import {OnboardingIviHelp} from './OnboardingIviHelp';
-import {EntryHero} from '../entry/AtlasEntry';
+import {EntryHero, EntrySetupChrome} from '../entry/AtlasEntry';
 import { onboardingCards } from './onboardingCards';
 import {OnboardingGuideTrigger,OnboardingGuidePlayer} from './OnboardingGuide';
 import {publicOnboardingChapter} from './publicOnboardingMedia';
@@ -41,7 +41,7 @@ const StepContent = ({ card, onContinue, authPending }) => {
   );
 };
 
-const Navigation = ({ forward = false, authPending, cards, cardIndex, completedCards, totalCards, journeyProgress }) => {
+const Navigation = ({ forward = false, authPending, cards, cardIndex, completedCards, totalCards, journeyProgress, exitControl }) => {
   const {
     currentStep,
     currentStepConfig,
@@ -77,7 +77,7 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
     return goNext();
   };
 
-  if (confirmationRequired && currentStepConfig.id === "account") return null;
+  if (confirmationRequired && currentStepConfig.id === "account") return forward ? null : <EntrySetupChrome exit={exitControl} />;
   const actionLabel = reviewEdit ? 'Done' : isSubmit ? (correctionMode ? 'Submit changes' : 'Submit registration') : 'Continue';
   if (forward) return isAccount ? null : (
       <button type="button" onClick={handleContinue} disabled={authPending || !enabled || isSubmitting || submissionUncertain}
@@ -89,19 +89,23 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
       </button>
   );
   if (isAccount) return (
-    <div className="entry-progress text-xs font-semibold text-muted-foreground" data-onboarding-navigation>
-      Account setup
-      <div className="entry-track" aria-hidden="true">
-        <span className="block h-full rounded-pill bg-foreground/70" style={{width: `${100 / steps.length}%`}}/>
+    <EntrySetupChrome exit={exitControl}>
+      <div className="text-xs font-semibold text-muted-foreground text-center">
+        Account setup
+        <div className="entry-track" aria-hidden="true">
+          <span className="block h-full rounded-pill bg-foreground/70" style={{width: `${100 / steps.length}%`}}/>
+        </div>
       </div>
-    </div>
+    </EntrySetupChrome>
   );
   return (
-    <nav aria-label="Registration navigation" className="entry-progress grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3" data-onboarding-navigation>
-      <button type="button" onClick={handleBack} disabled={!canGoBack || isSubmitting || submissionUncertain} aria-label="Back" title="Back"
-        className="flex h-11 w-11 items-center justify-center rounded-pill surface-card text-foreground hover:bg-foreground/[0.08] disabled:opacity-30">
+    <EntrySetupChrome
+      exit={exitControl}
+      back={canGoBack ? <button type="button" onClick={handleBack} disabled={isSubmitting || submissionUncertain} aria-label="Back" title="Back"
+        className="entry-setup-control disabled:opacity-30">
         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-      </button>
+      </button> : null}
+    >
       <div className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs font-semibold text-muted-foreground">
           <span className="min-w-0">{currentStepConfig.title}</span><span className="min-w-0">Step {completedCards + 1} of {totalCards}</span>
@@ -110,11 +114,11 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
           <motion.div className="h-full rounded-pill bg-foreground/70" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
         </div>
       </div>
-    </nav>
+    </EntrySetupChrome>
   );
 };
 
-export const OnboardingWizard = ({ authPending = false }) => {
+export const OnboardingWizard = ({ authPending = false, exitControl = null, appearanceControl = null }) => {
   const {
     correctionMode,
     demo,
@@ -160,7 +164,14 @@ export const OnboardingWizard = ({ authPending = false }) => {
   }, [activeKey]);
   useEffect(()=>{if(activeIndex!==cardIndex)setCardIndex(activeIndex);},[activeIndex,cardIndex,setCardIndex]);
 
-  if (demoCompleted) return (
+  const currentExitControl = typeof exitControl === "function" ? exitControl({submitting: isSubmitting}) : exitControl;
+  const alternate = (content) => <>
+    <EntrySetupChrome exit={currentExitControl} />
+    {content}
+    <div className="entry-setup-appearance-only">{appearanceControl}</div>
+  </>;
+
+  if (demoCompleted) return alternate(
     <section className="mx-auto w-full max-w-[560px] surface-group rounded-card p-4 text-center sm:p-8" role="status">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-emerald-500/10 text-emerald-700 dark:text-emerald-200"><CheckCircle2 className="h-7 w-7" aria-hidden="true" /></span>
       <p className="mt-5 text-xs font-semibold text-muted-foreground">Demo complete</p>
@@ -170,7 +181,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
     </section>
   );
 
-  if (correctionLoadFailed) return (
+  if (correctionLoadFailed) return alternate(
     <div className="mx-auto max-w-[560px] space-y-4 surface-card rounded-card p-4 sm:p-5" role="alert">
       <h1 className="console-display-heading text-foreground">Registration unavailable</h1>
       <p className="text-sm text-muted-foreground">{correctionAccessDenied ? 'Only the administrator who submitted the organization registration can send requested changes.' : 'Your existing registration could not be loaded. Retry before sending changes.'}</p>
@@ -179,7 +190,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
   );
 
   if (isPreparingCorrection) {
-    return (
+    return alternate(
       <div className="mx-auto flex min-h-[360px] max-w-[560px] flex-col items-center justify-center text-center" role="status">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
         <h1 className="mt-4 text-xl font-semibold">Preparing requested changes</h1>
@@ -188,7 +199,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
     );
   }
 
-  if(paused) return (
+  if(paused) return alternate(
     <section className="mx-auto w-full max-w-[560px] surface-group rounded-card p-4 text-center sm:p-7">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-foreground/[0.06]"><Check className="h-6 w-6" aria-hidden="true" /></span>
       <h1 ref={pauseHeadingRef} tabIndex={-1} className="mt-5 console-display-heading">Continue when you're ready</h1>
@@ -199,10 +210,10 @@ export const OnboardingWizard = ({ authPending = false }) => {
   );
 
   const taskVisible = !helpOpen && !watchingGuide;
-  const navigation = { authPending, cards, cardIndex: activeIndex, completedCards, totalCards, journeyProgress };
+  const navigation = { authPending, cards, cardIndex: activeIndex, completedCards, totalCards, journeyProgress, exitControl: currentExitControl };
   return (
     <section className="entry-journey" aria-labelledby={watchingGuide?"onboarding-guide-title":helpOpen?"onboarding-ivi-title":"onboarding-step-title"}>
-      {taskVisible && <Navigation {...navigation} />}
+      {taskVisible ? <Navigation {...navigation} />  : <EntrySetupChrome exit={currentExitControl} />}
       <div className={taskVisible ? 'entry-grid' : 'entry-overlay'}>
         <div hidden={!taskVisible}>
           <EntryHero>
@@ -246,14 +257,15 @@ export const OnboardingWizard = ({ authPending = false }) => {
               )}
               {!authPending && !isSubmitting && !submissionUncertain && (
                 <button type="button" onClick={() => setHelpOpen(true)}
-                  className="mx-auto min-h-11 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground">
+                  className="min-h-11 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground">
                   Ask Ivi
                 </button>
               )}
+              {taskVisible && appearanceControl}
               {(card.id === 'evidence-intro' || card.id === 'evidence') && !correctionMode
                 && (demo || (user && resumeSaved)) && !isSubmitting && !submissionUncertain && (
                 <button type="button" onClick={() => setPaused(true)}
-                  className="mx-auto flex h-11 items-center justify-center gap-2 rounded-button px-4 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground">
+                  className="flex h-11 items-center justify-center gap-2 rounded-button px-4 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground">
                   Upload later
                 </button>
               )}
@@ -265,6 +277,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
               </p>
             )}
           </div>
+          {!taskVisible && <div className="entry-setup-appearance-only">{appearanceControl}</div>}
         </div>
       </div>
     </section>

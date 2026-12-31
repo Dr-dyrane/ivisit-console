@@ -3,19 +3,19 @@
 import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ArrowLeft, Loader2, LogOut } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { OnboardingProvider } from '../../contexts/OnboardingContext';
 import { OnboardingWizard } from '../onboarding/OnboardingWizard';
-import { AtlasEntry } from '../entry/AtlasEntry';
+import { AtlasEntry, EntrySetupChrome } from '../entry/AtlasEntry';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
+import { hostedDemoEnabled } from '../../lib/supabase';
 import ThemeToggle from '../ui/theme-toggle';
 
-const OnboardingLoadingState = () => (
-  <div className="min-h-[100dvh] bg-background console-entry-canvas text-foreground">
-    <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-3 sm:px-8">
-      <span className="h-8 w-28 animate-pulse rounded-button bg-foreground/[0.055] dark:bg-white/[0.07]" />
-      <span className="h-9 w-9 animate-pulse rounded-button bg-foreground/[0.055] dark:bg-white/[0.07]" />
-    </header>
+const OnboardingLoadingState = ({ exitControl, appearanceControl, isIsolatedDemo, signOutError }) => (
+  <div className={`min-h-[100dvh] bg-background console-entry-canvas text-foreground onboarding-native-loading ${isIsolatedDemo ? "onboarding-native-setup-demo" : ""}`}>
+    <EntrySetupChrome exit={exitControl} />
+    {signOutError && <p role="alert" className="mb-4 text-sm text-destructive">Could not sign out. Try again.</p>}
     <main className="entry-registration">
       <div role="status" aria-label="Preparing registration" className="mx-auto w-full max-w-[560px]">
         <div className="mb-6 space-y-3">
@@ -29,6 +29,7 @@ const OnboardingLoadingState = () => (
           <span className="ml-auto block h-12 w-36 animate-pulse rounded-button bg-foreground/[0.07]" />
         </div>
       </div>
+      <div className="entry-setup-appearance-only">{appearanceControl}</div>
     </main>
   </div>
 );
@@ -67,7 +68,7 @@ export const OnboardingPage = () => {
     setSignOutError(false);
     try {
       await signOut();
-      navigate('/login', { replace: true });
+      if (!hostedDemoEnabled) navigate('/login', { replace: true });
     } catch {
       setSignOutError(true);
     } finally {
@@ -75,12 +76,42 @@ export const OnboardingPage = () => {
     }
   };
 
+  const appearanceControl = <ThemeToggle size="lg" variant="canvas" />;
+  const exitControl = ({submitting = false} = {}) => user ? (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <button
+          type="button"
+          disabled={leaving || submitting}
+          aria-busy={leaving}
+          aria-label="Exit setup"
+          title="Exit setup"
+          className="entry-setup-control disabled:opacity-45"
+        >
+          {leaving ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <X className="h-5 w-5" aria-hidden="true" />}
+        </button>
+      </AlertDialogTrigger>
+      <AlertDialogContent className="w-11/12 max-w-md">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{isIsolatedDemo ? "Leave practice setup?" : "Sign out and leave setup?"}</AlertDialogTitle>
+          <AlertDialogDescription>{isIsolatedDemo ? "Your practice changes may be cleared." : "Signing out clears your local setup draft and attached files."}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel className="min-h-11">Stay in setup</AlertDialogCancel>
+          <AlertDialogAction className="min-h-11" onClick={handleSignOut}>{isIsolatedDemo ? "Leave setup" : "Sign out"}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  ) : submitting ? <button type="button" disabled aria-label="Exit setup" className="entry-setup-control disabled:opacity-45"><X className="h-5 w-5" aria-hidden="true" /></button> : <Link to="/login" aria-label="Exit setup" title="Exit setup" className="entry-setup-control">
+    <X className="h-5 w-5" aria-hidden="true" />
+  </Link>;
+
   // A background assurance refresh for the already-loaded principal must not
   // unmount the wizard: doing so loses cursor position, restarts facility
   // lookups and discards in-memory evidence files. A new/unknown principal
   // still goes through the full loading gate.
   const refreshingCurrentProfile = Boolean(user?.id && profile?.id === user.id);
-  if (authLoading && !refreshingCurrentProfile) return <OnboardingLoadingState />;
+  if (authLoading && !refreshingCurrentProfile) return <OnboardingLoadingState exitControl={exitControl()} {...{appearanceControl, isIsolatedDemo, signOutError}} />;
   // A provider callback can land on this public route before MFA releases
   // the profile. Reuse the login challenge and return to this fixed path.
   if (user && !authLoading && ['mfa_required', 'error'].includes(assuranceState?.status)) {
@@ -95,42 +126,19 @@ export const OnboardingPage = () => {
         <meta name="description" content="Register a healthcare organization for iVisit Console" />
       </Helmet>
 
-      <AtlasEntry className="overflow-y-auto">
-        <header className="entry-top">
-          {user ? <span className="truncate text-sm font-semibold">iVisit Console</span> : <Link to="/login" className="inline-flex min-h-11 min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
-            <ArrowLeft className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
-            <span className="truncate">iVisit Console</span>
-          </Link>}
-          <div className="flex items-center gap-1">
-            {user ? (
-              <button
-                type="button"
-                onClick={handleSignOut}
-                disabled={leaving}
-                aria-busy={leaving}
-                aria-label="Sign out"
-                className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-button px-2 text-xs font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground disabled:opacity-45"
-              >
-                {leaving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <LogOut className="h-4 w-4" aria-hidden="true" />}
-                <span className="hidden max-w-36 truncate sm:block">{user.email}</span>
-              </button>
-            ) : (
-              <Link to="/login" className="flex h-11 items-center justify-center rounded-button px-3 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground">
-                Sign in
-              </Link>
-            )}
-            <ThemeToggle size="xs" />
-          </div>
-        </header>
-
+      <AtlasEntry className={`overflow-y-auto onboarding-native-setup ${isIsolatedDemo ? "onboarding-native-setup-demo" : ""}`}>
         <main className="entry-registration">
           {signOutError && <p role="alert" className="mb-4 text-sm text-destructive">Could not sign out. Try again.</p>}
-          {!registrationEligible ? <section className="mx-auto max-w-[560px] surface-group rounded-card p-4 sm:p-7 text-center">
+          {!registrationEligible ? <>
+            <EntrySetupChrome exit={exitControl()} />
+            <section className="mx-auto mt-4 max-w-[560px] surface-group rounded-card p-4 sm:p-7 text-center">
             <h1 className="console-display-heading text-foreground">Registration unavailable</h1>
             <p className="mt-3 text-sm text-muted-foreground">{profile?.id===user?.id ? 'This account is not eligible to register a new organization.' : 'Your account details are not available. Sign in again or try refreshing.'}</p>
             <Link to="/" className="mt-5 flex h-12 items-center justify-center rounded-button bg-foreground text-sm font-semibold text-background">Return to Console</Link>
-          </section> : <OnboardingProvider key={(user?.id || 'anonymous') + ':' + Boolean(isIsolatedDemo)} correctionMode={correctionRequested}>
-            <OnboardingWizard authPending={authLoading} />
+            </section>
+            <div className="entry-setup-appearance-only">{appearanceControl}</div>
+          </> : <OnboardingProvider key={(user?.id || 'anonymous') + ':' + Boolean(isIsolatedDemo)} correctionMode={correctionRequested}>
+            <OnboardingWizard authPending={authLoading} exitControl={exitControl} appearanceControl={appearanceControl} />
           </OnboardingProvider>}
         </main>
       </AtlasEntry>

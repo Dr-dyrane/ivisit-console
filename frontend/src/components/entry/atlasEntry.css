@@ -159,3 +159,40 @@
 @media (max-width: 19rem) {
   .entry-providers { grid-template-columns: minmax(0,1fr); }
 }
+
+/* Onboarding-only native setup chrome. Equal edge slots center the progress
+   track without changing the registration pane or the Atlas / Ivi geometry. */
+.entry-setup-chrome {
+  display: grid;
+  grid-template-columns: 44px minmax(0,1fr) 44px;
+  align-items: center;
+  gap: clamp(.5rem,2vw,.75rem);
+  width: min(100%,29rem);
+  margin: 0 auto 1rem;
+  flex: none;
+}
+.entry-setup-edge { width: 44px; height: 44px; }
+.entry-setup-center { min-width: 0; width: min(100%,21rem); margin-inline: auto; }
+.entry-setup-control {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-button);
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+}
+.entry-setup-control:hover:not(:disabled) { background: hsl(var(--foreground)/.055); color: hsl(var(--foreground)); }
+.entry-setup-control:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+.entry-setup-appearance-only { display: flex; justify-content: center; margin-block-start: .5rem; }
+.onboarding-native-setup .entry-extras { justify-content: center; }
+.onboarding-native-loading { padding: max(.75rem,env(safe-area-inset-top)) clamp(1rem,5.6vw,3rem) max(1rem,env(safe-area-inset-bottom)); }
+.atlas-entry.onboarding-native-setup-demo,
+.onboarding-native-loading.onboarding-native-setup-demo {
+  /* Reserve room for the isolated fixture's fixed 30px Demo control only. */
+  padding-block-start: max(44px,calc(env(safe-area-inset-top,0px) + 40px));
+}
+@media (min-width: 48rem) {
+  .atlas-entry.onboarding-native-setup:not(.onboarding-native-setup-demo) { padding-block-start: max(1.75rem,env(safe-area-inset-top)); }
+}

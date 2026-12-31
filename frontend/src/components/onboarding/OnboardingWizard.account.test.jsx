@@ -37,7 +37,7 @@ test('account has one Continue after the fields, preserves Google and scopes Ivi
   document.body.append(host);
   const root = createRoot(host);
   const render = async (authPending = false) => act(async () => root.render(
-    <MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><OnboardingWizard authPending={authPending} /></MemoryRouter>,
+    <MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><OnboardingWizard authPending={authPending} exitControl={({submitting})=><button aria-label="Exit setup" disabled={Boolean(submitting)}/>}  appearanceControl={<button aria-label="Use dark theme"/>} /></MemoryRouter>,
   ));
   const buttons = (name) => [...host.querySelectorAll('button')].filter(button => (button.getAttribute('aria-label') || button.textContent.trim()) === name);
   const submit = async () => act(async () => host.querySelector('form').dispatchEvent(new Event('submit', {bubbles:true, cancelable:true})));
@@ -45,12 +45,21 @@ test('account has one Continue after the fields, preserves Google and scopes Ivi
     await render();
     expect(host.querySelector('h1').textContent).toBe('Create your admin account');
     expect(host.textContent).not.toMatch(/Step 1 of/);
+    expect(buttons('Exit setup')).toHaveLength(1);
+    expect(buttons('Back')).toHaveLength(0);
+    expect(buttons('Use dark theme')[0].closest('.entry-extras')).not.toBeNull();
     expect(buttons('Continue')).toHaveLength(1);
     const cta = buttons('Continue')[0];
     const password = host.querySelector('[autocomplete="new-password"]');
     expect(password.compareDocumentPosition(cta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(cta.disabled).toBe(true);
     expect(host.querySelector('button[type=submit]')).toBe(cta);
+    mockState.isSubmitting = true;
+    await render();
+    expect(buttons('Exit setup')[0].disabled).toBe(true);
+    mockState.isSubmitting = false;
+    await render();
+    expect(buttons('Exit setup')[0].disabled).toBe(false);
     const google = [...host.querySelectorAll('button')].find(button => button.textContent.includes('Continue with Google'));
     expect(google.type).toBe('button');
     await act(async () => google.click());
@@ -68,6 +77,9 @@ test('account has one Continue after the fields, preserves Google and scopes Ivi
     expect(mockCreate).toHaveBeenCalledTimes(1);
 
     await act(async () => buttons('Ask Ivi')[0].click());
+    expect(buttons('Use dark theme')).toHaveLength(1);
+    expect(buttons('Use dark theme')[0].closest('[hidden]')).toBeNull();
+    expect(buttons('Exit setup')).toHaveLength(1);
     expect(host.textContent).not.toMatch(/Why verification|What documents do I need|Can I upload later/);
     await act(async () => buttons('Which email should I use?')[0].click());
     expect(host.querySelector('[aria-live="polite"]').textContent).toContain('Use your work email');
@@ -89,12 +101,14 @@ test('the optional guide mounts no video until requested and returns to the same
  const host=document.createElement('div');document.body.append(host);
  const root=createRoot(host);
  try{
-   await act(async()=>root.render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><OnboardingWizard/></MemoryRouter>));
+   await act(async()=>root.render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><OnboardingWizard exitControl={<button aria-label="Exit setup"/>} appearanceControl={<button aria-label="Use dark theme"/>}/></MemoryRouter>));
    const trigger=host.querySelector('[data-onboarding-guide]'),field=host.querySelector('[autocomplete="new-password"]');
    expect(host.querySelector('video')).toBeNull();
    await act(async()=>trigger.click());
    const player=host.querySelector('video');
    expect(player.getAttribute('src')).toBe(media.src);
+   expect(host.querySelector('.entry-setup-chrome button[aria-label="Exit setup"]')).not.toBeNull();
+   expect(host.querySelector('.entry-setup-appearance-only button[aria-label="Use dark theme"]')).not.toBeNull();
    expect(player.autoplay).toBe(false);
    expect(player.preload).toBe('none');
    expect(player.crossOrigin).toBe('anonymous');

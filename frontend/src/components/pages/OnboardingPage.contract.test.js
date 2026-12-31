@@ -39,7 +39,7 @@ describe('Onboarding Page 21 receiver contract', () => {
     const wizard = read('src/components/onboarding/OnboardingWizard.jsx');
 
     expect(page).toContain("<OnboardingProvider key={(user?.id || 'anonymous') + ':' + Boolean(isIsolatedDemo)} correctionMode={correctionRequested}>");
-    expect(page).toContain('<OnboardingWizard authPending={authLoading} />');
+    expect(page).toContain('<OnboardingWizard authPending={authLoading} exitControl={exitControl} appearanceControl={appearanceControl} />');
     expect(page).toContain('authLoading && !refreshingCurrentProfile');
     expect(wizard).toContain('if (authPending || !enabled || isSubmitting || submissionUncertain) return;');
     expect(wizard).toContain('disabled={authPending || !enabled || isSubmitting || submissionUncertain}');
@@ -101,15 +101,22 @@ describe('Onboarding Page 21 receiver contract', () => {
     const page = read('src/components/pages/OnboardingPage.jsx');
     const wizard = read('src/components/onboarding/OnboardingWizard.jsx');
 
-    expect(page).toContain('const OnboardingLoadingState = () => (');
+    expect(page).toContain('const OnboardingLoadingState = ({ exitControl, appearanceControl, isIsolatedDemo, signOutError }) => (');
     expect(page).toContain('aria-label="Preparing registration"');
     expect(page).toContain('animate-pulse');
     expect(page).toContain('aria-busy={leaving}');
-    expect(page).toContain('<ThemeToggle size="xs" />');
+    expect(page).toContain('<ThemeToggle size="lg" variant="canvas" />');
+    expect(page).not.toContain('{user.email}');
+    expect(page).not.toContain('className="entry-top"');
+    expect(page).toContain('aria-label="Exit setup"');
+    expect(page).toContain('if (!hostedDemoEnabled) navigate');
+    expect(page).toContain('Sign out and leave setup?');
     expect(wizard).toContain('aria-busy={isSubmitting}');
     expect(wizard).toContain("data-state={isSubmitting ? 'pending' : authPending || !enabled || submissionUncertain ? 'unavailable' : 'ready'}");
     expect(wizard).toContain("isSubmit ? 'Submitting' : 'Please wait'");
-    expect(wizard).toContain('data-onboarding-navigation');
+    expect(wizard).toContain('<EntrySetupChrome');
+    expect(read('src/components/entry/AtlasEntry.jsx')).toContain('data-onboarding-navigation');
+    expect(read('src/components/entry/atlasEntry.css')).toContain('grid-template-columns: 44px minmax(0,1fr) 44px');
     expect(wizard).toContain('aria-label="Back"');
 
     for (const token of ['rounded-inner', 'rounded-button', 'rounded-pill']) {
