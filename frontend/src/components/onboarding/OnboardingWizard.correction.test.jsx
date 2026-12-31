@@ -92,6 +92,10 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
     expect(button('Continue').disabled).toBe(false);
     expect(host.textContent).toContain("you'll need to add your files again");
+    expect(host.querySelector('#evidence-type-license-description').textContent).toContain('1 file added.');
+    expect(host.querySelector('#evidence-type-registration-description').textContent).toContain('No files added.');
+    expect(button('License').disabled).toBe(false);
+    expect(host.querySelector('[aria-label="Choose document type"]').querySelectorAll('button')).toHaveLength(4);
     await click('Continue');
     expect(activeCard()).toBe('consent');
     expect(host.querySelector('input[type=checkbox]').checked).toBe(false);

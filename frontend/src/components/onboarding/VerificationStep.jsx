@@ -2,9 +2,9 @@
 
 import { formatAddress } from '../address/addressModel';
 import React, { useEffect, useState } from 'react';
-import { BadgeCheck, Building2, FileText, IdCard, Mail, MapPin, Phone, Plus, Trash2, Upload } from 'lucide-react';
+import { BadgeCheck, Building2, Check, FileText, IdCard, Mail, MapPin, Phone, Plus, Trash2, Upload } from 'lucide-react';
 import { DOCUMENT_RULES as ONBOARDING_DOCUMENT_RULES, evidenceValid, evidenceFileError, evidenceKey, evidenceGuidance, EVIDENCE_TYPES } from './onboardingEvidence';
-import { WorkflowGroup, WorkflowRow, WorkflowProgress } from '../modals/hospital/HospitalWorkflowLayout';
+import { WorkflowGroup, WorkflowRow } from '../modals/hospital/HospitalWorkflowLayout';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 
 const formatSize = (bytes) => bytes < 1024 * 1024
@@ -28,7 +28,6 @@ export const VerificationStep = ({ card = null }) => {
   const [selectedType, setSelectedType] = useState(null);
   const guidance = evidenceGuidance(formData, correctionMode);
   const count = formData.documents.length;
-  const [adding,setAdding] = useState(count===0);
 
   const documentsValid = evidenceValid(formData.documents);
   const isValid = formData.termsAccepted && documentsValid;
@@ -62,7 +61,7 @@ export const VerificationStep = ({ card = null }) => {
       next.push({file,documentType:selectedType});
     }
     setDocumentError([...errors].join(' '));
-    if(next.length!==formData.documents.length) { updateFormData({documents:next}); setSelectedType(null); setAdding(false); }
+    if(next.length!==formData.documents.length) { updateFormData({documents:next}); setSelectedType(null); }
   };
 
   const updateDocumentType = (index, documentType) => {
@@ -76,7 +75,6 @@ export const VerificationStep = ({ card = null }) => {
   const removeDocument = (index) => {
     updateFormData({ documents: formData.documents.filter((_, itemIndex) => itemIndex !== index) });
     setDocumentError('');
-    if(count===1)setAdding(true);
   };
 
   return (
@@ -106,47 +104,46 @@ export const VerificationStep = ({ card = null }) => {
       </section>}
 
       {(!card || card === "evidence") && <section aria-label="Verification documents" className="space-y-4">
-        {count < ONBOARDING_DOCUMENT_RULES.maxDocuments && adding && <>
-          {!selectedType && <div role="group" aria-label="Choose document type" className="space-y-1">
-            {EVIDENCE_TYPES.map(({value,label})=>{
-              const Icon = typeIcons[value];
-              const selected=selectedType===value;
-              return <button key={value} type="button" aria-label={label} aria-pressed={selected} onClick={()=>{setSelectedType(value);setDocumentError('');}}
-                className={`flex min-h-14 w-full items-center gap-3 rounded-inner px-2 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selected?'bg-foreground/[0.075]':'hover:bg-foreground/[0.045]'}`}>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-icon bg-foreground/[0.055] text-foreground"><Icon className="h-4 w-4" aria-hidden="true"/></span>
-                <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{label}</span><span className="block text-xs leading-5 text-muted-foreground">{guidance.examples[value]}</span></span>
-                <span aria-hidden="true" className={`h-4 w-4 shrink-0 rounded-pill ${selected?'bg-foreground':'bg-foreground/[0.08]'}`} />
-              </button>;
-            })}
-          </div>}
-          {selectedType && <div className="flex min-h-14 items-center gap-3 px-2 py-2">
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">{EVIDENCE_TYPES.find(type=>type.value===selectedType)?.label}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{guidance.examples[selectedType]}</p>
-            </div>
-            <button type="button" onClick={()=>setSelectedType(null)} className="min-h-11 shrink-0 rounded-button px-2 text-xs font-semibold">Change</button>
-          </div>}
-          {selectedType && <label className="relative flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-button bg-foreground/[0.075] px-3 text-sm font-semibold hover:bg-foreground/[0.09] focus-within:bg-foreground/20">
+        <div role="group" aria-label="Choose document type" className="surface-card rounded-card grid grid-cols-2 gap-2 p-3">
+          {EVIDENCE_TYPES.map(({value,label})=>{
+            const Icon = typeIcons[value];
+            const selected=selectedType===value;
+            const attached=formData.documents.filter(item=>item.documentType===value).length;
+            return <button key={value} type="button" aria-label={label} aria-pressed={selected}
+              aria-describedby={`evidence-type-${value}-description`}
+              disabled={count>=ONBOARDING_DOCUMENT_RULES.maxDocuments}
+              onClick={()=>{setSelectedType(selected ? null : value);setDocumentError('');}}
+              className={`relative flex min-h-20 min-w-0 flex-col items-start justify-center gap-2 rounded-inner px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selected?'bg-foreground/[0.075]':'hover:bg-foreground/[0.045]'} disabled:cursor-default`}>
+              <span className="flex items-center justify-between w-full gap-2">
+                <Icon className="h-5 w-5 shrink-0 text-foreground" aria-hidden="true"/>
+                {attached > 0 ? <span className="flex shrink-0 items-center gap-1 rounded-pill bg-emerald-500/10 px-2 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300"><Check className="h-3 w-3" aria-hidden="true"/>{attached}</span> : <span aria-hidden="true" className={`h-4 w-4 shrink-0 rounded-pill ${selected?'bg-foreground':'bg-foreground/[0.08]'}`} />}
+              </span>
+              <span className="text-sm font-semibold leading-5 break-words">{label}</span>
+              <span id={`evidence-type-${value}-description`} className="sr-only">{guidance.examples[value]} {attached ? `${attached} file${attached===1?'':'s'} added.` : 'No files added.'}</span>
+            </button>;
+          })}
+        </div>
+        {selectedType && count<ONBOARDING_DOCUMENT_RULES.maxDocuments && <>
+          <p className="text-center text-xs text-muted-foreground">{guidance.examples[selectedType]}</p>
+          <label className="relative flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-button bg-foreground/[0.075] px-3 text-sm font-semibold hover:bg-foreground/[0.09] focus-within:bg-foreground/20">
             {count ? <Plus className="h-4 w-4" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />} <span>Add file</span>
             <input type="file" aria-label="Add file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
               onChange={handleFiles} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
-          </label>}
-          {count>0 && <button type="button" onClick={()=>{setAdding(false);setSelectedType(null);setDocumentError('');}} className="mx-auto flex h-11 items-center justify-center rounded-button px-3 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.05]">Cancel add</button>}
+          </label>
         </>}
-        {demo && count === 0 && <button type="button" onClick={() => { updateFormData({documents: [{file: new File(['%PDF-1.4\n% Demo only\n%%EOF'], 'sample-registration.pdf', {type: 'application/pdf'}), documentType: 'registration'}]}); setAdding(false); setSelectedType(null); }} className="mx-auto flex h-11 items-center justify-center rounded-button px-3 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.08]">Use sample</button>}
+        {demo && count === 0 && <button type="button" onClick={() => { updateFormData({documents: [{file: new File(['%PDF-1.4\n% Demo only\n%%EOF'], 'sample-registration.pdf', {type: 'application/pdf'}), documentType: 'registration'}]}); setSelectedType(null); }} className="mx-auto flex h-11 items-center justify-center rounded-button px-3 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.08]">Use sample</button>}
 
         <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground" role="status">
           <span>{count ? 'Documents selected' : 'At least one document required.'}</span>
-          <span className="inline-flex items-center gap-3"><span className="tabular-nums">{count}/{ONBOARDING_DOCUMENT_RULES.maxDocuments} selected</span><WorkflowProgress variant="mini-donut" step={documentsValid?1:0} total={1} label="Required evidence selected"/></span>
+          <span className="tabular-nums">{count}/{ONBOARDING_DOCUMENT_RULES.maxDocuments} selected</span>
         </div>
         {count > 0 && <div className="space-y-2">
           {formData.documents.map(({ file, documentType }, index) => {
             const Icon = typeIcons[documentType] || FileText;
-            return <div key={`${file.name}-${file.lastModified}-${index}`} className="grid grid-cols-[36px_minmax(0,1fr)_44px] items-center gap-x-2 gap-y-1 rounded-inner bg-foreground/[0.035] p-2 dark:bg-white/[0.05] sm:grid-cols-[36px_minmax(0,1fr)_auto_44px]">
+            return <div key={`${file.name}-${file.lastModified}-${index}`} className="grid grid-cols-[36px_minmax(0,1fr)_44px] items-center gap-x-2 gap-y-1 rounded-inner p-2 sm:grid-cols-[36px_minmax(0,1fr)_auto_44px]">
               <span className="flex h-9 w-9 flex-none items-center justify-center rounded-icon bg-foreground/[0.055] text-muted-foreground"><Icon className="h-4 w-4" aria-hidden="true" /></span>
               <div className="min-w-0">
-                <p className="text-sm font-semibold">{EVIDENCE_TYPES.find(type=>type.value===documentType)?.label || 'Other evidence'}</p>
-                <p title={file.name} className="relative whitespace-nowrap overflow-hidden text-xs text-muted-foreground [mask-image:linear-gradient(to_right,black_85%,transparent)]">{file.name}</p>
+                <p title={file.name} className="relative whitespace-nowrap overflow-hidden text-sm font-semibold text-foreground [mask-image:linear-gradient(to_right,black_85%,transparent)]">{file.name}</p>
                 <p className="text-xs text-muted-foreground">{formatSize(file.size)}</p>
               </div>
               <label className="sr-only" htmlFor={`document-type-${index}`}>Document type</label>
@@ -158,7 +155,6 @@ export const VerificationStep = ({ card = null }) => {
             </div>;
           })}
         </div>}
-        {count > 0 && count < ONBOARDING_DOCUMENT_RULES.maxDocuments && !adding && <button type="button" onClick={()=>setAdding(true)} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-button bg-foreground/[0.055] px-3 text-sm font-semibold hover:bg-foreground/[0.09]"><Plus className="h-4 w-4" aria-hidden="true"/> Add another document</button>}
         {documentError && <p role="alert" className="text-xs font-medium text-destructive">{documentError}</p>}
       </section>}
 
