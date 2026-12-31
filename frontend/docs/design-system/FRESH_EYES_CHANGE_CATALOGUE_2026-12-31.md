@@ -153,3 +153,5 @@ These are the complete incremental commits from the baseline to the local implem
 
 ## Post-catalogue refinement — 80 BPM Ivi heartbeat
 Supersedes the single four-second breath in the snapshot above. Founder requested a discernible lub-dub: 750ms per cycle, 6% first peak, 3.5% second peak, quiet rest between cycles; initial 640ms arrival retained. The existing mark is the pause/resume control, with shared tooltip, canonical focus and system Reduce Motion (static); no new visible chrome or page-layout shift. Implementation d2f4b62a and a38158f1. 20 focused tests passed, synthetic optimized build and gates passed, rendered browser verified 0.75s infinite animation, paused transform none, resumed 0.75s. The final exact local candidate remains unreleased.
+
+Founder then settled **60 BPM**, retaining the original lub-dub timing and amplitude, with longer interbeat rest: 1-second cycle, peaks at 100ms and 320ms, rest from 450ms. Revision 81ae3195; exact synthetic build/gates and browser computed duration 1s, infinite, verified. Local only.
