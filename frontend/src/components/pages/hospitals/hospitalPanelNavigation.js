@@ -16,3 +16,16 @@ export function openScopedHospitalFromPanel(event,{hospitals,locked=false,loadin
   event.preventDefault();
   return true;
 }
+
+// The phone directory owns its record selection and can restore that exact row
+// independently of a dialog's late autofocus capture. Do not select a different
+// record if filters removed the source row. Tablet's existing scroll return is
+// unchanged because it does not supply phoneRowId.
+export function restoreHospitalDirectoryReturn({port,top,phoneRowId}) {
+  if(!port?.isConnected)return;
+  port.scrollTo({top,behavior:'instant'});
+  if(!phoneRowId)return;
+  const row=Array.from(port.querySelectorAll('[data-mobile-hospital-row]'))
+    .find(node=>node.dataset.mobileHospitalRow===phoneRowId);
+  if(row&&!row.disabled&&!row.closest('[hidden],[inert]'))row.focus({preventScroll:true});
+}

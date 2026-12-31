@@ -20,7 +20,7 @@ import { usePaneFocus, useTabletLayoutMode } from '../../tablet/useTabletLayoutM
 import { useNavigation } from '../../../contexts/NavigationContext';
 import { HospitalRecordWorkspace } from './HospitalRecordWorkspace';
 import { HospitalsDesktopWorkspace } from './HospitalsDesktopWorkspace';
-import {OPEN_SCOPED_HOSPITAL_FROM_PANEL,openScopedHospitalFromPanel} from './hospitalPanelNavigation';
+import {OPEN_SCOPED_HOSPITAL_FROM_PANEL,openScopedHospitalFromPanel,restoreHospitalDirectoryReturn} from './hospitalPanelNavigation';
 
 // Reported by the retained record workspace (never a second workflow state).
 // Compact review/summary and the existing map host do not opt into this plane.
@@ -70,18 +70,18 @@ export const HospitalsPageView = ({ controller }) => {
   const workspaceIntentKey=scopedIntent?location.key+':'+record.id+':'+intentSection:null;
   const directoryReturn=useRef(null);
   const obscuresDirectory=isPhone||(isTablet&&tabletMode==='stacked');
-  const captureDirectory=useCallback(()=>{
+  const captureDirectory=useCallback(hospital=>{
     if(!obscuresDirectory||directoryReturn.current)return;
     const port=isPhone?document.getElementById('main-content'):directoryScrollRef.current;
-    if(port)directoryReturn.current={port,top:port.scrollTop};
+    if(port)directoryReturn.current={port,top:port.scrollTop,phoneRowId:isPhone?hospital?.id:null};
   },[obscuresDirectory,isPhone]);
   useLayoutEffect(()=>{
     if(recordOpen||editingRecord||!directoryReturn.current)return;
-    const {port,top}=directoryReturn.current;
+    const previous=directoryReturn.current;
     directoryReturn.current=null;
-    if(port.isConnected)port.scrollTo({top,behavior:'instant'});
+    restoreHospitalDirectoryReturn(previous);
   },[recordOpen,editingRecord]);
-  const openRecord = useCallback((hospital,section='overview')=>{if(recordLocked||dismissLocked||editingRecord)return false;captureDirectory();if(!isPhone)setDetailCollapsed(false);if(!wide)setCompactSelection(hospital);const destination=['beds','fleet'].includes(section)&&(section!=='fleet'||role.canEditHospital(hospital))?section:'overview';setWorkspaceSection(destination);setActiveWorkspaceSection(destination);actions.handleView(hospital);return true;},[isPhone,recordLocked,dismissLocked,editingRecord,wide,actions.handleView,role.canEditHospital,captureDirectory]);
+  const openRecord = useCallback((hospital,section='overview')=>{if(recordLocked||dismissLocked||editingRecord)return false;captureDirectory(hospital);if(!isPhone)setDetailCollapsed(false);if(!wide)setCompactSelection(hospital);const destination=['beds','fleet'].includes(section)&&(section!=='fleet'||role.canEditHospital(hospital))?section:'overview';setWorkspaceSection(destination);setActiveWorkspaceSection(destination);actions.handleView(hospital);return true;},[isPhone,recordLocked,dismissLocked,editingRecord,wide,actions.handleView,role.canEditHospital,captureDirectory]);
   useEffect(()=>{if(!wide&&record)setCompactSelection(previous=>previous?.id===record.id?previous:record);},[wide,record]);
   useEffect(()=>{
     const openFromPanel=event=>openScopedHospitalFromPanel(event,{hospitals:data.hospitals,locked:recordLocked||editingRecord,loading:data.loading,onOpen:openRecord});
