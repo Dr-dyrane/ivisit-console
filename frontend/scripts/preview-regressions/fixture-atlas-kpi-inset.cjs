@@ -14,6 +14,9 @@ const origin='http://127.0.0.1:4568';
   await setFixtureRole(p,origin,'admin');
   for(const route of ['hospitals','emergencies','ambulances','pricing','doctors']){
    await p.goto(origin+'/'+route);
+   const find=p.getByRole('button',{name:'Show search and filters',exact:true});
+   await Promise.race([find.first().waitFor({timeout:15000}),p.locator('[data-kpi-scroll-rail]:visible').first().waitFor({timeout:15000})]);
+   if(await find.first().isVisible())await find.first().click();
    const rail=p.locator('[data-kpi-scroll-rail]:visible').first();
    const chips=rail.locator('[data-kpi-chip]');
    await chips.first().waitFor({timeout:20000});
