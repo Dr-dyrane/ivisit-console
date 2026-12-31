@@ -54,9 +54,9 @@ test('hosted exit bypasses explanation and requests the clean return transition'
 });
 
 test('menu switch exposes only eligible live sessions, and reuses confirmation',async()=>{
- const Menu=()=>{const demo=useDemoModeSwitch();return <>{demo.liveEntryAvailable&&<button onClick={demo.onClick}>Switch to Demo</button>}{demo.open&&<span>Confirmation required</span>}</>};
+ const Menu=()=>{const demo=useDemoModeSwitch();return <>{(demo.liveEntryAvailable||demo.hostedDemoEnabled)&&<button onClick={demo.onClick}>{demo.hostedDemoEnabled?'Exit Demo':'Switch to Demo'}</button>}{demo.open&&<span>Confirmation required</span>}</>};
  const renderMenu=()=>act(()=>root.render(<Menu/>));
  mockDemoPreviewEnabled=false;mockHostedDemoEnabled=false;mockCanLaunch=false;renderMenu();expect(buttons()).toHaveLength(0);
  mockCanLaunch=true;renderMenu();await click(buttons()[0]);expect(host.textContent).toContain('Confirmation required');expect(beginDemoModeTransition).not.toHaveBeenCalled();
- mockDemoPreviewEnabled=true;mockHostedDemoEnabled=true;renderMenu();expect(buttons()).toHaveLength(0);
+ mockDemoPreviewEnabled=true;mockHostedDemoEnabled=true;renderMenu();expect(buttons()[0].textContent).toBe('Exit Demo');await click(buttons()[0]);expect(beginDemoModeTransition).toHaveBeenCalledWith('exit',expect.any(Object));
 });

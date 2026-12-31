@@ -24,7 +24,7 @@ import { usePageActions } from '../../contexts/PageActionsContext';
 import { getRouteOwnedMobileAction } from '../../config/mobileRouteActions';
 import { routeOwnsShellAction } from '../../config/routeActionOwnership';
 
-export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = false, showClose = false, closeLabel = 'Close quick actions panel', onSwitchToDemo, demoSwitchPending = false }) => {
+export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = false, showClose = false, closeLabel = 'Close quick actions panel', onSwitchToDemo, demoSwitchActive = false, demoSwitchPending = false }) => {
     const navigate = useNavigate();
     const copilot=useConsoleCopilot();
     const reduceMotion = useReducedMotion();
@@ -237,7 +237,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = fals
                                 <div className={GROUP_PANEL_FLAT}>
                                     <TapButton onClick={onSwitchToDemo} disabled={demoSwitchPending} aria-busy={demoSwitchPending} className={rowClass}>
                                         <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center ${ROW_IDENTITY_TONES.muted}`}><PlayCircle size={18} aria-hidden="true" /></span>
-                                        <span className="min-w-0 flex-1 text-sm md:text-base font-medium text-foreground">{demoSwitchPending ? 'Entering Demo…' : 'Switch to Demo'}</span>
+                                        <span className="min-w-0 flex-1 text-sm md:text-base font-medium text-foreground">{demoSwitchPending ? (demoSwitchActive ? 'Returning to live…' : 'Entering Demo…') : (demoSwitchActive ? 'Exit Demo' : 'Switch to Demo')}</span>
                                     </TapButton>
                                 </div>
                             )}

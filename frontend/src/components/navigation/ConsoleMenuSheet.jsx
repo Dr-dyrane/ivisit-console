@@ -33,7 +33,7 @@ export function ConsoleMenuSheet({ open, onOpenChange, initialTab = 'menu', useR
                 <SheetDescription className="sr-only">
                     Open pages, quick actions, account, and theme controls.
                 </SheetDescription>
-                <MobileNavMenu onClose={() => onOpenChange(false)} initialTab={initialTab} useRouteIvi={useRouteIvi} showClose closeLabel="Close menu" onSwitchToDemo={demo.liveEntryAvailable ? switchToDemo : undefined} demoSwitchPending={demo.pending} />
+                <MobileNavMenu onClose={() => onOpenChange(false)} initialTab={initialTab} useRouteIvi={useRouteIvi} showClose closeLabel="Close menu" onSwitchToDemo={demo.liveEntryAvailable || demo.hostedDemoEnabled ? switchToDemo : undefined} demoSwitchActive={demo.hostedDemoEnabled} demoSwitchPending={demo.pending} />
             </SheetContent>
         </Sheet>
         {demo.open && <DemoEntryConfirmation open={demo.open} onClose={demo.close} onConfirm={demo.launch} pending={demo.pending} failed={demo.failed} />}

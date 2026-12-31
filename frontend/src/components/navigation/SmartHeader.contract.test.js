@@ -112,7 +112,8 @@ test('shared left menu exposes the role-gated demo switch beneath More', () => {
   const menu = fs.readFileSync('src/components/navigation/MobileNavMenu.jsx', 'utf8');
   const sheet = fs.readFileSync('src/components/navigation/ConsoleMenuSheet.jsx', 'utf8');
   expect(menu.indexOf('Switch to Demo')).toBeGreaterThan(menu.indexOf('More destinations'));
-  expect(sheet).toContain('demo.liveEntryAvailable ? switchToDemo : undefined');
+  expect(sheet).toContain('demo.liveEntryAvailable || demo.hostedDemoEnabled ? switchToDemo : undefined');
   expect(sheet).toContain('const demo = useDemoModeSwitch()');
   expect(sheet).toContain('demo.onClick()');
+  expect(menu).toContain("demoSwitchActive ? 'Exit Demo' : 'Switch to Demo'");
 });
