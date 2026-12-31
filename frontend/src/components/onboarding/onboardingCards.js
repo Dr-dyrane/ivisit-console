@@ -21,7 +21,7 @@ export function onboardingCards(stage,data,correction=false) {
     case 'essentials': return [
       card('contact',`How can we reach your ${organizationNoun}?`,selectedName || 'Use an email your care team can access.',emailPattern.test(String(data.contactEmail||'').trim())),
       card('location',`Where is your ${organizationNoun}?`,selectedName || 'Choose a country.',organizationAddressReady(data)),
-      card('registration',existing?'Confirm the legal name':'Registration details',existing?'Confirm the legal name and add ownership context if you have it.':'Registration number is optional.',filled(data.organizationName,2)),
+      card('registration',existing?'Confirm the legal name':'Registration details',existing?'Confirm the legal name and add ownership context if you have it.':(selectedName || 'Registration number is optional.'),filled(data.organizationName,2)),
     ];
     case 'review': return [
       card('summary',correction?'Review the requested changes':'Review your registration','Check that the organization details are correct.'),

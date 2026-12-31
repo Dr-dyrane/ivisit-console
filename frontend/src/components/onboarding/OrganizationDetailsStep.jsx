@@ -59,6 +59,8 @@ export const OrganizationDetailsStep = ({ card = null }) => {
         id="registration-number" maxLength={80}
         icon={Hash}
         label="Registration number (optional)"
+        hideLabel={card === "registration"}
+        placeholder="Registration number (optional)"
         type="text"
         value={formData.registrationNumber}
         onChange={(event) => updateFormData({ registrationNumber: event.target.value })}

@@ -33,3 +33,6 @@ Use the selected type in the question and the actual previous organization name 
 
 ### Location question (review candidate)
 Use the selected type in “Where is your …?” and the actual organization name underneath. Flat Atlas entry with shared 56px single-material address controls and accessible hidden labels, 16px spacing and existing country/region/city progression. Only opt into this presentation in onboarding; preserve address model, lookup disclosure, provider limits and all validation.
+
+### Registration details (review candidate)
+No enclosing painted container. New organization uses its name as subtitle and a single 56px optional registration-number field with an accessible label. Existing facility retains claim identity, legal-name and ownership context fields, and authority boundaries.
