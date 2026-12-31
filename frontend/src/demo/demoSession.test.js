@@ -23,7 +23,7 @@ test('entry and exit switch document mode without changing auth storage', () => 
   expect(exitDemo(location,sessionStorage)).toBe(true);
   expect(readHostedDemoSession(location,sessionStorage)).toBe(false);
   expect(sessionStorage.getItem('auth-example')).toBe('unchanged');
-  expect(location.replace).toHaveBeenLastCalledWith('/settings');
+  expect(location.replace).toHaveBeenLastCalledWith('/');
 });
 test('bad origin or role cannot launch and blocked storage fails closed', () => {
   expect(enterDemo(admin,{...location,hostname:'other.example'},sessionStorage)).toBe(false);
@@ -65,4 +65,27 @@ test('organization demo is subordinate-only; specialist, dispatcher, sponsor and
  expect(enterDemo({...admin,profile:{id:'a',role:'org_admin'}},location,sessionStorage)).toBe(true);expect(readHostedDemoScope(location,sessionStorage)).toBe('org_admin');
  sessionStorage.setItem(DEMO_SESSION_KEY,'synthetic:v2:unknown');
  expect(readHostedDemoScope(location,sessionStorage)).toBe('viewer');expect(readHostedDemoSession(location,sessionStorage)).toBe(true);
+});
+
+test.each(['/','/settings','/hospitals','/map','/emergencies','/wallet'])('exit restores original live page %s, not current demo page',path=>{
+ const entry={...location,pathname:path,search:'?private=1',hash:'#private'};
+ expect(enterDemo(admin,entry,sessionStorage)).toBe(true);
+ expect(readHostedDemoScope(entry,sessionStorage)).toBe('admin');
+ expect(sessionStorage.getItem(DEMO_SESSION_KEY)).not.toContain('private');
+ expect(exitDemo({...location,pathname:'/doctors'},sessionStorage)).toBe(true);
+ expect(location.replace).toHaveBeenLastCalledWith(path);
+});
+test.each(['synthetic','synthetic:v2:org_admin','synthetic:v2:admin://other.example','synthetic:v2:admin:/login','synthetic:v2:admin:/map?secret=1','synthetic:v2:unknown:/settings','synthetic:v2:admin:/not-a-route','synthetic:v2:admin:https://evil.test'])('legacy or invalid destination falls back safely: %s',marker=>{
+ sessionStorage.setItem(DEMO_SESSION_KEY,marker);
+ expect(readHostedDemoSession(location,sessionStorage)).toBe(true);
+ expect(exitDemo(location,sessionStorage)).toBe(true);
+ expect(location.replace).toHaveBeenLastCalledWith('/');
+});
+test('navigation failure restores exact original scope and destination',()=>{
+ expect(enterDemo(admin,{...location,pathname:'/hospitals'},sessionStorage)).toBe(true);
+ const marker=sessionStorage.getItem(DEMO_SESSION_KEY);
+ expect(exitDemo({...location,replace(){throw Error('blocked');}},sessionStorage)).toBe(false);
+ expect(sessionStorage.getItem(DEMO_SESSION_KEY)).toBe(marker);
+ expect(exitDemo(location,sessionStorage)).toBe(true);
+ expect(location.replace).toHaveBeenLastCalledWith('/hospitals');
 });

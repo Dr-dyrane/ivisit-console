@@ -351,8 +351,11 @@
                 if (!entering && receipt.direction !== "exit") return;
                 if (typeof receipt.expires !== "number" || Date.now() > receipt.expires ||
                     receipt.expires > Date.now() + 15000) return;
-                if ((sessionStorage.getItem("ivisit.console.isolated-demo.v1") === "synthetic") !== entering) return;
-                if (location.pathname !== (entering ? "/" : "/settings")) return;
+                var marker = sessionStorage.getItem("ivisit.console.isolated-demo.v1");
+                var isolated = marker === "synthetic" || !!(marker && marker.indexOf("synthetic:v2:") === 0);
+                if (isolated !== entering) return;
+                if (entering && location.pathname !== "/") return;
+                overlay.dataset.direction = receipt.direction;
                 overlay.classList.toggle("dark", receipt.dark === true);
                 overlay.querySelector("[data-demo-transition-label]").textContent = entering ? "Entering Demo…" : "Returning to live…";
                 overlay.dataset.phase = "arriving";
@@ -363,6 +366,7 @@
                     if (overlay.dataset.phase !== "arriving") return;
                     overlay.hidden = true;
                     delete overlay.dataset.phase;
+                    delete overlay.dataset.direction;
                     root.removeAttribute("inert");
                 }, Math.max(0, receipt.expires - Date.now()));
             } catch (_error) {

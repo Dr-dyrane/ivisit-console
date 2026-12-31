@@ -8,6 +8,7 @@ import { Loader2, LockKeyhole, LogOut } from "lucide-react";
 import { getAccessibleNav } from "../../config/navigation";
 import { formatSettingsRoleLabel } from "../pages/settings/settingsPageModel";
 import { toast } from "sonner";
+import { isDemoReturnArrival } from "../../demo/demoTransition";
 
 const BACK_NAVIGATION_FALLBACK_MS = 450;
 
@@ -103,23 +104,27 @@ export const ProtectedRoute = ({
 
 	// Check if current path is in accessible navigation
 	const isPathAccessible = checkPathAccess(currentPath, accessibleNav);
+	// An old entry path is only a navigation hint, never authority. During a Demo
+	// exit, a changed permission falls back to the actual live workspace.
+	const deniedPath = isDemoReturnArrival() && currentPath !== '/' && checkPathAccess('/', accessibleNav)
+		? '/' : '/unauthorized';
 
 	if (!isPathAccessible) {
-		return <Navigate to="/unauthorized" replace />;
+		return <Navigate to={deniedPath} replace />;
 	}
 
 	// Additional role checks if specified
 	if (allowedRoles && !hasRole(allowedRoles)) {
-		return <Navigate to="/unauthorized" replace />;
+		return <Navigate to={deniedPath} replace />;
 	}
 
 	if (minRole && !hasMinRole(minRole) && !hasRole(additionalRoles || [])) {
-		return <Navigate to="/unauthorized" replace />;
+		return <Navigate to={deniedPath} replace />;
 	}
 
 	// Additional resource-based check if specified
 	if (resource && !can('view', resource)) {
-		return <Navigate to="/unauthorized" replace />;
+		return <Navigate to={deniedPath} replace />;
 	}
 
 	return children;

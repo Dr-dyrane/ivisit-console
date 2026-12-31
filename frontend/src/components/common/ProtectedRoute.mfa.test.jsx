@@ -307,6 +307,31 @@ describe('ProtectedRoute MFA assurance boundary', () => {
     });
   };
 
+  it.each([true, false])('changed permissions on demo return use safe fallback only during arrival (%s)', async (returning) => {
+    mockGetAssuranceLevel.mockResolvedValue(assurance('aal1','aal1'));
+    const overlay = document.createElement('div');
+    overlay.id = 'console-demo-transition';
+    if (returning) { overlay.dataset.phase = 'arriving'; overlay.dataset.direction = 'exit'; }
+    document.body.appendChild(overlay);
+    try {
+      await act(async () => root.render(
+        <MemoryRouter initialEntries={['/hospitals']}>
+          <AuthProvider>
+            <Routes>
+              <Route path="/hospitals" element={<ProtectedRoute minRole="org_admin"><div>Restricted hospital content</div></ProtectedRoute>} />
+              <Route path="/" element={<ProtectedRoute><div>Today fallback</div></ProtectedRoute>} />
+              <Route path="/unauthorized" element={<div>Access denied</div>} />
+            </Routes>
+          </AuthProvider>
+        </MemoryRouter>
+      ));
+      await waitFor(() => {
+        expect(container.textContent).toContain(returning ? 'Today fallback' : 'Access denied');
+        expect(container.textContent).not.toContain('Restricted hospital content');
+      });
+    } finally { overlay.remove(); }
+  });
+
   it('classifies only equal valid assurance levels as satisfied', () => {
     expect(classifyAssuranceLevel({ currentLevel: 'aal1', nextLevel: 'aal1' }))
       .toBe(ASSURANCE_STATUS.SATISFIED);

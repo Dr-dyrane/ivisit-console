@@ -25,6 +25,7 @@ const hideTransition = () => {
   if (overlay) {
     overlay.hidden = true;
     delete overlay.dataset.phase;
+    delete overlay.dataset.direction;
   }
   document.getElementById('root')?.removeAttribute('inert');
   if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
@@ -33,6 +34,11 @@ const hideTransition = () => {
 
 // Destination only: called after the protected/public route actually commits, not while
 // auth or a lazy route is still resolving. Never dismiss the departing document's state.
+export const isDemoReturnArrival = () => {
+  const overlay = document.getElementById('console-demo-transition');
+  return overlay?.dataset.phase === 'arriving' && overlay.dataset.direction === 'exit';
+};
+
 export const finishDemoArrival = () => {
   const overlay = document.getElementById('console-demo-transition');
   if (overlay?.dataset.phase !== 'arriving') return;
