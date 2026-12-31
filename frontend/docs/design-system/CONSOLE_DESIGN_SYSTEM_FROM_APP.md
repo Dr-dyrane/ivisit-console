@@ -30,6 +30,20 @@ The console is an operational tool. It must make the user feel:
 
 Everything else is noise.
 
+### Global copy-justification rule (founder decision, 2026-12-31)
+
+**Every piece of user-facing copy must earn its place.** No words exist merely to maintain a UI skeleton, fill a vacant subtitle, balance a row, or make a screen look complete. Preserve the layout with shared geometry, responsive spacing and, when genuinely needed, an empty layout-only reservation rather than invented text.
+
+A string is justified only when removing it would impair orientation, informed action, understanding of real state or data, error recovery, accessible operation, or a necessary consent/safety/permission disclosure.
+
+- **Scan and go:** use a short plain-language headline; show a subtitle only when it supplies something useful. Carry the actual prior answer forward naturally (name under the email question; email under password; organization name under contact/location). Move necessary guidance into that single subtitle rather than repeating it below. Never invent personalization or echo a secret.
+- **One fact, one placement:** omit redundant labels, headers, badges, counts and instructions. Use the component's visual affordance and truthful state first, without removing accessible names or meaningful text. Do not explain how the implementation works; explain what the user can do or what happens next.
+- **At the point of need:** show a warning when its consequence is relevant, such as a file-loss notice after a file is attached or a sign-out warning at exit. Use wording a new user can understand immediately; avoid jargon such as “session stays open,” internal error codes or backend terminology. Action labels must truthfully describe their actual result.
+- **Preserve essential meaning:** never strip clinical or operational warnings, legal consent, required field meaning, validation, privacy/authority disclosures, or accessibility to achieve a cleaner screenshot. Keep links and controls discoverable; never use a placeholder as the only accessible label.
+- **Review gate:** challenge every heading, subtitle, helper line, status, empty-state message and button label. Ask what decision or understanding disappears if it is removed. Keep, merge, relocate, shorten or remove accordingly; document the rationale for any retained exceptional explanatory copy in the decision ledger. Compare first paint and transitions at narrow phone, tablet and desktop sizes, including large text and keyboard/assistive technology.
+
+This is a global content-design law across entry and operational surfaces, not a mandate to remove necessary information or an authorization to modify already-approved pages indiscriminately. See [Onboarding entry canon](ONBOARDING_ENTRY_CANON.md) for examples from the reviewed registration journey.
+
 ---
 
 ## 2. Color Tokens
