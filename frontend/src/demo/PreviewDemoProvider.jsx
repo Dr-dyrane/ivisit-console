@@ -13,10 +13,10 @@ import {CleanStartSetup} from './CleanStartSetup';
 import {createIsolatedDemoStore} from './recoveredDemoStore';
 import {fixturePersona,attachFixtureStore,readNativeDomainFixtureCount} from './nativeFixtureBridge';
 import {beginDemoModeTransition} from './demoTransition';
+import {demoPersonasForScope,readHostedDemoScope} from './demoSession';
 import {notifyDemoStateChanged} from './demoStateChange';
 import './recoveredDemoControls.css';
 
-const ROLES=['admin','org_admin','dispatcher','doctor','driver','paramedic','ambulance','ambulance_service','pharmacy','clinic','sponsor','viewer','patient'];
 const LABELS={admin:'Platform admin',org_admin:'Organization admin',dispatcher:'Dispatcher',viewer:'Viewer',sponsor:'Sponsor',patient:'Patient'};
 const STEPS={accept:'Responder accepts',arrive:'Responder arrives',acknowledge:'Patient confirms arrival',complete:'Responder completes ride'};
 const roleName=role=>LABELS[role]||role.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
@@ -30,9 +30,15 @@ const resetStore=(role,scenario)=>{
 export function PreviewDemoProvider({children}){
   const navigate=useNavigate();
   const {pathname}=useLocation();
-  const [role,setRole]=useState(()=>fixturePersona()||'admin');
+  // Scope is immutable for this document. The store and role selector never
+  // acquire the live Supabase client or real organization IDs.
+  const [scope]=useState(()=>localReviewEnabled ? 'admin' : (readHostedDemoScope(window.location)||'viewer'));
+  const allowedRoles=demoPersonasForScope(scope);
+  const canUseCleanStart=scope==='admin';
+  const initialRole=localReviewEnabled ? fixturePersona()||scope : scope;
+  const [role,setRole]=useState(initialRole);
   const [sessions]=useState(()=>({
-    prefilled:{role:fixturePersona()||'admin', scenario:{}},
+    prefilled:{role:initialRole, scenario:{}},
     clean:{role:'org_admin', scenario:createCleanStart()},
   }));
   const [mode,setMode]=useState('prefilled');
@@ -91,7 +97,7 @@ export function PreviewDemoProvider({children}){
   useEffect(()=>{const show=()=>setOpen(true);window.addEventListener('ivisit:open-demo-controls',show);return()=>window.removeEventListener('ivisit:open-demo-controls',show);},[]);
   useEffect(()=>{const dismiss=e=>{if(!root.current?.contains(e.target))close();};const key=e=>{if(e.key==='Escape')close();};document.addEventListener('pointerdown',dismiss);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',key);};},[close]);
   const changeRole=(next,reset=false,target=mode,keepOpen=false)=>{
-    if(!ROLES.includes(next)||!Object.hasOwn(sessions,target))return;
+    if(!allowedRoles.includes(next)||!Object.hasOwn(sessions,target)||(target==='clean'&&!canUseCleanStart))return;
     close();
     reopen.current=keepOpen;
     navigate('/',{replace:true});
@@ -129,15 +135,15 @@ export function PreviewDemoProvider({children}){
       ? { canDeferFirstUnit: store.setup?.canDeferFirstUnit } : {}),
     demoRoster:createDemoRoster(sessions[mode].scenario,store.profile,localReviewEnabled),
     signIn:unavailable,signUp:unavailable,updateProfile:unavailable,uploadAvatar:unavailable,discardAvatarUpload:unavailable,updatePassword:unavailable,
-    refreshProfile,signOut:async()=>hostedDemoEnabled?returnToLive():changeRole('admin')}),[capabilities,store,returnToLive,refreshProfile,mode,sessions]); // preview-only
+    refreshProfile,signOut:async()=>hostedDemoEnabled?returnToLive():changeRole(scope)}),[capabilities,store,returnToLive,refreshProfile,mode,sessions,scope]); // preview-only
   return <AuthContext.Provider value={value}>
     <React.Fragment key={generation}>{children}</React.Fragment>
     <aside className="console-demo-control" aria-label="Isolated demo" ref={root}>
       <button className="console-demo-pill" aria-label="Demo controls" aria-expanded={open} data-ready={Boolean(active)} data-counting={Boolean(countdown)} onClick={()=>open?close():setOpen(true)}><span className="console-demo-orb"/> {mode==='clean'?'Demo · Clean start':'Demo'} <ChevronDown size={12} aria-hidden="true" className={open?'rotate-180':''}/></button>
       {open&&<section className="console-demo-panel" aria-label="Demo settings">
         <strong className="console-demo-heading">Demo mode</strong>
-        <label className="console-demo-row">Role<select value={role} onChange={e=>changeRole(e.target.value)}>{ROLES.map(item=><option key={item} value={item}>{roleName(item)}</option>)}</select></label>
-        {!fixturePersona()&&<label className="console-demo-row">Scenario<select value={mode} onChange={e=>{
+        <label className="console-demo-row">Role<select value={role} onChange={e=>changeRole(e.target.value)}>{allowedRoles.map(item=><option key={item} value={item}>{roleName(item)}</option>)}</select></label>
+        {canUseCleanStart&&!fixturePersona()&&<label className="console-demo-row">Scenario<select value={mode} onChange={e=>{
           const target=e.target.value;
           changeRole(sessions[target].role,false,target,true);
         }}>

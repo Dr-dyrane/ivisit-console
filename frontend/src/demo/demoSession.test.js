@@ -1,13 +1,16 @@
-import { canLaunchDemo, enterDemo, exitDemo, readHostedDemoSession, DEMO_SESSION_KEY } from './demoSession';
+import { canLaunchDemo, enterDemo, exitDemo, readHostedDemoSession, readHostedDemoScope, demoPersonasForScope, DEMO_SESSION_KEY } from './demoSession';
 
 const admin = { user: { id:'a' }, profile: { id:'a', role:'admin' }, assuranceState: { status:'satisfied', checkedUserId:'a' }, loading:false };
 const location = { protocol:'https:', hostname:'console.ivisit.ng', replace:jest.fn() };
 beforeEach(() => { sessionStorage.clear(); location.replace.mockClear(); });
-test('only the authenticated, assurance-satisfied platform administrator can enter', () => {
+test('every supported verified Console principal can enter only its role scope', () => {
   expect(canLaunchDemo(admin)).toBe(true);
-  for (const role of ['org_admin','provider','viewer','driver','patient','dispatcher']) {
-    expect(canLaunchDemo({...admin, profile:{id:'a',role}})).toBe(false);
+  for (const role of ['org_admin','provider','viewer','patient','dispatcher','sponsor']) {
+    expect(canLaunchDemo({...admin, profile:{id:'a',role}})).toBe(true);
   }
+  for (const role of ['driver','unknown',null]) expect(canLaunchDemo({...admin,profile:{id:'a',role}})).toBe(false);
+  expect(canLaunchDemo({...admin,profile:{id:'a',role:'org_admin',is_active:false}})).toBe(false);
+  expect(canLaunchDemo({...admin,profile:{id:'a',role:'provider',staff_departed_at:'2026-12-01'}})).toBe(false);
   expect(canLaunchDemo({...admin, assuranceState:{status:'mfa_required', checkedUserId:'a'}})).toBe(false);
   expect(canLaunchDemo({...admin, profile:{id:'b',role:'admin'}})).toBe(false);
   expect(canLaunchDemo({...admin, loading:true})).toBe(false);
@@ -24,7 +27,7 @@ test('entry and exit switch document mode without changing auth storage', () => 
 });
 test('bad origin or role cannot launch and blocked storage fails closed', () => {
   expect(enterDemo(admin,{...location,hostname:'other.example'},sessionStorage)).toBe(false);
-  expect(enterDemo({...admin,profile:{id:'a',role:'viewer'}},location,sessionStorage)).toBe(false);
+  expect(enterDemo({...admin,profile:{id:'a',role:'unknown'}},location,sessionStorage)).toBe(false);
   expect(enterDemo(admin,location,{setItem(){throw new Error('blocked');}})).toBe(false);
   expect(sessionStorage.getItem(DEMO_SESSION_KEY)).toBeNull();
   expect(location.replace).not.toHaveBeenCalled();
@@ -46,8 +49,20 @@ test('reminder preference is explicit, verified-principal scoped and never grant
   expect(rememberDemoPreference(admin)).toBe(true);
   expect(skipsDemoReminder(admin)).toBe(true);
   expect(skipsDemoReminder(other)).toBe(false);
-  expect(skipsDemoReminder({...admin,profile:{id:'a',role:'viewer'}})).toBe(false);
+  expect(skipsDemoReminder({...admin,profile:{id:'a',role:'unknown'}})).toBe(false);
   expect(skipsDemoReminder(admin,{getItem(){throw new Error('denied');}})).toBe(false);
   expect(rememberDemoPreference(admin,{setItem(){throw new Error('denied');}})).toBe(false);
   localStorage.clear();
+});
+
+test('organization demo is subordinate-only; specialist, dispatcher, sponsor and viewer cannot switch to unrelated roles',()=>{
+ expect(demoPersonasForScope('admin')).toContain('org_admin');
+ expect(demoPersonasForScope('org_admin')).toEqual(expect.arrayContaining(['org_admin','dispatcher','doctor','driver','viewer']));
+ for(const denied of ['admin','sponsor','patient']) expect(demoPersonasForScope('org_admin')).not.toContain(denied);
+ for(const role of ['provider','driver','doctor','dispatcher','sponsor','viewer','patient']) expect(demoPersonasForScope(role)).toEqual([role]);
+ const driver={...admin,profile:{id:'a',role:'provider',provider_type:'driver'}};
+ expect(enterDemo(driver,location,sessionStorage)).toBe(true);expect(readHostedDemoScope(location,sessionStorage)).toBe('driver');
+ expect(enterDemo({...admin,profile:{id:'a',role:'org_admin'}},location,sessionStorage)).toBe(true);expect(readHostedDemoScope(location,sessionStorage)).toBe('org_admin');
+ sessionStorage.setItem(DEMO_SESSION_KEY,'synthetic:v2:unknown');
+ expect(readHostedDemoScope(location,sessionStorage)).toBe('viewer');expect(readHostedDemoSession(location,sessionStorage)).toBe(true);
 });

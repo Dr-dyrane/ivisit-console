@@ -52,7 +52,7 @@ export function createIsolatedDemoStore(role, { localReviewEnabled = false, fixt
   const active = () => scenario.owner === owner;
   const t = window.location.origin,
     n = e => "00000000-1111-4000-8000-" + String(e).padStart(12, "0"),
-    a = clean ? demoActorId(scenario, role) : role === "onboarding_fresh" ? n(2013) : isolatePersonas ? n(({admin:1,org_admin:2001,org_unlinked:2002,org_empty:2003,dispatcher:2004,doctor:2005,driver:52,paramedic:2006,ambulance:2007,ambulance_service:2008,pharmacy:2009,clinic:2010,sponsor:2011,viewer:2012,patient:70})[role]) : n(1),
+    a = clean ? demoActorId(scenario, role) : role === "onboarding_fresh" ? n(2013) : isolatePersonas ? n(({admin:1,org_admin:2001,org_unlinked:2002,org_empty:2003,dispatcher:2004,provider:2014,doctor:2005,driver:52,paramedic:2006,ambulance:2007,ambulance_service:2008,pharmacy:2009,clinic:2010,sponsor:2011,viewer:2012,patient:70})[role]) : n(1),
     i = n(2),
     s = n(3),
     o = n(92),
@@ -106,6 +106,11 @@ export function createIsolatedDemoStore(role, { localReviewEnabled = false, fixt
       },
       dispatcher: {
         role: "dispatcher",
+        organization_id: i
+      },
+      provider: {
+        role: "provider",
+        provider_type: null,
         organization_id: i
       },
       doctor: {
@@ -1657,7 +1662,7 @@ export function createIsolatedDemoStore(role, { localReviewEnabled = false, fixt
       }
       return A(null, "This action is unavailable in isolated demo mode.");
     },
-    events: () => !active() ? [] : _.emergency_requests.map(e => ({
+    events: () => !active() ? [] : _.emergency_requests.filter(N).map(e => ({
       id: e.id,
       name: e.patient_name,
       stage: W(e)
@@ -1665,7 +1670,7 @@ export function createIsolatedDemoStore(role, { localReviewEnabled = false, fixt
     advance: (e, t) => {
       if (!active()) return false;
       const n = E(e);
-      if (!n || W(n) !== t) return !1;
+      if (!n || !N(n) || W(n) !== t) return !1;
       const r = _.emergency_responder_assignments.find(e => e.id === n.current_responder_assignment_id);
       if ("accept" === t) r.status = "accepted", r.accepted_at = g(), n.status = "accepted", n.responder_id = r.responder_id;else if ("arrive" === t) r.status = "arrived", r.arrived_at = g(), n.status = "arrived", n.arrived_at = g();else if ("acknowledge" === t) n.patient_acknowledged_arrival_at = g();else {
         if ("complete" !== t) return !1;
