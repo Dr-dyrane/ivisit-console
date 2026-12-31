@@ -156,3 +156,22 @@ The photos prove distinct presentation, not unobserved internal implementation.
   for short decisions. Collapse to a stack when detail cannot fit; don't
   render two active forms or copy an entire mobile sheet inside a desktop box.
   Preserve role scope, direct links, browser Back, keyboard and close behavior.
+
+### Measured breakpoint proof (09:00 PT; exact local candidate 74ccb3fb)
+
+The wide-tablet boundary is not automatically a stack transition. At default
+16px root text, 1023px and 1024px both split because the current vertical rail
+is 72px and effective content at 1024px is 932px. At 20px root text the 48rem
+floor becomes 960px: 1023px compact navigation splits, 1024px vertical navigation
+stacks, and 1023px splits again. This is correct adaptive behavior, not a
+device-specific special case.
+
+The synthetic platform-admin journey Today → Review requests → pending scope →
+Demo Cash Rider → Details was exercised across that exact transition. The
+same selected record and pending filter survive, Back keeps keyboard focus,
+the inline Review payment disclosure remains in the same record and open when
+returning to stacked mode, and closing details restores the original row's
+keyboard focus. No transaction or mutation was triggered. The test is
+`scripts/preview-regressions/fixture-atlas-responsive-transition.cjs`, verified
+against the stamped production-safe candidate. This proves the existing
+Requests stack/pane mechanism, not a blanket conversion of all deeper flows.

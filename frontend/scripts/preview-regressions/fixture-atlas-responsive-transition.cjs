@@ -1,0 +1,65 @@
+// Synthetic-only responsive regression. Never clicks a transaction or deploys.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const runtime=require('./browser-runtime.cjs');
+const {validateBuild}=require('../preview-artifact-gate.cjs');
+const {setFixtureRole,calls}=require('./native-fixture.cjs');
+const artifactRoot=process.env.REFERENCE_ARTIFACT_ROOT;
+assert.ok(artifactRoot,'Exact production-safe synthetic artifact root required');
+const origin='http://127.0.0.1:4568';
+(async()=>{
+ const stamp=validateBuild(artifactRoot);
+ assert.equal(stamp.origin,origin);
+ assert.deepEqual(await (await fetch(origin+'/ivisit-preview-build.json')).json(),stamp);
+ const browser=await chromium.launch({headless:true,executablePath:await runtime.executablePath(),args:runtime.args});
+ try {
+ const page=await browser.newPage({viewport:{width:1023,height:834},reducedMotion:'reduce'});
+ await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ await setFixtureRole(page,origin,'admin');
+ await page.goto(origin+'/');await page.getByRole('button',{name:'Review requests',exact:true}).waitFor({timeout:20000});
+ await page.getByRole('button',{name:'Review requests',exact:true}).click();
+ await page.waitForURL(/\/emergencies\?scope=pending/);
+ const layout=page.locator('[data-tablet-request-layout]');
+ const rows=page.locator('[data-mobile-request-row]');
+ await rows.filter({hasText:'Demo Cash Rider'}).waitFor();
+ await rows.filter({hasText:'Demo Cash Rider'}).click();
+ const details=layout.locator('[data-tablet-detail-pane]');
+ await details.getByText('Demo Cash Rider',{exact:true}).waitFor();
+ const id=await rows.filter({hasText:'Demo Cash Rider'}).getAttribute('data-mobile-request-row');
+ console.log('Selected before:',id);
+ const snapshot=async(label)=>{await page.waitForTimeout(350);const result=await page.evaluate(()=>{const l=document.querySelector('[data-tablet-request-layout]'),p=l?.querySelector('[data-tablet-primary-pane]'),d=l?.querySelector('[data-tablet-detail-pane]'),a=document.activeElement;return {width:innerWidth,layout:l?.dataset.tabletRequestLayout,layoutWidth:l?.getBoundingClientRect().width,root:getComputedStyle(document.documentElement).fontSize,url:location.pathname+location.search,primaryHidden:p?.hidden,detailHidden:d?.hidden,focus:a?.outerHTML?.slice(0,220),selected:[...document.querySelectorAll('[data-mobile-request-row][aria-current=true]')].map(x=>x.dataset.mobileRequestRow),detailText:d?.innerText?.slice(0,480),rows:[...document.querySelectorAll('[data-mobile-request-row]')].map(x=>x.dataset.mobileRequestRow)}});console.log(label,JSON.stringify(result));assert.equal(result.url,'/emergencies?scope=pending');assert.equal(result.detailHidden,false);assert.ok(result.detailText.includes('Demo Cash Rider')||result.detailText.includes('Details'));assert.ok(result.rows.includes(id));assert.deepEqual(result.selected,[id]);return result;};
+ assert.equal((await snapshot('initial')).layout,'split');
+ await page.setViewportSize({width:1024,height:834});assert.equal((await snapshot('normal text 1024')).layout,'split');
+ await page.setViewportSize({width:1023,height:834});
+ await page.addStyleTag({content:'html { font-size: 20px !important; }'});
+ await snapshot('large text 1023');
+ const detailsButton=details.getByRole('button',{name:'Details',exact:true});console.log('details button count',await detailsButton.count());
+ if(await detailsButton.count()===1){await detailsButton.click();console.log('opened details', (await details.innerText()).slice(0,600));}
+ await details.locator('[data-request-details-focus]').waitFor({timeout:12000});
+ assert.equal(await details.locator('[data-sheet-back]').evaluate(e=>document.activeElement===e),true,'Back receives focus in Details');
+ await page.setViewportSize({width:1024,height:834});const stacked=await snapshot('1024');
+ await page.setViewportSize({width:1023,height:834});const split=await snapshot('1023');
+ console.log('modes',stacked.layout,split.layout);assert.equal(stacked.layout,'stacked');assert.equal(stacked.primaryHidden,true);assert.equal(split.layout,'split');assert.equal(split.primaryHidden,false);assert.equal(await details.locator('[data-sheet-back]').evaluate(e=>document.activeElement===e),true,'Back focus survives transitions');
+ await details.locator('[data-request-details-focus]').waitFor();
+ const back=details.locator('[data-sheet-back]'); console.log('back count',await back.count()); await back.click();
+ await details.getByText('Demo Cash Rider',{exact:true}).waitFor();
+ console.log('after back', (await details.innerText()).slice(0,500));
+ const payment=details.getByText('Review payment',{exact:true}); console.log('payment count',await payment.count()); await payment.click({timeout:5000});
+ console.log('payment review', (await details.innerText()).slice(0,700));
+ const payDialog=page.locator('[role=dialog]:visible'); console.log('open dialogs',await payDialog.count());
+ console.log('payment focused',await page.evaluate(()=>({text:document.activeElement?.textContent,within:!!document.activeElement?.closest('[data-tablet-detail-pane]'),dialog:!!document.activeElement?.closest('[role=dialog]')})));
+ assert.ok((await details.innerText()).includes('Recorded payment total'));
+ assert.ok((await details.innerText()).includes('Approve cash & dispatch'));
+ assert.equal(await payDialog.count(),0,'inline payment stays in the record');
+ await page.setViewportSize({width:1024,height:834}); await snapshot('payment stack 1024');
+ assert.ok((await details.innerText()).includes('Recorded payment total'),'payment disclosure survives transition');
+ assert.equal(await payment.evaluate(e=>document.activeElement===e.closest('summary')),true,'Payment disclosure focus survives');
+ const close=details.locator('[data-sheet-close]'); console.log('close',await close.count()); await close.click({timeout:5000});
+ await layout.locator('[data-tablet-primary-pane]').waitFor({state:'visible'});
+ await page.waitForFunction(id=>document.activeElement?.getAttribute('data-mobile-request-row')===id,id,{timeout:2500});
+ assert.equal(await details.isVisible(),false); assert.match(page.url(),/scope=pending/);
+ console.log('stack back focus restored',await page.evaluate(()=>document.activeElement?.getAttribute('data-mobile-request-row')));
+ assert.ok(!((await calls(page)).some(c=>/approve|dispatch|cash|payment|cancel/i.test(c.command))),'no commands or transactions');
+ console.log('calls',JSON.stringify(await calls(page)).slice(0,500));
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
