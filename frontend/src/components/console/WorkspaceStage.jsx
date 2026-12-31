@@ -93,6 +93,7 @@ export const DetailRailShell = ({ children, embedded = false, footer = null, wor
   <aside
     data-rail-sticky-footer={footer || workflow ? "true" : undefined}
     data-console-surface="rail"
+    data-atlas-plane={canvas ? "canvas" : "sheet"}
     data-detail-rail-layout={embedded ? 'embedded' : 'workspace'}
     className={'isolate bg-clip-padding min-w-0 '+(footer||workflow?'flex flex-col !overflow-hidden ':'')+(embedded
       ? canvas ? 'relative z-20 h-full w-full min-h-0 overflow-y-auto overflow-x-hidden bg-transparent text-foreground no-scrollbar' : `relative z-20 max-h-[calc(100dvh-10rem-var(--safe-bottom))] w-full overflow-y-auto rounded-sheet ${SHEET_MATERIAL} p-4 text-foreground no-scrollbar lg:max-h-[calc(100dvh-6rem)]`

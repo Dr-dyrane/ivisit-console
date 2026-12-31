@@ -274,7 +274,7 @@ export const OrganizationsDesktopWorkspace = ({
           onKeyDown={handleListKeyDown}
           aria-label="Organizations list"
           style={{ outline: 'none' }}
-          className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card surface-group p-3 no-scrollbar"
+          className="mt-3 min-h-0 flex-1 overflow-y-auto p-3 no-scrollbar"
           data-testid="organizations-list"
         >
           <OrganizationsListHeader

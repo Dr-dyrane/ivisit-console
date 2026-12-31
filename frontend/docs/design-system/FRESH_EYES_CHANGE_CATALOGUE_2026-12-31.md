@@ -170,3 +170,15 @@ Founder agreed to approximate physiological timing: **45 BPM, 300ms lub-to-dub p
 **Quick Actions surface law:** a513d5fe removes only Today’s enclosing painted surface, preserving exact row geometry (matched 967px dark view, three 62px rows) and glyphs. Founder approved global application after independent Sage/Nova/Mira unanimous flat recommendation. Active route context action groups use the shared unpainted GroupPanel variant, preserving record/metric/filter surfaces and action behavior. The prior Recommendations flattening experiment was aborted and reversed. This is local-only pending exact build/visual verification.
 
 Global Quick Actions implementation afa76a15: 19 action-only groups in 17 active context panels plus rehosted page-command group use the shared unpainted variant; record, metric, filter and mixed-record surfaces stay grouped. 62 checks passed in broader run; three existing source-contract failures in unchanged SearchRow, TodayHome header and App fallback tracked as release holds. Optimized synthetic build/gates passed. Actual Hospitals mobile menu in both themes: Hospital actions and focused facility actions remain transparent, three rows each, while reporting-capacity, unconfigured capacity, and hospital record groups retain their painted surface. The translucent parent menu now exposes more blurred page content behind flat actions; evaluate the existing sheet material separately if needed, without putting action boxes back or making a global opacity change. Console only, local preview.
+
+### Atlas-first layer rule (approved 08:30 PT)
+
+Page-level decorative wrappers do not contain individually painted surfaces.
+Desktop ActivitySheet defaults to transparent canvas; six legacy directory
+scrollports lose their extra film, while record rows retain their own identity.
+Tablet directory chrome is transparent; an ungrouped directory has a single
+record group and already-grouped directories keep only their own groups. True
+detail sheets keep their separate interaction layer. Explicit plane metadata and
+contract checks distinguish canvas vs sheet. Recommendation eligibility and
+decorative stack are a separate, independently reviewed decision (Vale); the
+previous route and workflow contract remains until that decision is settled.

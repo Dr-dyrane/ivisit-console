@@ -17,9 +17,10 @@ import { Button } from '../ui/button';
 import { PaginationControls } from '../ui/PaginationControls';
 import { UpdatingPill } from './primitives';
 
-export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, itemNoun = 'items', loadingLabel, toolbar, errorBanner, children, hideCountWhenSinglePage = false, canvas = false }) => (
+export const ActivitySheet = ({ loading, isFetching, failedEmpty, pagination, itemNoun = 'items', loadingLabel, toolbar, errorBanner, children, hideCountWhenSinglePage = false, canvas = true }) => (
   <section
     data-console-surface="list"
+    data-atlas-plane={canvas ? "canvas" : "sheet"}
     className={`isolate min-w-0 overflow-hidden bg-clip-padding flex min-h-0 flex-1 flex-col ${canvas ? "bg-transparent" : `rounded-t-sheet ${SHEET_MATERIAL} p-3 md:rounded-sheet`}`}
     data-testid={`${itemNoun}-activity-sheet`}
   >

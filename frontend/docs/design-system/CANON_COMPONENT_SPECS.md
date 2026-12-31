@@ -999,3 +999,17 @@ most desktop recipes.*
 ### Compact selection group — four equal choices (2026-12-31)
 
 When labels are short and weight is equal, prefer a two-column choice group (four choices in two rows) over four stacked rows. A single shared material defines the group; cells use label, glyph, and real selection/attachment badge, with no redundant nested card. Keep longer detail or records in lists, and preserve accessible focus, names, target sizes, permissions and native control semantics. Attached-state and active-selection state must be distinct. This is an opt-in pattern, not a change to the Today KPI count or any existing approved list layout. See [Immersive entry / Documents](./ONBOARDING_ENTRY_CANON.md#documents--compact-choice-and-information-hierarchy).
+
+### Atlas-first page plane (founder-approved, 2026-12-31)
+
+Atlas is the page ground, not a card. A surface earns its place by establishing a
+meaningful record, metric, selection, or interaction boundary. Independently
+painted records and cards sit directly on Atlas: no decorative enclosing panel,
+double film, or second shadow. A grouped list may retain one film when its rows
+are transparent and the group itself is the meaningful boundary. Keep
+semantic selection, input, button, status and focus treatments; they are not
+additional structural layers. Page directories use the shared canvas-default
+ActivitySheet and tablet directory layout; a separately opened sheet/dialog or
+genuine detail interaction plane may have its own readable material. Never
+recolor or replace Atlas to achieve flattening. Preserve spacing, scrolling,
+loading/empty states, and navigation. Inspect both themes and responsive layouts.

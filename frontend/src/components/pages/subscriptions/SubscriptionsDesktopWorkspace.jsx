@@ -49,7 +49,7 @@ export const SubscriptionsDesktopWorkspace = ({ rows, stats, denied, loading, is
       <SheetToolbar searchValue={filters.search} onSearchCommit={(search) => setFilters((prev) => ({ ...prev, search }))} searchPlaceholder="Search subscriber email..." searchTestId="subscriptions-sheet-search" onRefresh={retry} refreshing={isFetching} refreshNoun="subscribers" onOpenFilters={openFilters} filterSheetOpen={filterSheetOpen} filtersActive={hasFilter} />
     </DirectoryDisclosure>
     <ActivitySheet loading={loading} isFetching={isFetching} failedEmpty={failedEmpty} pagination={pagination} itemNoun="subscribers" errorBanner={!denied && error && rows.length ? <div className="mt-3 rounded-inner bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">Subscribers did not refresh. Showing the previous results.</div> : null}>
-      <div ref={listRef} role="list" tabIndex={0} onKeyDown={onKeyDown} aria-label="Subscribers list" style={{ outline: 'none' }} className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-card bg-background/30 p-3 no-scrollbar dark:bg-black/[0.08]">
+      <div ref={listRef} role="list" tabIndex={0} onKeyDown={onKeyDown} aria-label="Subscribers list" style={{ outline: 'none' }} className="mt-3 min-h-0 flex-1 overflow-y-auto p-3 no-scrollbar">
         <SubscriptionsListHeader
           selectable={selectable}
           allSelected={allSelected}

@@ -547,7 +547,7 @@ export const TabletCollectionPage = ({
           subhead={directorySignal.tone === 'danger' ? directorySignal.subhead : ''}
           hasFilter={filtersActive || Boolean(searchValue)}>{directoryControls}</DirectoryDisclosure> : directoryControls}
         <span className="sr-only" role="status" aria-live="polite">{refreshOutcome}</span>
-        <div className={`flex min-h-0 flex-1 flex-col overflow-hidden ${canvas ? "" : "rounded-card bg-card/68 shadow-e2 backdrop-blur-xl"}`}>
+        <div data-atlas-plane="canvas" className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div className="flex h-11 shrink-0 items-center justify-between gap-3 px-3 text-[11px] font-medium text-muted-foreground">
             <div className="flex min-w-0 items-center gap-2">
               {selectable && onSelectAll && (
@@ -593,7 +593,7 @@ export const TabletCollectionPage = ({
             tabIndex={0}
             onKeyDown={handleListKeyDown}
             aria-label={countLabel || 'Records'}
-            className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar ${canvas && !groupRecords ? GROUP_PANEL_FLAT : ""} ${TABLET_FOCUS_RING}`}
+            className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar ${!groupRecords ? GROUP_PANEL_FLAT : ""} ${TABLET_FOCUS_RING}`}
           >
             {loading && records.length === 0 ? (
               <TabletRowsSkeleton />
