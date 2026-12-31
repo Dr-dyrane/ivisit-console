@@ -254,6 +254,24 @@
 }
 .entry-pause-layout > .entry-setup-chrome { align-self: start; }
 .entry-pause-receipt { grid-row: 2; }
+/* Acknowledge the pause action, then settle on its true state. No loop. */
+.entry-pause-glyph { display: grid; place-items: center; }
+.entry-pause-glyph > svg { grid-area: 1 / 1; }
+.entry-pause-ack { animation: entry-pause-ack 1.2s ease-in-out both; }
+.entry-pause-final { animation: entry-pause-final 1.2s ease-in-out both; }
+@keyframes entry-pause-ack {
+  0%, 42% { opacity: 1; transform: scale(1); }
+  74%, 100% { opacity: 0; transform: scale(.85); }
+}
+@keyframes entry-pause-final {
+  0%, 42% { opacity: 0; transform: scale(.85); }
+  82%, 100% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry-pause-ack { animation: none; opacity: 0; }
+  .entry-pause-final { animation: none; opacity: 1; }
+}
+
 
 .onboarding-native-setup .entry-extras { justify-content: center; }
 .onboarding-native-loading { padding: max(.75rem,env(safe-area-inset-top)) clamp(1rem,5.6vw,3rem) max(1rem,env(safe-area-inset-bottom)); }

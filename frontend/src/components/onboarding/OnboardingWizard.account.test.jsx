@@ -9,6 +9,7 @@ jest.mock('../mobile/canon/WorkflowSheetNavigation',()=>({WorkflowSheetHeader:()
 jest.mock('../console/WorkspaceStage',()=>({DetailRailActions:({children})=>children}));
 jest.mock('./publicOnboardingMedia',()=>({publicOnboardingChapter:jest.fn()}));
 
+let mockReduceMotion = true;
 const mockCreate = jest.fn();
 const mockGoogle = jest.fn();
 const mockSetValid = jest.fn();
@@ -29,7 +30,7 @@ jest.mock('framer-motion', () => {
   return {
     AnimatePresence: ({children}) => children,
     motion: {div: React.forwardRef(({initial, animate, exit, transition, custom, ...props}, ref) => <div {...props} ref={ref} />)},
-    useReducedMotion: () => true,
+    useReducedMotion: () => mockReduceMotion,
   };
 });
 
@@ -209,6 +210,13 @@ test('pause receipt confirms only actual saved progress and warns only about att
     expect(host.querySelector('.entry-pause-layout > .entry-pause-receipt')).not.toBeNull();
     await click('Resume registration');
     expect(host.querySelector('h1').textContent).toBe('Verify your hospital');
+    mockReduceMotion=false;
+    await render();
+    await click('Save and finish later');
+    expect(host.querySelector('.entry-pause-ack.lucide-check')).not.toBeNull();
+    expect(host.querySelector('.entry-pause-final.lucide-pause')).not.toBeNull();
+    await click('Resume registration');
+    mockReduceMotion=true;
     mockState.demo=false;mockState.resumeSaved=true;
     mockState.formData={...mockState.formData,documents:[{file:new File(['fixture'],'sample.pdf',{type:'application/pdf'}),documentType:'registration'}]};
     await render();
@@ -225,6 +233,7 @@ test('pause receipt confirms only actual saved progress and warns only about att
     await act(async()=>root.unmount());host.remove();
     for(const key of Object.keys(mockState))if(!(key in original))delete mockState[key];
     Object.assign(mockState,original);
+    mockReduceMotion=true;
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
   }
 });
