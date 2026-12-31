@@ -75,6 +75,16 @@ describe('mobile Today expandable recommendations',()=>{
     expect(host.querySelector('[data-mobile-today-glance="active requests"]').getAttribute('aria-busy')).toBe('true');
     expect(host.querySelector('[data-today-primary-action]').disabled).toBe(true);
   });
+  it.each([{},{adaptiveTablet:true},{adaptiveTablet:true,desktop:true}])('keeps two cards and loading slots at every size (%j)',async flags=>{
+    const metricCards=['Active requests','Approvals','Roster','Stats'].map((label,i)=>({label,value:String(i),path:'/settings',tone:'muted'}));
+    await act(async()=>root.render(<MobileToday today={next} metricCards={metricCards} live {...flags}/>));
+    expect(host.querySelectorAll('[data-today-metric-tile]')).toHaveLength(2);
+    expect(host.querySelector('[data-today-glance]').classList.contains('today-glance-mobile-spacing')).toBe(!flags.adaptiveTablet);
+    expect(host.querySelector('[data-today-primary-action]').getAttribute('aria-label')).toBe('Review requests');
+    await act(async()=>root.render(<MobileToday today={next} metricCards={metricCards} loading {...flags}/>));
+    expect(host.querySelectorAll('[data-today-loading] .today-metric-tile')).toHaveLength(2);
+    expect(host.querySelector('[data-today-glance]').classList.contains('today-glance-mobile-spacing')).toBe(!flags.adaptiveTablet);
+  });
   it('shows retry for an unavailable dashboard without pretending counts are loaded',async()=>{
     const onRefresh=jest.fn();
     await act(async()=>root.render(<MobileToday today={{...next,headline:'Live details are not ready',tone:'muted'}} live={false} onRefresh={onRefresh}/>));

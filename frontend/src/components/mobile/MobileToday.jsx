@@ -106,9 +106,9 @@ const MobileTodaySkeleton = ({adaptiveTablet=false,desktop=false,weekdayTitle}) 
             <span className="ml-auto h-9 w-9 rounded-pill bg-muted/20 shimmer"/>
           </div>
         </section>
-        <section data-mobile-canvas-gutter className="px-4">
+        <section data-mobile-canvas-gutter data-today-glance className={`px-4 ${!adaptiveTablet ? "today-glance-mobile-spacing" : ""}`}>
           <div className="grid grid-cols-2 gap-3">
-            {[0,1,2,3].map(tile=><div key={tile} className="surface-card today-metric-tile flex flex-col gap-2">
+            {[0,1].map(tile=><div key={tile} className="surface-card today-metric-tile flex flex-col gap-2">
               <span className="h-3 w-3/5 rounded-pill bg-muted/25 shimmer"/>
               <span className="h-9 w-2/5 rounded-pill bg-muted/25 shimmer"/>
               <span className="h-3 w-1/3 rounded-pill bg-muted/15 shimmer"/>
@@ -370,9 +370,9 @@ export const MobileToday = ({
                                 </section>
     );
 
-    const visibleCards = metricCards ?? presentation.glance;
+    const visibleCards = (metricCards ?? presentation.glance).slice(0,2);
     const glanceContent = (
-visibleCards.length > 0 && <section data-mobile-canvas-gutter className="px-4" data-today-glance>
+visibleCards.length > 0 && <section data-mobile-canvas-gutter className={`px-4 ${!adaptiveTablet ? "today-glance-mobile-spacing" : ""}`} data-today-glance>
                                     <div className="grid grid-cols-2 gap-3">
                                         {visibleCards.map((item) => (
                                             <MobileGlanceTile

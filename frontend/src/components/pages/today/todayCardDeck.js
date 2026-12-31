@@ -1,4 +1,4 @@
-// The four glance slots are a role-scoped, presentation-only deck. The hero,
+// The two glance slots are a role-scoped, presentation-only deck. The hero,
 // recommendations, quick actions and data ownership keep their existing contracts.
 import { countOrNull } from './todayRoleModel';
 
@@ -6,12 +6,8 @@ const action = (label, value, path, tone = 'muted') => ({ label, value, path, to
 const metric = (label, count, path, tone = 'primary', extras = {}) => (
   { label, value: count == null ? 'Unavailable' : String(count), path, tone: count == null ? 'muted' : count === 0 ? 'success' : tone, observedCount: count, ...extras }
 );
-const account = () => action('Account', 'Settings', '/settings');
 const help = () => action('Help', 'Available', '/support-tickets');
-const notices = () => action('Notifications', 'Open', '/notifications');
-const search = () => action('Search', 'Find', '/search');
 const map = () => action('Live map', 'Open', '/map', 'primary');
-const stats = () => action('Stats', 'Open', '/analytics', 'primary');
 const access = (value = 'Limited') => action('Access', value, '/settings', 'muted');
 
 export function buildTodayCardDeck({ roleKind, providerType, live, emergencyStats, approvalCount, visitCount, doctorCount, orgUnlinked, skippedOnboarding }) {
@@ -27,20 +23,20 @@ export function buildTodayCardDeck({ roleKind, providerType, live, emergencyStat
     ? action('Roster', 'Doctors', '/doctors')
     : metric('Roster', doctorCount, '/doctors', 'primary', { unit: 'Doctors' });
   const approvals = metric('Approvals', countOrNull(approvalCount, live), '/verification', 'warning', { unit: 'Waiting' });
-  if (roleKind === 'admin') return [requests, approvals, roster, stats()];
+  if (roleKind === 'admin') return [requests, approvals];
   if (roleKind === 'org_admin' && orgUnlinked) return [
-    action('Organization', 'Not linked', '/settings', 'warning'), access('Ask admin'), notices(), search(),
+    action('Organization', 'Not linked', '/settings', 'warning'), access('Ask admin'),
   ];
-  if (roleKind === 'org_admin') return [requests, action('Facilities', 'Review', '/hospitals'), roster, stats()];
+  if (roleKind === 'org_admin') return [requests, roster];
   if (roleKind === 'driver') return [
     metric('Assigned requests', countOrNull(emergencyStats?.mine, live), '/emergencies', 'primary', { requestScope:'all' }),
-    map(), help(), account(),
+    map(),
   ];
-  if (roleKind === 'dispatcher') return [requests, map(), account(), notices()];
-  if (roleKind === 'provider' && providerType === 'pharmacy') return [requests, help(), account(), notices()];
-  if (roleKind === 'provider') return [metric('Visits', countOrNull(visitCount, live), '/visits', 'primary', {unit:'Today'}), requests, help(), account()];
-  if (roleKind === 'sponsor') return [action('Impact', 'Open report', '/analytics', 'primary'), access('Read only'), notices(), search()];
-  return [action('Setup', skippedOnboarding ? 'Resume' : 'Settings', skippedOnboarding ? '/onboarding' : '/settings', 'warning'), access('Ask admin'), notices(), search()];
+  if (roleKind === 'dispatcher') return [requests, map()];
+  if (roleKind === 'provider' && providerType === 'pharmacy') return [requests, help()];
+  if (roleKind === 'provider') return [metric('Visits', countOrNull(visitCount, live), '/visits', 'primary', {unit:'Today'}), requests];
+  if (roleKind === 'sponsor') return [action('Impact', 'Open report', '/analytics', 'primary'), access('Read only')];
+  return [action('Setup', skippedOnboarding ? 'Resume' : 'Settings', skippedOnboarding ? '/onboarding' : '/settings', 'warning'), access('Ask admin')];
 }
 
 // Only observed, finite, nonnegative measurements count. No seeded/demo-only trend,

@@ -1,9 +1,9 @@
 import { buildTodayCardDeck, appendCardObservation, buildCardTrend } from './todayCardDeck';
 const base = {live:true, emergencyStats:{active:7,pending:3,mine:2},approvalCount:4,visitCount:2,doctorCount:8};
-test.each(['admin','org_admin','dispatcher','driver','provider','sponsor','viewer'])('four stable slots for %s across zero/error',roleKind=>{
+test.each(['admin','org_admin','dispatcher','driver','provider','sponsor','viewer'])('two stable slots for %s across zero/error',roleKind=>{
  const full=buildTodayCardDeck({...base,roleKind});
- expect(full).toHaveLength(4);
- expect(new Set(full.map(x=>x.label)).size).toBe(4);
+ expect(full).toHaveLength(2);
+ expect(new Set(full.map(x=>x.label)).size).toBe(2);
  for(const patch of [{emergencyStats:{active:0,pending:0,mine:0},approvalCount:0,visitCount:0,doctorCount:0},{live:false}]){
   const cards=buildTodayCardDeck({...base,roleKind,...patch});
   expect(cards.map(x=>x.label)).toEqual(full.map(x=>x.label));
