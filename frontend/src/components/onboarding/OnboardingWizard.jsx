@@ -96,22 +96,21 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
       </button>
     </div>
   );
-  // Count the existing registration chapters, not every micro-screen. The
-  // bar still tracks actual completed cards, including within a chapter.
-  // A correction is its own short journey; keep its local step count.
-  const caption = correctionMode
+  // Account creation is sign-up, not an organization onboarding chapter.
+  // Count only the subsequent organization stages; corrections retain their own count.
+  const caption = isAccount ? null : correctionMode
       ? `Step ${completedCards + 1} of ${totalCards}`
-      : isLastStep ? 'Final step' : `Step ${currentStep + 1} of ${steps.length}`;
+      : isLastStep ? 'Final step' : `Step ${currentStep} of ${steps.length - 1}`;
   const visibleProgress = journeyProgress;
   return (
-    <EntrySetupChrome exit={exitControl} title={isAccount ? ["Name", "Email", "Password"][accountQuestion] : currentStepConfig.title} caption={caption}
+    <EntrySetupChrome exit={exitControl} title={isAccount ? "Create account" : currentStepConfig.title} caption={caption}
       back={isAccount && accountQuestion > 0 ? <button type="button" onClick={() => setAccountQuestion(accountQuestion - 1)}
         aria-label="Back" disabled={isSubmitting || authPending} className="entry-setup-control disabled:opacity-30">
         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       </button> : null}>
-      <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={visibleProgress} className="entry-track">
+      {!isAccount && <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={visibleProgress} className="entry-track">
         <motion.div className="h-full rounded-pill entry-progress-fill" initial={false} animate={{ width: `${visibleProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
-      </div>
+      </div>}
     </EntrySetupChrome>
   );
 };
@@ -155,13 +154,10 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
   const hadPaused=useRef(false);
   useEffect(()=>{if(paused){hadPaused.current=true;pauseHeadingRef.current?.focus();}else if(hadPaused.current){headingRef.current?.focus({preventScroll:true});hadPaused.current=false;}},[paused]);
   const activeKey=currentStep+':'+card.id;
-  const journeySteps = correctionMode ? steps.slice(3) : steps;
+  const journeySteps = correctionMode ? steps.slice(3) : steps.slice(1);
   const totalCards = journeySteps.reduce((count, step) => count + onboardingCards(step.id, formData, correctionMode).length, 0);
-  const completedCards = journeySteps.slice(0, correctionMode ? 0 : currentStep).reduce((count, step) => count + onboardingCards(step.id, formData, correctionMode).length, 0) + activeIndex;
-  // Within the account chapter count only locally completed questions;
-  // the final account creation itself completes the existing chapter.
-  const accountProgress = card.id === 'account' ? (confirmationRequired ? 2 : accountQuestion) / 3 : 0;
-  const journeyProgress = Math.round(((completedCards + accountProgress) / Math.max(1, totalCards)) * 100);
+  const completedCards = journeySteps.slice(0, correctionMode ? 0 : Math.max(0, currentStep - 1)).reduce((count, step) => count + onboardingCards(step.id, formData, correctionMode).length, 0) + activeIndex;
+  const journeyProgress = Math.round((completedCards / Math.max(1, totalCards)) * 100);
   const lastStep = useRef(activeKey);
   useEffect(() => {
     if (lastStep.current !== activeKey) {
