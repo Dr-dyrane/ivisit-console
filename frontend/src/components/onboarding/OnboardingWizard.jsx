@@ -103,11 +103,7 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
       : isLastStep ? 'Final step' : `Step ${currentStep} of ${steps.length - 1}`;
   const visibleProgress = isAccount ? Math.round(accountQuestion * 100 / 3) : journeyProgress;
   return (
-    <EntrySetupChrome exit={exitControl} title={isAccount ? "Create account" : currentStepConfig.title} caption={caption}
-      back={isAccount && accountQuestion > 0 ? <button type="button" onClick={() => setAccountQuestion(accountQuestion - 1)}
-        aria-label="Back" disabled={isSubmitting || authPending} className="entry-setup-control disabled:opacity-30">
-        <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-      </button> : null}>
+    <EntrySetupChrome exit={exitControl} title={isAccount ? "Create account" : currentStepConfig.title} caption={caption}>
       <div role="progressbar" aria-label={isAccount ? "Account progress" : "Registration progress"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={visibleProgress} className="entry-track">
         <motion.div className="h-full rounded-pill entry-progress-fill" initial={false} animate={{ width: `${visibleProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
       </div>

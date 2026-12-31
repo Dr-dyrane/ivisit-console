@@ -107,6 +107,9 @@ test('account progresses one field at a time with guarded final submit and optio
     expect(host.querySelector('.entry-setup-center').textContent).toBe('Create accountStep 2 of 3');
     expect(host.querySelector('[role=progressbar]').getAttribute('aria-valuenow')).toBe('33');
     expect(document.activeElement).toBe(host.querySelector('#admin-work-email'));
+    expect(host.querySelector('[data-onboarding-navigation] button[aria-label=Back]')).toBeNull();
+    expect(buttons('Back')[0].parentElement).toBe(buttons('Continue')[0].parentElement);
+    expect(buttons('Back')[0].classList.contains('onboarding-back')).toBe(true);
     expect(host.querySelector('#admin-full-name').closest('[hidden]')).not.toBeNull();
     await act(async () => buttons('Back')[0].click());
     expect(host.querySelector('#admin-full-name').value).toBe('Sample Admin');
@@ -116,6 +119,7 @@ test('account progresses one field at a time with guarded final submit and optio
     expect(host.querySelector('.entry-setup-center').textContent).toBe('Create accountStep 3 of 3');
     expect(host.querySelector('[role=progressbar]').getAttribute('aria-valuenow')).toBe('67');
     expect(document.activeElement).toBe(password);
+    expect(buttons('Back')[0].parentElement).toBe(buttons('Create account')[0].parentElement);
     expect(mockCreate).not.toHaveBeenCalled();
     mockState.formData.adminPassword = 'short';
     await render();

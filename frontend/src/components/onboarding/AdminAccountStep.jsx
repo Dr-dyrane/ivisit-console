@@ -2,7 +2,7 @@
 
 import { EntryAuthDivider, EntryProviders } from '../entry/AtlasEntry';
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 import { PrimaryButton } from '../pages/login/LoginPrimitives';
@@ -137,9 +137,15 @@ export const AdminAccountStep = ({ authPending = false, accountQuestion = 0, set
         </span>
       </div>
 
-        <PrimaryButton loading={isSubmitting} disabled={!canContinue}>
-          {finalQuestion ? 'Create account' : 'Continue'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </PrimaryButton>
+        <div className="onboarding-action-rail entry-account-action-rail">
+          {accountQuestion > 0 && <button type="button" onClick={() => setAccountQuestion(accountQuestion - 1)}
+            disabled={isSubmitting || authPending} aria-label="Back" title="Back" className="entry-setup-control onboarding-back disabled:opacity-30">
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          </button>}
+          <PrimaryButton loading={isSubmitting} disabled={!canContinue}>
+            {finalQuestion ? 'Create account' : 'Continue'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </PrimaryButton>
+        </div>
       </form>
       <EntryAuthDivider />
       <EntryProviders onGoogle={signInWithGoogle} onApple={signInWithApple} busy={isSubmitting || authPending} />
