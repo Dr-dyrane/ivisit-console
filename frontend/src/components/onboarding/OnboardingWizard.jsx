@@ -244,7 +244,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
           </div>
           {taskVisible && <Navigation forward {...navigation} />}
           <div hidden={!taskVisible}>
-            <div className={guideMedia ? "entry-extras entry-help" : "entry-extras"}>
+            <div className={(guideMedia ? "entry-extras entry-help" : "entry-extras") + (card.id === "account" ? " entry-account-help" : "")}>
               {guideMedia && (
                 <OnboardingGuideTrigger ref={guideTrigger} media={guideMedia} onClick={() => setOpenGuideKey(guideKey)} />
               )}
