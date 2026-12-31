@@ -23,13 +23,13 @@ export const WorkflowHeading = ({ title, onBack, backDisabled, closeDisabled, ba
 );};
 
 const GroupedWorkflowContext = createContext(null);
-export const WorkflowGroup = ({children, iconRows=false, family='field'}) => {
+export const WorkflowGroup = ({children, iconRows=false, family='field', flat=false}) => {
   const [expanded,setExpanded]=useState(null);
   const rows=React.Children.toArray(children).filter(Boolean);
   if (!rows.length) return null;
   // One self-surfacing row owns the group: no second material or divider.
-  if (rows.length===1 && rows[0].type===WorkflowRow && !rows[0].props.embedded) return <GroupedWorkflowContext.Provider value={{expanded,setExpanded,family,standalone:true}}>{rows[0]}</GroupedWorkflowContext.Provider>;
-  return <GroupedWorkflowContext.Provider value={{expanded,setExpanded,family}}><div data-workflow-group data-row-family={family} className="surface-card rounded-card p-4">
+  if (!flat && rows.length===1 && rows[0].type===WorkflowRow && !rows[0].props.embedded) return <GroupedWorkflowContext.Provider value={{expanded,setExpanded,family,standalone:true}}>{rows[0]}</GroupedWorkflowContext.Provider>;
+  return <GroupedWorkflowContext.Provider value={{expanded,setExpanded,family}}><div data-workflow-group data-row-family={family} className={flat ? "space-y-1" : "surface-card rounded-card p-4"}>
     {rows.map((row,index)=><React.Fragment key={row.key||index}>{row}{index<rows.length-1&&<RowGroupDivider family={family} needed inset={iconRows?56:0}/>}</React.Fragment>)}
   </div></GroupedWorkflowContext.Provider>;
 };

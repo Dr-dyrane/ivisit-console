@@ -36,3 +36,5 @@ Use the selected type in “Where is your …?” and the actual organization na
 
 ### Registration details (review candidate)
 No enclosing painted container. New organization uses its name as subtitle and a single 56px optional registration-number field with an accessible label. Existing facility retains claim identity, legal-name and ownership context fields, and authority boundaries.
+
+Review registration: the editable summary is a flat group directly on Atlas, with neither enclosing surface nor individually painted rows. Preserve row actions, actual values, and the correction notice/locked authority. This opt-in does not alter operational workflow groups.

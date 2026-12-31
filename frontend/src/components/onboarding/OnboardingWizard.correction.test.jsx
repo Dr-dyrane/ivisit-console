@@ -57,6 +57,8 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     await click('Retry');
     expect(mockDraft).toHaveBeenCalledTimes(2);
     expect(activeCard()).toBe('summary');
+    expect(host.querySelector('[data-onboarding-card=summary]').classList.contains('surface-group')).toBe(false);
+    expect(host.querySelector('[data-onboarding-card=summary] [data-workflow-group]').classList.contains('surface-card')).toBe(false);
     expect(host.textContent).toContain('Canonical Facility');
     expect(host.textContent).toContain('Provide a current operating license.');
     expect(button('Back')).toBeUndefined();

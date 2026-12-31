@@ -88,7 +88,7 @@ export const VerificationStep = ({ card = null }) => {
           <p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{formData.correctionReason || 'Add updated evidence for your existing registration. Contact support if the requested change is unclear.'}</p>
           <p className="mt-2 text-xs text-muted-foreground">This step resubmits documents. It does not change your organization details.</p>
         </div>}
-        <WorkflowGroup family="action" iconRows>
+        <WorkflowGroup family="action" iconRows flat>
           {SUMMARY_ROWS.filter(({key})=>Boolean(summaryValues[key])).map(({ key, icon: Icon, label }) => {
             const target = key==='type' ? [1,0] : key==='claim' ? [1,1] : key==='organization' ? (formData.organizationMode==='existing'?[2,2]:[1,1]) : key==='address' ? [2,1] : key==='registration' ? [2,2] : [2,0];
             return <WorkflowRow key={key} icon={Icon} label={label} detail={summaryValues[key]}
