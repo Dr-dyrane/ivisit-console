@@ -30,7 +30,7 @@ export const LoginPage = () => {
           <img src="/logo.png" alt="" className="h-7 w-7 rounded-icon object-contain" />
           <span>iVisit Console</span>
         </Link>
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <ThemeToggle size="xs" />
           <a href="https://www.ivisit.ng/support" target="_blank" rel="noopener noreferrer"
             className="surface-card flex size-11 items-center justify-center rounded-pill" aria-label="Trouble signing in? Contact support">

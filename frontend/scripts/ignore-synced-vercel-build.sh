@@ -83,4 +83,10 @@ if [ "${VERCEL_GIT_COMMIT_REF-}" = main ] && [ "$commit_subject" = "$guide09_sub
   printf '%s\n' 'Skip duplicate Git build for the manually promoted Console v1.0.92 source reconciliation.'
   exit 0
 fi
+# Exact source reconciliation for the manually promoted v1.0.92 login spacing hotfix.
+login_gap_subject='Reconcile public Console source with verified v1.0.92 login spacing hotfix [ivisit-sync-f7e71d81]'
+if [ "${VERCEL_GIT_COMMIT_REF-}" = main ] && [ "$commit_subject" = "$login_gap_subject" ]; then
+  printf '%s\n' 'Skip duplicate Git build for the manually promoted Console v1.0.92 source reconciliation.'
+  exit 0
+fi
 exit 1
