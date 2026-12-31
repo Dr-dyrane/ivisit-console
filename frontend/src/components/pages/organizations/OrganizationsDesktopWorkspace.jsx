@@ -232,7 +232,7 @@ export const OrganizationsDesktopWorkspace = ({
         />
       )}
     >
-      <DirectoryDisclosure headline={loading ? "Loading organizations..." : signal.headline} lead={signal} hasFilter={hasFilter || kpiFilter !== "all"} subhead="">
+      <DirectoryDisclosure headline={loading ? "Loading organizations..." : signal.headline} lead={signal} hasFilter={hasFilter || kpiFilter !== "all"} subhead="" findTitle="Find organizations">
         <KpiStrip
           options={ORGANIZATION_KPI_OPTIONS}
           getCount={(id) => getOrganizationStateCount({ id, stats }) ?? '—'}

@@ -8,6 +8,8 @@
 //     semantics; selected = e2-strong raise, rest = hairline hover lift; NO entrance
 //     stagger ever (replace-in-place canon)
 import { SearchAdd } from './DirectoryAdd';
+import { DirectoryFindContext } from './DirectoryFindContext';
+import { SearchRow } from '../mobile/canon/SearchRow';
 import React from 'react';
 import { SHEET_MATERIAL } from '../mobile/canon/constants';
 import { useSearchDraft } from '../../hooks/useSearchDraft';
@@ -62,7 +64,19 @@ export const getFilterTriggerState = ({ isOpen, hasFilter }) => {
   return 'idle';
 };
 
-export const SheetToolbar = ({
+export const SheetToolbar = props => {
+  const find=React.useContext(DirectoryFindContext);
+  if(!find) return <LegacySheetToolbar {...props}/>;
+  const {searchValue,onSearchCommit,searchPlaceholder,searchTestId,onRefresh,refreshing,refreshNoun='items',onOpenFilters,filterSheetOpen,filtersActive,primarySlot}=props;
+  // Stats are available from each route's Quick Actions. Keep any unrelated
+  // primary command as its own action rather than silently removing it.
+  const independentControl=primarySlot && !/statistic|stats|analytics/i.test(primarySlot.props?.['aria-label']||'') ? primarySlot : null;
+  return <SearchRow focusedDirectory placeholder={searchPlaceholder} searchAriaLabel={searchPlaceholder} search={searchValue||''} searchTestId={searchTestId}
+    onSearchCommit={onSearchCommit} onOpenFilters={onOpenFilters} filterSheetOpen={filterSheetOpen} hasFilter={filtersActive}
+    entityLabel={refreshNoun} onRefresh={onRefresh} refreshing={refreshing} refreshNoun={refreshNoun} scopeControl={independentControl}/>;
+};
+SheetToolbar.directorySearch = true;
+const LegacySheetToolbar = ({
   searchValue,
   onSearchCommit,
   searchPlaceholder,

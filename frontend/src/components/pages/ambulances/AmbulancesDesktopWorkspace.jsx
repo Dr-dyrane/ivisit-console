@@ -107,7 +107,7 @@ export const AmbulancesDesktopWorkspace = ({
           lead={loading?{label:'Loading',tone:'muted'}:signal}
           hasFilter={hasFilter}
           onSignalActivate={loading?undefined:failedEmpty?onRetry:hasFilter||kpiFilter!=='all'?onClearFilters:undefined}
-          actionLabel={failedEmpty?'Retry fleet':'Show all units'}>
+          actionLabel={failedEmpty?'Retry fleet':'Show all units'} findTitle="Find ambulances">
         <MobileKPIStrip kpis={getMobileFleetKpis(getMobileFleetTotals(stats,ambulances))}
           activeKpi={kpiFilter} onKpiClick={setKpiFilter} loading={loading}
           animateOnMount={false} wrap={false} dataAttr="data-ambulance-state"/>

@@ -131,7 +131,7 @@ export const MobileVerification = ({
         <MobileVerificationAtlasLayer />
         <div data-canonical-content-frame className="relative z-10 space-y-4">
           <section data-mobile-canvas-gutter className="px-4">
-            <DirectoryDisclosure headline={showTopSectionLoading ? 'Loading approvals...' : signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||hasQueueFilter||Boolean(filters?.search)} onSignalActivate={failedEmpty ? onRefresh : activeStatus !== 'all' ? () => setFilters(current => ({...current,status:'all'})) : undefined} actionLabel={failedEmpty ? 'Retry approvals' : 'Show all approvals'}>
+            <DirectoryDisclosure headline={showTopSectionLoading ? 'Loading approvals...' : signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||hasQueueFilter||Boolean(filters?.search)} onSignalActivate={failedEmpty ? onRefresh : activeStatus !== 'all' ? () => setFilters(current => ({...current,status:'all'})) : undefined} actionLabel={failedEmpty ? 'Retry approvals' : 'Show all approvals'} findTitle="Find approvals">
 
           <MobileKPIStrip
             loading={showTopSectionLoading}

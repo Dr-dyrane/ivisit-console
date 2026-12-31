@@ -27,7 +27,7 @@ const formatTime = (value) => {
 };
 
 const Metric = ({ icon: Icon, label, value, tone }) => (
-  <div className="rounded-inner bg-background/45 p-3 dark:bg-white/[0.04]">
+  <div className="px-2 py-3">
     <div className="flex items-center gap-2">
       <span className={`flex h-8 w-8 items-center justify-center rounded-icon ${tone}`}>
         <Icon className="h-4 w-4" />

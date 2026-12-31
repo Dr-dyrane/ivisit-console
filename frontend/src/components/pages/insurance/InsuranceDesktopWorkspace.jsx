@@ -99,7 +99,7 @@ export const InsuranceDesktopWorkspace = ({
         />
       )}
     >
-      <DirectoryDisclosure headline={loading ? "Loading policies..." : signal.headline} lead={signal} hasFilter={hasFilter} subhead="">
+      <DirectoryDisclosure headline={loading ? "Loading policies..." : signal.headline} lead={signal} hasFilter={hasFilter} subhead="" findTitle="Find policies">
         <KpiStrip
           options={INSURANCE_STATE_OPTIONS}
           getCount={(id) => getInsuranceStateCount(stats, rows, id)}

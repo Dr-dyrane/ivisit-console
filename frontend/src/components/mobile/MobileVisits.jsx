@@ -169,7 +169,7 @@ export const MobileVisits = ({
                         Only DATA regions load; they scaffold with skeletons and replace
                         in place, so nothing sweeps in top-to-bottom. */}
                     <section data-mobile-canvas-gutter className="px-4">
-                      <DirectoryDisclosure headline={showSkeleton ? (viewMode === 'scheduled' ? 'Loading appointments...' : 'Loading visits...') : signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters?.search)}>
+                      <DirectoryDisclosure headline={showSkeleton ? (viewMode === 'scheduled' ? 'Loading appointments...' : 'Loading visits...') : signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters?.search)} findTitle="Find visits">
 
                     <MobileKPIStrip
                         kpis={kpis}

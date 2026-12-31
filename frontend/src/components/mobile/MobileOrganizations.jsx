@@ -90,7 +90,7 @@ export const MobileOrganizations = ({
       >
         <MobileOrganizationsAtlasLayer />
         <div className="relative z-10 space-y-4">
-          <DirectoryDisclosure className="px-4" headline={showTopSectionLoading ? "Loading organizations..." : signal.headline} lead={signal} hasFilter={hasFilter || activeKpi !== "all"} subhead="">
+          <DirectoryDisclosure className="px-4" headline={showTopSectionLoading ? "Loading organizations..." : signal.headline} lead={signal} hasFilter={hasFilter || activeKpi !== "all"} subhead="" findTitle="Find organizations">
 
           <MobileKPIStrip
             loading={showTopSectionLoading}

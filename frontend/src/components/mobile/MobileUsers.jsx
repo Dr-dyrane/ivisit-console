@@ -245,7 +245,7 @@ export const MobileUsers = ({
             >
                 <MobileUsersAtlasLayer />
                 <div className="relative z-10 space-y-3">
-                    <DirectoryDisclosure className="px-4" addActions={addActions} addControl={addControl} secondaryControl={secondaryControl} headline={showTopSectionLoading ? "Loading users..." : errorMessage ? "Users did not load" : statisticsError ? "User totals unavailable" : scopeCount === null ? "User count unavailable" : `${scopeCount} ${scopeCount === 1 ? "user" : "users"}`} lead={{label: statisticsError ? "Totals unavailable" : errorMessage ? "Refresh failed" : "Directory",tone: statisticsError ? "warning" : errorMessage ? "danger" : "muted"}} hasFilter={hasFilter || activeKpi !== "all"} subhead="">
+                    <DirectoryDisclosure className="px-4" addActions={addActions} addControl={addControl} secondaryControl={secondaryControl} headline={showTopSectionLoading ? "Loading users..." : errorMessage ? "Users did not load" : statisticsError ? "User totals unavailable" : scopeCount === null ? "User count unavailable" : `${scopeCount} ${scopeCount === 1 ? "user" : "users"}`} lead={{label: statisticsError ? "Totals unavailable" : errorMessage ? "Refresh failed" : "Directory",tone: statisticsError ? "warning" : errorMessage ? "danger" : "muted"}} hasFilter={hasFilter || activeKpi !== "all"} subhead="" findTitle="Find users">
 
                     {!statisticsError && !errorMessage && (
                         <MobileKPIStrip

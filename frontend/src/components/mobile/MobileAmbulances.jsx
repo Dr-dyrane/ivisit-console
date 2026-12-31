@@ -108,7 +108,7 @@ export const MobileAmbulances = ({
               addControl={canManage && onOpenAdd && <DirectoryAddButton aria-label="Add unit" onClick={onOpenAdd} />}
               lead={showTopSectionLoading?{label:'Loading',tone:'muted'}:signal}
               hasFilter={hasFilter} onSignalActivate={showTopSectionLoading?undefined:onSignalActivate}
-              actionLabel={signal.iconKey==='error'?'Retry fleet':'Show all units'}>
+              actionLabel={signal.iconKey==='error'?'Retry fleet':'Show all units'} findTitle="Find ambulances">
           <MobileKPIStrip
             loading={showTopSectionLoading}
             wrap={false}

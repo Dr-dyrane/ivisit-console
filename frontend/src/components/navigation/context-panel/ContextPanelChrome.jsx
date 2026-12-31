@@ -61,7 +61,7 @@ export const ContextPanelFrame = ({ children, useMockData, embeddedMenu = false 
       <ContextPanelHeader useMockData={useMockData} />
     </div>}
     <div className={embeddedMenu?'min-w-0':'flex-1 overflow-y-auto px-0 pb-6 md:px-4 md:pb-6'}>
-      <AtlasGroupPlane.Provider value={embeddedMenu}>{children}</AtlasGroupPlane.Provider>
+      <AtlasGroupPlane.Provider value={true}>{children}</AtlasGroupPlane.Provider>
     </div>
   </div>
 );

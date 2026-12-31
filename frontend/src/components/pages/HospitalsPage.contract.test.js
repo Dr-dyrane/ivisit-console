@@ -366,7 +366,7 @@ describe('HospitalsPage admission audit contract', () => {
     expect(page).toContain('itemNoun="hospitals"');
     expect(page).toContain('<SearchRow focusedDirectory');
     expect(page).toContain('onOpenFilters={openFilters}');
-    expect(page).toContain('onOpenStats={openStats}');
+    expect(fs.readFileSync('src/components/context/HospitalsPanel.jsx','utf8')).toContain("label:'Stats'");
     expect(page).toContain('isFetching={isFetching}');
     expect(page).toContain('refreshing={isFetching}');
     expect(page).toContain('<ErrorBanner');

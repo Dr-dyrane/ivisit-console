@@ -267,7 +267,7 @@ describe('Console design system contract', () => {
     const rail = read('src/components/pages/hospitals/HospitalDetailRail.jsx');
     const avatar = read('src/components/pages/hospitals/HospitalAvatar.jsx');
     expect(desktop).toContain('<ActivitySheet canvas');
-    expect(desktop).toContain('<SheetToolbar canvas');
+    expect(desktop).toContain('<SearchRow focusedDirectory');
     expect(desktop).toContain('data-desktop-hospital-group className={GROUP_PANEL_PAGE_CANVAS}');
     expect(desktop).toContain('<ListRowShell grouped');
     expect(rail).toContain('<DetailRailShell workflow canvas>');
@@ -654,8 +654,8 @@ describe('Console design system contract', () => {
         const mobile = read('src/components/mobile/MobileHospitals.jsx');
         const desktop = read('src/components/pages/hospitals/HospitalsDesktopWorkspace.jsx');
         const view = read('src/components/pages/hospitals/HospitalsPageView.jsx');
-        expect(mobile).toMatch(/<HospitalDirectoryDisclosure[\s\S]*?<SearchRow[\s\S]*?onOpenFilters=\{onOpenFilters\}/);
-        expect(desktop).toMatch(/<HospitalDirectoryDisclosure[\s\S]*?<SheetToolbar[\s\S]*?onOpenFilters=\{openFilters\}/);
+        expect(mobile).toMatch(/<HospitalDirectoryDisclosure[\s\S]*?onOpenFilters=\{onOpenFilters\}[\s\S]*?<SearchRow focusedDirectory/);
+        expect(desktop).toMatch(/<HospitalDirectoryDisclosure[\s\S]*?onOpenFilters=\{openFilters\}[\s\S]*?<SearchRow focusedDirectory/);
         expect(view).toContain('onOpenFilters={actions.handleOpenFilters}');
         expect(view).toContain('openFilters={actions.handleOpenFilters}');
         expect(read('src/components/mobile/canon/SearchRow.jsx')).toMatch(/aria-label=\{`Filter \$\{entityLabel\}\x60\}[\s\S]*?<Filter size=\{18\}/);

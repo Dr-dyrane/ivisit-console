@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { DirectoryAddButton, SearchAdd } from './DirectoryAdd';
 import { HospitalDirectoryDisclosure } from '../pages/hospitals/HospitalDirectoryDisclosure';
 import { DirectoryDisclosure } from './DirectoryDisclosure';
+import { SearchRow } from '../mobile/canon/SearchRow';
 
 describe('shared directory disclosure mirrors the released hospital interaction', () => {
   let root, host;
@@ -47,8 +48,9 @@ describe('shared directory disclosure mirrors the released hospital interaction'
     await act(async () => add()[0].click());
     await act(async () => toggle.click());
     expect(toggle.nextElementSibling).toBeNull();
+    expect(add()).toHaveLength(0);
+    await act(async () => toggle.click());
     expect(add()).toHaveLength(1);
-    expect(field.nextElementSibling).toBe(add()[0]);
     await act(async () => add()[0].click());
     expect(open).toHaveBeenCalledTimes(2);
     await render(false);
@@ -57,7 +59,7 @@ describe('shared directory disclosure mirrors the released hospital interaction'
     expect(host.querySelector('input')).toBe(field);
     expect(add()).toHaveLength(0);
   });
-  it('keeps secondary Invite available in both directory states without duplicating Create',async()=>{
+  it('keeps Invite and Create independent of focused Find',async()=>{
     const create=jest.fn(),invite=jest.fn();
     await act(async()=>root.render(<DirectoryDisclosure headline="Users" lead={{label:'Directory'}}
       addControl={<DirectoryAddButton aria-label="Create user" onClick={create}/>}
@@ -69,13 +71,29 @@ describe('shared directory disclosure mirrors the released hospital interaction'
     await act(async()=>host.querySelector('[aria-label="Create user"]').click());
     await act(async()=>inviteButton.click());
     await act(async()=>find.click());
-    expect(host.querySelectorAll('[aria-label="Create user"]')).toHaveLength(1);
-    expect(host.querySelector('.hospital-tools-layer').contains(host.querySelector('[aria-label="Create user"]'))).toBe(true);
-    expect(host.querySelector('[aria-label="Invite user"]')).toBe(inviteButton);
+    expect(host.querySelectorAll('[aria-label="Create user"]')).toHaveLength(0);
+    expect(host.querySelector('[aria-label="Invite user"]')).toBeNull();
     expect(host.querySelector('[aria-haspopup="menu"]')).toBeNull();
+    await act(async()=>find.click());
     await act(async()=>host.querySelector('[aria-label="Create user"]').click());
-    await act(async()=>inviteButton.click());
+    await act(async()=>host.querySelector('[aria-label="Invite user"]').click());
     expect(create).toHaveBeenCalledTimes(2);expect(invite).toHaveBeenCalledTimes(2);
+  });
+  it('moves the actual search before chips and portals one filter to the header',async()=>{
+    const filter=jest.fn(),stats=jest.fn();
+    await act(async()=>root.render(<DirectoryDisclosure findTitle="Find requests" headline="2 requests" lead={{label:'Requests'}}>
+      <><div data-kpi-strip/><SearchRow placeholder="Search requests" search="" onSearchCommit={()=>{}} onOpenFilters={filter} onOpenStats={stats} entityLabel="requests" hasFilter/></>
+    </DirectoryDisclosure>));
+    await act(async()=>host.querySelector('.hospital-disclosure-toggle').click());
+    const search=host.querySelector('[data-directory-search]');
+    expect(search.nextElementSibling.hasAttribute('data-kpi-strip')).toBe(true);
+    const filterButton=host.querySelector('[data-directory-find-filter]');
+    expect(filterButton.closest('.hospital-disclosure-chrome')).not.toBeNull();
+    expect(filterButton.dataset.state).toBe('filtered');
+    expect(host.querySelector('[aria-label="Open statistics"]')).toBeNull();
+    await act(async()=>filterButton.click());expect(filter).toHaveBeenCalledTimes(1);
+    await act(async()=>host.querySelector('.hospital-disclosure-toggle').click());
+    expect(host.querySelector('[data-directory-find-filter]')).toBeNull();
   });
   it('does not fabricate a number for unavailable data or currencies', async () => {
     for(const headline of ['Requests did not load', '$150 recorded balance', '0 available units']) {

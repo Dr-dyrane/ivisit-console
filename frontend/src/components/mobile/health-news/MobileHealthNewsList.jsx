@@ -73,7 +73,7 @@ export const MobileHealthNewsList = ({
   return (
   <div className="relative z-10 space-y-3">
     <section className="px-4" data-mobile-canvas-gutter>
-      <DirectoryDisclosure headline={showTopSectionLoading ? 'Loading health news…' : lead.headline} lead={showTopSectionLoading ? {label:'Loading',tone:'muted'} : lead} subhead="" hasFilter={hasFilter || Boolean(filters?.search) || activeKpi !== 'all'}>
+      <DirectoryDisclosure headline={showTopSectionLoading ? 'Loading health news…' : lead.headline} lead={showTopSectionLoading ? {label:'Loading',tone:'muted'} : lead} subhead="" hasFilter={hasFilter || Boolean(filters?.search) || activeKpi !== 'all'} findTitle="Find health news">
     <MobileKPIStrip
       loading={showTopSectionLoading}
       kpis={newsKPIs}

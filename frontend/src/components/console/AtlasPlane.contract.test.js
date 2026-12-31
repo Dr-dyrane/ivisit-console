@@ -37,7 +37,7 @@ it('lets the menu sheet own the only group plane without removing row states or 
   expect(menu).toContain("aria-current={active ? 'page' : undefined}");
   expect(menu).toContain('aria-expanded={moreOpen}');
   expect(menu).toContain('aria-pressed={activeTab');
-  expect(chrome).toContain('<AtlasGroupPlane.Provider value={embeddedMenu}>');
+  expect(chrome).toContain('<AtlasGroupPlane.Provider value={true}>');
   expect(groups).toContain("const groupSurface = onAtlasPlane ? 'page' : surface;");
   expect(groups).toContain('groupSurface === "page" ? GROUP_PANEL_PAGE_CANVAS');
 });

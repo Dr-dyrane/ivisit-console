@@ -218,7 +218,7 @@ export const ApprovalsDesktopWorkspace = ({
       )}
     >
       <div className="px-3 shrink-0">
-        <DirectoryDisclosure headline={loading ? 'Loading approvals...' : signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters.search)} onSignalActivate={failedEmpty ? onRetry : activeId !== 'all' ? () => setStatusFilter('all') : undefined} actionLabel={failedEmpty ? 'Retry approvals' : 'Show all approvals'}>
+        <DirectoryDisclosure headline={loading ? 'Loading approvals...' : signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters.search)} onSignalActivate={failedEmpty ? onRetry : activeId !== 'all' ? () => setStatusFilter('all') : undefined} actionLabel={failedEmpty ? 'Retry approvals' : 'Show all approvals'} findTitle="Find approvals">
         <MobileKPIStrip kpis={kpis}
           activeKpi={activeId} onKpiClick={setStatusFilter} loading={loading} animateOnMount={false} wrap={false} dataAttr="data-approval-kpi"/>
 

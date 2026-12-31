@@ -97,10 +97,11 @@ function Breakdown({ title, items = [], category, ready }) {
   </section>;
 }
 
-function MetricGroup({ title, rows }) {
+function MetricGroup({ title, rows, notice }) {
   return <section className="min-w-0">
     <h2 className="mb-3 text-lg font-semibold tracking-tight">{title}</h2>
-    <div className="rounded-card surface-group px-4 py-2">
+    <div data-atlas-metric-group className="py-2">
+      {notice}
       {rows.map(({label, value, detail, credit}) => <div key={label} className="flex min-h-12 items-center justify-between gap-4 py-2.5">
         <div className="min-w-0"><p className="text-sm font-medium">{label}</p>{detail && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{detail}</p>}</div>
         <span className={`max-w-[52%] shrink-0 text-right text-sm font-semibold tabular-nums [overflow-wrap:anywhere] ${credit ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'}`}>{value}</span>
@@ -109,7 +110,7 @@ function MetricGroup({ title, rows }) {
   </section>;
 }
 
-export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snapshotTimeRange, onTimeRangeChange, onRefresh, onOpenDetails, requestsByDay = [], requestsByStatus, emergencyTypes, hospitalCapacity, subscriptionStats, financeSummary, roleContext, sourceReadiness, canReadSubscriptionAnalytics, canReadFinanceAnalytics, isLoading, isFetching, searchingRange, snapshotReady, statusBanners, presentation = 'compact' }) {
+export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snapshotTimeRange, onTimeRangeChange, onRefresh, onOpenDetails, requestsByDay = [], requestsByStatus, emergencyTypes, hospitalCapacity, subscriptionStats, financeSummary, roleContext, sourceReadiness, canReadSubscriptionAnalytics, canReadFinanceAnalytics, isLoading, isFetching, searchingRange, snapshotReady, statusBanners, financeIssue, detailsOpening=false, presentation = 'compact' }) {
   const [selection, setSelection] = useState(null);
   useRouteIviContext(createAnalyticsStatisticsRequest({stats,requestSample,sourceReadiness,isFetching}));
   const window = snapshotTimeRange || timeRange;
@@ -136,7 +137,7 @@ export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snap
       <div className="flex flex-wrap items-center justify-between gap-x-2">
         <SignalEyebrow quiet icon={Activity} label={getAnalyticsAudienceLabel(roleContext)} className="inline-flex items-center gap-2 rounded-pill px-3 py-2 text-xs font-semibold"/>
         <div className="flex items-center">
-          <button type="button" aria-label="View statistics details" onClick={onOpenDetails} disabled={!ready} className={actionClass}><BarChart3 className="h-5 w-5" aria-hidden="true"/></button>
+          <button type="button" aria-label="View statistics details" onClick={onOpenDetails} aria-busy={detailsOpening} data-state={detailsOpening ? 'opening' : 'idle'} disabled={!ready||detailsOpening} className={actionClass}><BarChart3 className="h-5 w-5" aria-hidden="true"/></button>
           <button type="button" aria-label="Refresh statistics" onClick={onRefresh} disabled={isFetching} className={actionClass}><RefreshCw className={`h-4 w-4 ${isFetching&&!searchingRange?'motion-safe:animate-spin':''}`} aria-hidden="true"/></button>
         </div>
       </div>
@@ -170,7 +171,7 @@ export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snap
           {label:'Fleet',value:count('totalAmbulances','ambulances')},
           {label:'Profiles',value:count('totalUsers','users')}
         ]}/>
-        {canReadFinanceAnalytics && <MetricGroup title="Payments" rows={[
+        {canReadFinanceAnalytics && <MetricGroup title="Payments" notice={financeIssue ? <div role="status" data-testid="analytics-source-state" className="flex items-center justify-between gap-3 py-2 text-sm text-amber-700 dark:text-amber-200"><span>{financeIssue.detail}</span><button type="button" onClick={onRefresh} disabled={isFetching} className="min-h-11 shrink-0 rounded-pill px-3 font-semibold hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-current">Retry</button></div> : null} rows={financeIssue && !sourceReadiness?.finance ? [] : [
           {label:'Credits',value:money('totalCredits','+'),credit:Boolean(sourceReadiness?.finance && financeSummary?.totalCredits > 0)},
           {label:'Debits',value:money('totalDebits','−')},
           {label:'Today',value:money('todayCredits','+')},
@@ -183,9 +184,9 @@ export function AnalyticsExperience({ stats = {}, requestSample, timeRange, snap
           {label:'Paid-tier share',value:`${Number(subscriptionStats.paidConversionRate || 0).toFixed(1)}%`}
         ] : [{label:'Subscriber statistics',value:UNAVAILABLE,detail:'Complete subscriber records are not available.'}]}/>}
       </div>
-      <details className="group rounded-card surface-group px-4 py-2.5">
+      <details className="group py-2.5">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-current">About these statistics <ChevronDown className="h-4 w-4 text-muted-foreground motion-safe:transition-transform motion-safe:duration-150 group-open:rotate-180" aria-hidden="true"/></summary>
-        <p className="pb-2 text-xs leading-relaxed text-muted-foreground">Request data is scoped to your access and selected window. Network counts reflect available records. Response time includes only requests with usable timing. Report downloads are not available yet.</p>
+        <p className="pb-2 text-xs leading-relaxed text-muted-foreground">Request data is scoped to your access and selected window. Network counts reflect available records. Response time includes only requests with usable timing.</p>
       </details>
     </>}
     </div>

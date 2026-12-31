@@ -508,7 +508,7 @@ export const TabletCollectionPage = ({
             importance={kpiImportance}
           />
         ))}
-        {canvas && compactIdentity ? <SearchRow
+        {(canvas && compactIdentity || directorySignal) ? <SearchRow
           search={searchValue}
           onSearchCommit={onSearchCommit}
           placeholder={searchPlaceholder}
@@ -519,9 +519,10 @@ export const TabletCollectionPage = ({
           hasFilter={filtersActive}
           onOpenStats={onOpenAnalytics}
           statsLabel={statsLabel}
+          onRefresh={directorySignal ? onRefresh : undefined} refreshing={isFetching} refreshNoun={entityLabel}
           scopeControl={<>
             {!scopeControlBelow && scopeControl}
-            {onRefresh && <button type="button" aria-label={isFetching?'Refreshing':'Refresh'} disabled={isFetching} onClick={onRefresh}
+            {!directorySignal && onRefresh && <button type="button" aria-label={isFetching?'Refreshing':'Refresh'} disabled={isFetching} onClick={onRefresh}
               className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-button surface-control text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground disabled:opacity-40 dark:bg-white/[0.06] ${TABLET_FOCUS_RING}`}>
               <RefreshCw size={18} className={isFetching?'animate-spin':''}/>
             </button>}
@@ -547,7 +548,7 @@ export const TabletCollectionPage = ({
         {directorySignal ? <DirectoryDisclosure addActions={addActions} addControl={addControl} secondaryControl={secondaryControl} headline={loading ? 'Loading…' : directorySignal.headline}
           lead={loading ? {label:'Loading',tone:'muted'} : directorySignal}
           subhead={directorySignal.tone === 'danger' ? directorySignal.subhead : ''}
-          hasFilter={filtersActive || Boolean(searchValue)}>{directoryControls}</DirectoryDisclosure> : directoryControls}
+          hasFilter={filtersActive || Boolean(searchValue)} findTitle={`Find ${entityLabel}`}>{directoryControls}</DirectoryDisclosure> : directoryControls}
         <span className="sr-only" role="status" aria-live="polite">{refreshOutcome}</span>
         <div data-atlas-plane="canvas" className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div className="flex h-11 shrink-0 items-center justify-between gap-3 px-3 text-[11px] font-medium text-muted-foreground">

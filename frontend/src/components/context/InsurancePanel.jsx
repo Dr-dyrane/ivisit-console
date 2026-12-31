@@ -48,7 +48,7 @@ const statusLabel = (value) => normalizedStatus(value)
   .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 const Metric = ({ icon: Icon, label, value, tone }) => (
-  <div className="rounded-inner bg-background/45 p-3 dark:bg-white/[0.04]">
+  <div className="px-2 py-3">
     <div className="flex items-center gap-2">
       <span className={`flex h-8 w-8 items-center justify-center rounded-icon ${tone}`}>
         <Icon className="h-4 w-4" />
@@ -173,7 +173,7 @@ export const InsurancePanel = ({ insuranceContext = null }) => {
           )}
 
           {billingRows.slice(0, 3).map((claim) => (
-            <div key={claim.id} className="flex items-center gap-3 rounded-inner bg-background/45 p-3 dark:bg-white/[0.04]">
+            <div key={claim.id} className="flex items-center gap-3 px-2 py-3">
               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-icon ${billingStatusTone(claim.status)}`}>
                 <ReceiptText className="h-4 w-4" />
               </span>
@@ -197,7 +197,7 @@ export const InsurancePanel = ({ insuranceContext = null }) => {
           {loadedPolicies.slice(0, 3).map((policy) => {
             const pill = policyPill(policy.status);
             return (
-              <div key={policy.id} className="flex items-center gap-3 rounded-inner bg-background/45 p-3 dark:bg-white/[0.04]">
+              <div key={policy.id} className="flex items-center gap-3 px-2 py-3">
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-icon ${pill.className}`}>
                   <Shield className="h-4 w-4" />
                 </span>

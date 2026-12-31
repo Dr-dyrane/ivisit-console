@@ -140,7 +140,7 @@ export const UsersDesktopWorkspace = ({
         />
       )}
     >
-      <DirectoryDisclosure addActions={addActions} addControl={addControl} secondaryControl={secondaryControl} headline={loading ? "Loading users..." : signal.headline} lead={signal} hasFilter={hasFilter || kpiFilter !== "all"} subhead="">
+      <DirectoryDisclosure addActions={addActions} addControl={addControl} secondaryControl={secondaryControl} headline={loading ? "Loading users..." : signal.headline} lead={signal} hasFilter={hasFilter || kpiFilter !== "all"} subhead="" findTitle="Find users">
         {!loadError && !statisticsError && (
           <KpiStrip
             options={USERS_KPI_OPTIONS}

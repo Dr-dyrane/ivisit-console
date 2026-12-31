@@ -148,7 +148,7 @@ export const HospitalsDesktopWorkspace = ({
           toneClass={hospitalToneClass[signal.tone]||hospitalToneClass.muted} loading={loading}
           hasFilter={hasFilter} onSignalActivate={signal.actionFilter?()=>setKpiFilter(signal.actionFilter):undefined}
           onOpenFilters={openFilters} filterOpen={filterSheetOpen} filtersActive={hasActiveHospitalFilters({...filters,search:''})}
-          onOpenStats={openStats} onRefresh={onRefresh} refreshing={isFetching}
+          onRefresh={onRefresh} refreshing={isFetching}
           capacitySummary={(<div data-hospital-capacity-summary className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground" aria-live="polite">
           {loading ? (
             <>

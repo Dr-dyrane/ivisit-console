@@ -69,6 +69,8 @@ export const PaymentsToolbar = ({
     />
 );
 
+PaymentsToolbar.directorySearch = true;
+
 export const PaymentsListHeader = ({ sortConfig, onSort, allSelected, someSelected, onSelectAll }) => (
   <div className={`grid ${PAYMENT_GRID_COLS_SELECT} items-center gap-2 px-4 pb-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground`}>
     <Checkbox

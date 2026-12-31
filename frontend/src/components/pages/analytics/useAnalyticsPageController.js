@@ -343,6 +343,7 @@ export const useAnalyticsPageController = () => {
       analyticsIsFetching,
       searchingRange,
       visibleAnalyticsSourceIssueSummary,
+      analyticsSourceIssues,
       commandNotice,
       analyticsModalOpen,
       detailsOpening,

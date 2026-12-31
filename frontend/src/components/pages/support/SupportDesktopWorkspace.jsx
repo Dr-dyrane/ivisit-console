@@ -88,7 +88,7 @@ export const SupportDesktopWorkspace = ({
         />
       )}
     >
-      <DirectoryDisclosure addControl={createAction} className="px-3 shrink-0" headline={loading ? 'Loading support…' : signal.headline} lead={loading ? {label:'Loading',tone:'muted'} : signal} subhead="" hasFilter={hasFilter || Boolean(filters.search) || (kpiFilter && kpiFilter !== 'all')}>
+      <DirectoryDisclosure addControl={createAction} className="px-3 shrink-0" headline={loading ? 'Loading support…' : signal.headline} lead={loading ? {label:'Loading',tone:'muted'} : signal} subhead="" hasFilter={hasFilter || Boolean(filters.search) || (kpiFilter && kpiFilter !== 'all')} findTitle="Find support tickets">
         <MobileKPIStrip kpis={SUPPORT_KPI_OPTIONS.map(option=>({...option,color:SUPPORT_KPI_COLORS[option.id],value:getSupportStateCount({id:option.id,stats,tickets:items})}))} activeKpi={kpiFilter||"all"} onKpiClick={setKpiFilter} loading={loading} animateOnMount={false} wrap={false}/>
           <SheetToolbar canvas
             searchValue={filters.search}

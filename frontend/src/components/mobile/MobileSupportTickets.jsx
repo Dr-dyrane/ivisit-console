@@ -106,7 +106,7 @@ export const MobileSupportTickets = ({
         <MobileSupportAtlasLayer />
         <div className="relative z-10 space-y-3">
           <section className="px-4" data-mobile-canvas-gutter>
-            <DirectoryDisclosure addControl={createAction} headline={showTopSectionLoading ? 'Loading support…' : lead.headline} lead={showTopSectionLoading ? {label:'Loading',tone:'muted'} : lead} subhead="" hasFilter={hasFilter || Boolean(filters?.search) || activeKpi !== 'all'}>
+            <DirectoryDisclosure addControl={createAction} headline={showTopSectionLoading ? 'Loading support…' : lead.headline} lead={showTopSectionLoading ? {label:'Loading',tone:'muted'} : lead} subhead="" hasFilter={hasFilter || Boolean(filters?.search) || activeKpi !== 'all'} findTitle="Find support tickets">
           <MobileKPIStrip
             loading={showTopSectionLoading}
             kpis={ticketKPIs}

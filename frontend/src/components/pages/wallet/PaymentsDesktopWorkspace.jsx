@@ -106,7 +106,7 @@ export const PaymentsDesktopWorkspace = ({
         <PayoutReviewEntry onOpen={onOpenPayout} detail={payoutEntryLabel}/>
         <PaymentsActivityTabs activeTab={activeTab} canReadLedger={roleKind === 'admin'} setActiveTab={workspace.handleTabChange}/>
         <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading payment records…' : workspace.activeUnavailable || !loadError ? getWalletActivityHeadline(activeTab, { activityBlocked: workspace.activeUnavailable, items: workspace.activeItems }) : signal.headline}
-          lead={loading ? {label:'Loading',tone:'muted'} : signal} hasFilter={Boolean(search) || hasWalletFilters(filters)} subhead="">
+          lead={loading ? {label:'Loading',tone:'muted'} : signal} hasFilter={Boolean(search) || hasWalletFilters(filters)} subhead="" findTitle="Find payments">
             <PaymentsToolbar
               activeTab={activeTab}
               loading={loading}

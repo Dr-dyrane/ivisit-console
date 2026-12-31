@@ -165,7 +165,7 @@ export const VisitsDesktopWorkspace = ({
       )}
     >
       <div className="px-3 shrink-0">
-        <DirectoryDisclosure headline={loading ? (viewMode === 'scheduled' ? 'Loading appointments...' : 'Loading visits...') : signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters.search)}>
+        <DirectoryDisclosure headline={loading ? (viewMode === 'scheduled' ? 'Loading appointments...' : 'Loading visits...') : signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters.search)} findTitle="Find visits">
         <MobileKPIStrip
           kpis={visitStateOptions.map(option => ({
             ...option,

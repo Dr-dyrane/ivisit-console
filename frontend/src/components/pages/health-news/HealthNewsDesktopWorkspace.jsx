@@ -93,7 +93,7 @@ export const HealthNewsDesktopWorkspace = ({
         />
       )}
     >
-      <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading health news…' : signal.headline} lead={loading ? {label:'Loading',tone:'muted'} : signal} subhead="" hasFilter={hasFilter || Boolean(filters.search) || (kpiFilter && kpiFilter !== 'all')}>
+      <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading health news…' : signal.headline} lead={loading ? {label:'Loading',tone:'muted'} : signal} subhead="" hasFilter={hasFilter || Boolean(filters.search) || (kpiFilter && kpiFilter !== 'all')} findTitle="Find health news">
         <MobileKPIStrip kpis={NEWS_FEED_KPI_OPTIONS.map(option=>({...option,color:NEWS_KPI_COLORS[option.id],value:getStateCount({id:option.id,stats,news:items})}))} activeKpi={kpiFilter||"all"} onKpiClick={setKpiFilter} loading={loading} animateOnMount={false} wrap={false}/>
           <SheetToolbar canvas
             searchValue={filters.search}

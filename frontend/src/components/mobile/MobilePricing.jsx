@@ -114,7 +114,7 @@ export const MobilePricing = ({
               addControl={canEdit && onOpenAdd && <DirectoryAddButton aria-label="Add price" onClick={() => onOpenAdd()} />}
               lead={showLoading?{label:'Loading',tone:'muted'}:signal} subhead={false}
               hasFilter={hasFilter} onSignalActivate={showLoading?undefined:failedEmpty?onRefresh:facet!=='all'?()=>chooseFacet('all'):undefined}
-              actionLabel={failedEmpty?'Retry pricing':'Show all pricing rules'}>
+              actionLabel={failedEmpty?'Retry pricing':'Show all pricing rules'} findTitle="Find prices">
           <MobileKPIStrip
             loading={showLoading}
             wrap={false}

@@ -192,7 +192,7 @@ export const RequestsDesktopWorkspace = ({
               addControl={createAction}
               hasFilter={hasFilter}
               onSignalActivate={loading?undefined:loadError ? onRetry : signalTarget ? () => setKpiFilter(signalTarget) : undefined}
-              actionLabel={loadError ? "Retry requests" : signalTarget === "all" ? "Show all requests" : "Show this request scope"}>
+              actionLabel={loadError ? "Retry requests" : signalTarget === "all" ? "Show all requests" : "Show this request scope"} findTitle="Find requests">
         <MobileKPIStrip
           kpis={kpiPool.map((option) => ({ ...option, value: getRequestKpiCount({ id: option.id, stats, requests }) }))}
           activeKpi={kpiFilter || 'pending'}

@@ -141,7 +141,7 @@ export const WalletPanel = ({ walletContext }) => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                    <div className="flex flex-col gap-1 rounded-inner bg-muted/24 p-4 transition-colors hover:bg-muted/34">
+                    <div className="flex flex-col gap-1 py-3">
                         <div className="flex items-center gap-2">
                             <ArrowDownLeft className="h-3.5 w-3.5 text-emerald-700 transition-transform dark:text-emerald-100" />
                             <span className="text-xs font-medium text-muted-foreground">Credits</span>
@@ -150,7 +150,7 @@ export const WalletPanel = ({ walletContext }) => {
                             {ledgerTotalsAvailable ? formatCurrency(financeMetrics.credits) : 'Unavailable'}
                         </p>
                     </div>
-                    <div className="flex flex-col gap-1 rounded-inner bg-muted/24 p-4 transition-colors hover:bg-muted/34">
+                    <div className="flex flex-col gap-1 py-3">
                         <div className="flex items-center gap-2">
                             <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform" />
                             <span className="text-xs font-medium text-muted-foreground">Debits</span>
@@ -184,17 +184,17 @@ export const WalletPanel = ({ walletContext }) => {
                 </div>
 
                 <div className="grid gap-2">
-                    <div className="rounded-inner bg-muted/22 p-3">
+                    <div className="px-2 py-3">
                         <p className="text-[11px] font-semibold text-muted-foreground">Transactions</p>
                         <p className="mt-1 text-xl font-semibold">{transactionsCount ?? (readState.ledger === 'ready' ? loadedTransactions + ' loaded' : 'Unavailable')}</p>
                         {hasMore.ledger && <p className="mt-1 text-[10px] text-muted-foreground">More records are available</p>}
                     </div>
-                    <div className="rounded-inner bg-muted/22 p-3">
+                    <div className="px-2 py-3">
                         <p className="text-[11px] font-semibold text-muted-foreground">Patient payments</p>
                         <p className="mt-1 text-xl font-semibold">{patientPaymentsCount ?? (readState.payments === 'ready' ? loadedPayments + ' loaded' : 'Unavailable')}</p>
                         {hasMore.payments && <p className="mt-1 text-[10px] text-muted-foreground">More records are available</p>}
                     </div>
-                    <div className="rounded-inner bg-muted/22 p-3">
+                    <div className="px-2 py-3">
                         <p className="text-[11px] font-semibold text-muted-foreground">Saved cards</p>
                         <p className="mt-1 text-xl font-semibold">{cardState}</p>
                     </div>
@@ -219,7 +219,7 @@ export const WalletPanel = ({ walletContext }) => {
                             : item.description || 'Transaction';
 
                         return (
-                        <div key={`${kind}-${item.id}`} className="flex items-center justify-between rounded-inner bg-muted/22 p-3 transition-all hover:bg-muted/34">
+                        <div key={`${kind}-${item.id}`} className="flex items-center justify-between px-2 py-3 transition-all hover:bg-muted/34">
                             <div className="flex items-center gap-3">
                                 <div className={`flex h-8 w-8 items-center justify-center rounded-icon ${isCredit ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-100' : 'bg-muted/20'}`}>
                                     {isPatientPayment ? <CreditCard className="h-4 w-4" /> : isCredit ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4 opacity-60" />}
@@ -238,7 +238,7 @@ export const WalletPanel = ({ walletContext }) => {
                     );
                     })}
                     {!recentActivity.length && (
-                        <div className="rounded-card bg-muted/22 py-8 text-center">
+                        <div className="py-8 text-center">
                             <p className="text-sm font-medium text-muted-foreground">No transactions yet</p>
                         </div>
                     )}

@@ -136,7 +136,7 @@ export const StaffDesktopWorkspace = ({
       )}
     >
       <div className="px-3 shrink-0">
-        <DirectoryDisclosure addActions={canManage && onCreate ? [{label:'Add doctor', onSelect: onCreate}] : undefined} headline={signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters.search)}>
+        <DirectoryDisclosure addActions={canManage && onCreate ? [{label:'Add doctor', onSelect: onCreate}] : undefined} headline={signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters.search)} findTitle="Find staff">
         <MobileKPIStrip kpis={buildMobileDoctorKpis(buildMobileDoctorTotals({statistics:stats,sourceDoctors:items}))} activeKpi={kpiFilter} onKpiClick={setKpiFilter} loading={loading} animateOnMount={false} wrap={false} dataAttr="data-staff-state" />
 
 

@@ -47,7 +47,7 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(oldPage).toContain('usePageHeader("Impact Analytics", headerActions)');
     expect(oldPage).toContain('EXPORT');
     expect(oldMobile).toContain('Generate Analytics Report');
-    expect(page).toContain("usePageHeader('Statistics', headerActions)");
+    expect(page).toContain("usePageHeader('Statistics', null)");
     expect(dock).toContain("pathname.startsWith('/analytics')");
     expect(dock).toContain("label: 'View statistics'");
     expect(dock).toContain("action: dispatchWindowEvent('openAnalyticsModal')");
@@ -157,9 +157,9 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(page).toContain("if (sponsor) return 'sponsor'");
     expect(page).toContain("if (provider) return driver ? 'driver' : 'provider'");
     expect(page).toContain('usePageShell({ bleed: true, hideFab: true })');
-    expect(page).toContain('aria-busy={detailsOpening}');
-    expect(page).toContain("data-state={detailsOpening ? 'opening' : 'idle'}");
-    expect(page).toContain("{detailsOpening ? 'Opening...' : 'View details'}");
+    expect(experience).toContain('aria-busy={detailsOpening}');
+    expect(experience).toContain("data-state={detailsOpening ? 'opening' : 'idle'}");
+    expect(experience).toContain('aria-label="View statistics details"');
   });
 
   it('keeps loading, partial, stale, detail, and reporting states honest', () => {
@@ -185,7 +185,7 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(statisticsSheet).toContain('family="metric"');
     expect(statisticsSheet).not.toContain('RowGroupDivider');
     expect(page).toContain("const ANALYTICS_EXPORT_UNAVAILABLE_MESSAGE = 'Report downloads are not available yet.';");
-    expect(page).toContain("usePageHeader('Statistics', headerActions)");
+    expect(page).toContain("usePageHeader('Statistics', null)");
 
     expect(page).toContain('onRetry={actions.fetchAnalytics}');
     expect(page).toContain('statusBanners: <AnalyticsStatusBanners');
@@ -197,15 +197,11 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(panel).toContain('analyticsContext?.sourceReadiness');
     expect(panel).toContain('analyticsContext?.snapshotTimeRange');
     expect(panel).toContain('analyticsContext?.requestSample');
-    expect(panel).toContain('const headlineMetrics = selectContextMetrics([');
-    expect(panel).toContain('], 3);');
-    expect(panel).toContain('Latest ${formatMetricNumber(returnedRequestCount)} requests');
-    expect(panel).toContain('Useful context');
-    expect(panel).toContain('Downloads unavailable');
-    expect(panel).toContain('Report downloads are not available yet.');
-    expect(panel).toContain('bg-foreground/[0.045]');
-    expect(panel).toContain('dark:bg-white/[0.055]');
-    expect(panel.match(/bg-foreground\/\[0\.045\]/g)).toHaveLength(4);
+    expect(panel).toContain('Latest {formatMetricNumber(returnedRequestCount)} requests · partial sample');
+    expect(panel).toContain('data-analytics-scope');
+    expect(panel).not.toContain('Activity available for this view');
+    expect(panel).not.toContain('surface-group');
+    expect(panel).not.toContain('bg-foreground/[0.045]');
     expect(panel).not.toContain('bg-background/35');
     expect(panel).not.toContain('<button');
     expect(panel).not.toContain('supabase');
@@ -213,7 +209,7 @@ describe('Analytics Page 13 workspace contract', () => {
     expect(panel).not.toContain("new CustomEvent('exportAnalytics')");
     expect(panel).toContain("new CustomEvent('openAnalyticsModal')");
     expect(panel).toContain('label="Stats" unavailable={!requestReady}');
-    expect(panel).toContain('label="Download report" unavailable');
+    expect(panel).not.toContain('label="Download report" unavailable');
 
     [page, desktop, panel].forEach((source) => {
       expect(source).not.toContain('Measured route projection');

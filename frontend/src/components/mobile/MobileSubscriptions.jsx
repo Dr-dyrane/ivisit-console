@@ -115,7 +115,7 @@ export const MobileSubscriptions = ({
         <MobileSubscriptionsAtlasLayer />
         <div className="relative z-10 space-y-3">
           <section className="px-4" data-mobile-canvas-gutter>
-            <DirectoryDisclosure headline={controller.showTopSectionLoading ? 'Loading subscribers…' : errorMessage && !controller.displaySubscribers.length ? 'Subscribers did not load' : `${controller.scopeCount ?? controller.displaySubscribers.length} ${(controller.scopeCount ?? controller.displaySubscribers.length) === 1 ? 'subscriber' : 'subscribers'}`} lead={{label:'Subscriber directory',tone:errorMessage && !controller.displaySubscribers.length ? 'danger' : 'muted'}} subhead="" hasFilter={controller.hasFilter || Boolean(filters?.search) || controller.activeKpi !== 'all'}>
+            <DirectoryDisclosure headline={controller.showTopSectionLoading ? 'Loading subscribers…' : errorMessage && !controller.displaySubscribers.length ? 'Subscribers did not load' : `${controller.scopeCount ?? controller.displaySubscribers.length} ${(controller.scopeCount ?? controller.displaySubscribers.length) === 1 ? 'subscriber' : 'subscribers'}`} lead={{label:'Subscriber directory',tone:errorMessage && !controller.displaySubscribers.length ? 'danger' : 'muted'}} subhead="" hasFilter={controller.hasFilter || Boolean(filters?.search) || controller.activeKpi !== 'all'} findTitle="Find subscribers">
           <MobileKPIStrip
             loading={controller.showTopSectionLoading}
             kpis={controller.subscriberKPIs}

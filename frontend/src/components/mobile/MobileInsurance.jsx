@@ -80,7 +80,7 @@ export const MobileInsurance = ({
       >
         <MobileInsuranceAtlasLayer />
         <div className="relative z-10 space-y-3">
-          <DirectoryDisclosure className="px-4" headline={controller.headingSummary} lead={{label: denied ? "Access unavailable" : error ? "Refresh failed" : "Policy directory", tone: error ? "danger" : "muted"}} hasFilter={controller.hasFilter || controller.activeKpi !== "all"} subhead="">
+          <DirectoryDisclosure className="px-4" headline={controller.headingSummary} lead={{label: denied ? "Access unavailable" : error ? "Refresh failed" : "Policy directory", tone: error ? "danger" : "muted"}} hasFilter={controller.hasFilter || controller.activeKpi !== "all"} subhead="" findTitle="Find policies">
 
           <MobileKPIStrip
             loading={controller.showTopSectionLoading}

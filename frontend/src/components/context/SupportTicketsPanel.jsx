@@ -128,7 +128,7 @@ export const SupportTicketsPanel = ({ supportContext }) => {
             return (
               <div
                 key={ticket?.id || index}
-                className="group rounded-inner bg-background/46 p-3 shadow-[0_4px_12px_rgb(0_0_0/0.07)] transition-[background,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-muted/36"
+                className="group rounded-inner px-2 py-3 transition-colors duration-200 hover:bg-muted/36"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
@@ -153,13 +153,13 @@ export const SupportTicketsPanel = ({ supportContext }) => {
           })}
 
           {!loading && recent.length === 0 && (
-            <div className="rounded-inner bg-muted/24 px-4 py-5 text-center text-xs font-medium text-muted-foreground">
+            <div className="px-2 py-5 text-center text-xs font-medium text-muted-foreground">
               No support requests in the current view.
             </div>
           )}
 
           {loading && recent.length === 0 && (
-            <div className="rounded-inner bg-muted/24 px-4 py-5 text-center text-xs font-medium text-muted-foreground">
+            <div className="px-2 py-5 text-center text-xs font-medium text-muted-foreground">
               Loading support.
             </div>
           )}
@@ -174,11 +174,11 @@ export const SupportTicketsPanel = ({ supportContext }) => {
         {(!faqTile || faqTile.loading) ? (
           <div className="h-12 animate-pulse rounded-inner bg-muted/24" />
         ) : faqTile.errorMessage ? (
-          <div className="rounded-inner bg-muted/24 px-4 py-5 text-center text-xs font-medium text-muted-foreground">
+          <div className="px-2 py-5 text-center text-xs font-medium text-muted-foreground">
             {faqTile.errorMessage}
           </div>
         ) : faqTile.count === 0 ? (
-          <div className="rounded-inner bg-muted/24 px-4 py-5 text-center text-xs font-medium text-muted-foreground">
+          <div className="px-2 py-5 text-center text-xs font-medium text-muted-foreground">
             No FAQs published yet.
           </div>
         ) : (
@@ -189,7 +189,7 @@ export const SupportTicketsPanel = ({ supportContext }) => {
               return (
                 <div
                   key={faq.id}
-                  className="rounded-inner bg-background/46 shadow-[0_4px_12px_rgb(0_0_0/0.07)] transition-[background,box-shadow] duration-200 hover:bg-muted/36"
+                  className="rounded-inner transition-colors duration-200 hover:bg-muted/36"
                 >
                   <button
                     type="button"

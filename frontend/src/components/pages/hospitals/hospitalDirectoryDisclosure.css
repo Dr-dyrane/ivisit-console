@@ -41,3 +41,12 @@
 .hospital-find-action .hospital-disclosure-active { position:absolute; top:8px; right:8px; }
 [data-hospital-directory-disclosure][data-expanded="true"] .hospital-disclosure-toggle { background:transparent; color:hsl(var(--foreground)); }
 [data-hospital-directory-disclosure][data-expanded="true"] .hospital-tools-layer { gap:8px; padding-block:8px; justify-content:flex-start; }
+
+
+/* Find maintains the DOM order established by the shared directory. */
+[data-directory-disclosure][data-expanded="true"] .hospital-tools-layer { justify-content:flex-start; padding-block:8px; gap:8px; }
+[data-directory-disclosure][data-expanded="true"] .hospital-disclosure-toggle { background:transparent; }
+@container (max-width:336px) {
+  .hospital-disclosure-toggle[aria-expanded="false"] { width:44px; padding:0; justify-content:center; }
+  .hospital-disclosure-toggle[aria-expanded="false"] > span:not(.hospital-disclosure-active) { display:none; }
+}

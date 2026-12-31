@@ -28,13 +28,13 @@ describe('Hospital directory two-state presentation',()=>{
 describe('Focused Find navigation',()=>{
  it('keeps Stats and Add independent, places filter by Done and preserves draft',async()=>{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
-  const filter=jest.fn(),stats=jest.fn(),add=jest.fn();
+  const filter=jest.fn(),add=jest.fn();
   try{
-   await act(async()=>root.render(<HospitalDirectoryDisclosure headline="2 of 5 facilities marked available" lead={{label:'1 hospital full',tone:'danger'}} onOpenFilters={filter} filtersActive onOpenStats={stats} addControl={<button onClick={add}>Add hospital</button>}>
+   await act(async()=>root.render(<HospitalDirectoryDisclosure headline="2 of 5 facilities marked available" lead={{label:'1 hospital full',tone:'danger'}} onOpenFilters={filter} filtersActive addControl={<button onClick={add}>Add hospital</button>}>
     <input aria-label="Search hospitals" defaultValue="Cedar"/><div data-kpi-strip/>
    </HospitalDirectoryDisclosure>));
    const get=label=>host.querySelector('[aria-label="'+label+'"]');
-   expect(get('Filter hospitals')).toBeNull();await act(async()=>get('Hospital stats').click());expect(stats).toHaveBeenCalledTimes(1);
+   expect(get('Filter hospitals')).toBeNull();expect(get('Hospital stats')).toBeNull();expect(host.textContent).toContain('Add hospital');
    await act(async()=>host.querySelector('.hospital-disclosure-toggle').click());
    expect(get('Hospital stats')).toBeNull();expect(get('Filter hospitals').parentElement.contains(host.querySelector('.hospital-disclosure-toggle'))).toBe(true);
    expect(get('Filter hospitals').dataset.state).toBe('filtered');await act(async()=>get('Filter hospitals').click());expect(filter).toHaveBeenCalledTimes(1);

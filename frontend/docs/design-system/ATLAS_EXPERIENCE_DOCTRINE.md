@@ -207,3 +207,23 @@ Canonical advanced-filter sheet, actual applied indicator and results remain.
 Done/Escape restore the summary without discarding search/filter state; Add
 and Stats are independent summary actions, and desktop refresh remains a
 header action. This is a Hospital-only candidate prior to estate-wide adoption.
+
+### Native directory Find and summary actions (approved Dec 31)
+Find + authorized Add are the two primary summary controls; same 44px material
+family, no wrapper. At narrow container widths Find becomes icon-only with its
+accessible name intact. Find replaces summary, keeps the underlying record
+scope and draft, and uses a single full-width 48px search field before its chips
+in DOM/tab order as well as visually. The advanced-filter glyph and independent
+desktop refresh are header controls, rendered through the same receiver and
+state; Done/Escape restore the summary. Keep invite/create in summary. Stats
+belongs in each route's existing Quick Actions, not a third summary or input
+button; Organizations receives the already-canonical Stats receiver. No scope,
+permission or data changes. Map-specific input remains separate.
+
+Stats: keep the hero, neon chart scrubbing, ranges and proportions. Flatten
+Operational health, Network, Payments, Subscribers, About and the detail-sheet
+groups. Localize standalone Payments failure to that section (retry remains);
+preserve other source/staleness warnings. The single hero Details command is
+used on all viewport sizes. Quick Actions has actual details access and concise
+scope/sample evidence, not cards repeating the statistics page. The same
+Atlas group-plane rule applies across desktop and mobile contextual panels.

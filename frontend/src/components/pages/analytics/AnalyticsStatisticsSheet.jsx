@@ -1,7 +1,7 @@
 import React from 'react';
 import {CopilotActionButton} from '../../../features/copilot';
 import {createAnalyticsStatisticsRequest} from '../../../features/copilot/finalDomainRequests';
-import { Activity, CheckCircle2, Clock3, FileText, Hospital } from 'lucide-react';
+import { Activity, CheckCircle2, Clock3, Hospital } from 'lucide-react';
 import { MobileDetailSheet } from '../../mobile/MobileDetailSheet';
 import { WorkflowSheetHeader } from '../../mobile/canon/WorkflowSheetNavigation';
 import { GroupPanel, MetricRow } from '../../mobile/canon/GroupedList';
@@ -25,7 +25,7 @@ export const getAnalyticsBreakdownIdentity = (name='', category=false) => {
   return requestIdentity.status;
 };
 
-const MetricGroup = ({label,rows,emptyLabel='No records in this window'}) => <GroupPanel label={label} count={null} family="metric">
+const MetricGroup = ({label,rows,emptyLabel='No records in this window'}) => <GroupPanel label={label} count={null} family="metric" surface="page">
   {rows.length ? rows.map(row=><MetricRow key={row.label} {...row}/>) : <p className="px-2 py-4 text-sm text-muted-foreground">{emptyLabel}</p>}
 </GroupPanel>;
 
@@ -61,7 +61,7 @@ export const AnalyticsStatisticsSheet = ({open,onClose,stats,requestSample,sourc
           {label:'Facilities',value:sourceReadiness?.hospitals?formatMetricNumber(stats?.totalHospitals):null,icon:Hospital,tone:'primary'},
           {label:'Fleet',value:sourceReadiness?.ambulances?formatMetricNumber(stats?.totalAmbulances):null,...requestIdentity.ambulance},
         ]}/>
-        <div className="flex gap-3 px-2 text-muted-foreground" role="note"><FileText className="mt-0.5 h-4 w-4 shrink-0"/><p className="text-xs leading-5">Report downloads are not available yet.</p></div>
+
       </div>
     </>}/>
 };

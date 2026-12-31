@@ -107,7 +107,6 @@ export const MobileHospitals = ({
               hasFilter={controller.hasFilter||Boolean(filters?.search)}
               onSignalActivate={lead.actionFilter?()=>controller.handleStatusFilter(lead.actionFilter):undefined}
               onOpenFilters={onOpenFilters} filterOpen={filterSheetOpen} filtersActive={hasMobileHospitalFilters({...filters,search:''})}
-              onOpenStats={onOpenStats} statsOpen={statsOpen}
             >
               <SearchRow focusedDirectory placeholder="Search hospitals" searchAriaLabel="Search hospitals"
                 search={filters?.search || ''}

@@ -42,7 +42,7 @@ const AnalyticsSourceIssueBanner = ({ issueSummary, onRetry }) => {
       data-testid="analytics-source-state"
       role="status"
       aria-live="polite"
-      className="mt-3 rounded-inner bg-amber-500/10 px-4 py-3 text-sm text-amber-900 shadow-e2 dark:text-amber-200"
+      className="mt-3 py-3 text-sm text-amber-900 dark:text-amber-200"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -103,6 +103,9 @@ export const AnalyticsPageView = ({ controller }) => {
     />
   );
 
+  const financeIssue = role.canReadFinanceAnalytics && state.analyticsSourceIssues?.length > 0 &&
+    state.analyticsSourceIssues.every(issue=>issue.source==='finance') &&
+    state.visibleAnalyticsSourceIssueSummary?.kind !== 'stale' ? state.visibleAnalyticsSourceIssueSummary : null;
   const experience = {
     stats: data.stats,
     requestSample: data.requestSample,
@@ -111,6 +114,8 @@ export const AnalyticsPageView = ({ controller }) => {
     onTimeRangeChange: actions.handleTimeRangeChange,
     onRefresh: actions.fetchAnalytics,
     onOpenDetails: actions.handleOpenDetails,
+    detailsOpening: state.detailsOpening,
+    financeIssue,
     requestsByDay: data.requestsByDay,
     requestsByStatus: data.requestsByStatus,
     emergencyTypes: data.emergencyTypes,
@@ -126,7 +131,7 @@ export const AnalyticsPageView = ({ controller }) => {
     searchingRange: state.searchingRange,
     snapshotReady: state.snapshotReady,
     statusBanners: <AnalyticsStatusBanners loadError={state.analyticsLoadError}
-      issueSummary={state.visibleAnalyticsSourceIssueSummary}
+      issueSummary={financeIssue ? null : state.visibleAnalyticsSourceIssueSummary}
       commandNotice={state.commandNotice} onRetry={actions.fetchAnalytics}/>,
   };
   return <>

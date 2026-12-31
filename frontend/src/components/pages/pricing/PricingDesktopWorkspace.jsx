@@ -128,7 +128,7 @@ export const PricingDesktopWorkspace = ({
           lead={loading?{label:'Loading',tone:'muted'}:signal}
           hasFilter={hasFilter}
           onSignalActivate={loading?undefined:failedEmpty?retry:active!=='all'?()=>setFilters(previous=>({...previous,...pricingFacetFilters('all')})):undefined}
-          actionLabel={failedEmpty?'Retry pricing':'Show all pricing rules'}>
+          actionLabel={failedEmpty?'Retry pricing':'Show all pricing rules'} findTitle="Find prices">
         <MobileKPIStrip
           kpis={OPTIONS.map(option=>({...option,value:getPricingKpiCount(summary,totalCount,option.id)}))}
           activeKpi={active}

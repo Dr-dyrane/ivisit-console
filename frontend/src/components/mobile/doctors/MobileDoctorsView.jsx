@@ -122,7 +122,7 @@ export const MobileDoctorsView = ({
         <MobileDoctorsAtlasLayer />
         <div data-canonical-content-frame className="relative z-10 space-y-4">
           <section data-mobile-canvas-gutter className="px-4">
-            <DirectoryDisclosure addActions={canManage && onCreate ? [{label:'Add doctor', onSelect: onCreate}] : undefined} headline={signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters?.search)}>
+            <DirectoryDisclosure addActions={canManage && onCreate ? [{label:'Add doctor', onSelect: onCreate}] : undefined} headline={signal.headline} lead={signal} subhead={signal.tone === "danger" ? signal.subhead : ""} hasFilter={hasFilter||Boolean(filters?.search)} findTitle="Find staff">
 
           <MobileKPIStrip
             loading={showTopSectionLoading}

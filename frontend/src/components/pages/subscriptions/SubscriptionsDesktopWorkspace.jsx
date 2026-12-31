@@ -44,7 +44,7 @@ export const SubscriptionsDesktopWorkspace = ({ rows, stats, denied, loading, is
   // the visible-row selection state; this workspace only renders its admin-gated controls.
 
   return <WorkspaceStage moduleRailItems={moduleRailItems} activePath="/subscriptions" routingPath={routingPath} onRailNavigate={onRailNavigate} rail={<SubscriberDetailRail subscriber={focusedSubscriber} denied={denied} loading={loading} hasFilter={hasFilter} onView={onView} />}>
-    <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading subscribers…' : signal.headline} lead={loading ? {label:'Loading',tone:'muted'} : signal} hasFilter={hasFilter} subhead="">
+    <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading subscribers…' : signal.headline} lead={loading ? {label:'Loading',tone:'muted'} : signal} hasFilter={hasFilter} subhead="" findTitle="Find subscribers">
       <KpiStrip options={OPTIONS} getCount={(id) => count(stats, id)} kpiFilter={active} setKpiFilter={(id) => setFilters((prev) => ({ ...prev, kpiFilter: id }))} loading={loading} isFetching={isFetching} pinnedIds={['pending', 'new']} importance={{ all: 0, pending: 1, new: 2 }} defaultId="all" dataAttr="data-subscription-state" />
       <SheetToolbar searchValue={filters.search} onSearchCommit={(search) => setFilters((prev) => ({ ...prev, search }))} searchPlaceholder="Search subscriber email..." searchTestId="subscriptions-sheet-search" onRefresh={retry} refreshing={isFetching} refreshNoun="subscribers" onOpenFilters={openFilters} filterSheetOpen={filterSheetOpen} filtersActive={hasFilter} />
     </DirectoryDisclosure>

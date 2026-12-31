@@ -208,7 +208,7 @@ export const MobileEmergency = ({
             <DirectoryDisclosure addControl={createAction} headline={lead.headline} lead={lead}
               hasFilter={hasActiveRequestFilters(filters)}
               onSignalActivate={showSkeleton ? undefined : loadError ? onRetry : signalTarget ? () => setKpiFilter?.(signalTarget) : undefined}
-              actionLabel={loadError ? 'Retry requests' : signalTarget === 'all' ? 'Show all requests' : 'Show this request scope'}>
+              actionLabel={loadError ? 'Retry requests' : signalTarget === 'all' ? 'Show all requests' : 'Show this request scope'} findTitle="Find requests">
               {controls}
             </DirectoryDisclosure>
           )}

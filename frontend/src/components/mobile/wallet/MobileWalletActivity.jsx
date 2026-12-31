@@ -141,7 +141,7 @@ export const MobileWalletActivity = ({
 }) => (
   <section className="px-4">
     {tabs}
-    <DirectoryDisclosure
+    <DirectoryDisclosure findTitle="Find payments"
       headline={getWalletActivityHeadline(activeTab, controller)}
       lead={{label:'Payment activity',tone:controller.activityBlocked ? 'muted' : 'primary'}}
       hasFilter={controller.hasFilter || Boolean(search)} subhead="">
