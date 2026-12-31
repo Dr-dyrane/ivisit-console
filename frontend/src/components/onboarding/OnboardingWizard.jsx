@@ -227,7 +227,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
             {card.id === 'account' && accountSubtitle && <p>{accountSubtitle}</p>}
             {card.id === 'name' && <p>{card.detail}</p>}
             {(card.id === 'contact' || card.id === 'location' || (card.id === 'summary' && !correctionMode) || (card.id === 'registration' && formData.organizationMode !== 'existing') || card.id === 'evidence' ||
-              (card.id === 'evidence-intro' && (correctionMode || formData.organizationMode === 'existing'))) && <p>{card.detail}</p>}
+              card.id === 'evidence-intro') && <p>{card.detail}</p>}
           </EntryHero>
         </div>
         <div>

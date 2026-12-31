@@ -11,7 +11,7 @@ test('only the relevant decision is enabled; final stage still requires full can
 });
 
 test('verification guidance follows organization and claim pathway without invented required categories',()=>{
- expect(onboardingCards('review',data)[1]).toMatchObject({title:'Verify your hospital',centered:true,ready:true});
+ expect(onboardingCards('review',data)[1]).toMatchObject({title:'Verify your hospital',detail:'Reviewers may request more evidence.',centered:true,ready:true});
  expect(onboardingCards('review',{...data,organizationType:'ambulance_service'})[1].title).toBe('Verify your ambulance service');
  expect(onboardingCards('review',{...data,organizationMode:'existing'})[1].title).toBe('Show your connection to this facility');
  expect(onboardingCards('review',data,true)[1].title).toBe('Prepare your updated evidence');

@@ -29,7 +29,7 @@ export function evidenceGuidance(data, correction=false) {
   };
   return {
     title: correction ? 'Prepare your updated evidence' : claim ? 'Show your connection to this facility' : `Verify your ${kind}`,
-    detail: correction ? 'Provide the evidence requested by the review team.' : claim ? 'Add supporting evidence that connects your organization to the selected listing.' : 'Add supporting evidence so our review team can verify your organization.',
+    detail: correction ? 'Provide the evidence requested by the review team.' : claim ? 'Add supporting evidence that connects your organization to the selected listing.' : 'Reviewers may request more evidence.',
     examples,
   };
 }

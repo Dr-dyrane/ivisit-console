@@ -103,7 +103,7 @@ export const VerificationStep = ({ card = null }) => {
           <p className="text-base font-semibold">Start with one document</p>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">PDF, JPG or PNG<br />Up to 3 files · 10 MB max each</p>
         </div>
-        <p className="text-xs text-muted-foreground">Reviewers may request more evidence.</p>
+        {(correctionMode || formData.organizationMode === 'existing') && <p className="text-xs text-muted-foreground">Reviewers may request more evidence.</p>}
       </section>}
 
       {(!card || card === "evidence") && <section aria-label="Verification documents" className="space-y-4">
