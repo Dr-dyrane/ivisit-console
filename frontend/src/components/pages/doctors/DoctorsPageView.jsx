@@ -117,7 +117,7 @@ export const DoctorsPageView = ({ controller }) => {
       <div className="min-h-screen">
         <SEOHead title="Roster" description="Review and update clinical directory records." />
 
-        <CanonicalDirectoryLayout name="Doctor" records={data.staffRows} focused={state.focusedStaff} onFocus={actions.setFocused} renderDirectory={directory}
+        <CanonicalDirectoryLayout pairedDirectory name="Doctor" records={data.staffRows} focused={state.focusedStaff} onFocus={actions.setFocused} renderDirectory={directory}
           renderDetail={(staff, layout)=>staff?<DoctorModal specialtyRows={data.staffRows} key={staff.id} doctor={staff} isOpen embedded listFilter={queryFilter} onSchedule={role.canManageSchedules ? actions.handleSchedule : undefined}/>:<StaffDetailRail staff={staff} loading={data.loading} hasFilter={state.hasFilter} canManage={role.canManageStaff} onView={actions.handleView} onEdit={actions.handleEdit} onSchedule={actions.handleSchedule} scheduleEnabled={role.canManageSchedules} {...layout}/>}/>
 
 

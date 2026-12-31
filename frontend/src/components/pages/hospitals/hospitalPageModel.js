@@ -14,7 +14,7 @@ export const HOSPITAL_DEFAULT_SORT = Object.freeze({
 export const HOSPITAL_STATE_DEFINITIONS = Object.freeze([
   Object.freeze({ id: 'all', label: 'All', countKey: 'total', tone: 'primary' }),
   Object.freeze({ id: 'available', label: 'Available', countKey: 'available', tone: 'clear' }),
-  Object.freeze({ id: 'full', label: 'Full', countKey: 'full', tone: 'warning' }),
+  Object.freeze({ id: 'full', label: 'Marked full', countKey: 'full', tone: 'warning' }),
   Object.freeze({ id: 'busy', label: 'Busy', countKey: 'busy', tone: 'info' }),
   // ADOPT-35: the verified exact count already runs in getHospitalPageStats;
   // this chip surfaces it and keys the existing filters.verified service path.
@@ -33,7 +33,7 @@ export const PINNED_HOSPITAL_STATE_IDS = Object.freeze(['full', 'busy']);
 
 export const HOSPITAL_EMPTY_HEADINGS = Object.freeze({
   available: 'No available hospitals',
-  full: 'No full hospitals',
+  full: 'No hospitals marked full',
   busy: 'No busy hospitals',
   verified: 'No verified hospitals',
 });
@@ -52,7 +52,7 @@ export const HOSPITAL_FILTER_SCHEMA = Object.freeze([
     options: Object.freeze([
       Object.freeze({ value: 'available', label: 'Available', color: hospitalStatusIdentity('available').accent, icon: hospitalStatusIcon.available, tone: 'success' }),
       Object.freeze({ value: 'busy', label: 'Busy', color: hospitalStatusIdentity('busy').accent, icon: hospitalStatusIcon.busy, tone: 'warning' }),
-      Object.freeze({ value: 'full', label: 'Full', color: hospitalStatusIdentity('full').accent, icon: hospitalStatusIcon.full, tone: 'danger' }),
+      Object.freeze({ value: 'full', label: 'Marked full', color: hospitalStatusIdentity('full').accent, icon: hospitalStatusIcon.full, tone: 'danger' }),
     ]),
   }),
   Object.freeze({

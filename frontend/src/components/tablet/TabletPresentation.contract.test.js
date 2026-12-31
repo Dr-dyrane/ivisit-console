@@ -102,7 +102,9 @@ describe('dedicated tablet presentation ownership', () => {
     expect(collection).toContain("from './useTabletLayoutMode'");
     expect(hook).toContain('useNavigation');
     expect(hook).toContain('useLayout');
-    expect(hook).toContain('getTabletSplitMode({ width, usesCompactNavigation, sidebarWidth })');
+    expect(hook).toContain('getTabletSplitMode({ width, usesCompactNavigation, sidebarWidth, pairedDirectory, rootSize })');
+    expect(read('../mobile/MobileEmergency.jsx')).toContain('useTabletLayoutMode({ pairedDirectory: true })');
+    expect(read('../pages/hospitals/HospitalsPageView.jsx')).toContain('useTabletLayoutMode({ pairedDirectory: true })');
 
     // The chrome deduction mirrors AppShell's bleed padding formula. The
     // NavigationShell contract pins the AppShell side; this pin reds if either

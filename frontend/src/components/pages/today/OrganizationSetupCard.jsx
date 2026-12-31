@@ -1,8 +1,10 @@
+import {SetupHost} from './SetupHost';
+import {IviMark} from '../../../features/copilot/components/IviMark';
 import {useMissingConnect} from '../wallet/useMissingConnect';
 import React,{useEffect,useRef,useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useLocation,useNavigate} from 'react-router-dom';
-import {ChevronRight,CircleCheck,Users,BadgeCheck,UserRound,Smartphone,Shield,Compass,RefreshCw,X} from 'lucide-react';
+import {ChevronRight,Users,BadgeCheck,UserRound,Smartphone,Shield,Compass,RefreshCw,X} from 'lucide-react';
 import {getOrganization} from '../../../services/organizationsService';
 import {getHospital,updateHospital} from '../../../services/hospitalsService';
 import {isBedCategoryInventoryEnabled} from '../../../services/hospitals/recoveredBedInventory';
@@ -151,8 +153,9 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
  const card=!invitation.visible?null:<div className="relative z-10 rounded-card surface-stack-face surface-page-elevation" data-get-started-invitation>
    <TapButton onClick={invitation.dismiss} aria-label="Dismiss get started" data-invitation-close className="absolute right-0 top-0 z-10 flex h-11 w-11 items-center justify-center rounded-pill text-muted-foreground hover:text-foreground"><X className="h-4 w-4" aria-hidden="true"/></TapButton>
    <TapButton ref={cardRef} onClick={openGuide} data-organization-setup-card data-get-started className="flex w-full items-center gap-3 rounded-card pl-4 pr-11 py-4 text-left hover:bg-foreground/[0.045]">
-   <WorkflowProgress variant="compact-donut" step={model.completed} total={model.total||1} label={model.completed+' of '+model.total+' complete'}/>
-   <span className="min-w-0 flex-1 space-y-2"><span className="block text-sm font-medium text-foreground">Get started</span>
+   <IviMark size={42}/>
+   <span className="min-w-0 flex-1 space-y-2"><span className="block text-sm font-medium text-foreground">Get started with Ivi</span>
+    {model.total > 0 && <span className="block text-xs font-medium text-muted-foreground">{model.completed} of {model.total} complete</span>}
     <span className="block text-xs text-muted-foreground">{next ? next.detail : syncing?'Checking saved details':'Review setup progress'}</span>
    </span><ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true"/>
   </TapButton></div>;
@@ -163,31 +166,53 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
   {children?children(card,invitation.snooze):card&&<div className="px-4">{card}</div>}
   {open&&<MobileDetailSheet isOpen onClose={close} title="Get started" focusedMaterial workflowActive workflowCloseDisabled={busy} onWorkflowClose={close} workflow={<>
    {watchOpen&&media?<GuidesWorkflow media={media} pinnedId={FIRST_BEDS_TOPIC.id} onBack={()=>setWatchOpen(false)}/>:<>
-   <WorkflowSheetHeader title={showChecklist?'Setup checklist':'Get started'} onBack={showChecklist?()=>{setSelected(null);setShowChecklist(false);}:undefined} backDisabled={busy}/>
+   <WorkflowSheetHeader title={showChecklist?'Setup checklist':'Get started with Ivi'} onBack={showChecklist?()=>{setSelected(null);setShowChecklist(false);}:undefined} backDisabled={busy}/>
    <div className="space-y-4 pb-5" data-organization-setup-sheet>
-    <div className="px-2"><WorkflowProgress variant="donut" step={model.completed} total={model.total||1} label={model.completed+' of '+model.total+' complete'}/></div>
+    <div className="flex items-center justify-between gap-2 px-2">
+      {showChecklist && <IviMark size={38}/>}
+      {model.total > 0 && <WorkflowProgress variant="donut" step={model.completed} total={model.total||1} label={model.completed+' of '+model.total+' complete'}/>}
+    </div>
     {showChecklist?<>
       {model.groups.map(group=><OverviewGroup key={group.id} label={group.label} items={group.items} count={group.id==='guide'||group.items.every(item=>item.state==='optional')?'Optional':undefined} action={group.id==='guide'||group.items.every(item=>item.state==='optional')?undefined:<WorkflowProgress variant="mini-donut" step={group.items.filter(item=>item.state==='complete'&&item.state!=='optional').length} total={group.items.filter(item=>item.state!=='optional').length} label={group.label+' completion'}/>} render={row}/>)}
       <WorkflowActions><WorkflowBack onClick={()=>{setSelected(null);setShowChecklist(false);}}>Back to setup</WorkflowBack></WorkflowActions>
     </>:<>
-      {step?<section data-organization-setup-next aria-label="Next step" className="space-y-4">
-        <div className="px-2 space-y-1">
+      {step?<section data-organization-setup-next aria-label="Next step" className="setup-task">
+        <div className="setup-intro space-y-2">
+          <SetupHost task={step.id}/>
           <span className="text-xs font-medium text-muted-foreground">{model.groups.find(group=>group.items.includes(step))?.label}</span>
-          <h3 className="text-xl font-semibold text-foreground">{field?(field.key==='phone'?'Add a contact number':field.entity==='facility'?'Name your facility':'Tell us your name'):step.detail}</h3>
-          <p className="text-sm text-muted-foreground">{field?(demo?'Use sample details. Changes are temporary.':'Save this detail to continue.'):step.id==='verify'?'Return to your registration to add the requested evidence.':step.id==='location'?'Check your address and map location.':step.id==='beds'?'Record capacity in your facility.':step.id==='pricing'?'Review rates for your facility services.':step.id==='fleet'?auth.demoRoster?'Open Users to add a pending person or practice inviting a driver. Both are separate from driver eligibility.':'Invite a driver first if needed. The setup checklist shows the path from invitation to registration.':step.id==='team'?'Review your organization’s staff.':'Check your saved details.'}</p>
-          {showConnectHint&&<p className="px-3 py-2 text-sm">Card payments require Stripe Connect. Contact iVisit support for setup.</p>}
+          <h3 className="text-xl font-semibold text-foreground">{field?(field.key==='phone'?(field.entity==='account'?'What’s your phone number?':'How can patients call your facility?'):field.entity==='facility'?'Name your facility':'Tell us your name'):step.detail}</h3>
+          {field && demo && <p className="text-sm text-muted-foreground">Use sample details. Changes are temporary.</p>}
         </div>
+        <div className="surface-group rounded-card space-y-3 p-4">
+          {!field && <p className="text-sm leading-relaxed">
+            {step.id==='verify' ? 'Return to your registration to add the requested evidence.'
+              : step.id==='location' ? 'Check your address and map location.'
+              : step.id==='beds' ? 'Record capacity in your facility.'
+              : step.id==='pricing' ? 'Review rates for your facility services.'
+              : step.id==='fleet' ? (auth.demoRoster
+                ? 'Open Users to add a pending person or practice inviting a driver. Both are separate from driver eligibility.'
+                : 'Invite a driver first if needed. The setup checklist shows the path from invitation to registration.')
+              : step.id==='team' ? 'Review your organization’s staff.'
+              : 'Check your saved details.'}
+          </p>}
+          {showConnectHint&&<p className="text-sm text-muted-foreground">Card payments require Stripe Connect. Contact iVisit support for setup.</p>}
         {media&&<FirstBedsWatchAction onClick={()=>setWatchOpen(true)}/>}
         {field?<form id="guided-setup-field" onSubmit={save} className="space-y-3">
-          <WorkflowInput key={fieldKey} data-setup-input label={field.label} type={field.key==='phone'?'tel':'text'} value={draft} onChange={event=>{setDraft(event.target.value);setError('');}} disabled={busy} maxLength={100} focusOnEntry autoComplete={field.entity==='account'?(field.key==='phone'?'tel':field.key==='first_name'?'given-name':'family-name'):'off'}/>
+          <WorkflowInput key={fieldKey} placeholder="" data-setup-input label={field.label} type={field.key==='phone'?'tel':'text'} value={draft} onChange={event=>{setDraft(event.target.value);setError('');}} disabled={busy} maxLength={100} focusOnEntry autoComplete={field.entity==='account'?(field.key==='phone'?'tel':field.key==='first_name'?'given-name':'family-name'):'off'}/>
           {error&&<p role="alert" className="px-2 text-sm text-destructive">{error}</p>}
         </form>:null}
-      </section>:<div className="flex items-start gap-2 px-2 text-sm text-muted-foreground" role="status"><CircleCheck className="h-5 w-5 shrink-0 text-primary"/>{model.done?'Setup complete':syncing?'Checking saved details…':items.some(item=>item.id==='verify'&&item.state==='pending')?'Your registration is awaiting review. No action is needed right now.':items.some(item=>item.id==='verify'&&item.state==='blocked')?'The registration owner needs to respond to requested changes.':'No action needed right now. Check setup progress anytime.'}</div>}
       <WorkflowActions>
         {field?<WorkflowPrimary type="submit" form="guided-setup-field" disabled={busy||!isGuidedSetupValueValid(field,draft)} aria-busy={busy||undefined}>{busy?'Saving…':demo?'Apply sample & continue':'Save & continue'}</WorkflowPrimary>:step?<WorkflowPrimary onClick={()=>activate(step)}>{step.id==='guide'?'Start walkthrough':step.id==='facility-check'?'Check again':step.id==='verify'?'Submit requested changes':step.id==='location'?'Confirm location':step.id==='beds'?'Set up beds':step.id==='pricing'?'Review rates':step.id==='fleet'?'Open fleet':step.id==='team'?'Open Users':'Continue'}</WorkflowPrimary>:null}
+        </WorkflowActions>
+        </div>
+      </section>:<div className="setup-intro text-sm text-muted-foreground" role="status"><SetupHost/>{model.done?'Setup checklist complete. Check availability on Today.':syncing?'Checking saved details…':items.some(item=>item.id==='verify'&&item.state==='pending')?'Under review. No action needed.':items.some(item=>item.id==='verify'&&item.state==='blocked')?'The registration owner must respond to requested changes.':'No action needed right now.'}</div>}
+      <div className="setup-options">
         <WorkflowBack disabled={busy} onClick={()=>{setShowChecklist(true);setSelected(null);}}>View setup checklist</WorkflowBack>
         <WorkflowBack disabled={busy} onClick={()=>{invitation.snooze();close();}}>Continue later</WorkflowBack>
-      </WorkflowActions>
+      </div>
+      {allowed(profile,'/settings') && (
+        <p className="px-2 text-center text-xs text-muted-foreground">Resume from Settings → Setup checklist.</p>
+      )}
     </>}
    </div>
    </>}

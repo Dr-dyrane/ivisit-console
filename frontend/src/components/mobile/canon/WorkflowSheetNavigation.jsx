@@ -23,6 +23,21 @@ export const WorkflowSheetHeader = ({title,onBack,backDisabled,closeDisabled,bac
   const sheet=useWorkflowSheetNavigation();
   const step=useWorkflowStepNavigation();
   const suppressed=useContext(HeaderSuppressedContext);
+  // A loading step can temporarily render Back before the record header
+  // replaces it. Keep keyboard focus in that same open sheet on removal.
+  const backRef = React.useRef(null);
+  const keepSheetFocus = React.useCallback(node => {
+    const old = backRef.current;
+    backRef.current = node;
+    if (node || !old || old !== document.activeElement) return;
+    const dialog = old.closest('[role="dialog"]');
+    if (!dialog) return;
+    requestAnimationFrame(() => {
+      if (dialog.isConnected && !old.isConnected && document.activeElement === document.body) {
+        dialog.querySelector('[data-sheet-close]:enabled')?.focus({preventScroll:true});
+      }
+    });
+  }, []);
   const onHeadingChange=sheet?.onHeadingChange;
   useLayoutEffect(()=>{if(!suppressed)onHeadingChange?.(title);},[title,suppressed,onHeadingChange]);
   if(suppressed)return null;
@@ -30,7 +45,7 @@ export const WorkflowSheetHeader = ({title,onBack,backDisabled,closeDisabled,bac
   const disabled=backDisabled??step?.backDisabled??false;
   const header=<header data-workflow-sheet-header data-sheet-compact={compact?true:undefined} className={background?"relative isolate min-h-[190px]":"min-h-[52px]"} data-workflow-header-artwork={background?true:undefined}>
     <div className={`relative z-10 grid min-h-[52px] grid-cols-[44px_minmax(0,1fr)_44px] ${background?"items-start":"items-center"} gap-2 pb-2`}>
-    {back?<Button type="button" variant="outline" aria-label="Back to previous step" data-sheet-back onClick={back} disabled={disabled} className={controlClass}><ChevronLeft className="h-5 w-5" aria-hidden="true"/></Button>:<span aria-hidden="true"/>}
+    {back?<Button ref={keepSheetFocus} type="button" variant="outline" aria-label="Back to previous step" data-sheet-back onClick={back} disabled={disabled} className={controlClass}><ChevronLeft className="h-5 w-5" aria-hidden="true"/></Button>:<span aria-hidden="true"/>}
     <div className="min-w-0 text-center">
       <h2 data-visual-role="workflow-title" className="break-words text-lg font-semibold leading-tight text-foreground">{title}</h2>
       {/* CRUD chrome is title-only. Record identity and supporting facts belong in the sheet body. */}

@@ -319,7 +319,7 @@ const ScopedVerificationQueue = () => {
       <div className="min-h-screen text-foreground">
         <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
 
-        <CanonicalDirectoryLayout name="Approvals" records={sortedItems} focused={focusedItem} onFocus={setFocused}
+        <CanonicalDirectoryLayout pairedDirectory name="Approvals" records={sortedItems} focused={focusedItem} onFocus={setFocused}
           renderDirectory={directory} renderDetail={(item, layout) => (
             <ApprovalDetailRail
               item={item}

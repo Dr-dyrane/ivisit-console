@@ -1,0 +1,125 @@
+/* Entry-only geometry. Canvas, materials, text ink and typeface belong to Console. */
+.atlas-entry {
+  isolation: isolate;
+  --entry-edge: clamp(1rem, 5.6vw, 3rem);
+  --entry-pane: 29rem;
+  height: 100dvh;
+  padding: max(.75rem,env(safe-area-inset-top)) var(--entry-edge) max(1rem,env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  scroll-padding-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.entry-top {
+  width: min(100%,74rem);
+  margin-inline: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: none;
+}
+.entry-top button, .entry-task button.absolute:has(.lucide-eye, .lucide-eye-off) {
+  min-height: 44px;
+  min-width: 44px;
+}
+.entry-task button.absolute:has(.lucide-eye, .lucide-eye-off) { right: .25rem; }
+.entry-grid {
+  display: grid;
+  width: min(100%,var(--entry-pane));
+  margin: auto;
+  grid-template-columns: minmax(0,1fr);
+  align-items: center;
+  gap: clamp(1rem,4dvh,2rem);
+  padding-block: 1.5rem;
+  flex: none;
+}
+.entry-grid > * { min-width: 0; }
+.entry-hero { text-align: center; }
+.entry-hero [data-ivi-mark] {
+  width: clamp(5.5rem,17dvh,9rem);
+  height: auto;
+  margin: 0 auto .75rem;
+}
+.entry-hero h1 {
+  font-size: clamp(1.75rem,8vw,2.25rem);
+  line-height: 1.09;
+  letter-spacing: var(--ds-tracking-tight);
+  font-weight: 600;
+  text-wrap: balance;
+}
+.entry-hero p {
+  margin: .625rem auto 0;
+  max-width: 30ch;
+  color: hsl(var(--muted-foreground));
+  font-size: .975rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.entry-task { padding: clamp(1rem,5vw,1.625rem); }
+.entry-task :is(input,textarea,select) { font-size: max(16px,1rem); }
+.entry-task :is(span,div).relative:has(> input.bg-transparent) { background: var(--ds-surface-input); }
+.atlas-entry :is(input,button,a,textarea,select):focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.entry-task input.bg-transparent { border-radius: var(--radius-inner); }
+.entry-task button[type="submit"] { min-height: 3.25rem; height: auto; padding-block: .65rem; font-size: 1rem; }
+.entry-task button[type="submit"]:has(.lucide-arrow-right),
+.entry-journey .onboarding-forward { position: relative; padding-inline: 2.5rem; }
+.entry-task button[type="submit"] > .lucide-arrow-right,
+.entry-journey .onboarding-forward > svg { position: absolute; right: 1rem; }
+.entry-providers { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .625rem; }
+.entry-providers button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .375rem;
+  min-height: max(48px,3rem);
+  font-size: .9375rem;
+  font-weight: 600;
+}
+.entry-providers svg { flex: none; }
+.entry-register { margin-top: clamp(1.5rem,6dvh,3.5rem); }
+.entry-registration { flex: 1 0 auto; display: flex; flex-direction: column; padding-top: 1rem; }
+.entry-journey { flex: 1; display: flex; flex-direction: column; }
+.entry-progress { margin: 0 auto; text-align: center; width: min(100%,21rem); }
+.entry-overlay { margin: auto; width: min(100%,34rem); }
+.entry-task[data-onboarding-card="type"] { padding: .875rem; }
+.entry-task[data-onboarding-card="type"] [aria-label="Organization type"] button { min-height: 5.5rem; }
+.entry-task[data-onboarding-card="account"] form > * + * { margin-top: .75rem; }
+.entry-task[data-onboarding-card="account"] form > div[aria-hidden] { padding-block: 0; }
+.entry-task[data-onboarding-card="account"] input { height: max(48px,3rem); }
+.entry-journey .onboarding-forward { margin-top: 1rem; }
+.entry-extras { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.entry-extras button { margin-block: 0; padding-inline: .5rem; }
+.entry-extras [data-onboarding-guide] { flex: 1 1 13rem; }
+@media (max-width: 47.99rem) {
+  .entry-journey .entry-grid { padding-block: .875rem; gap: 1rem; }
+  .entry-registration { padding-top: .5rem; }
+  .entry-task[data-onboarding-card="account"] form > * + * { margin-top: .625rem; }
+  .entry-task[data-onboarding-card="account"] label > span:first-child { margin-bottom: .25rem; }
+  .entry-journey .entry-hero [data-ivi-mark] { width: clamp(4.5rem,12dvh,7rem); margin-bottom: .375rem; }
+  .entry-journey .entry-hero h1 { font-size: clamp(1.6rem,7vw,2rem); }
+}
+@media (min-width: 48rem) {
+  .atlas-entry { --entry-edge: 1.625rem; padding-block: 1.75rem; }
+  .entry-grid {
+    width: min(100%,74rem);
+    grid-template-columns: minmax(0,1fr) minmax(0,min(49%,var(--entry-pane)));
+    gap: clamp(1.875rem,5vw,5rem);
+  }
+  .entry-hero [data-ivi-mark] { width: clamp(8rem,14vw,12.5rem); margin-bottom: 1.5rem; }
+  .entry-hero h1 { font-size: clamp(2.25rem,3.65vw,3.375rem); }
+  .entry-hero p { font-size: 1.125rem; }
+  .entry-register { margin-top: 1.75rem; }
+  .entry-progress { margin-top: .5rem; }
+}
+@media (max-height: 35rem) {
+  .atlas-entry { padding-block: .5rem; }
+  .entry-grid { padding-block: .75rem; gap: .875rem; }
+  .entry-grid .entry-hero [data-ivi-mark] { width: 4rem; margin-bottom: .25rem; }
+}
+@media (max-width: 19rem) {
+  .entry-providers { grid-template-columns: minmax(0,1fr); }
+}

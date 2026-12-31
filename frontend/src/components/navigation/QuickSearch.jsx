@@ -282,7 +282,7 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
             />
             {loading && <Loader2 className="w-5 h-5 text-muted-foreground animate-spin" />}
             {query && (
-              <button onClick={() => handleSearch('')} className="p-1 hover:bg-white/5 rounded-button" aria-label="Clear search">
+              <button onClick={() => handleSearch('')} className="p-1 hover:bg-white/5 rounded-button" data-clear-control="quick" aria-label="Clear search">
                 <X className="w-5 h-5 text-muted-foreground" />
               </button>
             )}

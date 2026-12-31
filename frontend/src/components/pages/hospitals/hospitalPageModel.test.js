@@ -124,7 +124,7 @@ describe('hospital page model characterization', () => {
     const signal = stats => getHospitalSignal({ stats, hospitals: [], kpiFilter: 'all' });
     expect(signal(base)).toMatchObject({ label: 'All available', tone: 'clear' });
     expect(signal({...base, available: 1, busy: 1})).toMatchObject({ label: '1 hospital busy', tone: 'warning', actionFilter:'busy' });
-    expect(signal({...base, available: 0, full: 2})).toMatchObject({ label: '2 hospitals full', tone: 'danger', actionFilter:'full' });
+    expect(signal({...base, available: 0, full: 2})).toMatchObject({ label: '2 hospitals marked full', tone: 'danger', actionFilter:'full' });
     expect(signal({...base, total: 0, available: 0})).toMatchObject({ label: 'No hospitals' });
     expect(signal({...base, exactCounts: false})).toMatchObject({ label: 'Availability unknown' });
   });

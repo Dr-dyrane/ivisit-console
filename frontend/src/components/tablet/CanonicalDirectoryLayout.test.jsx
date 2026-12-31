@@ -34,6 +34,30 @@ describe('canonical Pricing/Fleet tablet directory',()=>{
     click('[data-dismiss]');expect(pane().hidden).toBe(true);
     expect(node.querySelector('[data-tablet-primary-pane]').hidden).toBe(false);
   });
+  it('retains an explicit record across the paired width boundary without changing generic lists',()=>{
+    render();
+    expect(pane().hidden).toBe(true);
+    const paired={pairedDirectory:true};
+    render([one,two],one,jest.fn(),paired);
+    expect(active()).toBe('one');
+    click('[data-mobile-pricing-row="two"]');
+    mockViewport.usesCompactNavigation=false;
+    render([one,two],one,jest.fn(),paired);
+    expect(record()).toBe('two');
+    expect(node.querySelector('[data-tablet-primary-pane]').hidden).toBe(true);
+    mockViewport.usesCompactNavigation=true;
+    render([one,two],one,jest.fn(),paired);
+    expect(active()).toBe('two');
+  });
+  it('uses an explicit compact record on mount and clears the handoff on collapse',()=>{
+    const onRecordChange=jest.fn();
+    render([one,two],one,jest.fn(),{pairedDirectory:true,initialRecordId:'two',onRecordChange});
+    expect(record()).toBe('two');
+    click('[data-dismiss]');
+    expect(onRecordChange).toHaveBeenCalledWith(null);
+    click('[data-mobile-pricing-row="one"]');
+    expect(onRecordChange).toHaveBeenLastCalledWith('one');
+  });
   it('pins a locked record even when directory results change and blocks another selection',()=>{
     mockViewport.width=1194;
     const onFocus=jest.fn();

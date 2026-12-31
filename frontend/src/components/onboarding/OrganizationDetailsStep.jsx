@@ -50,7 +50,6 @@ export const OrganizationDetailsStep = ({ card = null }) => {
             type="text"
             value={formData.organizationName}
             onChange={(event) => updateFormData({ organizationName: event.target.value })}
-            placeholder="Organization legal name"
             autoComplete="organization"
           />
         </>
@@ -59,11 +58,10 @@ export const OrganizationDetailsStep = ({ card = null }) => {
       {(!card || card === "registration") && <Field
         id="registration-number" maxLength={80}
         icon={Hash}
-        label="Registration number"
+        label="Registration number (optional)"
         type="text"
         value={formData.registrationNumber}
         onChange={(event) => updateFormData({ registrationNumber: event.target.value })}
-        placeholder="Registration number (optional)"
         autoComplete="off"
       />}
 
@@ -76,18 +74,16 @@ export const OrganizationDetailsStep = ({ card = null }) => {
         type="email"
         value={formData.contactEmail}
         onChange={(event) => updateFormData({ contactEmail: event.target.value })}
-        placeholder="Organization email"
         autoComplete="email"
       />
 
       <Field
         id="organization-phone" maxLength={40}
         icon={Phone}
-        label="Organization phone"
+        label="Organization phone (optional)"
         type="tel"
         value={formData.phone}
         onChange={(event) => updateFormData({ phone: event.target.value })}
-        placeholder="Phone (optional)"
         autoComplete="tel"
       />
       </>}
@@ -121,7 +117,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
             id="facility-claim-note"
             value={formData.claimNote}
             onChange={(event) => updateFormData({ claimNote: event.target.value.slice(0, 1000) })}
-            placeholder="Your relationship to this facility (optional)"
+            placeholder="Your relationship to this facility"
             rows={3}
             className="w-full resize-none rounded-inner bg-foreground/[0.045] px-4 py-3 text-sm placeholder:text-muted-foreground/60 focus:bg-foreground/[0.07] dark:bg-white/[0.06]"
           />

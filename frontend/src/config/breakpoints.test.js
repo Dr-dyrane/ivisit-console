@@ -57,3 +57,14 @@ describe('tablet split mode from measured effective content width', () => {
     expect(getTabletSplitMode({ width: 0, usesCompactNavigation: true, sidebarWidth: 0 })).toBe('split');
   });
 });
+
+describe('paired directory fit', () => {
+  it.each([
+    [768, true, 0, 16, 'split'], [834, true, 0, 16, 'split'],
+    [1024, false, 260, 16, 'stacked'], [1024, false, 72, 16, 'split'],
+    [1194, false, 260, 16, 'split'], [834, true, 0, 18, 'stacked'],
+    [768, true, 0, 20, 'stacked'], [767, true, 0, 14, 'stacked'],
+  ])('fits %i with navigation %s, rail %i and root %i', (width, usesCompactNavigation, sidebarWidth, rootSize, expected) => {
+    expect(getTabletSplitMode({width, usesCompactNavigation, sidebarWidth, rootSize, pairedDirectory:true})).toBe(expected);
+  });
+});

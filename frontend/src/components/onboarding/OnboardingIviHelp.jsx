@@ -7,7 +7,7 @@ import {getIviOnboardingKnowledge} from '../../features/copilot/iviWorkflowKnowl
 
 const accountPrompts = [
   {question: 'Which email should I use?', title: 'Use your work email', body: 'Use a work email address you can access. If Console asks you to confirm it, follow the message sent to that address and then return to registration.'},
-  {question: 'Already invited?', title: 'Use your invitation', body: 'If your team already invited you, open that invitation and follow its instructions rather than registering another organization. If you already have a Console account, choose Sign in.'},
+  {question: 'Already invited?', title: 'Use your invitation', body: 'Open your team’s invitation. Already have a Console account? Choose Sign in.'},
   {question: 'Can I use Google?', title: 'Continue with Google', body: 'You can use Continue with Google instead of entering a password here. Choose the Google account you use for work.'},
 ];
 const documentPrompts = ['Why verification?', 'What documents do I need?', 'Can I upload later?'];

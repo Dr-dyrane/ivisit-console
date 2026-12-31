@@ -1,5 +1,6 @@
 'use client';
 
+import { EntryProviders } from '../entry/AtlasEntry';
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -14,6 +15,7 @@ export const AdminAccountStep = ({ authPending = false }) => {
     setStepValid,
     confirmationRequired,
     signInWithGoogle,
+    signInWithApple,
     createAdminAccount,
     isSubmitting,
     isCurrentStepValid,
@@ -65,7 +67,6 @@ export const AdminAccountStep = ({ authPending = false }) => {
             autoComplete="name"
             value={formData.adminFullName}
             onChange={(event) => updateFormData({ adminFullName: event.target.value })}
-            placeholder="Full name"
             className="h-14 w-full bg-transparent pl-12 pr-4 text-base placeholder:text-muted-foreground/60"
             disabled={isSubmitting}
           />
@@ -81,7 +82,6 @@ export const AdminAccountStep = ({ authPending = false }) => {
             autoComplete="email"
             value={formData.adminEmail}
             onChange={(event) => updateFormData({ adminEmail: event.target.value })}
-            placeholder="Work email"
             className="h-14 w-full bg-transparent pl-12 pr-4 text-base placeholder:text-muted-foreground/60"
             disabled={isSubmitting}
           />
@@ -97,7 +97,7 @@ export const AdminAccountStep = ({ authPending = false }) => {
             autoComplete="new-password"
             value={formData.adminPassword}
             onChange={(event) => updateFormData({ adminPassword: event.target.value })}
-            placeholder="Password, 8 characters minimum"
+            placeholder="At least 8 characters"
             className="h-14 w-full bg-transparent pl-12 pr-12 text-base placeholder:text-muted-foreground/60"
             disabled={isSubmitting}
           />
@@ -124,16 +124,7 @@ export const AdminAccountStep = ({ authPending = false }) => {
         <span className="h-px flex-1 bg-[hsl(var(--muted-foreground)/0.08)]" />
       </div>
 
-      <button
-        type="button"
-        onClick={signInWithGoogle}
-        disabled={isSubmitting}
-        className="flex h-12 w-full items-center justify-center gap-3 rounded-button bg-foreground/[0.045] text-sm font-semibold transition-[background,transform] hover:bg-foreground/[0.075] active:scale-[0.99] disabled:opacity-55 dark:bg-white/[0.06] dark:hover:bg-white/[0.09]"
-      >
-        <span className="flex h-5 w-5 items-center justify-center rounded-pill bg-background text-xs font-bold shadow-e1" aria-hidden="true">G</span>
-        Continue with Google
-      </button>
-
+      <EntryProviders onGoogle={signInWithGoogle} onApple={signInWithApple} busy={isSubmitting} />
     </form>
   );
 };

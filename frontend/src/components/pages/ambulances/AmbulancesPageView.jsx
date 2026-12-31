@@ -83,7 +83,7 @@ export const AmbulancesPageView = ({ controller }) => {
       {isPhone ? (
         directory(actions.handleView)
       ) : isTablet ? (
-        <CanonicalDirectoryLayout
+        <CanonicalDirectoryLayout pairedDirectory
           name="Fleet" records={data.ambulances}
           focused={state.focusedAmbulance}
           onFocus={actions.setFocused} detailLocked={Boolean(lockedRecord)} lockedRecord={lockedRecord}

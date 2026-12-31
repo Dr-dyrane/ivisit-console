@@ -1410,3 +1410,113 @@ html, body { font-family: var(--ds-font-sans); }
 @media (prefers-reduced-motion:reduce) {
   [data-expressive-digit], .today-hero-label, .hospital-expressive-label, [data-hospital-spatial-glyph], [data-spatial-destination-glyph] { animation:none!important; }
 }
+
+/* Compact phones only. Keep the default 402px reference and all larger sizes unchanged.
+   Use rem for type, retain control hit boxes and leave expressive numerals alone. */
+@media (max-width: 390px) {
+  :root {
+    --compact-section: 1rem;
+    --compact-sheet-title: var(--ds-text-h3);
+    --compact-profile: 1.125rem;
+    --compact-identity: var(--ds-text-xs);
+    --compact-meta: var(--ds-text-2xs);
+    --compact-status: .6875rem;
+    --compact-action: var(--ds-text-xs);
+    --compact-row-gap: .625rem;
+    --compact-chip-pad: .5rem;
+    --compact-filter-pad: .625rem;
+    --compact-control-height: 2.75rem;
+  }
+  [data-compact-list-card].gap-3 { gap: var(--compact-row-gap); }
+  [data-compact-list-card] .text-identity { font-size: var(--compact-identity); }
+  /* Requests and Hospitals explicitly pin the shared CLC title with Tailwind's !text-sm. */
+  [data-compact-list-card] .text-identity.\!text-sm { font-size: var(--compact-identity) !important; }
+  [data-compact-list-card] [data-clc-subtext] { font-size: var(--compact-meta); }
+  [data-section-heading].text-base { font-size: var(--compact-section); }
+  [data-workflow-sheet-header] [data-visual-role="workflow-title"].text-lg { font-size: var(--compact-sheet-title); }
+  [data-profile-identity] h3.text-xl { font-size: var(--compact-profile); }
+  [data-row-trailing-value].text-sm { font-size: var(--compact-identity); overflow-wrap: anywhere; }
+  [data-sheet-actions] button.text-sm { font-size: var(--compact-action); }
+  [data-status-pill]:is([data-status-pill="row"],[data-status-pill="sheet"]) {
+    font-size: var(--compact-status);
+    padding-inline: var(--compact-chip-pad);
+  }
+  [data-visual-role="workflow-row-label"].text-sm { font-size: var(--compact-action); }
+  .hospital-tools-layer [data-kpi-chip] {
+    font-size: var(--compact-meta);
+    padding-inline: var(--compact-filter-pad);
+    gap: .375rem;
+    min-height: var(--compact-control-height);
+  }
+  .hospital-tools-layer [data-search-editor] { min-height: var(--compact-control-height); }
+  .hospital-tools-layer [data-search-editor]:focus { font-size: 1rem; }
+  .hospital-tools-layer button.h-9.w-9 {
+    min-height: var(--compact-control-height);
+    min-width: var(--compact-control-height);
+  }
+}
+
+/* Shared compact surfaces. Leave maps, dock, expressive counters and form labels alone. */
+@media (max-width: 390px) {
+  :root {
+    --compact-display: clamp(1.75rem, 9vw, 2.125rem);
+    --compact-prompt: var(--ds-text-h2);
+    --compact-body: var(--ds-text-sm);
+    --compact-surface-gap: .75rem;
+  }
+  :is([data-mobile-page-content], [data-utility-page], [data-settings-grouped-content], [data-onboarding-card]) .console-display-heading {
+    font-size: var(--compact-display);
+    overflow-wrap: anywhere;
+  }
+  :is([data-mobile-page-content], [data-utility-page], [data-analytics-experience], [data-filter-sheet-shell]) [data-section-heading],
+  [data-modal-shell] h2.text-base { font-size: var(--compact-section); }
+  [data-settings-grouped-content] .text-\[15px\] { font-size: var(--compact-body); }
+  [data-utility-page] h3.text-sm,
+  [data-overview-row] .text-sm,
+  [data-analytics-experience] p.text-sm,
+  [data-filter-sheet-shell] button.text-sm,
+  [data-copilot-mobile-body] button.text-sm { font-size: var(--compact-action); }
+  [data-login-steps] h2.text-2xl,
+  [data-copilot-mobile-body] h2.text-2xl { font-size: var(--compact-prompt); }
+  [data-copilot-mobile-body] h3.text-xl { font-size: var(--compact-profile); }
+  :is([data-copilot-mobile-body], [data-settings-grouped-content], [data-workflow-scrollport], [data-analytics-layout]) :is(h2,h3,p) {
+    overflow-wrap: anywhere;
+  }
+  :is([data-utility-page], [data-settings-grouped-content], [data-mobile-page-content], [data-modal-shell], [data-copilot-composer], [data-filter-sheet-shell], [data-login-steps], [data-onboarding-card])
+    :is(input:is(:not([type]),[type=text],[type=search],[type=tel],[type=email],[type=password],[type=number]), textarea, select):focus {
+    font-size: max(16px, 1rem);
+  }
+  [data-mobile-page-content] [data-search-editor] { min-width: 0; min-height: var(--compact-control-height); }
+  [data-today-glance] .grid.grid-cols-2 { gap: var(--compact-surface-gap); grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
+}
+/* Preserve the two-column analytics grid until either cell would be narrower
+   than 18rem of usable content, including when the sidebar is expanded. */
+[data-analytics-presentation="adaptive"] :is([data-analytics-metrics],[data-testid="analytics-breakdowns-section"]) {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,max(18rem,calc((100% - 1.75rem) / 2))),1fr));
+}
+
+/* Keep the existing X and pill artwork while reserving an independent touch area. */
+@media (any-pointer: coarse) {
+  [data-clear-control] {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  [data-clear-control="row"] { right: 0; background: transparent; }
+  [data-clear-control="row"]::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border-radius: var(--radius-pill);
+    background: hsl(var(--foreground) / .1);
+    pointer-events: none;
+  }
+  [data-clear-control="row"]:hover { background: transparent; }
+  [data-clear-control="row"]:hover::before { background: hsl(var(--foreground) / .15); }
+  input[data-search-editor]:has(+ [data-clear-control="row"]) { padding-inline-end: 44px; }
+  [data-clear-control="quick"] { margin-inline-end: -8px; }
+  [data-clear-control="group"] { margin-block: -8px 0; }
+}

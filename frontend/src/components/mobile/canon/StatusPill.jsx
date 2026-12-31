@@ -22,7 +22,7 @@ export const StatusPill = ({ status, domain = null, label = null, variant = 'row
   const pillLabel = label || resolved?.label || String(status || 'New');
 
   return (
-    <span className={`${VARIANT_CLASS[variant] || VARIANT_CLASS.row} ${pillClass} ${className}`.trim()}>
+    <span data-status-pill={variant} className={`${VARIANT_CLASS[variant] || VARIANT_CLASS.row} ${pillClass} ${className}`.trim()}>
       {pillLabel}
     </span>
   );

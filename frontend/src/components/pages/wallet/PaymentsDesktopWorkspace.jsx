@@ -13,7 +13,7 @@ import { useWayfindingNav, WorkspaceStage } from '../../console/WorkspaceStage';
 import { PaymentDetailRail } from './PaymentDetailRail';
 import { PaymentRow, PaymentsListHeader, PaymentsToolbar, PaymentsActivityTabs } from './PaymentsActivity';
 import { PaymentsMetrics } from './PaymentsMetrics';
-import { getPaymentSignal, hasWalletFilters } from './walletPageModel';
+import { getPaymentSignal, getWalletActivityHeadline, hasWalletFilters } from './walletPageModel';
 import { usePaymentsDesktopController } from './usePaymentsDesktopController';
 
 const paymentSignalIcons = {
@@ -52,7 +52,7 @@ export const PaymentsDesktopWorkspace = ({
 }) => {
   const { routingPath, handleRailNavigate } = useWayfindingNav();
   const moduleRailItems = useMemo(() => getConsoleModuleRailItems(roleKind), [roleKind]);
-  const signalProjection = getPaymentSignal({ loadError, hasLoaded, wallet, ledger, payments: payments.filter(item=>!item.source_payment_id) });
+  const signalProjection = getPaymentSignal({ loadError, hasLoaded, wallet, ledger, payments });
   const signal = {
     ...signalProjection,
     icon: paymentSignalIcons[signalProjection.kind],
@@ -105,7 +105,7 @@ export const PaymentsDesktopWorkspace = ({
         <CardPaymentNotice/>
         <PayoutReviewEntry onOpen={onOpenPayout} detail={payoutEntryLabel}/>
         <PaymentsActivityTabs activeTab={activeTab} canReadLedger={roleKind === 'admin'} setActiveTab={workspace.handleTabChange}/>
-        <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading payment records…' : workspace.activeUnavailable ? (activeTab === 'ledger' ? 'Transactions unavailable' : 'Patient payments unavailable') : signal.headline}
+        <DirectoryDisclosure className="px-3 shrink-0" headline={loading ? 'Loading payment records…' : workspace.activeUnavailable || !loadError ? getWalletActivityHeadline(activeTab, { activityBlocked: workspace.activeUnavailable, items: workspace.activeItems }) : signal.headline}
           lead={loading ? {label:'Loading',tone:'muted'} : signal} hasFilter={Boolean(search) || hasWalletFilters(filters)} subhead="">
             <PaymentsToolbar
               activeTab={activeTab}

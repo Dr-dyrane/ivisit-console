@@ -355,6 +355,16 @@ export const getLedgerTotalsProjection = ({ wallet, readState, financeMetrics, f
   };
 };
 
+export const getWalletActivityHeadline = (tab, {activityBlocked, items}) => {
+  const ledger = tab === 'ledger';
+  if (activityBlocked) return ledger ? 'Transactions unavailable' : 'Patient payments unavailable';
+  // A single receipt and its fee can produce two visible activity entries.
+  const count = items.length;
+  const noun = ledger ? (count === 1 ? 'transaction' : 'transactions')
+    : (count === 1 ? 'payment activity entry' : 'payment activity entries');
+  return count + ' loaded ' + noun;
+};
+
 export const getPaymentSignal = ({ loadError, hasLoaded, wallet, ledger = [], payments = [] }) => {
   const loadedCount = ledger.length + payments.length;
 

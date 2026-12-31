@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { oauthReturnMessage } from '../services/entryOAuth';
 import { onboardingService } from '../services/onboardingService';
 import { useAuth } from './AuthContext';
 import { onboardingCards } from '../components/onboarding/onboardingCards';
@@ -206,7 +207,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [direction, setDirection] = useState(0);
   const [confirmationRequired, setConfirmationRequired] = useState(false);
-  const [flowError, setFlowError] = useState('');
+  const [flowError, setFlowError] = useState(() => user ? '' : oauthReturnMessage(window.location));
   const [demoCompleted, setDemoCompleted] = useState(false);
   const [submissionUncertain, setSubmissionUncertain] = useState(false);
   const mounted = useRef(true);
@@ -402,10 +403,10 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     }
   }, [beginSubmitting, endSubmitting, formData, goNext]);
 
-  const signInWithGoogle = useCallback(async () => {
+  const signInWithProvider = useCallback(async (provider) => {
     if (!beginSubmitting()) return;
     try {
-      await onboardingService.signInWithGoogle();
+      await onboardingService.signInWithProvider(provider);
     } catch (error) {
       setFlowError(error.message);
       endSubmitting();
@@ -472,7 +473,8 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     goPrev,
     goToStep, reviewEdit, finishReviewEdit,
     createAdminAccount,
-    signInWithGoogle,
+    signInWithGoogle: () => signInWithProvider('google'),
+    signInWithApple: () => signInWithProvider('apple'),
     submitOnboarding,
   }), [
     confirmationRequired,
@@ -498,7 +500,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     isPreparingCorrection,
     profile,
     progressPercent,
-    signInWithGoogle,
+    signInWithProvider,
     stepValidity,
     submitOnboarding,
     updateFormData,

@@ -33,7 +33,7 @@ export const HospitalStatisticsSheet=({open,onClose,stats,hospitals,profile,load
         <StatGroup label="Operational status" rows={[
           {label:'Available',value:value('available'),icon:Hospital,tone:'success'},
           {label:'Busy',value:value('busy'),icon:Clock,tone:'warning'},
-          {label:'Full',value:value('full'),icon:AlertCircle,tone:'danger'},
+          {label:'Marked full',value:value('full'),icon:AlertCircle,tone:'danger'},
           ...(model.other>0?[{label:'Other status',value:value('other'),icon:Circle}]:[]),
         ]}/>
         <p className="px-2 text-xs text-muted-foreground">Status is independent of bed counts. Busy facilities may still report available beds.</p>

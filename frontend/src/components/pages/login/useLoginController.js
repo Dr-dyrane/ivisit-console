@@ -1,4 +1,5 @@
 import { consoleUserCreationEnabled, requestConsoleVerification } from '../../../services/consoleUserActivation';
+import { oauthReturnMessage } from '../../../services/entryOAuth';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -33,7 +34,7 @@ export function useLoginController() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => oauthReturnMessage(location.state?.from || location));
   const [verificationRequested, setVerificationRequested] = useState(false);
   const [setupLinkSent, setSetupLinkSent] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
@@ -41,6 +42,8 @@ export function useLoginController() {
   const requestedLocation = location.state?.from;
   const requestedPath = typeof requestedLocation?.pathname === 'string'
     && requestedLocation.pathname.startsWith('/')
+    && !requestedLocation.pathname.startsWith('//')
+    && !oauthReturnMessage(requestedLocation)
     && requestedLocation.pathname !== '/login'
     ? `${requestedLocation.pathname}${requestedLocation.search || ''}${requestedLocation.hash || ''}`
     : '/';
@@ -244,16 +247,16 @@ export function useLoginController() {
     }
   };
 
-  const handleGoogleSignIn = async () => {
+  const handleOAuth = async ({ provider }) => {
     if (!begin()) return;
     try {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider: "google",
+        provider,
         options: { redirectTo: window.location.origin },
       });
       if (oauthError) throw oauthError;
     } catch {
-      setError('Google sign-in is unavailable right now.');
+      setError(provider === 'apple' ? 'Apple sign-in is unavailable right now.' : 'Google sign-in is unavailable right now.');
       finish();
     }
   };
@@ -324,7 +327,8 @@ export function useLoginController() {
     handle2FASubmit,
     handleEmailSubmit,
     handleForgotPassword,
-    handleGoogleSignIn,
+    handleGoogleSignIn: () => handleOAuth({ provider: "google" }),
+    handleAppleSignIn: () => handleOAuth({ provider: "apple" }),
     handlePasswordSubmit,
     handleRetryAssurance,
     handleRetryChallenge,

@@ -3,6 +3,7 @@ import {
   createWalletPageDataState,
   getLedgerTotalsProjection,
   getWalletActivityLoadError,
+  getWalletActivityHeadline,
   getWalletFilterSchema,
   matchesMobileWalletActivity,
   matchesWalletActivity,
@@ -240,4 +241,13 @@ test('route context never promotes loaded count or failed prior count to exact',
   expect(failed.ledger).toEqual(ready.ledger);
   expect(failed.totalCounts).toEqual({ledger:null,payments:0});
   expect(preserveWalletPageDataAfterFailure(ready).totalCounts).toEqual({ledger:null,payments:null});
+});
+
+
+it('labels the actual loaded list, including fee entries, regardless of screen shape', () => {
+  const payments = [{ id: 'p' }, { id: 'f', source_payment_id: 'p' }];
+  expect(getWalletActivityHeadline('payments', { items: payments })).toBe('2 loaded payment activity entries');
+  expect(getWalletActivityHeadline('payments', { items: payments.slice(0, 1) })).toBe('1 loaded payment activity entry');
+  expect(getWalletActivityHeadline('ledger', { items: [] })).toBe('0 loaded transactions');
+  expect(getWalletActivityHeadline('payments', { items: payments, activityBlocked: true })).toBe('Patient payments unavailable');
 });

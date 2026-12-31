@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { EntryProviders } from '../../entry/AtlasEntry';
 import {
   AlertCircle,
   ArrowLeft,
@@ -21,17 +21,19 @@ export function EmailLoginStep({
   isLoading,
   onEmailChange,
   onGoogleSignIn,
+  onAppleSignIn,
   onSubmit,
 }) {
   return (
     <>
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
-          <label htmlFor="login-email" className="sr-only">Email address</label>
+          <label htmlFor="login-email" className="mb-2 block text-sm font-medium">Work email</label>
           <div className="group relative rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
             <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
               id="login-email"
+              aria-describedby="entry-email-hint"
               type="email"
               autoFocus
               autoComplete="email"
@@ -51,31 +53,13 @@ export function EmailLoginStep({
         </PrimaryButton>
       </form>
 
-      <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
+      <div className="my-3 flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
         <span className="h-px flex-1 bg-[hsl(var(--muted-foreground)/0.08)]" />
         or
         <span className="h-px flex-1 bg-[hsl(var(--muted-foreground)/0.08)]" />
       </div>
 
-      <button
-        type="button"
-        onClick={onGoogleSignIn}
-        disabled={isLoading}
-        className="flex h-12 w-full items-center justify-center gap-3 rounded-button bg-foreground/[0.045] text-sm font-semibold transition-[background,transform] hover:bg-foreground/[0.075] active:scale-[0.99] disabled:opacity-55 dark:bg-white/[0.06] dark:hover:bg-white/[0.09]"
-      >
-        <span className="flex h-5 w-5 items-center justify-center rounded-pill bg-background text-xs font-bold shadow-e1" aria-hidden="true">G</span>
-        Continue with Google
-      </button>
-
-      <div className="mt-8 space-y-4 text-center text-sm">
-        <p className="text-muted-foreground">
-          New to iVisit?{' '}
-          <Link to="/onboarding" className="font-semibold text-foreground underline underline-offset-4">Register your organization</Link>
-        </p>
-        <a href="https://www.ivisit.ng/support" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground">
-          Trouble signing in? Contact support
-        </a>
-      </div>
+      <EntryProviders onGoogle={onGoogleSignIn} onApple={onAppleSignIn} busy={isLoading} />
     </>
   );
 }

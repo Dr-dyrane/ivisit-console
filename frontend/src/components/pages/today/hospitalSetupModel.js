@@ -44,19 +44,19 @@ export function buildHospitalSetup({scope,hospital,pricing,staffCount=null,initi
   const locationDone=text(hospital.address)&&validCoordinates(hospital);
   const items=[
     item('profile','Facility profile',profileDone?'complete':'todo',profileDone?'Name and contact saved':'Add facility contact','location'),
-    item('location','Location',locationDone?'complete':'todo',locationDone?'Address and map saved':'Confirm address and map','location'),
+    item('location','Location',locationDone?'complete':'todo',locationDone?'Address and map':'Confirm address and map','location'),
   ];
   if(!isHospital)items.push(item('services','Care services',services.length?'complete':'unknown',services.length?'Services recorded':'Service metadata not reported',null));
   if(bedService){
     const cap=number(hospital.total_beds)&&Number(hospital.total_beds)>0;
     const reported=number(hospital.available_beds)&&Number(hospital.available_beds)>=0&&Number(hospital.available_beds)<=Number(hospital.total_beds);
-    items.push(item('beds','Bed capacity',cap&&reported?'complete':'todo',cap&&reported?String(Number(hospital.available_beds))+' reported available · capacity recorded':initialInventoryEnabled&&isHospital&&hospital.provider_source==='manual_seed'&&Number(hospital.total_beds)===0?'Record total and available beds':'Record bed capacity','beds'));
+    items.push(item('beds','Bed capacity',cap&&reported?'complete':'todo',cap&&reported?String(Number(hospital.available_beds))+' reported available':initialInventoryEnabled&&isHospital&&hospital.provider_source==='manual_seed'&&Number(hospital.total_beds)===0?'Record total and available beds':'Record bed capacity','beds'));
     if(!initialInventoryEnabled&&isHospital&&hospital.provider_source==='manual_seed'&&scope.verification!=='verified'&&Number(hospital.available_beds)===0)items.push(item('availability','Initial bed availability','blocked','No free beds reported. Initial availability publication is not available in Console.',null));
   }
   if(fleetService){
     const known=number(hospital.ambulances_count)&&Number(hospital.ambulances_count)>=0;
     const hasFleet=known&&Number(hospital.ambulances_count)>0;
-    items.push(item('fleet','Ambulance fleet',hasFleet?'complete':known?'todo':'unknown',hasFleet?'Vehicles reported · readiness separate':known?'Add a vehicle':'Fleet not reported','fleet'));
+    items.push(item('fleet','Ambulance fleet',hasFleet?'complete':known?'todo':'unknown',hasFleet?'Check dispatch readiness separately':known?'Add a vehicle':'Fleet not reported','fleet'));
   }else if(isHospital)items.push(item('fleet','Ambulance fleet','optional','Register a vehicle if your hospital operates ambulances','fleet'));
   const pricesVerified=pricing?.facility?.id===hospital.id&&pricing?.facility?.organization_id===scope.organizationId&&Array.isArray(pricing.rows);
   const rates=pricesVerified?pricing.rows.filter(r=>r.hospitalId===hospital.id&&number(r.amount)&&Number(r.amount)>=0):null;

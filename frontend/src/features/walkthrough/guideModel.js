@@ -8,26 +8,26 @@ export function guideScope(auth, demo) {
 }
 const step = (path,title,detail) => ({path,title,detail});
 const common = [
-  step('/','Your Today workspace','Start here. See what needs attention and open the work that matters to you.'),
-  step('/settings','Your account','Manage your profile, security and preferences here. Your role determines which workspaces you can open.'),
+  step('/','Today','See what needs attention.'),
+  step('/settings','Your account','Edit your profile, security and preferences. Your role controls access.'),
 ];
 const admin = [
-  step('/hospitals','Hospital directory','Find facilities in your scope and review their reported capacity.'),
-  step('/emergencies','Requests','See recent activity, review a request and find the next permitted action.'),
+  step('/hospitals','Hospital directory','Check your facilities’ reported capacity.'),
+  step('/emergencies','Requests','Open a request for next steps.'),
 ];
 const byRole={
-  admin:[...admin,step('/verification','Approvals','Review the records assigned to your platform approval authority.')],
+  admin:[...admin,step('/verification','Approvals','Review records assigned to you.')],
   org_admin:admin,
-  dispatcher:[step('/emergencies','Requests','Review the current queue and the next permitted action.'),step('/map','Live map','Inspect operational location information without starting a dispatch.')],
-  provider:[step('/visits','Visits','Review your assigned visit work.'),step('/emergencies','Requests','Review requests available to your role.')],
-  sponsor:[step('/analytics','Impact reporting','Review the reporting available to your sponsor account.')],
+  dispatcher:[step('/emergencies','Requests','Review the current queue and the next permitted action.'),step('/map','Live map','View locations without dispatching.')],
+  provider:[step('/visits','Visits','Review your assigned visits.'),step('/emergencies','Requests','Review requests available to your role.')],
+  sponsor:[step('/analytics','Impact reporting','View your sponsor reports.')],
   viewer:[],
 };
 // The first-unit pathway is opt-in guidance, not completion evidence. Both
 // destinations must be reachable for the prerequisite chain to be useful.
 const firstAmbulance = [
-  {id:'setup-invite-driver',summary:'Users → Add (+) → Invite user. Choose Provider → Driver.',...step('/users','Invite your staff','Open Users → Add (+) → Invite user. For an ambulance driver, choose Provider → Driver. If they already have an account, check their record rather than sending a duplicate invite.')},
-  {id:'setup-register-unit',summary:'Ambulances → Add unit. Choose a base and staff the unit now or select Assign later.',...step('/ambulances','Register your first ambulance','Start a new unit, enter the unit details and select an in-scope base station. Under Driver and crew, pick an eligible, unassigned driver and add the crew on duty, or choose Assign later. Review and save. To assign later, open the unit and choose Responder. Dispatch readiness is checked separately.')},
+  {id:'setup-invite-driver',summary:'Users → Add (+) → Invite user. Choose Provider → Driver.',...step('/users','Invite your staff','Users → Add (+) → Invite user → Provider → Driver. Check Users first to avoid a duplicate invite.')},
+  {id:'setup-register-unit',summary:'Ambulances → Add unit. Choose a base and staff the unit now or select Assign later.',...step('/ambulances','Register your first ambulance','Add unit → choose a base station. Select an eligible, unassigned driver and crew on duty, or choose Assign later. Review and save. Staff later in Responder. Dispatch readiness is checked separately.')},
 ];
 const hasMatchingOrganization=profile=>profile?.role==='org_admin'&&profile.organization_scope?.state==='ready'&&
   Boolean(profile.organization_id)&&profile.organization_scope.organizationId===profile.organization_id;

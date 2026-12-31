@@ -56,7 +56,7 @@ const LeafletBasemap = ({center,zoom,emergencies,ambulances,hospitals,routes,use
     const pickupId=replayPickupId||livePickupId;
     usePickupCollision(collisionRoot,pickupId,showLayers.ambulances&&showLayers.emergencies);
     const visible=visibleProviderMarkers({requests:emergencies,ambulances,hospitals,showLayers});
-    useMapRouteNotice(hasTiles?(movingRoute ? null : routes?.length ? "Direct connection · not a driving route" : onRetryPrimary ? "Using backup map" : null):tileError?"Map tiles unavailable":null,onRetryPrimary);
+    useMapRouteNotice(hasTiles?(movingRoute ? null : routes?.length ? "Direct connection · not a driving route" : onRetryPrimary ? "Using backup map" : null):tileError?"Street map unavailable":null,onRetryPrimary);
     return (<div ref={collisionRoot} className={`relative isolate h-full w-full ivisit-osm-${theme}`} data-geographic-basemap={hasTiles ? 'ready' : 'unavailable'} data-map-provider="openstreetmap" data-map-tile-mode={hasTiles?tileMode:tileMode==='vector'?'loading-vector':tileError?'limited':'loading-raster'}>
         <style>{'.ivisit-osm-light .leaflet-tile-pane{filter:grayscale(.52) saturate(.55) contrast(.83) brightness(1.08)} .ivisit-osm-dark .leaflet-tile-pane{filter:grayscale(.80) invert(.96) contrast(.85) brightness(.69) saturate(.35)}'}</style>
         {!hasTiles && <div className="absolute inset-0 z-[2]">{fallback}</div>}

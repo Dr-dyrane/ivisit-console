@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Loader2, LogOut } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { OnboardingProvider } from '../../contexts/OnboardingContext';
 import { OnboardingWizard } from '../onboarding/OnboardingWizard';
+import { AtlasEntry } from '../entry/AtlasEntry';
 import ThemeToggle from '../ui/theme-toggle';
 
 const OnboardingLoadingState = () => (
@@ -15,7 +16,7 @@ const OnboardingLoadingState = () => (
       <span className="h-8 w-28 animate-pulse rounded-button bg-foreground/[0.055] dark:bg-white/[0.07]" />
       <span className="h-9 w-9 animate-pulse rounded-button bg-foreground/[0.055] dark:bg-white/[0.07]" />
     </header>
-    <main className="mx-auto w-full max-w-5xl px-3 pb-14 pt-6 sm:px-8 sm:pt-10">
+    <main className="entry-registration">
       <div role="status" aria-label="Preparing registration" className="mx-auto w-full max-w-[560px]">
         <div className="mb-6 space-y-3">
           <span className="block h-4 w-32 animate-pulse rounded-pill bg-foreground/[0.055]" />
@@ -34,7 +35,7 @@ const OnboardingLoadingState = () => (
 
 export const OnboardingPage = () => {
   const navigate = useNavigate();
-  const { user, profile, loading: authLoading, signOut, isIsolatedDemo } = useAuth();
+  const { user, profile, assuranceState, loading: authLoading, signOut, isIsolatedDemo } = useAuth();
   const [leaving, setLeaving] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
   const correctionRequested =
@@ -80,6 +81,11 @@ export const OnboardingPage = () => {
   // still goes through the full loading gate.
   const refreshingCurrentProfile = Boolean(user?.id && profile?.id === user.id);
   if (authLoading && !refreshingCurrentProfile) return <OnboardingLoadingState />;
+  // A provider callback can land on this public route before MFA releases
+  // the profile. Reuse the login challenge and return to this fixed path.
+  if (user && !authLoading && ['mfa_required', 'error'].includes(assuranceState?.status)) {
+    return <Navigate to="/login" replace state={{ from: { pathname: '/onboarding' } }} />;
+  }
   if (user && profile?.onboarding_status === 'complete' && !correctionRequested) return null;
 
   return (
@@ -89,9 +95,9 @@ export const OnboardingPage = () => {
         <meta name="description" content="Register a healthcare organization for iVisit Console" />
       </Helmet>
 
-      <div className="min-h-[100dvh] overflow-y-auto bg-background console-entry-canvas text-foreground">
-        <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-3 sm:px-8">
-          {user ? <span className="truncate text-sm font-semibold">iVisit Console</span> : <Link to="/login" className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
+      <AtlasEntry className="overflow-y-auto">
+        <header className="entry-top">
+          {user ? <span className="truncate text-sm font-semibold">iVisit Console</span> : <Link to="/login" className="inline-flex min-h-11 min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
             <ArrowLeft className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
             <span className="truncate">iVisit Console</span>
           </Link>}
@@ -117,7 +123,7 @@ export const OnboardingPage = () => {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl px-3 pb-14 pt-6 sm:px-8 sm:pt-10">
+        <main className="entry-registration">
           {signOutError && <p role="alert" className="mb-4 text-sm text-destructive">Could not sign out. Try again.</p>}
           {!registrationEligible ? <section className="mx-auto max-w-[560px] surface-group rounded-card p-4 sm:p-7 text-center">
             <h1 className="console-display-heading text-foreground">Registration unavailable</h1>
@@ -127,7 +133,7 @@ export const OnboardingPage = () => {
             <OnboardingWizard authPending={authLoading} />
           </OnboardingProvider>}
         </main>
-      </div>
+      </AtlasEntry>
     </>
   );
 };

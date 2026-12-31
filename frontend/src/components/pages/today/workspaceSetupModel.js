@@ -6,7 +6,7 @@ export function buildWorkspaceSetup({profile, hospitalItems=[], facilityExpected
   if(canOpenSettings){
     const named=(saved(profile?.first_name)&&saved(profile?.last_name))||(!saved(profile?.first_name)&&!saved(profile?.last_name)&&saved(profile?.full_name));
     groups.push({id:'account',label:'Your account',items:[
-      {id:'account-profile',label:'Profile',state:named?'complete':'todo',detail:named?'Name saved':'Add your name',path:'/settings?setup=profile'},
+      {id:'account-profile',label:'Profile',state:named?'complete':'todo',detail:named?'Name':'Add your name',path:'/settings?setup=profile'},
       {id:'account-contact',label:'Contact',state:saved(profile?.phone)?'complete':'todo',detail:saved(profile?.phone)?'Phone saved':'Add a phone number',path:'/settings?setup=profile'},
       {id:'account-security',label:'Security',state:'optional',detail:'Review password and authentication',path:'/settings?quick=true'},
     ]});
@@ -15,7 +15,7 @@ export function buildWorkspaceSetup({profile, hospitalItems=[], facilityExpected
     {id:'facility-check',label:'Facility setup',state:'unknown',detail:facilityUnavailable?'Unable to check saved details':'Checking saved details'},
   ]});
   if(organizationReview)groups.push({id:'registration',label:'Your registration',items:[organizationReview]});
-  if(ambulancePathway.length)groups.push({id:'first-ambulance',label:'First ambulance · optional',items:ambulancePathway.map(({id,title,detail,summary,path})=>({id,label:title,detail:summary||detail,path,state:'optional'}))});
+  if(ambulancePathway.length)groups.push({id:'first-ambulance',label:'First ambulance',items:ambulancePathway.map(({id,title,detail,summary,path})=>({id,label:title,detail:summary||detail,path,state:'optional'}))});
   if(guideState)groups.push({id:'guide',label:'Explore iVisit',items:[
     {id:'guide',label:'Workspace guide',detail:guideState.status==='done'?'Tour completed':guideState.status==='paused'?'Continue your tour':'Learn your workspace',state:guideState.status==='done'?'complete':guideState.quiet?'optional':'todo'},
   ]});

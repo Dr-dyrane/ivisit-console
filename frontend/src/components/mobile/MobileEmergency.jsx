@@ -10,7 +10,7 @@ import { MobileEmergencyList, MobileRequestRow } from './requests/MobileEmergenc
 import { MobileEmergencyDetailSheet } from './requests/MobileEmergencyDetailSheet';
 import { revealRequestRow } from '../pages/requests/revealRequestRow';
 import { useNavigation } from '../../contexts/NavigationContext';
-import { useTabletLayoutMode } from '../tablet/useTabletLayoutMode';
+import { usePaneFocus, useTabletLayoutMode } from '../tablet/useTabletLayoutMode';
 import { useScrollEdgeFade } from '../../hooks/useScrollEdgeFade';
 import { groupByRecency } from '../../utils/groupByRecency';
 import { getRequestActivityTimestamp } from '../../utils/requestDisplay';
@@ -101,8 +101,9 @@ export const MobileEmergency = ({
     showSkeleton,
   } = controller;
   const { usesCompactNavigation } = useNavigation();
-  const tabletMode = useTabletLayoutMode();
+  const tabletMode = useTabletLayoutMode({ pairedDirectory: true });
   const directoryScrollRef = useRef(null);
+  usePaneFocus(adaptiveTablet ? tabletMode : null, directoryScrollRef);
   useScrollEdgeFade(directoryScrollRef, adaptiveTablet);
   const [detailCollapsed, setDetailCollapsed] = useState(false);
   const activeId = controller.activeRequestId;

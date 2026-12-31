@@ -44,7 +44,7 @@ const NotificationDayGroup=({group,now,onDismiss,onMarkRead,onOpenNotification})
   return <section className="space-y-2">
     <div className="mb-2 flex items-center justify-between px-1">
       <SectionHeading as="h4">{group.label}</SectionHeading>
-      <button type="button" onClick={()=>onDismiss(group.items.map((notification) => notification.id))} className="rounded-pill px-1 text-xs font-semibold text-destructive transition-opacity hover:opacity-70">Clear</button>
+      <button type="button" data-clear-control="group" onClick={()=>onDismiss(group.items.map((notification) => notification.id))} className="rounded-pill px-1 text-xs font-semibold text-destructive transition-opacity hover:opacity-70">Clear</button>
     </div>
     {grouped?<div ref={panel} className="overflow-visible rounded-card surface-card surface-page-elevation">
       {cards}

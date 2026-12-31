@@ -16,7 +16,7 @@ import { HospitalStatisticsSheet } from '../../mobile/hospitals/HospitalStatisti
 import { WorkflowHeaderScope, WorkflowSheetNavigationProvider } from '../../mobile/canon/WorkflowSheetNavigation';
 import {MobileHospitalDetailSheet} from '../../mobile/hospitals/MobileHospitalDetailSheet';
 import {useFeedback} from '../../../hooks/useFeedback';
-import { useTabletLayoutMode } from '../../tablet/useTabletLayoutMode';
+import { usePaneFocus, useTabletLayoutMode } from '../../tablet/useTabletLayoutMode';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import { HospitalRecordWorkspace } from './HospitalRecordWorkspace';
 import { HospitalsDesktopWorkspace } from './HospitalsDesktopWorkspace';
@@ -28,8 +28,9 @@ export const HospitalsPageView = ({ controller }) => {
   const returnToMap=useMapRecordReturn();
   const compact=isPhone||isTablet;
   const wide=!compact;
-  const tabletMode=useTabletLayoutMode();
+  const tabletMode=useTabletLayoutMode({ pairedDirectory: true });
   const directoryScrollRef=useRef(null), detailScrollRef=useRef(null);
+  usePaneFocus(isTablet ? tabletMode : null, directoryScrollRef);
   useScrollEdgeFade(directoryScrollRef,isTablet);
   const [tabletFooter,setTabletFooter]=useState(null);
   const [detailCollapsed,setDetailCollapsed]=useState(false);
@@ -122,7 +123,16 @@ export const HospitalsPageView = ({ controller }) => {
     {editingRecord&&<HospitalModal inlineSheet isOpen hospital={record} mode="edit" initialEditStage={editSection} initialField={editField} onClose={returnFromEdit} onSave={payload=>actions.handleSave(payload,{quietReceipt:Boolean(editField)})}/>}
   </>:null;
   const showTabletDetail=Boolean(recordWorkflow)&&!detailCollapsed;
-  const collapseTabletDetail=()=>{if(!recordLocked&&!dismissLocked&&!editingRecord){if(returnToMap?.())return;setDetailCollapsed(true);}};
+  const collapseTabletDetail=()=>{
+    if(recordLocked||dismissLocked||editingRecord||returnToMap?.())return;
+    setDetailCollapsed(true);
+    requestAnimationFrame(()=>{
+      const directory=directoryScrollRef.current;
+      const row=Array.from(directory?.querySelectorAll('[data-mobile-hospital-row]')||[])
+        .find(node=>node.dataset.mobileHospitalRow===record?.id);
+      (row||directory)?.focus({preventScroll:true});
+    });
+  };
   const directory=(
         <MobileHospitals
           hospitals={data.hospitals}
@@ -164,7 +174,7 @@ export const HospitalsPageView = ({ controller }) => {
 
       {isPhone ? directory : isTablet ? (
         <div data-tablet-hospital-layout={tabletMode} data-tablet-dock={usesCompactNavigation?true:undefined} data-tablet-detail-collapsed={detailCollapsed?true:undefined} className="tablet-hospital-layout">
-          <section ref={directoryScrollRef} data-scroll-edge-fade aria-label="Hospital directory" data-tablet-primary-pane data-scroll-owner="primary" inert={tabletMode==='stacked'&&showTabletDetail} hidden={tabletMode==='stacked'&&showTabletDetail} className="min-w-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar">
+          <section ref={directoryScrollRef} tabIndex={-1} data-scroll-edge-fade aria-label="Hospital directory" data-tablet-primary-pane data-scroll-owner="primary" inert={tabletMode==='stacked'&&showTabletDetail} hidden={tabletMode==='stacked'&&showTabletDetail} className="min-w-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar">
             {directory}
           </section>
           <section aria-label="Hospital management" data-tablet-detail-pane data-scroll-owner="detail" inert={detailCollapsed} hidden={detailCollapsed||tabletMode==='stacked'&&!showTabletDetail} className="min-w-0 min-h-0 flex flex-col overflow-hidden">

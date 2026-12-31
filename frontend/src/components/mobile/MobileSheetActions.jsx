@@ -68,7 +68,7 @@ export const MobileSheetActions = ({ primary, secondary, extras = [], className 
 
   if (!hasExtras) {
     return (
-      <div className={`flex gap-2 pt-1 ${className}`}>
+      <div data-sheet-actions className={`flex gap-2 pt-1 ${className}`}>
         {secondaryButton}
         {primaryButton}
       </div>
@@ -76,7 +76,7 @@ export const MobileSheetActions = ({ primary, secondary, extras = [], className 
   }
 
   return (
-    <div className={`space-y-3 pt-1 ${className}`}>
+    <div data-sheet-actions className={`space-y-3 pt-1 ${className}`}>
       {(primary || secondary) && (
         <div className="flex gap-2">
           {secondaryButton}

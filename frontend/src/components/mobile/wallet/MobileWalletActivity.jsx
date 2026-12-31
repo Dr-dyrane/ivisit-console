@@ -11,6 +11,7 @@ import {
 import { formatRelativeTime } from '../../../utils/activityUtils';
 import {
   getPaymentDescription,
+  getWalletActivityHeadline,
   normalizedValue,
 } from '../../pages/wallet/walletPageModel';
 import { MobileListRow, SearchRow, UpdatingPillRow } from '../canon';
@@ -117,16 +118,6 @@ export const MobileWalletActivityRow = ({
   );
 };
 
-const activityHeadline = (tab, {activityBlocked, items}) => {
-  const ledger = tab === 'ledger';
-  if (activityBlocked) return ledger ? 'Transactions unavailable' : 'Patient payments unavailable';
-  // A single receipt and its fee can produce two visible activity entries.
-  const count = items.length;
-  const noun = ledger ? (count === 1 ? 'transaction' : 'transactions')
-    : (count === 1 ? 'payment activity entry' : 'payment activity entries');
-  return count + ' loaded ' + noun;
-};
-
 export const MobileWalletActivity = ({
   activeTab,
   controller,
@@ -151,7 +142,7 @@ export const MobileWalletActivity = ({
   <section className="px-4">
     {tabs}
     <DirectoryDisclosure
-      headline={activityHeadline(activeTab, controller)}
+      headline={getWalletActivityHeadline(activeTab, controller)}
       lead={{label:'Payment activity',tone:controller.activityBlocked ? 'muted' : 'primary'}}
       hasFilter={controller.hasFilter || Boolean(search)} subhead="">
     <SearchRow

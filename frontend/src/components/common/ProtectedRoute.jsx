@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Button } from "../ui/button";
 import { Loader2, LockKeyhole, LogOut } from "lucide-react";
 import { getAccessibleNav } from "../../config/navigation";
+import { formatSettingsRoleLabel } from "../pages/settings/settingsPageModel";
 import { toast } from "sonner";
 
 const BACK_NAVIGATION_FALLBACK_MS = 450;
@@ -304,20 +305,13 @@ export const UnauthorizedPage = () => {
 							? 'Your console profile is not ready yet.'
 							: isPatient
 								? 'This console is for providers and operators. Your care and requests live in the iVisit app.'
-								: `Your current role (${profile?.role || "Guest"}) cannot open this page.`}
+								: 'Your role cannot open this page.'}
 					</p>
 
 					{/* User Badge */}
 					{profile && (
 						<div className="rounded-inner bg-muted/40 p-4 mb-8 flex items-center justify-between gap-3">
-							<div className="text-left">
-								<p className="text-[11px] font-semibold text-muted-foreground mb-0.5">
-									Current role
-								</p>
-								<p className="font-semibold text-sm truncate max-w-[150px]">
-									{profile.email}
-								</p>
-							</div>
+							<span className="text-sm text-muted-foreground">Current role</span>
 							<div
 								className={`px-3 py-1 rounded-pill text-xs font-semibold ${profile.role === "admin"
 									? "bg-foreground/10 text-foreground"
@@ -326,7 +320,7 @@ export const UnauthorizedPage = () => {
 										: "bg-muted text-muted-foreground"
 									}`}
 							>
-								{profile.role}
+								{profile.role ? formatSettingsRoleLabel(profile.role) : 'Guest'}
 							</div>
 						</div>
 					)}

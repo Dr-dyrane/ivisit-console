@@ -19,7 +19,7 @@ export const getHospitalMobileStats = (stats,rows=[]) => {
   return {total,available,busy,full,other,verified,notVerified:total!==null&&verified!==null&&verified<=total?total-verified:null,
     visibleCount:list.length,beds:sumReported('available_beds'),fleet:sumReported('ambulances_count')};
 };
-export const getHospitalLead = ({stats,rows=[],loading=false,error=false,scopeCount=null,statusFilter='all'}={})=>{
+export const getHospitalLead = ({searching=false,stats,rows=[],loading=false,error=false,scopeCount=null,statusFilter='all'}={})=>{
   const {total,available,busy,full,other,verified}=getHospitalMobileStats(stats);
   const counts={available,busy,full,verified};
   const active=Array.isArray(statusFilter)?statusFilter.filter(key=>['available','busy','full'].includes(key)):[statusFilter];
@@ -35,12 +35,12 @@ export const getHospitalLead = ({stats,rows=[],loading=false,error=false,scopeCo
   if(!restricted && total===1 && full===1 && rows?.length===1 &&
     reportedCount(rows[0]?.total_beds)===0 && reportedCount(rows[0]?.available_beds)===0)
     return result('Bed capacity not set');
-  const label=(n,state)=>n===0?`No ${state} hospitals`:`${n} hospital${n===1?'':'s'} ${state}`;
+  const label=(n,state)=>state==='full' ? (n===0 ? 'No hospitals marked full' : `${n} hospital${n===1?'':'s'} marked full`) : n===0?`No ${state} hospitals`:`${n} hospital${n===1?'':'s'} ${state}`;
   if(selected&&counts[selected]!==undefined&&counts[selected]!==null){
     const tone=selected==='full'?'danger':selected==='busy'?'warning':selected==='available'?'success':'primary';
     return result(label(counts[selected],selected),counts[selected]===0?'muted':tone,'all');
   }
-  if(total===0)return result('No hospitals');
+  if(total===0)return result(searching?'Search':'No hospitals');
   const includes=key=>!restricted||active.includes(key);
   if(includes('full')&&full>0)return result(label(full,'full'),'danger','full');
   if(includes('busy')&&busy>0)return result(label(busy,'busy'),'warning','busy');
@@ -51,11 +51,11 @@ export const getHospitalLead = ({stats,rows=[],loading=false,error=false,scopeCo
 };
 
 /** Page-wide summary, deliberately independent of the filtered or paginated list. */
-export const getHospitalHeadline = ({stats,loading=false,error=false}={}) => {
+export const getHospitalHeadline = ({searching=false,stats,loading=false,error=false}={}) => {
   if(loading) return 'Checking facility availability';
   if(error) return 'Refresh facility availability';
   const {total,available}=getHospitalMobileStats(stats);
   if(total===null||available===null||available>total) return 'Review facility availability';
-  if(total===0) return 'No facilities registered';
+  if(total===0) return searching?'No matching hospitals':'No facilities registered';
   return available+' of '+total+' '+(total===1?'facility':'facilities')+' marked available';
 };

@@ -86,7 +86,8 @@ export const MobileHospitals = ({
     }
   },[loading,controller.showTopSectionLoading,controller.isBuffering,controller.refetching,controller.settledRows,controller.displayHospitals,firstVisibleHospital,onInitialHospital,errorMessage]);
 
-  const lead=getHospitalLead({rows:hospitals,stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage),scopeCount:controller.scopeCount,statusFilter:filters?.verified?'verified':(filters?.status||'all')});
+  const searching=Boolean(filters?.search?.trim());
+  const lead=getHospitalLead({searching,rows:hospitals,stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage),scopeCount:controller.scopeCount,statusFilter:filters?.verified?'verified':(filters?.status||'all')});
 
   return (
     <PullToRefresh onRefresh={onRefresh}>
@@ -97,7 +98,7 @@ export const MobileHospitals = ({
         <MobileHospitalsAtlasLayer />
         <div data-hospital-content-frame className="relative z-10 space-y-4">
           <section data-mobile-canvas-gutter className="px-4">
-            <HospitalDirectoryDisclosure headline={getHospitalHeadline({stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage)})}
+            <HospitalDirectoryDisclosure headline={getHospitalHeadline({searching,stats:statistics,loading:controller.showTopSectionLoading,error:Boolean(errorMessage)})}
               addControl={onCreateHospital && <DirectoryAddButton aria-label="Add hospital" onClick={onCreateHospital} />}
               lead={lead}
               toneClass={ROW_IDENTITY_TONES[lead.tone]||ROW_IDENTITY_TONES.primary}

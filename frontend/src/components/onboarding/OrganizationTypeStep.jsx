@@ -1,5 +1,6 @@
 'use client';
 
+import { SpatialDestinationGlyph } from '../console/SpatialDestinationGlyph';
 import React, { useEffect, useRef, useState } from 'react';
 import { Ambulance, Building2, Check, ChevronRight, Hospital, Loader2, Search, Stethoscope } from 'lucide-react';
 import { onboardingService } from '../../services/onboardingService';
@@ -120,7 +121,7 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
               aria-describedby={`organization-type-${value}-detail`}
               className={`flex min-h-16 w-full min-w-0 items-center gap-3 rounded-inner px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selected ? 'bg-foreground/[0.075]' : 'bg-foreground/[0.025] hover:bg-foreground/[0.055]'}`}
             >
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-icon ${ROW_IDENTITY_TONES[navigationIdentity(path).tone]}`}><Icon className="h-5 w-5" aria-hidden="true" /></span>
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${ROW_IDENTITY_TONES[navigationIdentity(path).tone]}`} style={{background: 'transparent'}}><SpatialDestinationGlyph path={path} fallback={Icon} size={40} /></span>
               <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">{label}</span><span id={`organization-type-${value}-detail`} className="block text-xs leading-5 text-muted-foreground">{detail}</span></span>
               <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-pill ${selected ? 'bg-foreground text-background' : 'bg-foreground/[0.06]'}`}>{selected && <Check className="h-3.5 w-3.5" />}</span>
             </button>
@@ -180,7 +181,7 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
                 void runSearch();
               }
             }}
-            placeholder={isExistingMode ? 'Search by facility name or address' : 'Organization name'}
+            placeholder={isExistingMode ? 'Name or address' : undefined}
             className="h-14 w-full bg-transparent pl-12 pr-28 text-base placeholder:text-muted-foreground/60"
           />
           <button type="button" onClick={runSearch} disabled={query.length < 3 || searching}
@@ -190,7 +191,7 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
           </button>
         </div>
         <p className="mt-2 px-1 text-xs text-muted-foreground">
-          {isExistingMode ? 'Search by name or address.' : 'Enter the new name to continue. Check name is optional and looks for existing listings.'}
+          {isExistingMode ? 'Search existing listings.' : 'Check name is optional.'}
         </p>
         {searchError && <p role="alert" className="mt-2 px-1 text-xs font-medium text-destructive">{searchError}</p>}
       </div>

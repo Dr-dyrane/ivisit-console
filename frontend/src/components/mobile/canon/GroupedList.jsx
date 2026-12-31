@@ -269,6 +269,7 @@ export const MobileListRow = ({
 
   return (
     <TapCard
+      data-compact-list-card
       data-interactive-row
       {...(!layoutMotion ? { layout: false } : {})}
       disabled={disabled}

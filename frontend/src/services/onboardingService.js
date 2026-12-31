@@ -223,15 +223,20 @@ export const onboardingService = {
     };
   },
 
-  async signInWithGoogle() {
+  async signInWithProvider(provider) {
+    if (!['google', 'apple'].includes(provider)) throw createOnboardingError('OAUTH_FAILED', 'Unsupported sign-in method.');
     const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
+      provider,
       options: { redirectTo: `${window.location.origin}/onboarding` },
     });
 
     if (error) {
-      throw createOnboardingError('OAUTH_FAILED', 'Google sign-in is unavailable right now.');
+      throw createOnboardingError('OAUTH_FAILED', provider === 'apple' ? 'Apple sign-in is unavailable right now.' : 'Google sign-in is unavailable right now.');
     }
+  },
+
+  async signInWithGoogle() {
+    return onboardingService.signInWithProvider('google');
   },
 
   async searchFacilities(query) {

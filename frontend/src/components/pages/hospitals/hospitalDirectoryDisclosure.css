@@ -2,7 +2,7 @@
    same grid track. No new surface material, entrance scale or canvas changes. */
 [data-hospital-directory-disclosure] { container-type:inline-size; min-width:0; --hospital-summary-min:138px; }
 .hospital-disclosure-chrome { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; }
-.hospital-disclosure-toggle { min-height:40px; display:inline-flex; align-items:center; gap:7px; flex-shrink:0; border-radius:var(--radius-pill); padding:0 13px; font-size:12px; font-weight:600; color:hsl(var(--foreground)); transition:background 160ms ease; }
+.hospital-disclosure-toggle { min-height:var(--ds-size-circle-md); display:inline-flex; align-items:center; gap:7px; flex-shrink:0; border-radius:var(--radius-pill); padding:0 13px; font-size:12px; font-weight:600; color:hsl(var(--foreground)); transition:background 160ms ease; }
 .hospital-disclosure-toggle:hover { background:var(--ds-surface-input); }
 .hospital-disclosure-active { width:6px; height:6px; border-radius:var(--ds-radius-circle); background:#38bdf8; }
 .hospital-disclosure-stage { display:grid; grid-template-columns:minmax(0,1fr); min-height:var(--hospital-summary-min); align-items:stretch; }

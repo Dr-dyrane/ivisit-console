@@ -100,10 +100,10 @@ export const VerificationStep = ({ card = null }) => {
       {card === "evidence-intro" && <section aria-label="Document guidance" className="space-y-4 text-center">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-foreground/[0.06] text-foreground"><BadgeCheck className="h-7 w-7" aria-hidden="true" /></span>
         <div>
-          <p className="text-base font-semibold">Start with one relevant document.</p>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">You can submit up to three. Choose documents that support this registration; the review team may request more evidence.</p>
+          <p className="text-base font-semibold">Start with one document</p>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">PDF, JPG or PNG<br />Up to 3 files · 10 MB max each</p>
         </div>
-        <p className="text-xs text-muted-foreground">PDF, JPG or PNG · Up to 10 MB each</p>
+        <p className="text-xs text-muted-foreground">Reviewers may request more evidence.</p>
       </section>}
 
       {(!card || card === "evidence") && <section aria-label="Verification documents" className="space-y-4">
@@ -166,7 +166,7 @@ export const VerificationStep = ({ card = null }) => {
       {(!card || card === "consent") && <>
       <div className="text-center">
         <p className="text-base font-semibold">{count} document{count===1?'':'s'} ready for review</p>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">Submission starts verification. It does not grant approval or activate patient-facing services.</p>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">Submission starts review only. No approval or service activation yet.</p>
       </div>
       <label className="flex cursor-pointer items-start gap-3 rounded-inner bg-foreground/[0.035] p-4 dark:bg-white/[0.05]">
         <input

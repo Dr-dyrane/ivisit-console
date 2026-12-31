@@ -48,6 +48,14 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
     sortConfig,
   } = controller;
 
+  // Carry only an explicit selection across compact presentation changes.
+  // Resolve it against the current page so a changed scope cannot revive stale details.
+  const [compactId, setCompactId] = useState(null);
+  const compactPrice = (isPhone || isTablet) && compactId
+    ? paginatedPricing?.find(row => row.id === compactId) : null;
+  useEffect(() => {
+    if (compactId && !compactPrice) setCompactId(null);
+  }, [compactId, compactPrice]);
   const [filterOpen,setFilterOpen]=useState(false);
   useEffect(()=>{
     const open=()=>setFilterOpen(true);
@@ -57,6 +65,7 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
   const filter=<FilterSheet isOpen={filterOpen} onOpenChange={setFilterOpen} filterSchema={[{key:'facet',type:'select',label:'Show',options:getMobilePricingKpis({}).map(({id,label,color,icon,tone})=>({value:id,label:id==='all'?'All rules':label,color,icon,tone}))}]} initialValues={{search:searchTerm,facet:activePricingFacet(activeTab,kpiFilter)}} resetValues={{search:searchTerm,facet:'all'}} resetLabel="Clear" onApply={next=>setDesktopFilters({search:next.search,...pricingFacetFilters(next.facet)})} workflowPresentation isMobile={isPhone||isTablet}/>;
   const directory = (selectRecord, activeRecordId) => (
     <MobilePricing
+          initialDetail={isPhone ? compactPrice : null} onRecordChange={setCompactId}
           pricing={paginatedPricing}
           onSelectRecord={selectRecord} activeRecordId={activeRecordId}
           allPricing={pricing}
@@ -105,8 +114,8 @@ export const PricingManagementPageView = ({ controller, chrome, isPhone, isTable
           title="Pricing"
           description="Review platform fallback and facility pricing evidence."
         />
-        <CanonicalDirectoryLayout
-          name="Pricing"
+        <CanonicalDirectoryLayout pairedDirectory
+          name="Pricing" initialRecordId={compactPrice?.id} onRecordChange={setCompactId}
           records={paginatedPricing}
           focused={focusedPrice}
           onFocus={setFocused}

@@ -63,7 +63,7 @@ export const SearchRow = ({
         {searchDraft && (
           <button
             type="button"
-            aria-label="Clear search"
+            data-clear-control="row" aria-label="Clear search"
             onClick={() => { setSearchDraft(''); onSearchCommit(''); }}
             className="absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-pill bg-foreground/10 text-muted-foreground transition-colors hover:bg-foreground/15 active:scale-95"
           >

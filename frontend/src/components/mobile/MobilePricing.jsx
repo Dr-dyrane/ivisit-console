@@ -51,10 +51,10 @@ export const MobilePricing = ({
   selectedIds = [],
   onSelect,
   onSelectAll,
-  onSelectRecord, activeRecordId,
+  onSelectRecord, activeRecordId, initialDetail = null, onRecordChange,
 }) => {
   const observerTarget = useRef(null);
-  const [activeItem, setActiveItem] = useState(null);
+  const [activeItem, setActiveItem] = useState(initialDetail);
   const selectedIdSet = useMemo(() => new Set(selectedIds || []), [selectedIds]);
   const selectionMode = selectionEnabled && selectedIdSet.size > 0;
   const counts = useMemo(() => getMobilePricingCounts({
@@ -75,7 +75,11 @@ export const MobilePricing = ({
     loading: loading || isLoadingMore,
     onLoadMore,
   });
-  const handleOpenItem = (item) => onSelectRecord ? onSelectRecord(item) : setActiveItem(item);
+  const handleOpenItem = (item) => {
+    if (onSelectRecord) return onSelectRecord(item);
+    setActiveItem(item);
+    onRecordChange?.(item.id);
+  };
 
   useEffect(() => {
     if (!hasMore) return undefined;
@@ -207,7 +211,7 @@ export const MobilePricing = ({
         {!onSelectRecord && <MobilePricingDetailSheet
           activeItem={pricing.find(row=>row.id===activeItem?.id)||activeItem}
           canEdit={canEdit} onPriceConfirmed={onPriceConfirmed}
-          onClose={() => setActiveItem(null)}
+          onClose={() => { setActiveItem(null); onRecordChange?.(null); }}
         />}
       </MobilePageShell>
     </PullToRefresh>
