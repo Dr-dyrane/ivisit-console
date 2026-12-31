@@ -44,6 +44,7 @@ test('account has one Continue after the fields, preserves Google and scopes Ivi
   try {
     await render();
     expect(host.querySelector('h1').textContent).toBe('Create your admin account');
+    expect([...host.querySelectorAll('h1 .entry-account-title-line')].map(line => line.textContent)).toEqual(['Create your', 'admin account']);
     expect(host.textContent).toContain('Step 1 of 4');
     expect(buttons('Exit setup')).toHaveLength(1);
     const navigation = host.querySelector('[data-onboarding-navigation]');

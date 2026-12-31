@@ -153,6 +153,9 @@
 .entry-extras { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 .entry-extras button { margin-block: 0; padding-inline: .5rem; }
 .entry-extras [data-onboarding-guide] { flex: 1 1 13rem; }
+@media (max-width: 79.99rem) {
+  .entry-account-title-line { display: block; }
+}
 @media (max-width: 47.99rem) {
   .entry-journey .entry-grid { padding-block: .875rem; gap: 1rem; }
   .entry-registration { padding-top: .5rem; }
