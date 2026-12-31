@@ -9,7 +9,10 @@
 .setup-intro { text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .setup-intro h3 {
   font-size: clamp(1.375rem, 7cqi, 1.75rem);
-  letter-spacing: var(--ds-tracking-tight);
+  font-family: var(--ivi-heading-family);
+  font-weight: var(--ivi-heading-weight);
+  letter-spacing: var(--ivi-heading-tracking);
+  overflow-wrap: anywhere;
   line-height: 1.15;
 }
 .setup-task {

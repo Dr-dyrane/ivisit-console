@@ -93,7 +93,7 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
 
   return (
     <div className="space-y-6">
-      {(!card || card === "type") && <div className="space-y-1" role="group" aria-label="Organization type">
+      {(!card || card === "type") && <div className="space-y-2" role="group" aria-label="Organization type">
         {ORGANIZATION_TYPES.map(({ value, label, icon: Icon, path, detail }) => {
           const selected = formData.organizationType === value;
           return (
@@ -119,9 +119,9 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
               }); }}
               aria-label={label}
               aria-describedby={`organization-type-${value}-detail`}
-              className={`flex min-h-16 w-full min-w-0 items-center gap-3 rounded-inner px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selected ? 'bg-foreground/[0.075]' : 'bg-foreground/[0.025] hover:bg-foreground/[0.055]'}`}
+              className={`flex min-h-16 w-full min-w-0 items-center gap-3 rounded-inner px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selected ? 'bg-foreground/[0.10]' : 'surface-card hover:bg-foreground/[0.075]'}`}
             >
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${ROW_IDENTITY_TONES[navigationIdentity(path).tone]}`} style={{background: 'transparent'}}><SpatialDestinationGlyph path={path} fallback={Icon} size={40} /></span>
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${ROW_IDENTITY_TONES[navigationIdentity(path).tone]}`} style={{background: 'transparent'}}><SpatialDestinationGlyph path={value === 'clinic' ? 'clinic' : path} fallback={Icon} size={40} /></span>
               <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">{label}</span><span id={`organization-type-${value}-detail`} className="block text-xs leading-5 text-muted-foreground">{detail}</span></span>
               <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-pill ${selected ? 'bg-foreground text-background' : 'bg-foreground/[0.06]'}`}>{selected && <Check className="h-3.5 w-3.5" />}</span>
             </button>

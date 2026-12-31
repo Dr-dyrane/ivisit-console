@@ -3,7 +3,7 @@
     "id": "console-organization-onboarding",
     "topic": "create-admin-account",
     "title": "Create your admin account",
-    "version": "167fcfb0f03cb40f",
+    "version": "846aeac044653a5c",
     "surface": "console",
     "series": "Onboarding",
     "batch_order": 1,
@@ -14,31 +14,31 @@
     "assets": [
       {
         "filename": "video.mp4",
-        "path": "console/create-admin-account/167fcfb0f03cb40f/video.mp4",
+        "path": "console/create-admin-account/846aeac044653a5c/video.mp4",
         "mime": "video/mp4",
-        "bytes": 1698578,
-        "sha256": "167fcfb0f03cb40fbd7e91f82d29c5ff2ab93bffd419489a5e5f27ef64d70362"
+        "bytes": 1706440,
+        "sha256": "846aeac044653a5c0270b8c89dd4fa0dff2a3a70edc59e0e5ddc8d54d0ce7e90"
       },
       {
         "filename": "captions.en.vtt",
-        "path": "console/create-admin-account/167fcfb0f03cb40f/captions.en.vtt",
+        "path": "console/create-admin-account/846aeac044653a5c/captions.en.vtt",
         "mime": "text/vtt",
         "bytes": 614,
         "sha256": "9fae74a8fa90c394f1e1495155b759359a9d48bd3014f96fef7f54af6b2132ce"
       },
       {
         "filename": "poster.jpg",
-        "path": "console/create-admin-account/167fcfb0f03cb40f/poster.jpg",
+        "path": "console/create-admin-account/846aeac044653a5c/poster.jpg",
         "mime": "image/jpeg",
-        "bytes": 69818,
-        "sha256": "1876cbd26b5a85aae54eed837b06ce495d8ec59b402c0602a09bc88a2e74835e"
+        "bytes": 69963,
+        "sha256": "187762f0bdb2712828d63bec5ada2584dc0cfd2e441d82f3d6f1067390404e95"
       },
       {
         "filename": "thumbnail.jpg",
-        "path": "console/create-admin-account/167fcfb0f03cb40f/thumbnail.jpg",
+        "path": "console/create-admin-account/846aeac044653a5c/thumbnail.jpg",
         "mime": "image/jpeg",
-        "bytes": 42079,
-        "sha256": "b15926f39baea85680b158700cc1b8e3d005579239ec8e42c9e6d43f6b20ccdd"
+        "bytes": 42042,
+        "sha256": "523e4a4e5d7c87ca3dc7d3838f39b46dc48df2725346256b642fd56164bcdc5c"
       }
     ]
   },
@@ -46,7 +46,7 @@
     "id": "console-organization-details",
     "topic": "organization-details",
     "title": "Add your organization details",
-    "version": "60753affd6843f14",
+    "version": "bcb86b992a0b1ad7",
     "surface": "console",
     "series": "Onboarding",
     "batch_order": 2,
@@ -57,31 +57,31 @@
     "assets": [
       {
         "filename": "video.mp4",
-        "path": "console/organization-details/60753affd6843f14/video.mp4",
+        "path": "console/organization-details/bcb86b992a0b1ad7/video.mp4",
         "mime": "video/mp4",
-        "bytes": 2348743,
-        "sha256": "60753affd6843f142281c2025d6c70fbfcadc32497543f85392db8c27a91dc71"
+        "bytes": 2335207,
+        "sha256": "bcb86b992a0b1ad79acba2ca7c7fc3acfe6530b21a251420b6d327a37533b559"
       },
       {
         "filename": "captions.en.vtt",
-        "path": "console/organization-details/60753affd6843f14/captions.en.vtt",
+        "path": "console/organization-details/bcb86b992a0b1ad7/captions.en.vtt",
         "mime": "text/vtt",
         "bytes": 770,
         "sha256": "002db2aba526c8656f877500593b29a9b2228afcc4fc994098f0ec3086af703d"
       },
       {
         "filename": "poster.jpg",
-        "path": "console/organization-details/60753affd6843f14/poster.jpg",
+        "path": "console/organization-details/bcb86b992a0b1ad7/poster.jpg",
         "mime": "image/jpeg",
-        "bytes": 70186,
-        "sha256": "e48a4ce122824063a026495e0e75ea319486e829717721c948c07babe40f1458"
+        "bytes": 70518,
+        "sha256": "c7f503a9f9a42a2ac044d74f6a7f073d603eac6dee208023466e58ef8075badc"
       },
       {
         "filename": "thumbnail.jpg",
-        "path": "console/organization-details/60753affd6843f14/thumbnail.jpg",
+        "path": "console/organization-details/bcb86b992a0b1ad7/thumbnail.jpg",
         "mime": "image/jpeg",
-        "bytes": 41036,
-        "sha256": "d3be2573d915a9eed9b48e7b7c8bc082857bb5d73ddc00534e6d56f8169d2722"
+        "bytes": 41404,
+        "sha256": "a2799172db5ac39f4570171de444c0ab9ddba46bc6e74bd202601a6f8b0cea33"
       }
     ]
   },
@@ -89,7 +89,7 @@
     "id": "console-organization-verification",
     "topic": "organization-verification",
     "title": "Prepare your verification documents",
-    "version": "ad61ba53d2a95cdd",
+    "version": "a493125021acaf36",
     "surface": "console",
     "series": "Onboarding",
     "batch_order": 3,
@@ -100,31 +100,31 @@
     "assets": [
       {
         "filename": "video.mp4",
-        "path": "console/organization-verification/ad61ba53d2a95cdd/video.mp4",
+        "path": "console/organization-verification/a493125021acaf36/video.mp4",
         "mime": "video/mp4",
-        "bytes": 2383863,
-        "sha256": "ad61ba53d2a95cddd90dbc16c5e1dd6e55cad37487bec4bc7a90136c8de82b45"
+        "bytes": 2386471,
+        "sha256": "a493125021acaf360ca435d5912034e8397e2c5dce2f6166c83f33647002f2b8"
       },
       {
         "filename": "captions.en.vtt",
-        "path": "console/organization-verification/ad61ba53d2a95cdd/captions.en.vtt",
+        "path": "console/organization-verification/a493125021acaf36/captions.en.vtt",
         "mime": "text/vtt",
         "bytes": 805,
         "sha256": "4c65f7bd67d29dc839247c68ef72da99de594e0b227b76c5ee4f5be60e1808ef"
       },
       {
         "filename": "poster.jpg",
-        "path": "console/organization-verification/ad61ba53d2a95cdd/poster.jpg",
+        "path": "console/organization-verification/a493125021acaf36/poster.jpg",
         "mime": "image/jpeg",
-        "bytes": 78539,
-        "sha256": "c24d1edcf9b12f36889396e210d8f701ee16cfba69c635be9fc0a8ab5265e8a7"
+        "bytes": 72067,
+        "sha256": "7fcd54207429b029c10afebc12a9e3fa872ffe0997900fff5826cb66c695387a"
       },
       {
         "filename": "thumbnail.jpg",
-        "path": "console/organization-verification/ad61ba53d2a95cdd/thumbnail.jpg",
+        "path": "console/organization-verification/a493125021acaf36/thumbnail.jpg",
         "mime": "image/jpeg",
-        "bytes": 43516,
-        "sha256": "c3c5e0e3d53296bd71c096fc6a6b7216d2b28736111b0ba35dc37d89bebad011"
+        "bytes": 40457,
+        "sha256": "d548015c3ff85c1cd78eac0aa8970960babd444e4ffb7d5e55b2bacf2176348b"
       }
     ]
   }

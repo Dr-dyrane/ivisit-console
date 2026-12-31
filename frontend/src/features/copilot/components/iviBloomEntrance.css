@@ -6,28 +6,11 @@
   }
 }
 
-@keyframes ivi-bloom-entrance {
-  0%, 12% {
-    transform: perspective(220px) rotateY(-32deg) rotateZ(-42deg) scale(.84);
-    animation-timing-function: cubic-bezier(.30,0,.24,1);
-  }
-  65% {
-    transform: perspective(220px) rotateY(9deg) rotateZ(12deg) scale(1.05);
-    animation-timing-function: cubic-bezier(.32,0,.35,1);
-  }
-  100% { transform: perspective(220px) rotateY(0deg) rotateZ(0deg) scale(1); }
-}
-
 /* Catch the light once on the raised petal faces, not behind the mark. */
 @media (prefers-reduced-motion: no-preference) {
   :is(section[aria-label="Ask Ivi"] svg[data-ivi-mark][width="64"], [data-map-ivi-empty] svg[data-ivi-mark]) > g {
     animation: ivi-petal-light 640ms ease-in-out both;
   }
-}
-
-@keyframes ivi-petal-light {
-  0%, 15%, 100% { filter: brightness(1); }
-  57% { filter: brightness(1.16); }
 }
 
 /* One welcome-mark scale and dimensional contact shadow on both surfaces. */

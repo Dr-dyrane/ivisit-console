@@ -181,9 +181,9 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
           <SetupHost task={step.id}/>
           <span className="text-xs font-medium text-muted-foreground">{model.groups.find(group=>group.items.includes(step))?.label}</span>
           <h3 className="text-xl font-semibold text-foreground">{field?(field.key==='phone'?(field.entity==='account'?'What’s your phone number?':'How can patients call your facility?'):field.entity==='facility'?'Name your facility':'Tell us your name'):step.detail}</h3>
-          {field && demo && <p className="text-sm text-muted-foreground">Use sample details. Changes are temporary.</p>}
+          {field && demo && <p className="text-sm text-muted-foreground">Practice only</p>}
         </div>
-        <div className="surface-group rounded-card space-y-3 p-4">
+        <div className={field ? 'min-w-0 space-y-3' : 'surface-group rounded-card space-y-3 p-4'}>
           {!field && <p className="text-sm leading-relaxed">
             {step.id==='verify' ? 'Return to your registration to add the requested evidence.'
               : step.id==='location' ? 'Check your address and map location.'
@@ -202,7 +202,7 @@ function ScopedOrganizationSetup({scope,profile,staffCount,onAction,live,childre
           {error&&<p role="alert" className="px-2 text-sm text-destructive">{error}</p>}
         </form>:null}
       <WorkflowActions>
-        {field?<WorkflowPrimary type="submit" form="guided-setup-field" disabled={busy||!isGuidedSetupValueValid(field,draft)} aria-busy={busy||undefined}>{busy?'Saving…':demo?'Apply sample & continue':'Save & continue'}</WorkflowPrimary>:step?<WorkflowPrimary onClick={()=>activate(step)}>{step.id==='guide'?'Start walkthrough':step.id==='facility-check'?'Check again':step.id==='verify'?'Submit requested changes':step.id==='location'?'Confirm location':step.id==='beds'?'Set up beds':step.id==='pricing'?'Review rates':step.id==='fleet'?'Open fleet':step.id==='team'?'Open Users':'Continue'}</WorkflowPrimary>:null}
+        {field?<WorkflowPrimary type="submit" form="guided-setup-field" disabled={busy||!isGuidedSetupValueValid(field,draft)} aria-busy={busy||undefined}>{busy?'Saving…':demo?'Use sample & continue':'Save & continue'}</WorkflowPrimary>:step?<WorkflowPrimary onClick={()=>activate(step)}>{step.id==='guide'?'Start walkthrough':step.id==='facility-check'?'Check again':step.id==='verify'?'Submit requested changes':step.id==='location'?'Confirm location':step.id==='beds'?'Set up beds':step.id==='pricing'?'Review rates':step.id==='fleet'?'Open fleet':step.id==='team'?'Open Users':'Continue'}</WorkflowPrimary>:null}
         </WorkflowActions>
         </div>
       </section>:<div className="setup-intro text-sm text-muted-foreground" role="status"><SetupHost/>{model.done?'Setup checklist complete. Check availability on Today.':syncing?'Checking saved details…':items.some(item=>item.id==='verify'&&item.state==='pending')?'Under review. No action needed.':items.some(item=>item.id==='verify'&&item.state==='blocked')?'The registration owner must respond to requested changes.':'No action needed right now.'}</div>}

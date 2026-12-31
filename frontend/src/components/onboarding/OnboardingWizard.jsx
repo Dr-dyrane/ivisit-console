@@ -91,8 +91,8 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
   if (isAccount) return (
     <div className="entry-progress text-xs font-semibold text-muted-foreground" data-onboarding-navigation>
       Account setup
-      <div className="mt-2 flex gap-1" aria-hidden="true">
-        {steps.map((step, i) => <span key={step.id} className={`h-1 flex-1 rounded-pill ${i === 0 ? 'bg-foreground' : 'bg-foreground/10'}`} />)}
+      <div className="entry-track" aria-hidden="true">
+        <span className="block h-full rounded-pill bg-foreground/70" style={{width: `${100 / steps.length}%`}}/>
       </div>
     </div>
   );
@@ -103,11 +103,11 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       </button>
       <div className="min-w-0">
-        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
-          <span className="truncate">{currentStepConfig.title}</span><span className="shrink-0">Step {completedCards + 1} of {totalCards}</span>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs font-semibold text-muted-foreground">
+          <span className="min-w-0">{currentStepConfig.title}</span><span className="min-w-0">Step {completedCards + 1} of {totalCards}</span>
         </div>
-        <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress} className="mt-2 h-1 overflow-hidden rounded-pill bg-foreground/[0.07]">
-          <motion.div className="h-full rounded-pill bg-foreground" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
+        <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress} className="entry-track">
+          <motion.div className="h-full rounded-pill bg-foreground/70" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
         </div>
       </div>
     </nav>
@@ -212,7 +212,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
           </EntryHero>
         </div>
         <div>
-          <div data-onboarding-card={card.id} className="entry-task surface-group rounded-card">
+          <div data-onboarding-card={card.id} className={taskVisible && card.id === 'type' ? 'entry-task entry-choices' : 'entry-task surface-group rounded-card'}>
             {helpOpen && (
               <OnboardingIviHelp card={card} profile={profile} organizationType={formData.organizationType}
                 organizationMode={formData.organizationMode} correctionMode={correctionMode}
@@ -240,7 +240,7 @@ export const OnboardingWizard = ({ authPending = false }) => {
           </div>
           {taskVisible && <Navigation forward {...navigation} />}
           <div hidden={!taskVisible}>
-            <div className="entry-extras">
+            <div className={guideMedia ? "entry-extras entry-help" : "entry-extras"}>
               {guideMedia && (
                 <OnboardingGuideTrigger ref={guideTrigger} media={guideMedia} onClick={() => setOpenGuideKey(guideKey)} />
               )}

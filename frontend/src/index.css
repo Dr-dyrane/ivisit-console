@@ -156,6 +156,9 @@ code {
 		--ds-text-xs: 0.8125rem;
 		--ds-text-2xs: 0.75rem;
 		--ds-tracking-tight: -0.03em;
+		--ivi-heading-family: 'Inter Workflow', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+		--ivi-heading-weight: 800;
+		--ivi-heading-tracking: -0.04em;
 		--ds-tracking-snug: -0.015em;
         --ds-expressive-number-tracking: -.095em;
         --ds-expressive-number-size: clamp(64px,24cqw,108px);

@@ -1,4 +1,5 @@
 import React,{useId} from 'react';
+import './iviHeroMotion.css';
 
 // Ivi's own five-petal solid bloom. Vectors stay crisp at launcher and avatar
 // sizes; no background tile, stroke, stock sparkle or idle animation.

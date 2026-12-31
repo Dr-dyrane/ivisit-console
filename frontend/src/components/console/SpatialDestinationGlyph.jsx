@@ -5,6 +5,19 @@ import { HospitalSpatialGlyph } from '../pages/hospitals/HospitalSpatialGlyph';
 // with its own silhouette, a single illumination direction and inherited ink.
 // No colored backing plate; the parent preserves its existing row geometry.
 const ART = {
+  // Entry choice only. Keep the Doctors navigation identity unchanged.
+  clinic: {
+    shape: 'M6 16 20 6l15 10v17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2Z',
+    details: <>
+      <path d="M6 17 20 7l15 10v3L20 10 6 20Z" fill="#152033" opacity=".25"/>
+      <path d="M4 17 20 5l17 12" fill="none" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round"/>
+      <path d="M4 16 20 4l17 12" fill="none" stroke="#fff" strokeOpacity=".64" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round"/>
+      <path d="M18 12h4v3h3v4h-3v3h-4v-3h-3v-4h3Z" fill="#fff"/>
+      <path d="M10 24h4v5h-4zm17 0h4v5h-4z" fill="#fff" fillOpacity=".8"/>
+      <path d="M17 35V25h7v10" fill="#17243a" opacity=".68"/>
+      <path d="M16 24h9" stroke="#fff" strokeWidth="2" strokeLinecap="round"/>
+    </>,
+  },
   '/emergencies': {
     shape: 'M10 6h20a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z',
     details: <><rect x="12" y="9" width="16" height="23" rx="2" fill="#fff" fillOpacity=".89"/><path d="M15 5h10a2 2 0 0 1 2 2v5H13V7a2 2 0 0 1 2-2Z" fill="currentColor"/><path d="m15 19 2 2 4-5m-6 10 2 2 4-5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/><path d="M22 19h3m-3 7h3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></>,
