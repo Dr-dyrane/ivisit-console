@@ -85,6 +85,23 @@ describe('mobile Today expandable recommendations',()=>{
     expect(host.querySelectorAll('[data-today-loading] .today-metric-tile')).toHaveLength(2);
     expect(host.querySelector('[data-today-glance]').classList.contains('today-glance-mobile-spacing')).toBe(!flags.adaptiveTablet);
   });
+  it('uses the compact donut for an exact part-to-whole signal, trend or arrow otherwise',async()=>{
+    const base={label:'Active requests',value:'6',path:'/emergencies',tone:'primary',requestScope:'active'};
+    const render=(card,routingPath=null)=>root.render(<MobileToday today={next} metricCards={[card]} live routingPath={routingPath} onAction={jest.fn()}/>);
+    await act(async()=>render({...base,composition:{value:2,total:6,label:'2 to review'}}));
+    const card=host.querySelector('[data-today-metric-tile]');
+    expect(card.getAttribute('aria-label')).toContain('2 to review');
+    expect(card.querySelector('svg[data-today-card-signal="composition"]')).toBeTruthy();
+    expect(card.querySelector('[data-today-composition-arc]').getAttribute('stroke-dasharray')).toBe(`${100*2/6} 100`);
+    expect(card.querySelector('.lucide-arrow-right')).toBeNull();
+    await act(async()=>render({...base,composition:{value:0,total:6,label:'0 to review'}}));
+    expect(card.querySelector('[data-today-composition-arc]')).toBeNull();
+    await act(async()=>render({...base,trend:{points:'2,20 22,11 42,2',shortLabel:'+2 since open',label:'Since opening Today: +2'},composition:{value:2,total:6,label:'2 to review'}}));
+    expect(card.querySelector('[data-today-card-signal="trend"]')).toBeTruthy();
+    expect(card.querySelector('[data-today-card-signal="composition"]')).toBeNull();
+    await act(async()=>render(base));
+    expect(card.querySelector('.lucide-arrow-right')).toBeTruthy();
+  });
   it('shows retry for an unavailable dashboard without pretending counts are loaded',async()=>{
     const onRefresh=jest.fn();
     await act(async()=>root.render(<MobileToday today={{...next,headline:'Live details are not ready',tone:'muted'}} live={false} onRefresh={onRefresh}/>));
