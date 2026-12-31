@@ -136,7 +136,7 @@ it('explains optional lookup only for new registration and validates the new nam
 });
 
 
-it('groups the three organization types on one painted surface, keeps selection and detail accessible', async () => {
+it('groups three organization types directly on canvas, keeps selection and detail accessible', async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const host = document.createElement('div');
   const root = createRoot(host);
@@ -146,8 +146,8 @@ it('groups the three organization types on one painted surface, keeps selection 
     const group = host.querySelector('[data-onboarding-type-group]');
     expect(group.getAttribute('role')).toBe('group');
     expect(group.getAttribute('aria-label')).toBe('Organization type');
-    expect(group.classList.contains('surface-card')).toBe(true);
-    expect(host.querySelectorAll('.surface-card')).toHaveLength(1);
+    expect(group.classList.contains('surface-card')).toBe(false);
+    expect(host.querySelectorAll('.surface-card')).toHaveLength(0);
     expect(group.querySelectorAll('.surface-group, .surface-card')).toHaveLength(0);
 
     const rows = [...group.children];

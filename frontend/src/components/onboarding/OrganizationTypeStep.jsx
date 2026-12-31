@@ -94,7 +94,7 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
 
   return (
     <div className="space-y-6">
-      {(!card || card === "type") && <div data-onboarding-type-group className="surface-card rounded-card flex flex-col px-3 py-1.5" role="group" aria-label="Organization type">
+      {(!card || card === "type") && <div data-onboarding-type-group className="flex flex-col px-3 py-1.5" role="group" aria-label="Organization type">
         {ORGANIZATION_TYPES.map(({ value, label, icon: Icon, path, detail }) => {
           const selected = formData.organizationType === value;
           const tone = navigationIdentity(path).tone;
