@@ -25,19 +25,6 @@ export const LoginPage = () => {
 
   return (
     <AtlasEntry className="overflow-y-auto">
-      <header className="entry-top">
-        <Link to="/login" className="flex min-h-11 items-center gap-2 text-sm font-semibold" aria-label="iVisit Console sign in">
-          <img src="/logo.png" alt="" className="h-7 w-7 rounded-icon object-contain" />
-          <span>iVisit Console</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <ThemeToggle size="xs" />
-          <a href="https://www.ivisit.ng/support" target="_blank" rel="noopener noreferrer"
-            className="surface-card flex size-11 items-center justify-center rounded-pill" aria-label="Trouble signing in? Contact support">
-            <CircleHelp size={20} aria-hidden="true" />
-          </a>
-        </div>
-      </header>
       <main className="entry-grid" aria-label="Care team console">
         <EntryHero>
           <h1>{welcome ? 'Welcome back.' : controller.stepTitle}</h1>
@@ -45,7 +32,7 @@ export const LoginPage = () => {
           <p>{welcome ? 'I’m Ivi.' : controller.stepDescription}</p>
         </EntryHero>
         <section data-login-steps aria-label="Care team access">
-          <div className="entry-task surface-group rounded-card">
+          <div className="entry-task entry-login-task">
             <AnimatePresence mode="wait" custom={controller.direction} initial={false}>
               <motion.div
                 key={controller.activeStep}
@@ -106,12 +93,19 @@ export const LoginPage = () => {
               </motion.div>
             </AnimatePresence>
           </div>
-          {welcome && <div className="entry-register text-center text-sm">
-            <p className="text-muted-foreground">New to iVisit?</p>
-            <Link to="/onboarding" className="inline-flex min-h-11 items-center gap-2 font-semibold">
-              Register your organization <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>}
+          <div className="entry-login-secondary">
+            {welcome && <p className="text-center text-sm text-muted-foreground">New to iVisit?</p>}
+            <div className="entry-login-utilities">
+              {welcome && <Link to="/onboarding" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+                Register your organization <ArrowRight size={16} aria-hidden="true" />
+              </Link>}
+              <ThemeToggle size="lg" variant="canvas" />
+              {(!welcome || controller.error) && <a href="https://www.ivisit.ng/support" target="_blank" rel="noopener noreferrer"
+                className="entry-setup-control" aria-label="Trouble signing in? Contact support">
+                <CircleHelp size={20} aria-hidden="true" />
+              </a>}
+            </div>
+          </div>
         </section>
       </main>
     </AtlasEntry>

@@ -28,14 +28,13 @@ export function EmailLoginStep({
     <>
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
-          <label htmlFor="login-email" className="mb-2 block text-sm font-medium">Work email</label>
+          <label htmlFor="login-email" className="sr-only">Work email</label>
           <div className="group relative rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
             <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
               id="login-email"
               aria-describedby="entry-email-hint"
               type="email"
-              autoFocus
               autoComplete="email"
               value={email}
               onChange={(event) => onEmailChange(event.target.value)}

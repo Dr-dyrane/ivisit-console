@@ -55,7 +55,8 @@ describe('Login Page 19 admission contract', () => {
     expect(page).toContain('provider: "google"');
     expect(page).toContain('<Link to="/onboarding"');
     expect(page).toContain('https://www.ivisit.ng/support');
-    expect(page).toContain('<ThemeToggle size="xs" />');
+    expect(page).toContain('<ThemeToggle size="lg" variant="canvas" />');
+    expect(page).toContain('(!welcome || controller.error)');
 
     expect(auth).toContain('const signIn = useCallback(async (email, password) => {');
     expect(auth).toContain('supabase.auth.signInWithPassword({');
@@ -100,12 +101,16 @@ describe('Login Page 19 admission contract', () => {
     const page = readLoginImplementation();
     const hardgate = read('scripts/check-ui-surface-hardgate.js');
 
-    for (const token of ['rounded-icon', 'rounded-inner', 'rounded-button', 'rounded-pill']) {
+    for (const token of ['rounded-inner', 'rounded-button', 'workflow-primary-falloff']) {
       expect(page).toContain(token);
     }
     expect(page).toContain('overflow-y-auto');
     expect(page).toContain('Care team console');
     expect(page).toContain('Care team access');
+    expect(page).toContain('entry-task entry-login-task');
+    expect(page).not.toContain('entry-task surface-group rounded-card');
+    expect(page).not.toContain('entry-top');
+    expect(page).toContain('htmlFor="login-email" className="sr-only"');
     expect(page).not.toContain('overflow-hidden');
     expect(page).not.toContain('Email first');
     expect(page).not.toContain('Step by step');
