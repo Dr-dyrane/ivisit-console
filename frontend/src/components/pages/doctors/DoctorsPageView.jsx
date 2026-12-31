@@ -5,6 +5,7 @@ import { BulkActionBar } from '../../common/BulkActionBar';
 import { FilterSheet } from '../../common/FilterSheet';
 import { SEOHead } from '../../common/SEOHead';
 import { MobileDoctors } from '../../mobile/MobileDoctors';
+import { useCompactDetailHandoff } from '../../tablet/useCompactDetailHandoff';
 import { CanonicalDirectoryLayout } from '../../tablet/CanonicalDirectoryLayout';
 import { useNavigation } from '../../../contexts/NavigationContext';
 import StaffSchedulingModal from '../../modals/StaffSchedulingModal';
@@ -26,6 +27,10 @@ export const DoctorsPageView = ({ controller }) => {
     wayfinding,
   } = controller;
 
+  const handoff = useCompactDetailHandoff({
+    records:data.staffRows, compact:isPhone || isTablet, phone:isPhone,
+    blocked:Boolean(state.modalMode || state.scheduleModalOpen), rowAttribute:'data-mobile-doctor-row',
+  });
   const directory = (selectRecord, activeRecordId) => (
         <MobileDoctors
           doctors={data.staffRows}
@@ -67,12 +72,12 @@ export const DoctorsPageView = ({ controller }) => {
 
         {directory(actions.handleView)}
 
-        {state.modalMode && (
+        {(state.modalMode || handoff.record) && (
           <DoctorModal specialtyRows={data.staffRows}
-            isOpen={!!state.modalMode}
-            onClose={actions.handleModalClose}
-            doctor={state.selectedDoctor}
-            mode={state.modalMode}
+            isOpen
+            onClose={state.modalMode ? actions.handleModalClose : handoff.dismiss}
+            doctor={state.modalMode ? state.selectedDoctor : handoff.record}
+            mode={state.modalMode || 'view'}
             listFilter={queryFilter}
             onSchedule={role.canManageSchedules ? actions.handleSchedule : undefined}
           />
@@ -117,7 +122,7 @@ export const DoctorsPageView = ({ controller }) => {
       <div className="min-h-screen">
         <SEOHead title="Roster" description="Review and update clinical directory records." />
 
-        <CanonicalDirectoryLayout pairedDirectory name="Doctor" records={data.staffRows} focused={state.focusedStaff} onFocus={actions.setFocused} renderDirectory={directory}
+        <CanonicalDirectoryLayout pairedDirectory name="Doctor" records={data.staffRows} initialRecordId={handoff.id} onRecordChange={handoff.select} focused={state.focusedStaff} onFocus={actions.setFocused} renderDirectory={directory}
           renderDetail={(staff, layout)=>staff?<DoctorModal specialtyRows={data.staffRows} key={staff.id} doctor={staff} isOpen embedded listFilter={queryFilter} onSchedule={role.canManageSchedules ? actions.handleSchedule : undefined}/>:<StaffDetailRail staff={staff} loading={data.loading} hasFilter={state.hasFilter} canManage={role.canManageStaff} onView={actions.handleView} onEdit={actions.handleEdit} onSchedule={actions.handleSchedule} scheduleEnabled={role.canManageSchedules} {...layout}/>}/>
 
 

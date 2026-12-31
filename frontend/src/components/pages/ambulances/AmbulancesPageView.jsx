@@ -8,6 +8,7 @@ import { AmbulanceModal } from '../../modals/AmbulanceModal';
 import { StandaloneFleetUnitSheet } from './StandaloneFleetUnitSheet';
 import { FleetStatisticsSheet } from '../../mobile/ambulances/FleetStatisticsSheet';
 import { MobileAmbulances } from '../../mobile/MobileAmbulances';
+import { useCompactDetailHandoff } from '../../tablet/useCompactDetailHandoff';
 import { CanonicalDirectoryLayout } from '../../tablet/CanonicalDirectoryLayout';
 import { WorkflowSheetNavigationProvider } from '../../mobile/canon/WorkflowSheetNavigation';
 import { useNavigation } from '../../../contexts/NavigationContext';
@@ -33,6 +34,13 @@ export const AmbulancesPageView = ({ controller }) => {
   } = controller;
 
   const [lockedRecord,setLockedRecord]=useState(null);
+  const handoff = useCompactDetailHandoff({
+    records:data.ambulances, compact:isPhone || isTablet, phone:isPhone,
+    blocked:Boolean(state.modalMode || lockedRecord), rowAttribute:'data-mobile-ambulance-row',
+  });
+  const detailMode = state.modalMode || (handoff.record ? 'view' : null);
+  const detailRecord = state.modalMode ? state.selectedAmbulance : handoff.record;
+  const closeDetail = state.modalMode ? (returnToMap || actions.handleModalClose) : handoff.dismiss;
   const [desktopCollapsed,setDesktopCollapsed]=useState(false);
   const onRecordLock=useCallback((record,locked)=>setLockedRecord(previous=>locked?record:previous?.id===record?.id?null:previous),[]);
   const renderCanonical=(record,desktop=false)=>{
@@ -84,7 +92,7 @@ export const AmbulancesPageView = ({ controller }) => {
         directory(actions.handleView)
       ) : isTablet ? (
         <CanonicalDirectoryLayout pairedDirectory
-          name="Fleet" records={data.ambulances}
+          name="Fleet" records={data.ambulances} initialRecordId={handoff.id} onRecordChange={handoff.select}
           focused={state.focusedAmbulance}
           onFocus={actions.setFocused} detailLocked={Boolean(lockedRecord)} lockedRecord={lockedRecord}
           renderDirectory={directory}
@@ -158,14 +166,14 @@ export const AmbulancesPageView = ({ controller }) => {
         </BulkActionBar>
       )}
 
-      {state.modalMode && (state.modalMode !== 'create' && role.canManageFleet && state.selectedAmbulance ? (
-        <StandaloneFleetUnitSheet key={state.selectedAmbulance.id} ambulance={state.selectedAmbulance} latestProjection={data.ambulances.find(row=>row.id===state.selectedAmbulance.id)} onClose={returnToMap||actions.handleModalClose} queryFilter={queryFilter} refreshFleet={data.fetchAmbulances}/>
+      {detailMode && (detailMode !== 'create' && role.canManageFleet && detailRecord ? (
+        <StandaloneFleetUnitSheet key={detailRecord.id} ambulance={detailRecord} latestProjection={data.ambulances.find(row=>row.id===detailRecord.id)} onClose={closeDetail} queryFilter={queryFilter} refreshFleet={data.fetchAmbulances}/>
       ) : (
         <AmbulanceModal
-          isOpen={!!state.modalMode}
-          onClose={returnToMap||actions.handleModalClose}
-          ambulance={state.selectedAmbulance}
-          mode={state.modalMode}
+          isOpen={!!detailMode}
+          onClose={closeDetail}
+          ambulance={detailRecord}
+          mode={detailMode}
           listFilter={queryFilter}
         />
       ))}

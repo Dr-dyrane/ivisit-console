@@ -20,6 +20,7 @@ import { BulkActionBar } from '../common/BulkActionBar';
 import { FilterSheet } from '../common/FilterSheet';
 import { SEOHead } from '../common/SEOHead';
 import { MobileVerification } from '../mobile/MobileVerification';
+import { useCompactDetailHandoff } from '../tablet/useCompactDetailHandoff';
 import { CanonicalDirectoryLayout } from '../tablet/CanonicalDirectoryLayout';
 import { ApprovalDetailRail } from './verification/ApprovalDetailRail';
 import { ApprovalsDesktopWorkspace } from './verification/ApprovalsDesktopWorkspace';
@@ -231,6 +232,11 @@ const ScopedVerificationQueue = () => {
     pagination.resetPagination();
   }, [pagination, setFilters]);
 
+  const handoff = useCompactDetailHandoff({
+    records:sortedItems, compact:isPhone || isTablet, phone:isPhone,
+    blocked:Boolean(!canReview || retirementOnly || selectedProvider), rowAttribute:'data-mobile-approval-row',
+    scope:queueType,
+  });
   const directory = (selectRecord, activeRecordId) => (
     <MobileVerification
           retirementEntry={<>{canRetire&&<RetirementApprovalsEntry search={filters.search} createdAt={filters.created_at} status={filters.status}/>}{canApprove&&<PendingEvidenceApprovalsEntry actorId={user?.id}/>}</>}
@@ -299,11 +305,11 @@ const ScopedVerificationQueue = () => {
         />
 
         <VerificationModal
-          isOpen={Boolean(selectedProvider)}
-          provider={selectedProvider}
+          isOpen={Boolean(selectedProvider || handoff.record)}
+          provider={selectedProvider || handoff.record}
           isFacility={isFacilityQueue}
           mode="view"
-          onClose={() => setSelectedProvider(null)}
+          onClose={selectedProvider ? () => setSelectedProvider(null) : handoff.dismiss}
           onVerify={canApprove ? modalVerifyHandler : null}
           onReviewEvidence={canApprove ? handleReviewEvidence : null}
           onViewEvidence={canApprove ? handleViewEvidence : null}
@@ -319,7 +325,7 @@ const ScopedVerificationQueue = () => {
       <div className="min-h-screen text-foreground">
         <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
 
-        <CanonicalDirectoryLayout pairedDirectory name="Approvals" records={sortedItems} focused={focusedItem} onFocus={setFocused}
+        <CanonicalDirectoryLayout pairedDirectory name="Approvals" records={sortedItems} initialRecordId={handoff.id} onRecordChange={handoff.select} focused={focusedItem} onFocus={setFocused}
           renderDirectory={directory} renderDetail={(item, layout) => (
             <ApprovalDetailRail
               item={item}
