@@ -1,5 +1,7 @@
 # iVisit Console — Mobile Design System (canonical)
 
+> **2026-12-31 Today update:** [Today glance signal canon](TODAY_GLANCE_SIGNAL_CANON.md) governs the two stable cards, semantic color/identity, single signal precedence, and shared opt-in section rhythm across phone/tablet/desktop. Existing Atlas, hero, CTA, and list filter grammar are unchanged.
+
 > **Current founder decision (2026-12-26):** Patient-facing `ivisit-app` UX is a required design-context source alongside the shared schema, Console donor, Git and decision history. Record the actual App revision/path, identity, terminology, consumed data, state/authority and patient consequence or evidence-backed N/A. Adapt for the operator, not patient-only permissions. The [current row and CRUD canon](ROW_SEMANTICS_CANON.md) supersedes older decorative hairline, timestamp and caret recipes: first paint is a grouped read overview; no CLC/overview hairlines; real right-side value/count or quiet metadata, no filler; only purposeful editable-field separators. Preserve actual person avatar/initials and independent status marker.
 
 > The single, comprehensive spec for the console's **mobile** UI/UX. One voice, built

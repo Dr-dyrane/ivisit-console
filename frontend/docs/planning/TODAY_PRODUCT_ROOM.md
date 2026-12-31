@@ -21,6 +21,10 @@ Console promise:
 
 `Show what needs attention now.`
 
+## Design Studio — 2026-12-31
+
+Four creative seats: Alexander (product director), Mira (design lead and single integration owner), Sage (independent moderator, challenge drift and protect settled principles), Nova (independent innovator, challenge convention with evidence). All proposals are discussed in the same room; no parallel owner modifies the same candidate. The moderator and innovator are separate reviewing agents, not alternate voices of the integration lead. Use a matched role/data/viewport/theme comparison, then record approved decisions separately from hypotheses and verified release status. See [Today glance signal canon](../design-system/TODAY_GLANCE_SIGNAL_CANON.md). This studio is a design collaboration layer, not a change to receiver or release authority.
+
 ## Product Room Model
 
 The product room runs as a controller plus specialist staff. Staff do not ship product independently. They produce evidence, decisions, and implementation tasks. The controller resolves conflicts and moves one verified slice at a time.

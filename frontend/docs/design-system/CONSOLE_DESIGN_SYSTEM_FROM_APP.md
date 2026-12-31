@@ -127,7 +127,9 @@ Gap between cards/sections: 12px  (gap-3)
 Sheet island margin:         8px  (m-2)
 ```
 
-**One rule to remember:** 20 / 20 / 12. Page padding 20, card padding 20, gaps between things 12.
+**One rule to remember:** 20 / 20 / 12. Page padding 20, card padding 20, gaps between related cards 12.
+
+**2026-12-31 founder-approved layout rhythm (opt-in):** 12px between related items, 24px normal section separation, 40px around a deliberate focal section. Reuse `--ds-layout-related-gap`, `--ds-layout-section-gap`, and `--ds-layout-focus-gap` instead of page-local magic margins; no global spacing reset. See [Today signal card canon](TODAY_GLANCE_SIGNAL_CANON.md) for utilities and proof.
 
 ---
 
@@ -408,7 +410,7 @@ Used above card groups as a quiet grouping label.
 
 ### 9.5 Vital / Progress Track
 
-From the Trip Summary golden standard. Used for stage progress in onboarding, verification steps, multi-step workflows.
+From the Trip Summary golden standard. Linear tracks represent sequential stage progress in onboarding, verification steps, multi-step workflows. Compact part-to-whole or individual completion uses a donut instead. See [signal priority and color identity](TODAY_GLANCE_SIGNAL_CANON.md#3-conditional-signal-priority).
 
 ```jsx
 <div className="h-1 rounded-pill bg-[var(--color-border-faint)] overflow-hidden">
@@ -494,7 +496,7 @@ Today is the role-first variant:
 
 - Use full-bleed stage mode.
 - Show one role signal.
-- Show 2-3 glance actions as buttons, not static stats.
+- Show exactly two stable, role-scoped glance buttons on every viewport. One value and one conditional signal; see [Today glance signal canon](TODAY_GLANCE_SIGNAL_CANON.md).
 - Use a handled sheet for next steps.
 - Navigate to the page that owns the command instead of performing high-risk writes on Today.
 - Hide the global FAB and floating footer.

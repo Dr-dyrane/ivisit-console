@@ -13,6 +13,8 @@ Current UI/UX design system extracted from ivisit-app (calm, borderless, canonic
 ##### **📱 [CONSOLE_DESIGN_SYSTEM_FROM_APP.md](./CONSOLE_DESIGN_SYSTEM_FROM_APP.md)** ← START HERE for new component work (current authority)
 Tokens, patterns, and rules extracted directly from ivisit-app's map/sheet UI. The authoritative reference for making console feel as simple and calm as the patient app. Covers CSS tokens, radius, spacing, typography, glass surfaces, motion, and component patterns (cards, panels, modals, buttons).
 
+##### **[TODAY_GLANCE_SIGNAL_CANON.md](./TODAY_GLANCE_SIGNAL_CANON.md)** — founder-approved Today two-card anatomy, semantic colors/identity, 12/24/40 rhythm, signal priority, and scenario evidence (verified local candidate).
+
 #### **🍎 [APPLE_GLASS_DESIGN_SYSTEM.md](./APPLE_GLASS_DESIGN_SYSTEM.md)** — ⚠️ SUPERSEDED (historical, Jan 2026)
 Pre-pivot Apple-inspired design system with glassmorphism, animations, and component library. Reversed by the 2026-07-06 pivot; kept for history only.
 
