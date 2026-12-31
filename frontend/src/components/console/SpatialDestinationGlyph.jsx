@@ -24,7 +24,7 @@ const ART = {
   },
   '/ambulances': {
     shape: 'M4 13a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v4h4l5 8v7H4Z',
-    details: <><path d="M6 13h19v12H6Z" fill="#fff" fillOpacity=".87"/><path d="M13 15h5v3h3v5h-3v3h-5v-3h-3v-5h3Z" fill="currentColor"/><path d="M29 19h2.5l3.5 5h-6Z" fill="#fff" fillOpacity=".75"/><path d="M4 28h32v3H4Z" fill="currentColor" opacity=".7"/><rect x="23" y="7" width="5" height="3" rx="1.5" fill="#f4a4a9"/><circle cx="12" cy="33" r="4.8" fill="#17243a"/><circle cx="30" cy="33" r="4.8" fill="#17243a"/><circle cx="12" cy="33" r="2" fill="#cbd5e1"/><circle cx="30" cy="33" r="2" fill="#cbd5e1"/></>,
+    details: <><path d="M6 13h19v12H6Z" fill="var(--spatial-medical-body,#fff)" fillOpacity=".87"/><path d="M13 15h5v3h3v5h-3v3h-5v-3h-3v-5h3Z" fill="var(--spatial-medical-emblem,currentColor)"/><path d="M29 19h2.5l3.5 5h-6Z" fill="var(--spatial-window-highlight,#fff)" fillOpacity=".75"/><path d="M4 28h32v3H4Z" fill="currentColor" opacity=".7"/><rect x="23" y="7" width="5" height="3" rx="1.5" fill="#f4a4a9"/><circle cx="12" cy="33" r="4.8" fill="#17243a"/><circle cx="30" cy="33" r="4.8" fill="#17243a"/><circle cx="12" cy="33" r="2" fill="#cbd5e1"/><circle cx="30" cy="33" r="2" fill="#cbd5e1"/></>,
   },
   '/pricing': {
     shape: 'M20 4a16 16 0 1 1 0 32 16 16 0 0 1 0-32Z',
@@ -70,7 +70,7 @@ export function SpatialDestinationGlyph({path, size = 36, fallback: Fallback}) {
     <svg data-spatial-destination-glyph={path} viewBox="0 0 42 42" width={size} height={size} aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={id+'-face'} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="color-mix(in srgb,currentColor 52%,white)"/>
+          <stop stopColor="var(--spatial-face-highlight,color-mix(in srgb,currentColor 52%,white))"/>
           <stop offset=".46" stopColor="currentColor"/>
           <stop offset="1" stopColor="color-mix(in srgb,currentColor 70%,#152033)"/>
         </linearGradient>

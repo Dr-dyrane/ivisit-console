@@ -11,7 +11,7 @@ export function HospitalSpatialGlyph({ size = 38, className = '' }) {
       className={className} aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={id+'-face'} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="color-mix(in srgb, currentColor 42%, white)"/>
+          <stop stopColor="var(--spatial-face-highlight,color-mix(in srgb, currentColor 42%, white))"/>
           <stop offset=".48" stopColor="currentColor"/>
           <stop offset="1" stopColor="color-mix(in srgb, currentColor 78%, #111827)"/>
         </linearGradient>
@@ -20,8 +20,8 @@ export function HospitalSpatialGlyph({ size = 38, className = '' }) {
           <stop offset="1" stopColor="color-mix(in srgb, currentColor 35%, #111827)"/>
         </linearGradient>
         <linearGradient id={id+'-top'} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="color-mix(in srgb, currentColor 28%, white)"/>
-          <stop offset="1" stopColor="color-mix(in srgb, currentColor 75%, white)"/>
+          <stop stopColor="var(--spatial-roof-highlight,color-mix(in srgb, currentColor 28%, white))"/>
+          <stop offset="1" stopColor="var(--spatial-roof-mid,color-mix(in srgb, currentColor 75%, white))"/>
         </linearGradient>
         <radialGradient id={id+'-shadow'}>
           <stop stopColor="#000" stopOpacity=".23"/>

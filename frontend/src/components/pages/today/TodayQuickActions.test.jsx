@@ -23,6 +23,11 @@ describe('Today quick actions', () => {
     const donor = fs.readFileSync(path.join(process.cwd(), 'src/components/console/SpatialDestinationGlyph.jsx'), 'utf8');
     expect(donor).toContain('currentColor 52%,white');
     expect(donor).toContain('currentColor 30%,#17243a');
+    expect(donor).toContain('var(--spatial-medical-body,#fff)');
+    expect(donor).toContain('var(--spatial-medical-emblem,currentColor)');
+    expect(css).toContain('.dark [data-today-quick-grid] .today-quick-iconwell > :is');
+    expect(css).toContain('--spatial-medical-emblem:white');
+    expect(css).not.toContain('filter:brightness');
   });
 
   it('shows the four hospital-operation destinations, including visible Hospitals', () => {

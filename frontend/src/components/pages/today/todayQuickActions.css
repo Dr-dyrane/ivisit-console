@@ -3,3 +3,20 @@
 .today-section-title { font-size:16px; letter-spacing:-.025em; font-weight:650; margin:0 0 12px; }
 .today-quick-row { min-height:62px; padding:9px 3px; border-radius:18px; }
 .today-quick-caption { font-size:15px; font-weight:650; letter-spacing:-.02em; }
+
+/* Dark-mode spatial object material: opt-in on the existing Quick Actions
+   surface only. Keep high-contrast white on functional marks, not broad faces.
+   All other surfaces (including light mode, hero and onboarding) keep defaults. */
+.dark [data-today-quick-grid] [data-today-quick-tone="primary"] { --quick-spatial-ink:var(--ds-expressive-primary); }
+.dark [data-today-quick-grid] [data-today-quick-tone="success"] { --quick-spatial-ink:var(--ds-expressive-success); }
+.dark [data-today-quick-grid] [data-today-quick-tone="warning"] { --quick-spatial-ink:var(--ds-expressive-warning); }
+.dark [data-today-quick-grid] [data-today-quick-tone="danger"] { --quick-spatial-ink:var(--ds-expressive-danger); }
+.dark [data-today-quick-grid] .today-quick-iconwell > :is([data-spatial-destination-glyph],[data-hospital-spatial-glyph]) {
+  color:color-mix(in srgb,var(--quick-spatial-ink,currentColor) 70%,#152033);
+  --spatial-face-highlight:color-mix(in srgb,currentColor 82%,white);
+  --spatial-roof-highlight:color-mix(in srgb,currentColor 68%,white);
+  --spatial-roof-mid:color-mix(in srgb,currentColor 90%,white);
+  --spatial-medical-body:color-mix(in srgb,currentColor 87%,white);
+  --spatial-medical-emblem:white;
+  --spatial-window-highlight:color-mix(in srgb,currentColor 56%,white);
+}
