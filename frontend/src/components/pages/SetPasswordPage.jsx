@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, RefreshCw, ShieldCheck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, RefreshCw } from 'lucide-react';
 import { z } from 'zod';
 import { supabase } from '../../lib/supabase';
 import ThemeToggle from '../ui/theme-toggle';
+import { AtlasEntry, EntryHero } from '../entry/AtlasEntry';
 
 const passwordSchema = z.string().min(8, 'Use at least 8 characters');
 const RECOVERY_CHECK_TIMEOUT_MS = 5000;
@@ -168,9 +169,9 @@ export const SetPasswordPage = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] overflow-y-auto bg-background text-foreground">
-      <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-5 sm:px-8">
-        <Link to="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
+    <AtlasEntry className="min-h-[100dvh] overflow-y-auto">
+      <header className="entry-top">
+        <Link to="/login" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to sign in
         </Link>
@@ -219,14 +220,14 @@ export const SetPasswordPage = () => {
 
           {recoveryStatus === 'ready' && (
             <div>
-              <RecoveryHeader title="Set your password" description="Use at least 8 characters, then enter it again to confirm." icon={ShieldCheck} />
-              <form onSubmit={handleSetPassword} className="mt-8 space-y-4">
+              <EntryHero><h1>Set your password</h1><p>Use at least 8 characters.</p></EntryHero>
+              <form onSubmit={handleSetPassword} className="entry-task surface-group rounded-card mt-6 space-y-3">
                 <div>
                   <label htmlFor="new-password" className="sr-only">New password</label>
                   <div className="relative rounded-inner bg-foreground/[0.045] focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
                     <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                     <input id="new-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => { setPassword(event.target.value); setFormError(''); }} placeholder="New password" autoComplete="new-password" className="h-14 w-full bg-transparent pl-12 pr-12 text-base placeholder:text-muted-foreground/60" aria-invalid={Boolean(formError)} required />
-                    <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide new password' : 'Show new password'} className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-button text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground">
+                    <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide new password' : 'Show new password'} className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-button text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground">
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
@@ -237,7 +238,7 @@ export const SetPasswordPage = () => {
                   <div className="relative rounded-inner bg-foreground/[0.045] focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
                     <CheckCircle2 className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                     <input id="confirm-password" type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword} onChange={(event) => { setConfirmPassword(event.target.value); setFormError(''); }} placeholder="Confirm password" autoComplete="new-password" className="h-14 w-full bg-transparent pl-12 pr-12 text-base placeholder:text-muted-foreground/60" aria-invalid={Boolean(formError)} required />
-                    <button type="button" onClick={() => setShowConfirmPassword((visible) => !visible)} aria-label={showConfirmPassword ? 'Hide confirmed password' : 'Show confirmed password'} className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-button text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground">
+                    <button type="button" onClick={() => setShowConfirmPassword((visible) => !visible)} aria-label={showConfirmPassword ? 'Hide confirmed password' : 'Show confirmed password'} className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-button text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground">
                       {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
@@ -257,7 +258,7 @@ export const SetPasswordPage = () => {
           )}
         </section>
       </main>
-    </div>
+    </AtlasEntry>
   );
 };
 
