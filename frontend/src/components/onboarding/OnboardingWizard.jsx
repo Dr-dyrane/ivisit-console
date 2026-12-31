@@ -98,10 +98,11 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
   );
   // Account creation is sign-up, not an organization onboarding chapter.
   // Show independent local progress for each journey; corrections retain their own count.
+  const documentStep = ["evidence-intro", "evidence", "consent"].indexOf(cards[cardIndex].id);
   const caption = isAccount ? `Step ${accountQuestion + 1} of 3` : correctionMode
       ? `Step ${completedCards + 1} of ${totalCards}`
-      : isLastStep ? 'Final step' : `Step ${currentStep} of ${steps.length - 1}`;
-  const chapterTitle = isAccount ? "Create account" : ["evidence-intro", "evidence"].includes(cards[cardIndex].id) ? "Documents" : currentStepConfig.title;
+      : documentStep >= 0 ? `Step ${documentStep + 1} of 3` : isLastStep ? 'Final step' : `Step ${currentStep} of ${steps.length - 1}`;
+  const chapterTitle = isAccount ? "Create account" : documentStep >= 0 ? "Documents" : currentStepConfig.title;
   const visibleProgress = isAccount ? Math.round(accountQuestion * 100 / 3) : journeyProgress;
   return (
     <EntrySetupChrome exit={exitControl} title={chapterTitle} caption={caption}>
@@ -232,7 +233,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
           </EntryHero>
         </div>
         <div>
-          <div data-onboarding-card={card.id} className={taskVisible && card.id === 'type' ? 'entry-task entry-choices' : taskVisible && ['account', 'name', 'contact', 'location', 'registration', 'summary'].includes(card.id) ? 'entry-task entry-login-task' : 'entry-task surface-group rounded-card'}>
+          <div data-onboarding-card={card.id} className={taskVisible && card.id === 'type' ? 'entry-task entry-choices' : taskVisible && ['account', 'name', 'contact', 'location', 'registration', 'summary', 'evidence'].includes(card.id) ? 'entry-task entry-login-task' : 'entry-task surface-group rounded-card'}>
             {helpOpen && (
               <OnboardingIviHelp card={card} profile={profile} organizationType={formData.organizationType}
                 organizationMode={formData.organizationMode} correctionMode={correctionMode}

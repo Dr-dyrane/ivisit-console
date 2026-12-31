@@ -1,7 +1,7 @@
 'use client';
 
 import { formatAddress } from '../address/addressModel';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BadgeCheck, Building2, FileText, IdCard, Mail, MapPin, Phone, Plus, Trash2, Upload } from 'lucide-react';
 import { DOCUMENT_RULES as ONBOARDING_DOCUMENT_RULES, evidenceValid, evidenceFileError, evidenceKey, evidenceGuidance, EVIDENCE_TYPES } from './onboardingEvidence';
 import { WorkflowGroup, WorkflowRow, WorkflowProgress } from '../modals/hospital/HospitalWorkflowLayout';
@@ -24,7 +24,6 @@ const SUMMARY_ROWS = [
 
 export const VerificationStep = ({ card = null }) => {
   const { formData, updateFormData, setStepValid, demo, correctionMode, goToStep } = useOnboarding();
-  const inputRef = useRef(null);
   const [documentError, setDocumentError] = useState('');
   const [selectedType, setSelectedType] = useState(null);
   const guidance = evidenceGuidance(formData, correctionMode);
@@ -120,21 +119,21 @@ export const VerificationStep = ({ card = null }) => {
               </button>;
             })}
           </div>}
-          {selectedType && <div className="flex items-center gap-3 rounded-inner bg-foreground/[0.045] p-3">
+          {selectedType && <div className="flex min-h-14 items-center gap-3 px-2 py-2">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">{EVIDENCE_TYPES.find(type=>type.value===selectedType)?.label}</p>
               <p className="mt-1 text-xs text-muted-foreground">{guidance.examples[selectedType]}</p>
             </div>
             <button type="button" onClick={()=>setSelectedType(null)} className="min-h-11 shrink-0 rounded-button px-2 text-xs font-semibold">Change</button>
           </div>}
-          <button type="button" onClick={() => inputRef.current?.click()} disabled={!selectedType}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-button bg-foreground/[0.075] px-3 text-sm font-semibold hover:bg-foreground/[0.09] disabled:opacity-45">
-            {count ? <Plus className="h-4 w-4" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />} Add file
-          </button>
+          {selectedType && <label className="relative flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-button bg-foreground/[0.075] px-3 text-sm font-semibold hover:bg-foreground/[0.09] focus-within:ring-2 focus-within:ring-ring">
+            {count ? <Plus className="h-4 w-4" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />} <span>Add file</span>
+            <input type="file" aria-label="Add file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+              onChange={handleFiles} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+          </label>}
           {count>0 && <button type="button" onClick={()=>{setAdding(false);setSelectedType(null);setDocumentError('');}} className="mx-auto flex h-11 items-center justify-center rounded-button px-3 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.05]">Cancel add</button>}
         </>}
         {demo && count === 0 && <button type="button" onClick={() => { updateFormData({documents: [{file: new File(['%PDF-1.4\n% Demo only\n%%EOF'], 'sample-registration.pdf', {type: 'application/pdf'}), documentType: 'registration'}]}); setAdding(false); setSelectedType(null); }} className="mx-auto flex h-11 items-center justify-center rounded-button px-3 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.08]">Use sample</button>}
-        <input ref={inputRef} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={handleFiles} className="sr-only" />
 
         <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground" role="status">
           <span>{count ? 'Documents selected' : 'At least one document required.'}</span>

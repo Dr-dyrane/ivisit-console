@@ -26,7 +26,7 @@ export function onboardingCards(stage,data,correction=false) {
     case 'review': return [
       card('summary',correction?'Review the requested changes':'Review your registration',correction?'Check the requested changes.':'Select any detail to make changes.'),
       card('evidence-intro',guidance.title,guidance.detail,true,true),
-      card('evidence','Add verification documents','Choose the document type, then attach a file.',evidenceValid(data.documents)),
+      card('evidence','Add documents','Choose a document type.',evidenceValid(data.documents)),
       card('consent',correction?'Submit requested changes':'Ready to submit?','Confirm your details and accept the terms.'),
     ];
     default:return [];
