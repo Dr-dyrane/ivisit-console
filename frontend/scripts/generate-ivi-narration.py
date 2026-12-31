@@ -19,7 +19,7 @@ def trim(samples):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--model',required=True);parser.add_argument('--voices',required=True);parser.add_argument('--output',required=True);parser.add_argument('--clip');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--model',required=True);parser.add_argument('--voices',required=True);parser.add_argument('--output',required=True);parser.add_argument('--clip');parser.add_argument('--welcome-speed',type=float,default=.84);args=parser.parse_args()
     manifest=json.loads((pathlib.Path(__file__).resolve().parent.parent/'src/components/entry/iviOnboardingNarration.json').read_text())
     out=pathlib.Path(args.output);out.mkdir(parents=True,exist_ok=True)
     k=Kokoro(args.model,args.voices)
@@ -28,9 +28,12 @@ def main():
             if args.clip and clip != args.clip: continue
             if clip=='welcome':
                 # “Ivy” in the phonetic input yields the spoken pronunciation Ivi.
-                first,sr=k.create('Hi, I’m Ivy.',voice='af_heart',speed=.93,lang='en-us')
-                second,sr2=k.create('What’s your name?',voice='af_heart',speed=.93,lang='en-us');assert sr==sr2==24000
-                data=np.concatenate((np.zeros(int(sr*.23),dtype=np.float32),trim(first),np.zeros(int(sr*.25),dtype=np.float32),trim(second),np.zeros(int(sr*.2),dtype=np.float32)))
+                speed=args.welcome_speed
+                hi,sr=k.create('Hi.',voice='af_heart',speed=speed,lang='en-us')
+                name,sr2=k.create('I’m Ivy.',voice='af_heart',speed=speed,lang='en-us')
+                question,sr3=k.create('What’s your name?',voice='af_heart',speed=speed,lang='en-us');assert sr==sr2==sr3==24000
+                # Quiet intentional cadence, explicit natural pauses; no audio effects.
+                data=np.concatenate((np.zeros(int(sr*.20),dtype=np.float32),trim(hi),np.zeros(int(sr*.30),dtype=np.float32),trim(name),np.zeros(int(sr*.53),dtype=np.float32),trim(question),np.zeros(int(sr*.22),dtype=np.float32)))
             else:
                 samples,sr=k.create(prompt,voice='af_heart',speed=.94,lang='en-us');assert sr==24000
                 data=np.concatenate((np.zeros(int(sr*.09),dtype=np.float32),trim(samples),np.zeros(int(sr*.12),dtype=np.float32)))
