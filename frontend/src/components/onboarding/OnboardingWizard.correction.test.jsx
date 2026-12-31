@@ -64,6 +64,8 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     expect(button('Back')).toBeUndefined();
     await click('Continue');
     expect(activeCard()).toBe('evidence-intro');
+    expect(host.querySelector('.entry-setup-center').textContent).toContain('Documents');
+    expect(button('Upload later')).toBeUndefined();
     expect(button('Back').disabled).toBe(false);
     expect(host.querySelector('[data-onboarding-navigation] button[aria-label="Back"]')).toBeNull();
     expect(host.querySelector('.entry-setup-center').textContent).toMatch(/Step \d+ of \d+/);
@@ -78,6 +80,7 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     await click('Continue');
     await click('Continue');
     expect(activeCard()).toBe('evidence');
+    expect(host.querySelector('.entry-setup-center').textContent).toContain('Documents');
     expect(button('Continue').disabled).toBe(true);
     expect(host.textContent).not.toContain('stale.pdf');
     expect(button('Add file').disabled).toBe(true);
