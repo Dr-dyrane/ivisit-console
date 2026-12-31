@@ -9,6 +9,7 @@ STEP = .025
 result = {}
 with tempfile.TemporaryDirectory() as tmp:
     for clip in sorted((ROOT / "public/ivi-narration").glob("*.m4a")):
+        if clip.stem == "arrival": continue
         wav = pathlib.Path(tmp) / (clip.stem + ".wav")
         subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16", str(clip), str(wav)], check=True)
         with wave.open(str(wav), "rb") as audio:
