@@ -27,3 +27,6 @@ Use one guidance-only EntryIviSheet on sign-in, account creation, organization o
 
 ### Organization name (review candidate)
 Flatten the enclosing form, keeping the segmented mode and field materials distinct. Match the shared Login coral, typography, responsive hero gap, 56px field and 16px form rhythm; carry the chosen organization type into the headline (“Find your hospital/clinic”; “Name your ambulance service” because existing claims are unavailable for that type). Use a short, conversational subtitle explaining the possible existing listing, or a warm setup cue for ambulance services. Keep accessible name labels, explicit lookup, optional check guidance and required existing-facility selection. Preserve the approved chooser, back/continue rail and receiver contracts.
+
+### Contact question (review candidate)
+Use the selected type in the question and the actual previous organization name as its subtitle. Two fields remain together (team email required, phone optional); flatten the outer card and keep the shared field geometry, accessible labels, validation and provider contracts.

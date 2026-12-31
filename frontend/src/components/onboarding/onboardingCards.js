@@ -9,6 +9,7 @@ export function onboardingCards(stage,data,correction=false) {
   const card=(id,title,detail,ready=true,centered=false)=>({id,title,detail,ready,centered});
   const guidance=evidenceGuidance(data,correction);
   const organizationNameTitle = { hospital:'Find your hospital', clinic:'Find your clinic', ambulance_service:'Name your ambulance service' }[data.organizationType] || 'Find your organization';
+  const organizationNoun = {hospital:'hospital', clinic:'clinic', ambulance_service:'ambulance service'}[data.organizationType] || 'organization';
   const organizationNameDetail = data.organizationType === 'ambulance_service' ? 'Let’s get your team set up.' : 'You might already be on iVisit.';
   switch(stage){
     case 'account': return [card('account','Create your admin account','Use your work email or continue with Google.')];
@@ -17,7 +18,7 @@ export function onboardingCards(stage,data,correction=false) {
       card('name',organizationNameTitle,organizationNameDetail,existing?Boolean(data.existingFacilityId)&&['hospital','clinic'].includes(data.organizationType):filled(data.organizationName,2)),
     ];
     case 'essentials': return [
-      card('contact','How can we reach your organization?','Use an email your care team can access.',emailPattern.test(String(data.contactEmail||'').trim())),
+      card('contact',`How can we reach your ${organizationNoun}?`,(data.organizationMode === 'existing' ? data.existingFacilityName : data.organizationName)?.trim() || 'Use an email your care team can access.',emailPattern.test(String(data.contactEmail||'').trim())),
       card('location','Where is your organization?','Choose its country, then find or enter the address.',organizationAddressReady(data)),
       card('registration',existing?'Confirm the legal name':'Registration details',existing?'Confirm the legal name and add ownership context if you have it.':'Registration number is optional.',filled(data.organizationName,2)),
     ];

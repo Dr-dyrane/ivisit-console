@@ -22,3 +22,9 @@ test('name step speaks to the selected organization without implying ambulance c
  expect(onboardingCards('organization',{...data,organizationType:'clinic'})[1].title).toBe('Find your clinic');
  expect(onboardingCards('organization',{...data,organizationType:'ambulance_service'})[1]).toMatchObject({title:'Name your ambulance service',detail:'Let’s get your team set up.'});
 });
+
+test('contact question carries chosen type and confirmed organization name',()=>{
+ expect(onboardingCards('essentials',data)[0]).toMatchObject({title:'How can we reach your hospital?',detail:'Sample'});
+ expect(onboardingCards('essentials',{...data,organizationType:'clinic',organizationMode:'existing',existingFacilityName:'Sample Clinic'})[0]).toMatchObject({title:'How can we reach your clinic?',detail:'Sample Clinic'});
+ expect(onboardingCards('essentials',{...data,organizationType:'ambulance_service'})[0].title).toBe('How can we reach your ambulance service?');
+});
