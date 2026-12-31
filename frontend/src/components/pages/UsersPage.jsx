@@ -47,7 +47,7 @@ export const UsersPage = () => {
     isOpen: false, isLoading: false, title: '', description: '',
     onConfirm: () => {}, variant: 'default',
   });
-  const pagination = usePagination(20);
+  const pagination = usePagination(20,{accumulates:true});
   const {
     resetPagination: resetUsersPagination,
     setTotalCount: setUsersTotalCount,
@@ -65,8 +65,8 @@ export const UsersPage = () => {
   const queryFilter = useMemo(() => {
     const roleFilter = resolveUsersRoleFilter(filters);
     return {
-      limit: pagination.itemsPerPage,
-      offset: pagination.paginationRange.start,
+      limit:pagination.loadLimit,
+      offset:0,
       quiet: true,
       role: roleFilter.role,
       forceEmpty: roleFilter.forceEmpty,
@@ -80,6 +80,7 @@ export const UsersPage = () => {
     };
   }, [
     filters,
+    pagination.loadLimit,
     pagination.itemsPerPage,
     pagination.paginationRange.start,
     sortConfig.key,
@@ -196,7 +197,7 @@ export const UsersPage = () => {
     getUserDirectoryRecord(id).then(record=>{
       if(!current)return;
       handledLink.current=key;
-      if(!record){toast.error('User record unavailable in this scope.');return;}
+      if(!record){toast.error('This user is unavailable to your account.');return;}
       setSelectedUser(record);setModalMode('view');setFocused(record.id);
     }).catch(()=>{if(current){handledLink.current=key;toast.error('User record could not load.');}});
     return()=>{current=false;};
@@ -332,6 +333,7 @@ export const UsersPage = () => {
       <div className="min-h-screen">
         <SEOHead title="Users" description="User Management Mission Control" />
         <MobileUsers
+          sourceIsPrefix
           users={userRows}
           loading={loading}
           statistics={derivedStats}
@@ -400,7 +402,6 @@ export const UsersPage = () => {
       </div>
     );
   }
-
   return (
     <div className="min-h-screen text-foreground">
       <SEOHead title="Users" description="Manage user profiles, roles, and verifications." />
@@ -445,5 +446,4 @@ export const UsersPage = () => {
     </div>
   );
 };
-
 export { UsersDesktopWorkspace } from './users/UsersDesktopWorkspace';

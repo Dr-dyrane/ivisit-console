@@ -54,6 +54,7 @@ export const MobileEmergency = ({
   hasMore,
   onLoadMore,
   currentPage = 1,
+  sourceIsPrefix=false,
   loadError,
   onRetry,
   kpiFilter,
@@ -81,6 +82,7 @@ export const MobileEmergency = ({
     hasMore,
     onLoadMore,
     currentPage,
+    sourceIsPrefix,
     kpiFilter,
     selectionEnabled,
     selectedIds,
@@ -268,7 +270,7 @@ export const MobileEmergency = ({
         </PullToRefresh>
       </section>
       <section aria-label="Request management" data-tablet-detail-pane data-scroll-owner="detail" inert={detailCollapsed} hidden={detailCollapsed||tabletMode==='stacked'&&!showDetail} className="min-w-0 min-h-0 flex flex-col overflow-hidden">
-        {controller.activeRequest && !detailBlocked ? detail : <div className="flex min-h-48 flex-1 items-center justify-center text-sm text-muted-foreground" role="status">{awaitingTarget?'Loading requested record…':unavailableTarget?'Request unavailable in your current scope':loading||isFetching||showSkeleton?'Loading request…':loadError?'Requests could not load':displayItems.length?'No request selected':'No requests found'}</div>}
+        {controller.activeRequest && !detailBlocked ? detail : <div className="flex min-h-48 flex-1 items-center justify-center text-sm text-muted-foreground" role="status">{awaitingTarget?'Loading requested record…':unavailableTarget?'This request is unavailable to your account':loading||isFetching||showSkeleton?'Loading request…':loadError?'Requests could not load':displayItems.length?'No request selected':'No requests found'}</div>}
       </section>
     </div>
   );

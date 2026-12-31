@@ -38,7 +38,7 @@ export const useDoctorsPageController = () => {
   const [filters, setFilters] = useState({ kpiFilter: 'all' });
   const [sortConfig, setSortConfig] = useState(STAFF_DEFAULT_SORT);
 
-  const pagination = usePagination(STAFF_PAGE_SIZE);
+  const pagination = usePagination(STAFF_PAGE_SIZE,{accumulates:true});
   const { resetPagination, setTotalCount } = pagination;
   const canManageStaff = isAdmin() || isOrgAdmin();
   const canManageSchedules = canManageStaff && scheduledCareRelease.scheduleReads;
@@ -56,7 +56,7 @@ export const useDoctorsPageController = () => {
       status: filters.status,
       created_at: filters.created_at,
     },
-    isMobile,
+    isMobile:true,
     currentPage: pagination.currentPage,
     itemsPerPage: pagination.itemsPerPage,
     offset: pagination.paginationRange.start,

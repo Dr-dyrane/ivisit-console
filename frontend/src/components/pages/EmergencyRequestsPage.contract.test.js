@@ -78,7 +78,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     // the only caller of the service projection. The page reads the ['emergency']
     // cache, never the raw table, and never invokes the service read directly.
     expect(pageSource).toContain('useEmergencyQuery(queryFilter');
-    expect(queryHookSource).toContain('getEmergencyRequestsPage({ ...filter, abortSignal: signal })');
+    expect(queryHookSource).toContain('readDirectoryPrefix(getEmergencyRequestsPage,{ ...filter, abortSignal: signal })');
     expect(pageSource).not.toContain('getEmergencyRequestsPage({');
     expect(pageSource).not.toContain("supabase.from('emergency_requests')");
     expect(pageSource).not.toContain("supabase.from('payments')");
@@ -113,8 +113,8 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).toContain('...buildRequestsServiceFilter(filters)');
     expect(pageSource).toContain('useEmergencyQuery(queryFilter, { enabled: authReady })');
     expect(pageSource).toContain('kpiFilter: selectedKpiFilter,');
-    expect(pageSource).toContain('limit: pagination.itemsPerPage');
-    expect(pageSource).toContain('offset: pagination.paginationRange.start');
+    expect(pageSource).toContain('limit:pagination.loadLimit');
+    expect(pageSource).toContain('offset:0');
     expect(pageSource).toContain('sortKey: sortConfig.key');
     expect(pageSource).toContain('sortDirection: sortConfig.direction');
     // Sort UI: clickable column headers toggle setSortConfig (VisitsPage/HospitalsPage
@@ -1068,7 +1068,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(pageSource).not.toContain('const [requests, setRequests]');
     expect(pageSource).not.toContain('getEmergencyRequestsPage({');
     expect(queryHookSource).toContain("queryKey: ['emergency', filter]");
-    expect(queryHookSource).toContain('getEmergencyRequestsPage({ ...filter, abortSignal: signal })');
+    expect(queryHookSource).toContain('readDirectoryPrefix(getEmergencyRequestsPage,{ ...filter, abortSignal: signal })');
     expect(queryHookSource).toContain("queryClient.invalidateQueries({ queryKey: ['emergency'] }, options)");
 
     // Write path: mutations wrap the existing RPC services. Terminal states remain

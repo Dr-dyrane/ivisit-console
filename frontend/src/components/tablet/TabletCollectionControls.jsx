@@ -1,8 +1,9 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { TABLET_FOCUS_RING } from './TabletCollectionPage';
+import {DirectoryLoadMore} from '../console/DirectoryLoadMore';
 
-export const TabletPaginationFooter = ({ pagination, loading = false }) => (
+export const TabletPaginationFooter = ({ pagination, loading = false }) => pagination?.accumulates ? <DirectoryLoadMore hasMore={pagination.hasMore} loading={loading||pagination.loadingMore} retry={pagination.retryMore} onLoadMore={pagination.loadMore}/> : (
   <div className="flex items-center justify-between gap-2" aria-label="Pagination">
     <button
       type="button"

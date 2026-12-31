@@ -73,7 +73,7 @@ export const InsuranceDesktopWorkspace = ({
   const signal = buildInsuranceSignal({ active, activeCount, denied, failedEmpty });
   const hasFilter = hasInsuranceWorkspaceFilter(filters);
 
-  useScrollResetOnPage(listRef, pagination.currentPage);
+  useScrollResetOnPage(listRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   const onKeyDown = useListKeyboardNav({
     items: rows,
     focusedItem: focusedPolicy,

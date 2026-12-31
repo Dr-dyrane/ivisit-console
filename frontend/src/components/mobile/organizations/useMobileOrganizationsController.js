@@ -19,6 +19,7 @@ export const useMobileOrganizationsController = ({
   hasMore,
   onLoadMore,
   page,
+  sourceIsPrefix=false,
   loading,
   isFetching,
   isPlaceholderData,
@@ -84,13 +85,13 @@ export const useMobileOrganizationsController = ({
       store.lastSource = sourceOrganizations;
       store.lastPlaceholder = isPlaceholderData;
       if (!isPlaceholderData) {
-        if (page === 1) reset();
+        if (sourceIsPrefix || page === 1) reset();
         sourceOrganizations.forEach(absorb);
       }
     }
 
     return store.order.map((id) => store.byId.get(id));
-  }, [filterSignature, isPlaceholderData, page, sourceOrganizations]);
+  }, [filterSignature, isPlaceholderData, page, sourceOrganizations,sourceIsPrefix]);
 
   const { displayItems: displayOrganizations, isBuffering } = useStableList(
     organizationRows,

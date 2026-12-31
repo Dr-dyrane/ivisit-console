@@ -1,3 +1,4 @@
+import {readDirectoryPrefix} from './readDirectoryPrefix';
 import { useQuery } from '@tanstack/react-query';
 import { getUsersPage } from '../services/profilesService';
 
@@ -19,7 +20,7 @@ import { getUsersPage } from '../services/profilesService';
 export function useProfilesQuery(filter = {}) {
   const query = useQuery({
     queryKey: ['profiles', filter],
-    queryFn: () => getUsersPage(filter),
+    queryFn: () => readDirectoryPrefix(getUsersPage,filter),
     staleTime: 30_000,
     // v5 keepPreviousData - avoids a flash to empty while refetching on filter/page change.
     placeholderData: (previous) => previous,

@@ -42,7 +42,7 @@ export const useOrganizationsPageController = () => {
   const [activeActionFeedback, setActiveActionFeedback] = useState(null);
   const [organizationCommandNotice, setOrganizationCommandNotice] = useState(null);
 
-  const pagination = usePagination(ORGANIZATION_PAGE_SIZE);
+  const pagination = usePagination(ORGANIZATION_PAGE_SIZE,{accumulates:true});
   const {
     itemsPerPage,
     paginationRange,
@@ -64,11 +64,12 @@ export const useOrganizationsPageController = () => {
   const queryFilter = useMemo(() => buildOrganizationQueryFilter({
     filters,
     kpiFilter,
-    itemsPerPage,
-    offset: paginationRange.start,
+    itemsPerPage:pagination.loadLimit,
+    offset:0,
     sortConfig,
   }), [
     filters,
+    pagination.loadLimit,
     itemsPerPage,
     kpiFilter,
     paginationRange.start,

@@ -102,7 +102,7 @@ export const TabletEmergency = ({
       onToggleSelect={onSelect}
       onSelectClick={onSelectClick}
       onSelectAll={onSelectAll}
-      scrollResetKey={pagination?.currentPage}
+      scrollResetKey={pagination?.accumulates ? pagination.scopeRevision : pagination?.currentPage}
       emptyTitle={kpiFilter === 'pending' ? 'Nothing needs attention' : 'No requests found'}
       emptyBody="New requests in this scope will appear here."
       countLabel={`${pagination?.totalCount ?? emergencies.length} requests`}

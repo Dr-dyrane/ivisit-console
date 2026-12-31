@@ -10,7 +10,7 @@ import {
 } from './requestPageModel';
 
 export const useEmergencyRequestsQueryState = ({ authReady, initialKpi = null }) => {
-  const pagination = usePagination(20);
+  const pagination = usePagination(20,{accumulates:true});
   const setRequestTotalCount = pagination.setTotalCount;
   const [requestStats, setRequestStats] = useState(null);
   const [filters, setFilterState] = useState(EMPTY_REQUEST_FILTERS);
@@ -44,13 +44,14 @@ export const useEmergencyRequestsQueryState = ({ authReady, initialKpi = null })
   const queryFilter = useMemo(() => ({
     ...buildRequestsServiceFilter(filters),
     kpiFilter: selectedKpiFilter,
-    limit: pagination.itemsPerPage,
-    offset: pagination.paginationRange.start,
+    limit:pagination.loadLimit,
+    offset:0,
     sortKey: sortConfig.key,
     sortDirection: sortConfig.direction,
     quiet: true,
   }), [
     filters,
+    pagination.loadLimit,
     pagination.itemsPerPage,
     pagination.paginationRange.start,
     selectedKpiFilter,

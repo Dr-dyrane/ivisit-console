@@ -106,7 +106,7 @@ export const VisitsPage = () => {
     isOpen: false,
     request: null,
   });
-  const pagination = usePagination(20);
+  const pagination = usePagination(20,{accumulates:true});
   const { resetPagination } = pagination;
   const canEditVisits = false;
   const canCreateVisits = false;
@@ -120,7 +120,7 @@ export const VisitsPage = () => {
     visitPageError,
     visitPageStats,
     visits,
-  } = useVisitsDataSource({ filters, kpiFilter, pagination, sortConfig, viewMode, compact: isPhone || isTablet });
+  } = useVisitsDataSource({ filters, kpiFilter, pagination, sortConfig, viewMode, compact: true });
   const scheduledActionsEnabled = scheduledCareRelease.scheduledVisitReads
     && scheduledCareRelease.scheduledVisitActions;
 

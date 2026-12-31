@@ -44,6 +44,7 @@ export const MobileOrganizations = ({
   hasMore = false,
   onLoadMore,
   page = 1,
+  sourceIsPrefix=false,
 }) => {
   const warmingUp = useSkeletonWarmup();
   const controller = useMobileOrganizationsController({
@@ -54,6 +55,7 @@ export const MobileOrganizations = ({
     hasMore,
     onLoadMore,
     page,
+    sourceIsPrefix,
     loading,
     isFetching,
     isPlaceholderData,
@@ -205,7 +207,7 @@ export const MobileOrganizations = ({
                     : filters.search
                       ? `No organizations match "${filters.search}".`
                       : hasFilter
-                        ? 'Try clearing filters to see the full registry.'
+                        ? 'Try another filter.'
                         : 'Organizations will appear here when available.'}
                   onRecover={errorMessage
                     ? onRetry

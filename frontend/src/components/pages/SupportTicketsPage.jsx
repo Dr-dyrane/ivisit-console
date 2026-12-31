@@ -163,6 +163,7 @@ export const SupportTicketsPage = () => {
       <div className="min-h-screen">
         <SEOHead title="Support" description="Track support requests and issue follow-up." />
         <MobileSupportTickets
+          sourceIsPrefix
           createAction={createAction}
           tickets={ticketRows}
           stats={supportStats}

@@ -206,7 +206,7 @@ describe('Pricing Page 18 intake contract', () => {
       expect(source).toContain('No price points found');
     }
 
-    expect(page).toContain('const pagination = usePagination(12);');
+    expect(page).toContain('const pagination = usePagination(12,{accumulates:true});');
     expect(page).toContain("usePageHeader('Pricing'");
     expect(page).not.toContain("useViewMode('pricing'");
     expect(page).toContain('<MobilePricing');

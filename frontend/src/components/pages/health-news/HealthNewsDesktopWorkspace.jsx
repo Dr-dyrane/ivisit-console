@@ -66,7 +66,7 @@ export const HealthNewsDesktopWorkspace = ({
   const hasAny = items.length > 0;
   const signal = getNewsSignal({ stats, news: items, kpiFilter, loadError, hasAny });
 
-  useScrollResetOnPage(listScrollRef, pagination.currentPage);
+  useScrollResetOnPage(listScrollRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
     items,
     focusedItem: focusedNews,

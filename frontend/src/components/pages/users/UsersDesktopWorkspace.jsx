@@ -114,7 +114,7 @@ export const UsersDesktopWorkspace = ({
   const hasAny = items.length > 0;
   const signal = getUsersSignal({ stats, kpiFilter, loadError, statisticsError, hasAny });
 
-  useScrollResetOnPage(listScrollRef, pagination.currentPage);
+  useScrollResetOnPage(listScrollRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
     items,
     focusedItem: focusedUser,

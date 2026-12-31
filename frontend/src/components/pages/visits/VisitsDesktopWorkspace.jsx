@@ -135,7 +135,7 @@ export const VisitsDesktopWorkspace = ({
   const [collapsed,setCollapsed]=useState(false);
   const focus=id=>{setCollapsed(false);setFocusedVisitId(id);};
 
-  useScrollResetOnPage(listScrollRef, pagination.currentPage);
+  useScrollResetOnPage(listScrollRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
     items: visits,
     focusedItem: focusedVisit,

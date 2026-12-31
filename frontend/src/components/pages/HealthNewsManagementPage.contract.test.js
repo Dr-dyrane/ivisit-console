@@ -65,13 +65,14 @@ describe('HealthNewsManagementPage intake audit contract', () => {
     expect(routeMetadata).toContain("{ id: 'healthNews', path: '/health-news', minRole: 'org_admin' }");
   });
 
-  it('keeps the phone accumulator out of tablet renders and stabilizes the empty query result', () => {
+  it('shares an accumulating service prefix across breakpoints and stabilizes the empty query result', () => {
     const controller = fs.readFileSync('src/components/pages/health-news/useHealthNewsPageController.js', 'utf8');
     const hook = fs.readFileSync('src/hooks/useHealthNewsQuery.js', 'utf8');
 
-    expect(controller).toContain('const { isPhone, isMobile } = useNavigation();');
-    expect(controller).toContain('if (!isPhone) return;');
-    expect(controller).toContain('[currentPage, isPhone, newsRows]');
+    expect(controller).toContain('itemsPerPage:pagination.loadLimit');
+    expect(controller).toContain('offset:0');
+    expect(controller).toContain('const mobileNewsFeed=newsRows;');
+    expect(controller).not.toContain('mergeMobileNewsFeed');
     expect(hook).toContain('const EMPTY_HEALTH_NEWS_ROWS = Object.freeze([]);');
     expect(hook).toContain('data: query.data?.data ?? EMPTY_HEALTH_NEWS_ROWS');
   });

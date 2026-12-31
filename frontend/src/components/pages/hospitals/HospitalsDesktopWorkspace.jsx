@@ -111,7 +111,7 @@ export const HospitalsDesktopWorkspace = ({
   statusChips[0] = {...statusChips[0],label:'All'};
   statusChips.push({id:'verified',label:'Verified',value:count('verified'),color:'#0284c7'});
 
-  useScrollResetOnPage(listScrollRef, pagination.currentPage);
+  useScrollResetOnPage(listScrollRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
     items: hospitals,
     focusedItem: focusedHospital,

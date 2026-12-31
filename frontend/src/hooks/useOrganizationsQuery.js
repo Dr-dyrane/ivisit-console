@@ -1,3 +1,4 @@
+import {readDirectoryPrefix} from './readDirectoryPrefix';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getOrganizationsPage } from '../services/organizationsService';
 
@@ -25,7 +26,7 @@ import { getOrganizationsPage } from '../services/organizationsService';
 export function useOrganizationsQuery(filter = {}) {
   const query = useQuery({
     queryKey: ['organizations', filter],
-    queryFn: () => getOrganizationsPage(filter),
+    queryFn: () => readDirectoryPrefix(getOrganizationsPage,filter),
     staleTime: 30_000,
     // v5 equivalent of keepPreviousData - avoids a flash to empty while refetching
     // (e.g. when the search or page offset changes).

@@ -269,11 +269,11 @@ export const ApprovalsDesktopWorkspace = ({
           {loading && <SkeletonRows />}
 
           {!loading && !canReview && (
-            <EmptyState icon={Shield} heading="Access restricted" body="This role cannot open Approvals." />
+            <EmptyState icon={Shield} heading="Access restricted" body="Your account doesn’t have access to Approvals." />
           )}
 
           {!loading && canReview && loadError && items.length === 0 && (
-            <LoadErrorState title="Approvals did not load" message={loadError} onRetry={onRetry} />
+            <LoadErrorState title="Couldn’t load approvals" message={loadError} onRetry={onRetry} />
           )}
 
           {!loading && canReview && !loadError && items.length === 0 && (

@@ -187,7 +187,7 @@ export const getVisitSignal = ({ stats, visits, kpiFilter, loadError, viewMode =
       tone: 'primary',
       label: 'Today',
       headline: count > 0 ? `${count} ${noun}${count === 1 ? '' : 's'} today` : `No ${plural} today`,
-      subhead: count > 0 ? 'Pick one record, then review its details.' : "Today's visits will appear here.",
+      subhead: count > 0 ? '' : "Today's visits will appear here.",
     };
   }
 
@@ -236,7 +236,7 @@ export const getVisitSignal = ({ stats, visits, kpiFilter, loadError, viewMode =
     tone: 'primary',
     label: appointment ? 'Appointments' : 'Visits',
     headline: appointment ? (count > 0 ? `${count} ${noun}${count === 1 ? '' : 's'}` : 'No appointments') : (count > 0 ? `${count} visit record${count === 1 ? '' : 's'}` : 'No visit records'),
-    subhead: count > 0 ? 'Pick one record, then review its details.' : 'No visit records are available in this scope.',
+    subhead: count > 0 ? '' : 'No visits to show.',
   };
 };
 

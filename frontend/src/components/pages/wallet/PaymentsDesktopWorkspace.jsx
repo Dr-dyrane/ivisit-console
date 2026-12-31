@@ -35,6 +35,7 @@ export const PaymentsDesktopWorkspace = ({
   loadError,
   hasLoaded,
   isFetching,
+  hasMore, loadingMore, onLoadMore,
   roleKind,
   activeTab,
   setActiveTab,
@@ -67,6 +68,7 @@ export const PaymentsDesktopWorkspace = ({
     search,
     filters,
     onPaymentOpen,
+    hasMore, loadingMore, onLoadMore,
   });
 
   return (

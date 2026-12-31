@@ -66,7 +66,7 @@ export const RequestsDesktopList = ({
   const focusedRowIndex = requests.findIndex(request => request.id === focusedRequest?.id);
   const focusedActivity = getRequestActivityTimestamp(focusedRequest);
 
-  useScrollResetOnPage(listScrollRef, pagination.currentPage);
+  useScrollResetOnPage(listScrollRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   useScrollEdgeFade(listScrollRef);
   useEffect(()=>{
     const frame=requestAnimationFrame(()=>revealRequestRow(focusedRequest?.id,'data-request-row',listScrollRef.current));

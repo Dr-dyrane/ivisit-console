@@ -64,6 +64,7 @@ export const MobileSupportTickets = ({
   hasMore = false,
   onLoadMore,
   currentPage = 1,
+  sourceIsPrefix=false,
   confirmedDeletedTicketIds = EMPTY_TICKET_IDS,
   faqs = [],
 }) => {
@@ -90,6 +91,7 @@ export const MobileSupportTickets = ({
     isFetching,
     onLoadMore,
     currentPage,
+    sourceIsPrefix,
     confirmedDeletedTicketIds,
   });
   const warmingUp = useSkeletonWarmup();
@@ -166,7 +168,7 @@ export const MobileSupportTickets = ({
                     : filters?.search
                       ? `No support requests match "${filters.search}".`
                       : hasFilter
-                        ? 'Try clearing filters to see the full queue.'
+                        ? 'Try another filter.'
                         : createAction ? 'Use New ticket when you need support.' : 'Support requests will appear here.'}
                   onRecover={!errorMessage && (filters?.search || hasFilter)
                     ? () => setFilters((prev) => ({ ...prev, search: '', kpiFilter: 'all', status: [], priority: [], category: [] }))

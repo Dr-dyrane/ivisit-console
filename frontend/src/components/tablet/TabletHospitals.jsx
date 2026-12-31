@@ -60,7 +60,7 @@ export const TabletHospitals = ({
       onSelectAll={onSelectAll} allSelected={allSelected} someSelected={someSelected}
       emptyTitle="No hospitals found" emptyBody="Facilities in this scope will appear here."
       countLabel={`${statistics?.total ?? hospitals.length} hospitals`}
-      scrollResetKey={pagination?.currentPage}
+      scrollResetKey={pagination?.accumulates ? pagination.scopeRevision : pagination?.currentPage}
       footer={pagination?.totalPages > 1
         ? <TabletPaginationFooter pagination={pagination} loading={loading || isFetching} />
         : null}

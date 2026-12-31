@@ -93,7 +93,7 @@ export const PricingDesktopWorkspace = ({
   };
   const grid = selectable ? GRID_SELECT : GRID;
 
-  useScrollResetOnPage(listRef, pagination.currentPage);
+  useScrollResetOnPage(listRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   const onKeyDown = useListKeyboardNav({
     items: rows,
     focusedItem: focusedPrice,

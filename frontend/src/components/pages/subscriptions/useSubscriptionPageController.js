@@ -58,10 +58,10 @@ export const useSubscriptionPageController = () => {
   const [filters, setFilters] = useState(createSubscriptionFilters);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
 
-  const pagination = usePagination(SUBSCRIPTION_PAGE_SIZE);
+  const pagination = usePagination(SUBSCRIPTION_PAGE_SIZE,{accumulates:true});
   const { resetPagination, setTotalCount } = pagination;
   const actorScope = JSON.stringify([profile?.id || null, profile?.organization_id || null, admin, orgAdmin, provider, driver]);
-  const pagingScope = JSON.stringify([actorScope, isMobile]);
+  const pagingScope = JSON.stringify([actorScope]);
   const [previousPagingScope, setPreviousPagingScope] = useState(pagingScope);
   if (previousPagingScope !== pagingScope) {
     setPreviousPagingScope(pagingScope);
@@ -77,8 +77,8 @@ export const useSubscriptionPageController = () => {
       currentPage: pagination.currentPage,
       itemsPerPage: pagination.itemsPerPage,
     },
-    sortConfig, compact: isMobile,
-  }), compact: isMobile, actorScope }), [filters, pagination.currentPage, pagination.itemsPerPage, sortConfig, isMobile, actorScope]);
+    sortConfig, compact: true,
+  }), compact: true, actorScope }), [filters, pagination.currentPage, pagination.itemsPerPage, sortConfig, isMobile, actorScope]);
 
   const {
     subscribers,
@@ -173,9 +173,7 @@ export const useSubscriptionPageController = () => {
     clearSelection();
   }, [clearSelection, filters, sortConfig.direction, sortConfig.key]);
 
-  useEffect(() => {
-    if (!isMobile) clearSelection();
-  }, [clearSelection, isMobile, pagination.currentPage]);
+  useEffect(() => { clearSelection(); }, [clearSelection, pagination.scopeRevision]);
 
   const roleKind = useMemo(() => getSubscriptionRoleKind({
     admin,

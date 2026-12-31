@@ -275,12 +275,12 @@ describe('dedicated tablet presentation ownership', () => {
     ['./TabletAmbulances.jsx', '../pages/ambulances/ambulancePageModel.js', 'currentPage * itemsPerPage'],
   ];
 
-  it.each(WINDOWED_PAGES)('%s paginates honestly via TabletPaginationFooter (i1)', (file) => {
+  it.each(WINDOWED_PAGES)('%s uses the accumulating directory footer (i1)', (file) => {
     const source = read(file);
     expect(source).toContain('<TabletPaginationFooter');
     expect(source).not.toContain('Load more');
-    // A page change resets the rows viewport to the top.
-    expect(source).toContain('scrollResetKey={pagination?.currentPage}');
+    // Appending preserves the viewport; only a scope change resets it.
+    expect(source).toContain('scrollResetKey={pagination?.accumulates ? pagination.scopeRevision : pagination?.currentPage}');
   });
 
   it.each(ACCUMULATING_PAGES)('%s keeps Load more only because its DATA SOURCE accumulates (i1)', (file, modelPath, recipe) => {

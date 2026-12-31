@@ -19,15 +19,13 @@ import {
   getHealthNewsRoleKind,
   hasAppliedFilters,
   HEALTH_NEWS_EMPTY_STATS,
-  mergeMobileNewsFeed,
 } from './healthNewsPageModel';
 
 const TRENDING_TOPICS_TILE_LIMIT = 5;
 
 export const useHealthNewsPageController = () => {
-  const { isPhone, isMobile } = useNavigation();
+  const { isMobile } = useNavigation();
   const { isAdmin, isOrgAdmin } = useAuth();
-  const [mobileNewsFeed, setMobileNewsFeed] = useState([]);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [filters, setFilters] = useState({});
   const [kpiFilter, setKpiFilter] = useState('all');
@@ -37,7 +35,7 @@ export const useHealthNewsPageController = () => {
   const [modalMode, setModalMode] = useState(null);
   const [activeActionFeedback, setActiveActionFeedback] = useState(null);
   const actionFeedbackTimerRef = useRef(null);
-  const pagination = usePagination(20);
+  const pagination = usePagination(20,{accumulates:true});
   const {
     currentPage,
     itemsPerPage,
@@ -61,12 +59,13 @@ export const useHealthNewsPageController = () => {
   const queryFilter = useMemo(() => buildHealthNewsQueryFilter({
     filters,
     kpiFilter,
-    itemsPerPage,
-    offset: paginationRange.start,
+    itemsPerPage:pagination.loadLimit,
+    offset:0,
     sortConfig,
   }), [
     filters,
     kpiFilter,
+    pagination.loadLimit,
     itemsPerPage,
     paginationRange.start,
     sortConfig,
@@ -88,7 +87,8 @@ export const useHealthNewsPageController = () => {
   const loadError = healthNewsError;
   const fetchHealthNews = refetch;
   const newsRows = useMemo(() => (Array.isArray(healthNews) ? healthNews : []), [healthNews]);
-  const visibleStatsRows = isPhone && mobileNewsFeed.length > 0 ? mobileNewsFeed : newsRows;
+  const mobileNewsFeed=newsRows;
+  const visibleStatsRows=newsRows;
   const statsUnavailable = projectionStats.available === false;
   const stats = useMemo(() => (
     statsUnavailable
@@ -138,14 +138,6 @@ export const useHealthNewsPageController = () => {
     setTotalCount(count || 0);
   }, [count, setTotalCount]);
 
-  useEffect(() => {
-    if (!isPhone) return;
-    setMobileNewsFeed((previousRows) => mergeMobileNewsFeed({
-      previousRows,
-      pageRows: newsRows,
-      currentPage,
-    }));
-  }, [currentPage, isPhone, newsRows]);
 
   const markActionFeedback = useCallback((actionId) => {
     if (!actionId) return;
@@ -160,7 +152,6 @@ export const useHealthNewsPageController = () => {
 
   const handleApplyFilters = useCallback((nextFiltersOrUpdater) => {
     resetPagination();
-    setMobileNewsFeed([]);
     setFilters((currentFilters) => (
       typeof nextFiltersOrUpdater === 'function'
         ? nextFiltersOrUpdater(currentFilters)
@@ -170,7 +161,6 @@ export const useHealthNewsPageController = () => {
 
   const handleKpiFilterChange = useCallback((nextFilter) => {
     resetPagination();
-    setMobileNewsFeed([]);
     setKpiFilter(nextFilter);
   }, [resetPagination]);
 

@@ -1,3 +1,4 @@
+import {readDirectoryPrefix} from './readDirectoryPrefix';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getHealthNewsPage } from '../services/healthNewsService';
 
@@ -26,7 +27,7 @@ const EMPTY_HEALTH_NEWS_ROWS = Object.freeze([]);
 export function useHealthNewsQuery(filter = {}) {
   const query = useQuery({
     queryKey: ['healthNews', filter],
-    queryFn: () => getHealthNewsPage(filter),
+    queryFn: () => readDirectoryPrefix(getHealthNewsPage,filter),
     staleTime: 30_000,
     // v5 equivalent of keepPreviousData - avoids a flash to empty while refetching
     // (e.g. when the KPI/category filter or page offset changes).

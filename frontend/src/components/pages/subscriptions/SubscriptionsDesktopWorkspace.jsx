@@ -38,7 +38,7 @@ export const SubscriptionsDesktopWorkspace = ({ rows, stats, denied, loading, is
   const descriptor=active === 'all' ? '' : `${active} `;
   const signalHeadline = activeCount == null ? 'Subscriber count unavailable' : activeCount ? `${activeCount} ${descriptor}subscriber${activeCount === 1 ? '' : 's'}` : `No ${descriptor}subscribers`;
   const signal = denied ? { icon: Users, tone: 'muted', label: 'Access unavailable', headline: 'Subscriber access is unavailable', subhead: 'This account does not have access to subscriber records.' } : failedEmpty ? { icon: AlertTriangle, tone: 'danger', label: 'Load failed', headline: 'Subscribers did not load', subhead: 'Try again to view subscribers.' } : { icon: option.icon, tone: activeCount ? (active === 'new' ? 'clear' : 'primary') : 'muted', label: option.label, headline: signalHeadline, subhead: 'View subscriber status, plan type, and welcome email details. Subscriber and email changes are currently unavailable.' };
-  useScrollResetOnPage(listRef, pagination.currentPage);
+  useScrollResetOnPage(listRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   const onKeyDown = useListKeyboardNav({ items: rows, focusedItem: focusedSubscriber, setFocusedId: setFocused, onOpen: onView, scrollRef: listRef, rowAttr: 'data-subscription-row' });
   // Selection is navigation-only until a subscriber command receiver is proved. The page owns
   // the visible-row selection state; this workspace only renders its admin-gated controls.

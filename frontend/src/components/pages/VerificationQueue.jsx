@@ -121,7 +121,7 @@ const ScopedVerificationQueue = () => {
   const selectable = canApprove;
 
   const listScrollRef = useRef(null);
-  useScrollResetOnPage(listScrollRef, pagination.currentPage);
+  useScrollResetOnPage(listScrollRef, pagination.scopeKey);
   const handleListKeyDown = useListKeyboardNav({
     items: sortedItems,
     focusedItem,
@@ -142,7 +142,7 @@ const ScopedVerificationQueue = () => {
 
   useEffect(() => {
     clearSelection();
-  }, [pagination.currentPage, clearSelection]);
+  }, [pagination.scopeKey, clearSelection]);
 
   const handleBulkAction = useCallback((approved) => (
     executeBulkAction([...selectedIds], approved, clearSelection)
@@ -231,7 +231,7 @@ const ScopedVerificationQueue = () => {
   const setMobileFilters = useCallback((updater) => {
     setFilters((current) => (typeof updater === 'function' ? updater(current) : updater));
     pagination.resetPagination();
-  }, [pagination, setFilters]);
+  }, [pagination.resetPagination, setFilters]);
 
   const handoff = useCompactDetailHandoff({
     records:sortedItems, compact:isPhone || isTablet, phone:isPhone,

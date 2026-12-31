@@ -61,9 +61,9 @@ describe('VerificationQueue Approvals desktop contract', () => {
     // admin gate (canApprove ? ... : null) survives unchanged.
     expect(source).toContain('onVerify={canApprove ? modalVerifyHandler : null}');
     expect(source).toContain('canApprove={canApprove}');
-    expect(source).toContain('Admin approval required');
+    expect(source).toContain('Only platform admins can approve applications.');
     expect(source).toContain('Access restricted');
-    expect(source).toContain('This role cannot open Approvals.');
+    expect(source).toContain('Your account doesn’t have access to Approvals.');
     expect(source).not.toContain('canVerifyProviders');
   });
 
@@ -190,7 +190,8 @@ describe('VerificationQueue Approvals desktop contract', () => {
     // not just the branch bodies: a one-line inversion of either fully misroutes F4 while
     // the branch-body substrings stay present (2026-07-10 adversarial review, major gap).
     expect(source).toContain("const isProviders = queueType === 'providers';");
-    expect(source).toContain("const activeItems = queueType === 'providers' ? providers : organizations;");
+    expect(source).toContain("const activeItems = resultScope===scopeKey?(queueType === 'providers' ? providers : organizations):EMPTY_APPROVAL_ROWS;");
+    expect(source).toContain('activeScopeRef.current!==scopeKey');
     expect(source).toContain('verifyProviderCommand: verifyProvider');
     expect(source).toContain('verifyOrganizationCommand: verifyOrganization');
     expect(source).toContain('if (isProviders) await verifyProviderCommand(id, true);');

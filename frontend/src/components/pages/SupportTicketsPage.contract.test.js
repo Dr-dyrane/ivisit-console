@@ -341,7 +341,7 @@ describe('SupportTicketsPage canonical source contract', () => {
     expect(page).not.toContain('setSupportStats(');
     expect(page).not.toContain('setSupportError(');
     expect(page).not.toContain('getSupportTicketsPage({');
-    expect(queryHookSource()).toContain('getSupportTicketsPage({ ...filter, abortSignal: signal })');
+    expect(queryHookSource()).toContain('readDirectoryPrefix(getSupportTicketsPage,{ ...filter, abortSignal: signal })');
     expect(queryHookSource()).toContain("queryKey: ['support', filter]");
     expect(queryHookSource()).toContain("queryClient.invalidateQueries({ queryKey: ['support'] }, options)");
     expect(mutationsHookSource()).toContain('applyOptimisticUpsert');

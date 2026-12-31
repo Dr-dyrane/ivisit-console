@@ -233,7 +233,7 @@ export const MobileInsurance = ({
                     hint={filters?.search
                       ? `No policies match "${filters.search}".`
                       : controller.hasFilter
-                        ? 'Try clearing filters to see the full policy list.'
+                        ? 'Try another filter.'
                         : controller.kpiEmptyCause
                           ? `No policies in the ${controller.activeKpiLabel} scope.`
                           : 'Policy records for this scope will appear here.'}

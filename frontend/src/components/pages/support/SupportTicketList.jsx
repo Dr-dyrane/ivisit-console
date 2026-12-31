@@ -59,7 +59,7 @@ export const SupportTicketList = ({
   sortConfig,
 }) => {
   const listScrollRef = useRef(null);
-  useScrollResetOnPage(listScrollRef, pagination.currentPage);
+  useScrollResetOnPage(listScrollRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage);
   const handleListKeyDown = useListKeyboardNav({
     items,
     focusedItem: focusedTicket,
