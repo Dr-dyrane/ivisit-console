@@ -11,7 +11,8 @@ import '../../features/copilot/components/iviBloomEntrance.css';
 // composer and footer; never mount authenticated tools or conversation history.
 export function EntryIviSheet({onClose, prompts = [], resolve, support = false}) {
   const [reply, setReply] = useState(null);
-  const ask = question => setReply(resolve(question,reply));
+  const [voiceTurn,setVoiceTurn]=useState(0);
+  const ask = question => {setVoiceTurn(previous=>previous+1);setReply(resolve(question,reply));};
   return <MobileDetailSheet isOpen onClose={onClose} title="Ivi" workflowActive focusedMaterial onWorkflowClose={onClose}
     workflow={<>
       <WorkflowSheetHeader title="Ivi" />
@@ -28,6 +29,6 @@ export function EntryIviSheet({onClose, prompts = [], resolve, support = false})
         </section>}
         {support && <a href="https://www.ivisit.ng/support" target="_blank" rel="noopener noreferrer" className="block min-h-11 text-center text-sm text-muted-foreground">Contact support</a>}
       </div>
-      <DetailRailActions><CopilotComposer onAsk={ask}/></DetailRailActions>
+      <DetailRailActions><CopilotComposer onAsk={ask} voiceReply={{key:voiceTurn,text:reply?[reply.title,reply.body].filter(Boolean).join('. '):null}}/></DetailRailActions>
     </>}/>;
 }

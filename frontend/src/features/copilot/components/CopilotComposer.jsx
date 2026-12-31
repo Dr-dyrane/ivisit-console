@@ -1,12 +1,13 @@
 import React, { useCallback, useLayoutEffect, useRef, useState, useId } from 'react';
-import { ArrowUp, Mic, Square } from 'lucide-react';
+import { ArrowUp, Mic, Square, Headphones } from 'lucide-react';
 import {useAuth} from '../../../contexts/AuthContext';
 import {iviSessionScope} from '../iviSessionMemory';
 import {useIviVoiceInput} from '../hooks/useIviVoiceInput';
+import {useIviVoiceConversation} from '../hooks/useIviVoiceConversation';
 
 const LIMIT = 160;
 
-export const CopilotComposer = ({ onAsk, disabled = false }) => {
+export const CopilotComposer = ({ onAsk, disabled = false, voiceReply }) => {
   const inputId=useId(), remainingId=inputId+'-remaining';
   const [question, setQuestion] = useState('');
   const [expanded, setExpanded] = useState(false);
@@ -17,6 +18,9 @@ export const CopilotComposer = ({ onAsk, disabled = false }) => {
     setQuestion(previous=>[previous,text].filter(Boolean).join(' ').slice(0,LIMIT));
     textarea.current?.focus({preventScroll:true});
   }});
+  const conversation=useIviVoiceConversation({scope,reply:voiceReply,inputIdle:voice.state==='idle',disabled});
+  const toggleConversation=()=>{voice.stop();conversation.toggle();};
+  const toggleMic=()=>{conversation.interrupt();void voice.toggle();};
   useLayoutEffect(()=>setQuestion(''),[scope]);
   const remaining = LIMIT - question.length;
 
@@ -41,6 +45,7 @@ export const CopilotComposer = ({ onAsk, disabled = false }) => {
     if (disabled || !question.trim()) return;
     const intent = question.trim();
     voice.stop();
+    conversation.expectReply();
     setQuestion('');
     textarea.current.blur();
     onAsk(intent);
@@ -62,13 +67,17 @@ export const CopilotComposer = ({ onAsk, disabled = false }) => {
           }}
           className="block w-full min-h-[44px] max-h-[132px] resize-none overflow-y-auto bg-transparent pl-3 pr-2 py-2.5 text-base leading-6 focus:outline-none focus-visible:ring-0"
           placeholder="Ask Ivi…"/>
+        {conversation.enabled&&<p role="status" className="pl-3 pb-1 text-xs text-muted-foreground">{conversation.speaking?'Ivi is speaking. Tap the mic to interrupt.':'Voice conversation · review and send each turn.'}</p>}
+        {conversation.message&&<p role="status" className="pl-3 pb-1 text-xs text-muted-foreground">{conversation.message}</p>}
         {voice.message&&<p role="status" className="pl-3 pb-1 text-xs text-muted-foreground">{voice.message}</p>}
         {voice.state!=='idle'&&<p role="status" className="pl-3 pb-1 text-xs text-muted-foreground">{voice.state==='listening'?'Listening on this device…':'Checking on-device voice input…'}</p>}
         {remaining <= 20 && <p id={remainingId} className="pl-3 pb-1 text-xs text-muted-foreground" role="status">
           {remaining === 0 ? '160 character limit reached' : remaining+' characters left'}
         </p>}
       </div>
-      <button type="button" disabled={disabled} aria-label={voice.state==='idle'?'Dictate question':'Stop dictation'} aria-pressed={voice.state!=='idle'} onClick={voice.toggle}
+      {voiceReply!==undefined&&<button type="button" aria-label={conversation.enabled?'End voice conversation':'Start voice conversation'} aria-pressed={conversation.enabled} disabled={disabled&&!conversation.enabled} onClick={toggleConversation}
+        className={`shrink-0 rounded-pill w-11 h-11 flex items-center justify-center disabled:opacity-40 ${conversation.enabled?'bg-foreground text-background':'text-foreground hover:bg-foreground/10'}`}><Headphones size={20} aria-hidden="true"/></button>}
+      <button type="button" disabled={disabled} aria-label={voice.state==='idle'?(conversation.speaking?'Interrupt Ivi and dictate':'Dictate question'):'Stop dictation'} aria-pressed={voice.state!=='idle'} onClick={toggleMic}
         className="shrink-0 rounded-pill w-11 h-11 flex items-center justify-center text-foreground hover:bg-foreground/10 disabled:opacity-40">
         {voice.state==='idle'?<Mic size={20} aria-hidden="true"/>:<Square size={18} aria-hidden="true"/>}
       </button>

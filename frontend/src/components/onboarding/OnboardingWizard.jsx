@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Pause } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Pause, Volume2, VolumeX } from 'lucide-react';
 import { ActionTooltip } from '../ui/ActionTooltip';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 import { AdminAccountStep } from './AdminAccountStep';
@@ -11,6 +11,7 @@ import { OrganizationDetailsStep } from './OrganizationDetailsStep';
 import { VerificationStep } from './VerificationStep';
 import {OnboardingIviHelp} from './OnboardingIviHelp';
 import {EntryHero, EntrySetupChrome} from '../entry/AtlasEntry';
+import {useIviPromptVoice} from '../entry/useIviPromptVoice';
 import { onboardingCards } from './onboardingCards';
 import {OnboardingGuideTrigger,OnboardingGuidePlayer} from './OnboardingGuide';
 import {publicOnboardingChapter} from './publicOnboardingMedia';
@@ -175,6 +176,16 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
   }, [activeKey]);
   useEffect(()=>{if(activeIndex!==cardIndex)setCardIndex(activeIndex);},[activeIndex,cardIndex,setCardIndex]);
 
+  // Read only the approved visible question, never the dynamic subtitle
+  // (which can contain a name, email, organization, or other private values).
+  const prompt=card.id==='account'?(confirmationRequired?null:accountQuestion===0?`Hi, I’m Ivi. ${accountHeading} What should I call you?`:accountQuestion===1?accountHeading:null):card.title;
+  const promptVoice=useIviPromptVoice({scope:JSON.stringify([user?.id,profile?.role,profile?.organization_id,Boolean(demo),Boolean(correctionMode)]),promptKey:activeKey+':'+(card.id==='account'?accountQuestion:''),prompt,
+    blocked:watchingGuide||helpOpen||paused||authPending||isSubmitting||submissionUncertain||confirmationRequired||isPreparingCorrection||correctionLoadFailed||demoCompleted});
+  const voiceLabel=promptVoice.enabled?'Turn off Ivi voice':promptVoice.message?'Try Ivi voice again':'Listen to Ivi';
+  const voiceControl=prompt&&!watchingGuide&&!helpOpen&&!authPending&&!isSubmitting&&!submissionUncertain?<>
+    <ActionTooltip label={promptVoice.message||voiceLabel}><button type="button" className="entry-voice-control entry-setup-control" aria-label={voiceLabel} aria-pressed={promptVoice.enabled} onClick={promptVoice.toggle}>{promptVoice.enabled?<Volume2 size={18} aria-hidden="true"/>:<VolumeX size={18} aria-hidden="true"/>}</button></ActionTooltip>
+    {promptVoice.message&&<span className="sr-only" role="status">{promptVoice.message}</span>}
+  </>:null;
   const currentExitControl = typeof exitControl === "function" ? exitControl({submitting: isSubmitting}) : exitControl;
   const alternate = (content) => <>
     <EntrySetupChrome exit={currentExitControl} />
@@ -234,7 +245,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
       {taskVisible ? <Navigation {...navigation} />  : <EntrySetupChrome exit={currentExitControl} />}
       <div className={taskVisible ? 'entry-grid entry-anchored-grid' : 'entry-overlay'}>
         <div hidden={!taskVisible}>
-          <EntryHero reserveSubtitle={["account", "name", "contact", "location", "registration"].includes(card.id)}>
+          <EntryHero voiceControl={voiceControl} speaking={promptVoice.speaking} reserveSubtitle={["account", "name", "contact", "location", "registration"].includes(card.id)}>
             <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.id === 'type' ? <><span className="entry-type-title-line">What type</span>{' '}<span className="entry-type-title-line">of organization?</span></> : card.id === 'account' ? accountHeading : card.title}</h1>
             {card.id === 'account' && accountSubtitle && <p>{accountSubtitle}</p>}
             {card.id === 'name' && <p>{card.detail}</p>}

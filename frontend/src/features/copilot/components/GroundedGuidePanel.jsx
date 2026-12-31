@@ -28,6 +28,7 @@ import {IviMark} from './IviMark';
 import {IviPresence} from './IviPresence';
 import './iviBloomEntrance.css';
 import {CopilotComposer} from './CopilotComposer';
+import {privateVoiceReply} from '../hooks/useIviVoiceConversation';
 import { findGuideTopics, getGuideAccessAdvice, safeArchiveQuestion, getGuideTopicTitle, getGuideContextTopic, getGuideCapabilityReply, getGuideFollowup, getDispatchBlockerFollowup } from '../groundedGuide';
 
 import {iviLanguagePreview,iviGuideLanguageEnabled,interpretIviQuestion} from '../services/iviIntentService';
@@ -65,6 +66,7 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   const restoredReview=getReviewMemory(reviewKind);
   const restoredTopic=topics.find(topic=>topic.id===restoredSnapshot?.guideState?.topicId);
   const resumeGuide=restoredTopic&&restoredTurns.length>0;
+  const [voiceTurn,setVoiceTurn]=useState(0);
   const [history,setHistory]=useState(()=>resumeGuide?restoredTurns.slice(0,-1):restoredTurns);
   const [turn,setTurn]=useState(()=>resumeGuide?restoredTurns.at(-1).question:initialQuestion);
   const activeTurn=useRef(null);
@@ -131,6 +133,9 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   useEffect(()=>{if(!turn)return;const frame=requestAnimationFrame(()=>activeTurn.current?.scrollIntoView?.({block:'start',behavior:reduceMotion?'instant':'smooth'}));return ()=>cancelAnimationFrame(frame);},[turn,reduceMotion]);
   const pendingTopic = pending && draft && selected?.id.startsWith('invite-');
   const currentReply=creating==='pending' ? {title:'Pending people',body:'Demo only. No account or invitation.'} : knowledge?{title:knowledge.title,body:knowledge.body}:capabilityReply?{title:capabilityReply.title,body:capabilityReply.body}:selected?{title:creating?(selected.id==='add-hospital'?'Hospital registration workflow':selected.id==='dispatch'?'Responder offer workflow':selected.id==='schedules'?'Staff scheduling workflow':selected.id.startsWith('invite-')?'Staff invitation workflow':selected.id==='beds'?'Bed capacity workflow':'Support submission workflow'):selected.steps[step]?.title,body:creating?(settled==='rehearsed'?'Demo review completed. No invitation was sent.':settled==='confirmed'?(selected.id==='beds'?'Demo change verified.':'Submission confirmed.'):settled==='uncertain'?'Submission could not be confirmed. Check the owning workspace before retrying.':'Draft opened. Submission is not implied.'):followupNote||selected.steps[step]?.body}:denied.length?{title:'Access unavailable',body:denied.map(item=>item.detail).join(' ')}:{title:matches?.length?'Choose a workflow.':'No verified guide matched.'};
+  // Only public, deterministic guide copy can speak. Map evidence, draft
+  // values, live summaries and archived content never enter speech synthesis.
+  const voiceReply={key:voiceTurn,pending:Boolean(languageStage),text:capabilityReply?.ephemeral||creating?privateVoiceReply:[currentReply.title,currentReply.body].filter(Boolean).join('. ')};
   const archiveReply=capabilityReply?.ephemeral?{title:"Map",body:"Map result shown. Ask again for the current view."}:currentReply;
   const snapshot=JSON.stringify({turns:(turn?[...history,{question:turn,response:archiveReply}].slice(-7):history).map(entry=>({...entry,question:safeArchiveQuestion(entry.question)})),guideState:selected&&!creating&&!settled?{topicId:selected.id,step}:undefined,reviewKind:reviewKind||undefined});
   useEffect(()=>{if(!languageStage)onSnapshot?.(archiveId??sessionId,JSON.parse(snapshot));},[onSnapshot,sessionId,archiveId,snapshot,languageStage]);
@@ -142,6 +147,7 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
   const choose=(entry,keepTurn=false)=>{setReviewKind(null);setKnowledge(null);if(!turn&&!keepTurn)setTurn(entry.title);setSelectedId(entry.id);contextTopic.current=entry.id;setCapabilityReply(null);setFollowupNote(null);setStep(0);setError(false);};
   const ask=question=>{
     if(languageStage)return;
+    setVoiceTurn(previous=>previous+1);
     const lesson=readinessReply(question,knowledge);
     if(lesson){
       archive();setTurn(question);setKnowledge(lesson);setSelectedId(null);setMatches([]);
@@ -216,7 +222,7 @@ const GuideContent = ({topics=[],pathname,onOpenWorkflow,profile,onBusy,onOpenEx
     {turn&&<div key={"reply:"+turn} data-ivi-reply-mark data-ivi-thinking={Boolean(languageStage)} className="flex items-center gap-2"><IviMark size={30}/></div>}
     {denied.length>0&&<div role="status" className="space-y-3 px-1"><p className="text-sm font-semibold">Access unavailable</p>{denied.map(item=><div key={item.id} className="space-y-1"><p className="text-sm font-medium">{item.title}</p><p className="text-sm leading-relaxed text-muted-foreground">{item.detail}</p></div>)}</div>}
     {languageStage?<div role="status" className="flex items-center justify-between text-sm text-muted-foreground px-1">{languageStage}<TapButton className="min-h-11 px-2" onClick={stopLanguage}>Stop</TapButton></div>:reply}
-    {!activeWorkflow&&<DetailRailActions>{iviLanguagePreview&&<p className="text-xs text-muted-foreground text-center mb-2">AI preview · Use fictional examples only</p>}<CopilotComposer onAsk={ask} disabled={Boolean(languageStage)}/></DetailRailActions>}
+    {!activeWorkflow&&<DetailRailActions>{iviLanguagePreview&&<p className="text-xs text-muted-foreground text-center mb-2">AI preview · Use fictional examples only</p>}<CopilotComposer onAsk={ask} disabled={Boolean(languageStage)} voiceReply={voiceReply}/></DetailRailActions>}
   </motion.section>;
   if(restoredReview&&!turn)return conversation(<div className="space-y-3 px-1">
     {canResumeReview(reviewKind,tools)&&(restoredReview.refresh?onFactualAsk:onOpenWorkflow)?<WorkflowPrimary onClick={()=>restoredReview.refresh?onFactualAsk?.(restoredReview.refresh):onOpenWorkflow(restoredReview.topic)}>{restoredReview.refresh?'Check now':getCopilotCommand(tools.command(restoredReview.topic)?.command?.id)?.label||'Open workspace'}<ArrowRight size={16}/></WorkflowPrimary>:<p role="status" className="text-sm text-muted-foreground">This check is unavailable in your current workspace.</p>}

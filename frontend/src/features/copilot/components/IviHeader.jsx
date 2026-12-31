@@ -21,7 +21,7 @@ export const IviHeader=({onClose,onNewChat,disabled=false,newChatDisabled=false,
   const currentTopic=review?.dispatchMode?'Dispatch queue':review?.completedMode?'Completed rides':review?'Request review':today?'Today':null;
   const contextDot=({active:"bg-sky-500",success:"bg-emerald-500",primary:"bg-primary",muted:"bg-muted-foreground"})[navigationIdentity(location.pathname).tone]||"bg-muted-foreground";
   const leaveHistory=()=>{setHistoryOpen(false);setDeleteRequested(null);};
-  const enterHistory=()=>{setHistoryOpen(true);setDeleteRequested(null);setShowAll(false);};
+  const enterHistory=()=>{window.dispatchEvent(new Event('ivi-voice-stop'));setHistoryOpen(true);setDeleteRequested(null);setShowAll(false);};
   const remove=()=>{if(deleteRequested?.all)copilot.clearSessionHistory?.();else if(deleteRequested)copilot.deleteSessionThread?.(deleteRequested.id);setDeleteRequested(null);};
   const historyFocused=!hideHistory&&historyOpen&&!copilot.discardRequested;
   const header=<header data-ivi-header data-ivi-history-open={historyFocused?true:undefined} data-workflow-sheet-header={mobile?true:undefined} className="relative space-y-2">

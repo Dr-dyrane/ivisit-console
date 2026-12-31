@@ -6,6 +6,7 @@ import {bedIdentity,requestIdentity} from '../../../constants/recordIdentity';
 import {DetailRailActions} from '../../../components/console/WorkspaceStage';
 import {IviMark} from './IviMark';
 import {CopilotComposer} from './CopilotComposer';
+import {privateVoiceReply} from '../hooks/useIviVoiceConversation';
 import {requestAgeText} from '../requestConversation';
 import {iviLanguagePreview} from '../services/iviIntentService';
 import {IviDispatchPanel} from './IviDispatchPanel';
@@ -61,6 +62,6 @@ export function ReviewConversationPanel({review,onAsk,onChoose,onOpen,onHandoff,
     {activeOffer?<IviDispatchPanel key={activeOffer.scope} profile={profile} initialSelection={activeOffer.selection} onCancel={()=>{setOffer(null);setSettled(false);}} onOpenRequests={()=>onHandoff('requests')} onSettlement={()=>setSettled(true)} onBusy={onBusy}/>:ready&&<WorkflowPrimary onClick={startOffer}>Prepare offer <ChevronRight size={16}/></WorkflowPrimary>}
     {review.pending&&review.pendingQuestion&&<p className="ml-auto max-w-[87%] w-fit surface-card rounded-card px-4 py-3 whitespace-pre-wrap break-words">{review.pendingQuestion}</p>}
     {review.pending&&<div role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><span data-ivi-thinking="true" className="shrink-0"><IviMark size={26}/></span>{review.stage||'Checking requests'}<TapButton onClick={onStop} className="ml-auto min-h-11 px-2">Stop</TapButton></div>}
-    {!activeOffer&&<DetailRailActions>{iviLanguagePreview&&<p className="text-xs text-muted-foreground text-center mb-2">AI preview · Use fictional examples only</p>}<CopilotComposer onAsk={ask} disabled={review.pending}/></DetailRailActions>}
+    {!activeOffer&&<DetailRailActions>{iviLanguagePreview&&<p className="text-xs text-muted-foreground text-center mb-2">AI preview · Use fictional examples only</p>}<CopilotComposer onAsk={ask} disabled={review.pending} voiceReply={{key:review.turns.at(-1),pending:review.pending,text:privateVoiceReply}}/></DetailRailActions>}
   </section>;
 }

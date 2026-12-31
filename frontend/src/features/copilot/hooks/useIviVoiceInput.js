@@ -32,8 +32,8 @@ export function useIviVoiceInput({disabled,scope,onText}){
   useEffect(()=>{
     const hidden=()=>{if(document.hidden)stop();};
     const leave=()=>stop();
-    document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',leave);
-    return ()=>{document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',leave);};
+    document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',leave);window.addEventListener('blur',leave);window.addEventListener('ivi-voice-stop',leave);
+    return ()=>{document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',leave);window.removeEventListener('blur',leave);window.removeEventListener('ivi-voice-stop',leave);};
   },[]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle=async()=>{
     if(disabled)return;

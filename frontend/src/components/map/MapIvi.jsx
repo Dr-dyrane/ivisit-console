@@ -2,6 +2,7 @@ import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {useAuth} from '../../contexts/AuthContext';
 import {getOperationalReadScope} from '../../utils/operationalReadScope';
 import {CopilotComposer} from '../../features/copilot/components/CopilotComposer';
+import {privateVoiceReply} from '../../features/copilot/hooks/useIviVoiceConversation';
 import {IviMark} from '../../features/copilot/components/IviMark';
 import {IviPresence} from '../../features/copilot/components/IviPresence';
 import '../../features/copilot/components/iviBloomEntrance.css';
@@ -230,6 +231,6 @@ export function MapIviConversation(){
    <div ref={end}/>
    </div>
    {ivi.guideAvailable&&<button type="button" className="min-h-10 text-sm text-muted-foreground font-medium text-left px-2" onClick={()=>ivi.openGuide('')}>Explore console workflows</button>}
-   <CopilotComposer onAsk={ask}/>
+   <CopilotComposer onAsk={ask} voiceReply={{key:turns.at(-1),text:privateVoiceReply}}/>
  </div>;
 }
