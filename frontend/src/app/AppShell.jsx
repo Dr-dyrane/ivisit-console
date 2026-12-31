@@ -59,7 +59,7 @@ export const AppShell = ({ children, routeLocation }) => {
             data-shell-content
             style={{
               paddingLeft: hideNav || usesCompactNavigation ? 0 : sidebarWidth + (isBleedPage ? 20 : 48),
-              paddingRight: (usesCompactNavigation || isBleedPage) ? 0 : 48,
+              paddingRight: (hideNav || usesCompactNavigation || isBleedPage) ? 0 : 48,
               paddingTop: (hideNav || usesCompactNavigation) ? 0 : (isBleedPage ? 0 : (isScrolledDown ? 0 : 16)),
               paddingBottom: hideNav || compactChrome ? 0 : 'calc(16px + var(--safe-bottom))',
             }}

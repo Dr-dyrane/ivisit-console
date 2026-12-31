@@ -9,6 +9,7 @@ describe('console data loading motion contract', () => {
     expect(shell).toContain('data-shell-content');
     expect(shell).not.toMatch(/<motion\.|\blayout\s*\n|animate=\{|transition-all/);
     expect(shell).toContain('paddingLeft: hideNav || usesCompactNavigation ? 0 : sidebarWidth + (isBleedPage ? 20 : 48)');
+    expect(shell).toContain('paddingRight: (hideNav || usesCompactNavigation || isBleedPage) ? 0 : 48');
     const config = source('contexts/LayoutContext.jsx').split('export const usePageShell')[1];
     expect(config).toContain('useLayoutEffect(() => {');
   });
