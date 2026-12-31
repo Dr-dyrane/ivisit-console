@@ -29,7 +29,7 @@ export const LoginPage = () => {
 
   return (
     <AtlasEntry className="overflow-y-auto">
-      <main className="entry-grid" hidden={helpOpen} style={helpOpen ? {display:"none"} : undefined} aria-label="Care team console">
+      <main className="entry-grid" aria-label="Care team console">
         <EntryHero>
           <h1>{welcome ? 'Welcome back.' : controller.stepTitle}</h1>
           {welcome && <span id="entry-email-hint" className="sr-only">{controller.stepDescription}</span>}

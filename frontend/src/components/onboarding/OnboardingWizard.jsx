@@ -143,6 +143,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
   const accountGuideNeeded = card.id !== 'account' || Boolean(flowError);
   const [paused,setPaused] = useState(false);
   const [helpOpen,setHelpOpen]=useState(false);
+  const helpTrigger=useRef(null);
   const [openGuideKey,setOpenGuideKey]=useState(null);
   const guideTrigger=useRef(null);
   const guideMedia=accountGuideNeeded ? publicOnboardingChapter({cardId:card.id,user,profile,correctionMode,confirmationRequired,reviewEdit,busy:authPending||isSubmitting||submissionUncertain}) : null;
@@ -213,10 +214,10 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
     </section>
   );
 
-  const taskVisible = !helpOpen && !watchingGuide;
+  const taskVisible = !watchingGuide;
   const navigation = { authPending, cards, cardIndex: activeIndex, completedCards, totalCards, journeyProgress, exitControl: currentExitControl, accountQuestion, setAccountQuestion };
   return (
-    <section className="entry-journey" aria-labelledby={watchingGuide?"onboarding-guide-title":helpOpen?"onboarding-ivi-title":"onboarding-step-title"}>
+    <section className="entry-journey" aria-labelledby={watchingGuide?"onboarding-guide-title":"onboarding-step-title"}>
       {taskVisible ? <Navigation {...navigation} />  : <EntrySetupChrome exit={currentExitControl} />}
       <div className={taskVisible ? 'entry-grid' : 'entry-overlay'}>
         <div hidden={!taskVisible}>
@@ -234,7 +235,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
                 organizationMode={formData.organizationMode} correctionMode={correctionMode}
                 onClose={() => {
                   setHelpOpen(false);
-                  requestAnimationFrame(() => headingRef.current?.focus({preventScroll:true}));
+                  requestAnimationFrame(() => helpTrigger.current?.focus({preventScroll:true}));
                 }} />
             )}
             {watchingGuide && <OnboardingGuidePlayer media={guideMedia} onClose={closeGuide} />}
@@ -261,7 +262,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
                 <OnboardingGuideTrigger ref={guideTrigger} media={guideMedia} onClick={() => setOpenGuideKey(guideKey)} />
               )}
               {!authPending && !isSubmitting && !submissionUncertain && (
-                <button type="button" onClick={() => setHelpOpen(true)}
+                <button type="button" ref={helpTrigger} onClick={() => setHelpOpen(true)}
                   className="min-h-11 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground">
                   Ask Ivi
                 </button>

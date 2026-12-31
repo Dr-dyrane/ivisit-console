@@ -72,8 +72,9 @@ describe('Set Password Page 20 admission contract', () => {
     expect(page).toContain("setRecoveryStatus('success')");
     expect(page).toContain("window.history.replaceState({}, '', '/set-password')");
     expect(page).toContain("navigate('/', { replace: true })");
-    expect(page).toContain('aria-busy={loading}');
-    expect(page).toContain("data-state={loading ? 'pending' : 'ready'}");
+    expect(page).toContain('<PrimaryButton loading={loading} disabled={!canSetPassword}>');
+    expect(page).toContain('passwordSchema.safeParse(password).success && password === confirmPassword');
+    expect(page).toContain('<LoginIviHelp step="recovery"');
     expect(page).toContain("aria-label={showPassword ? 'Hide new password' : 'Show new password'}");
     expect(page).toContain("aria-label={showConfirmPassword ? 'Hide confirmed password' : 'Show confirmed password'}");
   });

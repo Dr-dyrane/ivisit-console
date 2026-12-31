@@ -4,6 +4,9 @@ import {MemoryRouter} from 'react-router-dom';
 import {OnboardingWizard} from './OnboardingWizard';
 import {publicOnboardingChapter} from './publicOnboardingMedia';
 
+jest.mock('../mobile/MobileDetailSheet',()=>({MobileDetailSheet:({workflow,onClose})=><div role="dialog"><button type="button" onClick={onClose}>Close sheet</button>{workflow}</div>}));
+jest.mock('../mobile/canon/WorkflowSheetNavigation',()=>({WorkflowSheetHeader:()=>null}));
+jest.mock('../console/WorkspaceStage',()=>({DetailRailActions:({children})=>children}));
 jest.mock('./publicOnboardingMedia',()=>({publicOnboardingChapter:jest.fn()}));
 
 const mockCreate = jest.fn();
@@ -131,7 +134,7 @@ test('account progresses one field at a time with guarded final submit and optio
     expect(host.textContent).not.toMatch(/Why verification|What documents do I need|Can I upload later/);
     await act(async () => buttons('Which email should I use?')[0].click());
     expect(host.querySelector('[aria-live="polite"]').textContent).toContain('Use your work email');
-    await act(async () => buttons('Return to registration')[0].click());
+    await act(async () => buttons('Close sheet')[0].click());
     expect(host.querySelector('[autocomplete="new-password"]').value).toBe('fixture-only-value');
   } finally {
     mockState.flowError = '';

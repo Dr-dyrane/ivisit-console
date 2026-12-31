@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { supabase } from '../../lib/supabase';
 import ThemeToggle from '../ui/theme-toggle';
 import { AtlasEntry, EntryHero } from '../entry/AtlasEntry';
+import { LoginIviHelp } from './login/LoginIviHelp';
+import { PrimaryButton } from './login/LoginPrimitives';
 
 const passwordSchema = z.string().min(8, 'Use at least 8 characters');
 const RECOVERY_CHECK_TIMEOUT_MS = 5000;
@@ -66,6 +68,10 @@ export const SetPasswordPage = () => {
   const [loading, setLoading] = useState(false);
   const [recoveryStatus, setRecoveryStatus] = useState('checking');
   const [formError, setFormError] = useState('');
+  const [helpOpen, setHelpOpen] = useState(false);
+  const helpTrigger = useRef(null);
+  const closeHelp = () => { setHelpOpen(false); requestAnimationFrame(() => helpTrigger.current?.focus({preventScroll:true})); };
+  const canSetPassword = passwordSchema.safeParse(password).success && password === confirmPassword;
 
   const verifyRecoverySession = useCallback(async () => {
     const sequence = ++checkSequenceRef.current;
@@ -170,8 +176,9 @@ export const SetPasswordPage = () => {
 
   return (
     <AtlasEntry className="min-h-[100dvh] overflow-y-auto">
-      <main className="mx-auto my-auto flex w-full max-w-[440px] flex-col justify-center py-8">
-        <section className="w-full max-w-[440px]" aria-live="polite">
+      <main className={recoveryStatus === "ready" ? "entry-grid" : "mx-auto my-auto flex w-full max-w-[440px] flex-col justify-center py-8"}>
+        {recoveryStatus === "ready" && <EntryHero><h1>Set your password</h1><p>Use at least 8 characters.</p></EntryHero>}
+        <section className="w-full" aria-live="polite">
           {recoveryStatus === 'checking' && (
             <div role="status" className="text-center">
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-foreground/[0.055] text-muted-foreground dark:bg-white/[0.07]">
@@ -212,8 +219,7 @@ export const SetPasswordPage = () => {
 
           {recoveryStatus === 'ready' && (
             <div>
-              <EntryHero><h1>Set your password</h1><p>Use at least 8 characters.</p></EntryHero>
-              <form onSubmit={handleSetPassword} className="entry-task entry-login-task mt-6 space-y-3">
+              <form onSubmit={handleSetPassword} className="entry-task entry-login-task space-y-4">
                 <div>
                   <label htmlFor="new-password" className="sr-only">New password</label>
                   <div className="relative rounded-inner bg-foreground/[0.045] focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
@@ -242,9 +248,9 @@ export const SetPasswordPage = () => {
                   </p>
                 )}
 
-                <button type="submit" disabled={loading} aria-busy={loading} data-state={loading ? 'pending' : 'ready'} className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background workflow-primary-falloff transition-[background,transform] hover:bg-foreground/90 active:scale-[0.99] disabled:opacity-55">
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <>Set password <ArrowRight className="h-4 w-4" aria-hidden="true" /></>}
-                </button>
+                <PrimaryButton loading={loading} disabled={!canSetPassword}>
+                  Set password <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </PrimaryButton>
               </form>
             </div>
           )}
@@ -254,10 +260,14 @@ export const SetPasswordPage = () => {
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" /><span>Back to sign in</span>
               </Link>
             )}
-            <div className="entry-login-utilities"><ThemeToggle size="lg" variant="canvas" /></div>
+            {recoveryStatus !== 'success' && <div className="entry-login-centered">
+              <button type="button" ref={helpTrigger} disabled={loading} onClick={() => setHelpOpen(true)} className="min-h-11 text-sm font-medium text-muted-foreground">Ask Ivi</button>
+              <ThemeToggle size="lg" variant="canvas" />
+            </div>}
           </div>
         </section>
       </main>
+      {helpOpen && recoveryStatus !== "success" && <LoginIviHelp step="recovery" onClose={closeHelp}/> }
     </AtlasEntry>
   );
 };
