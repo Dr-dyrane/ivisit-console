@@ -54,7 +54,9 @@ describe('Login Page 19 admission contract', () => {
     expect(page).toContain('supabase.auth.signInWithOAuth({');
     expect(page).toContain('provider: "google"');
     expect(page).toContain('<Link to="/onboarding"');
-    expect(page).toContain('https://www.ivisit.ng/support');
+    expect(read('src/components/pages/login/LoginIviHelp.jsx')).toContain('https://www.ivisit.ng/support');
+    expect(page).toContain('Ask Ivi</button>');
+    expect(page).not.toContain('Trouble signing in? Contact support');
     expect(page).toContain('<ThemeToggle size="lg" variant="canvas" />');
     expect(page).toContain('(!welcome || controller.error)');
 

@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, CircleHelp } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { AtlasEntry, EntryHero } from '../entry/AtlasEntry';
 import { Link } from 'react-router-dom';
 import ThemeToggle from '../ui/theme-toggle';
@@ -10,6 +10,7 @@ import {
   SecurityLoginStep,
 } from './login/LoginSteps';
 import { useLoginController } from './login/useLoginController';
+import { LoginIviHelp } from './login/LoginIviHelp';
 
 const stepMotion = {
   enter: (direction) => ({ x: direction > 0 ? 16 : -16, opacity: 0 }),
@@ -22,10 +23,13 @@ export const LoginPage = () => {
 
   const reduced = useReducedMotion();
   const welcome = controller.activeStep === 'email';
+  const [helpOpen, setHelpOpen] = useState(false);
+  const helpTrigger = useRef(null);
+  const closeHelp = () => { setHelpOpen(false); requestAnimationFrame(() => helpTrigger.current?.focus({preventScroll:true})); };
 
   return (
     <AtlasEntry className="overflow-y-auto">
-      <main className="entry-grid" aria-label="Care team console">
+      <main className="entry-grid" hidden={helpOpen} style={helpOpen ? {display:"none"} : undefined} aria-label="Care team console">
         <EntryHero>
           <h1>{welcome ? 'Welcome back.' : controller.stepTitle}</h1>
           {welcome && <span id="entry-email-hint" className="sr-only">{controller.stepDescription}</span>}
@@ -106,16 +110,14 @@ export const LoginPage = () => {
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             )}
-            {(!welcome || controller.error) && <div className="entry-login-utilities">
+            {(!welcome || controller.error) && <div className="entry-login-centered">
+              <button type="button" ref={helpTrigger} onClick={() => setHelpOpen(true)} className="min-h-11 flex items-center justify-center text-sm font-medium text-muted-foreground">Ask Ivi</button>
               {!welcome && <ThemeToggle size="lg" variant="canvas" />}
-              <a href="https://www.ivisit.ng/support" target="_blank" rel="noopener noreferrer"
-                className="entry-setup-control" aria-label="Trouble signing in? Contact support">
-                <CircleHelp size={20} aria-hidden="true" />
-              </a>
             </div>}
           </div>
         </section>
       </main>
+      {helpOpen && <LoginIviHelp step={controller.activeStep} onClose={closeHelp} />}
     </AtlasEntry>
   );
 };
