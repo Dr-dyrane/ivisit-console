@@ -29,6 +29,9 @@ export const GROUP_PANEL_FLAT = 'rounded-inner surface-group surface-page-elevat
 export const GROUP_PANEL_CANVAS = 'px-3 py-1.5';
 // Full-page groups use the existing page gutter and row padding; no second horizontal inset.
 export const GROUP_PANEL_PAGE_CANVAS = 'py-1.5';
+// A menu sheet already owns its Atlas plane. All ordinary groups within it
+// use the same gutter as its navigation rows, including embedded page actions.
+export const AtlasGroupPlane = React.createContext(false);
 
 // Hairline whisper: /0.08 alpha, h-px, inset past the orb + gap (62px for 40px
 // orbs, 56px for 36px orbs). The shared group supplies the trailing inset.
@@ -58,17 +61,21 @@ export const RowGroupDivider = ({family, needed=false, inset=62}) =>
   ROW_SEMANTICS[family]?.hairline === 'when-needed' && needed ? <Hairline inset={inset}/> : null;
 
 // Group header: sentence-case BOLD + tabular count (never all-caps).
-export const GroupPanel = ({ label, count, action, frosted = true, family = 'record', surface = 'grouped', children }) => (
+export const GroupPanel = ({ label, count, action, frosted = true, family = 'record', surface = 'grouped', children }) => {
+  const onAtlasPlane = React.useContext(AtlasGroupPlane);
+  const groupSurface = onAtlasPlane ? 'page' : surface;
+  return (
   <div data-row-family={family}>
     <div className="flex items-center justify-between px-1 pb-2.5">
       <SectionHeading>{label}</SectionHeading>
       {action || <span className="text-xs font-medium text-muted-foreground tabular-nums">{count}</span>}
     </div>
-    <div data-group-surface={surface} className={surface === "page" ? GROUP_PANEL_PAGE_CANVAS : surface === "canvas" ? GROUP_PANEL_CANVAS : frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
+    <div data-group-surface={groupSurface} className={groupSurface === "page" ? GROUP_PANEL_PAGE_CANVAS : groupSurface === "canvas" ? GROUP_PANEL_CANVAS : frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
       {children}
     </div>
   </div>
-);
+  );
+};
 
 // The collapsed group has at most five visible rows, including disclosure.
 // Keep any currently selected/followed record in its own group. If a bulk

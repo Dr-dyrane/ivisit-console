@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Lock, Sparkles, X } from 'lucide-react';
+import { AtlasGroupPlane } from '../../mobile/canon/GroupedList';
 
 export const ContextPanelAccessDenied = () => (
   <div className="p-0 md:p-6 scrollbar-hide">
@@ -60,7 +61,7 @@ export const ContextPanelFrame = ({ children, useMockData, embeddedMenu = false 
       <ContextPanelHeader useMockData={useMockData} />
     </div>}
     <div className={embeddedMenu?'min-w-0':'flex-1 overflow-y-auto px-0 pb-6 md:px-4 md:pb-6'}>
-      {children}
+      <AtlasGroupPlane.Provider value={embeddedMenu}>{children}</AtlasGroupPlane.Provider>
     </div>
   </div>
 );

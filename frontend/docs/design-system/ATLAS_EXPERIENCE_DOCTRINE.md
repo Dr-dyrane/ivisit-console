@@ -175,3 +175,14 @@ keyboard focus. No transaction or mutation was triggered. The test is
 `scripts/preview-regressions/fixture-atlas-responsive-transition.cjs`, verified
 against the stamped production-safe candidate. This proves the existing
 Requests stack/pane mechanism, not a blanket conversion of all deeper flows.
+
+### Menu sheet: one plane, not cards on cards (Dec 31)
+
+The menu sheet itself is the Atlas surface. Primary navigation, More, Demo and
+embedded contextual groups all share its existing horizontal gutter with no
+group fill or elevation. Ask Ivi and Account settings are direct rows; the
+segmented toggle retains only the meaningful selected indicator. Preserve
+identity glyphs, selected/hover/focus states, count badges, pinned chrome
+clearance, disclosure and role-scoped actions. Individual functional controls
+and meaningful metric cards keep their own visual semantics. The group-plane
+context applies only to the embedded menu, not unrelated record sheets.

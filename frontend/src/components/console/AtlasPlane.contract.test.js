@@ -27,3 +27,17 @@ describe('Atlas-first page surface law', () => {
     expect(source).not.toContain('rounded-card bg-card/68 shadow-e2 backdrop-blur-xl');
   });
 });
+
+it('lets the menu sheet own the only group plane without removing row states or controls', () => {
+  const menu = read('src/components/navigation/MobileNavMenu.jsx');
+  const chrome = read('src/components/navigation/context-panel/ContextPanelChrome.jsx');
+  const groups = read('src/components/mobile/canon/GroupedList.jsx');
+  expect(menu).not.toContain('GROUP_PANEL_FLAT');
+  expect(menu.match(/data-group-surface="page" className=\{GROUP_PANEL_PAGE_CANVAS\}/g)).toHaveLength(3);
+  expect(menu).toContain("aria-current={active ? 'page' : undefined}");
+  expect(menu).toContain('aria-expanded={moreOpen}');
+  expect(menu).toContain('aria-pressed={activeTab');
+  expect(chrome).toContain('<AtlasGroupPlane.Provider value={embeddedMenu}>');
+  expect(groups).toContain("const groupSurface = onAtlasPlane ? 'page' : surface;");
+  expect(groups).toContain('groupSurface === "page" ? GROUP_PANEL_PAGE_CANVAS');
+});

@@ -13,7 +13,7 @@ import { mobileMotion } from '../mobile/mobileMotion';
 import { useScrollEdgeFade } from '../../hooks/useScrollEdgeFade';
 import { AccountOrb } from './AccountOrb';
 import { DockGlyph, hasDockGlyph } from './DockGlyph';
-import { GROUP_PANEL_FLAT, ROW_IDENTITY_TONES, RowTrailingValue } from '../mobile/canon/GroupedList';
+import { GROUP_PANEL_PAGE_CANVAS, ROW_IDENTITY_TONES, RowTrailingValue } from '../mobile/canon/GroupedList';
 import { readNavigationCount } from '../../config/rowSemantics';
 import { navigationIdentity } from '../../config/navigationIdentity';
 import { getAccessibleNav, getMobileMenuNavigation } from '../../config/navigation';
@@ -156,7 +156,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = fals
                 </div>
 
                 {/* TAB TOGGLE (Subtle Segmented Control) */}
-                <div data-menu-segments className="rounded-inner surface-card flex relative mb-3">
+                <div data-menu-segments className="rounded-inner flex relative mb-3">
                     <motion.div
                         className="absolute top-0.5 bottom-0.5 bg-foreground/[0.08] dark:bg-white/[0.10] rounded-button"
                         initial={false}
@@ -189,7 +189,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = fals
 
             {/* 2. MAIN CONTENT AREA */}
             <div ref={menuScrollRef} data-scroll-edge-fade data-menu-scrollport className="absolute inset-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-2 no-scrollbar">
-                {(useRouteIvi ? copilot.routeIviAvailable : copilot.guideAvailable)&&<TapCard onClick={()=>{onClose();if(useRouteIvi) copilot.openRouteIvi();else copilot.openGuide();}} className={rowClass+' surface-card rounded-card mb-3'}>
+                {(useRouteIvi ? copilot.routeIviAvailable : copilot.guideAvailable)&&<TapCard onClick={()=>{onClose();if(useRouteIvi) copilot.openRouteIvi();else copilot.openGuide();}} className={rowClass+' mb-3'}>
                     <span className="h-9 w-9 flex shrink-0 items-center justify-center"><IviMark size={28}/></span>
                     <span className="flex-1 min-w-0 text-sm md:text-base font-medium">Ask Ivi</span>
                 </TapCard>}
@@ -205,7 +205,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = fals
                             {/* Primary routes stay directly reachable from overflow even when the
                                 compact bottom island does not allocate them a resting slot. */}
                             <nav
-                                className={GROUP_PANEL_FLAT}
+                                data-group-surface="page" className={GROUP_PANEL_PAGE_CANVAS}
                                 data-mobile-primary-navigation
                                 aria-label="Primary pages"
                             >
@@ -214,7 +214,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = fals
 
                             {menuNavigation.more.length > 0 && (
                                 <div ref={moreSectionRef} className="space-y-1" style={moreOpen ? { minHeight: Math.max(0, (menuScrollRef.current?.clientHeight || 0) - (menuHeaderRef.current?.offsetHeight || 0) - (menuFooterRef.current?.offsetHeight || 0)) } : undefined}>
-                                  <div className={GROUP_PANEL_FLAT}>
+                                  <div data-group-surface="page" className={GROUP_PANEL_PAGE_CANVAS}>
                                     <TapButton onClick={toggleMore}
                                         className={rowClass}
                                         aria-label="More destinations" aria-description={`${menuNavigation.more.length} destinations`} aria-expanded={moreOpen} aria-controls="mobile-menu-more">
@@ -234,7 +234,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = fals
                             )}
 
                             {onSwitchToDemo && (
-                                <div className={GROUP_PANEL_FLAT}>
+                                <div data-group-surface="page" className={GROUP_PANEL_PAGE_CANVAS}>
                                     <TapButton onClick={onSwitchToDemo} disabled={demoSwitchPending} aria-busy={demoSwitchPending} className={rowClass}>
                                         <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center ${ROW_IDENTITY_TONES.muted}`}><PlayCircle size={18} aria-hidden="true" /></span>
                                         <span className="min-w-0 flex-1 text-sm md:text-base font-medium text-foreground">{demoSwitchPending ? (demoSwitchActive ? 'Returning to live…' : 'Entering Demo…') : (demoSwitchActive ? 'Exit Demo' : 'Switch to Demo')}</span>
@@ -246,7 +246,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = fals
 
                             {showPageActions && (
                                 // Page commands retain their own controls; the containing group is canvas.
-                                <div className="p-4" data-group-surface="canvas">
+                                <div className="py-4" data-group-surface="page">
                                     <p className="text-[13px] font-bold text-muted-foreground mb-3 ml-1">Page actions</p>
                                     <div className="flex flex-wrap gap-2">
                                         {headerConfig.actions}
@@ -262,7 +262,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = fals
                             exit={{opacity:0,x:reduceMotion?0:8}} transition={mobileMotion.quick}
                             className="pt-2"
                         >
-                            {contextAction && <TapButton className="w-full flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-card surface-card mb-3" onClick={()=>{onClose();window.dispatchEvent(new CustomEvent('phoneRouteActionRequested'));}}><contextAction.icon className="w-5 h-5"/>{contextAction.label}</TapButton>}
+                            {contextAction && <TapButton className="w-full flex items-center gap-3 px-2 py-3 min-h-[44px] rounded-inner hover:bg-foreground/[0.05] mb-3" onClick={()=>{onClose();window.dispatchEvent(new CustomEvent('phoneRouteActionRequested'));}}><contextAction.icon className="w-5 h-5"/>{contextAction.label}</TapButton>}
                             <ContextPanel embeddedMenu />
                         </motion.div>
                     )}
@@ -290,7 +290,7 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = fals
 
                 <TapButton
                     onClick={() => handleNavigate('/settings')}
-                    className="w-full flex items-center gap-3 p-2.5 rounded-inner surface-card"
+                    className="w-full flex items-center gap-3 p-2.5 rounded-inner hover:bg-foreground/[0.05]"
                     aria-label="Open account settings"
                 >
                     <AccountOrb profile={profile} user={user}/>
