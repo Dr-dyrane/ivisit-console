@@ -65,3 +65,6 @@ Copy is content, not a spacer: the [global copy-justification rule](CONSOLE_DESI
 
 
 **Tooltip law.** The shared Console glass tooltip replaces native browser title bubbles. Use ActionTooltip on labelled icon controls (Back, Close, Theme), FadingText only for measured overflow, and no tooltip for self-explanatory visible action labels. Preserve accessible names, focus and action semantics. Do not strip meaningful disabled reasons or iframe accessibility titles.
+
+
+**Final receipt.** After verified provisioning, use one centered Atlas receipt, organization name under the title, flat copyable identification/status rows and Open Console. Review remains pending; ownership remains unchanged until approval. Missing or mismatched receipt fails closed with an appropriate return action. Isolated practice shows Practice complete, never claims a live submission. The entry bloom takes one gentle 2% four-second breath after its 640ms arrival, then rests; Reduce Motion is static and small launcher glyphs remain still.

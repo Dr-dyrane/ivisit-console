@@ -25,3 +25,15 @@
   0%, 15%, 100% { filter: brightness(1); }
   57% { filter: brightness(1.16); }
 }
+
+/* Entry Ivi acknowledges arrival and takes one quiet breath, then rests.
+   Keep the whole automatic movement under five seconds; no layout shift. */
+@media (prefers-reduced-motion: no-preference) {
+  .entry-hero > svg[data-ivi-mark] {
+    animation: ivi-bloom-entrance 640ms, ivi-entry-breath 4s 640ms ease-in-out;
+  }
+}
+@keyframes ivi-entry-breath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}

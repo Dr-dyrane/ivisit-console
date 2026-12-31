@@ -32,13 +32,13 @@ describe('Onboarding Success Page 22 receiver contract', () => {
     expect(page).toContain('const result = location.state?.result;');
     expect(page).toContain('result?.provisioningVerified === true');
     expect(page).toContain("organization?.walletState === 'ready'");
-    expect(page).toContain('Submitted for review');
-    expect(page).toContain('is ready for review');
+    expect(page).toContain('Registration submitted');
+    expect(page).toContain('{organization.name}');
     expect(page).toContain('Facility ownership claim');
-    expect(page).toContain('Ownership and verification remain unchanged until approval.');
-    expect(page).toContain('Your organization and wallet are prepared. Verification remains pending until review is complete.');
+    expect(page).toContain('Ownership unchanged until approval.');
+    expect(page).toContain('trailingValue="Pending"');
     expect(page).toContain('Review evidence');
-    expect(page).toContain('Complete in Console');
+    expect(page).toContain('Open Console');
     expect(page).toContain('<a href="/"');
     expect(context).toContain("navigate('/onboarding-success', { replace: true, state: { result } });");
   });
@@ -49,7 +49,7 @@ describe('Onboarding Success Page 22 receiver contract', () => {
 
     expect(gate).toContain('Direct-link and refresh behavior: admitted degraded state.');
     expect(page).toContain('Registration status unavailable');
-    expect(page).toContain('No verified provisioning result was found for this page.');
+    expect(page).toContain('Registration status unavailable');
     expect(page).toContain('<Link to="/onboarding"');
     expect(page).toContain('Return to registration');
     expect(page).toContain('href="mailto:support@ivisit.ng"');
@@ -61,7 +61,7 @@ describe('Onboarding Success Page 22 receiver contract', () => {
   it('keeps the confirmation compact and on canonical calm tokens', () => {
     const page = read('src/components/pages/OnboardingSuccessPage.jsx');
 
-    for (const token of ['rounded-icon', 'rounded-inner', 'rounded-pill', 'rounded-button']) {
+    for (const token of ['rounded-icon', 'rounded-button', 'WorkflowGroup iconRows flat','<AtlasEntry']) {
       expect(page).toContain(token);
     }
     for (const removed of [

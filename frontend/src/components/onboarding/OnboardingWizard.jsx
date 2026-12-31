@@ -181,14 +181,17 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
     <div className="entry-setup-appearance-only">{appearanceControl}</div>
   </>;
 
-  if (demoCompleted) return alternate(
-    <section className="mx-auto w-full max-w-[560px] surface-group rounded-card p-4 text-center sm:p-8" role="status">
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-emerald-500/10 text-emerald-700 dark:text-emerald-200"><CheckCircle2 className="h-7 w-7" aria-hidden="true" /></span>
-      <p className="mt-5 text-xs font-semibold text-muted-foreground">Demo complete</p>
-      <h1 className="mt-2 console-display-heading text-foreground">Registration submitted</h1>
-      <p className="mt-3 text-sm leading-6 text-muted-foreground">This was a practice registration. No documents were uploaded, no organization was created, and no access or verification changed.</p>
-      <button type="button" onClick={restartDemo} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background">Try again <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
-    </section>
+  if (demoCompleted) return (
+    <div className="entry-pause-layout">
+      <EntrySetupChrome exit={currentExitControl} />
+      <section className="entry-pause-receipt mx-auto w-full max-w-[560px] px-4 text-center sm:px-7" role="status">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-emerald-500/10 text-emerald-700 dark:text-emerald-200"><CheckCircle2 className="h-7 w-7" aria-hidden="true" /></span>
+        <h1 className="mt-5 console-display-heading text-foreground">Practice complete</h1>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">Nothing was submitted for review.</p>
+        <button type="button" onClick={restartDemo} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background workflow-primary-falloff">Try again <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+        <div className="entry-setup-appearance-only">{appearanceControl}</div>
+      </section>
+    </div>
   );
 
   if (correctionLoadFailed) return alternate(

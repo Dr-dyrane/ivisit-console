@@ -7,7 +7,10 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, ArrowRight, Building2, CheckCircle2, Clock, FileCheck2, WalletCards } from 'lucide-react';
 import { WorkflowGroup, WorkflowRow } from '../modals/hospital/HospitalWorkflowLayout';
 import { useAuth } from '../../contexts/AuthContext';
+import { AtlasEntry } from '../entry/AtlasEntry';
 import ThemeToggle from '../ui/theme-toggle';
+
+const primaryClass = 'flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background workflow-primary-falloff hover:bg-foreground/90';
 
 export const OnboardingSuccessPage = () => {
   const location = useLocation();
@@ -27,19 +30,14 @@ export const OnboardingSuccessPage = () => {
 
   return (
     <>
-      <Helmet><title>Registration Submitted | iVisit Console</title></Helmet>
-      <div className="min-h-[100dvh] bg-background console-entry-canvas text-foreground">
-        <header className="mx-auto flex h-16 w-full max-w-4xl items-center justify-between px-3 sm:px-8">
-          <span className="text-sm font-semibold">iVisit Console</span>
-          <ThemeToggle size="xs" />
-        </header>
-
-        <main className="mx-auto flex w-full max-w-4xl justify-center px-3 pb-14 pt-8 sm:px-8 sm:pt-14">
+      <Helmet><title>{hasSubmissionResult ? 'Registration Submitted' : 'Registration Status'} | iVisit Console</title></Helmet>
+      <AtlasEntry className="overflow-y-auto onboarding-native-setup">
+        <main className="entry-registration">
           <motion.section
-            initial={reduced ? false : { opacity: 0, y: 14 }}
+            initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduced ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-[520px]"
+            className="entry-receipt mx-auto my-auto w-full max-w-[520px] py-6"
           >
             {!hasSubmissionResult ? (
               <div className="text-center">
@@ -47,63 +45,42 @@ export const OnboardingSuccessPage = () => {
                   <AlertCircle className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <h1 className="mt-5 console-display-heading text-foreground">Registration status unavailable</h1>
-                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-                  No verified provisioning result was found for this page.
-                </p>
-                <div className="mt-8 space-y-2">
-                  {user?.id && profile?.id===user.id && profile?.onboarding_status==='complete' ? <a href="/" className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background">Open Console <ArrowRight className="h-4 w-4" aria-hidden="true" /></a> : <Link to="/onboarding" className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background shadow-e2 hover:bg-foreground/90">
-                    Return to registration <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>}
-                  <a href="mailto:support@ivisit.ng" className="flex h-11 w-full items-center justify-center rounded-button text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground">
-                    Contact support
-                  </a>
+                <div className="mt-8">
+                  {user?.id && profile?.id===user.id && profile?.onboarding_status==='complete' ? <a href="/" className={primaryClass}>Open Console <ArrowRight className="h-4 w-4" aria-hidden="true" /></a> : <Link to="/onboarding" className={primaryClass}>Return to registration <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
                 </div>
               </div>
             ) : (
               <>
-                <div className="text-center">
+                <div className="text-center" role="status">
                   <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-emerald-500/10 text-emerald-700 dark:text-emerald-200">
                     <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                   </span>
-                  <p className="mt-5 text-xs font-semibold text-muted-foreground">Submitted for review</p>
-                  <h1 className="mt-2 console-display-heading text-foreground [overflow-wrap:anywhere]">{organization.name} is ready for review</h1>
-                  <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                    Your organization and wallet are prepared. Verification remains pending until review is complete.
-                  </p>
+                  <h1 className="mt-5 console-display-heading text-foreground [overflow-wrap:anywhere]">Registration submitted</h1>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{organization.name}</p>
                 </div>
 
                 <div className="mt-8 space-y-2">
-                  <WorkflowGroup iconRows>
+                  <WorkflowGroup iconRows flat>
                     <WorkflowRow icon={Building2} label="Organization ID" detail={organization.display_id || organization.id} copyValue={organization.display_id || organization.id} summary/>
                     {facility?.display_id && <WorkflowRow icon={Building2} label="Facility ID" detail={facility.display_id} copyValue={facility.display_id} summary/>}
                     <WorkflowRow icon={WalletCards} label="Wallet" detail="Ready" tone="success" summary/>
                     <WorkflowRow icon={result.evidence?.count > 0 ? FileCheck2 : Clock} label="Review evidence" detail={result.evidence?.count > 0 ? `${result.evidence.count} file${result.evidence.count === 1 ? '' : 's'} submitted` : 'Not submitted'} trailingValue="Pending" summary/>
+                    {claim?.id && <WorkflowRow icon={Building2} label="Facility ownership claim" detail="Ownership unchanged until approval." trailingValue={claim.status || 'Pending'} summary/>}
                   </WorkflowGroup>
-                  {claim?.id && <div className="surface-card rounded-inner p-4">
-                    <p className="text-sm font-medium">Facility ownership claim</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Ownership and verification remain unchanged until approval.</p>
-                    <span className="mt-2 inline-block rounded-pill bg-foreground/[0.06] px-2 py-1 text-xs font-medium">{claim.status || 'Pending'}</span>
-                  </div>}
                 </div>
 
-                <section className="mt-8" aria-labelledby="next-setup-title">
-                  <h2 id="next-setup-title" className="text-base font-semibold">Complete in Console</h2>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">Open Today to find the next setup steps available to your account. The guide will help you explore your workspace while verification is reviewed.</p>
-                </section>
-
-                <div className="mt-8 space-y-2">
-                  <a href="/" className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background shadow-e2 hover:bg-foreground/90">
-                    Open Console <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                  <a href="mailto:support@ivisit.ng" className="flex h-11 w-full items-center justify-center rounded-button text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground">
-                    Contact support
-                  </a>
+                <div className="mt-8">
+                  <a href="/" className={primaryClass}>Open Console <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
                 </div>
               </>
             )}
+            <div className="entry-extras entry-login-centered mt-2">
+              <a href="mailto:support@ivisit.ng" className="flex h-11 items-center justify-center px-2 rounded-button text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground">Contact support</a>
+              <ThemeToggle size="lg" variant="canvas" />
+            </div>
           </motion.section>
         </main>
-      </div>
+      </AtlasEntry>
     </>
   );
 };
