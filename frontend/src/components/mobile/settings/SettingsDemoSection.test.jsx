@@ -1,6 +1,6 @@
 import React,{act} from 'react';
 import {createRoot} from 'react-dom/client';
-import {SettingsDemoSection} from './SettingsDemoSection';
+import {SettingsDemoSection,useDemoModeSwitch} from './SettingsDemoSection';
 import {beginDemoModeTransition} from '../../../demo/demoTransition';
 let mockDemoPreviewEnabled=true, mockHostedDemoEnabled=false, mockCanLaunch=false, mockSkip=false;
 const mockAdmin={user:{id:'a'},profile:{id:'a',role:'admin'}};
@@ -51,4 +51,12 @@ test('hosted exit bypasses explanation and requests the clean return transition'
  expect(beginDemoModeTransition).toHaveBeenCalledWith('exit',expect.any(Object));
  expect(host.textContent).toContain('Returning to live');
  expect(host.querySelector('[role="dialog"]')).toBeNull();
+});
+
+test('menu switch exposes only eligible live sessions, and reuses confirmation',async()=>{
+ const Menu=()=>{const demo=useDemoModeSwitch();return <>{demo.liveEntryAvailable&&<button onClick={demo.onClick}>Switch to Demo</button>}{demo.open&&<span>Confirmation required</span>}</>};
+ const renderMenu=()=>act(()=>root.render(<Menu/>));
+ mockDemoPreviewEnabled=false;mockHostedDemoEnabled=false;mockCanLaunch=false;renderMenu();expect(buttons()).toHaveLength(0);
+ mockCanLaunch=true;renderMenu();await click(buttons()[0]);expect(host.textContent).toContain('Confirmation required');expect(beginDemoModeTransition).not.toHaveBeenCalled();
+ mockDemoPreviewEnabled=true;mockHostedDemoEnabled=true;renderMenu();expect(buttons()).toHaveLength(0);
 });

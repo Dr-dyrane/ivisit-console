@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LogOut, Sun, Moon, MoreHorizontal, X } from 'lucide-react';
+import { LogOut, Sun, Moon, MoreHorizontal, X, PlayCircle } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import {IviMark} from '../../features/copilot/components/IviMark';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -24,7 +24,7 @@ import { usePageActions } from '../../contexts/PageActionsContext';
 import { getRouteOwnedMobileAction } from '../../config/mobileRouteActions';
 import { routeOwnsShellAction } from '../../config/routeActionOwnership';
 
-export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = false, showClose = false, closeLabel = 'Close quick actions panel' }) => {
+export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = false, showClose = false, closeLabel = 'Close quick actions panel', onSwitchToDemo, demoSwitchPending = false }) => {
     const navigate = useNavigate();
     const copilot=useConsoleCopilot();
     const reduceMotion = useReducedMotion();
@@ -230,6 +230,15 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = fals
                                         </motion.div>}
                                     </AnimatePresence>
                                   </div>
+                                </div>
+                            )}
+
+                            {onSwitchToDemo && (
+                                <div className={GROUP_PANEL_FLAT}>
+                                    <TapButton onClick={onSwitchToDemo} disabled={demoSwitchPending} aria-busy={demoSwitchPending} className={rowClass}>
+                                        <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center ${ROW_IDENTITY_TONES.muted}`}><PlayCircle size={18} aria-hidden="true" /></span>
+                                        <span className="min-w-0 flex-1 text-sm md:text-base font-medium text-foreground">{demoSwitchPending ? 'Entering Demo…' : 'Switch to Demo'}</span>
+                                    </TapButton>
                                 </div>
                             )}
 

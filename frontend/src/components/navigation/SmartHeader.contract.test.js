@@ -105,3 +105,14 @@ test('all responsive headers reuse one leading icon-only back control', () => {
  expect(back).toContain("useRouteBackHistory()");
  expect(header).not.toContain("isDesktop?'right-3':'left-3'");
 });
+
+// A second entry point must reuse the verified Settings receiver and not become a new auth path.
+test('shared left menu exposes the role-gated demo switch beneath More', () => {
+  const fs = require('fs');
+  const menu = fs.readFileSync('src/components/navigation/MobileNavMenu.jsx', 'utf8');
+  const sheet = fs.readFileSync('src/components/navigation/ConsoleMenuSheet.jsx', 'utf8');
+  expect(menu.indexOf('Switch to Demo')).toBeGreaterThan(menu.indexOf('More destinations'));
+  expect(sheet).toContain('demo.liveEntryAvailable ? switchToDemo : undefined');
+  expect(sheet).toContain('const demo = useDemoModeSwitch()');
+  expect(sheet).toContain('demo.onClick()');
+});

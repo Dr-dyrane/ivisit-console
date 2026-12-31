@@ -9,7 +9,7 @@ import { ModalShell } from '../../ui/ModalShell';
 import { WorkflowSheetHeader, WorkflowSheetNavigationProvider } from '../canon/WorkflowSheetNavigation';
 import { WorkflowPrimary, WorkflowBack } from '../../modals/hospital/HospitalWorkflowLayout';
 
-const DemoEntryConfirmation = ({ open, onClose, onConfirm, pending, failed }) => {
+export const DemoEntryConfirmation = ({ open, onClose, onConfirm, pending, failed }) => {
   const [host, setHost] = React.useState(null);
   const [remember, setRemember] = React.useState(false);
   return <ModalShell isOpen={open} onClose={pending ? () => {} : onClose} size="sm" hideClose workflowSheet
@@ -33,7 +33,7 @@ const DemoEntryConfirmation = ({ open, onClose, onConfirm, pending, failed }) =>
   </ModalShell>;
 };
 
-export const SettingsDemoSection = ({ embedded = false }) => {
+export const useDemoModeSwitch = () => {
   const auth = useAuth();
   const authRef = React.useRef(auth);
   authRef.current = auth;
@@ -63,7 +63,13 @@ export const SettingsDemoSection = ({ embedded = false }) => {
     else setOpen(true);
   };
   const close = () => { if (!active.current) { setFailed(false); setOpen(false); } };
-  if (!demoPreviewEnabled && (!canLaunchDemo(auth) || !isDemoEntryOrigin(window.location))) return null;
+  const available = demoPreviewEnabled || (canLaunchDemo(auth) && isDemoEntryOrigin(window.location));
+  return { available, liveEntryAvailable: available && !demoPreviewEnabled, localDemo, hostedDemoEnabled, pending, failed, open, launch, onClick, close, auth };
+};
+
+export const SettingsDemoSection = ({ embedded = false }) => {
+  const { available, localDemo, hostedDemoEnabled, pending, failed, open, launch, onClick, close, auth } = useDemoModeSwitch();
+  if (!available) return null;
   const rows = (
     <>
       <SettingsActionRow icon={PlayCircle} title={localDemo ? 'Demo mode' : pending ? hostedDemoEnabled ? 'Returning to live…' : 'Entering Demo…' : hostedDemoEnabled ? 'Exit Demo' : 'Enter Demo'}
