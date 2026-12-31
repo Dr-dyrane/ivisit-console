@@ -94,12 +94,17 @@ export const LoginPage = () => {
             </AnimatePresence>
           </div>
           <div className="entry-login-secondary">
-            {welcome && <p className="text-center text-sm text-muted-foreground">New to iVisit?</p>}
+            {welcome && (
+              <div className="entry-login-utilities">
+                <p className="text-center text-sm text-muted-foreground">New to iVisit?</p>
+                <ThemeToggle size="lg" variant="canvas" />
+              </div>
+            )}
             <div className="entry-login-utilities">
               {welcome && <Link to="/onboarding" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
                 Register your organization <ArrowRight size={16} aria-hidden="true" />
               </Link>}
-              <ThemeToggle size="lg" variant="canvas" />
+              {!welcome && <ThemeToggle size="lg" variant="canvas" />}
               {(!welcome || controller.error) && <a href="https://www.ivisit.ng/support" target="_blank" rel="noopener noreferrer"
                 className="entry-setup-control" aria-label="Trouble signing in? Contact support">
                 <CircleHelp size={20} aria-hidden="true" />
