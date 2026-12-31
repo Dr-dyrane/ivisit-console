@@ -218,7 +218,7 @@ test('pause receipt confirms only actual saved progress and warns only about att
     expect(host.querySelector('.entry-pause-final.lucide-pause')).not.toBeNull();
     await click('Resume registration');
     mockReduceMotion=true;
-    mockState.demo=false;mockState.resumeSaved=true;
+    mockState.demo=false;mockState.resumeSaved=true;mockState.saveProgress=jest.fn().mockResolvedValue(true);
     mockState.formData={...mockState.formData,documents:[{file:new File(['fixture'],'sample.pdf',{type:'application/pdf'}),documentType:'registration'}]};
     await render();
     await click('Save and finish later');
@@ -226,8 +226,9 @@ test('pause receipt confirms only actual saved progress and warns only about att
     expect(host.querySelector('button[aria-label="Use dark theme"]')).toBeNull();
     expect(host.querySelector('.entry-pause-receipt .lucide-check')).not.toBeNull();
     expect(host.querySelector('.entry-pause-receipt .lucide-pause')).toBeNull();
-    expect(host.textContent).toContain('Resume on this device while signed in.');
-    expect(host.textContent).toContain("If you close or refresh, you'll need to add your files again.");
+    expect(host.textContent).toContain('Resume on any device while signed in.');
+    expect(mockState.saveProgress).toHaveBeenCalledTimes(1);
+    expect(host.textContent).not.toContain("If you close or refresh, you'll need to add your files again.");
     expect(host.textContent).not.toContain('Add at least one document before submitting.');
     await click('Resume registration');
     expect(mockState.formData.documents).toHaveLength(1);

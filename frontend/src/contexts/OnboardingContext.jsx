@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { oauthReturnMessage } from '../services/entryOAuth';
 import { onboardingService } from '../services/onboardingService';
+import { loadRegistrationDraft, saveRegistrationDraft, sanitizeRegistrationForm } from '../services/registrationDraftService';
 import { useAuth } from './AuthContext';
 import { onboardingCards } from '../components/onboarding/onboardingCards';
 import { demoPreviewEnabled } from '../lib/supabase';
@@ -171,6 +172,9 @@ const readStoredStep = (user,demo) => {
   }
 };
 
+const registrationDraftKey=(step,card,form)=>JSON.stringify([step,card,sanitizeRegistrationForm(form),
+  form.documents.map(item=>[item.storagePath,item.documentType,item.file?.name,item.file?.size,item.file?.type,item.file?.lastModified])]);
+
 export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const navigate = useNavigate();
   const { user, profile, refreshProfile, isIsolatedDemo } = useAuth();
@@ -198,6 +202,14 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const [cardIndex, setCardIndexState] = useState(initial.current.card);
   const [formData, setFormData] = useState(initial.current.data);
   const [resumeSaved,setResumeSaved] = useState(false);
+  const remoteDraft=Boolean(user&&!demo&&!correctionMode);
+  const [draftPhase,setDraftPhase]=useState(remoteDraft?'loading':'ready');
+  const [draftAttempt,setDraftAttempt]=useState(0);
+  const saveTail=useRef(Promise.resolve());
+  const pendingSave=useRef(null);
+  const latestDraftKey=useRef('');
+  const savedDraftKey=useRef('');
+  const lastDraftCursor=useRef('');
   const [stepValidity, setStepValidity] = useState({
     account: Boolean(user),
     organization: false,
@@ -212,6 +224,25 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   const [submissionUncertain, setSubmissionUncertain] = useState(false);
   const mounted = useRef(true);
   useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
+  const retryRegistrationDraft=useCallback(()=>setDraftAttempt(v=>v+1),[]);
+  useEffect(()=>{
+    if(!remoteDraft)return;
+    let active=true;
+    setDraftPhase('loading');
+    loadRegistrationDraft(user.id).then(saved=>{
+      if(!active||!mounted.current)return;
+      if(saved){
+        const restored={...resolveStoredOnboardingDraft(JSON.stringify({ownerId:user.id,data:saved.form}),user),
+          location:saved.form.location||null,documents:saved.documentItems,termsAccepted:false};
+        const cursor=safeOnboardingCursor(restored,saved.step,saved.card,true);
+        if(cursor.step===3)cursor.card=Math.min(saved.card,restored.documents.length?3:2);
+        savedDraftKey.current=registrationDraftKey(cursor.step,cursor.card,restored);
+        setFormData(restored);setCurrentStep(cursor.step);setCardIndexState(cursor.card);setResumeSaved(true);
+      }
+      setDraftPhase('ready');
+    }).catch(()=>{if(active&&mounted.current){setDraftPhase('failed');setResumeSaved(false);}});
+    return()=>{active=false;};
+  },[remoteDraft,user?.id,draftAttempt]);
   const setCardIndex = useCallback((index, motionDirection) => {
     setFlowError('');
     setDirection(motionDirection ?? (index < cardIndex ? -1 : 1));
@@ -315,8 +346,11 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
   }, [currentStep]);
 
   useEffect(() => {
-    if (!correctionMode) setResumeSaved(writeOnboardingResume(user?.id, demo, currentStep, cardIndex, formData));
-  }, [correctionMode,user?.id,demo,currentStep,cardIndex,formData]);
+    if (!correctionMode) {
+      const local=writeOnboardingResume(user?.id,demo,currentStep,cardIndex,formData);
+      if(!remoteDraft)setResumeSaved(local);
+    }
+  }, [correctionMode,user?.id,demo,currentStep,cardIndex,formData,remoteDraft]);
 
   const currentStepConfig = ONBOARDING_STEPS[currentStep];
   const isFirstStep = currentStep === 0;
@@ -383,6 +417,46 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     setIsSubmitting(false);
   }, []);
 
+  const draftKey=registrationDraftKey(currentStep,cardIndex,formData);
+  latestDraftKey.current=draftKey;
+  const queueDraftSave=useCallback((force=false)=>{
+    if(!remoteDraft||draftPhase!=='ready')return Promise.resolve(null);
+    const snapshot=formData,key=draftKey;
+    if(pendingSave.current?.key===key){
+      if(force)pendingSave.current.force=true;
+      return pendingSave.current.promise;
+    }
+    const record={key,force,promise:null};
+    const next=saveTail.current.catch(()=>{}).then(async()=>{
+      if(!mounted.current||(!record.force&&submittingRef.current))return null;
+      if(!record.force&&savedDraftKey.current===key)return null;
+      const receipt=await saveRegistrationDraft(user.id,currentStep,cardIndex,snapshot);
+      savedDraftKey.current=key;
+      if(mounted.current&&latestDraftKey.current===key)setResumeSaved(true);
+      return receipt;
+    }).finally(()=>{if(pendingSave.current===record)pendingSave.current=null;});
+    record.promise=next;pendingSave.current=record;saveTail.current=next;
+    return next;
+  },[remoteDraft,draftPhase,formData,draftKey,user?.id,currentStep,cardIndex]);
+  useEffect(()=>{
+    if(!remoteDraft||draftPhase!=='ready'||isSubmitting||submissionUncertain||currentStep<1||savedDraftKey.current===draftKey)return;
+    setResumeSaved(false);
+    const cursor=currentStep+':'+cardIndex;
+    const delay=lastDraftCursor.current===cursor?550:0;
+    lastDraftCursor.current=cursor;
+    const timer=setTimeout(()=>queueDraftSave().catch(()=>{if(mounted.current)setResumeSaved(false);}),delay);
+    return()=>clearTimeout(timer);
+  },[remoteDraft,draftPhase,draftKey,isSubmitting,submissionUncertain,currentStep,cardIndex,queueDraftSave]);
+  const saveProgress=useCallback(async()=>{
+    if(demo)return true;
+    if(!beginSubmitting())return false;
+    try{
+      const saved=await queueDraftSave(true);
+      if(!saved||savedDraftKey.current!==latestDraftKey.current)throw new Error('Your progress changed while saving. Try again.');
+      return true;
+    }catch(error){setFlowError(error.message);setResumeSaved(false);return false;}
+    finally{endSubmitting();}
+  },[demo,beginSubmitting,endSubmitting,queueDraftSave]);
   const createAdminAccount = useCallback(async () => {
     if (!beginSubmitting()) return null;
     setConfirmationRequired(false);
@@ -424,7 +498,9 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
         setDemoCompleted(true);
         return null;
       }
-      const result = await onboardingService.submitOnboarding(formData);
+      const saved=remoteDraft?await queueDraftSave(true):null;
+      if(remoteDraft&&!saved)throw new Error('Your progress could not be saved. Try again.');
+      const result=await onboardingService.submitOnboarding(formData,saved);
       if (!mounted.current) return null;
       try {
         clearOnboardingDraftStorage();
@@ -442,12 +518,12 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     } finally {
       endSubmitting();
     }
-  }, [submissionUncertain, beginSubmitting, correctionMode, correctionLoadFailed, endSubmitting, formData, isPreparingCorrection, navigate, refreshProfile, demo, stepValidity.review]);
+  }, [submissionUncertain, beginSubmitting, correctionMode, correctionLoadFailed, endSubmitting, formData, isPreparingCorrection, navigate, refreshProfile, demo, stepValidity.review,remoteDraft,queueDraftSave]);
 
   const contextValue = useMemo(() => ({
     currentStep,
     demo, demoCompleted, restartDemo,
-    cardIndex, setCardIndex, resumeSaved,
+    cardIndex, setCardIndex, resumeSaved, saveProgress, draftPhase, retryRegistrationDraft,
     currentStepConfig,
     formData,
     stepValidity,
@@ -485,7 +561,7 @@ export const OnboardingProvider = ({ children, correctionMode = false }) => {
     createAdminAccount,
     currentStep,
     demo, demoCompleted, restartDemo,
-    cardIndex, setCardIndex, resumeSaved,
+    cardIndex, setCardIndex, resumeSaved, saveProgress, draftPhase, retryRegistrationDraft,
     currentStepConfig,
     direction,
     flowError,

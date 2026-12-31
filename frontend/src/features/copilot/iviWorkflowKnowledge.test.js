@@ -58,13 +58,13 @@ describe('Ivi onboarding guidance based on actual wizard contract',()=>{
   expect(lookup('What evidence?',{profile,correctionMode:true}).title).toBe('Prepare your updated evidence');
   expect(lookup('What evidence?',{profile:{...profile,role:'viewer'},correctionMode:true}).title).not.toBe('Prepare your updated evidence');
  });
- it('does not promise saved documents or permit a correction pause',()=>{
+ it('explains durable saved progress and does not permit a correction pause',()=>{
   const resume=lookup('Can I upload later?');
-  expect(resume.body).toMatch(/If Save and finish later is available/);
+  expect(resume.body).toMatch(/Use Save and finish later/);
   expect(lookup('Can I finish later?')).toEqual(resume);
   expect(lookup('Save and finish later')).toEqual(resume);
-  expect(resume.body).toMatch(/resume from your last saved step/);
-  expect(resume.body).toMatch(/evidence files are not restored/);
+  expect(resume.body).toMatch(/registration progress/);
+  expect(resume.body).toMatch(/uploaded evidence can be restored/);
   expect(lookup('resume registration',{profile:{onboarding_status:'complete'}}).body).toMatch(/marked complete/);
   const profile={role:'org_admin',organization_id:'org',organization_scope:{verificationStatus:'changes_requested'}};
   expect(lookup('upload later',{profile,correctionMode:true}).body).not.toMatch(/pause/);

@@ -26,6 +26,12 @@ const ERROR_COPY = {
   DOCUMENT_FILE_INVALID: 'Use PDF, JPG, or PNG files up to 10 MB each.',
   DOCUMENT_CLEANUP_FAILED: 'Registration did not finish, and uploaded documents could not be removed. Contact support before trying again.',
   DOCUMENT_METADATA_INVALID: 'One of the selected documents could not be prepared.',
+  DRAFT_INVALID: 'Your saved registration is unavailable. Review your details and try again.',
+  DRAFT_FILE_INVALID: 'A saved document is unavailable. Review your documents and try again.',
+  DRAFT_REQUIRED: 'Review your saved registration before submitting.',
+  DRAFT_STALE: 'Your saved progress changed. Review it and try again.',
+  DRAFT_DOCUMENTS_CONFLICT: 'Your selected documents changed. Review them and try again.',
+  DRAFT_TARGET_CONFLICT: 'Your registration details changed. Review them and try again.',
   DOCUMENT_NOT_FOUND: 'One of the selected documents did not finish uploading.',
   DOCUMENTS_INVALID: `Choose no more than ${MAX_DOCUMENTS} documents.`,
   FACILITY_ALREADY_EXISTS: 'This facility is already listed. Ask its administrator or contact support.',
@@ -306,7 +312,7 @@ export const onboardingService = {
     };
   },
 
-  async submitOnboarding(formData) {
+  async submitOnboarding(formData, draftReceipt = null) {
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
     const session = sessionData?.session;
     if (sessionError || !session?.user) {
@@ -315,7 +321,9 @@ export const onboardingService = {
 
     if (!formData.termsAccepted) throw createOnboardingError('TERMS_REQUIRED');
     if (!formData.documents?.length) throw createOnboardingError('DOCUMENTS_INVALID','Add verification evidence first.');
-    const uploadedDocuments = await uploadDocuments(formData.documents || [], session.user.id);
+    if (draftReceipt && (draftReceipt.actorId !== session.user.id || draftReceipt.status !== 'saved'
+      || !draftReceipt.saveId || !draftReceipt.documents?.length)) throw createOnboardingError('PROVISIONING_UNCERTAIN');
+    const uploadedDocuments = draftReceipt ? draftReceipt.documents : await uploadDocuments(formData.documents || [], session.user.id);
 
     const payload = {
       organizationType: formData.organizationType,
@@ -336,6 +344,7 @@ export const onboardingService = {
         : null,
       termsAccepted: formData.termsAccepted === true,
       documents: uploadedDocuments,
+      ...(draftReceipt ? { draftSaveId: draftReceipt.saveId } : {}),
     };
 
     // Never let an auth change during an upload submit another account's evidence.
@@ -356,7 +365,7 @@ export const onboardingService = {
       // potentially referenced evidence, and do not automatically retry.
       const code = String(error.message || '').trim();
       if (Object.hasOwn(ERROR_COPY,code) && code !== 'PROVISIONING_UNCERTAIN') {
-        await removeUploadedDocuments(uploadedDocuments.map(item=>item.storagePath));
+        if (!draftReceipt) await removeUploadedDocuments(uploadedDocuments.map(item=>item.storagePath));
         throw createOnboardingError(code);
       }
       throw createOnboardingError('PROVISIONING_UNCERTAIN');
@@ -366,6 +375,13 @@ export const onboardingService = {
       throw createOnboardingError('PROVISIONING_UNCERTAIN');
     }
 
+    if (draftReceipt) {
+      const expected = new Set(draftReceipt.documents.map(doc=>doc.storagePath));
+      if (data.draftReceipt?.saveId !== draftReceipt.saveId
+        || !Array.isArray(data.draftReceipt.documents) || data.draftReceipt.documents.length !== expected.size
+        || !data.draftReceipt.documents.every(doc=>doc.documentId && expected.delete(doc.storagePath))
+        || expected.size) throw createOnboardingError('PROVISIONING_UNCERTAIN');
+    }
     return data;
   },
 };

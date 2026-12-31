@@ -122,7 +122,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
     demo,
     currentStep,
     currentStepConfig,
-    formData, cardIndex, setCardIndex, resumeSaved, user, profile,
+    formData, cardIndex, setCardIndex, resumeSaved, saveProgress, draftPhase, retryRegistrationDraft, user, profile,
     flowError, submissionUncertain, confirmationRequired,
     isPreparingCorrection,
     correctionLoadFailed,
@@ -180,10 +180,10 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
   // (which can contain a name, email, organization, or other private values).
   const prompt=card.id==='account'?(confirmationRequired?null:accountQuestion===0?"Hi, I’m Ivi. What’s your name?":accountQuestion===1?accountHeading:null):card.title;
   const promptVoice=useIviPromptVoice({scope:JSON.stringify([user?.id,profile?.role,profile?.organization_id,Boolean(demo),Boolean(correctionMode)]),autoEntry:!user&&card.id==='account'&&accountQuestion===0,promptKey:activeKey+':'+(card.id==='account'?accountQuestion:''),prompt,
-    blocked:watchingGuide||helpOpen||paused||authPending||isSubmitting||submissionUncertain||confirmationRequired||isPreparingCorrection||correctionLoadFailed||demoCompleted});
+    blocked:watchingGuide||helpOpen||paused||authPending||isSubmitting||submissionUncertain||confirmationRequired||isPreparingCorrection||correctionLoadFailed||demoCompleted||draftPhase==='loading'||draftPhase==='failed'});
   const voiceLabel=promptVoice.enabled?'Turn off Ivi voice':promptVoice.message?'Try Ivi voice again':'Listen to Ivi';
   const voiceControl=(prompt||promptVoice.enabled)&&!watchingGuide&&!helpOpen&&!authPending&&!isSubmitting&&!submissionUncertain?{...promptVoice,label:voiceLabel}:null;
-  const currentExitControl = typeof exitControl === "function" ? exitControl({submitting: isSubmitting}) : exitControl;
+  const currentExitControl = typeof exitControl === "function" ? exitControl({submitting: isSubmitting,saveBeforeExit: !demo&&user&&!correctionMode&&draftPhase==='ready'?saveProgress:null}) : exitControl;
   const alternate = (content) => <>
     <EntrySetupChrome exit={currentExitControl} />
     {content}
@@ -219,14 +219,24 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
     );
   }
 
+  if(draftPhase==='loading'||draftPhase==='failed') return (
+    <>
+    <EntrySetupChrome exit={currentExitControl} />
+    <div className="mx-auto flex min-h-[360px] max-w-[560px] flex-col items-center justify-center text-center" role="status">
+      {draftPhase==='loading'&&<Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />}
+      <h1 className="mt-4 text-xl font-semibold">{draftPhase==='loading'?'Restoring registration':'Unable to restore registration'}</h1>
+      {draftPhase==='failed'&&<button type="button" onClick={retryRegistrationDraft} className="mt-4 h-11 rounded-button bg-foreground px-6 text-sm font-semibold text-background">Retry</button>}
+    </div>
+    </>
+  );
   if(paused) return (
     <div className="entry-pause-layout">
       <EntrySetupChrome exit={currentExitControl} />
       <section className="entry-pause-receipt mx-auto w-full max-w-[560px] px-4 text-center sm:px-7">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-foreground/[0.06]">{!demo && resumeSaved ? <Check className="h-6 w-6" aria-hidden="true" /> : reduceMotion ? <Pause className="h-6 w-6" aria-hidden="true" /> : <span className="entry-pause-glyph" aria-hidden="true"><Check className="h-6 w-6 entry-pause-ack" /><Pause className="h-6 w-6 entry-pause-final" /></span>}</span>
       <h1 ref={pauseHeadingRef} tabIndex={-1} className="mt-5 console-display-heading">{!demo && resumeSaved ? 'Progress saved' : 'Registration paused'}</h1>
-      <p className="mt-3 text-sm leading-6 text-muted-foreground">{!demo && resumeSaved ? 'Resume on this device while signed in.' : 'Keep this page open.'}</p>
-      {formData.documents.length > 0 && <p className="mt-2 text-sm leading-6 text-muted-foreground">If you close or refresh, you'll need to add your files again.</p>}
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">{!demo && resumeSaved ? 'Resume on any device while signed in.' : 'Keep this page open.'}</p>
+      {(demo||!resumeSaved) && formData.documents.length > 0 && <p className="mt-2 text-sm leading-6 text-muted-foreground">If you close or refresh, you'll need to add your files again.</p>}
       <button type="button" onClick={()=>setPaused(false)} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background">Resume registration <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
       </section>
     </div>
@@ -279,9 +289,8 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
           </div>
           {taskVisible && <Navigation forward {...navigation} />}
           <div hidden={!taskVisible}>
-            {(card.id === 'evidence-intro' || card.id === 'evidence') && !correctionMode
-                && (demo || (user && resumeSaved)) && !isSubmitting && !submissionUncertain && (
-                <button type="button" onClick={() => setPaused(true)}
+            {((demo && (card.id === 'evidence-intro' || card.id === 'evidence')) || (!demo && user && currentStep>0)) && !correctionMode && !isSubmitting && !submissionUncertain && (
+                <button type="button" onClick={async () => {if(demo||await saveProgress?.())setPaused(true);}}
                   className="mx-auto mt-2 flex h-11 items-center justify-center gap-2 rounded-button px-4 text-sm font-semibold text-foreground hover:bg-foreground/[0.05]">
                   Save and finish later
                 </button>
@@ -298,7 +307,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
               )}
               {showAppearance && appearanceControl}
             </div>
-            {formData.documents?.length > 0 && ['evidence', 'consent'].includes(card.id) && (
+            {(demo||!resumeSaved) && formData.documents?.length > 0 && ['evidence', 'consent'].includes(card.id) && (
               <p className="mt-4 text-center text-xs text-muted-foreground" role="status">
                 If you close or refresh, you'll need to add your files again.
               </p>

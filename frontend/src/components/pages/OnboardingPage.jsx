@@ -39,6 +39,7 @@ export const OnboardingPage = () => {
   const { user, profile, assuranceState, loading: authLoading, signOut, isIsolatedDemo } = useAuth();
   const [leaving, setLeaving] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
+  const [exitSaveFailed, setExitSaveFailed] = useState(false);
   const correctionRequested =
     profile?.role === 'org_admin' && Boolean(profile?.organization_id)
     && profile?.organization_scope?.verificationStatus === 'changes_requested';
@@ -62,11 +63,12 @@ export const OnboardingPage = () => {
       && ['pending','skipped'].includes(profile.onboarding_status))
   ));
 
-  const handleSignOut = async () => {
+  const handleSignOut = async (saveBeforeExit) => {
     if (leaving) return;
     setLeaving(true);
     setSignOutError(false);
     try {
+      if (typeof saveBeforeExit === "function" && !(await saveBeforeExit())) { setExitSaveFailed(true); return; }
       await signOut();
       if (!hostedDemoEnabled) navigate('/login', { replace: true });
     } catch {
@@ -77,7 +79,7 @@ export const OnboardingPage = () => {
   };
 
   const appearanceControl = <ThemeToggle size="lg" variant="canvas" />;
-  const exitControl = ({submitting = false} = {}) => user ? (
+  const exitControl = ({submitting = false, saveBeforeExit = null} = {}) => user ? (
     <AlertDialog>
       <ActionTooltip label="Exit setup" side="bottom">
       <AlertDialogTrigger asChild>
@@ -94,12 +96,12 @@ export const OnboardingPage = () => {
       </ActionTooltip>
       <AlertDialogContent className="w-11/12 max-w-md">
         <AlertDialogHeader>
-          <AlertDialogTitle>{isIsolatedDemo ? "Leave practice setup?" : "Sign out and leave setup?"}</AlertDialogTitle>
-          <AlertDialogDescription>{isIsolatedDemo ? "Your practice changes may be cleared." : "Signing out clears your local setup draft and attached files."}</AlertDialogDescription>
+          <AlertDialogTitle>{isIsolatedDemo ? "Leave practice setup?" : exitSaveFailed ? "Latest changes not saved" : "Sign out and leave setup?"}</AlertDialogTitle>
+          <AlertDialogDescription>{isIsolatedDemo ? "Your practice changes may be cleared." : exitSaveFailed ? "Your last confirmed save is still available. Stay to retry, or sign out without the latest changes." : correctionRequested ? "Signing out clears your local correction draft and attached files." : saveBeforeExit ? "Your progress will be saved before you sign out." : "Sign in again to resume saved progress."}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="min-h-11">Stay in setup</AlertDialogCancel>
-          <AlertDialogAction className="min-h-11" onClick={handleSignOut}>{isIsolatedDemo ? "Leave setup" : "Sign out"}</AlertDialogAction>
+          <AlertDialogCancel className="min-h-11" onClick={()=>setExitSaveFailed(false)}>Stay in setup</AlertDialogCancel>
+          <AlertDialogAction className="min-h-11" onClick={()=>handleSignOut(exitSaveFailed?null:saveBeforeExit)}>{isIsolatedDemo ? "Leave setup" : exitSaveFailed ? "Sign out anyway" : "Sign out"}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
