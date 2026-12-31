@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { AtlasEntry, EntryHero } from '../entry/AtlasEntry';
+import {armIviVoiceEntry} from '../entry/iviVoiceEntry';
 import { Link } from 'react-router-dom';
 import ThemeToggle from '../ui/theme-toggle';
 import {
@@ -99,7 +100,7 @@ export const LoginPage = () => {
               </div>
             )}
             {welcome && (
-              <Link to="/onboarding" className="entry-login-centered min-h-11 text-center text-sm font-semibold">
+              <Link to="/onboarding" onClick={armIviVoiceEntry} className="entry-login-centered min-h-11 text-center text-sm font-semibold">
                 <span>Register your organization</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>

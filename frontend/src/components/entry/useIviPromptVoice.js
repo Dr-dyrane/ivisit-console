@@ -1,12 +1,13 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import narration from './iviOnboardingNarration.json';
+import {consumeIviVoiceEntry,setIviVoiceMuted} from './iviVoiceEntry';
 
 const unavailable='Ivi voice is unavailable. Continue using the visible prompts.';
 export function iviPromptClip(prompt){return Object.prototype.hasOwnProperty.call(narration,prompt)?`/ivi-narration/${narration[prompt]}.m4a`:null;}
 
 // Kelvin-style prepared, local narration. Only allowlisted public prompt clips
 // play; form values, personal subtitles and credential screens never speak.
-export function useIviPromptVoice({scope,promptKey,prompt,blocked}){
+export function useIviPromptVoice({scope,promptKey,prompt,blocked,autoEntry=false}){
   const [enabled,setEnabled]=useState(false),[speaking,setSpeaking]=useState(false),[message,setMessage]=useState('');
   const on=useRef(false),current=useRef(null),seen=useRef(new Set());
   const stop=()=>{
@@ -32,20 +33,22 @@ export function useIviPromptVoice({scope,promptKey,prompt,blocked}){
     }catch{stop();setSpeaking(false);setMessage(unavailable);return false;}
   };
   const toggle=()=>{
-    if(on.current){end();setMessage('');return;}
-    // Immediate playback inside the coral's explicit click, never autoplay.
+    if(on.current){setIviVoiceMuted(true);end();setMessage('');return;}
     if(blocked||!prompt)return;
-    on.current=true;seen.current.clear();
+    setIviVoiceMuted(false);on.current=true;seen.current.clear();
     if(speak(prompt,promptKey))setEnabled(true);else end();
   };
   useLayoutEffect(()=>{end();seen.current.clear();setMessage('');return ()=>{on.current=false;stop();};},[scope]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(()=>{
     if(blocked){end();return;}
+    // A real in-app Register gesture can carry the one-shot greeting into
+    // the new screen. Playback still goes through browser media policy.
+    if(autoEntry&&!on.current&&prompt&&consumeIviVoiceEntry()){on.current=true;seen.current.clear();if(speak(prompt,promptKey))setEnabled(true);else end();return;}
     if(!on.current||!enabled)return;
     if(seen.current.has(promptKey)){stop();setSpeaking(false);return;}
     if(!prompt){stop();setSpeaking(false);return;}
     if(!speak(prompt,promptKey))end();
-  },[promptKey,blocked]); // eslint-disable-line react-hooks/exhaustive-deps
+  },[promptKey,blocked,autoEntry]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>{
     const hide=()=>{if(document.hidden)end();};
     document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',end);window.addEventListener('blur',end);window.addEventListener('ivi-voice-stop',end);
