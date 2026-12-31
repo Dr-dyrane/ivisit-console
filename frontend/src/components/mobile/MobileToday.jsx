@@ -86,8 +86,8 @@ import { getTodayRecommendationPresentation } from '../pages/today/todayRecommen
 // REPLACES it in place with zero layout jump — no entrance motion, the skeleton holds
 // the layout and content materializes where it already sat. Apple/iOS loading model.
 const MobileTodaySkeleton = ({adaptiveTablet=false,desktop=false,weekdayTitle}) => (
-    <div className={adaptiveTablet ? "tablet-today-layout" : "today-single-lane"} role="status" aria-label="Loading today" data-today-loading>
-      <div className="today-single-lane" aria-hidden="true">
+    <div className={adaptiveTablet ? "tablet-today-layout" : "today-single-lane ds-section-stack"} role="status" aria-label="Loading today" data-today-loading>
+      <div className="today-single-lane ds-section-stack" aria-hidden="true">
         <section data-mobile-canvas-gutter className="px-4" data-today-hero>
           <div className="today-heading-row">
             <span className="h-4 w-28 rounded-pill bg-muted/25 shimmer" />
@@ -106,8 +106,8 @@ const MobileTodaySkeleton = ({adaptiveTablet=false,desktop=false,weekdayTitle}) 
             <span className="ml-auto h-9 w-9 rounded-pill bg-muted/20 shimmer"/>
           </div>
         </section>
-        <section data-mobile-canvas-gutter data-today-glance className={`px-4 ${!adaptiveTablet ? "today-glance-mobile-spacing" : ""}`}>
-          <div className="grid grid-cols-2 gap-3">
+        <section data-mobile-canvas-gutter data-today-glance className={`px-4 ${!adaptiveTablet ? "ds-focus-section" : ""}`}>
+          <div className="grid grid-cols-2 ds-related-grid">
             {[0,1].map(tile=><div key={tile} className="surface-card today-metric-tile flex flex-col gap-2">
               <span className="h-3 w-3/5 rounded-pill bg-muted/25 shimmer"/>
               <span className="h-9 w-2/5 rounded-pill bg-muted/25 shimmer"/>
@@ -372,8 +372,8 @@ export const MobileToday = ({
 
     const visibleCards = (metricCards ?? presentation.glance).slice(0,2);
     const glanceContent = (
-visibleCards.length > 0 && <section data-mobile-canvas-gutter className={`px-4 ${!adaptiveTablet ? "today-glance-mobile-spacing" : ""}`} data-today-glance>
-                                    <div className="grid grid-cols-2 gap-3">
+visibleCards.length > 0 && <section data-mobile-canvas-gutter className={`px-4 ${!adaptiveTablet ? "ds-focus-section" : ""}`} data-today-glance>
+                                    <div className="grid grid-cols-2 ds-related-grid">
                                         {visibleCards.map((item) => (
                                             <MobileGlanceTile
                                                 key={item.label}
@@ -405,12 +405,12 @@ visibleCards.length > 0 && <section data-mobile-canvas-gutter className={`px-4 $
                             <div data-today-split={splitToday?true:undefined} className={adaptiveTablet?"tablet-today-content space-y-8":"space-y-8 md:space-y-6"}>
                                 {splitToday ? <>
                                     <div data-today-left-pane className="tablet-today-pane">
-                                        <div className="tablet-today-pane-content today-left-lane">{heroContent}{glanceContent}</div>
+                                        <div className="tablet-today-pane-content today-left-lane ds-section-stack">{heroContent}{glanceContent}</div>
                                     </div>
                                     <div data-today-right-pane className="tablet-today-pane">
-                                        <div className="tablet-today-pane-content today-right-lane">{shortcutsContent}{recommendationContent}{invitationContent}</div>
+                                        <div className="tablet-today-pane-content today-right-lane ds-section-stack">{shortcutsContent}{recommendationContent}{invitationContent}</div>
                                     </div>
-                                </> : <div className="today-single-lane">{heroContent}{glanceContent}{shortcutsContent}{recommendationContent}{invitationContent}</div>}
+                                </> : <div className="today-single-lane ds-section-stack">{heroContent}{glanceContent}{shortcutsContent}{recommendationContent}{invitationContent}</div>}
                             </div>
 
                         </div>

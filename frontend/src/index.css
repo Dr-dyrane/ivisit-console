@@ -186,6 +186,10 @@ code {
 		--ds-space-7: 28px;
 		--ds-space-8: 32px;
 		--ds-space-10: 40px;
+        /* Semantic layout rhythm: related items, sections, deliberate focus. */
+        --ds-layout-related-gap: var(--ds-space-3);
+        --ds-layout-section-gap: var(--ds-space-6);
+        --ds-layout-focus-gap: var(--ds-space-10);
 		--ds-radius-sm: 14px;
 		--ds-radius-md: 20px;
 		--ds-radius-lg: 26px;
@@ -1459,6 +1463,12 @@ html, body { font-family: var(--ds-font-sans); }
   }
 }
 
+/* Opt-in layout rhythm. Focus breathing room is relative to its stack gap,
+   not an arbitrary page margin. Apply to intentional focal sections only. */
+.ds-section-stack { display:flex; flex-direction:column; gap:var(--ds-layout-section-gap); }
+.ds-section-stack > .ds-focus-section { margin-block:calc(var(--ds-layout-focus-gap) - var(--ds-layout-section-gap)); }
+.ds-related-grid { gap:var(--ds-layout-related-gap); }
+
 /* Shared compact surfaces. Leave maps, dock, expressive counters and form labels alone. */
 @media (max-width: 390px) {
   :root {
@@ -1490,7 +1500,7 @@ html, body { font-family: var(--ds-font-sans); }
     font-size: max(16px, 1rem);
   }
   [data-mobile-page-content] [data-search-editor] { min-width: 0; min-height: var(--compact-control-height); }
-  [data-today-glance] .grid.grid-cols-2 { gap: var(--compact-surface-gap); grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
+  [data-today-glance] .grid.grid-cols-2 { gap: var(--ds-layout-related-gap); grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
 }
 /* Preserve the two-column analytics grid until either cell would be narrower
    than 18rem of usable content, including when the sidebar is expanded. */

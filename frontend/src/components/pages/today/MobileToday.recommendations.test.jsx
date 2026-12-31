@@ -79,11 +79,11 @@ describe('mobile Today expandable recommendations',()=>{
     const metricCards=['Active requests','Approvals','Roster','Stats'].map((label,i)=>({label,value:String(i),path:'/settings',tone:'muted'}));
     await act(async()=>root.render(<MobileToday today={next} metricCards={metricCards} live {...flags}/>));
     expect(host.querySelectorAll('[data-today-metric-tile]')).toHaveLength(2);
-    expect(host.querySelector('[data-today-glance]').classList.contains('today-glance-mobile-spacing')).toBe(!flags.adaptiveTablet);
+    expect(host.querySelector('[data-today-glance]').classList.contains('ds-focus-section')).toBe(!flags.adaptiveTablet);
     expect(host.querySelector('[data-today-primary-action]').getAttribute('aria-label')).toBe('Review requests');
     await act(async()=>root.render(<MobileToday today={next} metricCards={metricCards} loading {...flags}/>));
     expect(host.querySelectorAll('[data-today-loading] .today-metric-tile')).toHaveLength(2);
-    expect(host.querySelector('[data-today-glance]').classList.contains('today-glance-mobile-spacing')).toBe(!flags.adaptiveTablet);
+    expect(host.querySelector('[data-today-glance]').classList.contains('ds-focus-section')).toBe(!flags.adaptiveTablet);
   });
   it('uses the compact donut for an exact part-to-whole signal, trend or arrow otherwise',async()=>{
     const base={label:'Active requests',value:'6',path:'/emergencies',tone:'primary',requestScope:'active'};
