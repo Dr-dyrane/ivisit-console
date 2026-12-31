@@ -34,7 +34,10 @@
   flex: none;
 }
 .entry-grid > * { min-width: 0; }
-.entry-hero { text-align: center; }
+.entry-hero { text-align: center; --entry-subtitle-size: .975rem; --entry-subtitle-gap: .625rem; --entry-subtitle-line: 1.45; }
+/* Preserve the same title-to-form rhythm across progressive auth questions.
+   Empty subtitle space is layout only, never filler text or hidden content. */
+.entry-hero-reserve-subtitle:not(:has(> p)) { padding-block-end: calc(var(--entry-subtitle-gap) + var(--entry-subtitle-size) * var(--entry-subtitle-line)); }
 .entry-hero [data-ivi-mark] {
   width: clamp(5.5rem,17dvh,9rem);
   height: auto;
@@ -50,11 +53,11 @@
   text-wrap: balance;
 }
 .entry-hero p {
-  margin: .625rem auto 0;
+  margin: var(--entry-subtitle-gap) auto 0;
   max-width: 30ch;
   color: hsl(var(--muted-foreground));
-  font-size: .975rem;
-  line-height: 1.45;
+  font-size: var(--entry-subtitle-size);
+  line-height: var(--entry-subtitle-line);
   text-wrap: balance;
 }
 .entry-task { padding: clamp(1rem,5vw,1.625rem); }
@@ -169,7 +172,7 @@
   }
   .entry-hero [data-ivi-mark] { width: clamp(8rem,14vw,12.5rem); margin-bottom: 1.5rem; }
   .entry-hero h1 { font-size: clamp(2.25rem,3.65vw,3.375rem); }
-  .entry-hero p { font-size: 1.125rem; }
+  .entry-hero { --entry-subtitle-size: 1.125rem; }
   .entry-register { margin-top: 1.75rem; }
   .entry-progress { margin-top: .5rem; }
 }

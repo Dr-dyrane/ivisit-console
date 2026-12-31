@@ -27,9 +27,9 @@ export function EntrySetupChrome({exit = null, back = null, title = null, captio
   );
 }
 
-export function EntryHero({children}) {
+export function EntryHero({children, reserveSubtitle = false}) {
   return (
-    <header className="entry-hero">
+    <header className={reserveSubtitle ? "entry-hero entry-hero-reserve-subtitle" : "entry-hero"}>
       <IviMark size={144} />
       {children}
     </header>

@@ -102,6 +102,8 @@ test('account progresses one field at a time with guarded final submit and optio
     await act(async () => cta.click());
     expect(mockCreate).not.toHaveBeenCalled();
     expect(host.querySelector('h1').textContent).toBe('What’s your work email?');
+    expect(host.querySelector('.entry-hero-reserve-subtitle p')).toBeNull();
+    expect(host.querySelector('.entry-hero-reserve-subtitle')).not.toBeNull();
     expect(host.querySelector('.entry-setup-center').textContent).toBe('Create accountStep 2 of 3');
     expect(host.querySelector('[role=progressbar]').getAttribute('aria-valuenow')).toBe('33');
     expect(document.activeElement).toBe(host.querySelector('#admin-work-email'));

@@ -221,7 +221,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
       {taskVisible ? <Navigation {...navigation} />  : <EntrySetupChrome exit={currentExitControl} />}
       <div className={taskVisible ? 'entry-grid' : 'entry-overlay'}>
         <div hidden={!taskVisible}>
-          <EntryHero>
+          <EntryHero reserveSubtitle={card.id === "account"}>
             <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.id === 'type' ? <><span className="entry-type-title-line">What type</span>{' '}<span className="entry-type-title-line">of organization?</span></> : card.id === 'account' ? accountHeading : card.title}</h1>
             {card.id === 'account' && accountQuestion === 0 && !confirmationRequired && <p>What should I call you?</p>}
             {(card.id === 'contact' || card.id === 'evidence' ||
