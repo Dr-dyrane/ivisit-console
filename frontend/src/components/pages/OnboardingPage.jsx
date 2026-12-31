@@ -13,7 +13,7 @@ import { hostedDemoEnabled } from '../../lib/supabase';
 import ThemeToggle from '../ui/theme-toggle';
 import { ActionTooltip } from '../ui/ActionTooltip';
 
-const OnboardingLoadingState = ({ exitControl, appearanceControl, isIsolatedDemo, signOutError }) => (
+const OnboardingLoadingState = ({ exitControl, isIsolatedDemo, signOutError }) => (
   <div className={`min-h-[100dvh] bg-background console-entry-canvas text-foreground onboarding-native-loading ${isIsolatedDemo ? "onboarding-native-setup-demo" : ""}`}>
     <EntrySetupChrome exit={exitControl} />
     {signOutError && <p role="alert" className="mb-4 text-sm text-destructive">Could not sign out. Try again.</p>}
@@ -30,7 +30,6 @@ const OnboardingLoadingState = ({ exitControl, appearanceControl, isIsolatedDemo
           <span className="ml-auto block h-12 w-36 animate-pulse rounded-button bg-foreground/[0.07]" />
         </div>
       </div>
-      <div className="entry-setup-appearance-only">{appearanceControl}</div>
     </main>
   </div>
 );
@@ -113,7 +112,7 @@ export const OnboardingPage = () => {
   // lookups and discards in-memory evidence files. A new/unknown principal
   // still goes through the full loading gate.
   const refreshingCurrentProfile = Boolean(user?.id && profile?.id === user.id);
-  if (authLoading && !refreshingCurrentProfile) return <OnboardingLoadingState exitControl={exitControl()} {...{appearanceControl, isIsolatedDemo, signOutError}} />;
+  if (authLoading && !refreshingCurrentProfile) return <OnboardingLoadingState exitControl={exitControl()} {...{isIsolatedDemo, signOutError}} />;
   // A provider callback can land on this public route before MFA releases
   // the profile. Reuse the login challenge and return to this fixed path.
   if (user && !authLoading && ['mfa_required', 'error'].includes(assuranceState?.status)) {
@@ -138,8 +137,7 @@ export const OnboardingPage = () => {
             <p className="mt-3 text-sm text-muted-foreground">{profile?.id===user?.id ? 'This account is not eligible to register a new organization.' : 'Your account details are not available. Sign in again or try refreshing.'}</p>
             <Link to="/" className="mt-5 flex h-12 items-center justify-center rounded-button bg-foreground text-sm font-semibold text-background">Return to Console</Link>
             </section>
-            <div className="entry-setup-appearance-only">{appearanceControl}</div>
-          </> : <OnboardingProvider key={(user?.id || 'anonymous') + ':' + Boolean(isIsolatedDemo)} correctionMode={correctionRequested}>
+                </> : <OnboardingProvider key={(user?.id || 'anonymous') + ':' + Boolean(isIsolatedDemo)} correctionMode={correctionRequested}>
             <OnboardingWizard authPending={authLoading} exitControl={exitControl} appearanceControl={appearanceControl} />
           </OnboardingProvider>}
         </main>

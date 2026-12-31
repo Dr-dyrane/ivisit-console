@@ -178,7 +178,6 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
   const alternate = (content) => <>
     <EntrySetupChrome exit={currentExitControl} />
     {content}
-    <div className="entry-setup-appearance-only">{appearanceControl}</div>
   </>;
 
   if (demoCompleted) return (
@@ -226,7 +225,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
 
   const taskVisible = !watchingGuide;
   const showHelp = !authPending && !isSubmitting && !submissionUncertain;
-  const showAppearance = taskVisible && !confirmationRequired;
+  const showAppearance = taskVisible && !confirmationRequired && (showHelp || Boolean(guideMedia));
   const balancedHelp = showHelp && showAppearance && appearanceControl && !guideMedia;
   const navigation = { authPending, cards, cardIndex: activeIndex, completedCards, totalCards, journeyProgress, exitControl: currentExitControl, accountQuestion, setAccountQuestion };
   return (
@@ -296,7 +295,6 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
               </p>
             )}
           </div>
-          {!taskVisible && <div className="entry-setup-appearance-only">{appearanceControl}</div>}
         </div>
       </div>
     </section>

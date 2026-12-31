@@ -171,7 +171,7 @@ test('the optional account guide is absent on first paint and available after er
    const player=host.querySelector('video');
    expect(player.getAttribute('src')).toBe(media.src);
    expect(host.querySelector('.entry-setup-chrome button[aria-label="Exit setup"]')).not.toBeNull();
-   expect(host.querySelector('.entry-setup-appearance-only button[aria-label="Use dark theme"]')).not.toBeNull();
+   expect(host.querySelector('button[aria-label="Use dark theme"]')).toBeNull();
    expect(player.autoplay).toBe(false);
    expect(player.preload).toBe('none');
    expect(player.crossOrigin).toBe('anonymous');

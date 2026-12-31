@@ -101,7 +101,7 @@ describe('Onboarding Page 21 receiver contract', () => {
     const page = read('src/components/pages/OnboardingPage.jsx');
     const wizard = read('src/components/onboarding/OnboardingWizard.jsx');
 
-    expect(page).toContain('const OnboardingLoadingState = ({ exitControl, appearanceControl, isIsolatedDemo, signOutError }) => (');
+    expect(page).toContain('const OnboardingLoadingState = ({ exitControl, isIsolatedDemo, signOutError }) => (');
     expect(page).toContain('aria-label="Preparing registration"');
     expect(page).toContain('animate-pulse');
     expect(page).toContain('aria-busy={leaving}');
