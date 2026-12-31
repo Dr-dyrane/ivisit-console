@@ -59,6 +59,7 @@
   font-size: var(--entry-subtitle-size);
   line-height: var(--entry-subtitle-line);
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .entry-task { padding: clamp(1rem,5vw,1.625rem); }
 .entry-task :is(input,textarea,select) { font-size: max(16px,1rem); }

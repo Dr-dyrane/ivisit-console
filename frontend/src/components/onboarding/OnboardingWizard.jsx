@@ -136,6 +136,11 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
     "What’s your work email?",
     "Choose a password.",
   ][accountQuestion];
+  const accountSubtitle = confirmationRequired ? '' : [
+    'What should I call you?',
+    formData.adminFullName?.trim().split(/\s+/)[0] || '',
+    formData.adminEmail?.trim() || '',
+  ][accountQuestion];
   const accountGuideNeeded = card.id !== 'account' || Boolean(flowError);
   const [paused,setPaused] = useState(false);
   const [helpOpen,setHelpOpen]=useState(false);
@@ -219,7 +224,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
         <div hidden={!taskVisible}>
           <EntryHero reserveSubtitle={card.id === "account"}>
             <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.id === 'type' ? <><span className="entry-type-title-line">What type</span>{' '}<span className="entry-type-title-line">of organization?</span></> : card.id === 'account' ? accountHeading : card.title}</h1>
-            {card.id === 'account' && accountQuestion === 0 && !confirmationRequired && <p>What should I call you?</p>}
+            {card.id === 'account' && accountSubtitle && <p>{accountSubtitle}</p>}
             {(card.id === 'contact' || card.id === 'evidence' ||
               (card.id === 'evidence-intro' && (correctionMode || formData.organizationMode === 'existing'))) && <p>{card.detail}</p>}
           </EntryHero>

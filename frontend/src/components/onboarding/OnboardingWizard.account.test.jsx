@@ -102,7 +102,7 @@ test('account progresses one field at a time with guarded final submit and optio
     await act(async () => cta.click());
     expect(mockCreate).not.toHaveBeenCalled();
     expect(host.querySelector('h1').textContent).toBe('What’s your work email?');
-    expect(host.querySelector('.entry-hero-reserve-subtitle p')).toBeNull();
+    expect(host.querySelector('.entry-hero-reserve-subtitle p').textContent).toBe('Sample');
     expect(host.querySelector('.entry-hero-reserve-subtitle')).not.toBeNull();
     expect(host.querySelector('.entry-setup-center').textContent).toBe('Create accountStep 2 of 3');
     expect(host.querySelector('[role=progressbar]').getAttribute('aria-valuenow')).toBe('33');
@@ -116,6 +116,7 @@ test('account progresses one field at a time with guarded final submit and optio
     await act(async () => buttons('Continue')[0].click());
     await act(async () => buttons('Continue')[0].click());
     expect(host.querySelector('h1').textContent).toBe('Choose a password.');
+    expect(host.querySelector('.entry-hero p').textContent).toBe('admin@example.invalid');
     expect(host.querySelector('.entry-setup-center').textContent).toBe('Create accountStep 3 of 3');
     expect(host.querySelector('[role=progressbar]').getAttribute('aria-valuenow')).toBe('67');
     expect(document.activeElement).toBe(password);
