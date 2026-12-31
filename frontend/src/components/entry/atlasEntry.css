@@ -140,6 +140,7 @@
   margin-top: .5rem;
 }
 .entry-journey .entry-account-help { margin-top: var(--ds-layout-focus-gap, 2.5rem); }
+.entry-journey .entry-account-help.entry-login-centered { display:grid; }
 .entry-help button { margin: 0; }
 .entry-journey .entry-help [data-onboarding-guide] { flex: 0 1 auto; }
 @media (max-height: 42rem) and (max-width: 47.99rem) {
