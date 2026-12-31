@@ -48,11 +48,10 @@
   padding: 0;
   border: 0;
   background: transparent;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 .entry-heartbeat-control > svg { display: block; width: 100%; height: auto; }
-.entry-heartbeat-control:focus-visible { outline: 2px solid hsl(var(--foreground)/.6); outline-offset: 3px; }
 .entry-hero h1 {
   font-size: clamp(1.75rem,8vw,2.25rem);
   line-height: 1.09;
