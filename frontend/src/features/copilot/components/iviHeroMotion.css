@@ -36,7 +36,7 @@
   }
 }
 @keyframes ivi-entry-heartbeat {
-  0%, 15.75%, 33.75%, 100% { transform: scale(1); }
+  0%, 15.75%, 39.75%, 100% { transform: scale(1); }
   7.5% { transform: scale(1.06); }
-  24% { transform: scale(1.035); }
+  30% { transform: scale(1.035); }
 }
