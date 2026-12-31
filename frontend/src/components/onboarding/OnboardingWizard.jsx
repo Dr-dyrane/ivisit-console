@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Pause } from 'lucide-react';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 import { AdminAccountStep } from './AdminAccountStep';
 import { OrganizationTypeStep } from './OrganizationTypeStep';
@@ -211,7 +211,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
     <div className="entry-pause-layout">
       <EntrySetupChrome exit={currentExitControl} />
       <section className="entry-pause-receipt mx-auto w-full max-w-[560px] px-4 text-center sm:px-7">
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-foreground/[0.06]"><Check className="h-6 w-6" aria-hidden="true" /></span>
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-foreground/[0.06]">{!demo && resumeSaved ? <Check className="h-6 w-6" aria-hidden="true" /> : <Pause className="h-6 w-6" aria-hidden="true" />}</span>
       <h1 ref={pauseHeadingRef} tabIndex={-1} className="mt-5 console-display-heading">{!demo && resumeSaved ? 'Progress saved' : 'Registration paused'}</h1>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">{!demo && resumeSaved ? 'Resume on this device while signed in.' : 'Keep this page open.'}</p>
       {formData.documents.length > 0 && <p className="mt-2 text-sm leading-6 text-muted-foreground">If you close or refresh, you'll need to add your files again.</p>}

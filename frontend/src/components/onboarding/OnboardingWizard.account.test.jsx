@@ -201,6 +201,8 @@ test('pause receipt confirms only actual saved progress and warns only about att
     await render();
     await click('Save and finish later');
     expect(host.querySelector('h1').textContent).toBe('Registration paused');
+    expect(host.querySelector('.entry-pause-receipt .lucide-pause')).not.toBeNull();
+    expect(host.querySelector('.entry-pause-receipt .lucide-check')).toBeNull();
     expect(host.textContent).toContain('Keep this page open.');
     expect(host.textContent).not.toMatch(/Add at least one document|add your files again/);
     expect(host.querySelector('h1').closest('section').classList.contains('surface-group')).toBe(false);
@@ -212,6 +214,8 @@ test('pause receipt confirms only actual saved progress and warns only about att
     await render();
     await click('Save and finish later');
     expect(host.querySelector('h1').textContent).toBe('Progress saved');
+    expect(host.querySelector('.entry-pause-receipt .lucide-check')).not.toBeNull();
+    expect(host.querySelector('.entry-pause-receipt .lucide-pause')).toBeNull();
     expect(host.textContent).toContain('Resume on this device while signed in.');
     expect(host.textContent).toContain("If you close or refresh, you'll need to add your files again.");
     expect(host.textContent).not.toContain('Add at least one document before submitting.');
