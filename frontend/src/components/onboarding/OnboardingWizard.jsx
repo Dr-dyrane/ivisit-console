@@ -211,7 +211,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
       <div className={taskVisible ? 'entry-grid' : 'entry-overlay'}>
         <div hidden={!taskVisible}>
           <EntryHero>
-            <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.title}</h1>
+            <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.id === 'type' ? <><span className="entry-type-title-line">What type</span>{' '}<span className="entry-type-title-line">of organization?</span></> : card.title}</h1>
             {(card.id === 'contact' || card.id === 'evidence' ||
               (card.id === 'evidence-intro' && (correctionMode || formData.organizationMode === 'existing'))) && <p>{card.detail}</p>}
           </EntryHero>
