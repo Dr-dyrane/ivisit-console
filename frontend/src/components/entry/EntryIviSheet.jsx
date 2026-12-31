@@ -3,6 +3,7 @@ import {MobileDetailSheet} from '../mobile/MobileDetailSheet';
 import {WorkflowSheetHeader} from '../mobile/canon/WorkflowSheetNavigation';
 import {DetailRailActions} from '../console/WorkspaceStage';
 import {IviMark} from '../../features/copilot/components/IviMark';
+import {IviPresence} from '../../features/copilot/components/IviPresence';
 import {CopilotComposer} from '../../features/copilot/components/CopilotComposer';
 import '../../features/copilot/components/iviBloomEntrance.css';
 
@@ -17,7 +18,7 @@ export function EntryIviSheet({onClose, prompts = [], resolve, support = false})
       <div data-copilot-mobile-body className="space-y-4 pb-5">
         {!reply ? <section aria-label="Ask Ivi" className="space-y-4">
           <div className="min-h-[min(42vh,320px)] flex flex-col items-center justify-center text-center space-y-5 px-4">
-            <IviMark size={64}/>
+            <IviPresence size={64}/>
             <h2 className="text-2xl font-semibold tracking-tight text-foreground">How can I help?</h2>
             <div className="flex flex-wrap justify-center gap-2">{prompts.map(question=><button key={question} type="button" className="surface-card rounded-pill px-3 min-h-11 text-sm" onClick={()=>ask(question)}>{question}</button>)}</div>
           </div>

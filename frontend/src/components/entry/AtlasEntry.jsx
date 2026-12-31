@@ -1,8 +1,6 @@
-import React, {useState} from 'react';
-import {useReducedMotion} from 'framer-motion';
-import {ActionTooltip} from '../ui/ActionTooltip';
+import React from 'react';
 import { MobileTodayAtlasLayer } from '../../app/TodayCanvas';
-import { IviMark } from '../../features/copilot/components/IviMark';
+import { IviPresence } from '../../features/copilot/components/IviPresence';
 import './atlasEntry.css';
 
 export function AtlasEntry({children, className = ''}) {
@@ -30,18 +28,9 @@ export function EntrySetupChrome({exit = null, back = null, title = null, captio
 }
 
 export function EntryHero({children, reserveSubtitle = false}) {
-  const reducedMotion = useReducedMotion();
-  const [paused, setPaused] = useState(false);
-  const pulseLabel = paused ? "Resume Ivi heartbeat" : "Pause Ivi heartbeat";
   return (
     <header className={reserveSubtitle ? "entry-hero entry-hero-reserve-subtitle" : "entry-hero"}>
-      {reducedMotion ? <IviMark size={144} /> : (
-        <ActionTooltip label={pulseLabel}>
-          <button type="button" className="entry-heartbeat-control" data-paused={paused} aria-label={pulseLabel} onClick={() => setPaused(value => !value)}>
-            <IviMark size={144} />
-          </button>
-        </ActionTooltip>
-      )}
+      <IviPresence size={144} variant="entry"/>
       {children}
     </header>
   );

@@ -1,10 +1,22 @@
+/* Dedicated host only. Match the existing responsive footprint without
+   adding another visible surface. Shared focus/press treatment stays in
+   the surrounding entry or sheet. */
+.ivi-presence-control {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.ivi-presence-control > svg { display: block; width: 100%; height: auto; }
 /* Decorative hero marks only. Restore the unfiltered SVG when settled. */
 @media (prefers-reduced-motion: no-preference) {
-  :is(.entry-hero, .setup-host) > svg[data-ivi-mark], .entry-heartbeat-control {
+  :is(.entry-hero, .setup-host) > svg[data-ivi-mark], .ivi-presence-control {
     transform-origin: center;
     animation: ivi-bloom-entrance 640ms;
   }
-  :is(.entry-hero, .setup-host) > svg[data-ivi-mark] > g, .entry-heartbeat-control > svg[data-ivi-mark] > g {
+  :is(.entry-hero, .setup-host) > svg[data-ivi-mark] > g, .ivi-presence-control > svg[data-ivi-mark] > g {
     animation: ivi-petal-light 640ms ease-in-out;
   }
 }
@@ -30,7 +42,7 @@
    The existing bloom itself provides an accessible pause/resume control;
    no extra visual chrome. Reduced Motion leaves the mark still. */
 @media (prefers-reduced-motion: no-preference) {
-  .entry-heartbeat-control[data-paused="false"] > svg[data-ivi-mark] {
+  .ivi-presence-control[data-paused="false"] > svg[data-ivi-mark] {
     transform-origin: center;
     animation: ivi-entry-heartbeat 1333.333ms 640ms ease-in-out infinite;
   }

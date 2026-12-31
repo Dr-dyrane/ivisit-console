@@ -3,6 +3,7 @@ import {useAuth} from '../../contexts/AuthContext';
 import {getOperationalReadScope} from '../../utils/operationalReadScope';
 import {CopilotComposer} from '../../features/copilot/components/CopilotComposer';
 import {IviMark} from '../../features/copilot/components/IviMark';
+import {IviPresence} from '../../features/copilot/components/IviPresence';
 import '../../features/copilot/components/iviBloomEntrance.css';
 import {useConsoleCopilot} from '../../features/copilot/ConsoleCopilotContext';
 import {GroundedGuidePanel} from '../../features/copilot/components/GroundedGuidePanel';
@@ -221,7 +222,7 @@ export function MapIviConversation(){
  return <div className="map-ivi-conversation" data-map-ivi-conversation ref={host}>
    <div className="map-ivi-turns" role="log" aria-label="Map conversation" aria-live="polite">
      {!turns.length?<div data-map-ivi-empty className="w-full min-w-0 space-y-3 px-2 text-center">
-       <div className="flex flex-col items-center gap-1"><IviMark size={30}/><span className="font-semibold text-lg">What would you like to see?</span></div>
+       <div className="flex flex-col items-center gap-1"><IviPresence size={64}/><span className="font-semibold text-lg">What would you like to see?</span></div>
        <div data-map-ivi-suggestions className="flex flex-wrap justify-center gap-2">{ivi.suggestions.map(q=><button key={q} type="button" className="surface-control max-w-full rounded-pill px-3 min-h-10 text-sm font-medium" onClick={()=>ask(q)}>{q}</button>)}</div>
      </div>:turns.map((turn,i)=><div key={i} data-map-ivi-turn={i} tabIndex={-1} className="space-y-2"><p className="ml-auto w-fit max-w-[88%] rounded-card surface-control px-3 py-2 text-sm break-words">{turn.question}</p><div className="flex items-start gap-2 text-sm leading-relaxed"><IviMark size={21}/><p className="whitespace-pre-line">{turn.answer}</p></div></div>)}
      {Boolean(turns.at(-1)?.choices?.length)&&<ul aria-label="Requests in this facility" className="grid gap-2">{turns.at(-1).choices.map(choice=><li key={choice.id}><button type="button" className="surface-control rounded-card px-3 py-2 min-h-11 w-full text-sm font-medium text-left" onClick={()=>ivi.choose(choice.id)}>View {choice.label}</button></li>)}</ul>}

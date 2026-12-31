@@ -1,25 +1,11 @@
-/* Only the welcome bloom moves. Keep the launcher and replies still. */
-@media (prefers-reduced-motion: no-preference) {
-  :is(section[aria-label="Ask Ivi"] svg[data-ivi-mark][width="64"], [data-map-ivi-empty] svg[data-ivi-mark]) {
-    transform-origin: center;
-    animation: ivi-bloom-entrance 640ms both;
-  }
-}
-
-/* Catch the light once on the raised petal faces, not behind the mark. */
-@media (prefers-reduced-motion: no-preference) {
-  :is(section[aria-label="Ask Ivi"] svg[data-ivi-mark][width="64"], [data-map-ivi-empty] svg[data-ivi-mark]) > g {
-    animation: ivi-petal-light 640ms ease-in-out both;
-  }
-}
-
-/* One welcome-mark scale and dimensional contact shadow on both surfaces. */
-:is(section[aria-label="Ask Ivi"] svg[data-ivi-mark][width="64"], [data-map-ivi-empty] svg[data-ivi-mark]) {
+/* Shared presence motion is owned by IviPresence / iviHeroMotion.css.
+   Preserve existing welcome size and contact shadow on the host footprint. */
+.ivi-presence-welcome {
   width: clamp(64px, 12dvh, 96px);
   height: clamp(64px, 12dvh, 96px);
   filter: drop-shadow(0 4px 6px rgb(92 34 58 / .15));
 }
-.dark :is(section[aria-label="Ask Ivi"] svg[data-ivi-mark][width="64"], [data-map-ivi-empty] svg[data-ivi-mark]) {
+.dark .ivi-presence-welcome {
   filter: drop-shadow(0 4px 6px rgb(0 0 0 / .32));
 }
 
@@ -34,7 +20,7 @@
 }
 
 /* The desktop rail is deliberately narrow; scale the hero against its own column. */
-#quick-actions-panel[data-context-panel-mode="copilot"] section[aria-label="Ask Ivi"] svg[data-ivi-mark][width="64"] {
+#quick-actions-panel[data-context-panel-mode="copilot"] section[aria-label="Ask Ivi"] .ivi-presence-welcome {
   width: clamp(64px, 24%, 80px);
   height: auto;
   aspect-ratio: 1;
