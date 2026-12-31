@@ -103,7 +103,7 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
     ? `Step ${completedCards + 1} of ${totalCards}`
     : isLastStep ? 'Final step' : `Step ${currentStep + 1} of ${steps.length}`;
   return (
-    <EntrySetupChrome exit={exitControl} title={isAccount ? null : currentStepConfig.title} caption={caption}
+    <EntrySetupChrome exit={exitControl} title={currentStepConfig.title} caption={caption}
       back={isAccount && accountQuestion > 0 ? <button type="button" onClick={() => setAccountQuestion(accountQuestion - 1)}
         aria-label="Back" disabled={isSubmitting || authPending} className="entry-setup-control disabled:opacity-30">
         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
@@ -136,7 +136,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
   const headingRef = useRef(null);
   const [accountQuestion, setAccountQuestion] = useState(0);
   const accountHeading = confirmationRequired ? ['Check your email.'] : [
-    ["What’s your", "full name?"],
+    ["Let’s get to", "know you."],
     ["What’s your", "work email?"],
     ["Choose a", "password."],
   ][accountQuestion];
@@ -225,6 +225,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
         <div hidden={!taskVisible}>
           <EntryHero>
             <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.id === 'type' ? <><span className="entry-type-title-line">What type</span>{' '}<span className="entry-type-title-line">of organization?</span></> : card.id === 'account' ? accountHeading.map((line, index) => <React.Fragment key={line}>{index > 0 && ' '}<span className="entry-account-title-line">{line}</span></React.Fragment>) : card.title}</h1>
+            {card.id === 'account' && accountQuestion === 0 && !confirmationRequired && <p>What should I call you?</p>}
             {(card.id === 'contact' || card.id === 'evidence' ||
               (card.id === 'evidence-intro' && (correctionMode || formData.organizationMode === 'existing'))) && <p>{card.detail}</p>}
           </EntryHero>

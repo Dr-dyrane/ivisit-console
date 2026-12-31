@@ -44,15 +44,16 @@ test('account progresses one field at a time with guarded final submit and optio
   const submit = async () => act(async () => host.querySelector('form').dispatchEvent(new Event('submit', {bubbles:true, cancelable:true})));
   try {
     await render();
-    expect(host.querySelector('h1').textContent).toBe('What’s your full name?');
-    expect([...host.querySelectorAll('h1 .entry-account-title-line')].map(line => line.textContent)).toEqual(['What’s your', 'full name?']);
+    expect(host.querySelector('h1').textContent).toBe('Let’s get to know you.');
+    expect([...host.querySelectorAll('h1 .entry-account-title-line')].map(line => line.textContent)).toEqual(['Let’s get to', 'know you.']);
     expect(host.textContent).toContain('Step 1 of 4');
+    expect(host.querySelector('.entry-hero p').textContent).toBe('What should I call you?');
     expect(buttons('Exit setup')).toHaveLength(1);
     const navigation = host.querySelector('[data-onboarding-navigation]');
     expect(navigation.firstElementChild.children).toHaveLength(0);
     expect(navigation.children[2].contains(buttons('Exit setup')[0])).toBe(true);
     expect(buttons('Exit setup')[0].parentElement.classList.contains('entry-setup-exit')).toBe(true);
-    expect(navigation.querySelector('.entry-setup-center').textContent).toBe('Step 1 of 4');
+    expect(navigation.querySelector('.entry-setup-center').textContent).toBe('AccountStep 1 of 4');
     expect(navigation.querySelector('[role=progressbar]').getAttribute('aria-valuenow')).toBe('0');
     expect(navigation.querySelector('.entry-setup-progress .entry-track')).not.toBeNull();
     expect(buttons('Back')).toHaveLength(0);
