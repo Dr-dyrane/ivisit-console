@@ -28,3 +28,8 @@ test('contact question carries chosen type and confirmed organization name',()=>
  expect(onboardingCards('essentials',{...data,organizationType:'clinic',organizationMode:'existing',existingFacilityName:'Sample Clinic'})[0]).toMatchObject({title:'How can we reach your clinic?',detail:'Sample Clinic'});
  expect(onboardingCards('essentials',{...data,organizationType:'ambulance_service'})[0].title).toBe('How can we reach your ambulance service?');
 });
+
+test('location question keeps selected organization name and type',()=>{
+ expect(onboardingCards('essentials',data)[1]).toMatchObject({title:'Where is your hospital?',detail:'Sample',ready:false});
+ expect(onboardingCards('essentials',{...data,organizationType:'clinic',organizationMode:'existing',existingFacilityName:'Sample Clinic'})[1]).toMatchObject({title:'Where is your clinic?',detail:'Sample Clinic'});
+});

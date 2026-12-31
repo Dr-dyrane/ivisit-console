@@ -93,7 +93,7 @@ export const OrganizationDetailsStep = ({ card = null }) => {
       </>}
 
       {(!card || card === "location") && <>
-      <ProgressiveAddress prefix="organization" organization value={formData}
+      <ProgressiveAddress prefix="organization" organization entry={card === "location"} value={formData}
         onChange={(next, field) => {
           setLookupOpen(false);
           const { country, state, city, district, address } = next;

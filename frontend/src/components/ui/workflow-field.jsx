@@ -11,9 +11,9 @@ import { Button } from './button';
 // second nested card or an idle border.
 export const workflowFieldControlClass = 'h-11 rounded-none bg-transparent px-0 py-0 font-normal shadow-none focus:bg-transparent focus:ring-0 focus-visible:bg-transparent focus-visible:ring-0 dark:bg-transparent dark:focus:bg-transparent dark:focus-visible:bg-transparent';
 
-export const WorkflowField = ({ label, htmlFor, children, grouped = false }) => (
+export const WorkflowField = ({ label, htmlFor, children, grouped = false, hideLabel = false }) => (
   <div data-workflow-field className={cn(grouped ? "rounded-inner" : "surface-card rounded-inner", "min-w-0 px-3 pt-2 pb-1 transition-colors focus-within:bg-foreground/15")}>
-    <Label htmlFor={htmlFor} className="block text-xs font-medium text-muted-foreground">{label}</Label>
+    <Label htmlFor={htmlFor} className={hideLabel ? "sr-only" : "block text-xs font-medium text-muted-foreground"}>{label}</Label>
     {children}
   </div>
 );
@@ -34,12 +34,12 @@ const useEntryFocus = (focusOnEntry, disabled, readOnly) => {
   return ref;
 };
 
-export const WorkflowInput = ({ label, id, placeholder, grouped = false, focusOnEntry=false, ...props }) => {
+export const WorkflowInput = ({ label, id, placeholder, grouped = false, hideLabel = false, focusOnEntry=false, ...props }) => {
   const ref=useEntryFocus(focusOnEntry,props.disabled,props.readOnly);
   const generatedId=useId();
   const fieldId=id||generatedId;
   return (
-  <WorkflowField label={label} htmlFor={fieldId} grouped={grouped}>
+  <WorkflowField label={label} htmlFor={fieldId} grouped={grouped} hideLabel={hideLabel}>
     <Input ref={ref} id={fieldId} placeholder={placeholder ?? label} {...props} className={workflowFieldControlClass}/>
   </WorkflowField>
 );};

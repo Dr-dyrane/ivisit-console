@@ -7,21 +7,21 @@ import {
 
 export function ProgressiveAddress({
   prefix, value, onChange, original, organization = false, disabled = false,
-  beforeStreet, hideStreet = false, focus = false, lockCountry = false,
+  beforeStreet, hideStreet = false, focus = false, lockCountry = false, entry = false,
 }) {
   const validCountry = isCountry(value.country);
   const local = localityReady(value, organization);
   const region = regionName(value.country);
   const change = (field, text) => onChange(updateAddress(value, field, text), field);
   const input = (field, label, complete, max = 80) => (
-    <WorkflowInput id={prefix + '-' + field} label={label} disabled={disabled}
+    <WorkflowInput id={prefix + '-' + field} label={label} hideLabel={entry} disabled={disabled}
       autoComplete={complete} value={value[field] || ''} maxLength={max}
       onChange={event => change(field, event.target.value)} />
   );
   const length = (organization ? streetLine(value) : formatAddress(value)).length;
-  return <div className="min-w-0 space-y-2" data-address-editor={prefix}>
+  return <div className="min-w-0 space-y-2" data-address-editor={prefix} data-address-entry={entry ? "" : undefined}>
     {original && <p className="break-words text-sm text-muted-foreground">Current address · {original}</p>}
-    <WorkflowField label="Country or territory" htmlFor={prefix + '-country'}>
+    <WorkflowField label="Country or territory" htmlFor={prefix + '-country'} hideLabel={entry}>
       <select id={prefix + '-country'} value={validCountry ? value.country : ''}
         autoComplete="country" autoFocus={focus && !lockCountry} disabled={disabled || lockCountry}
         className="h-11 w-full min-w-0 truncate bg-transparent text-base focus-visible:outline-primary"

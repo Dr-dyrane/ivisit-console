@@ -30,3 +30,6 @@ Flatten the enclosing form, keeping the segmented mode and field materials disti
 
 ### Contact question (review candidate)
 Use the selected type in the question and the actual previous organization name as its subtitle. Two fields remain together (team email required, phone optional); flatten the outer card and keep the shared field geometry, accessible labels, validation and provider contracts.
+
+### Location question (review candidate)
+Use the selected type in “Where is your …?” and the actual organization name underneath. Flat Atlas entry with shared 56px single-material address controls and accessible hidden labels, 16px spacing and existing country/region/city progression. Only opt into this presentation in onboarding; preserve address model, lookup disclosure, provider limits and all validation.

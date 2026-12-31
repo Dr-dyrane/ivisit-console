@@ -222,16 +222,16 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
       {taskVisible ? <Navigation {...navigation} />  : <EntrySetupChrome exit={currentExitControl} />}
       <div className={taskVisible ? 'entry-grid' : 'entry-overlay'}>
         <div hidden={!taskVisible}>
-          <EntryHero reserveSubtitle={["account", "name", "contact"].includes(card.id)}>
+          <EntryHero reserveSubtitle={["account", "name", "contact", "location"].includes(card.id)}>
             <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.id === 'type' ? <><span className="entry-type-title-line">What type</span>{' '}<span className="entry-type-title-line">of organization?</span></> : card.id === 'account' ? accountHeading : card.title}</h1>
             {card.id === 'account' && accountSubtitle && <p>{accountSubtitle}</p>}
             {card.id === 'name' && <p>{card.detail}</p>}
-            {(card.id === 'contact' || card.id === 'evidence' ||
+            {(card.id === 'contact' || card.id === 'location' || card.id === 'evidence' ||
               (card.id === 'evidence-intro' && (correctionMode || formData.organizationMode === 'existing'))) && <p>{card.detail}</p>}
           </EntryHero>
         </div>
         <div>
-          <div data-onboarding-card={card.id} className={taskVisible && card.id === 'type' ? 'entry-task entry-choices' : taskVisible && ['account', 'name', 'contact'].includes(card.id) ? 'entry-task entry-login-task' : 'entry-task surface-group rounded-card'}>
+          <div data-onboarding-card={card.id} className={taskVisible && card.id === 'type' ? 'entry-task entry-choices' : taskVisible && ['account', 'name', 'contact', 'location'].includes(card.id) ? 'entry-task entry-login-task' : 'entry-task surface-group rounded-card'}>
             {helpOpen && (
               <OnboardingIviHelp card={card} profile={profile} organizationType={formData.organizationType}
                 organizationMode={formData.organizationMode} correctionMode={correctionMode}

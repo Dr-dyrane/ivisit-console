@@ -159,10 +159,10 @@
 .entry-extras button { margin-block: 0; padding-inline: .5rem; }
 .entry-extras [data-onboarding-guide] { flex: 1 1 13rem; }
 @media (max-width: 47.99rem) {
-  .entry-journey .entry-grid:not(:has([data-onboarding-card="account"], [data-onboarding-card="name"], [data-onboarding-card="contact"])) { padding-block: .875rem; gap: 1rem; }
+  .entry-journey .entry-grid:not(:has([data-onboarding-card="account"], [data-onboarding-card="name"], [data-onboarding-card="contact"], [data-onboarding-card="location"])) { padding-block: .875rem; gap: 1rem; }
   .entry-registration { padding-top: .5rem; }
-  .entry-journey:not(:has([data-onboarding-card="account"], [data-onboarding-card="name"], [data-onboarding-card="contact"])) .entry-hero [data-ivi-mark] { width: clamp(4.5rem,12dvh,7rem); margin-bottom: .375rem; }
-  .entry-journey:not(:has([data-onboarding-card="account"], [data-onboarding-card="name"], [data-onboarding-card="contact"])) .entry-hero h1 { font-size: clamp(1.6rem,7vw,2rem); }
+  .entry-journey:not(:has([data-onboarding-card="account"], [data-onboarding-card="name"], [data-onboarding-card="contact"], [data-onboarding-card="location"])) .entry-hero [data-ivi-mark] { width: clamp(4.5rem,12dvh,7rem); margin-bottom: .375rem; }
+  .entry-journey:not(:has([data-onboarding-card="account"], [data-onboarding-card="name"], [data-onboarding-card="contact"], [data-onboarding-card="location"])) .entry-hero h1 { font-size: clamp(1.6rem,7vw,2rem); }
   .entry-type-title-line { display: block; }
 }
 @media (min-width: 48rem) {
@@ -262,3 +262,9 @@
     align-content:flex-start;
   }
 }
+
+/* Immersive address entry: one material per field, no surrounding form card. */
+.entry-task [data-address-editor][data-address-entry] { display:flex; flex-direction:column; gap:var(--ds-space-4, 1rem); }
+.entry-task [data-address-editor][data-address-entry] > * { margin-block:0; }
+.entry-task [data-address-entry] [data-workflow-field] { background:var(--ds-surface-input); padding:0 1rem; }
+.entry-task [data-address-entry] [data-workflow-field] :is(input,select) { height:3.5rem; border-radius:var(--radius-inner); }
