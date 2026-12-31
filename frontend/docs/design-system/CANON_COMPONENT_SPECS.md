@@ -1013,3 +1013,33 @@ ActivitySheet and tablet directory layout; a separately opened sheet/dialog or
 genuine detail interaction plane may have its own readable material. Never
 recolor or replace Atlas to achieve flattening. Preserve spacing, scrolling,
 loading/empty states, and navigation. Inspect both themes and responsive layouts.
+
+### Reference-derived experience law: canvas and content (2026-12-31)
+
+Founder selected seven Cash App reference screens as a philosophy donor, not
+an instruction to copy its identity. Synthesize the following into iVisit:
+
+- Information is the hero. A decisive value or task heading stands directly on
+  Atlas at the existing expressive type scale. Do not put it inside a dashboard
+  box, add labels that repeat it, or fill negative space simply because it exists.
+- Flat, generous rows: meaningful identity glyph, concise label, optional
+  decision-relevant secondary fact, and one trailing value/action. Distinct
+  navigation or genuine command affordances are permitted; decorative furniture
+  and redundant chevrons are not. Keep the existing role scope.
+- Spatial artwork is content, not a badge collection. Give it room to occupy and
+  bleed into a hero or purposeful standalone card. Ivi and the iVisit identity
+  remain original; functional controls stay crisp and quiet. No stock brand art.
+- One meaningful surface = one story or task. Use a progress card when it
+  communicates a measurable state, a real call to action when the user can act,
+  and a separate readable sheet when it establishes an interaction plane.
+  Never paint the area around independently painted page cards.
+- Section separation comes from shared spacing and visible hierarchy. A quiet
+  divider is allowed between genuinely independent sections, not every row.
+  Use existing responsive tokens; don't transplant the donor's dimensions.
+- Discovery is distinct from clinical/operational recommendations. Only
+  verified actionable needs deserve the latter; routine destinations are
+  navigation, not alerts. A guide or exploration invitation can be a real card
+  when it conveys a specific next step, rather than stacking filler cards.
+- Maintain our Atlas, semantic palette, typography, accessibility, safety,
+  loading/error/offline and role-specific behavior. Never borrow the donor's
+  banking data, app assets, logos, or copy.

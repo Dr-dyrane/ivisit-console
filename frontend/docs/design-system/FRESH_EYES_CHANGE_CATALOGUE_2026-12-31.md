@@ -183,3 +183,14 @@ detail sheets keep their separate interaction layer. Explicit plane metadata and
 contract checks distinguish canvas vs sheet. Recommendation eligibility and
 decorative stack are a separate, independently reviewed decision (Vale); the
 previous route and workflow contract remains until that decision is settled.
+
+### Cash App philosophy reference (08:35 PT)
+
+Founder sent seven reference screenshots and approved adopting their
+experience principles. Design rules now formalize flat canvas-facing rows,
+expressive heroes, purposeful spatial artwork and action pills, section
+rhythm rather than nested surfaces, and separate sheet material. Preserve
+Atlas, Ivi, semantic colors and role-safe workflow. Private reference
+screenshots are not included in source control. Recommendations remain a
+separate functional decision; no copy, branding, financial data or imagery
+was imported.
