@@ -1,4 +1,5 @@
 import React from 'react';
+import { ActionTooltip } from '../../ui/ActionTooltip';
 import { motion } from 'framer-motion';
 import { AlertCircle, ArrowLeft, Loader2 } from 'lucide-react';
 
@@ -29,9 +30,9 @@ export const PrimaryButton = ({ loading, children, disabled = false }) => (
 // Same reachable Back + primary action, shared by sign-in and sign-up.
 export const EntryActionRail = ({onBack, backDisabled = false, backLabel = 'Back', children}) => (
   <div className="onboarding-action-rail entry-account-action-rail">
-    {onBack && <button type="button" onClick={onBack} disabled={backDisabled} aria-label={backLabel} title={backLabel} className="entry-setup-control onboarding-back disabled:opacity-30">
+    {onBack && <ActionTooltip label={backLabel}><button type="button" onClick={onBack} disabled={backDisabled} aria-label={backLabel} className="entry-setup-control onboarding-back disabled:opacity-30">
       <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-    </button>}
+    </button></ActionTooltip>}
     {children}
   </div>
 );

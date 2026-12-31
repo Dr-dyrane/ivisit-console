@@ -11,6 +11,7 @@ import { AtlasEntry, EntrySetupChrome } from '../entry/AtlasEntry';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
 import { hostedDemoEnabled } from '../../lib/supabase';
 import ThemeToggle from '../ui/theme-toggle';
+import { ActionTooltip } from '../ui/ActionTooltip';
 
 const OnboardingLoadingState = ({ exitControl, appearanceControl, isIsolatedDemo, signOutError }) => (
   <div className={`min-h-[100dvh] bg-background console-entry-canvas text-foreground onboarding-native-loading ${isIsolatedDemo ? "onboarding-native-setup-demo" : ""}`}>
@@ -79,18 +80,19 @@ export const OnboardingPage = () => {
   const appearanceControl = <ThemeToggle size="lg" variant="canvas" />;
   const exitControl = ({submitting = false} = {}) => user ? (
     <AlertDialog>
+      <ActionTooltip label="Exit setup" side="bottom">
       <AlertDialogTrigger asChild>
         <button
           type="button"
           disabled={leaving || submitting}
           aria-busy={leaving}
           aria-label="Exit setup"
-          title="Exit setup"
           className="entry-setup-control disabled:opacity-45"
         >
           {leaving ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <X className="h-5 w-5" aria-hidden="true" />}
         </button>
       </AlertDialogTrigger>
+      </ActionTooltip>
       <AlertDialogContent className="w-11/12 max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle>{isIsolatedDemo ? "Leave practice setup?" : "Sign out and leave setup?"}</AlertDialogTitle>
@@ -102,9 +104,9 @@ export const OnboardingPage = () => {
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  ) : submitting ? <button type="button" disabled aria-label="Exit setup" className="entry-setup-control disabled:opacity-45"><X className="h-5 w-5" aria-hidden="true" /></button> : <Link to="/login" aria-label="Exit setup" title="Exit setup" className="entry-setup-control">
+  ) : submitting ? <button type="button" disabled aria-label="Exit setup" className="entry-setup-control disabled:opacity-45"><X className="h-5 w-5" aria-hidden="true" /></button> : <ActionTooltip label="Exit setup" side="bottom"><Link to="/login" aria-label="Exit setup" className="entry-setup-control">
     <X className="h-5 w-5" aria-hidden="true" />
-  </Link>;
+  </Link></ActionTooltip>;
 
   // A background assurance refresh for the already-loaded principal must not
   // unmount the wizard: doing so loses cursor position, restarts facility

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Pause } from 'lucide-react';
+import { ActionTooltip } from '../ui/ActionTooltip';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 import { AdminAccountStep } from './AdminAccountStep';
 import { OrganizationTypeStep } from './OrganizationTypeStep';
@@ -82,13 +83,13 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
   if (forward) return isAccount ? null : (
     <div className="onboarding-action-rail">
       {canGoBack && (
-        <button type="button" onClick={handleBack} disabled={isSubmitting || submissionUncertain} aria-label="Back" title="Back"
+        <ActionTooltip label="Back"><button type="button" onClick={handleBack} disabled={isSubmitting || submissionUncertain} aria-label="Back"
           className="entry-setup-control onboarding-back disabled:opacity-30">
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-        </button>
+        </button></ActionTooltip>
       )}
       <button type="button" onClick={handleContinue} disabled={authPending || !enabled || isSubmitting || submissionUncertain}
-        aria-label={isSubmitting ? (isSubmit ? 'Submitting' : 'Please wait') : actionLabel} title={actionLabel} aria-busy={isSubmitting}
+        aria-label={isSubmitting ? (isSubmit ? 'Submitting' : 'Please wait') : actionLabel} aria-busy={isSubmitting}
         data-state={isSubmitting ? 'pending' : authPending || !enabled || submissionUncertain ? 'unavailable' : 'ready'}
         className="onboarding-forward flex min-h-12 w-full gap-3 px-4 py-2 text-sm font-semibold items-center justify-center rounded-button bg-foreground text-background workflow-primary-falloff hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-35">
         {isSubmitting ? (isSubmit ? 'Submitting' : 'Please wait') : actionLabel}

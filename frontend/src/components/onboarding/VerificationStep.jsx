@@ -4,6 +4,7 @@ import { formatAddress } from '../address/addressModel';
 import React, { useEffect, useState } from 'react';
 import { BadgeCheck, Building2, Check, FileText, IdCard, Mail, MapPin, Phone, Plus, Trash2, Upload } from 'lucide-react';
 import { DOCUMENT_RULES as ONBOARDING_DOCUMENT_RULES, evidenceValid, evidenceFileError, evidenceKey, evidenceGuidance, EVIDENCE_TYPES } from './onboardingEvidence';
+import { FadingText } from '../ui/FadingText';
 import { WorkflowGroup, WorkflowRow } from '../modals/hospital/HospitalWorkflowLayout';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 
@@ -143,7 +144,7 @@ export const VerificationStep = ({ card = null }) => {
             return <div key={`${file.name}-${file.lastModified}-${index}`} className="grid grid-cols-[36px_minmax(0,1fr)_44px] items-center gap-x-2 gap-y-1 rounded-inner p-2 sm:grid-cols-[36px_minmax(0,1fr)_auto_44px]">
               <span className="flex h-9 w-9 flex-none items-center justify-center rounded-icon bg-foreground/[0.055] text-muted-foreground"><Icon className="h-4 w-4" aria-hidden="true" /></span>
               <div className="min-w-0">
-                <p title={file.name} className="relative whitespace-nowrap overflow-hidden text-sm font-semibold text-foreground [mask-image:linear-gradient(to_right,black_85%,transparent)]">{file.name}</p>
+                <FadingText as="p" title={file.name} className="text-sm font-semibold text-foreground">{file.name}</FadingText>
                 <p className="text-xs text-muted-foreground">{formatSize(file.size)}</p>
               </div>
               <label className="sr-only" htmlFor={`document-type-${index}`}>Document type</label>

@@ -62,3 +62,6 @@ Ivi is one continuous character through Login, Create account and every organiza
 Centerline law: for a Back + primary action rail, reserve matching invisible right padding inside the primary button so its text aligns with the whole form, not with the shortened CTA. Keep the right glyph pinned and the Back target intact. Where Ask Ivi and Theme share a muted row, use symmetrical 44px accessory slots so Ask Ivi itself centers independently.
 
 Copy is content, not a spacer: the [global copy-justification rule](CONSOLE_DESIGN_SYSTEM_FROM_APP.md#global-copy-justification-rule-founder-decision-2026-12-31) governs every question, subtitle, action, state and hint. Reserve geometry without rendering filler; contextual answers and useful next-step guidance are preferable to empty explanatory phrases.
+
+
+**Tooltip law.** The shared Console glass tooltip replaces native browser title bubbles. Use ActionTooltip on labelled icon controls (Back, Close, Theme), FadingText only for measured overflow, and no tooltip for self-explanatory visible action labels. Preserve accessible names, focus and action semantics. Do not strip meaningful disabled reasons or iframe accessibility titles.
