@@ -1,5 +1,6 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
+import { ActionTooltip } from '../ui/ActionTooltip';
 
 export const ConsoleModuleRail = ({
   items,
@@ -13,10 +14,8 @@ export const ConsoleModuleRail = ({
       const isActive = activePath === path;
 
       return (
-        <button
-          key={id}
+        <ActionTooltip key={id} label={label}><button
           type="button"
-          title={label}
           aria-label={`${label}${isOpening ? ', opening' : ''}`}
           aria-current={isActive ? 'page' : undefined}
           data-console-rail={id}
@@ -29,7 +28,7 @@ export const ConsoleModuleRail = ({
           }`}
         >
           {isOpening ? <Loader2 className="h-4 w-4 animate-spin" /> : <Icon className="h-4 w-4" />}
-        </button>
+        </button></ActionTooltip>
       );
     })}
   </nav>

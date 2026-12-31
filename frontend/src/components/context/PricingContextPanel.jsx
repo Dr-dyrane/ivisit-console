@@ -6,15 +6,16 @@ import { formatPricingAmount, getPricingRuleName, getPricingRateIdentity, getPri
 import { afterPanelClose } from './afterQuickActionsClose';
 
 const PRICING_EXPORT_UNAVAILABLE_MESSAGE = 'Pricing export is not available yet.';
-const Action = ({ icon: Icon, label, tone='muted', onClick, unavailable=false, reason }) => (
-  <TapCard aria-label={label} aria-disabled={unavailable} disabled={unavailable} title={reason}
+const Action = ({ icon: Icon, label, tone='muted', onClick, unavailable=false, reason }) => {
+  const reasonId = React.useId();
+  return <TapCard aria-label={label} aria-disabled={unavailable} disabled={unavailable} aria-describedby={reason ? reasonId : undefined}
     data-state={unavailable ? 'unavailable' : 'available'} onClick={onClick}
     className="w-full min-h-[52px] flex items-center gap-3 px-2 py-2.5 text-left rounded-inner transition-colors enabled:hover:bg-foreground/[0.05] disabled:opacity-45">
     <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center ${ROW_IDENTITY_TONES[tone]}`}><Icon size={18} aria-hidden="true"/></span>
-    <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{label}{reason&&<span className="block text-xs font-normal text-muted-foreground">{reason}</span>}</span>
+    <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{label}{reason&&<span id={reasonId} className="block text-xs font-normal text-muted-foreground">{reason}</span>}</span>
     {!unavailable&&<ChevronRight size={16} className="shrink-0 text-muted-foreground/60" aria-hidden="true"/>}
-  </TapCard>
-);
+  </TapCard>;
+};
 
 export const PricingContextPanel = ({ pricingContext = null }) => {
   const ref=React.useRef(null);

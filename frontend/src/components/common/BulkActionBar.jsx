@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, LayoutGroup, AnimatePresence } from 'framer-motion';
 import { Button } from '../ui/button';
+import { ActionTooltip } from '../ui/ActionTooltip';
 import { X } from 'lucide-react';
 
 export const BulkActionBar = ({ selectedCount, onClear, children }) => {
@@ -20,15 +21,15 @@ export const BulkActionBar = ({ selectedCount, onClear, children }) => {
 
                         {children}
 
-                        <Button
+                        <ActionTooltip label="Clear Selection"><Button
                             variant="ghost"
                             size="icon"
                             onClick={onClear}
                             className="h-8 w-8 rounded-pill hover:bg-white/10 text-muted-foreground hover:text-foreground transition-all"
-                            title="Clear Selection"
+                            aria-label="Clear Selection"
                         >
                             <X className="h-4 w-4" />
-                        </Button>
+                        </Button></ActionTooltip>
                     </motion.div>
                 )}
             </AnimatePresence>

@@ -191,7 +191,13 @@ describe('Organizations Page 15 revamp contract', () => {
 
     expect(contextPanel).toContain('<OrganizationsPanel orgContext={organizationsRouteContext} />');
     expect(panel).toContain('export const OrganizationsPanel = ({ orgContext }) =>');
-    expect(panel).toContain('rounded-card');
+    // The shared rounded ContextPanelFrame is the only outer surface; retain
+    // actionable, metric and record families without a redundant painted card.
+    expect(panel).toContain('<GroupPanel label="Organization actions" count={null} surface="page">');
+    expect(panel).toContain('<GroupPanel label="Registry" count={null} family="metric">');
+    expect(panel).toContain('<GroupPanel label="Recent organizations" count={null} family="record">');
+    expect(panel).toContain("new CustomEvent('openAnalyticsModal')");
+    expect(panel).not.toContain('rounded-card');
     expect(panel).toContain('rounded-inner');
     expect(panel).toContain('rounded-icon');
     expect(panel).not.toMatch(/\brounded-(?:xl|2xl|3xl|full)\b|\bshadow-premium\b/);

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { FileCheck } from 'lucide-react';
 import { usePageFooter, usePageHeader, usePageShell } from '../../../contexts/LayoutContext';
 import { Button } from '../../ui/button';
+import { ActionTooltip } from '../../ui/ActionTooltip';
 import { useNavigation } from '../../../contexts/NavigationContext';
 
 export const useHospitalsPageChrome = (controller) => {
@@ -14,9 +15,8 @@ export const useHospitalsPageChrome = (controller) => {
 
     const opening = state.activeActionFeedback === 'facility-approvals';
     return (
-      <Button variant="navbar"
+      <ActionTooltip label="Review pending facility approvals"><Button variant="navbar"
         onClick={actions.handleFacilityApprovals}
-        title="Review pending facility approvals"
         aria-busy={opening}
         data-state={opening ? 'opening' : 'idle'}
         className={` ${opening ? 'scale-95' : ''}`}
@@ -24,7 +24,7 @@ export const useHospitalsPageChrome = (controller) => {
       >
         <FileCheck className="mr-2 h-4 w-4" />
         Facility approvals
-      </Button>
+      </Button></ActionTooltip>
     );
   }, [actions.handleFacilityApprovals, role.canReviewFacilityApprovals, state.activeActionFeedback, state.modalMode,isDesktop,isPhone]);
 

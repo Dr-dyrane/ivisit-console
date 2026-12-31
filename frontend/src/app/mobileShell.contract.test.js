@@ -22,7 +22,10 @@ test('one edge-to-edge scrollport with overlay chrome, central clearance and zoo
  expect(header).toContain('data-compact-header');expect(dock).toContain('data-compact-dock-content');expect(read('public/index.html')).not.toMatch(/user-scalable=0|maximum-scale=1/);
  expect(header).toContain('h-[44px] w-[44px]');expect(css).toContain('min-width: 44px');expect(css).toContain('min-height: 56px');expect(css).toContain('width: 52px; height: 52px');expect(dock).toContain('<PhoneDock');expect(read('src/components/navigation/PhoneDock.jsx')).toContain('data-dock-indicator');
  expect(read('src/components/ui/ModalShell.jsx')).toContain('MOBILE_SHEET_SCRIM');
- expect(read('src/components/mobile/canon/constants.js')).toContain('bg-black/[0.28] backdrop-blur-[1px]');
+ // Approved Atlas sheet is opaque, with a dim backdrop rather than a blurred second surface.
+ const constants=read('src/components/mobile/canon/constants.js');
+ expect(constants).toContain('export const MOBILE_SHEET_SCRIM = "bg-black/[0.28] backdrop-blur-none dark:bg-black/[0.28]"');
+ expect(constants).toContain('export const SHEET_MATERIAL = "bg-background console-sheet-canvas backdrop-blur-none shadow-none"');
 });
 
 test('compact glass stays edge-to-edge while the account and search controls use the safe-area plus page gutter',()=>{

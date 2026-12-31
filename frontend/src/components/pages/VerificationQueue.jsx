@@ -11,6 +11,7 @@ import { getConsoleModuleRailItems } from '../../config/consoleModuleRail';
 import { useWayfindingNav } from '../console/WorkspaceStage';
 import { SortableColumnHeader } from '../console/ActivitySheet';
 import { Button } from '../ui/button';
+import { ActionTooltip } from '../ui/ActionTooltip';
 import { hospitalRetirementReviewEnabled } from '../../services/hospitals/retirementReview';
 import { PendingEvidenceApprovalsEntry } from './verification/PendingEvidenceApprovalsEntry';
 import { RetirementApprovalsEntry } from './hospitals/HospitalRetirementReview';
@@ -349,29 +350,27 @@ const ScopedVerificationQueue = () => {
         {selectable && (
           <BulkActionBar selectedCount={selectedIds.length} onClear={clearSelection}>
             {queueType === 'organizations' && (
-              <Button
+              <ActionTooltip label="Reject Selected"><Button
                 variant="ghost"
                 size="icon"
                 onClick={() => handleBulkAction(false)}
                 disabled={actionLoading || selectedIds.length === 0}
                 className="h-10 w-10 rounded-pill bg-destructive/15 text-destructive transition-all hover:bg-destructive hover:text-white active:scale-[0.96] disabled:opacity-40"
-                title="Reject Selected"
                 aria-label={`Reject ${selectedIds.length} selected`}
               >
                 <Ban className="h-5 w-5" />
-              </Button>
+              </Button></ActionTooltip>
             )}
-            <Button
+            <ActionTooltip label="Approve Selected"><Button
               variant="ghost"
               size="icon"
               onClick={() => handleBulkAction(true)}
               disabled={actionLoading || selectedIds.length === 0}
               className="h-10 w-10 rounded-pill bg-emerald-500/15 text-emerald-600 transition-all hover:bg-emerald-500 hover:text-white active:scale-[0.96] disabled:opacity-40 dark:text-emerald-300"
-              title="Approve Selected"
               aria-label={`Approve ${selectedIds.length} selected`}
             >
               <CheckCircle className="h-5 w-5" />
-            </Button>
+            </Button></ActionTooltip>
           </BulkActionBar>
         )}
 
@@ -463,29 +462,27 @@ const ScopedVerificationQueue = () => {
       {selectable && (
         <BulkActionBar selectedCount={selectedIds.length} onClear={clearSelection}>
           {queueType === 'organizations' && (
-            <Button
+            <ActionTooltip label="Reject Selected"><Button
               variant="ghost"
               size="icon"
               onClick={() => handleBulkAction(false)}
               disabled={actionLoading || selectedIds.length === 0}
               className="h-10 w-10 rounded-pill bg-destructive/15 text-destructive transition-all hover:bg-destructive hover:text-white active:scale-[0.96] disabled:opacity-40"
-              title="Reject Selected"
               aria-label={`Reject ${selectedIds.length} selected`}
             >
               <Ban className="h-5 w-5" />
-            </Button>
+            </Button></ActionTooltip>
           )}
-          <Button
+          <ActionTooltip label="Approve Selected"><Button
             variant="ghost"
             size="icon"
             onClick={() => handleBulkAction(true)}
             disabled={actionLoading || selectedIds.length === 0}
             className="h-10 w-10 rounded-pill bg-emerald-500/15 text-emerald-600 transition-all hover:bg-emerald-500 hover:text-white active:scale-[0.96] disabled:opacity-40 dark:text-emerald-300"
-            title="Approve Selected"
             aria-label={`Approve ${selectedIds.length} selected`}
           >
             <CheckCircle className="h-5 w-5" />
-          </Button>
+          </Button></ActionTooltip>
         </BulkActionBar>
       )}
 

@@ -9,6 +9,7 @@ import { BulkActionBar } from '../common/BulkActionBar';
 import { MobileSupportTickets } from '../mobile/MobileSupportTickets';
 import { TabletSupport, TabletSupportBulkActions } from '../tablet/TabletSupport';
 import { Button } from '../ui/button';
+import { ActionTooltip } from '../ui/ActionTooltip';
 import { SupportDetailRail } from './support/SupportDetailRail';
 import { SupportDesktopWorkspace } from './support/SupportDesktopWorkspace';
 import { SupportPageModals } from './support/SupportPageModals';
@@ -314,7 +315,7 @@ export const SupportTicketsPage = () => {
       {selectable && (
         <BulkActionBar selectedCount={selectedIds.length} onClear={clearSelection}>
           {canManageSupport && (
-            <Button
+            <ActionTooltip label="Delete selected"><Button
               type="button"
               variant="ghost"
               size="icon"
@@ -322,11 +323,10 @@ export const SupportTicketsPage = () => {
               disabled={selectedIds.length === 0 || deletePending}
               aria-busy={deletePending}
               className="h-10 w-10 rounded-pill bg-destructive/15 text-destructive transition-all hover:bg-destructive hover:text-destructive-foreground active:scale-[0.96] disabled:opacity-40"
-              title="Delete selected"
               aria-label={`Delete ${selectedIds.length} selected ticket${selectedIds.length === 1 ? '' : 's'}`}
             >
               <Trash2 className="h-5 w-5" />
-            </Button>
+            </Button></ActionTooltip>
           )}
         </BulkActionBar>
       )}

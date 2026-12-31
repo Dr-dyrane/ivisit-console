@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { Filter as FilterIcon, Trash2 } from 'lucide-react';
 import { usePageFooter, usePageHeader, usePageShell } from '../../contexts/LayoutContext';
 import { Button } from '../ui/button';
+import { ActionTooltip } from '../ui/ActionTooltip';
 import { BulkActionBar } from '../common/BulkActionBar';
 import { FilterSheet } from '../common/FilterSheet';
 import { SEOHead } from '../common/SEOHead';
@@ -226,17 +227,16 @@ export const EmergencyRequestsPage = () => {
 
       {!compact && currentUser.isAdmin() && (
         <BulkActionBar selectedCount={selectedIds.length} onClear={clearSelection}>
-          <Button
+          <ActionTooltip label={cancellableSelectedCount === 0 ? 'No cancellable requests selected' : `Cancel ${cancellableSelectedCount} cancellable request${cancellableSelectedCount === 1 ? '' : 's'}`}><Button
             variant="ghost"
             size="icon"
             onClick={handleBulkCancel}
             disabled={cancelPending || cancellableSelectedCount === 0}
             className="h-10 w-10 rounded-pill bg-destructive/15 text-destructive transition-all hover:bg-destructive hover:text-white active:scale-[0.96] disabled:opacity-40"
-            title={cancellableSelectedCount === 0 ? 'No cancellable requests selected' : `Cancel ${cancellableSelectedCount} cancellable request${cancellableSelectedCount === 1 ? '' : 's'}`}
             aria-label={cancellableSelectedCount === 0 ? 'No cancellable requests selected' : `Cancel ${cancellableSelectedCount} cancellable requests`}
           >
             <Trash2 className="h-5 w-5" />
-          </Button>
+          </Button></ActionTooltip>
         </BulkActionBar>
       )}
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Loader2, ChevronRight } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
+import { ActionTooltip } from '../../../components/ui/ActionTooltip';
 import { TapButton } from '../../../components/mobile/canon/Tap';
 import {IviMark} from './IviMark';
 import { useConsoleCopilot } from '../ConsoleCopilotContext';
@@ -16,12 +17,12 @@ export const CopilotActionButton = ({
   const { available, openCopilot, isPreparing } = useConsoleCopilot();
 
   if(iconOnly) return (
-    <TapButton aria-label={label} title={label} aria-haspopup="dialog" aria-busy={isPreparing}
+    <ActionTooltip label={label}><TapButton aria-label={label} aria-haspopup="dialog" aria-busy={isPreparing}
       data-copilot-trigger="true" disabled={!available||!request||isPreparing}
       onClick={()=>{onBeforeOpen?.();openCopilot(request);}}
       className="flex h-[44px] w-[44px] items-center justify-center rounded-pill text-foreground hover:bg-foreground/10 disabled:opacity-40">
       {isPreparing?<Loader2 className="h-5 w-5 animate-spin" aria-hidden="true"/>:<IviMark size={24}/>}
-    </TapButton>
+    </TapButton></ActionTooltip>
   );
   return (
     <Button

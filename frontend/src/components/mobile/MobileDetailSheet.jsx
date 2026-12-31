@@ -13,6 +13,7 @@ import {InfoDisclosure} from '../console/InfoDisclosure';
 import { MobileDetailIslands } from './MobileDetailIslands';
 import { MobileSheetActions } from './MobileSheetActions';
 import {DetailRailActionHost} from '../console/WorkspaceStage';
+import {PHONE_BREAKPOINT} from '../../config/breakpoints';
 
 // Same workflow chrome and scroll contract as ModalShell; embedded panes do
 // not create another overlay, focus trap, backdrop or grabber.
@@ -101,6 +102,7 @@ export const MobileDetailSheet = ({
   workflowCloseDisabled = false,
   focusedMaterial = false,
   mobileStack = false,
+  recoverCompactStepFocus = false,
   children,
 }) => {
   const [focusedDetails,setFocusedDetails]=useState(initialFocusedDetails);
@@ -131,27 +133,31 @@ export const MobileDetailSheet = ({
   const pageMotion=useAnimationControls();
   const reduceMotion=useReducedMotion();
   const previousHeading=useRef(null);
-  // A pushed step may replace the focused body control. Only recover lost
-  // focus inside an actual phone stack; never steal a field's autofocus.
-  const recoverStackFocus=useCallback(()=>{
-    const dialog=workflowHeaderHost?.closest('[data-mobile-stack="true"]');
+  // A pushed step may replace the focused body control. Opt-in compact
+  // phone journeys share this recovery with full stacks, without touching
+  // Map/embedded hosts or stealing an input's existing autofocus.
+  const recoverStepFocus=useCallback(()=>{
+    const compact=Boolean(recoverCompactStepFocus&&!embedded&&!hostScroll&&window.innerWidth<PHONE_BREAKPOINT);
+    if(!mobileStack&&!compact)return;
+    const dialog=workflowHeaderHost?.closest(compact?'[data-modal-shell][data-mobile-sheet="true"]':'[data-mobile-stack="true"]');
     if (!dialog?.isConnected || document.activeElement!==document.body) return;
     (dialog.querySelector('[data-sheet-back]:enabled') ||
       dialog.querySelector('[data-sheet-close]:enabled') || dialog).focus({preventScroll:true});
-  },[workflowHeaderHost]);
+  },[workflowHeaderHost,recoverCompactStepFocus,embedded,hostScroll,mobileStack]);
+  const recoverFocus=mobileStack||recoverCompactStepFocus;
   useLayoutEffect(()=>{
-    if(!mobileStack)return;
-    const frame=requestAnimationFrame(recoverStackFocus);
+    if(!recoverFocus)return;
+    const frame=requestAnimationFrame(recoverStepFocus);
     return ()=>cancelAnimationFrame(frame);
-  },[mobileStack,recoverStackFocus]);
+  },[recoverFocus,recoverStepFocus]);
   const onHeadingChange=useCallback(title=>{
     if(previousHeading.current===title)return;
     const prior=previousHeading.current;previousHeading.current=title;
-    if(prior&&mobileStack)requestAnimationFrame(recoverStackFocus);
+    if(prior&&recoverFocus)requestAnimationFrame(recoverStepFocus);
     if(!prior||reduceMotion)return;
     const stage=mobileMotion.pageStage({distance:4,delayBase:0});
     pageMotion.set(stage.initial);pageMotion.start({...stage.animate,transition:stage.transition});
-  },[pageMotion,reduceMotion,mobileStack,recoverStackFocus]);
+  },[pageMotion,reduceMotion,recoverFocus,recoverStepFocus]);
   // Keep scroll/focus targets clear of the measured sticky chrome, including
   // wrapping titles and the patient-profile artwork. No hard-coded clearance.
   useLayoutEffect(()=>{

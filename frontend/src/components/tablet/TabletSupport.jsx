@@ -14,6 +14,7 @@ import {
 import { formatRelativeTime } from '../../utils/activityUtils';
 import { TabletCollectionPage } from './TabletCollectionPage';
 import { Button } from '../ui/button';
+import { ActionTooltip } from '../ui/ActionTooltip';
 import { TabletPaginationFooter } from './TabletCollectionControls';
 
 export const TabletSupport = ({
@@ -145,7 +146,7 @@ export const TabletSupportBulkActions = ({
   return (
     <BulkActionBar selectedCount={selectedIds.length} onClear={onClear}>
       {canManage && (
-        <Button
+        <ActionTooltip label="Delete selected"><Button
           type="button"
           variant="ghost"
           size="icon"
@@ -153,11 +154,10 @@ export const TabletSupportBulkActions = ({
           disabled={selectedIds.length === 0 || deletePending}
           aria-busy={deletePending}
           className="h-11 w-11 rounded-pill bg-destructive/15 text-destructive transition-all hover:bg-destructive hover:text-destructive-foreground active:scale-[0.96] disabled:opacity-40"
-          title="Delete selected"
           aria-label={`Delete ${selectedIds.length} selected ticket${selectedIds.length === 1 ? '' : 's'}`}
         >
           <Trash2 className="h-5 w-5" />
-        </Button>
+        </Button></ActionTooltip>
       )}
     </BulkActionBar>
   );

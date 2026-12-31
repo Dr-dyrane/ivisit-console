@@ -197,7 +197,8 @@ describe('VerificationQueue Approvals desktop contract', () => {
     expect(source).toContain('else await verifyOrganizationCommand(id, approved);');
     // Facilities get a bulk Reject (real tri-state); it is queue-gated -- providers don't.
     // Pin each button's ARGUMENT so a Reject-that-approves regression reds.
-    expect(source).toContain('title="Reject Selected"');
+    expect(source).toContain('<ActionTooltip label="Reject Selected"><Button');
+    expect(source).toContain('aria-label={`Reject ${selectedIds.length} selected`}');
     expect(source).toContain("{queueType === 'organizations' && (");
     expect(source).toContain('onClick={() => handleBulkAction(false)}');
     expect(source).toContain('onClick={() => handleBulkAction(true)}');

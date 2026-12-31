@@ -514,7 +514,9 @@ describe('DoctorsPage Staff contract', () => {
     expect(shell).toContain('z-[420]');
     expect(shell).toContain('data-modal-backdrop="true"');
     expect(shell).toContain('MOBILE_SHEET_SCRIM');
-    expect(readSources('src/components/mobile/canon/constants.js')).toContain('bg-black/[0.28] backdrop-blur-[1px]');
+    const constants=readSources('src/components/mobile/canon/constants.js');
+    expect(constants).toContain('export const MOBILE_SHEET_SCRIM = "bg-black/[0.28] backdrop-blur-none dark:bg-black/[0.28]"');
+    expect(constants).toContain('export const MOBILE_SHEET_MATERIAL = SHEET_MATERIAL');
     expect(header).toContain('data-modal-chrome="true"');
     expect(app).toContain('data-modal-chrome="true"');
     expect(app).not.toContain('z-[9999]');

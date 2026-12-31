@@ -9,6 +9,7 @@ import React from 'react';
 import { toast } from 'sonner';
 import { Copy, RefreshCw, AlertCircle } from 'lucide-react';
 import { Button } from '../ui/button';
+import { ActionTooltip } from '../ui/ActionTooltip';
 
 export const Shimmer = ({ className = '' }) => (
   <span className={`block animate-pulse bg-muted/38 dark:bg-white/[0.055] ${className}`} />
@@ -33,7 +34,7 @@ export const UpdatingPill = () => (
 // Click-to-copy affordance for values the operator re-keys elsewhere (phone, case
 // id). Ghost pill; stopPropagation keeps the copy from bubbling into row/rail clicks.
 export const CopyChip = ({ value, label, compact = true }) => (
-  <button
+  <ActionTooltip label={label}><button
     type="button"
     onClick={async (event) => {
       event.stopPropagation();
@@ -48,10 +49,9 @@ export const CopyChip = ({ value, label, compact = true }) => (
     }}
     className={`inline-flex ${compact?'h-5 w-5':'h-11 w-11'} shrink-0 items-center justify-center rounded-pill text-muted-foreground/70 transition-colors hover:bg-foreground/[0.05] dark:hover:bg-white/[0.06] hover:text-foreground active:scale-95`}
     aria-label={label}
-    title={label}
   >
     <Copy className={compact?"h-3 w-3":"h-4 w-4"} aria-hidden="true"/>
-  </button>
+  </button></ActionTooltip>
 );
 
 // Status pill: tone class comes from the page's canonical status map (literal

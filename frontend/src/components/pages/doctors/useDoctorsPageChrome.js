@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { CalendarClock, Filter } from 'lucide-react';
 import { usePageFooter, usePageHeader, usePageShell } from '../../../contexts/LayoutContext';
 import { Button } from '../../ui/button';
+import { ActionTooltip } from '../../ui/ActionTooltip';
 import { hasActiveStaffFilters } from './staffPageModel';
 
 export const useDoctorsPageChrome = (controller) => {
@@ -31,16 +32,15 @@ export const useDoctorsPageChrome = (controller) => {
     return (
       <div className="flex items-center gap-2">
         {role.canManageSchedules && (
-          <Button
+          <ActionTooltip label="Doctor schedules"><Button
             variant="ghost"
             size="icon"
             onClick={() => handleSchedule(null)}
             className="h-9 w-9 rounded-pill bg-muted/25 text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
             aria-label="Open doctor schedules"
-            title="Doctor schedules"
           >
             <CalendarClock className="h-4 w-4" />
-          </Button>
+          </Button></ActionTooltip>
         )}
       </div>
     );

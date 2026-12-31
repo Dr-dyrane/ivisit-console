@@ -12,8 +12,17 @@ describe('Requests create entry and pickup canon', () => {
     expect(read('mobile/MobileEmergency.jsx')).toContain('addControl={createAction}');
     expect(read('mobile/requests/MobileEmergencyList.jsx')).not.toContain('createAction');
     const search = read('mobile/canon/SearchRow.jsx');
-    expect(search).toMatch(/<SearchAdd \/>[\s\S]*?\{onOpenFilters && \(/);
-    expect(read('console/ActivitySheet.jsx')).toMatch(/<SearchAdd \/>[\s\S]*?onClick=\{onOpenFilters\}/);
+    // Find is a dedicated search/filter state: the authorized create action
+    // remains the summary's separate command, not a second search action.
+    const disclosure = read('console/DirectoryDisclosure.jsx');
+    expect(disclosure).toContain('{!expanded && add}');
+    expect(disclosure).toContain('<SearchAddContext.Provider value={null}>');
+    expect(search).toContain('{!compactMapSheet && !focused && <SearchAdd />}');
+    expect(search).toContain('find && <DirectoryFindActions onOpenFilters={onOpenFilters}');
+    expect(read('console/DirectoryFindContext.jsx')).toContain('onClick={onOpenFilters}');
+    const activity = read('console/ActivitySheet.jsx');
+    expect(activity).toContain('return <SearchRow focusedDirectory');
+    expect(activity).toMatch(/<SearchAdd \/>[\s\S]*?onClick=\{onOpenFilters\}/);
     expect(read('pages/requests/RequestsDesktopWorkspace.jsx')).toContain('addControl={createAction}');
     expect(read('pages/requests/RequestsDesktopList.jsx')).not.toContain('createAction');
     expect(read('pages/requests/useEmergencyRequestsController.js')).toContain('if (!currentUser.isAdmin() && !currentUser.isOrgAdmin()) return;');

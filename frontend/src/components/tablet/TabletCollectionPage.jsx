@@ -2,6 +2,7 @@ import { SearchAdd } from '../console/DirectoryAdd';
 import { DirectoryDisclosure } from '../console/DirectoryDisclosure';
 import { SpatialRecordGlyph } from '../console/SpatialRecordGlyph';
 import { FadingText } from '../ui/FadingText';
+import { ActionTooltip } from '../ui/ActionTooltip';
 import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -40,12 +41,11 @@ const TabletIconButton = ({
   expanded,
   children,
 }) => (
-  <button
+  <ActionTooltip label={label}><button
     type="button"
     onClick={onClick}
     disabled={disabled}
     aria-label={label}
-    title={label}
     aria-haspopup={haspopup}
     aria-expanded={expanded}
     data-state={dataState || (active ? 'active' : 'idle')}
@@ -55,7 +55,7 @@ const TabletIconButton = ({
     }`}
   >
     {children}
-  </button>
+  </button></ActionTooltip>
 );
 
 // 44px hit area around the 16px visual box (the before: inset pseudo-element

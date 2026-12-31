@@ -212,22 +212,39 @@ describe('TabletCollectionPage behavior', () => {
     });
   };
 
-  it('moves Add from Find to search, restores it on Done and hides it when unauthorized', () => {
+  it('keeps authorized Add on the summary only, restores it on Done, and preserves the mounted search', () => {
     const directorySignal = {label: 'Directory', headline: '2 users'};
     const onSelect = jest.fn();
-    render({directorySignal, addActions: [{label: 'Invite user', onSelect}]});
+    const onOpenFilters = jest.fn();
+    render({directorySignal, addActions: [{label: 'Invite user', onSelect}], onOpenFilters});
     const add = () => container.querySelectorAll('[aria-label="Add"]');
+    const search = container.querySelector('[data-directory-search] input');
+    const tools = container.querySelector('.hospital-tools-layer');
     expect(add()).toHaveLength(1);
     expect(add()[0].previousElementSibling.textContent).toBe('Find');
+    expect(tools.hasAttribute('inert')).toBe(true);
     act(() => add()[0].previousElementSibling.click());
-    expect(add()).toHaveLength(1);
+    expect(add()).toHaveLength(0);
     const done = container.querySelector('[aria-label="Hide search and filters"]');
     expect(done.nextElementSibling).toBeNull();
-    expect(add()[0].previousElementSibling.querySelector('input')).toBeTruthy();
+    expect(tools.hasAttribute('inert')).toBe(false);
+    expect(search.className).toContain('h-12 w-full');
+    expect(search.closest('[data-directory-search]')).not.toBeNull();
+    const filter = container.querySelector('[data-directory-find-actions] [data-directory-find-filter]');
+    expect(filter).not.toBeNull();
+    act(() => filter.click());
+    expect(onOpenFilters).toHaveBeenCalledTimes(1);
+    typeInSearch('draft');
     act(() => done.click());
     expect(add()).toHaveLength(1);
     expect(add()[0].previousElementSibling.textContent).toBe('Find');
+    expect(tools.hasAttribute('inert')).toBe(true);
+    expect(container.querySelector('[data-directory-search] input')).toBe(search);
     expect(onSelect).not.toHaveBeenCalled();
+    act(() => add()[0].previousElementSibling.click());
+    expect(search.value).toBe('draft');
+    expect(add()).toHaveLength(0);
+    act(() => container.querySelector('[aria-label="Hide search and filters"]').click());
     render({directorySignal});
     expect(add()).toHaveLength(0);
     act(() => container.querySelector('[aria-label="Show search and filters"]').click());

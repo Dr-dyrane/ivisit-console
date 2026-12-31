@@ -42,7 +42,10 @@ describe('NotificationCenter quiet startup contract', () => {
 
     expect(centerSource).toContain('<Sheet open={isOpen} onOpenChange={setIsOpen}>');
     expect(centerSource).toContain('<AnimatePresence>');
-    expect(centerSource).toContain('className="absolute top-full right-0 mt-2 w-96 max-h-[600px] z-50 backdrop-blur-sm"');
+    expect(centerSource).toContain('className="absolute top-full right-0 mt-2 w-96 max-h-[600px] z-50"');
+    expect(centerSource).toContain('rounded-card ${FOCUSED_SHEET_MATERIAL}');
+    expect(centerSource).toContain('<SheetOverlay className="bg-black/[0.46] backdrop-blur-none"');
+    expect(centerSource).not.toContain('z-50 backdrop-blur-sm');
     expect(centerSource).toContain("subscribeToNotifications(user.id, (payload) =>");
     expect(centerSource).toContain('invalidateNotificationsForUser(user.id)');
     expect(centerSource).toContain('reduceNotificationRealtimeEvent(previous, payload, user.id)');

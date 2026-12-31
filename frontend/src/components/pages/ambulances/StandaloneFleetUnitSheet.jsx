@@ -98,6 +98,7 @@ const FleetUnitController=({ambulance,onClose,queryFilter,refreshFleet,embedded=
   // Readiness and record summaries remain local; only sustained writes,
   // transfer and pricing/retirement workflows become phone pages.
   const mobileStack=unit.editing||transfer||section==='pricing'||section==='retirement'||(ops.panelOpen&&ops.phase.startsWith('staff-'));
-  return <MobileDetailSheet isOpen onClose={back} title={fleetUnitLabel(ambulance)} eyebrow="Fleet unit" workflowActive focusedMaterial mobileStack={mobileStack}
+  const recoverCompactStepFocus=!mobileStack&&(ops.phase==='readiness'||(!ops.panelOpen&&!unit.panelOpen&&['details','vehicle'].includes(section)));
+  return <MobileDetailSheet isOpen onClose={back} title={fleetUnitLabel(ambulance)} eyebrow="Fleet unit" workflowActive focusedMaterial mobileStack={mobileStack} recoverCompactStepFocus={recoverCompactStepFocus}
     workflowCloseDisabled={blocked} onWorkflowClose={back} workflow={content}/>;
 };

@@ -8,6 +8,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { Button } from '../../ui/button';
+import { ActionTooltip } from '../../ui/ActionTooltip';
 import { Input } from '../../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { WorkflowGroup, WorkflowRow } from '../hospital/HospitalWorkflowLayout';
@@ -59,9 +60,9 @@ export const StaffScheduleOverview = ({ controller }) => {
             </SelectContent>
           </Select>
         </div>
-        <Button variant="ghost" size="icon" onClick={refetch} disabled={refreshing} className="h-11 w-11 rounded-button surface-card" aria-label="Refresh schedule" title="Refresh schedule">
+        <ActionTooltip label="Refresh schedule"><Button variant="ghost" size="icon" onClick={refetch} disabled={refreshing} className="h-11 w-11 rounded-button surface-card" aria-label="Refresh schedule">
           <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-        </Button>
+        </Button></ActionTooltip>
       </div>
 
       {selectedFacility && (

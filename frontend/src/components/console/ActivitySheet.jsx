@@ -16,6 +16,7 @@ import { useSearchDraft } from '../../hooks/useSearchDraft';
 import { motion } from 'framer-motion';
 import { ChevronDown, ChevronsUpDown, ChevronUp, Filter, Plus, RefreshCw, Search } from 'lucide-react';
 import { Button } from '../ui/button';
+import { ActionTooltip } from '../ui/ActionTooltip';
 import { PaginationControls } from '../ui/PaginationControls';
 import { UpdatingPill } from './primitives';
 
@@ -107,17 +108,16 @@ const LegacySheetToolbar = ({
         />
       </div>
       <SearchAdd />
-      <Button
+      <ActionTooltip label={refreshing ? "Refreshing..." : "Refresh"}><Button
         variant="ghost"
         size="icon"
         onClick={onRefresh}
         disabled={refreshing}
         className={`h-12 w-12 rounded-button ${canvas ? "surface-control" : "bg-muted/30"} text-muted-foreground shadow-sm transition-all hover:bg-foreground/10 hover:text-foreground active:scale-95 disabled:opacity-60`}
         aria-label={refreshing ? `Refreshing ${refreshNoun}` : `Refresh ${refreshNoun}`}
-        title={refreshing ? 'Refreshing...' : 'Refresh'}
       >
         <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-      </Button>
+      </Button></ActionTooltip>
       <Button
         variant="ghost"
         onClick={onOpenFilters}

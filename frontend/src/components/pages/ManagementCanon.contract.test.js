@@ -54,7 +54,11 @@ describe('Management pages canon chrome-clean contract', () => {
     });
   }
 
-  it('keeps every mounted right-pane panel on card radius rather than modal radius', () => {
+  it('keeps right-pane radius on the shared card frame and flat contextual groups, never modal radius', () => {
+    const shell = read('src/components/navigation/context-panel/ContextPanelChrome.jsx');
+    expect(read('src/components/navigation/ContextPanel.jsx')).toContain('<ContextPanelFrame useMockData={useMockData} embeddedMenu={embeddedMenu}>{content}</ContextPanelFrame>');
+    expect(shell).toContain("embeddedMenu?'flex flex-col min-w-0':'h-full flex flex-col rounded-card'");
+    expect(shell).toContain('<AtlasGroupPlane.Provider value={true}>{children}</AtlasGroupPlane.Provider>');
     const panels = [
       'src/components/context/AmbulancesPanel.jsx',
       'src/components/context/AnalyticsPanel.jsx',
@@ -78,7 +82,10 @@ describe('Management pages canon chrome-clean contract', () => {
 
     for (const file of panels) {
       const src = read(file);
-      expect({ file, hasCardRadius: src.includes('rounded-card') || (['HospitalsPanel.jsx','DashboardPanel.jsx','EmergencyPanel.jsx','PricingContextPanel.jsx','SettingsPanel.jsx','AmbulancesPanel.jsx','VisitsPanel.jsx','DoctorsPanel.jsx','VerificationPanel.jsx','UsersPanel.jsx','SupportTicketsPanel.jsx','SubscriptionsPanel.jsx','InsurancePanel.jsx'].some(panel=>file.endsWith(panel)) && src.includes('GroupPanel') && src.includes('frosted={false}')) }).toEqual({ file, hasCardRadius: true });
+      // A pane may own a card or use explicit flat groups inside the card frame.
+      // GroupPanel's Atlas provider flattens any nested metric/record groups.
+      const placedOnFrame = src.includes('GroupPanel') && /surface="(?:canvas|page)"/.test(src);
+      expect({ file, canonicalSurface: src.includes('rounded-card') || placedOnFrame }).toEqual({ file, canonicalSurface: true });
       expect({ file, hasModalRadius: src.includes('rounded-modal') }).toEqual({ file, hasModalRadius: false });
     }
   });
