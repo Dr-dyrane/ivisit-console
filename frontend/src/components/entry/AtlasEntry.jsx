@@ -27,11 +27,11 @@ export function EntrySetupChrome({exit = null, back = null, title = null, captio
   );
 }
 
-export function EntryHero({children, reserveSubtitle = false, voiceControl, speaking = false}) {
+export function EntryHero({children, reserveSubtitle = false, voice, speaking = false}) {
   return (
     <header className={reserveSubtitle ? "entry-hero entry-hero-reserve-subtitle" : "entry-hero"} data-ivi-speaking={speaking||undefined}>
-      <IviPresence size={144} variant="entry"/>
-      {voiceControl}
+      <IviPresence size={144} variant="entry" voice={voice}/>
+      {voice?.message&&<span className="sr-only" role="status">{voice.message}</span>}
       {children}
     </header>
   );

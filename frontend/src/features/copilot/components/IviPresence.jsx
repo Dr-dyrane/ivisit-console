@@ -5,7 +5,7 @@ import {IviMark} from './IviMark';
 import {isIviPresenceObscured} from './iviPresenceForeground';
 
 // Opt in only where Ivi is the dedicated host, never on launcher or clinical rows.
-export function IviPresence({size = 64, variant = 'welcome'}) {
+export function IviPresence({size = 64, variant = 'welcome', voice}) {
   const reducedMotion = useReducedMotion();
   const [paused, setPaused] = useState(false);
   const [obscured, setObscured] = useState(false);
@@ -21,12 +21,13 @@ export function IviPresence({size = 64, variant = 'welcome'}) {
     doc.addEventListener('visibilitychange',update);
     return () => { observer.disconnect(); doc.removeEventListener('visibilitychange',update); };
   }, [reducedMotion]);
-  const label = paused ? 'Resume Ivi heartbeat' : 'Pause Ivi heartbeat';
+  const label = voice?.label || (paused ? 'Resume Ivi heartbeat' : 'Pause Ivi heartbeat');
+  const activate=()=>{if(voice){setPaused(Boolean(voice.enabled));voice.toggle();}else setPaused(value=>!value);};
   const variantClass = variant === 'entry' ? 'entry-heartbeat-control' : 'ivi-presence-welcome';
-  if (reducedMotion) return <IviMark size={size} className={variant === 'welcome' ? variantClass : ''}/>;
+  if (reducedMotion && !voice) return <IviMark size={size} className={variant === 'welcome' ? variantClass : ''}/>;
   return <ActionTooltip label={label}>
     <button ref={markRef} type="button" className={'ivi-presence-control '+variantClass}
-      data-paused={paused} data-obscured={obscured} aria-label={label} onClick={() => setPaused(value => !value)}>
+      data-paused={paused||Boolean(reducedMotion)} data-obscured={obscured} aria-label={label} aria-pressed={voice?voice.enabled:undefined} onClick={activate}>
       <IviMark size={size}/>
     </button>
   </ActionTooltip>;

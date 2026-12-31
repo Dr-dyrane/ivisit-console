@@ -367,9 +367,7 @@
   justify-content: center;
 }
 
-/* Voice opt-in is adjacent to the existing coral, not another layout row. */
-.entry-hero:has(.entry-voice-control) { position: relative; }
-.entry-hero > .entry-voice-control { position: absolute; inset-block-start: 0; inset-inline-start: min(calc(50% + var(--entry-mark-size, 9rem) / 2 + .25rem),calc(100% - 44px)); }
+/* The coral itself is the voice control; speaking adds no layout chrome. */
 @media(prefers-reduced-motion:no-preference){
   .entry-hero[data-ivi-speaking="true"] > :is([data-ivi-mark],.entry-heartbeat-control) { filter: drop-shadow(0 0 12px rgba(245,135,154,.35)); }
 }
