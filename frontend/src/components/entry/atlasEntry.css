@@ -239,3 +239,11 @@
 @media (min-width: 48rem) {
   .atlas-entry.onboarding-native-setup:not(.onboarding-native-setup-demo) { padding-block-start: max(1.75rem,env(safe-area-inset-top)); }
 }
+
+/* One field and a sibling action; match the 56px field and keep
+   an explicit full-width primary action for final account creation. */
+.entry-account-inline-row { display:grid; grid-template-columns:minmax(0,1fr) 56px; align-items:center; gap:var(--ds-space-2,.5rem); }
+.entry-account-inline-row > div:not([hidden]) { min-width:0; }
+.entry-task button.entry-account-next[type="submit"] { width:56px; height:56px; min-height:56px; padding:0; }
+.entry-task button.entry-account-next[type="submit"] > svg { position:static; }
+.entry-setup-account-back { position:fixed; top:max(8px,env(safe-area-inset-top,0px)); left:max(8px,env(safe-area-inset-left,0px)); width:44px; height:44px; z-index:10; }

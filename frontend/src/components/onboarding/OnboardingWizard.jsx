@@ -14,7 +14,7 @@ import { onboardingCards } from './onboardingCards';
 import {OnboardingGuideTrigger,OnboardingGuidePlayer} from './OnboardingGuide';
 import {publicOnboardingChapter} from './publicOnboardingMedia';
 
-const StepContent = ({ card, onContinue, authPending }) => {
+const StepContent = ({ card, onContinue, authPending, accountQuestion, setAccountQuestion }) => {
   const { currentStepConfig, direction } = useOnboarding();
   const reduced = useReducedMotion();
   const components = {
@@ -35,13 +35,13 @@ const StepContent = ({ card, onContinue, authPending }) => {
         exit={{ opacity: 0, x: reduced ? 0 : direction >= 0 ? -18 : 18 }}
         transition={{ duration: reduced ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
       >
-        <ActiveStep card={card.id} onContinue={onContinue} authPending={authPending} />
+        <ActiveStep card={card.id} onContinue={onContinue} authPending={authPending} accountQuestion={accountQuestion} setAccountQuestion={setAccountQuestion} />
       </motion.div>
     </AnimatePresence>
   );
 };
 
-const Navigation = ({ forward = false, authPending, cards, cardIndex, completedCards, totalCards, journeyProgress, exitControl }) => {
+const Navigation = ({ forward = false, authPending, cards, cardIndex, completedCards, totalCards, journeyProgress, exitControl, accountQuestion, setAccountQuestion }) => {
   const {
     currentStep,
     currentStepConfig,
@@ -103,7 +103,11 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
     ? `Step ${completedCards + 1} of ${totalCards}`
     : isLastStep ? 'Final step' : `Step ${currentStep + 1} of ${steps.length}`;
   return (
-    <EntrySetupChrome exit={exitControl} title={isAccount ? 'Account setup' : currentStepConfig.title} caption={caption}>
+    <EntrySetupChrome exit={exitControl} title={isAccount ? null : currentStepConfig.title} caption={caption}
+      back={isAccount && accountQuestion > 0 ? <button type="button" onClick={() => setAccountQuestion(accountQuestion - 1)}
+        aria-label="Back" disabled={isSubmitting || authPending} className="entry-setup-control disabled:opacity-30">
+        <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+      </button> : null}>
       <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress} className="entry-track">
         <motion.div className="h-full rounded-pill entry-progress-fill" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
       </div>
@@ -130,11 +134,18 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
   const activeIndex=Math.min(Math.max(0,cardIndex),cards.length-1);
   const card=cards[activeIndex];
   const headingRef = useRef(null);
+  const [accountQuestion, setAccountQuestion] = useState(0);
+  const accountHeading = confirmationRequired ? ['Check your email.'] : [
+    ["What’s your", "full name?"],
+    ["What’s your", "work email?"],
+    ["Choose a", "password."],
+  ][accountQuestion];
+  const accountHelpNeeded = card.id !== 'account' || Boolean(flowError);
   const [paused,setPaused] = useState(false);
   const [helpOpen,setHelpOpen]=useState(false);
   const [openGuideKey,setOpenGuideKey]=useState(null);
   const guideTrigger=useRef(null);
-  const guideMedia=publicOnboardingChapter({cardId:card.id,user,profile,correctionMode,confirmationRequired,reviewEdit,busy:authPending||isSubmitting||submissionUncertain});
+  const guideMedia=accountHelpNeeded ? publicOnboardingChapter({cardId:card.id,user,profile,correctionMode,confirmationRequired,reviewEdit,busy:authPending||isSubmitting||submissionUncertain}) : null;
   const guideKey=guideMedia?JSON.stringify([guideMedia.id,user?.id||null,guideMedia.src]):null;
   const watchingGuide=Boolean(guideKey&&openGuideKey===guideKey&&!helpOpen);
   useEffect(()=>{setOpenGuideKey(null);},[guideKey]);
@@ -146,7 +157,10 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
   const journeySteps = correctionMode ? steps.slice(3) : steps;
   const totalCards = journeySteps.reduce((count, step) => count + onboardingCards(step.id, formData, correctionMode).length, 0);
   const completedCards = journeySteps.slice(0, correctionMode ? 0 : currentStep).reduce((count, step) => count + onboardingCards(step.id, formData, correctionMode).length, 0) + activeIndex;
-  const journeyProgress = Math.round((completedCards / Math.max(1, totalCards)) * 100);
+  // Within the account chapter count only locally completed questions;
+  // the final account creation itself completes the existing chapter.
+  const accountProgress = card.id === 'account' ? (confirmationRequired ? 2 : accountQuestion) / 3 : 0;
+  const journeyProgress = Math.round(((completedCards + accountProgress) / Math.max(1, totalCards)) * 100);
   const lastStep = useRef(activeKey);
   useEffect(() => {
     if (lastStep.current !== activeKey) {
@@ -203,14 +217,14 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
   );
 
   const taskVisible = !helpOpen && !watchingGuide;
-  const navigation = { authPending, cards, cardIndex: activeIndex, completedCards, totalCards, journeyProgress, exitControl: currentExitControl };
+  const navigation = { authPending, cards, cardIndex: activeIndex, completedCards, totalCards, journeyProgress, exitControl: currentExitControl, accountQuestion, setAccountQuestion };
   return (
     <section className="entry-journey" aria-labelledby={watchingGuide?"onboarding-guide-title":helpOpen?"onboarding-ivi-title":"onboarding-step-title"}>
       {taskVisible ? <Navigation {...navigation} />  : <EntrySetupChrome exit={currentExitControl} />}
       <div className={taskVisible ? 'entry-grid' : 'entry-overlay'}>
         <div hidden={!taskVisible}>
           <EntryHero>
-            <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.id === 'type' ? <><span className="entry-type-title-line">What type</span>{' '}<span className="entry-type-title-line">of organization?</span></> : card.id === 'account' ? <><span className="entry-account-title-line">Create your</span>{' '}<span className="entry-account-title-line">admin account</span></> : card.title}</h1>
+            <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.id === 'type' ? <><span className="entry-type-title-line">What type</span>{' '}<span className="entry-type-title-line">of organization?</span></> : card.id === 'account' ? accountHeading.map((line, index) => <React.Fragment key={line}>{index > 0 && ' '}<span className="entry-account-title-line">{line}</span></React.Fragment>) : card.title}</h1>
             {(card.id === 'contact' || card.id === 'evidence' ||
               (card.id === 'evidence-intro' && (correctionMode || formData.organizationMode === 'existing'))) && <p>{card.detail}</p>}
           </EntryHero>
@@ -235,7 +249,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
               )}
 
               {submissionUncertain && <a href="/" className="mb-4 flex h-11 items-center justify-center rounded-button surface-card text-sm font-semibold">Check registration status</a>}
-              {!submissionUncertain && <StepContent card={card} authPending={authPending} onContinue={() => {
+              {!submissionUncertain && <StepContent card={card} authPending={authPending} accountQuestion={accountQuestion} setAccountQuestion={setAccountQuestion} onContinue={() => {
                 if(authPending || isSubmitting || !isCurrentStepValid || currentStepConfig.id!=='organization' || card.id!=='name') return;
                 if(reviewEdit && finishReviewEdit?.()) return;
                 goNext();
@@ -248,7 +262,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
               {guideMedia && (
                 <OnboardingGuideTrigger ref={guideTrigger} media={guideMedia} onClick={() => setOpenGuideKey(guideKey)} />
               )}
-              {!authPending && !isSubmitting && !submissionUncertain && (
+              {accountHelpNeeded && !authPending && !isSubmitting && !submissionUncertain && (
                 <button type="button" onClick={() => setHelpOpen(true)}
                   className="min-h-11 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground">
                   Ask Ivi

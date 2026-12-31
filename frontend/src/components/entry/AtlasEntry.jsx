@@ -13,10 +13,10 @@ export function AtlasEntry({children, className = ''}) {
 }
 
 // Balanced edge slots center the title; the independent progress rail sits below.
-export function EntrySetupChrome({exit = null, title = null, caption = null, children = null}) {
+export function EntrySetupChrome({exit = null, back = null, title = null, caption = null, children = null}) {
   return (
     <nav aria-label="Registration navigation" className="entry-setup-chrome" data-onboarding-navigation>
-      <div className="entry-setup-edge" aria-hidden="true" />
+      <div className="entry-setup-edge" aria-hidden={back ? undefined : true}>{back && <div className="entry-setup-account-back">{back}</div>}</div>
       <div className="entry-setup-center">
         {title && <div className="text-sm font-semibold text-foreground">{title}</div>}
         {caption && <div className="text-xs text-muted-foreground">{caption}</div>}
