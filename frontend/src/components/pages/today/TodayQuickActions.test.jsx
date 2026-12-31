@@ -11,11 +11,13 @@ jest.mock('../../../hooks/useFeedback', () => ({ useFeedback: () => ({ triggerFr
 describe('Today quick actions', () => {
   const orgAdmin = { role: 'org_admin', organization_id: 'organization-fixture' };
 
-  it('renders a single quiet action panel with genuine navigation chevrons', () => {
+  it('renders a flat action group on Atlas with genuine navigation chevrons', () => {
     const css = fs.readFileSync(path.join(process.cwd(), 'src/components/pages/today/todayQuickActions.css'), 'utf8');
     expect(css).toContain('flex-direction:column');
+    expect(css).toMatch(/\.today-quick-panel\s*\{[^}]*background:transparent/);
     const jsx = fs.readFileSync(path.join(process.cwd(),'src/components/pages/today/TodayQuickActions.jsx'),'utf8');
     expect(jsx).toContain('ChevronRight');
+    expect(jsx).not.toContain('today-quick-panel surface-card');
     expect(jsx).toContain('ROW_IDENTITY_TONES[todayQuickTone(path)]');
     expect(['/hospitals','/ambulances','/pricing'].map(todayQuickTone)).toEqual(['primary','success','warning']);
     expect(todayQuickTone('/map')).toBe('success');

@@ -15,7 +15,7 @@ export function TodayQuickActions({ items = [], routingPath, onAction, desktop =
   return (
     <section aria-label="Quick actions" data-today-quick-section className="min-w-0">
       <h2 className="today-section-title text-foreground">Quick actions</h2>
-      <div data-today-quick-grid data-action-count={items.length} data-desktop-quick-grid={desktop?'true':undefined} className="today-quick-panel surface-card">
+      <div data-today-quick-grid data-action-count={items.length} data-desktop-quick-grid={desktop?'true':undefined} className="today-quick-panel">
         {items.map(({ id, icon: Icon, label, path }) => (
           <TapButton
             key={id}
