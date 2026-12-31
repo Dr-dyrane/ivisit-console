@@ -7,6 +7,8 @@ authority: highest — this document governs all other docs in this repo
 
 # iVisit Console — Master Execution Document
 
+> **2026-12-31 glyph identity decision:** [Glyph identity canon](design-system/GLYPH_IDENTITY_CANON.md) defines stable identity, context-specific render variants, material and independent status rules.
+
 > **2026-12-31 design-room decision:** [Today glance signal canon](design-system/TODAY_GLANCE_SIGNAL_CANON.md) controls the two-card pattern, color identity, meaningful signal precedence and reusable 12/24/40 spacing. Verified local candidate only; release requires existing review gates.
 
 > **Current founder decision (2026-12-26):** Patient-facing `ivisit-app` UX is a required design-context source alongside the shared schema, Console donor, Git and decision history. Record the actual App revision/path, identity, terminology, consumed data, state/authority and patient consequence or evidence-backed N/A. Adapt for the operator, not patient-only permissions. The [current row and CRUD canon](design-system/ROW_SEMANTICS_CANON.md) supersedes older decorative hairline, timestamp and caret recipes: first paint is a grouped read overview; no CLC/overview hairlines; real right-side value/count or quiet metadata, no filler; only purposeful editable-field separators. Preserve actual person avatar/initials and independent status marker.

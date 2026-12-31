@@ -4,7 +4,7 @@ import { DockGlyph, hasDockGlyph, resolveDockGlyphId } from './DockGlyph';
 import { NAV_CONFIG, getAccessibleNav, getMobileMenuNavigation } from '../../config/navigation';
 import { getPhoneNavigationItems } from '../../config/mobileNavigation';
 import { consoleModuleRailItems } from '../../config/consoleModuleRail';
-import { NAVIGATION_IDENTITY } from '../../config/navigationIdentity';
+import { NAVIGATION_IDENTITY, navigationDockGlyphId } from '../../config/navigationIdentity';
 
 const destinations = [
   ...NAV_CONFIG.main,
@@ -20,6 +20,7 @@ const glyphMarkup = id => renderToStaticMarkup(<DockGlyph id={id} />);
 
 test('every registered navigation path has its own filled destination glyph', () => {
   const ids = Object.keys(NAVIGATION_IDENTITY).map(path => resolveDockGlyphId(path));
+  expect(ids).toEqual(Object.keys(NAVIGATION_IDENTITY).map(navigationDockGlyphId));
   expect(ids.every(Boolean)).toBe(true);
   expect(new Set(ids).size).toBe(ids.length);
   for (const path of Object.keys(NAVIGATION_IDENTITY)) {
@@ -68,4 +69,15 @@ test('Map is a solid rounded location identity in the original custom dock famil
   expect(markup).toContain('data-dock-glyph="map"');
   expect(markup).toContain('M12 2C6.8 2 3 5.9 3 10.6');
   expect(markup).toContain('a3.6 3.6 0 1 0 0 7.2');
+});
+
+test('renderer retains the direct glyph IDs and non-route beds artwork', () => {
+  for (const path of Object.keys(NAVIGATION_IDENTITY)) {
+    const id = navigationDockGlyphId(path);
+    expect(resolveDockGlyphId(id)).toBe(id);
+    expect(glyphMarkup(id)).toBe(glyphMarkup(path));
+  }
+  expect(resolveDockGlyphId('beds')).toBe('beds');
+  expect(glyphMarkup('beds')).toContain('data-dock-glyph="beds"');
+  expect(hasDockGlyph('/hospitals?filter=open')).toBe(false);
 });

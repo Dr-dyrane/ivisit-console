@@ -1,4 +1,5 @@
 import React from 'react';
+import { navigationDockGlyphId } from '../../config/navigationIdentity';
 
 // Filled counterparts of the established iVisit destination identities.
 // Knockouts are actual negative space (even-odd), not colored strokes;
@@ -28,24 +29,10 @@ const glyphs = Object.freeze({
   pricing: 'M4 4h10.7a2 2 0 0 1 1.5.6l5.8 6a2 2 0 0 1 0 2.8l-5.8 6a2 2 0 0 1-1.5.6H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm13.3 6.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM8.5 6.3v1.3C6.9 8 6 9 6 10.4c0 3 4 2.7 4 4.2 0 .6-.5.9-1.2.9-.9 0-1.6-.4-2.2-.9l-1 1.5a5 5 0 0 0 2.9 1.2v1.3H10v-1.4c1.5-.4 2.4-1.4 2.4-2.8 0-3-4-2.7-4-4.1 0-.5.4-.8 1.1-.8.8 0 1.4.3 2 .7l.9-1.5A4.8 4.8 0 0 0 10 7.6V6.3H8.5Z',
 });
 
-// Canonical path-to-glyph mapping is shared by every destination surface.
-// Menu IDs and morph-dock IDs intentionally differ; aliases never create
-// distinct artwork for the same destination.
-const aliases = Object.freeze({
-  home: 'today', requests: 'emergencies', analytics: 'statistics',
-  doctors: 'staff', verification: 'approvals', wallet: 'payments', help: 'support',
-});
-const routeGlyphs = Object.freeze({
-  '/': 'today', '/search': 'search', '/notifications': 'notifications',
-  '/hospitals': 'hospitals', '/emergencies': 'emergencies', '/map': 'map',
-  '/analytics': 'statistics', '/doctors': 'staff', '/visits': 'visits',
-  '/settings': 'settings', '/ambulances': 'ambulances', '/verification': 'approvals',
-  '/wallet': 'payments', '/insurance': 'insurance', '/users': 'users',
-  '/organizations': 'organizations', '/health-news': 'news',
-  '/support-tickets': 'support', '/subscriptions': 'subscriptions', '/pricing': 'pricing',
-});
+// The identity registry owns destination paths and aliases; this renderer
+// retains direct artwork IDs, including the non-route beds utility.
 const lookup = (object, key) => Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined;
-export const resolveDockGlyphId = id => lookup(routeGlyphs, id) || lookup(aliases, id) || (lookup(glyphs, id) ? id : undefined);
+export const resolveDockGlyphId = id => navigationDockGlyphId(id) || (lookup(glyphs, id) ? id : undefined);
 export const hasDockGlyph = id => Boolean(resolveDockGlyphId(id));
 export function DockGlyph({ id, size = 24, className = 'phone-dock-glyph compact-dock-icon' }) {
   const canonicalId = resolveDockGlyphId(id);

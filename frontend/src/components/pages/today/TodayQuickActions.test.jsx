@@ -25,9 +25,22 @@ describe('Today quick actions', () => {
     expect(donor).toContain('currentColor 30%,#17243a');
     expect(donor).toContain('var(--spatial-medical-body,#fff)');
     expect(donor).toContain('var(--spatial-medical-emblem,currentColor)');
-    expect(css).toContain('.dark [data-today-quick-grid] .today-quick-iconwell > :is');
-    expect(css).toContain('--spatial-medical-emblem:white');
-    expect(css).not.toContain('filter:brightness');
+    const material = fs.readFileSync(path.join(process.cwd(), 'src/components/console/spatialGlyphMaterial.css'), 'utf8');
+    expect(css).toContain('@import "../../console/spatialGlyphMaterial.css"');
+    expect(css).not.toContain('--spatial-medical-emblem');
+    expect(material).toContain('.dark [data-spatial-material-tone] > :is');
+    expect(material).toContain('--spatial-material-ink:var(--ds-expressive-primary)');
+    expect(material).toContain('--spatial-material-ink:var(--ds-expressive-success)');
+    expect(material).toContain('--spatial-material-ink:var(--ds-expressive-warning)');
+    expect(material).toContain('--spatial-material-ink:var(--ds-expressive-danger)');
+    expect(material).toContain('color:color-mix(in srgb,var(--spatial-material-ink,currentColor) 70%,#152033)');
+    expect(material).toContain('--spatial-face-highlight:color-mix(in srgb,currentColor 82%,white)');
+    expect(material).toContain('--spatial-roof-highlight:color-mix(in srgb,currentColor 68%,white)');
+    expect(material).toContain('--spatial-roof-mid:color-mix(in srgb,currentColor 90%,white)');
+    expect(material).toContain('--spatial-medical-body:color-mix(in srgb,currentColor 87%,white)');
+    expect(material).toContain('--spatial-medical-emblem:white');
+    expect(material).toContain('--spatial-window-highlight:color-mix(in srgb,currentColor 56%,white)');
+    expect(material).not.toContain('filter:brightness');
   });
 
   it('shows the four hospital-operation destinations, including visible Hospitals', () => {
@@ -82,6 +95,9 @@ describe('Today quick actions', () => {
     try {
       await act(async () => root.render(<TodayQuickActions items={items} onAction={onAction} />));
       expect(host.querySelectorAll('[data-hospital-spatial-glyph]')).toHaveLength(1);
+      expect([...host.querySelectorAll('[data-spatial-material-tone]')].map(el => el.getAttribute('data-spatial-material-tone'))).toEqual(['primary', 'success', 'warning', 'primary']);
+      expect(host.querySelector('[data-spatial-material-tone="primary"] > [data-hospital-spatial-glyph]')).not.toBeNull();
+      expect(host.querySelectorAll('[data-spatial-material-tone] > .lucide-chevron-right')).toHaveLength(0);
       expect([...host.querySelectorAll('[data-spatial-destination-glyph]')].map(el=>el.getAttribute('data-spatial-destination-glyph'))).toEqual(['/ambulances','/pricing','/emergencies']);
       await act(async () => host.querySelector('button[aria-label="Hospitals"]').click());
       expect(onAction).toHaveBeenCalledWith('/hospitals');

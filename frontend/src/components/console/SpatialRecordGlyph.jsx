@@ -43,7 +43,7 @@ export function SpatialRecordGlyph({kind,icon:Icon,size=38,className=''}) {
   const name=type || 'news', art=shapes[name];
   return <svg data-spatial-record-glyph={kind} data-glyph-object={name} width={size} height={size} viewBox="0 0 42 42" className={className} aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id={id+'-face'} x1="0" y1="0" x2="1" y2="1"><stop stopColor="color-mix(in srgb,currentColor 52%,white)"/><stop offset=".46" stopColor="currentColor"/><stop offset="1" stopColor="color-mix(in srgb,currentColor 70%,#152033)"/></linearGradient>
+      <linearGradient id={id+'-face'} x1="0" y1="0" x2="1" y2="1"><stop stopColor="var(--spatial-face-highlight,color-mix(in srgb,currentColor 52%,white))"/><stop offset=".46" stopColor="currentColor"/><stop offset="1" stopColor="color-mix(in srgb,currentColor 70%,#152033)"/></linearGradient>
       <linearGradient id={id+'-side'} x1="0" y1="0" x2="1" y2="1"><stop stopColor="color-mix(in srgb,currentColor 72%,#17243a)"/><stop offset="1" stopColor="color-mix(in srgb,currentColor 30%,#17243a)"/></linearGradient>
       <radialGradient id={id+'-shadow'}><stop stopColor="#000" stopOpacity=".22"/><stop offset="1" stopColor="#000" stopOpacity="0"/></radialGradient>
     </defs>

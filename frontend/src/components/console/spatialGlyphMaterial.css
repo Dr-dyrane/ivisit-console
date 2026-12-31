@@ -1,0 +1,18 @@
+/* Spatial object material, independent of accessible text/icon ink.
+   Opt in deliberately on the existing glyph wrapper with a semantic tone.
+   Only direct spatial artwork receives this dark-mode recipe; flat controls,
+   status badges, avatars, and all non-opted surfaces retain their own ink. */
+.dark [data-spatial-material-tone="primary"] { --spatial-material-ink:var(--ds-expressive-primary); }
+.dark [data-spatial-material-tone="success"] { --spatial-material-ink:var(--ds-expressive-success); }
+.dark [data-spatial-material-tone="warning"] { --spatial-material-ink:var(--ds-expressive-warning); }
+.dark [data-spatial-material-tone="danger"] { --spatial-material-ink:var(--ds-expressive-danger); }
+
+.dark [data-spatial-material-tone] > :is([data-spatial-destination-glyph],[data-hospital-spatial-glyph],[data-spatial-record-glyph]) {
+  color:color-mix(in srgb,var(--spatial-material-ink,currentColor) 70%,#152033);
+  --spatial-face-highlight:color-mix(in srgb,currentColor 82%,white);
+  --spatial-roof-highlight:color-mix(in srgb,currentColor 68%,white);
+  --spatial-roof-mid:color-mix(in srgb,currentColor 90%,white);
+  --spatial-medical-body:color-mix(in srgb,currentColor 87%,white);
+  --spatial-medical-emblem:white;
+  --spatial-window-highlight:color-mix(in srgb,currentColor 56%,white);
+}
