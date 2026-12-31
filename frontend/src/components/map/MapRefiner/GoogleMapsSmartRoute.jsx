@@ -1,205 +1,174 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useMap as useGoogleMap } from '@vis.gl/react-google-maps';
-import { getRouteStrokeOptions } from '../MapRenderers/google-maps/presentation';
+import {useEffect, useMemo, useRef} from 'react';
+import {useMap as useGoogleMap} from '@vis.gl/react-google-maps';
+import {getRouteStrokeOptions} from '../MapRenderers/google-maps/presentation';
+import {nearRoad, shouldSolve, validPoint} from './routeCadence';
 
-/**
- * GoogleMapsSmartRoute
- * Draws road-following routes using the modern Google Routes library.
- * Falls back to a deterministic straight segment if routing is unavailable.
- */
-export const GoogleMapsSmartRoute = ({ start, end, options, previewOptions, routable = true, onRouteState, onGeometry, onMetrics }) => {
-	const map = useGoogleMap();
-	const polylineRef = useRef(null);
-	const routesLibPromiseRef = useRef(null);
-	const requestSeqRef = useRef(0);
-    const fallbackRef=useRef(true);
-    const roadRef=useRef(null);
-    const previewRef=useRef(previewOptions);
-    previewRef.current=previewOptions;
-    const directOptions=()=>previewRef.current || getRouteStrokeOptions({color:optionsRef.current.strokeColor,dashed:true});
-    const optionsRef=useRef(options);
-    optionsRef.current=options;
-    const onStateRef=useRef(onRouteState);
-    onStateRef.current=onRouteState;
-    const geometryRef=useRef(onGeometry);geometryRef.current=onGeometry;
-    const metricsRef=useRef(onMetrics);metricsRef.current=onMetrics;
-    const [routedEndpoints,setRoutedEndpoints]=useState(null);
-    const latestEndpoints=useRef(null);
-    const sameDestination=(a,b)=>Boolean(a&&b&&a.endLat===b.endLat&&a.endLng===b.endLng);
+const samePoint = (a,b) => a && b && a.lat === b.lat && a.lng === b.lng;
+const number = value => Number.isFinite(value) && value >= 0 ? value : null;
+const readPoint = point => ({
+  lat: typeof point?.lat === 'function' ? point.lat() : point?.lat,
+  lng: typeof point?.lng === 'function' ? point.lng() : point?.lng,
+});
 
-	const endpoints = useMemo(() => {
-		if (!start || !end) return null;
-		const startLat = Number(start.lat);
-		const startLng = Number(start.lng);
-		const endLat = Number(end.lat);
-		const endLng = Number(end.lng);
-		if (![startLat, startLng, endLat, endLng].every(Number.isFinite)) return null;
-		return { startLat, startLng, endLat, endLng };
-	}, [start?.lat, start?.lng, end?.lat, end?.lng]);
+// Google may finish a request after its leg has gone away. Only the current
+// owner may publish geometry or metrics. A timeout cannot cancel a billed call.
+export function GoogleMapsSmartRoute(props) {
+  const map = useGoogleMap();
+  const {start, end, routable=true, trafficAware=true} = props;
+  const endpoints = useMemo(() => {
+    const a = {lat:start?.lat,lng:start?.lng};
+    const b = {lat:end?.lat,lng:end?.lng};
+    return validPoint(a) && validPoint(b) ? {start:a,end:b} : null;
+  }, [start?.lat,start?.lng,end?.lat,end?.lng]);
+  const current = useRef(props);
+  const controller = useRef(null);
+  useEffect(() => { current.current=props; });
 
-    latestEndpoints.current=endpoints;
-    useEffect(()=>{
-      if (!map || !routable) return undefined;
-      const sync=()=>setRoutedEndpoints(previous=>{
-        const next=latestEndpoints.current;
-        if(!next || !previous) return next;
-        const movement=Math.hypot(next.startLat-previous.startLat,next.startLng-previous.startLng);
-        const destinationChanged=next.endLat!==previous.endLat||next.endLng!==previous.endLng;
-        // Recompute no more than once per five seconds, and only after meaningful movement.
-        return destinationChanged||movement>=0.00035?next:previous;
-      });
-      sync();
-      const interval=setInterval(sync,5000);
-      return ()=>clearInterval(interval);
-    },[map,routable]);
-    useEffect(()=>{
-      if(routable && endpoints && !sameDestination(routedEndpoints,endpoints)) setRoutedEndpoints(endpoints);
-    },[endpoints,routedEndpoints,routable]);
-
-	useEffect(() => {
-		if (!map) return undefined;
-
-		if (!polylineRef.current) {
-			polylineRef.current = new window.google.maps.Polyline({
-				path: [],
-				...directOptions(),
-			});
-			polylineRef.current.setMap(map);
-		}
-
-		return () => { polylineRef.current?.setMap(null); polylineRef.current=null; roadRef.current=null; metricsRef.current?.(null); };
-	}, [map]);
-
-	useEffect(() => {
-		if (polylineRef.current) {
-      polylineRef.current.setOptions({icons:[], ...(fallbackRef.current?directOptions():options)});
-    }
-  }, [options, previewOptions]);
-
-  // Paint the current direct connection immediately, including before the route
-  // provider responds, and for historical/administrative relationships.
   useEffect(() => {
-    if (!map || !polylineRef.current) return;
-    if(!endpoints){metricsRef.current?.(null);roadRef.current=null;polylineRef.current.setOptions({path:[]});return;}
-    // Preserve the last provider geometry during the same leg's GPS refresh.
-    // Do not let routine telemetry paint a straight line over a good road path.
-    if(routable && sameDestination(roadRef.current,endpoints)) return;
-    roadRef.current=null;
-    fallbackRef.current=true;
-    polylineRef.current.setOptions({icons:[], ...directOptions(), path:[
-      {lat:endpoints.startLat,lng:endpoints.startLng},
-      {lat:endpoints.endLat,lng:endpoints.endLng},
-    ]});
-    onStateRef.current?.('preview');
-    geometryRef.current?.(null);
-    metricsRef.current?.(null);
-  }, [map, endpoints, routable]);
+    if (!map || !window.google?.maps) return undefined;
+    const line = new window.google.maps.Polyline({path:[]});
+    line.setMap(map);
+    let next=null, last=null, road=null, pending=null, library=null;
+    let failures=0, misses=0, hidden=document.hidden;
+    const style = () => {
+      const {options, previewOptions} = current.current;
+      const direct = previewOptions || getRouteStrokeOptions({color:options.strokeColor,dashed:true});
+      line.setOptions({icons:[], ...(road ? options : direct)});
+    };
+    const clear = () => {
+      road=null;
+      misses=0;
+      style();
+      line.setOptions({path: next ? [next.start,next.end] : []});
+      current.current.onRouteState?.('preview');
+      current.current.onGeometry?.(null);
+      current.current.onMetrics?.(null);
+    };
+    const invalidate = () => {
+      if (pending) clearTimeout(pending.timer);
+      pending=null;
+    };
+    const fail = request => {
+      if (pending !== request) return;
+      invalidate();
+      failures++;
+      last.at=Date.now();
+      if (road) {
+        current.current.onRouteState?.('stale-road');
+        current.current.onMetrics?.(null);
+      } else clear();
+    };
+    const solve = async () => {
+      invalidate();
+      last={...next,at:Date.now()};
+      const request=last;
+      pending=request;
+      request.timer=setTimeout(() => {
+        library=null;
+        fail(request);
+      },12000);
+      try {
+        if (!library) library=window.google.maps.importLibrary('routes');
+        const lib=await library;
+        if (pending !== request) return;
+        if (document.hidden) {
+          invalidate();
+          last=null;
+          return;
+        }
+        if (!samePoint(next?.end,request.end)) {
+          invalidate();
+          last.needsRoad=true;
+          return;
+        }
+        const result=await lib.Route.computeRoutes({
+          origin:request.start, destination:request.end,
+          travelMode:lib.TravelMode?.DRIVING ?? 'DRIVING',
+          // Only the active ride consumes traffic metrics. Previews need a road shape.
+          routingPreference:trafficAware
+            ? lib.RoutingPreference?.TRAFFIC_AWARE_OPTIMAL ?? lib.RoutingPreference?.TRAFFIC_AWARE ?? 'TRAFFIC_AWARE'
+            : lib.RoutingPreference?.TRAFFIC_UNAWARE ?? 'TRAFFIC_UNAWARE',
+          polylineQuality:lib.PolylineQuality?.HIGH_QUALITY ?? 'HIGH_QUALITY',
+          fields:trafficAware ? ['path','durationMillis','distanceMeters'] : ['path'],
+        });
+        if (pending !== request) return;
+        if (!samePoint(next?.end,request.end)) {
+          invalidate();
+          last.needsRoad=true;
+          return;
+        }
+        const route=result?.routes?.[0];
+        const path=route?.path?.map(readPoint);
+        if (!(path?.length>1 && path.every(validPoint))) return fail(request);
+        invalidate();
+        failures=0;
+        misses=0;
+        road={path,end:request.end};
+        style();
+        line.setOptions({path});
+        const destination=[request.end.lat,request.end.lng];
+        current.current.onRouteState?.('road');
+        current.current.onGeometry?.({destination,positions:path.map(p=>[p.lat,p.lng])});
+        current.current.onMetrics?.(trafficAware ? {
+          durationMillis:number(route.durationMillis), distanceMeters:number(route.distanceMeters),
+          path, calculatedAt:request.at, origin:[request.start.lat,request.start.lng], destination,
+        } : null);
+      } catch {
+        if (pending !== request) return;
+        library=null;
+        fail(request);
+      }
+    };
+    const check = () => {
+      if (!routable || !next || hidden || document.hidden) return;
+      if (shouldSolve({last,next,now:Date.now(),busy:!!pending,failures,
+        deviated:misses>=2,liveUntil:current.current.liveUntil})) void solve();
+    };
+    const update = value => {
+      const previous=next;
+      next=value;
+      if (!next || !routable) {
+        invalidate();
+        last=null;
+        failures=0;
+        clear();
+        return;
+      }
+      if (!samePoint(road?.end,next.end)) {
+        // If a small correction reverted after the original road was removed,
+        // ensure we rebuild that exact leg instead of staying in preview.
+        if (!pending && !failures && samePoint(last?.end,next.end)) last.needsRoad=true;
+        clear();
+      }
+      else if (!samePoint(previous?.start,next.start)) {
+        // Count distinct position samples, never repeated timer ticks.
+        const accuracy=current.current.accuracy;
+        const uncertain=Number.isFinite(accuracy) && accuracy>50;
+        misses=uncertain || nearRoad(next.start,road.path,75) ? 0 : misses+1;
+      }
+      check();
+    };
+    const visibility = () => {
+      hidden=document.hidden;
+      if (!hidden) check();
+    };
+    controller.current={update,style,check};
+    const timer=routable ? setInterval(check,1000) : null;
+    document.addEventListener('visibilitychange',visibility);
+    return () => {
+      controller.current=null;
+      invalidate();
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange',visibility);
+      line.setMap(null);
+      current.current.onMetrics?.(null);
+      current.current.onGeometry?.(null);
+    };
+  }, [map,routable,trafficAware]);
 
-	useEffect(() => {
-		if (!map || !routable || !routedEndpoints || !window.google?.maps) return undefined;
-        const endpoints=routedEndpoints;
-		let isCancelled = false;
-		const requestId = ++requestSeqRef.current;
-
-		const fallbackPath = [
-			{ lat: endpoints.startLat, lng: endpoints.startLng },
-			{ lat: endpoints.endLat, lng: endpoints.endLng },
-		];
-
-		const getRoutesLib = async () => {
-			if (!routesLibPromiseRef.current) {
-				routesLibPromiseRef.current = window.google.maps.importLibrary('routes').catch(error=>{routesLibPromiseRef.current=null;throw error;});
-			}
-			return routesLibPromiseRef.current;
-		};
-
-		const updatePolyline = (path, isFallback = false, metrics=null) => {
-			if (!polylineRef.current || !sameDestination(latestEndpoints.current,endpoints)) return;
-            // A moving start may change before the provider responds. Accept
-            // this request's geometry for this destination, then refresh it on
-            // the existing throttled cadence; stale requests are sequence-gated.
-            if(isFallback && sameDestination(roadRef.current,endpoints)){
-              onStateRef.current?.('stale-road');
-              metricsRef.current?.(null);
-              return;
-            }
-            metricsRef.current?.(isFallback?null:metrics);
-            roadRef.current=isFallback?null:endpoints;
-            fallbackRef.current=isFallback;
-            onStateRef.current?.(isFallback?"preview":"road");
-            geometryRef.current?.(isFallback?null:{destination:[endpoints.endLat,endpoints.endLng],positions:path.map(p=>[typeof p.lat==="function"?p.lat():p.lat,typeof p.lng==="function"?p.lng():p.lng])});
-			polylineRef.current.setOptions({
-				icons:[], ...(isFallback ? directOptions() : optionsRef.current),
-				path,
-			});
-		};
-
-		(async () => {
-			try {
-				const routesLib = await getRoutesLib();
-				const Route = routesLib?.Route;
-				if(isCancelled || requestId!==requestSeqRef.current)return;
-                if (!Route || typeof Route.computeRoutes !== 'function') {
-					updatePolyline(fallbackPath,true);
-					return;
-				}
-
-				const routeRequest = {
-					origin: { lat: endpoints.startLat, lng: endpoints.startLng },
-					destination: { lat: endpoints.endLat, lng: endpoints.endLng },
-					travelMode: routesLib.TravelMode?.DRIVING ?? 'DRIVING',
-					routingPreference:
-						routesLib.RoutingPreference?.TRAFFIC_AWARE_OPTIMAL ??
-						routesLib.RoutingPreference?.TRAFFIC_AWARE ??
-						'TRAFFIC_AWARE',
-					polylineQuality:
-						routesLib.PolylineQuality?.HIGH_QUALITY ?? 'HIGH_QUALITY',
-					fields: ['path','durationMillis','distanceMeters'],
-				};
-
-				const response = await Route.computeRoutes(routeRequest);
-				if (isCancelled || requestId !== requestSeqRef.current) return;
-
-				const routePath = response?.routes?.[0]?.path;
-				if (Array.isArray(routePath) && routePath.length > 1) {
-					const normalizedPath = routePath
-						.map((point) => {
-							const lat = typeof point?.lat === 'function' ? point.lat() : Number(point?.lat);
-							const lng = typeof point?.lng === 'function' ? point.lng() : Number(point?.lng);
-							if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-							return { lat, lng };
-						})
-						.filter(Boolean);
-
-					if (normalizedPath.length > 1) {
-						const result=response.routes[0];
-                        const number=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0?value:null;
-                        updatePolyline(normalizedPath,false,{durationMillis:number(result.durationMillis),distanceMeters:number(result.distanceMeters),calculatedAt:Date.now(),origin:[endpoints.startLat,endpoints.startLng],destination:[endpoints.endLat,endpoints.endLng]});
-						return;
-					}
-				}
-
-				updatePolyline(fallbackPath,true);
-			} catch (error) {
-				if (isCancelled || requestId !== requestSeqRef.current) return;
-				console.warn('[GoogleMapsSmartRoute] Traffic-aware route unavailable, using fallback path.', error);
-				updatePolyline(fallbackPath,true);
-			}
-		})();
-
-		return () => {
-			isCancelled = true;
-		};
-	}, [map, routedEndpoints, routable]);
-
-	useEffect(() => {
-		return () => {
-			if (polylineRef.current) {
-				polylineRef.current.setMap(null);
-				polylineRef.current = null;
-			}
-		};
-	}, []);
-
-	return null;
-};
+  useEffect(() => { controller.current?.update(endpoints); }, [endpoints,map,routable,trafficAware]);
+  // A resumed fix can renew its lease without changing coordinates.
+  useEffect(() => { controller.current?.check(); }, [props.liveUntil]);
+  useEffect(() => { controller.current?.style(); }, [props.options,props.previewOptions]);
+  return null;
+}

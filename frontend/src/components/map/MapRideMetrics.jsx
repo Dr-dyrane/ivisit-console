@@ -3,6 +3,7 @@ import {Ambulance,Pause,Play,RotateCcw} from 'lucide-react';
 import {rideDistanceParts as distanceParts} from './useSimulatedRide';
 import { SpatialRecordGlyph } from '../console/SpatialRecordGlyph';
 import {getRequestTracking} from './mapViewModel';
+import {nearRoad} from './MapRefiner/routeCadence';
 import './MapRideMetrics.css';
 
 const RideContext=createContext(null);
@@ -33,17 +34,37 @@ export function getRideMetrics(request, context={}, now=Date.now()){
   const tracking=getRequestTracking(request,now);
   const route=(context.routes||[]).find(route=>route.id===(transport?'route-hosp-':'route-amb-')+id&&route.state==='active'&&route.routable);
   const metric=route&&context.byId?.[route.id];
-  const reliable=context.provider==='google'&&!atPickup&&metric&&validNumber(metric.calculatedAt)&&metric.calculatedAt<=now&&now-metric.calculatedAt<=120000&&pointMatches(metric.origin,route.positions[0])&&pointMatches(metric.destination,route.positions[1])&&(tracking.state==='live'||context.demo);
+  const eligible=context.provider==='google' && !atPickup && metric && metric.scope===route.scope
+    && validNumber(metric.calculatedAt) && metric.calculatedAt<=now && now-metric.calculatedAt<=120000
+    && metric.destination?.[0]===route.positions[1][0] && metric.destination?.[1]===route.positions[1][1]
+    && (tracking.state==='live'||context.demo) && !(route.accuracy>50);
+  const sameOrigin=eligible && pointMatches(metric.origin,route.positions[0]);
+  // Proximity is not map matching. Only continue a recent provider countdown
+  // near its path with a precise fix. Never calculate distance from motion.
+  const continuing=eligible && !sameOrigin && tracking.state==='live'
+    && now-metric.calculatedAt<=30000 && validNumber(route.accuracy) && route.accuracy<=25
+    && pointMatches([tracking.point.lat,tracking.point.lng],route.positions[0])
+    && nearRoad(tracking.point,metric.path,10);
+  const closeToOrigin=sameOrigin && (!metric.path || context.demo ||
+    (tracking.point && pointMatches([tracking.point.lat,tracking.point.lng],route.positions[0])
+      && (nearRoad(tracking.point,metric.path,10) ||
+          (tracking.point.lat===metric.origin[0] && tracking.point.lng===metric.origin[1]))));
+  const reliable=closeToOrigin || continuing;
   // App mapTracking.timeline: a provider result anchors its own countdown.
   // Never extrapolate traveled distance from time, or turn an expired ETA into an arrival.
   const planned=Boolean(context.demo&&tracking.state!=='live'&&reliable);
-  const age=reliable?now-metric.calculatedAt:0;
+  const age=eligible?now-metric.calculatedAt:0;
   const initialDuration=reliable&&validNumber(metric.durationMillis)?metric.durationMillis:null;
   const duration=initialDuration!==null&&(planned||initialDuration>age)?(planned?initialDuration:Math.max(0,initialDuration-age)):null;
-  const distance=reliable&&validNumber(metric.distanceMeters)?metric.distanceMeters:null;
+  // This is the provider snapshot, explicitly dated in the caption. A moving
+  // fix can retain the snapshot during a solve, never a computed remainder.
+  const snapshot=eligible && (sameOrigin || (tracking.state==='live' && age<=42000
+    && nearRoad(tracking.point,metric.path,25)));
+  const distance=snapshot&&validNumber(metric.distanceMeters)?metric.distanceMeters:null;
   // Actual transport elapsed begins with patient-confirmed pickup, not request creation.
   const destination=context.hospitals?.find(hospital=>hospital.id===request.hospital_id)?.name||request.hospital_name;
   return {leg:atPickup?'At pickup':transport?(destination?'To '+destination:'To facility'):'To patient',tracking,
+    calculatedSecondsAgo:eligible?Math.floor(age/1000):null,
     estimate:duration!==null||distance!==null,
     arrival:duration!==null?(planned?now+duration:metric.calculatedAt+initialDuration):null,
     duration,distance,elapsed:transport?now-started:null,
@@ -55,10 +76,23 @@ const minutes=ms=>Math.ceil(ms/60000);
 const elapsedLabel=ms=>{const m=Math.floor(ms/60000);return m>=60?Math.floor(m/60)+'h '+m%60+'m':m+'m';};
 export function MapRideMetrics({request, island=false, compactDriverFallback=false}){
   const context=useContext(RideContext);
-  const [now,setNow]=useState(Date.now);
+  const [,setNow]=useState(Date.now);
   const current=context?.request&&idFor(context.request)===idFor(request)?context.request:request;
   const active=current?.service_type==='ambulance'&&activeStatuses.has(current.status);
-  useEffect(()=>{if(!active)return;const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[active]);
+  useEffect(()=>{
+    if(!active)return undefined;
+    const refresh=()=>setNow(Date.now());
+    const timer=setInterval(refresh,1000);
+    document.addEventListener('visibilitychange',refresh);
+    window.addEventListener('focus',refresh);
+    return ()=>{
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange',refresh);
+      window.removeEventListener('focus',refresh);
+    };
+  },[active]);
+  // Read the clock on every render, including a fix between timer ticks.
+  const now=Date.now();
   const facts=getRideMetrics(current,context||{},now);
   if(!facts||context?.provider==='private')return null;
   const [distance,unit]=distanceParts(facts.distance);
@@ -74,7 +108,11 @@ export function MapRideMetrics({request, island=false, compactDriverFallback=fal
   const lastUpdate=Number.isFinite(received)&&received<=now?new Date(received).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):null;
 
   const driverIsland=island&&compactDriverFallback;
-  const shownValues=driverIsland?values.filter(([,value])=>value!=='—'):values;
+  // Hold the same columns through movement, provider latency and signal loss.
+  // Preserve the compact no-road fallback for keyless and non-routing views.
+  const activeLeg=driverIsland && context?.provider==='google' && !facts.atPickup;
+  const shownValues=activeLeg ? values.slice(0,facts.elapsed===null ? 2 : 3)
+    : driverIsland ? values.filter(([,value])=>value!=='—') : values;
   const compact=driverIsland&&!shownValues.length;
   return <section className={island?"map-ride-metrics map-ride-island map-tracking-surface map-trip-readout":"map-ride-metrics map-tracking-surface"} data-map-ride-island={island?true:undefined} data-map-ride-metrics data-map-active-ride-readout data-trip-tone={island?tone:undefined} data-map-driver-compact-tracking={compact?true:undefined} aria-label="Active ride tracking">
     <div className="map-ride-heading">
@@ -83,7 +121,7 @@ export function MapRideMetrics({request, island=false, compactDriverFallback=fal
     </div>
     <TrackingValues values={shownValues}/>
     <div className="map-ride-caption">
-      <span data-ride-status-only={!hasEstimate?true:undefined}>{hasEstimate?(facts.demoEstimate?'Demo road estimate':'Route estimate'):'Road estimate unavailable'}</span>
+      <span data-ride-status-only={!hasEstimate?true:undefined}>{hasEstimate?(facts.demoEstimate?'Demo road estimate':`Route estimate · calculated ${facts.calculatedSecondsAgo}s ago`):'Road estimate unavailable'}</span>
       {!driverIsland&&!hasEstimate&&!facts.atPickup&&facts.tracking.state==='live'&&<span>Awaiting route</span>}
       {lastUpdate&&facts.tracking.state!=='live'&&<span>Last update {lastUpdate}</span>}
     </div>

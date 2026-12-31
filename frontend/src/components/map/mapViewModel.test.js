@@ -137,3 +137,17 @@ it.each(['pending_approval','accepted','in_progress','arrived','completed','canc
 it('links the selected unit to its recorded station, never a nearby unrelated station',()=>{
  expect(buildRoutePreview({selectedUnit:{id:'u',hospital_id:'h',lat:1,lng:2},hospitals:[{id:'wrong',lat:3,lng:4},{id:'h',lat:2,lng:3}]})).toMatchObject([{kind:'station',routable:true,positions:[[1,2],[2,3]]}]);
 });
+
+test('route scope follows assignment and pickup phase, never routine telemetry timestamps',()=>{
+  const received=Date.now()-1000;
+  const emergency={id:'case',service_type:'ambulance',status:'accepted',current_responder_assignment_id:'first',
+    ambulance_id:'unit',lat:6.5,lng:3.4,responder_location:{type:'Point',coordinates:[3.41,6.51]},
+    destination_location:{type:'Point',coordinates:[3.42,6.52]},responder_location_received_at:new Date(received).toISOString()};
+  const build=change=>buildRoutePreview({emergency:{...emergency,...change}});
+  const [pickup,planned]=build({});
+  expect(pickup.liveUntil).toBe(received+30000);
+  expect(planned.liveUntil).toBe(0);
+  expect(build({responder_location_received_at:new Date(received+500).toISOString()})[0].scope).toBe(pickup.scope);
+  expect(build({current_responder_assignment_id:'second'})[0].scope).not.toBe(pickup.scope);
+  expect(build({patient_acknowledged_arrival_at:new Date(received).toISOString()})[1].scope).not.toBe(planned.scope);
+});

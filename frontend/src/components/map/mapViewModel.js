@@ -209,5 +209,15 @@ export const buildRoutePreview = ({
     const state = terminal ? status : ambulanceService && transporting ? 'active' : status === 'arrived' ? 'arrived' : 'pending';
     routes.push(makeConnection(`route-hosp-${id}`,'destination',origin,hospitalPoint,state,color,!terminal));
   }
-  return routes;
+  // A new crew or pickup phase must never inherit the prior leg's request.
+  const scope = JSON.stringify([emergency.current_responder_assignment_id || emergency.assignment_id,
+    emergency.ambulance_id, emergency.responder_id, emergency.hospital_id, transporting]);
+  const received = Date.parse(emergency.responder_location_received_at);
+  const lease = Date.parse(emergency.responder_telemetry_lease_expires_at);
+  const liveUntil = requestPoint && Number.isFinite(received) && received <= Date.now()
+    ? Math.min(received + 120000, Number.isFinite(lease) ? lease : received + 30000) : 0;
+  return routes.map(route => ({...route, scope,
+    accuracy: route.state === 'active' ? emergency.responder_location_accuracy_meters : undefined,
+    liveUntil: route.state === 'active' ? liveUntil : 0,
+  }));
 };

@@ -101,10 +101,13 @@ export const GoogleMapsRenderer = ({
           onSelect={()=>arrivalGroup?setGroupIds([vehicle.id,...arrivalGroup.members.map(point=>point.id)]):vehicle&&selectMarker({type:'ambulance',data:vehicle.data})}/>}
         {activeRoutes.filter(route=>!route.motion).map((route) => (
           <GoogleMapsSmartRoute
-            key={route.id}
+            key={JSON.stringify([route.id,route.scope,route.state])}
+            trafficAware={route.state === 'active'}
+            liveUntil={route.liveUntil}
+            accuracy={route.accuracy}
             onRouteState={state=>reportRouteState(route.id,state)}
             onGeometry={value=>reportGeometry(route.id,value)}
-            onMetrics={value=>reportMetrics?.(route.id,value)}
+            onMetrics={value=>reportMetrics?.(route.id,value && {...value,scope:route.scope})}
             start={{ lat: route.positions[0][0], lng: route.positions[0][1] }}
             end={{ lat: route.positions[1][0], lng: route.positions[1][1] }}
             routable={route.routable}

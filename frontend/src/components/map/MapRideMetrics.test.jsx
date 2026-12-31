@@ -107,3 +107,26 @@ test('demo playback is separate from its tracker, with no fictional signal estim
   expect(host.querySelector('.map-ride-values').textContent).toContain('0 min');
  } finally {act(()=>root.unmount());delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
+
+test('the previous assignment cannot supply metrics at identical endpoints',()=>{
+  const reassigned={...ctx,routes:[{...route,scope:'new'}],byId:{[route.id]:{...metric,scope:'old'}}};
+  expect(getRideMetrics(request,reassigned,now).estimate).toBe(false);
+});
+
+test('dates the last calculation and suppresses an ambiguous moving countdown',()=>{
+  const path=[{lat:6.5,lng:3.4},{lat:6.51,lng:3.4},{lat:6.52,lng:3.42}];
+  const moving=(lng=3.4,age=15000,accuracy=10,destination=positions[1])=>{
+    const at=now+age;
+    const r={...request,responder_location:{type:'Point',coordinates:[lng,6.501]},
+      responder_location_received_at:new Date(at-500).toISOString()};
+    return getRideMetrics(r,{...ctx,routes:[{...route,accuracy,positions:[[6.501,lng],destination]}],
+      byId:{[route.id]:{...metric,path}}},at);
+  };
+  expect(moving()).toMatchObject({arrival:now+359000,distance:2100,duration:344000,calculatedSecondsAgo:16});
+  expect(moving(3.401).estimate).toBe(false);
+  expect(moving(3.4,31000)).toMatchObject({duration:null,distance:2100,calculatedSecondsAgo:32});
+  expect(moving(3.4,43000).estimate).toBe(false);
+  expect(moving(3.40018)).toMatchObject({duration:null,distance:2100,calculatedSecondsAgo:16});
+  expect(moving(3.4,15000,90).estimate).toBe(false);
+  expect(moving(3.4,15000,10,[6.52001,3.42]).estimate).toBe(false);
+});
