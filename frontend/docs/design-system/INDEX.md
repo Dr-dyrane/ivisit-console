@@ -13,6 +13,8 @@ Current UI/UX design system extracted from ivisit-app (calm, borderless, canonic
 ##### **📱 [CONSOLE_DESIGN_SYSTEM_FROM_APP.md](./CONSOLE_DESIGN_SYSTEM_FROM_APP.md)** ← START HERE for new component work (current authority)
 Tokens, patterns, and rules extracted directly from ivisit-app's map/sheet UI. The authoritative reference for making console feel as simple and calm as the patient app. Covers CSS tokens, radius, spacing, typography, glass surfaces, motion, and component patterns (cards, panels, modals, buttons). Every user-facing string must satisfy the [global copy-justification rule](./CONSOLE_DESIGN_SYSTEM_FROM_APP.md#global-copy-justification-rule-founder-decision-2026-12-31).
 
+##### **[FRESH_EYES_CHANGE_CATALOGUE_2026-12-31.md](./FRESH_EYES_CHANGE_CATALOGUE_2026-12-31.md)** — full studio change inventory, settled design laws, evidence, and explicit release holds.
+
 ##### **[ONBOARDING_ENTRY_CANON.md](./ONBOARDING_ENTRY_CANON.md)** — immersive Atlas, chapter chrome, purposeful surfaces, selection and progress material.
 
 ##### **[GLYPH_IDENTITY_CANON.md](./GLYPH_IDENTITY_CANON.md)** — shared semantic glyph identity, context variants, dark spatial material, global audit and rollout rules.
