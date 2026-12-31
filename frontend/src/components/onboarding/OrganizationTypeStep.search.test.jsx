@@ -10,7 +10,7 @@ jest.mock('../../services/onboardingService', () => ({
   onboardingService: { searchFacilities: (...args) => mockSearch(...args) },
 }));
 
-const Harness = () => {
+const Harness = ({ card = null } = {}) => {
   const [formData, setFormData] = useState({
     organizationMode: 'existing',
     organizationType: 'hospital',
@@ -19,7 +19,7 @@ const Harness = () => {
     existingFacilityId: null,
   });
   mockContext = { formData, updateFormData: (updates) => setFormData((old) => ({ ...old, ...updates })), setStepValid: mockValid };
-  return <OrganizationTypeStep />;
+  return <OrganizationTypeStep card={card} />;
 };
 
 it('does not search during typing, ignores an obsolete result, and clears the loading indicator when the query is erased', async () => {
@@ -132,5 +132,48 @@ it('explains optional lookup only for new registration and validates the new nam
     expect(mockSearch).not.toHaveBeenCalled();
   } finally {
     await act(async () => root.unmount());
+  }
+});
+
+
+it('groups the three organization types on one painted surface, keeps selection and detail accessible', async () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const host = document.createElement('div');
+  const root = createRoot(host);
+  mockSearch.mockClear();
+  try {
+    await act(async () => root.render(<Harness card="type" />));
+    const group = host.querySelector('[data-onboarding-type-group]');
+    expect(group.getAttribute('role')).toBe('group');
+    expect(group.getAttribute('aria-label')).toBe('Organization type');
+    expect(group.classList.contains('surface-card')).toBe(true);
+    expect(host.querySelectorAll('.surface-card')).toHaveLength(1);
+    expect(group.querySelectorAll('.surface-group, .surface-card')).toHaveLength(0);
+
+    const rows = [...group.children];
+    expect(rows.map(row => row.getAttribute('aria-label'))).toEqual(['Hospital', 'Clinic', 'Ambulance']);
+    expect(rows.map(row => row.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    expect(rows.every(row => row.matches('button.bg-transparent') && !row.className.includes('bg-foreground/[0.10]'))).toBe(true);
+    expect(rows[0].querySelector('[data-hospital-spatial-glyph]')).not.toBeNull();
+    expect(rows[1].querySelector('[data-spatial-destination-glyph="clinic"]')).not.toBeNull();
+    expect(rows[2].querySelector('[data-spatial-destination-glyph="/ambulances"]')).not.toBeNull();
+    expect(rows.map(row => row.querySelector('[data-spatial-material-tone]').getAttribute('data-spatial-material-tone'))).toEqual(['success','primary','success']);
+    expect(rows.map(row => group.querySelector('#' + row.getAttribute('aria-describedby')).textContent)).toEqual([
+      'Hospital or inpatient care', 'Outpatient or specialist care', 'Emergency medical transport',
+    ]);
+
+    await act(async () => rows[1].click());
+    expect(rows.map(row => row.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
+    expect(rows[1].querySelector('.lucide-check')).not.toBeNull();
+    expect(mockContext.formData.organizationMode).toBe('new');
+    expect(mockContext.formData.organizationType).toBe('clinic');
+    await act(async () => rows[2].click());
+    expect(rows.map(row => row.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true']);
+    expect(rows[2].querySelector('.lucide-check')).not.toBeNull();
+    expect(mockContext.formData.organizationType).toBe('ambulance_service');
+    expect(mockSearch).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => root.unmount());
+    delete globalThis.IS_REACT_ACT_ENVIRONMENT;
   }
 });

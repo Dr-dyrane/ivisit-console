@@ -1,6 +1,7 @@
 'use client';
 
 import { SpatialDestinationGlyph } from '../console/SpatialDestinationGlyph';
+import '../console/spatialGlyphMaterial.css';
 import React, { useEffect, useRef, useState } from 'react';
 import { Ambulance, Building2, Check, ChevronRight, Hospital, Loader2, Search, Stethoscope } from 'lucide-react';
 import { onboardingService } from '../../services/onboardingService';
@@ -93,9 +94,10 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
 
   return (
     <div className="space-y-6">
-      {(!card || card === "type") && <div className="space-y-2" role="group" aria-label="Organization type">
+      {(!card || card === "type") && <div data-onboarding-type-group className="surface-card rounded-card flex flex-col px-3 py-1.5" role="group" aria-label="Organization type">
         {ORGANIZATION_TYPES.map(({ value, label, icon: Icon, path, detail }) => {
           const selected = formData.organizationType === value;
+          const tone = navigationIdentity(path).tone;
           return (
             <button
               key={value}
@@ -119,9 +121,9 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
               }); }}
               aria-label={label}
               aria-describedby={`organization-type-${value}-detail`}
-              className={`flex min-h-16 w-full min-w-0 items-center gap-3 rounded-inner px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selected ? 'bg-foreground/[0.10]' : 'surface-card hover:bg-foreground/[0.075]'}`}
+              className="flex min-h-16 w-full min-w-0 items-center gap-3 rounded-inner bg-transparent px-2 py-2.5 text-left transition-colors hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${ROW_IDENTITY_TONES[navigationIdentity(path).tone]}`} style={{background: 'transparent'}}><SpatialDestinationGlyph path={value === 'clinic' ? 'clinic' : path} fallback={Icon} size={40} /></span>
+              <span data-spatial-material-tone={tone} className={`flex h-10 w-10 shrink-0 items-center justify-center ${ROW_IDENTITY_TONES[tone]}`} style={{background: 'transparent'}}><SpatialDestinationGlyph path={value === 'clinic' ? 'clinic' : path} fallback={Icon} size={40} /></span>
               <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">{label}</span><span id={`organization-type-${value}-detail`} className="block text-xs leading-5 text-muted-foreground">{detail}</span></span>
               <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-pill ${selected ? 'bg-foreground text-background' : 'bg-foreground/[0.06]'}`}>{selected && <Check className="h-3.5 w-3.5" />}</span>
             </button>
