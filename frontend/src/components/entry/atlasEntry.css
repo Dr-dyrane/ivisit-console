@@ -358,3 +358,11 @@
   }
   .entry-anchored-grid > :nth-child(2) { padding-block-start: var(--entry-mark-gap); }
 }
+
+/* A single passive guidance group should be centered within the reserved task
+   footprint, unlike the interactive fields which remain top-aligned. */
+.entry-anchored-grid [data-onboarding-card="evidence-intro"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
