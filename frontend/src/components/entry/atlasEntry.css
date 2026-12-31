@@ -157,7 +157,8 @@
   .entry-account-title-line { display: block; }
 }
 @media (max-width: 47.99rem) {
-  .entry-journey .entry-grid { padding-block: .875rem; gap: 1rem; }
+  .entry-journey .entry-grid { padding-block: .875rem; }
+  .entry-journey .entry-grid:not(:has([data-onboarding-card="account"])) { gap: 1rem; }
   .entry-registration { padding-top: .5rem; }
   .entry-journey:not(:has([data-onboarding-card="account"])) .entry-hero [data-ivi-mark] { width: clamp(4.5rem,12dvh,7rem); margin-bottom: .375rem; }
   .entry-journey .entry-hero h1 { font-size: clamp(1.6rem,7vw,2rem); }
