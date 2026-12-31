@@ -6,7 +6,6 @@ import { MobilePageShell } from './MobilePageShell';
 import { PullToRefresh } from './PullToRefresh';
 import { OverviewGroup, MobileHeading, useSkeletonWarmup } from './canon';
 import { MobileDetailSheet } from './MobileDetailSheet';
-import { MobileKPIStrip } from './MobileKPIStrip';
 import { MobileSelectionBar } from './MobileSelectionBar';
 import {
   MobileWalletActivity,
@@ -19,6 +18,7 @@ import {
   MobileWalletAtlasLayer,
   WalletBalanceVisibilityButton,
   WalletSkeleton,
+  WalletLedgerTotals,
 } from './wallet/MobileWalletHeader';
 import { useMobileWalletController } from './wallet/useMobileWalletController';
 
@@ -130,17 +130,7 @@ export const MobileWallet = ({
                 trailing={<WalletBalanceVisibilityButton showBalance={controller.showBalance} setShowBalance={controller.setShowBalance} />}
               />
 
-              <MobileKPIStrip
-                kpis={controller.kpis}
-                interactive={false}
-                ariaLabel="Wallet ledger totals"
-                loading={false}
-                loadingCount={2}
-                animateOnMount={false}
-              />
-              <p className="px-4 text-[11px] font-medium text-muted-foreground">
-                {controller.ledgerScopeLabel}
-              </p>
+              <WalletLedgerTotals kpis={controller.kpis} ledgerScopeLabel={controller.ledgerScopeLabel}/>
 
               <CardPaymentNotice/>
               <PayoutReviewEntry onOpen={onOpenPayout} detail={payoutEntryLabel}/>

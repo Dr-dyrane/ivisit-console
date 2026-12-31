@@ -16,7 +16,7 @@ const origin='http://127.0.0.1:4568';
   const page=await browser.newPage({viewport:{width,height:852},reducedMotion:'reduce'});
   await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
   await setFixtureRole(page,origin,'admin');
-  await page.goto(origin+'/'); 
+  await page.goto(origin+'/');
   const trigger=page.getByRole('button',{name:'Open account menu',exact:true}).first();
   await trigger.click({timeout:20000});
   const menu=page.locator('[data-menu-layered]:visible');

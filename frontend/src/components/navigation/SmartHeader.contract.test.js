@@ -28,12 +28,12 @@ describe('SmartHeader shell chrome contract', () => {
     expect(header).not.toContain('bottomMenuButton');
   });
 
-  it('opens Quick Actions from one trailing avatar on compact stack pages', () => {
+  it('opens Menu first from one trailing avatar on compact stack pages', () => {
     const header = source();
     expect(header).toContain('const compactStack=usesCompactNavigation&&secondary;');
     expect(header).toContain('{isHome ? accountButton : backButton}');
     expect(header).toContain('{!isHome && accountButton}');
-    expect(header).toContain('initialTab={compactStack ? "context" : "menu"}');
+    expect(header).toContain('initialTab="menu"');
     expect(header).not.toContain('aria-label="Ask Ivi"');
   });
 

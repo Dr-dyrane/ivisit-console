@@ -180,7 +180,7 @@ describe('Navigation shell contract', () => {
     expect(fs.readFileSync('src/components/navigation/PageBackControl.jsx', 'utf8')).not.toContain("if (pathname.startsWith('/verification')) return 'Verification';");
     expect(fs.readFileSync('src/components/navigation/PageBackControl.jsx', 'utf8')).toContain("if (pathname.startsWith('/subscriptions')) return 'Email Subscribers';");
     expect(smartHeader).toContain('<ConsoleMenuSheet open={menuOpen} onOpenChange={setMenuOpen}');
-    expect(smartHeader).toContain('initialTab={compactStack ? "context" : "menu"}');
+    expect(smartHeader).toContain('initialTab="menu"');
     expect(smartHeader).toContain('useRouteIvi={compactStack}');
     expect(smartHeader).not.toContain('MenuIcon');
     expect(smartHeader).not.toContain('Hamburger');

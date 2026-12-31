@@ -34,7 +34,7 @@ export const WalletSkeleton = () => (
       <div className="mt-4 h-9 w-44 rounded-inner bg-muted/25 shimmer" />
       <div className="mt-2 h-4 w-28 rounded-inner bg-muted/20 shimmer" />
     </section>
-    <section className="flex gap-2 px-4 py-3">
+    <section data-mobile-canvas-gutter className="flex gap-2 px-4 py-3">
       <div className="h-9 w-28 rounded-pill bg-muted/20 shimmer" />
       <div className="h-9 w-28 rounded-pill bg-muted/20 shimmer" />
       <div className="h-9 w-32 rounded-pill bg-muted/20 shimmer" />
@@ -49,6 +49,15 @@ export const WalletSkeleton = () => (
       <SkeletonGroupList groups={2} rowsPerGroup={[3, 2]} trailing="timePill" />
     </section>
   </div>
+);
+
+// The balance hero sits on a full-bleed page. Its canvas gutter, not the KPI rail,
+ // aligns these ledger totals with the heading and leaves inner strip padding zero.
+export const WalletLedgerTotals = ({kpis,ledgerScopeLabel}) => (
+  <section data-wallet-ledger-totals data-mobile-canvas-gutter className="px-4 space-y-3">
+    <MobileKPIStrip kpis={kpis} interactive={false} ariaLabel="Wallet ledger totals" loading={false} loadingCount={2} animateOnMount={false}/>
+    <p className="text-[11px] font-medium text-muted-foreground">{ledgerScopeLabel}</p>
+  </section>
 );
 
 export const WalletBalanceVisibilityButton = ({ showBalance, setShowBalance }) => (
@@ -93,14 +102,6 @@ export const MobileWalletHeader = ({
       <p className="mt-1 text-sm text-muted-foreground">Recorded balance</p>
     </MobileHeading>
 
-    <MobileKPIStrip
-      kpis={kpis}
-      interactive={false}
-      ariaLabel="Wallet ledger totals"
-      loading={false}
-      loadingCount={2}
-      animateOnMount={false}
-    />
-    <p className="px-4 text-[11px] font-medium text-muted-foreground">{ledgerScopeLabel}</p>
+    <WalletLedgerTotals kpis={kpis} ledgerScopeLabel={ledgerScopeLabel}/>
   </>
 );

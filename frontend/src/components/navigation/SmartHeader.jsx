@@ -156,7 +156,7 @@ export const SmartHeader = () => {
                             null
                         )}
 
-                        {/* On subpages the one avatar opens the shared Quick Panel. */}
+                        {/* On subpages the one avatar opens the shared navigation menu. */}
                         <div className="flex items-center gap-[4px] shrink-0">
                             {!isHome && accountButton}
                         </div>
@@ -236,7 +236,7 @@ export const SmartHeader = () => {
             {!usesCompactNavigation && <PhoneDock items={desktopDockItems} activePath={activeDockPath} reduceMotion={reduceMotion} vertical onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen} profile={profile} user={user} onAskIvi={()=>copilot.openRouteIvi()} iviUnavailable={!copilot.routeIviAvailable}/>}
             {/* Shared account Menu (Left to Right). */}
             <ConsoleMenuSheet open={menuOpen} onOpenChange={setMenuOpen}
-                initialTab={compactStack ? "context" : "menu"} useRouteIvi={compactStack} />
+                initialTab="menu" useRouteIvi={compactStack} />
 
         </>
     );
