@@ -239,6 +239,7 @@ const TabletRecordRow = ({
   onSelectClick,
   compact = false,
   compactIdentity = false,
+  standalone = false,
   spatialKind,
 }) => {
   const Icon = record.icon;
@@ -252,9 +253,9 @@ const TabletRecordRow = ({
     <div
       data-tablet-record-row={record.id}
       data-state={focused ? 'focused' : 'idle'}
-      className={`group flex ${compact ? (compactIdentity ? "min-h-[65px] rounded-inner" : "min-h-[60px] rounded-inner") : "min-h-[72px]"} items-center ${canonicalCompact ? "gap-2 px-1 py-3" : "gap-3 px-3 py-2.5"} transition-colors ${focused
+      className={`group flex ${standalone ? "rounded-inner" : ""} ${compact ? (compactIdentity ? "min-h-[65px] rounded-inner" : "min-h-[60px] rounded-inner") : "min-h-[72px]"} items-center ${canonicalCompact ? "gap-2 px-1 py-3" : "gap-3 px-3 py-2.5"} transition-colors ${focused
         ? 'bg-foreground/[0.055] dark:bg-white/[0.06]'
-        : 'hover:bg-foreground/[0.035] dark:hover:bg-white/[0.04]'
+        : standalone ? 'surface-card hover:bg-foreground/[0.035] dark:hover:bg-white/[0.04]' : 'hover:bg-foreground/[0.035] dark:hover:bg-white/[0.04]'
       }`}
     >
       {selectable && (
@@ -491,6 +492,7 @@ export const TabletCollectionPage = ({
     onToggleSelect={onToggleSelect}
     onSelectClick={onSelectClick}
     compact={Boolean(groupRecords)||compactIdentity}
+    standalone={!groupRecords && records.length === 1}
     compactIdentity={compactIdentity}
     spatialKind={spatialKind}
   />;
@@ -593,7 +595,7 @@ export const TabletCollectionPage = ({
             tabIndex={0}
             onKeyDown={handleListKeyDown}
             aria-label={countLabel || 'Records'}
-            className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar ${!groupRecords ? GROUP_PANEL_FLAT : ""} ${TABLET_FOCUS_RING}`}
+            className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar ${TABLET_FOCUS_RING}`}
           >
             {loading && records.length === 0 ? (
               <TabletRowsSkeleton />
@@ -634,7 +636,7 @@ export const TabletCollectionPage = ({
                   isPinned={record => record.id === focusedId || selectedSet.has(record.id)}
                   renderRow={renderRecord}
                 />
-              ) : records.map(record => <React.Fragment key={record.id}>{renderRecord(record)}</React.Fragment>)
+              ) : records.length === 1 ? renderRecord(records[0]) : <div className={GROUP_PANEL_FLAT} data-atlas-record-group>{records.map(record => <React.Fragment key={record.id}>{renderRecord(record)}</React.Fragment>)}</div>
             )}
           </div>
           {footer && <div className="shrink-0 px-3 pb-3 pt-2">{footer}</div>}

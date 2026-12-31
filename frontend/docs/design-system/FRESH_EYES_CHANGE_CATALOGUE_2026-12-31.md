@@ -176,8 +176,9 @@ Global Quick Actions implementation afa76a15: 19 action-only groups in 17 active
 Page-level decorative wrappers do not contain individually painted surfaces.
 Desktop ActivitySheet defaults to transparent canvas; six legacy directory
 scrollports lose their extra film, while record rows retain their own identity.
-Tablet directory chrome is transparent; an ungrouped directory has a single
-record group and already-grouped directories keep only their own groups. True
+Tablet directory chrome and scrollport are transparent; a single record has no
+wrapper, and multiple ungrouped records use one content-height group. Already-grouped
+directories retain only their own groups. True
 detail sheets keep their separate interaction layer. Explicit plane metadata and
 contract checks distinguish canvas vs sheet. Recommendation eligibility and
 decorative stack are a separate, independently reviewed decision (Vale); the

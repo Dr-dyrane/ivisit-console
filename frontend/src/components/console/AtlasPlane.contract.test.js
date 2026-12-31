@@ -21,7 +21,9 @@ describe('Atlas-first page surface law', () => {
   it('keeps tablet count, controls and grouped records separate from decorative page surfaces', () => {
     const source = read('src/components/tablet/TabletCollectionPage.jsx');
     expect(source).toContain('data-atlas-plane="canvas" className="flex min-h-0 flex-1 flex-col overflow-hidden"');
-    expect(source).toContain('!groupRecords ? GROUP_PANEL_FLAT : ""');
+    expect(source).toContain('records.length === 1 ? renderRecord(records[0])');
+    expect(source).toContain('className={GROUP_PANEL_FLAT} data-atlas-record-group');
+    expect(source).toContain('standalone={!groupRecords && records.length === 1}');
     expect(source).not.toContain('rounded-card bg-card/68 shadow-e2 backdrop-blur-xl');
   });
 });
