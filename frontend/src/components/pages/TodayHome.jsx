@@ -24,6 +24,8 @@ import { useTodayReadiness } from './today/useTodayReadiness';
 import { useTodayWeekday } from './today/useTodayWeekday';
 import { OrganizationSetupCard } from './today/OrganizationSetupCard';
 import {TodayInvitationDeck} from '../../features/walkthrough/WalkthroughProvider';
+import { buildTodayCardDeck } from './today/todayCardDeck';
+import { useTodayCardSignals } from './today/useTodayCardSignals';
 import { getTodayQuickActions } from './today/todayQuickActionsModel';
 
 export {
@@ -169,6 +171,13 @@ export const TodayHome = ({ role }) => {
     if (!isTodayInitialLoading) return built;
     return built.map((item) => ({ ...item, value: '\u2014', tone: 'muted' }));
   }, [approvalCount, reportedActiveCount, emergencyReviewCount, isTodayInitialLoading, live, orgUnlinked, providerCount, roleKind, skippedOnboarding, visitCount, providerType, visitUnavailableReason]);
+
+  const cardDeck = useMemo(() => buildTodayCardDeck({
+    roleKind, providerType, live, emergencyStats, approvalCount, visitCount,
+    doctorCount: countOrNull(doctorsStats?.totalDoctors ?? doctorsStats?.total, live),
+    orgUnlinked, skippedOnboarding,
+  }), [roleKind, providerType, live, emergencyStats, approvalCount, visitCount, doctorsStats, orgUnlinked, skippedOnboarding]);
+  const metricCards = useTodayCardSignals(cardDeck, profile?.id ? [profile.id, profile.organization_id, roleKind, providerType, isIsolatedDemo].join(':') : null, live);
 
   const headerAction = useMemo(() => (
     <span className="hidden md:inline-flex items-center gap-2">
@@ -331,7 +340,7 @@ export const TodayHome = ({ role }) => {
       {(setupContent,onDeferSetup)=>{
         const props = {
           adaptiveTablet: adaptiveView, weekdayTitle,
-          today, glanceItems, quickActions, invitationContent:<TodayInvitationDeck setupContent={setupContent}/>, onDeferSetup, rows, readinessRecommendation, live,
+          today, glanceItems, metricCards, quickActions, invitationContent:<TodayInvitationDeck setupContent={setupContent}/>, onDeferSetup, rows, readinessRecommendation, live,
           role: roleCopy, loading: isPhone || isTablet ? hasTodayInitialLoading : isTodayInitialLoading, isFetching,
           routingPath, routingIntent, refreshing: pageRefreshing, onAction: handleAction, onRefresh: handleRefresh,
         };

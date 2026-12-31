@@ -108,7 +108,7 @@ const MobileTodaySkeleton = ({adaptiveTablet=false,desktop=false,weekdayTitle}) 
         </section>
         <section data-mobile-canvas-gutter className="px-4">
           <div className="grid grid-cols-2 gap-3">
-            {[0,1].map(tile=><div key={tile} className="surface-card today-metric-tile flex flex-col gap-2">
+            {[0,1,2,3].map(tile=><div key={tile} className="surface-card today-metric-tile flex flex-col gap-2">
               <span className="h-3 w-3/5 rounded-pill bg-muted/25 shimmer"/>
               <span className="h-9 w-2/5 rounded-pill bg-muted/25 shimmer"/>
               <span className="h-3 w-1/3 rounded-pill bg-muted/15 shimmer"/>
@@ -192,6 +192,7 @@ export const MobileToday = ({
     weekdayTitle,
     today,
     glanceItems = [],
+    metricCards = null,
     quickActions = [],
     invitationContent = null,
     rows = [],
@@ -243,7 +244,7 @@ export const MobileToday = ({
     const handleNavigate = useCallback((event, path, item) => {
         if (!path) return;
         triggerFromEvent(event, { variant: FEEDBACK_TYPES.CLICK, haptic: true, sound: true });
-        if (item?.requestScope) onAction?.(path, {requestScope:item.requestScope, source:item.label});
+        if (item) onAction?.(path, {requestScope:item.requestScope, source:item.label});
         else onAction?.(path);
     }, [onAction, triggerFromEvent]);
 
@@ -369,10 +370,11 @@ export const MobileToday = ({
                                 </section>
     );
 
+    const visibleCards = metricCards ?? presentation.glance;
     const glanceContent = (
-presentation.glance.length > 0 && <section data-mobile-canvas-gutter className="px-4" data-today-glance>
+visibleCards.length > 0 && <section data-mobile-canvas-gutter className="px-4" data-today-glance>
                                     <div className="grid grid-cols-2 gap-3">
-                                        {presentation.glance.map((item) => (
+                                        {visibleCards.map((item) => (
                                             <MobileGlanceTile
                                                 key={item.label}
                                                 item={item}

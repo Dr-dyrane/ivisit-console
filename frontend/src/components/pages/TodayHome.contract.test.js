@@ -825,5 +825,6 @@ test('linked visit read failures render schedule unavailable rather than falsely
  });
  expect(html).toContain('Schedule unavailable');
  expect(html).not.toContain('No visits right now');
- expect(html).toContain('2 active');
+ expect(html).toContain('aria-label="Active requests: 2');
+ expect(html).toContain('data-mobile-today-glance="active requests"');
 });
