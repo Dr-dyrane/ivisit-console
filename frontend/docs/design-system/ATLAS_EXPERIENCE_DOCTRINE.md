@@ -192,3 +192,9 @@ No independent horizontal padding or scroll-leading spacer on KPI strips,
 including loading placeholders, wrapped strips and secondary metric rails.
 The containing page/sheet owns the safe canvas gutter. Keep card padding,
 inter-card gap, selected/hover/focus state, count and scrolling behavior.
+
+### Menu pinned chrome
+Keep the same neutral liquid-glass tint and blur for both pinned controls. On
+the header, feather the actual tint as well as the blur, so the saturated
+Atlas wash is not cut off by a hard horizontal boundary. Leave the approved
+footer untouched; maintain measured clearance and accessibility overrides.

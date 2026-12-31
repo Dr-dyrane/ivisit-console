@@ -208,6 +208,9 @@ describe('Navigation shell contract', () => {
     expect(css).toContain('padding-block-end: calc(var(--menu-footer-clearance, 126px) + 16px)');
     expect(css).toContain('[data-menu-pinned]::before');
     expect(css).toContain('backdrop-filter: blur(4px)');
+    expect(css).toContain('--menu-glass-tint: hsl(var(--background) / .48)');
+    expect(css).toContain('background: linear-gradient(to bottom, var(--menu-glass-tint), var(--menu-glass-tint) 28%, transparent 100%)');
+    expect(css).toContain('calc(100% - 42px), transparent');
     expect(css).toContain('prefers-reduced-transparency: reduce');
   });
 

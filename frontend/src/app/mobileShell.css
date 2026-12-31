@@ -294,13 +294,18 @@ html[data-shell-keyboard-open] [data-modal-shell] { max-height: calc(100dvh - va
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: hsl(var(--background) / .48);
+  --menu-glass-tint: hsl(var(--background) / .48);
+  background: var(--menu-glass-tint);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 [data-menu-pinned="top"]::before {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+  /* Feather the tint itself as well as the blur. A uniform neutral tint can
+     visibly flatten the saturated Atlas wash across the header boundary,
+     particularly on WebKit where backdrop-mask compositing differs. */
+  background: linear-gradient(to bottom, var(--menu-glass-tint), var(--menu-glass-tint) 28%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 42px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 42px), transparent);
 }
 [data-menu-pinned="bottom"]::before {
   -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 16px), transparent);
