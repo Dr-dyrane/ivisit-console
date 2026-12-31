@@ -227,6 +227,7 @@ export const MobileRequestRow = ({
       iconSize={38}
       spatialIdentity={!projection.patientDisplay.avatar}
       avatarUrl={projection.patientDisplay.avatar}
+      avatarInitials={projection.patientDisplay.avatar ? projection.patientDisplay.initials : undefined}
       title={name}
       titleClassName="!text-sm"
       fadeOverflow

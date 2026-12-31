@@ -427,3 +427,15 @@ describe('Prefilled doctor completion through the synthetic POST gate',()=>{
    }
  });
 });
+
+test('isolated request detail returns the same image identity as scoped patient profile reads', async () => {
+ const store=createIsolatedDemoStore('admin',{scenario:{},isolatePersonas:true});
+ const requests=(await read(store,'emergency_requests')).data;
+ const profiles=(await read(store,'profiles')).data;
+ const row=requests.find(request=>profiles.some(profile=>profile.id===request.user_id&&profile.image_uri));
+ expect(row).toBeTruthy();
+ const response=await store.fetchLocal(base+'emergency_requests?id=eq.'+row.id+'&select=*,patient_avatar_profile:profiles!emergency_requests_user_id_fkey(id,image_uri,avatar_url)',{headers:{Accept:'application/vnd.pgrst.object+json'}});
+ expect(response.status).toBe(200);
+ const detail=await response.json();
+ expect(detail.patient_avatar_profile).toEqual({id:row.user_id,image_uri:profiles.find(profile=>profile.id===row.user_id).image_uri,avatar_url:null});
+});

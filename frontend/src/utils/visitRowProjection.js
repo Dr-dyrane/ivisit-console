@@ -1,6 +1,6 @@
 import { formatVisitInFacilityTimezone } from '../services/visits/normalization';
 import { getStandardizedHospital } from './hospitalUtils';
-import { getStandardizedPatient } from './patientUtils';
+import { getPatientAvatar, getStandardizedPatient } from './patientUtils';
 
 const firstNonEmpty = (...values) => {
   for (const value of values) {
@@ -150,7 +150,7 @@ export const visitRowProjection = (visit) => {
     caption: serviceType,
     secondary: `${patientName} \u00b7 ${serviceType}`,
     patientName,
-    patientAvatar: visit?.identity?.patient ? visit.identity.patient.avatar || null : visit?.patient?.avatar_url || visit?.patient?.image_uri || null,
+    patientAvatar: getPatientAvatar(visit),
     careTeam,
     serviceType,
     statusKey,

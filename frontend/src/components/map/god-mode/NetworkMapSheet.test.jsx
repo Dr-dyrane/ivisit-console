@@ -4,7 +4,7 @@ jest.mock('../MapSelectedDirectoryRecord',()=>({
 }));
 import {createRoot} from 'react-dom/client';
 import { NetworkMapSheet } from './NetworkMapSheet';
-import { buildNetworkMapModel, rankNetworkShortcuts } from './networkMapModel';
+import { buildNetworkMapModel, rankNetworkShortcuts, networkShortcutContext } from './networkMapModel';
 jest.mock('../MapRecordOverview',()=>({MapRecordIdentity:({marker})=><span>{marker.data.name}</span>,MapRecordOverview:()=><section data-map-record-overview />}));
 jest.mock('../MapRecordLink',()=>({MapRecordLink:()=>null}));
 const hospitals=[{id:'h1',name:'Facility A'}];
@@ -169,3 +169,19 @@ test.each([[0,false,null],[1,false,'View'],[2,false,'View'],[3,false,'View'],[4,
    }
   }finally{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
  });
+
+
+test('orb context is scoped, grammatical and honest about incomplete data',()=>{
+ const sourceState={...state,ambulances:{ready:true,partial:false}};
+ const model=buildNetworkMapModel({hospitals,emergencies:[{...emergencies[0],service_type:'ambulance'},{id:'b1',status:'arrived',service_type:'bed'}],sourceState});
+ expect(networkShortcutContext(model,[],'rides')).toBe('1 active');
+ expect(networkShortcutContext(model,[],'beds')).toBe('1 request');
+ expect(networkShortcutContext(model,[],'facilities')).toBe('1 facility');
+ expect(networkShortcutContext(model,[{id:'u1'}],'fleet')).toBe('1 unit');
+ expect(networkShortcutContext(model,[],'need')).toBe('Review');
+ const partial=buildNetworkMapModel({hospitals,sourceState:{hospitals:{ready:true,partial:true},emergencies:{ready:true,partial:true}}});
+ expect(networkShortcutContext(partial,[],'facilities')).toBe('1+ facilities');
+ expect(networkShortcutContext(partial,[],'rides')).toBe('Not confirmed');
+ expect(networkShortcutContext(partial,[],'fleet')).toBe('Unavailable');
+ expect(networkShortcutContext(partial,[],'need')).toBe('Not confirmed');
+});

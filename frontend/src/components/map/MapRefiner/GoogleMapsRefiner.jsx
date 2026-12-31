@@ -53,6 +53,7 @@ export const GoogleMapsMapRefiner = ({focusLocation,radiusKm=MAP_VIEW_RADIUS_KM,
   pan:(point,padding)=>camera?.pan(point,padding),
   cancelMotion:()=>camera?.cancel(),
   readView:()=>{const center=map?.getCenter(),zoom=map?.getZoom();return center&&Number.isFinite(zoom)?{center:{lat:center.lat(),lng:center.lng()},zoom}:null;},
+  previewView:point=>{if(!map)return false;map.moveCamera({center:point,zoom:16});return true;},
   adjustView:action=>{
     if(!map)return false;
     if(action==='zoom-in'||action==='zoom-out'){const current=map.getZoom(),next=Math.max(3,Math.min(19,current+(action==='zoom-in'?1:-1)));if(!Number.isFinite(current)||current===next)return false;map.setZoom(next);return true;}

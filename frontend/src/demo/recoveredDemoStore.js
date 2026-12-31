@@ -1654,6 +1654,14 @@ export function createIsolatedDemoStore(role, { localReviewEnabled = false, fixt
           o = Number(n.searchParams.get("offset") || 0),
           c = Number(n.searchParams.get("limit") || s);
         r = r.slice(o, o + c);
+        // Match the scoped patient-avatar-only relation in the active detail read.
+        // This is synthetic data only, using the same profile fixture scope.
+        if (e === "emergency_requests" && n.searchParams.get("select")?.includes("patient_avatar_profile:profiles!emergency_requests_user_id_fkey(")) {
+          r = r.map(row => {
+            const patient = _.profiles.find(p => p.id === row.user_id && (u.role === "admin" || !p.organization_id || p.organization_id === u.organization_id));
+            return {...row, patient_avatar_profile: patient ? {id:patient.id, image_uri:patient.image_uri || null, avatar_url:patient.avatar_url || null} : null};
+          });
+        }
         const d = (t.headers.get("accept") || "").includes("vnd.pgrst.object");
         return j(null, 200, "HEAD" === i ? void 0 : d ? r[0] || null : r, {
           "Content-Range": s ? o + "-" + Math.max(o, o + r.length - 1) + "/" + s : "*/0",

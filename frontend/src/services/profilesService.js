@@ -52,7 +52,7 @@ export async function getEmergencyPatientOptions() {
   const { data, error, count } = await withRetry(async () => {
     let query = supabase
       .from(PROFILE_TABLE_NAME)
-      .select('id, username, full_name, phone, avatar_url', { count: 'exact' })
+      .select('id, username, full_name, phone, image_uri, avatar_url', { count: 'exact' })
       .eq('role', 'patient')
       .order('username', { ascending: true })
       .limit(EMERGENCY_PATIENT_OPTION_LIMIT);

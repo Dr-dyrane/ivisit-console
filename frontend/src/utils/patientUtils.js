@@ -63,18 +63,39 @@ export const getPatientContact = (data) => {
  * @param {Object} data - Data object containing patient information
  * @returns {string} Avatar URL or null
  */
+// Canonical patient imagery prefers the currently authorized profile image,
+// with legacy image fields and the request snapshot as historical fallback.
+export const resolvePatientAvatarFields = (...records) => {
+  for (const record of records) {
+    const candidates = [record?.image_uri, record?.avatar_url, record?.avatar];
+    const avatar = candidates.find(value => typeof value === 'string' && value.trim());
+    if (avatar) return avatar.trim();
+  }
+  return null;
+};
+
 export const getPatientAvatar = (data) => {
-  const avatarSources = [
-    data.patient?.avatar,
-    data.patient?.avatar_url,
-    data.patient_snapshot?.avatar,
-    data.patient_snapshot?.avatar_url,
-    data.profiles?.avatar,
-    data.profiles?.avatar_url,
-    data.avatar_url
-  ];
-  
-  return avatarSources.find(avatar => avatar && avatar.trim() !== '') || null;
+  if (!data) return null;
+  if (data.identity?.patient) return resolvePatientAvatarFields(data.identity.patient);
+  const linkedId = data.user_id;
+  const matched = record => record && (!linkedId || !record.id || record.id === linkedId) ? record : null;
+  // Avatar-only enrichment is trusted only when it exactly matches the scoped
+  // request's patient FK, never its responder, facility or request identity.
+  const currentAvatar = linkedId && data.patient_avatar_profile?.id === linkedId
+    ? data.patient_avatar_profile : null;
+  let snapshot = data.patient_snapshot;
+  if (typeof snapshot === 'string') {
+    try { snapshot = JSON.parse(snapshot); } catch { snapshot = null; }
+  }
+  return resolvePatientAvatarFields(
+    currentAvatar,
+    matched(data.patient_profile),
+    matched(data.patient),
+    matched(data.profiles),
+    snapshot,
+    // Legacy already-projected patient data (not a responder or doctor record).
+    { avatar_url: data.avatar_url, image_uri: data.image_uri }
+  );
 };
 
 /**

@@ -8,7 +8,9 @@ import { TABLE_NAME } from './constants';
 export async function getEmergencyRequest(requestId) {
   try {
     return await withRetry(async () => {
-      let query = supabase.from(TABLE_NAME).select('*');
+      // Left embed of the exact patient FK, preserving request visibility if profile RLS
+      // denies the avatar. No separate avatar request on the active-detail polling path.
+      let query = supabase.from(TABLE_NAME).select('*,patient_avatar_profile:profiles!emergency_requests_user_id_fkey(id,image_uri,avatar_url)');
 
       if (isValidUUID(requestId)) {
         query = query.eq('id', requestId);

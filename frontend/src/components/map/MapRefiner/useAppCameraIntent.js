@@ -2,9 +2,9 @@ import {useEffect,useRef} from 'react';
 import {DRIVER_MAP_PIN_EVENT,readDriverMapPoint} from './driverMapPin';
 import {cameraSelectionKey,getCameraBounds,getMapFramePadding,MAP_FRAME_OVERLAYS} from './appMapCamera';
 // Scope comes from the existing Console lens. Camera owns presentation only.
-export function useAppCameraIntent({element,focusLocation,radiusKm,selection,routes,points,fit,pan,subscribeManual,cancelMotion,readView,restoreView,adjustView}) {
+export function useAppCameraIntent({element,focusLocation,radiusKm,selection,routes,points,fit,pan,subscribeManual,cancelMotion,readView,restoreView,adjustView,previewView}) {
   const latest=useRef(null), manual=useRef(false), current=useRef(null), framed=useRef(false), paddingRef=useRef(null),previousView=useRef(null),wasSelected=useRef(false);
-  latest.current={element,focusLocation,radiusKm,selection,routes,points,fit,pan,cancelMotion,readView,restoreView,adjustView};
+  latest.current={element,focusLocation,radiusKm,selection,routes,points,fit,pan,cancelMotion,readView,restoreView,adjustView,previewView};
   const frameSignature=(el,padding)=>{const r=el.getBoundingClientRect();return JSON.stringify([padding,Math.round(r.width),Math.round(r.height)]);};
   const key=cameraSelectionKey(selection,routes||[]);
   const stableLat=key==='overview'?focusLocation?.lat:null, stableLng=key==='overview'?focusLocation?.lng:null;
@@ -76,6 +76,12 @@ export function useAppCameraIntent({element,focusLocation,radiusKm,selection,rou
         complete({point,element:v.element});
       }else if(beforeDriverPin&&/^pan-(north|south|east|west)$/.test(action)){
         complete(v.adjustView?.(action)===true);
+      }else if(beforeDriverPin&&action==='preview'){
+        const point=readDriverMapPoint({center});
+        if(!point||!v.previewView)return;
+        v.cancelMotion?.();complete(v.previewView(point)===true);
+      }else if(beforeDriverPin&&action==='inspect'){
+        complete(readDriverMapPoint(v.readView?.()));
       }else if(beforeDriverPin&&action==='confirm'){
         const point=readDriverMapPoint(v.readView?.());
         if(!point)return;

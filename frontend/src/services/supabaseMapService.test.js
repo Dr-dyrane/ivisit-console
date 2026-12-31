@@ -94,3 +94,18 @@ describe('map emergency organization scope', () => {
     );
   });
 });
+
+test('map feed enriches only scoped request patients without widening source counts', async () => {
+  const patient = '33333333-3333-4333-8333-333333333333';
+  const row = { id: 'request-1', user_id: patient, responder_id: HOSPITAL_ID };
+  const emergencyQuery = createQueryBuilder({ data: [row], count: 1, error: null });
+  const profileQuery = createQueryBuilder({ data: [{ id: patient, image_uri: '/patient.png' }], error: null });
+  getCurrentUser.mockResolvedValue({ id: 'operator', role: 'org_admin', organization_id: ORGANIZATION_ID, hospital_ids: [HOSPITAL_ID] });
+  supabase.from.mockImplementation(table => table === 'profiles' ? profileQuery : table === 'emergency_requests' ? emergencyQuery : createQueryBuilder({ data: [], count: 0, error: null }));
+  const result = await supabaseMapService.fetchInitialMapData({ quiet: true });
+  expect(emergencyQuery.or).toHaveBeenCalledWith(`hospital_id.in.(${HOSPITAL_ID}),${DISPATCH_SCOPE}`);
+  expect(profileQuery.in).toHaveBeenCalledWith('id', [patient]);
+  expect(profileQuery.select).toHaveBeenCalledWith('id,image_uri,avatar_url');
+  expect(result.emergencies[0].patient_avatar_profile).toMatchObject({ id: patient, image_uri: '/patient.png' });
+  expect(result.sourceState.emergencies.total).toBe(1);
+});

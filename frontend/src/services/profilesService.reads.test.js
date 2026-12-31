@@ -98,7 +98,7 @@ describe('profilesService read identity boundaries', () => {
     });
 
     expect(query.select).toHaveBeenCalledWith(
-      'id, username, full_name, phone, avatar_url',
+      'id, username, full_name, phone, image_uri, avatar_url',
       { count: 'exact' }
     );
     expect(query.eq).toHaveBeenCalledWith('role', 'patient');

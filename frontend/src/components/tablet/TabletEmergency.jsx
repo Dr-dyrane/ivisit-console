@@ -65,6 +65,8 @@ export const TabletEmergency = ({
       icon: projection.patientDisplay.name ? Icon : UserRound,
       iconClass: getRequestAvatarClass(request),
       initials: projection.patientDisplay.initials,
+      avatarUrl: projection.patientDisplay.avatar,
+      avatarInitials: projection.patientDisplay.avatar ? projection.patientDisplay.initials : undefined,
     };
   }), [emergencies]);
 

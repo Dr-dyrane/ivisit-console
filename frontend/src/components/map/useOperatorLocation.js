@@ -25,6 +25,7 @@ export const useOperatorLocation = ({ autoRequest = true } = {}) => {
   const requestRef = useRef(0);
   const mountedRef = useRef(false);
   const [location, setLocation] = useState({
+    scope: autoRequest,
     status: autoRequest ? 'locating' : 'idle',
     coordinates: null,
     error: null,
@@ -32,12 +33,12 @@ export const useOperatorLocation = ({ autoRequest = true } = {}) => {
 
   const requestLocation = useCallback(() => {
     const requestId = ++requestRef.current;
-    setLocation({ status: 'locating', coordinates: null, error: null });
+    setLocation({ scope: autoRequest, status: 'locating', coordinates: null, error: null });
 
     return new Promise((resolve) => {
       if (typeof navigator === 'undefined' || !navigator.geolocation) {
         const next = unavailableState(new Error('This device does not provide browser location.'));
-        if (mountedRef.current && requestRef.current === requestId) setLocation(next);
+        if (mountedRef.current && requestRef.current === requestId) setLocation({ ...next, scope: autoRequest });
         resolve(next);
         return;
       }
@@ -53,17 +54,17 @@ export const useOperatorLocation = ({ autoRequest = true } = {}) => {
           if (!Number.isFinite(coordinates.lat) || !Number.isFinite(coordinates.lng)
             || Math.abs(coordinates.lat) > 90 || Math.abs(coordinates.lng) > 180) {
             const next = unavailableState(new Error('Invalid device location'));
-            setLocation(next);
+            setLocation({ ...next, scope: autoRequest });
             return resolve(next);
           }
           const next = { status: 'available', coordinates, error: null };
-          setLocation(next);
+          setLocation({ ...next, scope: autoRequest });
           resolve(next);
         },
         (error) => {
           if (!mountedRef.current || requestRef.current !== requestId) return resolve(null);
           const next = unavailableState(error);
-          setLocation(next);
+          setLocation({ ...next, scope: autoRequest });
           resolve(next);
         },
         LOCATION_OPTIONS,
@@ -71,20 +72,24 @@ export const useOperatorLocation = ({ autoRequest = true } = {}) => {
       } catch (error) {
         if (!mountedRef.current || requestRef.current !== requestId) return resolve(null);
         const next = unavailableState(error);
-        setLocation(next);
+        setLocation({ ...next, scope: autoRequest });
         resolve(next);
       }
     });
-  }, []);
+  }, [autoRequest]);
 
   useEffect(() => {
     mountedRef.current = true;
     if (autoRequest) requestLocation();
+    else setLocation(current=>current.scope===autoRequest?current:{scope:autoRequest,status:'idle',coordinates:null,error:null});
     return () => {
       mountedRef.current = false;
       requestRef.current += 1;
     };
   }, [autoRequest, requestLocation]);
 
-  return { ...location, requestLocation };
+  // On live/Demo transition do not expose a previous scope's location even for
+  // the one render before the request effect restarts.
+  const visible=location.scope===autoRequest?location:{status:autoRequest?'locating':'idle',coordinates:null,error:null};
+  return { ...visible, requestLocation };
 };

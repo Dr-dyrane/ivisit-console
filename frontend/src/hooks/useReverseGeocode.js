@@ -21,7 +21,7 @@ const normalizeCoordinates = (input) => {
   if (!input || typeof input !== 'object') return null;
   const lat = Number(input.lat ?? input.latitude);
   const lng = Number(input.lng ?? input.longitude);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat)>90 || Math.abs(lng)>180) return null;
   return { lat, lng };
 };
 
@@ -45,6 +45,7 @@ const shapeOsmPlace = (payload) => {
   if (!primaryText && !payload?.display_name) return null;
 
   return {
+    primaryText: primaryText || payload.display_name.split(',')[0].trim(),
     shortLabel: [primaryText, locality].filter(Boolean)
       .filter((value, index, values) => values.indexOf(value) === index)
       .join(', ') || payload.display_name,
@@ -67,7 +68,7 @@ const fetchGooglePlace = async ({ lat, lng }) => {
   if (!formatted) return null;
   // Google's formatted_address front-loads the specific part — first two segments read well short.
   const shortLabel = formatted.split(',').slice(0, 2).join(',').trim() || formatted;
-  return { shortLabel, formattedAddress: formatted };
+  return { primaryText: formatted.split(',').find(part=>part.trim())?.trim() || formatted, shortLabel, formattedAddress: formatted };
 };
 
 const fetchOsmPlace = async ({ lat, lng }) => {
@@ -111,7 +112,7 @@ const resolvePlace = (coords) => {
 
 /**
  * @param {object|null} coordinates {lat,lng} or {latitude,longitude}
- * @returns {{ place: {shortLabel, formattedAddress}|null, status: 'idle'|'loading'|'done' }}
+ * @returns {{ place: {primaryText, shortLabel, formattedAddress}|null, status: 'idle'|'loading'|'done' }}
  */
 export const useReverseGeocode = (coordinates) => {
   const coords = normalizeCoordinates(coordinates);

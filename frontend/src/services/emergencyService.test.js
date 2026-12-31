@@ -267,6 +267,7 @@ describe('emergencyService create command contract', () => {
     });
 
     expect(requestQuery.eq).toHaveBeenCalledWith('id', requestId);
+    expect(requestQuery.select).toHaveBeenCalledWith('*,patient_avatar_profile:profiles!emergency_requests_user_id_fkey(id,image_uri,avatar_url)');
     expect(projection.request).toEqual(expect.objectContaining({
       status: 'arrived',
       responder_name: 'Fresh responder',

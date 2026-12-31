@@ -240,3 +240,18 @@ describe('Ivi completed ride evidence',()=>{
  it('never substitutes update time for missing completion time',async()=>{getCurrentUser.mockResolvedValue(actor);supabase.from.mockReturnValue(createQueryBuilder({data:[{...ride,completed_at:null,updated_at:ride.completed_at}],count:1,error:null}));expect(await getCompletedRideEvidence({expectedScope:actor})).toMatchObject({unrankable:true,rows:[]});});
  it('rejects a mismatched lifecycle row',async()=>{getCurrentUser.mockResolvedValue(actor);supabase.from.mockReturnValue(createQueryBuilder({data:[{...ride,status:'accepted'}],count:1,error:null}));await expect(getCompletedRideEvidence({expectedScope:actor})).rejects.toThrow('Completed ride evidence unavailable');});
 });
+
+test('scoped recent request projections acquire avatar fields only when requested', async () => {
+  const patient = '33333333-3333-4333-8333-333333333333';
+  const row = {id:'r',user_id:patient, patient_snapshot:{fullName:'Fixture Patient'}};
+  const requests = createQueryBuilder({ data:[row], error:null });
+  const profileQuery = createQueryBuilder({data:[{id:patient,image_uri:'/fixture.png'}],error:null});
+  getCurrentUser.mockResolvedValue({id:'operator',role:'org_admin',organization_id:ORGANIZATION_ID,hospital_ids:[HOSPITAL_ID]});
+  supabase.from.mockImplementation(table=>table==='profiles'?profileQuery:requests);
+  await expect(getEmergencyRequests({quiet:true,limit:10})).resolves.toEqual([row]);
+  expect(profileQuery.select).not.toHaveBeenCalled();
+  const enriched = await getEmergencyRequests({quiet:true,limit:10,includePatientAvatars:true});
+  expect(enriched[0].patient_avatar_profile).toMatchObject({id:patient,image_uri:'/fixture.png'});
+  expect(requests.or).toHaveBeenCalledWith(`hospital_id.in.(${HOSPITAL_ID}),${DISPATCH_SCOPE}`);
+  expect(profileQuery.in).toHaveBeenCalledWith('id',[patient]);
+});

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { AlertCircle, BarChart3, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { FadingText } from '../../ui/FadingText';
+import { Avatar, AvatarImage, AvatarFallback } from '../../ui/avatar';
 import { Checkbox } from '../../ui/checkbox';
 import { ActivitySheet, SheetToolbar, SortableColumnHeader, ListRowShell } from '../../console/ActivitySheet';
 import { TableTimestamp } from '../../console/TableTimestamp';
@@ -285,7 +286,7 @@ const RequestRow = ({
       ) : selectionColumn ? <span aria-hidden="true" /> : null}
       <div className="flex min-w-0 items-center gap-2">
         <div className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-pill identity-orb ${rowAvatarClass}`}>
-          <ServiceIcon className="h-5 w-5" aria-hidden="true"/>
+          {projection.patientDisplay.avatar ? <Avatar className="h-full w-full" aria-hidden="true"><AvatarImage src={projection.patientDisplay.avatar} referrerPolicy="no-referrer"/><AvatarFallback>{projection.patientDisplay.initials}</AvatarFallback></Avatar> : <ServiceIcon className="h-5 w-5" aria-hidden="true"/>}
           <span data-orb-status={lifecycle.status.key} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker bg-inherit ${requestScanMarkerTone(lifecycle.status.key)}`}>
             <StatusIcon size={11} strokeWidth={2.7}/>
           </span>

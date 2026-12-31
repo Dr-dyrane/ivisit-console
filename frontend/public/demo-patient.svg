@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Illustrated demo patient">
+  <defs><linearGradient id="canvas" x2=".8" y2="1"><stop stop-color="#d9dce5"/><stop offset="1" stop-color="#919eb8"/></linearGradient></defs>
+  <rect width="96" height="96" rx="48" fill="url(#canvas)"/>
+  <path d="M13 96c2-23 15-35 35-35s33 12 35 35" fill="#31405e"/>
+  <path d="M41 53h14v16a10 10 0 0 1-14 0z" fill="#b77958"/>
+  <ellipse cx="48" cy="39" rx="20" ry="24" fill="#c58c69"/>
+  <path d="M28 42c-4-19 4-31 20-31s25 12 20 31l-4-14c-11 6-24 6-32 1z" fill="#352b2b"/>
+  <circle cx="41" cy="41" r="1.8" fill="#2e2525"/><circle cx="55" cy="41" r="1.8" fill="#2e2525"/>
+  <path d="M43 51q5 3 10 0" stroke="#8b5145" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+</svg>

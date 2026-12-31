@@ -399,6 +399,7 @@ export function useGodModeMapController() {
     isSwitchingMap,
     loading,
     locationStatus,
+    requestOperatorLocation: requestLocation,
     mapData: network ? {...mapData, showLayers:networkLayers} : mapData,
     mapLens,
     demoOsmScene,

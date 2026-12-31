@@ -118,7 +118,7 @@ describe('PageDataContext role loading contract', () => {
     const pageDataSource = readPageDataImplementation();
     const emergencySource = readEmergencyServiceImplementation();
 
-    expect(pageDataSource).toContain("getEmergencyRequests({ quiet: true, limit: 10 })");
+    expect(pageDataSource).toContain("getEmergencyRequests({ quiet: true, limit: 10, includePatientAvatars: true })");
     expect(pageDataSource).toContain("getEmergencyRequestsPageStats({}, undefined, true)");
     expect(pageDataSource).toContain("domain: 'emergency'");
     expect(pageDataSource).toContain('markDomainError(domain, error)');

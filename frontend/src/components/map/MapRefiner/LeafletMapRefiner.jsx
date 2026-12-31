@@ -35,6 +35,7 @@ export const LeafletMapRefiner=({focusLocation,radiusKm=MAP_VIEW_RADIUS_KM,selec
   },
   cancelMotion:()=>{if(leafletCameraAlive(map))map.stop();},
   readView:()=>leafletCameraAlive(map)?{center:map.getCenter(),zoom:map.getZoom()}:null,
+  previewView:point=>{if(!leafletCameraAlive(map))return false;map.setView(point,Math.min(map.getMaxZoom(),16),{animate:false});return true;},
   adjustView:action=>{
     if(!leafletCameraAlive(map))return false;
     const motion={animate:!prefersReducedMapMotion(),duration:.35};

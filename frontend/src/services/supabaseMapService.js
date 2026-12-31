@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { getCurrentUser, applyAuthFilter } from './authService';
 import { isValidUUID } from '../lib/utils';
 import { applyAmbulanceOrgAdminScope } from './ambulances/scope';
+import { enrichRequestPatientAvatars } from './emergency/patientAvatarEnrichment';
 
 const MAP_REQUEST_LIMIT = 100;
 const MAP_ENTITY_LIMIT = 1000;
@@ -182,7 +183,7 @@ export const supabaseMapService = {
       };
 
       return {
-        emergencies: emergencies || [],
+        emergencies: errEmergencies ? [] : await enrichRequestPatientAvatars(emergencies || []),
         ambulances: ambulances || [],
         hospitals: hospitals || [],
         sourceState,

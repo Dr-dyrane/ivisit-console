@@ -16,7 +16,7 @@ export const MobileMapChrome = ({
   controller,
   focusSource,
   isSwitchingMap,
-  locationStatus, demo, privateLocationView,
+  locationStatus, demo, privateLocationView, operatorLocation, requestOperatorLocation,
   mapData,
   mapLens,
   toggleLayer,
@@ -139,7 +139,7 @@ export const MobileMapChrome = ({
         <p className="sr-only" role="status" aria-live="polite">{mapNotice}</p>
       )}
 
-      <MapFloatingControls demo={demo} onRefresh={handleRefresh} onLocate={()=>window.dispatchEvent(new Event('mapRecenterRequested'))}
+      <MapFloatingControls demo={demo} operatorLocation={operatorLocation} operatorStatus={locationStatus} requestOperatorLocation={requestOperatorLocation} onRefresh={handleRefresh} onLocate={()=>window.dispatchEvent(new Event('mapRecenterRequested'))}
         refreshing={loading || isRefreshing} locating={locationStatus === 'locating'} privateLocationView={privateLocationView}>
         {!driverMode && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
       </MapFloatingControls>

@@ -8,6 +8,7 @@ import {
 import { applyQueryAbortSignal, throwIfQueryAborted } from '../queryAbort';
 import { TABLE_NAME, EMERGENCY_REQUEST_SORT_FIELDS } from './constants';
 import { applyEmergencyRequestScope } from './requestScope';
+import { enrichRequestPatientAvatars } from './patientAvatarEnrichment';
 export { applyEmergencyRequestScope } from './requestScope';
 export { getReviewRequestEvidence, getCompletedRideEvidence, listIviDispatchRequests } from './iviReads';
 
@@ -176,14 +177,15 @@ export async function searchEmergencyRequestRows(term, limit) {
   const user = await getCurrentUser();
   const safeTerm = String(term ?? '').replace(/,/g, ' ').trim();
   if (!safeTerm) return [];
-  let query = supabase.from(TABLE_NAME).select('id,display_id,service_type,hospital_id,hospital_name,status,created_at,updated_at,bed_type,specialty,ambulance_type,payment_method_id,payment_status,user_id,patient_full_name:patient_snapshot->>fullName,patient_full_name_legacy:patient_snapshot->>full_name,patient_username:patient_snapshot->>username');
+  let query = supabase.from(TABLE_NAME).select('id,display_id,service_type,hospital_id,hospital_name,status,created_at,updated_at,bed_type,specialty,ambulance_type,payment_method_id,payment_status,user_id,patient_full_name:patient_snapshot->>fullName,patient_full_name_legacy:patient_snapshot->>full_name,patient_username:patient_snapshot->>username,patient_image_uri:patient_snapshot->>image_uri,patient_avatar_url:patient_snapshot->>avatar_url,patient_avatar:patient_snapshot->>avatar');
   query = applyEmergencyRequestScope(query, user);
   const { data, error } = await query.or(`service_type.ilike.%${safeTerm}%,hospital_name.ilike.%${safeTerm}%,status.ilike.%${safeTerm}%,display_id.ilike.%${safeTerm}%`).order('updated_at', { ascending: false, nullsFirst: false }).order('id', { ascending: true }).limit(limit);
   if (error) throw error;
-  const payments = await getLatestPaymentMapForRequests(data || []);
-  return (data || []).map(row => normalizeEmergencyRequestRow({
+  const [payments, avatarRows] = await Promise.all([getLatestPaymentMapForRequests(data || []), enrichRequestPatientAvatars(data || [])]);
+  return avatarRows.map(row => normalizeEmergencyRequestRow({
     ...row,
     patient_name: row.patient_full_name || row.patient_full_name_legacy || row.patient_username || row.patient_name,
+    patient_snapshot: { image_uri: row.patient_image_uri, avatar_url: row.patient_avatar_url, avatar: row.patient_avatar },
   }, payments.get(row.id)));
 }
 
@@ -206,7 +208,7 @@ export async function getEmergencyRequests(filter) {
 
       const { data, error } = await query;
       if (error) throw error;
-      return data || [];
+      return filter?.includePatientAvatars ? enrichRequestPatientAvatars(data || []) : (data || []);
     });
   } catch (error) {
     if (!filter?.quiet) {
@@ -254,9 +256,12 @@ export async function getEmergencyRequestsPage(filter = {}) {
     throwIfQueryAborted(abortSignal);
     if (error) throw error;
 
-    const paymentByRequestId = await getLatestPaymentMapForRequests(data || [], abortSignal);
+    const [paymentByRequestId, avatarRows] = await Promise.all([
+      getLatestPaymentMapForRequests(data || [], abortSignal),
+      enrichRequestPatientAvatars(data || [], abortSignal),
+    ]);
     throwIfQueryAborted(abortSignal);
-    const normalizedRows = (data || []).map((row) =>
+    const normalizedRows = avatarRows.map((row) =>
       normalizeEmergencyRequestRow(row, paymentByRequestId.get(row.id))
     );
 

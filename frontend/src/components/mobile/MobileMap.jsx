@@ -12,7 +12,7 @@ export const MobileMap = ({
   setFilter, setSelectedMarker, closeSelectedMarker,
   refresh,
   userLocation, focusLocation, focusSource,
-  locationStatus, demo, privateLocationView,
+  locationStatus, demo, privateLocationView, requestOperatorLocation,
   mapLens,
   viewRadiusKm,
   mapProvider, mapStyles,
@@ -81,7 +81,7 @@ export const MobileMap = ({
         controller={controller}
         focusSource={focusSource}
         isSwitchingMap={isSwitchingMap}
-        locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
+        locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView} operatorLocation={userLocation} requestOperatorLocation={requestOperatorLocation}
         mapData={mapData} mapLens={mapLens}
         toggleLayer={toggleLayer}
         driverMode={isDriverMode || Boolean(network)}

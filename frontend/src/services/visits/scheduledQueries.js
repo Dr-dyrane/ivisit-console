@@ -42,6 +42,7 @@ export const SCHEDULED_VISIT_SELECT = `
     email,
     full_name,
     phone,
+    image_uri,
     avatar_url
   ),
   doctor_record:doctors!visits_doctor_id_fkey (

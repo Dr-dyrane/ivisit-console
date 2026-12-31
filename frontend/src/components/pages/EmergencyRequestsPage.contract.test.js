@@ -969,7 +969,7 @@ describe('EmergencyRequestsPage service ownership contract', () => {
     expect(requestModalSource).not.toContain('service_type: value || prev.service_type');
     expect(requestModalSource).not.toContain(".from('profiles')");
     expect(profilesServiceSource).toContain('export async function getEmergencyPatientOptions()');
-    expect(profilesServiceSource).toContain(".select('id, username, full_name, phone, avatar_url', { count: 'exact' })");
+    expect(profilesServiceSource).toContain(".select('id, username, full_name, phone, image_uri, avatar_url', { count: 'exact' })");
     expect(profilesServiceSource).toContain(".eq('role', 'patient')");
     expect(requestModalSource).not.toMatch(/\bborder(?:-| |")/);
 

@@ -9,7 +9,7 @@ import {PROVIDER_MAP_TONES} from '../MarkerIcons/providerMarker';
 import { MapRequestRow } from './MapRequestRow';
 import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import { getStandardizedPatient } from '../../../utils/patientUtils';
-import { initialNetworkVisibility, isMarkerVisible, needsNetworkAttention, rankNetworkShortcuts } from './networkMapModel';
+import { initialNetworkVisibility, isMarkerVisible, needsNetworkAttention, rankNetworkShortcuts, networkShortcutContext } from './networkMapModel';
 import { resolveMapEntityLocation } from '../mapViewModel';
 import { useMapDirectoryRead } from './useMapDirectoryRead';
 import { useNavigate } from 'react-router-dom';
@@ -114,6 +114,13 @@ export function NetworkMapSheet({ network, selectedMarker, select, units = [], p
   const parentContext = useRef(null);
   const carouselScroll = useRef(0);
   const requestRailScroll = useRef(0);
+  const shortcutRail = useRef(null);
+  const priorAttention = useRef(0);
+  const currentAttention = network.requestsReady ? (network.attention || []).length : 0;
+  React.useEffect(()=>{
+    if(currentAttention>priorAttention.current&&shortcutRail.current)shortcutRail.current.scrollLeft=0;
+    priorAttention.current=currentAttention;
+  },[currentAttention]);
   const facilityRailRef = React.useCallback(node=>{if(node)node.scrollLeft=carouselScroll.current;},[]);
   const requestRailRef = React.useCallback(node=>{if(node)node.scrollLeft=requestRailScroll.current;},[]);
   const facilityContext = useRef(null);
@@ -275,15 +282,16 @@ export function NetworkMapSheet({ network, selectedMarker, select, units = [], p
             <MapSelectedDirectoryRecord type={stage==='facilities'?'hospital':'ambulance'} row={detail.data} requireFresh
               refresh={refresh} onLockChange={setDirectoryRecordLocked}/>
           </div> : <p role="status">Record unavailable or no longer in scope.</p>}
-      </section>:compactRoot?<><div className="map-browse-shortcuts" aria-label="Map services">
+      </section>:compactRoot?<><div className="map-browse-shortcuts" aria-label="Map services" ref={shortcutRail}>
         {rankNetworkShortcuts(network,units).map(({target,emphasis,count})=>{
           const [glyph,label,tone]=shortcuts[target];
+          const context=networkShortcutContext(network,units,target);
           return <button key={target} type="button" data-map-shortcut data-map-stage-target={target} data-map-orb-emphasis={emphasis}
-            aria-label={label} aria-description={count ? `${count} ${count===1?'request':'requests'} awaiting approval` : undefined} onClick={()=>openStage(target)} className="map-browse-shortcut">
+            aria-label={label} aria-description={count ? `${count} ${count===1?'request':'requests'} awaiting approval` : context || undefined} onClick={()=>openStage(target)} className="map-browse-shortcut">
             <span className="map-browse-shortcut-icon identity-orb" style={{'--marker-tone':PROVIDER_MAP_TONES[tone]}}>
               <DockGlyph id={glyph} size={30} className="map-shortcut-filled-glyph"/>
               {count>0 && <span className="map-orb-count" aria-hidden="true">{count>9?'9+':count}</span>}
-            </span><span>{label}</span>
+            </span><span className="map-browse-shortcut-copy"><span>{label}</span><span className="map-browse-shortcut-context">{context}</span></span>
           </button>;
         })}
       </div><section className="map-facility-carousel map-active-request-carousel" aria-label="Active requests">

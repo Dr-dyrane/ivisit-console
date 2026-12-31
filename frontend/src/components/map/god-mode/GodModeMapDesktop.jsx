@@ -41,7 +41,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
     isDriverMode,
     isSwitchingMap,
     loading,
-    locationStatus, demo, privateLocationView,
+    locationStatus, demo, privateLocationView, requestOperatorLocation,
     mapLens,
     mapProvider,
     mapStyles,
@@ -142,7 +142,7 @@ export function GodModeMapDesktop({ controller, fallbackMap }) {
 
           {network && selectedMarker && selectedMarker.type!=='hospital' && <MobileMapDetailSheet networkDetail controller={controller}
             setSelectedMarker={setSelectedMarker} closeSelectedMarker={closeSelectedMarker}/>}
-          <MapFloatingControls demo={demo} onRefresh={refresh} onLocate={handleRouteRecenter} refreshing={loading} locating={locationStatus==='locating'} privateLocationView={privateLocationView}>
+          <MapFloatingControls demo={demo} operatorLocation={userLocation} operatorStatus={locationStatus} requestOperatorLocation={requestOperatorLocation} onRefresh={refresh} onLocate={handleRouteRecenter} refreshing={loading} locating={locationStatus==='locating'} privateLocationView={privateLocationView}>
             {!isDriverMode && !network && <MapLayerControls showLayers={showLayers} setShowLayers={toggleLayer} />}
           </MapFloatingControls>
         </div>

@@ -6,7 +6,7 @@ import {
 export const loadEmergencyPageData = async () => {
   const [stats, recent] = await Promise.all([
     getEmergencyRequestsPageStats({}, undefined, true),
-    getEmergencyRequests({ quiet: true, limit: 10 }),
+    getEmergencyRequests({ quiet: true, limit: 10, includePatientAvatars: true }),
   ]);
 
   return {

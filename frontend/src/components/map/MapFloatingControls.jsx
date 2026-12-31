@@ -1,32 +1,38 @@
 import React, {useCallback, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {MapLocationSetup} from './MapLocationSetup';
+import {MapLocationChrome} from './MapLocationChrome';
+import {useMapLocationLabel} from './useMapLocationLabel';
 import {requestDriverMapPin} from './MapRefiner/driverMapPin';
 import {LocateFixed, Navigation, RefreshCw} from 'lucide-react';
 
 // Follow the sheet's actual top edge across content, detents and viewport sizes.
 // Wide layouts leave the left island separate from the map's right controls.
-export function MapFloatingControls({onRefresh,onLocate,refreshing=false,locating=false,privateLocationView=false,demo=true,children}) {
+export function MapFloatingControls({onRefresh,onLocate,refreshing=false,locating=false,privateLocationView=false,demo=true,operatorLocation,operatorStatus,requestOperatorLocation,children}) {
   const ref=useRef(null);
   const locateButton=useRef(null),manualButton=useRef(null),returnFocus=useRef(null);
   const [setup,setSetup]=useState(null);
   const [sheetLocationSlot,setSheetLocationSlot]=useState(null);
-  const [locationResult,setLocationResult]=useState(null);
+  const [savedLocationResult,setLocationResult]=useState(null);
+  const setupMode=useRef(demo);
+  const locationResult=savedLocationResult?.demo===demo?savedLocationResult:null;
+  const label=useMapLocationLabel({demo,operatorLocation,operatorStatus,manualPin:locationResult,enabled:!privateLocationView});
+  useLayoutEffect(()=>{setSetup(null);setLocationResult(null);},[demo]);
   const closeSetup=useCallback(message=>{
     setSetup(null);
     if(message?.clear){
       setLocationResult(null);
       requestAnimationFrame(()=>requestDriverMapPin(ref.current?.closest('.app-map-mobile,.app-map-desktop'),'resume'));
     }
-    else if(message?.label)setLocationResult(message);
+    else if(message?.label)setLocationResult({...message,demo:setupMode.current});
     requestAnimationFrame(()=>(returnFocus.current||locateButton.current)?.focus({preventScroll:true}));
   },[]);
-  const openSetup=useCallback(({isDemo,fromAddress=false,trigger})=>{
+  const openSetup=useCallback(({isDemo,trigger})=>{
     const host=ref.current?.closest('.app-map-mobile,.app-map-desktop');
     if(!host||privateLocationView||host.dataset.mapLocationSetup)return;
     returnFocus.current=trigger;
-    const canvas=fromAddress?null:requestDriverMapPin(host,'begin')?.element;
-    setSetup({host,canvas,demo:isDemo,fromAddress});
+    setupMode.current=isDemo;
+    setSetup({host,canvas:null,demo:isDemo});
   },[privateLocationView]);
   const manualFocus=Boolean(locationResult?.point);
   useLayoutEffect(()=>{
@@ -84,16 +90,11 @@ export function MapFloatingControls({onRefresh,onLocate,refreshing=false,locatin
   },[]);
   const cls='map-floating-control map-matched-chrome flex h-11 w-11 items-center justify-center rounded-pill text-foreground transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50 disabled:opacity-50';
   return <>
-    {!privateLocationView&&sheetLocationSlot&&createPortal(<button type="button" ref={manualButton} className="map-manual-location-button relative inline-flex h-11 w-11 items-center justify-center rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50"
-      aria-label={locationResult?.point?'Change manual map location, active':'Set manual map location'}
-      aria-expanded={Boolean(setup?.fromAddress)} title={locationResult?.point?'Manual map location active':'Set map location'}
-      onClick={()=>openSetup({isDemo:demo,fromAddress:true,trigger:manualButton.current})}>
-      <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true" focusable="false">
-        <path d="M20.6 2.9a1 1 0 0 1 1.3 1.3l-6.4 16.5a1.2 1.2 0 0 1-2.2-.1l-2-6.5-6.5-2a1.2 1.2 0 0 1-.1-2.2z"/>
-      </svg>
-      {locationResult?.point&&<span className="map-manual-location-badge" data-map-manual-active aria-hidden="true"/>}
-    </button>,sheetLocationSlot)}
-    {setup&&createPortal(<MapLocationSetup host={setup.host} initialCanvas={setup.canvas} demo={setup.demo} fromAddress={setup.fromAddress} currentPin={locationResult?.point?locationResult:null} onClose={closeSetup}/>,setup.host)}
+    {!privateLocationView&&sheetLocationSlot&&createPortal(<MapLocationChrome slot={sheetLocationSlot} buttonRef={manualButton}
+      active={Boolean(locationResult?.point)} open={Boolean(setup)}
+      label={label}
+      onOpen={()=>openSetup({isDemo:demo,trigger:manualButton.current})}/>,sheetLocationSlot)}
+    {setup&&setup.demo===demo&&createPortal(<MapLocationSetup host={setup.host} initialCanvas={setup.canvas} demo={setup.demo} currentPin={locationResult?.point?locationResult:null} operatorStatus={operatorStatus} requestOperatorLocation={requestOperatorLocation} onClose={closeSetup}/>,setup.host)}
     <div ref={ref} data-map-floating-controls className="absolute right-4 z-[120] flex items-center gap-2" style={{bottom:24}}>
     {children}
     {locationResult?.label&&<span className="sr-only" role="status">{locationResult.label}</span>}

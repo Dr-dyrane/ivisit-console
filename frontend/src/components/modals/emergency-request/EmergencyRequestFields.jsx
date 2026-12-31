@@ -1,6 +1,7 @@
 import React from 'react';
 import { Activity, MapPin, User } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '../../ui/avatar';
+import { resolvePatientAvatarFields } from '../../../utils/patientUtils';
 import { Button } from '../../ui/button';
 import { Label } from '../../ui/label';
 import {
@@ -72,7 +73,7 @@ export const EmergencyRequestFields = ({ controller, section = "all" }) => {
                       <SelectItem key={user.id} value={user.id}>
                         <div className="flex items-center gap-2">
                           <Avatar className="w-6 h-6 text-[10px]">
-                            <AvatarImage src={user.avatar_url} />
+                            <AvatarImage src={resolvePatientAvatarFields(user) || undefined} />
                             <AvatarFallback>{user.username?.[0]}</AvatarFallback>
                           </Avatar>
                           <span>{user.username}</span>
@@ -94,7 +95,7 @@ export const EmergencyRequestFields = ({ controller, section = "all" }) => {
             ) : (
               <div className="flex items-center gap-4 p-2">
                 <Avatar className="h-12 w-12">
-                  <AvatarImage src={selectedUser?.avatar_url} />
+                  <AvatarImage src={resolvePatientAvatarFields(selectedUser) || undefined} />
                   <AvatarFallback>{selectedUser?.username?.[0] || 'U'}</AvatarFallback>
                 </Avatar>
                 <div>

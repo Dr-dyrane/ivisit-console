@@ -34,7 +34,7 @@ const GodModeMapContent = ({controller}) => {
     handleEnableAssignmentAlerts,
     isDriverMode,
     isSwitchingMap,
-    locationStatus, demo, privateLocationView, privateLocation, offlineReplay, replay, demoOsmScene,
+    locationStatus, demo, privateLocationView, requestOperatorLocation, privateLocation, offlineReplay, replay, demoOsmScene,
     mapData,
     mapLens,
     mapProvider,
@@ -102,7 +102,7 @@ const GodModeMapContent = ({controller}) => {
         userLocation={userLocation}
         focusLocation={focusLocation}
         focusSource={focus.source}
-        locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView}
+        locationStatus={locationStatus} demo={demo} privateLocationView={privateLocationView} requestOperatorLocation={requestOperatorLocation}
         mapLens={mapLens}
         viewRadiusKm={MAP_VIEW_RADIUS_KM}
         mapProvider={mapProvider}

@@ -43,6 +43,7 @@ export const GENERIC_VISIT_WITH_PATIENT_SELECT = `
     email,
     full_name,
     phone,
+    image_uri,
     avatar_url
   )
 `;

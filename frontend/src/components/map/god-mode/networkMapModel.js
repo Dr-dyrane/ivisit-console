@@ -100,6 +100,24 @@ export function projectNetworkAttention(projection, network, mappedRequests, sel
   return {...projection, requests:[...requests.values()]};
 }
 
+// Context is scoped to the already-loaded records. Incomplete coverage never
+// turns a zero into a claim that there are no requests or facilities.
+export function networkShortcutContext(network, units = [], target) {
+  const scopedCount = (n, ready, exact, suffix, singular=suffix) => !ready ? 'Unavailable' :
+    exact ? `${n} ${n===1?singular:suffix}` : n ? `${n}+ ${suffix}` : 'Not confirmed';
+  const requests = network.active || [];
+  const requestContext = (type, suffix, singular=suffix) => scopedCount(requests.filter(r=>r.service_type===type).length,
+    network.requestsReady, network.requestsExact, suffix,singular);
+  if(target==='rides')return requestContext('ambulance','active');
+  if(target==='beds')return requestContext('bed','requests','request');
+  if(target==='facilities')return scopedCount((network.facilities || []).length,network.hospitalsReady,
+    network.directorySources?.facilities?.partial===false,'facilities','facility');
+  if(target==='fleet')return scopedCount(units.length,network.directorySources?.fleet?.ready===true,
+    network.directorySources?.fleet?.partial===false,'units','unit');
+  if(target==='need')return !network.requestsReady?'Unavailable':(network.attention || []).length?'Review':network.requestsExact?'Clear':'Not confirmed';
+  return '';
+}
+
 // Rank shortcuts using only the records already authorized for this view.
 // Rank by the highest-priority observed state, not the size of a busy queue.
 export function rankNetworkShortcuts(network, units = []) {

@@ -1,3 +1,5 @@
+import { resolvePatientAvatarFields } from './patientUtils';
+
 const toRecord = (value) => {
   const candidate = Array.isArray(value) ? value[0] : value;
   return candidate && typeof candidate === 'object' ? candidate : null;
@@ -72,6 +74,8 @@ export const buildRequestVisitIdentityProjection = ({
     linkedRequest?.patient_profile,
     linkedRequest?.patient
   );
+  const avatarProfile = patientProfileId && linkedRequest?.patient_avatar_profile?.id === patientProfileId
+    ? linkedRequest.patient_avatar_profile : null;
   const doctor = doctorId
     ? pickRecordForId(
         doctorId,
@@ -140,13 +144,7 @@ export const buildRequestVisitIdentityProjection = ({
         legacyPatientName ? linkedRequest?.email : null,
         visit?.user_email
       ) || 'No email',
-      avatar: firstText(
-        patientRecord?.image_uri,
-        patientRecord?.avatar_url,
-        snapshot.image_uri,
-        snapshot.avatar_url,
-        snapshot.avatar
-      ) || null,
+      avatar: resolvePatientAvatarFields(patientRecord, avatarProfile, snapshot),
       source: patientRecord
         ? 'profile_relation'
         : firstText(snapshot.fullName, snapshot.full_name, snapshot.username, legacyPatientName)
