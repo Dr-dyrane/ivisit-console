@@ -189,7 +189,6 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
         <h1 className="mt-5 console-display-heading text-foreground">Practice complete</h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">Nothing was submitted for review.</p>
         <button type="button" onClick={restartDemo} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background workflow-primary-falloff">Try again <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
-        <div className="entry-setup-appearance-only">{appearanceControl}</div>
       </section>
     </div>
   );
@@ -221,14 +220,14 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
       <p className="mt-3 text-sm leading-6 text-muted-foreground">{!demo && resumeSaved ? 'Resume on this device while signed in.' : 'Keep this page open.'}</p>
       {formData.documents.length > 0 && <p className="mt-2 text-sm leading-6 text-muted-foreground">If you close or refresh, you'll need to add your files again.</p>}
       <button type="button" onClick={()=>setPaused(false)} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background">Resume registration <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
-      <div className="entry-setup-appearance-only">{appearanceControl}</div>
       </section>
     </div>
   );
 
   const taskVisible = !watchingGuide;
   const showHelp = !authPending && !isSubmitting && !submissionUncertain;
-  const balancedHelp = showHelp && appearanceControl && !guideMedia;
+  const showAppearance = taskVisible && !confirmationRequired;
+  const balancedHelp = showHelp && showAppearance && appearanceControl && !guideMedia;
   const navigation = { authPending, cards, cardIndex: activeIndex, completedCards, totalCards, journeyProgress, exitControl: currentExitControl, accountQuestion, setAccountQuestion };
   return (
     <section className="entry-journey" aria-labelledby={watchingGuide?"onboarding-guide-title":"onboarding-step-title"}>
@@ -289,7 +288,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
                   Ask Ivi
                 </button>
               )}
-              {taskVisible && appearanceControl}
+              {showAppearance && appearanceControl}
             </div>
             {formData.documents?.length > 0 && ['evidence', 'consent'].includes(card.id) && (
               <p className="mt-4 text-center text-xs text-muted-foreground" role="status">

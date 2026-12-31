@@ -24,6 +24,7 @@ test.each([
     expect(host.querySelector('.atlas-entry')).not.toBeNull();
     expect(host.querySelector('h1').textContent).toBe(success?'Registration submitted':'Registration status unavailable');
     expect(host.textContent.includes('Sample Hospital')).toBe(success);
+    expect(Boolean(host.querySelector('button[aria-label="Use dark theme"]'))).toBe(!success);
     if(success){
       expect(host.querySelector('[data-workflow-group]').classList.contains('surface-card')).toBe(false);
       expect(host.textContent).toContain('1 file submitted');

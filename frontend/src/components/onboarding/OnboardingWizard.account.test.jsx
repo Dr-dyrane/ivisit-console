@@ -196,12 +196,13 @@ test('pause receipt confirms only actual saved progress and warns only about att
     demo:true,resumeSaved:false,user:{id:'fixture'},flowError:'',isSubmitting:false});
   const host=document.createElement('div');document.body.append(host);
   const root=createRoot(host);
-  const render=()=>act(async()=>root.render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><OnboardingWizard /></MemoryRouter>));
+  const render=()=>act(async()=>root.render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><OnboardingWizard appearanceControl={<button aria-label="Use dark theme"/>} /></MemoryRouter>));
   const click=label=>act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent.trim()===label).click());
   try {
     await render();
     await click('Save and finish later');
     expect(host.querySelector('h1').textContent).toBe('Registration paused');
+    expect(host.querySelector('button[aria-label="Use dark theme"]')).toBeNull();
     expect(host.querySelector('.entry-pause-receipt .lucide-pause')).not.toBeNull();
     expect(host.querySelector('.entry-pause-receipt .lucide-check')).toBeNull();
     expect(host.textContent).toContain('Keep this page open.');
@@ -222,6 +223,7 @@ test('pause receipt confirms only actual saved progress and warns only about att
     await render();
     await click('Save and finish later');
     expect(host.querySelector('h1').textContent).toBe('Progress saved');
+    expect(host.querySelector('button[aria-label="Use dark theme"]')).toBeNull();
     expect(host.querySelector('.entry-pause-receipt .lucide-check')).not.toBeNull();
     expect(host.querySelector('.entry-pause-receipt .lucide-pause')).toBeNull();
     expect(host.textContent).toContain('Resume on this device while signed in.');
@@ -229,6 +231,11 @@ test('pause receipt confirms only actual saved progress and warns only about att
     expect(host.textContent).not.toContain('Add at least one document before submitting.');
     await click('Resume registration');
     expect(mockState.formData.documents).toHaveLength(1);
+    mockState.demo=true;
+    mockState.demoCompleted=true;
+    await render();
+    expect(host.querySelector('h1').textContent).toBe('Practice complete');
+    expect(host.querySelector('button[aria-label="Use dark theme"]')).toBeNull();
   } finally {
     await act(async()=>root.unmount());host.remove();
     for(const key of Object.keys(mockState))if(!(key in original))delete mockState[key];

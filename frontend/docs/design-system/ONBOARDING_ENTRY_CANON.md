@@ -71,3 +71,6 @@ Copy is content, not a spacer: the [global copy-justification rule](CONSOLE_DESI
 
 
 **Stable entry anchor.** On roomy viewports Login, progressive account creation, password setup and organization onboarding share a single responsive vertical hero origin and headline scale. Reserve the footprint of the three organization choices for smaller task states; do not shrink the page around one input. The form enters the same region and the CTA stays stable until content actually grows. Passive document guidance centers its badge and copy as one unit inside that region; interactive fields remain top-aligned. Long text, validation, discovery results and compact/keyboard viewports may expand or scroll in normal flow; never clip or force filler.
+
+
+**Confirmation focus.** Hide the theme switch in save/pause, practice complete, verified registration receipt and email confirmation. Keep the chosen theme; restore its control on interactive entry or error/recovery screens. A receipt is an outcome and one next action, not a settings surface.

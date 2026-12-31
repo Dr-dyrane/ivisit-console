@@ -74,9 +74,9 @@ export const OnboardingSuccessPage = () => {
                 </div>
               </>
             )}
-            <div className="entry-extras entry-login-centered mt-2">
+            <div className={hasSubmissionResult ? "mt-2 flex justify-center" : "entry-extras entry-login-centered mt-2"}>
               <a href="mailto:support@ivisit.ng" className="flex h-11 items-center justify-center px-2 rounded-button text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground">Contact support</a>
-              <ThemeToggle size="lg" variant="canvas" />
+              {!hasSubmissionResult && <ThemeToggle size="lg" variant="canvas" />}
             </div>
           </motion.section>
         </main>
