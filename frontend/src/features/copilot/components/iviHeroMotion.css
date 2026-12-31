@@ -42,7 +42,8 @@
    The existing bloom itself provides an accessible pause/resume control;
    no extra visual chrome. Reduced Motion leaves the mark still. */
 @media (prefers-reduced-motion: no-preference) {
-  .ivi-presence-control[data-paused="false"] > svg[data-ivi-mark] {
+  .ivi-presence-control[data-obscured="true"] { animation-play-state: paused; }
+  .ivi-presence-control[data-paused="false"][data-obscured="false"] > svg[data-ivi-mark] {
     transform-origin: center;
     animation: ivi-entry-heartbeat 1333.333ms 640ms ease-in-out infinite;
   }
