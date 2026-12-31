@@ -207,14 +207,18 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
     );
   }
 
-  if(paused) return alternate(
-    <section className="mx-auto w-full max-w-[560px] px-4 text-center sm:px-7">
+  if(paused) return (
+    <div className="entry-pause-layout">
+      <EntrySetupChrome exit={currentExitControl} />
+      <section className="entry-pause-receipt mx-auto w-full max-w-[560px] px-4 text-center sm:px-7">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-foreground/[0.06]"><Check className="h-6 w-6" aria-hidden="true" /></span>
       <h1 ref={pauseHeadingRef} tabIndex={-1} className="mt-5 console-display-heading">{!demo && resumeSaved ? 'Progress saved' : 'Registration paused'}</h1>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">{!demo && resumeSaved ? 'Resume on this device while signed in.' : 'Keep this page open.'}</p>
       {formData.documents.length > 0 && <p className="mt-2 text-sm leading-6 text-muted-foreground">If you close or refresh, you'll need to add your files again.</p>}
       <button type="button" onClick={()=>setPaused(false)} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background">Resume registration <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
-    </section>
+      <div className="entry-setup-appearance-only">{appearanceControl}</div>
+      </section>
+    </div>
   );
 
   const taskVisible = !watchingGuide;

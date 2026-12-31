@@ -204,6 +204,7 @@ test('pause receipt confirms only actual saved progress and warns only about att
     expect(host.textContent).toContain('Keep this page open.');
     expect(host.textContent).not.toMatch(/Add at least one document|add your files again/);
     expect(host.querySelector('h1').closest('section').classList.contains('surface-group')).toBe(false);
+    expect(host.querySelector('.entry-pause-layout > .entry-pause-receipt')).not.toBeNull();
     await click('Resume registration');
     expect(host.querySelector('h1').textContent).toBe('Verify your hospital');
     mockState.demo=false;mockState.resumeSaved=true;

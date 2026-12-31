@@ -245,6 +245,16 @@
 }
 .entry-setup-control:hover:not(:disabled) { background: hsl(var(--foreground)/.055); color: hsl(var(--foreground)); }
 .entry-setup-appearance-only { display: flex; justify-content: center; margin-block-start: .5rem; }
+/* Center the receipt in the full entry viewport, independently of top chrome.
+   Balanced minimum rows keep it scrollable on compact heights/large text. */
+.entry-pause-layout {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-rows: minmax(3.75rem,1fr) auto minmax(3.75rem,1fr);
+}
+.entry-pause-layout > .entry-setup-chrome { align-self: start; }
+.entry-pause-receipt { grid-row: 2; }
+
 .onboarding-native-setup .entry-extras { justify-content: center; }
 .onboarding-native-loading { padding: max(.75rem,env(safe-area-inset-top)) clamp(1rem,5.6vw,3rem) max(1rem,env(safe-area-inset-bottom)); }
 .atlas-entry.onboarding-native-setup-demo,
