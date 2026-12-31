@@ -92,3 +92,15 @@ it('only the compact dismissible grab affordance owns drag; body and guarded wor
     act(()=>root.unmount());host.remove();
   }
 });
+
+ it('opts only read-only compact summaries into the handle gesture, never an active edit or full stack',()=>{
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);const onClose=jest.fn();
+ try{
+  act(()=>root.render(<MobileDetailSheet isOpen summaryWorkflow title="Read-only record" onClose={onClose}/>));
+  expect(document.querySelector('[data-native-sheet-handle]')).not.toBeNull();
+  act(()=>root.render(<MobileDetailSheet isOpen summaryWorkflow workflowActive workflow={<input aria-label="Draft"/>} title="Edit" onClose={onClose}/>));
+  expect(document.querySelector('[data-native-sheet-handle]')).toBeNull();
+  act(()=>root.render(<MobileDetailSheet isOpen summaryWorkflow summaryCloseDisabled title="Pending" onClose={onClose}/>));
+  expect(document.querySelector('[data-native-sheet-handle]')).toBeNull();
+ } finally {act(()=>root.unmount());host.remove();}
+});

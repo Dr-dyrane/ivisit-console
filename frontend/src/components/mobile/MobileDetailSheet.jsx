@@ -187,6 +187,7 @@ export const MobileDetailSheet = ({
     size="lg"
     hideClose
     workflowSheet={workflowActive || summaryWorkflow}
+    allowGrabDismiss={summaryWorkflow && !workflowActive && !summaryCloseDisabled && !workflowCloseDisabled && !onCollapse}
     detailSheet
     focusedMaterial={focusedMaterial}
     mobileStack={mobileStack}

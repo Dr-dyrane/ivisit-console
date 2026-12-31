@@ -173,6 +173,7 @@ export const ModalShell = ({
     hideClose = false,
     managed = false,
     workflowSheet = false,
+    allowGrabDismiss = false,
     detailSheet = false,
     focusedMaterial = false,
     mobileStack = false,
@@ -242,7 +243,7 @@ export const ModalShell = ({
 
     // Swipe-down-to-dismiss (mobile only): close once dragged past a threshold or
     // released with enough downward velocity. Desktop never receives drag props.
-    const canHandleDrag = isMobile && !stack && !reduceMotion && !workflowSheet && typeof onClose === 'function';
+    const canHandleDrag = isMobile && !stack && !reduceMotion && (!workflowSheet || allowGrabDismiss) && typeof onClose === 'function';
     const dragProps = canHandleDrag
         ? {
             drag: 'y',
@@ -381,7 +382,7 @@ export const ModalShell = ({
                         <div data-detail-rail-body={workflowSheet?'true':undefined} data-workflow-scrollport={workflowSheet?'true':undefined} className="flex-1 overflow-y-auto min-h-0 no-scrollbar" onScroll={workflowSheet?event=>{const node=event.currentTarget;node.toggleAttribute('data-workflow-scrolled',node.scrollTop>1);}:undefined}>
                             {workflowSheet && <div data-workflow-chrome className="sticky top-0 z-20">
                                 <div data-workflow-edge-wash aria-hidden="true"/>
-                                {isMobile&&!stack&&<div data-workflow-grab className="relative shrink-0 pt-2 pb-1"><div className="mx-auto h-1.5 w-[42px] rounded-pill bg-foreground/20"/></div>}
+                                {isMobile&&!stack&&<div data-workflow-grab data-native-sheet-handle={canHandleDrag?true:undefined} onPointerDown={canHandleDrag?event=>{if(event.button===0)dragControls.start(event);}:undefined} style={canHandleDrag?{touchAction:"none",cursor:"grab"}:undefined} className="relative shrink-0 pt-2 pb-1"><div className="mx-auto h-1.5 w-[42px] rounded-pill bg-foreground/20"/></div>}
                                 {headerSlot}
                             </div>}
                             {children}

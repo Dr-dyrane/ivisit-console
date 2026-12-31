@@ -19,6 +19,7 @@ jest.mock('framer-motion', () => {
   return {
     AnimatePresence: ({children}) => children,
     useReducedMotion: () => true,
+    useDragControls: () => ({ start: jest.fn() }),
     motion: {
       div: R.forwardRef(({animate, exit, initial, transition, ...props}, ref) => R.createElement('div',{...props,ref})),
       button: R.forwardRef(({layout,whileTap,...props},ref) => R.createElement('button',{...props,ref})),
