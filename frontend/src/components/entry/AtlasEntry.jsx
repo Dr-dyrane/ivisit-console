@@ -21,7 +21,7 @@ export function EntrySetupChrome({exit = null, title = null, caption = null, chi
         {title && <div className="text-sm font-semibold text-foreground">{title}</div>}
         {caption && <div className="text-xs text-muted-foreground">{caption}</div>}
       </div>
-      <div className="entry-setup-edge">{exit}</div>
+      <div className="entry-setup-edge"><div className="entry-setup-exit">{exit}</div></div>
       {children && <div className="entry-setup-progress">{children}</div>}
     </nav>
   );
