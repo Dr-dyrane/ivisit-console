@@ -64,6 +64,8 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     expect(activeCard()).toBe('evidence-intro');
     expect(button('Back').disabled).toBe(false);
     expect(host.querySelector('[data-onboarding-navigation] button[aria-label="Back"]')).toBeNull();
+    expect(host.querySelector('.entry-setup-center').textContent).toMatch(/Step \d+ of \d+/);
+    expect(host.querySelector('.entry-setup-progress [role="progressbar"]')).not.toBeNull();
     const rail = host.querySelector('.onboarding-action-rail');
     expect(rail.firstElementChild).toBe(button('Back'));
     expect(rail.lastElementChild).toBe(button('Continue'));

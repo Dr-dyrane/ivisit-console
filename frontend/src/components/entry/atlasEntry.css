@@ -162,19 +162,21 @@
   .entry-providers { grid-template-columns: minmax(0,1fr); }
 }
 
-/* Onboarding-only native setup chrome. Equal edge slots center the progress
-   track without changing the registration pane or the Atlas / Ivi geometry. */
+/* Onboarding-only fullscreen sheet. The title and progress are centered
+   independently of the close control. */
 .entry-setup-chrome {
   display: grid;
   grid-template-columns: 44px minmax(0,1fr) 44px;
   align-items: center;
-  gap: clamp(.5rem,2vw,.75rem);
-  width: min(100%,29rem);
+  column-gap: clamp(.5rem,2vw,.75rem);
+  width: min(100%,74rem);
   margin: 0 auto 1rem;
   flex: none;
 }
 .entry-setup-edge { width: 44px; height: 44px; }
-.entry-setup-center { min-width: 0; width: min(100%,21rem); margin-inline: auto; }
+.entry-setup-center { min-width: 0; text-align: center; line-height: 1.25; }
+.entry-setup-progress { grid-column: 1 / -1; width: min(100%,21rem); margin-inline: auto; }
+.entry-setup-progress .entry-track { margin-top: .25rem; }
 .entry-setup-control {
   display: inline-flex;
   width: 44px;

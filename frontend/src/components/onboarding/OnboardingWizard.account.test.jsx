@@ -47,8 +47,10 @@ test('account has one Continue after the fields, preserves Google and scopes Ivi
     expect(host.textContent).not.toMatch(/Step 1 of/);
     expect(buttons('Exit setup')).toHaveLength(1);
     const navigation = host.querySelector('[data-onboarding-navigation]');
-    expect(navigation.firstElementChild.contains(buttons('Exit setup')[0])).toBe(true);
-    expect(navigation.lastElementChild.children).toHaveLength(0);
+    expect(navigation.firstElementChild.children).toHaveLength(0);
+    expect(navigation.children[2].contains(buttons('Exit setup')[0])).toBe(true);
+    expect(navigation.querySelector('.entry-setup-center').textContent).toBe('Account setup');
+    expect(navigation.querySelector('.entry-setup-progress .entry-track')).not.toBeNull();
     expect(buttons('Back')).toHaveLength(0);
     expect(buttons('Use dark theme')[0].closest('.entry-extras')).not.toBeNull();
     expect(buttons('Continue')).toHaveLength(1);

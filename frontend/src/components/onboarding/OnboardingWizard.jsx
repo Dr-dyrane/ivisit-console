@@ -97,24 +97,16 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
     </div>
   );
   if (isAccount) return (
-    <EntrySetupChrome exit={exitControl}>
-      <div className="text-xs font-semibold text-muted-foreground text-center">
-        Account setup
-        <div className="entry-track" aria-hidden="true">
-          <span className="block h-full rounded-pill bg-foreground/70" style={{width: `${100 / steps.length}%`}}/>
-        </div>
+    <EntrySetupChrome exit={exitControl} title="Account setup">
+      <div className="entry-track" aria-hidden="true">
+        <span className="block h-full rounded-pill bg-foreground/70" style={{width: `${100 / steps.length}%`}}/>
       </div>
     </EntrySetupChrome>
   );
   return (
-    <EntrySetupChrome exit={exitControl}>
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs font-semibold text-muted-foreground">
-          <span className="min-w-0">{currentStepConfig.title}</span><span className="min-w-0">Step {completedCards + 1} of {totalCards}</span>
-        </div>
-        <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress} className="entry-track">
-          <motion.div className="h-full rounded-pill bg-foreground/70" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
-        </div>
+    <EntrySetupChrome exit={exitControl} title={currentStepConfig.title} caption={`Step ${completedCards + 1} of ${totalCards}`}>
+      <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress} className="entry-track">
+        <motion.div className="h-full rounded-pill bg-foreground/70" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
       </div>
     </EntrySetupChrome>
   );
