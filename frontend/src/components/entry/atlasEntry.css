@@ -184,7 +184,6 @@
   background: transparent;
 }
 .entry-setup-control:hover:not(:disabled) { background: hsl(var(--foreground)/.055); color: hsl(var(--foreground)); }
-.entry-setup-control:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
 .entry-setup-appearance-only { display: flex; justify-content: center; margin-block-start: .5rem; }
 .onboarding-native-setup .entry-extras { justify-content: center; }
 .onboarding-native-loading { padding: max(.75rem,env(safe-area-inset-top)) clamp(1rem,5.6vw,3rem) max(1rem,env(safe-area-inset-bottom)); }
