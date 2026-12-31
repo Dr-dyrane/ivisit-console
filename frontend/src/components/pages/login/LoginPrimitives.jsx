@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Loader2 } from 'lucide-react';
 
 export const FieldError = ({ message }) => message ? (
   <motion.p
@@ -24,4 +24,14 @@ export const PrimaryButton = ({ loading, children, disabled = false }) => (
   >
     {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : children}
   </button>
+);
+
+// Same reachable Back + primary action, shared by sign-in and sign-up.
+export const EntryActionRail = ({onBack, backDisabled = false, backLabel = 'Back', children}) => (
+  <div className="onboarding-action-rail entry-account-action-rail">
+    {onBack && <button type="button" onClick={onBack} disabled={backDisabled} aria-label={backLabel} title={backLabel} className="entry-setup-control onboarding-back disabled:opacity-30">
+      <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+    </button>}
+    {children}
+  </div>
 );

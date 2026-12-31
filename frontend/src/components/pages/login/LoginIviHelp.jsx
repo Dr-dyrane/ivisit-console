@@ -4,7 +4,7 @@ import { EntryIviSheet } from '../../entry/EntryIviSheet';
 const passwordPrompts = [
   { question: 'Forgot my password', body: 'Choose Forgot password? on the sign-in screen. Open the reset link sent to your email.' },
   { question: 'First time signing in?', body: 'Use Set up password if you received an invitation. If you need to verify your email, choose the verification option when available.' },
-  { question: 'Wrong email?', body: 'Choose Change email to return to the previous screen.' },
+  { question: 'Wrong email?', body: 'Tap Back beside Sign in to return to your email.' },
 ];
 const securityPrompts = [
   { question: 'Where is my code?', body: 'Open the authenticator app linked to your account and enter its current six-digit code.' },

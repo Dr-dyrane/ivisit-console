@@ -36,7 +36,7 @@ it('enables login continuation only for a valid email and sign-in only with a pa
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const host = document.createElement('div');
   const root = createRoot(host);
-  const base = {onSubmit:jest.fn(), onEmailChange:jest.fn(), onPasswordChange:jest.fn(), onGoogleSignIn:jest.fn(), onAppleSignIn:jest.fn(), isLoading:false};
+  const base = {onSubmit:jest.fn(), onEmailChange:jest.fn(), onPasswordChange:jest.fn(), onBack:jest.fn(), onGoogleSignIn:jest.fn(), onAppleSignIn:jest.fn(), isLoading:false};
   try {
     let initialProviderStates;
     for (const [email,disabled] of [['',true], ['invalid',true], ['person@organization.com',false]]) {
@@ -49,6 +49,8 @@ it('enables login continuation only for a valid email and sign-in only with a pa
     for (const [password,disabled] of [['',true],['x',false]]) {
       await act(async () => root.render(<PasswordLoginStep {...base} password={password}/>));
       expect(host.querySelector('button[type=submit]').disabled).toBe(disabled);
+      expect(host.querySelector('[aria-label="Back to work email"]').parentElement).toBe(host.querySelector('button[type=submit]').parentElement);
+      expect(host.textContent).not.toContain('Change email');
     }
   } finally {
     await act(async () => root.unmount());

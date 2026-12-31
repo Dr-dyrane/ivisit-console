@@ -2,7 +2,6 @@ import React from 'react';
 import { EntryAuthDivider, EntryProviders } from '../../entry/AtlasEntry';
 import {
   AlertCircle,
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Eye,
@@ -14,7 +13,7 @@ import {
 } from 'lucide-react';
 import { ASSURANCE_STATUS } from '../../../contexts/AuthContext';
 import { emailSchema } from './loginValidation';
-import { FieldError, PrimaryButton } from './LoginPrimitives';
+import { EntryActionRail, FieldError, PrimaryButton } from './LoginPrimitives';
 
 export function EmailLoginStep({
   email,
@@ -78,9 +77,6 @@ export function PasswordLoginStep({
 }) {
   return (
     <>
-      <button type="button" onClick={onBack} className="entry-auth-back mb-2 min-h-11 text-center text-sm font-semibold text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /><span>Change email</span>
-      </button>
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
           <label htmlFor="login-password" className="sr-only">Password</label>
@@ -105,9 +101,11 @@ export function PasswordLoginStep({
           </div>
           <FieldError message={error} />
         </div>
-        <PrimaryButton loading={isLoading} disabled={!password}>
-          Sign in <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </PrimaryButton>
+        <EntryActionRail onBack={onBack} backDisabled={isLoading} backLabel="Back to work email">
+          <PrimaryButton loading={isLoading} disabled={!password}>
+            Sign in <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </PrimaryButton>
+        </EntryActionRail>
       </form>
       {onVerificationLink && (
         <div className="mt-4 text-center text-sm text-muted-foreground">

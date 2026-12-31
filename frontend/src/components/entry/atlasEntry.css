@@ -150,10 +150,10 @@
   .entry-choices [role="group"] > button { min-height: 4rem; }
   .entry-journey .entry-grid:has(.entry-choices) { gap: .75rem; padding-block: .5rem; }
 }
-.entry-journey .onboarding-action-rail { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; }
+.atlas-entry .onboarding-action-rail { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; }
 .entry-journey .onboarding-action-rail .onboarding-forward,
-.entry-journey .entry-account-action-rail > button[type="submit"] { flex: 1; min-width: 0; }
-.entry-journey .onboarding-back { flex: 0 0 48px; width: 48px; height: 48px; }
+.atlas-entry .entry-account-action-rail > button[type="submit"] { flex: 1; min-width: 0; }
+.atlas-entry .onboarding-back { flex: 0 0 48px; width: 48px; height: 48px; }
 .entry-extras { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 .entry-extras button { margin-block: 0; padding-inline: .5rem; }
 .entry-extras [data-onboarding-guide] { flex: 1 1 13rem; }
