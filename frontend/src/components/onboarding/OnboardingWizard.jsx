@@ -90,7 +90,7 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
       <button type="button" onClick={handleContinue} disabled={authPending || !enabled || isSubmitting || submissionUncertain}
         aria-label={isSubmitting ? (isSubmit ? 'Submitting' : 'Please wait') : actionLabel} title={actionLabel} aria-busy={isSubmitting}
         data-state={isSubmitting ? 'pending' : authPending || !enabled || submissionUncertain ? 'unavailable' : 'ready'}
-        className="onboarding-forward flex min-h-12 w-full gap-3 px-4 py-2 text-sm font-semibold items-center justify-center rounded-button bg-foreground text-background hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-35">
+        className="onboarding-forward flex min-h-12 w-full gap-3 px-4 py-2 text-sm font-semibold items-center justify-center rounded-button bg-foreground text-background workflow-primary-falloff hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-35">
         {isSubmitting ? (isSubmit ? 'Submitting' : 'Please wait') : actionLabel}
         {isSubmitting ? <Loader2 className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" /> : isSubmit || reviewEdit ? <Check className="h-5 w-5" aria-hidden="true" /> : <ArrowRight className="h-5 w-5" aria-hidden="true" />}
       </button>

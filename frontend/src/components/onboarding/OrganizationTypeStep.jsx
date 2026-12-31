@@ -3,7 +3,7 @@
 import { SpatialDestinationGlyph } from '../console/SpatialDestinationGlyph';
 import '../console/spatialGlyphMaterial.css';
 import React, { useEffect, useRef, useState } from 'react';
-import { Ambulance, Building2, Check, ChevronRight, Hospital, Loader2, Search, Stethoscope } from 'lucide-react';
+import { Ambulance, Building2, Check, ChevronRight, Circle, Hospital, Loader2, Search, Stethoscope } from 'lucide-react';
 import { onboardingService } from '../../services/onboardingService';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 import { MobileListRow, OverviewGroup, ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
@@ -125,7 +125,7 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
             >
               <span data-spatial-material-tone={tone} className={`flex h-10 w-10 shrink-0 items-center justify-center ${ROW_IDENTITY_TONES[tone]}`} style={{background: 'transparent'}}><SpatialDestinationGlyph path={value === 'clinic' ? 'clinic' : path} fallback={Icon} size={40} /></span>
               <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">{label}</span><span id={`organization-type-${value}-detail`} className="sr-only">{detail}</span></span>
-              <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-pill ${selected ? 'bg-foreground text-background' : 'bg-foreground/[0.06]'}`}>{selected && <Check className="h-3.5 w-3.5" />}</span>
+              <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-pill ${selected ? 'bg-foreground text-background' : 'text-muted-foreground'}`}>{selected ? <Check className="h-3.5 w-3.5" /> : <Circle className="h-5 w-5" strokeWidth={1.75} />}</span>
             </button>
           );
         })}

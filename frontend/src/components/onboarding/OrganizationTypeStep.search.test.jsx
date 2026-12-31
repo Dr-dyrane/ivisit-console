@@ -153,6 +153,9 @@ it('groups three organization types directly on canvas, keeps selection and deta
     const rows = [...group.children];
     expect(rows.map(row => row.getAttribute('aria-label'))).toEqual(['Hospital', 'Clinic', 'Ambulance service']);
     expect(rows.map(row => row.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    expect(rows[0].querySelector('.lucide-check')).not.toBeNull();
+    expect(rows[1].querySelector('.lucide-circle')).not.toBeNull();
+    expect(rows[2].querySelector('.lucide-circle')).not.toBeNull();
     expect(rows.every(row => row.matches('button.bg-transparent') && !row.className.includes('bg-foreground/[0.10]'))).toBe(true);
     expect(rows[0].querySelector('[data-hospital-spatial-glyph]')).not.toBeNull();
     expect(rows[1].querySelector('[data-spatial-destination-glyph="clinic"]')).not.toBeNull();
