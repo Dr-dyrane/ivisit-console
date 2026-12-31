@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { SecurityLoginStep } from './LoginSteps';
+import { SecurityLoginStep, EmailLoginStep, PasswordLoginStep } from './LoginSteps';
 
 it('retains MFA input focus during a background assurance check without allowing verification', async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -28,6 +28,30 @@ it('retains MFA input focus during a background assurance check without allowing
   } finally {
     await act(async () => root.unmount());
     host.remove();
+    delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+  }
+});
+
+it('enables login continuation only for a valid email and sign-in only with a password', async () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const host = document.createElement('div');
+  const root = createRoot(host);
+  const base = {onSubmit:jest.fn(), onEmailChange:jest.fn(), onPasswordChange:jest.fn(), onGoogleSignIn:jest.fn(), onAppleSignIn:jest.fn(), isLoading:false};
+  try {
+    let initialProviderStates;
+    for (const [email,disabled] of [['',true], ['invalid',true], ['person@organization.com',false]]) {
+      await act(async () => root.render(<EmailLoginStep {...base} email={email}/>));
+      expect(host.querySelector('button[type=submit]').disabled).toBe(disabled);
+      const providerStates = [...host.querySelectorAll('button')].filter(b => /Google|Apple/.test(b.textContent)).map(b => b.disabled);
+      initialProviderStates ??= providerStates;
+      expect(providerStates).toEqual(initialProviderStates);
+    }
+    for (const [password,disabled] of [['',true],['x',false]]) {
+      await act(async () => root.render(<PasswordLoginStep {...base} password={password}/>));
+      expect(host.querySelector('button[type=submit]').disabled).toBe(disabled);
+    }
+  } finally {
+    await act(async () => root.unmount());
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
   }
 });

@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { ASSURANCE_STATUS, useAuth } from '../../../contexts/AuthContext';
 import { supabase } from '../../../lib/supabase';
 
-const emailSchema = z.string().email('Enter a valid email address');
+import { emailSchema } from './loginValidation';
 
 export function useLoginController() {
   const navigate = useNavigate();

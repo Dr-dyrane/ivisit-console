@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { ASSURANCE_STATUS } from '../../../contexts/AuthContext';
+import { emailSchema } from './loginValidation';
 import { FieldError, PrimaryButton } from './LoginPrimitives';
 
 export function EmailLoginStep({
@@ -24,6 +25,7 @@ export function EmailLoginStep({
   onAppleSignIn,
   onSubmit,
 }) {
+  const ready = emailSchema.safeParse(email.trim().toLowerCase()).success;
   return (
     <>
       <form onSubmit={onSubmit} className="space-y-4">
@@ -47,7 +49,7 @@ export function EmailLoginStep({
           </div>
           <FieldError message={error} />
         </div>
-        <PrimaryButton loading={isLoading}>
+        <PrimaryButton loading={isLoading} disabled={!ready}>
           Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </PrimaryButton>
       </form>
@@ -103,7 +105,7 @@ export function PasswordLoginStep({
           </div>
           <FieldError message={error} />
         </div>
-        <PrimaryButton loading={isLoading}>
+        <PrimaryButton loading={isLoading} disabled={!password}>
           Sign in <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </PrimaryButton>
       </form>
