@@ -1,0 +1,44 @@
+/* The shared Map sheet is the material; the driver mission adds no card shell. */
+.driver-mission, .driver-mission-summary { min-width:0; }
+.driver-mission { padding: 2px 0 6px; color:hsl(var(--foreground)); }
+.driver-mission-head, .driver-mission-summary, .driver-mission-companion {
+  display:flex; align-items:center; gap:8px; min-width:0;
+}
+.driver-mission-vehicle { display:grid; place-items:center; flex:none; color:light-dark(#426ba3,#9cc8ff); }
+.driver-mission-stage { display:block; font-size:.8125rem; font-weight:750; color:light-dark(#365a90,#bbd6ff); }
+.driver-mission-signal {
+  margin-inline-start:auto; flex:none; color:hsl(var(--muted-foreground)); font-size:.6875rem;
+  font-weight:600; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;
+}
+.driver-mission-signal::before { content:""; background:currentColor; width:5px; height:5px; border-radius:var(--radius-pill); }
+.driver-mission-signal[data-live=true] { color:light-dark(#187348,#6ee7b7); }
+.driver-mission-address {
+  overflow-wrap:anywhere; text-wrap:balance; font-family:var(--ivi-heading-family);
+  font-size:clamp(1.4rem,5.5vw,1.95rem); font-weight:var(--ivi-heading-weight);
+  letter-spacing:var(--ivi-heading-tracking); line-height:1.09; margin:4px 0 0;
+}
+.driver-mission-subtitle,.driver-mission-companion,.driver-mission-note { margin:6px 0 0; color:hsl(var(--muted-foreground)); font-size:.78rem; overflow-wrap:anywhere; }
+.driver-mission-companion svg { flex:none; color:light-dark(#426ba3,#9bbcf0); }
+.driver-mission-companion strong { color:hsl(var(--foreground)); font-weight:650; }
+.driver-mission-actions { display:flex; align-items:stretch; gap:8px; margin-top:12px; }
+.driver-mission-actions > [data-driver-mission-action] {
+  flex:1; min-width:0; min-height:48px; height:auto; white-space:normal; overflow-wrap:anywhere;
+}
+.driver-mission-directions { flex:none; width:48px; min-height:48px; align-self:stretch; height:auto; padding:0; border-radius:var(--radius-button); background:hsl(var(--foreground)/.075); }
+.driver-mission-details {
+  min-height:44px; width:100%; padding:8px 0 0; text-align:start; color:hsl(var(--muted-foreground));
+  display:flex; align-items:center; justify-content:space-between; gap:7px; font-size:.75rem; font-weight:650;
+}
+.driver-mission-details:focus-visible,.driver-mission-summary:focus-visible { box-shadow:inset 0 0 0 2px hsl(var(--foreground)/.7); border-radius:var(--radius-button); }
+.driver-mission-summary { width:100%; min-height:42px; text-align:start; }
+.driver-mission-summary .driver-mission-stage { font-size:.6875rem; }
+.driver-mission-summary .driver-mission-signal { font-size:.625rem; }
+.driver-mission-facts { margin-top:12px; }
+.driver-mission-record { display:flex; align-items:center; flex-wrap:wrap; gap:7px; color:hsl(var(--muted-foreground)); font-size:.75rem; }
+.driver-mission-record > span { min-width:0; overflow-wrap:anywhere; }
+.driver-mission-facts [data-driver-location-control] { background:transparent; padding-inline:0; }
+.driver-mission-facts [data-driver-location-control] button { min-height:44px; }
+@media(max-width:355px){
+  .driver-mission-signal{font-size:.625rem}
+  .driver-mission-summary{gap:5px}
+}

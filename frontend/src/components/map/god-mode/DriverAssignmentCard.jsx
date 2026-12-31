@@ -23,6 +23,7 @@ import {
   getDriverNextAction,
   getDriverUnitLabel,
 } from './driverAssignmentModel';
+import { DriverMission, DriverMissionSummary, getDriverMissionView } from './DriverMission';
 import { MapTripStatus } from '../MapTripStatus';
 import { statusLabel } from './mapPresentation';
 
@@ -105,7 +106,7 @@ export function DriverAssignmentCard({
   };
 
   const trackingControl = assignedAmbulance && (
-    <div className="mt-2 flex items-center justify-between gap-3 rounded-inner bg-muted/25 px-3 py-2.5">
+    <div data-driver-location-control className="mt-2 flex items-center justify-between gap-3 rounded-inner bg-muted/25 px-3 py-2.5">
       <div className="min-w-0">
         <p className="text-xs font-semibold">{driverTracking.isActive ? 'Live location on' : 'Live location'}</p>
         <p className={`truncate text-[11px] ${driverTracking.status === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}>
@@ -128,6 +129,39 @@ export function DriverAssignmentCard({
     </div>
   );
 
+
+  const mission = getDriverMissionView({
+    status: driverAssignment?.assignment_status,
+    destination,
+    pickup: driverAssignment ? formatEmergencyLocation(driverAssignment.patient_location, driverAssignment.pickup_location) : null,
+    tracking: driverTracking,
+  });
+  if (mission) return (
+    <AppMapSheet title="Driver assignment" className="network-map-sheet driver-map-sheet rounded-sheet"
+      collapsedContent={({setDetent}) => <DriverMissionSummary view={mission} onExpand={() => setDetent('half')} />}>
+      {({detent,setDetent}) => <DriverMission
+        view={mission}
+        assignmentStatus={driverAssignment.assignment_status}
+        statusLabel={statusLabel(driverAssignment.assignment_status, 'Assigned')}
+        requestLabel={driverAssignment.display_id || driverAssignment.request_id?.slice(-6)}
+        unitLabel={unitLabel}
+        detent={detent}
+        onExpand={() => setDetent(detent === 'expanded' ? 'half' : 'expanded')}
+        onNavigate={handleNavigate}
+        navigationAvailable={Boolean(directionsUrl)}
+        actionNote={nextAction?.supportCopy}
+        locationControl={trackingControl}
+        primaryAction={nextAction && (
+          <Button type="button" variant="ghost" onClick={handlePrimaryAction}
+            disabled={driverAction !== null || nextAction.disabled} aria-busy={primaryPending}
+            data-driver-mission-action className="rounded-button map-spatial-cta font-semibold">
+            {primaryPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : nextAction.action === 'complete' ? <CheckCircle2 className="mr-2 h-4 w-4" /> : <Navigation className="mr-2 h-4 w-4" />}
+            {primaryPending ? nextAction.busyLabel : completionArmed ? 'Confirm complete' : nextAction.label}
+          </Button>
+        )}
+      />}
+    </AppMapSheet>
+  );
   return (
     <AppMapSheet title="Driver assignment" className="network-map-sheet driver-map-sheet rounded-sheet">
       <div className="mb-3 flex items-center justify-between">

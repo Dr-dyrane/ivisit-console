@@ -10,7 +10,7 @@ export function useMapRouteNotice(message,onRetry){
     if(!message||last.current===message)return;
     const timer=setTimeout(()=>{
       last.current=message;
-      toast.info(message,{id:'map-route-notice',duration:3500,
+      toast.info(message,{id:'map-route-notice',className:'map-route-notice',duration:3500,
         // A short status message must not trap the back button on mobile Safari.
         style:{pointerEvents:'none'},actionButtonStyle:{pointerEvents:'auto'},
         ...(retry.current?{action:{label:'Retry Google',onClick:()=>retry.current?.()}}:{})});

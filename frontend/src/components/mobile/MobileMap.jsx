@@ -53,7 +53,7 @@ export const MobileMap = ({
   });
   const { selectedMarker, showLayers } = mapData;
   return (
-    <div ref={hostRef} className="app-map-mobile fixed inset-0 z-[20] bg-background overflow-hidden">
+    <div ref={hostRef} data-map-driver-mode={isDriverMode || undefined} className="app-map-mobile fixed inset-0 z-[20] bg-background overflow-hidden">
       <MobileMapCanvas
         activeRoutes={activeRoutes} allMarkers={allMarkers}
         fallbackMap={fallbackMap}

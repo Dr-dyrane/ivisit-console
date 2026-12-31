@@ -65,3 +65,10 @@ body:has([data-standalone-map]) .console-toaster {
     width: 100%;
   }
 }
+
+/* On the phone, the route notice and driver tracker share the top edge.
+   Reserve the notice's text/action row plus breathing room only while it is shown. */
+body:has(.console-toaster .map-route-notice[data-mounted="true"][data-visible="true"])
+  .standalone-map[data-map-sheet-edge="bottom"] .app-map-mobile[data-map-driver-mode] [data-map-active-ride-readout] {
+  top: calc(env(safe-area-inset-top, 0px) + 148px);
+}
