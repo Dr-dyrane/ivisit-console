@@ -97,7 +97,7 @@ export const VerificationStep = ({ card = null }) => {
         </WorkflowGroup>
       </div>}
 
-      {card === "evidence-intro" && <section aria-label="Document guidance" className="space-y-4 text-center">
+      {card === "evidence-intro" && <section aria-label="Document guidance" className="space-y-4 py-3 text-center">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-icon bg-foreground/[0.06] text-foreground"><BadgeCheck className="h-7 w-7" aria-hidden="true" /></span>
         <div>
           <p className="text-base font-semibold">Start with one document</p>
