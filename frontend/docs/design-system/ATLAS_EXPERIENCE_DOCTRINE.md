@@ -227,3 +227,11 @@ preserve other source/staleness warnings. The single hero Details command is
 used on all viewport sizes. Quick Actions has actual details access and concise
 scope/sample evidence, not cards repeating the statistics page. The same
 Atlas group-plane rule applies across desktop and mobile contextual panels.
+
+### Quiet list typography and meaningful CLC metadata (Dec 31)
+- Group labels organize records without competing with them: existing small type (13px default, 12px compact), medium weight and readable muted foreground, no special tracking. Preserve page section/hero headings, primary record text, values and accessible heading semantics.
+- A compact record earns each visible field. Identity first, one context subtitle if useful, one meaningful trailing value. Do not repeat an identical date in a subtitle and trailing value, repeat a date supplied by its actual group, or fill empty space with optional missing metadata. Preserve distinct clinical and operational facts, status/verification markers, exact accessible timestamps and truthful unknown evidence in details.
+- Spatial identity art uses the shared dark-mode material recipe in record identity wells, not only Today and onboarding. Retain semantic color, object silhouette and the existing light theme; shade nested actual SVG art once, not its sibling status glyph, avatar or functional control. Map-specific geographic material is excluded.
+
+### Deep mobile workflow pilot (Dec 31)
+Hospital creation and selected deeper Hospital record steps opt into one stable full-screen phone plane, using the existing workflow owner and dialog focus session. Compact summaries, filters and Stats remain short local sheets; tablet/desktop embedded panes retain their existing adaptive behavior. Back returns to the prior level, Close ends the journey and restores the exact selected directory row and scroll when available. Remove duplicate horizontal group insets only where the outer Atlas plane already owns the gutter. Other non-hospital multistep record workflows, Ivi, Profile and Security need individual targeted verification before expansion.

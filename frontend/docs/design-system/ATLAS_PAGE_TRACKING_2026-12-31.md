@@ -33,3 +33,9 @@ Find verification uses 390, 834 and 1440px. The input is 48px high/full width, b
 - Verification of other routes is not implied by this specific directory matrix; full release regression, exact live diff and explicit ship/hold ledger remain required.
 
 Evidence: exact synthetic build digest d212c9b2792952b9880f941bfebbed514a5b78f6270795e2e4817e51d986da38. 59 focused tests, 45 responsive real-route geometry cases, 30 contextual route/width cases including ready rechecks. Review logs: atlas-estate-find-probe.log, atlas-quick-actions-probe.log, atlas-quick-actions-recheck.log, atlas-quick-actions-enabled.log, atlas-role-find-probe.log, plus Stats screenshots. No live mutations, deployment or PX App change.
+
+## Refinement candidate (99d98760)
+- Shared quiet GroupPanel labels and spatial identity dark material propagated; dedicated scoped heading and glyph roles do not change actual data, page headlines, light glyphs or map material.
+- CLC copy: Users single clearly labeled date, provider subtype retained, no missing update filler; Requests day omitted only when exact group repeats it; Support/News optional missing/malformed timestamps omitted on compact phone/tablet.
+- Hospital deep-workflow pilot: phone full-screen for deeper steps, short record overview/filters/Stats intact; exact record focus restoration on close. No generic focus rewrite. Non-hospital CRUD, sustained Ivi, Profile/Security and other deep review/evidence flows still require per-journey acceptance.
+- Menu first vs contextual first on compact subpage avatar: discussion only, not changed by this candidate. Actual route-level Quick Actions remain available.
