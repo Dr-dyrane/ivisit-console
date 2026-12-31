@@ -80,6 +80,13 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
   if (confirmationRequired && currentStepConfig.id === "account") return forward ? null : <EntrySetupChrome exit={exitControl} />;
   const actionLabel = reviewEdit ? 'Done' : isSubmit ? (correctionMode ? 'Submit changes' : 'Submit registration') : 'Continue';
   if (forward) return isAccount ? null : (
+    <div className="onboarding-action-rail">
+      {canGoBack && (
+        <button type="button" onClick={handleBack} disabled={isSubmitting || submissionUncertain} aria-label="Back" title="Back"
+          className="entry-setup-control onboarding-back disabled:opacity-30">
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+        </button>
+      )}
       <button type="button" onClick={handleContinue} disabled={authPending || !enabled || isSubmitting || submissionUncertain}
         aria-label={isSubmitting ? (isSubmit ? 'Submitting' : 'Please wait') : actionLabel} title={actionLabel} aria-busy={isSubmitting}
         data-state={isSubmitting ? 'pending' : authPending || !enabled || submissionUncertain ? 'unavailable' : 'ready'}
@@ -87,6 +94,7 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
         {isSubmitting ? (isSubmit ? 'Submitting' : 'Please wait') : actionLabel}
         {isSubmitting ? <Loader2 className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" /> : isSubmit || reviewEdit ? <Check className="h-5 w-5" aria-hidden="true" /> : <ArrowRight className="h-5 w-5" aria-hidden="true" />}
       </button>
+    </div>
   );
   if (isAccount) return (
     <EntrySetupChrome exit={exitControl}>
@@ -99,13 +107,7 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
     </EntrySetupChrome>
   );
   return (
-    <EntrySetupChrome
-      exit={exitControl}
-      back={canGoBack ? <button type="button" onClick={handleBack} disabled={isSubmitting || submissionUncertain} aria-label="Back" title="Back"
-        className="entry-setup-control disabled:opacity-30">
-        <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-      </button> : null}
-    >
+    <EntrySetupChrome exit={exitControl}>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs font-semibold text-muted-foreground">
           <span className="min-w-0">{currentStepConfig.title}</span><span className="min-w-0">Step {completedCards + 1} of {totalCards}</span>

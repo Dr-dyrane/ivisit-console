@@ -63,6 +63,15 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     await click('Continue');
     expect(activeCard()).toBe('evidence-intro');
     expect(button('Back').disabled).toBe(false);
+    expect(host.querySelector('[data-onboarding-navigation] button[aria-label="Back"]')).toBeNull();
+    const rail = host.querySelector('.onboarding-action-rail');
+    expect(rail.firstElementChild).toBe(button('Back'));
+    expect(rail.lastElementChild).toBe(button('Continue'));
+    expect(host.querySelectorAll('button[aria-label="Back"]')).toHaveLength(1);
+    await click('Back');
+    expect(activeCard()).toBe('summary');
+    expect(button('Back')).toBeUndefined();
+    await click('Continue');
     await click('Continue');
     expect(activeCard()).toBe('evidence');
     expect(button('Continue').disabled).toBe(true);

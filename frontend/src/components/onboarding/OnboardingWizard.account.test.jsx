@@ -46,6 +46,9 @@ test('account has one Continue after the fields, preserves Google and scopes Ivi
     expect(host.querySelector('h1').textContent).toBe('Create your admin account');
     expect(host.textContent).not.toMatch(/Step 1 of/);
     expect(buttons('Exit setup')).toHaveLength(1);
+    const navigation = host.querySelector('[data-onboarding-navigation]');
+    expect(navigation.firstElementChild.contains(buttons('Exit setup')[0])).toBe(true);
+    expect(navigation.lastElementChild.children).toHaveLength(0);
     expect(buttons('Back')).toHaveLength(0);
     expect(buttons('Use dark theme')[0].closest('.entry-extras')).not.toBeNull();
     expect(buttons('Continue')).toHaveLength(1);

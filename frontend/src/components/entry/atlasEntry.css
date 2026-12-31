@@ -126,7 +126,9 @@
 .entry-task[data-onboarding-card="account"] form > * + * { margin-top: .75rem; }
 .entry-task[data-onboarding-card="account"] form > div[aria-hidden] { padding-block: 0; }
 .entry-task[data-onboarding-card="account"] input { height: max(48px,3rem); }
-.entry-journey .onboarding-forward { margin-top: 1rem; }
+.entry-journey .onboarding-action-rail { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; }
+.entry-journey .onboarding-action-rail .onboarding-forward { flex: 1; min-width: 0; }
+.entry-journey .onboarding-back { flex: 0 0 48px; width: 48px; height: 48px; }
 .entry-extras { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 .entry-extras button { margin-block: 0; padding-inline: .5rem; }
 .entry-extras [data-onboarding-guide] { flex: 1 1 13rem; }

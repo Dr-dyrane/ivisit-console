@@ -12,13 +12,13 @@ export function AtlasEntry({children, className = ''}) {
   );
 }
 
-// Equal edge slots keep progress geometrically centered even without a Back action.
-export function EntrySetupChrome({back = null, exit = null, children = null}) {
+// Equal edge slots keep progress geometrically centered with the page exit on the left.
+export function EntrySetupChrome({exit = null, children = null}) {
   return (
     <nav aria-label="Registration navigation" className="entry-setup-chrome" data-onboarding-navigation>
-      <div className="entry-setup-edge">{back}</div>
-      <div className="entry-setup-center">{children}</div>
       <div className="entry-setup-edge">{exit}</div>
+      <div className="entry-setup-center">{children}</div>
+      <div className="entry-setup-edge" aria-hidden="true" />
     </nav>
   );
 }
