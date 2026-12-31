@@ -1,0 +1,33 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { GroupPanel } from './GroupedList';
+import fs from 'node:fs';
+import path from 'node:path';
+
+test('canvas actions keep group geometry and labels while record groups stay painted', () => {
+  const host = document.createElement('div');
+  host.innerHTML = renderToStaticMarkup(<>
+    <GroupPanel label="Actions" surface="canvas" frosted={false}><button>Open</button></GroupPanel>
+    <GroupPanel label="Records" frosted={false}><div>Hospital</div></GroupPanel>
+    <GroupPanel label="Frosted records"><div>Another hospital</div></GroupPanel>
+  </>);
+  const canvas = host.querySelector('[data-group-surface="canvas"]');
+  const groups = [...host.querySelectorAll('[data-group-surface="grouped"]')];
+  expect(canvas.className).toBe('px-3 py-1.5');
+  expect(canvas.querySelector('button').textContent).toBe('Open');
+  expect(groups[0].className).toContain('surface-group surface-page-elevation px-3 py-1.5');
+  expect(groups[1].className).toContain('backdrop-blur-xl');
+});
+
+test('every active Console context action-only group opts into canvas, without flattening mixed record groups', () => {
+  const dir = path.join(process.cwd(),'src/components/context');
+  const cases = fs.readdirSync(dir).filter(file => file.endsWith('Panel.jsx'))
+    .flatMap(file => [...fs.readFileSync(path.join(dir,file),'utf8').matchAll(/<GroupPanel label="[^"]* actions"[^>]*>/g)]);
+  expect(cases.length).toBeGreaterThanOrEqual(17);
+  cases.forEach(([tag]) => expect(tag).toContain('surface="canvas"'));
+  const hospitals = fs.readFileSync(path.join(dir,'HospitalsPanel.jsx'),'utf8');
+  expect(hospitals).toContain('label={getFacilityTitle(focused)} frosted={false} surface="canvas"');
+  expect(hospitals).toMatch(/<GroupPanel label="Hospitals"[^>]*frosted=\{false\}>/);
+  const map = fs.readFileSync(path.join(dir,'MapPanel.jsx'),'utf8');
+  expect(map).toContain('<GroupPanel label="Request filters" frosted={false}>');
+});

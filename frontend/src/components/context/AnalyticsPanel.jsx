@@ -105,7 +105,7 @@ export const AnalyticsPanel = ({ analyticsContext = null }) => {
 
   return (
     <div className="space-y-5 px-1">
-      <GroupPanel label="Analytics actions" frosted={false}>
+      <GroupPanel label="Analytics actions" frosted={false} surface="canvas">
         <Action icon={BarChart3} label="Stats" unavailable={!requestReady} reason={!requestReady ? 'Request statistics unavailable' : undefined} onClick={() => window.dispatchEvent(new CustomEvent('openAnalyticsModal'))} />
         <Action icon={FileText} label="Download report" unavailable reason="Report downloads are not available yet."/>
       </GroupPanel>

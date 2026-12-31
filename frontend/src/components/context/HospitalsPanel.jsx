@@ -144,10 +144,10 @@ export const HospitalsPanel = ({ hospitalContext }) => {
     ];
     const shown=recent.slice(0,4);
     return <div ref={panelRef} className="space-y-5 px-1" data-phone-hospital-actions>
-      <GroupPanel label="Hospital actions" frosted={false}>
+      <GroupPanel label="Hospital actions" frosted={false} surface="canvas">
         {actions.map((action,index)=><React.Fragment key={action.label}> {actionRow(action)}</React.Fragment>)}
       </GroupPanel>
-      {focused&&<GroupPanel label={getFacilityTitle(focused)} frosted={false}>
+      {focused&&<GroupPanel label={getFacilityTitle(focused)} frosted={false} surface="canvas">
         {facilityActions.map((action,index)=><React.Fragment key={action.label}> {actionRow(action)}</React.Fragment>)}
       </GroupPanel>}
       {panelNotice!=='Facility actions ready.'&&panelNotice&&<p className="px-1 text-xs text-muted-foreground" role="status" aria-live="polite">{panelNotice}</p>}

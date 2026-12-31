@@ -245,10 +245,8 @@ export const MobileNavMenu = ({ onClose, initialTab = 'menu', useRouteIvi = fals
                             <div className="mx-4 py-1" aria-hidden="true" />
 
                             {showPageActions && (
-                                // Neutral ground for rehosted page actions: the old bg-primary/10
-                                // crimson tint put tinted-text buttons at light-on-light contrast
-                                // (and was the red-token trap). Sentence-case label per v1.2.
-                                <div className="p-4 rounded-card surface-card">
+                                // Page commands retain their own controls; the containing group is canvas.
+                                <div className="p-4" data-group-surface="canvas">
                                     <p className="text-[13px] font-bold text-muted-foreground mb-3 ml-1">Page actions</p>
                                     <div className="flex flex-wrap gap-2">
                                         {headerConfig.actions}

@@ -25,6 +25,8 @@ const LONG_PRESS_MOVE_TOLERANCE_PX = 10;
 
 export const GROUP_PANEL_FROSTED = 'rounded-inner surface-group surface-page-elevation backdrop-blur-xl px-3 py-1.5';
 export const GROUP_PANEL_FLAT = 'rounded-inner surface-group surface-page-elevation px-3 py-1.5';
+// Action-only groups share Atlas instead of adding a painted enclosure.
+export const GROUP_PANEL_CANVAS = 'px-3 py-1.5';
 
 // Hairline whisper: /0.08 alpha, h-px, inset past the orb + gap (62px for 40px
 // orbs, 56px for 36px orbs). The shared group supplies the trailing inset.
@@ -54,13 +56,13 @@ export const RowGroupDivider = ({family, needed=false, inset=62}) =>
   ROW_SEMANTICS[family]?.hairline === 'when-needed' && needed ? <Hairline inset={inset}/> : null;
 
 // Group header: sentence-case BOLD + tabular count (never all-caps).
-export const GroupPanel = ({ label, count, action, frosted = true, family = 'record', children }) => (
+export const GroupPanel = ({ label, count, action, frosted = true, family = 'record', surface = 'grouped', children }) => (
   <div data-row-family={family}>
     <div className="flex items-center justify-between px-1 pb-2.5">
       <SectionHeading>{label}</SectionHeading>
       {action || <span className="text-xs font-medium text-muted-foreground tabular-nums">{count}</span>}
     </div>
-    <div className={frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
+    <div data-group-surface={surface} className={surface === "canvas" ? GROUP_PANEL_CANVAS : frosted ? GROUP_PANEL_FROSTED : GROUP_PANEL_FLAT}>
       {children}
     </div>
   </div>

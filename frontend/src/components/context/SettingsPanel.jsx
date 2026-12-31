@@ -23,7 +23,7 @@ export const SettingsPanel = ({ settingsContext = null }) => {
     settingsContext.canOpenSupport && SETTINGS_ACTIONS.support,
   ].filter(Boolean);
   return <div ref={ref} data-settings-quick-actions>
-    <GroupPanel label="Account actions" frosted={false} family="setting">
+    <GroupPanel label="Account actions" frosted={false} family="setting" surface="canvas">
       {actions.map(action => <SettingsActionRow key={action.title} {...action} onClick={() => dispatchAction(action.event)}/>)}
     </GroupPanel>
   </div>;

@@ -117,7 +117,7 @@ export const WalletPanel = ({ walletContext }) => {
                 </div>
             )}
             <div className="space-y-2">
-                <GroupPanel label="Payment actions" frosted={false}>
+                <GroupPanel label="Payment actions" frosted={false} surface="canvas">
                   <Action icon={BarChart3} label="Stats" onClick={handleStats}/>
                   <Action icon={Filter} label="Filters" onClick={() => window.dispatchEvent(new CustomEvent('openWalletFilters'))}/>
                   <Action icon={Download} label="Export shown" chevron={false} unavailable={!ledger.length} reason={!ledger.length ? 'No loaded transactions' : undefined} onClick={handleExport}/>
@@ -165,7 +165,7 @@ export const WalletPanel = ({ walletContext }) => {
 
             {canManage && (
                 <div className="space-y-2">
-                    <GroupPanel label="Wallet actions" frosted={false}>
+                    <GroupPanel label="Wallet actions" frosted={false} surface="canvas">
                       <Action icon={Plus} label="Add funds" unavailable reason="Not available for this account"/>
                       <Action icon={ArrowUpRight} label="Withdraw" unavailable reason="Not available for this account"/>
                       <Action icon={CreditCard} label="Payment cards" unavailable reason="Not available for this account"/>

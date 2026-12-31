@@ -31,7 +31,7 @@ export const AmbulancesPanel = ({ambulanceContext}) => {
     {label:'Filters',icon:Filter,onClick:()=>dispatchPanelEvent('openFilters'),disabled:!ambulanceContext}
   ].filter(Boolean);
   return <div ref={ref} className="space-y-5 px-1" data-fleet-quick-actions>
-    <GroupPanel label="Fleet actions" frosted={false}>{actions.map(action=><Action key={action.label} {...action}/>)}</GroupPanel>
+    <GroupPanel label="Fleet actions" frosted={false} surface="canvas">{actions.map(action=><Action key={action.label} {...action}/>)}</GroupPanel>
     {context.error&&<p role="alert" className="px-1 text-sm text-muted-foreground">{context.error}</p>}
     {recent.length>0?<OverviewGroup label="Recent units" count={recent.length} items={recent}
       render={unit=><MobileAmbulanceRow ambulance={unit} onOpen={openRecord} selectedIdSet={new Set()}/>}/>

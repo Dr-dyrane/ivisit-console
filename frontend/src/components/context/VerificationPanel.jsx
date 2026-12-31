@@ -24,7 +24,7 @@ export const VerificationPanel = ({ verificationContext }) => {
   const dispatch = (name, detail) => handoff(() => window.dispatchEvent(new CustomEvent(name, { detail })));
   const queueType = context.queueType;
   return <div ref={ref} className="space-y-5 px-1" data-approval-quick-actions>
-    <GroupPanel label="Approval actions" frosted={false}>
+    <GroupPanel label="Approval actions" frosted={false} surface="canvas">
       {context.canApprove === true && <Action icon={Users} label="Manage providers" tone="primary" onClick={() => handoff(() => navigate('/users?role=provider'))} />}
       {verificationContext && <><Action icon={BarChart3} label="Statistics" onClick={() => dispatch('openAnalyticsModal', { type: 'user' })} /><Action icon={Filter} label="Filters" onClick={() => dispatch('openFilters')} /></>}
       {!verificationContext && <p role="status" aria-live="polite" className="px-2 py-4 text-sm text-muted-foreground">Loading approval actions.</p>}

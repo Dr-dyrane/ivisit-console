@@ -104,7 +104,7 @@ export const SupportTicketsPanel = ({ supportContext }) => {
 
   return (
     <div className="space-y-5 px-1">
-      <GroupPanel label="Panel actions" frosted={false}>
+      <GroupPanel label="Panel actions" frosted={false} surface="canvas">
         <Action icon={Plus} label="New ticket" tone="success" unavailable={!canCreate} reason={!canCreate ? 'New tickets are unavailable for this role.' : undefined} onClick={handleCreateTicket} />
         <Action icon={Filter} label="Filters" unavailable={!supportContext} onClick={handleOpenFilters} />
         <Action icon={BarChart3} label="Stats" unavailable={!canViewStats} reason={!canViewStats ? 'Support statistics are unavailable for this role.' : undefined} onClick={handleOpenAnalytics} />

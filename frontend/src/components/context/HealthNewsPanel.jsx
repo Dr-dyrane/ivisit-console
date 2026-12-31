@@ -54,7 +54,7 @@ export const HealthNewsPanel = ({ healthNewsContext = null }) => {
             </Card>
           )}
 
-          <GroupPanel label="News actions" frosted={false}>
+          <GroupPanel label="News actions" frosted={false} surface="canvas">
             <Action icon={BarChart3} label="Stats" onClick={handleAnalytics} />
             <Action icon={Filter} label="Filters" onClick={handleFilters} />
           </GroupPanel>

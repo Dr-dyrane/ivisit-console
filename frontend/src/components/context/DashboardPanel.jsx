@@ -46,7 +46,7 @@ export const DashboardPanel = ({ todayContext }) => {
   return (
     <div className="space-y-3 px-1" data-today-quick-actions>
       {context.hasError && <p className="px-2 text-xs text-muted-foreground" role="status">Today could not refresh.</p>}
-      <GroupPanel label="Recommended actions" frosted={false} count={null}>
+      <GroupPanel label="Recommended actions" frosted={false} surface="canvas" count={null}>
         {actions.map((action,index) => {
           const canOpen = Boolean(action.path && !action.disabled && typeof context.onNavigate === 'function');
           const opening = canOpen && context.routingPath === action.path;

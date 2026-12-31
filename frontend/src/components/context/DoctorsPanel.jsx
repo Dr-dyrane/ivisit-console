@@ -21,7 +21,7 @@ export const DoctorsPanel = ({ staffContext }) => {
   const handoff = action => afterPanelClose(ref.current?.closest('[role="dialog"]'), action);
   const dispatch = (name, detail) => handoff(() => window.dispatchEvent(new CustomEvent(name, { detail })));
   return <div ref={ref} className="space-y-5 px-1" data-staff-quick-actions>
-    <GroupPanel label="Roster actions" frosted={false}>
+    <GroupPanel label="Roster actions" frosted={false} surface="canvas">
       {context.canManage === true && <Action icon={Plus} tone="success" label="Add doctor" onClick={() => dispatch('openDoctorModal')} />}
       {context.canManageSchedules === true && <Action icon={CalendarClock} tone="primary" label="Schedules" onClick={() => dispatch('openStaffSchedules')} />}
       {staffContext && <><Action icon={BarChart3} label="Statistics" onClick={() => dispatch('openAnalyticsModal')} /><Action icon={Filter} label="Filters" onClick={() => dispatch('openFilters')} /></>}

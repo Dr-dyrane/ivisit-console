@@ -135,7 +135,7 @@ export const MapPanel = () => {
         </div>
       )}
 
-      <GroupPanel label="Map actions" frosted={false}>
+      <GroupPanel label="Map actions" frosted={false} surface="canvas">
         <Action icon={LocateFixed} label="Recenter" tone="primary" handoff={false} chevron={false} onClick={handleRecenter}/>
         <Action icon={RefreshCw} label={loading ? 'Refreshing' : 'Refresh'} busy={loading} tone="success" handoff={false} chevron={false} unavailable={loading} onClick={handleRefresh}/>
       </GroupPanel>

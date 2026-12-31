@@ -97,7 +97,7 @@ export const InsurancePanel = ({ insuranceContext = null }) => {
       )}
 
       <section>
-        <GroupPanel label="Policy actions" frosted={false}>
+        <GroupPanel label="Policy actions" frosted={false} surface="canvas">
           <Action icon={BarChart3} label="Stats" onClick={() => { setActionNotice('Opening policy stats...'); window.dispatchEvent(new CustomEvent('openInsuranceAnalytics')); }} />
           <Action icon={Filter} label="Filters" onClick={() => { setActionNotice('Opening policy filters...'); window.dispatchEvent(new CustomEvent('openInsuranceFilters')); }} />
           <Action icon={Plus} label="Add" unavailable reason={POLICY_CHANGE_UNAVAILABLE_MESSAGE} />

@@ -42,7 +42,7 @@ export const PricingContextPanel = ({ pricingContext = null }) => {
   };
   return <div ref={ref} className="space-y-5 px-1" data-pricing-quick-actions>
     {pricingContext?.error&&<p role="alert" className="px-1 text-sm text-muted-foreground">{pricingContext.error}</p>}
-    <GroupPanel label="Pricing actions" frosted={false}>
+    <GroupPanel label="Pricing actions" frosted={false} surface="canvas">
       {actions.map((action,index)=><React.Fragment key={action.label}><Action {...action}/></React.Fragment>)}
     </GroupPanel>
     {focused&&<GroupPanel label="Current rule" frosted={false}>{rateRow(focused)}</GroupPanel>}

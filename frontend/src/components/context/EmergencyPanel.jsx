@@ -44,7 +44,7 @@ export const EmergencyPanel = ({ requestContext }) => {
   );
   return (
     <div ref={panelRef} className="space-y-5 px-1" data-request-quick-actions>
-      <GroupPanel label="Request actions" frosted={false}>
+      <GroupPanel label="Request actions" frosted={false} surface="canvas">
         {actions.map((action,index)=><React.Fragment key={action.label}> {actionRow(action)}</React.Fragment>)}
       </GroupPanel>
       {context.errorMessage && <p className="px-1 text-xs text-muted-foreground" role="status" aria-live="polite">Requests could not refresh. Retry from the list.</p>}
