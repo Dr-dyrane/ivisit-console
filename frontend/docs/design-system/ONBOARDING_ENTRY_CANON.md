@@ -24,3 +24,6 @@ Use the welcoming “Let’s get to know you.” headline with a single quiet �
 
 ### Entry Ivi and recovery
 Use one guidance-only EntryIviSheet on sign-in, account creation, organization onboarding and password recovery: canonical MobileDetailSheet, centered workflow chrome, shared immersive coral welcome, reply motion and sticky composer. Keep the originating form mounted; closing restores the trigger. No authenticated tools, history, account lookup, credential transmission or automatic recovery requests. Forgot/Setup/Verify retain the existing explicit receivers. Set password uses the same responsive entry grid, 56px fields, 16px rhythm and PrimaryButton; enable only after the existing minimum-length and password-match validation succeeds. Missing/expired links retain retry and return-to-sign-in.
+
+### Organization name (review candidate)
+Flatten the enclosing form, keeping the segmented mode and field materials distinct. Match the shared Login coral, typography, responsive hero gap, 56px field and 16px form rhythm; carry the chosen organization type as subtitle. Keep accessible name labels, explicit lookup, optional check guidance and required existing-facility selection. Preserve the approved chooser, back/continue rail and receiver contracts.

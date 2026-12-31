@@ -93,7 +93,7 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className={card === "name" ? "space-y-4" : "space-y-6"}>
       {(!card || card === "type") && <div data-onboarding-type-group className="flex flex-col px-3 py-1.5" role="group" aria-label="Organization type">
         {ORGANIZATION_TYPES.map(({ value, label, icon: Icon, path, detail }) => {
           const selected = formData.organizationType === value;
@@ -151,7 +151,7 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
       </div>
 
       <div>
-        <label htmlFor="organization-name" className="mb-2 block text-sm font-medium text-muted-foreground">Organization or facility name</label>
+        <label htmlFor="organization-name" className={card === "name" ? "sr-only" : "mb-2 block text-sm font-medium text-muted-foreground"}>Organization or facility name</label>
         <div className="relative rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
           {searching ? (
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" role="status" aria-label="Searching facilities"><Loader2 className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" /></span>
@@ -183,8 +183,8 @@ export const OrganizationTypeStep = ({ card = null, onContinue }) => {
                 void runSearch();
               }
             }}
-            placeholder={isExistingMode ? 'Name or address' : undefined}
-            className="h-14 w-full bg-transparent pl-12 pr-28 text-base placeholder:text-muted-foreground/60"
+            placeholder={isExistingMode ? 'Name or address' : 'Organization name'}
+            className="h-14 w-full rounded-inner bg-transparent pl-12 pr-28 text-base placeholder:text-muted-foreground/60"
           />
           <button type="button" onClick={runSearch} disabled={query.length < 3 || searching}
             className="absolute right-2 top-1/2 flex h-10 -translate-y-1/2 items-center justify-center rounded-button bg-foreground/[0.06] px-3 text-xs font-semibold disabled:opacity-40"
