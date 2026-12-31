@@ -11,3 +11,9 @@ Founder-approved local review at `3f427b76`. This is a scoped entry design decis
 - **Evidence and hygiene.** Preserve behavior, permissions, canonical receivers, and exact local review evidence. Update only affected Genflix guides after the final full entry review. Do not deploy this candidate without release gates.
 
 Reference: review ledger `reviews/fresh-console/DECISION.md`, actual 450×854 released-vs-candidate comparison, exact local builds and focused tests. Login and account design review next; these rules are a foundation, not a mandate to remove necessary form structure.
+
+### Entry and authentication continuity
+
+Center the message, not the combined width of the message and its accessories. A symmetrical space around the label lets functional icons remain independently positioned with accessible tap targets. Apply this to the login registration prompt, registration link, and back/retry actions; do not globally override every icon-and-text control.
+
+The welcome screen has no decorative header, enclosing form card, redundant email heading or premature help. Individual input and provider surfaces remain legible. The appearance toggle belongs to the muted secondary layer; support becomes available after an error or during password/security entry. Account creation retains persistent field labels and password guidance for multi-field review, optional Genflix and Ivi guidance, accurate chapter progress, and explicit exit. Recovery uses its own truthful status, a clear way back to sign in, and the shared primary action material. Never relax verification, account permissions, MFA or recovery checks for visual simplicity.
