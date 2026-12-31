@@ -186,6 +186,14 @@
 .entry-setup-center { min-width: 0; text-align: center; line-height: 1.25; }
 .entry-setup-progress { grid-column: 1 / -1; width: min(100%,21rem); margin-inline: auto; }
 .entry-setup-progress .entry-track { margin-top: .25rem; }
+/* Same monochrome perimeter falloff as workflow primary, but at the
+   existing quiet 70% rail ink. Progress geometry remains untouched. */
+.entry-setup-progress .entry-progress-fill {
+  background: radial-gradient(ellipse at center, hsl(var(--foreground)/.70) 0%, hsl(var(--foreground)/.70) 70%, hsl(var(--foreground)/.644) 90%, hsl(var(--foreground)/.574) 100%);
+}
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .entry-setup-progress .entry-progress-fill { background: hsl(var(--foreground)); }
+}
 .entry-setup-control {
   display: inline-flex;
   width: 44px;

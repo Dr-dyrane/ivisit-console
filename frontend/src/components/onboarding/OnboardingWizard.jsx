@@ -105,7 +105,7 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
   return (
     <EntrySetupChrome exit={exitControl} title={isAccount ? 'Account setup' : currentStepConfig.title} caption={caption}>
       <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress} className="entry-track">
-        <motion.div className="h-full rounded-pill bg-foreground/70" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
+        <motion.div className="h-full rounded-pill entry-progress-fill" animate={{ width: `${journeyProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
       </div>
     </EntrySetupChrome>
   );
