@@ -1,5 +1,5 @@
 import React from 'react';
-import { EntryProviders } from '../../entry/AtlasEntry';
+import { EntryAuthDivider, EntryProviders } from '../../entry/AtlasEntry';
 import {
   AlertCircle,
   ArrowLeft,
@@ -52,11 +52,7 @@ export function EmailLoginStep({
         </PrimaryButton>
       </form>
 
-      <div className="my-3 flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
-        <span className="h-px flex-1 bg-[hsl(var(--muted-foreground)/0.08)]" />
-        or
-        <span className="h-px flex-1 bg-[hsl(var(--muted-foreground)/0.08)]" />
-      </div>
+      <EntryAuthDivider />
 
       <EntryProviders onGoogle={onGoogleSignIn} onApple={onAppleSignIn} busy={isLoading} />
     </>

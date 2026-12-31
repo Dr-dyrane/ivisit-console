@@ -1,10 +1,11 @@
 'use client';
 
-import { EntryProviders } from '../entry/AtlasEntry';
+import { EntryAuthDivider, EntryProviders } from '../entry/AtlasEntry';
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail, UserRound } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useOnboarding } from '../../contexts/OnboardingContext';
+import { PrimaryButton } from '../pages/login/LoginPrimitives';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -69,8 +70,8 @@ export const AdminAccountStep = ({ authPending = false, accountQuestion = 0, set
   };
 
   return (
-    <form className="space-y-4" noValidate onSubmit={submitAccount}>
-      <div className={finalQuestion ? "entry-account-answer" : "entry-account-answer entry-account-inline-row"}>
+    <>
+      <form className="space-y-4" noValidate onSubmit={submitAccount}>
       <div hidden={accountQuestion !== 0}>
         <label htmlFor="admin-full-name" className="sr-only">Full name</label>
         <span className="relative block rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
@@ -136,28 +137,13 @@ export const AdminAccountStep = ({ authPending = false, accountQuestion = 0, set
         </span>
       </div>
 
-      {finalQuestion ? (
-        <button type="submit" disabled={!canContinue} aria-busy={isSubmitting}
-          className="onboarding-forward mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background workflow-primary-falloff hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50">
-          {isSubmitting ? 'Please wait' : 'Create account'}
-          {isSubmitting ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
-        </button>
-      ) : (
-        <button type="submit" aria-label="Continue" title="Continue" disabled={!canContinue}
-          className="entry-account-next flex items-center justify-center rounded-inner bg-foreground text-background workflow-primary-falloff disabled:cursor-not-allowed disabled:opacity-50">
-          <ArrowRight className="h-5 w-5" aria-hidden="true" />
-        </button>
-      )}
-      </div>
-
-      <div className="flex items-center gap-3 py-2 text-xs text-muted-foreground" aria-hidden="true">
-        <span className="h-px flex-1 bg-[hsl(var(--muted-foreground)/0.08)]" />
-        or
-        <span className="h-px flex-1 bg-[hsl(var(--muted-foreground)/0.08)]" />
-      </div>
-
+        <PrimaryButton loading={isSubmitting} disabled={!canContinue}>
+          {finalQuestion ? 'Create account' : 'Continue'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </PrimaryButton>
+      </form>
+      <EntryAuthDivider />
       <EntryProviders onGoogle={signInWithGoogle} onApple={signInWithApple} busy={isSubmitting || authPending} />
-    </form>
+    </>
   );
 };
 

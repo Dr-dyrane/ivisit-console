@@ -72,7 +72,8 @@ test('account progresses one field at a time with guarded final submit and optio
     expect(host.querySelector('#admin-full-name').closest('[hidden]')).toBeNull();
     expect(host.querySelector('#admin-work-email').closest('[hidden]')).not.toBeNull();
     expect(password.closest('[hidden]')).not.toBeNull();
-    expect(cta.classList.contains('entry-account-next')).toBe(true);
+    expect(cta.classList.contains('w-full')).toBe(true);
+    expect(cta.classList.contains('workflow-primary-falloff')).toBe(true);
     expect(buttons('Ask Ivi')).toHaveLength(0);
     expect(host.querySelector('[data-onboarding-guide]')).toBeNull();
     mockState.isSubmitting = true;
@@ -117,7 +118,7 @@ test('account progresses one field at a time with guarded final submit and optio
     expect(mockCreate).not.toHaveBeenCalled();
     mockState.formData.adminPassword = 'fixture-only-value';
     await render();
-    expect(buttons('Create account')[0].classList.contains('entry-account-next')).toBe(false);
+    expect(buttons('Create account')[0].classList.contains('w-full')).toBe(true);
     await act(async () => buttons('Create account')[0].click());
     expect(mockCreate).toHaveBeenCalledTimes(1);
     mockState.flowError = 'Could not create your account.';

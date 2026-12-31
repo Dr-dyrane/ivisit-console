@@ -139,14 +139,13 @@
   gap: .25rem;
   margin-top: .5rem;
 }
-.entry-journey .entry-account-help { margin-top: var(--ds-layout-section-gap, 1.5rem); }
+.entry-journey .entry-account-help { margin-top: var(--ds-layout-focus-gap, 2.5rem); }
 .entry-help button { margin: 0; }
 .entry-journey .entry-help [data-onboarding-guide] { flex: 0 1 auto; }
 @media (max-height: 42rem) and (max-width: 47.99rem) {
   .entry-choices [role="group"] > button { min-height: 4rem; }
   .entry-journey .entry-grid:has(.entry-choices) { gap: .75rem; padding-block: .5rem; }
 }
-.entry-task[data-onboarding-card="account"] form > div[aria-hidden] { padding-block: 0; }
 .entry-journey .onboarding-action-rail { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; }
 .entry-journey .onboarding-action-rail .onboarding-forward { flex: 1; min-width: 0; }
 .entry-journey .onboarding-back { flex: 0 0 48px; width: 48px; height: 48px; }
@@ -154,8 +153,7 @@
 .entry-extras button { margin-block: 0; padding-inline: .5rem; }
 .entry-extras [data-onboarding-guide] { flex: 1 1 13rem; }
 @media (max-width: 47.99rem) {
-  .entry-journey .entry-grid { padding-block: .875rem; }
-  .entry-journey .entry-grid:not(:has([data-onboarding-card="account"])) { gap: 1rem; }
+  .entry-journey .entry-grid:not(:has([data-onboarding-card="account"])) { padding-block: .875rem; gap: 1rem; }
   .entry-registration { padding-top: .5rem; }
   .entry-journey:not(:has([data-onboarding-card="account"])) .entry-hero [data-ivi-mark] { width: clamp(4.5rem,12dvh,7rem); margin-bottom: .375rem; }
   .entry-journey:not(:has([data-onboarding-card="account"])) .entry-hero h1 { font-size: clamp(1.6rem,7vw,2rem); }
@@ -237,10 +235,5 @@
   .atlas-entry.onboarding-native-setup:not(.onboarding-native-setup-demo) { padding-block-start: max(1.75rem,env(safe-area-inset-top)); }
 }
 
-/* One field and a sibling action; match the 56px field and keep
-   an explicit full-width primary action for final account creation. */
-.entry-account-inline-row { display:grid; grid-template-columns:minmax(0,1fr) 56px; align-items:center; gap:var(--ds-space-2,.5rem); }
-.entry-account-inline-row > div:not([hidden]) { min-width:0; }
-.entry-task button.entry-account-next[type="submit"] { width:56px; height:56px; min-height:56px; padding:0; }
-.entry-task button.entry-account-next[type="submit"] > svg { position:static; }
+/* The chapter back button is independent of the centered title. */
 .entry-setup-account-back { position:fixed; top:max(8px,env(safe-area-inset-top,0px)); left:max(8px,env(safe-area-inset-left,0px)); width:44px; height:44px; z-index:10; }

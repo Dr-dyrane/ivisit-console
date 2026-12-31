@@ -36,6 +36,14 @@ export function EntryHero({children}) {
   );
 }
 
+export function EntryAuthDivider() {
+  return <div className="my-3 flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
+    <span className="h-px flex-1 bg-[hsl(var(--muted-foreground)/0.08)]" />
+    or
+    <span className="h-px flex-1 bg-[hsl(var(--muted-foreground)/0.08)]" />
+  </div>;
+}
+
 // Enable only on an origin with a verified web provider and callback.
 export function EntryProviders({onGoogle, onApple, busy}) {
   const appleEnabled = process.env.REACT_APP_CONSOLE_APPLE_OAUTH === 'true' && Boolean(onApple);
