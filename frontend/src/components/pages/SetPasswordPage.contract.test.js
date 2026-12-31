@@ -50,7 +50,7 @@ describe('Set Password Page 20 admission contract', () => {
     expect(page).toContain('Return to sign in');
     expect(page).toContain('Try again');
     expect(page).toContain('onClick={verifyRecoverySession}');
-    expect(page).toContain('<ThemeToggle size="xs" />');
+    expect(page).toContain('<ThemeToggle size="lg" variant="canvas" />');
     expect(page).not.toContain('sessionVerified');
 
     expect(auth).toContain("} else if (event === 'PASSWORD_RECOVERY') {");
@@ -86,6 +86,9 @@ describe('Set Password Page 20 admission contract', () => {
       expect(page).toContain(token);
     }
     expect(page).toContain('animate-pulse');
+    expect(page).toContain('entry-task entry-login-task');
+    expect(page).toContain('workflow-primary-falloff');
+    expect(page).not.toContain('entry-top');
     expect(page).toContain('overflow-y-auto');
     expect(page).not.toContain('bg-primary');
     expect(page).not.toContain('text-primary');

@@ -80,8 +80,8 @@ export function PasswordLoginStep({
 }) {
   return (
     <>
-      <button type="button" onClick={onBack} className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Change email
+      <button type="button" onClick={onBack} className="entry-auth-back mb-2 min-h-11 text-center text-sm font-semibold text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /><span>Change email</span>
       </button>
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
@@ -112,11 +112,11 @@ export function PasswordLoginStep({
         </PrimaryButton>
       </form>
       {onVerificationLink && (
-        <div className="mt-5 text-sm text-muted-foreground">
+        <div className="mt-4 text-center text-sm text-muted-foreground">
           {verificationRequested ? (
             <p role="status">If this email can be verified, a link will arrive shortly.</p>
           ) : (
-            <button type="button" className="font-semibold underline underline-offset-4" onClick={onVerificationLink} disabled={isLoading}>
+            <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={onVerificationLink} disabled={isLoading}>
               Verify email for first sign-in
             </button>
           )}
@@ -131,11 +131,11 @@ export function PasswordLoginStep({
           </div>
         </div>
       ) : (
-        <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3">
-          <button type="button" onClick={onForgotPassword} disabled={isLoading} className="text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50">
+        <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1">
+          <button type="button" onClick={onForgotPassword} disabled={isLoading} className="min-h-11 text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50">
             Forgot password?
           </button>
-          <button type="button" onClick={onSetupLink} disabled={isLoading} className="text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50">
+          <button type="button" onClick={onSetupLink} disabled={isLoading} className="min-h-11 text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50">
             Set up password
           </button>
         </div>
@@ -168,10 +168,9 @@ export function SecurityLoginStep({
   return (
     <>
       {securityPending && !retainCodeDuringCheck ? (
-        <div role="status" className="flex min-h-40 flex-col items-center justify-center rounded-inner bg-foreground/[0.035] px-6 py-8 text-center dark:bg-white/[0.05]">
+        <div role="status" className="flex min-h-40 flex-col items-center justify-center px-6 py-8 text-center">
           <Loader2 className="mb-3 h-5 w-5 animate-spin text-muted-foreground" aria-hidden="true" />
           <p className="text-sm font-semibold">Confirming this session</p>
-          <p className="mt-1 text-xs text-muted-foreground">This should only take a moment.</p>
         </div>
       ) : assuranceLookupFailed || challengeFailed ? (
         <div role="alert" className="rounded-inner bg-destructive/[0.07] p-4">
@@ -184,7 +183,7 @@ export function SecurityLoginStep({
             onClick={assuranceLookupFailed ? onRetryAssurance : onRetryChallenge}
             disabled={isLoading}
             aria-busy={isLoading}
-            className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-button bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-55"
+            className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-button bg-foreground px-4 text-sm font-semibold text-background workflow-primary-falloff disabled:opacity-55"
           >
             {isLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {assuranceLookupFailed ? 'Retry security check' : 'Start a new security check'}
@@ -216,13 +215,13 @@ export function SecurityLoginStep({
             type="button"
             onClick={onRetryChallenge}
             disabled={isLoading || securityPending}
-            className="w-full text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50"
+            className="min-h-11 w-full text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50"
           >
             Start a new security check
           </button>
         </form>
       ) : (
-        <div role="status" className="flex min-h-40 flex-col items-center justify-center rounded-inner bg-foreground/[0.035] px-6 py-8 text-center dark:bg-white/[0.05]">
+        <div role="status" className="flex min-h-40 flex-col items-center justify-center px-6 py-8 text-center">
           <Loader2 className="mb-3 h-5 w-5 animate-spin text-muted-foreground" aria-hidden="true" />
           <p className="text-sm font-semibold">Preparing security check</p>
         </div>
@@ -232,7 +231,7 @@ export function SecurityLoginStep({
         type="button"
         onClick={onUseAnotherAccount}
         disabled={isLoading || mfaChallenge?.status === 'verifying'}
-        className="mt-5 w-full text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50"
+        className="mt-3 min-h-11 w-full text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50"
       >
         Use another account
       </button>

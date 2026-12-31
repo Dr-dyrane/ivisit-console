@@ -216,7 +216,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
           </EntryHero>
         </div>
         <div>
-          <div data-onboarding-card={card.id} className={taskVisible && card.id === 'type' ? 'entry-task entry-choices' : 'entry-task surface-group rounded-card'}>
+          <div data-onboarding-card={card.id} className={taskVisible && card.id === 'type' ? 'entry-task entry-choices' : taskVisible && card.id === 'account' ? 'entry-task entry-login-task' : 'entry-task surface-group rounded-card'}>
             {helpOpen && (
               <OnboardingIviHelp card={card} profile={profile} organizationType={formData.organizationType}
                 organizationMode={formData.organizationMode} correctionMode={correctionMode}

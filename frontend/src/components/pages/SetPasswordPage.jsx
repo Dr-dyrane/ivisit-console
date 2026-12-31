@@ -170,15 +170,7 @@ export const SetPasswordPage = () => {
 
   return (
     <AtlasEntry className="min-h-[100dvh] overflow-y-auto">
-      <header className="entry-top">
-        <Link to="/login" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to sign in
-        </Link>
-        <ThemeToggle size="xs" />
-      </header>
-
-      <main className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-5xl items-start justify-center px-5 pb-10 pt-8 sm:items-center sm:px-8 sm:py-12">
+      <main className="mx-auto my-auto flex w-full max-w-[440px] flex-col justify-center py-8">
         <section className="w-full max-w-[440px]" aria-live="polite">
           {recoveryStatus === 'checking' && (
             <div role="status" className="text-center">
@@ -204,11 +196,11 @@ export const SetPasswordPage = () => {
                 tone="danger"
               />
               <div className="mt-8 space-y-3">
-                <Link to="/login" className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background shadow-e2 hover:bg-foreground/90">
-                  Return to sign in <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <Link to="/login" className="relative flex h-12 w-full items-center justify-center rounded-button bg-foreground px-10 text-center text-sm font-semibold text-background workflow-primary-falloff hover:bg-foreground/90">
+                  Return to sign in <ArrowRight className="absolute right-4 h-4 w-4" aria-hidden="true" />
                 </Link>
-                <button type="button" onClick={verifyRecoverySession} className="flex h-11 w-full items-center justify-center gap-2 rounded-button text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.055] hover:text-foreground">
-                  <RefreshCw className="h-4 w-4" aria-hidden="true" /> Try again
+                <button type="button" onClick={verifyRecoverySession} className="entry-auth-back min-h-11 text-center rounded-button text-sm font-semibold text-muted-foreground hover:text-foreground">
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" /><span>Try again</span>
                 </button>
               </div>
             </div>
@@ -221,7 +213,7 @@ export const SetPasswordPage = () => {
           {recoveryStatus === 'ready' && (
             <div>
               <EntryHero><h1>Set your password</h1><p>Use at least 8 characters.</p></EntryHero>
-              <form onSubmit={handleSetPassword} className="entry-task surface-group rounded-card mt-6 space-y-3">
+              <form onSubmit={handleSetPassword} className="entry-task entry-login-task mt-6 space-y-3">
                 <div>
                   <label htmlFor="new-password" className="sr-only">New password</label>
                   <div className="relative rounded-inner bg-foreground/[0.045] focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
@@ -250,12 +242,20 @@ export const SetPasswordPage = () => {
                   </p>
                 )}
 
-                <button type="submit" disabled={loading} aria-busy={loading} data-state={loading ? 'pending' : 'ready'} className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background shadow-e2 transition-[background,transform] hover:bg-foreground/90 active:scale-[0.99] disabled:opacity-55">
+                <button type="submit" disabled={loading} aria-busy={loading} data-state={loading ? 'pending' : 'ready'} className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background workflow-primary-falloff transition-[background,transform] hover:bg-foreground/90 active:scale-[0.99] disabled:opacity-55">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <>Set password <ArrowRight className="h-4 w-4" aria-hidden="true" /></>}
                 </button>
               </form>
             </div>
           )}
+          <div className="entry-login-secondary">
+            {recoveryStatus !== 'missing' && recoveryStatus !== 'error' && recoveryStatus !== 'success' && (
+              <Link to="/login" className="entry-auth-back min-h-11 text-center text-sm font-semibold text-muted-foreground hover:text-foreground">
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /><span>Back to sign in</span>
+              </Link>
+            )}
+            <div className="entry-login-utilities"><ThemeToggle size="lg" variant="canvas" /></div>
+          </div>
         </section>
       </main>
     </AtlasEntry>

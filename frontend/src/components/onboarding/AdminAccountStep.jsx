@@ -62,7 +62,6 @@ export const AdminAccountStep = ({ authPending = false }) => {
         <span className="relative block rounded-inner bg-foreground/[0.045] transition-colors focus-within:bg-foreground/[0.07] dark:bg-white/[0.06] dark:focus-within:bg-white/[0.09]">
           <UserRound className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
-            autoFocus
             type="text"
             autoComplete="name"
             value={formData.adminFullName}
@@ -80,6 +79,7 @@ export const AdminAccountStep = ({ authPending = false }) => {
           <input
             type="email"
             autoComplete="email"
+            placeholder="name@organization.com"
             value={formData.adminEmail}
             onChange={(event) => updateFormData({ adminEmail: event.target.value })}
             className="h-14 w-full bg-transparent pl-12 pr-4 text-base placeholder:text-muted-foreground/60"
@@ -113,7 +113,7 @@ export const AdminAccountStep = ({ authPending = false }) => {
       </label>
 
       <button type="submit" disabled={!canContinue} aria-busy={isSubmitting}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50">
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-button bg-foreground text-sm font-semibold text-background workflow-primary-falloff hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50">
         {isSubmitting ? 'Please wait' : 'Continue'}
         {isSubmitting ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
       </button>
