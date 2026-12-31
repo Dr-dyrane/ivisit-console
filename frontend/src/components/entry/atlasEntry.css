@@ -164,7 +164,7 @@
      and consent inherit the same responsive hero-to-task rhythm as Login. */
   .entry-journey .entry-grid:has([data-onboarding-card="type"]) { gap: 1rem; }
   .entry-registration { padding-top: .5rem; }
-  .entry-journey:not(:has([data-onboarding-card="account"], [data-onboarding-card="name"], [data-onboarding-card="contact"], [data-onboarding-card="location"], [data-onboarding-card="registration"])) .entry-hero [data-ivi-mark] { width: clamp(4.5rem,12dvh,7rem); margin-bottom: .375rem; }
+  /* Ivi is the continuous character across every entry question; use the shared responsive hero sizing. */
   .entry-journey:not(:has([data-onboarding-card="account"], [data-onboarding-card="name"], [data-onboarding-card="contact"], [data-onboarding-card="location"], [data-onboarding-card="registration"])) .entry-hero h1 { font-size: clamp(1.6rem,7vw,2rem); }
   .entry-type-title-line { display: block; }
 }

@@ -56,3 +56,5 @@ Document steps use a concise title and subtitle, a single compact selection grid
 Evidence: `336f0375`, `5810b58b`, `e0c2ed58`, `9a08fa3a`, `84cf7d47`, `b35c7201`, `e043232d`, `c95c55a1`, `b0075223`; corresponding review ledger entries. Do not replace other approved list layouts or the Today two-card law merely because the 2×2 document selection is compact.
 
 Final consent: keep the task flat on Atlas with a concise review-before-live subtitle, actual document count, accessible unboxed checkbox and real Terms/Privacy links. Submit is disabled until actual evidence and explicit consent are valid; review is not approval or automatic activation.
+
+Ivi is one continuous character through Login, Create account and every organization question, including Review, Documents and consent. All entry heroes use the shared responsive coral width and margin; adapt only to viewport, never shrink by chapter. The shared short-height fallback still protects usable space.
