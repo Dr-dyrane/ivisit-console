@@ -11,6 +11,7 @@ export function iviVoiceAmplitude(clip,time){
 }
 const welcome='Hi, I’m Ivi. What’s your name?';
 const arrivalClip='/ivi-narration/arrival.m4a';
+export const IVI_STEP_SETTLE_MS=700;
 const unavailable='Ivi voice is unavailable. Continue using the visible prompts.';
 export function iviPromptClip(prompt){return Object.prototype.hasOwnProperty.call(narration,prompt)?`/ivi-narration/${narration[prompt]}.m4a`:null;}
 
@@ -18,8 +19,9 @@ export function iviPromptClip(prompt){return Object.prototype.hasOwnProperty.cal
 // play; form values, personal subtitles and credential screens never speak.
 export function useIviPromptVoice({scope,promptKey,prompt,blocked,autoEntry=false}){
   const [enabled,setEnabled]=useState(false),[speaking,setSpeaking]=useState(false),[message,setMessage]=useState('');
-  const on=useRef(false),current=useRef(null),seen=useRef(new Set()),arrivalPlayed=useRef(false);
+  const on=useRef(false),current=useRef(null),seen=useRef(new Set()),arrivalPlayed=useRef(false),pending=useRef(null);
   const stop=()=>{
+    if(pending.current!==null){clearTimeout(pending.current);pending.current=null;}
     const item=current.current;if(!item)return;
     current.current=null;clearTimeout(item.timer);item.media.onended=item.media.onerror=item.media.onplaying=item.media.onpause=item.media.onwaiting=null;
     try{item.media.pause();item.media.currentTime=0;}catch{}
@@ -70,7 +72,16 @@ export function useIviPromptVoice({scope,promptKey,prompt,blocked,autoEntry=fals
     if(!on.current||!enabled)return;
     if(seen.current.has(promptKey)){stop();setSpeaking(false);return;}
     if(!prompt){stop();setSpeaking(false);return;}
-    if(!speak(prompt,promptKey))end();
+    // The new step settles visually before narration starts. Stop the
+    // previous question immediately; never allow an old scheduled prompt
+    // to follow a new step, a credential screen or an overlay.
+    stop();setSpeaking(false);
+    pending.current=setTimeout(()=>{
+      pending.current=null;
+      if(!on.current||document.hidden)return;
+      if(!speak(prompt,promptKey))end();
+    },IVI_STEP_SETTLE_MS);
+    return ()=>{if(pending.current!==null){clearTimeout(pending.current);pending.current=null;}};
   },[promptKey,blocked,autoEntry]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>{
     const hide=()=>{if(document.hidden)end();};
