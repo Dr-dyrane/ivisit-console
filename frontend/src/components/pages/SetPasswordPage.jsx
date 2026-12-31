@@ -176,7 +176,7 @@ export const SetPasswordPage = () => {
 
   return (
     <AtlasEntry className="min-h-[100dvh] overflow-y-auto">
-      <main className={recoveryStatus === "ready" ? "entry-grid" : "mx-auto my-auto flex w-full max-w-[440px] flex-col justify-center py-8"}>
+      <main className={recoveryStatus === "ready" ? "entry-grid entry-anchored-grid" : "mx-auto my-auto flex w-full max-w-[440px] flex-col justify-center py-8"}>
         {recoveryStatus === "ready" && <EntryHero><h1>Set your password</h1><p>Use at least 8 characters.</p></EntryHero>}
         <section className="w-full" aria-live="polite">
           {recoveryStatus === 'checking' && (

@@ -68,3 +68,6 @@ Copy is content, not a spacer: the [global copy-justification rule](CONSOLE_DESI
 
 
 **Final receipt.** After verified provisioning, use one centered Atlas receipt, organization name under the title, flat copyable identification/status rows and Open Console. Review remains pending; ownership remains unchanged until approval. Missing or mismatched receipt fails closed with an appropriate return action. Isolated practice shows Practice complete, never claims a live submission. The entry bloom takes one gentle 2% four-second breath after its 640ms arrival, then rests; Reduce Motion is static and small launcher glyphs remain still.
+
+
+**Stable entry anchor.** On roomy viewports Login, progressive account creation, password setup and organization onboarding share a single responsive vertical hero origin and headline scale. Reserve the footprint of the three organization choices for smaller task states; do not shrink the page around one input. The form enters the same region and the CTA stays stable until content actually grows. Long text, validation, discovery results and compact/keyboard viewports may expand or scroll in normal flow; never clip or force filler.

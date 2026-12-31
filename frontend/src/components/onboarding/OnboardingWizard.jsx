@@ -233,7 +233,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
   return (
     <section className="entry-journey" aria-labelledby={watchingGuide?"onboarding-guide-title":"onboarding-step-title"}>
       {taskVisible ? <Navigation {...navigation} />  : <EntrySetupChrome exit={currentExitControl} />}
-      <div className={taskVisible ? 'entry-grid' : 'entry-overlay'}>
+      <div className={taskVisible ? 'entry-grid entry-anchored-grid' : 'entry-overlay'}>
         <div hidden={!taskVisible}>
           <EntryHero reserveSubtitle={["account", "name", "contact", "location", "registration"].includes(card.id)}>
             <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.id === 'type' ? <><span className="entry-type-title-line">What type</span>{' '}<span className="entry-type-title-line">of organization?</span></> : card.id === 'account' ? accountHeading : card.title}</h1>

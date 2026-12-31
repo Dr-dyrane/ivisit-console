@@ -291,15 +291,6 @@
    independent of the centered Login rhythm. The muted footer reserves the
    same two-row footprint; compact/short viewports keep natural document flow. */
 @media (min-height: 50rem) and (min-width: 24rem) {
-  .entry-journey:has([data-onboarding-card="account"]):not(:has(.entry-overlay)) {
-    position:relative;
-  }
-  .entry-journey:has([data-onboarding-card="account"]):not(:has(.entry-overlay)) > .entry-setup-chrome {
-    position:absolute;
-    inset-inline:0;
-    top:0;
-    margin-inline:auto;
-  }
   .entry-journey:has([data-onboarding-card="account"]) .entry-account-help {
     min-height:88px;
     align-content:flex-start;
@@ -311,3 +302,59 @@
 .entry-task [data-address-editor][data-address-entry] > * { margin-block:0; }
 .entry-task [data-address-entry] [data-workflow-field] { background:var(--ds-surface-input); padding:0 1rem; }
 .entry-task [data-address-entry] [data-workflow-field] :is(input,select) { height:3.5rem; border-radius:var(--radius-inner); }
+
+
+/* The entry canvas has a fixed visual anchor, not a vertically re-centered
+   form on every question. On roomy viewports a shared hero/task grid leaves
+   the space of the three choices available even when only one field remains.
+   Content can grow naturally; short viewports/keyboard retain the scrollable
+   normal-flow layout above. */
+@media (min-height: 45rem) {
+  .atlas-entry:has(.entry-anchored-grid) {
+    --entry-hero-start: clamp(7.25rem,19dvh,12rem);
+    --entry-mark-size: clamp(5.5rem,17dvh,9rem);
+    --entry-mark-gap: .75rem;
+    --entry-heading-size: clamp(1.75rem,8vw,2.25rem);
+    --entry-choice-space: calc(3 * clamp(4.5rem,10dvh,5.5rem) + .75rem);
+    position: relative;
+    padding-block-start: var(--entry-hero-start);
+  }
+  .atlas-entry.onboarding-native-setup:has(.entry-anchored-grid) { padding-block-start: var(--entry-hero-start); }
+  .atlas-entry:has(.entry-anchored-grid) .entry-registration { padding-top: 0; }
+  .entry-journey:has(> .entry-anchored-grid) { position: static; }
+  .entry-journey:has(> .entry-anchored-grid) > .entry-setup-chrome {
+    position: absolute;
+    top: max(.75rem,env(safe-area-inset-top));
+    inset-inline: var(--entry-edge);
+    width: min(calc(100% - var(--entry-edge) * 2),74rem);
+    margin-inline: auto;
+  }
+  .onboarding-native-setup-demo .entry-journey:has(> .entry-anchored-grid) > .entry-setup-chrome { top: max(44px,calc(env(safe-area-inset-top,0px) + 40px)); }
+  .atlas-entry .entry-anchored-grid,
+  .atlas-entry .entry-journey .entry-anchored-grid:has([data-onboarding-card]) {
+    margin: 0 auto auto;
+    align-items: start;
+    padding-block: 0 1rem;
+    gap: clamp(1rem,4dvh,2rem);
+  }
+  .atlas-entry .entry-anchored-grid .entry-hero {
+    min-block-size: calc(var(--entry-mark-size) + var(--entry-mark-gap) + var(--entry-heading-size) * 2.18);
+  }
+  .atlas-entry .entry-anchored-grid .entry-hero h1 { font-size: var(--entry-heading-size); }
+  .entry-anchored-grid [data-onboarding-card]:not([data-onboarding-card="account"]) {
+    min-block-size: var(--entry-choice-space);
+  }
+}
+@media (min-height: 45rem) and (min-width: 48rem) {
+  .atlas-entry:has(.entry-anchored-grid) {
+    --entry-hero-start: clamp(9rem,29dvh,19rem);
+    --entry-mark-size: clamp(8rem,14vw,12.5rem);
+    --entry-mark-gap: 1.5rem;
+    --entry-heading-size: clamp(2.25rem,3.65vw,3.375rem);
+  }
+  .atlas-entry .entry-anchored-grid,
+  .atlas-entry .entry-journey .entry-anchored-grid:has([data-onboarding-card]) {
+    gap: clamp(1.875rem,5vw,5rem);
+  }
+  .entry-anchored-grid > :nth-child(2) { padding-block-start: var(--entry-mark-gap); }
+}
