@@ -114,7 +114,7 @@ export function PasswordLoginStep({
           {verificationRequested ? (
             <p role="status">If this email can be verified, a link will arrive shortly.</p>
           ) : (
-            <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={onVerificationLink} disabled={isLoading}>
+            <button type="button" className="min-h-11 font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50" onClick={onVerificationLink} disabled={isLoading}>
               Verify email for first sign-in
             </button>
           )}
@@ -130,10 +130,10 @@ export function PasswordLoginStep({
         </div>
       ) : (
         <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1">
-          <button type="button" onClick={onForgotPassword} disabled={isLoading} className="min-h-11 text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50">
+          <button type="button" onClick={onForgotPassword} disabled={isLoading} className="min-h-11 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50">
             Forgot password?
           </button>
-          <button type="button" onClick={onSetupLink} disabled={isLoading} className="min-h-11 text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50">
+          <button type="button" onClick={onSetupLink} disabled={isLoading} className="min-h-11 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50">
             Set up password
           </button>
         </div>
@@ -213,7 +213,7 @@ export function SecurityLoginStep({
             type="button"
             onClick={onRetryChallenge}
             disabled={isLoading || securityPending}
-            className="min-h-11 w-full text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50"
+            className="min-h-11 w-full text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50"
           >
             Start a new security check
           </button>
@@ -229,7 +229,7 @@ export function SecurityLoginStep({
         type="button"
         onClick={onUseAnotherAccount}
         disabled={isLoading || mfaChallenge?.status === 'verifying'}
-        className="mt-3 min-h-11 w-full text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50"
+        className="mt-3 min-h-11 w-full text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50"
       >
         Use another account
       </button>

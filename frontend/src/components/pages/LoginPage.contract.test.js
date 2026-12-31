@@ -124,6 +124,7 @@ describe('Login Page 19 admission contract', () => {
     expect(page).not.toContain('Email first');
     expect(page).not.toContain('Step by step');
     expect(page).not.toContain('Public sign-in');
+    expect(read('src/components/pages/login/LoginSteps.jsx')).not.toContain('underline-offset-4');
     expect(page).not.toContain('bg-primary');
     expect(page).not.toContain('text-primary');
     expect(page).not.toContain('bg-gradient');
