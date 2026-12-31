@@ -275,7 +275,7 @@ describe('PageDataContext public behavior', () => {
     await act(flushPromises);
 
     expect(mockGetEmergencyRequestsPageStats).toHaveBeenCalledWith({}, undefined, true);
-    expect(mockGetEmergencyRequests).toHaveBeenCalledWith({ quiet: true, limit: 10 });
+    expect(mockGetEmergencyRequests).toHaveBeenCalledWith({ quiet: true, limit: 10, includePatientAvatars: true });
     expect(mockGetVerificationStats).toHaveBeenCalledWith();
     expect(mockGetDoctors).toHaveBeenCalledWith({ quiet: true });
     expect(mockGetUserStatistics).toHaveBeenCalledWith({ quiet: true });
@@ -557,7 +557,7 @@ describe('PageDataContext public behavior', () => {
 
     expect(mockRemoveChannel.mock.calls.map(([channel]) => channel)).toEqual(mountedChannels);
     expect(mockGetEmergencyRequestsPageStats).toHaveBeenCalledWith({}, undefined, true);
-    expect(mockGetEmergencyRequests).toHaveBeenCalledWith({ quiet: true, limit: 10 });
+    expect(mockGetEmergencyRequests).toHaveBeenCalledWith({ quiet: true, limit: 10, includePatientAvatars: true });
     expect(mockGetDoctors).toHaveBeenCalledWith({ quiet: true });
     expect(mockGetProfiles).toHaveBeenCalledWith({ quiet: true });
 
