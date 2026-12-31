@@ -150,3 +150,6 @@ These are the complete incremental commits from the baseline to the local implem
 | `5e05b3dc` | Center passive document guidance in reserved entry space |
 | `27143849` | Remove isolated theme controls from confirmation scenes |
 | `24918a58` | Enforce theme companion rule through entry flow |
+
+## Post-catalogue refinement — 80 BPM Ivi heartbeat
+Supersedes the single four-second breath in the snapshot above. Founder requested a discernible lub-dub: 750ms per cycle, 6% first peak, 3.5% second peak, quiet rest between cycles; initial 640ms arrival retained. The existing mark is the pause/resume control, with shared tooltip, canonical focus and system Reduce Motion (static); no new visible chrome or page-layout shift. Implementation d2f4b62a and a38158f1. 20 focused tests passed, synthetic optimized build and gates passed, rendered browser verified 0.75s infinite animation, paused transform none, resumed 0.75s. The final exact local candidate remains unreleased.
