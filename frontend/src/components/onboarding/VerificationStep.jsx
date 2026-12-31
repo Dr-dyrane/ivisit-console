@@ -169,9 +169,9 @@ export const VerificationStep = ({ card = null }) => {
         />
         <span className="text-sm leading-6 text-muted-foreground">
           I confirm these details are accurate and accept the{' '}
-          <a href="https://www.ivisit.ng/terms" target="_blank" rel="noreferrer" className="font-semibold text-foreground underline underline-offset-4">terms</a>
+          <a href="https://www.ivisit.ng/terms" target="_blank" rel="noreferrer" className="font-semibold text-foreground no-underline hover:text-foreground/80">terms</a>
           {' '}and{' '}
-          <a href="https://www.ivisit.ng/privacy" target="_blank" rel="noreferrer" className="font-semibold text-foreground underline underline-offset-4">privacy policy</a>.
+          <a href="https://www.ivisit.ng/privacy" target="_blank" rel="noreferrer" className="font-semibold text-foreground no-underline hover:text-foreground/80">privacy policy</a>.
         </span>
       </label></>}
     </div>

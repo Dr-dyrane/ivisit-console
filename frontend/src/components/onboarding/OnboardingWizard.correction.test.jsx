@@ -101,6 +101,12 @@ test('correction loads authoritative details, safely retries, requires fresh evi
     expect(host.querySelector('[data-onboarding-card=consent]').classList.contains('surface-group')).toBe(false);
     expect(host.querySelector('.entry-hero p').textContent).toContain('We’ll review your changes first.');
     expect(host.querySelector('input[type=checkbox]').checked).toBe(false);
+    for (const href of ['https://www.ivisit.ng/terms','https://www.ivisit.ng/privacy']) {
+      const link=host.querySelector('a[href="'+href+'"]');
+      expect(link.classList.contains('no-underline')).toBe(true);
+      expect(link.classList.contains('text-foreground')).toBe(true);
+      expect(link.classList.contains('font-semibold')).toBe(true);
+    }
     expect(button('Submit changes').disabled).toBe(true);
     await act(async () => host.querySelector('input[type=checkbox]').click());
     expect(button('Submit changes').disabled).toBe(false);
