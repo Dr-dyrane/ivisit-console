@@ -45,7 +45,7 @@ test('account progresses one field at a time with guarded final submit and optio
   try {
     await render();
     expect(host.querySelector('h1').textContent).toBe('Let’s get to know you.');
-    expect([...host.querySelectorAll('h1 .entry-account-title-line')].map(line => line.textContent)).toEqual(['Let’s get to', 'know you.']);
+    expect(host.querySelector('h1').children).toHaveLength(0);
     expect(host.textContent).toContain('Step 1 of 3');
     expect(host.querySelector('.entry-hero p').textContent).toBe('What should I call you?');
     expect(buttons('Exit setup')).toHaveLength(1);

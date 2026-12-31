@@ -111,8 +111,8 @@ const Navigation = ({ forward = false, authPending, cards, cardIndex, completedC
         aria-label="Back" disabled={isSubmitting || authPending} className="entry-setup-control disabled:opacity-30">
         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       </button> : null}>
-      <div role="progressbar" aria-label="Registration progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={visibleProgress} className="entry-track">
-        <motion.div className="h-full rounded-pill entry-progress-fill" animate={{ width: `${visibleProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
+      <div role="progressbar" aria-label={isAccount ? "Account progress" : "Registration progress"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={visibleProgress} className="entry-track">
+        <motion.div className="h-full rounded-pill entry-progress-fill" initial={false} animate={{ width: `${visibleProgress}%` }} transition={{ duration: reduced ? 0 : 0.25 }} />
       </div>
     </EntrySetupChrome>
   );
@@ -138,10 +138,10 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
   const card=cards[activeIndex];
   const headingRef = useRef(null);
   const [accountQuestion, setAccountQuestion] = useState(0);
-  const accountHeading = confirmationRequired ? ['Check your email.'] : [
-    ["Let’s get to", "know you."],
-    ["What’s your", "work email?"],
-    ["Choose a", "password."],
+  const accountHeading = confirmationRequired ? 'Check your email.' : [
+    "Let’s get to know you.",
+    "What’s your work email?",
+    "Choose a password.",
   ][accountQuestion];
   const accountHelpNeeded = card.id !== 'account' || Boolean(flowError);
   const [paused,setPaused] = useState(false);
@@ -227,7 +227,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
       <div className={taskVisible ? 'entry-grid' : 'entry-overlay'}>
         <div hidden={!taskVisible}>
           <EntryHero>
-            <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.id === 'type' ? <><span className="entry-type-title-line">What type</span>{' '}<span className="entry-type-title-line">of organization?</span></> : card.id === 'account' ? accountHeading.map((line, index) => <React.Fragment key={line}>{index > 0 && ' '}<span className="entry-account-title-line">{line}</span></React.Fragment>) : card.title}</h1>
+            <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.id === 'type' ? <><span className="entry-type-title-line">What type</span>{' '}<span className="entry-type-title-line">of organization?</span></> : card.id === 'account' ? accountHeading : card.title}</h1>
             {card.id === 'account' && accountQuestion === 0 && !confirmationRequired && <p>What should I call you?</p>}
             {(card.id === 'contact' || card.id === 'evidence' ||
               (card.id === 'evidence-intro' && (correctionMode || formData.organizationMode === 'existing'))) && <p>{card.detail}</p>}
