@@ -259,6 +259,13 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
           </div>
           {taskVisible && <Navigation forward {...navigation} />}
           <div hidden={!taskVisible}>
+            {(card.id === 'evidence-intro' || card.id === 'evidence') && !correctionMode
+                && (demo || (user && resumeSaved)) && !isSubmitting && !submissionUncertain && (
+                <button type="button" onClick={() => setPaused(true)}
+                  className="mx-auto mt-2 flex h-11 items-center justify-center gap-2 rounded-button px-4 text-sm font-semibold text-foreground hover:bg-foreground/[0.05]">
+                  Upload later
+                </button>
+              )}
             <div className={(guideMedia ? "entry-extras entry-help" : "entry-extras") + (card.id === "account" ? " entry-account-help" + (!guideMedia ? " entry-login-centered" : "") : "")}>
               {guideMedia && (
                 <OnboardingGuideTrigger ref={guideTrigger} media={guideMedia} onClick={() => setOpenGuideKey(guideKey)} />
@@ -270,13 +277,6 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
                 </button>
               )}
               {taskVisible && appearanceControl}
-              {(card.id === 'evidence-intro' || card.id === 'evidence') && !correctionMode
-                && (demo || (user && resumeSaved)) && !isSubmitting && !submissionUncertain && (
-                <button type="button" onClick={() => setPaused(true)}
-                  className="flex h-11 items-center justify-center gap-2 rounded-button px-4 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground">
-                  Upload later
-                </button>
-              )}
             </div>
             {user && !correctionMode && (
               <p className="mt-4 text-center text-xs text-muted-foreground" role="status">
