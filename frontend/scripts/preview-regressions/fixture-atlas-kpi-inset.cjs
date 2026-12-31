@@ -20,7 +20,7 @@ const origin='http://127.0.0.1:4568';
    const g=await rail.evaluate(el=>{const strip=el.closest('[data-kpi-strip]'),first=el.querySelector('[data-kpi-chip]'),s=getComputedStyle(strip),r=getComputedStyle(el);return {start:s.paddingInlineStart,end:s.paddingInlineEnd,railStart:r.paddingInlineStart,railEnd:r.paddingInlineEnd,first:first.getBoundingClientRect().left-el.getBoundingClientRect().left,wrap:r.flexWrap,overflow:document.documentElement.scrollWidth};});
    assert.equal(g.start,'0px');assert.equal(g.end,'0px');assert.equal(g.railStart,'0px');assert.equal(g.railEnd,'0px');assert.ok(Math.abs(g.first)<2,JSON.stringify(g));assert.equal(g.wrap,'nowrap');assert.equal(g.overflow,width);
    const other=chips.locator('xpath=self::*[@aria-pressed="false"]').first();
-   if(await other.count()){await other.click();assert.equal(await other.getAttribute('aria-pressed'),'true');}
+   if(await other.count()){const label=await other.innerText();await other.click();const selected=rail.locator('[data-kpi-chip][aria-pressed=true]');await selected.first().waitFor();assert.ok((await selected.allTextContents()).some(t=>t.replace(/\s/g,'')===label.replace(/\s/g,'')));}
    console.log(width,route,JSON.stringify(g));
   }
   await p.close();
