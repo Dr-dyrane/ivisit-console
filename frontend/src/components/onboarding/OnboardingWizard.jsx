@@ -226,7 +226,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
             <h1 ref={headingRef} tabIndex={-1} id="onboarding-step-title">{card.id === 'type' ? <><span className="entry-type-title-line">What type</span>{' '}<span className="entry-type-title-line">of organization?</span></> : card.id === 'account' ? accountHeading : card.title}</h1>
             {card.id === 'account' && accountSubtitle && <p>{accountSubtitle}</p>}
             {card.id === 'name' && <p>{card.detail}</p>}
-            {(card.id === 'contact' || card.id === 'location' || (card.id === 'registration' && formData.organizationMode !== 'existing') || card.id === 'evidence' ||
+            {(card.id === 'contact' || card.id === 'location' || (card.id === 'summary' && !correctionMode) || (card.id === 'registration' && formData.organizationMode !== 'existing') || card.id === 'evidence' ||
               (card.id === 'evidence-intro' && (correctionMode || formData.organizationMode === 'existing'))) && <p>{card.detail}</p>}
           </EntryHero>
         </div>

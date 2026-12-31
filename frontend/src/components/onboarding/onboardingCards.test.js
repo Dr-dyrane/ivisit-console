@@ -33,3 +33,8 @@ test('location question keeps selected organization name and type',()=>{
  expect(onboardingCards('essentials',data)[1]).toMatchObject({title:'Where is your hospital?',detail:'Sample',ready:false});
  expect(onboardingCards('essentials',{...data,organizationType:'clinic',organizationMode:'existing',existingFacilityName:'Sample Clinic'})[1]).toMatchObject({title:'Where is your clinic?',detail:'Sample Clinic'});
 });
+
+test('review invites edits only when the registration is editable',()=>{
+ expect(onboardingCards('review',data)[0].detail).toBe('Select any detail to make changes.');
+ expect(onboardingCards('review',data,true)[0].detail).not.toContain('make changes');
+});

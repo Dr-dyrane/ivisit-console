@@ -24,7 +24,7 @@ export function onboardingCards(stage,data,correction=false) {
       card('registration',existing?'Confirm the legal name':'Registration details',existing?'Confirm the legal name and add ownership context if you have it.':(selectedName || 'Registration number is optional.'),filled(data.organizationName,2)),
     ];
     case 'review': return [
-      card('summary',correction?'Review the requested changes':'Review your registration','Check that the organization details are correct.'),
+      card('summary',correction?'Review the requested changes':'Review your registration',correction?'Check the requested changes.':'Select any detail to make changes.'),
       card('evidence-intro',guidance.title,guidance.detail,true,true),
       card('evidence','Add verification documents','Choose the document type, then attach a file.',evidenceValid(data.documents)),
       card('consent',correction?'Submit requested changes':'Ready to submit?','Confirm your details and accept the terms.'),
