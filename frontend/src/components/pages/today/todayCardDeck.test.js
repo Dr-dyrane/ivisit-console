@@ -27,3 +27,16 @@ test('microtrend requires three actually observed distinct values in chronologic
  expect(buildCardTrend(history.slice(0,2))).toBeNull();
  expect(appendCardObservation(history,null,200)).toEqual([]);
 });
+
+test.each([[0,0,null],[6,0,0],[6,6,6],[1240,317,317],[6,7,null],[6,null,null]])('exact proportion at boundaries: %s active / %s waiting', (active,pending,expected)=>{
+ const cards=buildTodayCardDeck({...base,roleKind:'admin',emergencyStats:{active,pending}});
+ expect(cards[0].value).toBe(String(active));
+ expect(cards[0].composition?.value ?? null).toBe(expected);
+});
+test('real rising and falling changes have an honest signed trend, flat/insufficient history is omitted',()=>{
+ for(const [values,label] of [[[1,2,4],'+3 since open'],[[4,3,1],'-3 since open']]){
+  const samples=values.reduce((history,v,i)=>appendCardObservation(history,v,100+i*100),[]);
+  expect(buildCardTrend(samples).shortLabel).toBe(label);
+ }
+ expect(buildCardTrend([1,1,1].reduce((h,v,i)=>appendCardObservation(h,v,i+100),[]))).toBeNull();
+});

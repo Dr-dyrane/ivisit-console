@@ -97,6 +97,9 @@ describe('mobile Today expandable recommendations',()=>{
     await act(async()=>render({...base,composition:{value:0,total:6,label:'0 to review'}}));
     expect(card.querySelector('[data-today-composition-arc]')).toBeNull();
     await act(async()=>render({...base,trend:{points:'2,20 22,11 42,2',shortLabel:'+2 since open',label:'Since opening Today: +2'},composition:{value:2,total:6,label:'2 to review'}}));
+    expect(card.querySelector('[data-today-card-signal="composition"]')).toBeTruthy();
+    expect(card.querySelector('[data-today-card-signal="trend"]')).toBeNull();
+    await act(async()=>render({...base,trend:{points:'2,20 22,11 42,2',shortLabel:'+2 since open',label:'Since opening Today: +2'},composition:{value:0,total:6,label:'0 to review'}}));
     expect(card.querySelector('[data-today-card-signal="trend"]')).toBeTruthy();
     expect(card.querySelector('[data-today-card-signal="composition"]')).toBeNull();
     await act(async()=>render(base));

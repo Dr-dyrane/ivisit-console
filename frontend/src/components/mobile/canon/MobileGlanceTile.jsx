@@ -21,11 +21,15 @@ export const MobileGlanceTile = ({
   const signal = variant === 'signal';
   const metric = splitTodayCount(item.value);
   const ink = TODAY_SIGNAL_INK[item.tone] || TODAY_SIGNAL_INK.muted;
-  const contextSignal = item.trend || item.composition;
-  const footer = item.trend?.shortLabel || item.composition?.label || item.unit || (metric.count !== null ? metric.label : '');
+  // Actionable work has priority over historical change. Keep one signal slot
+  // and one truthful caption; when nothing awaits review, a real trend may lead.
+  const composition = item.composition && (item.composition.value > 0 || !item.trend) ? item.composition : null;
+  const trend = composition ? null : item.trend;
+  const contextSignal = trend || composition;
+  const footer = trend?.shortLabel || composition?.label || item.unit || (metric.count !== null ? metric.label : '');
   if (signal) return (
     <Component
-      {...(interactive ? { type:'button', onClick: event => onPress(event, actionKey, item), disabled:navigationPending, 'aria-busy':isOpening || undefined, whileTap:{scale:0.988}, 'aria-label':`${item.label}: ${item.value}${contextSignal || item.unit ? ', ' + (item.trend?.label || footer) : ''}${isOpening ? ', opening' : ''}` } : {})}
+      {...(interactive ? { type:'button', onClick: event => onPress(event, actionKey, item), disabled:navigationPending, 'aria-busy':isOpening || undefined, whileTap:{scale:0.988}, 'aria-label':`${item.label}: ${item.value}${contextSignal || item.unit ? ', ' + (trend?.label || footer) : ''}${isOpening ? ', opening' : ''}` } : {})}
       {...{[dataAttr]:String(item.label || '').toLowerCase()}}
       data-state={isOpening ? 'opening' : 'idle'}
       data-today-metric-tile
@@ -38,10 +42,10 @@ export const MobileGlanceTile = ({
       <span className={`${metric.count !== null ? 'today-metric-number' : 'today-metric-text'} ${ink} [overflow-wrap:anywhere]`} data-today-metric-value>{metric.count ?? metric.label}</span>
       <span className="today-metric-bottom flex w-full min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="min-w-0">{footer}</span>
-        {isOpening ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true"/> : item.trend ? <svg aria-hidden="true" data-today-card-signal="trend" className="today-card-signal" viewBox="0 0 44 22"><polyline points={item.trend.points} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          : item.composition ? <svg aria-hidden="true" data-today-card-signal="composition" className="today-card-composition" viewBox="0 0 24 24">
+        {isOpening ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true"/> : trend ? <svg aria-hidden="true" data-today-card-signal="trend" className="today-card-signal" viewBox="0 0 44 22"><polyline points={trend.points} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          : composition ? <svg aria-hidden="true" data-today-card-signal="composition" className="today-card-composition" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity=".18" strokeWidth="2.5"/>
-            {item.composition.value > 0 && <circle data-today-composition-arc cx="12" cy="12" r="9" fill="none" stroke="var(--ds-expressive-warning)" strokeWidth="2.5" strokeLinecap="round" pathLength="100" strokeDasharray={`${100 * item.composition.value / item.composition.total} 100`} transform="rotate(-90 12 12)"/>}
+            {composition.value > 0 && <circle data-today-composition-arc cx="12" cy="12" r="9" fill="none" stroke="var(--ds-expressive-warning)" strokeWidth="2.5" strokeLinecap="round" pathLength="100" strokeDasharray={`${100 * composition.value / composition.total} 100`} transform="rotate(-90 12 12)"/>}
           </svg>
           : interactive ? <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true"/> : Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden="true"/> : null}
       </span>
