@@ -178,7 +178,7 @@ export const OnboardingWizard = ({ authPending = false, exitControl = null, appe
 
   // Read only the approved visible question, never the dynamic subtitle
   // (which can contain a name, email, organization, or other private values).
-  const prompt=card.id==='account'?(confirmationRequired?null:accountQuestion===0?`Hi, I’m Ivi. ${accountHeading} What should I call you?`:accountQuestion===1?accountHeading:null):card.title;
+  const prompt=card.id==='account'?(confirmationRequired?null:accountQuestion===0?"Hi, I’m Ivi. What’s your name?":accountQuestion===1?accountHeading:null):card.title;
   const promptVoice=useIviPromptVoice({scope:JSON.stringify([user?.id,profile?.role,profile?.organization_id,Boolean(demo),Boolean(correctionMode)]),promptKey:activeKey+':'+(card.id==='account'?accountQuestion:''),prompt,
     blocked:watchingGuide||helpOpen||paused||authPending||isSubmitting||submissionUncertain||confirmationRequired||isPreparingCorrection||correctionLoadFailed||demoCompleted});
   const voiceLabel=promptVoice.enabled?'Turn off Ivi voice':promptVoice.message?'Try Ivi voice again':'Listen to Ivi';

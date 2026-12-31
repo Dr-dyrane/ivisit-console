@@ -10,9 +10,9 @@ const click=async()=>act(async()=>host.querySelector('button').click());
 beforeEach(()=>{globalThis.IS_REACT_ACT_ENVIRONMENT=true;synth={speaking:false,pending:false,paused:false,getVoices:()=>[local],speak:jest.fn(),cancel:jest.fn()};before=[window.speechSynthesis,window.SpeechSynthesisUtterance];Object.defineProperty(window,'speechSynthesis',{value:synth,writable:true,configurable:true});Object.defineProperty(window,'SpeechSynthesisUtterance',{value:Utterance,writable:true,configurable:true});host=document.createElement('div');document.body.append(host);root=createRoot(host);});
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();window.speechSynthesis=before[0];window.SpeechSynthesisUtterance=before[1];});
 test('no mount/reload audio; deliberate opt-in speaks current visible prompt and subsequent unseen prompt once',async()=>{
- await render({promptKey:1,prompt:'Hi, I’m Ivi. What should I call you?'});expect(synth.speak).not.toHaveBeenCalled();await click();expect(last.text).toContain('What should I call you?');expect(last.voice).toEqual(local);expect(last.rate).toBe(.92);
+ await render({promptKey:1,prompt:'Hi, I’m Ivi. What’s your name?'});expect(synth.speak).not.toHaveBeenCalled();await click();expect(last.text).toContain('What’s your name?');expect(last.voice).toEqual(local);expect(last.rate).toBe(.87);
  await act(async()=>last.onend());await render({promptKey:2,prompt:'What’s your work email?'});expect(last.text).toBe('What’s your work email?');expect(synth.speak).toHaveBeenCalledTimes(2);
- await render({promptKey:1,prompt:'Hi, I’m Ivi. What should I call you?'});expect(synth.speak).toHaveBeenCalledTimes(2);expect(synth.cancel).toHaveBeenCalled();
+ await render({promptKey:1,prompt:'Hi, I’m Ivi. What’s your name?'});expect(synth.speak).toHaveBeenCalledTimes(2);expect(synth.cancel).toHaveBeenCalled();
 });
 test('credential step, help dialog, scope and tab blur stop; resume requires new opt-in',async()=>{
  await render({promptKey:1,prompt:'First prompt'});await click();await render({promptKey:2,prompt:null});expect(synth.cancel).toHaveBeenCalled();expect(synth.speak).toHaveBeenCalledTimes(1);

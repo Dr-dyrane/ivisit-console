@@ -1,7 +1,7 @@
 import React,{act,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {CopilotComposer} from './CopilotComposer';
-import {privateVoiceReply} from '../hooks/useIviVoiceConversation';
+import {privateVoiceReply,findLocalVoice} from '../hooks/useIviVoiceConversation';
 jest.mock('../../../lib/supabase',()=>({demoPreviewEnabled:false}));
 let mockAuth={user:{id:'a'},profile:{id:'a',role:'org_admin',organization_id:'org'}};
 jest.mock('../../../contexts/AuthContext',()=>({useAuth:()=>mockAuth}));
@@ -36,4 +36,13 @@ test('private operational response is a generic read-on-screen cue; scope change
 });
 test('close, blur or pending reply does not start speech',async()=>{
  await render({pending:true});await click('Start voice conversation');await type('Review');await click('Send message');expect(synth.speak).not.toHaveBeenCalled();await act(async()=>window.dispatchEvent(new Event('blur')));expect(button('Start voice conversation')).not.toBeNull();
+});
+
+test('prefer conversational local preset, never a remote voice with the desired name',()=>{
+ const preferred={name:'Shelley (English (United States))',lang:'en-US',localService:true};
+ const alternate={name:'Tessa',lang:'en-ZA',localService:true};
+ const remoteNamed={name:'Shelley',lang:'en-US',localService:false,default:true};
+ expect(findLocalVoice({getVoices:()=>[remoteNamed,local,alternate,preferred]},'en-US')).toBe(preferred);
+ expect(findLocalVoice({getVoices:()=>[remoteNamed,local,alternate]},'en')).toBe(alternate);
+ expect(findLocalVoice({getVoices:()=>[remoteNamed]},'en-US')).toBeNull();
 });

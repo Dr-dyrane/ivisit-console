@@ -7,6 +7,19 @@ export const privateVoiceReply='Your response is ready. Review the details on sc
 export function findLocalVoice(synth,lang){
   const language=String(lang||'en-US').toLowerCase(),family=language.split('-')[0];
   const voices=Array.from(synth?.getVoices?.()||[]).filter(voice=>voice.localService===true);
+  // These are existing local system voice options, never a named-person imitation.
+  // Prefer known conversational female presets; do not choose novelty voices.
+  if(family==='en'){
+    const english=voices.filter(voice=>voice.lang?.toLowerCase().split('-')[0]==='en');
+    const preferred=['Shelley','Flo','Sandy','Tessa','Karen','Moira','Samantha'];
+    // Exact device preference follows after an actual audition; ranking is a
+    // default, not a guarantee of how voices sound on every browser/device.
+    for(const name of preferred){
+      const matches=english.filter(voice=>voice.name===name||voice.name?.startsWith(name+' ('));
+      const voice=matches.find(item=>item.lang?.toLowerCase()===language)||matches[0];
+      if(voice)return voice;
+    }
+  }
   return voices.find(voice=>voice.lang?.toLowerCase()===language&&voice.default)||voices.find(voice=>voice.lang?.toLowerCase()===language)||
     voices.find(voice=>voice.lang?.toLowerCase().split('-')[0]===family&&voice.default)||voices.find(voice=>voice.lang?.toLowerCase().split('-')[0]===family)||null;
 }
@@ -15,7 +28,7 @@ export function prepareLocalUtterance(text){
   const synth=window.speechSynthesis,voice=findLocalVoice(synth,document.documentElement.lang);
   if(!voice||typeof window.SpeechSynthesisUtterance!=='function'||!synth?.speak||synth.speaking||synth.pending||synth.paused)return null;
   const utterance=new window.SpeechSynthesisUtterance(String(text).slice(0,1000));
-  utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.92;utterance.volume=.85;
+  utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.87;utterance.pitch=1.03;utterance.volume=.82;
   return utterance.voice?.localService===true?{synth,utterance}:null;
 }
 
