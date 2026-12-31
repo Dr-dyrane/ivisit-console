@@ -34,28 +34,21 @@ html[data-ios-standalone="true"] {
 [data-compact-scroll-content] [data-compact-size="phone"] {
   min-height: calc(100dvh - var(--shell-keyboard-inset, 0px) - var(--shell-top-clearance) - var(--shell-bottom-clearance));
 }
-/* All compact content lanes inherit the same canvas gutter. The phone and
-   split-pane rules below set the appropriate local value/edge treatment. */
-[data-app-shell] [data-mobile-canvas-gutter],
-[data-app-shell] [data-kpi-strip] { padding-inline: var(--compact-canvas-gutter); }
+/* One canvas gutter belongs to the containing page or sheet, never to the KPI
+   rail. The first tile starts at the rail edge at every viewport, even when
+   already nested inside a padded directory header. The safe area stays with
+   the outer scrollport. Loading and live rails use the same alignment. */
+[data-app-shell] [data-mobile-canvas-gutter] { padding-inline: var(--compact-canvas-gutter); }
+[data-kpi-strip], [data-kpi-scroll-rail] { padding-inline: 0; }
+[data-kpi-scroll-rail] { scroll-padding-inline-start: 0; }
 
-/* Phone content follows the physical screen rather than a padded scroll box.
-   Safe-area insets remain owned by the shell (including landscape notches).
-   The first chip aligns to content; the last can scroll flush to the safe edge. */
 [data-app-shell="compact"]:not([data-tablet-shell]) {
   --compact-canvas-gutter: 12px;
 }
-[data-app-shell="compact"]:not([data-tablet-shell]) [data-mobile-canvas-gutter],
-[data-app-shell="compact"]:not([data-tablet-shell]) [data-kpi-strip][data-kpi-wrap="true"] {
+[data-app-shell="compact"]:not([data-tablet-shell]) [data-mobile-canvas-gutter] {
   padding-inline: var(--compact-canvas-gutter);
 }
-[data-app-shell="compact"]:not([data-tablet-shell]) [data-kpi-strip][data-kpi-wrap="false"] {
-  padding-inline: 0;
-}
 [data-app-shell="compact"]:not([data-tablet-shell]) [data-kpi-strip][data-kpi-wrap="false"] [data-kpi-scroll-rail] {
-  padding-inline-start: var(--compact-canvas-gutter);
-  padding-inline-end: 0;
-  scroll-padding-inline-start: var(--compact-canvas-gutter);
   overscroll-behavior-x: contain;
 }
 /* Only real hover-capable pointers receive a hover cue. Touch retains a

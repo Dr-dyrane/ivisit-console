@@ -18,7 +18,7 @@ const SkeletonPulse = ({ className }) => (
  * Mobile KPI Strip Skeleton
  */
 export const MobileKPIStripSkeleton = () => (
-    <div className="sticky top-0 z-50 px-4 py-3 flex gap-2">
+    <div data-kpi-strip className="sticky top-0 z-50 py-3 flex gap-2">
         <SkeletonPulse className="flex-1 h-12" />
         <SkeletonPulse className="flex-1 h-12" />
         <SkeletonPulse className="flex-1 h-12" />

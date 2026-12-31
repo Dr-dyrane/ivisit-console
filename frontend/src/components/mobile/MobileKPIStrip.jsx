@@ -54,7 +54,7 @@ export const MobileKPIStrip = ({
 
     if (loading) {
         return (
-            <div data-kpi-strip data-kpi-wrap={wrap} className="sticky top-0 z-40 w-full px-4 py-3 shadow-none relative overflow-hidden">
+            <div data-kpi-strip data-kpi-wrap={wrap} className="sticky top-0 z-40 w-full py-3 shadow-none relative overflow-hidden">
                 <div data-kpi-scroll-rail className={wrap?"flex flex-wrap gap-2":"flex gap-2 overflow-hidden"}>
                     {Array.from({ length: Math.max(1, loadingCount) }).map((_, idx) => (
                         <div key={idx} className="h-9 w-24 rounded-pill bg-muted/20 shrink-0" />
@@ -71,7 +71,7 @@ export const MobileKPIStrip = ({
             transition={mountMotion.transition}
             data-kpi-strip
             data-kpi-wrap={wrap}
-            className="sticky top-0 z-40 w-full px-4 py-3 shadow-none relative overflow-hidden"
+            className="sticky top-0 z-40 w-full py-3 shadow-none relative overflow-hidden"
         >
             {/* Rail: overflow-x, hidden scrollbars, same height */}
             <div

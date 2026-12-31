@@ -128,7 +128,7 @@ export const MobileSecondaryMetricRail = ({
         const skeletonItems = Array.from({ length: Math.max(1, loadingCount) });
         return (
             <div className={`relative ${className}`}>
-                <div className="flex gap-2 overflow-hidden px-0.5">
+                <div className="flex gap-2 overflow-hidden">
                     {skeletonItems.map((_, idx) => (
                         <div
                             key={idx}
@@ -172,7 +172,7 @@ export const MobileSecondaryMetricRail = ({
     return (
         <div className={`relative ${className}`}>
             <div
-                className="flex gap-2 overflow-x-auto pb-1 no-scrollbar px-0.5"
+                className="flex gap-2 overflow-x-auto pb-1 no-scrollbar"
                 {...bind}
             >
                 {items.map((item, idx) => (

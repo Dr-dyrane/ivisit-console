@@ -132,8 +132,10 @@ test('phone filter rails bleed to the safe edges without wrapping or changing to
  const css=read('src/app/mobileShell.css'),strip=read('src/components/mobile/MobileKPIStrip.jsx'),cooldown=read('src/components/mobile/useScrollCooldown.js');
  expect(css).toContain('--compact-canvas-gutter: 12px');
  expect(css).toContain('[data-kpi-strip][data-kpi-wrap="false"] [data-kpi-scroll-rail]');
- expect(css).toContain('padding-inline-start: var(--compact-canvas-gutter)');
- expect(css).toContain('padding-inline-end: 0');
+ expect(css).toContain('[data-kpi-strip], [data-kpi-scroll-rail] { padding-inline: 0; }');
+ expect(css).toContain('[data-kpi-scroll-rail] { scroll-padding-inline-start: 0; }');
+ expect(strip).not.toContain('w-full px-4 py-3 shadow-none');
+ expect(css).not.toContain('padding-inline-start: var(--compact-canvas-gutter)');
  expect(css).toContain('@media (hover: hover) and (pointer: fine)');
  expect(strip).toContain('event.detail !== 0 && isScrollCooldownActive()');
  expect(cooldown).toContain('isScrollCooldownActive: () => scrollTimerRef.current !== null');
@@ -164,8 +166,8 @@ test('vertical and horizontal dock share the supplied material token',()=>{
 
 test('hospital, requests, pricing and ambulances share the compact lane gutter and single-row KPI rail at every breakpoint',()=>{
  const css=read('src/app/mobileShell.css');
- expect(css).toContain('[data-app-shell] [data-mobile-canvas-gutter],');
- expect(css).toContain('[data-app-shell] [data-kpi-strip] { padding-inline: var(--compact-canvas-gutter); }');
+ expect(css).toContain('[data-app-shell] [data-mobile-canvas-gutter] { padding-inline: var(--compact-canvas-gutter); }');
+ expect(css).toContain('[data-kpi-strip], [data-kpi-scroll-rail] { padding-inline: 0; }');
  expect(css).toContain('[data-hospital-content-frame],\n[data-request-content-frame],');
  for (const file of ['src/components/mobile/MobileHospitals.jsx','src/components/mobile/requests/MobileEmergencyList.jsx','src/components/pages/hospitals/HospitalsDesktopWorkspace.jsx','src/components/pages/requests/RequestsDesktopWorkspace.jsx','src/components/mobile/MobilePricing.jsx','src/components/pages/pricing/PricingDesktopWorkspace.jsx','src/components/mobile/MobileAmbulances.jsx','src/components/pages/ambulances/AmbulancesDesktopWorkspace.jsx']) {
    expect(read(file)).toContain('wrap={false}');

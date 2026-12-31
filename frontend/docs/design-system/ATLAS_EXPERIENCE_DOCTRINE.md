@@ -186,3 +186,9 @@ identity glyphs, selected/hover/focus states, count badges, pinned chrome
 clearance, disclosure and role-scoped actions. Individual functional controls
 and meaningful metric cards keep their own visual semantics. The group-plane
 context applies only to the embedded menu, not unrelated record sheets.
+
+### KPI rail alignment
+No independent horizontal padding or scroll-leading spacer on KPI strips,
+including loading placeholders, wrapped strips and secondary metric rails.
+The containing page/sheet owns the safe canvas gutter. Keep card padding,
+inter-card gap, selected/hover/focus state, count and scrolling behavior.
