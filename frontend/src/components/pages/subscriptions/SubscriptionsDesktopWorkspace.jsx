@@ -1,6 +1,7 @@
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import { SubscriberRecordWorkflow } from '../../modals/SubscriptionModal';
 import React, { useRef } from 'react';
-import { AlertTriangle, Check, Clock, Eye, Mail, MailX, UserPlus, Users } from 'lucide-react';
+import { AlertTriangle, Check, Clock, Eye, MailX, UserPlus, Users } from 'lucide-react';
 import { WorkspaceStage, DetailRailShell } from '../../console/WorkspaceStage';
 import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { KpiStrip } from '../../console/KpiStrip';
@@ -11,6 +12,7 @@ import { Checkbox } from '../../ui/checkbox';
 import { useListKeyboardNav, useScrollResetOnPage } from '../../../hooks/useListKeyboardNav';
 import {
   getJoinedDateLabel,
+  getSubscriberIdentity,
   getSubscriberStatusTone,
   getWelcomeEmailEvidenceLabel,
   isNewSubscriber,
@@ -124,8 +126,8 @@ const SubscriberRow = ({ subscriber, focused, onFocus, onView, selectable, check
         />
       )}
       <div className="flex min-w-0 items-center gap-3">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-icon ${getSubscriberStatusTone(subscriber.status)}`}>
-          <Mail className="h-4 w-4" />
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground">
+          <SpatialRecordGlyph kind="subscriber" icon={getSubscriberIdentity(subscriber).category.icon} size={38}/>
         </span>
         <div className="min-w-0">
           <div className="truncate text-[15px] font-semibold">{email}</div>

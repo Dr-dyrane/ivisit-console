@@ -79,7 +79,7 @@ export const InsuranceRecordWorkflow = ({policy, onClose}) => {
   return <div className="space-y-4 pb-5 min-w-0" data-insurance-workflow-stage={step || 'summary'}>
     <WorkflowSheetHeader title={heading} onBack={step ? ()=>setStep(step==='details'?null:'details') : undefined}/>
     {!step && <>
-      <FinanceRecordOverview icon={Shield} name={formatRaw(policy.policy_holder_name,'Unnamed holder')} context={formatRaw(policy.provider_name,'Unknown provider')}
+      <FinanceRecordOverview kind="insurance" icon={Shield} name={formatRaw(policy.policy_holder_name,'Unnamed holder')} context={formatRaw(policy.provider_name,'Unknown provider')}
         tone={tone} state={{label:status,className:policyVital?.pill?.className}}
         marker={policy.verified==null?null:{label:verification,icon:policy.verified?<Check size={15}/>:<X size={15}/>,className:policy.verified?'text-emerald-700 dark:text-emerald-200':'text-muted-foreground'}}>
         {policy.is_default === true && <span className="rounded-pill bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-700 dark:text-sky-200">Default policy</span>}

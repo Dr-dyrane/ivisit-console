@@ -1,3 +1,4 @@
+import { SpatialRecordGlyph } from '../console/SpatialRecordGlyph';
 "use client";
 
 import React, { useState } from 'react';
@@ -7,7 +8,7 @@ import { WorkflowSheetHeader } from '../mobile/canon/WorkflowSheetNavigation';
 import { WorkflowGroup, WorkflowRow } from './hospital/HospitalWorkflowLayout';
 import { CopilotActionButton, createHealthNewsGuidanceRequest } from '../../features/copilot';
 import { ROW_IDENTITY_TONES } from '../mobile/canon/GroupedList';
-import { NEWS_CATEGORY_IDENTITY } from '../pages/health-news/healthNewsPageModel';
+import { getNewsCompactIdentity } from '../pages/health-news/healthNewsPageModel';
 
 const formatLabel = (value, fallback) => {
   const text = String(value || '').trim();
@@ -28,7 +29,7 @@ export const HealthNewsRecordWorkflow = ({news, onClose, relatedEntries=[]}) => 
   const [step,setStep]=useState(null);
   const url=sourceUrl(news), imageUrl=String(news?.image_url||'').trim();
   const category=formatLabel(news?.category,'General'), source=String(news?.source_host||news?.source||'').trim()||'Unknown source';
-  const identity=NEWS_CATEGORY_IDENTITY[news?.category]||{};
+  const identity=getNewsCompactIdentity(news?.category);
   const CategoryIcon=identity.icon||Newspaper, status=news?.published===true?'Published':news?.published===false?'Draft':'Unknown status';
   const publishedOn=formatNewsDate(news?.created_at);
   const title=step==='reading'?'Source note':step==='details'?'View details':'News details';
@@ -38,7 +39,7 @@ export const HealthNewsRecordWorkflow = ({news, onClose, relatedEntries=[]}) => 
     {!step&&<>
       <section className="surface-card rounded-card p-4" data-news-overview>
         <div className="flex items-center gap-3">
-          <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[identity.tone]||ROW_IDENTITY_TONES.muted}`}><CategoryIcon className="h-6 w-6" aria-hidden="true"/></span>
+          <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[identity.tone]||ROW_IDENTITY_TONES.muted}`}><SpatialRecordGlyph kind="news" icon={CategoryIcon} size={38}/></span>
           <div className="min-w-0"><h3 className="text-lg font-semibold [overflow-wrap:anywhere]">{String(news?.title||'').trim()||'Untitled health news'}</h3><p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{status} · {source}</p></div>
         </div>
       </section>

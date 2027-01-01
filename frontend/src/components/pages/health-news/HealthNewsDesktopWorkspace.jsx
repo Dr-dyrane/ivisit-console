@@ -1,3 +1,4 @@
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import React, { useRef } from 'react';
 import { Eye, Newspaper } from 'lucide-react';
 import {
@@ -26,6 +27,7 @@ import { HealthNewsProjectionStatsNotice } from './HealthNewsProjectionStatsNoti
 import {
   formatHealthNewsDate,
   getNewsSignal,
+  getNewsCompactIdentity,
   getStateCount,
   getStatusMeta,
   NEWS_GRID_COLS,
@@ -201,8 +203,8 @@ export const HealthNewsRow = ({
       onOpen={() => onView(news)}
     >
       <div className="flex min-w-0 items-center gap-3">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-icon ${statusMeta.tone}`}>
-          <Newspaper className="h-4 w-4" />
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground">
+          <SpatialRecordGlyph kind="news" icon={getNewsCompactIdentity(news.category).icon} size={38}/>
         </span>
         <div className="min-w-0">
           <div className="truncate text-[15px] font-semibold text-foreground" title={title}>{title}</div>

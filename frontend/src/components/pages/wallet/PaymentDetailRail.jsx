@@ -1,3 +1,4 @@
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import React from 'react';
 import { FileText, Info } from 'lucide-react';
 import { DetailRailShell } from '../../console/WorkspaceStage';
@@ -16,7 +17,7 @@ export const PaymentDetailRail = ({
       </div> : p ? (
         <div className="space-y-3" data-wallet-record-rail>
           <div className="flex items-center gap-3">
-            <span className={`identity-orb flex h-12 w-12 shrink-0 items-center justify-center rounded-pill ${p.orbClass}`}><p.icon size={20} aria-hidden="true"/></span>
+            <span className={`identity-orb flex h-12 w-12 shrink-0 items-center justify-center rounded-pill ${p.orbClass}`}><span className="relative inline-flex"><SpatialRecordGlyph kind={p.isLedger ? 'wallet' : 'payment'} icon={p.icon} size={40}/><p.icon size={14} strokeWidth={3} className="absolute left-0 top-0 text-current bg-background rounded-pill" aria-hidden="true"/></span></span>
             <div className="min-w-0">
               <h2 className="text-lg font-semibold tracking-tight break-words">{p.title}</h2>
               <StatusPill label={p.statusLabel} className={p.tone}/>

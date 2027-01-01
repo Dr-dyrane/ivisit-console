@@ -23,7 +23,7 @@ export const SubscriberRecordWorkflow = ({subscriber,onClose}) => {
   return <div className="min-w-0 space-y-4 pb-5" data-subscriber-workflow-stage={step || 'summary'}>
     <WorkflowSheetHeader title={step==='activity'?'View details':'Subscriber details'} onBack={step?()=>setStep(null):undefined}/>
     {!step && <>
-      <FinanceRecordOverview icon={identity.category.icon} name={subscriber.email || 'Unknown subscriber'} context={plan} tone={identity.category.tone} state={{label:status,className:getSubscriberStatusTone(subscriber.status)}}/>
+      <FinanceRecordOverview kind="subscriber" icon={identity.category.icon} name={subscriber.email || 'Unknown subscriber'} context={plan} tone={identity.category.tone} state={{label:status,className:getSubscriberStatusTone(subscriber.status)}}/>
       <WorkflowGroup family="metric" iconRows>
         <WorkflowRow icon={Calendar} label="Joined" detail={getJoinedDateLabel(subscriber)} valueOnRight/>
       </WorkflowGroup>

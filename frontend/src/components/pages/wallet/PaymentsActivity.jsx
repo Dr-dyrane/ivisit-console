@@ -1,3 +1,4 @@
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import { getWalletActivityPresentation } from './walletPresentation';
 import { FadingText } from '../../ui/FadingText';
 import { TableTimestamp } from '../../console/TableTimestamp';
@@ -136,7 +137,7 @@ export const PaymentRow = ({
       />
       <div className="flex min-w-0 items-center gap-3">
         <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-pill ${tone}`}>
-          <Icon className="h-5 w-5" />
+          <span className="relative inline-flex"><SpatialRecordGlyph kind={isPayment ? 'payment' : 'wallet'} icon={Icon} size={38}/><Icon size={14} strokeWidth={3} className="absolute left-0 top-0 text-current bg-background rounded-pill" aria-hidden="true"/></span>
         </span>
         <span className="min-w-0">
           <FadingText title={description} className="block text-[15px] font-semibold text-foreground">{description}</FadingText>

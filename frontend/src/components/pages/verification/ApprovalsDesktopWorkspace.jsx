@@ -1,3 +1,4 @@
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import React from 'react';
 import { Building2, ChartNoAxesCombined, ChevronRight, FileCheck, Shield } from 'lucide-react';
 import { WorkspaceStage } from '../../console/WorkspaceStage';
@@ -24,7 +25,6 @@ import {
 } from '../../../constants/verificationStatus';
 import {
   getApprovalProjection,
-  getFacilityInitials,
 } from './verificationQueueModel';
 import {
   APPROVAL_GRID_COLS,
@@ -109,8 +109,8 @@ const ApprovalRow = ({
             </AvatarFallback>
           </Avatar>
         ) : (
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-sky-500/10 text-sm font-semibold text-sky-700 dark:text-sky-200">
-            {getFacilityInitials(projection.primary)}
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center text-sky-700 dark:text-sky-200">
+            <SpatialRecordGlyph kind="approval" icon={Building2} size={38}/>
           </span>
         )}
         <div className="min-w-0">

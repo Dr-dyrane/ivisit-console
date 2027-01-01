@@ -1,3 +1,4 @@
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import { CopilotActionButton } from '../../../features/copilot';
 import { createApprovalRecordRequest } from '../../../features/copilot/staffApprovalEvidence';
 import React from 'react';
@@ -55,7 +56,7 @@ export const ApprovalDetailRail = ({item,queueType,canApprove,loading,onOpen,emb
    {canvas&&<WorkflowSheetHeader title="Application details"/>}
    <div data-approval-rail-overview className="space-y-4">
     {isProviders?<ProfileIdentityHero centered name={projection.primary} eyebrow={projection.meta} avatar={projection.avatarUrl} initials={getAvatarFallback(item)} statusPill={{label:status,className:getApprovalToneClass(projection.statusKey)}}/>:<div className="flex flex-col items-center text-center gap-2 px-2 py-2">
-     <span className="relative flex h-20 w-20 items-center justify-center rounded-pill bg-sky-500/10 text-sky-700 dark:text-sky-200"><Building2 className="h-9 w-9"/><HospitalVerificationBadge verified={item.verified===true&&item.verification_status==='verified'} className="absolute -bottom-1 -right-1 h-7 w-7"/></span>
+     <span className="relative flex h-20 w-20 items-center justify-center rounded-pill bg-sky-500/10 text-sky-700 dark:text-sky-200"><SpatialRecordGlyph kind="approval" icon={Building2} size={56}/><HospitalVerificationBadge verified={item.verified===true&&item.verification_status==='verified'} className="absolute -bottom-1 -right-1 h-7 w-7"/></span>
      <p className="eyebrow">{projection.meta}</p><h3 className="text-xl font-semibold break-words">{projection.primary}</h3><span className={`rounded-pill px-2.5 py-1 text-xs font-semibold ${getApprovalToneClass(projection.statusKey)}`}>{status}</span>
     </div>}
     <WorkflowGroup family="record">

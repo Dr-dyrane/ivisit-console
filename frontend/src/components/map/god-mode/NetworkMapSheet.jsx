@@ -1,3 +1,4 @@
+import { IdentityArtwork } from '../../console/IdentityArtwork';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { BellRing, Layers3, Hospital, Ambulance, Bed, ChevronRight, Eye, EyeOff } from 'lucide-react';
 import { AppMapSheet } from '../AppMapSheet';
@@ -49,9 +50,15 @@ function MapDirectoryRow({type,data,target,onOpen}) {
 
 const labelCount = (value, ready, exact) => !ready ? '—' : exact ? String(value) : value ? `${value}+` : '—';
 const row = 'flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-card py-1 text-left hover:bg-foreground/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px]';
+// Only service subjects use object art; Browse remains a functional navigation glyph.
+function MapServiceIdentity({target,size,fallback}) {
+  // The bed object here is an illustration of the Beds service, not a recorded bed subtype.
+  const name={need:'notification',facilities:'hospital',rides:'ambulance-unknown',beds:'bed-standard',fleet:'ambulance-unknown'}[target];
+  return <IdentityArtwork name={name} size={size} fallback={fallback}/>;
+}
 function NetworkAction({ icon: Icon, title, detail, value, tone, onClick, toggle, stageTarget }) {
   return <div className="flex items-center gap-1"><button type="button" data-map-stage-target={stageTarget} onClick={onClick} aria-label={toggle?title:undefined} className={row}>
-    <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${tone && tone !== 'attention' ? 'map-sheet-service-glyph' : 'rounded-pill surface-control provider-sheet-identity'}`} style={tone?{'--marker-tone':PROVIDER_MAP_TONES[tone]}:undefined}>{tone && tone !== 'attention' ? <SpatialRecordGlyph kind={tone} icon={Icon} size={34}/> : <Icon size={20} aria-hidden="true"/>}</span>
+    <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${tone ? 'map-sheet-service-glyph' : 'rounded-pill surface-control provider-sheet-identity'}`} style={tone?{'--marker-tone':PROVIDER_MAP_TONES[tone]}:undefined}>{tone ? <MapServiceIdentity target={stageTarget} size={34} fallback={stageTarget==='need' ? <Icon size={20} aria-hidden="true"/> : <SpatialRecordGlyph kind={tone} icon={Icon} size={34}/>}/> : <Icon size={20} aria-hidden="true"/>}</span>
     <span className="min-w-0 flex-1"><span className="block font-semibold text-sm">{title}</span>{detail && <span className="block text-xs text-muted-foreground">{detail}</span>}</span>
     {value !== undefined ? <span className="font-semibold tabular-nums">{value}</span> : !toggle && <ChevronRight size={16} className="text-muted-foreground"/>}
   </button>{toggle}</div>;
@@ -289,7 +296,7 @@ export function NetworkMapSheet({ network, selectedMarker, select, units = [], p
           return <button key={target} type="button" data-map-shortcut data-map-stage-target={target} data-map-orb-emphasis={emphasis}
             aria-label={label} aria-description={count ? `${count} ${count===1?'request':'requests'} awaiting approval` : context || undefined} onClick={()=>openStage(target)} className="map-browse-shortcut">
             <span className="map-browse-shortcut-icon identity-orb" style={{'--marker-tone':PROVIDER_MAP_TONES[tone]}}>
-              <DockGlyph id={glyph} size={30} className="map-shortcut-filled-glyph"/>
+              <MapServiceIdentity target={target} size={54} fallback={<DockGlyph id={glyph} size={30} className="map-shortcut-filled-glyph"/>}/>
               {count>0 && <span className="map-orb-count" aria-hidden="true">{count>9?'9+':count}</span>}
             </span><span className="map-browse-shortcut-copy"><span>{label}</span><span className="map-browse-shortcut-context">{context}</span></span>
           </button>;

@@ -1,3 +1,4 @@
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import React, { useRef, useState } from 'react';
 import {
   Banknote,
@@ -84,6 +85,16 @@ import {
   visitStatusLabel,
   visitStatusPillClass,
 } from './visitPageModel';
+
+function VisitSubjectIdentity({visit,patientName,detail=false}) {
+  const {patientAvatar,patientName:projectedName}=visitRowProjection(visit);
+  const identified=Boolean(patientAvatar || (projectedName && !['Unknown Patient','No patient','Linked patient'].includes(projectedName)));
+  if(identified) return <TonedAvatar name={patientName} photo={patientAvatar} className={getVisitAvatarClass(visit)}
+    {...(detail ? {size:'h-14 w-14',textSize:'text-lg'} : {})}/>;
+  return <span className={`flex shrink-0 items-center justify-center text-muted-foreground ${detail?'h-14 w-14':'h-9 w-9'}`}>
+    <SpatialRecordGlyph kind="visit" icon={CalendarClock} size={detail?48:34}/>
+  </span>;
+}
 
 export const VisitsDesktopWorkspace = ({
   visits,
@@ -365,7 +376,7 @@ const VisitRow = ({
         />
       )}
       <span className="flex min-w-0 items-center gap-3">
-        <TonedAvatar name={patientName} photo={visitRowProjection(visit).patientAvatar} className={getVisitAvatarClass(visit)} />
+        <VisitSubjectIdentity visit={visit} patientName={patientName}/>
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold text-foreground">{patientName}</span>
           {patientEmail && (
@@ -532,7 +543,7 @@ export const VisitsDetailRail = ({
         </div>
 
         <div className="flex items-center gap-4">
-          <TonedAvatar name={patientName} photo={visitRowProjection(visit).patientAvatar} className={getVisitAvatarClass(visit)} size="h-14 w-14" textSize="text-lg" />
+          <VisitSubjectIdentity visit={visit} patientName={patientName} detail/>
           <div className="min-w-0">
             <p className="truncate text-lg font-semibold tracking-tight">{patientName}</p>
             <p className="mt-0.5 flex items-center gap-2 truncate text-sm text-muted-foreground">

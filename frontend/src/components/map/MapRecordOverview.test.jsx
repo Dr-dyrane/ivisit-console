@@ -45,3 +45,9 @@ test('first-paint disclosure keeps secondary patient and responder facts behind 
     expect(host.textContent).not.toContain('Responder address');
   } finally { act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT; }
 });
+
+test.each([['hospital',undefined,'hospital'],['ambulance','ALS','ambulance-als'],['ambulance','BLS','ambulance-bls'],['ambulance',undefined,'ambulance-unknown']])('map record header %s %s uses the truthful identity', (type,classification,asset)=>{
+  render({type,data:{name:'Synthetic record',type:classification}},host=>{
+    expect(host.querySelector('[data-map-record-identity] [data-identity-artwork]').dataset.identityArtwork).toBe(asset);
+  });
+});

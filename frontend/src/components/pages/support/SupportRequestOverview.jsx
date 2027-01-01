@@ -1,3 +1,4 @@
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import React from 'react';
 import { Eye, Trash2, UserPlus } from 'lucide-react';
 import { FadingText } from '../../ui/FadingText';
@@ -15,7 +16,7 @@ export const SupportRequestOverview = ({record,canAssign=false,canManage=false,a
     <section className="surface-card rounded-card p-4">
       <div className="flex items-center gap-3">
         <span className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[identity.category.tone]}`}>
-          <CategoryIcon className="h-6 w-6" aria-hidden="true"/>
+          <SpatialRecordGlyph kind="support" icon={CategoryIcon} size={38}/>
           <span data-orb-status={identity.markerKey} title={identity.markerLabel} aria-label={identity.markerLabel} role="img" className={`identity-orb-marker absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill ${ROW_IDENTITY_TONES[identity.markerTone]}`}><Marker size={11} strokeWidth={2.7}/></span>
         </span>
         <div className="min-w-0">

@@ -1,3 +1,4 @@
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import React, { useRef } from 'react';
 import {
   AlertCircle,
@@ -6,7 +7,6 @@ import {
   Flag,
   Headphones,
   Loader2,
-  MessageSquare,
   Trash2,
   UserPlus,
 } from 'lucide-react';
@@ -21,6 +21,7 @@ import {
   SUPPORT_GRID_COLS_SELECT,
   formatSupportDate,
   getSupportAssigneeLabel,
+  getSupportCompactIdentity,
   getSupportOpenAge,
   getSupportPriorityMeta,
   getSupportStatusMeta,
@@ -228,8 +229,8 @@ const SupportTicketRow = ({
       )}
 
       <div className="flex min-w-0 items-center gap-3">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-icon ${statusMeta.tone}`}>
-          <MessageSquare className="h-4 w-4" />
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground">
+          <SpatialRecordGlyph kind="support" icon={getSupportCompactIdentity(ticket).category.icon} size={38}/>
         </span>
         <div className="min-w-0">
           <div className="truncate text-[15px] font-semibold text-foreground" title={title}>{title}</div>

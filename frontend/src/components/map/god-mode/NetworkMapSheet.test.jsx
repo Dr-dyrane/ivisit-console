@@ -78,6 +78,12 @@ test('compact Map opens on its information; facility opens Middle, expands and r
   expect(host.querySelector('[data-map-orb-emphasis="attention"]').textContent).toContain('Attention');
   expect(sheet().dataset.detent).toBe('half');
   expect(host.querySelectorAll('[data-map-shortcut]').length).toBeGreaterThan(1);
+  const serviceArt={need:'notification',rides:'ambulance-unknown',beds:'bed-standard',facilities:'hospital',fleet:'ambulance-unknown'};
+  for(const [target,asset] of Object.entries(serviceArt)){
+    expect(host.querySelector(`[data-map-shortcut][data-map-stage-target="${target}"] [data-identity-artwork]`).dataset.identityArtwork).toBe(asset);
+  }
+  expect(host.querySelector('[data-map-stage-target="need"] .map-orb-count').textContent).toBe('1');
+
   act(()=>host.querySelector('[data-map-stage-target="facilities"]').click());
   act(()=>host.querySelector('[data-map-stage-target="facility:h1"]').click());
   expect(sheet().dataset.detent).toBe('half');
@@ -185,3 +191,16 @@ test('orb context is scoped, grammatical and honest about incomplete data',()=>{
  expect(networkShortcutContext(partial,[],'fleet')).toBe('Unavailable');
  expect(networkShortcutContext(partial,[],'need')).toBe('Not confirmed');
 });
+
+
+test('expanded attention service falls back to the original bell, never news, when its asset fails',()=>run(buildNetworkMapModel({hospitals,emergencies,sourceState:state}),(host,select,click)=>{
+  const attention=host.querySelector('[data-map-stage-target="need"]');
+  const artwork=attention.querySelector('[data-identity-artwork="notification"]');
+  expect(artwork).not.toBeNull();
+  act(()=>artwork.dispatchEvent(new Event('error')));
+  expect(attention.querySelector('svg.lucide-bell-ring')).not.toBeNull();
+  expect(attention.querySelector('[data-identity-artwork], [data-glyph-object="news"]')).toBeNull();
+  expect(attention.textContent).toContain('Needs attention');
+  click('Needs attention');click('Request A');
+  expect(select).toHaveBeenCalledWith({type:'emergency',data:emergencies[0]});
+}));

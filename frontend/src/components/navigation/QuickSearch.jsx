@@ -1,3 +1,5 @@
+import { IdentityArtwork } from '../console/IdentityArtwork';
+import { SpatialRecordGlyph } from '../console/SpatialRecordGlyph';
 import {useRouteIviContext} from '../../features/copilot/ConsoleCopilotContext';
 import { SectionHeading } from '../ui/SectionHeading';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
@@ -45,10 +47,11 @@ const phoneIdentity = {
   Ambulances: [Ambulance, 'primary'], Visits: [Calendar, 'primary'],
   Requests: [ClipboardList, 'warning'], Users: [Users, 'muted'],
 };
-function PhoneSearchRow({title,subtitle,Icon,tone='muted',orbClass,avatar,rating,onClick}) {
+const searchSubjectArt={doctor:"doctor",hospital:"hospital",ambulance:"ambulance-unknown",emergency:"request"};
+function PhoneSearchRow({title,subtitle,Icon,tone='muted',orbClass,avatar,rating,onClick,recordType}) {
   return <TapCard onClick={onClick} className="w-full min-h-[52px] px-2 py-2.5 flex items-center gap-3 rounded-inner text-left transition-colors enabled:hover:bg-foreground/[0.05]">
     <span className={`h-9 w-9 rounded-icon shrink-0 flex items-center justify-center overflow-hidden ${avatar ? '' : 'identity-orb'} ${orbClass || ROW_IDENTITY_TONES[tone]}`}>
-      {avatar?<img src={avatar} alt="" className="w-full h-full object-cover"/>:<Icon size={18} aria-hidden="true"/>}
+      {avatar?<img src={avatar} alt="" className="w-full h-full object-cover"/>:<IdentityArtwork name={searchSubjectArt[recordType]} size={34} fallback={<Icon size={18} aria-hidden="true"/>}/>}
     </span>
     <span className="min-w-0 flex-1">
       <FadingText className="text-sm font-medium text-foreground" title={title}>{title}</FadingText>
@@ -63,7 +66,7 @@ function PhoneSearchRequestRow({item,onClick}) {
 function SearchVisitLocator({item,onClick}) {
   return <MobileListRow item={item} dataAttr="data-search-visit-row" onOpen={onClick}
     ariaLabel={['Open '+item.title,item.subtitle].filter(Boolean).join(', ')}
-    icon={item.sourceKind==='scheduled_visit'?CalendarClock:Stethoscope}
+    iconNode={<SpatialRecordGlyph kind="visit" icon={item.sourceKind==='scheduled_visit'?CalendarClock:Stethoscope} size={38}/>} spatialIdentity iconSize={38}
     orbClass={ROW_IDENTITY_TONES.muted} title={item.title} meta={item.subtitle}
     compactTrailing fadeOverflow showStatusRail={false}/>;
 }
@@ -84,7 +87,7 @@ function PhoneSearchContent({query,onSearch,loading,searchError,visibleResults,v
       {showResults&&!loading&&!searchError&&visibleResults.map(group=>{
         const [Icon,tone]=phoneIdentity[group.category]||[Search,'muted'];
         return <OverviewGroup surface={page?"page":"grouped"} key={query+group.category} label={resultLabel(group.category)} items={group.items} count={group.items.length} hairlineInset={['Hospitals','Requests','Ambulances'].includes(group.category)?62:56}
-          render={item=>item.type==='doctor'&&item.doctor?<MobileStaffRow doctor={item.doctor} onOpen={()=>onSelect(item)}/>:item.type==='ambulance'&&item.ambulance?<MobileAmbulanceRow showStation ambulance={item.ambulance} onOpen={()=>onSelect(item)}/>:item.type==='hospital'&&item.hospital?<MobileHospitalRow hospital={item.hospital} onOpen={()=>onSelect(item)}/>:item.type==='emergency'&&item.request?<PhoneSearchRequestRow item={item} onClick={()=>onSelect(item)}/>:item.type==='user'&&item.user?<MobileUserRow dataAttr="data-search-user-row" user={item.user} onOpen={()=>onSelect(item)}/>:item.type==='visit'?<SearchVisitLocator item={item} onClick={()=>onSelect(item)}/>:<PhoneSearchRow title={item.title||'Untitled'} subtitle={item.subtitle} Icon={Icon} tone={tone} avatar={item.avatar} rating={item.rating} onClick={()=>onSelect(item)}/>}/>;
+          render={item=>item.type==='doctor'&&item.doctor?<MobileStaffRow doctor={item.doctor} onOpen={()=>onSelect(item)}/>:item.type==='ambulance'&&item.ambulance?<MobileAmbulanceRow showStation ambulance={item.ambulance} onOpen={()=>onSelect(item)}/>:item.type==='hospital'&&item.hospital?<MobileHospitalRow hospital={item.hospital} onOpen={()=>onSelect(item)}/>:item.type==='emergency'&&item.request?<PhoneSearchRequestRow item={item} onClick={()=>onSelect(item)}/>:item.type==='user'&&item.user?<MobileUserRow dataAttr="data-search-user-row" user={item.user} onOpen={()=>onSelect(item)}/>:item.type==='visit'?<SearchVisitLocator item={item} onClick={()=>onSelect(item)}/>:<PhoneSearchRow title={item.title||'Untitled'} subtitle={item.subtitle} Icon={Icon} tone={tone} avatar={item.avatar} rating={item.rating} recordType={item.type} onClick={()=>onSelect(item)}/>}/>;
       })}
       {!page&&showResults&&!loading&&!searchError&&visibleResults.length>0&&<CopilotActionButton label="Ask Ivi about these results" compact request={copilotRequest} onBeforeOpen={onClose}/>}
       {showPlaceholder&&!loading&&<>
@@ -406,12 +409,12 @@ export const QuickSearch = ({ isOpen, onClose, page = false }) => {
                               {item.avatar ? (
                                 <img src={item.avatar} alt={item.title || 'Item avatar'} className="w-full h-full rounded-icon object-cover" />
                               ) : (
-                                <div
+                                <IdentityArtwork name={searchSubjectArt[item.type]} size={34} fallback={<div
                                   className="w-full h-full rounded-icon flex items-center justify-center text-white font-semibold text-xs"
                                   style={{ backgroundColor: categoryColors[category.category] }}
                                 >
                                   {item.title?.charAt(0)?.toUpperCase() || '?'}
-                                </div>
+                                </div>}/>
                               )}
                             </div>
 
