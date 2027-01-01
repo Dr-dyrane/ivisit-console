@@ -12,6 +12,7 @@ import { CopilotActionButton } from '../../features/copilot';
 import { createUsersRecordRequest } from '../../features/copilot/usersEvidence';
 import { MobileDetailSheet } from '../mobile/MobileDetailSheet';
 import { WorkflowSheetNavigationProvider } from '../mobile/canon/WorkflowSheetNavigation';
+import { UserIdentityFallback } from '../pages/users/UserIdentityFallback';
 import { ProfileIdentityHero } from '../ui/ProfileIdentityHero';
 import { Input } from '../ui/input';
 import { WorkflowHeading, WorkflowGroup, WorkflowRow, WorkflowField, WorkflowPrimary, workflowFieldControlClass } from './hospital/HospitalWorkflowLayout';
@@ -78,11 +79,11 @@ export const UserRecordWorkflow = ({isOpen=true,onClose,user,mode,onSave,onDepar
   const workflow=<form onSubmit={save} className="min-w-0 space-y-3" data-user-workflow-stage={departure|| (editing?'edit':group||'summary')}>
     <WorkflowHeading title={heading} onBack={departure==='done'?undefined:departure?()=>{setDeparture(null);setDepartureError('');}:editing?()=>setEditing(null):group?()=>setGroup(group==='details'?null:'details'):undefined} backDisabled={saving}/>
     {departure==='done'?<>
-      <ProfileIdentityHero centered name={name} initials={getUserInitials(name)} eyebrow="Former staff" statusPill={{label:'Access removed',className:'bg-muted text-muted-foreground'}}/>
+      <ProfileIdentityHero centered name={name} initials={getUserInitials(name)} identityArtwork={<UserIdentityFallback initials={getUserInitials(name)} size={80}/>} eyebrow="Former staff" statusPill={{label:'Access removed',className:'bg-muted text-muted-foreground'}}/>
       <p className="text-center text-sm text-muted-foreground">{demoPreviewEnabled?'Demo only. ':''}Account and history retained.</p>
       <WorkflowPrimary onClick={()=>{setDeparture(null);setGroup(null);onClose?.(false);}}>Done</WorkflowPrimary>
     </>:departure==='confirm'?<>
-      <ProfileIdentityHero centered name={name} avatar={record.avatar_url||record.image_uri||undefined} initials={getUserInitials(name)} eyebrow={getRoleMeta(role).label}/>
+      <ProfileIdentityHero centered name={name} avatar={record.avatar_url||record.image_uri||undefined} initials={getUserInitials(name)} identityArtwork={<UserIdentityFallback user={record} initials={getUserInitials(name)} size={80}/>} eyebrow={getRoleMeta(role).label}/>
       <WorkflowGroup iconRows><WorkflowRow icon={Building2} label="Organization" detail={orgName||'Organization'} valueOnRight/><WorkflowRow icon={Shield} label="Staff access" detail="Removed" valueOnRight/><WorkflowRow icon={Clock} label="Patient and staffing history" detail="Retained" valueOnRight/></WorkflowGroup>
       <p className="text-center text-xs text-muted-foreground">{demoPreviewEnabled?'Demo only. ':''}Active assignments must be resolved first.</p>
       {departureError&&<p role="alert" className="text-sm text-destructive">{departureError}</p>}
@@ -106,7 +107,7 @@ export const UserRecordWorkflow = ({isOpen=true,onClose,user,mode,onSave,onDepar
       {orgError&&(editing==='organization_id'||needOrg)&&<p role="alert" className="text-sm text-destructive">Organizations are unavailable. Close and try again.</p>}
       <WorkflowPrimary type="submit" disabled={saving||incompleteAddress||needOrg&&!nextOrg||needProvider&&!nextType}>{saving?'Saving…':<><Check className="h-4 w-4"/> Save changes</>}</WorkflowPrimary>
     </>:!group?<>
-      <ProfileIdentityHero centered name={name} avatar={(record.avatar_url||record.image_uri||undefined)} initials={getUserInitials(name)} eyebrow={getRoleMeta(role).label} statusPill={status}/>
+      <ProfileIdentityHero centered name={name} avatar={(record.avatar_url||record.image_uri||undefined)} initials={getUserInitials(name)} identityArtwork={<UserIdentityFallback user={record} initials={getUserInitials(name)} size={80}/>} eyebrow={getRoleMeta(role).label} statusPill={status}/>
       {projection.onboardingMeta&&<div className="text-center text-xs font-normal text-muted-foreground">{projection.onboardingMeta.label}</div>}
       {projection.fleetAssignment&&<div className="text-center text-xs font-normal text-muted-foreground">{projection.fleetAssignment.label}</div>}
       <WorkflowGroup iconRows family="navigation"><WorkflowRow icon={Mail} label="View details" onClick={()=>setGroup('details')}/></WorkflowGroup>

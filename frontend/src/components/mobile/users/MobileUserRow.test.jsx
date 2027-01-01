@@ -10,6 +10,18 @@ describe('user compact list metadata',()=>{
   beforeEach(()=>{globalThis.IS_REACT_ACT_ENVIRONMENT=true;host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);});
   afterEach(()=>{act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
   const render=(root, user, props={})=>act(()=>root.render(<MobileUserRow user={{id:'u1',full_name:'Demo User',...user}} onOpen={()=>{}} {...props}/>));
+  test('missing photo uses accurate role art; actual photo retains initials fallback and marker',()=>{
+    render(root,{role:'provider',provider_type:'driver',bvn_verified:true});
+    let row=host.querySelector('[data-mobile-user-row]');
+    expect(row.querySelector('[data-identity-artwork="driver"]')).not.toBeNull();
+    expect(row.querySelector('[data-orb-status="verified"]')).not.toBeNull();
+    render(root,{role:'provider',provider_type:'doctor',avatar_url:'/demo-patient.svg',bvn_verified:false});
+    row=host.querySelector('[data-mobile-user-row]');
+    expect(row.querySelector('[data-identity-artwork]')).toBeNull();
+    expect(row.querySelector('[data-profile-orb]')).not.toBeNull();
+    expect(row.querySelector('[data-orb-status="unverified"]')).not.toBeNull();
+    expect(row.getAttribute('aria-label')).toContain('Doctor');
+  });
   test('same-day joined and updated have one visible date, separate accurate accessible evidence, and retain a distinct provider persona',()=>{
     render(root,{role:'provider',provider_type:'driver',created_at:old,updated_at:old},{groupFactor:'role',groupKey:'provider'});
     const row=host.querySelector('[data-mobile-user-row]');

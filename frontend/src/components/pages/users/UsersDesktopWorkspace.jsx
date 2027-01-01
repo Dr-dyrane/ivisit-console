@@ -42,6 +42,7 @@ import {
   USERS_KPI_IMPORTANCE,
   USERS_KPI_OPTIONS,
 } from './usersPageModel';
+import { UserIdentityFallback } from './UserIdentityFallback';
 import { UsersDetailRail } from './UsersDetailRail';
 
 const UsersStatsUnavailable = ({ message, onRetry, retrying }) => (
@@ -281,6 +282,7 @@ const UserRow = ({
   const projection = getUsersProjection(user);
   const isProvider = projection.role === 'provider';
   const TypeIcon = getProviderTypeIcon(projection.providerType);
+  const photo = user.avatar_url || user.image_uri || undefined;
 
   return (
     <ListRowShell
@@ -305,7 +307,7 @@ const UserRow = ({
       )}
 
       <div className="flex min-w-0 items-center gap-3">
-        <Avatar className="h-11 w-11 shrink-0 text-sm"><AvatarImage src={(user.avatar_url||user.image_uri||undefined)}/><AvatarFallback>{getUserInitials(projection.name)}</AvatarFallback></Avatar>
+        {photo ? <Avatar className="h-11 w-11 shrink-0 text-sm"><AvatarImage src={photo}/><AvatarFallback>{getUserInitials(projection.name)}</AvatarFallback></Avatar> : <span className="flex h-11 w-11 shrink-0 items-center justify-center text-sm"><UserIdentityFallback user={user} initials={getUserInitials(projection.name)} size={40}/></span>}
         <div className="min-w-0">
           <div className="truncate text-[15px] font-semibold text-foreground" title={projection.name}>{projection.name}</div>
           <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">

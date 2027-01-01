@@ -2,6 +2,7 @@ import React, {useEffect,useRef,useState} from 'react';
 import {IviHeader} from '../components/IviHeader';
 import {DetailRailActionHost} from '../../../components/console/WorkspaceStage';
 import {CopilotComposer} from '../components/CopilotComposer';
+import { QuietFleetReadiness, quietFleetFinding } from '../components/QuietFleetReadiness';
 import { GroundedGuidePanel } from '../components/GroundedGuidePanel';
 import { ProposalSummary } from '../components/ProposalSummary';
 
@@ -31,6 +32,7 @@ export const DesktopCopilotRail = ({
   const content=useRef(null);
   const [composerHost,setComposerHost]=useState(null);
   const inGuide=Boolean(guide);
+  const quiet=!guide&&!pendingAction&&!isPreparing&&!error&&!isExecuting&&!executionError?quietFleetFinding(proposal):null;
   useEffect(()=>{if(inGuide)content.current?.scrollTo({top:0,behavior:'instant'});},[inGuide]);
   useEffect(()=>{
     if(!isOpen||!pendingAction)return;
@@ -50,9 +52,9 @@ export const DesktopCopilotRail = ({
       data-copilot-rail
       data-context-panel-content="true"
     >
-      <div className="shrink-0 mb-3"><IviHeader onClose={onClose} onNewChat={onNewChat} newChatDisabled={Boolean(pendingAction)} disabled={isExecuting||guide?.busy}/></div>
+      <div className="shrink-0 mb-3"><IviHeader quietPresence={Boolean(quiet)} onClose={onClose} onNewChat={onNewChat} newChatDisabled={Boolean(pendingAction)} disabled={isExecuting||guide?.busy}/></div>
       <div ref={content} data-ivi-conversation-body className="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar">
-      {guide?<DetailRailActionHost host={composerHost}><GroundedGuidePanel key={guide.sessionId} {...guide}/></DetailRailActionHost>:<ProposalSummary mobile
+      {quiet?<DetailRailActionHost host={composerHost}><QuietFleetReadiness key={JSON.stringify([proposal.title,proposal.evidence])} proposal={proposal} finding={quiet} onClose={onClose} onAsk={onAsk}/></DetailRailActionHost>:guide?<DetailRailActionHost host={composerHost}><GroundedGuidePanel key={guide.sessionId} {...guide}/></DetailRailActionHost>:<ProposalSummary mobile
         proposal={proposal}
         isPreparing={isPreparing}
         error={error}
@@ -66,8 +68,8 @@ export const DesktopCopilotRail = ({
         onConfirmAction={onConfirmAction}
       />}
       </div>
-      {guide&&<div ref={setComposerHost} className="shrink-0 pt-3 empty:hidden"/>}
-      {!guide&&!pendingAction&&!isExecuting&&onAsk&&<div className="shrink-0 pt-3"><CopilotComposer onAsk={onAsk}/></div>}
+      {(guide||quiet)&&<div ref={setComposerHost} className="shrink-0 pt-3 empty:hidden"/>}
+      {!quiet&&!guide&&!pendingAction&&!isExecuting&&onAsk&&<div className="shrink-0 pt-3"><CopilotComposer onAsk={onAsk}/></div>}
     </section>
   );
 };

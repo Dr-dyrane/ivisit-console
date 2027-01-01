@@ -11,7 +11,7 @@ import {TapButton} from '../../../components/mobile/canon/Tap';
 import {useConsoleCopilot} from '../ConsoleCopilotContext';
 
 const control='flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-foreground hover:bg-foreground/10 focus-visible:bg-foreground/10 disabled:opacity-35';
-export const IviHeader=({onClose,onNewChat,disabled=false,newChatDisabled=false,mobile=false,hideHistory=false})=>{
+export const IviHeader=({onClose,onNewChat,disabled=false,newChatDisabled=false,mobile=false,hideHistory=false,quietPresence=false})=>{
   const sheet=useWorkflowSheetNavigation(),copilot=useConsoleCopilot(),reduceMotion=useReducedMotion(),location=useLocation();
   const [historyOpen,setHistoryOpen]=useState(false),[showAll,setShowAll]=useState(false),[deleteRequested,setDeleteRequested]=useState(null);
   const close=onClose||sheet?.onClose,blocked=disabled||sheet?.closeDisabled;
@@ -25,11 +25,15 @@ export const IviHeader=({onClose,onNewChat,disabled=false,newChatDisabled=false,
   const remove=()=>{if(deleteRequested?.all)copilot.clearSessionHistory?.();else if(deleteRequested)copilot.deleteSessionThread?.(deleteRequested.id);setDeleteRequested(null);};
   const historyFocused=!hideHistory&&historyOpen&&!copilot.discardRequested;
   const header=<header data-ivi-header data-ivi-history-open={historyFocused?true:undefined} data-workflow-sheet-header={mobile?true:undefined} className="relative space-y-2">
-    {(!hideHistory||close)&&<div className="relative flex min-h-[52px] items-center justify-between gap-2">
+    {quietPresence&&!historyFocused?<div className="relative flex min-h-[52px] items-center justify-between gap-2">
+      {close?<TapButton className={control} disabled={blocked} aria-label="Close Ivi" onClick={close}><X size={21} aria-hidden="true"/></TapButton>:<span/>}
+      <h2 className="absolute left-1/2 -translate-x-1/2 text-lg font-semibold">Ivi</h2>
+      {!hideHistory?<TapButton className={control} aria-label="History" aria-expanded={false} onClick={enterHistory}><History size={19} aria-hidden="true"/></TapButton>:<span/>}
+    </div>:(!hideHistory||close)&&<div className="relative flex min-h-[52px] items-center justify-between gap-2">
       {historyFocused?<><TapButton className={control+" text-[hsl(var(--spark)/0.9)]"} aria-label="Back to chat" onClick={leaveHistory}><PageBackGlyph/></TapButton><h2 className="absolute left-1/2 -translate-x-1/2 text-lg font-semibold">History</h2></>:!hideHistory&&<TapButton className="inline-flex h-11 items-center gap-2 rounded-pill surface-card px-4 text-sm font-semibold" aria-label="History" aria-expanded={false} onClick={enterHistory}><History size={16} aria-hidden="true"/>History</TapButton>}
       {close&&<TapButton className={control} disabled={blocked} aria-label="Close Ivi" onClick={close}><X size={21} aria-hidden="true"/></TapButton>}
     </div>}
-    {!historyFocused&&!today&&copilot.phase!=='guide'&&copilot.proposal&&<p data-ivi-context-label className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground"><span className={"h-1.5 w-1.5 rounded-pill "+contextDot}/> {getRouteLabel(location.pathname)}</p>}
+    {!quietPresence&&!historyFocused&&!today&&copilot.phase!=='guide'&&copilot.proposal&&<p data-ivi-context-label className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground"><span className={"h-1.5 w-1.5 rounded-pill "+contextDot}/> {getRouteLabel(location.pathname)}</p>}
     {copilot.discardRequested?<section aria-label="Discard unfinished draft?" className="surface-card rounded-card p-4 space-y-3" role="alert">
       <p className="text-sm font-semibold">Discard unfinished draft?</p><p className="text-sm text-muted-foreground">Your unsent changes will be lost.</p>
       <div className="flex items-center justify-end gap-2"><TapButton className="min-h-11 px-3 rounded-pill text-sm" onClick={copilot.cancelDiscard}>Keep editing</TapButton><TapButton className="min-h-11 px-4 rounded-pill bg-foreground text-background text-sm font-semibold" onClick={copilot.confirmDiscard}>Discard draft</TapButton></div>

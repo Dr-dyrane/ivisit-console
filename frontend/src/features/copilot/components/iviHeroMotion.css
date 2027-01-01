@@ -64,3 +64,29 @@
     filter: brightness(var(--ivi-voice-light, 1));
   }
 }
+
+/* Quiet readiness is a dedicated single finding, not an independent receiver.
+   The footer owns the action and evidence remains accessible on demand. */
+.ivi-quiet-finding { min-height: min(66dvh, 540px); }
+[data-copilot-rail] [data-ivi-quiet-readiness="glance"] .ivi-quiet-finding {
+  min-height: min(58dvh, 520px);
+}
+@media (max-height: 680px) {
+  .ivi-quiet-finding { min-height: min(62dvh, 400px); }
+}
+
+/* Cover the existing fleet detail rail (380/440px + workspace gutter) in the
+   already-mounted context shell; only this quiet projection widens it. */
+@media (min-width: 1024px) {
+  [data-context-panel-shell][data-context-panel-mode="copilot"]:has([data-ivi-quiet-readiness]) {
+    width: min(440px, 100vw); max-width: none;
+  }
+}
+@media (min-width: 1280px) {
+  [data-context-panel-shell][data-context-panel-mode="copilot"]:has([data-ivi-quiet-readiness]) {
+    width: min(480px, 100vw);
+  }
+}
+:is([role="dialog"],[data-copilot-rail]):has([data-ivi-history-open="true"]) [data-ivi-quiet-actions] {
+  display: none;
+}
