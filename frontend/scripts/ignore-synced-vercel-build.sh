@@ -131,4 +131,10 @@ if [ "${VERCEL_GIT_COMMIT_REF-}" = main ] && [ "$commit_subject" = "$quiet100_su
   printf '%s\n' 'Skip duplicate Git build for the manually promoted Console v1.0.100 Users and Quiet Ivi reconciliation.'
   exit 0
 fi
+# Exact source reconciliation for manually promoted Console v1.1.0 Push, Genflix and Quiet Ivi release.
+minor110_subject='Reconcile public Console source with verified v1.1.0 [ivisit-sync-c9678561]'
+if [ "${VERCEL_GIT_COMMIT_REF-}" = main ] && [ "$commit_subject" = "$minor110_subject" ]; then
+  printf '%s\n' 'Skip duplicate Git build for the manually promoted Console v1.1.0 reconciliation.'
+  exit 0
+fi
 exit 1

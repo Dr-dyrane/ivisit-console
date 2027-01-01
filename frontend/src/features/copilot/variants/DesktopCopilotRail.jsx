@@ -2,7 +2,8 @@ import React, {useEffect,useRef,useState} from 'react';
 import {IviHeader} from '../components/IviHeader';
 import {DetailRailActionHost} from '../../../components/console/WorkspaceStage';
 import {CopilotComposer} from '../components/CopilotComposer';
-import { QuietFleetReadiness, quietFleetFinding } from '../components/QuietFleetReadiness';
+import { QuietFleetReadiness } from '../components/QuietFleetReadiness';
+import { quietReadOnlyFinding } from '../components/quietReadOnlyFinding';
 import { GroundedGuidePanel } from '../components/GroundedGuidePanel';
 import { ProposalSummary } from '../components/ProposalSummary';
 
@@ -32,7 +33,7 @@ export const DesktopCopilotRail = ({
   const content=useRef(null);
   const [composerHost,setComposerHost]=useState(null);
   const inGuide=Boolean(guide);
-  const quiet=!guide&&!pendingAction&&!isPreparing&&!error&&!isExecuting&&!executionError?quietFleetFinding(proposal):null;
+  const quiet=!guide&&!pendingAction&&!isPreparing&&!error&&!isExecuting&&!executionError?quietReadOnlyFinding(proposal):null;
   useEffect(()=>{if(inGuide)content.current?.scrollTo({top:0,behavior:'instant'});},[inGuide]);
   useEffect(()=>{
     if(!isOpen||!pendingAction)return;
@@ -54,7 +55,7 @@ export const DesktopCopilotRail = ({
     >
       <div className="shrink-0 mb-3"><IviHeader quietPresence={Boolean(quiet)} onClose={onClose} onNewChat={onNewChat} newChatDisabled={Boolean(pendingAction)} disabled={isExecuting||guide?.busy}/></div>
       <div ref={content} data-ivi-conversation-body className="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar">
-      {quiet?<DetailRailActionHost host={composerHost}><QuietFleetReadiness key={JSON.stringify([proposal.title,proposal.evidence])} proposal={proposal} finding={quiet} onClose={onClose} onAsk={onAsk}/></DetailRailActionHost>:guide?<DetailRailActionHost host={composerHost}><GroundedGuidePanel key={guide.sessionId} {...guide}/></DetailRailActionHost>:<ProposalSummary mobile
+      {quiet?<DetailRailActionHost host={composerHost}><QuietFleetReadiness key={JSON.stringify([proposal.actionId,proposal.title,proposal.evidence])} proposal={proposal} finding={quiet} onClose={onClose} onAsk={onAsk}/></DetailRailActionHost>:guide?<DetailRailActionHost host={composerHost}><GroundedGuidePanel key={guide.sessionId} {...guide}/></DetailRailActionHost>:<ProposalSummary mobile
         proposal={proposal}
         isPreparing={isPreparing}
         error={error}

@@ -7,7 +7,8 @@ import {IviHeader} from '../components/IviHeader';
 import {IviMark} from '../components/IviMark';
 import {DetailRailActions} from '../../../components/console/WorkspaceStage';
 import {CopilotComposer} from '../components/CopilotComposer';
-import { QuietFleetReadiness, quietFleetFinding } from '../components/QuietFleetReadiness';
+import { QuietFleetReadiness } from '../components/QuietFleetReadiness';
+import { quietReadOnlyFinding } from '../components/quietReadOnlyFinding';
 import { GroundedGuidePanel } from '../components/GroundedGuidePanel';
 import { ProposalSummary, EvidenceCard } from '../components/ProposalSummary';
 import { COPILOT_ACTION_IDS } from '../model/copilotContracts';
@@ -32,7 +33,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
   const [deepGuide,setDeepGuide]=useState(false);
   const pending=workflowProps.pendingAction;
   const inGuide=Boolean(guide);
-  const quiet=!inGuide&&!pending&&!isPreparing&&!error&&!workflowProps.isExecuting&&!workflowProps.executionError ? quietFleetFinding(proposal):null;
+  const quiet=!inGuide&&!pending&&!isPreparing&&!error&&!workflowProps.isExecuting&&!workflowProps.executionError ? quietReadOnlyFinding(proposal):null;
   useEffect(()=>{if(!isOpen){setDetails(false);setMoreActions(false);}},[isOpen]);
   useEffect(()=>{
     if(!isOpen)return;
@@ -57,7 +58,7 @@ export const MobileCopilotSheet = ({isOpen,onClose,proposal,isPreparing,error,gu
     workflow={<>
       {pending||details?<WorkflowSheetHeader title={title} subtitle={subtitle} onBack={back} backDisabled={workflowProps.isExecuting}/>:<IviHeader mobile quietPresence={Boolean(quiet)} onNewChat={onNewChat} disabled={workflowProps.isExecuting||guide?.busy}/>}
       <div ref={body} data-copilot-mobile-body className="space-y-3 pb-5">
-        {quiet?<QuietFleetReadiness key={JSON.stringify([proposal.title,proposal.evidence])} proposal={proposal} finding={quiet} onClose={onClose} onAsk={onAsk}/>:guide?<GroundedGuidePanel key={guide.sessionId} {...guide} onPresentationChange={setDeepGuide}/>:isPreparing||error||!proposal||(!pending&&proposal.actionId===COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN)?<ProposalSummary mobile onHideReview={onAsk} proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>:
+        {quiet?<QuietFleetReadiness key={JSON.stringify([proposal.actionId,proposal.title,proposal.evidence])} proposal={proposal} finding={quiet} onClose={onClose} onAsk={onAsk}/>:guide?<GroundedGuidePanel key={guide.sessionId} {...guide} onPresentationChange={setDeepGuide}/>:isPreparing||error||!proposal||(!pending&&proposal.actionId===COPILOT_ACTION_IDS.DASHBOARD_EXPLAIN)?<ProposalSummary mobile onHideReview={onAsk} proposal={proposal} isPreparing={isPreparing} error={error} {...workflowProps}/>:
           pending?<section aria-label="Confirm Ivi action" className="space-y-3">
             <div className="surface-card rounded-card p-4">
               <WorkflowRow embedded label={pending.label} detail="Review and open this workflow. No changes are made here." {...actionIdentity(pending)}/>

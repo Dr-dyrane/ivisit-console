@@ -44,3 +44,34 @@ test('one CTA at glance; explicit detail reveals every check and guardrail; retu
  expect(onClose).toHaveBeenCalledTimes(1);expect(onAsk).not.toHaveBeenCalled();
  act(()=>root.unmount());host.remove();
 });
+
+test('other quiet evidence preserves complete scalar details, original guardrail and neutral bloom',()=>{
+ const p=createLocalCopilotProposal({actionId:'users.record.explain',context:{usersRecord:{heading:'User access',evidence:[{label:'Role',value:'Provider'},{label:'Identity verification',value:'Unverified'},{label:'Onboarding',value:'Complete'},{label:'Profile editing',value:'Read only'}]}}});
+ const {quietReadOnlyFinding}=require('./quietReadOnlyFinding'),f=quietReadOnlyFinding(p),onClose=jest.fn();
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+ act(()=>root.render(<QuietFleetReadiness proposal={p} finding={f} onClose={onClose}/>));
+ const button=label=>[...host.querySelectorAll('button')].find(b=>b.textContent.includes(label));
+ expect(host.querySelector('[data-ivi-quiet-bloom]').dataset.iviQuietBloom).toBe('evidence');
+ expect(host.querySelectorAll('button')).toHaveLength(1);
+ expect(host.querySelector('dl')).toBeNull();expect(host.textContent).not.toContain(p.summary);
+ act(()=>button('View details').click());
+ expect(host.querySelectorAll('dt')).toHaveLength(4);expect(host.textContent).toContain(p.summary);
+ expect(host.textContent).toContain('Read only');expect(host.textContent).toContain(p.guardrail);
+ expect(document.activeElement.tagName).toBe('H3');
+ act(()=>button('Back').click());expect(document.activeElement).toBe(button('View details'));
+ act(()=>button('View details').click());act(()=>button('Done').click());expect(onClose).toHaveBeenCalledTimes(1);
+ act(()=>root.unmount());host.remove();
+});
+
+
+test('pricing precedence is kept verbatim on details without burdening the glance',()=>{
+ const p=createLocalCopilotProposal({actionId:'pricing.explain_rule',context:{pricingRule:{heading:'Room example',evidence:[{label:'Recorded price',value:'$25.00 / night'},{label:'Price source',value:'Platform fallback'},{label:'Applies to',value:'All facilities'},{label:'Family',value:'Room rate'},{label:'Type',value:'Standard'}]}}});
+ const {quietReadOnlyFinding}=require('./quietReadOnlyFinding');
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+ act(()=>root.render(<QuietFleetReadiness proposal={p} finding={quietReadOnlyFinding(p)} onClose={()=>{}}/>));
+ expect(host.textContent).not.toContain(p.summary);expect(p.summary).toContain('matching facility-specific rate takes precedence');
+ act(()=>host.querySelector('button').click());
+ expect(host.textContent).toContain(p.summary);expect(host.textContent).toContain(p.guardrail);
+ expect(host.querySelectorAll('dt')).toHaveLength(5);
+ act(()=>root.unmount());host.remove();
+});

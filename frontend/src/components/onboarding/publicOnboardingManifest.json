@@ -3,7 +3,7 @@
     "id": "console-organization-onboarding",
     "topic": "create-admin-account",
     "title": "Create your admin account",
-    "version": "846aeac044653a5c",
+    "version": "b517ce4a83dda36d",
     "surface": "console",
     "series": "Onboarding",
     "batch_order": 1,
@@ -14,31 +14,31 @@
     "assets": [
       {
         "filename": "video.mp4",
-        "path": "console/create-admin-account/846aeac044653a5c/video.mp4",
+        "path": "console/create-admin-account/b517ce4a83dda36d/video.mp4",
         "mime": "video/mp4",
-        "bytes": 1706440,
-        "sha256": "846aeac044653a5c0270b8c89dd4fa0dff2a3a70edc59e0e5ddc8d54d0ce7e90"
+        "bytes": 1818719,
+        "sha256": "b517ce4a83dda36d696304f1a5c3e622ba657cb5a59613b55f073abe6b83fb69"
       },
       {
         "filename": "captions.en.vtt",
-        "path": "console/create-admin-account/846aeac044653a5c/captions.en.vtt",
+        "path": "console/create-admin-account/b517ce4a83dda36d/captions.en.vtt",
         "mime": "text/vtt",
-        "bytes": 614,
-        "sha256": "9fae74a8fa90c394f1e1495155b759359a9d48bd3014f96fef7f54af6b2132ce"
+        "bytes": 619,
+        "sha256": "81a804a2685539a7fa13ffef4ca4ca86337f401db51aa08d12b6312c2e33946a"
       },
       {
         "filename": "poster.jpg",
-        "path": "console/create-admin-account/846aeac044653a5c/poster.jpg",
+        "path": "console/create-admin-account/b517ce4a83dda36d/poster.jpg",
         "mime": "image/jpeg",
-        "bytes": 69963,
-        "sha256": "187762f0bdb2712828d63bec5ada2584dc0cfd2e441d82f3d6f1067390404e95"
+        "bytes": 66230,
+        "sha256": "e9077f402197225a37b3bd503224294403a8dd8202eb73948331ddeb7a4f4ba7"
       },
       {
         "filename": "thumbnail.jpg",
-        "path": "console/create-admin-account/846aeac044653a5c/thumbnail.jpg",
+        "path": "console/create-admin-account/b517ce4a83dda36d/thumbnail.jpg",
         "mime": "image/jpeg",
-        "bytes": 42042,
-        "sha256": "523e4a4e5d7c87ca3dc7d3838f39b46dc48df2725346256b642fd56164bcdc5c"
+        "bytes": 39390,
+        "sha256": "97c66304a5930500c4e0d6a85a913fe04f8756e8c31785cdd75ca423a73be528"
       }
     ]
   },
@@ -46,7 +46,7 @@
     "id": "console-organization-details",
     "topic": "organization-details",
     "title": "Add your organization details",
-    "version": "bcb86b992a0b1ad7",
+    "version": "a2b977a4937d09fc",
     "surface": "console",
     "series": "Onboarding",
     "batch_order": 2,
@@ -57,31 +57,31 @@
     "assets": [
       {
         "filename": "video.mp4",
-        "path": "console/organization-details/bcb86b992a0b1ad7/video.mp4",
+        "path": "console/organization-details/a2b977a4937d09fc/video.mp4",
         "mime": "video/mp4",
-        "bytes": 2335207,
-        "sha256": "bcb86b992a0b1ad79acba2ca7c7fc3acfe6530b21a251420b6d327a37533b559"
+        "bytes": 2041262,
+        "sha256": "a2b977a4937d09fc1b643a3b1b19179631c20b314abfa3cbfde8b826eae8bfaf"
       },
       {
         "filename": "captions.en.vtt",
-        "path": "console/organization-details/bcb86b992a0b1ad7/captions.en.vtt",
+        "path": "console/organization-details/a2b977a4937d09fc/captions.en.vtt",
         "mime": "text/vtt",
         "bytes": 770,
         "sha256": "002db2aba526c8656f877500593b29a9b2228afcc4fc994098f0ec3086af703d"
       },
       {
         "filename": "poster.jpg",
-        "path": "console/organization-details/bcb86b992a0b1ad7/poster.jpg",
+        "path": "console/organization-details/a2b977a4937d09fc/poster.jpg",
         "mime": "image/jpeg",
-        "bytes": 70518,
-        "sha256": "c7f503a9f9a42a2ac044d74f6a7f073d603eac6dee208023466e58ef8075badc"
+        "bytes": 65033,
+        "sha256": "328db60bea11478d9c91a2b295f4cbc1e451f3d8fc8931df7d7b6c99e1bd271b"
       },
       {
         "filename": "thumbnail.jpg",
-        "path": "console/organization-details/bcb86b992a0b1ad7/thumbnail.jpg",
+        "path": "console/organization-details/a2b977a4937d09fc/thumbnail.jpg",
         "mime": "image/jpeg",
-        "bytes": 41404,
-        "sha256": "a2799172db5ac39f4570171de444c0ab9ddba46bc6e74bd202601a6f8b0cea33"
+        "bytes": 38057,
+        "sha256": "a9989abe8c108967ec889aca6d81ba5e89bfc3a65b11fd5a8364c645953cf191"
       }
     ]
   },
@@ -89,7 +89,7 @@
     "id": "console-organization-verification",
     "topic": "organization-verification",
     "title": "Prepare your verification documents",
-    "version": "a493125021acaf36",
+    "version": "6ab8de7fba6735cb",
     "surface": "console",
     "series": "Onboarding",
     "batch_order": 3,
@@ -100,31 +100,31 @@
     "assets": [
       {
         "filename": "video.mp4",
-        "path": "console/organization-verification/a493125021acaf36/video.mp4",
+        "path": "console/organization-verification/6ab8de7fba6735cb/video.mp4",
         "mime": "video/mp4",
-        "bytes": 2386471,
-        "sha256": "a493125021acaf360ca435d5912034e8397e2c5dce2f6166c83f33647002f2b8"
+        "bytes": 2128982,
+        "sha256": "6ab8de7fba6735cb4bfd4f9c3c939b244672de94ed658fc62b4c8030a2ec701b"
       },
       {
         "filename": "captions.en.vtt",
-        "path": "console/organization-verification/a493125021acaf36/captions.en.vtt",
+        "path": "console/organization-verification/6ab8de7fba6735cb/captions.en.vtt",
         "mime": "text/vtt",
-        "bytes": 805,
-        "sha256": "4c65f7bd67d29dc839247c68ef72da99de594e0b227b76c5ee4f5be60e1808ef"
+        "bytes": 818,
+        "sha256": "d769ffa8a4cbc79ce9e31f174599f2c972b200c0ef628cab0d522dc869ae4568"
       },
       {
         "filename": "poster.jpg",
-        "path": "console/organization-verification/a493125021acaf36/poster.jpg",
+        "path": "console/organization-verification/6ab8de7fba6735cb/poster.jpg",
         "mime": "image/jpeg",
-        "bytes": 72067,
-        "sha256": "7fcd54207429b029c10afebc12a9e3fa872ffe0997900fff5826cb66c695387a"
+        "bytes": 69730,
+        "sha256": "ac647034ecbf99319b58e23a1a271f610b64a626150c1ae3cca26e61fd02f1a1"
       },
       {
         "filename": "thumbnail.jpg",
-        "path": "console/organization-verification/a493125021acaf36/thumbnail.jpg",
+        "path": "console/organization-verification/6ab8de7fba6735cb/thumbnail.jpg",
         "mime": "image/jpeg",
-        "bytes": 40457,
-        "sha256": "d548015c3ff85c1cd78eac0aa8970960babd444e4ffb7d5e55b2bacf2176348b"
+        "bytes": 38701,
+        "sha256": "dde868f33bb4349adea6c882ed2760493c4d2052341578d2af8a5eb28d6c4f35"
       }
     ]
   }
