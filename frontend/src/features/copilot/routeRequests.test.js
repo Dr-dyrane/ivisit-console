@@ -181,3 +181,10 @@ test.each([
   expect(proposal.evidence.find(item=>item.label==='Next milestone')).toEqual(expect.objectContaining({value:label,description:detail}));
   expect(proposal.suggestedActions.every(action=>action.command.id.startsWith('workflow.open_'))).toBe(true);
 });
+
+test('organization readiness proposal binds every command to the selected exact organization, and invalid identity cannot broaden',()=>{
+ const org='12345678-1234-4234-a234-123456789abc';
+ const create=id=>createOrganizationReadinessRequest({organization:{id,name:'North',verification_status:'pending'}});
+ expect(create(org).context.organization.suggestedActions.map(a=>a.command.organizationId)).toEqual([org,org,org,org]);
+ expect(create('not-a-uuid').context.organization.suggestedActions.every(a=>a.availability==='unavailable'&&!a.command)).toBe(true);
+});

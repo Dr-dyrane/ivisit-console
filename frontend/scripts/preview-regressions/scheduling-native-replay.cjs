@@ -115,7 +115,7 @@ async function positive(browser,role,width,theme){
   await page.locator('form').filter({has:page.locator('#schedule-date')}).getByRole('button',{name:'Add shift',exact:true}).click();
   const row=page.getByRole('button',{name:/Demo Dr\. Ada.*09:15.*10:45/});
   await row.waitFor({state:'visible',timeout:15000});
-  assert.equal(mutationCount(await actions(page),'upsert_doctor_schedule'),mutationCount(before,'upsert_doctor_schedule')+1,'Create receipt missing');
+  assert.equal(mutationCount(await actions(page),'upsert_doctor_schedule_checked'),mutationCount(before,'upsert_doctor_schedule_checked')+1,'Create receipt missing');
   r.screens.created=await snap(page,id,'created');
   await row.click();
   await page.getByRole('heading',{name:'Edit shift',exact:true}).waitFor({state:'visible'});
@@ -129,7 +129,7 @@ async function positive(browser,role,width,theme){
   const updated=page.getByRole('button',{name:/Demo Dr\. Ada.*09:15.*11:00/});
   await updated.waitFor({state:'visible',timeout:15000});
   assert.equal(await visibleCount(row),0,'Previous shift displayed after edit');
-  assert.equal(mutationCount(await actions(page),'upsert_doctor_schedule'),mutationCount(before,'upsert_doctor_schedule')+2,'Update receipt missing');
+  assert.equal(mutationCount(await actions(page),'upsert_doctor_schedule_checked'),mutationCount(before,'upsert_doctor_schedule_checked')+2,'Update receipt missing');
   await updated.click();await page.getByRole('button',{name:'Remove shift',exact:true}).click();
   const confirm=page.getByRole('alertdialog',{name:'Confirm shift deletion'});
   await confirm.waitFor({state:'visible'});
@@ -162,7 +162,7 @@ async function denied(browser,role){
   assert.equal(await visibleCount(page.getByRole('heading',{name:'Staff schedules',exact:true})),0);
   assert.equal(await visibleCount(page.locator('#schedule-doctor')),0);
   r.calls=await actions(page);
-  assert(!r.calls.some(x=>['upsert_doctor_schedule','delete_doctor_schedule','confirm_hospital_timezone'].includes(x.command)));
+  assert(!r.calls.some(x=>['upsert_doctor_schedule','upsert_doctor_schedule_checked','delete_doctor_schedule','confirm_hospital_timezone'].includes(x.command)));
   assert.equal(errors.length,0);assert.equal(external.length,0);
   await page.screenshot({path:path.join(out,role+'-denied.png')});r.status='PASS';
  }catch(e){r.error=e.stack||String(e);await page.screenshot({path:path.join(out,role+'-denied-FAIL.png')}).catch(()=>{});}

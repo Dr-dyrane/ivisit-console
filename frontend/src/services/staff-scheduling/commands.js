@@ -16,9 +16,13 @@ const assertValidDraft = (scheduleData) => {
   }
 };
 
-const upsertSchedule = async (scheduleData, scheduleId = null) => {
+const upsertSchedule = async (scheduleData, scheduleId = null, original = null) => {
   try {
     assertValidDraft(scheduleData);
+    if (scheduleId && (!original || original.id !== scheduleId ||
+      original.doctor_id !== scheduleData.doctor_id || !original.updated_at)) {
+      throw new Error('SCHEDULE_REFRESH_REQUIRED: reopen the shift');
+    }
     const args = {
       p_doctor_id: scheduleData.doctor_id,
       p_date: scheduleData.date,
@@ -26,9 +30,17 @@ const upsertSchedule = async (scheduleData, scheduleId = null) => {
       p_end_time: scheduleData.end_time,
       p_shift_type: scheduleData.shift_type,
       p_is_available: scheduleData.is_available !== false,
+      p_schedule_id: scheduleId,
+      p_expected_revision: scheduleId ? {
+        updated_at: original.updated_at,
+        date: original.date,
+        start_time: original.start_time,
+        end_time: original.end_time,
+        shift_type: original.shift_type,
+        is_available: original.is_available !== false,
+      } : {},
     };
-    if (scheduleId) args.p_schedule_id = scheduleId;
-    const { data, error } = await supabase.rpc('upsert_doctor_schedule', args);
+    const { data, error } = await supabase.rpc('upsert_doctor_schedule_checked', args);
     if (error) throw error;
     const row = unwrapScheduleMutationRow(data);
     if (!(row?.id || row?.schedule_id) || row.doctor_id !== scheduleData.doctor_id || (scheduleId && (row.id || row.schedule_id) !== scheduleId)) throw new Error("Schedule change could not be verified.");
@@ -43,8 +55,8 @@ export async function createStaffSchedule(scheduleData) {
   return upsertSchedule(scheduleData, null);
 }
 
-export async function updateStaffSchedule(scheduleId, scheduleData) {
-  return upsertSchedule(scheduleData, scheduleId);
+export async function updateStaffSchedule(scheduleId, scheduleData, original) {
+  return upsertSchedule(scheduleData, scheduleId, original);
 }
 
 export async function deleteStaffSchedule(scheduleId) {

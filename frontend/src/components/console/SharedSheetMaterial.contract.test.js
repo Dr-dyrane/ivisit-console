@@ -12,13 +12,17 @@ it('keeps one material vocabulary across modal, directory, rail, context, filter
   expect(source('console/ActivitySheet.jsx')).toContain('rounded-t-sheet ${SHEET_MATERIAL}');
   expect(source('console/WorkspaceStage.jsx')).toContain('rounded-sheet ${SHEET_MATERIAL}');
   expect(source('navigation/ResponsiveSidebar.jsx')).toContain('MOBILE_SHEET_MATERIAL');
-  expect(source('navigation/SmartHeader.jsx')).toContain('MOBILE_SHEET_MATERIAL');
+  // Header delegates the material surface to the shared account menu.
+  expect(source('navigation/SmartHeader.jsx')).toContain('<ConsoleMenuSheet open={menuOpen} onOpenChange={setMenuOpen}');
+  expect(source('navigation/ConsoleMenuSheet.jsx')).toContain('${SHARED_MENU_SHEET_WIDTH} p-0 ${MOBILE_SHEET_MATERIAL} rounded-r-sheet overflow-hidden');
   expect(source('common/FilterSheet.jsx')).toContain('${FOCUSED_SHEET_MATERIAL} px-2');
   expect(source('common/notification-center/NotificationCenterView.jsx')).toContain('rounded-card ${FOCUSED_SHEET_MATERIAL}');
 });
 
 it('keeps picker record groups distinct from editable field groups', () => {
-  expect(source('pages/pricing/FacilityPricingWorkflow.jsx')).toContain('<WorkflowGroup family="record" iconRows>{facilities.map');
+  const pricing = source('pages/pricing/FacilityPricingWorkflow.jsx');
+  expect(pricing).toMatch(/<WorkflowGroup family="record" iconRows>\s*\{rows\.map\(row => <WorkflowRow key=\{row.id\}/);
+  expect(pricing).toContain('disabled={!result} onClick={() => setFacilityId(row.id)}');
   expect(source('pages/pricing/FacilityPriceEditor.jsx')).toContain('<WorkflowGroup family="record" iconRows>{availableNewPrices(snapshot).map');
   expect(source('pages/hospitals/HospitalCreateSheet.jsx')).toContain('<WorkflowGroup family="record" iconRows>{search.rows.map');
   expect(source('pages/hospitals/HospitalLocationEditor.jsx')).toContain('<WorkflowGroup family="record" iconRows>{results.map');

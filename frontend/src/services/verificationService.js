@@ -83,7 +83,7 @@ export async function getVerificationQueue(filters = {}) {
       throw new AuthorizationError('Admin or Org Admin access required for approvals', 'verification', 'getQueue');
     }
 
-    const scope = verificationReadScope(user);
+    const scope = verificationReadScope(user,filters.organizationId);
     if (!canReadProviderApprovals(scope)) throw new AuthorizationError('Provider applications require platform review', 'verification', 'getQueue');
     const {
       status = 'pending', // pending, approved, all

@@ -4,6 +4,7 @@
  * Doctor directory and credentials management
  */
 
+import { requireOrganizationScope } from '../app/organizationScopePolicy';
 import { getCurrentUser, applyAuthFilter } from './authService';
 import { supabase } from '../lib/supabase';
 import { withRetry } from './supabaseHelpers';
@@ -117,6 +118,11 @@ function applyDoctorFilters(query, user, filter = {}) {
     orgIdField: 'hospital_id'
   });
 
+  if (filter.organizationId != null) {
+    const id=requireOrganizationScope(user,filter.organizationId);
+    query=query.eq('hospitals.organization_id',id);
+  }
+
   if (filter.forceEmpty) {
     query = query.eq('id', '00000000-0000-0000-0000-000000000000');
   }
@@ -153,7 +159,7 @@ function applyDoctorFilters(query, user, filter = {}) {
 export async function getDoctorExactCount(filter = {}, user, quiet = false, abortSignal) {
   try {
     throwIfQueryAborted(abortSignal);
-    let query = supabase.from(TABLE_NAME).select('id', { count: 'exact', head: true });
+    let query = supabase.from(TABLE_NAME).select(filter.organizationId!=null?'id,hospitals!inner(organization_id)':'id', { count: 'exact', head: true });
     query = applyDoctorFilters(query, user, filter);
     query = applyQueryAbortSignal(query, abortSignal);
 
@@ -193,6 +199,7 @@ async function getDoctorPageStats(filter = {}, user, quiet = false, abortSignal)
     specialization: filter.specialization,
     status: filter.statsStatus,
     hospital_id: filter.hospital_id,
+    organizationId:filter.organizationId,
     created_at: filter.created_at,
   };
 
@@ -248,7 +255,7 @@ export async function getDoctors(filter = {}) {
     // thenables; non-retryable errors (auth/RLS/constraint) still throw on the
     // first attempt, preserving prior behavior.
     const { data, error, count } = await withRetry(async () => {
-      let query = supabase.from(TABLE_NAME).select('*, hospitals(name)', { count: 'exact' });
+      let query = supabase.from(TABLE_NAME).select(filter.organizationId!=null?'*, hospitals!inner(name,organization_id)':'*, hospitals(name)', { count: 'exact' });
       query = applyDoctorFilters(query, user, filter);
       // Equal timestamps are common for imported records. A unique secondary order
       // makes adjacent server windows deterministic instead of losing/duplicating staff.
@@ -443,4 +450,30 @@ export async function getDoctorByProfileId(profileId) {
     console.error(`Error fetching doctor profile ${profileId}:`, error);
     throw error;
   }
+}
+
+// Operational availability is a separate, scoped server command. Never send
+// workflow fields through generic doctor CRUD or optimistically mark care ready.
+export async function setDoctorAvailability({ doctorId, status, expectedUpdatedAt, expectedActor }) {
+  const actor = await getCurrentUser({ force: true });
+  if (!expectedActor?.id || actor?.id !== expectedActor.id || actor.role !== expectedActor.role ||
+      (actor.organization_id || null) !== (expectedActor.organization_id || null)) {
+    throw createDoctorScopeError('Your workspace changed. Reopen this record.');
+  }
+  assertDoctorWriteScope({}, actor);
+  if (!doctorId || !expectedUpdatedAt || !['available', 'on_call', 'off_duty'].includes(status)) {
+    throw new Error('Select a valid availability and refresh the record first.');
+  }
+  const { data, error } = await supabase.rpc('set_doctor_availability', {
+    p_doctor_id: doctorId,
+    p_status: status,
+    p_expected_updated_at: expectedUpdatedAt,
+  });
+  if (error) throw error;
+  if (data?.id !== doctorId || data.status !== status ||
+      data.is_available !== (status !== 'off_duty') ||
+      data.is_on_call !== (status === 'on_call') || !data.updated_at) {
+    throw new Error('Availability could not be confirmed. Refresh and review.');
+  }
+  return data;
 }

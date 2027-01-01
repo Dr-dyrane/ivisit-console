@@ -1,6 +1,6 @@
 // Local synthetic store only: canonical RPC shape; no live transport or synthetic availability in live mode.
 import {addScheduleDateDays,getFacilityDateKey,isValidIanaTimezone,isScheduleTimezoneConfirmed,validateScheduleDraft} from '../services/staff-scheduling/projection';
-export const schedulingCommands = ['get_console_doctor_schedules','upsert_doctor_schedule','delete_doctor_schedule','confirm_hospital_timezone'];
+export const schedulingCommands = ['get_console_doctor_schedules','upsert_doctor_schedule','upsert_doctor_schedule_checked','delete_doctor_schedule','confirm_hospital_timezone'];
 const denied=()=>{throw Error('Unauthorized: facility outside schedule scope');};
 const overlap=(a,b,c,d)=>a<d&&b>c;
 const parts=(date,zone)=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).map(p=>[p.type,p.value]));
@@ -32,7 +32,7 @@ export function handleDemoStaffSchedule(command,p,actor,world,now=new Date(),uui
   Object.assign(h,{timezone:p.p_timezone,timezone_confirmed_at:now.toISOString(),timezone_confirmation_source:'manual',timezone_confirmed_by:actor.id});
   return {hospital_id:h.id,timezone:h.timezone,timezone_confirmed_at:h.timezone_confirmed_at,timezone_confirmation_source:h.timezone_confirmation_source};
  }
- const existing=p.p_schedule_id?rows.find(r=>r.id===p.p_schedule_id):null;
+ let existing=p.p_schedule_id?rows.find(r=>r.id===p.p_schedule_id):null;
  if(p.p_schedule_id&&(!existing||!doctor(existing.doctor_id)))return denied();
  const booked=(r,start,end,available)=>{
   if(!r)return false;
@@ -44,7 +44,8 @@ export function handleDemoStaffSchedule(command,p,actor,world,now=new Date(),uui
   if(booked(existing,null,null,false))throw Error('Schedule has active booked visits');
   world.doctor_schedules=rows.filter(r=>r.id!==existing.id);return true;
  }
- if(command!=='upsert_doctor_schedule')return denied();
+ const checked=command==='upsert_doctor_schedule_checked';
+ if(command!=='upsert_doctor_schedule'&&!checked)return denied();
  const d=doctor(p.p_doctor_id);if(!d||existing&&existing.doctor_id!==d.id)return denied();
  const h=facility(d.hospital_id);if(!isScheduleTimezoneConfirmed(h))throw Error('Facility timezone is not confirmed');
  const min=getFacilityDateKey(h.timezone,now),max=addScheduleDateDays(min,365);
@@ -52,8 +53,17 @@ export function handleDemoStaffSchedule(command,p,actor,world,now=new Date(),uui
  const errors=validateScheduleDraft(draft,{min,max});if(Object.keys(errors).length)throw Error(Object.values(errors)[0]);
  const start=localMillis(draft.date,draft.start_time,h.timezone),end=localMillis(draft.date,draft.end_time,h.timezone);
  if(end<=start)throw Error('Schedule must resolve to a positive facility-local window');
+ const matches=(r,x)=>r.date===x.date&&r.start_time.slice(0,5)===x.start_time.slice(0,5)&&r.end_time.slice(0,5)===x.end_time.slice(0,5)&&r.shift_type===x.shift_type&&(r.is_available!==false)===(x.is_available!==false);
+ if(!existing)existing=rows.find(r=>r.doctor_id===d.id&&r.date===draft.date&&r.start_time.slice(0,5)===draft.start_time.slice(0,5)&&r.end_time.slice(0,5)===draft.end_time.slice(0,5))||null;
+ const identical=existing&&matches(existing,{...draft,is_available:p.p_is_available!==false});
+ if(checked){
+  const rev=p.p_expected_revision;
+  if(!rev||typeof rev!=='object'||Array.isArray(rev)||(!p.p_schedule_id&&Object.keys(rev).length)||p.p_schedule_id&&(!rev.updated_at||!rev.date||!rev.start_time||!rev.end_time||!rev.shift_type||typeof rev.is_available!=='boolean'))throw Error('SCHEDULE_REFRESH_REQUIRED: reopen the shift');
+  if(existing&&!identical&&(!p.p_schedule_id||existing.updated_at!==rev.updated_at||!matches(existing,rev)))throw Error('SCHEDULE_REFRESH_REQUIRED: shift changed; reopen the shift');
+ }
  if(rows.some(r=>r.doctor_id===d.id&&r.id!==existing?.id&&r.date===draft.date&&overlap(r.start_time.slice(0,5),r.end_time.slice(0,5),draft.start_time.slice(0,5),draft.end_time.slice(0,5))))throw Error('Schedule overlaps an existing shift');
  if(booked(existing,start,end,p.p_is_available!==false))throw Error('Schedule change would remove active booked visits');
+ if(identical)return existing;
  const row={...draft,id:existing?.id||uuid(),timezone:h.timezone,is_available:p.p_is_available!==false,updated_at:now.toISOString()};
  if(existing)Object.assign(existing,row);else rows.push(row);
  return row;

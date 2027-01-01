@@ -194,6 +194,120 @@ describe('emergency lifecycle presentation', () => {
     });
   });
 
+  describe('service-specific progress', () => {
+    const bed = {
+      id: 'bed-history',
+      service_type: 'bed',
+      hospital_id: 'hospital-1',
+      ...READY_PAYMENT,
+    };
+    const steps = [
+      { key: 'pending_approval', label: 'Requested' },
+      { key: 'accepted', label: 'Reserved' },
+      { key: 'completed', label: 'Completed' },
+    ];
+    const ride = {
+      id: 'ride-history',
+      service_type: 'ambulance',
+      ...READY_PAYMENT,
+      ...ACCEPTED_ASSIGNMENT,
+    };
+
+    it.each([
+      ['pending_approval', 'pending_approval', 0],
+      ['in_progress', 'pending_approval', 0],
+      ['accepted', 'accepted', 1],
+      ['completed', 'completed', 2],
+      ['resolved', 'completed', 2],
+      ['cancelled', 'pending_approval', 0],
+      ['payment_declined', 'pending_approval', 0],
+      ['unrecognized', 'pending_approval', 0],
+    ])('projects bed %s without manufacturing an arrival milestone', (status, currentKey, activeIndex) => {
+      const result = present({ ...bed, status }, { canComplete: true });
+      expect(result.progress).toMatchObject({
+        steps,
+        keys: steps.map((step) => step.key),
+        currentKey,
+        activeIndex,
+      });
+      expect(result.progress.steps.some((step) => step.key === 'arrived')).toBe(false);
+    });
+
+    it('keeps direct bed completion available after reservation', () => {
+      const reserved = present({ ...bed, status: 'accepted' }, { canComplete: true });
+      expect(reserved.actions.primary).toMatchObject({ kind: 'complete', receiver: 'console_complete_emergency' });
+      const completed = present({ ...bed, status: 'completed', completed_at: '2026-12-31T20:00:00Z' }, { canComplete: true });
+      expect(completed.actions.complete.available).toBe(false);
+      expect(completed.progress.currentKey).toBe('completed');
+    });
+
+    it.each([
+      ['arrived', undefined, 'arrived', 2],
+      ['completed', '2026-12-31T19:00:00Z', 'completed', 3],
+      ['cancelled', '2026-12-31T19:00:00Z', 'arrived', 2],
+    ])('retains explicit legacy bed arrival evidence for %s', (status, arrived_at, currentKey, activeIndex) => {
+      const result = present({ ...bed, status, arrived_at }, { canComplete: true });
+      expect(result.progress).toMatchObject({
+        keys: ['pending_approval', 'accepted', 'arrived', 'completed'],
+        currentKey,
+        activeIndex,
+      });
+      expect(result.progress.steps[2]).toEqual({ key: 'arrived', label: 'Arrived' });
+      if (status === 'arrived') {
+        expect(result.status.label).toBe('Arrived');
+        expect(result.actions.complete.available).toBe(true);
+      }
+    });
+
+    it.each([null, '', 'not an event', '   '])('does not infer a historical bed arrival from malformed evidence (%s)', (arrived_at) => {
+      const result = present({ ...bed, status: 'completed', arrived_at, bed_number: 'B-4' });
+      expect(result.progress.steps).toEqual(steps);
+    });
+
+    it('does not promote contradictory or ambulance-only metadata into bed arrival', () => {
+      const unexpectedArrivalTimestamp = '2026-12-31T19:00:00Z';
+      const accepted = present({ ...bed, status: 'accepted', arrived_at: unexpectedArrivalTimestamp });
+      expect(accepted.progress.steps).toEqual(steps);
+      const completed = present({ ...bed, status: 'completed', patient_acknowledged_arrival_at: unexpectedArrivalTimestamp });
+      expect(completed.progress.steps).toEqual(steps);
+    });
+
+    it('uses dynamic progress keys and preserves ambulance arrival and confirmation gates', () => {
+      const ambulanceSteps = [
+        { key: 'pending_approval', label: 'Requested' },
+        { key: 'accepted', label: 'Response' },
+        { key: 'arrived', label: 'Arrived' },
+        { key: 'completed', label: 'Completed' },
+      ];
+      const waiting = present({ ...ride, status: 'arrived' }, { canComplete: true });
+      const confirmed = present({
+        ...ride,
+        status: 'arrived',
+        patient_acknowledged_arrival_at: '2026-12-31T19:00:00Z',
+      }, { canComplete: true });
+      expect(waiting.progress).toMatchObject({ steps: ambulanceSteps, currentKey: 'arrived', activeIndex: 2 });
+      expect(waiting.actions.complete.available).toBe(false);
+      expect(waiting.actions.nextMilestone.label).toBe('Awaiting patient confirmation');
+      expect(confirmed.actions.complete).toMatchObject({ available: true, receiver: 'responder_complete_emergency' });
+      expect(present({ ...ride, status: 'completed' }).progress).toMatchObject({
+        steps: ambulanceSteps,
+        keys: ambulanceSteps.map((step) => step.key),
+        currentKey: 'completed',
+        activeIndex: 3,
+      });
+      expect(present({ ...ride, status: 'cancelled', arrived_at: '2026-12-31T19:00:00Z' }).progress).toMatchObject({
+        currentKey: 'arrived', activeIndex: 2,
+      });
+    });
+
+    it.each(['booking', 'unknown'])('preserves legacy generic %s progress without changing action authorization', (service_type) => {
+      const result = present({ ...bed, service_type, status: 'in_progress' }, { canComplete: true });
+      expect(result.progress.keys).toEqual(['pending_approval', 'accepted', 'arrived', 'completed']);
+      expect(result.actions.dispatch.available).toBe(false);
+      expect(result.actions.complete.available).toBe(false);
+    });
+  });
+
   it.each([
     [
       'missing payment identity',

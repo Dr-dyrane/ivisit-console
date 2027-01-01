@@ -60,14 +60,14 @@ export const HospitalFleetWorkspace = ({ controller, embedded=false, onBack, onL
   useEffect(()=>{setUnitSection('overview');setPriceEditing(false);},[unit.record?.id]);
   const ops=useHospitalFleetOperations({unit,stationId,refreshFleet:data.fetchAmbulances});
   const run=useFleetCurrentRun(unit,stationId,creating||unit.busy||unit.editing||ops.panelOpen||unitSection==='pricing');
-  const canPeek=wide&&!creating&&Boolean(unit.record)&&(unit.editing||ops.panelOpen)&&!unit.busy&&!unit.uncertain&&!ops.busy&&!ops.loading&&ops.phase!=='staff-uncertain';
+  const canPeek=wide&&!creating&&Boolean(unit.record)&&(unit.editing||ops.panelOpen)&&!unit.busy&&!unit.uncertain&&!ops.busy&&!ops.loading&&!['staff-uncertain','staff-end-uncertain'].includes(ops.phase);
   const peek=useFleetContextPeek({unit,stationId,allowed:canPeek});
   useModalChromeSuppression(!embedded&&(creating||unit.panelOpen||ops.panelOpen)&&!wide);
   const [retirementBusy,setRetirementBusy]=useState(false);
   const locked=Boolean(retirementBusy||unitSection==='retirement'||run.loading||creating||form.loading||form.unconfirmed||unit.editing||unit.busy||unit.uncertain||ops.busy||ops.phase.startsWith('staff-')||unitSection==='pricing'||priceEditing||priceSaving);
   useEffect(()=>{if(embedded)onLockChange?.(locked);},[embedded,locked,onLockChange]);
   useEffect(()=>()=>{if(embedded)onLockChange?.(false);},[embedded,onLockChange]);
-  const dismissLocked=Boolean(retirementBusy||run.loading||form.loading||form.unconfirmed||unit.busy||unit.uncertain||ops.busy||ops.phase==='staff-uncertain'||priceSaving);
+  const dismissLocked=Boolean(retirementBusy||run.loading||form.loading||form.unconfirmed||unit.busy||unit.uncertain||ops.busy||['staff-uncertain','staff-end-uncertain'].includes(ops.phase)||priceSaving);
   useEffect(()=>{if(embedded)onDismissLockChange?.(dismissLocked);},[embedded,dismissLocked,onDismissLockChange]);
   useEffect(()=>()=>{if(embedded)onDismissLockChange?.(false);},[embedded,onDismissLockChange]);
   // Scoped registration and existing unit work are distinct tasks.

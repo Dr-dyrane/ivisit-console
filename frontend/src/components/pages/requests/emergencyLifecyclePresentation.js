@@ -14,7 +14,6 @@ const KNOWN_STATUSES = new Set([
 
 const PAYMENT_READY_STATUSES = new Set(['paid', 'completed']);
 const PAYMENT_READY_METHODS = new Set(['card', 'cash', 'cash_payment', 'wallet']);
-const PROGRESS_KEYS = ['pending_approval', 'accepted', 'arrived', 'completed'];
 
 const clean = (value) => String(value ?? '').trim();
 const normalized = (value) => clean(value).toLowerCase();
@@ -96,12 +95,21 @@ const getStatusLabel = ({ status, service, assignment, payment, request, arrival
   return 'Unknown status';
 };
 
-const getProgressCurrentKey = ({ status, assignment, request }) => {
+// Canonical bed reservations may complete directly from accepted. Arrival is
+// not a required bed milestone. Preserve a legacy explicitly arrived state or
+// a terminal record carrying an actual arrival timestamp, without inventing
+// history from completion, bed metadata, or payment.
+const hasRecordedBedArrival = (status, request) => status === 'arrived'
+  || (['completed', 'cancelled'].includes(status)
+    && typeof request?.arrived_at === 'string'
+    && Number.isFinite(Date.parse(request.arrived_at)));
+
+const getProgressCurrentKey = ({ status, assignment, request, service, recordedBedArrival }) => {
   if (status === 'completed') return 'completed';
   if (status === 'arrived') return 'arrived';
   if (status === 'accepted') return 'accepted';
   if (status === 'cancelled') {
-    if (hasValue(request?.arrived_at)) return 'arrived';
+    if (service.isBed ? recordedBedArrival : hasValue(request?.arrived_at)) return 'arrived';
     if (assignment.hasAny) return 'accepted';
   }
   return 'pending_approval';
@@ -202,14 +210,16 @@ export const buildEmergencyLifecyclePresentation = (request = {}, {
   const knownStatus = KNOWN_STATUSES.has(status);
   const baseVital = resolveVital('emergency', status);
   const label = getStatusLabel({ status, service, assignment, payment, request, arrival });
-  const currentKey = getProgressCurrentKey({ status, assignment, request });
-  const responseStepLabel = service.isAmbulance ? 'Response' : 'Accepted';
+  const recordedBedArrival = service.isBed && hasRecordedBedArrival(status, request);
+  const currentKey = getProgressCurrentKey({ status, assignment, request, service, recordedBedArrival });
+  const responseStepLabel = service.isAmbulance ? 'Response' : service.isBed ? 'Reserved' : 'Accepted';
   const progressSteps = [
     { key: 'pending_approval', label: 'Requested' },
     { key: 'accepted', label: responseStepLabel },
-    { key: 'arrived', label: 'Arrived' },
+    ...(!service.isBed || recordedBedArrival ? [{ key: 'arrived', label: 'Arrived' }] : []),
     { key: 'completed', label: 'Completed' },
   ];
+  const progressKeys = progressSteps.map((step) => step.key);
 
   const dispatchReason = getDispatchReason({
     actionState,
@@ -314,9 +324,9 @@ export const buildEmergencyLifecyclePresentation = (request = {}, {
     },
     progress: {
       steps: progressSteps,
-      keys: PROGRESS_KEYS,
+      keys: progressKeys,
       currentKey,
-      activeIndex: Math.max(0, PROGRESS_KEYS.indexOf(currentKey)),
+      activeIndex: Math.max(0, progressKeys.indexOf(currentKey)),
       tone: baseVital?.tone || 'hsl(var(--muted-foreground))',
       cancelled: status === 'cancelled' || status === 'payment_declined' || !knownStatus,
     },

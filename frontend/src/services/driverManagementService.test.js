@@ -105,3 +105,25 @@ test('strict roster reads reject invalid envelopes without changing the legacy f
   await expect(driverManagementService.getEligibleResponders('own', { requireArray: true })).rejects.toThrow('Denied');
   expect(supabase.rpc).toHaveBeenLastCalledWith('get_eligible_ambulance_responders', { p_organization_id: 'own' });
 });
+
+describe('End duty server boundary',()=>{
+ beforeEach(()=>jest.clearAllMocks());
+ it('sends only the exact staffed unit, assignment, driver and revision to new command',async()=>{
+  const receipt={success:true,ambulance_id:'unit',staffing_id:'link',responder_id:'driver'};
+  supabase.rpc.mockResolvedValueOnce({data:receipt,error:null});
+  await expect(driverManagementService.endDriverDuty({ambulanceId:'unit',staffingId:'link',responderId:'driver',expectedUpdatedAt:'revision'})).resolves.toBe(receipt);
+  expect(supabase.rpc).toHaveBeenCalledWith('end_ambulance_driver_duty',{p_ambulance_id:'unit',p_staffing_id:'link',p_responder_id:'driver',p_expected_updated_at:'revision'});
+  expect(supabase.from).not.toHaveBeenCalled();
+ });
+ it('keeps server rejection and does not fall back to raw writes',async()=>{
+  supabase.rpc.mockResolvedValueOnce({data:null,error:{code:'23514',message:'DRIVER_DUTY_ACTIVE_CARE'}});
+  await expect(driverManagementService.endDriverDuty({ambulanceId:'unit',staffingId:'link',responderId:'driver',expectedUpdatedAt:'revision'})).rejects.toMatchObject({code:'23514'});
+  expect(supabase.from).not.toHaveBeenCalled();
+ });
+ it('reads exact ended history in existing RLS scope, not only active rows',async()=>{
+  const ended={id:'link',status:'ended'};const q={select:jest.fn(),eq:jest.fn(),maybeSingle:jest.fn()};
+  q.select.mockReturnValue(q);q.eq.mockReturnValue(q);q.maybeSingle.mockResolvedValue({data:ended,error:null});supabase.from.mockReturnValue(q);
+  await expect(driverManagementService.getStaffingRecord('link','unit','org')).resolves.toBe(ended);
+  expect(q.eq.mock.calls).toEqual([['id','link'],['ambulance_id','unit'],['organization_id','org']]);
+ });
+});

@@ -11,7 +11,7 @@ jest.mock('../../modals/hospital/HospitalWorkflowLayout',()=>({
  WorkflowTextarea:({label,...props})=><label>{label}<textarea {...props}/></label>,
  WorkflowPrimary:({children,...props})=><button {...props}>{children}</button>,WorkflowBack:({children,...props})=><button {...props}>{children}</button>,
 }));
-const row={id:'doc',organization_id:'org',facility_id:null,facility_claim_id:null,organization:{name:'Example Org'},original_name:'License.pdf',document_type:'license',review_status:'pending'};
+const row={id:'doc',organization_id:'org',facility_id:null,facility_claim_id:null,organization:{name:'Example Org'},original_name:'License.pdf',document_type:'license',review_status:'pending',reviewed_at:null,reviewed_by:null,rejection_reason:null};
 let root,host;
 beforeEach(()=>{globalThis.IS_REACT_ACT_ENVIRONMENT=true;host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);listPendingStandaloneEvidence.mockResolvedValue({items:[row],total:1});});
 afterEach(()=>{act(()=>root.unmount());host.remove();jest.clearAllMocks();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
@@ -29,4 +29,13 @@ test('opens exact dossier and requires explicit accept confirmation before revie
  expect(decidePendingStandaloneEvidence).toHaveBeenCalledWith('admin',row,'accept','');
  expect(host.textContent).toContain('Evidence accepted');
  expect(viewPendingStandaloneEvidence).not.toHaveBeenCalled();
+});
+
+test('stale decision clears selected evidence, refreshes queue and never reports success',async()=>{
+ decidePendingStandaloneEvidence.mockRejectedValueOnce(new Error('EVIDENCE_REVIEW_REFRESH_REQUIRED'));
+ await act(async()=>root.render(<PendingEvidenceApprovalsEntry actorId="admin"/>));
+ await click('Verification evidence');await click('License.pdf');await click('Accept evidence');await click('Confirm acceptance');
+ expect(decidePendingStandaloneEvidence).toHaveBeenCalledWith('admin',row,'accept','');
+ expect(host.textContent).toContain('Decision could not be confirmed');expect(host.textContent).not.toContain('Review recorded');
+ expect(button('Confirm acceptance')).toBeUndefined();expect(listPendingStandaloneEvidence.mock.calls.length).toBeGreaterThan(1);
 });

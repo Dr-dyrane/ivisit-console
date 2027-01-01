@@ -265,6 +265,22 @@ describe('useStaffSchedulingModalController', () => {
     expect(toast.success).toHaveBeenCalledWith('Shift added');
   });
 
+  it('passes the original selected revision on edit; stale error refreshes read-only and never resubmits', async () => {
+    useScheduleFacilitiesQuery.mockReturnValue({data:[confirmedFacility],error:null,isFetching:false,isLoading:false,refetch:facilitiesRefetch});
+    const original={id:SCHEDULE_ID,doctor_id:DOCTOR_ID,hospital_id:HOSPITAL_ID,date:'2026-07-15',start_time:'09:00:00',end_time:'17:00:00',shift_type:'day',is_available:true,updated_at:'2026-07-13T12:00:00.123456Z'};
+    await renderHarness();
+    act(()=>latest.openEdit(original));
+    act(()=>latest.setDraft({...latest.draft,shift_type:'evening'}));
+    mutations.update.mutateAsync.mockRejectedValueOnce(Object.assign(new Error('This shift changed. Close and reopen it to review the latest schedule.'),{code:'schedule_refresh_required'}));
+    await act(async()=>latest.submit());
+    expect(mutations.update.mutateAsync).toHaveBeenCalledTimes(1);
+    expect(mutations.update.mutateAsync).toHaveBeenCalledWith({scheduleId:SCHEDULE_ID,schedule:expect.objectContaining({shift_type:'evening'}),original});
+    expect(schedulesRefetch).toHaveBeenCalledTimes(1);
+    expect(latest.notice).toContain('Close and reopen');
+    expect(latest.activeTab).toBe('edit');
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
   it('does not subscribe or fetch while closed', async () => {
     await renderHarness({ isOpen: false });
 

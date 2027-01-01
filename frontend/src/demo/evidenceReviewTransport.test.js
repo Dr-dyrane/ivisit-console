@@ -1,0 +1,21 @@
+import {Request,Response,Headers} from 'whatwg-fetch';
+import {randomUUID} from 'crypto';
+import {createIsolatedDemoStore} from './recoveredDemoStore';
+const base='https://console-demo.invalid/rest/v1/';
+const rpc=async(store,args)=>{const res=await store.fetchLocal(base+'rpc/review_organization_verification_document_checked',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});return {status:res.status,data:await res.json()};};
+const revision=row=>Object.fromEntries(['id','organization_id','facility_id','facility_claim_id','review_status','reviewed_at','reviewed_by','rejection_reason'].map(k=>[k,row[k]]));
+beforeAll(()=>{Object.assign(global,{Request,Response,Headers});if(!global.crypto)global.crypto={randomUUID};else if(!global.crypto.randomUUID)global.crypto.randomUUID=randomUUID;});
+test('actual isolated demo transport reflects exact document and refuses stale reversal',async()=>{
+ const scenario={};
+ const owner=createIsolatedDemoStore('org_admin',{scenario,isolatePersonas:true,fixtureClaimCorrection:true});
+ const docId='00000000-1111-4000-8000-000000008001';
+ const admin=createIsolatedDemoStore('admin',{scenario,isolatePersonas:true});
+ const read=async()=>{const res=await admin.fetchLocal(base+'organization_verification_documents?id=eq.'+docId+'&select=*');expect(res.status).toBe(200);return (await res.json())[0];};
+ const original=await read();expect(original).toMatchObject({review_status:'changes_requested',reviewed_at:null,reviewed_by:null,rejection_reason:null});
+ const args={p_document_id:docId,p_decision:'accept',p_note:null,p_expected_revision:revision(original)};
+ const first=await rpc(admin,args);expect(first.status).toBe(200);expect(first.data).toMatchObject({status:'accepted',documentId:docId,facilityClaimId:original.facility_claim_id});
+ const accepted=await read();expect((await rpc(admin,args)).data).toEqual(first.data);expect(await read()).toEqual(accepted);
+ const newer=await rpc(admin,{...args,p_decision:'reject',p_note:'newer',p_expected_revision:revision(accepted)});expect(newer.status).toBe(200);
+ const rejected=await read();expect((await rpc(admin,args)).status).not.toBe(200);expect(await read()).toEqual(rejected);
+ admin.deactivate();owner.deactivate();
+});

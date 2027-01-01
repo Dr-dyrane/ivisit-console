@@ -147,13 +147,24 @@ describe('Console Copilot independent harness', () => {
     getProductionSources().forEach((absolutePath) => {
       const relative = path.relative(COPILOT_ROOT, absolutePath);
       const raw = fs.readFileSync(absolutePath, 'utf8');
-      // Allow only preview flags and the exact session accessor in Ivi's transport; no database ownership.
+      // Allow only preview flags and the two exact session reads in Ivi's transport; no database ownership.
       const flags = {
         'ConsoleCopilotContext.jsx': /import\s*\{\s*demoPreviewEnabled\s*\}\s*from\s*['"]\.\.\/\.\.\/lib\/supabase['"];?/,
         'services/iviIntentService.js': /import\s*\{\s*localReviewEnabled,demoPreviewEnabled,supabase\s*\}\s*from\s*['"]\.\.\/\.\.\/\.\.\/lib\/supabase['"];?/,
       };
-      const source = (flags[relative] ? raw.replace(flags[relative], '') : raw).replace(relative === 'services/iviIntentService.js' ? 'supabase.auth.getSession()' : /$^/, 'getSession()').replace(/\bArray\.from\s*\(/g, 'ArrayFrom(');
-      if (relative === 'services/iviIntentService.js') {
+      const isIviTransport = relative === 'services/iviIntentService.js';
+      if (isIviTransport) {
+        expect(raw.match(/\bsupabase\.auth\.getSession\(\)/g) || []).toHaveLength(2);
+        expect(raw).toContain('const {data,error}=await supabase.auth.getSession();const accessToken=data?.session?.access_token;');
+        expect(raw).toContain('if(error||!accessToken||timeout.signal.aborted)return null;');
+        expect(raw).toContain('guideToken=accessToken;');
+        expect(raw).toContain('if(guideToken){');
+        expect(raw).toContain('const current=await supabase.auth.getSession();');
+        expect(raw).toContain('if(current.error||current.data?.session?.access_token!==guideToken)return null;');
+        expect(raw.indexOf('const current=await supabase.auth.getSession();')).toBeGreaterThan(raw.indexOf('const {done,value}=await reader.read()'));
+      }
+      const source = (flags[relative] ? raw.replace(flags[relative], '') : raw).replace(isIviTransport ? /\bsupabase\.auth\.getSession\(\)/g : /$^/, 'getSession()').replace(/\bArray\.from\s*\(/g, 'ArrayFrom(');
+      if (isIviTransport) {
         expect((source.match(/\bfetch\s*\(/g) || [])).toHaveLength(2);
         expect(source).toContain("fetch('http://127.0.0.1:4901/ivi-intent'");
         expect(source).toContain("new URL('/functions/v1/ivi-intent',process.env.REACT_APP_SUPABASE_URL)");

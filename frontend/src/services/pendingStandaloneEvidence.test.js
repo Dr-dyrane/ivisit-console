@@ -7,7 +7,7 @@ jest.mock('../lib/supabase',()=>({demoPreviewEnabled:false,supabase:{from:jest.f
 jest.mock('./authService',()=>({getCurrentUser:jest.fn()}));
 jest.mock('./verificationEvidenceReader',()=>({openVerificationEvidence:jest.fn()}));
 jest.mock('./orgVerificationService',()=>({reviewOrganizationEvidence:jest.fn()}));
-const org={id:'org',name:'Org'}, row={id:'document',organization_id:'org',facility_id:null,facility_claim_id:null,review_status:'pending',organization:org};
+const org={id:'org',name:'Org'}, row={id:'document',organization_id:'org',facility_id:null,facility_claim_id:null,review_status:'pending',reviewed_at:null,reviewed_by:null,rejection_reason:null,organization:org};
 let q;
 beforeEach(()=>{
  jest.clearAllMocks();
@@ -16,7 +16,7 @@ beforeEach(()=>{
  q={select:jest.fn(()=>q),eq:jest.fn(()=>q),is:jest.fn(()=>q),order:jest.fn(()=>q),range:jest.fn().mockResolvedValue({data:[row],count:1}),maybeSingle:jest.fn().mockResolvedValue({data:row})};
  supabase.from.mockReturnValue(q);
  openVerificationEvidence.mockResolvedValue('https://example.invalid/private');
- reviewOrganizationEvidence.mockResolvedValue({organizationId:'org',facilityClaimId:null,status:'accepted'});
+ reviewOrganizationEvidence.mockResolvedValue({organizationId:'org',facilityId:null,facilityClaimId:null,status:'accepted'});
 });
 test('pending organization-only evidence is visible independently of facility state and exact count',async()=>{
  expect(await listPendingStandaloneEvidence('admin')).toEqual({items:[row],total:1,unavailable:0,hasMore:false});
@@ -28,13 +28,13 @@ test('signs explicit organization scope and calls only canonical review receiver
  await expect(viewPendingStandaloneEvidence('admin',row)).resolves.toContain('https');
  expect(openVerificationEvidence).toHaveBeenCalledWith({organizationId:'org',facilityId:null,exactFacility:true,expectedActorId:'admin'},'document');
  await decidePendingStandaloneEvidence('admin',row,'accept');
- expect(reviewOrganizationEvidence).toHaveBeenCalledWith('document','accept','',{actorId:'admin',organizationId:'org',facilityClaimId:null});
+ expect(reviewOrganizationEvidence).toHaveBeenCalledWith('document','accept','',{actorId:'admin',document:row});
 });
 test('requires correct current platform principal and rejects stale/foreign records',async()=>{
  getCurrentUser.mockResolvedValueOnce({id:'admin',role:'org_admin'});
  await expect(listPendingStandaloneEvidence('admin')).rejects.toThrow();
  expect(supabase.from).not.toHaveBeenCalled();
- q.maybeSingle.mockResolvedValueOnce({data:{...row,review_status:'accepted'}});
+ q.maybeSingle.mockResolvedValueOnce({data:{...row,facility_claim_id:'other-claim'}});
  await expect(decidePendingStandaloneEvidence('admin',row,'accept')).rejects.toThrow();
  q.maybeSingle.mockResolvedValueOnce({data:{...row,organization_id:'other'}});
  await expect(viewPendingStandaloneEvidence('admin',row)).rejects.toThrow();
@@ -45,4 +45,17 @@ test('requires rejection note and refuses mismatched receipt',async()=>{
  expect(reviewOrganizationEvidence).not.toHaveBeenCalled();
  reviewOrganizationEvidence.mockResolvedValueOnce({organizationId:'other',facilityClaimId:null});
  await expect(decidePendingStandaloneEvidence('admin',row,'accept')).rejects.toThrow();
+});
+
+test('uses original pending review rather than newly fetched reviewed state, leaving stale authority to checked receiver',async()=>{
+ q.maybeSingle.mockResolvedValueOnce({data:{...row,review_status:'rejected',reviewed_at:'2027-01-01T10:00:00Z',reviewed_by:'other',rejection_reason:'newer'}});
+ const error={message:'EVIDENCE_REVIEW_REFRESH_REQUIRED'};
+ reviewOrganizationEvidence.mockRejectedValueOnce(error);
+ await expect(decidePendingStandaloneEvidence('admin',row,'accept')).rejects.toEqual(error);
+ expect(reviewOrganizationEvidence).toHaveBeenCalledWith('document','accept','',{actorId:'admin',document:row});
+});
+test('matching receipt from checked receiver may recover without reverting current reviewed row',async()=>{
+ q.maybeSingle.mockResolvedValueOnce({data:{...row,review_status:'accepted',reviewed_at:'2027-01-01T10:00:00Z',reviewed_by:'admin'}});
+ await expect(decidePendingStandaloneEvidence('admin',row,'accept')).resolves.toMatchObject({status:'accepted'});
+ expect(reviewOrganizationEvidence).toHaveBeenCalledWith('document','accept','',{actorId:'admin',document:row});
 });

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { driverManagementService as service } from '../../../services/driverManagementService';
 import { isValidUUID } from '../../../lib/utils';
+import { demoPreviewEnabled } from '../../../lib/supabase';
 import { readScopedUnit } from './useHospitalFleetUnit';
 
 const allowedIdleStatuses=new Set(['available','offline','maintenance']);
@@ -24,7 +25,11 @@ export function validStaffing(row,record,organizationId,responderId,expectedId){
     Number.isFinite(Date.parse(row.starts_at))&&Date.parse(row.starts_at)<=now&&
     (!row.ends_at||Date.parse(row.ends_at)>now)&&record.profile_id===responderId);
 }
-const explicitReject=e=>['P0001','42501','23505','23514','23503','23502','22P02'].includes(e?.code);
+const explicitReject=e=>['P0001','42501','23505','23514','23503','23502','22P02','40001','55P03'].includes(e?.code);
+export const canEndDriverDuty=(record,actor)=>Boolean(actor&&['admin','org_admin'].includes(actor.role)&&canStaffUnit(record)&&isValidUUID(record.profile_id)&&Number.isFinite(Date.parse(record.updated_at)));
+export function validEndedDuty(row,record,organizationId,prior) {
+  return Boolean(row&&prior&&row.id===prior.id&&row.ambulance_id===record?.id&&row.responder_id===prior.responder_id&&row.organization_id===organizationId&&row.duty_role==='driver'&&row.status==='ended'&&row.end_reason==='driver_duty_ended'&&Number.isFinite(Date.parse(row.ends_at))&&Date.parse(row.ends_at)>Date.parse(row.starts_at)&&record.profile_id===null&&record.location_received_at===null&&record.telemetry_lease_expires_at===null&&!record.current_call);
+}
 
 export function useHospitalFleetOperations({unit,stationId,refreshFleet}){
   const {record,actor,actorKey,acceptOperationRecord}=unit;
@@ -37,15 +42,17 @@ export function useHospitalFleetOperations({unit,stationId,refreshFleet}){
   const [notice,setNotice]=useState(null);
   const [receipt,setReceipt]=useState(null);
   const [loading,setLoading]=useState(false);
+  const [duty,setDuty]=useState(null);
   const version=useRef(0), inFlight=useRef(false), readinessRequest=useRef(null), latestRefresh=useRef(null);
   useEffect(()=>{
-    version.current++;setPhase('idle');setRoster([]);setSelection(null);setOriginal(null);setReadiness(null);setError('');setNotice(null);setReceipt(null);setLoading(false);
+    version.current++;setPhase('idle');setRoster([]);setSelection(null);setOriginal(null);setReadiness(null);setError('');setNotice(null);setReceipt(null);setLoading(false);setDuty(null);
     return ()=>{version.current++;};
   },[actorKey,record?.id]);
   useEffect(()=>{if(!notice)return undefined;const timer=window.setTimeout(()=>setNotice(null),6000);return ()=>window.clearTimeout(timer);},[notice]);
   const panelOpen=phase!=='idle';
-  const busy=phase==='staff-saving'||loading&&phase==='staff-uncertain';
+  const busy=['staff-saving','staff-end-saving'].includes(phase)||loading&&['staff-uncertain','staff-end-uncertain'].includes(phase);
   const canStaff=canStaffUnit(record);
+  const canEndDuty=!demoPreviewEnabled&&canEndDriverDuty(record,actor);
   const exact=async()=>{
     const verified=await readScopedUnit(record,stationId,actor);
     const organizationId=verified.record.organization_id||verified.station?.organization_id;
@@ -54,7 +61,7 @@ export function useHospitalFleetOperations({unit,stationId,refreshFleet}){
   };
   const clear=()=>{
     if(inFlight.current)return;
-    version.current++;setPhase('idle');setRoster([]);setSelection(null);setOriginal(null);setReadiness(null);setError('');setReceipt(null);setLoading(false);
+    version.current++;setPhase('idle');setRoster([]);setSelection(null);setOriginal(null);setReadiness(null);setError('');setReceipt(null);setLoading(false);setDuty(null);
   };
   const startStaff=async()=>{
     if(inFlight.current||!canStaff||unit.phase!=='summary')return;
@@ -74,7 +81,7 @@ export function useHospitalFleetOperations({unit,stationId,refreshFleet}){
     if(inFlight.current)return;
     if(phase==='staff-review')setPhase('staff-assignment');
     else if(phase==='staff-assignment')setPhase('staff-choose');
-    else{clear();if(phase==='staff-uncertain')void refreshFleet?.();}
+    else{clear();if(['staff-uncertain','staff-end-uncertain'].includes(phase))void refreshFleet?.();}
   };
   const verifyStaff=async(expectedId)=>{
     const {record:current,organizationId}=await exact();
@@ -123,6 +130,67 @@ export function useHospitalFleetOperations({unit,stationId,refreshFleet}){
     catch{if(seq===version.current)setError('The assignment could not be confirmed. Return to the fleet and review the current record.');}
     finally{inFlight.current=false;if(seq===version.current)setLoading(false);}
   };
+  const startEndDuty=async()=>{
+    if(inFlight.current||!canEndDuty||unit.phase!=='summary')return;
+    const seq=++version.current;setPhase('staff-end-review');setDuty(null);setOriginal(null);setLoading(true);setError('');setNotice(null);
+    try{
+      const {record:current,organizationId}=await exact();
+      if(!canEndDriverDuty(current,actor))throw new Error('No idle linked driver');
+      const link=await service.getActiveStaffing(current.id,organizationId);
+      if(!validStaffing(link,current,organizationId,current.profile_id,link?.id))throw new Error('Duty could not be confirmed');
+      const rows=await service.getEligibleResponders(organizationId);
+      const driver=Array.isArray(rows)?rows.find(row=>row.responder_id===link.responder_id&&row.provider_type==='driver'&&row.linked_ambulance_id===current.id&&!row.active_request_id):null;
+      if(!driver)throw new Error('Driver could not be confirmed');
+      if(seq===version.current){setOriginal(current);setDuty({...link,driverName:responderName(driver)});}
+    }catch{if(seq===version.current)setError('Current idle duty could not be confirmed. Review the unit again.');}
+    finally{if(seq===version.current)setLoading(false);}
+  };
+  const readEndedDuty=async()=>{
+    const {record:current,organizationId}=await exact();
+    const ended=await service.getStaffingRecord(duty.id,current.id,organizationId);
+    if(!validEndedDuty(ended,current,organizationId,duty))throw new Error('Duty end not confirmed');
+    const active=await service.getActiveStaffing(current.id,organizationId);
+    if(active)throw new Error('Another active staffing record exists');
+    return current;
+  };
+  const finishDuty=(current,seq)=>{
+    if(seq!==version.current)return;
+    acceptOperationRecord(current);setPhase('idle');setError('');setDuty(null);setOriginal(null);
+    setNotice({label:current.call_sign||'Unit',detail:'Driver duty ended'});void refreshFleet?.();
+  };
+  const saveEndDuty=async()=>{
+    if(demoPreviewEnabled||phase!=='staff-end-review'||!original||!duty||inFlight.current||loading)return;
+    const seq=version.current;inFlight.current=true;setPhase('staff-end-saving');setError('');
+    let attempted=false,returned;
+    try{
+      const {record:current,organizationId}=await exact();
+      const active=await service.getActiveStaffing(current.id,organizationId);
+      if(seq!==version.current)return;
+      if(!canEndDriverDuty(current,actor)||current.updated_at!==original.updated_at||current.profile_id!==original.profile_id||
+          !validStaffing(active,current,organizationId,duty.responder_id,duty.id)){
+        setPhase('staff-end-review');setDuty(null);setOriginal(null);setError('Duty or unit changed. Check again before ending duty.');return;
+      }
+      attempted=true;
+      returned=await service.endDriverDuty({ambulanceId:current.id,staffingId:duty.id,responderId:duty.responder_id,expectedUpdatedAt:current.updated_at});
+      if(!returned?.success||returned.ambulance_id!==current.id||returned.responder_id!==duty.responder_id||returned.staffing_id!==duty.id||returned.organization_id!==organizationId||
+          returned.profile_id!==null||returned.location_received_at!==null||returned.telemetry_lease_expires_at!==null||!Date.parse(returned.ends_at))throw new Error('Duty end receipt not confirmed');
+      if(seq!==version.current)return;
+      finishDuty(await readEndedDuty(),seq);
+    }catch(e){
+      if(seq!==version.current)return;
+      if(!attempted||(!returned&&explicitReject(e))){
+        setPhase('staff-end-review');setDuty(null);setOriginal(null);
+        setError(e?.message==='DRIVER_DUTY_ACTIVE_CARE'?'Resolve this driver’s active care before ending duty.':'Duty was not ended. Check the current unit and assignment.');
+      }else{setPhase('staff-end-uncertain');setError('Duty end could not be confirmed. Check the saved state before any retry.');}
+    }finally{inFlight.current=false;}
+  };
+  const checkEndDuty=async()=>{
+    if(phase!=='staff-end-uncertain'||!duty||inFlight.current)return;
+    const seq=version.current;inFlight.current=true;setLoading(true);
+    try{finishDuty(await readEndedDuty(),seq);}
+    catch{if(seq===version.current)setError('Duty end could not be confirmed. Return to fleet and review the current record.');}
+    finally{inFlight.current=false;if(seq===version.current)setLoading(false);}
+  };
   const refreshReadiness=async({initial=false}={})=>{
     if(inFlight.current||unit.phase!=='summary'||(!initial&&phase!=='readiness'))return;
     if(!initial&&readinessRequest.current===version.current)return;
@@ -150,5 +218,5 @@ export function useHospitalFleetOperations({unit,stationId,refreshFleet}){
     document.addEventListener('visibilitychange',refresh);
     return ()=>{window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
   },[phase,actorKey,record?.id]);
-  return {phase,panelOpen,busy,loading,canStaff,roster,selection,original,readiness,error,notice,startStaff,startReadiness,refreshReadiness,select,next,back,clear,save,check};
+  return {phase,panelOpen,busy,loading,canStaff,canEndDuty,duty,startEndDuty,saveEndDuty,checkEndDuty,roster,selection,original,readiness,error,notice,startStaff,startReadiness,refreshReadiness,select,next,back,clear,save,check};
 }

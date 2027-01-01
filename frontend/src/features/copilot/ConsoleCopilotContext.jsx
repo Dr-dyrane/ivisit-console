@@ -19,6 +19,8 @@ import {isValidUUID} from '../../lib/utils';
 import {bindIviTools} from './registry/iviToolRegistry';
 import {canOfferIviDispatch} from '../../services/emergencyResponseService';
 import {useReviewConversation} from './hooks/useReviewConversation';
+import { getCopilotCommand } from './registry/copilotCommandRegistry';
+import { canScopeOrganization } from '../../app/organizationScopePolicy';
 import { executeCopilotCommand } from './services/consoleCopilotExecutionService';
 import {iviSessionScope,createIviMemory,rememberIviThread,forgetIviThreads,setIviMemoryEnabled} from './iviSessionMemory';
 
@@ -62,8 +64,13 @@ const ScopedConsoleCopilotProvider = ({ children, principalKey }) => {
       const current=await getCurrentUser({force:true,quiet:true});
       if(latestPrincipal.current!==principalKey||!canReachRoute(profile,'/doctors',can)||!canLaunchDoctorCreate(profile,current))throw new Error('Doctor creation is unavailable in your current workspace.');
     }
+    if(command?.organizationId){
+      const destination=getCopilotCommand(command.id)?.destination?.split('?')[0];
+      if(!canScopeOrganization(profile,command.organizationId)||!destination||!canReachRoute(profile,destination,can))throw new Error('Organization workflow is unavailable in your current workspace.');
+    }
     const receipt = await executeCopilotCommand(command, {
       ...metadata,
+      actor:profile,
       navigate,
     });
     return receipt;

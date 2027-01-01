@@ -344,6 +344,7 @@ const webpackConfig = {
         webpackConfig.plugins.push(
           new GenerateSW({
             clientsClaim: true,
+            importScripts: ['/console-web-push.js'],
             skipWaiting: false, // Wait for an explicit Update Now action.
             maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5MB limit
           })

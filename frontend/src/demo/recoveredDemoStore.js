@@ -817,7 +817,7 @@ export function createIsolatedDemoStore(role, { localReviewEnabled = false, fixt
       try { return j(n,200,retireDemoAmbulance(t,u,_)); }
       catch(error) { return j(n,400,{code:error.code||'42501',message:error.message}); }
     }
-    if (["review_organization_verification_document","review_console_facility_claim"].includes(e)) {
+    if (["review_organization_verification_document","review_organization_verification_document_checked","review_console_facility_claim","review_initial_facility_claim_checked"].includes(e)) {
       try { return j(n,200,handleDemoFacilityReview(e,t,u,_)); }
       catch(error) { return A(n,error.message); }
     }
@@ -1654,6 +1654,8 @@ export function createIsolatedDemoStore(role, { localReviewEnabled = false, fixt
           o = Number(n.searchParams.get("offset") || 0),
           c = Number(n.searchParams.get("limit") || s);
         r = r.slice(o, o + c);
+        // Legacy synthetic evidence rows omit nullable columns; project database-equivalent nulls.
+        if(e === "organization_verification_documents") r = r.map(row=>({facility_id:null,facility_claim_id:null,reviewed_at:null,reviewed_by:null,rejection_reason:null,...row}));
         // Match the scoped patient-avatar-only relation in the active detail read.
         // This is synthetic data only, using the same profile fixture scope.
         if (e === "emergency_requests" && n.searchParams.get("select")?.includes("patient_avatar_profile:profiles!emergency_requests_user_id_fkey(")) {

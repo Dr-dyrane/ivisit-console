@@ -113,3 +113,16 @@ describe('doctorsService.getDoctors withRetry hardening', () => {
     expect(supabase.from.mock.calls.length).toBe(1);
   });
 });
+
+test('selected organization is an inner facility join predicate on the roster and every exact count',async()=>{
+ const org='12345678-1234-4234-a234-123456789abc';
+ getCurrentUser.mockResolvedValue({id:'actor',role:'admin'});
+ applyAuthFilter.mockImplementation(query=>query);
+ queryCalls=[];
+ supabase.from.mockImplementation(()=>makeBuilder([{data:[],count:0,error:null}]));
+ await getDoctors({organizationId:org,quiet:true});
+ expect(queryCalls.filter(c=>c.method==='eq'&&c.args[0]==='hospitals.organization_id')).toEqual(Array(6).fill({method:'eq',args:['hospitals.organization_id',org]}));
+ expect(queryCalls.filter(c=>c.method==='select').every(c=>c.args[0].includes('hospitals!inner'))).toBe(true);
+ getCurrentUser.mockResolvedValue({id:'other',role:'org_admin',organization_id:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'});
+ await expect(getDoctors({organizationId:org,quiet:true})).rejects.toThrow('Organization unavailable');
+});

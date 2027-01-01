@@ -93,6 +93,14 @@ describe('APP-01 composition contract', () => {
     expect(routes).toContain('{APP_ROUTE_METADATA.map((route) => (');
   });
 
+  it('mounts installation guidance once in the protected Today route, never in the global PWA provider', () => {
+    const routes=routesSource();
+    expect(routes).toContain("id === 'home' && <WorkspaceInstallPrompt />");
+    expect(routes).toContain('<ProtectedRoute>{page}</ProtectedRoute>');
+    expect(read('src/contexts/PWAContext.jsx')).not.toContain('<InstallPrompt');
+    expect(read('src/components/mobile/settings/SettingsGroupedContent.jsx')).toContain('<SettingsInstallRow />');
+  });
+
   it('preserves layout-provider order and responsive shell behavior', () => {
     const layout = layoutSource();
     const shell = shellSource();

@@ -149,8 +149,11 @@ describe('Mobile canon kit contract', () => {
     expect(hook).toContain('}, SEARCH_DEBOUNCE_MS)');
     // External writes sync back into the draft.
     expect(hook).toContain("useEffect(() => { setSearchDraft(search || ''); }, [search])");
-    // The exact input recipe (mobile focus ring is the sanctioned primary/0.18).
-    expect(src).toContain('h-9 w-full rounded-inner surface-control pl-10 pr-10 text-[13px] font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/50 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] dark:bg-white/[0.06]');
+    // The ordinary input recipe survives; the Map and focused Find intentionally size separately.
+    expect(src).toContain('w-full rounded-inner surface-control pl-10 pr-10 font-medium text-foreground shadow-sm transition-all placeholder:text-muted-foreground/50 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] dark:bg-white/[0.06]');
+    expect(src).toContain('compactMapSheet?"h-11 text-base":"h-9 text-[13px]"');
+    expect(src).toContain('focused ? "h-12 w-full rounded-inner surface-control pl-10 pr-12 text-base font-medium text-foreground placeholder:text-muted-foreground/60 focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.18)]"');
+    expect(src).toContain('aria-label={searchAriaLabel || (focused ? placeholder : undefined)}');
     // Clear-x commits immediately (no debounce on clearing).
     expect(src).toContain("onClick={() => { setSearchDraft(''); onSearchCommit(''); }}");
     // Context-aware filter trigger.
@@ -161,9 +164,17 @@ describe('Mobile canon kit contract', () => {
     // Both triggers render only when the page wires a surface for them -- a trigger
     // with no sheet is a dead tap (MobilePricing Wave-2 pass: tabs + KPI chips are
     // its only filter grammar, so it composes SearchRow without onOpenFilters).
-    expect(src).toContain('{onOpenFilters && (');
+    expect(src).toContain('{!find && onOpenFilters && (');
+    expect(src).toContain('{find && <DirectoryFindActions onOpenFilters={onOpenFilters}');
+    const find = fs.readFileSync('src/components/console/DirectoryFindContext.jsx', 'utf8');
+    expect(find).toContain('if (!find?.expanded || !find.actionsHost) return null;');
+    expect(find).toContain('{onOpenFilters && <button');
+    expect(find).toContain('aria-expanded={Boolean(filterSheetOpen)}');
+    expect(find).toContain("data-state={filterSheetOpen?'open':hasFilter?'filtered':'idle'}");
+    expect(find).toContain('onClick={onOpenFilters}');
     expect(src).toContain('{scopeControl}');
     // Stats trigger is context-aware too (gap found by the MobileEmergency pass).
+    expect(src).toContain('{!find && onOpenStats && (');
     expect(src).toContain("data-state={statsOpen ? 'open' : 'idle'}");
     expect(src).toContain('aria-expanded={statsOpen}');
   });

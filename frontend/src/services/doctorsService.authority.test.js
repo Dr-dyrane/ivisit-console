@@ -6,12 +6,13 @@ import {
   filterDoctorFacilityOptions,
   getDoctor,
   updateDoctor,
+  setDoctorAvailability,
 } from './doctorsService';
 import { supabase } from '../lib/supabase';
 import { applyAuthFilter, getCurrentUser } from './authService';
 
 jest.mock('../lib/supabase', () => ({
-  supabase: { from: jest.fn() },
+  supabase: { from: jest.fn(), rpc: jest.fn() },
 }));
 jest.mock('./authService', () => ({
   getCurrentUser: jest.fn(),
@@ -153,4 +154,34 @@ test('creation rejects changed identity before insertion and refreshes scope',as
   await expect(createDoctor({hospital_id:FACILITY_ID,name:'Synthetic'}, {...orgAdmin,id:'original'})).rejects.toThrow('Your workspace changed');
   expect(getCurrentUser).toHaveBeenCalledWith({force:true});
   expect(supabase.from).not.toHaveBeenCalled();
+});
+
+describe('dedicated availability command', () => {
+  const actor = { id: 'admin', role: 'org_admin', organization_id: ORG_ID };
+  const base = { doctorId:'doctor', status:'on_call', expectedUpdatedAt:'2026-01-01T00:00:00Z', expectedActor:actor };
+  beforeEach(() => { jest.clearAllMocks(); getCurrentUser.mockResolvedValue(actor); });
+  it('uses only the scoped RPC and checks the exact server receipt', async () => {
+    const receipt = { id:'doctor', status:'on_call', is_available:true, is_on_call:true, updated_at:'2026-01-01T00:01:00Z' };
+    supabase.rpc.mockResolvedValue({data:receipt,error:null});
+    expect(await setDoctorAvailability(base)).toEqual(receipt);
+    expect(supabase.rpc).toHaveBeenCalledWith('set_doctor_availability',{
+      p_doctor_id:'doctor',p_status:'on_call',p_expected_updated_at:base.expectedUpdatedAt
+    });
+    expect(supabase.from).not.toHaveBeenCalled();
+  });
+  it('rejects changed actor, state and missing revision before RPC', async () => {
+    await expect(setDoctorAvailability({...base,expectedActor:{...actor,id:'wrong'}})).rejects.toThrow('workspace changed');
+    await expect(setDoctorAvailability({...base,status:'busy'})).rejects.toThrow('valid availability');
+    await expect(setDoctorAvailability({...base,expectedUpdatedAt:null})).rejects.toThrow('valid availability');
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+  it('fails closed on server denial or mismatched receipt', async () => {
+    supabase.rpc.mockResolvedValueOnce({data:null,error:{message:'DOCTOR_AVAILABILITY_ACTIVE_CARE'}});
+    await expect(setDoctorAvailability(base)).rejects.toMatchObject({message:'DOCTOR_AVAILABILITY_ACTIVE_CARE'});
+    supabase.rpc.mockResolvedValueOnce({data:{id:'wrong',status:'on_call'},error:null});
+    await expect(setDoctorAvailability(base)).rejects.toThrow('could not be confirmed');
+  });
+  it('keeps generic availability writes denied', () => {
+    expect(()=>assertDoctorWritableFields({status:'available',is_available:true,is_on_call:false})).toThrow();
+  });
 });

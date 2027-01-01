@@ -34,6 +34,7 @@ const fieldClassName = workflowFieldControlClass;
 
 export const DoctorModalView = ({
   canManageStaff,
+  canChangeAvailability, changeAvailability,
   closeModal,
   facilities,
   facilityError,
@@ -56,7 +57,8 @@ export const DoctorModalView = ({
 }) => {
   const [detailGroup,setDetailGroup]=useState(null);
   const [createStep,setCreateStep]=useState(1);
-  useEffect(()=>{setDetailGroup(null);setCreateStep(1);},[isOpen,doctor?.id]);
+  const [selectedAvailability,setSelectedAvailability]=useState(null);
+  useEffect(()=>{setDetailGroup(null);setCreateStep(1);setSelectedAvailability(null);},[isOpen,doctor?.id]);
   const editable = (name) => canManageStaff && !facilityOutOfScope && !(isProfileLinked && ['name','email','phone'].includes(name));
   const fieldProps = (name) => editable(name) ? {onClick:()=>setEditingField(name)} : {};
   const requiredFields=['name','specialization','email','hospital_id'];
@@ -67,8 +69,8 @@ export const DoctorModalView = ({
     if(isCreate&&createStep<3){event.preventDefault();if(createStep===1?canAdvance:validExperience)setCreateStep(step=>step+1);return;}
     return handleSubmit(event);
   };
-  const heading=isCreate?['Add doctor','Additional details','Review new doctor'][createStep-1]:isView?({contact:'Contact and identity',professional:'Professional details',activity:'Activity',details:'View details'}[detailGroup]||'Doctor details'):`Edit ${({name:'name',specialization:'specialty',email:'email',phone:'phone',license_number:'license',experience:'experience',about:'notes'})[editingField]||'staff'}`;
-  const back=isCreate?(createStep>1?()=>setCreateStep(step=>step-1):undefined):!isView?()=>setEditingField(null):detailGroup?()=>setDetailGroup(detailGroup==='details'?null:'details'):undefined;
+  const heading=isCreate?['Add doctor','Additional details','Review new doctor'][createStep-1]:isView?({contact:'Contact and identity',professional:'Professional details',activity:'Activity',details:'View details',availability:'Availability'}[detailGroup]||'Doctor details'):`Edit ${({name:'name',specialization:'specialty',email:'email',phone:'phone',license_number:'license',experience:'experience',about:'notes'})[editingField]||'staff'}`;
+  const back=isCreate?(createStep>1?()=>setCreateStep(step=>step-1):undefined):!isView?()=>setEditingField(null):detailGroup?()=>setDetailGroup(['details','availability'].includes(detailGroup)?null:'details'):undefined;
   const projection = doctor ? getStaffProjection(doctor) : null;
   const workflow = <form onSubmit={submit} className="min-w-0 space-y-3" data-staff-workflow-stage={isCreate?'create-'+createStep:isView?detailGroup||'summary':'edit'}>
       <WorkflowHeading title={heading} onBack={back} backDisabled={saving}/>
@@ -80,9 +82,26 @@ export const DoctorModalView = ({
           <WorkflowRow icon={Building2} label="Facility" detail={facilityName} valueOnRight/>
         </WorkflowGroup>
         <WorkflowGroup iconRows family="navigation"><WorkflowRow icon={FileText} label="View details" onClick={()=>setDetailGroup('details')}/></WorkflowGroup>
+        {canManageStaff && isProfileLinked && <WorkflowGroup family="field">
+          <WorkflowRow icon={Clock} label="Availability" detail={status.label} valueOnRight {...(canChangeAvailability ? {onClick:()=>{setSelectedAvailability(null);setDetailGroup('availability');}} : {})}/>
+        </WorkflowGroup>}
         {onSchedule && <WorkflowGroup family="field"><WorkflowRow icon={CalendarClock} label="Schedule" onClick={()=>{closeModal(false);onSchedule(doctor);}}/></WorkflowGroup>}
         <CopilotActionButton label="Explain staff status" request={createStaffRecordRequest({status:status.label,canManage:canManageStaff&&!facilityOutOfScope,canSchedule:!!onSchedule})} onBeforeOpen={embedded?undefined:()=>closeModal(false)}/>
         {!canManageStaff&&<p className="text-xs text-muted-foreground px-2">You can view staff, but not edit them.</p>}
+        </>}
+        {detailGroup==='availability'&&<>
+          <p className="px-2 text-sm text-muted-foreground">Shifts set hours; availability controls readiness. Resolve active care and booked visits before going off duty.</p>
+          <WorkflowGroup family="field">
+            {[['available','Available'],['on_call','On call'],['off_duty','Off duty']].map(([value,label])=>(
+              <WorkflowRow key={value} icon={selectedAvailability===value?CheckCircle2:Clock} label={label}
+                detail={selectedAvailability===value?'Selected':doctor?.status===value?'Current':undefined} valueOnRight directAction
+                onClick={()=>{if(!saving)setSelectedAvailability(value);}}/>
+            ))}
+          </WorkflowGroup>
+          <WorkflowPrimary type="button" disabled={saving||!selectedAvailability||!canChangeAvailability}
+            onClick={async()=>{if(await changeAvailability(selectedAvailability)){setDetailGroup(null);setSelectedAvailability(null);}}}>
+            {saving?'Saving':'Save availability'}
+          </WorkflowPrimary>
         </>}
         {detailGroup==='details'&&<>
         <WorkflowGroup iconRows family="field">

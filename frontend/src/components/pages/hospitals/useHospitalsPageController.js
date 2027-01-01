@@ -1,3 +1,4 @@
+import { useOrganizationRouteFilter } from '../../../app/OrganizationRouteScopeContext';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { hashKey, useQueryClient } from '@tanstack/react-query';
@@ -48,7 +49,8 @@ export const useHospitalsPageController = () => {
   const driver = isDriver();
   const canEditHospitals = admin || orgAdmin;
   const canCreate = canPreviewHospitalCreate(demoPreviewEnabled,profile) || (!demoPreviewEnabled && canLiveHospitalCreate(liveHospitalCreateEnabled,profile));
-  const organizationScopeId = admin ? null : (orgId || EMPTY_ORGANIZATION_SCOPE);
+  const selectedOrganizationId = useOrganizationRouteFilter();
+  const organizationScopeId = selectedOrganizationId || (admin ? null : (orgId || EMPTY_ORGANIZATION_SCOPE));
 
   const copilotIntent = useMemo(() => orgAdmin ? (getHospitalSetupIntent(profile, location.search)||getHospitalCopilotIntent(profile, location.search)) : null, [orgAdmin, profile, location.search]);
 
@@ -116,7 +118,7 @@ export const useHospitalsPageController = () => {
     });
     const scopedFilter = { ...nextFilter, actorScope, compact: true };
 
-    if (admin) return scopedFilter;
+    if (admin && !organizationScopeId) return scopedFilter;
 
     return {
       ...scopedFilter,
@@ -148,7 +150,7 @@ export const useHospitalsPageController = () => {
   } = useHospitalsQuery(queryFilter);
 
   usePublishNavigationCount('/hospitals', queryError ? null : hospitalPageStats?.exactCounts === true ? hospitalPageStats.total : null,
-    !loading && !isFetching && !isPlaceholderData && !hasActiveHospitalFilters(filters) && (admin || Boolean(orgId)));
+    !loading && !isFetching && !isPlaceholderData && !selectedOrganizationId && !hasActiveHospitalFilters(filters) && (admin || Boolean(orgId)));
   const hospitalPageError = queryError ? 'Hospitals could not load. Try again.' : null;
   const fetchHospitals = refetch;
 
@@ -232,7 +234,7 @@ export const useHospitalsPageController = () => {
   useEffect(() => {
     let active = true;
 
-    const realtimeScope = !admin
+    const realtimeScope = !admin || selectedOrganizationId
       ? { filter: `organization_id=eq.${organizationScopeId}` }
       : {};
     const channel = supabase
@@ -253,7 +255,7 @@ export const useHospitalsPageController = () => {
         table: 'hospitals',
         ...realtimeScope,
       }, (payload) => {
-        if (!active || !isMountedRef.current || payload?.eventType !== 'INSERT') return;
+        if (!active || !isMountedRef.current || payload?.eventType !== 'INSERT' || (selectedOrganizationId && payload?.new?.organization_id!==selectedOrganizationId)) return;
         const now = Date.now();
         if (now - lastInsertToastAtRef.current < 10000) return;
         lastInsertToastAtRef.current = now;
@@ -265,7 +267,7 @@ export const useHospitalsPageController = () => {
       active = false;
       supabase.removeChannel(channel);
     };
-  }, [admin, organizationScopeId, queryClient]);
+  }, [admin, organizationScopeId, selectedOrganizationId, queryClient]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -298,8 +300,8 @@ export const useHospitalsPageController = () => {
 
   const handleFacilityApprovals = useCallback(() => {
     markActionFeedback('facility-approvals');
-    navigate('/verification?queue=organizations');
-  }, [markActionFeedback, navigate]);
+    navigate(selectedOrganizationId ? '/verification?queue=organizations&organizationId='+encodeURIComponent(selectedOrganizationId) : '/verification?queue=organizations');
+  }, [markActionFeedback, navigate, selectedOrganizationId]);
 
   const handleCreateUnavailable = useCallback(() => {
     markActionFeedback('create-unavailable');

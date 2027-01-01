@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase';
 import { clearPrincipalScopedQueryCache } from '../../lib/queryClient';
 import { clearCurrentUserCache } from '../../services/authService';
 import { clearOnboardingDraftStorage } from '../onboardingDraftStorage';
+import { revokeConsolePush } from '../../services/consoleWebPush';
 import {
   ASSURANCE_STATUS,
   createAssuranceState,
@@ -48,6 +49,7 @@ export const useAuthSession = ({
     }, 8000);
 
     const clearSessionState = () => {
+      void revokeConsolePush({remote:false}).catch(()=>{});
       clearPrincipalScopedQueryCache();
       clearCurrentUserCache();
       assuranceRequestRef.current = null;
@@ -206,6 +208,7 @@ export const useAuthSession = ({
 
   const signOut = useCallback(async () => {
     try {
+      await revokeConsolePush().catch(()=>{});
       await withAuthTimeout(supabase.auth.signOut());
     } catch {
       // Local state still clears so the user is never left in limbo.

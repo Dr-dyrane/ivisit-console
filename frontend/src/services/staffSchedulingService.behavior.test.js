@@ -128,20 +128,22 @@ describe('staff scheduling canonical contract', () => {
       .mockResolvedValueOnce({ data: { timezone: 'America/Los_Angeles' }, error: null });
 
     await createStaffSchedule(scheduleDraft);
-    await updateStaffSchedule(SCHEDULE_ID, { ...scheduleDraft, shift_type: 'evening' });
+    await updateStaffSchedule(SCHEDULE_ID, { ...scheduleDraft, shift_type: 'evening' }, { ...scheduleDraft, id: SCHEDULE_ID, updated_at: rpcSchedule.updated_at });
     await deleteStaffSchedule(SCHEDULE_ID);
     await confirmHospitalTimezone(HOSPITAL_ID, ' America/Los_Angeles ');
 
     expect(supabase.rpc.mock.calls).toEqual([
-      ['upsert_doctor_schedule', {
+      ['upsert_doctor_schedule_checked', {
         p_doctor_id: DOCTOR_ID,
         p_date: '2026-07-15',
         p_start_time: '09:00',
         p_end_time: '17:00',
         p_shift_type: 'day',
         p_is_available: true,
+        p_schedule_id: null,
+        p_expected_revision: {},
       }],
-      ['upsert_doctor_schedule', {
+      ['upsert_doctor_schedule_checked', {
         p_doctor_id: DOCTOR_ID,
         p_date: '2026-07-15',
         p_start_time: '09:00',
@@ -149,6 +151,7 @@ describe('staff scheduling canonical contract', () => {
         p_shift_type: 'evening',
         p_is_available: true,
         p_schedule_id: SCHEDULE_ID,
+        p_expected_revision: { updated_at: rpcSchedule.updated_at, date: scheduleDraft.date, start_time: scheduleDraft.start_time, end_time: scheduleDraft.end_time, shift_type: 'day', is_available: true },
       }],
       ['delete_doctor_schedule', { p_schedule_id: SCHEDULE_ID }],
       ['confirm_hospital_timezone', {
@@ -157,6 +160,16 @@ describe('staff scheduling canonical contract', () => {
       }],
     ]);
     expect(supabase.from).not.toHaveBeenCalled();
+  });
+
+  it('fails closed without original edit receipt, and never falls back to the legacy writer on a stale edit', async () => {
+    await expect(updateStaffSchedule(SCHEDULE_ID, scheduleDraft)).rejects.toMatchObject({code:'schedule_refresh_required'});
+    expect(supabase.rpc).not.toHaveBeenCalled();
+    const original = {...scheduleDraft, id:SCHEDULE_ID, updated_at:'2026-07-13T12:00:00.123456Z'};
+    supabase.rpc.mockResolvedValueOnce({data:null,error:{message:'SCHEDULE_REFRESH_REQUIRED: shift changed'}});
+    await expect(updateStaffSchedule(SCHEDULE_ID,{...scheduleDraft,shift_type:'evening'},original)).rejects.toMatchObject({code:'schedule_refresh_required'});
+    expect(supabase.rpc).toHaveBeenCalledTimes(1);
+    expect(supabase.rpc).toHaveBeenCalledWith('upsert_doctor_schedule_checked',expect.objectContaining({p_expected_revision:expect.objectContaining({updated_at:original.updated_at,shift_type:'day'})}));
   });
 
   it('rejects an empty or invalid timezone before calling the confirmation RPC', async () => {
@@ -337,4 +350,21 @@ describe('staff scheduling canonical contract', () => {
     cleanup();
     expect(supabase.channel).not.toHaveBeenCalled();
   });
+});
+
+test('scoped schedule facility selector restricts both clinician source and facility result',async()=>{
+ jest.clearAllMocks();
+ const organizationId='12345678-1234-4234-a234-123456789abc';
+ getCurrentUser.mockResolvedValue({id:PROFILE_ID,role:'admin'});
+ const clinicianQuery=createQueryBuilder({data:[{hospital_id:HOSPITAL_ID}],error:null,count:1});
+ const facilityQuery=createQueryBuilder({data:[{id:HOSPITAL_ID,name:'North',timezone:'UTC'}],error:null,count:1});
+ supabase.from.mockReturnValueOnce(clinicianQuery).mockReturnValueOnce(facilityQuery);
+ await expect(getScheduleFacilities(organizationId)).resolves.toHaveLength(1);
+ expect(clinicianQuery.select).toHaveBeenCalledWith('hospital_id,hospitals!inner(organization_id)',{count:'exact'});
+ expect(clinicianQuery.eq).toHaveBeenCalledWith('hospitals.organization_id',organizationId);
+ expect(facilityQuery.eq).toHaveBeenCalledWith('organization_id',organizationId);
+ getCurrentUser.mockResolvedValue({id:PROFILE_ID,role:'org_admin',organization_id:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',hospital_ids:[HOSPITAL_ID]});
+ supabase.from.mockClear();
+ await expect(getScheduleFacilities(organizationId)).rejects.toThrow();
+ expect(supabase.from).not.toHaveBeenCalled();
 });

@@ -85,11 +85,15 @@ describe('GodModeMap module ownership', () => {
     expect(mobileMapCanvas).toContain('<LeafletMapRenderer');
     expect(mobileMapCanvas).toContain("style={{ bottom: usesCompactNavigation ? 'var(--total-bottom-clearance)' : '0px' }}");
     expect(mobileMapChrome).toContain('<MapViewportSummary');
-    expect(mobileMapDetails).toContain('emergencyActionState?.canDispatch');
-    expect(mobileMapDetails).toContain('canCompleteFromMap');
-    expect(mobileMapController).toContain('dispatchEmergency(');
-    expect(mobileMapController).toContain('completeEmergency(');
-    expect(mobileMapController).toContain('emergencyActionState?.isBedFlow');
+    const sharedRequest = read('src/components/map/MapSelectedRequest.jsx');
+    expect(mobileMapDetails).toContain('<MapSelectedRequest requestId={request.id}');
+    expect(mobileMapDetails).toContain('onPendingChange={setRequestPending}');
+    expect(sharedRequest).toContain('useEmergencyRequestCommands({');
+    expect(sharedRequest).toContain('canCompleteRequest={request => canActorCompleteEmergency');
+    expect(sharedRequest).toContain('onDispatch={commands.handleDispatch}');
+    expect(sharedRequest).toContain('onComplete={commands.handleComplete}');
+    expect(mobileMapController).not.toContain('dispatchEmergency(');
+    expect(mobileMapController).not.toContain('completeEmergency(');
     expect(mobileMapPresentation).toContain('export const getMobileMapKpis');
   });
 

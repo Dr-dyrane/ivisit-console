@@ -25,11 +25,13 @@ test('compact standalone bottom surface bleeds to the edges without touching des
   expect(css).toContain('.network-map-sheet{inset-inline:14px auto;bottom:14px');
 });
 
-test('Map sheets use a smaller continuous corner with a rounded fallback, without changing shared glass or tracking radius', () => {
-  expect(css).toMatch(/\.app-map-sheet,\.app-map-island-desktop\s*\{\s*--map-sheet-corner:28px;/);
+test('Map sheets use Map-only rounded corners without changing shared glass or tracking radius', () => {
+  // d2ddfe76: approved Map-specific 34px rounded shape, both surface and overlay.
+  expect(css).toMatch(/\.app-map-sheet,\.app-map-island-desktop\s*\{\s*--map-sheet-corner:34px;/);
   expect(css.match(/border-radius:var\(--map-sheet-shape-radius\)!important/g)).toHaveLength(2);
   expect(css).toContain('@supports (corner-shape: squircle)');
-  expect(css).toMatch(/\.app-map-sheet::before,\.app-map-island-desktop::before\s*\{\s*corner-shape:squircle/);
+  expect(css).toMatch(/\.app-map-sheet,\.app-map-island-desktop,\s*\.app-map-sheet::before,\.app-map-island-desktop::before\s*\{\s*corner-shape:round/);
+  expect(css).toContain('--map-sheet-shape-radius:var(--map-sheet-corner);');
   expect(css).not.toMatch(/\.map-ride-island[^{}]*\{[^}]*--map-sheet-corner/);
 });
 

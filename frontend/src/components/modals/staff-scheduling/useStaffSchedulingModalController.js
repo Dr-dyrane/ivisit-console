@@ -1,3 +1,4 @@
+import { useOrganizationRouteFilter } from '../../../app/OrganizationRouteScopeContext';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { scheduledCareRelease } from '../../../config/scheduledCareRelease';
@@ -6,7 +7,7 @@ import { useConsoleDoctorSchedulesQuery, useScheduleDetailQuery,
 import { useConsoleDoctorScheduleMutations } from '../../../hooks/staff-scheduling/useConsoleDoctorScheduleMutations';
 import { checkScheduleConflicts } from '../../../services/staffSchedulingService';
 import { addScheduleDateDays, getFacilityScheduleWindow, isValidIanaTimezone,
-  isScheduleTimezoneConfirmed, validateScheduleDraft } from '../../../services/staff-scheduling/projection';
+  isScheduleTimezoneConfirmed, isIdenticalScheduleConflict, validateScheduleDraft } from '../../../services/staff-scheduling/projection';
 import { createEditScheduleDraft, createScheduleDraft, getScheduleErrorMessage,
   groupSchedulesByDate } from './schedulePresentation';
 import { useStaffScheduleModalSync } from './useStaffScheduleModalSync';
@@ -17,6 +18,7 @@ export const useStaffSchedulingModalController = ({
   initialDoctor,
   scheduleId,
 }) => {
+  const organizationId=useOrganizationRouteFilter();
   const linkedHandled = useRef(null);
   const submissionRef = useRef(false); const [checkingConflicts, setCheckingConflicts] = useState(false);
   const [windowStart, setWindowStart] = useState('');
@@ -31,7 +33,6 @@ export const useStaffSchedulingModalController = ({
   const [draft, setDraft] = useState(() => createScheduleDraft({
     hospitalId: hospitalId || initialDoctor?.hospital_id, doctorId: initialDoctor?.id,
   }));
-
   const readsEnabled = isOpen && scheduledCareRelease.scheduleReads;
   const openedAt = useMemo(() => (isOpen ? new Date() : null), [isOpen]);
   const facilitiesQuery = useScheduleFacilitiesQuery(readsEnabled);
@@ -49,10 +50,9 @@ export const useStaffSchedulingModalController = ({
     hospitalId: selectedHospitalId, dateFrom: scheduleWindow.from, dateTo: scheduleWindow.to,
     enabled: readsEnabled && Boolean(selectedHospitalId) && scheduleWindowReady,
   });
-  const rosterQuery = useScheduleRosterQuery(selectedHospitalId, readsEnabled);
+  const rosterQuery = useScheduleRosterQuery(selectedHospitalId, readsEnabled && (!organizationId || Boolean(selectedFacility)));
   const detailQuery = useScheduleDetailQuery(scheduleId, readsEnabled && Boolean(scheduleId));
   const mutations = useConsoleDoctorScheduleMutations();
-
   const schedules = useMemo(() => (schedulesQuery.data?.schedules || []).filter(row => row.hospital_id === selectedHospitalId && (!scheduleWindow.from || row.date >= scheduleWindow.from && row.date <= scheduleWindow.to)), [schedulesQuery.data, selectedHospitalId, scheduleWindow]);
   const staffList = useMemo(() => rosterQuery.data || [], [rosterQuery.data]);
   const refetchSchedules = schedulesQuery.refetch;
@@ -160,7 +160,6 @@ export const useStaffSchedulingModalController = ({
     setActiveTab('overview'); setSelectedSchedule(null);
     setFormErrors({});
   }, []);
-
   const submit = useCallback(async () => {
     if (!canMutate || mutationPending || submissionRef.current) return;
     const errors = validateScheduleDraft(draft, { min: scheduleWindow.min, max: scheduleWindow.max });
@@ -179,14 +178,14 @@ export const useStaffSchedulingModalController = ({
         draft.doctor_id, draft.date, draft.start_time, draft.end_time,
         selectedSchedule?.id, selectedHospitalId,
       );
-      if (conflicts.has_conflicts) {
+      if (conflicts.has_conflicts && (selectedSchedule || !isIdenticalScheduleConflict(conflicts, draft))) {
         setFormErrors({ start_time: 'This time overlaps another shift.' });
         setNotice('This time overlaps another shift.');
         return;
       }
 
       if (selectedSchedule) {
-        await mutations.update.mutateAsync({ scheduleId: selectedSchedule.id, schedule: draft });
+        await mutations.update.mutateAsync({ scheduleId: selectedSchedule.id, schedule: draft, original: selectedSchedule });
       } else {
         await mutations.create.mutateAsync(draft);
       }
@@ -200,8 +199,9 @@ export const useStaffSchedulingModalController = ({
       const message = getScheduleErrorMessage(error, 'The schedule could not be updated. Try again.');
       setNotice(message);
       toast.error('Schedule change failed', { description: message });
+      if (error?.code === 'schedule_refresh_required') await refetchSchedules();
     } finally { submissionRef.current = false; setCheckingConflicts(false); }
-  }, [canMutate, draft, mutationPending, mutations.create, mutations.update, scheduleWindow, scheduleWindowReady, schedulesQuery, selectedHospitalId, selectedSchedule, staffList]);
+  }, [canMutate, draft, mutationPending, mutations.create, mutations.update, scheduleWindow, scheduleWindowReady, schedulesQuery, refetchSchedules, selectedHospitalId, selectedSchedule, staffList]);
 
   const confirmTimezone = useCallback(async () => {
     const requestedTimezone = timezoneInput.trim();

@@ -1,3 +1,4 @@
+import { requireOrganizationScope } from '../../app/organizationScopePolicy';
 import { supabase } from '../../lib/supabase';
 import { isValidUUID } from '../../lib/utils';
 import { getCurrentUser } from '../authService';
@@ -94,19 +95,20 @@ export async function getStaffScheduleById(scheduleId) {
   }
 }
 
-export async function getScheduleFacilities() {
+export async function getScheduleFacilities(organizationId = null) {
   try {
     const user = await assertScheduleAuthority();
+    const scopedOrg=requireOrganizationScope(user,organizationId);
     let facilityIds;
 
     if (user.role === 'org_admin') {
       facilityIds = Array.isArray(user.hospital_ids) ? user.hospital_ids.filter(Boolean) : [];
     } else {
-      const { data: clinicianRows, error: clinicianError, count: clinicianCount } = await supabase
-        .from('doctors')
-        .select('hospital_id', { count: 'exact' })
-        .not('hospital_id', 'is', null)
-        .range(0, MAX_SCHEDULE_CLINICIANS - 1);
+      let clinicianQuery=supabase.from('doctors')
+        .select(scopedOrg?'hospital_id,hospitals!inner(organization_id)':'hospital_id', { count: 'exact' })
+        .not('hospital_id', 'is', null);
+      if(scopedOrg) clinicianQuery=clinicianQuery.eq('hospitals.organization_id',scopedOrg);
+      const { data: clinicianRows, error: clinicianError, count: clinicianCount } = await clinicianQuery.range(0, MAX_SCHEDULE_CLINICIANS - 1);
       if (clinicianError) throw clinicianError;
       if (Number.isFinite(clinicianCount) && clinicianCount > (clinicianRows || []).length) {
         throw new Error('The clinician directory is too large for the schedule facility selector.');
@@ -123,8 +125,9 @@ export async function getScheduleFacilities() {
     let query = supabase
       .from('hospitals')
       .select('id, name, timezone, timezone_confirmed_at, timezone_confirmation_source')
-      .in('id', facilityIds)
-      .order('name', { ascending: true })
+      .in('id', facilityIds);
+    if(scopedOrg) query=query.eq('organization_id',scopedOrg);
+    query=query.order('name', { ascending: true })
       .range(0, MAX_FACILITIES - 1);
 
     const { data, error } = await query;

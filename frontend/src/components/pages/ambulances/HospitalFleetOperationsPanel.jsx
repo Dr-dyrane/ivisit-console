@@ -3,7 +3,7 @@ import React from 'react';
 import {CopilotActionButton,createFleetReadinessRequest} from '../../../features/copilot';
 import { Check, AlertCircle } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
-import { WorkFlowPanel, WorkflowActions, WorkflowBack, WorkflowField, WorkflowHeading, WorkflowPrimary, WorkflowProgress, WorkflowRow, workflowFieldControlClass } from '../../modals/hospital/HospitalWorkflowLayout';
+import { WorkFlowPanel, WorkflowActions, WorkflowBack, WorkflowField, WorkflowHeading, WorkflowPrimary, WorkflowProgress, WorkflowRow, WorkflowGroup, workflowFieldControlClass } from '../../modals/hospital/HospitalWorkflowLayout';
 import { responderName } from './useHospitalFleetOperations';
 
 const label=record=>record?.call_sign||record?.display_id||'Unit';
@@ -33,7 +33,7 @@ export const ReadinessChecks=({record,readiness})=><>
 export const HospitalFleetOperationsPanel=({ops,record,wide,name,embedded=false})=>{
   const {phase,selection,roster,readiness,error,loading,busy}=ops;
   if(!ops.panelOpen)return null;
-  const title=({ 'staff-choose':record.profile_id?'Change responder':'Choose responder','staff-assignment':'Review assignment','staff-review':'Review changes','staff-saving':'Saving','staff-uncertain':'Check assignment',readiness:'Dispatch readiness'})[phase];
+  const title=({ 'staff-choose':record.profile_id?'Change responder':'Choose responder','staff-assignment':'Review assignment','staff-review':'Review changes','staff-saving':'Saving','staff-uncertain':'Check assignment','staff-end-review':'End driver duty','staff-end-saving':'Ending duty…','staff-end-uncertain':'Check ended duty',readiness:'Dispatch readiness'})[phase];
   return <WorkFlowPanel wide={wide} embedded={embedded} onBack={ops.back} backDisabled={busy} stepKey={phase}>
     <WorkflowHeading title={title} subtitle={name}/>
     {error&&<div role="alert" className="rounded-inner bg-amber-500/10 p-3 text-sm">{error}</div>}
@@ -63,6 +63,16 @@ export const HospitalFleetOperationsPanel=({ops,record,wide,name,embedded=false}
       {record.profile_id&&<p className="text-sm text-muted-foreground">The previous responder assignment will end.</p>}
       <p className="text-xs text-muted-foreground">This does not mark the vehicle ready for dispatch.</p>
     </>}
+    {['staff-end-review','staff-end-saving'].includes(phase)&&<>
+      {loading?<p role="status" className="text-sm text-muted-foreground">Checking current duty…</p>:ops.duty&&<>
+        <WorkflowGroup iconRows family="field">
+          <WorkflowRow summary {...fleetIdentity.unit} label="Unit" detail={label(record)} valueOnRight/>
+          <WorkflowRow summary {...fleetIdentity.responder} label="Driver" detail={ops.duty.driverName} valueOnRight/>
+        </WorkflowGroup>
+        <p className="px-2 text-sm text-muted-foreground">The driver is released for another unit. Staffing history stays intact; this unit cannot dispatch until staffed with fresh location data.</p>
+      </>}
+    </>}
+    {phase==='staff-end-uncertain'&&<p className="px-2 text-sm text-muted-foreground">Check the exact saved duty record. Do not submit again while the result is uncertain.</p>}
     {phase==='readiness'&&<>
       {loading&&<p role="status" className="text-xs text-muted-foreground">{readiness?'Refreshing readiness…':'Checking current readiness…'}</p>}
       {readiness&&!loading&&<><ReadinessChecks record={record} readiness={readiness}/><CopilotActionButton compact label="Explain readiness" request={createFleetReadinessRequest({unitLabel:label(record),readiness})}/></>}
@@ -72,6 +82,8 @@ export const HospitalFleetOperationsPanel=({ops,record,wide,name,embedded=false}
       {phase==='staff-choose'?<><WorkflowPrimary disabled={loading||(!(error&&!roster.length)&&!selection)} onClick={error&&!roster.length?ops.startStaff:ops.next}>{error&&!roster.length?'Retry':'Continue'}</WorkflowPrimary></>:
       phase==='staff-assignment'?<><WorkflowPrimary disabled={!selection} onClick={ops.next}>Continue</WorkflowPrimary></>:
       ['staff-review','staff-saving'].includes(phase)?<><WorkflowPrimary disabled={busy||!selection} aria-busy={busy} onClick={ops.save}>{busy?'Saving…':'Save changes'}</WorkflowPrimary>{!wide&&!embedded&&<WorkflowBack disabled={busy} onClick={ops.clear}>{busy?'Please wait':'Cancel'}</WorkflowBack>}</>:
+      phase==='staff-end-review'||phase==='staff-end-saving'?<><WorkflowPrimary disabled={busy||loading||(!ops.duty&&!error)} aria-busy={busy} onClick={ops.duty?ops.saveEndDuty:ops.startEndDuty}>{busy?'Ending duty…':ops.duty?'End duty':'Check again'}</WorkflowPrimary><WorkflowBack disabled={busy} onClick={ops.back}>Cancel</WorkflowBack></>:
+      phase==='staff-end-uncertain'?<><WorkflowPrimary disabled={busy} onClick={ops.checkEndDuty}>{busy?'Checking…':'Check saved duty'}</WorkflowPrimary><WorkflowBack disabled={busy} onClick={ops.back}>Return to fleet</WorkflowBack></>:
       phase==='staff-uncertain'?<><WorkflowPrimary disabled={busy} onClick={ops.check}>{busy?'Checking…':'Check saved assignment'}</WorkflowPrimary><WorkflowBack disabled={busy} onClick={ops.back}>Return to fleet</WorkflowBack></>:
       <><WorkflowPrimary disabled={loading} onClick={error?ops.startReadiness:ops.clear}>{error?'Retry':'Done'}</WorkflowPrimary>{!error&&<WorkflowBack disabled={loading} onClick={()=>ops.refreshReadiness()}>Refresh checks</WorkflowBack>}</>}
     </WorkflowActions>

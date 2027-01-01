@@ -81,7 +81,11 @@ describe('ambulances service module boundary', () => {
       .map((name) => path.join(modulesDirectory, name));
 
     expect(facadeSource.split(/\r?\n/).length).toBeLessThanOrEqual(60);
-    expect(modulePaths).toHaveLength(9);
+    expect(modulePaths.map(modulePath => path.basename(modulePath)).sort()).toEqual([
+      'commands.js', 'constants.js', 'driverReadback.js', 'driverReads.js',
+      'filters.js', 'operationalCommands.js', 'pageQueries.js', 'reads.js',
+      'realtime.js', 'scope.js',
+    ]);
     modulePaths.forEach((modulePath) => {
       const lineCount = fs.readFileSync(modulePath, 'utf8').split(/\r?\n/).length;
       expect(lineCount).toBeLessThanOrEqual(300);

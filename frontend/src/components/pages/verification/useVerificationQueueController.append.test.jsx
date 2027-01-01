@@ -11,7 +11,7 @@ const rows=(prefix,count)=>Array.from({length:count},(_,i)=>({id:prefix+(i+1),cr
 const page=(all,{page=1,limit=12,search=''})=>{const list=all.filter(x=>!search||x.id.includes(search));return {data:list.slice((page-1)*limit,page*limit),pagination:{total:list.length},stats:{pending:list.length,total:list.length}};};
 const flush=()=>act(async()=>{await Promise.resolve();await Promise.resolve();});
 let mounted,root,state;
-const Harness=()=>{state=useVerificationQueueController({canReview:true,canApprove:true});return null;};
+const Harness=({organizationId}={})=>{state=useVerificationQueueController({canReview:true,canApprove:true,organizationId});return null;};
 beforeEach(()=>{globalThis.IS_REACT_ACT_ENVIRONMENT=true;jest.clearAllMocks();subscribeToVerificationQueue.mockReturnValue(()=>{});subscribeToOrgVerificationQueue.mockReturnValue(()=>{});mounted=document.createElement('div');document.body.appendChild(mounted);root=createRoot(mounted);});
 afterEach(()=>{act(()=>root.unmount());mounted.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
 test('load more refreshes the whole live queue prefix after an earlier decision, no skipped or duplicate IDs',async()=>{
@@ -41,4 +41,15 @@ test('late provider results cannot replace facility rows or total after switchin
  await act(async()=>{resolve(page(rows('p',99),{page:1,limit:12}));await Promise.resolve();});
  expect(state.pagination.totalCount).toBe(25);
  expect(state.sortedItems.every(x=>x.id.startsWith('f'))).toBe(true);
+});
+
+test('both approval queue receivers receive the exact organization and return scoped totals',async()=>{
+ const organizationId='12345678-1234-4234-a234-123456789abc';
+ getVerificationQueue.mockImplementation(async opts=>{expect(opts.organizationId).toBe(organizationId);return page(rows('p',4),opts)});
+ getOrgVerificationQueue.mockImplementation(async opts=>{expect(opts.organizationId).toBe(organizationId);return page(rows('f',3),opts)});
+ act(()=>root.render(<Harness organizationId={organizationId}/>));await flush();
+ expect(state.pagination.totalCount).toBe(4);
+ act(()=>state.setQueueType('organizations'));await flush();
+ expect(state.pagination.totalCount).toBe(3);
+ expect(state.sortedItems.map(row=>row.id)).toEqual(['f1','f2','f3']);
 });

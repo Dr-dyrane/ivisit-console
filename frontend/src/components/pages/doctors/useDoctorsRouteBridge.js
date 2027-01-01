@@ -19,7 +19,7 @@ export const useDoctorsRouteBridge = ({
   handleOpenFilters,
   handleOpenAnalytics,
   handleSchedule,
-  canManageSchedules,
+  canManageSchedules, organizationId,
 }) => {
   const lastInsertToastAtRef = useRef(0);
 
@@ -31,7 +31,7 @@ export const useDoctorsRouteBridge = ({
         if (active) fetchDoctors();
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'doctors' }, (payload) => {
-        if (!active || payload?.eventType !== 'INSERT') return;
+        if (!active || payload?.eventType !== 'INSERT' || organizationId) return;
         const now = Date.now();
         if (now - lastInsertToastAtRef.current < 10000) return;
         lastInsertToastAtRef.current = now;
@@ -43,7 +43,7 @@ export const useDoctorsRouteBridge = ({
       active = false;
       supabase.removeChannel(channel);
     };
-  }, [fetchDoctors]);
+  }, [fetchDoctors,organizationId]);
 
   // Search can return a record outside the currently rendered page. Resolve the
   // exact link through the existing scoped receiver, not an unscoped fallback.
@@ -51,7 +51,7 @@ export const useDoctorsRouteBridge = ({
   viewRef.current = handleView;
   useEffect(() => {
     const id = new URLSearchParams(locationSearch).get('id');
-    if (!id || !canManageStaff) return undefined;
+    if (!id || !canManageStaff || organizationId) return undefined;
     const controller = new AbortController();
     let active = true;
     getDoctor(id, {directoryScope:true, abortSignal:controller.signal})
@@ -62,7 +62,7 @@ export const useDoctorsRouteBridge = ({
       })
       .catch(() => { if (active) toast.error('Staff record is unavailable.'); });
     return () => { active = false; controller.abort(); };
-  }, [locationSearch, actorScopeKey, canManageStaff]);
+  }, [locationSearch, actorScopeKey, canManageStaff,organizationId]);
 
   useEffect(() => {
     const openVisible = event => {

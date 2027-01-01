@@ -193,7 +193,23 @@ describe('HospitalsPage admission audit contract', () => {
     expect(page).toContain("...(createdRange?.start ? { date_from: `${createdRange.start}T00:00:00.000Z` } : {})");
     expect(serviceSource()).toContain("query = query.gte('created_at', filter.date_from)");
     expect(page).toContain('stats: hospitalPageStats');
-    expect(page).toContain('updateHospitalMutation.mutateAsync({ ...formData, id: selectedHospital.id })');
+    const saveHelper = readSource('src/components/pages/hospitals/saveHospitalRecord.js');
+    const mapFacility = readSource('src/components/map/MapSelectedDirectoryRecord.jsx');
+    expect(page).toContain('mutationFn: (formData) => updateHospital(selectedHospital.id, formData)');
+    expect(page).toContain("saveHospitalRecord(modalMode === 'edit' ? selectedHospital : null, formData, updateHospitalMutation.mutateAsync, options)");
+    expect(mapFacility).toContain('saveHospitalRecord(hospital, values, mutation.mutateAsync,');
+    expect(mapFacility).toContain('if (!canManage || !edit) throw new Error(');
+    expect(saveHelper).toContain('mutate({ ...values, id: hospital.id })');
+    expect(page).toContain("modalMode === 'edit' ? selectedHospital : null");
+    expect(saveHelper).toContain("if (!hospital?.id) throw new Error('Facility edit requires a selected facility')");
+    expect(saveHelper).toContain('updated?.id !== hospital.id');
+    expect(saveHelper).toContain('Object.entries(values).some(([key, value]) => JSON.stringify(updated[key]) !== JSON.stringify(value))');
+    expect(saveHelper).toContain('createNotification(NotificationTypes.HOSPITAL, NotificationActions.UPDATED, updated.id');
+    expect(page).not.toContain('updatedHospital.name');
+    // The shared save helper owns confirmed receipt and best-effort notification.
+    expect(saveHelper).toContain("if (!quietReceipt) toast.success('Facility updated')");
+    expect(saveHelper).toContain('Save succeeded but notification failed');
+    expect(page).not.toContain("toast.success('Facility updated')");
     expect(page).toContain('statistics={data.hospitalPageStats}');
     expect(page).toContain('stats={data.hospitalPageStats}');
     expect(page).toContain('const hospitalPanelContext = useMemo(() => buildHospitalPanelContext({');
@@ -252,29 +268,25 @@ describe('HospitalsPage admission audit contract', () => {
     // is the facility approval queue (same decoded action as the FAB/bottom
     // bar), not the gated Add. The unavailable Add pill LEFT the top bar.
     expect(page).toContain('handleFacilityApprovals');
-    expect(page).toContain("navigate('/verification?queue=organizations')");
+    expect(page).toContain("navigate(selectedOrganizationId ? '/verification?queue=organizations&organizationId='+encodeURIComponent(selectedOrganizationId) : '/verification?queue=organizations')");
     expect(page).toContain('Facility approvals');
     expect(page).toContain('canReviewFacilityApprovals: admin');
     expect(page).toContain('role.canReviewFacilityApprovals');
     expect(page).toContain("const EMPTY_ORGANIZATION_SCOPE = '00000000-0000-0000-0000-000000000000'");
-    expect(page).toContain('const organizationScopeId = admin ? null : (orgId || EMPTY_ORGANIZATION_SCOPE)');
+    expect(page).toContain('const selectedOrganizationId = useOrganizationRouteFilter();');
+    expect(page).toContain('const organizationScopeId = selectedOrganizationId || (admin ? null : (orgId || EMPTY_ORGANIZATION_SCOPE));');
+    expect(page).toContain('if (admin && !organizationScopeId) return scopedFilter;');
     expect(page).toContain("filters: { ...nextFilter.filters, organization_id: organizationScopeId }");
     expect(page).toContain("statsFilters: { ...nextFilter.statsFilters, organization_id: organizationScopeId }");
+    expect(page).toContain('const realtimeScope = !admin || selectedOrganizationId');
     expect(page).toContain('filter: `organization_id=eq.${organizationScopeId}`');
+    expect(page).toContain('selectedOrganizationId && payload?.new?.organization_id!==selectedOrganizationId');
+    expect(page).toContain('!isPlaceholderData && !selectedOrganizationId && !hasActiveHospitalFilters(filters)');
     expect(page).not.toContain("data-state={activeActionFeedback === 'create-unavailable' ? 'opening' : 'unavailable'}");
     expect(page).not.toContain('aria-disabled="true"');
     expect(page).not.toContain('ADD HOSPITAL');
     expect(page).toContain("handleOpenModal = () => handleOpenCreate()");
     expect(page).toContain("params.get('add') === 'true'");
-    expect(page).toContain("modalMode !== 'edit'");
-    expect(page).toContain('updatedHospital?.id || selectedHospital.id');
-    expect(page).not.toContain('updatedHospital.name');
-    // Toast single-owner rule (VisitModal V-16, adopted 2026-07-09): the page
-    // owns the terse success toast and exactly one handleApiError; the
-    // notification is best-effort so its failure never reports a committed
-    // save as failed.
-    expect(page).toContain("toast.success('Facility updated')");
-    expect(page).toContain('Save succeeded but notification failed');
     // Donor realtime anatomy: throttled INSERT arrival toast (one per 10s).
     expect(page).toContain("toast('New facility added'");
     expect(page).toContain('lastInsertToastAtRef.current < 10000');
@@ -443,7 +455,8 @@ describe('HospitalsPage admission audit contract', () => {
     expect(page).toContain('<SortableColumnHeader label="Created" className="ml-auto" sortKey="created_at" sortConfig={sortConfig} onSort={onSort} />');
     expect(page).toContain('<TableTimestamp value={hospital.created_at} prefix="hospital"/>');
     expect(page).toContain("rowAttr: 'data-hospital-row'");
-    expect(page).toContain('useScrollResetOnPage(listScrollRef, pagination.currentPage)');
+    expect(page).toContain('usePagination(HOSPITAL_PAGE_SIZE,{accumulates:true})');
+    expect(page).toContain('useScrollResetOnPage(listScrollRef, pagination.accumulates ? pagination.scopeRevision : pagination.currentPage)');
     expect(page).not.toContain('min-h-[520px]');
     // Red-trap + banned-entrance cleanup: getStatusBadge (theme success/warning
     // tokens render red) and the framer entrance/stagger died with the grid; the
@@ -478,7 +491,12 @@ describe('HospitalsPage admission audit contract', () => {
     expect(mobile).toContain("type: 'coarse-recency'");
     expect(mobile).toContain('const scopeCount = getHospitalScopeCount(hospitalTotals, activeStatusFilter)');
     expect(mobile).not.toContain('accumulatorRef');
-    expect(page).toContain('compact: isMobile');
+    expect(page).toContain('compact: true,\n      currentPage: pagination.currentPage,');
+    expect(page).toContain('const scopedFilter = { ...nextFilter, actorScope, compact: true };');
+    expect(page).toContain('const pagingScope = JSON.stringify([actorScope]);');
+    expect(page).not.toContain('compact: isMobile');
+    expect(page).toContain('if (pagination.currentPage > lastPage)');
+    expect(page).toContain('seedClampedHospitalPrefix(queryClient, queryFilter, lastPage * pagination.itemsPerPage)');
     expect(mobile).toContain('MobileHospitalsAtlasLayer');
     expect(mobile).toContain('SkeletonGroupPanel');
     expect(mobile).toContain('formatRelativeTime(hospital.last_availability_update)');

@@ -1,4 +1,5 @@
-import { supabase } from '../lib/supabase';
+import { supabase, demoPreviewEnabled } from '../lib/supabase';
+import { searchScopedUserDirectory } from './profiles/usersPageRead';
 import { applyAmbulancePageAuth } from './ambulances/scope';
 import { applyAmbulancePageFilters, applyAmbulancePageSort } from './ambulances/filters';
 import { isValidUUID } from '../lib/utils';
@@ -210,14 +211,20 @@ export const searchService = {
 
   async searchUsers(query, limit, profile) {
     if (!['admin','org_admin'].includes(profile?.role)) return [];
-    if (profile.role==='org_admin' && !isValidUUID(profile.organization_id)) return [];
+    if (profile.role==='org_admin' && (!isValidUUID(profile.organization_id) || (demoPreviewEnabled !== true && !profile.id))) return [];
     const search = String(query||'').replace(/[%_,()]/g,' ').trim();
     if(search.length<2)return [];
-    let request=supabase.from('profiles')
-      .select('id, username, full_name, avatar_url, image_uri, role, provider_type, bvn_verified, created_at, organization_id');
-    request=applyAuthFilter(request,profile,{userIdField:'id',orgIdField:'organization_id'});
-    const {data,error}=await request.or(`username.ilike.%${search}%,email.ilike.%${search}%,full_name.ilike.%${search}%`).limit(limit);
-    if (error) throw error;
+    let data;
+    if (profile.role==='org_admin' && demoPreviewEnabled !== true) {
+      data=await searchScopedUserDirectory(profile,search,limit);
+    } else {
+      let request=supabase.from('profiles')
+        .select('id, username, full_name, avatar_url, image_uri, role, provider_type, bvn_verified, created_at, organization_id');
+      request=applyAuthFilter(request,profile,{userIdField:'id',orgIdField:'organization_id'});
+      const outcome=await request.or(`username.ilike.%${search}%,email.ilike.%${search}%,full_name.ilike.%${search}%`).limit(limit);
+      if(outcome.error)throw outcome.error;
+      data=outcome.data;
+    }
     return (data||[]).filter(u=>profile.role==='admin'||u.organization_id===profile.organization_id).map(u=>({
       id:u.id,title:u.full_name||u.username||'Unnamed user',subtitle:u.role?String(u.provider_type||u.role).replace(/_/g,' '):null,
       avatar:u.avatar_url||u.image_uri,type:'user',user:u,path:`/users?id=${u.id}`,

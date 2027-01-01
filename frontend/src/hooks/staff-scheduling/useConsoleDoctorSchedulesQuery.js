@@ -1,3 +1,4 @@
+import {useOrganizationRouteFilter,useOrganizationRouteScopeKey} from '../../app/OrganizationRouteScopeContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getAvailableStaff,
@@ -23,12 +24,15 @@ export const useConsoleDoctorSchedulesQuery = ({
   });
 };
 
-export const useScheduleFacilitiesQuery = (enabled = false) => useQuery({
-  queryKey: staffSchedulingKeys.facilities(),
-  queryFn: getScheduleFacilities,
-  enabled,
-  staleTime: 60_000,
-});
+export const useScheduleFacilitiesQuery = (enabled = false) => {
+  const organizationId=useOrganizationRouteFilter(),actorScope=useOrganizationRouteScopeKey();
+  return useQuery({
+    queryKey: organizationId ? [...staffSchedulingKeys.facilities(),actorScope,organizationId] : staffSchedulingKeys.facilities(),
+    queryFn: () => organizationId?getScheduleFacilities(organizationId):getScheduleFacilities(),
+    enabled,
+    staleTime: 60_000,
+  });
+};
 
 export const useScheduleRosterQuery = (hospitalId, enabled = false) => useQuery({
   queryKey: staffSchedulingKeys.roster(hospitalId),

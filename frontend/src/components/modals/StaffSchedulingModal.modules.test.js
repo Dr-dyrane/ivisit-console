@@ -48,7 +48,7 @@ describe('StaffSchedulingModal module boundary', () => {
     expect(controller).toContain('useScheduleFacilitiesQuery(readsEnabled)');
     expect(controller).toContain('checkScheduleConflicts(');
     expect(controller).toContain('mutations.create.mutateAsync(draft)');
-    expect(controller).toContain('mutations.update.mutateAsync({ scheduleId: selectedSchedule.id, schedule: draft })');
+    expect(controller).toContain('mutations.update.mutateAsync({ scheduleId: selectedSchedule.id, schedule: draft, original: selectedSchedule })');
     expect(controller).toContain('mutations.remove.mutateAsync(deleteCandidate.id)');
     expect(controller).toContain('mutations.confirmTimezone.mutateAsync({');
     expect(view).not.toContain('staffSchedulingService');

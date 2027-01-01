@@ -138,7 +138,19 @@ export const validateScheduleDraft = (draft = {}, {min, max} = {}) => {
   return errors;
 };
 
+// Only the same natural key and same intended values may reach the checked
+// create receiver as a possible replay; never bypass a different overlap.
+export const isIdenticalScheduleConflict = (result, draft) => Boolean(
+  result?.has_conflicts && result.conflicts?.length === 1 &&
+  result.conflicts.every(row => row.doctor_id === draft.doctor_id &&
+    row.date === draft.date && String(row.start_time).slice(0, 5) === String(draft.start_time).slice(0, 5) &&
+    String(row.end_time).slice(0, 5) === String(draft.end_time).slice(0, 5) &&
+    row.shift_type === draft.shift_type && (row.is_available !== false) === (draft.is_available !== false))
+);
+
 const errorRules = [
+  ['schedule_refresh_required', /SCHEDULE_REFRESH_REQUIRED/i,
+    'This shift changed. Close and reopen it to review the latest schedule.'],
   ['invalid_schedule_boundary', /schedule boundaries must align to 15-minute increments/i,
     'Start and end times must use 15-minute increments.'],
   ['invalid_local_time', /schedule boundaries must be valid facility-local times/i,

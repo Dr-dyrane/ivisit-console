@@ -70,17 +70,37 @@ test('search only matches provided authorized rows; duplicates keep separate IDs
  expect(searchMapDirectory(inside,'facilities','Wrong Org Facility')).toEqual([]);
 });
 
-test.each([['need','ambulance','pending_approval'],['rides','ambulance','in_progress'],['beds','bed','in_progress']])('%s Load more actually expands and reveals a bounded set', (stage,service_type,status)=>{
+// Verified compact request queues intentionally use bounded four-record pages.
+// Facility/fleet directory expansion is a separate interaction above.
+test.each([['need','ambulance','pending_approval'],['rides','ambulance','in_progress'],['beds','bed','in_progress']])('%s Load more preserves the half-sheet and focuses the next four-record page', (stage,service_type,status)=>{
  const host=document.body.appendChild(document.createElement('div')),root=createRoot(host);
  const emergencies=Array.from({length:30},(_,i)=>({id:'r'+i,patient_name:'Sample '+i,service_type,status}));
  const network=buildNetworkMapModel({emergencies,sourceState:states});
+ const select=jest.fn();
+ const action=label=>[...host.querySelectorAll('button')].find(x=>x.textContent===label);
+ const rows=()=>[...host.querySelectorAll('[data-map-request-row]')].map(row=>row.dataset.mapRequestRow);
+ const detent=()=>host.querySelector('[data-app-map-sheet]').dataset.detent;
+ const expectPage=start=>{
+  expect(rows()).toEqual(emergencies.slice(start,start+4).map(row=>row.id));
+  expect(detent()).toBe('half');
+ };
  try{
-  act(()=>root.render(<NetworkMapSheet compactBrowse network={network} select={()=>{}}/>));
+  act(()=>root.render(<NetworkMapSheet compactBrowse network={network} select={select}/>));
   act(()=>host.querySelector('[data-map-stage-target="'+stage+'"]').click());
-  expect(host.querySelectorAll('[data-map-request-row]')).toHaveLength(4);
-  act(()=>[...host.querySelectorAll('button')].find(x=>x.textContent==='Load more').click());
-  expect(host.querySelector('[data-app-map-sheet]').dataset.detent).toBe('expanded');
-  expect(host.querySelectorAll('[data-map-request-row]')).toHaveLength(16);
-  expect(document.activeElement.dataset.mapRequestRow).toBe('r4');
+  expectPage(0);expect(action('Previous')).toBeUndefined();
+  expect(host.querySelector('[data-search-editor]')).toBeNull();
+  for(let start=4;start<emergencies.length;start+=4){
+   expect(action('Load more')).toBeDefined();
+   act(()=>action('Load more').click());
+   expectPage(start);
+   expect(document.activeElement.dataset.mapRequestRow).toBe('r'+start);
+  }
+  expect(rows()).toEqual(['r28','r29']);expect(action('Load more')).toBeUndefined();
+  act(()=>action('Previous').click());expectPage(24);
+  expect(document.activeElement.dataset.mapRequestRow).toBe('r24');
+  act(()=>action('Load more').click());expectPage(28);
+  expect(document.activeElement.dataset.mapRequestRow).toBe('r28');
+  expect(action('Load more')).toBeUndefined();
+  expect(select).not.toHaveBeenCalled();
  }finally{act(()=>root.unmount());host.remove();}
 });

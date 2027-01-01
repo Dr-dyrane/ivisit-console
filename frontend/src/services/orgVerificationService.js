@@ -111,7 +111,7 @@ const enrichOnboardingReview = async (facilities = []) => {
         await Promise.all([
             supabase
                 .from('organizations')
-                .select('id, display_id, name, organization_type, registration_number, contact_email, contact_phone, address, city, state, verification_status, rejection_reason, verified_at, verified_by, created_at')
+                .select('id, display_id, name, organization_type, registration_number, contact_email, contact_phone, address, city, state, verification_status, rejection_reason, verified_at, verified_by, created_at, updated_at')
                 .in('id', organizationIds),
             supabase
                 .from('organization_verification_documents')
@@ -161,7 +161,7 @@ export async function getOrgVerificationQueue(filters = {}) {
             );
         }
 
-        const scope = verificationReadScope(user);
+        const scope = verificationReadScope(user,filters.organizationId);
         if (!scope) throw new AuthorizationError('Approval scope unavailable', 'org_verification', 'getQueue');
         const {
             status = 'pending', // pending, verified, rejected, all
@@ -352,42 +352,91 @@ export async function reviewOrganizationEvidence(documentId, decision, note = ''
     const expectedStatus = {accept:'accepted',approve:'accepted',reject:'rejected',request_changes:'changes_requested'}[decision];
     if (actor?.role !== 'admin' || !actor.id || !documentId || !expectedStatus)
         throw new Error('Platform admin and a valid evidence decision are required.');
-    if (expected) {
-        const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
-        if (sessionError || expected.actorId!==actor.id || sessionData?.session?.user?.id!==actor.id) throw new Error('Evidence review unavailable.');
-    }
-    const { data, error } = await supabase.rpc('review_organization_verification_document', {
+    const reviewed = expected?.document;
+    const keys = ['id','organization_id','facility_id','facility_claim_id','review_status','reviewed_at','reviewed_by','rejection_reason'];
+    if (!reviewed || reviewed.id !== documentId || !reviewed.organization_id || !reviewed.review_status
+        || !keys.every(key => Object.prototype.hasOwnProperty.call(reviewed,key) && reviewed[key] !== undefined))
+        throw new Error('EVIDENCE_REVIEW_REFRESH_REQUIRED: reopen evidence review.');
+    const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+    if (sessionError || (expected.actorId && expected.actorId !== actor.id) || sessionData?.session?.user?.id !== actor.id)
+        throw new Error('Evidence review unavailable.');
+    const revision = Object.fromEntries(keys.map(key => [key,reviewed[key]]));
+    const normalizedNote = typeof note === 'string' ? note.trim() || null : null;
+    const { data, error } = await supabase.rpc('review_organization_verification_document_checked', {
         p_document_id: documentId,
         p_decision: decision,
-        p_note: note || null,
+        p_note: normalizedNote,
+        p_expected_revision: revision,
     });
     if (error) throw error;
     if (data?.success !== true || data.documentId !== documentId || data.status !== expectedStatus
-        || data.reviewedBy !== actor.id || !data.organizationId || !data.reviewedAt
-        || (expected && (data.organizationId!==expected.organizationId || data.facilityClaimId!==expected.facilityClaimId)))
+        || data.reviewedBy !== actor.id || !data.reviewedAt || data.organizationId !== reviewed.organization_id
+        || data.facilityId !== reviewed.facility_id || data.facilityClaimId !== reviewed.facility_claim_id
+        || data.rejectionReason !== (expectedStatus === 'accepted' ? null : normalizedNote))
         throw new Error('Evidence review was not reflected.');
     return data;
 }
 
-export async function reviewFacilityClaim(claimId, decision, note = '') {
-    const { data, error } = await supabase.rpc('review_console_facility_claim', {
-        p_claim_id: claimId,
-        p_decision: decision,
-        p_note: note || null,
+export async function reviewFacilityClaim(claimId, decision, note = '', reviewed = null) {
+    // December additional-claim path retains its existing canonical receiver.
+    // Never route an absent, unknown or initial record to that legacy path.
+    if (!reviewed || reviewed.id !== claimId || typeof reviewed.additional_facility_claim !== 'boolean')
+        throw new Error('CLAIM_REVIEW_REFRESH_REQUIRED: reopen claim review.');
+    if (reviewed.additional_facility_claim === true) {
+        const { data, error } = await supabase.rpc('review_console_facility_claim', {
+            p_claim_id: claimId, p_decision: decision, p_note: note || null,
+        });
+        if (error) throw error;
+        if (!data?.success) throw new Error('Facility claim review was not reflected.');
+        return data;
+    }
+    const actor = await getCurrentUser({force:true, quiet:true});
+    const status = {approve:'approved',reject:'rejected',request_changes:'changes_requested'}[decision];
+    if (actor?.role !== 'admin' || !actor.id || !status) throw new Error('Platform admin and a valid claim decision are required.');
+    const keys=['id','organization_id','facility_id','submitted_by','additional_facility_claim','status','claim_note','review_note','reviewed_at','reviewed_by','updated_at'];
+    if (!reviewed.organization_id || !reviewed.facility_id || !reviewed.submitted_by || !reviewed.updated_at || !reviewed.status
+        || !keys.every(key=>Object.prototype.hasOwnProperty.call(reviewed,key) && reviewed[key] !== undefined))
+        throw new Error('CLAIM_REVIEW_REFRESH_REQUIRED: reopen claim review.');
+    const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+    if (sessionError || sessionData?.session?.user?.id!==actor.id) throw new Error('Facility claim review unavailable.');
+    const revision=Object.fromEntries(keys.map(key=>[key,reviewed[key]]));
+    const normalizedNote=typeof note==='string'?note.trim()||null:null;
+    const {data,error}=await supabase.rpc('review_initial_facility_claim_checked',{
+        p_claim_id:claimId,p_decision:decision,p_note:normalizedNote,p_expected_revision:revision,
     });
-    if (error) throw error;
-    if (!data?.success) throw new Error('Facility claim review was not reflected.');
+    if(error)throw error;
+    if(data?.success!==true || data.claimId!==claimId || data.organizationId!==reviewed.organization_id
+       || data.facilityId!==reviewed.facility_id || data.status!==status || data.reviewedBy!==actor.id
+       || !data.reviewedAt || !data.updatedAt || data.reviewNote!==normalizedNote
+       || data.facilityOwnershipLinked!==(status==='approved'))
+        throw new Error('Facility claim review was not reflected.');
     return data;
 }
 
-export async function reviewOnboardingOrganization(organizationId, decision, note = '') {
-    const { data, error } = await supabase.rpc('review_console_organization', {
+export async function reviewOnboardingOrganization(organizationId, decision, note = '', reviewed = null) {
+    const actor = await getCurrentUser({force:true, quiet:true});
+    const status = { approve: 'verified', reject: 'rejected', request_changes: 'changes_requested' }[decision];
+    if (actor?.role !== 'admin' || !actor.id || !status) throw new Error('Platform admin and a valid organization decision are required.');
+    const revisionKeys = ['id', 'updated_at', 'verification_status', 'verified_at', 'verified_by', 'rejection_reason'];
+    if (!reviewed || reviewed.id !== organizationId || !reviewed.updated_at || !reviewed.verification_status
+        || !revisionKeys.every(key => Object.prototype.hasOwnProperty.call(reviewed, key) && reviewed[key] !== undefined))
+        throw new Error('ORGANIZATION_REVIEW_REFRESH_REQUIRED: reopen review.');
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || sessionData?.session?.user?.id !== actor.id) throw new Error('Organization review unavailable.');
+    const revision = Object.fromEntries(revisionKeys.map(key => [key, reviewed[key]]));
+    const expectedNote = typeof note === 'string' ? note.trim() || null : null;
+    const { data, error } = await supabase.rpc('review_console_organization_checked', {
         p_organization_id: organizationId,
         p_decision: decision,
-        p_note: note || null,
+        p_note: expectedNote,
+        p_expected_revision: revision,
     });
     if (error) throw error;
-    if (!data?.success) throw new Error('Organization review was not reflected.');
+    if (data?.success !== true || data.organizationId !== organizationId || data.status !== status || !data.updatedAt
+        || (status === 'verified'
+            ? !data.verifiedAt || data.verifiedBy !== actor.id || data.rejectionReason !== null
+            : data.verifiedAt !== null || data.verifiedBy !== null || data.rejectionReason !== expectedNote))
+        throw new Error('Organization review was not reflected.');
     return data;
 }
 

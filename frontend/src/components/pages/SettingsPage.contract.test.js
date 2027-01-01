@@ -41,6 +41,12 @@ const PRESERVATION_BASELINE = 'f31f29f';
 const gitShowHead = (path) => execFileSync('git', ['-C', '..', 'show', `${PRESERVATION_BASELINE}:${path}`], { encoding: 'utf8' });
 
 describe('Settings Page 16 intake contract', () => {
+  it('leaves the mobile Settings page transparent to the existing shared Atlas in both themes', () => {
+    const source = read('src/components/mobile/settings/MobileSettingsView.jsx');
+    expect(source).toContain('contentClassName="min-h-[calc(100dvh-3rem)] px-0 pb-32 pt-6 text-foreground"');
+    expect(source).not.toContain('bg-background');
+    expect(source).not.toContain('console-atlas-ground');
+  });
   it('keeps mobile Settings dialogs above and clear of the bottom navigation pill', () => {
     const page = readSettingsPage();
     const profileModal = read('src/components/modals/ProfileEditModal.jsx');

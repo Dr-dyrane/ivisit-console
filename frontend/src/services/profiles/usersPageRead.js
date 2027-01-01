@@ -1,4 +1,4 @@
-import { supabase } from '../../lib/supabase';
+import { supabase, demoPreviewEnabled } from '../../lib/supabase';
 import { applyAuthFilter, getCurrentUser } from '../authService';
 import { withRetry } from '../supabaseHelpers';
 import { PROFILE_TABLE_NAME } from './constants';
@@ -7,6 +7,10 @@ import { isValidUUID } from '../../lib/utils';
 const USER_SORT_FIELDS = new Set(['created_at', 'updated_at', 'username', 'email', 'role']);
 
 function applyUserListFilters(query, filter = {}) {
+  if (filter.organization_id) {
+    if (!isValidUUID(filter.organization_id)) throw new Error('Organization scope unavailable.');
+    query = query.eq('organization_id', filter.organization_id);
+  }
   if (filter.forceEmpty) {
     query = query.eq('id', '00000000-0000-0000-0000-000000000000');
   }
@@ -42,6 +46,54 @@ function applyUserListFilters(query, filter = {}) {
   return query;
 }
 
+// RLS deliberately protects profiles to self/platform-admin. Never widen that
+// policy or fall back to an unpaginated Auth metadata read for org operators.
+// The shared backend receiver independently derives the authenticated actor and
+// returns only the scoped staff projection, exact counts and allowed details.
+const requiresScopedDirectory = (actor) => actor?.role === 'org_admin' && demoPreviewEnabled !== true;
+const asArray = value => Array.isArray(value) ? (value.length ? value : null) : value ? [value] : null;
+const dateBound = (day, end=false) => day ? new Date(`${day}T${end ? '23:59:59.999' : '00:00:00.000'}Z`).toISOString() : null;
+const finiteCount = value => Number.isSafeInteger(value) && value >= 0;
+async function readScopedDirectory(actor, filter = {}, recordId = null) {
+  if (!actor?.id || !isValidUUID(actor.organization_id) ||
+      (filter.organization_id && filter.organization_id !== actor.organization_id)) {
+    throw new Error('Organization scope unavailable.');
+  }
+  if (recordId && !isValidUUID(recordId)) throw new Error('User record unavailable.');
+  const limit = filter.limit ?? 25, offset = filter.offset ?? 0;
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 120 ||
+      !Number.isSafeInteger(offset) || offset < 0) throw new Error('User directory page is invalid.');
+  const {data,error} = await supabase.rpc('console_users_directory', {
+    p_organization_id:actor.organization_id, p_record_id:recordId,
+    p_roles:asArray(filter.role), p_provider_types:asArray(filter.provider_type),
+    p_verified:filter.verified ?? null,
+    p_onboarding_status: filter.onboarding_status && filter.onboarding_status !== 'all' ? filter.onboarding_status : null,
+    p_search:filter.search ? String(filter.search).replace(/[%_,]/g,' ').trim() || null : null,
+    p_created_from:dateBound(filter.created_at?.start), p_created_through:dateBound(filter.created_at?.end,true),
+    p_sort_key:USER_SORT_FIELDS.has(filter.sortKey) ? filter.sortKey : 'created_at',
+    p_sort_direction:filter.sortDirection==='asc'?'asc':'desc', p_limit:recordId?1:limit,
+    p_offset:recordId?0:offset, p_force_empty:Boolean(filter.forceEmpty),
+  });
+  if (error) throw error;
+  const validRows = Array.isArray(data?.data) && data.data.every(row =>
+    row?.id && isValidUUID(row.id) && row.organization_id===actor.organization_id &&
+    ['org_admin','provider','dispatcher','viewer'].includes(row.role) &&
+    !row.staff_departed_at && (!recordId || row.id===recordId));
+  const validStats = ['total','provider','org_admin','patient','verified'].every(key=>finiteCount(data?.stats?.[key]));
+  if (!validRows || !finiteCount(data?.count) || data.count<data.data.length ||
+      data.data.length>(recordId?1:limit) || (recordId&&data.count>1) || !validStats || data.statsError) {
+    throw new Error('Scoped user directory response unavailable.');
+  }
+  return {...data, data:data.data.map(row=>({...row,directory_private_fields_omitted:true})), statsError:null};
+}
+
+export async function searchScopedUserDirectory(actor, search, limit) {
+  const page=await readScopedDirectory(actor,{search,limit,offset:0});
+  // Global search renders only identity/navigation fields, not contact or private metadata.
+  return page.data.map(({id,username,full_name,avatar_url,image_uri,role,provider_type,bvn_verified,created_at,organization_id})=>
+    ({id,username,full_name,avatar_url,image_uri,role,provider_type,bvn_verified,created_at,organization_id}));
+}
+
 // ADOPT-29: surface auth.users.last_sign_in_at on the page rows via the
 // EXISTING admin-gated get_all_auth_users read (the RPC raises for any role
 // outside admin/org_admin/dispatcher, so the attempt mirrors the same gate
@@ -51,11 +103,11 @@ function applyUserListFilters(query, filter = {}) {
 // fabricated sign-in time. Org actors keep their own organization scope.
 const AUTH_ENRICHED_ROLES = new Set(['admin', 'org_admin', 'dispatcher']);
 
-async function attachLastSignIn(rows, user) {
+async function attachLastSignIn(rows, user, requestedOrg = null) {
   if (!Array.isArray(rows) || rows.length === 0) return rows;
   if (!AUTH_ENRICHED_ROLES.has(user?.role)) return rows;
   try {
-    const organizationId = user.role === 'admin' ? null : user.organization_id || null;
+    const organizationId = user.role === 'admin' ? requestedOrg : user.organization_id || null;
     const { data, error } = await supabase.rpc('get_all_auth_users', {
       p_organization_id: organizationId,
     });
@@ -115,6 +167,10 @@ async function attachAssignedAmbulanceLabels(rows, quiet) {
 }
 
 export async function getUserExactCount(baseFilter, user, extra) {
+  if (requiresScopedDirectory(user)) {
+    const filter={...baseFilter,...(extra?.role?{role:extra.role}:{}),...(extra?.verified!==undefined?{verified:extra.verified}:{}),limit:1,offset:0};
+    return (await readScopedDirectory(user,filter)).count;
+  }
   let query = supabase.from(PROFILE_TABLE_NAME).select('id', { count: 'exact', head: true });
   query = applyAuthFilter(query, user, { userIdField: 'id', orgIdField: 'organization_id' });
   query = applyUserListFilters(query, baseFilter);
@@ -131,6 +187,7 @@ async function getUserPageStats(filter, user, quiet) {
     search: filter.search,
     created_at: filter.created_at,
     provider_type: filter.provider_type,
+    organization_id: filter.organization_id,
   };
   try {
     const [total, provider, org_admin, patient, verified] = await Promise.all([
@@ -160,6 +217,10 @@ export async function getUsersPage(filter = {}) {
   try {
     const user = await getCurrentUser();
 
+    if (requiresScopedDirectory(user)) {
+      const page = await readScopedDirectory(user, filter);
+      return {...page,data:await attachAssignedAmbulanceLabels(page.data,filter.quiet)};
+    }
     const { data, count } = await withRetry(async () => {
       let query = supabase.from(PROFILE_TABLE_NAME).select('*', { count: 'exact' });
       query = applyAuthFilter(query, user, { userIdField: 'id', orgIdField: 'organization_id' });
@@ -190,7 +251,7 @@ export async function getUsersPage(filter = {}) {
       }));
     }
 
-    enriched = await attachLastSignIn(enriched, user);
+    enriched = await attachLastSignIn(enriched, user, filter.organization_id || null);
     enriched = await attachAssignedAmbulanceLabels(enriched, filter.quiet);
 
     const statsProjection = await getUserPageStats(filter, user, filter.quiet);
@@ -207,15 +268,21 @@ export async function getUsersPage(filter = {}) {
 }
 
 // Exact record handoff from Search: scope before querying, and never query on unresolved authority.
-export async function getUserDirectoryRecord(recordId) {
+export async function getUserDirectoryRecord(recordId, {organization_id:requestedOrganizationId} = {}) {
   if (!isValidUUID(recordId)) return null;
   const actor = await getCurrentUser();
-  if (!actor || !['admin','org_admin'].includes(actor.role) || (actor.role==='org_admin' && !isValidUUID(actor.organization_id))) return null;
+  if (!actor?.id || !['admin','org_admin'].includes(actor.role) || (actor.role==='org_admin' && !isValidUUID(actor.organization_id))) return null;
+  if (requestedOrganizationId && (!isValidUUID(requestedOrganizationId) || (actor.role==='org_admin'&&requestedOrganizationId!==actor.organization_id))) return null;
+  if (requiresScopedDirectory(actor)) {
+    const page=await readScopedDirectory(actor,{organization_id:requestedOrganizationId},recordId);
+    return page.data[0] || null;
+  }
   let query = supabase.from(PROFILE_TABLE_NAME).select('*').eq('id',recordId);
   query = applyAuthFilter(query,actor,{userIdField:'id',orgIdField:'organization_id'});
+  if(requestedOrganizationId)query=query.eq('organization_id',requestedOrganizationId);
   const {data,error} = await query.maybeSingle();
   if(error) throw error;
-  if(!data || data.id!==recordId || (actor.role==='org_admin' && data.organization_id!==actor.organization_id)) return null;
-  const [record] = await attachLastSignIn([data],actor);
+  if(!data || data.id!==recordId || (actor.role==='org_admin' && data.organization_id!==actor.organization_id) || (requestedOrganizationId&&data.organization_id!==requestedOrganizationId)) return null;
+  const [record] = await attachLastSignIn([data],actor,requestedOrganizationId || null);
   return record;
 }

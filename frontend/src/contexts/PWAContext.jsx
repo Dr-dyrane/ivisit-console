@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext } from 'react';
 import { usePWA } from '../hooks/usePWA';
-import { InstallPrompt, OfflineIndicator, UpdateNotification } from '../components/pwa';
+import { OfflineIndicator, UpdateNotification } from '../components/pwa';
 
 // Create PWA Context
 const PWAContext = createContext(null);
@@ -18,7 +18,7 @@ export const usePWAContext = () => {
 
 /**
  * PWAProvider - Provides PWA functionality throughout the app
- * Wraps the application with install prompts, offline indicators, and update notifications
+ * Owns the install capability and global offline/update notices.
  */
 export const PWAProvider = ({ children }) => {
     const pwa = usePWA();
@@ -30,13 +30,6 @@ export const PWAProvider = ({ children }) => {
 
             {/* App Content */}
             {children}
-
-            {/* Install Prompt - Bottom of screen */}
-            <InstallPrompt
-                canInstall={pwa.canInstall}
-                onInstall={pwa.promptInstall}
-                onDismiss={() => { }}
-            />
 
             {/* Update Notification - Top right */}
             <UpdateNotification

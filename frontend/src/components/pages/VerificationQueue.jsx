@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Ban, CheckCircle } from 'lucide-react';
+import { useOrganizationRouteFilter } from '../../app/OrganizationRouteScopeContext';
 import { useAuth } from '../../contexts/AuthContext';
 import {isValidUUID} from '../../lib/utils';
 import { useNavigation } from '../../contexts/NavigationContext';
@@ -49,6 +50,7 @@ export const VerificationQueue = () => {
 
 const ScopedVerificationQueue = () => {
   const { isAdmin, isOrgAdmin, profile, user, orgId } = useAuth();
+  const organizationId=useOrganizationRouteFilter();
   const { isMobile, isPhone, isTablet } = useNavigation();
   const [selectedProvider, setSelectedProvider] = useState(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
@@ -57,7 +59,7 @@ const ScopedVerificationQueue = () => {
 
   const canApprove = isAdmin();
   const canReview = canApprove || (isOrgAdmin() && Boolean(profile?.organization_id));
-  const canRetire=canReview&&hospitalRetirementReviewEnabled&&isValidUUID(user?.id)&&(canApprove||isValidUUID(orgId));
+  const canRetire=!organizationId&&canReview&&hospitalRetirementReviewEnabled&&isValidUUID(user?.id)&&(canApprove||isValidUUID(orgId));
   const routeScope = getVerificationRouteScope(
     typeof window !== 'undefined' ? window.location.search : '',
   );
@@ -65,8 +67,9 @@ const ScopedVerificationQueue = () => {
   const controller = useVerificationQueueController({
     canReview,
     canApprove,
-    initialQueueType: canApprove ? routeScope.queueType : 'organizations',
+    initialQueueType: canApprove && !organizationId ? routeScope.queueType : 'organizations',
     providerTypeFilter: routeScope.providerTypeFilter,
+    organizationId,
   });
   const {
     stats,
@@ -240,7 +243,7 @@ const ScopedVerificationQueue = () => {
   });
   const directory = (selectRecord, activeRecordId) => (
     <MobileVerification
-          retirementEntry={<>{canRetire&&<RetirementApprovalsEntry search={filters.search} createdAt={filters.created_at} status={filters.status}/>}{canApprove&&<PendingEvidenceApprovalsEntry actorId={user?.id}/>}</>}
+          retirementEntry={<>{canRetire&&<RetirementApprovalsEntry search={filters.search} createdAt={filters.created_at} status={filters.status}/>}{canApprove&&!organizationId&&<PendingEvidenceApprovalsEntry actorId={user?.id}/>}</>}
           queueType={queueType}
           hasQueueFilter={hasQueueFilter}
           providers={queueType === 'providers' ? sortedItems : []}
@@ -414,7 +417,7 @@ const ScopedVerificationQueue = () => {
       <SEOHead title="Approvals" description="Review provider and facility approvals in iVisit Console." />
 
       <ApprovalsDesktopWorkspace
-        retirementEntry={<>{canRetire&&<RetirementApprovalsEntry search={filters.search} createdAt={filters.created_at} status={filters.status}/>}{canApprove&&<PendingEvidenceApprovalsEntry actorId={user?.id}/>}</>}
+        retirementEntry={<>{canRetire&&<RetirementApprovalsEntry search={filters.search} createdAt={filters.created_at} status={filters.status}/>}{canApprove&&!organizationId&&<PendingEvidenceApprovalsEntry actorId={user?.id}/>}</>}
         queueType={queueType}
         items={sortedItems}
         activeStats={activeStats}

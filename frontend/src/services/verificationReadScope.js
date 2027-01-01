@@ -1,10 +1,11 @@
 // Approval reads must be tenant-scoped even where public directory RLS permits
 // discovery. This is an additional client projection fence, not an authorization
 // grant; all decisions remain enforced by existing server receivers.
-export const verificationReadScope = (user) => {
+import { requireOrganizationScope } from '../app/organizationScopePolicy';
+export const verificationReadScope = (user,selectedOrganizationId=null) => {
   if (!user?.id || !['admin', 'org_admin'].includes(user.role)) return null;
   if (user.role === 'org_admin' && !user.organization_id) return null;
-  return { actorId: user.id, role: user.role, organizationId: user.role === 'org_admin' ? user.organization_id : null };
+  return { actorId: user.id, role: user.role, organizationId: requireOrganizationScope(user,selectedOrganizationId) || (user.role === 'org_admin' ? user.organization_id : null) };
 };
 
 // profiles SELECT permits the owner or platform administrator only.

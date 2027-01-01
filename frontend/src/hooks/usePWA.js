@@ -38,9 +38,18 @@ import { useState, useEffect, useCallback, useRef } from 'react';
  * @returns {Function} applyUpdate - Apply pending update
  * @returns {Function} dismissUpdate - Dismiss update notification
  */
+export const isStandalonePWA = () =>
+    navigator.standalone === true || Boolean(window.matchMedia?.('(display-mode: standalone)').matches);
+
+export const isIOSDevice = () =>
+    /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+    (/Mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1);
+
 export const usePWA = () => {
     const [installPrompt, setInstallPrompt] = useState(null);
-    const [isInstalled, setIsInstalled] = useState(false);
+    const [isInstalled, setIsInstalled] = useState(isStandalonePWA);
+    const installPromptRef = useRef(null);
+    const [isPromptingInstall, setIsPromptingInstall] = useState(false);
     const [isOnline, setIsOnline] = useState(navigator.onLine);
     const [updateAvailable, setUpdateAvailable] = useState(false);
     const [waitingWorker, setWaitingWorker] = useState(null);
@@ -50,10 +59,13 @@ export const usePWA = () => {
     useEffect(() => {
         const handleBeforeInstall = (e) => {
             e.preventDefault();
+            if (isStandalonePWA()) return;
+            installPromptRef.current = e;
             setInstallPrompt(e);
         };
 
         const handleAppInstalled = () => {
+            installPromptRef.current = null;
             setInstallPrompt(null);
             setIsInstalled(true);
             // Track installation
@@ -62,10 +74,16 @@ export const usePWA = () => {
             }
         };
 
-        // Check if already installed
-        if (window.matchMedia('(display-mode: standalone)').matches) {
-            setIsInstalled(true);
-        }
+        const media = window.matchMedia?.('(display-mode: standalone)');
+        const syncStandalone = () => {
+            if (isStandalonePWA()) {
+                installPromptRef.current = null;
+                setInstallPrompt(null);
+                setIsInstalled(true);
+            }
+        };
+        media?.addEventListener?.('change', syncStandalone);
+        window.addEventListener('pageshow', syncStandalone);
 
         window.addEventListener('beforeinstallprompt', handleBeforeInstall);
         window.addEventListener('appinstalled', handleAppInstalled);
@@ -73,6 +91,8 @@ export const usePWA = () => {
         return () => {
             window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
             window.removeEventListener('appinstalled', handleAppInstalled);
+            media?.removeEventListener?.('change', syncStandalone);
+            window.removeEventListener('pageshow', syncStandalone);
         };
     }, []);
 
@@ -148,29 +168,26 @@ export const usePWA = () => {
         };
     }, []);
 
-    // Prompt installation
+    // Native prompts are single-use, including dismissal or failure.
     const promptInstall = useCallback(async () => {
-        if (!installPrompt) return false;
-
+        const event = installPromptRef.current;
+        if (!event || isStandalonePWA()) return false;
+        installPromptRef.current = null;
+        setIsPromptingInstall(true);
         try {
-            installPrompt.prompt();
-            const { outcome } = await installPrompt.userChoice;
-
-            // Track choice
-            if (window.posthog) {
-                window.posthog.capture('pwa_install_prompt_response', { outcome });
-            }
-
-            if (outcome === 'accepted') {
-                setInstallPrompt(null);
-                return true;
-            }
-            return false;
+            await event.prompt();
+            const { outcome } = await event.userChoice;
+            window.posthog?.capture('pwa_install_prompt_response', { outcome });
+            return outcome === 'accepted';
         } catch (error) {
             console.error('Install prompt error:', error);
             return false;
+        } finally {
+            // Do not discard a new event if the browser has already provided one.
+            setInstallPrompt(current => current === event ? null : current);
+            setIsPromptingInstall(false);
         }
-    }, [installPrompt]);
+    }, []);
 
     // Apply pending update
     const applyUpdate = useCallback(() => {
@@ -192,6 +209,10 @@ export const usePWA = () => {
     return {
         // Installation
         canInstall: !!installPrompt && !isInstalled,
+        installMode: isInstalled ? null : installPrompt ? 'native' :
+            isIOSDevice() ? 'ios' :
+            /Chrome|Chromium|Edg/i.test(navigator.userAgent) ? 'browser' : null,
+        isPromptingInstall,
         isInstalled,
         promptInstall,
 

@@ -38,3 +38,12 @@ describe('approval scope and exact count projection', () => {
     expect(verifiedCount(-1)).toBeNull();
   });
 });
+
+test('admin can narrow approval service reads and counts; org admin cannot broaden',()=>{
+ const org='12345678-1234-4234-a234-123456789abc',actor={id:'actor',role:'admin'};
+ const {query,calls}=recorder();
+ applyVerificationReadScope(query,verificationReadScope(actor,org));
+ expect(calls).toEqual([['eq','organization_id',org]]);
+ expect(()=>verificationReadScope({id:'other',role:'org_admin',organization_id:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'},org)).toThrow();
+ expect(()=>verificationReadScope(actor,'bogus')).toThrow();
+});

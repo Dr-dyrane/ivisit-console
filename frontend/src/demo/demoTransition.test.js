@@ -1,3 +1,4 @@
+jest.mock('../services/consoleWebPush',()=>({revokeConsolePush:async()=>{}}));
 import {beginDemoModeTransition, finishDemoArrival} from './demoTransition';
 import {DEMO_SESSION_KEY, DEMO_TRANSITION_KEY,enterDemo,exitDemo,rememberDemoPreference} from './demoSession';
 jest.mock('./demoSession',()=>({

@@ -90,7 +90,10 @@ describe('QuickSearch shell dialog contract', () => {
     expect(searchService).toContain("errors.push({ category: category.category, path: category.path });");
     expect(searchService).toContain('results,\n        errors,');
     expect(searchService).not.toContain('return { results: [], total: 0, error };');
-    expect((projectionMethods.match(/if \(error\) throw error;/g) || [])).toHaveLength(4);
+    expect((projectionMethods.match(/if \(error\) throw error;/g) || [])).toHaveLength(3);
+    expect(projectionMethods).toContain('if(outcome.error)throw outcome.error;');
+    expect(projectionMethods).toContain('await searchScopedUserDirectory(profile,search,limit)');
+    expect(fs.readFileSync('src/services/profiles/usersPageRead.js','utf8')).toContain('if (error) throw error;');
     expect(projectionMethods).toContain('await searchEmergencyRequestRows(query, limit)');
     expect(projectionMethods).toContain('await searchVisitRows(query, limit)');
     const visitProjection = fs.readFileSync('src/services/visits/searchQueries.js','utf8');

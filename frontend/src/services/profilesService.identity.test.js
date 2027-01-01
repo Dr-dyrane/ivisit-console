@@ -1,4 +1,6 @@
 import { getProfiles, getUsersPage, updateProfile } from './profilesService';
+import {getUserDirectoryRecord,getUserExactCount} from './profiles/usersPageRead';
+import {isValidUUID} from '../lib/utils';
 
 const mockFrom = jest.fn();
 const mockRpc = jest.fn();
@@ -60,6 +62,7 @@ const makeQuery = (result) => {
 describe('profilesService identity integrity', () => {
   beforeEach(() => {
     jest.resetAllMocks();
+    isValidUUID.mockReturnValue(true);
     mockApplyAuthFilter.mockImplementation((query) => query);
     mockWithRetry.mockImplementation((operation) => operation());
     mockWithAudit.mockImplementation((_action, _entity, operation) => operation());
@@ -216,27 +219,41 @@ describe('profilesService identity integrity', () => {
     expect(result.data[0].last_sign_in_at).toBe('2026-07-15T10:00:00.000Z');
   });
 
-  it('keeps page rows sign-in-absent when the privileged read refuses, inside the actor org scope', async () => {
-    mockGetCurrentUser.mockResolvedValue({
-      id: 'org-admin-1',
-      role: 'org_admin',
-      organization_id: 'org-1',
-    });
-    const listQuery = makeQuery({
-      data: [{ id: 'user-1', role: 'provider', full_name: 'A User' }],
-      count: 1,
-      error: null,
-    });
-    const countQueries = Array.from({ length: 5 }, () => makeQuery({ count: 1, error: null }));
-    const queries = [listQuery, ...countQueries];
-    mockFrom.mockImplementation(() => queries.shift());
-    mockRpc.mockResolvedValue({ data: null, error: new Error('Unauthorized: Access denied') });
+  it('reads scoped org staff and counts through the canonical directory without direct profiles or legacy metadata read', async () => {
+    const actor={id:'org-admin-1',role:'org_admin',organization_id:'org-1'};
+    mockGetCurrentUser.mockResolvedValue(actor);
+    const record={id:'user-1',role:'provider',organization_id:'org-1',full_name:'A User',last_sign_in_at:'2026-07-15T10:00:00.000Z'};
+    const stats={total:1,provider:1,org_admin:0,patient:0,verified:0};
+    mockRpc.mockResolvedValue({data:{data:[record],count:1,stats,statsError:null},error:null});
+    const result=await getUsersPage({limit:120,offset:0,role:'provider',provider_type:'doctor',search:'sam_doe%',organization_id:'org-1',quiet:true});
+    expect(mockRpc).toHaveBeenCalledWith('console_users_directory',expect.objectContaining({p_organization_id:'org-1',p_roles:['provider'],p_provider_types:['doctor'],p_search:'sam doe',p_limit:120,p_offset:0,p_record_id:null}));
+    expect(result).toMatchObject({data:[{...record,directory_private_fields_omitted:true}],count:1,stats,statsError:null});
+    expect(mockFrom).not.toHaveBeenCalled();
+    await expect(getUserExactCount({},actor,{role:'provider'})).resolves.toBe(1);
+    expect(mockRpc).toHaveBeenLastCalledWith('console_users_directory',expect.objectContaining({p_limit:1,p_roles:['provider']}));
+    await expect(getUserDirectoryRecord('user-1',{organization_id:'org-1'})).resolves.toMatchObject({id:'user-1'});
+    expect(mockRpc).toHaveBeenLastCalledWith('console_users_directory',expect.objectContaining({p_record_id:'user-1',p_limit:1}));
+  });
 
-    const result = await getUsersPage({ limit: 20, offset: 0, quiet: true });
+  it('fails closed for mismatching organization selection, foreign returned row and unavailable receiver', async () => {
+    const actor={id:'org-admin-1',role:'org_admin',organization_id:'org-1'};
+    mockGetCurrentUser.mockResolvedValue(actor);
+    await expect(getUsersPage({organization_id:'foreign',quiet:true})).rejects.toThrow('Organization scope unavailable');
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(await getUserDirectoryRecord('user-1',{organization_id:'foreign'})).toBeNull();
+    mockRpc.mockResolvedValue({data:{data:[{id:'user-1',role:'provider',organization_id:'foreign'}],count:1,stats:{total:1,provider:1,org_admin:0,patient:0,verified:0}},error:null});
+    await expect(getUsersPage({quiet:true})).rejects.toThrow('Scoped user directory response unavailable');
+    const unavailable=new Error('receiver unavailable');
+    mockRpc.mockResolvedValue({data:null,error:unavailable});
+    await expect(getUsersPage({quiet:true})).rejects.toBe(unavailable);
+    expect(mockFrom).not.toHaveBeenCalled();
+    expect(mockRpc.mock.calls.every(([name])=>name==='console_users_directory')).toBe(true);
+  });
 
-    expect(mockRpc).toHaveBeenCalledWith('get_all_auth_users', { p_organization_id: 'org-1' });
-    expect(result.data).toHaveLength(1);
-    expect(result.data[0].last_sign_in_at).toBeUndefined();
+  it('returns unavailable for a scoped exact record not returned by the server', async () => {
+    mockGetCurrentUser.mockResolvedValue({id:'org-admin-1',role:'org_admin',organization_id:'org-1'});
+    mockRpc.mockResolvedValue({data:{data:[],count:0,stats:{total:1,provider:1,org_admin:0,patient:0,verified:0}},error:null});
+    await expect(getUserDirectoryRecord('not-visible')).resolves.toBeNull();
   });
 
   it('never attempts the privileged sign-in read for non-privileged actors', async () => {

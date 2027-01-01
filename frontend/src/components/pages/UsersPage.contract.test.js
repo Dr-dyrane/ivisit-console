@@ -211,20 +211,21 @@ describe('Users Page 14 identity contract', () => {
     expect(model).not.toContain('recentSignups');
   });
 
-  it('surfaces sign-in recency through the existing admin-gated read, honest-absent otherwise', () => {
+  it('surfaces sign-in recency through authorized directory reads, honest-absent otherwise', () => {
     const readSource = read('src/services/profiles/usersPageRead.js');
     const detailRail = read('src/components/pages/users/UsersDetailRail.jsx') + read('src/components/modals/UserModal.jsx');
     const page = read('src/components/pages/UsersPage.jsx');
     const panel = read('src/components/context/UsersPanel.jsx');
 
-    // ADOPT-29 wiring: the page read enriches rows from the EXISTING
-    // get_all_auth_users RPC (no new RPC), mirroring its role gate, and any
-    // failure leaves rows without the field instead of fabricating one.
+    // Platform read retains ADOPT-29. Org staff use the bounded server-owned
+    // projection without a second unpaginated Auth read or direct table fallback.
     expect(readSource).toContain("const AUTH_ENRICHED_ROLES = new Set(['admin', 'org_admin', 'dispatcher']);");
     expect(readSource).toContain("supabase.rpc('get_all_auth_users', {");
     expect(readSource).toContain('if (error || !Array.isArray(data)) return rows;');
     expect(readSource).toContain("signIns.has(row.id) ? { ...row, last_sign_in_at: signIns.get(row.id) } : row");
-    expect(readSource).toContain('enriched = await attachLastSignIn(enriched, user);');
+    expect(readSource).toContain('enriched = await attachLastSignIn(enriched, user, filter.organization_id || null);');
+    expect(readSource).toContain("supabase.rpc('console_users_directory', {");
+    expect(readSource).toContain('if (requiresScopedDirectory(user))');
 
     // The rail renders the projected relative time only when it resolved.
     expect(detailRail).toContain('{projection.lastSignIn&&');

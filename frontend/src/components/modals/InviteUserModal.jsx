@@ -21,11 +21,17 @@ const PROVIDER_TYPES = [
 const readFunctionError = async (error) => {
   try {
     const body = await error?.context?.clone?.().json();
-    if (body?.error) return body.error;
+    if (body?.outcome === 'review_required') return { review: true, emailQueued: body?.delivery?.emailQueued === true };
+    // Explicit validation/authorization failures occur before invitation begins.
+    const safeErrors = ['Invalid request.', 'Email or role is invalid.', 'Choose a provider type.',
+      'Organization is required.', 'This role requires platform administrator approval.',
+      'Organization is invalid.', 'Administrator access required.', 'Authentication required.',
+      'Invitation delivery is not configured.', 'Method not allowed.'];
+    if (safeErrors.includes(body?.error)) return { review: false, message: body.error };
   } catch {
-    // The public message below remains honest without exposing receiver detail.
+    // Missing response is not evidence that the email or assignment failed.
   }
-  return 'The invitation could not be sent. Try again.';
+  return { review: true };
 };
 
 export const InviteUserModal = ({ isOpen, onClose, onInvited, onAddUser, preset, embedded = false, onBusy, onSettlement, create = false }) => {
@@ -123,6 +129,12 @@ export const InviteUserModal = ({ isOpen, onClose, onInvited, onAddUser, preset,
     submitLock.current = true;
     setLoading(true);
     onBusy?.(true);
+    const requireReview = (emailQueued = false) => {
+      setFormError(emailQueued ? 'Invitation queued. Access could not be verified. Check Users before sending again.'
+        : 'Delivery or access could not be verified. Check Users before sending again.');
+      setOutcome('review');
+      onSettlement?.('uncertain');
+    };
     try {
       const body = {
           email: email.trim().toLowerCase(),
@@ -137,24 +149,31 @@ export const InviteUserModal = ({ isOpen, onClose, onInvited, onAddUser, preset,
       }
       const { data, error } = await supabase.functions.invoke('invite-user', { body });
 
-      if (error) throw new Error(await readFunctionError(error));
+      if (error) {
+        const result = await readFunctionError(error);
+        if (result.review) { requireReview(result.emailQueued); return; }
+        setFormError(result.message);
+        return;
+      }
       if (
         data?.success !== true
         || data?.delivery?.emailQueued !== true
         || data?.delivery?.roleGranted !== true
         || data?.delivery?.organizationLinked !== true
       ) {
-        throw new Error(data?.error || 'The invitation could not be verified.');
+        requireReview(data?.delivery?.emailQueued === true);
+        return;
       }
 
       toast.success('Invitation sent');
-      await onInvited?.();
+      try { await onInvited?.(); } catch { /* Confirmed delivery is independent of list refresh. */ }
       if (embedded) {
         setOutcome('sent');
         onSettlement?.('confirmed');
       } else onClose();
     } catch (error) {
-      setFormError(error.message || 'The invitation could not be sent. Try again.');
+      if (createMode) setFormError(error.message || 'The account could not be created. Try again.');
+      else requireReview();
     } finally {
       submitLock.current = false;
       setLoading(false);
@@ -168,8 +187,8 @@ export const InviteUserModal = ({ isOpen, onClose, onInvited, onAddUser, preset,
   const select=(id,value,change,items)=> <select id={id} autoFocus className={`${workflowFieldControlClass} w-full text-base`} value={value} onChange={e=>change(e.target.value)} disabled={loading} required><option value="" disabled>Select an option</option>{items.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>;
   const advance=event=>{event.preventDefault();if(!valid||loading||(!platformAdmin&&!organizationAdmin))return;if(current==='review') return handleInvite(event);setStep(i=>i+1);};
   const workflow=outcome ? <div className="space-y-3">
-    <WorkflowHeading title={outcome === 'demo' ? 'Demo review complete' : outcome === 'created' ? 'Pending verification' : 'Invitation sent'}/>
-    <p role="status" className="text-sm text-muted-foreground">{outcome === 'demo' ? 'No invitation was sent. No account or access was created.' : outcome === 'created' ? 'No invitation was sent. The recipient can request a verification link from the sign-in screen. They cannot access the Console until verified.' : 'The invitation was sent. The recipient still needs to accept and complete any required verification.'}</p>
+    <WorkflowHeading title={outcome === 'demo' ? 'Demo review complete' : outcome === 'created' ? 'Pending verification' : outcome === 'review' ? 'Check invitation' : 'Invitation sent'}/>
+    <p role="status" className="text-sm text-muted-foreground">{outcome === 'demo' ? 'No invitation was sent. No account or access was created.' : outcome === 'created' ? 'No invitation was sent. The recipient can request a verification link from the sign-in screen. They cannot access the Console until verified.' : outcome === 'review' ? formError : 'The invitation was sent. The recipient still needs to accept and complete any required verification.'}</p>
     <WorkflowPrimary type="button" onClick={onClose}>Done</WorkflowPrimary>
   </div> : <form onSubmit={advance} className="min-w-0 space-y-3" data-invite-stage={current}>
     <WorkflowHeading title={title} onBack={step>0?()=>setStep(i=>i-1):undefined} backDisabled={loading}/>

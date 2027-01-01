@@ -422,7 +422,11 @@ describe('AmbulancesPage visual-start repair contract', () => {
     expect(service).toContain('export async function getAmbulancesPageData');
     expect(service).toContain('applyQueryAbortSignal(countQuery, request.signal)');
     expect(service).toContain('getAmbulancePageStats(user, statsFilters, request.signal)');
-    expect(service).toContain('enrichAmbulanceRowsForPage(pageResult.data || [], request.signal)');
+    expect(service).toContain('enrichAmbulanceRowsForPage(pageResult.data || [], request.signal, user)');
+    expect(service).toContain('async function enrichAmbulanceRowsForPage(rows, abortSignal, actor)');
+    expect(service).toContain('confirmedDriverBatch(profilesResult,profileIds)');
+    expect(service).toContain('readbackCalls && !driver?.name && openDriverKey(ambulance, actor, rows, readbackCalls)');
+    expect(service).toContain('...(readback ? { driverNameReadback:readback } : {})');
     expect(service).not.toContain('withTimeout(dataQuery');
     expect(service).toContain("orgIdField: 'organization_id'");
     expect(service).toContain("if (status === 'on_route') return ['en_route'];");

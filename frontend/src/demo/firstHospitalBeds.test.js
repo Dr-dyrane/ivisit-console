@@ -75,7 +75,7 @@ test.each([['prefilled',false],['clean',false],['prefilled',true],['clean',true]
   expect(doc).toMatchObject({organization_id:owner.organization_id,uploaded_by:owner.id,review_status:'pending'});
   expect((await approve()).error).toBeTruthy();
   const decision=await reviewOrganizationEvidence(doc.id,'accept','',{
-    actorId:reviewer.id,organizationId:owner.organization_id,facilityClaimId:null});
+    actorId:reviewer.id,document:doc});
   expect(decision).toMatchObject({documentId:doc.id,status:'accepted',reviewedBy:reviewer.id});
   expect((await approve()).error).toBeNull();
   enter('org_empty');

@@ -7,7 +7,9 @@ import {
   createDoctor,
   filterDoctorFacilityOptions,
   updateDoctor,
+  setDoctorAvailability,
 } from '../../../services/doctorsService';
+import { demoPreviewEnabled } from '../../../lib/supabase';
 import { getHospitals } from '../../../services/hospitalsService';
 import { handleApiError } from '../../../utils/errorHandler';
 import { useDoctorsMutations, applyOptimisticUpsert } from '../../../hooks/useDoctorsMutations';
@@ -126,6 +128,43 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor:providedDocto
     && Boolean(formData.hospital_id)
     && !loadingFacilities
     && !selectedFacilityIsInScope;
+
+  const availabilityMutation = useDoctorsMutations({
+    mutationFn: setDoctorAvailability,
+    filter: listFilter,
+  });
+  const canChangeAvailability = canManageStaff && isProfileLinked && !demoPreviewEnabled &&
+    Boolean(doctor?.hospital_id && doctor?.updated_at) && !facilityOutOfScope &&
+    !loadingFacilities && !facilityError;
+  const changeAvailability = async (nextStatus) => {
+    if (!canChangeAvailability || saving) return false;
+    setSaving(true);
+    try {
+      const receipt = await availabilityMutation.mutateAsync({
+        doctorId: doctor.id, status: nextStatus, expectedUpdatedAt: doctor.updated_at,
+        expectedActor: { id: profile?.id, role: actorScope.role, organization_id: actorScope.organization_id },
+      });
+      setConfirmedRecord({ ...doctor, ...receipt });
+      toast.success('Availability updated.');
+      return true;
+    } catch (error) {
+      const messages = {
+        DOCTOR_AVAILABILITY_ACTIVE_CARE: 'Resolve active care or booked visits first. No assignments were changed.',
+        DOCTOR_AVAILABILITY_APPROVAL_REQUIRED: 'The linked doctor must accept the invitation and complete account approval.',
+        DOCTOR_AVAILABILITY_LINK_REQUIRED: 'A linked doctor account and facility are required.',
+        DOCTOR_AVAILABILITY_FACILITY_NOT_READY: 'The facility must be verified and operational.',
+        DOCTOR_AVAILABILITY_REFRESH_REQUIRED: 'This record changed. Reopen it and review availability.',
+        DOCTOR_AVAILABILITY_NOT_AUTHORIZED: 'This doctor is outside your authorized scope.',
+      };
+      toast.error(messages[error?.message] || (error?.code === '55P03'
+        ? 'Care is being updated. Reopen the record and try again.'
+        : 'Availability was not confirmed. Refresh and review.'));
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const title = isCreate ? 'Add doctor' : formData.name || 'Doctor profile';
   const subtitle = isCreate ? 'Create a directory record' : formData.specialization || 'Staff member';
 
@@ -219,6 +258,7 @@ export const useDoctorModalController = ({ isOpen, onClose, doctor:providedDocto
   return {
     actorScope,
     canManageStaff,
+    canChangeAvailability, changeAvailability,
     closeModal, editingField, setEditingField, doctor, onSchedule, embedded,
     facilities,
     facilityError,

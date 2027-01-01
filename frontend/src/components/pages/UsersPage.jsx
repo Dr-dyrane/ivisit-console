@@ -1,3 +1,4 @@
+import { useOrganizationRouteFilter } from '../../app/OrganizationRouteScopeContext';
 import { useUsersAddActions } from './users/useUsersAddActions';
 import { DirectoryAddButton } from '../console/DirectoryAdd';
 import { usePublishNavigationCount } from '../../hooks/usePublishNavigationCount';
@@ -37,10 +38,11 @@ export const UsersPage = () => {
   const { isAdmin, isOrgAdmin, profile, orgId, isIsolatedDemo, demoRoster } = useAuth();
   const { isMobile, isPhone, isTablet } = useNavigation();
   const location = useLocation();
+  const organizationId = useOrganizationRouteFilter();
   const [selectedUser, setSelectedUser] = useState(null);
   const [modalMode, setModalMode] = useState(null), [invitePreset, setInvitePreset] = useState(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
-  const [filters, setFilters] = useState({ kpiFilter: 'all' });
+  const [filters, setFilters] = useState(() => ({ kpiFilter: new URLSearchParams(location.search).get('role') === 'provider' ? 'provider' : 'all' }));
   const [analyticsModalOpen, setAnalyticsModalOpen] = useState(false);
   const [sortConfig, setSortConfig] = useState({ key: 'created_at', direction: 'desc' });
   const [confirmationModal, setConfirmationModal] = useState({
@@ -68,6 +70,7 @@ export const UsersPage = () => {
       limit:pagination.loadLimit,
       offset:0,
       quiet: true,
+      ...(organizationId ? { organization_id:organizationId, actorScope: JSON.stringify([profile?.id,profile?.role,profile?.organization_id]) } : {}),
       role: roleFilter.role,
       forceEmpty: roleFilter.forceEmpty,
       provider_type: filters.provider_type,
@@ -79,7 +82,7 @@ export const UsersPage = () => {
       sortDirection: sortConfig.direction,
     };
   }, [
-    filters,
+    filters, organizationId, profile?.id, profile?.role,profile?.organization_id,
     pagination.loadLimit,
     pagination.itemsPerPage,
     pagination.paginationRange.start,
@@ -97,7 +100,7 @@ export const UsersPage = () => {
     refetch,
   } = useProfilesQuery(queryFilter);
   usePublishNavigationCount('/users', queryError || statsError ? null : stats?.total,
-    !loading && !isFetching && !hasActiveUserFilters(filters) && (!filters.kpiFilter || filters.kpiFilter === 'all'));
+    !loading && !isFetching && !organizationId && !hasActiveUserFilters(filters) && (!filters.kpiFilter || filters.kpiFilter === 'all'));
   const loadError = queryError ? 'Users could not load. Check your connection and try again.' : null;
   const userRows = useMemo(() => (Array.isArray(users) ? users : []), [users]);
   const derivedStats = useMemo(() => normalizeUsersStats(stats), [stats]);
@@ -136,7 +139,7 @@ export const UsersPage = () => {
         if (active) fetchUsers();
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'profiles' }, (payload) => {
-        if (!active || payload?.eventType !== 'INSERT') return;
+        if (!active || payload?.eventType !== 'INSERT' || (organizationId && payload?.new?.organization_id!==organizationId)) return;
         const now = Date.now();
         if (now - lastInsertToastAtRef.current < 10000) return;
         lastInsertToastAtRef.current = now;
@@ -149,7 +152,7 @@ export const UsersPage = () => {
       active = false;
       supabase.removeChannel(channel);
     };
-  }, [fetchUsers]);
+  }, [fetchUsers, organizationId]);
   const saveScopedUser = useCallback(async (id,formData) => {if(!canManage||!id)throw new Error('User update unavailable.');await updateProfile(id,formData);fetchUsers();},[canManage,fetchUsers]);
   const handleSaveUser = useCallback(async (formData) => {
     if (!canManage || !['view','edit'].includes(modalMode) || !selectedUser?.id) {
@@ -192,7 +195,7 @@ export const UsersPage = () => {
     const key = id && `${profile?.id||''}:${profile?.role||''}:${orgId||''}:${id}`;
     if (!key) { handledLink.current=null; return; }
     if (!canManage || !profile?.id || handledLink.current===key) return;
-    if (!isValidUUID(id)) { handledLink.current=key; toast.error('User record unavailable.'); return; }
+    if (organizationId || !isValidUUID(id)) { handledLink.current=key; toast.error('User record unavailable in this directory view.'); return; }
     let current = true;
     getUserDirectoryRecord(id).then(record=>{
       if(!current)return;
@@ -201,7 +204,7 @@ export const UsersPage = () => {
       setSelectedUser(record);setModalMode('view');setFocused(record.id);
     }).catch(()=>{if(current){handledLink.current=key;toast.error('User record could not load.');}});
     return()=>{current=false;};
-  },[location.search,canManage,profile?.id,profile?.role,orgId,setFocused]);
+  },[location.search,canManage,profile?.id,profile?.role,orgId,setFocused,organizationId]);
   const handleEdit = useCallback((user) => {
     if (!canManage) return;
     setSelectedUser(user);
@@ -288,7 +291,6 @@ export const UsersPage = () => {
     if (typeof window === 'undefined') return;
     window.dispatchEvent(new CustomEvent('usersRouteContextUpdated', { detail: usersRouteContext }));
   }, [usersRouteContext]);
-
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     publishUsersRouteContext();
@@ -327,7 +329,6 @@ export const UsersPage = () => {
       onDeleteUnavailable={handleBulkDelete}
     />
   ) : null;
-
   if (isPhone) {
     return (
       <div className="min-h-screen">
@@ -368,7 +369,6 @@ export const UsersPage = () => {
       </div>
     );
   }
-
   if (isTablet) {
     return (
       <div className="min-h-screen text-foreground">

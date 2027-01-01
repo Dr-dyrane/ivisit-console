@@ -1,6 +1,6 @@
 import {
   addScheduleDateDays,
-  classifyScheduleError,
+  classifyScheduleError, isIdenticalScheduleConflict,
   getFacilityDateKey,
   getFacilityScheduleWindow,
   isScheduleTimezoneConfirmed,
@@ -115,4 +115,12 @@ describe('staff schedule projection boundary', () => {
   ])('maps canonical receiver message %s to specific operator copy', (receiverMessage, code, message) => {
     expect(classifyScheduleError(new Error(receiverMessage))).toMatchObject({ code, message });
   });
+});
+
+it('permits only an exact single create replay through conflict preflight',()=>{
+ const draft={doctor_id:'doc',date:'2026-07-15',start_time:'09:00',end_time:'17:00',shift_type:'day',is_available:true};
+ const same={...draft,id:'shift',start_time:'09:00:00',end_time:'17:00:00'};
+ expect(isIdenticalScheduleConflict({has_conflicts:true,conflicts:[same]},draft)).toBe(true);
+ for(const conflicts of [[{...same,shift_type:'evening'}],[{...same,is_available:false}],[{...same,end_time:'17:15:00'}],[same,same],[]])expect(isIdenticalScheduleConflict({has_conflicts:true,conflicts},draft)).toBe(false);
+ expect(isIdenticalScheduleConflict({has_conflicts:true},draft)).toBe(false);
 });

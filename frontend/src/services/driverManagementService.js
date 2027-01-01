@@ -169,6 +169,24 @@ export const driverManagementService = {
     return data || null;
   },
 
+  async getStaffingRecord(staffingId, ambulanceId, organizationId) {
+    const { data, error } = await supabase.from('ambulance_staff_assignments')
+      .select('id,ambulance_id,responder_id,organization_id,duty_role,status,starts_at,ends_at,end_reason')
+      .eq('id', staffingId).eq('ambulance_id', ambulanceId).eq('organization_id', organizationId)
+      .maybeSingle();
+    if (error) throw error;
+    return data || null;
+  },
+
+  endDriverDuty({ ambulanceId, staffingId, responderId, expectedUpdatedAt }) {
+    return requireRpcSuccess('end_ambulance_driver_duty', {
+      p_ambulance_id: ambulanceId,
+      p_staffing_id: staffingId,
+      p_responder_id: responderId,
+      p_expected_updated_at: expectedUpdatedAt,
+    }, 'Driver duty could not be ended');
+  },
+
   staffResponder(ambulanceId, responderId) {
     return requireRpcSuccess(
       'staff_ambulance_responder',

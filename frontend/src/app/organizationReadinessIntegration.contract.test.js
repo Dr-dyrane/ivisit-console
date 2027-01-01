@@ -1,0 +1,23 @@
+import fs from 'fs';
+const read=file=>fs.readFileSync('src/'+file,'utf8');
+test('every scoped receiving directory applies the filter before its existing server list/count receiver',()=>{
+ const routes=read('app/AppRoutes.jsx');
+ expect(routes).toContain("['hospitals','verification','users','doctors'].includes(id) ? <OrganizationRouteScope>");
+ const facilities=read('components/pages/hospitals/useHospitalsPageController.js');
+ expect(facilities).toContain('selectedOrganizationId || (admin ? null');
+ expect(facilities).toContain('if (admin && !organizationScopeId) return scopedFilter;');
+ expect(facilities).toContain('filters: { ...nextFilter.filters, organization_id: organizationScopeId }');
+ expect(facilities).toContain('statsFilters: { ...nextFilter.statsFilters, organization_id: organizationScopeId }');
+ const users=read('components/pages/UsersPage.jsx');
+ expect(users).toContain('organization_id:organizationId');
+ expect(users).toContain('useProfilesQuery(queryFilter)');
+ expect(users).toContain('if (organizationId || !isValidUUID(id))');
+ const doctors=read('components/pages/doctors/useDoctorsPageController.js');
+ expect(doctors).toContain('...(organizationId?{organizationId,actorScope:');
+ expect(doctors).toContain('useDoctorsQuery(queryFilter)');
+ const approvals=read('components/pages/VerificationQueue.jsx');
+ expect(approvals).toContain('organizationId,');
+ expect(approvals).toContain('initialQueueType: canApprove && !organizationId');
+ expect(approvals).toContain('canApprove&&!organizationId&&<PendingEvidenceApprovalsEntry');
+ expect(read('hooks/staff-scheduling/useConsoleDoctorSchedulesQuery.js')).toContain('getScheduleFacilities(organizationId)');
+});

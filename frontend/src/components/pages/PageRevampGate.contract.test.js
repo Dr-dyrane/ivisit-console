@@ -883,7 +883,8 @@ describe('Today/Requests revamp gate contract', () => {
 
     expect(today).toContain('} = usePageData();');
     expect(today).toContain('const live = !useMockData && !hasTodayDataError && !hasTodayLoading;');
-    expect(today).toContain("usePageHeader('Today', headerAction);");
+    expect(today).toContain('const weekdayTitle = useTodayWeekday();');
+    expect(today).toContain('usePageHeader(weekdayTitle, headerAction);');
     expect(today).toContain("usePageFooter(null, 'status', false);");
     expect(today).toContain('usePageShell({ bleed: true, hideFab: true });');
     expect(today).toContain('const todayPanelContext = useMemo(() => ({');
@@ -1084,7 +1085,8 @@ describe('Today/Requests revamp gate contract', () => {
     expect(appSource()).toContain('h-7 w-7 rounded-icon');
     expect(appSource()).toContain('animate-pulse bg-muted/38');
     expect(appSource()).toContain('console-build-version pointer-events-none select-none');
-    expect(appSource()).toContain('fallback={<RouteLoadingState />}');
+    expect(appSource()).toContain('fallback={isMapLoadingPath(routeLocation.pathname) ? <MapLoadingState /> : <RouteLoadingState />}');
+    expect(fs.readFileSync('src/components/map/MapLoadingState.jsx', 'utf8')).toContain('aria-label="Loading live map"');
 
     expect(cracoConfig).toContain('const htmlFallbackAcceptHeaders = ["text/html", "application/xhtml+xml"];');
     expect(cracoConfig).toContain("const devNoStoreHeaders = {");

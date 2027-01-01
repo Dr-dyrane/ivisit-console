@@ -1,6 +1,8 @@
 import React from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { ProtectedRoute, UnauthorizedPage } from '../components/common/ProtectedRoute';
+import { OrganizationRouteScope } from './OrganizationRouteScope';
+import { WorkspaceInstallPrompt } from '../components/pwa/WorkspaceInstallPrompt';
 import { AuthorizedNavigationVisit } from '../contexts/NavigationContext';
 import { AuthProvider } from '../contexts/AuthContext';
 import { demoPreviewEnabled } from '../lib/supabase';
@@ -53,7 +55,8 @@ const CommittedRoute = ({ children }) => {
 
 const createRouteElement = ({ id, path, public: isPublic, minRole, additionalRoles }) => {
   const Component = ROUTE_COMPONENTS[id];
-  const page = <CommittedRoute>{isPublic ? <Component /> : <AuthorizedNavigationVisit path={path}><Component /></AuthorizedNavigationVisit>}</CommittedRoute>;
+  const SelectedRoute = ['hospitals','verification','users','doctors'].includes(id) ? <OrganizationRouteScope><Component /></OrganizationRouteScope> : <Component />;
+  const page = <CommittedRoute>{isPublic ? <Component /> : <AuthorizedNavigationVisit path={path}>{SelectedRoute}{id === 'home' && <WorkspaceInstallPrompt />}</AuthorizedNavigationVisit>}</CommittedRoute>;
 
   if (isPublic) return page;
   if (minRole || additionalRoles) {

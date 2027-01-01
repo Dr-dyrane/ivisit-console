@@ -451,9 +451,10 @@ describe('VerificationQueue Approvals desktop contract', () => {
 
     expect(service).toContain(".from('organization_facility_claims')");
     expect(service).toContain(".from('organization_verification_documents')");
-    expect(service).toContain("supabase.rpc('review_organization_verification_document'");
+    expect(service).toContain("supabase.rpc('review_organization_verification_document_checked'");
     expect(service).toContain("supabase.rpc('review_console_facility_claim'");
-    expect(service).toContain("supabase.rpc('review_console_organization'");
+    expect(service).toContain("supabase.rpc('review_initial_facility_claim_checked'");
+    expect(service).toContain("supabase.rpc('review_console_organization_checked'");
 
     expect(page).toContain('getFacilityReviewGates(item)');
     expect(page).toContain('canApproveFacility: organizationVerified && claimApproved');

@@ -1,5 +1,5 @@
 // Ivi's isolated synthetic schedule pathway. Canonical App-owned reads and
-// upsert are reused; no extra RPC, table, or model-controlled identity.
+// upsert authority is reused through the checked entry; no model-controlled identity.
 import { demoPreviewEnabled } from '../../lib/supabase';
 import { getCurrentUser } from '../authService';
 import { scheduledCareRelease } from '../../config/scheduledCareRelease';
@@ -8,7 +8,7 @@ import { getAvailableStaff } from './rosterReads';
 import { checkScheduleConflicts } from './conflicts';
 import { createStaffSchedule } from './commands';
 import {
-  addScheduleDateDays, getFacilityDateKey, isScheduleTimezoneConfirmed, validateScheduleDraft,
+  addScheduleDateDays, getFacilityDateKey, isScheduleTimezoneConfirmed, isIdenticalScheduleConflict, validateScheduleDraft,
 } from './projection';
 
 export const canOfferIviSchedule = profile => Boolean(
@@ -82,7 +82,7 @@ export async function confirmIviSchedule({ profile, draft, facilitySnapshot, con
   let conflicts;
   try { conflicts = await checkScheduleConflicts(draft.doctor_id, draft.date, draft.start_time, draft.end_time, null, draft.hospital_id); }
   catch { throw blocked('Could not verify shift availability. Try again after refreshing.'); }
-  if (conflicts?.has_conflicts !== false) throw blocked('This shift overlaps another schedule. Review the time.');
+  if (conflicts?.has_conflicts !== false && !isIdenticalScheduleConflict(conflicts, draft)) throw blocked('This shift overlaps another schedule. Review the time.');
   const actor=await assertActor(profile);
   if(actor.role==='org_admin'&&!actor.hospital_ids.includes(draft.hospital_id))throw blocked('That facility is outside your schedule scope.');
   // Do not retry an indeterminate mutation. The canonical owner still checks
@@ -90,7 +90,7 @@ export async function confirmIviSchedule({ profile, draft, facilitySnapshot, con
   let receipt;
   try { receipt = await createStaffSchedule(draft); }
   catch (error) {
-    if (['schedule_conflict','authorization_denied','timezone_unconfirmed','invalid_schedule_draft',
+    if (['schedule_refresh_required','schedule_conflict','authorization_denied','timezone_unconfirmed','invalid_schedule_draft',
       'invalid_schedule_boundary','invalid_local_time','non_positive_window','booked_visit_protection',
       'invalid_interval','not_found'].includes(error?.code)) throw blocked(error.message);
     throw uncertain();

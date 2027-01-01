@@ -64,6 +64,7 @@ const commandId = z.enum(Object.values(COPILOT_COMMAND_IDS).filter(id => id !== 
 // no arbitrary path, operation, or object payload is accepted.
 export const copilotCommandSchema = z.union([
   z.object({ id: commandId }).strict(),
+  z.object({ id: z.enum([COPILOT_COMMAND_IDS.OPEN_APPROVALS,COPILOT_COMMAND_IDS.OPEN_FACILITIES,COPILOT_COMMAND_IDS.OPEN_PROVIDERS,COPILOT_COMMAND_IDS.OPEN_SCHEDULES]), organizationId: z.string().uuid() }).strict(),
   z.object({ id: z.literal(COPILOT_COMMAND_IDS.OPEN_LIVE_MAP), requestId: z.string().uuid() }).strict(),
   z.object({ id: z.literal(COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL), requestId: z.string().uuid() }).strict(),
 ]);

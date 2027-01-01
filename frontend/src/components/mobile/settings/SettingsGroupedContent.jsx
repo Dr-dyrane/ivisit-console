@@ -13,6 +13,8 @@ import { useNavigation } from '../../../contexts/NavigationContext';
 import { SettingsActionRow, SettingsAccountIdRow, SettingsInfoRow, SettingsSection } from './MobileSettingsPrimitives';
 import { SettingsDemoSection } from './SettingsDemoSection';
 import { SettingsNavigationSection } from './SettingsNavigationSection';
+import { ConsoleWebPushRow } from './ConsoleWebPushRow';
+import { SettingsInstallRow } from './SettingsInstallRow';
 
 export const SETTINGS_ACTIONS = {
   profile: { title: 'Edit profile', icon: UserRound, toneClass: 'bg-sky-500/10 text-sky-700 dark:text-sky-200', event: 'openProfileModal' },
@@ -82,7 +84,7 @@ export const SettingsGroupedContent = ({
       {(displayId || profile?.id) && <><Divider /><SettingsAccountIdRow displayId={displayId} profileId={profile?.id}/></>}
     </SettingsDisclosure>
     {guide && <SettingsSection surface={surface} label="Get started"><SettingsActionRow icon={ClipboardList} title="Setup checklist" onClick={guide.openSetup}/><SettingsGuideEntry embedded/></SettingsSection>}
-    <SettingsSection surface={surface} label="Preferences"><SettingsThemeRow darkMode={darkMode} onThemeChange={onThemeChange}/></SettingsSection>
+    <SettingsSection surface={surface} label="Preferences"><SettingsThemeRow darkMode={darkMode} onThemeChange={onThemeChange}/>{!isIsolatedDemo&&<><ConsoleWebPushRow profile={profile}/><SettingsInstallRow /></>}</SettingsSection>
     <SettingsDisclosure surface={surface} title="Security and help" icon={Shield} toneClass={SETTINGS_ACTIONS.security.toneClass}>
       <SettingsActionRow {...SETTINGS_ACTIONS.security} onClick={onOpenSecurity}/>
       {isProvider && <><Divider/><SettingsActionRow {...SETTINGS_ACTIONS.doctor}

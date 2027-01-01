@@ -358,6 +358,7 @@ const LegacyVerificationModal = ({
                               onboardingOrganization.id,
                               'request_changes',
                               reviewNote,
+                              onboardingOrganization,
                             )}
                             disabled={loading || !reviewNote.trim()}
                             className="rounded-button bg-amber-500/15 text-amber-900 hover:bg-amber-500/25 dark:text-amber-100"
@@ -371,6 +372,7 @@ const LegacyVerificationModal = ({
                               onboardingOrganization.id,
                               'reject',
                               reviewNote,
+                              onboardingOrganization,
                             )}
                             disabled={loading || !reviewNote.trim()}
                             className="rounded-button bg-destructive/15 text-destructive hover:bg-destructive/25"
@@ -384,6 +386,7 @@ const LegacyVerificationModal = ({
                               onboardingOrganization.id,
                               'approve',
                               '',
+                              onboardingOrganization,
                             )}
                             disabled={loading || !canApproveOrganization}
                             className="rounded-button bg-emerald-500/90 text-white hover:bg-emerald-400"
@@ -424,7 +427,7 @@ const LegacyVerificationModal = ({
                                   <div className="flex flex-wrap justify-end gap-2">
                                     <Button
                                       type="button"
-                                      onClick={() => runOnboardingReview(onReviewEvidence, document.id, 'accept', '')}
+                                      onClick={() => runOnboardingReview(onReviewEvidence, document.id, 'accept', '', document)}
                                       disabled={loading}
                                       className="h-9 rounded-button bg-emerald-500/90 px-3 text-xs text-white hover:bg-emerald-400"
                                     >
@@ -437,6 +440,7 @@ const LegacyVerificationModal = ({
                                         document.id,
                                         'request_changes',
                                         reviewNote,
+                                        document,
                                       )}
                                       disabled={loading || !reviewNote.trim()}
                                       className="h-9 rounded-button bg-amber-500/15 px-3 text-xs text-amber-900 hover:bg-amber-500/25 dark:text-amber-100"
@@ -450,6 +454,7 @@ const LegacyVerificationModal = ({
                                         document.id,
                                         'reject',
                                         reviewNote,
+                                        document,
                                       )}
                                       disabled={loading || !reviewNote.trim()}
                                       className="h-9 rounded-button bg-destructive/15 px-3 text-xs text-destructive hover:bg-destructive/25"
@@ -486,6 +491,7 @@ const LegacyVerificationModal = ({
                               facilityClaim.id,
                               'request_changes',
                               reviewNote,
+                              facilityClaim,
                             )}
                             disabled={loading || !reviewNote.trim()}
                             className="rounded-button bg-amber-500/15 text-amber-900 hover:bg-amber-500/25 dark:text-amber-100"
@@ -499,6 +505,7 @@ const LegacyVerificationModal = ({
                               facilityClaim.id,
                               'reject',
                               reviewNote,
+                              facilityClaim,
                             )}
                             disabled={loading || !reviewNote.trim()}
                             className="rounded-button bg-destructive/15 text-destructive hover:bg-destructive/25"
@@ -507,7 +514,7 @@ const LegacyVerificationModal = ({
                           </Button>
                           <Button
                             type="button"
-                            onClick={() => runOnboardingReview(onReviewClaim, facilityClaim.id, 'approve', '')}
+                            onClick={() => runOnboardingReview(onReviewClaim, facilityClaim.id, 'approve', '', facilityClaim)}
                             disabled={loading || !canApproveClaim}
                             className="rounded-button bg-emerald-500/90 text-white hover:bg-emerald-400"
                           >

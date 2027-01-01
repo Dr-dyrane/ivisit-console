@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useMemo, useRef, useStat
 import { useNavigate } from 'react-router-dom';
 import { DynamicAuthSkeleton } from '../components/ui/skeleton';
 import { clearPrincipalScopedQueryCache } from '../lib/queryClient';
+import {pushScope,revokeConsolePushIfScopeChanged} from '../services/consoleWebPush';
 import { useAuthAssurance } from './auth/useAuthAssurance';
 import { useAuthCapabilities } from './auth/useAuthCapabilities';
 import { useAuthProfileActions } from './auth/useAuthProfileActions';
@@ -57,6 +58,7 @@ export const AuthProvider = ({ children, pathname = '/' }) => {
       clearPrincipalScopedQueryCache();
     }
     if (previousUserId !== nextUserId) {
+      if(previousUserId) revokeConsolePushIfScopeChanged(null);
       principalEpochRef.current += 1;
       invalidateAuthCheck();
     }
@@ -65,6 +67,7 @@ export const AuthProvider = ({ children, pathname = '/' }) => {
   }, [invalidateAuthCheck]);
 
   const setProfileState = useCallback((newProfile) => {
+    if(newProfile) revokeConsolePushIfScopeChanged(pushScope(newProfile));
     profileRef.current = newProfile;
     setProfile(newProfile);
   }, []);

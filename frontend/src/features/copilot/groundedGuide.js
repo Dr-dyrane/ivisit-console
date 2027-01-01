@@ -31,7 +31,7 @@ const GUIDE_TOPICS = Object.freeze([
     {title:'Check the prerequisites',body:'Use an authorized base. Choose a joined, eligible, unassigned driver or select Assign later.'},
     {title:'Review the unit',body:'Review before saving. To add a driver later, open the unit and choose Responder. Registration and dispatch readiness are separate.'},
   ]),
-  topic('add-hospital','Add a hospital',['org_admin'],['add hospital','register hospital','new hospital','claim hospital','add a hospital','register a hospital','claim a hospital','add new hospital'],C.OPEN_FACILITIES,'organization.facilities',[
+  topic('add-hospital','Add a hospital',['org_admin'],['add hospital','register hospital','new hospital','claim hospital','add a hospital','register a hospital','claim a hospital','add new hospital'],C.OPEN_FACILITIES,'manage.facilities',[
     {title:'Open Hospitals',body:'Select Add hospital to begin.'},
     {title:'Identify the hospital',body:'Search the existing directory first. Follow the existing listing or new hospital path, then confirm its location.'},
     {title:'Review and submit',body:'Add the required evidence when prompted and review your submission. Verification is a separate approval, not automatic.'},

@@ -29,6 +29,8 @@ test('live guide sends only public codes to the authenticated App receiver',asyn
   expect(options.body).not.toMatch(/Jane|Example|AB1234/);
   expect(options.headers.authorization).toBe('Bearer synthetic-session');
   expect(options).toMatchObject({credentials:'omit',cache:'no-store',redirect:'error'});
+  expect(mockGetSession).toHaveBeenCalledTimes(2);
+  expect(global.fetch).toHaveBeenCalledTimes(1);
 });
 test('model review output cannot trigger a scoped read, and review input cannot access transport',async()=>{
   const {interpretIviQuestion}=setup();
@@ -58,5 +60,20 @@ test('a session switch before terminal guidance discards the stale reply',async(
     return response();
   });
   expect(await interpretIviQuestion('Find ambulance')).toBeNull();
+  expect(mockGetSession).toHaveBeenCalledTimes(2);
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
+
+test.each([
+  {data:{session:null}},
+  {error:new Error('synthetic terminal session error'),data:{session:{access_token:'synthetic-session'}}},
+])('missing or errored terminal session rejects guidance without another transport (%j)',async terminalSession=>{
+  const {interpretIviQuestion}=setup();
+  mockGetSession.mockResolvedValueOnce({data:{session:{access_token:'synthetic-session'}}})
+    .mockResolvedValueOnce(terminalSession);
+  global.fetch.mockResolvedValue(response());
+  expect(await interpretIviQuestion('Find ambulance')).toBeNull();
+  expect(mockGetSession).toHaveBeenCalledTimes(2);
   expect(global.fetch).toHaveBeenCalledTimes(1);
 });

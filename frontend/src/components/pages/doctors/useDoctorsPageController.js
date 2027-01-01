@@ -1,3 +1,4 @@
+import { useOrganizationRouteFilter } from '../../../app/OrganizationRouteScopeContext';
 import { staffSpecialtyFilterOptions } from '../../../constants/staffSpecialtyIdentity';
 import { usePublishNavigationCount } from '../../../hooks/usePublishNavigationCount';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -25,6 +26,7 @@ import { useDoctorsRouteBridge } from './useDoctorsRouteBridge';
 export const useDoctorsPageController = () => {
   const { isAdmin, isOrgAdmin, profile } = useAuth();
   const location = useLocation();
+  const organizationId=useOrganizationRouteFilter();
   const navigate = useNavigate();
   const { isMobile } = useNavigation();
   const { routingPath, handleRailNavigate } = useWayfindingNav();
@@ -48,7 +50,7 @@ export const useDoctorsPageController = () => {
   const roleKind = getStaffRoleKind({ admin, orgAdmin });
   const visibleModuleRail = useMemo(() => getConsoleModuleRailItems(roleKind), [roleKind]);
 
-  const queryFilter = useMemo(() => buildStaffQueryFilter({
+  const queryFilter = useMemo(() => ({...buildStaffQueryFilter({
     filters: {
       kpiFilter: filters.kpiFilter,
       search: filters.search,
@@ -64,8 +66,8 @@ export const useDoctorsPageController = () => {
       key: sortConfig.key,
       direction: sortConfig.direction,
     },
-  }), [
-    filters.kpiFilter,
+  }), ...(organizationId?{organizationId,actorScope:JSON.stringify([profile?.id,profile?.role,profile?.organization_id])}:{})}), [
+    organizationId,profile?.id,profile?.role,profile?.organization_id,filters.kpiFilter,
     filters.search,
     filters.specialization,
     filters.status,
@@ -89,7 +91,7 @@ export const useDoctorsPageController = () => {
   } = useDoctorsQuery(queryFilter);
 
   usePublishNavigationCount('/doctors', queryError ? null : staffStats?.exactCounts === true ? staffStats.total : null,
-    !loading && !isFetching && !hasActiveStaffFilters(filters) && canManageStaff);
+    !loading && !isFetching && !organizationId && !hasActiveStaffFilters(filters) && canManageStaff);
   const loadError = queryError ? 'Staff could not load. Check your connection and try again.' : null;
   useEffect(() => {
     if (queryError) console.error('[staff] load failed:', queryError);
@@ -242,7 +244,7 @@ export const useDoctorsPageController = () => {
     handleOpenFilters,
     handleOpenAnalytics,
     handleSchedule,
-    canManageSchedules,
+    canManageSchedules,organizationId,
   });
 
   return {

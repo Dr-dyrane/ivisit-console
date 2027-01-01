@@ -1,4 +1,5 @@
 import { SUPPORT_TICKET_CATEGORIES, SUPPORT_TICKET_PRIORITIES, SUPPORT_TICKET_STATUSES } from '../../services/support-tickets/constants';
+import { isOrganizationUuid } from '../../app/organizationScopePolicy';
 import { getHospitalOperatorScope } from './hospitalIntent';
 import { COPILOT_ACTION_IDS, COPILOT_COMMAND_IDS } from './model/copilotContracts';
 
@@ -138,6 +139,12 @@ export const createOrganizationReadinessRequest = ({
   walletValue,
   locationValue,
 }) => {
+  const scopedAction=(id,label,description,commandId)=>{
+    const action=workflowAction(id,label,description,commandId);
+    if(isOrganizationUuid(organization?.id))return {...action,command:{id:commandId,organizationId:organization.id}};
+    const {command,...unavailable}=action;
+    return {...unavailable,availability:'unavailable',reason:'Organization identity unavailable.'};
+  };
   const verificationStatus = String(organization?.verification_status || '').toLowerCase();
   const status = verificationStatus === 'verified'
     ? 'ready'
@@ -160,10 +167,10 @@ export const createOrganizationReadinessRequest = ({
             : []),
         ],
         suggestedActions: [
-          workflowAction('organization.approvals', 'Review verification', 'Open organization and facility approvals.', COPILOT_COMMAND_IDS.OPEN_APPROVALS),
-          workflowAction('organization.facilities', 'Review facilities', 'Open facilities linked to onboarding operations.', COPILOT_COMMAND_IDS.OPEN_FACILITIES),
-          workflowAction('organization.providers', 'Manage providers', 'Open provider onboarding and access.', COPILOT_COMMAND_IDS.OPEN_PROVIDERS),
-          workflowAction('organization.schedules', 'Prepare schedules', 'Open staff scheduling and rosters.', COPILOT_COMMAND_IDS.OPEN_SCHEDULES),
+          scopedAction('organization.approvals', 'Review verification', 'Open organization and facility approvals.', COPILOT_COMMAND_IDS.OPEN_APPROVALS),
+          scopedAction('organization.facilities', 'Review facilities', 'Open facilities linked to onboarding operations.', COPILOT_COMMAND_IDS.OPEN_FACILITIES),
+          scopedAction('organization.providers', 'Manage providers', 'Open provider onboarding and access.', COPILOT_COMMAND_IDS.OPEN_PROVIDERS),
+          scopedAction('organization.schedules', 'Prepare schedules', 'Open staff scheduling and rosters.', COPILOT_COMMAND_IDS.OPEN_SCHEDULES),
         ],
       },
     },

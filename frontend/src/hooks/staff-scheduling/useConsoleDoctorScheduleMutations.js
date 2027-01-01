@@ -19,7 +19,7 @@ export const useConsoleDoctorScheduleMutations = () => {
     onSuccess: converge,
   });
   const update = useMutation({
-    mutationFn: ({ scheduleId, schedule }) => updateStaffSchedule(scheduleId, schedule),
+    mutationFn: ({ scheduleId, schedule, original }) => updateStaffSchedule(scheduleId, schedule, original),
     onSuccess: converge,
   });
   const remove = useMutation({

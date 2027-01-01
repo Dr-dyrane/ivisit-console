@@ -62,23 +62,49 @@ export function handleDemoFacilityReview(command,p,actor,world){
  if(actor.role!=='admin'||!actor.is_active)return denied();
  const now=new Date().toISOString(), note=String(p.p_note||'').trim();
  if(note.length>1000||!['approve','accept'].includes(p.p_decision)&&!note)return denied();
- if(command==='review_organization_verification_document'){
+ if(['review_organization_verification_document','review_organization_verification_document_checked'].includes(command)){
   const document=(world.organization_verification_documents||[]).find(d=>d.id===p.p_document_id);
-  const status=({accept:'accepted',reject:'rejected',request_changes:'changes_requested'})[p.p_decision];
+  const status=({accept:'accepted',approve:'accepted',reject:'rejected',request_changes:'changes_requested'})[p.p_decision];
   if(!document||!status)return denied();
-  Object.assign(document,{review_status:status,rejection_reason:status==='accepted'?null:note,reviewed_at:now,reviewed_by:actor.id});
+  const reason=status==='accepted'?null:note;
+  const same=document.review_status===status&&document.reviewed_by===actor.id&&Boolean(document.reviewed_at)&&(document.rejection_reason??null)===reason;
+  if(command==='review_organization_verification_document_checked'){
+    const expected=p.p_expected_revision;
+    const scope=['id','organization_id','facility_id','facility_claim_id'];
+    const fields=['review_status','reviewed_at','reviewed_by','rejection_reason'];
+    if(!expected || ![...scope,...fields].every(key=>Object.hasOwn(expected,key))
+      || scope.some(key=>(document[key]??null)!==expected[key])
+      || (!same && fields.some(key=>(document[key]??null)!==expected[key])))
+      throw Error('EVIDENCE_REVIEW_REFRESH_REQUIRED: reopen evidence review');
+  }
+  if(!same)Object.assign(document,{review_status:status,rejection_reason:reason,reviewed_at:now,reviewed_by:actor.id});
   return {success:true,documentId:document.id,status,organizationId:document.organization_id,
-    facilityClaimId:document.facility_claim_id??null,reviewedBy:document.reviewed_by,reviewedAt:document.reviewed_at};
+    facilityClaimId:document.facility_claim_id??null,facilityId:document.facility_id??null,
+    rejectionReason:document.rejection_reason??null,reviewedBy:document.reviewed_by,reviewedAt:document.reviewed_at};
  }
- if(command!=='review_console_facility_claim')return denied();
+ if(!['review_console_facility_claim','review_initial_facility_claim_checked'].includes(command))return denied();
  const claim=(world.organization_facility_claims||[]).find(c=>c.id===p.p_claim_id);
  const facility=world.hospitals.find(h=>h.id===claim?.facility_id&&!h.retired_at);
  const status=({approve:'approved',reject:'rejected',request_changes:'changes_requested'})[p.p_decision];
  if(!claim||!facility||!status||claim.status==='approved'&&status!=='approved')return denied();
+ const initial=claim.additional_facility_claim===false;
+ const initialNote=note||null;
+ const identical=initial&&claim.status===status&&claim.reviewed_by===actor.id&&Boolean(claim.reviewed_at)
+   &&(claim.review_note??null)===initialNote&&(status!=='approved'||(facility.organization_id===claim.organization_id&&Boolean(facility.org_admin_id)));
+ if(command==='review_initial_facility_claim_checked'){
+   const expected=p.p_expected_revision;
+   const scope=['id','organization_id','facility_id','submitted_by','additional_facility_claim','claim_note'];
+   const fields=['status','review_note','reviewed_at','reviewed_by','updated_at'];
+   if(!initial||!expected||![...scope,...fields].every(key=>Object.hasOwn(expected,key))
+     ||scope.some(key=>(claim[key]??null)!==expected[key])
+     ||(!identical&&fields.some(key=>(claim[key]??null)!==expected[key])))
+     throw Error('CLAIM_REVIEW_REFRESH_REQUIRED: reopen initial claim review');
+ }
  if(status==='approved'){
    if(facility.organization_id&&facility.organization_id!==claim.organization_id||!(world.organization_verification_documents||[]).some(d=>d.facility_claim_id===claim.id&&d.organization_id===claim.organization_id&&d.review_status==='accepted'))return denied();
-   Object.assign(facility,{organization_id:claim.organization_id,org_admin_id:claim.submitted_by,updated_at:now});
+   if(!identical) Object.assign(facility,{organization_id:claim.organization_id,org_admin_id:initial?(facility.org_admin_id||claim.submitted_by):claim.submitted_by,updated_at:now});
  }
- Object.assign(claim,{status,review_note:note,reviewed_at:now,reviewed_by:actor.id,updated_at:now});
- return {success:true,claimId:claim.id,organizationId:claim.organization_id,facilityId:claim.facility_id,status,facilityOwnershipLinked:status==='approved'};
+ if(!identical) Object.assign(claim,{status,review_note:initial?initialNote:note,reviewed_at:now,reviewed_by:actor.id,updated_at:now});
+ return {success:true,claimId:claim.id,organizationId:claim.organization_id,facilityId:claim.facility_id,status,facilityOwnershipLinked:status==='approved',
+   ...(initial?{reviewedAt:claim.reviewed_at,reviewedBy:claim.reviewed_by,reviewNote:claim.review_note??null,updatedAt:claim.updated_at}:{})};
 }

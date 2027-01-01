@@ -1,4 +1,5 @@
 import { COPILOT_COMMAND_IDS, validateCopilotCommand } from '../model/copilotContracts';
+import { requireOrganizationScope, scopedOrganizationDestination } from '../../../app/organizationScopePolicy';
 import { getCopilotCommand } from '../registry/copilotCommandRegistry';
 
 const AUDIT_STORAGE_KEY = 'ivisit.console.copilot.audit.v1';
@@ -27,6 +28,7 @@ const writeAuditReceipt = (storage, receipt) => {
 
 export const executeCopilotCommand = async (command, {
   actionId,
+  actor,
   navigate,
   now = () => new Date(),
   storage = typeof window !== 'undefined' ? window.sessionStorage : null,
@@ -44,15 +46,20 @@ export const executeCopilotCommand = async (command, {
     throw new Error('Navigation is unavailable.');
   }
 
+  const isOrganizationAction=actionId.startsWith('organization.');
+  if(isOrganizationAction!==Boolean(parsed.organizationId))throw new Error('This Ivi action does not match the selected organization.');
+  const organizationId=isOrganizationAction?requireOrganizationScope(actor,parsed.organizationId):null;
   const receipt = {
     actionId,
     commandId: registered.id,
     completedAt: now().toISOString(),
   };
 
-  const destination = parsed.id === COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL
+  const regularDestination = parsed.id === COPILOT_COMMAND_IDS.OPEN_REQUEST_DETAIL
     ? `${registered.destination}?id=${encodeURIComponent(parsed.requestId)}`
     : registered.destination;
+  const destination=organizationId?scopedOrganizationDestination(
+    parsed.id===COPILOT_COMMAND_IDS.OPEN_APPROVALS?regularDestination+'?queue=organizations':regularDestination,organizationId):regularDestination;
   if (parsed.id === COPILOT_COMMAND_IDS.OPEN_LIVE_MAP && parsed.requestId) {
     if (actionId !== 'emergency.map') throw new Error('This Ivi action does not match the selected request.');
     navigate(destination,{state:{iviMapRequestId:parsed.requestId}});

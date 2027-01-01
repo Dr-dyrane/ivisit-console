@@ -2,6 +2,7 @@ import {
   canLaunchDemo, DEMO_SESSION_KEY, DEMO_TRANSITION_KEY, enterDemo, exitDemo,
   isDemoEntryOrigin, rememberDemoPreference,
 } from './demoSession';
+import {revokeConsolePush} from '../services/consoleWebPush';
 
 const TRANSITION_TIMEOUT_MS = 15000;
 const TRANSITION_LABELS = { enter: 'Entering Demo…', exit: 'Returning to live…' };
@@ -64,6 +65,7 @@ export const beginDemoModeTransition = async (direction, { getAuth, remember = f
   // Give the pressed/transition state a frame to paint before the mandatory clean reload.
   await new Promise(resolve => setTimeout(resolve, 170));
   const auth = getAuth?.();
+  if(entering) await revokeConsolePush().catch(()=>{});
   const accepted = entering ? enterDemo(auth) : exitDemo();
   if (accepted) {
     if (entering && remember) rememberDemoPreference(auth);

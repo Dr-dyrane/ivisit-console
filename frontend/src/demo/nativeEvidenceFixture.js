@@ -6,7 +6,7 @@ export const nativeEvidenceRows=[
  {id:id(7801),organization_id:organization,facility_id:facility,uploaded_by:own,original_name:'Facility registration.pdf',document_type:'registration',review_status:'accepted',created_at:'2026-12-24T12:00:00Z',file:'facility-registration'},
  {id:id(7802),organization_id:organization,facility_id:facility,uploaded_by:other,original_name:'Operating licence.pdf',document_type:'registration',review_status:'pending',created_at:'2026-12-24T11:00:00Z',file:'operating-licence'},
  {id:id(7803),organization_id:organization,facility_id:null,uploaded_by:own,original_name:'Organization registration.pdf',document_type:'registration',review_status:'accepted',created_at:'2026-12-23T12:00:00Z',file:'organization-registration'},
-].map(row=>({...row,storage_path:'onboarding/'+row.uploaded_by+'/synthetic-'+row.file+'.pdf'}));
+].map(row=>({facility_claim_id:null,reviewed_at:null,reviewed_by:null,rejection_reason:null,...row,storage_path:'onboarding/'+row.uploaded_by+'/synthetic-'+row.file+'.pdf'}));
 const scoped=(actor,row)=>actor?.role==='admin'||actor?.role==='org_admin'&&actor.organization_id===row.organization_id;
 export function readNativeEvidence(actor,request){
  const url=new URL(request.url);

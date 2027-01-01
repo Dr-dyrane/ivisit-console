@@ -1,5 +1,5 @@
 import {canRequestFleetRetirement} from '../../../services/fleetRetirementService';
-import {Trash2} from 'lucide-react';
+import {Trash2, LogOut} from 'lucide-react';
 import React from 'react';
 import {CopilotActionButton,createFleetUnitRequest} from '../../../features/copilot';
 import { Ambulance, CreditCard, Hash, Stethoscope, Users, UserCheck, Activity, Route, Check, AlertCircle } from 'lucide-react';
@@ -63,7 +63,7 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
           <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" trailingValue={<ReadinessVerdict state={readiness}/>} onClick={!editing&&!record.retired_at?ops?.startReadiness:undefined}/>
           <WorkflowRow {...fleetIdentity.run} label="Current run" valueOnRight metaValue={!record.current_call} detail={runLoading?'Checking…':fleetRun(record)} disabled={runLoading} onClick={!editing&&record.current_call?onOpenRun:undefined}/>
           <WorkflowRow {...fleetIdentity.responder} label="Responder" valueOnRight detail={record.profile_id?facts.driver.label:ops?.canStaff?"Not assigned":"Not available for assignment"} onClick={!editing&&ops?.canStaff?ops.startStaff:undefined}/>
-
+          {!editing&&ops?.canEndDuty&&<WorkflowRow icon={LogOut} label="End driver duty" onClick={ops.startEndDuty}/>}
         </WorkflowGroup>
         {runError&&<p role="alert" className="px-2 py-2 text-xs text-muted-foreground">{runError}</p>}
         <WorkflowGroup family="navigation" iconRows><WorkflowRow {...facilityIdentity.id} label="View details" onClick={!editing?()=>onSectionChange?.('details'):undefined}/></WorkflowGroup>
@@ -104,6 +104,7 @@ export const FleetUnitOverview=({unit,ops,contextInspect,name,directContext=fals
     <WorkflowRow {...fleetIdentity.unit} label={fleetUnitLabel(record)} detail={`${fleetReportedStatus(record)} · ${fleetCapability(record)}`} summary onClick={editing?inspect("unit"):()=>unit.open(record)}/>
     <WorkflowRow {...fleetIdentity.license_plate} label="Registration" detail={fleetRegistration(record)} summary onClick={editing?inspect("registration"):()=>unit.startEdit(true)}/>
     <WorkflowRow {...fleetIdentity.responder} label="Responder" detail={record.profile_id?"Responder linked":ops?.canStaff?"Not assigned":"Not available for assignment"} summary onClick={editing?inspect("responder"):ops?.canStaff?ops.startStaff:undefined}/>
+    {!editing&&ops?.canEndDuty&&<WorkflowRow icon={LogOut} label="End driver duty" onClick={ops.startEndDuty}/>}
     <WorkflowRow {...fleetIdentity.readiness} label="Dispatch readiness" trailingValue={<ReadinessVerdict state={readiness}/>} summary onClick={editing?inspect("readiness"):ops?.startReadiness}/>
     <WorkflowRow summary {...fleetIdentity.run} label="Current run" detail={runLoading?'Checking…':fleetRun(record)} disabled={runLoading} onClick={!editing&&record.current_call?onOpenRun:undefined}/>{runError&&<p role="alert" className="text-xs text-muted-foreground">{runError}</p>}
     {staffNotice&&<ConfirmedActionCard title="Saved" detail={staffNotice.label+' · '+staffNotice.detail}/>} 

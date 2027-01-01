@@ -80,3 +80,32 @@ test('coordinate validation rejects absent or boolean values and mismatched Demo
  expect(canPreviewHospitalCreate(true,{...actor,organization_scope:{...actor.organization_scope,organizationId:'other'}})).toBe(false);
  expect(candidateAction({organization_id:'org',retired_at:'2026-12-27'},'org')).toBe('unavailable');
 });
+
+test('checked synthetic evidence retry uses exact document revision and preserves newer decision',()=>{
+ const {handleDemoFacilityReview}=require('./hospitalCreateFixture');
+ const admin={id:'admin',role:'admin',is_active:true},second={...admin,id:'second'};
+ const doc={id:'doc',organization_id:'org',facility_id:'facility',facility_claim_id:'claim',review_status:'pending',reviewed_at:null,reviewed_by:null,rejection_reason:null};
+ const original={...doc},world={organization_verification_documents:[doc]};
+ const invoke=(actor,decision,note,expected)=>handleDemoFacilityReview('review_organization_verification_document_checked',{p_document_id:'doc',p_decision:decision,p_note:note,p_expected_revision:expected},actor,world);
+ const receipt=invoke(admin,'accept',null,original);expect(receipt).toMatchObject({status:'accepted',facilityId:'facility',facilityClaimId:'claim',reviewedBy:'admin'});
+ expect(invoke(admin,'accept',null,original)).toEqual(receipt);
+ const accepted={...doc};invoke(second,'reject','newer',accepted);const rejected={...doc};
+ expect(()=>invoke(admin,'accept',null,original)).toThrow('EVIDENCE_REVIEW_REFRESH_REQUIRED');expect(doc).toEqual(rejected);
+ expect(()=>invoke(second,'reject','newer',{...accepted,facility_claim_id:null})).toThrow('EVIDENCE_REVIEW_REFRESH_REQUIRED');
+ expect(invoke(second,'reject','newer',accepted)).toMatchObject({status:'rejected',rejectionReason:'newer'});expect(doc).toEqual(rejected);
+});
+
+test('initial synthetic claim review keeps exact receipt and prevents stale ownership link',()=>{
+ const {handleDemoFacilityReview}=require('./hospitalCreateFixture');
+ const admin={id:'admin',role:'admin',is_active:true},second={...admin,id:'second'};
+ const claim={id:'initial',organization_id:'org',facility_id:'facility',submitted_by:'applicant',additional_facility_claim:false,status:'pending',claim_note:'Original',review_note:null,reviewed_at:null,reviewed_by:null,updated_at:'2027-01-01T10:00:00.123Z'};
+ const facility={id:'facility',organization_id:null,org_admin_id:null,retired_at:null,dispatch_eligible:false,updated_at:'2027-01-01T10:00:00.123Z'};
+ const original={...claim},world={organization_facility_claims:[claim],hospitals:[facility],organization_verification_documents:[{organization_id:'org',facility_claim_id:'initial',review_status:'accepted'}]};
+ const invoke=(actor,decision,note,expected)=>handleDemoFacilityReview('review_initial_facility_claim_checked',{p_claim_id:'initial',p_decision:decision,p_note:note,p_expected_revision:expected},actor,world);
+ const rejection=invoke(second,'reject','newer',original);const rejected={...claim};expect(rejection).toMatchObject({status:'rejected',facilityOwnershipLinked:false});
+ expect(()=>invoke(admin,'approve',null,original)).toThrow('CLAIM_REVIEW_REFRESH_REQUIRED');expect(claim).toEqual(rejected);expect(facility.organization_id).toBeNull();
+ const accepted=invoke(admin,'approve',null,rejected);expect(accepted).toMatchObject({status:'approved',facilityOwnershipLinked:true,reviewedBy:'admin'});
+ const linked={...facility},approved={...claim};expect(invoke(admin,'approve',null,rejected)).toEqual(accepted);expect(facility).toEqual(linked);expect(claim).toEqual(approved);
+ expect(facility.dispatch_eligible).toBe(false);
+ expect(()=>invoke(admin,'approve',null,{...rejected,additional_facility_claim:true})).toThrow('CLAIM_REVIEW_REFRESH_REQUIRED');
+});

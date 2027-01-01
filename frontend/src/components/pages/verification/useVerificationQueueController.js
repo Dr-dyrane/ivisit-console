@@ -35,6 +35,7 @@ export const useVerificationQueueController = ({
   canApprove,
   initialQueueType = 'providers',
   providerTypeFilter = null,
+  organizationId = null,
   onProviderVerified,
 }) => {
   const [providers, setProviders] = useState([]);
@@ -48,7 +49,7 @@ export const useVerificationQueueController = ({
   const [filters, setFilters] = useState({ search: '', status: 'pending' });
   const [sortConfig, setSortConfig] = useState({ key: 'created_at', direction: 'desc' });
   const [queueType, setQueueTypeState] = useState(initialQueueType);
-  const scopeKey=JSON.stringify([queueType,filters.search,filters.status,filters.created_at,sortConfig.direction,providerTypeFilter,canApprove,canReview]);
+  const scopeKey=JSON.stringify([queueType,filters.search,filters.status,filters.created_at,sortConfig.direction,providerTypeFilter,canApprove,canReview,organizationId]);
   const activeScopeRef=useRef(scopeKey);activeScopeRef.current=scopeKey;
   const [resultScope,setResultScope]=useState(null);
   const setQueueType = useCallback((type) => {
@@ -98,6 +99,7 @@ export const useVerificationQueueController = ({
 
     try {
       const result = await fetchApprovalPrefix(getVerificationQueue,{
+        ...(organizationId?{organizationId}:{}),
         status: filters.status,
         search: filters.search,
         created_at: filters.created_at,
@@ -132,7 +134,7 @@ export const useVerificationQueueController = ({
     currentPage,
     itemsPerPage,
     setTotalCount,
-    providerTypeFilter,sortConfig.direction,scopeKey,
+    providerTypeFilter,sortConfig.direction,scopeKey,organizationId,
   ]);
 
   const fetchOrgVerificationData = useCallback(async () => {
@@ -149,6 +151,7 @@ export const useVerificationQueueController = ({
 
     try {
       const result = await fetchApprovalPrefix(getOrgVerificationQueue,{
+        ...(organizationId?{organizationId}:{}),
         status: toVerificationServiceStatus('organizations', filters.status),
         search: filters.search,
         created_at: filters.created_at,
@@ -180,7 +183,7 @@ export const useVerificationQueueController = ({
     filters.status,
     currentPage,
     itemsPerPage,
-    setTotalCount,sortConfig.direction,scopeKey,
+    setTotalCount,sortConfig.direction,scopeKey,organizationId,
   ]);
 
   const refetchActive = useCallback(
@@ -286,7 +289,7 @@ export const useVerificationQueueController = ({
     }
   }, [canApprove, fetchOrgVerificationData, organizations]);
 
-  const runOnboardingReviewCommand = useCallback(async (command, successMessage) => {
+  const runOnboardingReviewCommand = useCallback(async (command, successMessage, refreshStale = false) => {
     if (!canApprove) {
       toast.error('Only platform admins can approve applications.');
       return false;
@@ -299,7 +302,15 @@ export const useVerificationQueueController = ({
       await fetchOrgVerificationData();
       return true;
     } catch (error) {
-      handleApiError(error, 'update');
+      const staleMessage = Object.entries({
+        ORGANIZATION_REVIEW_REFRESH_REQUIRED: 'Organization review changed.',
+        EVIDENCE_REVIEW_REFRESH_REQUIRED: 'Evidence review changed.',
+        CLAIM_REVIEW_REFRESH_REQUIRED: 'Ownership claim changed.',
+      }).find(([code]) => String(error?.message || '').includes(code))?.[1];
+      if (refreshStale && staleMessage) {
+        toast.error(staleMessage + ' Reopen the application and review the latest status.');
+        await fetchOrgVerificationData();
+      } else handleApiError(error, 'update');
       return false;
     } finally {
       setActionLoading(false);
@@ -311,25 +322,28 @@ export const useVerificationQueueController = ({
     return getPrivateVerificationDocumentUrl(documentId, facilityId);
   }, [canApprove]);
   const handleReviewEvidence = useCallback(
-    (documentId, decision, note = '') => runOnboardingReviewCommand(
-      () => reviewOrganizationEvidence(documentId, decision, note),
+    (documentId, decision, note = '', reviewed = null) => runOnboardingReviewCommand(
+      () => reviewOrganizationEvidence(documentId, decision, note, {document:reviewed}),
       decision === 'accept' ? 'Evidence accepted' : 'Evidence review updated',
+      true,
     ),
     [runOnboardingReviewCommand],
   );
 
   const handleReviewClaim = useCallback(
-    (claimId, decision, note = '') => runOnboardingReviewCommand(
-      () => reviewFacilityClaim(claimId, decision, note),
+    (claimId, decision, note = '', reviewed = null) => runOnboardingReviewCommand(
+      () => reviewFacilityClaim(claimId, decision, note, reviewed),
       decision === 'approve' ? 'Facility ownership linked' : 'Facility claim updated',
+      true,
     ),
     [runOnboardingReviewCommand],
   );
 
   const handleReviewOnboardingOrganization = useCallback(
-    (organizationId, decision, note = '') => runOnboardingReviewCommand(
-      () => reviewOnboardingOrganization(organizationId, decision, note),
+    (organizationId, decision, note = '', reviewed = null) => runOnboardingReviewCommand(
+      () => reviewOnboardingOrganization(organizationId, decision, note, reviewed),
       decision === 'approve' ? 'Organization approved' : 'Organization review updated',
+      true,
     ),
     [runOnboardingReviewCommand],
   );

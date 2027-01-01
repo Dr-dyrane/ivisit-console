@@ -91,3 +91,22 @@ test('selected Map handoff is an explicit allowlisted action, without record ID 
  await expect(executeCopilotCommand(command,{actionId:'track.live',navigate,storage:null})).rejects.toThrow();
  expect(navigate).not.toHaveBeenCalled();
 });
+
+test('organization readiness commands retain exact authorized UUID, while generic requests keep existing destinations',async()=>{
+ const actor={id:'admin',role:'admin'},navigate=jest.fn(),org='12345678-1234-4234-a234-123456789abc';
+ const cases=[
+  [COPILOT_COMMAND_IDS.OPEN_APPROVALS,'organization.approvals','/verification?queue=organizations&organizationId='],
+  [COPILOT_COMMAND_IDS.OPEN_FACILITIES,'organization.facilities','/hospitals?organizationId='],
+  [COPILOT_COMMAND_IDS.OPEN_PROVIDERS,'organization.providers','/users?role=provider&organizationId='],
+  [COPILOT_COMMAND_IDS.OPEN_SCHEDULES,'organization.schedules','/doctors?copilot=schedule&organizationId='],
+ ];
+ for(const [id,actionId,path] of cases){
+  await executeCopilotCommand({id,organizationId:org},{actionId,actor,navigate,storage:null});
+  expect(navigate).toHaveBeenLastCalledWith(path+org);
+  await expect(executeCopilotCommand({id},{actionId,actor,navigate,storage:null})).rejects.toThrow();
+  await expect(executeCopilotCommand({id,organizationId:org},{actionId,actor:{id:'other',role:'org_admin',organization_id:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'},navigate,storage:null})).rejects.toThrow();
+ }
+ await expect(executeCopilotCommand({id:COPILOT_COMMAND_IDS.OPEN_FACILITIES,organizationId:org},{actionId:'manage.facilities',actor,navigate,storage:null})).rejects.toThrow();
+ await executeCopilotCommand({id:COPILOT_COMMAND_IDS.OPEN_FACILITIES},{actionId:'manage.facilities',navigate,storage:null});
+ expect(navigate).toHaveBeenLastCalledWith('/hospitals');
+});

@@ -39,7 +39,7 @@ export const MobileSettings = ({
   return (
     <MobilePageShell
       animatePageLoad={false}
-      contentClassName="min-h-[calc(100dvh-3rem)] bg-background dark:bg-transparent px-0 pb-32 pt-6 text-foreground"
+      contentClassName="min-h-[calc(100dvh-3rem)] px-0 pb-32 pt-6 text-foreground"
     >
       {showSkeleton ? (
         <MobileSettingsSkeleton />

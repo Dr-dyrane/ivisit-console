@@ -62,6 +62,16 @@ describe('dedicated tablet presentation ownership', () => {
           .replace("import { getMobileSettingsProjection } from '../mobile/settings/mobileSettingsModel';", '')
           .replace(/<MobileSettings(Content|Skeleton)\b/g, '<SharedSettings$1');
       }
+      if (fileName === 'TabletMap.jsx') {
+        // Network compact record details are shared; the tablet still owns its canvas and shell.
+        expect(source).toContain('<TabletPageShell mode="full">');
+        expect(source).toContain('data-tablet-map');
+        expect(source).toContain("network && selectedMarker && selectedMarker.type!=='hospital' && <MobileMapDetailSheet networkDetail");
+        expect(source).toContain('selectedMarker={network ? null : selectedMarker}');
+        source = source
+          .replace("import { MobileMapDetailSheet } from '../mobile/mobile-map/MobileMapDetailSheet';", '')
+          .replace(/<MobileMapDetailSheet\b/g, '<SharedMapDetailSheet');
+      }
       expect(source).not.toMatch(/from\s+['"][^'"]*\/mobile(?:\/|['"])/);
       expect(source).not.toContain('MobilePageShell');
       expect(source).not.toMatch(/<Mobile[A-Z]/);

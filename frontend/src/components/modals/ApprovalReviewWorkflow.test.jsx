@@ -60,4 +60,42 @@ describe('Progressive approval workflow',()=>{
    expect(onVerify).toHaveBeenCalledWith('provider-1',true);
    expect(host.querySelector('[data-approval-confirmed="decision"]')).not.toBeNull();
  });
+
+ it('captures the original reviewed organization snapshot even when newer props arrive before confirmation',async()=>{
+   const old={id:'org-1',name:'Synthetic North',verification_status:'pending',updated_at:'2027-01-01T10:00:00.123456Z',verified_at:null,verified_by:null,rejection_reason:null};
+   const prior={...facility,onboarding_organization:old,verification_documents:[{id:'doc',review_status:'accepted'}]};
+   const onReviewOrganization=jest.fn().mockResolvedValue(false);
+   open({provider:prior,onReviewOrganization});
+   await click('View details');await click('Organization review');await click('Approve organization');
+   const changed={...old,verification_status:'rejected',updated_at:'2027-01-01T10:01:00.654321Z',rejection_reason:'new review'};
+   open({provider:{...prior,onboarding_organization:changed},onReviewOrganization});
+   await click('Confirm approval');
+   expect(onReviewOrganization).toHaveBeenCalledWith('org-1','approve','',old);
+   expect(host.querySelector('[data-approval-confirmed]')).toBeNull();
+   expect(host.querySelector('[role="alert"]').textContent).toContain('Review the latest status');
+   expect(button('Confirm approval').disabled).toBe(true);
+ });
+
+ it('carries exact original evidence snapshot even when current props change before decision',async()=>{
+  const original={id:'doc-1',organization_id:'org-1',facility_id:'facility-1',facility_claim_id:null,original_name:'Registration.pdf',document_type:'registration',review_status:'pending',reviewed_at:null,reviewed_by:null,rejection_reason:null};
+  const previous={...facility,verification_documents:[original]};
+  const onReviewEvidence=jest.fn().mockResolvedValue(false);
+  open({provider:previous,onReviewEvidence});
+  await click('View details');await click('Verification evidence');await click('Registration.pdf');await click('Accept evidence');
+  open({provider:{...previous,verification_documents:[{...original,review_status:'rejected',reviewed_at:'2027-01-01T10:00:00Z',reviewed_by:'other',rejection_reason:'newer'}]},onReviewEvidence});
+  await click('Confirm approval');
+  expect(onReviewEvidence).toHaveBeenCalledWith('doc-1','accept','',original);
+  expect(host.querySelector('[data-approval-confirmed]')).toBeNull();
+  expect(button('Confirm approval').disabled).toBe(true);
+ });
+
+ it('retains exact initial ownership claim as reviewed even when newer props arrive',async()=>{
+   const original={id:'claim-1',organization_id:'org-1',facility_id:'facility-1',submitted_by:'applicant',additional_facility_claim:false,status:'pending',claim_note:'Original context',review_note:null,reviewed_at:null,reviewed_by:null,updated_at:'2027-01-01T10:00:00.123456Z'};
+   const prior={...facility,facility_claim:original,verification_documents:[{id:'doc',organization_id:'org-1',facility_claim_id:'claim-1',review_status:'accepted'}]};
+   const onReviewClaim=jest.fn().mockResolvedValue(false);
+   open({provider:prior,onReviewClaim});await click('View details');await click('Ownership claim');await click('Approve ownership');
+   open({provider:{...prior,facility_claim:{...original,status:'rejected',review_note:'Newer review',updated_at:'2027-01-01T10:01:00.654321Z'}},onReviewClaim});
+   await click('Confirm approval');expect(onReviewClaim).toHaveBeenCalledWith('claim-1','approve','',original);
+   expect(host.querySelector('[data-approval-confirmed]')).toBeNull();expect(button('Confirm approval').disabled).toBe(true);
+ });
 });
