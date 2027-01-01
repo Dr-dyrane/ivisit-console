@@ -1,4 +1,5 @@
 import { DirectoryAddButton } from '../../console/DirectoryAdd';
+import {SpatialRecordGlyph} from '../../console/SpatialRecordGlyph';
 import React, { useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -267,8 +268,8 @@ export const PricingDesktopWorkspace = ({
                   />
                 )}
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-pill identity-orb ${ROW_IDENTITY_TONES[rate.tone]}`}>
-                    <RateIcon className="h-5 w-5" aria-hidden="true" />
+                  <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-pill spatial-identity ${ROW_IDENTITY_TONES[rate.tone]}`} style={{background:"transparent"}}>
+                    <SpatialRecordGlyph kind="pricing" icon={RateIcon} size={38}/>
                     {source.id === "facility" && scope.kind === "facility" && <span data-orb-status={source.id} title={source.label} aria-hidden="true" className="absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker bg-inherit"><SourceIcon size={11} strokeWidth={2.7}/></span>}
                   </span>
                   <div className="min-w-0 flex-1">

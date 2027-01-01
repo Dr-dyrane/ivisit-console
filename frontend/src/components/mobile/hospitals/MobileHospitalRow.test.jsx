@@ -16,7 +16,7 @@ test.each([['available','check','Available'],['busy','clock-3','Busy'],['full','
     expect(marker.classList.contains("bg-inherit")).toBe(true);
     expect(marker.classList.contains("bg-card")).toBe(false);
     expect(row.querySelector('[data-hospital-spatial-glyph]')).not.toBeNull();
-    expect(row.querySelector('[data-hospital-spatial-glyph] defs linearGradient')).not.toBeNull();
+    expect(row.querySelector('img[data-hospital-spatial-glyph][data-identity-artwork=hospital]')).not.toBeNull();
     expect(row.querySelector('[data-hospital-spatial-glyph]').closest('.spatial-identity').style.background).toBe('transparent');
     expect(row.querySelector('svg defs radialGradient')).not.toBeNull();
     expect(row.querySelector('[data-row-trailing-value]').className).toContain('font-semibold');

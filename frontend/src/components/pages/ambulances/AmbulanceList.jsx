@@ -5,7 +5,8 @@ import { Checkbox } from '../../ui/checkbox';
 import { ListRowShell, SortableColumnHeader } from '../../console/ActivitySheet';
 import { StatusPill } from '../../console/primitives';
 import { TableTimestamp } from '../../console/TableTimestamp';
-import { AmbulanceClassificationGlyph } from '../../mobile/ambulances/AmbulanceClassificationGlyph';
+import { classifyAmbulanceType, fleetIdentityArtwork } from '../../mobile/ambulances/AmbulanceClassificationGlyph';
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import { FadingText } from '../../ui/FadingText';
 import {
   getFleetStatus,
@@ -17,8 +18,8 @@ import { getAmbulanceStation, getAmbulanceVehicle } from './ambulancePageModel';
 import { AMBULANCE_GRID_COLS, AMBULANCE_GRID_COLS_SELECT } from './ambulancePresentation';
 
 export const AmbulanceAvatar = ({ size = 'h-9 w-9', iconSize = 'h-4 w-4', status, type }) => (
-  <span className={`flex ${size} shrink-0 items-center justify-center rounded-pill identity-orb ${status?getAmbulanceStatusToneClass(status):'bg-cyan-500/10 text-cyan-700 dark:text-cyan-200'}`}>
-    {type!==undefined?<AmbulanceClassificationGlyph type={type} className={iconSize}/>:<Ambulance className={iconSize} aria-hidden="true" />}
+  <span className={`flex ${size} shrink-0 items-center justify-center rounded-pill spatial-identity ${status?getAmbulanceStatusToneClass(status):'text-muted-foreground'}`} style={{background:"transparent"}} role="img" aria-label={classifyAmbulanceType(type).label}>
+    <SpatialRecordGlyph kind="ambulance" icon={Ambulance} size={size.includes("h-16")?56:size.includes("h-14")?50:34} assetOverride={fleetIdentityArtwork(type)}/>
   </span>
 );
 
@@ -102,7 +103,7 @@ export const AmbulanceRow = ({
       )}
 
       <span className="flex min-w-0 items-center gap-3">
-        <AmbulanceAvatar status={status}/>
+        <AmbulanceAvatar status={status} type={ambulance.type}/>
         <span className="min-w-0">
           <FadingText className="block text-sm font-semibold text-foreground" title={callSign}>{callSign}</FadingText>
           <FadingText className="block text-xs text-muted-foreground" title={unitSubline}>{unitSubline}</FadingText>

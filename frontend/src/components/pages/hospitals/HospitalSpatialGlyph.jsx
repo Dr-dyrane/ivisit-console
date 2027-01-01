@@ -1,10 +1,11 @@
 import React, { useId } from 'react';
 import '../../console/spatialGlyphMaterial.css';
+import {IdentityArtwork} from '../../console/IdentityArtwork';
 
 // Single sculpted facility silhouette. All color is inherited from the established
 // availability identity; the separate status marker still says what the state means.
 // No background plate, animation or border. Upper-left illumination, solid depth.
-export function HospitalSpatialGlyph({ size = 38, className = '' }) {
+function HospitalVectorGlyph({ size = 38, className = '' }) {
   const id = 'hospital-spatial-' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const ref = name => 'url(#' + id + '-' + name + ')';
   return (
@@ -42,4 +43,9 @@ export function HospitalSpatialGlyph({ size = 38, className = '' }) {
       <path d="m26 19 2.4-1.4v3.4L26 22.4Zm0 5.5 2.4-1.4v3.4L26 27.9Zm5.4-1.4 2.2-1.4v3.4l-2.2 1.4Z" fill="#f8fafc" fillOpacity=".56"/>
     </svg>
   );
+}
+
+export function HospitalSpatialGlyph({size=38,className='',legacy=false}) {
+  return <IdentityArtwork name="hospital" size={size} className={className} legacy={legacy}
+    data-hospital-spatial-glyph="true" fallback={<HospitalVectorGlyph size={size} className={className}/>}/>;
 }

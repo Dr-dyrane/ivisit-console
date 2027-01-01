@@ -21,7 +21,9 @@ test('fleet spatial identity remains separate from care-level differentiation an
       expect(row.querySelector('[data-fleet-timestamp]')).toBeNull();
     }
     expect(rows[0].querySelector('[data-ambulance-classification=basic]')).not.toBeNull();
+    expect(rows[0].querySelector('[data-identity-artwork=ambulance-bls]')).not.toBeNull();
     expect(rows[1].querySelector('[data-ambulance-classification=advanced]')).not.toBeNull();
+    expect(rows[1].querySelector('[data-identity-artwork=ambulance-als]')).not.toBeNull();
     act(()=>rows[0].dispatchEvent(new MouseEvent('click',{bubbles:true})));
     expect(open).toHaveBeenCalledWith(a);
   } finally {act(()=>root.unmount());host.remove();delete globalThis.IS_REACT_ACT_ENVIRONMENT;}

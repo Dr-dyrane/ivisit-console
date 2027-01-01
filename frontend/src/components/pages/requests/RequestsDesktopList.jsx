@@ -1,3 +1,4 @@
+import {SpatialRecordGlyph} from '../../console/SpatialRecordGlyph';
 import React, { useEffect, useRef } from 'react';
 import { AlertCircle, BarChart3, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { Button } from '../../ui/button';
@@ -285,8 +286,8 @@ const RequestRow = ({
         />
       ) : selectionColumn ? <span aria-hidden="true" /> : null}
       <div className="flex min-w-0 items-center gap-2">
-        <div className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-pill identity-orb ${rowAvatarClass}`}>
-          {projection.patientDisplay.avatar ? <Avatar className="h-full w-full" aria-hidden="true"><AvatarImage src={projection.patientDisplay.avatar} referrerPolicy="no-referrer"/><AvatarFallback>{projection.patientDisplay.initials}</AvatarFallback></Avatar> : <ServiceIcon className="h-5 w-5" aria-hidden="true"/>}
+        <div className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-pill ${projection.patientDisplay.avatar ? "identity-orb" : "spatial-identity"} ${rowAvatarClass}`} style={projection.patientDisplay.avatar ? undefined : {background:"transparent"}}>
+          {projection.patientDisplay.avatar ? <Avatar className="h-full w-full" aria-hidden="true"><AvatarImage src={projection.patientDisplay.avatar} referrerPolicy="no-referrer"/><AvatarFallback>{projection.patientDisplay.initials}</AvatarFallback></Avatar> : <SpatialRecordGlyph kind="request" icon={ServiceIcon} size={38}/>}
           <span data-orb-status={lifecycle.status.key} aria-hidden="true" className={`absolute -bottom-px -right-px flex h-[17px] w-[17px] items-center justify-center rounded-pill identity-orb-marker bg-inherit ${requestScanMarkerTone(lifecycle.status.key)}`}>
             <StatusIcon size={11} strokeWidth={2.7}/>
           </span>

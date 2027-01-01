@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import { HospitalSpatialGlyph } from '../pages/hospitals/HospitalSpatialGlyph';
+import {IdentityArtwork} from './IdentityArtwork';
 
 // Identity, not a control icon: each destination is a small sculpted object
 // with its own silhouette, a single illumination direction and inherited ink.
@@ -60,10 +61,10 @@ const ART = {
   },
 };
 
-export function SpatialDestinationGlyph({path, size = 36, fallback: Fallback}) {
+function SpatialDestinationVector({path, size = 36, fallback: Fallback}) {
   const id = 'destination-spatial-' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const ref = name => 'url(#' + id + '-' + name + ')';
-  if (path === '/hospitals') return <HospitalSpatialGlyph size={size}/>;
+  if (path === '/hospitals') return <HospitalSpatialGlyph size={size} legacy/>;
   const art = ART[path?.split('?')[0]];
   if (!art) return Fallback ? <Fallback size={size - 8} aria-hidden="true"/> : null;
   return (
@@ -86,4 +87,18 @@ export function SpatialDestinationGlyph({path, size = 36, fallback: Fallback}) {
       {art.details}
     </svg>
   );
+}
+
+const DESTINATION_ASSETS = Object.freeze({
+  clinic:'clinic','/hospitals':'hospital','/emergencies':'request','/ambulances':'ambulance-unknown',
+  '/pricing':'pricing','/map':'map','/visits':'visit','/support-tickets':'support-ticket',
+  '/analytics':'analytics','/settings':'settings-destination','/verification':'verification','/onboarding':'onboarding',
+  '/doctors':'doctor','/users':'id-badge','/organizations':'organization','/wallet':'wallet',
+  '/insurance':'insurance','/health-news':'news','/subscriptions':'subscription','/notifications':'notification',
+});
+export function SpatialDestinationGlyph({path,size=36,fallback:Fallback,legacy=false,assetOverride}) {
+  if(path==='/hospitals') return <HospitalSpatialGlyph size={size} legacy={legacy}/>;
+  const asset=assetOverride || DESTINATION_ASSETS[path?.split('?')[0]];
+  return <IdentityArtwork name={asset} size={size} legacy={legacy} data-spatial-destination-glyph={path}
+    fallback={<SpatialDestinationVector path={path} size={size} fallback={Fallback}/>}/>;
 }

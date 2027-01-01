@@ -1,3 +1,4 @@
+import {SpatialRecordGlyph} from '../../console/SpatialRecordGlyph';
 import React, { useRef, useState } from 'react';
 import {
   CalendarClock, ChartNoAxesCombined,
@@ -289,7 +290,7 @@ const StaffRow = ({
       )}
 
       <div className="flex min-w-0 items-center gap-3">
-        <Avatar className="h-11 w-11 shrink-0"><AvatarImage src={projection.avatar || undefined}/><AvatarFallback>{getInitials(projection.name)}</AvatarFallback></Avatar>
+        {projection.avatar ? <Avatar className="h-11 w-11 shrink-0"><AvatarImage src={projection.avatar}/><AvatarFallback>{getInitials(projection.name)}</AvatarFallback></Avatar> : <SpatialRecordGlyph kind="doctor" icon={Stethoscope} size={44} assetOverride="doctor"/>}
         <div className="min-w-0">
           <FadingText className="block text-sm font-semibold text-foreground" title={projection.name}>{projection.name}</FadingText>
           <FadingText className="block text-xs text-muted-foreground" title={projection.email || projection.phone}>{projection.email || projection.phone || 'No contact'}</FadingText>
@@ -419,7 +420,7 @@ export const StaffDetailRail = ({
         </div>
 
         <div className="flex items-center gap-4">
-          <Avatar className="h-14 w-14 shrink-0"><AvatarImage src={projection.avatar || undefined}/><AvatarFallback>{getInitials(projection.name)}</AvatarFallback></Avatar>
+          {projection.avatar ? <Avatar className="h-14 w-14 shrink-0"><AvatarImage src={projection.avatar}/><AvatarFallback>{getInitials(projection.name)}</AvatarFallback></Avatar> : <SpatialRecordGlyph kind="doctor" icon={Stethoscope} size={56} assetOverride="doctor"/>}
           <div className="min-w-0">
             <h3 className="truncate text-lg font-semibold" title={projection.name}>{projection.name}</h3>
             <p className="mt-1 truncate text-sm capitalize text-muted-foreground" title={projection.specialization}>{projection.specialization}</p>

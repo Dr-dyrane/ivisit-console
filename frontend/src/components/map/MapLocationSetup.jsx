@@ -101,7 +101,7 @@ function LocationSetup({host, initialCanvas, demo, currentPin, onClose, places, 
   };
   return <>
     {phase==='pin'&&canvas?.isConnected&&createPortal(
-      <span className="map-location-reticle" data-location-pin-center aria-hidden="true"><SpatialDestinationGlyph path="/map" size={50}/></span>,canvas)}
+      <span className="map-location-reticle" data-location-pin-center aria-hidden="true"><SpatialDestinationGlyph path="/map" size={50} legacy/></span>,canvas)}
     <AppMapSheet key={phase==='pin'?'pin':'options'} fixedDetents={phase!=='pin'} initial="half" title="Set location" backLabel={phase==='pin'?'Back to location options':phase==='address'?'Back to location search':'Back to map'} onBack={back}
       className={phase==='pin'?'map-location-setup map-location-pin':'map-location-setup'} collapsedContent={({setDetent})=><button className={optionClass} type="button" onClick={()=>setDetent('half')}><MapPin aria-hidden="true" size={18}/>{phase==='pin'?'Confirm location':'Set location'}</button>}>
       <div className="space-y-2 pb-2" data-map-location-panel>

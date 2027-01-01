@@ -17,6 +17,7 @@ import {
   SkeletonGroupPanel,
   UpdatingPillRow,
 } from '../canon';
+import { SpatialRecordGlyph } from '../../console/SpatialRecordGlyph';
 import { DirectoryDisclosure } from '../../console/DirectoryDisclosure';
 import { RowTrailingValue } from '../canon/GroupedList';
 import { getStaffCaseCount, getStaffProjection, getInitials, getStaffStatusMeta, getStaffSignal } from '../../pages/doctors/staffPageModel';
@@ -261,9 +262,11 @@ export const MobileStaffRow = ({doctor,onOpen,activeRecordId,canSelect=false,sel
         current={doctor.id===activeRecordId}
         ariaLabel={[doctor.name || 'Unknown doctor',statusLabel,specialty,caseLabel].filter(Boolean).join(', ')}
         orbClass={orbClassFor(status)}
-        icon={Stethoscope}
+        iconNode={<SpatialRecordGlyph kind="doctor" icon={Stethoscope} size={38} assetOverride="doctor"/>}
+        iconSize={38}
+        spatialIdentity={!person.avatar}
         avatarUrl={person.avatar}
-        avatarInitials={getInitials(person.name)}
+        avatarInitials={person.avatar ? getInitials(person.name) : undefined}
         title={doctor.name || 'Unknown doctor'}
         meta={specialty || null}
         trailing={<RowTrailingValue primary label={caseLabel||undefined}>{caseLabel}</RowTrailingValue>}

@@ -105,7 +105,7 @@ export const AmbulanceDetailRail = ({
           </div>
 
           <div className="flex items-center gap-4">
-            <AmbulanceAvatar size="h-14 w-14" iconSize="h-6 w-6" />
+            <AmbulanceAvatar size="h-14 w-14" iconSize="h-6 w-6" type={ambulance?.type}/>
             <div className="min-w-0">
               <p className="truncate text-lg font-semibold tracking-tight" title={model.callSign}>
                 {model.callSign}

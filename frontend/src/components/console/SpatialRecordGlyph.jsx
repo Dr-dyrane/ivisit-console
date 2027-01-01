@@ -2,6 +2,7 @@ import React, {useId} from 'react';
 import {Ambulance,Bed,BedDouble,BedSingle,HeartPulse,DoorClosed,Baby,Stethoscope,Shield,Shapes,CircleDollarSign,Hospital,ClipboardCheck,CalendarClock,Newspaper,FlaskConical,Siren,Mail,Crown,Ticket,Wrench,Wallet,User,Lightbulb,Bug,Building2} from 'lucide-react';
 import {SpatialDestinationGlyph} from './SpatialDestinationGlyph';
 import './spatialGlyphMaterial.css';
+import {IdentityArtwork} from './IdentityArtwork';
 
 // Material donor: the approved Today destination art and Hospital facility.
 // Each glyph is a filled object with a readable silhouette and a visible side,
@@ -34,13 +35,13 @@ const shapes={
   bug:{body:'M16 5h8v6l4 3 5-3 2 3-5 5v3h6v4h-6v3l5 4-2 3-6-4a10 10 0 0 1-14 0l-6 4-2-3 5-4v-3H4v-4h6v-3l-5-5 2-3 5 3 4-3Z',details:<path d="M18 17h4v15h-4Z" fill="white" opacity=".5"/>},
 };
 const defaults={pricing:'bed',insurance:'shield',support:'ticket',news:'news',subscriber:'subscriber',organization:'organization',wallet:'wallet',payment:'payment'};
-export function SpatialRecordGlyph({kind,icon:Icon,size=38,className=''}) {
+function SpatialRecordVector({kind,icon:Icon,size=38,className=''}) {
   const id='spatial-record-'+useId().replace(/[^a-zA-Z0-9_-]/g,'');
   const ref=n=>'url(#'+id+'-'+n+')';
   const categoryPath= ['wallet','payment','approval','visit','insurance','organization','ambulance'].includes(kind) ? destinations[kind] : iconDestinations.get(Icon);
   const type=['wallet','payment','approval','visit','insurance','organization','ambulance'].includes(kind) ? defaults[kind] : (glyphs.get(Icon) || defaults[kind]);
   const path=categoryPath || (!type && destinations[kind]);
-  if(path) return <span data-spatial-record-glyph={kind} data-glyph-object={path} className={className}><SpatialDestinationGlyph path={path} size={size}/></span>;
+  if(path) return <span data-spatial-record-glyph={kind} data-glyph-object={path} className={className}><SpatialDestinationGlyph path={path} size={size} legacy/></span>;
   const name=type || 'news', art=shapes[name];
   return <svg data-spatial-record-glyph={kind} data-glyph-object={name} width={size} height={size} viewBox="0 0 42 42" className={className} aria-hidden="true" focusable="false">
     <defs>
@@ -53,4 +54,28 @@ export function SpatialRecordGlyph({kind,icon:Icon,size=38,className=''}) {
     <path data-glyph-face d={art.body} fill={ref('face')}/>
     {art.details}
   </svg>;
+}
+
+const SHAPE_ASSETS = Object.freeze({
+  bed:'bed-standard',heart:'heart',door:'private-room',baby:'infant',stethoscope:'stethoscope',
+  shield:'insurance',shapes:'service-category',organization:'organization',news:'news',flask:'lab',
+  siren:'siren',subscriber:'subscription',crown:'membership',ticket:'support-ticket',
+  wrench:'maintenance',wallet:'wallet',payment:'payment-card',person:'patient',bulb:'idea',bug:'bug-report',
+});
+const ROOM_ASSETS = new Map([[BedSingle,'bed-standard'],[HeartPulse,'bed-icu'],[DoorClosed,'bed-private'],
+  [Baby,'bed-maternity'],[Stethoscope,'bed-pediatric'],[Shield,'bed-isolation']]);
+export function SpatialRecordGlyph({kind,icon:Icon,size=38,className='',assetOverride,legacy=false}) {
+  const categoryKind=['wallet','payment','approval','visit','insurance','organization','ambulance'].includes(kind);
+  const type=categoryKind ? defaults[kind] : (glyphs.get(Icon) || defaults[kind]);
+  const path=(categoryKind ? destinations[kind] : iconDestinations.get(Icon)) || (!type && destinations[kind]);
+  if(path) return <span data-spatial-record-glyph={kind} data-glyph-object={path} className={className}>
+    <SpatialDestinationGlyph path={path} size={size} assetOverride={assetOverride} legacy={legacy}/>
+  </span>;
+  const name=type || 'news';
+  const roomAsset=['request','pricing'].includes(kind) ? ROOM_ASSETS.get(Icon) : undefined;
+  // Unspecified/generic bed keeps its original neutral category glyph rather than implying Standard.
+  const asset=assetOverride || roomAsset || ((['request','pricing'].includes(kind) && (Icon===Bed || Icon===BedDouble)) ? null : SHAPE_ASSETS[name]);
+  return <IdentityArtwork name={asset} size={size} className={className} legacy={legacy}
+    data-spatial-record-glyph={kind} data-glyph-object={name}
+    fallback={<SpatialRecordVector kind={kind} icon={Icon} size={size} className={className}/>}/>;
 }
